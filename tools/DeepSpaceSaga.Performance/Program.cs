@@ -10,6 +10,13 @@ using DeepSpaceSaga.Engine.Scenario;
 using DeepSpaceSaga.Motion;
 using SkiaSharp;
 
+if (args.Length >= 1 && args[0] == "demo-continuity")
+{
+    if (args.Length != 3 || args[1] != "--output") throw new ArgumentException("demo-continuity --output <absolute directory>");
+    Environment.ExitCode = await DemoContinuityAcceptance.Run(args[2], Path.GetFullPath("src/DeepSpaceSaga.Client"));
+    return;
+}
+
 if (args.Length == 3 && args[2] == "--tabletop-client-raster")
 {
     TabletopClientRaster.Run(Path.GetFullPath(args[0]), args[1]);
