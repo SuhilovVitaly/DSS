@@ -52,6 +52,33 @@ public class DemoEp0043Us0005Tk0004Tests
     }
 
     [Fact]
+    public async Task RecommendedStationRemainsSelectableInSystemView()
+    {
+        var connection = new PoiMapSelectionTests.RecordingConnection();
+        await using var handle = new GameSessionHandle(connection);
+        var world = LocalClusterMapTests.Snapshot(12);
+        var story = Campaign.Story!;
+        var snapshot = world with { DemoCampaign = Campaign with { Story = story with
+            { OpeningInvestigation = story.OpeningInvestigation! with { RecommendedStationId = "s8" } } },
+            SolarSystemMap = new(2, 42, 1000000, [new("belt", 650000, 750000, 42)], [], []),
+            ClusterMap = world.ClusterMap! with { RulesVersion = 2, Geography = new(4, 1, 1, 3) } };
+        handle.Buffer.Update(snapshot);
+        var map = new GameSessionScreen(handle.Buffer, new LinearMotionPredictor(), handle);
+        using var bitmap = new SKBitmap(1920, 1080);
+        using var canvas = new SKCanvas(bitmap);
+        map.Render(canvas, bitmap.Width, bitmap.Height);
+        Assert.True(map.FitMapView(MapFitMode.System));
+        map.Render(canvas, bitmap.Width, bitmap.Height);
+        Assert.DoesNotContain("s8", map.AggregatedMapObjectIds);
+        var label = map.OpeningStationLabel;
+        Assert.False(label.IsEmpty);
+        map.OnMouseDown(label.MidX, label.MidY);
+        map.OnMouseUp(label.MidX, label.MidY);
+        Assert.Equal("s8", map.SelectedObjectId);
+        Assert.Equal(0, connection.Actions);
+    }
+
+    [Fact]
     public async Task PlayerCanSelectStationAndPlotRoute()
     {
         var connection = new PoiMapSelectionTests.RecordingConnection();

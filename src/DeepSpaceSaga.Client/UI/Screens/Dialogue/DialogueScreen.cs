@@ -155,13 +155,18 @@ internal sealed class DialogueScreen : IScreen
         string key = "Dialogue.Error." + error, text = Localization.Get(key);
         return text == key ? Localization.Get("Dialogue.Error.generic") : text;
     }
+    private PrisonerSnapshot? ParticipantPrisoner => _buffer.Latest?.Snapshot.DemoCampaign?.Company?.Prisoners?.Prisoners
+        .FirstOrDefault(pilot => pilot.Id == _state.ParticipantId);
+
+    internal PrisonerSnapshot? AddressedPrisoner => _state.DialogueDefinitionId == "dialogue.demo-opening-interrogation" &&
+        _state.PreviousUtterance is null ? ParticipantPrisoner : null;
+
     private SKBitmap? Portrait(string role, string? path, string person)
     {
         if (role != "Prisoner")
             return DialoguePortraitComposer.Compose(path,
                 DialoguePortraitComposer.SexFor(path, role == "Captain" ? PersonSex.Male : PersonSex.Female), person);
-        var captive = _buffer.Latest?.Snapshot.DemoCampaign?.Company?.Prisoners?.Prisoners
-            .FirstOrDefault(pilot => pilot.Id == _state.ParticipantId);
+        var captive = ParticipantPrisoner;
         if (captive is null) return null;
         using var portraits = new PrisonerPortraits(AppContext.BaseDirectory);
         return portraits.Get(new(captive.SourcePilotId, captive.DisplayName, path, true, null,
@@ -188,18 +193,22 @@ internal sealed class DialogueScreen : IScreen
             _speakerPortrait = sensorScript ? null : Portrait(_state.SpeakerRole, _state.SpeakerPortraitImage, speakerPerson);
         }
         var previous = _state.PreviousUtterance;
+        var addressee = AddressedPrisoner;
+        string otherRole = previous?.SpeakerRole ?? (addressee is null ? "Captain" : "Prisoner");
         (string? Path, string Person)? otherKey = previous is not null
             ? (previous.SpeakerPortraitImage, PersonKey(previous.SpeakerRole))
+            : addressee is not null ? (addressee.PortraitAssetId, PersonKey("Prisoner"))
             : captain is null ? null : (captain.CaptainPortraitImage, captain.ObjectId);
         if (_otherKey != otherKey)
         {
             _otherPortrait?.Dispose();
             _otherKey = otherKey;
-            _otherPortrait = otherKey is { } key ? Portrait(previous?.SpeakerRole ?? "Captain", key.Path, key.Person) : null;
+            _otherPortrait = otherKey is { } key ? Portrait(otherRole, key.Path, key.Person) : null;
         }
         DrawPortrait(canvas, DialogueLayout.Operator(width, height), _speakerPortrait,
             sensorScript ? Localization.Get("Demo.SensorReport.Script") : _state.SpeakerDisplayName);
-        DrawPortrait(canvas, DialogueLayout.Captain(width, height), _otherPortrait, previous is null ? captain?.CaptainDisplayName : previous.SpeakerDisplayName);
+        DrawPortrait(canvas, DialogueLayout.Captain(width, height), _otherPortrait,
+            previous is null ? addressee?.DisplayName ?? captain?.CaptainDisplayName : previous.SpeakerDisplayName);
         using var paint = new SKPaint { Color = MenuStyle.ColorText, TextSize = 18, Typeface = MenuStyle.TypefaceRegular, IsAntialias = true };
         var speech = SpeechField(panel);
         TabletopStyle.Field(canvas, speech);

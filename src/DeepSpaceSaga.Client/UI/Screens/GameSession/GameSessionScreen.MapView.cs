@@ -109,6 +109,8 @@ public sealed partial class GameSessionScreen
                 labelCandidates.Add((state.Pose.ObjectId, 0, GetClickPriority(state), 0));
         }
         // A compact plaque may overlap another object: actual marker hits win.
+        if (candidates.Count == 0 && RecommendedStationId is { } recommended && OpeningStationLabel.Contains(x, y))
+            return (recommended, 0);
         if (candidates.Count == 0) candidates.AddRange(labelCandidates);
         if (MapLayers.HasFlag(MapLayerFlags.PointsOfInterest))
             foreach (var point in _poiGeometry)
@@ -130,9 +132,11 @@ public sealed partial class GameSessionScreen
         return sorted.Length == 0 ? (null, -1) : (sorted[_selectionCycleIndex].Id, sorted[_selectionCycleIndex].Kind);
     }
 
-    private bool IsImportantMapObject(string id) => id == _selectedObjectId || id == _activeObjectId || id == _navigationTargetId ||
+    internal SKRect OpeningStationLabel { get; private set; }
+    private string? RecommendedStationId => _mapPresentationSnapshot?.DemoCampaign?.Story?.OpeningInvestigation?.RecommendedStationId;
+    private bool IsImportantMapObject(string id) => id == RecommendedStationId || id == _selectedObjectId || id == _activeObjectId || id == _navigationTargetId ||
         id == _mapPresentationSnapshot?.PlayerShipObjectId;
-    private bool IsPrimaryMapLabel(string id) => id == _selectedObjectId || id == _navigationTargetId ||
+    private bool IsPrimaryMapLabel(string id) => id == RecommendedStationId || id == _selectedObjectId || id == _navigationTargetId ||
         id == _mapPresentationSnapshot?.PlayerShipObjectId;
     private static bool HasSelectableMapLabel(ObjectMotionSnapshot source) => ObjectLabelRenderer.HasSelectableShipLabel(source) ||
         source.RenderObjectType is SpaceObjectType.Station or SpaceObjectType.Asteroid or SpaceObjectType.Planet or SpaceObjectType.Sun;
@@ -293,6 +297,7 @@ public sealed partial class GameSessionScreen
 
     private bool TryExpandMapCluster(float x, float y)
     {
+        if (OpeningStationLabel.Contains(x, y)) return false;
         // Visible canonical markers win over aggregates beside their owners.
         if (_renderStates.Any(s => !_clusteredObjectIds.Contains(s.Pose.ObjectId) && MarkerHit(s.Pose.X, s.Pose.Y))) return false;
         if (MapLayers.HasFlag(MapLayerFlags.PointsOfInterest) && _poiGeometry.Any(p => Near(p.X, p.Y))) return false;
@@ -464,6 +469,7 @@ public sealed partial class GameSessionScreen
     private void DrawOffscreenTargets(SKCanvas canvas, OpeningInvestigationSnapshot? investigation)
     {
         OffscreenMarkerIds.Clear();
+        OpeningStationLabel = SKRect.Empty;
         var rect = AvailableMapRect(); rect.Inflate(-18, -18);
         if (rect.Width <= 0 || rect.Height <= 0) return;
         var screenBounds = new SKRect(0, 0, _viewportW, _viewportH);
@@ -498,6 +504,8 @@ public sealed partial class GameSessionScreen
                     using var ring = new SKPaint { Color = TacticalMapPalette.Target, IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = 2 };
                     canvas.DrawCircle(sx, sy, 13, ring);
                     float left = Math.Clamp(sx + 17, rect.Left, Math.Max(rect.Left, rect.Right - _panelTextPaint.MeasureText(labelKey)));
+                    if (storyLayer == 2) OpeningStationLabel = SKRect.Create(left, sy - 8 - _panelTextPaint.TextSize,
+                        _panelTextPaint.MeasureText(labelKey), _panelTextPaint.TextSize + 4);
                     canvas.DrawText(labelKey, left, sy - 8, _panelTextPaint);
                 }
                 return;

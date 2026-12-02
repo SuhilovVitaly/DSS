@@ -38,6 +38,11 @@ public class DemoEp0043Us0004Tk0003Tests
         Assert.True(engine.ExecuteDemoCampaign(new ArrestPilotCommand("arrest", campaign.Revision, battle.BattleId, source.ObjectId)).Applied);
         campaign = engine.CaptureSnapshot().DemoCampaign!;
         Assert.True(engine.ExecuteDemoCampaign(new AcknowledgeBattleResultsCommand("leave", campaign.Revision, battle.BattleId, true)).Applied);
+        var first = engine.CaptureSnapshot();
+        var buffer = new SnapshotBuffer();
+        buffer.Update(first);
+        var screen = new DeepSpaceSaga.Client.UI.Screens.Dialogue.DialogueScreen(buffer, null, first.ActiveDialogue!);
+        Assert.Equal(source.Pilot!.DisplayName, screen.AddressedPrisoner!.DisplayName);
         Choose("continue");
         var saved = engine.CaptureSaveState();
         engine.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(saved), true, true), true);
