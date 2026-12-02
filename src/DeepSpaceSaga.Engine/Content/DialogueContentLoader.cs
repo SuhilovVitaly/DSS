@@ -55,6 +55,7 @@ internal static class DialogueContentLoader
                 quest.StoryRoutes?.Any(r => !quest.Objectives.Contains(r.Key) || r.Value is null ||
                     string.IsNullOrWhiteSpace(r.Value.OriginStationId) || string.IsNullOrWhiteSpace(r.Value.DestinationStationId) ||
                     r.Value.OriginStationId == r.Value.DestinationStationId || r.Value.Type is not ("passenger" or "cargo") ||
+                    r.Value.DetourGraceGameTimeMs < 0 || r.Value.PublishedCorridorRisk && r.Value.DetourGraceGameTimeMs == 0 ||
                     string.IsNullOrWhiteSpace(r.Value.BriefingDialogueId)) == true)
                 throw new ContentException($"Invalid quest: {quest.QuestId}");
         return quests;

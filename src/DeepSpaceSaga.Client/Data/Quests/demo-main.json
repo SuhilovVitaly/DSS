@@ -9,6 +9,14 @@
           "type": "passenger",
           "tradeItemId": "item.steel",
           "briefingDialogueId": "dialogue.demo-first-job"
+        },
+        "dangerous-job": {
+          "originStationId": "SPC-0005",
+          "destinationStationId": "SPC-0008",
+          "type": "cargo",
+          "briefingDialogueId": "dialogue.demo-dangerous-job",
+          "publishedCorridorRisk": true,
+          "detourGraceGameTimeMs": 86400000
         }
       },
       "objectives": [
