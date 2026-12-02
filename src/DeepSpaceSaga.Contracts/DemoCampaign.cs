@@ -26,6 +26,7 @@ public sealed record DemoCampaignSnapshot(
     ThreatRoutesSnapshot? ThreatRoutes = null, DemoDebugSettings? DebugSettings = null)
 {
     public DemoOpeningSnapshot? Opening { get; init; }
+    public VoyageReadinessSnapshot? VoyageReadiness { get; init; }
     public BattleResultsSnapshot? BattleResults { get; init; }
 }
 
