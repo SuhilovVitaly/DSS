@@ -25,6 +25,13 @@ if (args.Length >= 1 && args[0] == "demo-playtest")
     return;
 }
 
+if (args.Length >= 1 && args[0] == "demo-audio-assets")
+{
+    if (args.Length != 3 || args[1] != "--output") throw new ArgumentException("demo-audio-assets --output <absolute directory>");
+    await DemoAudioAssets.Generate(args[2]);
+    return;
+}
+
 if (args.Length >= 1 && args[0] == "demo-continuity")
 {
     if (args.Length != 3 || args[1] != "--output") throw new ArgumentException("demo-continuity --output <absolute directory>");
