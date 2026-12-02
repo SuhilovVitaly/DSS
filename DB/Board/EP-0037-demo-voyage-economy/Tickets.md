@@ -4,7 +4,7 @@
 
 | Тикет | Состояние | Зависит от |
 |---|---|---|
-| [EP-0037-US-0001-TK-0001-trade-balance](EP-0037-US-0001-trade-opportunities/EP-0037-US-0001-TK-0001-trade-balance/EP-0037-US-0001-TK-0001-trade-balance.md) | Запланирован | [EP-0034-US-0001-TK-0004-client, EP-0032-US-0004-TK-0004-client, EP-0034-US-0002-TK-0003-client] |
+| [EP-0037-US-0001-TK-0001-trade-balance](EP-0037-US-0001-trade-opportunities/EP-0037-US-0001-TK-0001-trade-balance/EP-0037-US-0001-TK-0001-trade-balance.md) | Реализован | [EP-0034-US-0001-TK-0004-client, EP-0032-US-0004-TK-0004-client, EP-0034-US-0002-TK-0003-client] |
 | [EP-0037-US-0001-TK-0002-market-knowledge](EP-0037-US-0001-trade-opportunities/EP-0037-US-0001-TK-0002-market-knowledge/EP-0037-US-0001-TK-0002-market-knowledge.md) | Запланирован | [EP-0037-US-0001-TK-0003-localized-feedback] |
 | [EP-0037-US-0001-TK-0003-localized-feedback](EP-0037-US-0001-trade-opportunities/EP-0037-US-0001-TK-0003-localized-feedback/EP-0037-US-0001-TK-0003-localized-feedback.md) | Запланирован | [EP-0037-US-0001-TK-0001-trade-balance] |
 | [EP-0037-US-0002-TK-0001-contracts](EP-0037-US-0002-voyage-profit/EP-0037-US-0002-TK-0001-contracts/EP-0037-US-0002-TK-0001-contracts.md) | Запланирован | [EP-0033-US-0001-TK-0004-client, EP-0033-US-0002-TK-0004-client, EP-0033-US-0005-TK-0003-client, EP-0034-US-0005-TK-0002-transport-flow, EP-0036-US-0004-TK-0002-reward-report] |

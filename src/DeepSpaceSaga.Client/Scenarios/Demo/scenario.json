@@ -56,6 +56,7 @@
         "marketProfileId": "market.transit",
         "explicitInventoryItemTypeIds": [
           "item.energy-cells",
+          "item.steel",
           "item.food-rations",
           "item.fuel",
           "item.ice",
@@ -71,6 +72,10 @@
           {
             "itemTypeId": "item.energy-cells",
             "quantity": 350
+          },
+          {
+            "itemTypeId": "item.steel",
+            "quantity": 265
           },
           {
             "itemTypeId": "item.fuel",

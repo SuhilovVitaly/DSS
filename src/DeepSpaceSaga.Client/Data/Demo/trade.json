@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "coreItemTypeIds": [
+    "item.steel",
+    "item.energy-cells",
+    "item.water",
+    "item.food-rations",
+    "item.electronics",
+    "item.ice",
+    "item.iron-ore",
+    "item.magnesium-ore"
+  ]
+}

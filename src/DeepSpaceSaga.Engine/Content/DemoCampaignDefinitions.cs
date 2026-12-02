@@ -10,6 +10,8 @@ namespace DeepSpaceSaga.Engine.Content;
 public sealed record DemoClusterDefinition(int SchemaVersion, ImmutableArray<string> StationIds,
     ImmutableArray<string> Roles, ulong Seed, string StartStationId);
 
+public sealed record DemoTradeDefinition(int SchemaVersion, ImmutableArray<string> CoreItemTypeIds);
+
 public sealed record DemoRepairRates(long Hull, long Armor, long Engine, long Jam, long DecoyCharge);
 public sealed record DemoOffer(string Id, string CatalogId, long Price, int Stock, ImmutableArray<string> StationIds);
 public sealed record DemoRecruitment(ImmutableArray<string> Portraits, int SkillMin, int SkillMax, long Price, long RefreshGameTimeMs, long DailyWage = 20);
@@ -55,6 +57,7 @@ public sealed record DemoCampaignDefinitions(DemoClusterDefinition? Cluster, str
 
     public string? LegacyClusterFingerprint { get; init; }
     public DemoLootDefinitions? Loot { get; init; }
+    public DemoTradeDefinition? Trade { get; init; }
 
     // Optional reward catalogs have their own identity. Existing Save22 cluster hashes remain valid.
     public string? BountyFingerprint => Jobs is { Bounties.IsDefaultOrEmpty: false } jobs
@@ -106,7 +109,8 @@ public sealed record DemoCampaignDefinitions(DemoClusterDefinition? Cluster, str
                 services, jobs, encounters, progression)
             {
                 LegacyClusterFingerprint = fingerprint.Length == 0 ? null : Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(fingerprint.ToString()))),
-                Loot = Read<DemoLootDefinitions>("loot")
+                Loot = Read<DemoLootDefinitions>("loot"),
+                Trade = Read<DemoTradeDefinition>("trade")
             };
             definitions.Validate();
             if (services?.Recruitment is { } recruitment && recruitment.Portraits.Any(p => !File.Exists(Path.Combine(contentRoot, p))))
@@ -137,6 +141,11 @@ public sealed record DemoCampaignDefinitions(DemoClusterDefinition? Cluster, str
                 if (!registry.ItemTypes.Contains(itemTypeId) ||
                     registry.ItemTypes.GetDefinition(registry.ItemTypes.GetIndex(itemTypeId)) is not { UnitMassKg: > 0, StorageKind: ItemStorageKind.Cargo })
                     throw new ScenarioException("Unknown demo job cargo: " + itemTypeId);
+        if (Trade is { } trade)
+            foreach (string item in trade.CoreItemTypeIds)
+                if (!registry.ItemTypes.Contains(item) ||
+                    registry.ItemTypes.GetDefinition(registry.ItemTypes.GetIndex(item)).StorageKind != ItemStorageKind.Cargo)
+                    throw new ScenarioException("Unknown demo trade cargo: " + item);
         Encounters?.ValidateReferences(registry);
         Loot?.ValidateReferences(registry, Encounters);
     }
@@ -154,6 +163,10 @@ public sealed record DemoCampaignDefinitions(DemoClusterDefinition? Cluster, str
         bool Offers(ImmutableArray<DemoOffer> offers) => !offers.IsDefault && offers.All(o => o is not null &&
             !string.IsNullOrWhiteSpace(o.Id) && !string.IsNullOrWhiteSpace(o.CatalogId) && o.Price >= 0 && o.Stock >= 0 && Stations(o.StationIds)) &&
             offers.Select(o => o.Id).Distinct(StringComparer.Ordinal).Count() == offers.Length;
+        if (Trade is { } trade)
+            Require(trade.SchemaVersion == 1 && !trade.CoreItemTypeIds.IsDefault &&
+                trade.CoreItemTypeIds.Length is >= 6 and <= 10 && trade.CoreItemTypeIds.All(id => !string.IsNullOrWhiteSpace(id)) &&
+                trade.CoreItemTypeIds.Distinct(StringComparer.Ordinal).Count() == trade.CoreItemTypeIds.Length, "trade cargo");
         if (Services is { } s)
         {
             Require(s.SchemaVersion == 1 && Stations(s.StationIds) && s.RepairRates is { Hull: >= 0, Armor: >= 0, Engine: >= 0, Jam: >= 0, DecoyCharge: >= 0 } &&
