@@ -50,7 +50,7 @@ public sealed partial record DemoRewardsSnapshot
     public LootSessionSnapshot? Loot { get; init; }
 }
 public sealed partial record DemoProgressionSnapshot;
-public sealed record DemoStorySnapshot
+public sealed partial record DemoStorySnapshot
 {
     public OpeningInvestigationSnapshot? OpeningInvestigation { get; init; }
 }
