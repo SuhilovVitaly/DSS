@@ -48,6 +48,7 @@ public sealed record LootSessionSnapshot(string BattleId, string Phase, Immutabl
     public ImmutableArray<LootCargoSnapshot> Cargo { get; init; } = [];
     public long FreeCargoKg { get; init; }
     public int? FreePrisonerCabins { get; init; }
+    public bool RequiresPrisonerBeforeExit { get; init; }
     public ImmutableArray<LootOperationSnapshot> Operations { get; init; } = [];
 }
 public sealed record LootCargoSnapshot(string ItemTypeId, long Quantity, long UnitMassKg, long QuantityStep);
@@ -84,8 +85,14 @@ public static class LootAttemptStates
     public const string ExtractedWaiting = "ExtractedWaiting";
     public const string Discarded = "Discarded";
 }
+public static class LootSourceKinds
+{
+    public const string EscapePod = "EscapePod";
+}
+
 public static class BattleLootReasons
 {
+    public const string PrisonerRequired = "loot_prisoner_required";
     public const string NotCargoItem = "loot_not_cargo_item";
     public const string NotEnoughQuantity = "loot_not_enough_quantity";
     public const string WrongBattle = "loot_wrong_battle";
