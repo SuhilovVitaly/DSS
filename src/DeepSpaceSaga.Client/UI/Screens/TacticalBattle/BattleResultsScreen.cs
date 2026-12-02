@@ -19,7 +19,7 @@ internal sealed partial class BattleResultsScreen(TacticalBattleFlow flow, float
     internal LootStep? CurrentStep => _lootStep ??= CurrentLoot is { } loot ? FirstStep(loot) : null;
     private bool CaptureRequired => CurrentLoot?.RequiresPrisonerBeforeExit == true;
 
-    private readonly ScrollTextPanel _recoveryHints = new() { AutoScroll = false };
+    private readonly ScrollTextPanel _recoveryHints = new() { AutoScroll = false, HasFocus = true };
     private SKRect _recoveryBounds;
     private SKRect _exitBounds;
     private bool _acknowledgeRequested;
@@ -156,6 +156,7 @@ internal sealed partial class BattleResultsScreen(TacticalBattleFlow flow, float
     public override ScreenEvent OnMouseDown(float x, float y, MouseButton button)
     {
         if (button != MouseButton.Left) return ScreenEvent.None;
+        if (!_recoveryBounds.IsEmpty && _recoveryHints.OnMouseDown(x, y, button)) return ScreenEvent.None;
         if (ConfirmDiscard && StayBounds.Contains(x, y) && !Flow.Pending)
         {
             ConfirmDiscard = false;
@@ -165,7 +166,8 @@ internal sealed partial class BattleResultsScreen(TacticalBattleFlow flow, float
         if (!ConfirmDiscard && !ClickLootAction(x, y) && Contents.Contains(x, y)) ToggleSource(x, y);
         return ScreenEvent.None;
     }
-    public override bool OnMouseMove(float x, float y) => _exitBounds.Contains(x, y) || Contents.Contains(x, y);
+    public override bool OnMouseMove(float x, float y) => (!_recoveryBounds.IsEmpty && _recoveryHints.OnMouseMove(x, y)) || _exitBounds.Contains(x, y) || Contents.Contains(x, y);
+    public override void OnMouseUp(float x, float y, MouseButton button) => _recoveryHints.OnMouseUp(button);
     public override ScreenEvent OnMouseWheel(float x, float y, float delta)
     {
         if (_recoveryBounds.Contains(x, y)) { _recoveryHints.OnMouseWheel(x, y, delta); return ScreenEvent.None; }
@@ -186,6 +188,7 @@ internal sealed partial class BattleResultsScreen(TacticalBattleFlow flow, float
     public override ScreenEvent OnKeyDown(Key key, KeyModifiers modifiers, bool repeat)
     {
         if (Flow.Pending || repeat || modifiers != KeyModifiers.None) return ScreenEvent.None;
+        if (!_recoveryBounds.IsEmpty && _recoveryHints.OnKeyDown(key)) return ScreenEvent.None;
         if (key is Key.F5 or Key.F9)
             return CanSaveLoad ? (key == Key.F5 ? ScreenEvent.QuickSave : ScreenEvent.QuickLoad) : ScreenEvent.None;
         if (key == Key.Escape) ConfirmDiscard = false;

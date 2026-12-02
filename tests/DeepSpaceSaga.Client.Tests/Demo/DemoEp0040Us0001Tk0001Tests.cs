@@ -7,6 +7,24 @@ namespace DeepSpaceSaga.Client.Tests.Demo;
 public sealed class DemoEp0040Us0001Tk0001Tests
 {
     [Fact]
+    public void PublishedStoryOfferTakesPriorityOverAnUnrelatedPassengerAlreadyAboard()
+    {
+        using var engine = StartDemo();
+        AtDock(engine, Start);
+        var campaign = engine.CaptureSnapshot().DemoCampaign!;
+        var jobs = campaign.Transport!.StationJobs!;
+        var accepted = jobs.Offers.First(o => o.OriginStationId == Start && StationJobTypes.CarriesPassengers(o.Type)
+            && StationJobReasons.AcceptBlocker(jobs, o.Id) is null);
+        Assert.True(engine.ExecuteDemoCampaign(new AcceptJobOfferCommand("side", campaign.Revision, accepted.Id)).Applied);
+        campaign = engine.CaptureSnapshot().DemoCampaign!;
+        var storyOffer = campaign.Transport!.StationJobs!.Offers.First(o => o.Id != accepted.Id && o.OriginStationId == Start);
+        campaign = campaign with { Story = new() { FirstJob = new(Start, storyOffer.DestinationStationId, Alloy, storyOffer.Id, null, null, false, null) } };
+        var hint = Assert.IsType<VoyageGuidanceStep>(FirstVoyageGuidance.Select(campaign, true));
+        Assert.Equal("offer", hint.Trigger);
+        Assert.Equal(storyOffer.Id, hint.Binding);
+    }
+
+    [Fact]
     public void HintAdvancesOnlyAfterConfirmedBoardingAndSurvivesLoad()
     {
         using var engine = StartDemo();

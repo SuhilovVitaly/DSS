@@ -38,10 +38,13 @@ internal static class FirstVoyageGuidance
             campaign.Story?.Finale is not null || campaign.Story?.Captain is not null || campaign.Story?.DangerousJob?.ContractId is not null)
             return null;
         var first = campaign.Story?.FirstJob;
-        var order = first?.ContractId is { } id ? jobs.Obligations.FirstOrDefault(o => o.ContractId == id) :
-            jobs.Obligations.Where(o => StationJobTypes.CarriesPassengers(o.Type)).OrderByDescending(o => o.AcceptedAtGameTimeMs).FirstOrDefault();
-        var offer = jobs.Offers.FirstOrDefault(o => o.Id == first?.OfferId) ?? jobs.Offers.FirstOrDefault(o =>
-            o.OriginStationId == jobs.DockedStationId && StationJobTypes.CarriesPassengers(o.Type));
+        var order = first is null
+            ? jobs.Obligations.Where(o => StationJobTypes.CarriesPassengers(o.Type))
+                .OrderByDescending(o => o.AcceptedAtGameTimeMs).ThenBy(o => o.ContractId, StringComparer.Ordinal).FirstOrDefault()
+            : jobs.Obligations.FirstOrDefault(o => o.ContractId == first.ContractId);
+        var offer = first is null
+            ? jobs.Offers.FirstOrDefault(o => o.OriginStationId == jobs.DockedStationId && StationJobTypes.CarriesPassengers(o.Type))
+            : jobs.Offers.FirstOrDefault(o => o.Id == first.OfferId);
         if (order is null && offer is null) return null;
         var readiness = campaign.VoyageReadiness;
         string destination = order?.DestinationStationId ?? offer!.DestinationStationId;

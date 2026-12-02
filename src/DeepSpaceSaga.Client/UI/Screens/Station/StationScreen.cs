@@ -65,9 +65,18 @@ public sealed class StationScreen : IScreen
         (_buffer?.Latest?.Snapshot.DemoCampaign?.ThreatRoutes is { } threats
             ? ThreatRoutesPresentation.Rows(threats, _buffer.Latest.Snapshot.GameTimeMs)
             : StationRoutePresentation.Build(_buffer?.Latest?.Snapshot.TradingRoutes ?? default))
-            .Select(row => ClusterMapPresentation.ClusterName(_buffer?.Latest?.Snapshot, row.DestinationStationObjectId) is { } cluster
-                ? row with { PrimaryText = row.PrimaryText.Replace(row.DestinationStationObjectId, $"{row.DestinationStationObjectId} · {cluster}", StringComparison.Ordinal) } : row)
+            .Select(row => ApplyDestinationName(row, _buffer?.Latest?.Snapshot))
             .ToImmutableArray();
+
+    internal static StationRouteRow ApplyDestinationName(StationRouteRow row, AuthoritativeSnapshot? snapshot)
+    {
+        if (snapshot is null) return row;
+        string id = row.DestinationStationObjectId;
+        string name = snapshot.Objects.FirstOrDefault(o => o.ObjectId == id)?.DisplayName ?? id;
+        string? cluster = ClusterMapPresentation.ClusterName(snapshot, id);
+        string label = cluster is null ? name : $"{name} · {cluster}";
+        return row with { PrimaryText = row.PrimaryText.Replace(id, label, StringComparison.Ordinal) };
+    }
 
     internal string? SelectedVoyageDestinationObjectId
     {

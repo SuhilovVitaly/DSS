@@ -25,7 +25,7 @@ internal static class ThreatGuidance
 
     internal static IEnumerable<string> Journal(DemoCampaignSnapshot? campaign, AuthoritativeSnapshot? world, bool enabled)
     {
-        if (!enabled || campaign?.Start is null || Catalog.Value.Steps.Length == 0) yield break;
+        if (!enabled || campaign?.Start is null || campaign.Story?.Finale is not null || Catalog.Value.Steps.Length == 0) yield break;
         var groups = campaign.Encounters?.Groups;
         var escaped = groups?.Where(g => !g.IsDebugVisible && g.Pursuit?.ObservedStatus == PursuitStatuses.Escaped)
             .OrderByDescending(g => g.Pursuit!.ObservedMotionTimeMs).FirstOrDefault()?.Pursuit;
@@ -33,8 +33,12 @@ internal static class ThreatGuidance
             yield return Catalog.Value.Text(escaped.EndReason);
         if (campaign.VoyageReadiness is not { } ready) yield break;
         if (ready.ReadyDrones == 0) yield return Catalog.Value.Text("emptyWing");
-        if (ready.FuelAboardKg == 0 || ready.Routes.Any(route => route.BlockReason == CommandReasonCodes.InsufficientVoyageFuel ||
-            route.BlockReason == CommandReasonCodes.VoyageInsufficientFuel)) yield return Catalog.Value.Text("fuel");
+        var selectedRoute = campaign.ThreatRoutes?.Options.FirstOrDefault(o => o.RouteId == campaign.ThreatRoutes.SelectedRouteId);
+        var selectedStation = ready.SelectedStationId ?? campaign.Story?.FirstJob?.DestinationStationId;
+        var reason = selectedRoute is not null ? selectedRoute.UnavailableReason :
+            ready.Routes.FirstOrDefault(route => route.StationId == selectedStation)?.BlockReason;
+        if (ready.FuelAboardKg == 0 || reason is CommandReasonCodes.InsufficientVoyageFuel or CommandReasonCodes.VoyageInsufficientFuel)
+            yield return Catalog.Value.Text("fuel");
         if (ready.FreeCabins == 0) yield return Catalog.Value.Text("cabins");
         if (world is { PlayerCredits: 0 } || campaign.Company?.Recruitment?.Reason == CompanyServiceReasons.InsufficientFunds ||
             campaign.Company?.Replacement?.Offers.Any(o => o.Reason == CompanyServiceReasons.InsufficientFunds) == true)
@@ -51,7 +55,7 @@ internal static class ThreatGuidance
             lines.Add(Catalog.Value.Text("lostPilot", row.Pilot.DisplayName));
         if (campaign.Company?.Supply is { } supply)
             lines.Add(Catalog.Value.Text("ammo", supply.Drones.Sum(d => (long)d.AmmoCurrent), supply.Stock));
-        if (campaign.BattleResults?.PlayerCarrierDestroyed != true && NearestServicePort(world) is { } port)
+        if (campaign.Story?.Finale is null && campaign.BattleResults?.PlayerCarrierDestroyed != true && NearestServicePort(world) is { } port)
             lines.Add(Catalog.Value.Text("port", port));
         return lines.ToImmutable();
     }
