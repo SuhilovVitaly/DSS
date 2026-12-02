@@ -26,3 +26,7 @@ TK-0001 `c78235f4`, TK-0003 `9aee84f8`, TK-0002 `cde4e0d9`. Client 84/84 (`us1-f
 ## US-0002
 
 TK-0001 `12dfd687`, TK-0002 `669e94d7`, TK-0004 `14295a56`, TK-0003 `22e9e1dd`, исправление `02daeaa5`. Contracts 3/3, Engine 7/7, Client 37/37 (`us2-Contracts`, `us2-receipts-Engine`, `us2-confirmed-Client`).
+
+## US-0003
+
+TK-0001 `547c9395`, TK-0003 `3f3a567c`, TK-0002 `82336f4f`. Engine 4/4, Client 16/16 (`us3-Engine`, `us3-Client`).
