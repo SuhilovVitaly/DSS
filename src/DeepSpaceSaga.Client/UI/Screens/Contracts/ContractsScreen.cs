@@ -78,6 +78,9 @@ public sealed class ContractsScreen : IScreen
     internal SKRect CaptainSignalBounds { get; private set; }
     private SKRect _reportTab;
     private float _reportScroll;
+    private int _offerOffset;
+    private float _journalOffset;
+    private float _journalMaxOffset;
     private SKRect _bountyTab;
     private readonly List<(SKRect Rect, string BountyId)> _bountyButtons = [];
     private readonly List<(SKRect Rect, string BountyId)> _claimButtons = [];
@@ -127,8 +130,11 @@ public sealed class ContractsScreen : IScreen
 
     internal IReadOnlyList<string> FirstJobLines => Campaign?.Story is { Objective.ObjectiveId: CampaignStoryIds.FirstJob, FirstJob: { } job }
         ? FirstStoryJobPresentation.Lines(job, StationName) : [];
-    internal IReadOnlyList<string> DangerousJobLines => Campaign is { Story.Objective.ObjectiveId: CampaignStoryIds.DangerousJob,
-        Story.DangerousJob: { } job } campaign ? DangerousStoryJobPresentation.Lines(job, campaign.ThreatRoutes, StationName) : [];
+    internal IReadOnlyList<string> DangerousJobLines => Campaign is
+    {
+        Story.Objective.ObjectiveId: CampaignStoryIds.DangerousJob,
+        Story.DangerousJob: { } job
+    } campaign ? DangerousStoryJobPresentation.Lines(job, campaign.ThreatRoutes, StationName) : [];
 
     private static string? PinnedOffer(DemoStorySnapshot? story) => story?.Objective?.ObjectiveId switch
     {
@@ -504,7 +510,15 @@ public sealed class ContractsScreen : IScreen
 
     public ScreenEvent OnMouseWheel(float x, float y, float delta)
     {
-        if (_showReport) _reportScroll = Math.Max(0, _reportScroll + delta * .4f);
+        if (delta == 0) return ScreenEvent.None;
+        float direction = delta < 0 ? 1 : -1;
+        if (_showReport) _reportScroll = Math.Max(0, _reportScroll + direction * 56);
+        else if (!_showBounties)
+        {
+            if (x >= ContractsLayout.PanelLeft(_screenWidth) + JournalLeft)
+                _journalOffset = Math.Clamp(_journalOffset + direction * 62, 0, _journalMaxOffset);
+            else _offerOffset = Math.Max(0, _offerOffset + (int)direction);
+        }
         return ScreenEvent.None;
     }
 
@@ -633,7 +647,9 @@ public sealed class ContractsScreen : IScreen
 
         bool pending = IsAcceptPending;
         var pinned = PinnedOffer(Campaign?.Story);
-        foreach (var row in view.Offers.OrderByDescending(row => row.OfferId == pinned))
+        int visible = Math.Max(1, (int)((pt + ContractsLayout.PanelHeight - 66 - y) / JobsRowHeight));
+        _offerOffset = Math.Clamp(_offerOffset, 0, Math.Max(0, view.Offers.Length - visible));
+        foreach (var row in view.Offers.OrderByDescending(row => row.OfferId == pinned).Skip(_offerOffset).Take(visible))
         {
             var card = new SKRect(left, y, left + JobsColumnWidth, y + JobsRowHeight - 8);
             TabletopStyle.Field(canvas, card);
@@ -657,12 +673,19 @@ public sealed class ContractsScreen : IScreen
             y += JobsRowHeight;
         }
 
+        if (view.Offers.Length > visible)
+            Text(canvas, string.Format(Localization.Get("Demo.Jobs.ScrollOffers"), _offerOffset + 1, _offerOffset + visible, view.Offers.Length),
+                left, y, JobsColumnWidth, JobsDimPaint);
+
         float journalLeft = pl + JournalLeft;
         float journalWidth = ContractsLayout.PanelWidth - JournalLeft - JobsLeftMargin;
-        float jy = pt + ContractsLayout.BodyStartY;
-        Text(canvas, view.JournalTitle, journalLeft, jy, journalWidth - 240, JobsHeadingPaint);
+        var journalClip = new SKRect(journalLeft, _reportTab.Bottom + 8, journalLeft + journalWidth, pt + ContractsLayout.PanelHeight - 60);
+        canvas.Save();
+        canvas.ClipRect(journalClip);
+        float jy = journalClip.Top - _journalOffset;
+        Text(canvas, view.JournalTitle, journalLeft, jy, journalWidth, JobsHeadingPaint);
         jy += 30;
-        float journalBottom = pt + ContractsLayout.PanelHeight - 60;
+        const float journalBottom = float.MaxValue;
         if (CurrentStoryObjective is { } storyGoal)
         {
             jy = Wrapped(canvas, Localization.Get("Demo.CampaignStory.Title"), journalLeft, jy, journalWidth, journalBottom, JobsHeadingPaint);
@@ -713,7 +736,12 @@ public sealed class ContractsScreen : IScreen
         }
         jy = DrawFailures(canvas, journalLeft, jy + 12, journalWidth, journalBottom);
         jy = DrawPassengers(canvas, journalLeft, jy + 12, journalWidth, journalBottom);
-        DrawCargo(canvas, journalLeft, jy + 12, journalWidth, journalBottom); // EP-0034 US-0004
+        jy = DrawCargo(canvas, journalLeft, jy + 12, journalWidth, journalBottom);
+        canvas.Restore();
+        _journalMaxOffset = Math.Max(0, jy + _journalOffset - journalClip.Bottom);
+        _journalOffset = Math.Min(_journalOffset, _journalMaxOffset);
+        if (!journalClip.Contains(CaptainSignalBounds)) CaptainSignalBounds = SKRect.Empty;
+        _cancelButtons.RemoveAll(button => !journalClip.Contains(button.Rect));
 
         string? feedback;
         bool error;
@@ -815,9 +843,9 @@ public sealed class ContractsScreen : IScreen
     /// EP-0034 US-0004: the not-for-sale rule while cargo is sealed, each cargo contract with its hold state and the
     /// confirmed delivery or return. The hold split itself is drawn under the board title.
     /// </summary>
-    private void DrawCargo(SKCanvas canvas, float left, float y, float width, float bottom)
+    private float DrawCargo(SKCanvas canvas, float left, float y, float width, float bottom)
     {
-        if (y + ContractsLayout.BodyLineHeight > bottom) return;
+        if (y + ContractsLayout.BodyLineHeight > bottom) return y;
         var view = CargoView;
         Text(canvas, view.Title, left, y, width, JobsHeadingPaint);
         y += 30;
@@ -825,6 +853,7 @@ public sealed class ContractsScreen : IScreen
             y = Wrapped(canvas, note, left, y, width, bottom, JobsDimPaint);
         foreach (string line in view.Lines)
             y = Wrapped(canvas, line, left, y, width, bottom, JobsTextPaint);
+        return y;
     }
 
     private static void Text(SKCanvas canvas, string text, float x, float y, float width, SKPaint paint)

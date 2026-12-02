@@ -24,7 +24,7 @@ public sealed partial class SimulationEngine
         bool finishedPortVisit = guidance && _dialogue.Progress.Flags.Contains(visitedPort) &&
             (!ship.IsDocked || CaptureCommandReceipts().Any(r => r.CommandType == TradeCommandTypes.Refuel &&
                 r.Status == CommandResultStatus.Executed && r.TradeReceipt?.StationObjectId == ship.DockedStationObjectId));
-        if (!finishedPortVisit && !_dialogue.Progress.Flags.Contains(SurvivedOpeningLoss)) return;
+        if (!finishedPortVisit && !(_demoCampaign.LegacyBriefingPending && ship.IsDocked) && !_dialogue.Progress.Flags.Contains(SurvivedOpeningLoss)) return;
         var station = _objects.FirstOrDefault(o => o.InitialMotion.ObjectId == _demoDefinitions.Cluster?.StartStationId);
         var dispatcher = station?.StationCrew.FirstOrDefault(c => c.Role == "Dock Operator");
         if (station is not null && dispatcher is not null)
@@ -82,5 +82,9 @@ public sealed partial class SimulationEngine
             !_registry.Quests.GetDefinition(_registry.Quests.GetIndex(CampaignStoryIds.MainQuest)).Objectives.ToHashSet().SetEquals(quest.ObjectiveStates.Keys) ||
             quest.ObjectiveStates.Values.Any(v => v is not ("active" or "completed" or "failed")))
             throw new ScenarioException("Invalid saved campaign quest.");
+        var ordered = MainObjectives.Select(id => quest.ObjectiveStates[id]).SkipWhile(status => status == "completed").ToArray();
+        string expected = ordered.Length == 0 ? "completed" : ordered[0];
+        if (quest.Status != expected || ordered.Skip(1).Any(status => status != "active"))
+            throw new ScenarioException("Saved campaign objectives disagree with their sequence.");
     }
 }

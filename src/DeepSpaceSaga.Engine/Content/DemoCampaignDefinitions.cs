@@ -146,8 +146,43 @@ public sealed record DemoCampaignDefinitions(DemoClusterDefinition? Cluster, str
                 if (!registry.ItemTypes.Contains(item) ||
                     registry.ItemTypes.GetDefinition(registry.ItemTypes.GetIndex(item)).StorageKind != ItemStorageKind.Cargo)
                     throw new ScenarioException("Unknown demo trade cargo: " + item);
+        if (Cluster is { } cluster)
+        {
+            if (Encounters?.Captain is { } captain && !cluster.StationIds.Contains(captain.StationId))
+                throw new ScenarioException("Unknown captain challenge station: " + captain.StationId);
+            ValidateStoryReferences(registry, cluster);
+        }
         Encounters?.ValidateReferences(registry);
         Loot?.ValidateReferences(registry, Encounters);
+    }
+
+    private void ValidateStoryReferences(GameDataRegistry registry, DemoClusterDefinition cluster)
+    {
+        if (!registry.Quests.Contains("demo.main")) return;
+        var main = registry.Quests.GetDefinition(registry.Quests.GetIndex("demo.main"));
+        foreach (var id in new[] { "demo.main", "demo.side" })
+        {
+            if (!registry.Quests.Contains(id)) continue;
+            var quest = registry.Quests.GetDefinition(registry.Quests.GetIndex(id));
+            foreach (var route in quest.StoryRoutes?.Values.AsEnumerable() ?? [])
+                if (!cluster.StationIds.Contains(route.OriginStationId) || !cluster.StationIds.Contains(route.DestinationStationId) ||
+                    !registry.Dialogues.Contains(route.BriefingDialogueId) || route.TradeItemId is { } item && !registry.ItemTypes.Contains(item))
+                    throw new ScenarioException("Unknown story route station, item or briefing in " + id);
+            foreach (var radio in quest.RadioCalls?.Values.AsEnumerable() ?? [])
+            {
+                if (!main.Objectives.Contains(radio.DuringObjective) || !registry.Dialogues.Contains(radio.DialogueId))
+                    throw new ScenarioException("Unknown radio dialogue or main objective in " + id);
+                var dialogue = registry.Dialogues.GetDefinition(registry.Dialogues.GetIndex(radio.DialogueId));
+                if (!dialogue.Node(dialogue.EntryNodeId).Choices.Select(c => c.ChoiceId).ToHashSet().SetEquals(["accept", "decline"]))
+                    throw new ScenarioException("Radio dialogue requires accept and decline choices.");
+            }
+        }
+        if (Encounters?.Captain is { } boss && registry.Dialogues.Contains(boss.DialogueId))
+        {
+            var finale = registry.Dialogues.GetDefinition(registry.Dialogues.GetIndex(boss.DialogueId));
+            if (new[] { "victory", "carrier_lost", "defeat" }.Any(id => !finale.Nodes.Any(n => n.NodeId == id)))
+                throw new ScenarioException("Captain dialogue is missing an outcome.");
+        }
     }
 
     private void Validate()

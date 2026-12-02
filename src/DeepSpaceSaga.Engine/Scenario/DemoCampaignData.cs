@@ -43,6 +43,8 @@ public sealed partial record DemoCampaignData(
     public string? EstimateDestinationId { get; init; }
 
     public ImmutableDictionary<string, OptionalRadioData> RadioEvents { get; init; } = ImmutableDictionary<string, OptionalRadioData>.Empty;
+    public int? StoryVersion { get; init; }
+    public bool LegacyBriefingPending { get; init; }
     public bool CaptainSignalSent { get; init; }
     public DemoFinaleSnapshot? FinaleResult { get; init; }
     public long? GrossMarketSales { get; init; }

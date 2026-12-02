@@ -8,6 +8,9 @@ namespace DeepSpaceSaga.Engine;
 
 public sealed partial class SimulationEngine
 {
+    private const string CampaignEndedReason = "campaign_ended";
+    private bool CampaignEnded => _demoCampaign.FinaleResult is not null;
+
     private bool CaptainWaiting(string groupId, bool docked) =>
         _demoDefinitions.Encounters?.Captain?.GroupId == groupId && (!_demoCampaign.CaptainSignalSent || docked);
 
@@ -28,7 +31,7 @@ public sealed partial class SimulationEngine
             _registry.ModuleTypes.GetDefinition(_registry.ModuleTypes.GetIndex(type)).StructurePointsMax, "On", "Ready", null, []);
         var group = new PirateGroupData(c.GroupId, x, y, 90, 0,
             [new(carrier, c.SignatureTypeId, Module("sensor", sensor), Module("engine", engine))],
-            [new(x,y), new(x+10,y), new(x+10,y+10), new(x,y+10)]);
+            [new(x, y), new(x + 10, y), new(x + 10, y + 10), new(x, y + 10)]);
         CommitStoryChange(_demoCampaign with { PirateWorld = world with { Groups = world.Groups.Add(group) } });
     }
 
@@ -54,6 +57,17 @@ public sealed partial class SimulationEngine
     private static long SumStoryIncome(IEnumerable<long> payments) =>
         (long)Math.Min(long.MaxValue, payments.Sum(p => (decimal)p));
 
+    private static long StoryIncome(DemoCampaignData campaign, long reward)
+    {
+        var jobs = campaign.StationJobs?.Obligations.Where(o => o.Status == StationJobStatuses.Completed).Select(o => o.Payout) ?? [];
+        return SumStoryIncome(jobs.Concat(campaign.BountyPayments.Select(p => p.RewardTokens)).Append(campaign.GrossMarketSales ?? 0).Append(reward));
+    }
+
+    private static ImmutableArray<string> StoryLostDrones(DemoCampaignData campaign, IEnumerable<OwnedDroneData> wing) =>
+        wing.Where(d => d.Destroyed).Select(d => d.DroneId).Concat(campaign.EncounterResults.SelectMany(r =>
+            r.Units.Where(u => u.Kind == TacticalUnitKind.Drone && u.Side == r.PlayerSide && u.Hull == 0).Select(u => u.Id)))
+            .Distinct().Order(StringComparer.Ordinal).ToImmutableArray();
+
     private (DemoCampaignData Campaign, QuestState? Quest, long Balance) PrepareStoryEnding(DemoCampaignData campaign,
         string battleId, bool shipDestroyed, IEnumerable<OwnedDroneData> wing)
     {
@@ -66,14 +80,12 @@ public sealed partial class SimulationEngine
         bool won = outcome == CaptainFinaleOutcomes.Victory;
         long reward = won ? Math.Min(c.RewardTokens, long.MaxValue - PlayerCredits) : 0;
         var completed = QuestStateStore.SetObjective(quest, objective, won ? "completed" : "failed");
-        var jobs = campaign.StationJobs?.Obligations.Where(o => o.Status == StationJobStatuses.Completed).Select(o => o.Payout) ?? [];
-        long gross = SumStoryIncome(jobs.Concat(campaign.BountyPayments.Select(p => p.RewardTokens)).Append(campaign.GrossMarketSales ?? 0).Append(reward));
-        var drones = wing.Where(d => d.Destroyed).Select(d => d.DroneId).Concat(campaign.EncounterResults.SelectMany(r =>
-            r.Units.Where(u => u.Kind == TacticalUnitKind.Drone && u.Side == r.PlayerSide && u.Hull == 0).Select(u => u.Id)));
+        long gross = StoryIncome(campaign, reward);
+        var drones = StoryLostDrones(campaign, wing);
         var dialogue = _registry.Dialogues.GetDefinition(_registry.Dialogues.GetIndex(c.DialogueId));
         var summary = new DemoFinaleSnapshot(outcome, battleId, _processedWorldTimeMs, gross,
             campaign.PilotMemorial.Select(m => m.Pilot.Id).Distinct().Order(StringComparer.Ordinal).ToImmutableArray(),
-            drones.Distinct().Order(StringComparer.Ordinal).ToImmutableArray(),
+            drones,
             MainObjectives.Count(id => completed.ObjectiveStates.GetValueOrDefault(id) == "completed"),
             reward > 0 ? "finale:" + battleId : null, dialogue.Node(outcome).TextKey, reward);
         return (campaign with { FinaleResult = summary }, completed, checked(PlayerCredits + reward));
@@ -105,7 +117,13 @@ public sealed partial class SimulationEngine
             throw new ScenarioException("Invalid saved campaign outcome.");
         var carrier = result.Units.Single(u => u.Side == result.PlayerSide && u.Kind == TacticalUnitKind.Carrier);
         string expected = carrier.Hull == 0 ? CaptainFinaleOutcomes.CarrierLost : result.PlayerWon ? CaptainFinaleOutcomes.Victory : CaptainFinaleOutcomes.Defeat;
-        if (terminal.Outcome != expected || expected != CaptainFinaleOutcomes.CarrierLost && result.Binding.GroupId != captain.GroupId ||
+        var wing = world.SpaceObjects.Single(o => o.ObjectId == world.PlayerShipObjectId).CarrierState?.OwnedDrones ?? [];
+        var script = _registry.Dialogues.GetDefinition(_registry.Dialogues.GetIndex(captain.DialogueId));
+        if (terminal.NarrativeTextKey != script.Node(expected).TextKey || terminal.EarnedTokens != StoryIncome(campaign, terminal.FinalRewardTokens) ||
+            !terminal.LostCrewIds.SequenceEqual(campaign.PilotMemorial.Select(m => m.Pilot.Id).Distinct().Order(StringComparer.Ordinal)) ||
+            !terminal.LostDroneIds.SequenceEqual(StoryLostDrones(campaign, wing)) ||
+            expected == CaptainFinaleOutcomes.Victory && world.PlayerTokens < long.MaxValue && terminal.FinalRewardTokens != captain.RewardTokens ||
+            terminal.Outcome != expected || expected != CaptainFinaleOutcomes.CarrierLost && result.Binding.GroupId != captain.GroupId ||
             expected == CaptainFinaleOutcomes.Victory && quest.Status != "completed" ||
             expected != CaptainFinaleOutcomes.Victory && (quest.Status != "failed" || terminal.FinalRewardTokens != 0))
             throw new ScenarioException("Campaign outcome disagrees with battle or quest.");

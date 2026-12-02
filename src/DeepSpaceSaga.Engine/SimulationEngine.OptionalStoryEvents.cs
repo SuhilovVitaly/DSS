@@ -40,7 +40,7 @@ public sealed partial class SimulationEngine
                 var frozen = BuildStationJobOffer(rules, route.OriginStationId, jobs.PublishedBucket, 0, StationJobTypes.Cargo,
                     route.DestinationStationId, edge, PirateRandom(MasterSeed, "radio:" + id), 0, 0,
                     rules.Limits.CargoTonnesMin, GetMaxSpeedKmS(ship) ?? map!.Rules.ReferenceSpeedMps / 1000, now) with
-                    { Id = "radio:" + id, ExpiresAtGameTimeMs = long.MaxValue };
+                { Id = "radio:" + id, ExpiresAtGameTimeMs = long.MaxValue };
                 row = new(id, frozen.Id, frozen);
             }
             CommitStoryChange(_demoCampaign with { RadioEvents = _demoCampaign.RadioEvents.Add(id, row) });
@@ -106,12 +106,16 @@ public sealed partial class SimulationEngine
     private void ValidateOptionalRadio(DemoCampaignData campaign, GameStateData world)
     {
         if (campaign.RadioEvents is null) throw new ScenarioException("Invalid radio inbox.");
+        var flags = world.DialogueState?.Progress.Flags;
+        if (flags?.Any(flag => flag.StartsWith("demo.radio.", StringComparison.Ordinal) &&
+            !campaign.RadioEvents.Values.Any(row => row?.Choice is not null && RadioFlag(row.EventId, row.Choice) == flag)) == true)
+            throw new ScenarioException("Saved optional radio flag has no matching inbox receipt.");
         foreach (var (id, row) in campaign.RadioEvents)
         {
             if (row is null || row.EventId != id || SideJobs?.RadioCalls?.GetValueOrDefault(id) is not { } rule ||
                 world.DialogueState?.Progress.Quests.ContainsKey(CampaignStoryIds.MainQuest) != true ||
                 row.Choice is not (null or "accept" or "decline") || (row.Choice is null) != (row.ReceiptId is null) ||
-                row.Choice is not null && (string.IsNullOrWhiteSpace(row.ReceiptId) || !world.DialogueState.Progress.Flags.Contains(RadioFlag(id, row.Choice))))
+                row.Choice is not null && (string.IsNullOrWhiteSpace(row.ReceiptId) || !campaign.CommittedCommandHashes.ContainsKey(row.ReceiptId) || !world.DialogueState.Progress.Flags.Contains(RadioFlag(id, row.Choice))))
                 throw new ScenarioException("Invalid saved optional radio choice.");
             if (rule.Kind == "bounty")
             {
@@ -125,7 +129,7 @@ public sealed partial class SimulationEngine
                 offer.MassKg <= 0 || offer.Count <= 0 || string.IsNullOrWhiteSpace(offer.ItemTypeId) || offer.Terms is null ||
                 offer.Payout != StationJobPayout(offer.Terms) || offer.DeadlineDurationMs <= 0 || offer.ExpiresAtGameTimeMs != long.MaxValue)
                 throw new ScenarioException("Invalid saved optional cargo offer.");
-            var board = campaign.StationJobs!;
+            var board = campaign.StationJobs ?? throw new ScenarioException("Optional cargo requires the station job board.");
             if ((row.Choice == "accept") != (board.Offers.Any(o => o == offer) || board.Obligations.Any(o => o.OfferId == offer.Id &&
                 o.OriginStationId == offer.OriginStationId && o.DestinationStationId == offer.DestinationStationId && o.Payout == offer.Payout)))
                 throw new ScenarioException("Optional cargo receipt disagrees with the job board.");

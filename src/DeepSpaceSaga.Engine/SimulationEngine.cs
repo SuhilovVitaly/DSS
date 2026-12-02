@@ -171,6 +171,7 @@ public sealed partial class SimulationEngine : IDisposable
     {
         lock (_worldStateLock)
         {
+            if (CampaignEnded && speed != SimulationSpeed.Speed0) return CampaignEndedReason;
             if (CombatOrLootOpen && speed != SimulationSpeed.Speed0) return TacticalBattleActiveReason;
             if (_encounterStoragePending && speed != SimulationSpeed.Speed0) return "encounter_checkpoint_pending";
             if (_demoCampaign.Opening?.Phase is DemoOpeningPhase.Intro or DemoOpeningPhase.ReadyForAmbush && speed != SimulationSpeed.Speed0)
@@ -511,6 +512,15 @@ public sealed partial class SimulationEngine : IDisposable
         var restoredDemoCampaign = DemoCampaignData.Validate(gs.DemoCampaign, gs.GameTimeMs);
         if (restoredDemoCampaign.Prisoners.Any(p => p.ShipId != gs.PlayerShipObjectId))
             throw new ScenarioException("Prisoner custody must belong to the player carrier.");
+        if (scenario.Metadata.ScenarioId != "demo" && restoredDemoCampaign.CatalogFingerprint is null &&
+            (restoredDemoCampaign.StoryVersion is not null || restoredDemoCampaign.LegacyBriefingPending ||
+            gs.DialogueState?.Progress.Quests.ContainsKey(CampaignStoryIds.MainQuest) == true))
+            throw new ScenarioException("Saved campaign story requires a demo world.");
+        if (restoredDemoCampaign.StoryVersion is not (null or 1) ||
+            restoredDemoCampaign.Story is { } storedStory && (storedStory.Objective is not null || storedStory.Finale is not null ||
+            storedStory.FirstJob is not null || storedStory.DangerousJob is not null || storedStory.Captain is not null ||
+            !storedStory.OptionalEvents.IsDefaultOrEmpty))
+            throw new ScenarioException("Invalid saved campaign story projection or version.");
         ValidatePilotLossForLoad(restoredDemoCampaign, gs);
         ValidateStoryJobsForLoad(restoredDemoCampaign, gs);
         ValidateStoryEnding(restoredDemoCampaign, gs);
@@ -524,7 +534,16 @@ public sealed partial class SimulationEngine : IDisposable
         ValidateCargoContractsForLoad(restoredDemoCampaign); // EP-0034 US-0004
         _demoDefinitions.ValidateWorld(scenario with { GameState = gs });
         if (scenario.Metadata.ScenarioId == "demo" || restoredDemoCampaign.CatalogFingerprint is not null)
-            restoredDemoCampaign = restoredDemoCampaign with { CatalogFingerprint = _demoDefinitions.Fingerprint };
+        {
+            bool migrate = loadingSave && restoredDemoCampaign.StoryVersion is null && restoredDemoCampaign.Opening is null &&
+                gs.DialogueState?.Progress.Quests.ContainsKey(CampaignStoryIds.MainQuest) != true;
+            restoredDemoCampaign = restoredDemoCampaign with
+            {
+                CatalogFingerprint = _demoDefinitions.Fingerprint,
+                StoryVersion = 1,
+                LegacyBriefingPending = restoredDemoCampaign.LegacyBriefingPending || migrate
+            };
+        }
         DemoCampaignData.Validate(restoredDemoCampaign, gs.GameTimeMs);
         restoredDemoCampaign = PreparePirateWorldForLoad(restoredDemoCampaign, runtimeObjects, gs, loadingSave, resolvedMasterSeed);
         restoredDemoCampaign = PrepareBountiesForLoad(restoredDemoCampaign);
@@ -2357,6 +2376,11 @@ public sealed partial class SimulationEngine : IDisposable
 
         foreach (var command in commands)
         {
+            if (CampaignEnded)
+            {
+                RecordCommandResult(command, CommandResultStatus.Rejected, gameTimeMs, CampaignEndedReason);
+                continue;
+            }
             if (CombatOrLootOpen || HasCapturedEncounter || _encounterStoragePending)
             {
                 RecordCommandResult(command, CommandResultStatus.Rejected, gameTimeMs, TacticalBattleActiveReason);

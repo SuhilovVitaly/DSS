@@ -20,6 +20,51 @@ public sealed class DemoEp0039Us0001Tk0003Tests
         return engine;
     }
 
+    [Fact]
+    public void LegacyDemoWithoutOpeningReceivesOneBriefingAtTheNextPort()
+    {
+        using var engine = DemoEp0037Us0004Tk0001Tests.Docked();
+        var save = engine.CaptureSaveState();
+        Assert.Null(engine.CaptureSnapshot().ActiveDialogue);
+        engine.LoadScenario(save with
+        {
+            GameState = save.GameState with
+            { DemoCampaign = save.GameState.DemoCampaign! with { StoryVersion = null }, DialogueState = null }
+        }, true);
+        var snapshot = engine.CaptureSnapshot();
+        Assert.Equal("dialogue.demo-campaign-intro", snapshot.ActiveDialogue?.DialogueDefinitionId);
+        Assert.True(engine.ExecuteDemoCampaign(new AcknowledgeIntroCommand("legacy-intro", snapshot.DemoCampaign!.Revision, true)).Applied);
+        engine.LoadScenario(engine.CaptureSaveState(), true);
+        Assert.Null(engine.CaptureSnapshot().ActiveDialogue);
+        Assert.Equal(CampaignStoryIds.FirstJob, engine.CaptureSnapshot().DemoCampaign!.Story!.Objective!.ObjectiveId);
+    }
+
+    [Fact]
+    public void InventedDeliveryOrFinaleRejectsTheSaveWithoutChangingTheWorld()
+    {
+        using var engine = Ready();
+        var save = engine.CaptureSaveState();
+        var world = save.GameState;
+        var dialogue = world.DialogueState!;
+        var quest = dialogue.Progress.Quests[CampaignStoryIds.MainQuest];
+        var forged = quest with { ObjectiveStates = quest.ObjectiveStates.SetItem(CampaignStoryIds.FirstJob, "completed") };
+        Assert.Throws<ScenarioException>(() => engine.LoadScenario(save with
+        {
+            GameState = world with
+            {
+                DialogueState = dialogue with
+                { Progress = dialogue.Progress with { Quests = dialogue.Progress.Quests.SetItem(quest.QuestId, forged) } }
+            }
+        }, true));
+        var bogus = new DemoFinaleSnapshot("victory", "invented", 0, 0, [], [], 3, null);
+        Assert.Throws<ScenarioException>(() => engine.LoadScenario(save with
+        {
+            GameState = world with
+            { DemoCampaign = world.DemoCampaign! with { Story = new() { Finale = bogus } } }
+        }, true));
+        Assert.Equal(CampaignStoryIds.FirstJob, engine.CaptureSnapshot().DemoCampaign!.Story!.Objective!.ObjectiveId);
+    }
+
     internal static Flight FinishFirst(SimulationEngine engine)
     {
         var flight = new Flight(engine);

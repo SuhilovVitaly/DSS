@@ -99,6 +99,17 @@ public sealed partial class SimulationEngine
     private void ValidateStoryJobsForLoad(DemoCampaignData state, GameStateData world)
     {
         if (state.StoryJobs is null) throw new ScenarioException("Missing story job bindings.");
+        var quest = world.DialogueState?.Progress.Quests.GetValueOrDefault(CampaignStoryIds.MainQuest);
+        foreach (var id in MainObjectives.Take(2))
+        {
+            var row = state.StoryJobs.GetValueOrDefault(id);
+            if (quest?.ObjectiveStates.GetValueOrDefault(id) == "completed" &&
+                (row?.ContractId is null || state.StationJobs?.Obligations.Any(o => o.ContractId == row.ContractId &&
+                    o.Status == StationJobStatuses.Completed) != true || id == CampaignStoryIds.FirstJob && row.Sale is null))
+                throw new ScenarioException("Completed campaign delivery has no matching settlement.");
+            if (id == CampaignStoryIds.DangerousJob && row is not null && quest?.ObjectiveStates.GetValueOrDefault(CampaignStoryIds.FirstJob) != "completed")
+                throw new ScenarioException("Dangerous shipment precedes the first delivery.");
+        }
         foreach (var (id, row) in state.StoryJobs)
         {
             if (row is null || row.Attempt < 1 || string.IsNullOrWhiteSpace(row.OfferId) || StoryRule(id) is not { } rule ||
@@ -110,8 +121,13 @@ public sealed partial class SimulationEngine
                 (obligation.OriginStationId != rule.OriginStationId || obligation.DestinationStationId != rule.DestinationStationId || obligation.Type != rule.Type) ||
                 offer is not null && (offer.OriginStationId != rule.OriginStationId || offer.DestinationStationId != rule.DestinationStationId || offer.Type != rule.Type) ||
                 (row.Sale is null) != (row.SaleId is null) || row.Sale is { } sale && (string.IsNullOrWhiteSpace(row.SaleId) ||
-                row.ContractId is null || sale.StationObjectId != rule.DestinationStationId || sale.ItemTypeId != rule.TradeItemId || sale.ExecutedQuantity <= 0))
+                id != CampaignStoryIds.FirstJob || row.ContractId is null || sale.TotalCredits <= 0 || sale.StationObjectId != rule.DestinationStationId || sale.ItemTypeId != rule.TradeItemId || sale.ExecutedQuantity <= 0))
                 throw new ScenarioException("Story job does not match its contract or sale.");
+            if (row.SaleId is not null && world.CommandReceipts?.FirstOrDefault(r => r.CommandId == row.SaleId) is { } receipt &&
+                (receipt.Status != CommandResultStatus.Executed || receipt.CommandType != TradeCommandTypes.Sell || receipt.TradeReceipt is not { } trade ||
+                trade.StationObjectId != row.Sale!.StationObjectId || trade.ItemTypeId != row.Sale.ItemTypeId ||
+                trade.ExecutedQuantity != row.Sale.ExecutedQuantity || trade.TotalCredits != row.Sale.TotalCredits))
+                throw new ScenarioException("Saved story sale conflicts with the market receipt.");
         }
     }
 }

@@ -62,7 +62,8 @@ public static class StationJobsPresentation
     }
 
     public static string Terms(JobOffer offer) =>
-        string.Format(Localization.Get(Prefix + "OfferTerms"), offer.Payout, Duration(offer.DeadlineDurationMs), Time(offer.ExpiresAtGameTimeMs)) +
+        string.Format(Localization.Get(Prefix + (offer.ExpiresAtGameTimeMs == long.MaxValue ? "ReservedTerms" : "OfferTerms")),
+            offer.Payout, Duration(offer.DeadlineDurationMs), Time(offer.ExpiresAtGameTimeMs)) +
         " · " + RiskName(offer.RiskBand);
 
     /// <summary>Explains the engine's payout terms; the total itself is shown in <see cref="Terms"/>.</summary>

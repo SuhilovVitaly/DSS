@@ -38,6 +38,13 @@ public sealed class DemoEp0039Us0004Tk0003Tests
         var final = engine.CaptureSaveStateForTests(flight.GameTime, SimulationSpeed.Speed0, flight.GameTime / 300);
         engine.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(final), true, true), true);
         Assert.True(engine.CaptureSnapshot().DemoCampaign!.Story!.OptionalEvents.Single().Consumed);
+        var data = final.GameState.DemoCampaign!;
+        Assert.Throws<ScenarioException>(() => engine.LoadScenario(final with
+        {
+            GameState = final.GameState with
+            { DemoCampaign = data with { RadioEvents = data.RadioEvents.Remove(message.Id) } }
+        }, true));
+        Assert.True(engine.CaptureSnapshot().DemoCampaign!.Story!.OptionalEvents.Single().Consumed);
     }
 
     [Theory]

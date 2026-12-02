@@ -54,6 +54,9 @@ public sealed partial class SimulationEngine
             bool handled = false;
             Action? commit = null;
             if (command.ExpectedRevision != _demoCampaign.Revision) reason = DemoCampaignReasons.StaleRevision;
+            else if (CampaignEnded && !(BattleResultsPending && IsBattleResultsCommandAllowed(command) ||
+                LootOpen && command is (ILootCampaignCommand or OpenBattleResultsCommand or AcknowledgeBattleResultsCommand)))
+                reason = CampaignEndedReason;
             else if (_tacticalBattleSession is not null && command is not SetLootDebugRequest) reason = DemoCampaignReasons.BattleActive;
             else if (BattleResultsPending && !IsBattleResultsCommandAllowed(command)) reason = DemoCampaignReasons.BattleActive;
             else if (LootOpen && command is not (ILootCampaignCommand or OpenBattleResultsCommand or AcknowledgeBattleResultsCommand or SetLootDebugRequest))
@@ -100,7 +103,7 @@ public sealed partial class SimulationEngine
 
     private void TickDemoCampaign(long gameTimeMs)
     {
-        if (LootOpen || BattleResultsPending) return;
+        if (CampaignEnded || LootOpen || BattleResultsPending) return;
         if (_demoCampaign.Opening?.Phase == DemoOpeningPhase.Interrogation)
         {
             if (!_encounterStoragePending && _dialogue.Active is null && _demoCampaign.OpeningPrisonerId is { } prisonerId)

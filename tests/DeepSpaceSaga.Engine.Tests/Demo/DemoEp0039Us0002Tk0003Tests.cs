@@ -56,6 +56,26 @@ public sealed class DemoEp0039Us0002Tk0003Tests
     }
 
     [Fact]
+    public void StoredDepartureSpeedSurvivesAnUnavailableDrive()
+    {
+        using var engine = DemoEp0039Us0001Tk0003Tests.Ready();
+        var flight = DemoEp0039Us0001Tk0003Tests.FinishFirst(engine);
+        var campaign = flight.Capture().DemoCampaign!;
+        var selected = campaign.Story!.DangerousJob!.DirectRouteId!;
+        Assert.True(flight.Campaign((id, rev) => new SelectDemoRouteCommand(id, rev, selected, campaign.ThreatRoutes!.Revision)).Applied);
+        var save = engine.CaptureSaveStateForTests(flight.GameTime, SimulationSpeed.Speed0, flight.GameTime / 300);
+        var world = save.GameState;
+        var ship = world.SpaceObjects.Single(o => o.ObjectId == world.PlayerShipObjectId);
+        var off = ship with { Modules = ship.Modules!.Select(m => m.ModuleId == "MOD-PLAYER-ENGINE-01" ? m with { PowerState = "Off" } : m).ToArray() };
+        engine.LoadScenario(save with { GameState = world with { SpaceObjects = world.SpaceObjects.Select(o => o == ship ? off : o).ToArray() } }, true);
+        var disabled = engine.CaptureSaveState();
+        engine.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(disabled), true, true), true);
+        Assert.Equal(selected, engine.CaptureSaveState().GameState.VoyageState!.ThreatRoute!.Option.RouteId);
+        engine.LoadScenario(save, true);
+        Assert.Null(engine.CaptureSnapshot().DemoCampaign!.ThreatRoutes!.Options.Single(o => o.RouteId == selected).UnavailableReason);
+    }
+
+    [Fact]
     public void CancelledManifestCreatesNewOfferWithoutPayingTwice()
     {
         using var engine = DemoEp0039Us0001Tk0003Tests.Ready();

@@ -72,6 +72,18 @@ public sealed class DemoEp0039Us0003Tk0003Tests
         Assert.True(save.GameState.DemoCampaign!.PirateWorld!.Groups.Single(g => g.GroupId == "captain:rook").Retired);
         engine.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(save), true, true), true);
         var after = engine.CaptureSnapshot().DemoCampaign!;
+        Assert.Equal("campaign_ended", engine.TrySetSpeed(SimulationSpeed.Speed1));
+        Assert.Equal("campaign_ended", engine.ExecuteDemoCampaign(new ChallengeCaptainCommand("again-final", after.Revision)).Reason);
+        foreach (var corrupt in new[] { final with { EarnedTokens = final.EarnedTokens + 1 },
+            final with { LostDroneIds = final.LostDroneIds.Add("invented") }, final with { NarrativeTextKey = "wrong" } })
+        {
+            Assert.Throws<ScenarioException>(() => engine.LoadScenario(save with
+            {
+                GameState = save.GameState with
+                { DemoCampaign = save.GameState.DemoCampaign! with { FinaleResult = corrupt } }
+            }, true));
+            Assert.Equal(final.EarnedTokens, engine.CaptureSnapshot().DemoCampaign!.Story!.Finale!.EarnedTokens);
+        }
         Assert.Equal(final.BattleId, after.Story!.Finale!.BattleId);
         Assert.Equal(final.FinalRewardReceipt, after.Story.Finale.FinalRewardReceipt);
         Assert.Equal(final.LostDroneIds.ToArray(), after.Story.Finale.LostDroneIds.ToArray());

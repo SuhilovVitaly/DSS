@@ -22,7 +22,8 @@ public sealed partial class SimulationEngine
         {
             var option = selected.Option;
             if (option is null || selected.DepartureCruiseKmS is { } cruise &&
-                (!double.IsFinite(cruise) || cruise <= 0 || cruise > (GetMaxSpeedKmS(ship) ?? 0)) || !double.IsFinite(selected.OriginX) || !double.IsFinite(selected.OriginY) ||
+                (!double.IsFinite(cruise) || cruise <= 0 || !ship.Modules.Select(m => _registry.ModuleTypes.GetDefinition(m.ModuleTypeIndex)).Any(m =>
+                    IsEngineCategory(m) && m.MaxSpeedMps / 1000.0 >= cruise)) || !double.IsFinite(selected.OriginX) || !double.IsFinite(selected.OriginY) ||
                 option.RouteId != (option.IsDetour ? "detour:" : "direct:") + option.DestinationStationId ||
                 option.Waypoints.IsDefaultOrEmpty || option.Waypoints.Length != (option.IsDetour ? 3 : 1) ||
                 option.Waypoints.Any(p => p is null || !double.IsFinite(p.X) || !double.IsFinite(p.Y)) ||

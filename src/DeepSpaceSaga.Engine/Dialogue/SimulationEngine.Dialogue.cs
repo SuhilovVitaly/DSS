@@ -184,6 +184,7 @@ public sealed partial class SimulationEngine
 
     private string? ApplyDialogueCommand(DialogueCommand command, long time)
     {
+        if (CampaignEnded) return CampaignEndedReason;
         if (CombatOrLootOpen) return TacticalBattleActiveReason;
         if (command.Action == DialogueAction.Start)
         {
