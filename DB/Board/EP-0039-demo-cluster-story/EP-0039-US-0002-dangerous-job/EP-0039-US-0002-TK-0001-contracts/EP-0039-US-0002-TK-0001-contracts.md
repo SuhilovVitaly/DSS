@@ -5,7 +5,7 @@ ticket: EP-0039-US-0002-TK-0001-contracts
 title: Контракт: Второе задание предлагает рискованный маршрут
 stage: approved
 approval_kind: workflow
-implementation_status: not-started
+implementation_status: implemented
 layer: contracts
 matching_test_project: tests/DeepSpaceSaga.Contracts.Tests
 depends_on: [EP-0039-US-0001-TK-0004-client, EP-0035-US-0004-TK-0002-encounter-ui, EP-0036-US-0004-TK-0002-reward-report, EP-0035-US-0005-TK-0003-client]
@@ -106,3 +106,7 @@ Native запуск — только после проверки display layout,
 ## Self-containment check
 
 Prerequisites, allowlist, новые схемы/команды, concrete steps, критерии и named tests перечислены здесь. Для новых файлов указан создатель; их наличие до исполнения dependency не предполагается. Чтение источников допустимо для проверки drift, но новый продуктовый выбор или расширение files требует явной правки Board.
+
+## Исполнение
+
+Общий AcceptStoryJobCommand и SelectDemoRouteCommand обслуживают маршрут и заказ. DTO сохраняет единственный contractId, payout и deadline.

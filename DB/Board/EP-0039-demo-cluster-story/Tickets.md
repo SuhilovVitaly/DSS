@@ -9,7 +9,7 @@
 | [EP-0039-US-0001-TK-0003-engine](EP-0039-US-0001-first-job/EP-0039-US-0001-TK-0003-engine/EP-0039-US-0001-TK-0003-engine.md) | Реализован | [EP-0039-US-0001-TK-0002-content] |
 | [EP-0039-US-0001-TK-0004-client](EP-0039-US-0001-first-job/EP-0039-US-0001-TK-0004-client/EP-0039-US-0001-TK-0004-client.md) | Реализован | [EP-0039-US-0001-TK-0005-localized-feedback] |
 | [EP-0039-US-0001-TK-0005-localized-feedback](EP-0039-US-0001-first-job/EP-0039-US-0001-TK-0005-localized-feedback/EP-0039-US-0001-TK-0005-localized-feedback.md) | Реализован | [EP-0039-US-0001-TK-0003-engine] |
-| [EP-0039-US-0002-TK-0001-contracts](EP-0039-US-0002-dangerous-job/EP-0039-US-0002-TK-0001-contracts/EP-0039-US-0002-TK-0001-contracts.md) | Запланирован | [EP-0039-US-0001-TK-0004-client, EP-0035-US-0004-TK-0002-encounter-ui, EP-0036-US-0004-TK-0002-reward-report, EP-0035-US-0005-TK-0003-client] |
+| [EP-0039-US-0002-TK-0001-contracts](EP-0039-US-0002-dangerous-job/EP-0039-US-0002-TK-0001-contracts/EP-0039-US-0002-TK-0001-contracts.md) | Реализован | [EP-0039-US-0001-TK-0004-client, EP-0035-US-0004-TK-0002-encounter-ui, EP-0036-US-0004-TK-0002-reward-report, EP-0035-US-0005-TK-0003-client] |
 | [EP-0039-US-0002-TK-0002-content](EP-0039-US-0002-dangerous-job/EP-0039-US-0002-TK-0002-content/EP-0039-US-0002-TK-0002-content.md) | Запланирован | [EP-0039-US-0002-TK-0001-contracts] |
 | [EP-0039-US-0002-TK-0003-engine](EP-0039-US-0002-dangerous-job/EP-0039-US-0002-TK-0003-engine/EP-0039-US-0002-TK-0003-engine.md) | Запланирован | [EP-0039-US-0002-TK-0002-content] |
 | [EP-0039-US-0002-TK-0004-client](EP-0039-US-0002-dangerous-job/EP-0039-US-0002-TK-0004-client/EP-0039-US-0002-TK-0004-client.md) | Запланирован | [EP-0039-US-0002-TK-0005-localized-feedback] |
