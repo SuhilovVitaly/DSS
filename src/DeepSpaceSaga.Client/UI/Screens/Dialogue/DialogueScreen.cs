@@ -148,6 +148,19 @@ internal sealed class DialogueScreen : IScreen
         string key = "Dialogue.Error." + error, text = Localization.Get(key);
         return text == key ? Localization.Get("Dialogue.Error.generic") : text;
     }
+    private SKBitmap? Portrait(string role, string? path, string person)
+    {
+        if (role != "Prisoner")
+            return DialoguePortraitComposer.Compose(path,
+                DialoguePortraitComposer.SexFor(path, role == "Captain" ? PersonSex.Male : PersonSex.Female), person);
+        var captive = _buffer.Latest?.Snapshot.DemoCampaign?.Company?.Prisoners?.Prisoners
+            .FirstOrDefault(pilot => pilot.Id == _state.ParticipantId);
+        if (captive is null) return null;
+        using var portraits = new PrisonerPortraits(AppContext.BaseDirectory);
+        return portraits.Get(new(captive.SourcePilotId, captive.DisplayName, path, true, null,
+            Captured: true, Gender: captive.Gender))?.Copy();
+    }
+
     public void Render(SKCanvas canvas, int width, int height)
     {
         _width = width; _height = height;
@@ -165,8 +178,7 @@ internal sealed class DialogueScreen : IScreen
         if (_speakerKey != speakerKey)
         {
             _speakerPortrait?.Dispose(); _speakerKey = speakerKey;
-            _speakerPortrait = sensorScript ? null : DialoguePortraitComposer.Compose(_state.SpeakerPortraitImage,
-                DialoguePortraitComposer.SexFor(_state.SpeakerPortraitImage, _state.SpeakerRole == "Captain" ? PersonSex.Male : PersonSex.Female), speakerPerson);
+            _speakerPortrait = sensorScript ? null : Portrait(_state.SpeakerRole, _state.SpeakerPortraitImage, speakerPerson);
         }
         var previous = _state.PreviousUtterance;
         (string? Path, string Person)? otherKey = previous is not null
@@ -176,9 +188,7 @@ internal sealed class DialogueScreen : IScreen
         {
             _otherPortrait?.Dispose();
             _otherKey = otherKey;
-            _otherPortrait = otherKey is { } key ? DialoguePortraitComposer.Compose(key.Path,
-                DialoguePortraitComposer.SexFor(key.Path, previous is null || previous.SpeakerRole == "Captain"
-                    ? PersonSex.Male : PersonSex.Female), key.Person) : null;
+            _otherPortrait = otherKey is { } key ? Portrait(previous?.SpeakerRole ?? "Captain", key.Path, key.Person) : null;
         }
         DrawPortrait(canvas, DialogueLayout.Operator(width, height), _speakerPortrait,
             sensorScript ? Localization.Get("Demo.SensorReport.Script") : _state.SpeakerDisplayName);
@@ -217,7 +227,9 @@ internal sealed class DialogueScreen : IScreen
         {
             var content = rect;
             content.Inflate(-4, -4);
-            canvas.DrawBitmap(image, content);
+            float scale = Math.Min(content.Width / image.Width, content.Height / image.Height);
+            var size = new SKSize(image.Width * scale, image.Height * scale);
+            canvas.DrawBitmap(image, SKRect.Create(content.MidX - size.Width / 2, content.MidY - size.Height / 2, size.Width, size.Height));
         }
         if (name is not null)
             TabletopStyle.Label(canvas, new(rect.Left, rect.Bottom + 5, rect.Right, rect.Bottom + 35),
