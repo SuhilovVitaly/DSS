@@ -126,7 +126,15 @@ public sealed class ContractsScreen : IScreen
 
     internal IReadOnlyList<string> FirstJobLines => Campaign?.Story is { Objective.ObjectiveId: CampaignStoryIds.FirstJob, FirstJob: { } job }
         ? FirstStoryJobPresentation.Lines(job, StationName) : [];
-    private string? PinnedOfferId => Campaign?.Story?.Objective?.ObjectiveId == CampaignStoryIds.FirstJob ? Campaign.Story.FirstJob?.OfferId : null;
+    internal IReadOnlyList<string> DangerousJobLines => Campaign is { Story.Objective.ObjectiveId: CampaignStoryIds.DangerousJob,
+        Story.DangerousJob: { } job } campaign ? DangerousStoryJobPresentation.Lines(job, campaign.ThreatRoutes, StationName) : [];
+
+    private static string? PinnedOffer(DemoStorySnapshot? story) => story?.Objective?.ObjectiveId switch
+    {
+        CampaignStoryIds.FirstJob => story.FirstJob?.OfferId,
+        CampaignStoryIds.DangerousJob => story.DangerousJob?.OfferId,
+        _ => null
+    };
     internal string? CurrentStoryObjective => CampaignIntroPresentation.Objective(Campaign?.Story);
     internal (string Goal, string NextStep)? OpeningJournal => Campaign?.Story?.OpeningInvestigation is { } target
         ? (Localization.Get(target.ObjectiveKey), Localization.Get(target.NextStepKey).Replace("{stationName}", target.RecommendedStationName))
@@ -271,7 +279,7 @@ public sealed class ContractsScreen : IScreen
                 return null;
             }
             string commandId = "jobs-accept-" + Guid.NewGuid().ToString("N");
-            command = campaign!.Story is { Objective: { } objective, FirstJob: { } job } && job.OfferId == offerId && objective.ObjectiveId == CampaignStoryIds.FirstJob
+            command = campaign!.Story?.Objective is { } objective && PinnedOffer(campaign.Story) == offerId
                 ? new AcceptStoryJobCommand(commandId, campaign.Revision, offerId, objective.ObjectiveId)
                 : new AcceptJobOfferCommand(commandId, campaign.Revision, offerId);
             _pendingCommandId = command.CommandId;
@@ -597,7 +605,7 @@ public sealed class ContractsScreen : IScreen
             Text(canvas, empty, left, y, JobsColumnWidth, JobsDimPaint);
 
         bool pending = IsAcceptPending;
-        var pinned = PinnedOfferId;
+        var pinned = PinnedOffer(Campaign?.Story);
         foreach (var row in view.Offers.OrderByDescending(row => row.OfferId == pinned))
         {
             var card = new SKRect(left, y, left + JobsColumnWidth, y + JobsRowHeight - 8);
@@ -632,7 +640,7 @@ public sealed class ContractsScreen : IScreen
         {
             jy = Wrapped(canvas, Localization.Get("Demo.CampaignStory.Title"), journalLeft, jy, journalWidth, journalBottom, JobsHeadingPaint);
             jy = Wrapped(canvas, storyGoal, journalLeft, jy, journalWidth, journalBottom, JobsTextPaint);
-            foreach (string line in FirstJobLines)
+            foreach (string line in FirstJobLines.Concat(DangerousJobLines))
                 jy = Wrapped(canvas, line, journalLeft, jy, journalWidth, journalBottom, JobsTextPaint);
         }
         if (OpeningJournal is { } opening)
