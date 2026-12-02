@@ -107,6 +107,14 @@ public sealed partial class SimulationEngine
                 StartDialogue(OpeningInterrogationDialogue, null, prisonerId, "opening-interrogation", _processedSimulationTimeMs);
             return;
         }
+        if (_demoCampaign.Opening?.Phase == DemoOpeningPhase.FuelBriefingPending &&
+            _demoCampaign.Story?.OpeningInvestigation is { } target)
+        {
+            if (_dialogue.Active is null && !_encounterStoragePending &&
+                StartDialogue(OpeningFuelDialogue, null, PlayerShipObjectId!, "opening-fuel", _processedSimulationTimeMs) is null)
+                _dialogue.Active = _dialogue.Active! with { Parameters = _dialogue.Active.Parameters.SetItem("stationName", target.RecommendedStationName) };
+            return;
+        }
         ObservePirateGroups(gameTimeMs);
         PublishCapturedEncounter();
         OpenPendingSensorReport(_processedSimulationTimeMs);

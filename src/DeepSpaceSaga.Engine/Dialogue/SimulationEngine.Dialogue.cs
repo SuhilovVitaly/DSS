@@ -106,6 +106,8 @@ public sealed partial class SimulationEngine
     private string? PrepareChoice(DialogueState active, DialogueChoice choice, long time, out DialogueEffectResult? result)
     {
         result = null;
+        if (active.DialogueDefinitionId == OpeningInterrogationDialogue && choice.ChoiceId == "reveal-outpost" &&
+            BuildOpeningInvestigation() is null) return "opening_refuel_unavailable";
         var error = DialogueChoiceValidator.Validate(choice.Conditions, _dialogue.Progress);
         return error ?? DialogueEffectTransaction.Prepare(_registry, _objects.ToImmutableArray(), PlayerShipObjectId!,
             active, _dialogue.Progress, PlayerCredits, time, choice.Effects,
@@ -205,6 +207,13 @@ public sealed partial class SimulationEngine
         var currentNode = definitionForChoice.Node(active.CurrentNodeId);
         if (currentNode.Choices.IsEmpty && command.ChoiceId == "continue")
         {
+            if (active.DialogueDefinitionId == OpeningFuelDialogue && _demoCampaign.Opening is { Phase: DemoOpeningPhase.FuelBriefingPending } opening &&
+                _demoCampaign.Story?.OpeningInvestigation is { } investigation)
+                _demoCampaign = _demoCampaign with
+                {
+                    Opening = opening with { Phase = DemoOpeningPhase.Guidance },
+                    Story = _demoCampaign.Story with { OpeningInvestigation = investigation with { Stage = DemoOpeningPhase.Guidance } }
+                };
             EndDialogue(time, command.CommandId, "dialogue_completed");
             return null;
         }
@@ -237,7 +246,12 @@ public sealed partial class SimulationEngine
             if (active.DialogueDefinitionId == OpeningInterrogationDialogue && choice.ChoiceId == "reveal-outpost" &&
                 _demoCampaign.Opening is { Phase: DemoOpeningPhase.Interrogation } opening)
             {
-                _demoCampaign = _demoCampaign with { Opening = opening with { Phase = DemoOpeningPhase.FuelBriefingPending } };
+                var investigation = BuildOpeningInvestigation()!;
+                _demoCampaign = _demoCampaign with
+                {
+                    Opening = opening with { Phase = DemoOpeningPhase.FuelBriefingPending },
+                    Story = (_demoCampaign.Story ?? new()) with { OpeningInvestigation = investigation }
+                };
                 _dialogue.ResumeSpeed = SimulationSpeed.Speed0;
             }
             EndDialogue(time, command.CommandId, "dialogue_completed");

@@ -10,6 +10,7 @@ files_touched: 5
 serves: [AC-01, AC-02, AC-03]
 created: 2026-11-20T10:58:51Z
 revision: 1
+implementation_status: implemented
 ---
 
 # Выбор станции и доклад инженера
@@ -35,6 +36,8 @@ A-04 и A-06. [Предположения эпика](../../Documentation.md#т�
 | `src/DeepSpaceSaga.Engine/Dialogue/SimulationEngine.Dialogue.cs` | `src/DeepSpaceSaga.Engine/Dialogue/SimulationEngine.Dialogue.cs:68` | Только необходимая интеграция или проверка данных в рамках шагов. |
 | `src/DeepSpaceSaga.Engine/Scenario/DemoCampaignData.cs` | `src/DeepSpaceSaga.Engine/Scenario/DemoCampaignData.cs:13` | Только необходимая интеграция или проверка данных в рамках шагов. |
 | `tests/DeepSpaceSaga.Engine.Tests/DemoEp0043Us0005Tk0003Tests.cs` | Новый файл в DeepSpaceSaga.Engine.Tests. | Только именованные тесты тикета. |
+
+Расчёт прогноза и выбор станции вынесены в partial SimulationEngine.OpeningInvestigation.cs. Для положения аванпоста выбрано направление от корабля через подходящую станцию. На дозаправку требуется минимум одна дополнительная единица топлива. Используется цена штатной покупки с учётом портового сбора.
 
 ## Public API after the change
 
@@ -76,3 +79,7 @@ dotnet format whitespace tests/DeepSpaceSaga.Engine.Tests/DeepSpaceSaga.Engine.T
 ## Self-containment check
 
 Code context задаёт разрешённые точки интеграции. Входные решения, предшествующие работы и наблюдаемый результат указаны в истории и depends_on. Статус утверждения относится к декомпозиции по workflow.
+
+## Исполнение
+
+При выборе станции учитываются текущая позиция, состояние модулей, недоступность стыковки, остаток топлива, остаток товара, цена и портовый сбор. Цель и станция сохраняются вместе до открытия доклада. Добавлена проверка штатных команд сближения, стыковки и покупки топлива. Engine.Tests собран. Запуск проверок на границе истории.

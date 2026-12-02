@@ -1,0 +1,60 @@
+using DeepSpaceSaga.Contracts;
+
+namespace DeepSpaceSaga.Engine;
+
+public sealed partial class SimulationEngine
+{
+    private const string OpeningFuelDialogue = "dialogue.demo-opening-refuel";
+
+    internal static IOrderedEnumerable<(string Id, double Distance)> OrderOpeningStations(IEnumerable<(string Id, double Distance)> stations) =>
+        stations.OrderBy(station => station.Distance).ThenBy(station => station.Id, StringComparer.Ordinal);
+
+    private OpeningInvestigationSnapshot? BuildOpeningInvestigation()
+    {
+        int shipIndex = _objects.FindIndex(o => o.InitialMotion.ObjectId == PlayerShipObjectId && !o.IsDestroyed);
+        if (shipIndex < 0 || !_registry.ItemTypes.Contains("item.fuel")) return null;
+        var ship = _objects[shipIndex];
+        var tanks = ship.Modules.Select((module, index) => (Module: module, Index: index, Type: _registry.ModuleTypes.GetDefinition(module.ModuleTypeIndex)))
+            .Where(t => t.Type.FuelCapacityKg > 0 && t.Type.FuelEfficiencyKmPerKg > 0 && CanExecuteModuleCommand(t.Module)).ToArray();
+        if (tanks.Length == 0 || tanks.Any(t => t.Type.FuelEfficiencyKmPerKg != tanks[0].Type.FuelEfficiencyKmPerKg)) return null;
+        long efficiency = tanks[0].Type.FuelEfficiencyKmPerKg!.Value;
+        long fuel = tanks.Sum(t => t.Module.FuelAmountKg);
+        var start = PredictMotion(ship, Math.Max(0, _processedSimulationTimeMs - ship.StartGameTimeMs));
+        var candidates = _objects.Select((station, index) => (Station: station, Index: index))
+            .Where(s => s.Station.ObjectType == SpaceObjectType.Station && !s.Station.IsDestroyed && s.Station.IsKnown &&
+                !IsAiBase(s.Station.InitialMotion.ObjectId) &&
+                !(_dialogue.Progress.StationAccessStates.GetValueOrDefault(s.Station.InitialMotion.ObjectId)?.AccessDenied ?? false))
+            .ToDictionary(s => s.Station.InitialMotion.ObjectId, s =>
+            {
+                var pos = PredictMotion(s.Station, Math.Max(0, _processedSimulationTimeMs - s.Station.StartGameTimeMs));
+                double dx = pos.X - start.X, dy = pos.Y - start.Y;
+                return (s.Station, s.Index, pos.X, pos.Y, Dx: dx, Dy: dy, Distance: Math.Sqrt(dx * dx + dy * dy));
+            }, StringComparer.Ordinal);
+        int fuelIndex = _registry.ItemTypes.GetIndex("item.fuel");
+        foreach (var (id, distance) in OrderOpeningStations(candidates.Select(kv => (kv.Key, kv.Value.Distance))))
+        {
+            var station = candidates[id];
+            long used = distance == 0 ? 0 : CalculateVoyageFuel(CaptureFuelDistance(distance / WorldUnitsPerKm), 1000, efficiency);
+            if (used > fuel) continue;
+            int stock = FindInventoryIndex(station.Station.Inventory, fuelIndex);
+            if (stock < 0) continue;
+            // Preserve sufficient room and credit for the refuel even if approach consumes less than the estimate.
+            long purchase = checked(used + 1);
+            bool affordable = tanks.Any(t =>
+            {
+                var target = new TradeTarget(shipIndex, ship, t.Index, t.Module, t.Type, station.Index, station.Station,
+                    stock, fuelIndex, _registry.ItemTypes.GetDefinition(fuelIndex), purchase);
+                var quote = ComputeQuoteTerms(target, TradeCommandTypes.Refuel);
+                return quote.DisabledReason is null && quote.Price is { TotalCredits: > 0 } price &&
+                    price.TotalCredits <= PlayerCredits - station.Station.PortFeeCreditsPerDay;
+            });
+            if (!affordable) continue;
+            double leg = (fuel + 0.5) * efficiency * WorldUnitsPerKm;
+            double x = station.X + (distance == 0 ? 1 : station.Dx / distance) * leg;
+            double y = station.Y + (distance == 0 ? 0 : station.Dy / distance) * leg;
+            return new(x, y, DemoOpeningPhase.FuelBriefingPending, id, station.Station.Name ?? id,
+                "Demo.Opening.FindPilots", "Demo.Opening.RefuelAt");
+        }
+        return null;
+    }
+}
