@@ -101,6 +101,7 @@ public sealed partial class SimulationEngine
 
         // Validate-before-mutate is complete: apply the atomic transfer.
         long remaining = request.Quantity;
+        long? issuedCost = 0;
         var modules = ship.Modules;
         for (int mi = 0; mi < modules.Length && remaining > 0; mi++)
         {
@@ -108,7 +109,8 @@ public sealed partial class SimulationEngine
             int stackIndex = FindCargoStackIndex(module.Cargo, torpedoIndex);
             if (stackIndex < 0) continue;
             long take = Math.Min(remaining, module.Cargo[stackIndex].Quantity);
-            var (updatedStack, _) = RemoveCargoCost(module.Cargo[stackIndex], take);
+            var (updatedStack, cost) = RemoveCargoCost(module.Cargo[stackIndex], take);
+            issuedCost = checked(issuedCost + cost);
             var cargo = updatedStack is null ? module.Cargo.RemoveAt(stackIndex) : module.Cargo.SetItem(stackIndex, updatedStack);
             var moduleType = _registry.ModuleTypes.GetDefinition(module.ModuleTypeIndex);
             modules = modules.SetItem(mi, module with
@@ -119,7 +121,9 @@ public sealed partial class SimulationEngine
             remaining -= take;
         }
 
-        int newRevision = revision + 1;
+        var finance = PrepareVoyageAmmoUse(torpedoIndex, request.Quantity, request.CommandId, issuedCost);
+        int newRevision = checked(revision + 1);
+        _voyageLedgers = finance;
         _ownedWing[shipId] = wing.SetItem(droneIndex, drone with { AmmoCurrent = drone.AmmoCurrent + request.Quantity });
         _carrierHull[shipId] = new CarrierHullRuntime(GetCarrierHullCurrent(shipId, GetCarrierHullMax(shipId)), newRevision);
         for (int i = 0; i < _objects.Count; i++)

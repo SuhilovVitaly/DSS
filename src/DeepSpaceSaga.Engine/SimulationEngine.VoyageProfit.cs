@@ -39,6 +39,24 @@ public sealed partial class SimulationEngine
             throw InvalidVoyageContinuation("invalid profit receipt boundaries");
     }
 
+    private ImmutableArray<VoyageLedgerEntry> PrepareVoyageAmmoUse(int itemIndex, long quantity, string commandId, long? issueCost)
+    {
+        var entries = PrepareVoyageCargoRemoval(_voyageLedgers, itemIndex, quantity);
+        if (entries.IsEmpty || entries[^1].ProfitWindow is null || entries[^1].Finance.State is not
+            (VoyageFinanceStates.InTransit or VoyageFinanceStates.AwaitingRealization)) return entries;
+        var entry = entries[^1];
+        string id = "ammo:" + commandId;
+        if (entry.PostingIds.Contains(id)) return entries;
+        var f = entry.Finance with
+        {
+            EventCostsCredits = checked(entry.Finance.EventCostsCredits + (issueCost ?? 0)),
+            HasUnknownCostOfGoodsSold = entry.Finance.HasUnknownCostOfGoodsSold || issueCost is null,
+            CostOfGoodsSoldCredits = issueCost is null ? null : entry.Finance.CostOfGoodsSoldCredits
+        };
+        f = f with { NetProfitCredits = VoyageNet(f) };
+        return entries.SetItem(entries.Length - 1, AppendVoyagePosting(entry, f, entry.PostingIds.Add(id)));
+    }
+
     private VoyageFinanceSnapshot ProjectVoyageProfit(VoyageLedgerEntry entry)
     {
         var finance = entry.Finance;
@@ -68,7 +86,7 @@ public sealed partial class SimulationEngine
             if (posting.GrossSalesCredits > 0) details.Add(new(posting.PostingId, "sale", posting.GrossSalesCredits));
             if (posting.RouteFuelCostCredits > 0) details.Add(new(posting.PostingId, "fuel", posting.RouteFuelCostCredits));
             if (posting.PortFeesAssessedCredits > 0) details.Add(new(posting.PostingId, "port", posting.PortFeesAssessedCredits));
-            if (posting.EventCostsCredits > 0) details.Add(new(posting.PostingId, "event", posting.EventCostsCredits));
+            if (posting.EventCostsCredits > 0) details.Add(new(posting.PostingId, posting.PostingId.StartsWith("ammo:", StringComparison.Ordinal) ? "ammo" : "event", posting.EventCostsCredits));
             if (posting.PassengerPayoutCredits > 0) details.Add(new(posting.PostingId, "contract", posting.PassengerPayoutCredits));
             if (posting.PassengerPenaltyCredits > 0) details.Add(new(posting.PostingId, "penalty", posting.PassengerPenaltyCredits));
         }

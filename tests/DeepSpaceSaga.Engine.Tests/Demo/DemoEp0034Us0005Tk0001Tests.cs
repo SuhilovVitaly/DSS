@@ -74,7 +74,7 @@ public sealed class DemoEp0034Us0005Tk0001Tests
     }
 
     /// <summary>Command-driven voyage in calendar time (physical = calendar / 300); can continue in a loaded engine.</summary>
-    private sealed class Flight
+    internal sealed class Flight
     {
         private readonly SimulationEngine _engine;
         private long _motion;
