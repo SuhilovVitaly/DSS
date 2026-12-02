@@ -37,8 +37,8 @@ internal sealed class MapFrameEvidence
         if (_intervals.Count < 600) return;
         var frame = Statistics(_intervals);
         var cpu = Statistics(_submit);
-        bool displayLimited = context.VSync && context.MonitorRefreshHz is > 0 and < 80;
-        string verdict = displayLimited ? "display-limited" : frame.P99Ms <= 12.5 ? "passed" : "failed";
+        string verdict = Verdict(frame.P99Ms, context.VSync, context.MonitorRefreshHz);
+        bool displayLimited = verdict == "display-limited";
         var report = new
         {
             schemaVersion = 1,
@@ -73,6 +73,9 @@ internal sealed class MapFrameEvidence
         File.WriteAllText(_path, JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }));
         Completed = true;
     }
+
+    internal static string Verdict(double p99, bool vsync, double? refreshHz) =>
+        vsync && refreshHz is > 0 and < 80 ? "display-limited" : p99 <= 12.5 ? "passed" : "failed";
 
     internal static FrameStatistics Statistics(IEnumerable<double> source)
     {

@@ -22,8 +22,16 @@ internal static class DemoNativeAcceptance
                 root.GetProperty("startedFrom").GetString() != scene || root.GetProperty("measuredFrames").GetInt32() != 600 ||
                 !root.GetProperty("backend").GetString()!.Contains("native window") || root.GetProperty("context").GetProperty("Gpu").ValueKind != JsonValueKind.String)
                 throw new InvalidDataException("Invalid native evidence for " + scene);
-            rows.Add(new { scene, status = root.GetProperty("targetVerdict").GetString(), hardware = root.GetProperty("context").Clone(),
-                frame = root.GetProperty("frameIntervals").Clone(), machine = root.GetProperty("machine").Clone(), evidence = path });
+            var context = root.GetProperty("context");
+            var intervals = root.GetProperty("intervalsMs").EnumerateArray().Select(v => v.GetDouble()).ToArray();
+            if (intervals.Length != 600 || intervals.Any(v => !double.IsFinite(v) || v <= 0) || string.IsNullOrWhiteSpace(context.GetProperty("Gpu").GetString()))
+                throw new InvalidDataException("Missing GPU or valid 600 frame intervals for " + scene);
+            var frame = DeepSpaceSaga.Client.UI.MapFrameEvidence.Statistics(intervals);
+            var hz = context.GetProperty("MonitorRefreshHz");
+            string verdict = DeepSpaceSaga.Client.UI.MapFrameEvidence.Verdict(frame.P99Ms, context.GetProperty("VSync").GetBoolean(), hz.ValueKind == JsonValueKind.Number ? hz.GetDouble() : null);
+            if (verdict != root.GetProperty("targetVerdict").GetString()) throw new InvalidDataException("Native verdict disagrees with frame timings for " + scene);
+            rows.Add(new { scene, status = verdict, hardware = context.Clone(),
+                frame, machine = root.GetProperty("machine").Clone(), evidence = path });
         }
         Directory.CreateDirectory(output);
         await File.WriteAllTextAsync(Path.Combine(output, "native-performance.json"), JsonSerializer.Serialize(new { commit, targetFps = 80, rows },

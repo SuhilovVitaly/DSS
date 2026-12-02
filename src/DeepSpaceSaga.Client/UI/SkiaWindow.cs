@@ -312,7 +312,8 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         _input?.Dispose();
         _input = null;
 
-        _ = _session?.DisposeAsync();
+        if (_session is { } closingSession)
+            _lastSessionDisposal = Task.WhenAll(_lastSessionDisposal, closingSession.DisposeAsync().AsTask());
         _session = null;
     }
 

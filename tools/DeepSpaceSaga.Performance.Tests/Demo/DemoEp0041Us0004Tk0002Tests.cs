@@ -10,6 +10,21 @@ public sealed class DemoEp0041Us0004Tk0002Tests
     }
 
     [Fact]
+    public async Task PerformanceVerdictRejectsInventedPass()
+    {
+        string dir = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString())).FullName;
+        try
+        {
+            string commit = new string('a', 40);
+            var evidence = new { commit, startedFrom = "map", measuredFrames = 600, backend = "native window",
+                context = new { Gpu = "test", VSync = false, MonitorRefreshHz = 144 }, intervalsMs = Enumerable.Repeat(30d, 600), targetVerdict = "passed" };
+            await File.WriteAllTextAsync(Path.Combine(dir, "map.json"), System.Text.Json.JsonSerializer.Serialize(evidence));
+            await Assert.ThrowsAsync<InvalidDataException>(() => DemoNativeAcceptance.Summarize(dir, commit, dir));
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
+    [Fact]
     public async Task MissingMeasurementsRemainUnrun()
     {
         var dir = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString())).FullName;
