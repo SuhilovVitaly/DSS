@@ -60,6 +60,14 @@ public sealed class DemoEp0038Us0003Tk0002Tests
         Assert.Equal(45, migrated.Member.Accuracy);
         Assert.Equal(47, migrated.Member.Maneuver);
         Assert.Null(migrated.Specialization);
+        var unknown = oldLoss with { Pilot = oldLoss.Pilot with { Accuracy = 0, Maneuver = 0, Initiative = 0 } };
+        var unknownJournal = oldJournal with { PilotMemorial = [unknown] };
+        engine.LoadScenario(baseline with { GameState = baseline.GameState with { DemoCampaign = unknownJournal } }, true);
+        engine.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(engine.CaptureSaveState()), true, true), true);
+        var unresolved = Assert.Single(engine.CaptureSnapshot().DemoCampaign!.Progression!.History!.MemorialEntries);
+        Assert.Equal(1, unresolved.Rank);
+        Assert.Equal(0, unresolved.Member.Accuracy);
+        Assert.Equal(0, unresolved.Member.Maneuver);
         var recruit = entries.LiveEntries.Single(p => p.Member.Id == offer.CrewId);
         Assert.NotEqual(pilot, recruit.Member.Id);
         Assert.Equal(otherDrone.Id, recruit.AssignedDroneId);

@@ -81,6 +81,11 @@ public sealed partial class SimulationEngine
             { reason = CompanyServiceReasons.InvalidTarget; return; }
             wing = wing.Select(d => !d.Destroyed && d.DroneId == assign.DroneId ? d with { CrewId = assign.CrewId }
                 : !d.Destroyed && d.CrewId == assign.CrewId ? d with { CrewId = "" } : d).ToImmutableArray();
+            if (candidate.PilotRanks?.GetValueOrDefault(assign.CrewId)?.AwaitingLegacyBase == true)
+            {
+                var journal = candidate;
+                (candidate, changed) = GrantFirstRanks(journal, changed, id => LegacyPilotSkills(journal, id, wing));
+            }
         }
         try { OwnedWingValidator.Validate(changed, _registry, wing); }
         catch (ScenarioException) { reason = CompanyServiceReasons.Unavailable; return; }

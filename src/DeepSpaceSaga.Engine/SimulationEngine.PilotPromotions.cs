@@ -26,12 +26,19 @@ public sealed partial class SimulationEngine
         for (int i = 0; i < crew.Length; i++)
         {
             var member = crew[i];
-            if (ranks.ContainsKey(member.Id) || awards[member.Id].Sum(a => (long)a.Delta) < rules.Thresholds[0]) continue;
-            if (member.AccuracySkill == 0 && member.ManeuverabilitySkill == 0 && legacySkills(member.Id) is { } legacy)
+            if (ranks.GetValueOrDefault(member.Id) is { AwaitingLegacyBase: false } || awards[member.Id].Sum(a => (long)a.Delta) < rules.Thresholds[0]) continue;
+            if (member.AccuracySkill == 0 && member.ManeuverabilitySkill == 0)
+            {
+                if (legacySkills(member.Id) is not { } legacy)
+                {
+                    ranks = ranks.SetItem(member.Id, new(1, Skills(member), Skills(member), AwaitingLegacyBase: true));
+                    continue;
+                }
                 member = member with { AccuracySkill = legacy.Accuracy, ManeuverabilitySkill = legacy.Maneuver, Initiative = legacy.Initiative };
+            }
             var before = Skills(member);
             var after = SkillBonus(before, "accuracy", rules.FirstRankAccuracyBonus);
-            ranks = ranks.Add(member.Id, new(1, before, after));
+            ranks = ranks.SetItem(member.Id, new(1, before, after));
             crew = crew.SetItem(i, WithSkills(member, after));
         }
         return (state with { PilotRankVersion = 1, PilotRanks = ranks }, ship with { Crew = crew });
@@ -47,6 +54,7 @@ public sealed partial class SimulationEngine
             var rank = _demoCampaign.PilotRanks?.GetValueOrDefault(pilot.CrewId);
             var current = Skills(member);
             string? reason = rank?.Specialization is not null ? PilotPromotionReasons.AlreadyChosen :
+                rank?.AwaitingLegacyBase == true ? PilotPromotionReasons.NeedsAssignment :
                 pilot.TotalXp < rules.Thresholds[1] ? PilotPromotionReasons.NotEarned : null;
             var choices = reason is null ? rules.Specializations.Select(s =>
                 new PilotSpecializationOption(s.Id, SkillBonus(current, s.Skill, s.Bonus))).ToImmutableArray() : [];
@@ -67,6 +75,7 @@ public sealed partial class SimulationEngine
         if (member is null) { reason = PilotPromotionReasons.UnknownPilot; return; }
         var rank = candidate.PilotRanks?.GetValueOrDefault(member.Id);
         if (rank?.Specialization is not null) { reason = PilotPromotionReasons.AlreadyChosen; return; }
+        if (rank?.AwaitingLegacyBase == true) { reason = PilotPromotionReasons.NeedsAssignment; return; }
         if (rank is null || candidate.PilotAwards.Where(a => a.CrewId == member.Id).Sum(a => (long)a.Delta) < rules.Thresholds[1])
         { reason = PilotPromotionReasons.NotEarned; return; }
         var choice = rules.Specializations.FirstOrDefault(c => c.Id == command.SpecializationId);
@@ -122,8 +131,15 @@ public sealed partial class SimulationEngine
                 var loss = memorial[i];
                 if (state.PilotAwards.Where(a => a.CrewId == loss.Pilot.Id).Sum(a => (long)a.Delta) < rules.Thresholds[0]) continue;
                 var person = loss.Pilot;
-                if (person.Accuracy == 0 && person.Maneuver == 0 && LegacyPilotSkills(state, person.Id, savedWing) is { } legacy)
+                if (person.Accuracy == 0 && person.Maneuver == 0)
+                {
+                    if (LegacyPilotSkills(state, person.Id, savedWing) is not { } legacy)
+                    {
+                        ranks = ranks.Add(person.Id, new(1, new(0, 0), new(0, 0), AwaitingLegacyBase: true));
+                        continue;
+                    }
                     person = person with { Accuracy = legacy.Accuracy, Maneuver = legacy.Maneuver, Initiative = legacy.Initiative };
+                }
                 var before = new PilotSkillSnapshot(person.Accuracy, person.Maneuver);
                 var after = SkillBonus(before, "accuracy", rules.FirstRankAccuracyBonus);
                 ranks = ranks.Add(person.Id, new(1, before, after));
@@ -140,6 +156,12 @@ public sealed partial class SimulationEngine
             if (rank?.Before is not { Accuracy: >= 0 and <= 100, Maneuver: >= 0 and <= 100 } || rank.After != current ||
                 rank.Rank is < 1 or > 2 || awards[id].Sum(a => (long)a.Delta) < rules.Thresholds[rank.Rank - 1])
                 throw new ScenarioException("Pilot rank disagrees with crew or awards.");
+            if (rank.AwaitingLegacyBase)
+            {
+                if (rank.Rank != 1 || rank.Specialization is not null || rank.Before != new PilotSkillSnapshot(0, 0) || rank.After != rank.Before)
+                    throw new ScenarioException("Invalid deferred legacy pilot skills.");
+                continue;
+            }
             var choice = rules.Specializations.FirstOrDefault(c => c.Id == rank.Specialization);
             if (rank.Rank == 1 && (rank.Specialization is not null || rank.After != SkillBonus(rank.Before, "accuracy", rules.FirstRankAccuracyBonus)) ||
                 rank.Rank == 2 && (choice is null || rank.After != SkillBonus(rank.Before, choice.Skill, choice.Bonus)))

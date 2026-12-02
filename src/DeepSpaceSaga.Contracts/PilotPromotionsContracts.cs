@@ -19,6 +19,7 @@ public sealed partial record DemoProgressionSnapshot
 
 public static class PilotPromotionReasons
 {
+    public const string NeedsAssignment = "promotion_needs_assignment";
     public const string UnknownPilot = "promotion_unknown_pilot";
     public const string NotEarned = "promotion_not_earned";
     public const string AlreadyChosen = "promotion_already_chosen";

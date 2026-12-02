@@ -731,6 +731,7 @@
   "Demo.PilotXp.Empty": "В экипаже нет пилотов",
   "Demo.PilotXp.Previous": "Предыдущий",
   "Demo.PilotXp.Following": "Следующий",
+  "Demo.PilotRank.NeedsAssignment": "Назначьте пилота на дрон, чтобы восстановить прежние боевые навыки.",
   "Demo.PilotRank.Rank": "Звание {0}",
   "Demo.PilotRank.Skills": "Меткость {0} → {1}   Манёвр {2} → {3}",
   "Demo.PilotRank.NextBattle": "Навыки действуют со следующего вылета.",

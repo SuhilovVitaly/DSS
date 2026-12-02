@@ -732,6 +732,7 @@
   "Demo.PilotXp.Empty": "No pilots aboard",
   "Demo.PilotXp.Previous": "Previous",
   "Demo.PilotXp.Following": "Next",
+  "Demo.PilotRank.NeedsAssignment": "Assign this pilot to a drone to restore their flight skills.",
   "Demo.PilotRank.Rank": "Rank {0}",
   "Demo.PilotRank.Skills": "Accuracy {0} → {1}   Maneuver {2} → {3}",
   "Demo.PilotRank.NextBattle": "Skills apply on the next sortie.",

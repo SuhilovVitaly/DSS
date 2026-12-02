@@ -12,7 +12,7 @@ internal static class PilotPromotionsPresentation
             rank.BeforeSkills.Maneuver, rank.AfterSkills.Maneuver);
         yield return Text("NextBattle");
         yield return rank.Selected is { } selected ? string.Format(Text("Selected"), Text(selected)) :
-            Text(rank.Choices.IsEmpty ? "Locked" : "Choice");
+            Text(rank.UnavailableReason == PilotPromotionReasons.NeedsAssignment ? "NeedsAssignment" : rank.Choices.IsEmpty ? "Locked" : "Choice");
     }
 
     internal static string Preview(PilotSpecializationOption option) =>
@@ -27,6 +27,7 @@ internal static class PilotPromotionsPresentation
         return Text(receipt.Reason switch
         {
             PilotPromotionReasons.NotEarned => "Locked",
+            PilotPromotionReasons.NeedsAssignment => "NeedsAssignment",
             PilotPromotionReasons.UnknownPilot => "Unknown",
             PilotPromotionReasons.AlreadyChosen => "Already",
             PilotPromotionReasons.InvalidChoice => "Invalid",

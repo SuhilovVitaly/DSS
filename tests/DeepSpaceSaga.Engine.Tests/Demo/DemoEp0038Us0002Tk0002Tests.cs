@@ -70,6 +70,40 @@ public sealed class DemoEp0038Us0002Tk0002Tests
     }
 
     [Fact]
+    public void UnassignedLegacyPilotWaitsForAuthenticFlightSkillsBeforeApplyingRank()
+    {
+        using var engine = Eligible(out var id);
+        var save = engine.CaptureSaveState();
+        var ship = save.GameState.SpaceObjects.Single(o => o.ObjectId == save.GameState.PlayerShipObjectId);
+        var drone = ship.CarrierState!.OwnedDrones!.First(d => d.CrewId == id);
+        var legacy = ship with
+        {
+            Crew = ship.Crew!.Select(c => c.CrewId == id ? c with { AccuracySkill = 0, ManeuverabilitySkill = 0, Initiative = 0 } : c).ToArray(),
+            CarrierState = ship.CarrierState with { OwnedDrones = ship.CarrierState.OwnedDrones!.Select(d => d.CrewId == id ? d with { CrewId = "" } : d).ToArray() }
+        };
+        engine.LoadScenario(save with { GameState = save.GameState with
+        {
+            SpaceObjects = save.GameState.SpaceObjects.Select(o => o.ObjectId == ship.ObjectId ? legacy : o).ToArray(),
+            DemoCampaign = save.GameState.DemoCampaign! with { PilotRankVersion = null, PilotRanks = null }
+        } }, true);
+        engine.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(engine.CaptureSaveState()), true, true), true);
+        var state = engine.CaptureSnapshot().DemoCampaign!;
+        var pending = state.Progression!.Promotions.Single(p => p.CrewId == id);
+        Assert.Equal(1, pending.Rank);
+        Assert.Equal(PilotPromotionReasons.NeedsAssignment, pending.UnavailableReason);
+        Assert.True(engine.ExecuteDemoCampaign(new AssignPilotCommand("assign-again", state.Revision, id, drone.DroneId)).Applied);
+        var rank = engine.CaptureSnapshot().DemoCampaign!.Progression!.Promotions.Single(p => p.CrewId == id);
+        Assert.True(rank.BeforeSkills.Accuracy > 0 && rank.BeforeSkills.Maneuver > 0);
+        Assert.Equal(rank.BeforeSkills.Accuracy + 5, rank.AfterSkills.Accuracy);
+        Assert.Equal(2, rank.Choices.Length);
+        DemoEp0032Us0001Tk0002Tests.Start(engine, "after-reassignment");
+        var unit = engine.TacticalBattleSessionForTests!.Battle.Drones.Single(d => d.PilotId == id);
+        Assert.Equal(rank.AfterSkills.Accuracy, unit.Accuracy);
+        Assert.Equal(rank.AfterSkills.Maneuver, unit.Maneuver);
+        Assert.True(unit.Initiative > 0);
+    }
+
+    [Fact]
     public void ThreeFinishedSortiesPromoteTheSameLegacyPilotAcrossSaveLoad()
     {
         using var engine = DemoEp0037Us0004Tk0001Tests.Docked();
