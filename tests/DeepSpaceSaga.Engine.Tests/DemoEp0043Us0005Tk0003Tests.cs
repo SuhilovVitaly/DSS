@@ -91,6 +91,27 @@ public class DemoEp0043Us0005Tk0003Tests
     }
 
     [Fact]
+    public void InvalidOpeningSavesAreRejectedBeforeReplacingWorld()
+    {
+        using var engine = Reveal();
+        var save = engine.CaptureSaveState();
+        var campaign = save.GameState.DemoCampaign!;
+        var story = campaign.Story!;
+        var target = story.OpeningInvestigation!;
+        void Reject(DemoCampaignData changed)
+        {
+            Assert.Throws<ScenarioException>(() => engine.LoadScenario(save with { GameState = save.GameState with { DemoCampaign = changed } }, true));
+            Assert.Equal(target, engine.CaptureSnapshot().DemoCampaign!.Story!.OpeningInvestigation);
+        }
+        Reject(campaign with { Opening = null });
+        Reject(campaign with { Story = null });
+        Reject(campaign with { OpeningPrisonerId = null });
+        Reject(campaign with { Story = story with { OpeningInvestigation = target with { Stage = DemoOpeningPhase.Guidance } } });
+        Reject(campaign with { Story = story with { OpeningInvestigation = target with { OutpostX = double.NaN } } });
+        Reject(campaign with { Story = story with { OpeningInvestigation = target with { RecommendedStationId = save.GameState.PlayerShipObjectId } } });
+    }
+
+    [Fact]
     public void ContinueRestoresTargetAndEngineerState()
     {
         using var engine = Reveal();

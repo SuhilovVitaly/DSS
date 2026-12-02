@@ -1,4 +1,5 @@
 using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Engine.Scenario;
 
 namespace DeepSpaceSaga.Engine;
 
@@ -8,6 +9,49 @@ public sealed partial class SimulationEngine
 
     internal static IOrderedEnumerable<(string Id, double Distance)> OrderOpeningStations(IEnumerable<(string Id, double Distance)> stations) =>
         stations.OrderBy(station => station.Distance).ThenBy(station => station.Id, StringComparer.Ordinal);
+
+    private static void ValidateSavedOpening(DemoCampaignData campaign, GameStateData world)
+    {
+        var scene = world.DialogueState?.ActiveDialogue;
+        var opening = campaign.Opening;
+        var target = campaign.Story?.OpeningInvestigation;
+        bool specialScene = scene?.DialogueDefinitionId is OpeningAmbushDialogue or OpeningInterrogationDialogue or OpeningFuelDialogue;
+        if (opening is null)
+        {
+            if (specialScene || target is not null || campaign.OpeningPrisonerId is not null || campaign.OpeningPrisonerSource is not null)
+                throw new ScenarioException("Opening scene, prisoner or target has no owning opening phase.");
+            return;
+        }
+
+        bool prebattle = opening.Phase is DemoOpeningPhase.Intro or DemoOpeningPhase.ReadyForAmbush;
+        bool needsPrisoner = opening.Phase is DemoOpeningPhase.Interrogation or DemoOpeningPhase.FuelBriefingPending or DemoOpeningPhase.Guidance;
+        bool revealed = opening.Phase is DemoOpeningPhase.FuelBriefingPending or DemoOpeningPhase.Guidance;
+        if (!Enum.IsDefined(opening.Phase) || opening.Phase == DemoOpeningPhase.Ambush ||
+            (prebattle ? opening.BattleId is not null : string.IsNullOrWhiteSpace(opening.BattleId)) ||
+            needsPrisoner != (campaign.OpeningPrisonerId is not null) || needsPrisoner && campaign.OpeningPrisonerSource is null ||
+            revealed != (target is not null))
+            throw new ScenarioException("Inconsistent saved opening phase or prisoner.");
+        if (opening.Phase == DemoOpeningPhase.Loot && (campaign.LootSession?.BattleId != opening.BattleId ||
+            campaign.LootSession?.Phase != LootPhases.Open || campaign.BattleResults?.BattleId != opening.BattleId))
+            throw new ScenarioException("Opening loot must reference open results of its own victory.");
+        if (target is not null && (target.Stage != opening.Phase || !double.IsFinite(target.OutpostX) || !double.IsFinite(target.OutpostY) ||
+            target.ObjectiveKey != "Demo.Opening.FindPilots" || target.NextStepKey != "Demo.Opening.RefuelAt" ||
+            string.IsNullOrWhiteSpace(target.RecommendedStationName) ||
+            !world.SpaceObjects.Any(o => o.ObjectId == target.RecommendedStationId && o.ObjectType == SpaceObjectType.Station)))
+            throw new ScenarioException("Invalid opening investigation destination.");
+
+        bool validScene = opening.Phase switch
+        {
+            DemoOpeningPhase.Intro => scene?.DialogueDefinitionId == OpeningAmbushDialogue && scene.ParticipantId == world.PlayerShipObjectId,
+            DemoOpeningPhase.ReadyForAmbush => scene is null && world.CurrentSpeed == "Speed0",
+            DemoOpeningPhase.Loot => scene is null,
+            DemoOpeningPhase.Interrogation => scene is null || scene.DialogueDefinitionId == OpeningInterrogationDialogue && scene.ParticipantId == campaign.OpeningPrisonerId,
+            DemoOpeningPhase.FuelBriefingPending => scene is null || scene.DialogueDefinitionId == OpeningFuelDialogue &&
+                scene.ParticipantId == world.PlayerShipObjectId && scene.Parameters.GetValueOrDefault("stationName") == target!.RecommendedStationName,
+            _ => !specialScene
+        };
+        if (!validScene) throw new ScenarioException("Saved opening scene does not match its phase or participant.");
+    }
 
     private OpeningInvestigationSnapshot? BuildOpeningInvestigation()
     {

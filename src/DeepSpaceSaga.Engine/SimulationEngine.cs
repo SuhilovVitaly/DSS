@@ -526,11 +526,7 @@ public sealed partial class SimulationEngine : IDisposable
             throw new ScenarioException("The demo requires its opening dialogue.");
         if (startOpening)
             restoredDemoCampaign = restoredDemoCampaign with { Opening = new(DemoOpeningPhase.Intro) };
-        if (!startOpening && restoredDemoCampaign.Opening is { } opening &&
-            (!Enum.IsDefined(opening.Phase) || opening.Phase == DemoOpeningPhase.Ambush ||
-             (opening.Phase == DemoOpeningPhase.Intro) != (gs.DialogueState?.ActiveDialogue?.DialogueDefinitionId == OpeningAmbushDialogue) ||
-             (opening.Phase is DemoOpeningPhase.Intro or DemoOpeningPhase.ReadyForAmbush) != (opening.BattleId is null)))
-            throw new ScenarioException("Inconsistent saved opening phase.");
+        if (!startOpening) ValidateSavedOpening(restoredDemoCampaign, gs);
         ValidateBattleLootForLoad(restoredDemoCampaign);
         var restoredBattleResults = ValidateFrozenBattleResults(restoredDemoCampaign, gs, speed);
         if (restoredDemoCampaign.LootSession?.Phase == LootPhases.Open && gs.DialogueState?.ActiveDialogue is not null)
