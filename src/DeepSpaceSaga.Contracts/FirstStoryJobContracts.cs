@@ -4,7 +4,7 @@ public sealed record AcceptStoryJobCommand(string CommandId, long ExpectedRevisi
     : AcceptJobOfferCommand(CommandId, ExpectedRevision, OfferId);
 
 public sealed record FirstStoryJobSnapshot(string OriginStationId, string DestinationStationId, string TradeItemId,
-    string? OfferId, string? ContractId, string? QualifyingTradeReceiptId, bool Delivered, string? UnavailableReason);
+    string? OfferId, string? ContractId, string? QualifyingTradeReceiptId, bool Delivered, string? UnavailableReason, string? BriefingTextKey = null);
 
 public sealed partial record DemoStorySnapshot
 {

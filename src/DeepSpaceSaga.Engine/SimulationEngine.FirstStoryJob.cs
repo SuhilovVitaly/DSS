@@ -77,6 +77,13 @@ public sealed partial class SimulationEngine
         CommitStoryChange(_demoCampaign with { StoryJobs = _demoCampaign.StoryJobs.SetItem(id, row with { SaleId = commandId, Sale = receipt }) });
     }
 
+    private string? StoryBriefingKey(StoryRouteRule rule)
+    {
+        if (!_registry.Dialogues.Contains(rule.BriefingDialogueId)) return null;
+        var definition = _registry.Dialogues.GetDefinition(_registry.Dialogues.GetIndex(rule.BriefingDialogueId));
+        return definition.Node(definition.EntryNodeId).TextKey;
+    }
+
     private FirstStoryJobSnapshot? BuildFirstStoryJob()
     {
         const string id = CampaignStoryIds.FirstJob;
@@ -85,7 +92,7 @@ public sealed partial class SimulationEngine
         var offer = jobs.Offers.FirstOrDefault(o => o.Id == row.OfferId);
         var obligation = jobs.Obligations.FirstOrDefault(o => o.ContractId == row.ContractId);
         return new(rule.OriginStationId, rule.DestinationStationId, rule.TradeItemId!, offer?.Id, row.ContractId,
-            row.SaleId, obligation?.Status == StationJobStatuses.Completed, offer is null ? null : StationJobBlocker(offer, jobs, StationJobsNow));
+            row.SaleId, obligation?.Status == StationJobStatuses.Completed, offer is null ? null : StationJobBlocker(offer, jobs, StationJobsNow), StoryBriefingKey(rule));
     }
 
     private void ValidateStoryJobsForLoad(DemoCampaignData state, GameStateData world)

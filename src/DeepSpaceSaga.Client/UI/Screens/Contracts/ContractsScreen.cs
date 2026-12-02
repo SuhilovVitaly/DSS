@@ -124,6 +124,9 @@ public sealed class ContractsScreen : IScreen
 
     internal bool IsAcceptPending { get { lock (_jobsGate) return _pendingCommandId is not null; } }
 
+    internal IReadOnlyList<string> FirstJobLines => Campaign?.Story is { Objective.ObjectiveId: CampaignStoryIds.FirstJob, FirstJob: { } job }
+        ? FirstStoryJobPresentation.Lines(job, StationName) : [];
+    private string? PinnedOfferId => Campaign?.Story?.Objective?.ObjectiveId == CampaignStoryIds.FirstJob ? Campaign.Story.FirstJob?.OfferId : null;
     internal string? CurrentStoryObjective => CampaignIntroPresentation.Objective(Campaign?.Story);
     internal (string Goal, string NextStep)? OpeningJournal => Campaign?.Story?.OpeningInvestigation is { } target
         ? (Localization.Get(target.ObjectiveKey), Localization.Get(target.NextStepKey).Replace("{stationName}", target.RecommendedStationName))
@@ -267,7 +270,10 @@ public sealed class ContractsScreen : IScreen
                 _jobsFeedbackIsError = true;
                 return null;
             }
-            command = new AcceptJobOfferCommand("jobs-accept-" + Guid.NewGuid().ToString("N"), campaign!.Revision, offerId);
+            string commandId = "jobs-accept-" + Guid.NewGuid().ToString("N");
+            command = campaign!.Story is { Objective: { } objective, FirstJob: { } job } && job.OfferId == offerId && objective.ObjectiveId == CampaignStoryIds.FirstJob
+                ? new AcceptStoryJobCommand(commandId, campaign.Revision, offerId, objective.ObjectiveId)
+                : new AcceptJobOfferCommand(commandId, campaign.Revision, offerId);
             _pendingCommandId = command.CommandId;
             _acceptedOfferId = null;
             _cancelledContractId = null;
@@ -289,7 +295,9 @@ public sealed class ContractsScreen : IScreen
             _pendingCommandId = null;
             _jobsFeedbackIsError = !response.Applied;
             if (response.Applied) _acceptedOfferId = command.OfferId;
-            _jobsFeedback = response.Applied ? StationJobsPresentation.Accepted : StationJobsPresentation.Reason(response.Reason);
+            _jobsFeedback = response.Applied ? StationJobsPresentation.Accepted :
+                response.Reason == CampaignStoryReasons.WrongStage ? Localization.Get("Demo.CampaignStory.WrongStage") :
+                StationJobsPresentation.Reason(response.Reason);
         }
     }
 
@@ -589,12 +597,14 @@ public sealed class ContractsScreen : IScreen
             Text(canvas, empty, left, y, JobsColumnWidth, JobsDimPaint);
 
         bool pending = IsAcceptPending;
-        foreach (var row in view.Offers)
+        var pinned = PinnedOfferId;
+        foreach (var row in view.Offers.OrderByDescending(row => row.OfferId == pinned))
         {
             var card = new SKRect(left, y, left + JobsColumnWidth, y + JobsRowHeight - 8);
             TabletopStyle.Field(canvas, card);
             float textWidth = JobsColumnWidth - AcceptButtonWidth - 36;
-            Text(canvas, row.Headline, card.Left + 12, card.Top + 6, textWidth, JobsTextPaint);
+            string headline = row.OfferId == pinned ? string.Format(Localization.Get("Demo.FirstJob.Pinned"), row.Headline) : row.Headline;
+            Text(canvas, headline, card.Left + 12, card.Top + 6, textWidth, JobsTextPaint);
             Text(canvas, row.Terms, card.Left + 12, card.Top + 26, textWidth, JobsDimPaint);
             Text(canvas, row.Payout, card.Left + 12, card.Top + 46, textWidth, JobsDimPaint);
             if (row.Blocker is { } blocker)
@@ -622,6 +632,8 @@ public sealed class ContractsScreen : IScreen
         {
             jy = Wrapped(canvas, Localization.Get("Demo.CampaignStory.Title"), journalLeft, jy, journalWidth, journalBottom, JobsHeadingPaint);
             jy = Wrapped(canvas, storyGoal, journalLeft, jy, journalWidth, journalBottom, JobsTextPaint);
+            foreach (string line in FirstJobLines)
+                jy = Wrapped(canvas, line, journalLeft, jy, journalWidth, journalBottom, JobsTextPaint);
         }
         if (OpeningJournal is { } opening)
         {
