@@ -151,9 +151,14 @@ public sealed partial class GameSessionHandle : IAsyncDisposable
     }
 
     private ValueTask SubmitCommandAsync(PlayerCommand command, CancellationToken cancellationToken = default) =>
-        _connection.SendCommandAsync(command, cancellationToken);
+        PublicDemoProfile.Enabled && command.CommandType.StartsWith("debug.", StringComparison.OrdinalIgnoreCase)
+            ? ValueTask.FromException(new InvalidOperationException("Debug commands are unavailable in the public demo."))
+            : _connection.SendCommandAsync(command, cancellationToken);
 
-    private void ObserveDebugTuningFiles() => DebugTuningFiles.Observe(Buffer.Latest?.Snapshot, Buffer.FindCommandResult);
+    private void ObserveDebugTuningFiles()
+    {
+        if (!PublicDemoProfile.Enabled) DebugTuningFiles.Observe(Buffer.Latest?.Snapshot, Buffer.FindCommandResult);
+    }
 
     public ValueTask SendDebugTuningAsync(DebugTuningPatch patch, out string commandId, bool resetAll = false)
     {

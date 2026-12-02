@@ -9,6 +9,11 @@ public static class Program
 {
     public static void Main()
     {
+        if (PublicDemoProfile.Enabled)
+        {
+            PublicDemoProfile.Prepare(AppContext.BaseDirectory, PublicDemoProfile.Root);
+            Localization.ApplyLanguage(Localization.ReadLanguageSetting(PublicDemoProfile.Settings));
+        }
         // TEMP DIAG — startup timing investigation, remove once resolved.
         var startupStopwatch = System.Diagnostics.Stopwatch.StartNew();
         using (var proc = System.Diagnostics.Process.GetCurrentProcess())
@@ -20,7 +25,7 @@ public static class Program
 
         try
         {
-            WriteDebugTuningDefaults(Path.Combine(AppContext.BaseDirectory, "Settings.json"),
+            if (!PublicDemoProfile.Enabled) WriteDebugTuningDefaults(Path.Combine(AppContext.BaseDirectory, "Settings.json"),
                 Path.Combine(AppContext.BaseDirectory, "DebugTuning"));
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
@@ -44,13 +49,13 @@ public static class Program
             LocalGameSessionConnection.ConfigurePirateSquadChance(percent);
         public DemoDebugSettings ConfigureFogOfWar(bool? enabled = null) =>
             LocalGameSessionConnection.ConfigureFogOfWar(enabled);
-        public bool IsDemoProfile => UI.Demo.DemoStartPresentation.IsDemoProfile(SettingsPath);
+        public bool IsDemoProfile => PublicDemoProfile.Enabled || UI.Demo.DemoStartPresentation.IsDemoProfile(SettingsPath);
         public SaveSlotInfo? GetLatestValidSave() => SaveSlotRepository.GetLatestValidSlot(SaveDirectory, SettingsPath);
         // The only place that knows about Saves/ on disk (mirrors Settings.json).
         private static string SettingsPath => Path.Combine(AppContext.BaseDirectory, "Settings.json");
-        private static string SaveDirectory => Path.Combine(AppContext.BaseDirectory, "Saves");
+        private static string SaveDirectory => Path.Combine(PublicDemoProfile.Root, "Saves");
         private static string ScenariosDirectory => Path.Combine(AppContext.BaseDirectory, "Scenarios");
-        private static string DebugTuningPath => Path.Combine(AppContext.BaseDirectory, "DebugTuning", "debug-tuning.json");
+        private static string DebugTuningPath => PublicDemoProfile.Enabled ? "" : Path.Combine(AppContext.BaseDirectory, "DebugTuning", "debug-tuning.json");
         private static string QuickSavePath =>
             Path.Combine(SaveDirectory, SaveSlotNaming.ToFileName(SaveSlots.Quicksave));
 
@@ -61,12 +66,15 @@ public static class Program
 
         public IGameSessionConnection CreateSessionFromScenario(string scenarioPath)
         {
+            if (PublicDemoProfile.Enabled && !string.Equals(Path.GetFullPath(scenarioPath),
+                Path.GetFullPath(Path.Combine(ScenariosDirectory, "Demo", "scenario.json")), StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("This scenario is unavailable in the public demo.");
             return LocalGameSessionConnection.CreateFromScenarioFile(SettingsPath, scenarioPath, SaveDirectory, DebugTuningPath, InterfaceLog.Write);
         }
 
         public ScenarioInfo[] ListScenarios()
         {
-            return ScenarioRepository.ListScenarios(ScenariosDirectory, IsDemoProfile);
+            return PublicDemoProfile.Enabled ? [] : ScenarioRepository.ListScenarios(ScenariosDirectory, IsDemoProfile);
         }
 
         public string? GetTutorialScenarioPath()

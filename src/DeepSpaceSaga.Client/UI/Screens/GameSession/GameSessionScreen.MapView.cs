@@ -14,7 +14,7 @@ public sealed partial class GameSessionScreen
 {
     private readonly TacticalBattleInputSettings _tacticalBattleInputs;
     private readonly ShortcutButton _tacticalBattleEntry = new("");
-    private bool CanOpenTacticalBattle => _handle is { Failure: null };
+    private bool CanOpenTacticalBattle => !PublicDemoProfile.Enabled && _handle is { Failure: null };
     internal SKRect TacticalBattleEntryBounds => _tacticalBattleEntry.Bounds;
     internal string TacticalBattleHint => _tacticalBattleInputs.ShortcutAvailable
         ? string.Format(CultureInfo.InvariantCulture, BattleFormat.Localize("OpenHint"), _tacticalBattleInputs.TacticalBattle)

@@ -71,6 +71,7 @@ public sealed partial class GameSessionScreen
 
     private bool HandleDebugKey(Key key)
     {
+        if (PublicDemoProfile.Enabled) return false;
         if (key == ManeuverInputs.DebugPanel)
         {
             _debugTuningPanel.Visible = !_debugTuningPanel.Visible;

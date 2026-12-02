@@ -124,8 +124,8 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         _startupStopwatch = startupStopwatch;
         DebugConsole = new DebugConsoleController(DebugCommandCatalog.CreateDefault(), this);
 
-        SettingsFilePath = Path.GetFullPath(settingsPath ?? Path.Combine(AppContext.BaseDirectory, "Settings.json"));
-        _battleSkinCatalog = TacticalBattleSkinCatalog.Load(Path.Combine(Path.GetDirectoryName(SettingsFilePath)!, "Skins"), LogSkinWarning);
+        SettingsFilePath = Path.GetFullPath(settingsPath ?? PublicDemoProfile.Settings);
+        _battleSkinCatalog = TacticalBattleSkinCatalog.Load(Path.Combine(settingsPath is null ? AppContext.BaseDirectory : Path.GetDirectoryName(SettingsFilePath)!, "Skins"), LogSkinWarning);
         _battleSkin = _battleSkinCatalog.GetPreferred(TacticalBattleSkinPreference.Read(SettingsFilePath, LogSkinWarning));
 
         _screens.SetRoot(initialScreen);
@@ -827,7 +827,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         // EP-0030: Ctrl+Alt+P toggles the debug console over any screen; while open it consumes every key except F10.
         if (DebugConsoleController.IsToggleChord(key, _keyboardEdges.Modifiers))
         {
-            if (!repeat)
+            if (!repeat && !PublicDemoProfile.Enabled)
             {
                 DebugConsole.Toggle();
                 SyncDebugConsoleState();
@@ -1100,6 +1100,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                             await PushModalAsync(CreateTacticalBattleView(flow), () => ReferenceEquals(_session, battleSession));
                             break;
                         }
+                        if (PublicDemoProfile.Enabled && captured is not { CanContinue: true }) break;
                         var setup = CreateTacticalSetupView(flow);
                         await PushModalAsync(setup, () => ReferenceEquals(_session, battleSession));
                         if (ReferenceEquals(_screens.Current, setup))
@@ -1160,7 +1161,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                     }
                     break;
                 case ScreenEvent.NewGame:
-                    if (_session?.IsPlayerShipDestroyed == true) await ReturnToMainMenuAsync();
+                    if (_session?.IsPlayerShipDestroyed == true || PublicDemoProfile.Enabled && _session is not null) await ReturnToMainMenuAsync();
                     if (_session is null && (_sessionFactory.IsDemoProfile || !HasAnySaveSlotForNewGame()))
                         await StartTutorialAsync();
                     else
@@ -1188,7 +1189,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                     }
                     break;
                 case ScreenEvent.ScenarioSelected:
-                    if (payload is not null)
+                    if (!PublicDemoProfile.Enabled && payload is not null)
                         await StartGameSessionAsync(payload);
                     break;
                 case ScreenEvent.OpenGameMenu:

@@ -31,7 +31,7 @@ public sealed class MainMenuScreen : IScreen
 
     public MainMenuScreen(bool demoProfile = false)
     {
-        _demoProfile = demoProfile;
+        _demoProfile = PublicDemoProfile.Enabled || demoProfile;
         GenericWindowTypeA.Preload();
         GenericButtonTypeA.Preload();
     }
