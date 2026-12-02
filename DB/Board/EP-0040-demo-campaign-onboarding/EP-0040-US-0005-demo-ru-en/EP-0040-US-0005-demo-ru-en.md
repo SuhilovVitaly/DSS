@@ -11,7 +11,7 @@ plan_status: approved
 priority: P0
 dependencies: [EP-0040-US-0001-first-voyage-guidance, EP-0040-US-0002-threat-guidance, EP-0039-US-0003-captain-finale]
 created: 2026-11-16T20:32:46.441Z
-implementation_status: not-started
+implementation_status: implemented
 ---
 
 # Демо полностью доступно на русском и английском
@@ -64,3 +64,10 @@ Engine authority; stable IDs; один receipt/side effect; calendar deadlines; 
 
 Баланс, художественное качество, реальная производительность, независимый игрок и выпускное решение не установлены планированием. Прежние вопросы о checkpoint, wage, deadline, loot и XP уточнены A-assumptions в соответствующих тикетах, не human decisions. Если allowlist не выдерживает фактический diff, сначала уточнить Board.
 
+
+
+## Исполнение истории
+
+Проверены обе локали, сообщения о разряженном оружии, часы, маршруты и геометрия панелей.
+
+Граница истории — Client 90/90. Результаты в [D:/DeepSpaceSaga/artifacts/validation/ep-0040/20261202-1559](D:/DeepSpaceSaga/artifacts/validation/ep-0040/20261202-1559).
