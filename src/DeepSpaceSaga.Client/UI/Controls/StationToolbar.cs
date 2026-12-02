@@ -122,26 +122,26 @@ public static class StationToolbar
 
     private static readonly string[] FoodRationsTooltipLines =
     {
-        "Food rations stored aboard the ship.",
-        "Each crew member or passenger consumes 2 rations per day."
+        "Demo.Port.Tip0",
+        "Demo.Port.Tip1"
     };
 
     private static readonly string[] CrewTooltipLines =
     {
-        "Crew and passengers aboard the ship, out of total cabin capacity.",
-        "More crew than cabins can hold will hurt morale."
+        "Demo.Port.Tip2",
+        "Demo.Port.Tip3"
     };
 
     private static readonly string[] TokensTooltipLines =
     {
-        "Tokens held by the player.",
-        "Earned from selling goods; spent on goods and refueling."
+        "Demo.Port.Tip4",
+        "Demo.Port.Tip5"
     };
 
     private static readonly string[] FuelTooltipLines =
     {
-        "Fuel stored in the ship's engine tanks, out of total tank capacity.",
-        "Refuel at a station - engine commands don't consume fuel yet."
+        "Demo.Port.Tip6",
+        "Demo.Port.Tip7"
     };
 
     private const float TooltipPaddingX = 10f;
@@ -499,7 +499,16 @@ public static class StationToolbar
                 x += SeparatorPaint.MeasureText(SeparatorText) + NameSegmentGap;
             }
 
-            canvas.DrawText(windowName, x, baselineY, NamePaintActive);
+            string localized = windowName switch
+            {
+                "TRADE" => Localization.Get("Trade.Title"),
+                "HIRE" => Localization.Get("Demo.Port.Hire"),
+                "FINANCE" => Localization.Get("Demo.Port.Finance"),
+                "CONTRACTS" => Localization.Get("Demo.Port.Contracts"),
+                "SHIP" => Localization.Get("Ship.Title"),
+                _ => windowName
+            };
+            canvas.DrawText(localized, x, baselineY, NamePaintActive);
         }
 
         canvas.Restore();
@@ -508,7 +517,7 @@ public static class StationToolbar
         {
             using var warning = new SKPaint { Color = SKColors.OrangeRed, TextSize = 13, IsAntialias = true,
                 Typeface = NamePaintActive.Typeface };
-            canvas.DrawText($"Не хватает рационов: {missingRations}", timeLeft, panelTop + Height - 3, warning);
+            canvas.DrawText(string.Format(Localization.Get("Demo.Port.RationsShort"), missingRations), timeLeft, panelTop + Height - 3, warning);
         }
 
         if (FoodRationsImage is not null)
@@ -784,7 +793,7 @@ public static class StationToolbar
     {
         float maxLineWidth = 0f;
         foreach (var line in lines)
-            maxLineWidth = System.Math.Max(maxLineWidth, TooltipTextPaint.MeasureText(line));
+            maxLineWidth = System.Math.Max(maxLineWidth, TooltipTextPaint.MeasureText(Localization.Get(line)));
 
         float boxWidth = maxLineWidth + TooltipPaddingX * 2f;
         float boxHeight = lines.Length * TooltipLineHeight + TooltipPaddingY * 2f;
@@ -801,7 +810,7 @@ public static class StationToolbar
         float lineY = box.Top + TooltipPaddingY - TooltipTextPaint.FontMetrics.Ascent;
         foreach (var line in lines)
         {
-            canvas.DrawText(line, box.Left + TooltipPaddingX, lineY, TooltipTextPaint);
+            canvas.DrawText(Localization.Get(line), box.Left + TooltipPaddingX, lineY, TooltipTextPaint);
             lineY += TooltipLineHeight;
         }
     }

@@ -1999,7 +1999,7 @@ public sealed partial class GameSessionScreen : IScreen
     {
         string text = GameTimeDisplay.Minutes(_buffer.Presented?.Snapshot.GameTimeMs)
             + " · " + GameTimeDisplay.Status(_buffer.CurrentSpeed);
-        if (_buffer.Presented?.Snapshot.MissingRations > 0) text += " · Не хватает рационов";
+        if (_buffer.Presented?.Snapshot.MissingRations > 0) text += " · " + Localization.Get("Demo.Port.RationsAlert");
         float width = _gameTimeTextPaint.MeasureText(text) + 24;
         float left = BottomControlLeft(width);
         var rect = new SKRect(left, ComputeScaleSpeedRowY() - 128,
@@ -2380,7 +2380,7 @@ public sealed partial class GameSessionScreen : IScreen
     }
 
     internal static string VoyageReasonText(string? reasonCode) =>
-        Station.StationScreen.DepartureReasonText(reasonCode);
+        Station.StationScreen.DepartureReasonText(reasonCode, diagnostic: true);
 
     // ── Object Info panel (top-right) ────────────────────────────
 

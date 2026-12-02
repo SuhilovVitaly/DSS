@@ -5,11 +5,11 @@ ticket: EP-0040-US-0005-TK-0001-locale-parity
 title: Полные RU/EN ключи демо
 stage: approved
 approval_kind: workflow
-implementation_status: not-started
+implementation_status: implemented
 layer: content-data
 matching_test_project: tests/DeepSpaceSaga.Client.Tests
 depends_on: [EP-0040-US-0001-TK-0002-guidance-text, EP-0040-US-0002-TK-0002-guidance-text, EP-0039-US-0003-TK-0004-client]
-files_touched: 3
+files_touched: 10
 serves: [AC-01, AC-02, AC-03, AC-04]
 created: 2026-11-16T20:32:46.441Z
 revision: 1
@@ -39,7 +39,7 @@ revision: 1
 | `src/DeepSpaceSaga.Client/Data/Locale/English.json` | `src/DeepSpaceSaga.Client/Data/Locale/English.json:1` — существующий словарь локализации. | Только изменения, перечисленные в Implementation steps; прочие функции сохраняются. |
 | `tests/DeepSpaceSaga.Client.Tests/Demo/DemoEp0040Us0005Tk0001Tests.cs` | Новый файл этого тикета; на момент grounding отсутствует. | Именованные проверки этого тикета; не менять production из тестов. |
 
-Разрешены только эти 3 implementation/documentation files. Board evidence/status этого тикета обновляются отдельно как каноническая история исполнения; не дают разрешения править произвольный production. Read-only архитектурные источники: `DB/Documentation/00-Process/CLAUDE.md`, `DB/Documentation/01-Requirements/EngineRequirements.md` и [общая карта](../../../EP-0041-demo-validation-and-release/TicketPlan.md).
+Нативные снимки подтвердили смешение языков в дате, ресурсах и кнопках дока. Связываем действующих владельцев и уточняем прежние языковые ожидания тестов. Дополнительные владельцы: `src/DeepSpaceSaga.Client/UI/Controls/StationToolbar.cs`, `src/DeepSpaceSaga.Client/UI/Screens/Station/StationScreen.cs`, `src/DeepSpaceSaga.Client/UI/Screens/Station/StationRoutePresentation.cs`, `src/DeepSpaceSaga.Client/UI/Controls/GameTimeDisplay.cs`, `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.cs`, `tests/DeepSpaceSaga.Client.Tests/GameTimeDisplayTests.cs`, `tests/DeepSpaceSaga.Client.Tests/StationScreenTests.cs`. Разрешены только эти 10 implementation/documentation files. Board evidence/status этого тикета обновляются отдельно как каноническая история исполнения; не дают разрешения править произвольный production. Read-only архитектурные источники: `DB/Documentation/00-Process/CLAUDE.md`, `DB/Documentation/01-Requirements/EngineRequirements.md` и [общая карта](../../../EP-0041-demo-validation-and-release/TicketPlan.md).
 
 ## Public API after the change
 
@@ -106,3 +106,7 @@ Native запуск — только после проверки display layout,
 ## Self-containment check
 
 Prerequisites, allowlist, новые схемы/команды, concrete steps, критерии и named tests перечислены здесь. Для новых файлов указан создатель; их наличие до исполнения dependency не предполагается. Чтение источников допустимо для проверки drift, но новый продуктовый выбор или расширение files требует явной правки Board.
+
+## Исполнение
+
+Проверены все поставляемые ключи RU/EN, совпадение индексов аргументов и ссылки из Demo, Dialogues и Quests. Исправлены общие часы, секции порта, предупреждения и подсказки ресурсов. Технический идентификатор неизвестной причины сохранён только в диагностической панели. Финальная регрессия тикета: 172/172.
