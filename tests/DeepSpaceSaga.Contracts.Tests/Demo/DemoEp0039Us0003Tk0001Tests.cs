@@ -14,8 +14,8 @@ public sealed class DemoEp0039Us0003Tk0001Tests
         var json = JsonSerializer.Serialize(story);
         var restored = JsonSerializer.Deserialize<DemoStorySnapshot>(json)!.Finale!;
         Assert.Equal(outcome, restored.Outcome);
-        Assert.Equal(["pilot"], restored.LostCrewIds);
-        Assert.Equal(["wing"], restored.LostDroneIds);
+        Assert.Equal("pilot", Assert.Single(restored.LostCrewIds));
+        Assert.Equal("wing", Assert.Single(restored.LostDroneIds));
         Assert.Equal(250, restored.EarnedTokens);
         Assert.Null(restored.FinalRewardReceipt);
     }
