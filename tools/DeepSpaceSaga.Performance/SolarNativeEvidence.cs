@@ -19,8 +19,10 @@ internal static class SolarNativeEvidence
         if (args.Length < 7) throw new ArgumentException("Usage: <root> <output.json> --solar-window min|max system|belt|selected|cluster 1|1.2|1.5 1280x720|1920x1080");
         string root = Path.GetFullPath(args[0]), output = Path.GetFullPath(args[1]), mode = args[3], view = args[4];
         float scale = float.Parse(args[5], CultureInfo.InvariantCulture);
-        if (mode is not ("min" or "max") || view is not ("system" or "belt" or "selected" or "cluster" or "base" or "field" or "poi") || scale is not (1f or 1.2f or 1.5f))
+        if (view == "base") view = "station"; // Legacy EP-0004 command line.
+        if (mode is not ("min" or "max") || view is not ("system" or "belt" or "selected" or "cluster" or "station" or "field" or "poi") || scale is not (1f or 1.2f or 1.5f))
             throw new ArgumentException("Unsupported native evidence case.");
+        if (File.Exists(output)) throw new IOException("Choose a new output file for this native run.");
         string client = Path.Combine(root, "src/DeepSpaceSaga.Client");
         Directory.SetCurrentDirectory(client);
         string settings = Path.Combine(client, "Settings.json");
@@ -44,7 +46,7 @@ internal static class SolarNativeEvidence
         bool clusters = args.Contains("--clusters");
         bool allMapLayers = args.Contains("--all-map-layers");
         if (allMapLayers && !clusters) throw new ArgumentException("--all-map-layers requires --clusters.");
-        if (!allMapLayers && view is "base" or "field" or "poi") throw new ArgumentException("Descriptor views require --all-map-layers.");
+        if (!allMapLayers && view is "station" or "field" or "poi") throw new ArgumentException("Descriptor views require --all-map-layers.");
         int clusterCount = allMapLayers && mode == "min" ? 3 : 5, stationCount = allMapLayers && mode == "min" ? 10 : 12;
         int planets = mode == "min" ? 3 : 7, belts = mode == "min" ? 2 : 5;
         config = config with
@@ -73,20 +75,33 @@ internal static class SolarNativeEvidence
             mapSettings: TacticalMapSettings.Load(settings));
         int frame = 0;
         var stationIds = snapshot.ClusterMap?.Clusters.SelectMany(c => c.StationIds).ToArray() ?? [];
+        string? inspectionStation = stationIds.FirstOrDefault();
         var selected = new HashSet<string>(StringComparer.Ordinal);
         bool inspectionScrollPassed = false;
-        bool baseSelected = false, fieldSelected = false, poiSelected = false, systemFitted = false, clusterFitted = false, layersOff = false, layersOn = false;
-        bool runningObserved = false, pausedObserved = false, resumedObserved = false, baseScrollPassed = false, diagnosticPanelClosed = false;
+        bool hiddenBases = false, stationSelected = false, fieldSelected = false, poiSelected = false, systemFitted = false, clusterFitted = false, layersOff = false, layersOn = false;
+        bool runningObserved = false, pausedObserved = false, resumedObserved = false, stationScrollPassed = false, diagnosticPanelClosed = false;
         long? pausedAtMotionTimeMs = null;
         var size = args[6].Split('x'); int width = int.Parse(size[0]), height = int.Parse(size[1]);
         int[]? gcStart = null;
         TimeSpan gcPauseStart = default;
         long allocatedStart = 0;
+        var backgroundStages = new Dictionary<string, List<double>>();
+        long layerStart = 0;
+        int firstSampleFrame = 0;
+        var scenarioTimer = System.Diagnostics.Stopwatch.StartNew();
         screen.RenderStageCompleted = stage =>
         {
+            if (frame > firstSampleFrame + 120 && (!allMapLayers || firstSampleFrame > 0) && stage == "coordinates_and_hit_test") layerStart = System.Diagnostics.Stopwatch.GetTimestamp();
+            if (layerStart != 0 && stage is "gridLines" or "solar" or "fields" or "territories" or "grid")
+            {
+                long now = System.Diagnostics.Stopwatch.GetTimestamp();
+                if (!backgroundStages.TryGetValue(stage, out var samples)) backgroundStages.Add(stage, samples = new(600));
+                samples.Add(System.Diagnostics.Stopwatch.GetElapsedTime(layerStart, now).TotalMilliseconds);
+                layerStart = stage == "grid" ? 0 : now;
+            }
             if (stage != "begin") return;
             frame++;
-            if (frame == 121)
+            if (frame == firstSampleFrame + 121 && (!allMapLayers || firstSampleFrame > 0))
             {
                 gcStart = Enumerable.Range(0, 3).Select(GC.CollectionCount).ToArray();
                 gcPauseStart = GC.GetTotalPauseDuration(); allocatedStart = GC.GetTotalAllocatedBytes();
@@ -100,11 +115,11 @@ internal static class SolarNativeEvidence
                 else screen.FitMapView(MapFitMode.Target);
             }
             // Exercise actual UI speed buttons during warmup; measured frames resume.
-            if (frame is 20 or 90) ClickSpeed(1);
-            if (frame == 60) ClickSpeed(0);
+            if (frame == 20 || (!allMapLayers && frame == 90)) ClickSpeed(1);
+            if (!allMapLayers && frame == 60) ClickSpeed(0);
             if (frame == 110)
             {
-                if (view is "system" or "base" or "field" or "poi") screen.FitMapView(MapFitMode.System);
+                if (view is "system" or "station" or "field" or "poi") screen.FitMapView(MapFitMode.System);
                 else if (view == "belt") screen.FitBelt(snapshot.SolarSystemMap!.Belts[0].Id);
                 else if (view == "cluster" && clusters) screen.FitCluster(allMapLayers ? snapshot.ClusterMap!.StartClusterId : snapshot.ClusterMap!.Stations.Single(s => s.ObjectId == screen.SelectedObjectId).ClusterId);
                 else screen.FitMapView(MapFitMode.Target);
@@ -131,25 +146,33 @@ internal static class SolarNativeEvidence
             {
                 if (frame == 3) { Click(screen.LastCloseRect); diagnosticPanelClosed = !screen.IsPanelVisible; }
                 if (frame == 5) clusterFitted = screen.FitCluster(snapshot.ClusterMap!.StartClusterId);
-                if (frame == 10) screen.FitMapView(MapFitMode.System);
+                if (frame == 10)
+                {
+                    hiddenBases = snapshot.AiMap!.Bases.All(b => screen.AggregatedMapObjectIds.Contains(b.ObjectId));
+                    screen.FocusStation(inspectionStation!);
+                    if (!screen.MapLayers.HasFlag(MapLayerFlags.PointsOfInterest)) Click(screen.MapViewButtonRects[10]);
+                }
+                if (frame == 35) screen.FitMapView(MapFitMode.System);
                 // Transport is asynchronous: observe the interval after each UI action,
                 // not one arbitrary render frame. Resume must advance authoritative time.
                 var observed = handle.Buffer.Latest?.Snapshot;
-                if (frame is > 20 and < 60) runningObserved |= observed?.CurrentSpeed == SimulationSpeed.Speed1;
-                if (frame is > 60 and < 90 && observed?.CurrentSpeed == SimulationSpeed.Speed0)
+                if (frame > 20) runningObserved |= observed?.CurrentSpeed == SimulationSpeed.Speed1;
+                if (runningObserved && !pausedObserved && frame >= 60 && frame % 15 == 0) ClickSpeed(0);
+                if (runningObserved && !pausedObserved && frame > 60 && observed?.CurrentSpeed == SimulationSpeed.Speed0)
                 {
                     pausedObserved = true;
                     pausedAtMotionTimeMs = observed.SimulationTimeMs;
                 }
-                if (frame is > 90 and <= 120 && observed?.CurrentSpeed == SimulationSpeed.Speed1 &&
+                if (pausedObserved && !resumedObserved && frame >= 90 && frame % 15 == 0) ClickSpeed(1);
+                if (frame > 90 && observed?.CurrentSpeed == SimulationSpeed.Speed1 &&
                     pausedAtMotionTimeMs is { } pausedAt && observed.SimulationTimeMs > pausedAt)
                     resumedObserved = true;
-                if (frame is >= 25 and < 35 && !baseSelected) Pick("base");
-                if (frame == 34 && baseSelected)
+                if (frame is >= 25 and < 35 && !stationSelected) Pick("station");
+                if (frame == 34 && stationSelected)
                 {
                     var body = screen.ObjectInfoPanel.RowBodyRects[1]; double zoom = screen.CameraPixelsPerWorldUnit;
                     screen.OnMouseWheel(body.MidX * scale, body.MidY * scale, -10);
-                    baseScrollPassed = screen.CameraPixelsPerWorldUnit == zoom && (width / scale >= 1100 || screen.ObjectInfoPanel.ScrollOffset(1) > 0);
+                    stationScrollPassed = screen.CameraPixelsPerWorldUnit == zoom && (width / scale >= 1100 || screen.ObjectInfoPanel.ScrollOffset(1) > 0);
                     screen.OnMouseWheel(body.MidX * scale, body.MidY * scale, 10);
                 }
                 if (frame is >= 35 and < 45 && !fieldSelected) Pick("field");
@@ -160,12 +183,13 @@ internal static class SolarNativeEvidence
                     if (frame == 85) layersOff = screen.MapLayers == 0;
                     else layersOn = screen.MapLayers == MapLayerFlags.All;
                 }
-                if (frame is >= 111 and < 119 && view is "base" or "field" or "poi")
+                if (frame == 110 && view == "station") screen.FocusStation(inspectionStation!);
+                if (frame is >= 111 and < 119 && view is "station" or "field" or "poi")
                 {
-                    if (view == "base" && (screen.SelectedObjectId != snapshot.AiMap!.Bases[0].ObjectId || screen.SelectedPoiId is not null || screen.SelectedFieldId is not null) ||
+                    if (view == "station" && (screen.SelectedObjectId != inspectionStation || screen.SelectedPoiId is not null || screen.SelectedFieldId is not null) ||
                         view == "field" && screen.SelectedFieldId is null || view == "poi" && screen.SelectedPoiId is null) Pick(view);
                 }
-                if (frame == 117 && view == "base")
+                if (frame == 117 && view == "station")
                 {
                     var body = screen.ObjectInfoPanel.RowBodyRects[1];
                     for (int i = 0; i < 10; i++) screen.OnMouseWheel(body.MidX * scale, body.MidY * scale, -1);
@@ -176,7 +200,7 @@ internal static class SolarNativeEvidence
                 var current = handle.Buffer.Latest!.Snapshot;
                 var poses = screen.RenderStates.Select(s => s.Predicted).ToArray();
                 double x, y;
-                if (kind == "base") { var p = poses.First(p => p.ObjectId == current.AiMap!.Bases[0].ObjectId); x = p.X; y = p.Y; }
+                if (kind == "station") { var p = poses.First(p => p.ObjectId == inspectionStation); x = p.X; y = p.Y; }
                 else if (kind == "field")
                 {
                     var p = EnvironmentFieldRenderer.Resolve(current, poses, current.MotionTimeMs).First(f => f.Data.Kind == "Radiation");
@@ -186,7 +210,7 @@ internal static class SolarNativeEvidence
                 float sx = (float)(width / 2d + (x - screen.CameraFocusX) * screen.CameraPixelsPerWorldUnit);
                 float sy = (float)(height / 2d + (y - screen.CameraFocusY) * screen.CameraPixelsPerWorldUnit);
                 screen.OnMouseDown(sx, sy); screen.OnMouseUp(sx, sy);
-                baseSelected |= screen.SelectedObjectId == current.AiMap!.Bases[0].ObjectId;
+                stationSelected |= screen.SelectedObjectId == inspectionStation;
                 fieldSelected |= screen.SelectedFieldId is not null;
                 poiSelected |= screen.SelectedPoiId is not null;
             }
@@ -200,14 +224,24 @@ internal static class SolarNativeEvidence
         };
         Directory.CreateDirectory(Path.GetDirectoryName(output)!);
         Environment.SetEnvironmentVariable("DSS_MAP_FRAME_REPORT", output);
-        Environment.SetEnvironmentVariable("DSS_MAP_FRAME_COMMIT", SolarMapEvidence.Revision(root));
+        Environment.SetEnvironmentVariable("DSS_MAP_FRAME_COMMIT", null);
         Environment.SetEnvironmentVariable("DSS_MAP_FRAME_CASE", $"Default_500 seed=1 config={mode} view={view} UI={scale.ToString(CultureInfo.InvariantCulture)}; scripted native UI acceptance");
         Environment.SetEnvironmentVariable("DSS_MAP_FRAME_EXIT", "1");
         Environment.SetEnvironmentVariable("DSS_MAP_FRAME_WINDOW", args[6]);
         Environment.SetEnvironmentVariable("DSS_MAP_FRAME_IMAGE", Path.ChangeExtension(output, ".png"));
         try
         {
-            using var window = new SkiaWindow(screen, new EvidenceFactory(settings), System.Diagnostics.Stopwatch.StartNew());
+            using var window = new SkiaWindow(screen, new EvidenceFactory(settings), System.Diagnostics.Stopwatch.StartNew(),
+                createNativeWindow: true, vsync: !args.Contains("--uncapped"));
+            if (allMapLayers)
+                window.MapEvidenceReady = () =>
+                {
+                    if (firstSampleFrame > 0) return true;
+                    if (frame >= 120 && FullMapPassed()) { firstSampleFrame = frame - 1; return true; }
+                    if (scenarioTimer.Elapsed > TimeSpan.FromSeconds(45))
+                        throw new TimeoutException($"Map setup incomplete: station={stationSelected}, field={fieldSelected}, POI={poiSelected}, layers={layersOff}/{layersOn}, scroll={stationScrollPassed}, speed={runningObserved}/{pausedObserved}/{resumedObserved}");
+                    return false;
+                };
             window.Run();
             if (File.Exists(output) && clusters)
             {
@@ -218,20 +252,22 @@ internal static class SolarNativeEvidence
                     allocatedBytes = GC.GetTotalAllocatedBytes() - allocatedStart
                 };
                 var report = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(output))!;
+                report["toolModuleId"] = typeof(SolarNativeEvidence).Assembly.ManifestModule.ModuleVersionId;
+                report["backgroundCpuMs"] = JsonSerializer.SerializeToNode(backgroundStages.ToDictionary(pair => pair.Key, pair => MapFrameEvidence.Statistics(pair.Value)));
                 report["renderGc"] = JsonSerializer.SerializeToNode(renderGc);
-                report["worstCpuFrames"] = JsonSerializer.SerializeToNode(screen.CaptureFrameProfile().Frames.Where(f => f.FrameId > 120)
+                report["worstCpuFrames"] = JsonSerializer.SerializeToNode(screen.CaptureFrameProfile().Frames.Where(f => f.FrameId > firstSampleFrame + 120)
                     .OrderByDescending(f => f.Window?.CpuCallbackMs ?? f.RenderCpuMs).Take(10));
                 report["config"] = JsonSerializer.SerializeToNode(config);
                 report["allMapLayers"] = allMapLayers;
-                if (allMapLayers) report["fullMapInteraction"] = JsonSerializer.SerializeToNode(new { systemFitted, clusterFitted, baseSelected, fieldSelected, poiSelected, layersOff, layersOn, diagnosticPanelClosed, baseScrollPassed, runningObserved, pausedObserved, resumedObserved, passed = FullMapPassed() });
+                if (allMapLayers) report["fullMapInteraction"] = JsonSerializer.SerializeToNode(new { systemFitted, clusterFitted, hiddenBases, stationSelected, fieldSelected, poiSelected, layersOff, layersOn, diagnosticPanelClosed, stationScrollPassed, runningObserved, pausedObserved, resumedObserved, passed = FullMapPassed() });
                 else report["clusterInteraction"] = JsonSerializer.SerializeToNode(new { requested = stationIds.Length, selected = selected.Count, inspectionScrollPassed, passed = selected.Count == stationIds.Length && inspectionScrollPassed, clusters = clusterCount, stationsPerCluster = stationCount });
                 File.WriteAllText(output, report.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
             }
             return File.Exists(output) && (allMapLayers ? FullMapPassed() : !clusters || selected.Count == stationIds.Length && inspectionScrollPassed) ? 0 : 1;
         }
         finally { handle.DisposeAsync().AsTask().GetAwaiter().GetResult(); }
-        bool FullMapPassed() => systemFitted && clusterFitted && baseSelected && fieldSelected && poiSelected && layersOff && layersOn &&
-            diagnosticPanelClosed && baseScrollPassed && runningObserved && pausedObserved && resumedObserved;
+        bool FullMapPassed() => systemFitted && clusterFitted && hiddenBases && stationSelected && fieldSelected && poiSelected && layersOff && layersOn &&
+            diagnosticPanelClosed && stationScrollPassed && runningObserved && pausedObserved && resumedObserved;
     }
 
     private sealed class EvidenceFactory(string settings) : IGameSessionFactory

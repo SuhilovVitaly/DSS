@@ -14,7 +14,7 @@ namespace DeepSpaceSaga.Client.Tests;
 
 public sealed class FullMapRenderEvidenceTests
 {
-    private static AuthoritativeSnapshot Maximum()
+    internal static AuthoritativeSnapshot Maximum()
     {
         var config = EngineContentLoader.LoadSolarSystemGenerationConfig(DefaultSystemContentTests.Settings)!;
         config = config with
@@ -40,6 +40,9 @@ public sealed class FullMapRenderEvidenceTests
         var screen = new GameSessionScreen(handle.Buffer, new LinearMotionPredictor(), handle);
         using var bitmap = new SKBitmap(1280, 720); using var canvas = new SKCanvas(bitmap);
         screen.Render(canvas, 1280, 720); screen.FitMapView(MapFitMode.System);
+        var poi = screen.MapViewButtonRects[10];
+        screen.OnMouseDown(poi.MidX, poi.MidY); screen.OnMouseUp(poi.MidX, poi.MidY);
+        Assert.Equal(MapLayerFlags.All, screen.MapLayers);
         for (int i = 0; i < 100; i++) screen.Render(canvas, 1280, 720);
         Assert.Equal(0, connection.Calls); Assert.Null(handle.Failure);
         var changed = snapshot with { SolarSystemMap = snapshot.SolarSystemMap! with { Belts = snapshot.SolarSystemMap!.Belts.Select(b => b with { DecorationSamples = 1 }).ToImmutableArray() } };
@@ -68,8 +71,11 @@ public sealed class FullMapRenderEvidenceTests
                 for (int i = 0; i < 64 && !selected(); i++) { screen.OnMouseDown(sx, sy); screen.OnMouseUp(sx, sy); Render(); }
                 Assert.True(selected(), $"width={width};scale={scale};point={sx},{sy};selected={screen.SelectedObjectId};field={screen.SelectedFieldId};poi={screen.SelectedPoiId}");
             }
-            var ai = screen.RenderStates.First(s => s.Pose.ObjectId == snapshot.AiMap!.Bases[0].ObjectId).Pose;
-            Pick(ai.X, ai.Y, () => screen.SelectedObjectId == ai.ObjectId);
+            Assert.All(snapshot.AiMap!.Bases, b => Assert.Contains(b.ObjectId, screen.AggregatedMapObjectIds));
+            string stationId = snapshot.ClusterMap.Stations[0].ObjectId;
+            Assert.True(screen.FocusStation(stationId)); Render();
+            var station = screen.RenderStates.First(s => s.Pose.ObjectId == stationId).Pose;
+            Pick(station.X, station.Y, () => screen.SelectedObjectId == stationId);
             Assert.False(screen.MapToolbarRect.IntersectsWith(screen.ObjectInfoPanel.BodyRect), $"Toolbar/info overlap: {width}, UI{scale}");
             var body = screen.ObjectInfoPanel.RowBodyRects[1]; double beforeZoom = screen.CameraPixelsPerWorldUnit;
             screen.OnMouseWheel(body.MidX * scale, body.MidY * scale, -1);
@@ -77,6 +83,10 @@ public sealed class FullMapRenderEvidenceTests
             Assert.True(beforeZoom == screen.CameraPixelsPerWorldUnit,
                 $"width={width};scale={scale};body={body};info={screen.ObjectInfoPanel.BodyRect};before={beforeZoom};after={screen.CameraPixelsPerWorldUnit}");
             screen.OnMouseWheel(body.MidX * scale, body.MidY * scale, 1);
+            Assert.True(screen.FitMapView(MapFitMode.System)); Render();
+            var poiButton = screen.MapViewButtonRects[10];
+            screen.OnMouseDown(poiButton.MidX * scale, poiButton.MidY * scale); screen.OnMouseUp(poiButton.MidX * scale, poiButton.MidY * scale); Render();
+            Assert.Equal(MapLayerFlags.All, screen.MapLayers);
             var fields = EnvironmentFieldRenderer.Resolve(snapshot, screen.RenderStates.Select(s => s.Predicted), snapshot.MotionTimeMs);
             var field = fields.First(f => f.Data.Kind == "Radiation");
             Pick(field.X + field.Data.OuterRadius * .5, field.Y, () => screen.SelectedFieldId == field.Data.Id);

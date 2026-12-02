@@ -111,12 +111,13 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     private bool _debugConsoleShown;
     private float _debugConsoleUiScale = 1;
     internal DebugConsoleController DebugConsole { get; }
+    internal Func<bool>? MapEvidenceReady { get; set; }
 
     public SkiaWindow(IScreen initialScreen, IGameSessionFactory sessionFactory, System.Diagnostics.Stopwatch? startupStopwatch = null)
         : this(initialScreen, sessionFactory, startupStopwatch, createNativeWindow: true) { }
 
     internal SkiaWindow(IScreen initialScreen, IGameSessionFactory sessionFactory,
-        System.Diagnostics.Stopwatch? startupStopwatch, bool createNativeWindow, string? settingsPath = null)
+        System.Diagnostics.Stopwatch? startupStopwatch, bool createNativeWindow, string? settingsPath = null, bool vsync = true)
     {
         _sessionFactory = sessionFactory;
         _maneuverInputs = ManeuverInputSettings.Load(Path.Combine(AppContext.BaseDirectory, ManeuverInputSettings.RelativePath));
@@ -153,7 +154,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             // produces uneven frame delivery on 60/120/144 Hz displays.
             // The simulation clock and snapshot cadence remain independent.
             FramesPerSecond = 0,
-            VSync = true,
+            VSync = vsync,
             // Measure the presentation wait as well as CPU drawing; automatic
             // swapping happens outside OnRender and hid the map's GPU stalls.
             ShouldSwapAutomatically = false,
@@ -470,7 +471,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                 if (frames.Completed) _finishedFrameCases.Add(name);
             }
         }
-        if (_mapFrameEvidence is { Completed: false } evidence && profiledScreen is not null)
+        if (_mapFrameEvidence is { Completed: false } evidence && profiledScreen is not null && (MapEvidenceReady?.Invoke() ?? true))
         {
             var snapshot = profiledScreen.FrameEvidenceSnapshot;
             var map = snapshot?.SolarSystemMap;

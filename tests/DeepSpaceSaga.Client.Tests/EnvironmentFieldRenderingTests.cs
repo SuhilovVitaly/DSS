@@ -27,6 +27,26 @@ public sealed class EnvironmentFieldRenderingTests
     }
 
     [Fact]
+    public void ChangingCloudDataWithTheSameIdInvalidatesItsImage()
+    {
+        var renderer = new EnvironmentFieldRenderer();
+        using var bitmap = new SKBitmap(240, 240);
+        using var canvas = new SKCanvas(bitmap);
+        byte[] Draw(string kind)
+        {
+            canvas.Clear(SKColors.Transparent);
+            renderer.Draw(canvas, [new(Field(kind), 0, 0)], new(0, 0, 1), 240, 240, null);
+            return bitmap.Bytes;
+        }
+        var dust = Draw("Dust");
+        var radiation = Draw("Radiation");
+        Assert.False(dust.SequenceEqual(radiation));
+        renderer.ReleaseClouds();
+        Assert.Equal(radiation, Draw("Radiation"));
+        renderer.ReleaseClouds();
+    }
+
+    [Fact]
     public void DustIsPurpleSoftAndWorldAnchored()
     {
         var renderer = new EnvironmentFieldRenderer();

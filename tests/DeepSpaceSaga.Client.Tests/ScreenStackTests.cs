@@ -12,6 +12,8 @@ public class ScreenStackTests
         public int ActivatedCount;
         public int DeactivatedCount;
         public int RenderedCount;
+        public int RemovedCount;
+        public void OnRemoved() => RemovedCount++;
         public ScreenEvent? NextMouseEvent = null;
         public bool IsInteractive = false;
         public ScreenEvent? NextKeyEvent = null;
@@ -65,6 +67,22 @@ public class ScreenStackTests
         Assert.Equal(0, overlay.DeactivatedCount);
 
         Assert.Same(overlay, stack.Current);
+    }
+
+    [Fact]
+    public void ReplacingOverlayStackReleasesBackgroundResourcesOnce()
+    {
+        var stack = new ScreenStack();
+        var root = new TestScreen();
+        var overlay = new TestScreen();
+        stack.SetRoot(root);
+        stack.Push(overlay);
+        Assert.Equal(0, root.RemovedCount);
+        stack.ReplaceAll(new TestScreen());
+        Assert.Equal(1, root.RemovedCount);
+        Assert.Equal(1, overlay.RemovedCount);
+        stack.DeactivateAll();
+        Assert.Equal(1, root.RemovedCount);
     }
 
     [Fact]

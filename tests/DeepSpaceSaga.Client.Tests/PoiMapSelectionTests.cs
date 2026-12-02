@@ -92,8 +92,8 @@ public sealed class PoiMapSelectionTests
     [Fact]
     public void ResourcesAreNotDuplicated()
     {
-        using var engine = SimulationEngine.CreateFromSettingsFile(DefaultSystemContentTests.Settings);
-        var snapshot = engine.CaptureSnapshot(); string before = JsonSerializer.Serialize(snapshot);
+        var snapshot = FullMapRenderEvidenceTests.Maximum();
+        string before = JsonSerializer.Serialize(snapshot);
         Assert.NotEmpty(snapshot.AiMap!.PointsOfInterest);
         var buffer = new SnapshotBuffer(); buffer.Update(snapshot); var screen = new GameSessionScreen(buffer, new LinearMotionPredictor());
         using var bitmap = new SKBitmap(1920, 1080); using var canvas = new SKCanvas(bitmap);

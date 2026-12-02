@@ -21,6 +21,15 @@ internal sealed class EnvironmentFieldRenderer
     }
 
     private readonly Dictionary<(string Id, ulong Seed, int Count), (double Radius, double Angle)[]> _patterns = new();
+    private sealed record CloudImage(EnvironmentFieldData Field, int Diameter, SKImage Image);
+    private readonly Dictionary<string, CloudImage> _clouds = new(StringComparer.Ordinal);
+
+    internal void ReleaseClouds()
+    {
+        foreach (var cloud in _clouds.Values) cloud.Image.Dispose();
+        _clouds.Clear();
+    }
+
     internal int DecorationSamples { get; set; } = 64;
     internal int CachedPatternCount => _patterns.Count;
 
@@ -44,6 +53,11 @@ internal sealed class EnvironmentFieldRenderer
 
     internal void Draw(SKCanvas canvas, IReadOnlyList<Geometry> fields, CameraState camera, int width, int height, string? selectedId)
     {
+        foreach (var id in _clouds.Keys.Where(id => !fields.Any(f => f.Data.Id == id && f.Data.Kind is "Dust" or "Radiation")).ToArray())
+        {
+            _clouds[id].Image.Dispose();
+            _clouds.Remove(id);
+        }
         int count = Math.Clamp(DecorationSamples, 1, 256);
         var keys = fields.Where(f => f.Data.Kind == "Debris").Select(f => (f.Data.Id, f.Data.DecorationSeed, count)).ToHashSet();
         foreach (var stale in _patterns.Keys.Where(k => !keys.Contains(k)).ToArray()) _patterns.Remove(stale);
@@ -61,10 +75,23 @@ internal sealed class EnvironmentFieldRenderer
             canvas.Save(); canvas.ClipRect(SKRect.Create(width, height));
             if (data.Kind is "Dust" or "Radiation")
             {
-                canvas.Save();
-                canvas.ClipPath(path, antialias: true);
-                DrawCloudField(canvas, data, x, y, inner, outer, width, height);
-                canvas.Restore();
+                if (outer <= 512)
+                {
+                    var image = GetCloudImage(data, outer);
+                    paint.Style = SKPaintStyle.Fill;
+                    paint.Color = SKColors.White;
+                    paint.FilterQuality = SKFilterQuality.Low;
+                    paint.BlendMode = SKBlendMode.Screen;
+                    canvas.DrawImage(image, new SKRect(x - outer, y - outer, x + outer, y + outer), paint);
+                    paint.BlendMode = SKBlendMode.SrcOver;
+                }
+                else
+                {
+                    canvas.Save();
+                    canvas.ClipPath(path, antialias: true);
+                    DrawCloudField(canvas, data, x, y, inner, outer, width, height);
+                    canvas.Restore();
+                }
                 if (data.Id == selectedId)
                 {
                     paint.Style = SKPaintStyle.Stroke; paint.StrokeWidth = 2;
@@ -95,6 +122,25 @@ internal sealed class EnvironmentFieldRenderer
             paint.Color = border; canvas.DrawPath(path, paint);
             canvas.Restore();
         }
+    }
+
+    private SKImage GetCloudImage(EnvironmentFieldData field, float projectedRadius)
+    {
+        // Keep one texture per field. Panning and moving orbital anchors only translate it.
+        int diameter = (int)System.Numerics.BitOperations.RoundUpToPowerOf2((uint)Math.Clamp(Math.Ceiling(2 * projectedRadius), 32, 1024));
+        if (_clouds.TryGetValue(field.Id, out var cached) && cached.Field == field && cached.Diameter == diameter)
+            return cached.Image;
+        using var surface = SKSurface.Create(new SKImageInfo(diameter, diameter, SKColorType.Bgra8888, SKAlphaType.Premul));
+        float radius = diameter * .5f;
+        float inner = (float)(radius * field.InnerRadius / field.OuterRadius);
+        surface.Canvas.Clear(SKColors.Transparent);
+        using var boundary = Sector(radius, radius, inner, radius, field.StartAngleDegrees, field.SweepDegrees);
+        surface.Canvas.ClipPath(boundary, antialias: true);
+        DrawCloudField(surface.Canvas, field, radius, radius, inner, radius, diameter, diameter);
+        var image = surface.Snapshot();
+        cached?.Image.Dispose();
+        _clouds[field.Id] = new(field, diameter, image);
+        return image;
     }
 
     internal static (SKColor Fill, SKColor Border) FieldColors(string kind, double intensity)

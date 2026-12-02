@@ -188,7 +188,7 @@ public sealed partial class GameSessionScreen
                 if (MapDetail == MapDetailLevel.System || separationPx < minimumFactorySeparationPx)
                     _clusteredObjectIds.Add(pose.ObjectId);
             }
-            var poses = _renderStates.Select(s => s.Predicted);
+            var poses = _mapPoses;
             if (MapDetail == MapDetailLevel.System)
             {
                 foreach (var marker in ClusterMapPresentation.DomainMarkers(map, poses))
@@ -372,7 +372,7 @@ public sealed partial class GameSessionScreen
     {
         var cluster = _mapPresentationSnapshot?.ClusterMap?.Clusters.FirstOrDefault(c => c.Id == clusterId);
         if (cluster is null || _viewportW <= 0 || _viewportH <= 0) return false;
-        var bounds = ClusterMapPresentation.Bounds(cluster, _renderStates.Select(s => s.Predicted));
+        var bounds = ClusterMapPresentation.Bounds(cluster, _mapPoses);
         if (!bounds.HasValue) return false;
         _fittedClusterId = clusterId;
         FitMapBounds(bounds);
@@ -382,7 +382,7 @@ public sealed partial class GameSessionScreen
     internal bool FocusStation(string stationId)
     {
         if (_viewportW <= 0 || _viewportH <= 0) return false;
-        var bounds = ClusterMapPresentation.StationBounds(stationId, _renderStates.Select(s => s.Predicted));
+        var bounds = ClusterMapPresentation.StationBounds(stationId, _mapPoses.Count > 0 ? _mapPoses : _renderStates.Select(s => s.Predicted));
         if (!bounds.HasValue) return false;
         _selectionCycle = []; _selectionCycleIndex = 0;
         _visibleSummaryLabels.Clear();

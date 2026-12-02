@@ -173,16 +173,24 @@ internal sealed class SolarSystemLayerRenderer
         _map = map;
     }
 
+    private readonly SKPoint[] _beltPoints = new SKPoint[128];
+
     private void DrawDecoration(SKCanvas canvas, BeltMapData belt, CameraState camera, SKRect viewport)
     {
         int lod = (belt.OuterRadius - belt.InnerRadius) * camera.PixelsPerWorldUnit < 12 ? 0 : 1;
         var samples = Decoration(belt, lod);
         using var paint = new SKPaint { IsAntialias = false, Color = new SKColor(169, 150, 133, 31), StrokeWidth = 1 };
+        int used = 0;
         foreach (var (x, y) in samples)
         {
             var (sx, sy) = camera.WorldToScreen(x, y, (int)viewport.Width, (int)viewport.Height);
-            if (viewport.Contains(sx, sy)) canvas.DrawPoint(sx, sy, paint);
+            if (!viewport.Contains(sx, sy)) continue;
+            _beltPoints[used++] = new(sx, sy);
+            if (used != _beltPoints.Length) continue;
+            canvas.DrawPoints(SKPointMode.Points, _beltPoints, paint);
+            used = 0;
         }
+        for (int i = 0; i < used; i++) canvas.DrawPoint(_beltPoints[i], paint);
     }
 
     internal (double X, double Y)[] Decoration(BeltMapData belt, int lod)
