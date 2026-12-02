@@ -28,8 +28,10 @@ public sealed class DemoEp0036Us0007Tk0004Tests
             {
                 SpaceObjects = save.GameState.SpaceObjects.Select(s => s.ObjectId == save.GameState.PlayerShipObjectId ? s with
                 { PositionX = group.X, PositionY = group.Y + 1500, SpeedMps = 0, Orbit = null, IsDocked = false, DockedStationObjectId = null } : s).ToArray(),
+                DialogueState = null,
                 DemoCampaign = campaign with
                 {
+                    Opening = null,
                     PirateWorld = world with
                     {
                         Groups = world.Groups.SetItem(0, group with
