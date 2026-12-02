@@ -21,13 +21,21 @@ internal sealed class EnvironmentFieldRenderer
     }
 
     private readonly Dictionary<(string Id, ulong Seed, int Count), (double Radius, double Angle)[]> _patterns = new();
-    private sealed record CloudImage(EnvironmentFieldData Field, int Diameter, SKImage Image);
+    private sealed record CloudImage(EnvironmentFieldData Field, int Diameter, SKImage Image)
+    {
+        internal long LastUsed { get; set; }
+        internal int Bytes => Diameter * Diameter * 4;
+    }
+    internal const int CloudCacheBudget = 16 * 1024 * 1024;
+    internal int CloudCacheBytes { get; private set; }
+    private long _drawNumber;
     private readonly Dictionary<string, CloudImage> _clouds = new(StringComparer.Ordinal);
 
     internal void ReleaseClouds()
     {
         foreach (var cloud in _clouds.Values) cloud.Image.Dispose();
         _clouds.Clear();
+        CloudCacheBytes = 0;
     }
 
     internal int DecorationSamples { get; set; } = 64;
@@ -53,10 +61,10 @@ internal sealed class EnvironmentFieldRenderer
 
     internal void Draw(SKCanvas canvas, IReadOnlyList<Geometry> fields, CameraState camera, int width, int height, string? selectedId)
     {
+        _drawNumber++;
         foreach (var id in _clouds.Keys.Where(id => !fields.Any(f => f.Data.Id == id && f.Data.Kind is "Dust" or "Radiation")).ToArray())
         {
-            _clouds[id].Image.Dispose();
-            _clouds.Remove(id);
+            RemoveCloud(id);
         }
         int count = Math.Clamp(DecorationSamples, 1, 256);
         var keys = fields.Where(f => f.Data.Kind == "Debris").Select(f => (f.Data.Id, f.Data.DecorationSeed, count)).ToHashSet();
@@ -75,9 +83,8 @@ internal sealed class EnvironmentFieldRenderer
             canvas.Save(); canvas.ClipRect(SKRect.Create(width, height));
             if (data.Kind is "Dust" or "Radiation")
             {
-                if (outer <= 512)
+                if (outer <= 512 && GetCloudImage(data, outer) is { } image)
                 {
-                    var image = GetCloudImage(data, outer);
                     paint.Style = SKPaintStyle.Fill;
                     paint.Color = SKColors.White;
                     paint.FilterQuality = SKFilterQuality.Low;
@@ -124,12 +131,31 @@ internal sealed class EnvironmentFieldRenderer
         }
     }
 
-    private SKImage GetCloudImage(EnvironmentFieldData field, float projectedRadius)
+    private void RemoveCloud(string id)
+    {
+        var cloud = _clouds[id];
+        CloudCacheBytes -= cloud.Bytes;
+        cloud.Image.Dispose();
+        _clouds.Remove(id);
+    }
+
+    private SKImage? GetCloudImage(EnvironmentFieldData field, float projectedRadius)
     {
         // Keep one texture per field. Panning and moving orbital anchors only translate it.
         int diameter = (int)System.Numerics.BitOperations.RoundUpToPowerOf2((uint)Math.Clamp(Math.Ceiling(2 * projectedRadius), 32, 1024));
         if (_clouds.TryGetValue(field.Id, out var cached) && cached.Field == field && cached.Diameter == diameter)
+        {
+            cached.LastUsed = _drawNumber;
             return cached.Image;
+        }
+        if (cached is not null) RemoveCloud(field.Id);
+        int bytes = diameter * diameter * 4;
+        while (CloudCacheBytes + bytes > CloudCacheBudget)
+        {
+            var oldest = _clouds.Values.MinBy(entry => entry.LastUsed)!;
+            if (oldest.LastUsed == _drawNumber) return null;
+            RemoveCloud(oldest.Field.Id);
+        }
         using var surface = SKSurface.Create(new SKImageInfo(diameter, diameter, SKColorType.Bgra8888, SKAlphaType.Premul));
         float radius = diameter * .5f;
         float inner = (float)(radius * field.InnerRadius / field.OuterRadius);
@@ -138,8 +164,8 @@ internal sealed class EnvironmentFieldRenderer
         surface.Canvas.ClipPath(boundary, antialias: true);
         DrawCloudField(surface.Canvas, field, radius, radius, inner, radius, diameter, diameter);
         var image = surface.Snapshot();
-        cached?.Image.Dispose();
-        _clouds[field.Id] = new(field, diameter, image);
+        _clouds[field.Id] = new(field, diameter, image) { LastUsed = _drawNumber };
+        CloudCacheBytes += bytes;
         return image;
     }
 

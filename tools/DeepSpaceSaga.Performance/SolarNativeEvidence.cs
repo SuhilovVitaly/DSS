@@ -76,6 +76,7 @@ internal static class SolarNativeEvidence
         int frame = 0;
         var stationIds = snapshot.ClusterMap?.Clusters.SelectMany(c => c.StationIds).ToArray() ?? [];
         string? inspectionStation = stationIds.FirstOrDefault();
+        string? inspectionField = null, inspectionPoi = null;
         var selected = new HashSet<string>(StringComparer.Ordinal);
         bool inspectionScrollPassed = false;
         bool hiddenBases = false, stationSelected = false, fieldSelected = false, poiSelected = false, systemFitted = false, clusterFitted = false, layersOff = false, layersOn = false;
@@ -184,11 +185,7 @@ internal static class SolarNativeEvidence
                     else layersOn = screen.MapLayers == MapLayerFlags.All;
                 }
                 if (frame == 110 && view == "station") screen.FocusStation(inspectionStation!);
-                if (frame is >= 111 and < 119 && view is "station" or "field" or "poi")
-                {
-                    if (view == "station" && (screen.SelectedObjectId != inspectionStation || screen.SelectedPoiId is not null || screen.SelectedFieldId is not null) ||
-                        view == "field" && screen.SelectedFieldId is null || view == "poi" && screen.SelectedPoiId is null) Pick(view);
-                }
+                if (frame >= 111 && firstSampleFrame == 0 && !RequestedTargetSelected()) Pick(view);
                 if (frame == 117 && view == "station")
                 {
                     var body = screen.ObjectInfoPanel.RowBodyRects[1];
@@ -204,15 +201,16 @@ internal static class SolarNativeEvidence
                 else if (kind == "field")
                 {
                     var p = EnvironmentFieldRenderer.Resolve(current, poses, current.MotionTimeMs).First(f => f.Data.Kind == "Radiation");
+                    inspectionField = p.Data.Id;
                     x = p.X + p.Data.OuterRadius * .5; y = p.Y;
                 }
-                else { var p = AiMapPresentation.Points(current, poses, current.MotionTimeMs)[0]; x = p.X; y = p.Y; }
+                else { var p = AiMapPresentation.Points(current, poses, current.MotionTimeMs)[0]; inspectionPoi = p.Data.ObjectId; x = p.X; y = p.Y; }
                 float sx = (float)(width / 2d + (x - screen.CameraFocusX) * screen.CameraPixelsPerWorldUnit);
                 float sy = (float)(height / 2d + (y - screen.CameraFocusY) * screen.CameraPixelsPerWorldUnit);
                 screen.OnMouseDown(sx, sy); screen.OnMouseUp(sx, sy);
-                stationSelected |= screen.SelectedObjectId == inspectionStation;
-                fieldSelected |= screen.SelectedFieldId is not null;
-                poiSelected |= screen.SelectedPoiId is not null;
+                if (kind == "station") stationSelected |= RequestedTargetSelected("station");
+                if (kind == "field") fieldSelected |= RequestedTargetSelected("field");
+                if (kind == "poi") poiSelected |= RequestedTargetSelected("poi");
             }
             void Click(SkiaSharp.SKRect r) { screen.OnMouseDown(r.MidX * scale, r.MidY * scale); screen.OnMouseUp(r.MidX * scale, r.MidY * scale); }
             void ClickSpeed(int index)
@@ -259,14 +257,21 @@ internal static class SolarNativeEvidence
                     .OrderByDescending(f => f.Window?.CpuCallbackMs ?? f.RenderCpuMs).Take(10));
                 report["config"] = JsonSerializer.SerializeToNode(config);
                 report["allMapLayers"] = allMapLayers;
-                if (allMapLayers) report["fullMapInteraction"] = JsonSerializer.SerializeToNode(new { systemFitted, clusterFitted, hiddenBases, stationSelected, fieldSelected, poiSelected, layersOff, layersOn, diagnosticPanelClosed, stationScrollPassed, runningObserved, pausedObserved, resumedObserved, passed = FullMapPassed() });
+                if (allMapLayers) report["fullMapInteraction"] = JsonSerializer.SerializeToNode(new { inspectionStation, inspectionField, inspectionPoi, requestedTargetSelected = RequestedTargetSelected(), systemFitted, clusterFitted, hiddenBases, stationSelected, fieldSelected, poiSelected, layersOff, layersOn, diagnosticPanelClosed, stationScrollPassed, runningObserved, pausedObserved, resumedObserved, passed = FullMapPassed() });
                 else report["clusterInteraction"] = JsonSerializer.SerializeToNode(new { requested = stationIds.Length, selected = selected.Count, inspectionScrollPassed, passed = selected.Count == stationIds.Length && inspectionScrollPassed, clusters = clusterCount, stationsPerCluster = stationCount });
                 File.WriteAllText(output, report.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
             }
             return File.Exists(output) && (allMapLayers ? FullMapPassed() : !clusters || selected.Count == stationIds.Length && inspectionScrollPassed) ? 0 : 1;
         }
         finally { handle.DisposeAsync().AsTask().GetAwaiter().GetResult(); }
-        bool FullMapPassed() => systemFitted && clusterFitted && hiddenBases && stationSelected && fieldSelected && poiSelected && layersOff && layersOn &&
+        bool RequestedTargetSelected(string? kind = null) => (kind ?? view) switch
+        {
+            "station" => inspectionStation is not null && screen.SelectedObjectId == inspectionStation && screen.SelectedPoiId is null && screen.SelectedFieldId is null,
+            "field" => inspectionField is not null && screen.SelectedFieldId == inspectionField,
+            "poi" => inspectionPoi is not null && screen.SelectedPoiId == inspectionPoi,
+            _ => true
+        };
+        bool FullMapPassed() => RequestedTargetSelected() && systemFitted && clusterFitted && hiddenBases && stationSelected && fieldSelected && poiSelected && layersOff && layersOn &&
             diagnosticPanelClosed && stationScrollPassed && runningObserved && pausedObserved && resumedObserved;
     }
 
