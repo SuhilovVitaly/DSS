@@ -3,7 +3,7 @@ epic: EP-0043-demo-ambush-prologue
 story: EP-0043-US-0006-project-documentation
 ticket: EP-0043-US-0006-TK-0001-project-contracts
 stage: approved
-implementation_status: not-started
+implementation_status: implemented
 ---
 
 # Синхронизировать документы и доказательства исполнения

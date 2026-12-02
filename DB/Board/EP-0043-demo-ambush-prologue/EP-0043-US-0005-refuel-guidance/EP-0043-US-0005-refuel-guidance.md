@@ -2,7 +2,7 @@
 epic: EP-0043-demo-ambush-prologue
 story: EP-0043-US-0005-refuel-guidance
 title: Отметка аванпоста и ручной курс на заправку
-stage: draft
+stage: implemented
 dependencies: [EP-0043-US-0004-prisoner-interrogation]
 created: 2026-11-20T10:58:51Z
 source_request: "D-05 и D-06. Экипаж знает цель, но сначала игрок должен выбрать достижимую станцию."

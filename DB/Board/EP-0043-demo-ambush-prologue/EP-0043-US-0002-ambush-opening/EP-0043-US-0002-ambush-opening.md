@@ -2,7 +2,7 @@
 epic: EP-0043-demo-ambush-prologue
 story: EP-0043-US-0002-ambush-opening
 title: Доклад о засаде на карте
-stage: draft
+stage: implemented
 dependencies: [EP-0043-US-0001-dialogue-context]
 created: 2026-11-20T10:58:51Z
 source_request: "D-01 и D-02. Новый старт демо предваряет существующее столкновение."

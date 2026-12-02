@@ -3,7 +3,7 @@ epic: EP-0043-demo-ambush-prologue
 story: EP-0043-US-0006-project-documentation
 title: Актуальные контракты демо-пролога
 stage: approved
-implementation_status: not-started
+implementation_status: implemented
 depends_on: [EP-0043-US-0001, EP-0043-US-0002, EP-0043-US-0003, EP-0043-US-0004, EP-0043-US-0005]
 ---
 

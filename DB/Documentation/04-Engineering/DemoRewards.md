@@ -33,3 +33,7 @@ LocalClient сериализует стабильные сохранения, з
 Process-only `SetLootDebugRequest` обслуживает `engineer_bonus`, `loot_force` и чтение `loot_state`. Override не меняет persisted навык, не пересчитывает существующие результаты и не сохраняется как настройка. Каждый новый бросок всё равно продвигает draw count. Engine валидирует значения, а Client запрещает изменение во время pending команды/залпа. [Синтаксис консоли](DebugConsole.md).
 
 Владельцы: [BattleLootData](../../../src/DeepSpaceSaga.Engine/Scenario/BattleLootData.cs), [lifecycle](../../../src/DeepSpaceSaga.Engine/SimulationEngine.BattleLootLifecycle.cs), [loot](../../../src/DeepSpaceSaga.Engine/SimulationEngine.BattleLoot.cs), [prisoners](../../../src/DeepSpaceSaga.Engine/SimulationEngine.Prisoners.cs), [контракты](../../../src/DeepSpaceSaga.Contracts/BattleLootContracts.cs). [Игровой цикл](../02-FirstRelease/Mechanics/DemoBountiesAndLoot.md).
+
+## Источник пленного в засаде
+
+Стартовый бой связывает обязательный арест с конкретным battleId. При наличии отключённого противника используется его обычная запись добычи. Иначе единственная капсула переносит в журнал ареста личность пилота первого по ID вражеского дрона из замороженного состояния боя. У капсулы отсутствуют модули, лом и расходники. После успешного ареста запись о происхождении и ID пленного сохраняются независимо от последующих боёв. Экран допроса получает имя и изображение этого человека из состава пленных. [Пролог](DemoCampaign.md).

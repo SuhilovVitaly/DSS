@@ -2,7 +2,7 @@
 epic: EP-0043-demo-ambush-prologue
 story: EP-0043-US-0001-dialogue-context
 title: Два голоса в окне диалога
-stage: draft
+stage: implemented
 dependencies: []
 created: 2026-11-20T10:58:51Z
 source_request: "D-01. Вступление, допрос и доклад инженера используют одно представление реплик."
