@@ -1,5 +1,6 @@
 using DeepSpaceSaga.Client.UI.Controls;
 using DeepSpaceSaga.Client.UI.Demo;
+using DeepSpaceSaga.Client.UI.Screens.TacticalBattle;
 using DeepSpaceSaga.Client.UI.Screens;
 using DeepSpaceSaga.Contracts;
 using Silk.NET.Input;
@@ -43,6 +44,8 @@ public sealed partial class ShipScreen : IScreen
     private bool _showPrisoners;
     private bool _showPilots;
     private int _pilotIndex;
+    private bool _historyMemorial;
+    internal IReadOnlyList<string> CrewHistoryLines { get; private set; } = [];
     private PilotPromotionSnapshot? _visiblePromotion;
     private long _visiblePromotionRevision;
     private string? _submittedPilot;
@@ -117,6 +120,17 @@ public sealed partial class ShipScreen : IScreen
             _showPilots = true;
             _showCrew = true;
             _showPrisoners = false;
+            return ScreenEvent.None;
+        }
+        if (_showPilots && sy >= 160 && sy <= 192 && sx >= 1040 && sx <= 1340 && _campaign?.Invoke()?.Progression?.History is not null)
+        {
+            bool memorial = sx >= 1195;
+            if (_historyMemorial != memorial)
+            {
+                _historyMemorial = memorial;
+                _visiblePromotion = null;
+                _pilotIndex = 0;
+            }
             return ScreenEvent.None;
         }
         if (_showPilots && sy >= 160 && sy <= 192 && sx >= 730 && sx <= 1030)
@@ -436,20 +450,35 @@ public sealed partial class ShipScreen : IScreen
     {
         var campaign = _campaign?.Invoke();
         var progression = campaign?.Progression;
-        var pilots = _model.Crew.Where(c => c.Role == CrewRole.Pilot).ToArray();
-        _pilotIndex = Math.Clamp(_pilotIndex, 0, Math.Max(0, pilots.Length - 1));
-        var person = pilots.ElementAtOrDefault(_pilotIndex);
-        SelectedPilotId = person?.Id;
-        var experience = progression?.Experience.FirstOrDefault(e => e.CrewId == person?.Id);
-        if (experience is null || person is null || progression is null)
+        var history = progression?.History;
+        var entries = _historyMemorial ? history?.MemorialEntries.ToArray() :
+            history?.LiveEntries.OrderByDescending(e => e.Member.Role == CrewRole.Pilot).ToArray();
+        var legacy = entries is null && !_historyMemorial ? _model.Crew.Where(c => c.Role == CrewRole.Pilot).ToArray() : [];
+        int count = entries?.Length ?? legacy.Length;
+        _pilotIndex = Math.Clamp(_pilotIndex, 0, Math.Max(0, count - 1));
+        var entry = entries?.ElementAtOrDefault(_pilotIndex);
+        var person = entry?.Member;
+        var previous = legacy.ElementAtOrDefault(_pilotIndex);
+        SelectedPilotId = person?.Id ?? previous?.Id;
+        string? name = person?.DisplayName ?? previous?.DisplayName;
+        if (history is not null)
         {
-            PilotLines = [PilotExperiencePresentation.Text("Empty")];
+            DrawLocalButton(canvas, left, top, (1040, 160, 1190, 192), CrewHistoryPresentation.Text("Live"), _historyMemorial);
+            DrawLocalButton(canvas, left, top, (1195, 160, 1340, 192), CrewHistoryPresentation.Text("Memorial"), !_historyMemorial);
         }
-        else
+        DrawLocalButton(canvas, left, top, (730, 160, 870, 192), PilotExperiencePresentation.Text("Previous"), _pilotIndex > 0);
+        DrawLocalButton(canvas, left, top, (880, 160, 1030, 192), PilotExperiencePresentation.Text("Following"), _pilotIndex < count - 1);
+        var experience = progression?.Experience.FirstOrDefault(e => e.CrewId == SelectedPilotId);
+        PilotLines = name is null ? [CrewHistoryPresentation.Text(_historyMemorial ? "EmptyMemorial" : "EmptyLive")] :
+            experience is not null && progression is not null && !_historyMemorial
+                ? PilotExperiencePresentation.Lines(name, experience, progression) : [name];
+        CrewHistoryLines = entry is null ? [] : CrewHistoryPresentation.Lines(entry);
+        if (person is not null)
         {
-            DrawLocalButton(canvas, left, top, (730, 160, 870, 192), PilotExperiencePresentation.Text("Previous"), _pilotIndex > 0);
-            DrawLocalButton(canvas, left, top, (880, 160, 1030, 192), PilotExperiencePresentation.Text("Following"), _pilotIndex < pilots.Length - 1);
-            PilotLines = PilotExperiencePresentation.Lines(person.DisplayName, experience, progression);
+            var portraits = PilotPortraitCatalog.Default;
+            if (portraits.TryGet(person.Id, person.PortraitAssetId, out var portrait))
+                canvas.DrawBitmap(portrait, portraits.SourceRect(person.Id, person.PortraitAssetId),
+                    new SKRect(left + 1268, top + 209, left + 1338, top + 279));
         }
         _visiblePromotionRevision = campaign?.Revision ?? 0;
         _visiblePromotion = progression?.Promotions.FirstOrDefault(p => p.CrewId == SelectedPilotId);
@@ -468,10 +497,17 @@ public sealed partial class ShipScreen : IScreen
             canvas.DrawText(PromotionFeedback, left + 730, top + 638, paint);
         float y = top + 225;
         foreach (string line in PilotLines)
-            foreach (string wrapped in WrapToWidth(line, 610, paint))
+            foreach (string wrapped in WrapToWidth(line, y < top + 295 ? 520 : 610, paint))
             {
                 canvas.DrawText(wrapped, left + 730, y, paint);
                 y += 25;
+            }
+        float detailY = _historyMemorial || experience is null ? y + 10 : top + 670;
+        foreach (var line in CrewHistoryLines)
+            foreach (var wrapped in WrapToWidth(line, 605, paint))
+            {
+                canvas.DrawText(wrapped, left + 730, detailY, paint);
+                detailY += 23;
             }
     }
 
