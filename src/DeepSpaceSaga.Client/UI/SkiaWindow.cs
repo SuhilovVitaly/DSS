@@ -1323,7 +1323,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                     }
                     break;
                 case ScreenEvent.OpenTempCharacterImage:
-                    if (_screens.Current is GameSessionScreen)
+                    if (!PublicDemoProfile.Enabled && _screens.Current is GameSessionScreen)
                         await PushModalAsync(new Screens.TempCharacterImage.TempCharacterImageScreen());
                     break;
                 case ScreenEvent.CloseTempCharacterImage:

@@ -25,17 +25,27 @@ internal static class PublicDemoProfile
         if (profile.Equals(install, StringComparison.OrdinalIgnoreCase) ||
             profile.StartsWith(install + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
             throw new ArgumentException("Verification profile must be outside the installation.");
+        ReserveVerificationDirectory(profile);
+        Environment.SetEnvironmentVariable("DSS_DEMO_PROFILE_ROOT", profile);
         Prepare(install, profile);
         string saves = Directory.CreateDirectory(Path.Combine(profile, "Saves")).FullName;
-        string settings = Path.Combine(install, "Settings.json");
-        await using (var game = DeepSpaceSaga.Engine.LocalClient.LocalGameSessionConnection.CreateFromScenarioFile(settings,
-            Path.Combine(install, "Scenarios", "Demo", "scenario.json"), saves))
+        var factory = new Program.LocalGameSessionFactory();
+        await using (var game = factory.CreateSessionFromScenario(Path.Combine(install, "Scenarios", "Demo", "scenario.json")))
             await game.SaveAsync("valid");
         await File.WriteAllTextAsync(Path.Combine(saves, "campaign-continuation.json"), "{");
-        var valid = DeepSpaceSaga.Engine.LocalClient.SaveSlotRepository.GetLatestValidSlot(saves, settings);
+        var valid = factory.GetLatestValidSave();
         if (valid?.SlotId != "valid") throw new InvalidDataException("Package could not find a recoverable campaign.");
-        await using var loaded = DeepSpaceSaga.Engine.LocalClient.LocalGameSessionConnection.CreateFromSaveFile(settings, Path.Combine(saves, "valid.json"), saves);
+        await using var loaded = factory.CreateSessionFromSave(valid.SlotId);
         await loaded.SaveAsync("verified");
+    }
+
+    internal static void ReserveVerificationDirectory(string path)
+    {
+        var parent = Directory.GetParent(path) ?? throw new ArgumentException("Verification directory requires a parent.");
+        Directory.CreateDirectory(parent.FullName);
+        string fresh = Directory.CreateDirectory(Path.Combine(parent.FullName, ".verify-" + Guid.NewGuid().ToString("N"))).FullName;
+        try { Directory.Move(fresh, path); }
+        finally { if (Directory.Exists(fresh)) Directory.Delete(fresh); }
     }
 
     internal static void Prepare(string install, string profile)

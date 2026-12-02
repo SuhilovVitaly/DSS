@@ -27,14 +27,17 @@ public sealed class DemoEp0041Us0004Tk0001Tests
             var evidence = Path.Combine(dir, story + ".md");
             await File.WriteAllTextAsync(evidence, "- **AC-01.** Observed");
             var input = Path.Combine(root, "input.json");
-            var gates = Gates().Select(g => g with { Status = "PASS", Evidence = evidence }).ToList();
-            foreach (var expected in new[] { "OPEN", "PASS" })
+            var gates = Gates().ToList();
+            string report = Path.Combine(root, "proof.json");
+            await File.WriteAllTextAsync(report, System.Text.Json.JsonSerializer.Serialize(new { commit = Sha, id = story + "/AC-01", status = "PASS", observation = "Checked criterion", artifact = evidence }));
+            foreach (var expectedCriterion in new[] { "OPEN", "PASS" })
             {
                 await File.WriteAllTextAsync(input, System.Text.Json.JsonSerializer.Serialize(gates));
-                await DemoReleaseAcceptance.WriteMatrix(root, root, Sha, input);
-                using var report = System.Text.Json.JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(root, "release-matrix.json")));
-                Assert.Equal(expected, report.RootElement.GetProperty("result").GetString());
-                gates.Add(new(story + "/AC-01", "PASS", Sha, evidence));
+                await DemoReleaseAcceptance.WriteMatrix(root, root, Sha, input, committedBoard: false);
+                using var matrix = System.Text.Json.JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(root, "release-matrix.json")));
+                Assert.Equal("OPEN", matrix.RootElement.GetProperty("result").GetString());
+                Assert.Equal(expectedCriterion, matrix.RootElement.GetProperty("criteria")[0].GetProperty("status").GetString());
+                gates.Add(new(story + "/AC-01", "PASS", Sha, report));
             }
         }
         finally { Directory.Delete(root, true); }

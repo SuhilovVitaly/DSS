@@ -486,7 +486,7 @@ public sealed partial class GameSessionScreen : IScreen
             return ScreenEvent.OpenShip;
         if (_lastJournalButtonRect.Contains(uiX, uiY))
             return ScreenEvent.OpenContracts;
-        if (_lastTempCharacterImageButtonRect.Contains(uiX, uiY))
+        if (!PublicDemoProfile.Enabled && _lastTempCharacterImageButtonRect.Contains(uiX, uiY))
             return ScreenEvent.OpenTempCharacterImage;
 
         // 4. Info panel (consume, don't pan)
@@ -2478,6 +2478,7 @@ public sealed partial class GameSessionScreen : IScreen
         _lastJournalButtonRect = new SKRect(btnX, btnY, btnX + MechanicsButtonWidth, btnY + MechanicsButtonHeight);
         DrawMechanicsButton(canvas, _lastJournalButtonRect, "J", _isJournalButtonHovered);
         btnX += MechanicsButtonWidth + MechanicsButtonGap;
+        if (PublicDemoProfile.Enabled) { _lastTempCharacterImageButtonRect = SKRect.Empty; return; }
         _lastTempCharacterImageButtonRect = new SKRect(btnX, btnY, btnX + PortraitButtonWidth, btnY + MechanicsButtonHeight);
         TabletopStyle.Button(canvas, _lastTempCharacterImageButtonRect, _isTempCharacterImageButtonHovered ? ButtonState.Hovered : ButtonState.Normal);
         canvas.DrawText("TempCharacterImage", _lastTempCharacterImageButtonRect.MidX, _lastTempCharacterImageButtonRect.MidY + 5, PortraitButtonTextPaint);

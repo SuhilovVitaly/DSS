@@ -18,6 +18,8 @@ public sealed class DemoEp0041Us0003Tk0001Tests
             File.WriteAllText(user, """{"gameSettings":{"language":"English"}}""");
             PublicDemoProfile.Prepare(install, profile);
             Assert.Contains("English", File.ReadAllText(user));
+            Assert.Throws<IOException>(() => PublicDemoProfile.ReserveVerificationDirectory(profile));
+            Assert.Contains("English", File.ReadAllText(user));
             Assert.DoesNotContain("English", File.ReadAllText(Path.Combine(install, "Settings.json")));
             Assert.Throws<InvalidDataException>(() => PublicDemoProfile.ResolveRoot("relative", dir));
         }

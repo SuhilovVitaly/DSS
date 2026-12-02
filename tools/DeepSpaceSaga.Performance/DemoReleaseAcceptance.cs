@@ -25,12 +25,13 @@ internal static partial class DemoReleaseAcceptance
                 throw new InvalidDataException("Stale or invalid gate " + g.Id);
             if (g.Status == "PASS" && (string.IsNullOrWhiteSpace(g.Evidence) || !Path.IsPathFullyQualified(g.Evidence) || !File.Exists(g.Evidence)))
                 throw new InvalidDataException("Missing evidence for " + g.Id);
+            if (g.Status == "PASS") ValidateProof(commit, g);
         }
         if (rows.Any(g => g.Status == "BLOCKED" || g.CriticalDefect is not null)) return "BLOCKED";
         return rows.All(g => g.Status == "PASS") ? "PASS" : "OPEN";
     }
 
-    internal static async Task WriteMatrix(string root, string output, string commit, string? input)
+    internal static async Task WriteMatrix(string root, string output, string commit, string? input, bool committedBoard = true)
     {
         if (!Path.IsPathFullyQualified(output)) throw new ArgumentException("Absolute evidence directory required.");
         var supplied = input is null ? GateIds.Select(id => new Gate(id, "OPEN", commit, null)).ToArray() :
@@ -38,20 +39,19 @@ internal static partial class DemoReleaseAcceptance
         var gates = supplied.Where(g => GateIds.Contains(g.Id)).ToArray();
         Evaluate(commit, gates);
         var stories = new SortedDictionary<string, string>();
-        var board = Path.Combine(root, "DB", "Board");
-        foreach (var epic in Directory.EnumerateDirectories(board, "EP-*"))
+        const string pattern = @"^DB/Board/EP-(00(?:3[2-9]|4[0-3]))-[^/]+/(EP-\1-US-[^/]+)/\2\.md$";
+        IEnumerable<string> paths = committedBoard
+            ? (await ReadGit(root, "ls-tree", "-r", "--name-only", commit, "--", "DB/Board")).Split('\n', StringSplitOptions.RemoveEmptyEntries)
+            : Directory.EnumerateFiles(Path.Combine(root, "DB", "Board"), "*.md", SearchOption.AllDirectories)
+                .Select(f => Path.GetRelativePath(root, f).Replace('\\', '/'));
+        foreach (string name in paths)
         {
-            var prefix = Path.GetFileName(epic).Split('-');
-            if (prefix.Length < 2 || !int.TryParse(prefix[1], out int number) || number is < 32 or > 43) continue;
-            foreach (var storyDir in Directory.EnumerateDirectories(epic, "EP-*-US-*"))
-            {
-                var story = Path.GetFileName(storyDir);
-                string file = Path.Combine(storyDir, story + ".md");
-                if (!File.Exists(file)) throw new InvalidDataException("Missing story " + story);
-                foreach (System.Text.RegularExpressions.Match match in System.Text.RegularExpressions.Regex.Matches(
-                    await File.ReadAllTextAsync(file), @"(?m)^- \*\*(AC-\d+)[.:]?\*\*\s*(.+)$"))
-                    stories.TryAdd(story + "/" + match.Groups[1].Value, match.Groups[2].Value.Trim());
-            }
+            string path = name.TrimEnd('\r');
+            var match = System.Text.RegularExpressions.Regex.Match(path, pattern);
+            if (!match.Success) continue;
+            string content = committedBoard ? await ReadGit(root, "show", commit + ":" + path) : await File.ReadAllTextAsync(Path.Combine(root, path));
+            foreach (System.Text.RegularExpressions.Match ac in System.Text.RegularExpressions.Regex.Matches(content, @"(?m)^- \*\*(AC-\d+)[.:]?\*\*\s*(.+)$"))
+                stories.Add(match.Groups[2].Value + "/" + ac.Groups[1].Value, ac.Groups[2].Value.Trim());
         }
         if (stories.Count == 0) throw new InvalidDataException("No canonical Board criteria found.");
         var evidence = new Dictionary<string, Gate>(StringComparer.Ordinal);
@@ -67,6 +67,43 @@ internal static partial class DemoReleaseAcceptance
             new JsonSerializerOptions { WriteIndented = true }));
     }
 
+    private static async Task<string> ReadGit(string root, params string[] args)
+    {
+        var info = new ProcessStartInfo("git") { WorkingDirectory = root, RedirectStandardOutput = true, UseShellExecute = false, CreateNoWindow = true };
+        foreach (string arg in args) info.ArgumentList.Add(arg);
+        using var process = Process.Start(info) ?? throw new IOException("Could not read candidate Board.");
+        string value = await process.StandardOutput.ReadToEndAsync();
+        await process.WaitForExitAsync();
+        if (process.ExitCode != 0) throw new InvalidDataException("Cannot read the Board at the candidate commit.");
+        return value;
+    }
+
+    private static void ValidateProof(string commit, Gate gate)
+    {
+        using var doc = JsonDocument.Parse(File.ReadAllBytes(gate.Evidence!));
+        var proof = doc.RootElement;
+        bool pass;
+        if (gate.Id == "product")
+        {
+            var owner = proof.Deserialize<DemoPlaytestProtocol.OwnerReview>();
+            pass = owner is not null && DemoPlaytestProtocol.OwnerVerdict(commit, owner) == "PASS";
+        }
+        else if (gate.Id == "performance")
+        {
+            var rows = proof.GetProperty("rows").EnumerateArray().ToArray();
+            pass = proof.GetProperty("commit").GetString() == commit && rows.Select(r => r.GetProperty("scene").GetString())
+                .Order().SequenceEqual(DemoNativeAcceptance.Scenes.Order()) && rows.All(r => r.GetProperty("status").GetString() == "passed");
+        }
+        else
+        {
+            pass = proof.GetProperty("commit").GetString() == commit && proof.GetProperty("id").GetString() == gate.Id &&
+                proof.GetProperty("status").GetString() == "PASS" && proof.TryGetProperty("observation", out var observation) &&
+                !string.IsNullOrWhiteSpace(observation.GetString()) && proof.TryGetProperty("artifact", out var source) &&
+                Path.IsPathFullyQualified(source.GetString() ?? "") && File.Exists(source.GetString());
+        }
+        if (!pass) throw new InvalidDataException("Evidence does not pass " + gate.Id + " for this candidate.");
+    }
+
     internal static readonly string[] Required = ["DeepSpaceSaga.Client.exe", "DeepSpaceSaga.Client.dll", "coreclr.dll",
         "hostfxr.dll", "hostpolicy.dll", "glfw3.dll", "libSkiaSharp.dll", "Settings.json", "Scenarios/Demo/scenario.json",
         "Data/Audio/demo-audio.json", "Data/Locale/Russian.json", "Data/Locale/English.json", "Data/Demo/FirstVoyageGuidance.json",
@@ -78,9 +115,13 @@ internal static partial class DemoReleaseAcceptance
         using var manifest = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(package, "Data/Audio/demo-audio.json")));
         var tracks = manifest.RootElement.GetProperty("tracks").EnumerateArray().ToArray();
         if (tracks.Length != 9) throw new InvalidDataException("Nine audio tracks required.");
+        string[] ids = ["ui-confirm", "dock-complete", "encounter-warning", "battle-fire", "battle-hit", "drone-destroyed", "reward-paid", "music-map", "music-battle"];
+        if (!tracks.Select(t => t.GetProperty("id").GetString()).Order().SequenceEqual(ids.Order())) throw new InvalidDataException("Missing or duplicate required audio tracks.");
         foreach (var track in tracks)
         {
             string id = track.GetProperty("id").GetString()!;
+            bool music = id.StartsWith("music-", StringComparison.Ordinal);
+            if (track.GetProperty("loop").GetBoolean() != music || track.GetProperty("bus").GetString() != (music ? "Music" : "Effects")) throw new InvalidDataException("Invalid audio routing: " + id);
             string path = track.GetProperty("path").GetString()!;
             if (path != "Audio/" + id + ".wav" || id.Any(c => !char.IsAsciiLetterOrDigit(c) && c != '-')) throw new InvalidDataException("Invalid audio path.");
             using var stream = File.OpenRead(Path.Combine(package, path));
@@ -113,7 +154,7 @@ internal static partial class DemoReleaseAcceptance
             using var input = File.OpenRead(file);
             files.Add(Path.GetRelativePath(package, file).Replace(Path.DirectorySeparatorChar, '/'), Convert.ToHexString(await SHA256.HashDataAsync(input)).ToLowerInvariant());
         }
-        string profile = Directory.CreateDirectory(Path.Combine(output, "profile-" + Guid.NewGuid().ToString("N"))).FullName;
+        string profile = Path.Combine(output, "profile-" + Guid.NewGuid().ToString("N"));
         var start = new ProcessStartInfo(Path.Combine(package, "DeepSpaceSaga.Client.exe")) { WorkingDirectory = package, UseShellExecute = false, CreateNoWindow = true };
         start.ArgumentList.Add("--verify-demo-profile"); start.ArgumentList.Add(profile);
         start.Environment["DSS_VALIDATION_ROOT"] = profile;

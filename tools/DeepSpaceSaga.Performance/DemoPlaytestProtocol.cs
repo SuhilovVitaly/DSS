@@ -20,7 +20,10 @@ internal static class DemoPlaytestProtocol
         "optional-skip", "ru-and-en", "load-in-flight", "wing-and-pilot-loss", "sound-controls", "no-required-grind"];
     internal sealed record OwnerObservation(string Id, string Status, string? Evidence);
     internal sealed record OwnerReview(string Commit, string? Reviewer, string? NewPlayer, double? WallMinutes,
-        string Decision, OwnerObservation[] Checks);
+        string Decision, OwnerObservation[] Checks)
+    {
+        public string Status => Checks.Any(c => c.Status == "BLOCKED") ? "BLOCKED" : Decision;
+    }
 
     internal static OwnerReview NewOwnerReview(string commit) => new(commit, null, null, null, "OPEN",
         OwnerChecks.Select(id => new OwnerObservation(id, "OPEN", null)).ToArray());
@@ -49,7 +52,12 @@ internal static class DemoPlaytestProtocol
         _ = OwnerVerdict(commit, review);
         Directory.CreateDirectory(output);
         string path = Path.Combine(output, "owner-review.json");
-        if (input is null && File.Exists(path)) return;
+        if (input is null && File.Exists(path))
+        {
+            var existing = JsonSerializer.Deserialize<OwnerReview>(await File.ReadAllTextAsync(path)) ?? throw new InvalidDataException("Missing owner review.");
+            _ = OwnerVerdict(commit, existing);
+            return;
+        }
         string temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
         {
