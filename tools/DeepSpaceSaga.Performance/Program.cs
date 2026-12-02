@@ -29,7 +29,7 @@ if (args.Length >= 1 && args[0] == "demo-playtest")
         cases = source.RootElement.GetProperty("observations").Deserialize<DemoPlaytestProtocol.Case[]>()
             ?? throw new InvalidDataException("Missing playtest cases");
     }
-    await DemoPlaytestProtocol.Write(args[2], cases);
+    await DemoPlaytestProtocol.Write(args[2], cases, update: args.Length == 5);
     return;
 }
 

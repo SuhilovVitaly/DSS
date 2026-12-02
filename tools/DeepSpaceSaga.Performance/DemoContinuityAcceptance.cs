@@ -125,13 +125,45 @@ internal static class DemoContinuityAcceptance
                 { SourceShipId = carrier.ShipId, ExpectedCarrierRevision = carrier.Revision });
             if (!second.Accepted || !second.State!.Units.Any(u => u.Id == replacement && u.Side == second.State.PlayerSide) ||
                 second.State.Units.Any(u => u.Id == victim.Id)) throw new InvalidDataException("Second sortie lost the replacement or resurrected a lost drone: " + second.Code);
-            records.Add(new { step = phase, battle = second.State.BattleId, replacement, pilot = candidate.CrewId });
+            var finalBattle = second.State!;
+            foreach (var enemy in finalBattle.Units.Where(u => u.Kind == TacticalUnitKind.Drone && u.Side != finalBattle.PlayerSide))
+            {
+                var state = await resumed.GetTacticalBattleStateAsync() ?? throw new InvalidDataException("Second battle disappeared");
+                var hit = await resumed.DebugDestroyTacticalUnitAsync(new("second-hit-" + enemy.Id, state.BattleId, state.Revision, enemy.Id));
+                if (!hit.Accepted) throw new InvalidDataException(hit.Code.ToString());
+            }
+            if (restored.IsTacticalBattleActive && !(await resumed.ExitTacticalBattleAsync(new("exit-two", finalBattle.BattleId))).Accepted)
+                throw new InvalidDataException("Second exit rejected");
+            var resultCampaign = restored.CaptureSnapshot().DemoCampaign!;
+            if (resultCampaign.BattleResults is { Stage: BattleResultsStage.AwaitingOpen } result)
+            {
+                var opened = await resumed.ExecuteDemoCampaignAsync(new OpenBattleResultsCommand("second-open", resultCampaign.Revision, result.BattleId));
+                if (!opened.Applied) throw new InvalidDataException(opened.Reason);
+                resultCampaign = restored.CaptureSnapshot().DemoCampaign!;
+            }
+            if (resultCampaign.Rewards?.Loot is { Phase: LootPhases.Open } finalLoot)
+            {
+                var finish = new FinishBattleLootCommand("second-finish", resultCampaign.Revision, finalLoot.BattleId, true);
+                var receipt = await resumed.ExecuteDemoCampaignAsync(finish);
+                if (!receipt.Applied) throw new InvalidDataException(receipt.Reason);
+                var settled = Inspect(restored);
+                await resumed.ExecuteDemoCampaignAsync(finish);
+                Verify(settled, Inspect(restored), "duplicate second settlement");
+            }
+            phase = "second settlement save and reload";
+            var beforeFinalSave = Inspect(restored);
+            await resumed.SaveAsync("second-result");
+            using var finalWorld = SimulationEngine.CreateFromSaveFile(settings, Path.Combine(saves, "second-result.json"));
+            Verify(beforeFinalSave, Inspect(finalWorld), phase);
+            if (!finalWorld.CaptureSnapshot().CarrierOperations!.Crew.Any(c => c.Id == candidate.CrewId) ||
+                finalWorld.CaptureSnapshot().CarrierOperations!.Crew.Any(c => c.Id == victim.CrewId)) throw new InvalidDataException("Second settlement crew mismatch");
+            records.Add(new { step = phase, battle = finalBattle.BattleId, replacement, pilot = candidate.CrewId, state = Inspect(finalWorld) });
             await File.WriteAllTextAsync(report, JsonSerializer.Serialize(new { result = "PASS", fixture = "post-opening service port; deterministic tactical destruction", records }));
             return 0;
         }
         catch (Exception e)
         {
-            await File.WriteAllTextAsync(report, JsonSerializer.Serialize(new { result = "FAIL", phase, owner = "EP-0032 / EP-0033", error = e.Message, records }));
+            await File.WriteAllTextAsync(report, JsonSerializer.Serialize(new { result = "FAIL", phase, owner = phase.Contains("repair", StringComparison.Ordinal) ? "EP-0033-US-0001 / US-0003 / US-0004" : "EP-0032-US-0001 / US-0003", error = e.Message, records }));
             Console.Error.WriteLine($"{phase}: {e.Message}");
             return 1;
         }
