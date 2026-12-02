@@ -83,7 +83,7 @@ if (args.Length == 3 && args[2] == "--tactical-performance")
     return;
 }
 
-if (args.Length >= 3 && args[2] == "--tactical-window")
+if (args.Length >= 3 && args[2] is "--tactical-window" or "--tactical-cloud-window")
 {
     Environment.ExitCode = TacticalBattleNativeEvidence.Run(args);
     return;

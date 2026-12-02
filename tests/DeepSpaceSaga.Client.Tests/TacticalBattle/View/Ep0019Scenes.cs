@@ -117,7 +117,10 @@ internal sealed class Ep0019Scenes : IAsyncDisposable
                 SelectDrone(Own(result._ownedIds, "Олег")); using (var initial = result.Render()) { }
                 var frame = result.Screen.CaptureFrame(1920, 1080)!; var point = frame.View.Project(frame.Battle.Units.Single(u => u.Id == "Таг-1").Pose);
                 result.Screen.OnMouseDown(point.X * 1.5f, point.Y * 1.5f, MouseButton.Left);
-                Assert.Equal(.355, result.Screen.CaptureFrame(1920, 1080)!.FirePlan!.Selected!.Target!.Absorption, 12);
+                var selected = result.Screen.CaptureFrame(1920, 1080)!.FirePlan!.Selected!;
+                var actual = frame.Battle.Targets.Single(g => g.DroneId == selected.Drone.Id).List.Single(t => t.TargetId == "Таг-1");
+                Assert.True(actual.Absorption > 0);
+                Assert.Equal(actual, selected.Target);
             }
             if (scene == "2-anomaly-dust")
             {

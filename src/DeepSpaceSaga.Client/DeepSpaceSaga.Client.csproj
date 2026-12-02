@@ -11,6 +11,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="UI/Screens/TacticalBattle/tabletop-screen-noise.rg" LogicalName="TabletopScreenNoise" />
     <None Update="Audio/**/*.wav;Data/Audio/*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Remove="Images/Persons/W1/**" />
     <None Remove="Images/Persons/W2/**" />
