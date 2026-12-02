@@ -22,6 +22,7 @@ public sealed partial class FinanceScreen : IScreen
 {
     private readonly SnapshotBuffer? _buffer;
 
+    private readonly StationPanelViewport _viewport = new();
     private int _screenWidth;
     private int _screenHeight;
     private bool _isStationNameHovered;
@@ -90,6 +91,13 @@ public sealed partial class FinanceScreen : IScreen
     {
         if (key == Key.Escape) return ScreenEvent.CloseFinance;
         if (key == Key.Right) { NextEstimate(); return ScreenEvent.None; }
+        if (key is Key.PageUp or Key.PageDown or Key.Home or Key.End)
+        {
+            int last = Math.Max(0, VoyageRows.Count - 13);
+            _detailScroll = key switch { Key.Home => 0, Key.End => last, Key.PageUp => Math.Max(0, _detailScroll - 12),
+                _ => Math.Min(last, _detailScroll + 12) };
+            return ScreenEvent.None;
+        }
         var reports = Reports;
         if (reports.IsEmpty || key is not (Key.Up or Key.Down)) return ScreenEvent.None;
         int index = Math.Clamp(SelectedIndex(reports) + (key == Key.Up ? -1 : 1), 0, reports.Length - 1);
@@ -99,6 +107,7 @@ public sealed partial class FinanceScreen : IScreen
 
     public ScreenEvent OnMouseDown(float x, float y, MouseButton button)
     {
+        _viewport.ToPanel(ref x, ref y);
         if (button != MouseButton.Left)
             return ScreenEvent.None;
 
@@ -129,6 +138,7 @@ public sealed partial class FinanceScreen : IScreen
 
     public bool OnMouseMove(float x, float y)
     {
+        _viewport.ToPanel(ref x, ref y);
         _isStationNameHovered = IsStationNameHit(x, y);
         _isExitButtonHovered = IsExitButtonHit(x, y);
 
@@ -162,6 +172,7 @@ public sealed partial class FinanceScreen : IScreen
 
     public ScreenEvent OnMouseWheel(float x, float y, float delta)
     {
+        _viewport.ToPanel(ref x, ref y);
         float localX = x - FinanceLayout.PanelLeft(_screenWidth), localY = y - FinanceLayout.PanelTop(_screenHeight);
         if (delta == 0 || localY is < 350 or > 775) return ScreenEvent.None;
         int step = delta > 0 ? -3 : 3;
@@ -179,6 +190,8 @@ public sealed partial class FinanceScreen : IScreen
 
     public void Render(SKCanvas canvas, int width, int height)
     {
+        using var restore = new SKAutoCanvasRestore(canvas);
+        _viewport.Fit(canvas, ref width, ref height, FinanceLayout.PanelWidth, FinanceLayout.PanelHeight);
         _screenWidth = width;
         _screenHeight = height;
 

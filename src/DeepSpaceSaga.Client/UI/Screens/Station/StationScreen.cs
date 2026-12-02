@@ -49,6 +49,7 @@ public sealed class StationScreen : IScreen
         }
     }
 
+    private readonly StationPanelViewport _viewport = new();
     private int _screenWidth;
     private int _screenHeight;
     private StationButton _hoveredButton = StationButton.None;
@@ -246,6 +247,7 @@ public sealed class StationScreen : IScreen
 
     public ScreenEvent OnMouseDown(float x, float y, MouseButton button)
     {
+        _viewport.ToPanel(ref x, ref y);
         if (button != MouseButton.Left)
             return ScreenEvent.None;
 
@@ -301,6 +303,7 @@ public sealed class StationScreen : IScreen
 
     public bool OnMouseMove(float x, float y)
     {
+        _viewport.ToPanel(ref x, ref y);
         _hoveredButton = StationLayout.HitTest(x, y, _screenWidth, _screenHeight);
         if (_hoveredButton == StationButton.Trade && !HasValidVisit)
             _hoveredButton = StationButton.None;
@@ -382,6 +385,7 @@ public sealed class StationScreen : IScreen
 
     public ScreenEvent OnMouseWheel(float x, float y, float delta)
     {
+        _viewport.ToPanel(ref x, ref y);
         RefreshRouteSelection(_buffer?.Latest?.Snapshot);
         var viewport = StationLayout.RouteViewportLocalRect();
         if (delta != 0 && float.IsFinite(delta) && x >= StationLayout.PanelLeft(_screenWidth) + viewport.Left &&
@@ -393,6 +397,8 @@ public sealed class StationScreen : IScreen
 
     public void Render(SKCanvas canvas, int width, int height)
     {
+        using var restore = new SKAutoCanvasRestore(canvas);
+        _viewport.Fit(canvas, ref width, ref height, StationLayout.PanelWidth, StationLayout.PanelHeight);
         _screenWidth = width;
         _screenHeight = height;
 

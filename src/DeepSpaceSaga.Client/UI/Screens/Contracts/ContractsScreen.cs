@@ -26,6 +26,7 @@ public sealed class ContractsScreen : IScreen
 {
     private readonly SnapshotBuffer? _buffer;
 
+    private readonly StationPanelViewport _viewport = new();
     private int _screenWidth;
     private int _screenHeight;
     private bool _isStationNameHovered;
@@ -420,11 +421,25 @@ public sealed class ContractsScreen : IScreen
         lock (_jobsGate) _armedContractId = null; // a confirmation never survives closing the screen
     }
 
-    public ScreenEvent OnKeyDown(Key key) =>
-        key == Key.Escape ? ScreenEvent.CloseContracts : ScreenEvent.None;
+    public ScreenEvent OnKeyDown(Key key)
+    {
+        if (key == Key.Escape) return ScreenEvent.CloseContracts;
+        if (key is Key.PageDown or Key.PageUp or Key.Home or Key.End)
+        {
+            float next = key switch { Key.PageDown => _journalOffset + 260, Key.PageUp => _journalOffset - 260,
+                Key.End => _journalMaxOffset, _ => 0 };
+            if (_showReport) _reportScroll = key switch { Key.PageDown => _reportScroll + 260, Key.PageUp => Math.Max(0, _reportScroll - 260),
+                Key.End => float.MaxValue, _ => 0 };
+            else if (!_showBounties) _journalOffset = Math.Clamp(next, 0, _journalMaxOffset);
+        }
+        else if (!_showReport && !_showBounties && key is Key.Up or Key.Down)
+            _offerOffset = Math.Max(0, _offerOffset + (key == Key.Down ? 1 : -1));
+        return ScreenEvent.None;
+    }
 
     public ScreenEvent OnMouseDown(float x, float y, MouseButton button)
     {
+        _viewport.ToPanel(ref x, ref y);
         if (button != MouseButton.Left)
             return ScreenEvent.None;
 
@@ -488,6 +503,7 @@ public sealed class ContractsScreen : IScreen
 
     public bool OnMouseMove(float x, float y)
     {
+        _viewport.ToPanel(ref x, ref y);
         _isStationNameHovered = IsStationNameHit(x, y);
         _isExitButtonHovered = IsExitButtonHit(x, y);
         _hoveredAcceptIndex = _acceptButtons.FindIndex(b => b.Rect.Contains(x, y));
@@ -520,6 +536,7 @@ public sealed class ContractsScreen : IScreen
 
     public ScreenEvent OnMouseWheel(float x, float y, float delta)
     {
+        _viewport.ToPanel(ref x, ref y);
         if (delta == 0) return ScreenEvent.None;
         float direction = delta < 0 ? 1 : -1;
         if (_showReport) _reportScroll = Math.Max(0, _reportScroll + direction * 56);
@@ -534,6 +551,8 @@ public sealed class ContractsScreen : IScreen
 
     public void Render(SKCanvas canvas, int width, int height)
     {
+        using var restore = new SKAutoCanvasRestore(canvas);
+        _viewport.Fit(canvas, ref width, ref height, ContractsLayout.PanelWidth, ContractsLayout.PanelHeight);
         _screenWidth = width;
         _screenHeight = height;
         CaptainSignalBounds = SKRect.Empty;
@@ -750,7 +769,7 @@ public sealed class ContractsScreen : IScreen
         foreach (string line in view.Journal)
         {
             if (jy + ContractsLayout.BodyLineHeight > journalBottom) break;
-            foreach (string wrapped in ControlText.Wrap(ControlText.SafeSymbols(line), journalWidth, JobsTextPaint).Take(2))
+            foreach (string wrapped in ControlText.Wrap(ControlText.SafeSymbols(line), journalWidth, JobsTextPaint))
             {
                 Text(canvas, wrapped, journalLeft, jy, journalWidth, JobsTextPaint);
                 jy += 20;
@@ -824,7 +843,7 @@ public sealed class ContractsScreen : IScreen
     private static float Wrapped(SKCanvas canvas, string? line, float left, float y, float width, float bottom, SKPaint paint)
     {
         if (line is null || y + ContractsLayout.BodyLineHeight > bottom) return y;
-        foreach (string wrapped in ControlText.Wrap(ControlText.SafeSymbols(line), width, paint).Take(2))
+        foreach (string wrapped in ControlText.Wrap(ControlText.SafeSymbols(line), width, paint))
         {
             Text(canvas, wrapped, left, y, width, paint);
             y += 20;
@@ -842,7 +861,7 @@ public sealed class ContractsScreen : IScreen
         foreach (string? line in new[] { view.Summary, view.Empty })
         {
             if (line is null || y + ContractsLayout.BodyLineHeight > bottom) continue;
-            foreach (string wrapped in ControlText.Wrap(ControlText.SafeSymbols(line), width, JobsDimPaint).Take(2))
+            foreach (string wrapped in ControlText.Wrap(ControlText.SafeSymbols(line), width, JobsDimPaint))
             {
                 Text(canvas, wrapped, left, y, width, JobsDimPaint);
                 y += 20;
@@ -852,7 +871,7 @@ public sealed class ContractsScreen : IScreen
         foreach (string line in view.Lines)
         {
             if (y + ContractsLayout.BodyLineHeight > bottom) break;
-            foreach (string wrapped in ControlText.Wrap(ControlText.SafeSymbols(line), width, JobsTextPaint).Take(2))
+            foreach (string wrapped in ControlText.Wrap(ControlText.SafeSymbols(line), width, JobsTextPaint))
             {
                 Text(canvas, wrapped, left, y, width, JobsTextPaint);
                 y += 20;
