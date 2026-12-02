@@ -44,7 +44,7 @@ public sealed partial class SimulationEngine
             var previous = _demoCampaign.Receipts.FirstOrDefault(r => r.Response.CommandId == command.CommandId);
             if (previous is not null)
                 return previous.PayloadHash == hash ? previous.Response.Rewards is not null ? previous.Response
-                    : previous.Response with { Rewards = BuildDemoRewardsProjection(), Revision = _demoCampaign.Revision }
+                    : previous.Response with { Rewards = BuildDemoRewardsProjection() }
                     : new(command.CommandId, false, DemoCampaignReasons.IdentityConflict, _demoCampaign.Revision);
             if (_demoCampaign.CommittedCommandHashes.TryGetValue(command.CommandId, out string? committedHash))
                 return new(command.CommandId, false, committedHash == hash ? DemoCampaignReasons.AlreadyApplied : DemoCampaignReasons.IdentityConflict, _demoCampaign.Revision);
