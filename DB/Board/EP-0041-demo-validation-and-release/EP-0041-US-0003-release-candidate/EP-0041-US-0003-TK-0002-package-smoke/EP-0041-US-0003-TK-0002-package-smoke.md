@@ -5,7 +5,7 @@ ticket: EP-0041-US-0003-TK-0002-package-smoke
 title: Воспроизводимая RC и чистый профиль
 stage: approved
 approval_kind: workflow
-implementation_status: not-started
+implementation_status: implemented
 layer: tooling
 matching_test_project: tools/DeepSpaceSaga.Performance.Tests
 depends_on: [EP-0041-US-0003-TK-0001-public-profile]
@@ -106,3 +106,7 @@ Native запуск — только после проверки display layout,
 ## Self-containment check
 
 Prerequisites, allowlist, новые схемы/команды, concrete steps, критерии и named tests перечислены здесь. Для новых файлов указан создатель; их наличие до исполнения dependency не предполагается. Чтение источников допустимо для проверки drift, но новый продуктовый выбор или расширение files требует явной правки Board.
+
+## Исполнение
+
+Self-contained Windows x64 публичная сборка 6233d146; CLI проверил SHA, обязательные файлы и fallback с повреждённого continuation. Нативно: новый профиль, первый шаг диалога, обычное закрытие окна, перезапуск и Continue на втором шаге. Папка D:/DeepSpaceSaga/artifacts/validation/ep-0041/20261202-1648/native. Слуховая и пользовательская приёмка открыты.

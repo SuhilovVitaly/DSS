@@ -10,6 +10,14 @@ using DeepSpaceSaga.Engine.Scenario;
 using DeepSpaceSaga.Motion;
 using SkiaSharp;
 
+if (args.Length >= 1 && args[0] == "demo-package")
+{
+    if (args.Length != 7 || args[1] != "--package" || args[3] != "--output" || args[5] != "--commit")
+        throw new ArgumentException("demo-package --package <install> --output <evidence> --commit <SHA>");
+    await DemoReleaseAcceptance.RunPackage(args[2], args[4], args[6]);
+    return;
+}
+
 if (args.Length >= 1 && args[0] == "demo-playtest")
 {
     if (args.Length is not (3 or 5) || args[1] != "--output" || args.Length == 5 && args[3] != "--input")
