@@ -75,6 +75,7 @@ public sealed class ContractsScreen : IScreen
     private readonly object _jobsGate = new();
     private bool _showBounties;
     private bool _showReport;
+    internal SKRect CaptainSignalBounds { get; private set; }
     private SKRect _reportTab;
     private float _reportScroll;
     private SKRect _bountyTab;
@@ -312,6 +313,30 @@ public sealed class ContractsScreen : IScreen
     private string StationName(string stationId) =>
         _buffer?.Latest?.Snapshot.Objects.FirstOrDefault(o => o.ObjectId == stationId)?.DisplayName is { Length: > 0 } name ? name : stationId;
 
+    internal async Task SignalCaptainAsync()
+    {
+        var campaign = Campaign;
+        if (_execute is null || campaign?.Story?.Captain is not { SignalSent: false, UnavailableReason: null }) return;
+        var command = new ChallengeCaptainCommand("captain-" + Guid.NewGuid().ToString("N"), campaign.Revision);
+        lock (_jobsGate)
+        {
+            if (_pendingCommandId is not null) return;
+            _pendingCommandId = command.CommandId;
+            _jobsFeedback = Localization.Get("Demo.Captain.Pending");
+            _jobsFeedbackIsError = false;
+        }
+        DemoCampaignResponse response;
+        try { response = await _execute(command).ConfigureAwait(false); }
+        catch (Exception) { response = new(command.CommandId, false, DemoCampaignReasons.Unavailable, command.ExpectedRevision); }
+        lock (_jobsGate)
+        {
+            _pendingCommandId = null;
+            _jobsFeedbackIsError = !response.Applied;
+            _jobsFeedback = Localization.Get(response.Applied ? "Demo.Captain.SignalSent" :
+                response.Reason == DemoCampaignReasons.StaleRevision ? "Demo.Route.Stale" : "Demo.Captain.Refused");
+        }
+    }
+
     internal Task? TryToggleBounty(string bountyId)
     {
         var campaign = Campaign;
@@ -398,6 +423,7 @@ public sealed class ContractsScreen : IScreen
         if (IsStationNameHit(x, y))
             return ScreenEvent.NavigateToStation;
 
+        if (CaptainSignalBounds.Contains(x, y)) { _ = SignalCaptainAsync(); return ScreenEvent.None; }
         if (_reportTab.Contains(x, y))
         {
             _showReport = !_showReport;
@@ -486,6 +512,7 @@ public sealed class ContractsScreen : IScreen
     {
         _screenWidth = width;
         _screenHeight = height;
+        CaptainSignalBounds = SKRect.Empty;
 
         float pl = ContractsLayout.PanelLeft(width);
         float pt = ContractsLayout.PanelTop(height);
@@ -642,6 +669,23 @@ public sealed class ContractsScreen : IScreen
             jy = Wrapped(canvas, storyGoal, journalLeft, jy, journalWidth, journalBottom, JobsTextPaint);
             foreach (string line in FirstJobLines.Concat(DangerousJobLines))
                 jy = Wrapped(canvas, line, journalLeft, jy, journalWidth, journalBottom, JobsTextPaint);
+        }
+        if (Campaign?.Story?.Captain is { } captain)
+        {
+            var message = Localization.Get(captain.SignalSent ? "Demo.Captain.SignalSent" : captain.BriefingTextKey);
+            foreach (string line in ControlText.Wrap(ControlText.SafeSymbols(message), journalWidth, JobsTextPaint))
+                jy = Wrapped(canvas, line, journalLeft, jy, journalWidth, journalBottom, JobsTextPaint);
+            if (!captain.SignalSent)
+            {
+                CaptainSignalBounds = new(journalLeft, jy, journalLeft + Math.Min(220, journalWidth), jy + 34);
+                var state = captain.UnavailableReason is null && !IsAcceptPending ? ButtonState.Normal : ButtonState.Disabled;
+                TabletopStyle.Button(canvas, CaptainSignalBounds, state, primary: true);
+                JobsButtonPaint.Color = TabletopStyle.ButtonInk(state, true);
+                TabletopStyle.Label(canvas, CaptainSignalBounds, Localization.Get("Demo.Captain.Signal"), JobsButtonPaint);
+                jy += 42;
+                if (captain.UnavailableReason == StationJobReasons.NotDockedAtOrigin)
+                    jy = Wrapped(canvas, Localization.Get("Demo.Captain.WrongPort"), journalLeft, jy, journalWidth, journalBottom, JobsTextPaint);
+            }
         }
         if (OpeningJournal is { } opening)
         {

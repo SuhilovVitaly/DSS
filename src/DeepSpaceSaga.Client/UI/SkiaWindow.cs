@@ -486,7 +486,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     /// </summary>
     private void PollGameSessionAutoTransition()
     {
-        if (_session?.IsPlayerShipDestroyed == true)
+        if (_session?.IsPlayerShipDestroyed == true || _session?.DemoCampaign?.Story?.Finale is not null)
         {
             // The battle modal owns the screen until its authoritative exit/settlement/checkpoint
             // completes; replacing it here would hide a pending retry and lose the result.
@@ -1566,7 +1566,8 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     /// <summary>Replaces the whole stack with the terminal screen once per destroyed session.</summary>
     private bool EnsureShipDestroyedScreen()
     {
-        if (_session?.IsPlayerShipDestroyed != true) return false;
+        var finale = _session?.DemoCampaign?.Story?.Finale;
+        if (finale is null && _session?.IsPlayerShipDestroyed != true) return false;
         // The battle screen is authoritative until its exit/settlement/checkpoint (and any retry)
         // succeeds. Only after the battle screen is gone may the terminal screen replace the world.
         if (_screens.Current is TacticalBattleModalScreen { IsSetup: false }) return false;
@@ -1575,7 +1576,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         _modalDepth = 0;
         _savedSpeed = SimulationSpeed.Speed0;
         _pendingUndockCommandId = null;
-        _screens.ReplaceAll(new ShipDestroyedScreen((float)GetUiScale()));
+        _screens.ReplaceAll(finale is null ? new ShipDestroyedScreen((float)GetUiScale()) : new CampaignFinaleScreen(finale));
         return true;
     }
 
