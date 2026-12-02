@@ -921,6 +921,12 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             if (battle.Flow.Pending) return DebugCommandResult.Busy();
 
             bool unfinished = battle.Flow.State is { Outcome: null };
+            if (!unfinished && battle.Flow.RequireBattleResults)
+            {
+                if (!await battle.Flow.OpenResultsAsync()) return DebugCommandResult.Error(battle.Flow.Error ?? "Не удалось открыть результаты боя.");
+                _screens.Replace(new BattleResultsScreen(battle.Flow, battle.UiScale));
+                return new DebugCommandResult(["Открыты результаты боя"], CloseConsole: true);
+            }
             if (unfinished && battle.Flow.IsOpeningAmbush)
                 return DebugCommandResult.Error("Засада у маяка продолжается. Для выхода откройте главное меню. «Продолжить» перезапустит засаду с контрольной точки.");
             // A failed exit/checkpoint keeps the battle open; the next exit_battle retries without re-settling.
