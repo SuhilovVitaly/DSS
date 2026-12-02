@@ -12,7 +12,7 @@ epic_approval_utc: 2026-11-16T19:49:59Z
 priority: P1
 workstream: feature
 dependencies: [EP-0032-demo-campaign-continuity, EP-0033-demo-company-services]
-implementation_status: not-started
+implementation_status: in-progress
 ---
 
 # EP-0038 — Ограниченное развитие пилотов
