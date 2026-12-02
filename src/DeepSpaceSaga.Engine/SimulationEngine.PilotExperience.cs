@@ -44,6 +44,7 @@ public sealed partial class SimulationEngine
         return new DemoProgressionSnapshot
         {
             Experience = entries,
+            History = BuildCrewHistory(ship, entries),
             Promotions = BuildPilotPromotions(ship, entries),
             ParticipationXp = rules.Awards.Participation,
             VictoryBonusXp = rules.Awards.VictoryBonus
