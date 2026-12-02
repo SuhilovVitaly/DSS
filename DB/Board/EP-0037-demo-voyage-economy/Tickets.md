@@ -30,3 +30,7 @@ TK-0001 `12dfd687`, TK-0002 `669e94d7`, TK-0004 `14295a56`, TK-0003 `22e9e1dd`, 
 ## US-0003
 
 TK-0001 `547c9395`, TK-0003 `3f3a567c`, TK-0002 `82336f4f`. Engine 4/4, Client 16/16 (`us3-Engine`, `us3-Client`).
+
+## US-0004
+
+TK-0001 3c161b40, TK-0002 dd3f6f96. Engine 12/12 и Client 19/19, us4-Engine и us4-Client/result.trx.
