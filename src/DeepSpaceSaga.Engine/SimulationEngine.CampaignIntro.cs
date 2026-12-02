@@ -64,7 +64,8 @@ public sealed partial class SimulationEngine
                 _demoCampaign.StoryJobs.GetValueOrDefault(objective)?.ContractId),
             FirstJob = BuildFirstStoryJob(),
             DangerousJob = BuildDangerousStoryJob(),
-            Captain = BuildCaptainChallenge()
+            Captain = BuildCaptainChallenge(),
+            OptionalEvents = BuildOptionalRadio()
         };
     }
 

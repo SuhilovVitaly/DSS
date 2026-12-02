@@ -202,6 +202,12 @@ public sealed partial class SimulationEngine
         }
         if (_dialogue.Active is not { } active || command.DialogueInstanceId != active.InstanceId) return "dialogue_instance_mismatch";
         if (command.ExpectedRevision != active.Revision) return "dialogue_revision_mismatch";
+        if (command.Action is DialogueAction.Abort or DialogueAction.Choose && ActiveRadioEvent(active.DialogueDefinitionId) is { } eventId)
+        {
+            var response = ExecuteDemoCampaign(new ChooseDemoEventCommand(command.CommandId, _demoCampaign.Revision, eventId,
+                command.Action == DialogueAction.Abort ? "decline" : command.ChoiceId ?? ""));
+            return response.Applied ? null : response.Reason;
+        }
         if (command.Action == DialogueAction.Abort)
         {
             if (!active.CanAbort) return "dialogue_abort_not_allowed";

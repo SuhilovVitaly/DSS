@@ -6,6 +6,7 @@ namespace DeepSpaceSaga.Engine.Scenario;
 
 public sealed record PilotRankData(int Rank, PilotSkillSnapshot Before, PilotSkillSnapshot After, string? Specialization = null, bool AwaitingLegacyBase = false);
 
+public sealed record OptionalRadioData(string EventId, string BindingId, JobOffer? Offer = null, string? Choice = null, string? ReceiptId = null);
 public sealed record StoryJobData(int Attempt, string OfferId, string? ContractId = null, string? SaleId = null, TradeExecutionReceipt? Sale = null);
 
 public sealed record PilotAwardData(string CrewId, string BattleId, int Delta, string Reason);
@@ -41,6 +42,7 @@ public sealed partial record DemoCampaignData(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? EstimateDestinationId { get; init; }
 
+    public ImmutableDictionary<string, OptionalRadioData> RadioEvents { get; init; } = ImmutableDictionary<string, OptionalRadioData>.Empty;
     public bool CaptainSignalSent { get; init; }
     public DemoFinaleSnapshot? FinaleResult { get; init; }
     public long? GrossMarketSales { get; init; }

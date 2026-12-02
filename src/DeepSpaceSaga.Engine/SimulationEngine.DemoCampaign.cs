@@ -129,6 +129,7 @@ public sealed partial class SimulationEngine
         ReturnFailedContractCargo(gameTimeMs); // EP-0034 US-0004: failed cargo is taken back once at a human station
         TickStoryJobs(gameTimeMs);
         EnsureCaptainEncounter();
+        PublishOptionalRadio(gameTimeMs);
         if (gameTimeMs <= _demoCampaign.LastTickGameTimeMs) return;
         var candidate = _demoCampaign;
         TickDemoCampaignSections(gameTimeMs, ref candidate);
@@ -158,6 +159,12 @@ public sealed partial class SimulationEngine
         handled = true;
         switch (command)
         {
+            case OpenDemoEventCommand radio:
+                PrepareRadioOpen(radio, ref reason, ref commit);
+                break;
+            case ChooseDemoEventCommand choice:
+                PrepareRadioChoice(choice, ref candidate, ref reason, ref commit);
+                break;
             case ChallengeCaptainCommand:
                 reason = CaptainSignalBlocker();
                 if (reason is null) candidate = candidate with { CaptainSignalSent = true };
