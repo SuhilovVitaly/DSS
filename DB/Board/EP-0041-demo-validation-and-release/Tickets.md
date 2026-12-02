@@ -19,7 +19,7 @@
 | [EP-0041-US-0006-TK-0002-board-status](EP-0041-US-0006-documentation/EP-0041-US-0006-TK-0002-board-status/EP-0041-US-0006-TK-0002-board-status.md) | Запланирован | [EP-0041-US-0006-TK-0001-current-contracts] |
 | [EP-0041-US-0007-TK-0001-audio-source](EP-0041-US-0007-licensed-audio-content/EP-0041-US-0007-TK-0001-audio-source/EP-0041-US-0007-TK-0001-audio-source.md) | Реализован | [] |
 | [EP-0041-US-0007-TK-0002-interface-effects](EP-0041-US-0007-licensed-audio-content/EP-0041-US-0007-TK-0002-interface-effects/EP-0041-US-0007-TK-0002-interface-effects.md) | Реализован | [EP-0041-US-0007-TK-0001-audio-source] |
-| [EP-0041-US-0007-TK-0003-combat-effects](EP-0041-US-0007-licensed-audio-content/EP-0041-US-0007-TK-0003-combat-effects/EP-0041-US-0007-TK-0003-combat-effects.md) | Запланирован | [EP-0041-US-0007-TK-0002-interface-effects] |
+| [EP-0041-US-0007-TK-0003-combat-effects](EP-0041-US-0007-licensed-audio-content/EP-0041-US-0007-TK-0003-combat-effects/EP-0041-US-0007-TK-0003-combat-effects.md) | Реализован | [EP-0041-US-0007-TK-0002-interface-effects] |
 | [EP-0041-US-0007-TK-0004-music-and-manifest](EP-0041-US-0007-licensed-audio-content/EP-0041-US-0007-TK-0004-music-and-manifest/EP-0041-US-0007-TK-0004-music-and-manifest.md) | Запланирован | [EP-0041-US-0007-TK-0003-combat-effects] |
 
 ## US-0001
