@@ -34,3 +34,7 @@ TK-0001 `547c9395`, TK-0003 `3f3a567c`, TK-0002 `82336f4f`. Engine 4/4, Client 1
 ## US-0004
 
 TK-0001 3c161b40, TK-0002 dd3f6f96. Engine 12/12 и Client 19/19, us4-Engine и us4-Client/result.trx.
+
+## US-0005
+
+TK-0001 3e265606, TK-0002 a061d2e7. 8 документов, 0 битых ссылок, Graphify 2569 проверенных файлов, 7 semantic hashes, 0 отсутствующих источников/висячих рёбер/ошибочных позиций; epic-final 156/156.
