@@ -39,3 +39,7 @@ TK-0001 3d511698, TK-0002 97f2576b, TK-0003 7904d872, TK-0005 13290ca3, TK-0004 
 ## US-0001
 
 3bb42642, c031f2a5, 79532bdf, 21ce1380, 58342e4a. Contracts 5/5, Engine 17/17, Client 19/19.
+
+## US-0002
+
+127c6d8e, 009a3625, f553599b, 57865a4d, e5cb5003. Contracts 7/7, Engine 14/14, Client 21/21.
