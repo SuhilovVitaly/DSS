@@ -924,7 +924,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             if (!unfinished && battle.Flow.RequireBattleResults)
             {
                 if (!await battle.Flow.OpenResultsAsync()) return DebugCommandResult.Error(battle.Flow.Error ?? "Не удалось открыть результаты боя.");
-                _screens.Replace(new BattleResultsScreen(battle.Flow, battle.UiScale));
+                _screens.Replace(new BattleResultsScreen(battle.Flow, battle.UiScale, CampaignHintsEnabled()));
                 return new DebugCommandResult(["Открыты результаты боя"], CloseConsole: true);
             }
             if (unfinished && battle.Flow.IsOpeningAmbush)
@@ -1070,7 +1070,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                         if (openLoot && await RecoverBattleFlowAsync(battleSession) is { } recoveredFlow)
                         {
                             await PushModalAsync(recoveredFlow.RestoreResultsModal
-                                ? new BattleResultsScreen(recoveredFlow, gameScreen.UiScale)
+                                ? new BattleResultsScreen(recoveredFlow, gameScreen.UiScale, CampaignHintsEnabled())
                                 : CreateTacticalBattleView(recoveredFlow), () => ReferenceEquals(_session, battleSession));
                             break;
                         }
@@ -1113,7 +1113,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                 case ScreenEvent.OpenBattleResults:
                     if (ReferenceEquals(origin, _screens.Current) && _screens.Current is TacticalBattleScreen { CanOpenBattleResults: true } ended &&
                         await ended.Flow.OpenResultsAsync())
-                        _screens.Replace(new BattleResultsScreen(ended.Flow, ended.UiScale));
+                        _screens.Replace(new BattleResultsScreen(ended.Flow, ended.UiScale, CampaignHintsEnabled()));
                     break;
                 case ScreenEvent.AcknowledgeBattleResults:
                     if (ReferenceEquals(origin, _screens.Current) && _screens.Current is BattleResultsScreen results &&
@@ -1580,8 +1580,10 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         return true;
     }
 
+    private bool CampaignHintsEnabled() => TutorialHintsPreference.Read(SettingsFilePath, LogTutorialHintsWarning);
+
     private TacticalBattleModalScreen CreateTacticalSetupView(TacticalBattleFlow flow) =>
-        flow.IsCampaign ? new CapturedEncounterScreen(flow, _gameSessionScreen?.UiScale ?? 1)
+        flow.IsCampaign ? new CapturedEncounterScreen(flow, _gameSessionScreen?.UiScale ?? 1, CampaignHintsEnabled())
         : new TacticalBattleSetupScreen(flow, _gameSessionScreen?.UiScale ?? 1) { LaunchKey = _tacticalInputs.TacticalBattle, WorldDebugKey = _maneuverInputs.DebugPanel };
     /// <summary>
     /// Seed of the tutorial battle (scenario «initial», default loadout). Pinned by <c>TutorialBattleWinnabilityTests</c>: on this seed the
@@ -2306,7 +2308,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         {
             _modalDepth = 1;
             _screens.Push(recoveredEncounter.RestoreResultsModal
-                ? new BattleResultsScreen(recoveredEncounter, newScreen.UiScale)
+                ? new BattleResultsScreen(recoveredEncounter, newScreen.UiScale, CampaignHintsEnabled())
                 : CreateTacticalBattleView(recoveredEncounter));
         }
         if (oldSession is not null)

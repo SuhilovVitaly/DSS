@@ -1,11 +1,12 @@
 using DeepSpaceSaga.Client.UI.Controls;
+using DeepSpaceSaga.Client.UI.Demo;
 using Silk.NET.Input;
 using SkiaSharp;
 
 namespace DeepSpaceSaga.Client.UI.Screens.TacticalBattle;
 
 /// <summary>Explicit acknowledgement of an authoritative capture, without editable battle settings.</summary>
-public sealed class CapturedEncounterScreen(TacticalBattleFlow flow, float uiScale = 1)
+public sealed class CapturedEncounterScreen(TacticalBattleFlow flow, float uiScale = 1, bool hintsEnabled = false)
     : TacticalBattleModalScreen(flow, true, uiScale)
 {
     private readonly ScrollTextPanel _text = new() { AutoScroll = false };
@@ -17,7 +18,8 @@ public sealed class CapturedEncounterScreen(TacticalBattleFlow flow, float uiSca
         float s = UiScale;
         ControlVisuals.Label(canvas, Localization.Get("Demo.Encounter.Title"), new(24 * s, 12 * s, width - 24 * s, 55 * s), true, s);
         _text.Layout(new(24 * s, 72 * s, width - 24 * s, Math.Max(100 * s, height - 90 * s)), s);
-        _text.SetText(Localization.Get("Demo.Encounter.Warning") + "\n\n" + Flow.Error);
+        _text.SetText(string.Join("\n\n", new[] { Localization.Get("Demo.Encounter.Warning"),
+            hintsEnabled ? ThreatGuidance.Warning() : null, Flow.Error }.Where(s => !string.IsNullOrWhiteSpace(s))));
         _text.Draw(canvas);
         _continue.Bounds = new(24 * s, height - 64 * s, Math.Min(width - 24 * s, 390 * s), height - 20 * s);
         _continue.Label = Localization.Get(Flow.Pending ? "Demo.Encounter.Pending" : "Demo.Encounter.Continue");

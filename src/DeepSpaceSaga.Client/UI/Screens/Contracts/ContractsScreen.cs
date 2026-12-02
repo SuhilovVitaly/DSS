@@ -707,6 +707,8 @@ public sealed class ContractsScreen : IScreen
         const float journalBottom = float.MaxValue;
         foreach (string hint in FirstVoyageGuidance.Lines(Campaign, _hintsEnabled, StationName))
             jy = Wrapped(canvas, hint, journalLeft, jy, journalWidth, journalBottom, JobsTextPaint);
+        foreach (string hint in ThreatGuidance.Journal(Campaign, _buffer?.Latest?.Snapshot, _hintsEnabled))
+            jy = Wrapped(canvas, hint, journalLeft, jy, journalWidth, journalBottom, JobsTextPaint);
         if (CurrentStoryObjective is { } storyGoal)
         {
             jy = Wrapped(canvas, Localization.Get("Demo.CampaignStory.Title"), journalLeft, jy, journalWidth, journalBottom, JobsHeadingPaint);
