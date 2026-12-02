@@ -13,3 +13,7 @@
 | [EP-0040-US-0004-TK-0002-board-status](EP-0040-US-0004-documentation/EP-0040-US-0004-TK-0002-board-status/EP-0040-US-0004-TK-0002-board-status.md) | Запланирован | [EP-0040-US-0004-TK-0001-current-contracts] |
 | [EP-0040-US-0005-TK-0001-locale-parity](EP-0040-US-0005-demo-ru-en/EP-0040-US-0005-TK-0001-locale-parity/EP-0040-US-0005-TK-0001-locale-parity.md) | Запланирован | [EP-0040-US-0001-TK-0002-guidance-text, EP-0040-US-0002-TK-0002-guidance-text, EP-0039-US-0003-TK-0004-client] |
 | [EP-0040-US-0005-TK-0002-locale-layout](EP-0040-US-0005-demo-ru-en/EP-0040-US-0005-TK-0002-locale-layout/EP-0040-US-0005-TK-0002-locale-layout.md) | Запланирован | [EP-0040-US-0005-TK-0001-locale-parity] |
+
+## US-0001
+
+9a11948f, da6bb817. Client 32/32.
