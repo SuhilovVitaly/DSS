@@ -24,7 +24,7 @@ public sealed partial class SimulationEngine
             if (CombatOrLootOpen) RejectDialogueCommandDuringTacticalBattle(command);
             else _pendingDialogueCommands.Enqueue(command);
             return _dialogue.Active?.InstanceId == command.DialogueInstanceId &&
-                _dialogue.Active.DialogueDefinitionId is OpeningAmbushDialogue or OpeningInterrogationDialogue or OpeningFuelDialogue;
+                _dialogue.Active.DialogueDefinitionId is OpeningAmbushDialogue or OpeningInterrogationDialogue or OpeningFuelDialogue or CampaignBriefingDialogue;
         }
     }
 
@@ -45,6 +45,7 @@ public sealed partial class SimulationEngine
 
     private void ValidateDialogueState(DialogueSaveState? save, IReadOnlyList<SpaceObjectRuntime> objects)
     {
+        ValidateStoryDialogue(save);
         foreach (var station in objects)
             if (station.PortFeeCreditsPerDay < 0 || station.SecurityZoneRadiusKm <= 0 || station.PiracyWarningGracePeriodMs < 0)
                 throw new ScenarioException("Invalid station docking/security configuration.");
@@ -242,6 +243,11 @@ public sealed partial class SimulationEngine
         _voyageLedgers = finance;
         if (choice.NextNodeId is null || result.EndDialogue)
         {
+            if (active.DialogueDefinitionId == CampaignBriefingDialogue && choice.ChoiceId is "accept" or "skip")
+            {
+                CompleteCampaignIntro();
+                _demoCampaign = _demoCampaign with { Revision = checked(_demoCampaign.Revision + 1) };
+            }
             if (active.DialogueDefinitionId == OpeningAmbushDialogue && choice.ChoiceId == "enter-battle" &&
                 _demoCampaign.Opening?.Phase == DemoOpeningPhase.Intro)
             {

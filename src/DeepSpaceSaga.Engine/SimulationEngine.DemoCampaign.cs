@@ -121,6 +121,7 @@ public sealed partial class SimulationEngine
             PublishCapturedEncounter();
             OpenPendingSensorReport(_processedSimulationTimeMs);
         }
+        TryStartCampaignBriefing();
         PublishStationJobs(gameTimeMs); // EP-0034 US-0006: idempotent per calendar bucket, also while paused
         DeliverPassengerContracts(gameTimeMs); // EP-0034 US-0002: idempotent, a Completed contract never pays again
         DeliverCargoContracts(gameTimeMs); // EP-0034 US-0004: idempotent, a Completed contract never pays again
@@ -136,7 +137,7 @@ public sealed partial class SimulationEngine
     private DemoCampaignSnapshot BuildDemoCampaignProjection() => new(
         _demoCampaign.Revision, _demoCampaign.CommitSequence, BuildDemoCompanyProjection(),
         BuildDemoTransportProjection(), BuildPirateGroupsProjection(), BuildDemoRewardsProjection(),
-        BuildPilotProgression(), _demoCampaign.Story, BuildDemoStartProjection(), BuildPlayerSensorProjection(),
+        BuildPilotProgression(), BuildStoryProjection(), BuildDemoStartProjection(), BuildPlayerSensorProjection(),
         BuildSensorOperatorProjection(), new(DemoDebugSettings.FogOfWar), _demoCampaign.PendingSensorReport, BuildWorldEncounterProjection(), BuildThreatRoutes(), DemoDebugSettings)
     { BattleResults = BuildBattleResultsProjection(), Opening = _demoCampaign.Opening, VoyageReadiness = BuildVoyageReadiness() };
 
@@ -155,6 +156,9 @@ public sealed partial class SimulationEngine
         handled = true;
         switch (command)
         {
+            case AcknowledgeIntroCommand intro:
+                PrepareIntroAcknowledgement(intro, ref reason, ref commit);
+                break;
             case SelectVoyageEstimateCommand estimate:
                 var readiness = BuildVoyageReadiness();
                 if (readiness is null) reason = VoyageProfitReasons.NotDocked;

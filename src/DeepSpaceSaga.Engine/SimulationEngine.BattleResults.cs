@@ -82,7 +82,11 @@ public sealed partial class SimulationEngine
             var result = session.Battle.Result!;
             settlement = CommitSortieOutcome(session, MapSortieExitKind(result.Kind, result.Reasons));
             if (_demoCampaign.Opening?.BattleId == session.Id)
+            {
                 _demoCampaign = _demoCampaign with { Opening = null };
+                if (settlement?.ShipDestroyed == false)
+                    _dialogue.Progress = _dialogue.Progress with { Flags = _dialogue.Progress.Flags.Add(SurvivedOpeningLoss) };
+            }
         }
 
         _frozenBattleResults = CreateFrozenResults(map, canLoot, BattleResultsStage.AwaitingOpen, settlement?.ConsumedTorpedoes);
