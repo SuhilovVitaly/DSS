@@ -29,12 +29,20 @@ public sealed partial class SimulationEngine
         return settlement;
     }
 
+    private PrisonerSnapshot? OpeningPrisoner(DemoCampaignData campaign, string battleId) =>
+        campaign.Prisoners.FirstOrDefault(p => p.ShipId == PlayerShipObjectId && p.SourceBattleId == battleId);
+
+    private bool RequiresOpeningPrisoner(DemoCampaignData campaign, string battleId) =>
+        campaign.Opening is { Phase: DemoOpeningPhase.Loot } opening && opening.BattleId == battleId &&
+        OpeningPrisoner(campaign, battleId) is null;
+
     private void PrepareFinishBattleLoot(FinishBattleLootCommand command, ref DemoCampaignData candidate,
         ref string? reason, ref Action? commit)
     {
         if (candidate.LootSession is not { } loot || loot.BattleId != command.BattleId)
         { reason = BattleLootReasons.WrongBattle; return; }
         if (loot.Phase != LootPhases.Open) { reason = BattleLootReasons.LootClosed; return; }
+        if (RequiresOpeningPrisoner(candidate, command.BattleId)) { reason = BattleLootReasons.PrisonerRequired; return; }
         if (_lootOperations.Count != 0) { reason = BattleLootReasons.OperationsRunning; return; }
         if (!command.ConfirmDiscard && BuildBattleLootProjection()!.HasUnclaimed)
         { reason = BattleLootReasons.ConfirmDiscardRequired; return; }

@@ -228,6 +228,7 @@ public sealed partial class SimulationEngine
             Cargo = BuildLootCargo(),
             FreeCargoKg = freeMass,
             FreePrisonerCabins = ship is null ? null : freeCabins,
+            RequiresPrisonerBeforeExit = open && RequiresOpeningPrisoner(_demoCampaign, loot.BattleId),
             Operations = ProjectLootOperations()
         };
     }
