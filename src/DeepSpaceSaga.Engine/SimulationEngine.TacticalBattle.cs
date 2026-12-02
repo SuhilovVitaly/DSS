@@ -124,7 +124,8 @@ public sealed partial class SimulationEngine
         int hullCurrent = GetCarrierHullCurrent(sourceShipId, hullMax);
         int maneuver = GetShipManeuver(sourceShipId);
         var battle = OwnedBattleAssembly.Create(catalog, sourceShipId, hullCurrent, maneuver, wing,
-            ship.Crew, scenario, scenarioId, request.Seed, playerSide, deployable);
+            ship.Crew, scenario, scenarioId, request.Seed, playerSide, deployable,
+            openingAmbush: _demoCampaign.Opening?.Phase == DemoOpeningPhase.ReadyForAmbush);
         var session = TacticalBattleSession.Create(battle, request.CommandId, playerSide);
         _tacticalBattleSession = session;
         _tacticalBattleSourceShipId = sourceShipId;
