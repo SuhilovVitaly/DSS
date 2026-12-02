@@ -5,7 +5,7 @@ ticket: EP-0041-US-0005-TK-0002-audio-events
 title: Звук только подтверждённых событий
 stage: approved
 approval_kind: workflow
-implementation_status: not-started
+implementation_status: implemented
 layer: client
 matching_test_project: tests/DeepSpaceSaga.Client.Tests
 depends_on: [EP-0041-US-0005-TK-0001-audio-mixer]
@@ -112,3 +112,7 @@ Prerequisites, allowlist, новые схемы/команды, concrete steps, 
 ## Revision log
 
 - 2026-11-17 — ревизия 2 по ревью декомпозиции: `src/DeepSpaceSaga.Client/Program.cs` заменён в allowlist на `src/DeepSpaceSaga.Client/UI/SkiaWindow.cs`. `Program.cs` только создаёт `SkiaWindow` и главное меню; открытие экранов, передача transport-делегатов и обработка `ScreenEvent` находятся в `SkiaWindow.Open*Async`. Число файлов и шаги по существу не изменились.
+
+## Исполнение
+
+Оплата требует проведённой квитанции. Смена сессии устанавливает тихую базу и отписывает старый callback. Подтверждённые боевые шаги вызывают выстрел, попадание и уничтожение.

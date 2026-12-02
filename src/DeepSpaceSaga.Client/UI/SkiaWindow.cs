@@ -39,6 +39,8 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     private readonly ManeuverInputSettings _maneuverInputs;
     private readonly ScreenStack _screens = new();
     private readonly DeepSpaceSaga.Client.Audio.DemoAudioMixer? _audio;
+    private readonly DeepSpaceSaga.Client.Audio.DemoAudioEvents? _audioEvents;
+    private GameSessionHandle? _audioSession;
     private readonly WindowThreadContext _uiContext = new();
     private readonly SessionConnectionLoader _connectionLoader = new();
 
@@ -161,9 +163,10 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             throw;
         }
         _audio = new(AppContext.BaseDirectory, message => InterfaceLog.Write(message));
+        _audioEvents = new(_audio.Play);
         _window.Load += OnLoad;
         _window.Render += OnRender;
-        _window.Update += _ => _uiContext.Drain();
+        _window.Update += _ => { _uiContext.Drain(); UpdateAudio(); };
         _window.FramebufferResize += OnFramebufferResize;
         _window.FocusChanged += OnFocusChanged;
         _window.Closing += OnClosing;
@@ -336,6 +339,21 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         {
             return null;
         }
+    }
+
+    private void UpdateAudio()
+    {
+        if (_audio is null || _audioEvents is null) return;
+        if (!ReferenceEquals(_audioSession, _session))
+        {
+            if (_audioSession is not null) _audioSession.DemoCampaignResponded -= _audioEvents.Confirm;
+            _audioSession = _session;
+            _audioEvents.Reset();
+            if (_session is not null) _session.DemoCampaignResponded += _audioEvents.Confirm;
+        }
+        var battle = (_screens.Current as TacticalBattleModalScreen)?.Flow.State;
+        _audio.Music(_session is null ? null : battle is null ? "music-map" : "music-battle");
+        _audioEvents.Observe(_session?.Buffer.Latest?.Snapshot, battle);
     }
 
     private void OnRender(double deltaTime)
@@ -2381,6 +2399,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             return;
 
         _disposed = true;
+        if (_audioSession is not null && _audioEvents is not null) _audioSession.DemoCampaignResponded -= _audioEvents.Confirm;
         _audio?.Dispose();
         DebugConsole.Dispose();
         _ = _connectionLoader.DisposeAsync();
