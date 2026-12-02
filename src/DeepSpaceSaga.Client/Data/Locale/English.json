@@ -1234,6 +1234,8 @@
   "loot.state.Failed": "Attempt failed",
   "loot.state.Collected": "Collected",
   "loot.state.Discarded": "Left behind",
+  "loot.source.EscapePod": "Escape pod",
+  "loot.loot_prisoner_required": "Take a surviving pirate prisoner before continuing.",
   "loot.source.DisabledDrone": "Disabled drone",
   "loot.source.DestroyedDrone": "Drone wreck",
   "loot.source.Carrier": "Carrier wreck",

@@ -13,10 +13,11 @@ internal sealed partial class BattleResultsScreen(TacticalBattleFlow flow, float
 {
     internal enum LootStep { Pilots, Components, Scrap }
     private LootStep? _lootStep;
-    internal LootStep? CurrentStep => _lootStep ??= CurrentLoot is { } loot
-        ? loot.Objects.Any(source => source.Kind == "DisabledDrone" && source.Pilot is { Alive: true, Captured: false, CaptureReason: null })
-            ? LootStep.Pilots : LootStep.Components
-        : null;
+    internal static LootStep FirstStep(LootSessionSnapshot loot) =>
+        loot.RequiresPrisonerBeforeExit || loot.Objects.Any(source => source.Pilot is { Alive: true, Captured: false, CaptureReason: null })
+            ? LootStep.Pilots : LootStep.Components;
+    internal LootStep? CurrentStep => _lootStep ??= CurrentLoot is { } loot ? FirstStep(loot) : null;
+    private bool CaptureRequired => CurrentLoot?.RequiresPrisonerBeforeExit == true;
 
     private SKRect _exitBounds;
     private bool _acknowledgeRequested;
@@ -71,7 +72,9 @@ internal sealed partial class BattleResultsScreen(TacticalBattleFlow flow, float
             _ => Localization.Get("TacticalBattle.ToMap")
         };
         MenuStyle.DrawButton(canvas, _exitBounds, ConfirmDiscard ? ResultsText("Leave") : nextLabel,
-            ExitBlocked ? ButtonState.Disabled : ButtonState.Normal);
+            ExitBlocked || CaptureRequired ? ButtonState.Disabled : ButtonState.Normal);
+        if (CaptureRequired)
+            T(canvas, Localization.Get("loot." + BattleLootReasons.PrisonerRequired), Contents.Left, _exitBounds.Top - 34, 16, Yellow);
         DrawCapacity(canvas);
         if (!ConfirmDiscard) DrawLootFooter(canvas);
         if (Flow.Error.Length > 0)
@@ -107,7 +110,7 @@ internal sealed partial class BattleResultsScreen(TacticalBattleFlow flow, float
 
     private ScreenEvent RequestExit()
     {
-        if (ExitBlocked) return ScreenEvent.None;
+        if (ExitBlocked || CaptureRequired) return ScreenEvent.None;
         if (CurrentStep is { } step && step != LootStep.Scrap)
         {
             _lootStep = step == LootStep.Pilots ? LootStep.Components : LootStep.Scrap;

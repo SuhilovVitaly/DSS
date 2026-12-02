@@ -1234,6 +1234,8 @@
   "loot.state.Failed": "Неудачная попытка",
   "loot.state.Collected": "Забрано",
   "loot.state.Discarded": "Оставлено",
+  "loot.source.EscapePod": "Спасательная капсула",
+  "loot.loot_prisoner_required": "Возьмите выжившего пирата в плен, чтобы продолжить.",
   "loot.source.DisabledDrone": "Выведенный из строя дрон",
   "loot.source.DestroyedDrone": "Врек дрона",
   "loot.source.Carrier": "Врек носителя",

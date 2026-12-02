@@ -10,6 +10,7 @@ files_touched: 4
 serves: [AC-01, AC-02, AC-03]
 created: 2026-11-20T10:58:51Z
 revision: 1
+implementation_status: implemented
 ---
 
 # Подсказка в результатах боя
@@ -34,6 +35,8 @@ A-02. [Предположения эпика](../../Documentation.md#техни�
 | `src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/BattleResultsScreen.Sources.cs` | `src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/BattleResultsScreen.Sources.cs:75` | Только необходимая интеграция или проверка данных в рамках шагов. |
 | `src/DeepSpaceSaga.Client/Localization.cs` | `src/DeepSpaceSaga.Client/Localization.cs:1` | Только необходимая интеграция или проверка данных в рамках шагов. |
 | `tests/DeepSpaceSaga.Client.Tests/DemoEp0043Us0003Tk0005Tests.cs` | Новый файл в DeepSpaceSaga.Client.Tests. | Только именованные тесты тикета. |
+
+Для RU/EN локализации изменяются фактические владельцы строк Data/Locale/English.json и Russian.json.
 
 ## Public API after the change
 
@@ -75,3 +78,7 @@ dotnet format whitespace tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.T
 ## Self-containment check
 
 Code context задаёт разрешённые точки интеграции. Входные решения, предшествующие работы и наблюдаемый результат указаны в истории и depends_on. Статус утверждения относится к декомпозиции по workflow.
+
+## Исполнение
+
+Капсула использует стандартную строку ареста. До захвата шаг пилотов сообщает требование и блокирует переход. Сохранение доступно по прежним правилам. Client.Tests собран.
