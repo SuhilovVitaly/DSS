@@ -1,0 +1,19 @@
+{
+  "dialogues": [
+    {
+      "dialogueId": "dialogue.demo-opening-refuel",
+      "displayName": "Fuel briefing",
+      "entryNodeId": "refuel",
+      "canAbort": false,
+      "allowManualStart": false,
+      "nodes": [
+        {
+          "nodeId": "refuel",
+          "speakerRole": "Engineer",
+          "textKey": "Demo.Opening.RefuelBriefing",
+          "choices": []
+        }
+      ]
+    }
+  ]
+}
