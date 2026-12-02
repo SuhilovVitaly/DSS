@@ -14,9 +14,10 @@ public sealed partial class GameSessionScreen
 {
     private readonly TacticalBattleInputSettings _tacticalBattleInputs;
     private readonly ShortcutButton _tacticalBattleEntry = new("");
-    private bool CanOpenTacticalBattle => !PublicDemoProfile.Enabled && _handle is { Failure: null };
+    private bool CanOpenTacticalBattle => _handle is { Failure: null } && (!PublicDemoProfile.Enabled ||
+        _handle.Buffer.Latest?.Snapshot.DemoCampaign?.Opening?.Phase == DeepSpaceSaga.Contracts.DemoOpeningPhase.ReadyForAmbush);
     internal SKRect TacticalBattleEntryBounds => _tacticalBattleEntry.Bounds;
-    internal string TacticalBattleHint => _tacticalBattleInputs.ShortcutAvailable
+    internal string TacticalBattleHint => !PublicDemoProfile.Enabled && _tacticalBattleInputs.ShortcutAvailable
         ? string.Format(CultureInfo.InvariantCulture, BattleFormat.Localize("OpenHint"), _tacticalBattleInputs.TacticalBattle)
         : BattleFormat.Localize("BattleTitle");
     private readonly TacticalMapSettings _mapSettings;

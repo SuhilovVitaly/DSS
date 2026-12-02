@@ -87,6 +87,12 @@ internal static partial class DemoReleaseAcceptance
         ValidateRequired(package);
         string? version = FileVersionInfo.GetVersionInfo(Path.Combine(package, "DeepSpaceSaga.Client.dll")).ProductVersion;
         if (version?.EndsWith(commit, StringComparison.OrdinalIgnoreCase) != true) throw new InvalidDataException("Package does not match requested source SHA: " + version);
+        foreach (string assembly in new[] { "DeepSpaceSaga.Client", "DeepSpaceSaga.Contracts", "DeepSpaceSaga.Engine", "DeepSpaceSaga.Engine.LocalClient", "DeepSpaceSaga.Motion" })
+        {
+            string file = Path.Combine(package, assembly + ".dll");
+            if (!File.Exists(file) || FileVersionInfo.GetVersionInfo(file).ProductVersion?.EndsWith(commit, StringComparison.OrdinalIgnoreCase) != true)
+                throw new InvalidDataException("Missing or mismatched package assembly: " + assembly);
+        }
         Directory.CreateDirectory(output);
         var files = new SortedDictionary<string, string>(StringComparer.Ordinal);
         foreach (var file in Directory.EnumerateFiles(package, "*", SearchOption.AllDirectories))
@@ -95,7 +101,15 @@ internal static partial class DemoReleaseAcceptance
             files.Add(Path.GetRelativePath(package, file).Replace(Path.DirectorySeparatorChar, '/'), Convert.ToHexString(await SHA256.HashDataAsync(input)).ToLowerInvariant());
         }
         string profile = Directory.CreateDirectory(Path.Combine(output, "profile-" + Guid.NewGuid().ToString("N"))).FullName;
-        await CheckSaveFallback(package, profile);
+        var start = new ProcessStartInfo(Path.Combine(package, "DeepSpaceSaga.Client.exe")) { WorkingDirectory = package, UseShellExecute = false, CreateNoWindow = true };
+        start.ArgumentList.Add("--verify-demo-profile"); start.ArgumentList.Add(profile);
+        start.Environment["DSS_VALIDATION_ROOT"] = profile;
+        using var child = Process.Start(start) ?? throw new IOException("Could not launch packaged verifier.");
+        using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+        try { await child.WaitForExitAsync(timeout.Token); }
+        catch (OperationCanceledException) { child.Kill(entireProcessTree: true); throw; }
+        if (child.ExitCode != 0 || !File.Exists(Path.Combine(profile, "Saves", "verified.json")))
+            throw new InvalidDataException("Packaged client failed save / fallback verification.");
         await File.WriteAllTextAsync(Path.Combine(output, "package-manifest.json"), JsonSerializer.Serialize(new { schemaVersion = 1,
             commit, version, automated = "PASS", native = "OPEN", audio = "OPEN", product = "OPEN", files }, new JsonSerializerOptions { WriteIndented = true }));
     }

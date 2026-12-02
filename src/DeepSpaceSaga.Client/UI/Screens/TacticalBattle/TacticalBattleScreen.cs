@@ -98,6 +98,7 @@ public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
     internal bool CanSubmitTurn(ScreenEvent evt) => !TurnBusy && !HasSalvoPresentation && !ConfirmExit &&
         Flow.State?.Phase == (evt == ScreenEvent.MoveTacticalBattle ? TacticalBattlePhase.Move : TacticalBattlePhase.Fire);
 
+    internal TacticalBattleResults? AudioSalvo => Volatile.Read(ref _presentation)?.Results;
     private bool SalvoInFlight => Volatile.Read(ref _presentation)?.Results?.InFlight(ClockMilliseconds()) == true;
     internal bool CanStartNewBattle => !Flow.IsTutorial && !Flow.IsCampaign && !TurnBusy && !SalvoInFlight && !ConfirmExit &&
         Flow.State is { } state && !(Flow.RequireBattleResults && state.Phase == TacticalBattlePhase.Over);

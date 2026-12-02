@@ -62,7 +62,18 @@ internal sealed class DemoAudioMixer : IDisposable
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException) { diagnostic(id + ": " + e.Message); }
         }
+        foreach (var id in new[] { "ui-confirm", "dock-complete", "encounter-warning", "battle-fire", "battle-hit", "drone-destroyed", "reward-paid", "music-map", "music-battle" })
+            if (!sounds.ContainsKey(id)) diagnostic("Audio track unavailable: " + id);
         return sounds;
+    }
+
+    // Preserve quiet samples and compress a hot bus smoothly below full scale.
+    internal static short Limit(double sample)
+    {
+        const double knee = 24000, room = 8700;
+        double magnitude = Math.Abs(sample);
+        return magnitude <= knee ? (short)sample :
+            (short)Math.CopySign(knee + room * Math.Tanh((magnitude - knee) / room), sample);
     }
 
     private void Run(string root, Action<string> diagnostic, bool silent)
@@ -108,8 +119,8 @@ internal sealed class DemoAudioMixer : IDisposable
                         if (voice.Position == voice.Clip.Samples.Length && voice.Clip.Music) voice.Position = 0;
                         if (voice.Position == voice.Clip.Samples.Length || voice.Stopping && voice.Fade <= 0) voices.RemoveAt(v);
                     }
-                    samples[i] = (short)Math.Clamp(left, short.MinValue, short.MaxValue);
-                    samples[i + 1] = (short)Math.Clamp(right, short.MinValue, short.MaxValue);
+                    samples[i] = Limit(left);
+                    samples[i + 1] = Limit(right);
                 }
                 device.Write(samples, _stop.Token);
             }

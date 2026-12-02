@@ -4,6 +4,17 @@ namespace DeepSpaceSaga.Client.Tests.Demo;
 public sealed class DemoEp0041Us0005Tk0001Tests
 {
     [Fact]
+    public void DriverRetainsHeaderUntilSuccessfulRetry()
+    {
+        int attempts = 0, pauses = 0;
+        Assert.True(WindowsWaveOutput.RetryRelease(() => ++attempts >= 2, () => pauses++, 3));
+        Assert.Equal((2, 1), (attempts, pauses));
+        Assert.False(WindowsWaveOutput.RetryRelease(() => false, () => {}, 2));
+        Assert.InRange((int)DemoAudioMixer.Limit(47940.48), 24001, 32700);
+        Assert.Equal(-12000, DemoAudioMixer.Limit(-12000));
+    }
+
+    [Fact]
     public void MixGainUsesMasterAndBusAndMute()
     {
         var levels = new DemoAudioMixer.Levels(.5, .4, .8);

@@ -7,8 +7,13 @@ namespace DeepSpaceSaga.Client;
 
 public static class Program
 {
-    public static void Main()
+    public static void Main(string[] args)
     {
+        if (args is ["--verify-demo-profile", var output])
+        {
+            PublicDemoProfile.VerifyInstallation(output).GetAwaiter().GetResult();
+            return;
+        }
         if (PublicDemoProfile.Enabled)
         {
             PublicDemoProfile.Prepare(AppContext.BaseDirectory, PublicDemoProfile.Root);

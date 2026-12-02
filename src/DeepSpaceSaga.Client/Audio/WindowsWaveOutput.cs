@@ -77,19 +77,48 @@ internal sealed class WindowsWaveOutput : IDisposable
         _next = 1 - i;
     }
 
-    public void Dispose()
+    // Drivers may temporarily retain a queued header after device removal. Keep its native memory
+    // and callback event alive until every header is released and the device has closed.
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<WindowsWaveOutput, byte> Retained = new();
+    private int _disposing;
+
+    internal static bool RetryRelease(Func<bool> release, Action pause, int attempts)
     {
-        if (_device != IntPtr.Zero) waveOutReset(_device);
-        for (int i = 0; i < 2; i++)
+        for (int i = 0; i < attempts; i++)
         {
-            if (_prepared[i]) waveOutUnprepareHeader(_device, _headers[i], HeaderSize);
+            if (release()) return true;
+            if (i + 1 < attempts) pause();
+        }
+        return false;
+    }
+
+    private bool TryRelease()
+    {
+        if (_device != IntPtr.Zero) _ = waveOutReset(_device);
+        for (int i = 0; i < _headers.Length; i++)
+        {
+            if (_prepared[i] && waveOutUnprepareHeader(_device, _headers[i], HeaderSize) != 0) continue;
+            _prepared[i] = false;
             if (_headers[i] != IntPtr.Zero) Marshal.FreeHGlobal(_headers[i]);
             if (_data[i] != IntPtr.Zero) Marshal.FreeHGlobal(_data[i]);
-            _prepared[i] = false;
             _headers[i] = _data[i] = IntPtr.Zero;
         }
-        if (_device != IntPtr.Zero) waveOutClose(_device);
+        if (_prepared.Any(prepared => prepared)) return false;
+        if (_device != IntPtr.Zero && waveOutClose(_device) != 0) return false;
         _device = IntPtr.Zero;
         _completion.Dispose();
+        return true;
+    }
+
+    public void Dispose()
+    {
+        if (Interlocked.Exchange(ref _disposing, 1) != 0) return;
+        if (RetryRelease(TryRelease, () => Thread.Sleep(10), 6)) return;
+        Retained.TryAdd(this, 0);
+        _ = Task.Run(() =>
+        {
+            if (RetryRelease(TryRelease, () => Thread.Sleep(250), 120)) Retained.TryRemove(this, out _);
+            else System.Diagnostics.Trace.TraceWarning("Audio driver still retains a buffer; native resources held for process lifetime.");
+        });
     }
 }

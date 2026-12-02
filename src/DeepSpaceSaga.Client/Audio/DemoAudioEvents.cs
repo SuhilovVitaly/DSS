@@ -7,19 +7,18 @@ internal sealed class DemoAudioEvents(Action<string> play)
     private readonly Dictionary<string, string> _pursuit = new(StringComparer.Ordinal);
     private bool _initialized;
     private string? _port, _battle;
-    private int _turn = -1, _step = -1;
+    private int _turn = -1, _fired = -1, _arrived = -1;
     private AuthoritativeSnapshot? _world;
-    private TacticalBattleSnapshot? _lastBattle;
     internal void Reset()
     {
         _paid.Clear(); _pursuit.Clear(); _initialized = false;
-        _world = null; _lastBattle = null; _port = null; _battle = null; _turn = -1; _step = -1;
+        _world = null; _port = null; _battle = null; _turn = _fired = _arrived = -1;
     }
 
     // GameSessionHandle delivers a response at most once per command ID.
     internal void Confirm(DemoCampaignResponse response) { if (response.Applied) play("ui-confirm"); }
 
-    internal void Observe(AuthoritativeSnapshot? world, TacticalBattleSnapshot? battle)
+    internal void Observe(AuthoritativeSnapshot? world)
     {
         bool baseline = !_initialized;
         if (world is not null && !ReferenceEquals(world, _world))
@@ -40,17 +39,32 @@ internal sealed class DemoAudioEvents(Action<string> play)
                 }
             _initialized = true;
         }
-        if (battle is null || ReferenceEquals(battle, _lastBattle)) return;
-        _lastBattle = battle;
-        if (_battle != battle.BattleId) { _battle = battle.BattleId; _turn = -1; _step = -1; }
-        foreach (var step in battle.FireSteps)
+    }
+
+    internal void ObserveSalvo(DeepSpaceSaga.Client.UI.Screens.TacticalBattle.TacticalBattleResults? salvo, long now)
+    {
+        if (salvo is null || salvo.Shots.IsEmpty) return;
+        string id = salvo.Battle.BattleId;
+        int turn = salvo.Shots[0].Turn;
+        if (_battle != id) { _battle = id; _turn = -1; }
+        if (_turn > turn) return;
+        if (_turn != turn) { _turn = turn; _fired = -1; _arrived = -1; }
+        int last = salvo.Shots.Length - 1;
+        if (salvo.Skipped) { _fired = last; _arrived = last; return; }
+        double elapsed = now - salvo.StartedMs - DeepSpaceSaga.Client.UI.Screens.TacticalBattle.TacticalBattleResults.InitialDelayMs;
+        int due = (int)Math.Floor(elapsed / salvo.LaunchInterval);
+        int launch = Math.Min(last, due), impact = Math.Min(last, due - 1);
+        if (launch > _fired)
         {
-            if (step.Shot is not { } shot || shot.Turn < _turn || shot.Turn == _turn && step.Index <= _step) continue;
-            _turn = shot.Turn; _step = step.Index;
-            if (baseline) continue;
-            play("battle-fire");
-            if (shot.Hit) play("battle-hit");
-            if (shot.Killed && battle.Units.Any(u => u.Id == shot.TargetId && u.Kind == TacticalUnitKind.Drone)) play("drone-destroyed");
+            _fired = launch;
+            if (due <= last) play("battle-fire");
         }
+        if (impact <= _arrived) return;
+        _arrived = impact;
+        if (due > last + 1) return;
+        var shot = salvo.Shots[impact];
+        if (shot.Hit) play("battle-hit");
+        if (shot.Killed && salvo.Battle.Units.Any(u => u.Id == shot.TargetId && u.Kind == TacticalUnitKind.Drone))
+            play("drone-destroyed");
     }
 }
