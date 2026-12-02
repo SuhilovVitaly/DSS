@@ -1324,7 +1324,7 @@ public sealed partial class GameSessionScreen : IScreen
             DeepSpaceSaga.Client.UI.Demo.PirateGroupsPresentation.Draw(canvas,
                 buffered?.Snapshot.DemoCampaign?.Encounters, _camera, width, height);
             RenderStageCompleted?.Invoke("label_plaques");
-            DrawOffscreenTargets(canvas);
+            DrawOffscreenTargets(canvas, buffered?.Snapshot.DemoCampaign?.Story?.OpeningInvestigation);
             CompleteRenderStage("markers_and_labels");
         }
 

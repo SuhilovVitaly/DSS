@@ -124,6 +124,10 @@ public sealed class ContractsScreen : IScreen
 
     internal bool IsAcceptPending { get { lock (_jobsGate) return _pendingCommandId is not null; } }
 
+    internal (string Goal, string NextStep)? OpeningJournal => Campaign?.Story?.OpeningInvestigation is { } target
+        ? (Localization.Get(target.ObjectiveKey), Localization.Get(target.NextStepKey).Replace("{stationName}", target.RecommendedStationName))
+        : null;
+
     private DemoCampaignSnapshot? Campaign => _campaign?.Invoke() ?? _buffer?.Latest?.Snapshot.DemoCampaign;
 
     /// <summary>Test seam â€” passenger contracts section exactly as drawn (EP-0034 US-0002).</summary>
@@ -612,9 +616,14 @@ public sealed class ContractsScreen : IScreen
         float jy = pt + ContractsLayout.BodyStartY;
         Text(canvas, view.JournalTitle, journalLeft, jy, journalWidth - 240, JobsHeadingPaint);
         jy += 30;
-        if (view.JournalEmpty is { } none)
-            Text(canvas, none, journalLeft, jy, journalWidth, JobsDimPaint);
         float journalBottom = pt + ContractsLayout.PanelHeight - 60;
+        if (OpeningJournal is { } opening)
+        {
+            jy = Wrapped(canvas, opening.Goal, journalLeft, jy, journalWidth, journalBottom, JobsHeadingPaint);
+            jy = Wrapped(canvas, opening.NextStep, journalLeft, jy, journalWidth, journalBottom, JobsTextPaint);
+        }
+        else if (view.JournalEmpty is { } none)
+            Text(canvas, none, journalLeft, jy, journalWidth, JobsDimPaint);
         foreach (string line in view.Journal)
         {
             if (jy + ContractsLayout.BodyLineHeight > journalBottom) break;

@@ -461,7 +461,7 @@ public sealed partial class GameSessionScreen
     }
 
     internal readonly List<string> OffscreenMarkerIds = new();
-    private void DrawOffscreenTargets(SKCanvas canvas)
+    private void DrawOffscreenTargets(SKCanvas canvas, OpeningInvestigationSnapshot? investigation)
     {
         OffscreenMarkerIds.Clear();
         var rect = AvailableMapRect(); rect.Inflate(-18, -18);
@@ -470,6 +470,14 @@ public sealed partial class GameSessionScreen
         var emitted = new HashSet<string>(StringComparer.Ordinal);
         var player = FindPlayerShip(_renderStates);
         var ship = player?.Predicted;
+        if (investigation is { } target)
+        {
+            Draw("demo-opening-outpost", target.OutpostX, target.OutpostY, Localization.Get("Demo.Opening.Outpost"), storyLayer: 1);
+            foreach (var state in _renderStates)
+                if (state.Pose.ObjectId == target.RecommendedStationId)
+                    Draw(state.Pose.ObjectId, state.Pose.X, state.Pose.Y,
+                        Localization.Get("Demo.Opening.RefuelAt").Replace("{stationName}", target.RecommendedStationName), storyLayer: 2);
+        }
         if (player is { } own)
             Draw(own.Pose.ObjectId, own.Pose.X, own.Pose.Y, "World.Panel.PlayerShip", showDistance: false);
         foreach (var state in _renderStates)
@@ -479,10 +487,21 @@ public sealed partial class GameSessionScreen
             (_navigationTargetId is null || !_renderStates.Any(s => s.Pose.ObjectId == _navigationTargetId)))
             Draw(_navigationTargetId ?? "navigation-point", tx, ty, "Map.Target");
 
-        void Draw(string id, double worldX, double worldY, string labelKey, bool showDistance = true)
+        void Draw(string id, double worldX, double worldY, string labelKey, bool showDistance = true, int storyLayer = 0)
         {
             var (sx, sy) = _camera.WorldToScreen(worldX, worldY, _viewportW, _viewportH);
-            if (screenBounds.Contains(sx, sy) || !emitted.Add(id)) return;
+            if (!emitted.Add(id)) return;
+            if ((storyLayer > 0 ? rect : screenBounds).Contains(sx, sy))
+            {
+                if (storyLayer > 0)
+                {
+                    using var ring = new SKPaint { Color = TacticalMapPalette.Target, IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = 2 };
+                    canvas.DrawCircle(sx, sy, 13, ring);
+                    float left = Math.Clamp(sx + 17, rect.Left, Math.Max(rect.Left, rect.Right - _panelTextPaint.MeasureText(labelKey)));
+                    canvas.DrawText(labelKey, left, sy - 8, _panelTextPaint);
+                }
+                return;
+            }
             OffscreenMarkerIds.Add(id);
             double dx = sx - rect.MidX, dy = sy - rect.MidY;
             double scale = Math.Min(rect.Width / 2 / Math.Max(.001, Math.Abs(dx)), rect.Height / 2 / Math.Max(.001, Math.Abs(dy)));
@@ -492,14 +511,15 @@ public sealed partial class GameSessionScreen
             _mapMarkerPaint.Color = TacticalMapPalette.Target;
             using var arrow = new SKPath(); arrow.MoveTo(8, 0); arrow.LineTo(-5, -5); arrow.LineTo(-5, 5); arrow.Close();
             canvas.DrawPath(arrow, _mapMarkerPaint); canvas.Restore();
-            string text = Localization.Get(labelKey);
+            string text = storyLayer > 0 ? labelKey : Localization.Get(labelKey);
             if (showDistance)
             {
                 double meters = ship is null ? 0 : Math.Sqrt(Math.Pow(worldX - ship.X, 2) + Math.Pow(worldY - ship.Y, 2)) * 100;
                 text += $" · {TacticalMapSettings.FormatDistance(meters)}";
             }
             float textX = Math.Clamp(x - _panelTextPaint.MeasureText(text) / 2, rect.Left, Math.Max(rect.Left, rect.Right - _panelTextPaint.MeasureText(text)));
-            canvas.DrawText(text, textX, y < rect.MidY ? y + 22 : y - 12, _panelTextPaint);
+            float labelOffset = storyLayer == 2 ? 18 : 0;
+            canvas.DrawText(text, textX, y < rect.MidY ? y + 22 + labelOffset : y - 12 - labelOffset, _panelTextPaint);
         }
     }
 

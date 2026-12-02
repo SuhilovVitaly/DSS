@@ -1,4 +1,9 @@
 {
+  "Demo.Opening.RefuelBriefing": "Engineer reporting. We cannot reach the outpost on our remaining fuel. Set a course for {stationName} and refuel there.",
+  "Demo.Opening.FindPilots": "Find the captured pilots at the pirate outpost",
+  "Demo.Opening.RefuelAt": "Refuel at {stationName}",
+  "Demo.Opening.Outpost": "Pirate outpost",
+  "Dialogue.Error.opening_refuel_unavailable": "No reachable station can supply the required fuel.",
   "Demo.Opening.InterrogateBeacon": "The beacon we flew to. Where did you get it?",
   "Demo.Opening.BeaconDecoy": "We took it from a ship that was scanning anomalies. We set it up as bait.",
   "Demo.Opening.AskPilots": "What happened to the pilots of that ship?",

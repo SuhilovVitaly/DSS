@@ -1,4 +1,9 @@
 {
+  "Demo.Opening.RefuelBriefing": "Капитан, топлива до аванпоста не хватит. Проложите курс на станцию «{stationName}», там можно заправиться.",
+  "Demo.Opening.FindPilots": "Найти пленных пилотов на пиратском аванпосте",
+  "Demo.Opening.RefuelAt": "Заправиться на станции «{stationName}»",
+  "Demo.Opening.Outpost": "Пиратский аванпост",
+  "Dialogue.Error.opening_refuel_unavailable": "В пределах досягаемости нет станции с нужным запасом топлива.",
   "Demo.Opening.InterrogateBeacon": "Маяк, к которому мы шли. Откуда он у вас?",
   "Demo.Opening.BeaconDecoy": "Мы сняли его с корабля, который сканировал аномалии. Выставили как приманку.",
   "Demo.Opening.AskPilots": "Что стало с пилотами того корабля?",
