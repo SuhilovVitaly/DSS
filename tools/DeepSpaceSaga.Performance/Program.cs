@@ -10,6 +10,14 @@ using DeepSpaceSaga.Engine.Scenario;
 using DeepSpaceSaga.Motion;
 using SkiaSharp;
 
+if (args.Length >= 1 && args[0] == "demo-release-matrix")
+{
+    if (args.Length is not (5 or 7) || args[1] != "--output" || args[3] != "--commit" || args.Length == 7 && args[5] != "--gates")
+        throw new ArgumentException("demo-release-matrix --output <directory> --commit <SHA> [--gates <json>]");
+    await DemoReleaseAcceptance.WriteMatrix(Directory.GetCurrentDirectory(), args[2], args[4], args.Length == 7 ? args[6] : null);
+    return;
+}
+
 if (args.Length >= 1 && args[0] == "demo-package")
 {
     if (args.Length != 7 || args[1] != "--package" || args[3] != "--output" || args[5] != "--commit")

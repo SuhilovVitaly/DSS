@@ -6,6 +6,54 @@ using DeepSpaceSaga.Engine.LocalClient;
 
 internal static partial class DemoReleaseAcceptance
 {
+    internal sealed record Gate(string Id, string Status, string Commit, string? Evidence, string? CriticalDefect = null);
+    internal static readonly string[] GateIds = ["automated", "native", "audio", "performance", "product",
+        "settlement-once", "permanent-loss", "autosave", "contracts", "encounters", "progression", "finale", "ru-en"];
+
+    internal static string Evaluate(string commit, IReadOnlyList<Gate> gates)
+    {
+        if (commit.Length != 40 || !commit.All(Uri.IsHexDigit)) throw new InvalidDataException("Full Git SHA required.");
+        if (!gates.Select(g => g.Id).Order().SequenceEqual(GateIds.Order())) throw new InvalidDataException("Incomplete or duplicate release gates.");
+        foreach (var g in gates)
+        {
+            if (g.Commit != commit || g.Status is not ("OPEN" or "NOT RUN" or "BLOCKED" or "PASS"))
+                throw new InvalidDataException("Stale or invalid gate " + g.Id);
+            if (g.Status == "PASS" && (string.IsNullOrWhiteSpace(g.Evidence) || !Path.IsPathFullyQualified(g.Evidence) || !File.Exists(g.Evidence)))
+                throw new InvalidDataException("Missing evidence for " + g.Id);
+        }
+        if (gates.Any(g => g.Status == "BLOCKED" || g.CriticalDefect is not null)) return "BLOCKED";
+        return gates.All(g => g.Status == "PASS") ? "PASS" : "OPEN";
+    }
+
+    internal static async Task WriteMatrix(string root, string output, string commit, string? input)
+    {
+        if (!Path.IsPathFullyQualified(output)) throw new ArgumentException("Absolute evidence directory required.");
+        var gates = input is null ? GateIds.Select(id => new Gate(id, "OPEN", commit, null)).ToArray() :
+            JsonSerializer.Deserialize<Gate[]>(await File.ReadAllTextAsync(input)) ?? throw new InvalidDataException("Missing gate entries");
+        string result = Evaluate(commit, gates);
+        var stories = new SortedDictionary<string, string>();
+        var board = Path.Combine(root, "DB", "Board");
+        foreach (var epic in Directory.EnumerateDirectories(board, "EP-*"))
+        {
+            var prefix = Path.GetFileName(epic).Split('-');
+            if (prefix.Length < 2 || !int.TryParse(prefix[1], out int number) || number is < 32 or > 43) continue;
+            foreach (var storyDir in Directory.EnumerateDirectories(epic, "EP-*-US-*"))
+            {
+                var story = Path.GetFileName(storyDir);
+                string file = Path.Combine(storyDir, story + ".md");
+                if (!File.Exists(file)) throw new InvalidDataException("Missing story " + story);
+                foreach (System.Text.RegularExpressions.Match match in System.Text.RegularExpressions.Regex.Matches(
+                    await File.ReadAllTextAsync(file), @"(?m)^- \*\*(AC-\d+)[.:]?\*\*\s*(.+)$"))
+                    stories.TryAdd(story + "/" + match.Groups[1].Value, match.Groups[2].Value.Trim());
+            }
+        }
+        if (stories.Count == 0) throw new InvalidDataException("No canonical Board criteria found.");
+        Directory.CreateDirectory(output);
+        await File.WriteAllTextAsync(Path.Combine(output, "release-matrix.json"), JsonSerializer.Serialize(new { commit, result, gates,
+            criteria = stories.Select(kv => new { id = kv.Key, criterion = kv.Value, status = "OPEN", evidence = (string?)null }) },
+            new JsonSerializerOptions { WriteIndented = true }));
+    }
+
     internal static readonly string[] Required = ["DeepSpaceSaga.Client.exe", "DeepSpaceSaga.Client.dll", "coreclr.dll",
         "hostfxr.dll", "hostpolicy.dll", "glfw3.dll", "libSkiaSharp.dll", "Settings.json", "Scenarios/Demo/scenario.json",
         "Data/Audio/demo-audio.json", "Data/Locale/Russian.json", "Data/Locale/English.json", "Data/Demo/FirstVoyageGuidance.json",
