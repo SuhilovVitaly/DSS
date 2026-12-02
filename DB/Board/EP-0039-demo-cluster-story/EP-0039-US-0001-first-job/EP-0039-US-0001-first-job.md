@@ -12,7 +12,7 @@ priority: P1
 workstream: feature
 dependencies: [EP-0034-US-0005-transport-continuation, EP-0037-US-0001-trade-opportunities, EP-0039-US-0005-campaign-intro]
 created: 2026-11-16T19:49:59Z
-implementation_status: not-started
+implementation_status: implemented
 ---
 
 # Первое сюжетное задание знакомит с рейсом
@@ -96,3 +96,10 @@ Engine authority; stable IDs; один receipt/side effect; calendar deadlines; 
 
 Баланс, художественное качество, реальная производительность, независимый игрок и выпускное решение не установлены планированием. Прежние вопросы о checkpoint, wage, deadline, loot и XP уточнены A-assumptions в соответствующих тикетах, не human decisions. Если allowlist не выдерживает фактический diff, сначала уточнить Board.
 
+
+
+## Исполнение истории
+
+Реальный пассажир и продажа стали доводят журнал до следующей цели. Проверены рейс без боевого крыла, отмена, повтор, загрузка и интерфейс на обоих языках. Пять смежных регрессий ожидали уже сыгранное вступление в фикстуре рейса. После явного задания этого состояния все пять исходных проверок проходят.
+
+Граница истории — Contracts 5/5, Engine 17/17, Client 19/19. Результаты в [D:/DeepSpaceSaga/artifacts/validation/ep-0039/20261202-1406](D:/DeepSpaceSaga/artifacts/validation/ep-0039/20261202-1406).
