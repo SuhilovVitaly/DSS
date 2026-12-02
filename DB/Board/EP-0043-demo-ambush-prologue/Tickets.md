@@ -8,7 +8,7 @@
 | [EP-0043-US-0001-TK-0002-speaker-projection](EP-0043-US-0001-dialogue-context/EP-0043-US-0001-TK-0002-speaker-projection/EP-0043-US-0001-TK-0002-speaker-projection.md) | Реализован |
 | [EP-0043-US-0001-TK-0003-dialogue-layout](EP-0043-US-0001-dialogue-context/EP-0043-US-0001-TK-0003-dialogue-layout/EP-0043-US-0001-TK-0003-dialogue-layout.md) | Реализован |
 | [EP-0043-US-0002-TK-0001-opening-phase-contract](EP-0043-US-0002-ambush-opening/EP-0043-US-0002-TK-0001-opening-phase-contract/EP-0043-US-0002-TK-0001-opening-phase-contract.md) | Реализован |
-| [EP-0043-US-0002-TK-0002-opening-dialogue-data](EP-0043-US-0002-ambush-opening/EP-0043-US-0002-TK-0002-opening-dialogue-data/EP-0043-US-0002-TK-0002-opening-dialogue-data.md) | Запланирован |
+| [EP-0043-US-0002-TK-0002-opening-dialogue-data](EP-0043-US-0002-ambush-opening/EP-0043-US-0002-TK-0002-opening-dialogue-data/EP-0043-US-0002-TK-0002-opening-dialogue-data.md) | Реализован |
 | [EP-0043-US-0002-TK-0003-opening-state](EP-0043-US-0002-ambush-opening/EP-0043-US-0002-TK-0003-opening-state/EP-0043-US-0002-TK-0003-opening-state.md) | Запланирован |
 | [EP-0043-US-0002-TK-0004-opening-checkpoint](EP-0043-US-0002-ambush-opening/EP-0043-US-0002-TK-0004-opening-checkpoint/EP-0043-US-0002-TK-0004-opening-checkpoint.md) | Запланирован |
 | [EP-0043-US-0002-TK-0005-opening-presentation](EP-0043-US-0002-ambush-opening/EP-0043-US-0002-TK-0005-opening-presentation/EP-0043-US-0002-TK-0005-opening-presentation.md) | Запланирован |
