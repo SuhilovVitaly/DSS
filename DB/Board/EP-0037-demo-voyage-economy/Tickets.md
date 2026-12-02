@@ -15,7 +15,7 @@
 | [EP-0037-US-0003-TK-0002-upgrade-comparison](EP-0037-US-0003-first-upgrade/EP-0037-US-0003-TK-0002-upgrade-comparison/EP-0037-US-0003-TK-0002-upgrade-comparison.md) | Реализован | [EP-0037-US-0003-TK-0003-localized-feedback] |
 | [EP-0037-US-0003-TK-0003-localized-feedback](EP-0037-US-0003-first-upgrade/EP-0037-US-0003-TK-0003-localized-feedback/EP-0037-US-0003-TK-0003-localized-feedback.md) | Реализован | [EP-0037-US-0003-TK-0001-upgrade-offers] |
 | [EP-0037-US-0004-TK-0001-economy-corpus](EP-0037-US-0004-recovery-playtest/EP-0037-US-0004-TK-0001-economy-corpus/EP-0037-US-0004-TK-0001-economy-corpus.md) | Реализован | [EP-0037-US-0002-TK-0003-client, EP-0037-US-0003-TK-0002-upgrade-comparison, EP-0033-US-0004-TK-0004-client] |
-| [EP-0037-US-0004-TK-0002-balance-calibration](EP-0037-US-0004-recovery-playtest/EP-0037-US-0004-TK-0002-balance-calibration/EP-0037-US-0004-TK-0002-balance-calibration.md) | Запланирован | [EP-0037-US-0004-TK-0001-economy-corpus] |
+| [EP-0037-US-0004-TK-0002-balance-calibration](EP-0037-US-0004-recovery-playtest/EP-0037-US-0004-TK-0002-balance-calibration/EP-0037-US-0004-TK-0002-balance-calibration.md) | Реализован | [EP-0037-US-0004-TK-0001-economy-corpus] |
 | [EP-0037-US-0005-TK-0001-current-contracts](EP-0037-US-0005-documentation/EP-0037-US-0005-TK-0001-current-contracts/EP-0037-US-0005-TK-0001-current-contracts.md) | Запланирован | [EP-0037-US-0001-TK-0002-market-knowledge, EP-0037-US-0002-TK-0003-client, EP-0037-US-0003-TK-0002-upgrade-comparison, EP-0037-US-0004-TK-0002-balance-calibration] |
 | [EP-0037-US-0005-TK-0002-board-status](EP-0037-US-0005-documentation/EP-0037-US-0005-TK-0002-board-status/EP-0037-US-0005-TK-0002-board-status.md) | Запланирован | [EP-0037-US-0005-TK-0001-current-contracts] |
 
