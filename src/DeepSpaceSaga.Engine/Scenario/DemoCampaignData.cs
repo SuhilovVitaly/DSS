@@ -39,6 +39,7 @@ public sealed partial record DemoCampaignData(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public BattleResultsData? BattleResults { get; init; }
     public ImmutableArray<PrisonerSnapshot> Prisoners { get; init; } = [];
+    public DebugSortiePrisonerSource? OpeningPrisonerSource { get; init; }
     public ImmutableArray<DebugSortiePrisonerSource> DebugSortiePrisonerSources { get; init; } = [];
 
     [JsonPropertyName("pilotMemorial")]
@@ -117,10 +118,30 @@ public sealed partial record DemoCampaignData(
             debugSources.Select(source => source.BattleId).Distinct(StringComparer.Ordinal).Count() != debugSources.Length)
             throw new ScenarioException("Invalid debug sortie prisoner provenance.");
 
+        var openingSource = data.OpeningPrisonerSource;
+        if (openingSource is not null && (openingSource.BattleId != data.Opening?.BattleId ||
+            string.IsNullOrWhiteSpace(openingSource.ShipId) || openingSource.PlayerSide is not ("A" or "B") ||
+            openingSource.Drones.IsDefaultOrEmpty || openingSource.Drones.Any(u => u is null || u.Build is null ||
+                u.Side != (openingSource.PlayerSide == "A" ? "B" : "A") || u.Kind != TacticalUnitKind.Drone) ||
+            openingSource.Drones.Select(u => u.Id).Distinct(StringComparer.Ordinal).Count() != openingSource.Drones.Length))
+            throw new ScenarioException("Invalid opening prisoner source.");
+        bool OpeningPrisonerMatches(PrisonerSnapshot prisoner)
+        {
+            if (openingSource is null || openingSource.BattleId != prisoner.SourceBattleId || openingSource.ShipId != prisoner.ShipId) return false;
+            var disabled = openingSource.Drones.Where(u => u.State == TacticalUnitState.Disabled).ToArray();
+            if (disabled.Length != 0) return disabled.Any(u => MatchesPrisonerSource(prisoner, openingSource.BattleId, openingSource.PlayerSide, u));
+            var donor = openingSource.Drones.MinBy(u => u.Id, StringComparer.Ordinal)!;
+            var pilot = donor.Build!;
+            string podId = "escape-pod/" + donor.Id;
+            return prisoner.SourceDroneId == podId &&
+                prisoner.SourcePilotId == SimulationEngine.LootPilotIdentity(openingSource.BattleId, podId, pilot.PilotId) &&
+                prisoner.DisplayName == pilot.PilotName && prisoner.PortraitAssetId == pilot.PilotPortraitAssetId &&
+                prisoner.Gender == (pilot.PilotGender ?? CrewGender.Female);
+        }
         if (data.Prisoners.IsDefault || data.Prisoners.Any(p => p is null || string.IsNullOrWhiteSpace(p.ShipId) ||
             string.IsNullOrWhiteSpace(p.DisplayName) || !Enum.IsDefined(p.Gender) || p.CapturedAt < 0 || p.CapturedAt > gameTimeMs ||
             p.Id != "prisoner:" + p.SourcePilotId ||
-            !(data.EncounterResults.Any(r => r.PlayerWon && r.Binding.BattleId == p.SourceBattleId &&
+            !(OpeningPrisonerMatches(p) || data.EncounterResults.Any(r => r.PlayerWon && r.Binding.BattleId == p.SourceBattleId &&
                 r.Units.Any(u => MatchesPrisonerSource(p, r.Binding.BattleId, r.PlayerSide, u))) ||
             debugSources.Any(source => source.BattleId == p.SourceBattleId && source.ShipId == p.ShipId &&
                 source.Drones.Any(u => MatchesPrisonerSource(p, source.BattleId, source.PlayerSide, u))))) ||
