@@ -246,7 +246,7 @@ public sealed partial class SimulationEngine
             if (active.DialogueDefinitionId == CampaignBriefingDialogue && choice.ChoiceId is "accept" or "skip")
             {
                 CompleteCampaignIntro();
-                _demoCampaign = _demoCampaign with { Revision = checked(_demoCampaign.Revision + 1) };
+                CommitStoryChange(_demoCampaign);
             }
             if (active.DialogueDefinitionId == OpeningAmbushDialogue && choice.ChoiceId == "enter-battle" &&
                 _demoCampaign.Opening?.Phase == DemoOpeningPhase.Intro)

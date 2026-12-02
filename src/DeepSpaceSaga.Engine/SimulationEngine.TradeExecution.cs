@@ -113,6 +113,7 @@ public sealed partial class SimulationEngine
         _objects[target.StationIndex] = updatedStation;
         PlayerCredits = updatedPlayerCredits;
         _voyageLedgers = finance;
+        if (quote.CommandType == TradeCommandTypes.Sell) RecordFirstStorySale(command.CommandId, receipt);
         CommitMarketRevision(station.InitialMotion.ObjectId, nextRevision);
         RecordCommandResult(command, CommandResultStatus.Executed, gameTimeMs,
             executedQuantity: executed < quote.RequestedQuantity ? executed : null, tradeReceipt: receipt);

@@ -6,6 +6,8 @@ namespace DeepSpaceSaga.Engine.Scenario;
 
 public sealed record PilotRankData(int Rank, PilotSkillSnapshot Before, PilotSkillSnapshot After, string? Specialization = null, bool AwaitingLegacyBase = false);
 
+public sealed record StoryJobData(int Attempt, string OfferId, string? ContractId = null, string? SaleId = null, TradeExecutionReceipt? Sale = null);
+
 public sealed record PilotAwardData(string CrewId, string BattleId, int Delta, string Reason);
 
 public sealed record BountyOrderData(string Id, string IssuerStationId, string TargetGroupId,
@@ -86,6 +88,7 @@ public sealed partial record DemoCampaignData(
     /// <summary>EP-0034 US-0006: published offers and the obligations journal; null until the first publication.</summary>
     [JsonPropertyName("stationJobs")]
     public StationJobsStateData? StationJobs { get; init; }
+    public ImmutableDictionary<string, StoryJobData> StoryJobs { get; init; } = ImmutableDictionary<string, StoryJobData>.Empty;
 
     /// <summary>EP-0034 US-0002: boarded passengers, payout posting and delivery receipt per passenger obligation.</summary>
     [JsonPropertyName("passengerContracts")]

@@ -53,12 +53,15 @@ public sealed partial class SimulationEngine
 
     private DemoStorySnapshot? BuildStoryProjection()
     {
-        string? objective = MainQuest is { } quest ? new[] { CampaignStoryIds.FirstJob, CampaignStoryIds.DangerousJob, CampaignStoryIds.Captain }
-            .FirstOrDefault(id => quest.ObjectiveStates.GetValueOrDefault(id) != "completed") :
-            _dialogue.Active?.DialogueDefinitionId == CampaignBriefingDialogue ? CampaignStoryIds.Intro : null;
+        string? objective = CurrentStoryObjective() ??
+            (_dialogue.Active?.DialogueDefinitionId == CampaignBriefingDialogue ? CampaignStoryIds.Intro : null);
         if (objective is null) return _demoCampaign.Story;
         return (_demoCampaign.Story ?? new()) with
-        { Objective = new(CampaignStoryIds.MainQuest, objective, "active", "Demo.CampaignStory." + objective) };
+        {
+            Objective = new(CampaignStoryIds.MainQuest, objective, "active", "Demo.CampaignStory." + objective,
+                _demoCampaign.StoryJobs.GetValueOrDefault(objective)?.ContractId),
+            FirstJob = BuildFirstStoryJob()
+        };
     }
 
     private void ValidateStoryDialogue(DialogueSaveState? save)

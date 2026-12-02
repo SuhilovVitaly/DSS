@@ -127,6 +127,7 @@ public sealed partial class SimulationEngine
         DeliverCargoContracts(gameTimeMs); // EP-0034 US-0004: idempotent, a Completed contract never pays again
         ResolveTransportFailures(gameTimeMs); // EP-0034 US-0003: expiry/loss/disembarkation, each obligation closes once
         ReturnFailedContractCargo(gameTimeMs); // EP-0034 US-0004: failed cargo is taken back once at a human station
+        TickStoryJobs(gameTimeMs);
         if (gameTimeMs <= _demoCampaign.LastTickGameTimeMs) return;
         var candidate = _demoCampaign;
         TickDemoCampaignSections(gameTimeMs, ref candidate);
@@ -243,8 +244,12 @@ public sealed partial class SimulationEngine
                 break;
             default:
                 handled = false;
+                if (command is AcceptStoryJobCommand storyAccept && (storyAccept.ObjectiveId != CurrentStoryObjective() ||
+                    candidate.StoryJobs.GetValueOrDefault(storyAccept.ObjectiveId)?.OfferId != storyAccept.OfferId))
+                { handled = true; reason = CampaignStoryReasons.WrongStage; break; }
                 PrepareStationJobsCommand(command, ref candidate, ref handled, ref reason);
                 var boarding = PreparePassengerBoarding(command, ref candidate, handled, ref reason);
+                if (handled && reason is null && command is AcceptJobOfferCommand accepted) BindStoryAcceptance(accepted, ref candidate);
                 var cancellation = PrepareTransportCancellation(command, ref candidate, ref handled, ref reason);
                 PrepareCargoSealing(command, ref candidate, handled, reason);
                 PrepareCargoCancellationReturn(cancellation, ref candidate);
