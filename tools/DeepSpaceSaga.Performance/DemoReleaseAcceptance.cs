@@ -14,23 +14,29 @@ internal static partial class DemoReleaseAcceptance
     {
         if (commit.Length != 40 || !commit.All(Uri.IsHexDigit)) throw new InvalidDataException("Full Git SHA required.");
         if (!gates.Select(g => g.Id).Order().SequenceEqual(GateIds.Order())) throw new InvalidDataException("Incomplete or duplicate release gates.");
-        foreach (var g in gates)
+        return Assess(commit, gates);
+    }
+
+    private static string Assess(string commit, IReadOnlyList<Gate> rows)
+    {
+        foreach (var g in rows)
         {
             if (g.Commit != commit || g.Status is not ("OPEN" or "NOT RUN" or "BLOCKED" or "PASS"))
                 throw new InvalidDataException("Stale or invalid gate " + g.Id);
             if (g.Status == "PASS" && (string.IsNullOrWhiteSpace(g.Evidence) || !Path.IsPathFullyQualified(g.Evidence) || !File.Exists(g.Evidence)))
                 throw new InvalidDataException("Missing evidence for " + g.Id);
         }
-        if (gates.Any(g => g.Status == "BLOCKED" || g.CriticalDefect is not null)) return "BLOCKED";
-        return gates.All(g => g.Status == "PASS") ? "PASS" : "OPEN";
+        if (rows.Any(g => g.Status == "BLOCKED" || g.CriticalDefect is not null)) return "BLOCKED";
+        return rows.All(g => g.Status == "PASS") ? "PASS" : "OPEN";
     }
 
     internal static async Task WriteMatrix(string root, string output, string commit, string? input)
     {
         if (!Path.IsPathFullyQualified(output)) throw new ArgumentException("Absolute evidence directory required.");
-        var gates = input is null ? GateIds.Select(id => new Gate(id, "OPEN", commit, null)).ToArray() :
+        var supplied = input is null ? GateIds.Select(id => new Gate(id, "OPEN", commit, null)).ToArray() :
             JsonSerializer.Deserialize<Gate[]>(await File.ReadAllTextAsync(input)) ?? throw new InvalidDataException("Missing gate entries");
-        string result = Evaluate(commit, gates);
+        var gates = supplied.Where(g => GateIds.Contains(g.Id)).ToArray();
+        Evaluate(commit, gates);
         var stories = new SortedDictionary<string, string>();
         var board = Path.Combine(root, "DB", "Board");
         foreach (var epic in Directory.EnumerateDirectories(board, "EP-*"))
@@ -48,9 +54,16 @@ internal static partial class DemoReleaseAcceptance
             }
         }
         if (stories.Count == 0) throw new InvalidDataException("No canonical Board criteria found.");
+        var evidence = new Dictionary<string, Gate>(StringComparer.Ordinal);
+        foreach (var row in supplied.Where(g => !GateIds.Contains(g.Id)))
+            if (!stories.ContainsKey(row.Id) || !evidence.TryAdd(row.Id, row))
+                throw new InvalidDataException("Unknown or duplicate criterion " + row.Id);
+        var criteria = stories.Select(kv => (Criterion: kv.Value, Row: evidence.GetValueOrDefault(kv.Key)
+            ?? new Gate(kv.Key, "OPEN", commit, null))).ToArray();
+        string result = Assess(commit, gates.Concat(criteria.Select(c => c.Row)).ToArray());
         Directory.CreateDirectory(output);
         await File.WriteAllTextAsync(Path.Combine(output, "release-matrix.json"), JsonSerializer.Serialize(new { commit, result, gates,
-            criteria = stories.Select(kv => new { id = kv.Key, criterion = kv.Value, status = "OPEN", evidence = (string?)null }) },
+            criteria = criteria.Select(c => new { id = c.Row.Id, criterion = c.Criterion, status = c.Row.Status, evidence = c.Row.Evidence, criticalDefect = c.Row.CriticalDefect }) },
             new JsonSerializerOptions { WriteIndented = true }));
     }
 
