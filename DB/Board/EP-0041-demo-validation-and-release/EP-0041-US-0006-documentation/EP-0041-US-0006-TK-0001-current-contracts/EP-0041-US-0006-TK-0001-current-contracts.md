@@ -5,7 +5,7 @@ ticket: EP-0041-US-0006-TK-0001-current-contracts
 title: Актуальные механики и технические контракты
 stage: approved
 approval_kind: workflow
-implementation_status: not-started
+implementation_status: implemented
 layer: tooling
 matching_test_project: tools/DeepSpaceSaga.Performance.Tests
 depends_on: [EP-0041-US-0001-TK-0001-continuity-harness, EP-0041-US-0002-TK-0001-first-playtest, EP-0041-US-0003-TK-0002-package-smoke, EP-0041-US-0004-TK-0003-owner-demo-acceptance, EP-0041-US-0005-TK-0003-audio-settings, EP-0041-US-0007-TK-0004-music-and-manifest]
@@ -40,6 +40,10 @@ revision: 1
 | `DB/Documentation/01-Requirements/EngineRequirements.md` | `DB/Documentation/01-Requirements/EngineRequirements.md:1` — # Требования к движку и игровым контрактам | Только актуальные описания/ссылки по шагам ниже. |
 
 Разрешены только эти 3 implementation/documentation files. Board evidence/status этого тикета обновляются отдельно как каноническая история исполнения; не дают разрешения править произвольный production. Read-only архитектурные источники: `DB/Documentation/00-Process/CLAUDE.md`, `DB/Documentation/01-Requirements/EngineRequirements.md` и [общая карта](../../TicketPlan.md).
+
+## Уточнение области документации
+
+Индекс DB/Documentation/README.md, DB/Documentation/06-Tooling/Graphify.md и tools/graphify/rebuild.py включены для навигации и индексации EP-0041.
 
 ## Public API after the change
 
@@ -87,3 +91,7 @@ No API change.
 ## Self-containment check
 
 Prerequisites, allowlist, новые схемы/команды, concrete steps, критерии и named tests перечислены здесь. Для новых файлов указан создатель; их наличие до исполнения dependency не предполагается. Чтение источников допустимо для проверки drift, но новый продуктовый выбор или расширение files требует явной правки Board.
+
+## Исполнение
+
+Обновлены контракты упаковки, сохранений, звука, реальных замеров и выпуска. Индекс и Graphify включают EP-0041. Схемы сохранений и settlement сохранены.
