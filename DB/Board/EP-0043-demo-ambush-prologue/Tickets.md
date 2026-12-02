@@ -15,7 +15,7 @@
 | [EP-0043-US-0003-TK-0001-capture-projection](EP-0043-US-0003-mandatory-capture/EP-0043-US-0003-TK-0001-capture-projection/EP-0043-US-0003-TK-0001-capture-projection.md) | Реализован |
 | [EP-0043-US-0003-TK-0002-opening-loot](EP-0043-US-0003-mandatory-capture/EP-0043-US-0003-TK-0002-opening-loot/EP-0043-US-0003-TK-0002-opening-loot.md) | Реализован |
 | [EP-0043-US-0003-TK-0003-capture-exit-gate](EP-0043-US-0003-mandatory-capture/EP-0043-US-0003-TK-0003-capture-exit-gate/EP-0043-US-0003-TK-0003-capture-exit-gate.md) | Реализован |
-| [EP-0043-US-0003-TK-0004-capture-capacity](EP-0043-US-0003-mandatory-capture/EP-0043-US-0003-TK-0004-capture-capacity/EP-0043-US-0003-TK-0004-capture-capacity.md) | Запланирован |
+| [EP-0043-US-0003-TK-0004-capture-capacity](EP-0043-US-0003-mandatory-capture/EP-0043-US-0003-TK-0004-capture-capacity/EP-0043-US-0003-TK-0004-capture-capacity.md) | Реализован |
 | [EP-0043-US-0003-TK-0005-capture-results-ui](EP-0043-US-0003-mandatory-capture/EP-0043-US-0003-TK-0005-capture-results-ui/EP-0043-US-0003-TK-0005-capture-results-ui.md) | Запланирован |
 | [EP-0043-US-0004-TK-0001-interrogation-data](EP-0043-US-0004-prisoner-interrogation/EP-0043-US-0004-TK-0001-interrogation-data/EP-0043-US-0004-TK-0001-interrogation-data.md) | Запланирован |
 | [EP-0043-US-0004-TK-0002-interrogation-state](EP-0043-US-0004-prisoner-interrogation/EP-0043-US-0004-TK-0002-interrogation-state/EP-0043-US-0004-TK-0002-interrogation-state.md) | Запланирован |
