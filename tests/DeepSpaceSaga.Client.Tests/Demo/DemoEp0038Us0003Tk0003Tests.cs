@@ -32,7 +32,7 @@ public sealed class DemoEp0038Us0003Tk0003Tests
         Assert.True(engine.ExecuteDemoCampaign(new ChooseSpecializationCommand("choice", snapshot.DemoCampaign!.Revision, id, "navigator")).Applied);
         engine.SetSpeed(SimulationSpeed.Speed0);
         var result = engine.StartTacticalBattle(new("fight", 1, "initial")
-        { SourceShipId = snapshot.CarrierOperations.ShipId, ExpectedCarrierRevision = snapshot.CarrierOperations.Revision });
+        { SourceShipId = snapshot.CarrierOperations.ShipId, ExpectedCarrierRevision = engine.CaptureSnapshot().CarrierOperations!.Revision });
         Assert.True(result.Accepted, result.Code.ToString());
         engine.TacticalBattleSessionForTests!.Battle.Drones.Single(d => d.PilotId == id).Status = TacticalDroneStatus.Destroyed;
         engine.ExitTacticalBattle(new("leave", result.State!.BattleId));

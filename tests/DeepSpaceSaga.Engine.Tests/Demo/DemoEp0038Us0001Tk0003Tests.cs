@@ -27,6 +27,21 @@ public sealed class DemoEp0038Us0001Tk0003Tests
     }
 
     [Fact]
+    public void CorruptAwardAmountAndWrongEncounterOutcomeAreRejectedBeforeMutation()
+    {
+        using var engine = DemoEp0036Us0007Tk0003Tests.Won();
+        var save = engine.CaptureSaveState();
+        var state = save.GameState.DemoCampaign!;
+        var award = state.PilotAwards[0];
+        foreach (var invalid in new[] { award with { Delta = int.MaxValue }, award with { Delta = 10, Reason = PilotAwardReasons.Participation } })
+        {
+            var broken = state with { PilotAwards = state.PilotAwards.SetItem(0, invalid) };
+            Assert.Throws<ScenarioException>(() => engine.LoadScenario(save with { GameState = save.GameState with { DemoCampaign = broken } }, true));
+            Assert.Equal(ScenarioLoader.Serialize(save), ScenarioLoader.Serialize(engine.CaptureSaveState()));
+        }
+    }
+
+    [Fact]
     public void SaveLoad_PreservesOutcome()
     {
         using var engine = DemoEp0036Us0007Tk0003Tests.Won();

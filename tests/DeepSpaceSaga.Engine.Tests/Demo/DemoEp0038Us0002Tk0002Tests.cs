@@ -33,9 +33,14 @@ public sealed class DemoEp0038Us0002Tk0002Tests
         Assert.Equal(1, earned.Rank);
         Assert.Equal(earned.BeforeSkills.Accuracy + 5, earned.AfterSkills.Accuracy);
         var expected = earned.Choices.Single(c => c.Id == specialization).After;
+        var previousCarrier = engine.CaptureSnapshot().CarrierOperations!;
         var selected = engine.ExecuteDemoCampaign(new ChooseSpecializationCommand("select", snapshot.Revision, id, specialization));
         Assert.True(selected.Applied, selected.Reason);
         var current = engine.CaptureSnapshot();
+        Assert.Equal(previousCarrier.Revision + 1, current.CarrierOperations!.Revision);
+        var staleSortie = engine.StartTacticalBattle(new("stale-launch", 1, "initial")
+            { SourceShipId = previousCarrier.ShipId, ExpectedCarrierRevision = previousCarrier.Revision });
+        Assert.Equal(TacticalBattleRejectionCode.StaleCarrierState, staleSortie.Code);
         var rank = current.DemoCampaign!.Progression!.Promotions.Single(p => p.CrewId == id);
         Assert.Equal(2, rank.Rank);
         Assert.Equal(expected, rank.AfterSkills);

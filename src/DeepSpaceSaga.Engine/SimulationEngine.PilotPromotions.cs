@@ -24,7 +24,7 @@ public sealed partial class SimulationEngine
         for (int i = 0; i < crew.Length; i++)
         {
             var member = crew[i];
-            if (ranks.ContainsKey(member.Id) || awards[member.Id].Sum(a => a.Delta) < rules.Thresholds[0]) continue;
+            if (ranks.ContainsKey(member.Id) || awards[member.Id].Sum(a => (long)a.Delta) < rules.Thresholds[0]) continue;
             var before = Skills(member);
             var after = SkillBonus(before, "accuracy", rules.FirstRankAccuracyBonus);
             ranks = ranks.Add(member.Id, new(1, before, after));
@@ -63,7 +63,7 @@ public sealed partial class SimulationEngine
         if (member is null) { reason = PilotPromotionReasons.UnknownPilot; return; }
         var rank = candidate.PilotRanks?.GetValueOrDefault(member.Id);
         if (rank?.Specialization is not null) { reason = PilotPromotionReasons.AlreadyChosen; return; }
-        if (rank is null || candidate.PilotAwards.Where(a => a.CrewId == member.Id).Sum(a => a.Delta) < rules.Thresholds[1])
+        if (rank is null || candidate.PilotAwards.Where(a => a.CrewId == member.Id).Sum(a => (long)a.Delta) < rules.Thresholds[1])
         { reason = PilotPromotionReasons.NotEarned; return; }
         var choice = rules.Specializations.FirstOrDefault(c => c.Id == command.SpecializationId);
         if (choice is null) { reason = PilotPromotionReasons.InvalidChoice; return; }
@@ -71,7 +71,14 @@ public sealed partial class SimulationEngine
         var after = SkillBonus(before, choice.Skill, choice.Bonus);
         var updated = ship with { Crew = ship.Crew.Replace(member, WithSkills(member, after)) };
         candidate = candidate with { PilotRanks = candidate.PilotRanks!.SetItem(member.Id, new(2, before, after, choice.Id)) };
-        commit = () => _objects[shipIndex] = updated;
+        string shipId = ship.InitialMotion.ObjectId;
+        int revision = checked(GetCarrierRevision(shipId) + 1);
+        int hull = GetCarrierHullCurrent(shipId, GetCarrierHullMax(shipId));
+        commit = () =>
+        {
+            _objects[shipIndex] = updated;
+            _carrierHull[shipId] = new(hull, revision);
+        };
     }
 
     private DemoCampaignData RestorePilotRanks(DemoCampaignData state, List<SpaceObjectRuntime> objects, string? shipId)
@@ -97,14 +104,14 @@ public sealed partial class SimulationEngine
             var dead = state.PilotMemorial.FirstOrDefault(m => m.Pilot.Id == id)?.Pilot;
             var current = live is not null ? Skills(live) : dead is not null ? new PilotSkillSnapshot(dead.Accuracy, dead.Maneuver) : null;
             if (rank?.Before is not { Accuracy: >= 0 and <= 100, Maneuver: >= 0 and <= 100 } || rank.After != current ||
-                rank.Rank is < 1 or > 2 || awards[id].Sum(a => a.Delta) < rules.Thresholds[rank.Rank - 1])
+                rank.Rank is < 1 or > 2 || awards[id].Sum(a => (long)a.Delta) < rules.Thresholds[rank.Rank - 1])
                 throw new ScenarioException("Pilot rank disagrees with crew or awards.");
             var choice = rules.Specializations.FirstOrDefault(c => c.Id == rank.Specialization);
             if (rank.Rank == 1 && (rank.Specialization is not null || rank.After != SkillBonus(rank.Before, "accuracy", rules.FirstRankAccuracyBonus)) ||
                 rank.Rank == 2 && (choice is null || rank.After != SkillBonus(rank.Before, choice.Skill, choice.Bonus)))
                 throw new ScenarioException("Invalid pilot promotion effect.");
         }
-        if (ship.Crew.Any(c => awards[c.Id].Sum(a => a.Delta) >= rules.Thresholds[0] && !state.PilotRanks.ContainsKey(c.Id)))
+        if (ship.Crew.Any(c => awards[c.Id].Sum(a => (long)a.Delta) >= rules.Thresholds[0] && !state.PilotRanks.ContainsKey(c.Id)))
             throw new ScenarioException("Earned pilot rank missing.");
         return state;
     }

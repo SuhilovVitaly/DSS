@@ -209,7 +209,7 @@ public sealed record DemoCampaignDefinitions(DemoClusterDefinition? Cluster, str
         }
         Encounters?.Validate();
         if (Progression is { } p)
-            Require(p.SchemaVersion == 1 && p.Awards is { Participation: >= 0, VictoryBonus: >= 0 } && !p.Thresholds.IsDefault && p.Thresholds.Length == 2 && p.FirstRankAccuracyBonus is >= 0 and <= 100 &&
+            Require(p.SchemaVersion == 1 && p.Awards is { Participation: >= 0, VictoryBonus: >= 0 } && (long)p.Awards.Participation + p.Awards.VictoryBonus <= int.MaxValue && !p.Thresholds.IsDefault && p.Thresholds.Length == 2 && p.FirstRankAccuracyBonus is >= 0 and <= 100 &&
                 p.Thresholds.All(t => t > 0) && p.Thresholds.SequenceEqual(p.Thresholds.Distinct().Order()) && !p.Specializations.IsDefault && p.Specializations.Length == 2 &&
                 p.Specializations.All(s => s is not null && !string.IsNullOrWhiteSpace(s.Id) && (s.Id, s.Skill) is ("gunner", "accuracy") or ("navigator", "maneuver") && s.Bonus is >= 0 and <= 100) &&
                 p.Specializations.Select(s => s.Id).Distinct(StringComparer.Ordinal).Count() == p.Specializations.Length, "progression");

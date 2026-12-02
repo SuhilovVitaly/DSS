@@ -36,7 +36,7 @@ public sealed partial class SimulationEngine
         var entries = pilots.Select(id =>
         {
             var history = awards[id];
-            int total = history.Sum(a => a.Delta);
+            int total = (int)Math.Min(int.MaxValue, history.Sum(a => (long)a.Delta));
             var last = history.LastOrDefault();
             int? next = rules.Thresholds.Where(t => t > total).Select(t => (int?)t).FirstOrDefault();
             return new PilotExperienceSnapshot(id, total, last?.BattleId, last?.Delta ?? 0, next, last?.Reason);
@@ -51,20 +51,28 @@ public sealed partial class SimulationEngine
         };
     }
 
-    private static void ValidatePilotAwards(DemoCampaignData campaign, GameStateData state)
+    private void ValidatePilotAwards(DemoCampaignData campaign, GameStateData state)
     {
         if (campaign.PilotAwards.IsDefault) throw new ScenarioException("Missing pilot award ledger.");
         var ship = state.SpaceObjects.FirstOrDefault(o => o.ObjectId == state.PlayerShipObjectId);
         var known = (ship?.Crew ?? []).Where(c => string.Equals(c.Role, "Pilot", StringComparison.OrdinalIgnoreCase))
             .Select(c => c.CrewId).Concat(campaign.PilotMemorial.Select(m => m.Pilot.Id)).ToHashSet(StringComparer.Ordinal);
         var identities = new HashSet<(string, string)>();
-        var totals = new Dictionary<string, long>(StringComparer.Ordinal);
+        var deaths = campaign.PilotMemorial.ToDictionary(m => m.Pilot.Id, m => m.BattleId, StringComparer.Ordinal);
+        var battles = campaign.EncounterResults.ToDictionary(r => r.Binding.BattleId, StringComparer.Ordinal);
+        var rules = _demoDefinitions.Progression?.Awards;
         foreach (var award in campaign.PilotAwards)
         {
             if (award is null || string.IsNullOrWhiteSpace(award.CrewId) || !known.Contains(award.CrewId) ||
                 string.IsNullOrWhiteSpace(award.BattleId) || !identities.Add((award.CrewId, award.BattleId)) || award.Delta < 0 ||
                 award.Reason is not (PilotAwardReasons.Participation or PilotAwardReasons.Victory) ||
-                (totals[award.CrewId] = totals.GetValueOrDefault(award.CrewId) + award.Delta) > int.MaxValue)
+                rules is null || award.Delta != (long)rules.Participation + (award.Reason == PilotAwardReasons.Victory ? rules.VictoryBonus : 0) ||
+                deaths.GetValueOrDefault(award.CrewId) == award.BattleId)
+                throw new ScenarioException("Invalid pilot award ledger.");
+            if (battles.TryGetValue(award.BattleId, out var battle) &&
+                (battle.PlayerWon != (award.Reason == PilotAwardReasons.Victory) || !battle.Units.Any(u =>
+                    u.Side == battle.PlayerSide && u.Kind == TacticalUnitKind.Drone && u.State != TacticalUnitState.Destroyed &&
+                    u.Build?.PilotId == award.CrewId)))
                 throw new ScenarioException("Invalid pilot award ledger.");
         }
     }
