@@ -176,6 +176,8 @@
   "TacticalBattle.Shoots.Many": "firing",
   "TacticalBattle.Evades.One": "evading",
   "TacticalBattle.Evades.Many": "evading",
+  "TacticalBattle.Skip.NoAmmo": "out of ammunition",
+  "TacticalBattle.OutcomeReason.NoCombatCapability": "The drones can no longer fight",
   "TacticalBattle.Skip.Evading": "evading",
   "TacticalBattle.Initiative": "init {0}",
   "TacticalBattle.FireQueue": "Firing order",

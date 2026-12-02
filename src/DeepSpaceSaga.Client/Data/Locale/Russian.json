@@ -176,6 +176,8 @@
   "TacticalBattle.Shoots.Many": "стреляют",
   "TacticalBattle.Evades.One": "уклоняется",
   "TacticalBattle.Evades.Many": "уклоняются",
+  "TacticalBattle.Skip.NoAmmo": "боезапас исчерпан",
+  "TacticalBattle.OutcomeReason.NoCombatCapability": "Дроны больше не способны вести бой",
   "TacticalBattle.Skip.Evading": "уклонение",
   "TacticalBattle.Initiative": "иниц {0}",
   "TacticalBattle.FireQueue": "Порядок стрельбы",

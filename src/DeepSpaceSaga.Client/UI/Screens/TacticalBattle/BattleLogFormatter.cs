@@ -56,6 +56,7 @@ public static class BattleLogFormatter
 
     private static string SkipText(TacticalFireSkipReason? reason) => reason switch
     {
+        TacticalFireSkipReason.NoAmmo => L("Skip.NoAmmo"),
         TacticalFireSkipReason.InDust => L("Skip.InDust"),
         TacticalFireSkipReason.Evading => L("Skip.Evading"),
         TacticalFireSkipReason.NoTarget => L("Skip.NoTarget"),
