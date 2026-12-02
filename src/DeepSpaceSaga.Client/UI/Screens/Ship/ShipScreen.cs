@@ -43,6 +43,12 @@ public sealed partial class ShipScreen : IScreen
     private bool _showPrisoners;
     private bool _showPilots;
     private int _pilotIndex;
+    private PilotPromotionSnapshot? _visiblePromotion;
+    private long _visiblePromotionRevision;
+    private string? _submittedPilot;
+    internal Task<DemoCampaignResponse>? PromotionRequest { get; private set; }
+    internal string PromotionFeedback => _submittedPilot == SelectedPilotId && PromotionRequest is { } task
+        ? PilotPromotionsPresentation.Feedback(task) : "";
     private int _prisonerScroll;
     internal IReadOnlyList<PrisonerSnapshot> Prisoners => _campaign?.Invoke()?.Company?.Prisoners?.Prisoners.ToArray() ?? [];
 
@@ -116,6 +122,13 @@ public sealed partial class ShipScreen : IScreen
         if (_showPilots && sy >= 160 && sy <= 192 && sx >= 730 && sx <= 1030)
         {
             _pilotIndex += sx < 880 ? -1 : 1;
+            _visiblePromotion = null;
+            return ScreenEvent.None;
+        }
+        if (_showPilots && sx >= 730 && sx <= 1340 && sy >= 535 && sy <= 607)
+        {
+            int choice = sy <= 567 ? 0 : sy >= 575 ? 1 : -1;
+            if (choice >= 0) ChooseSpecialization(choice);
             return ScreenEvent.None;
         }
         if (sx >= 730 && sx <= 1340 && sy >= 90 && sy <= 122)
@@ -421,7 +434,8 @@ public sealed partial class ShipScreen : IScreen
 
     private void DrawPilots(SKCanvas canvas, float left, float top, SKPaint paint)
     {
-        var progression = _campaign?.Invoke()?.Progression;
+        var campaign = _campaign?.Invoke();
+        var progression = campaign?.Progression;
         var pilots = _model.Crew.Where(c => c.Role == CrewRole.Pilot).ToArray();
         _pilotIndex = Math.Clamp(_pilotIndex, 0, Math.Max(0, pilots.Length - 1));
         var person = pilots.ElementAtOrDefault(_pilotIndex);
@@ -437,6 +451,21 @@ public sealed partial class ShipScreen : IScreen
             DrawLocalButton(canvas, left, top, (880, 160, 1030, 192), PilotExperiencePresentation.Text("Following"), _pilotIndex < pilots.Length - 1);
             PilotLines = PilotExperiencePresentation.Lines(person.DisplayName, experience, progression);
         }
+        _visiblePromotionRevision = campaign?.Revision ?? 0;
+        _visiblePromotion = progression?.Promotions.FirstOrDefault(p => p.CrewId == SelectedPilotId);
+        if (_visiblePromotion is { } promotion)
+        {
+            PilotLines = PilotLines.Concat(PilotPromotionsPresentation.Lines(promotion)).ToArray();
+            for (int i = 0; i < Math.Min(2, promotion.Choices.Length); i++)
+            {
+                int buttonTop = 535 + 40 * i;
+                var option = promotion.Choices[i];
+                DrawLocalButton(canvas, left, top, (730, buttonTop, 1340, buttonTop + 32),
+                    PilotPromotionsPresentation.Preview(option), CanChoose());
+            }
+        }
+        if (PromotionFeedback.Length > 0)
+            canvas.DrawText(PromotionFeedback, left + 730, top + 638, paint);
         float y = top + 225;
         foreach (string line in PilotLines)
             foreach (string wrapped in WrapToWidth(line, 610, paint))
@@ -444,6 +473,24 @@ public sealed partial class ShipScreen : IScreen
                 canvas.DrawText(wrapped, left + 730, y, paint);
                 y += 25;
             }
+    }
+
+    private bool CanChoose() => _service is not null && PromotionRequest is not { IsCompleted: false } &&
+        !(PromotionRequest is { IsCompletedSuccessfully: true } task && task.Result.Applied &&
+          _submittedPilot == SelectedPilotId && _visiblePromotionRevision < task.Result.Revision);
+
+    private void ChooseSpecialization(int index)
+    {
+        if (!CanChoose() || _visiblePromotion is not { } pilot || index >= pilot.Choices.Length) return;
+        _submittedPilot = pilot.CrewId;
+        var command = new ChooseSpecializationCommand(_commandId(), _visiblePromotionRevision, pilot.CrewId, pilot.Choices[index].Id);
+        PromotionRequest = SendPromotion(command);
+    }
+
+    private async Task<DemoCampaignResponse> SendPromotion(ChooseSpecializationCommand command)
+    {
+        try { return await _service!(command, CancellationToken.None); }
+        catch (Exception) { return new(command.CommandId, false, DemoCampaignReasons.Unavailable, command.ExpectedRevision); }
     }
 
     internal void RequestRepair(string target)
