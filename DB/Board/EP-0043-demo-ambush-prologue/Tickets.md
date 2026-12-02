@@ -5,7 +5,7 @@
 | Тикет | Этап |
 |---|---|
 | [EP-0043-US-0001-TK-0001-dialogue-contract](EP-0043-US-0001-dialogue-context/EP-0043-US-0001-TK-0001-dialogue-contract/EP-0043-US-0001-TK-0001-dialogue-contract.md) | Реализован |
-| [EP-0043-US-0001-TK-0002-speaker-projection](EP-0043-US-0001-dialogue-context/EP-0043-US-0001-TK-0002-speaker-projection/EP-0043-US-0001-TK-0002-speaker-projection.md) | Запланирован |
+| [EP-0043-US-0001-TK-0002-speaker-projection](EP-0043-US-0001-dialogue-context/EP-0043-US-0001-TK-0002-speaker-projection/EP-0043-US-0001-TK-0002-speaker-projection.md) | Реализован |
 | [EP-0043-US-0001-TK-0003-dialogue-layout](EP-0043-US-0001-dialogue-context/EP-0043-US-0001-TK-0003-dialogue-layout/EP-0043-US-0001-TK-0003-dialogue-layout.md) | Запланирован |
 | [EP-0043-US-0002-TK-0001-opening-phase-contract](EP-0043-US-0002-ambush-opening/EP-0043-US-0002-TK-0001-opening-phase-contract/EP-0043-US-0002-TK-0001-opening-phase-contract.md) | Запланирован |
 | [EP-0043-US-0002-TK-0002-opening-dialogue-data](EP-0043-US-0002-ambush-opening/EP-0043-US-0002-TK-0002-opening-dialogue-data/EP-0043-US-0002-TK-0002-opening-dialogue-data.md) | Запланирован |

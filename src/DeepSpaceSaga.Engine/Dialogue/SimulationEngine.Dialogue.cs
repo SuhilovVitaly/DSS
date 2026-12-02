@@ -116,14 +116,12 @@ public sealed partial class SimulationEngine
         if (_dialogue.Active is not { } active) return null;
         var definition = _registry.Dialogues.GetDefinition(_registry.Dialogues.GetIndex(active.DialogueDefinitionId));
         var node = definition.Node(active.CurrentNodeId);
-        var station = _objects.FirstOrDefault(o => o.InitialMotion.ObjectId == active.StationObjectId);
-        var speaker = station?.StationCrew.FirstOrDefault(c => c.Role == node.SpeakerRole);
-        var captain = node.SpeakerRole == "Captain" ? _objects.FirstOrDefault(o => o.InitialMotion.ObjectId == PlayerShipObjectId) : null;
+        var utterance = ResolveUtterance(active, node);
         return active with
         {
-            SpeakerRole = node.SpeakerRole,
-            SpeakerDisplayName = captain?.CaptainDisplayName ?? speaker?.DisplayName ?? active.SpeakerDisplayName,
-            SpeakerPortraitImage = captain?.CaptainPortraitImage ?? speaker?.PortraitImage ?? active.SpeakerPortraitImage,
+            SpeakerRole = utterance.SpeakerRole,
+            SpeakerDisplayName = utterance.SpeakerDisplayName,
+            SpeakerPortraitImage = utterance.SpeakerPortraitImage,
             Choices = node.Choices.IsEmpty
                 ? [new DialogueChoiceSnapshot("continue", "Dialogue.Continue", true)]
                 : node.Choices.Select(choice =>
@@ -132,6 +130,31 @@ public sealed partial class SimulationEngine
             return new DialogueChoiceSnapshot(choice.ChoiceId, choice.TextKey, error is null, error);
         }).ToImmutableArray()
         };
+    }
+
+    private DialogueUtteranceSnapshot ResolveUtterance(DialogueState active, DialogueNode node)
+    {
+        var ship = _objects.FirstOrDefault(o => o.InitialMotion.ObjectId == PlayerShipObjectId);
+        var station = _objects.FirstOrDefault(o => o.InitialMotion.ObjectId == active.StationObjectId);
+        var stationCrew = station?.StationCrew.FirstOrDefault(member => member.Role == node.SpeakerRole);
+        (string? name, string? portrait) = (active.SpeakerDisplayName, active.SpeakerPortraitImage);
+        if (node.SpeakerRole == "Captain" && ship is not null)
+            (name, portrait) = (ship.CaptainDisplayName, ship.CaptainPortraitImage);
+        else if (stationCrew is not null)
+            (name, portrait) = (stationCrew.DisplayName, stationCrew.PortraitImage);
+        else if (node.SpeakerRole == "Prisoner")
+        {
+            var prisoner = _demoCampaign.Prisoners.FirstOrDefault(p => p.Id == active.ParticipantId && p.ShipId == PlayerShipObjectId);
+            (name, portrait) = (prisoner?.DisplayName, prisoner?.PortraitAssetId);
+        }
+        else if (ship is not null && node.SpeakerRole is "Engineer" or "Scanner")
+        {
+            var crew = node.SpeakerRole == "Engineer"
+                ? ship.Crew.FirstOrDefault(member => IsEngineer(member.Role))
+                : ship.Crew.FirstOrDefault(member => member.Id == BuildSensorOperatorProjection()?.CrewId);
+            (name, portrait) = (crew?.DisplayName, crew?.PortraitAssetId);
+        }
+        return new(node.SpeakerRole, name, portrait, node.TextKey, active.Parameters);
     }
 
     private void ApplyPendingDialogueCommands(long time)
@@ -196,6 +219,7 @@ public sealed partial class SimulationEngine
             foreach (var removed in result.CargoRemovals) finance = PrepareVoyageCargoRemoval(finance, removed.ItemTypeIndex, removed.Quantity);
         }
         catch (OverflowException) { return "dialogue_value_overflow"; }
+        var previous = ResolveUtterance(active, currentNode);
         _objects.Clear();
         _objects.AddRange(result!.Objects);
         PlayerCredits = result.Credits;
@@ -209,6 +233,7 @@ public sealed partial class SimulationEngine
         var node = definitionForChoice.Node(choice.NextNodeId);
         _dialogue.Active = active with
         {
+            PreviousUtterance = previous,
             CurrentNodeId = node.NodeId,
             TextKey = node.TextKey,
             SpeakerRole = node.SpeakerRole,
