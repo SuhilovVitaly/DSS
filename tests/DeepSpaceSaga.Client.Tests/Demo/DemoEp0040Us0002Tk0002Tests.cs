@@ -13,10 +13,10 @@ public sealed class DemoEp0040Us0002Tk0002Tests
         AtDock(engine, Start);
         var world = engine.CaptureSnapshot();
         var shortRoute = new VoyageEstimateOption("near", "Near", 100, 10, 10, 0, true, null);
-        var farRoute = shortRoute with { StationId = "far", CanDepart = false, BlockReason = CommandReasonCodes.InsufficientVoyageFuel };
+        var farRoute = shortRoute with { StationId = "far", StationName = "Far Port", CanDepart = false, BlockReason = CommandReasonCodes.InsufficientVoyageFuel };
         var ready = new VoyageReadinessSnapshot("near", 1, 20, 1, 1, null, [shortRoute, farRoute]);
         var campaign = world.DemoCampaign! with { ThreatRoutes = null, VoyageReadiness = ready };
-        string warning = CampaignHintCatalog.Read("ThreatGuidance").Text("fuel");
+        string warning = string.Format(Localization.Get("Demo.Hints.Threat.fuelAt"), "Far Port");
         Assert.DoesNotContain(warning, ThreatGuidance.Journal(campaign, world, true));
         Assert.Contains(warning, ThreatGuidance.Journal(campaign with { VoyageReadiness = ready with { SelectedStationId = "far" } }, world, true));
     }

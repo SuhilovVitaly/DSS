@@ -34,11 +34,17 @@ internal static class ThreatGuidance
         if (campaign.VoyageReadiness is not { } ready) yield break;
         if (ready.ReadyDrones == 0) yield return Catalog.Value.Text("emptyWing");
         var selectedRoute = campaign.ThreatRoutes?.Options.FirstOrDefault(o => o.RouteId == campaign.ThreatRoutes.SelectedRouteId);
-        var selectedStation = ready.SelectedStationId ?? campaign.Story?.FirstJob?.DestinationStationId;
-        var reason = selectedRoute is not null ? selectedRoute.UnavailableReason :
-            ready.Routes.FirstOrDefault(route => route.StationId == selectedStation)?.BlockReason;
-        if (ready.FuelAboardKg == 0 || reason is CommandReasonCodes.InsufficientVoyageFuel or CommandReasonCodes.VoyageInsufficientFuel)
-            yield return Catalog.Value.Text("fuel");
+        var activeOrders = campaign.Transport?.StationJobs?.Obligations.Where(o => o.Status == StationJobStatuses.Active).ToArray() ?? [];
+        string? storyContract = campaign.Story?.DangerousJob?.ContractId ?? campaign.Story?.FirstJob?.ContractId;
+        var obligation = activeOrders.FirstOrDefault(o => o.ContractId == storyContract)
+            ?? (activeOrders.Length == 1 ? activeOrders[0] : null);
+        var station = selectedRoute?.DestinationStationId ?? obligation?.DestinationStationId ?? ready.SelectedStationId;
+        var estimate = ready.Routes.FirstOrDefault(route => route.StationId == station);
+        var reason = selectedRoute is null ? estimate?.BlockReason : selectedRoute.UnavailableReason;
+        if (ready.FuelAboardKg == 0) yield return Catalog.Value.Text("fuel");
+        else if (station is not null && reason is (CommandReasonCodes.InsufficientVoyageFuel or CommandReasonCodes.VoyageInsufficientFuel))
+            yield return string.Format(Localization.Get("Demo.Hints.Threat.fuelAt"), estimate?.StationName ??
+                world?.Objects.FirstOrDefault(o => o.ObjectId == station)?.DisplayName ?? station);
         if (ready.FreeCabins == 0) yield return Catalog.Value.Text("cabins");
         if (world is { PlayerCredits: 0 } || campaign.Company?.Recruitment?.Reason == CompanyServiceReasons.InsufficientFunds ||
             campaign.Company?.Replacement?.Offers.Any(o => o.Reason == CompanyServiceReasons.InsufficientFunds) == true)
