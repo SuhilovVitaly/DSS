@@ -50,8 +50,10 @@ internal static partial class DemoReleaseAcceptance
             var match = System.Text.RegularExpressions.Regex.Match(path, pattern);
             if (!match.Success) continue;
             string content = committedBoard ? await ReadGit(root, "show", commit + ":" + path) : await File.ReadAllTextAsync(Path.Combine(root, path));
-            foreach (System.Text.RegularExpressions.Match ac in System.Text.RegularExpressions.Regex.Matches(content, @"(?m)^- \*\*(AC-\d+)[.:]?\*\*\s*(.+)$"))
-                stories.Add(match.Groups[2].Value + "/" + ac.Groups[1].Value, ac.Groups[2].Value.Trim());
+            var section = System.Text.RegularExpressions.Regex.Match(content, @"(?ms)^## Acceptance criteria\s*\n(.*?)(?=^## |\z)");
+            string criteriaText = section.Success ? section.Groups[1].Value : content;
+            foreach (System.Text.RegularExpressions.Match ac in System.Text.RegularExpressions.Regex.Matches(criteriaText, @"(?m)^- \*\*(AC-\d+)[.:]?\*\*\s*(.+)$"))
+                stories.TryAdd(match.Groups[2].Value + "/" + ac.Groups[1].Value, ac.Groups[2].Value.Trim());
         }
         if (stories.Count == 0) throw new InvalidDataException("No canonical Board criteria found.");
         var evidence = new Dictionary<string, Gate>(StringComparer.Ordinal);
