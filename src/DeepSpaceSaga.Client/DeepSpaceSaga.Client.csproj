@@ -7,6 +7,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Update="Audio/**/*.wav;Data/Audio/*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Remove="Images/Persons/W1/**" />
     <None Remove="Images/Persons/W2/**" />
     <None Remove="Images/Persons/W4/**" />

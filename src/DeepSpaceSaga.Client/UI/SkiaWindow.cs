@@ -38,6 +38,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     private readonly IGameSessionFactory _sessionFactory;
     private readonly ManeuverInputSettings _maneuverInputs;
     private readonly ScreenStack _screens = new();
+    private readonly DeepSpaceSaga.Client.Audio.DemoAudioMixer? _audio;
     private readonly WindowThreadContext _uiContext = new();
     private readonly SessionConnectionLoader _connectionLoader = new();
 
@@ -159,6 +160,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             _battleSkinCatalog.Dispose();
             throw;
         }
+        _audio = new(AppContext.BaseDirectory, message => InterfaceLog.Write(message));
         _window.Load += OnLoad;
         _window.Render += OnRender;
         _window.Update += _ => _uiContext.Drain();
@@ -2379,6 +2381,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             return;
 
         _disposed = true;
+        _audio?.Dispose();
         DebugConsole.Dispose();
         _ = _connectionLoader.DisposeAsync();
 
