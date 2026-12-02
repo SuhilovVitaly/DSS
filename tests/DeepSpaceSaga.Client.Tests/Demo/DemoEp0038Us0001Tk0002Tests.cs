@@ -18,7 +18,7 @@ public sealed class DemoEp0038Us0001Tk0002Tests
     [Fact]
     public void DemoLimits_AreSatisfied()
     {
-        Assert.Equal([20, 50], Rules.Thresholds);
+        Assert.Equal(new[] { 20, 50 }, Rules.Thresholds.ToArray());
         int victory = Rules.Awards.Participation + Rules.Awards.VictoryBonus;
         Assert.True(victory >= Rules.Thresholds[0]);
         Assert.True(2 * victory + Rules.Awards.Participation >= Rules.Thresholds[1]);
