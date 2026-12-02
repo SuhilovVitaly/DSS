@@ -1036,7 +1036,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                         if (battleSession.DemoCampaign?.Opening is { Phase: DemoOpeningPhase.ReadyForAmbush } opening &&
                             battleSession.Buffer.Latest?.Snapshot.CarrierOperations is { } wing)
                         {
-                            var ambush = new TacticalBattleFlow(battleSession) { IsTutorial = true, RequireBattleResults = true };
+                            var ambush = new TacticalBattleFlow(battleSession) { IsTutorial = true, IsOpeningAmbush = true, RequireBattleResults = true };
                             var request = OpeningBattleRequest(opening, wing);
                             var response = await ambush.StartAsync(request!);
                             if (response?.Accepted == true && !_closing && ReferenceEquals(_session, battleSession) &&
@@ -1168,7 +1168,8 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                     if (_screens.Current is TacticalBattleModalScreen { IsSetup: false } abortingBattle)
                     {
                         bool unfinished = abortingBattle.Flow.State is { Outcome: null };
-                        if (!await abortingBattle.Flow.ExitAsync()) break;
+                        // The prepared ambush owns a durable pre-battle checkpoint. Disposing the live fight lets Continue restart it.
+                        if (!(unfinished && abortingBattle.Flow.IsOpeningAmbush) && !await abortingBattle.Flow.ExitAsync()) break;
                         // The exit wrote the battle report as "exited"; the tutorial journal marks the abandonment too.
                         if (unfinished && abortingBattle is TacticalBattleScreen { Tutorial: { } tutorial })
                             tutorial.RecordAbandoned();

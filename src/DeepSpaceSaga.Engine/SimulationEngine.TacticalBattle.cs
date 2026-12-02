@@ -172,7 +172,7 @@ public sealed partial class SimulationEngine
                     TacticalBattlePhase.Over, _demoCampaign.LootSession!.Map, [])
                 { Settlement = newlySettled };
             var session = _tacticalBattleSession;
-            if (HasCapturedEncounter && session.Battle.Result is null)
+            if ((HasCapturedEncounter || _demoCampaign.Opening is { Phase: DemoOpeningPhase.Ambush } opening && opening.BattleId == session.Id) && session.Battle.Result is null)
                 return RejectTactical(request.CommandId, TacticalBattleRejectionCode.WrongPhase);
             SortieSettlementSnapshot? settlement = null;
             if (_tacticalBattleSourceShipId is not null)

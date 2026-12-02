@@ -38,6 +38,40 @@ public class DemoEp0043Us0002Tk0004Tests
     }
 
     [Fact]
+    public async Task LeavingUnfinishedAmbushPreservesPlayableContinuation()
+    {
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            string slot = Path.Combine(directory.FullName, SaveSlotNaming.ContinuationSlotId + ".json");
+            StartTacticalBattleRequest start;
+            string battleId;
+            using (var engine = Demo())
+            {
+                await using var connection = new LocalGameSessionConnection(engine, directory.FullName);
+                await Choose(connection, engine, "continue");
+                await Choose(connection, engine, "enter-battle");
+                var carrier = engine.CaptureSnapshot().CarrierOperations!;
+                start = new("opening/restart", 1, "initial") { SourceShipId = carrier.ShipId, ExpectedCarrierRevision = carrier.Revision, RequireBattleResults = true };
+                var started = await connection.StartTacticalBattleAsync(start);
+                battleId = started.State!.BattleId;
+                Assert.Equal(TacticalBattleRejectionCode.WrongPhase, (await connection.ExitTacticalBattleAsync(new("abort", battleId))).Code);
+            }
+            using var restored = SimulationEngine.CreateFromSaveFile(Path.Combine(Root, "Settings.json"), slot);
+            Assert.Equal(DemoOpeningPhase.ReadyForAmbush, restored.CaptureSnapshot().DemoCampaign!.Opening!.Phase);
+            var checkpoint = restored.CaptureSaveState();
+            var invalid = checkpoint with { GameState = checkpoint.GameState with { DemoCampaign = checkpoint.GameState.DemoCampaign! with
+                { Opening = new(DemoOpeningPhase.Ambush, battleId) } } };
+            Assert.Throws<ScenarioException>(() => restored.LoadScenario(invalid, true));
+            await using var resumedConnection = new LocalGameSessionConnection(restored, directory.FullName);
+            var resumed = await resumedConnection.StartTacticalBattleAsync(start);
+            Assert.True(resumed.Accepted);
+            Assert.Equal(battleId, resumed.State!.BattleId);
+        }
+        finally { directory.Delete(true); }
+    }
+
+    [Fact]
     public async Task FailedCheckpointCanBeRetriedWithoutSecondBattle()
     {
         var directory = Directory.CreateTempSubdirectory();

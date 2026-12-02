@@ -525,7 +525,7 @@ public sealed partial class SimulationEngine : IDisposable
         if (startOpening)
             restoredDemoCampaign = restoredDemoCampaign with { Opening = new(DemoOpeningPhase.Intro) };
         if (!startOpening && restoredDemoCampaign.Opening is { } opening &&
-            (!Enum.IsDefined(opening.Phase) ||
+            (!Enum.IsDefined(opening.Phase) || opening.Phase == DemoOpeningPhase.Ambush ||
              (opening.Phase == DemoOpeningPhase.Intro) != (gs.DialogueState?.ActiveDialogue?.DialogueDefinitionId == OpeningAmbushDialogue) ||
              (opening.Phase is DemoOpeningPhase.Intro or DemoOpeningPhase.ReadyForAmbush) != (opening.BattleId is null)))
             throw new ScenarioException("Inconsistent saved opening phase.");
