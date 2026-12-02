@@ -81,14 +81,16 @@ public sealed class DemoEp0033Us0003Tk0003Tests
     {
         using var engine = DemoEp0033Us0001Tk0003Tests.Demo();
         string id = DemoEp0033Us0001Tk0003Tests.Damage(engine, 5000);
-        var before = engine.CaptureSnapshot().CarrierOperations!.OwnedDrones.Single(d => d.Id == id);
+        var snapshot = engine.CaptureSnapshot();
+        var before = snapshot.CarrierOperations!.OwnedDrones.Single(d => d.Id == id);
+        long price = snapshot.DemoCampaign!.Company!.Replacement!.Offers.Single(o => o.Id == "equipment.spear").Total;
         var result = engine.ExecuteDemoCampaign(new EquipDroneCommand("equip", 0, id, "equipment.spear"));
         Assert.True(result.Applied, result.Reason);
         var after = engine.CaptureSnapshot().CarrierOperations!.OwnedDrones.Single(d => d.Id == id);
         Assert.Equal("gun.spear.t1", after.WeaponId);
         Assert.Equal(before.AmmoCurrent, after.AmmoCurrent);
         Assert.Equal(before.DecoyCharges, after.DecoyCharges);
-        Assert.Equal(4600, engine.PlayerCredits);
+        Assert.Equal(5000 - price, engine.PlayerCredits);
     }
 }
 

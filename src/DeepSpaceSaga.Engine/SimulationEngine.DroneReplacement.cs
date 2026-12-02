@@ -101,8 +101,9 @@ public sealed partial class SimulationEngine
                 int max = catalog.Armor[offer.CatalogId].Armor;
                 drone = drone with { ArmorId = offer.CatalogId, Armor = Math.Max(0, max - (drone.MaxArmor - drone.Armor)), MaxArmor = max };
             }
-            else if (catalog.Shields.Contains(offer.CatalogId) && drone.ShieldSlots > 0)
-                drone = drone with { ShieldId = offer.CatalogId, ShieldCount = 1 };
+            else if (catalog.Shields.Contains(offer.CatalogId) && drone.ShieldCount < drone.ShieldSlots &&
+                (drone.ShieldId is null || drone.ShieldId == offer.CatalogId))
+                drone = drone with { ShieldId = offer.CatalogId, ShieldCount = drone.ShieldCount + 1 };
             else { reason = CompanyServiceReasons.Unavailable; return; }
             wing = wing.SetItem(index, drone);
         }
