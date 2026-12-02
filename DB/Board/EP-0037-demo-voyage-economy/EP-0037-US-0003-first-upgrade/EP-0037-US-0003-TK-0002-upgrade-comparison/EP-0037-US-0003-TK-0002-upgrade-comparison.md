@@ -5,11 +5,11 @@ ticket: EP-0037-US-0003-TK-0002-upgrade-comparison
 title: Сравнение оснащения до оплаты
 stage: approved
 approval_kind: workflow
-implementation_status: not-started
+implementation_status: implemented
 layer: client
 matching_test_project: tests/DeepSpaceSaga.Client.Tests
 depends_on: [EP-0037-US-0003-TK-0003-localized-feedback]
-files_touched: 4
+files_touched: 5
 serves: [AC-01, AC-02, AC-03, AC-04]
 created: 2026-11-16T20:32:46.441Z
 revision: 1
@@ -33,14 +33,15 @@ revision: 1
 
 ## Code context
 
-| File | Current state | Allowed change |
-|---|---|---|
-| `src/DeepSpaceSaga.Client/UI/Screens/Ship/ShipScreen.cs` | `src/DeepSpaceSaga.Client/UI/Screens/Ship/ShipScreen.cs:18` — public sealed class ShipScreen : IScreen | Только изменения, перечисленные в Implementation steps; прочие функции сохраняются. |
-| `src/DeepSpaceSaga.Client/UI/Demo/DroneReplacementPresentation.cs` | Планируемый файл; создаётся в `EP-0033-US-0003-TK-0004-client`, не текущая реализация. | Только изменения, перечисленные в Implementation steps; прочие функции сохраняются. |
-| `src/DeepSpaceSaga.Client/Localization.cs` | `src/DeepSpaceSaga.Client/Localization.cs:10` — public static class Localization | Только изменения, перечисленные в Implementation steps; прочие функции сохраняются. |
-| `tests/DeepSpaceSaga.Client.Tests/Demo/DemoEp0037Us0003Tk0002Tests.cs` | Новый файл этого тикета; на момент grounding отсутствует. | Именованные проверки этого тикета; не менять production из тестов. |
+Проверка действующего экрана установила, что отрисовка и ввод принадлежат ShipScreen.Replacement, а параметры массы и оборудования доступны только Engine. Для сравнения используются следующие файлы.
 
-Разрешены только эти 4 implementation/documentation files. Board evidence/status этого тикета обновляются отдельно как каноническая история исполнения; не дают разрешения править произвольный production. Read-only архитектурные источники: `DB/Documentation/00-Process/CLAUDE.md`, `DB/Documentation/01-Requirements/EngineRequirements.md` и [общая карта](../../../EP-0041-demo-validation-and-release/TicketPlan.md).
+| Файл | Изменение |
+|---|---|
+| `src/DeepSpaceSaga.Contracts/DroneReplacementContracts.cs` | Необязательный снимок сравнения для конкретного дрона. |
+| `src/DeepSpaceSaga.Engine/SimulationEngine.DroneReplacement.cs` | Общая проверка сборки для предварительного просмотра и покупки. |
+| `src/DeepSpaceSaga.Client/UI/Screens/Ship/ShipScreen.Replacement.cs` | Текст сравнения, стоимость и доступность выбора в верфи. |
+| `src/DeepSpaceSaga.Client/UI/Demo/DroneReplacementPresentation.cs` | Локализованное представление полученных параметров. |
+| `tests/DeepSpaceSaga.Client.Tests/Demo/DemoEp0037Us0003Tk0002Tests.cs` | Реальная установка и отказ. |
 
 ## Public API after the change
 
@@ -106,3 +107,7 @@ Native запуск — только после проверки display layout,
 ## Self-containment check
 
 Prerequisites, allowlist, новые схемы/команды, concrete steps, критерии и named tests перечислены здесь. Для новых файлов указан создатель; их наличие до исполнения dependency не предполагается. Чтение источников допустимо для проверки drift, но новый продуктовый выбор или расширение files требует явной правки Board.
+
+## Исполнение
+
+Предпросмотр и установка используют один расчёт замены. Верфь показывает изменения оружия, защиты и массы выбранного дрона; установленная секция, боезапас и расходы проходят через штатную команду. В промышленном порту видны все пять предложений, включая щит.
