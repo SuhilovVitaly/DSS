@@ -10,6 +10,7 @@ files_touched: 3
 serves: [AC-01, AC-02, AC-03]
 created: 2026-11-20T10:58:51Z
 revision: 1
+implementation_status: implemented
 ---
 
 # Портреты и две читаемые реплики
@@ -74,3 +75,7 @@ dotnet format whitespace tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.T
 ## Self-containment check
 
 Code context задаёт разрешённые точки интеграции. Входные решения, предшествующие работы и наблюдаемый результат указаны в истории и depends_on. Статус утверждения относится к декомпозиции по workflow.
+
+## Исполнение
+
+Текущий текст показан первым, предыдущий — с собственным именем и приглушённым цветом. Параметры, ресурс портрета и ключ персонажа разделены. Обе реплики доступны общей прокруткой. Client.Tests собран в Release. Тематический прогон следует после публикации.

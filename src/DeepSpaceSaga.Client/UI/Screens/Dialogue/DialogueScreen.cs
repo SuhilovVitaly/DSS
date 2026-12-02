@@ -21,8 +21,8 @@ internal sealed class DialogueScreen : IScreen
     // Speech field scroll: first visible wrapped line, plus the line counts measured by the last render.
     private int _speechScroll, _speechLineCount, _speechVisibleLines = int.MaxValue;
     private ImmutableArray<string> _visibleSpeechLines = [];
-    private SKBitmap? _speakerPortrait, _captainPortrait;
-    private (string? Path, string Person)? _speakerKey, _captainKey;
+    private SKBitmap? _speakerPortrait, _otherPortrait;
+    private (string? Path, string Person)? _speakerKey, _otherKey;
     internal bool IsPending => _pendingCommandId is not null;
     internal DialogueState State => _state;
     internal string? Error => _error;
@@ -39,8 +39,8 @@ internal sealed class DialogueScreen : IScreen
     public void OnActivated() { }
     public void OnDeactivated()
     {
-        _speakerPortrait?.Dispose(); _captainPortrait?.Dispose();
-        _speakerPortrait = null; _captainPortrait = null; _speakerKey = null; _captainKey = null;
+        _speakerPortrait?.Dispose(); _otherPortrait?.Dispose();
+        _speakerPortrait = null; _otherPortrait = null; _speakerKey = null; _otherKey = null;
     }
 
     internal ScreenEvent Poll()
@@ -84,9 +84,12 @@ internal sealed class DialogueScreen : IScreen
             int page = _speechVisibleLines == int.MaxValue ? 1 : Math.Max(1, _speechVisibleLines - 1);
             int target = key switch
             {
-                Key.Up => _speechScroll - 1, Key.Down => _speechScroll + 1,
-                Key.PageUp => _speechScroll - page, Key.PageDown => _speechScroll + page,
-                Key.Home => 0, _ => MaxSpeechScroll,
+                Key.Up => _speechScroll - 1,
+                Key.Down => _speechScroll + 1,
+                Key.PageUp => _speechScroll - page,
+                Key.PageDown => _speechScroll + page,
+                Key.Home => 0,
+                _ => MaxSpeechScroll,
             };
             _speechScroll = Math.Clamp(target, 0, MaxSpeechScroll);
         }
@@ -120,13 +123,14 @@ internal sealed class DialogueScreen : IScreen
         _scroll = Math.Clamp(_scroll - Math.Sign(delta), 0, Math.Max(0, _state.Choices.Length - DialogueLayout.VisibleChoices));
         return ScreenEvent.None;
     }
-    private string Text(string key)
+    private string Text(string key, ImmutableDictionary<string, string>? parameters = null)
     {
-        if (key == "Demo.SensorReport.Intro" && _state.Parameters.TryGetValue("sensorBatchId", out var id) &&
+        parameters ??= _state.Parameters;
+        if (key == "Demo.SensorReport.Intro" && parameters.TryGetValue("sensorBatchId", out var id) &&
             _buffer.Latest?.Snapshot.DemoCampaign?.PendingSensorReport is { } batch && batch.BatchId == id)
             return SensorReportText(batch);
         string text = Localization.Get(key);
-        foreach (var (name, value) in _state.Parameters) text = text.Replace("{" + name + "}", value, StringComparison.Ordinal);
+        foreach (var (name, value) in parameters) text = text.Replace("{" + name + "}", value, StringComparison.Ordinal);
         return text;
     }
     internal static string SensorReportText(SensorContactReportBatch batch) =>
@@ -153,9 +157,10 @@ internal sealed class DialogueScreen : IScreen
         canvas.DrawText(Localization.Get("Dialogue.Title"), panel.MidX, panel.Top + 60, MenuStyle.TextTitle);
         var captain = _buffer.Latest?.Snapshot.Objects.FirstOrDefault(o => o.ObjectId == _buffer.Latest.Snapshot.PlayerShipObjectId);
         bool sensorScript = _state.DialogueDefinitionId == "dialogue.sensor-pirate-contact" && _state.ParticipantId == "sensor-script";
-        string speakerPerson = _state.DialogueDefinitionId == "dialogue.sensor-pirate-contact" ? _state.ParticipantId :
-            _state.SpeakerRole == "Captain" && captain is not null ? captain.ObjectId :
-            $"{_state.StationObjectId}/{_state.ParticipantId}/{_state.SpeakerRole}";
+        string PersonKey(string role) => _state.DialogueDefinitionId == "dialogue.sensor-pirate-contact" ? _state.ParticipantId :
+            role == "Captain" && captain is not null ? captain.ObjectId :
+            $"{_state.StationObjectId}/{_state.ParticipantId}/{role}";
+        var speakerPerson = PersonKey(_state.SpeakerRole);
         var speakerKey = (_state.SpeakerPortraitImage, speakerPerson);
         if (_speakerKey != speakerKey)
         {
@@ -163,16 +168,21 @@ internal sealed class DialogueScreen : IScreen
             _speakerPortrait = sensorScript ? null : DialoguePortraitComposer.Compose(_state.SpeakerPortraitImage,
                 DialoguePortraitComposer.SexFor(_state.SpeakerPortraitImage, _state.SpeakerRole == "Captain" ? PersonSex.Male : PersonSex.Female), speakerPerson);
         }
-        (string? Path, string Person)? captainKey = captain is null ? null : (captain.CaptainPortraitImage, captain.ObjectId);
-        if (_captainKey != captainKey)
+        var previous = _state.PreviousUtterance;
+        (string? Path, string Person)? otherKey = previous is not null
+            ? (previous.SpeakerPortraitImage, PersonKey(previous.SpeakerRole))
+            : captain is null ? null : (captain.CaptainPortraitImage, captain.ObjectId);
+        if (_otherKey != otherKey)
         {
-            _captainPortrait?.Dispose(); _captainPortrait = null; _captainKey = captainKey;
-            if (captain is not null)
-                _captainPortrait = DialoguePortraitComposer.Compose(captain.CaptainPortraitImage, PersonSex.Male, captain.ObjectId);
+            _otherPortrait?.Dispose();
+            _otherKey = otherKey;
+            _otherPortrait = otherKey is { } key ? DialoguePortraitComposer.Compose(key.Path,
+                DialoguePortraitComposer.SexFor(key.Path, previous is null || previous.SpeakerRole == "Captain"
+                    ? PersonSex.Male : PersonSex.Female), key.Person) : null;
         }
         DrawPortrait(canvas, DialogueLayout.Operator(width, height), _speakerPortrait,
             sensorScript ? Localization.Get("Demo.SensorReport.Script") : _state.SpeakerDisplayName);
-        DrawPortrait(canvas, DialogueLayout.Captain(width, height), _captainPortrait, captain?.CaptainDisplayName);
+        DrawPortrait(canvas, DialogueLayout.Captain(width, height), _otherPortrait, previous is null ? captain?.CaptainDisplayName : previous.SpeakerDisplayName);
         using var paint = new SKPaint { Color = MenuStyle.ColorText, TextSize = 18, Typeface = MenuStyle.TypefaceRegular, IsAntialias = true };
         var speech = SpeechField(panel);
         TabletopStyle.Field(canvas, speech);
@@ -217,7 +227,16 @@ internal sealed class DialogueScreen : IScreen
     /// <summary>Draws only whole lines (descenders included) from the scroll offset and marks hidden text above/below.</summary>
     private void DrawSpeech(SKCanvas canvas, string text, SKRect bounds, SKPaint paint)
     {
-        var lines = ControlText.Wrap(text, bounds.Width, paint);
+        var previous = _state.PreviousUtterance;
+        var lines = ControlText.Wrap(previous is null ? text : $"{_state.SpeakerDisplayName}\n{text}", bounds.Width, paint);
+        int currentLineCount = lines.Length;
+        if (previous is not null)
+        {
+            string earlier = $"{previous.SpeakerDisplayName}\n{Text(previous.TextKey, previous.Parameters)}";
+            lines = lines.Add(string.Empty).AddRange(ControlText.Wrap(earlier, bounds.Width, paint));
+        }
+        using var earlierPaint = paint.Clone();
+        earlierPaint.Color = paint.Color.WithAlpha(185);
         var metrics = paint.FontMetrics;
         float lineHeight = Math.Max(27, paint.FontSpacing);
         float firstLineHeight = metrics.Descent - metrics.Ascent;
@@ -230,7 +249,7 @@ internal sealed class DialogueScreen : IScreen
         canvas.ClipRect(bounds);
         for (int i = _speechScroll; i < lines.Length && visible.Count < _speechVisibleLines; i++)
         {
-            canvas.DrawText(lines[i], bounds.Left, y, paint);
+            canvas.DrawText(lines[i], bounds.Left, y, i < currentLineCount ? paint : earlierPaint);
             visible.Add(lines[i]);
             y += lineHeight;
         }
