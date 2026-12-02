@@ -32,6 +32,8 @@ public class DemoEp0043Us0002Tk0003Tests
         DialogueTests.Choose(engine, "continue");
         var armed = DialogueTests.Choose(engine, "enter-battle");
         Assert.Null(armed.ActiveDialogue);
+        Assert.Equal("opening_ambush_pending", engine.TrySetSpeed(SimulationSpeed.Speed4));
+        Assert.Equal(SimulationSpeed.Speed0, engine.CaptureSnapshot().CurrentSpeed);
         Assert.Equal(DemoOpeningPhase.ReadyForAmbush, armed.DemoCampaign!.Opening!.Phase);
         Assert.False(engine.StartTacticalBattle(Request(engine, "wrong") with { Seed = 2 }).Accepted);
         var response = engine.StartTacticalBattle(Request(engine, "start"));

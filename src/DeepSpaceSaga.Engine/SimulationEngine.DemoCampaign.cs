@@ -115,9 +115,12 @@ public sealed partial class SimulationEngine
                 _dialogue.Active = _dialogue.Active! with { Parameters = _dialogue.Active.Parameters.SetItem("stationName", target.RecommendedStationName) };
             return;
         }
-        ObservePirateGroups(gameTimeMs);
-        PublishCapturedEncounter();
-        OpenPendingSensorReport(_processedSimulationTimeMs);
+        if (_demoCampaign.Opening?.Phase is not (DemoOpeningPhase.Intro or DemoOpeningPhase.ReadyForAmbush or DemoOpeningPhase.Ambush))
+        {
+            ObservePirateGroups(gameTimeMs);
+            PublishCapturedEncounter();
+            OpenPendingSensorReport(_processedSimulationTimeMs);
+        }
         PublishStationJobs(gameTimeMs); // EP-0034 US-0006: idempotent per calendar bucket, also while paused
         DeliverPassengerContracts(gameTimeMs); // EP-0034 US-0002: idempotent, a Completed contract never pays again
         DeliverCargoContracts(gameTimeMs); // EP-0034 US-0004: idempotent, a Completed contract never pays again

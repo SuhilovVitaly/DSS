@@ -173,6 +173,8 @@ public sealed partial class SimulationEngine : IDisposable
         {
             if (CombatOrLootOpen && speed != SimulationSpeed.Speed0) return TacticalBattleActiveReason;
             if (_encounterStoragePending && speed != SimulationSpeed.Speed0) return "encounter_checkpoint_pending";
+            if (_demoCampaign.Opening?.Phase is DemoOpeningPhase.Intro or DemoOpeningPhase.ReadyForAmbush && speed != SimulationSpeed.Speed0)
+                return "opening_ambush_pending";
             if (HasCapturedEncounter && speed != SimulationSpeed.Speed0) return "encounter_captured";
             if (_demoCampaign.PendingSensorReport is not null && speed != SimulationSpeed.Speed0) return "sensor_report_pending";
             if (IsStoppedByStationSecurity) return StationSecurityStoppedReason;

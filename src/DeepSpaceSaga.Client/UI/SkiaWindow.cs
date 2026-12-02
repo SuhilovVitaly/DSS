@@ -63,6 +63,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     private GameSessionHandle? _shipDestroyedSession;
     private Task? _shipDestroyedTransitionTask;
     private GameSessionHandle? _openingAttemptSession;
+    private int _openingStartAttempt;
     private int _modalDepth;
     private SimulationSpeed _savedSpeed = SimulationSpeed.Speed1;
     private bool _quickSaveLoadInFlight;
@@ -518,7 +519,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         if (_screens.Current is not GameSessionScreen gameSessionScreen)
             return;
 
-        if (_openingAttemptSession != _session) _openingAttemptSession = null;
+        if (_openingAttemptSession != _session) { _openingAttemptSession = null; _openingStartAttempt = 0; }
         if (_session is { } openingSession && openingSession.DemoCampaign?.Opening?.Phase == DemoOpeningPhase.ReadyForAmbush)
         {
             if (_openingAttemptSession is null && _transitionLock.CurrentCount != 0)
@@ -1037,13 +1038,17 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                             battleSession.Buffer.Latest?.Snapshot.CarrierOperations is { } wing)
                         {
                             var ambush = new TacticalBattleFlow(battleSession) { IsTutorial = true, IsOpeningAmbush = true, RequireBattleResults = true };
-                            var request = OpeningBattleRequest(opening, wing);
+                            var request = OpeningBattleRequest(opening, wing, _openingStartAttempt);
                             var response = await ambush.StartAsync(request!);
                             if (response?.Accepted == true && !_closing && ReferenceEquals(_session, battleSession) &&
                                 ReferenceEquals(_screens.Current, gameScreen))
                                 await PushModalAsync(CreateTacticalBattleView(ambush), () => ReferenceEquals(_session, battleSession));
                             else if (response?.Accepted != true)
+                            {
+                                // Keep the identity after an ambiguous transport failure. A definite refusal has its own cached receipt.
+                                if (response is { Code: not TacticalBattleRejectionCode.Unavailable }) _openingStartAttempt++;
                                 InterfaceLog.Write($"Opening ambush start failed; the map battle button retries: {ambush.Error}");
+                            }
                             break;
                         }
                         var captured = battleSession.DemoCampaign?.WorldEncounter;
@@ -1574,9 +1579,9 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     /// </summary>
     internal static bool StartsTutorialOnMap(DemoOpeningSnapshot? opening) => opening?.Phase == DemoOpeningPhase.Intro;
 
-    internal static StartTacticalBattleRequest? OpeningBattleRequest(DemoOpeningSnapshot? opening, CarrierOperationsSnapshot wing) =>
+    internal static StartTacticalBattleRequest? OpeningBattleRequest(DemoOpeningSnapshot? opening, CarrierOperationsSnapshot wing, int attempt = 0) =>
         opening?.Phase == DemoOpeningPhase.ReadyForAmbush
-            ? new($"demo-opening/{wing.ShipId}/{wing.Revision}", TutorialBattleSeed, TutorialBattleScenarioId)
+            ? new($"demo-opening/{wing.ShipId}/{wing.Revision}/{attempt}", TutorialBattleSeed, TutorialBattleScenarioId)
             { SourceShipId = wing.ShipId, ExpectedCarrierRevision = wing.Revision, RequireBattleResults = true }
             : null;
 

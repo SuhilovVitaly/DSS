@@ -21,6 +21,7 @@ public class DemoEp0043Us0002Tk0005Tests
         var ready = new DemoOpeningSnapshot(DemoOpeningPhase.ReadyForAmbush);
         var request = SkiaWindow.OpeningBattleRequest(ready, Wing)!;
         Assert.Equal(request, SkiaWindow.OpeningBattleRequest(ready, Wing));
+        Assert.NotEqual(request.CommandId, SkiaWindow.OpeningBattleRequest(ready, Wing, 1)!.CommandId);
         Assert.Equal(("initial", 1L, "ship", 7, true),
             (request.ScenarioId, request.Seed, request.SourceShipId, request.ExpectedCarrierRevision, request.RequireBattleResults));
         Assert.Null(SkiaWindow.OpeningBattleRequest(new(DemoOpeningPhase.Ambush, request.CommandId), Wing));
