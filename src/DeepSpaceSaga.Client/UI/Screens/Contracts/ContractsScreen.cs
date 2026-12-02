@@ -124,6 +124,7 @@ public sealed class ContractsScreen : IScreen
 
     internal bool IsAcceptPending { get { lock (_jobsGate) return _pendingCommandId is not null; } }
 
+    internal string? CurrentStoryObjective => CampaignIntroPresentation.Objective(Campaign?.Story);
     internal (string Goal, string NextStep)? OpeningJournal => Campaign?.Story?.OpeningInvestigation is { } target
         ? (Localization.Get(target.ObjectiveKey), Localization.Get(target.NextStepKey).Replace("{stationName}", target.RecommendedStationName))
         : null;
@@ -617,12 +618,17 @@ public sealed class ContractsScreen : IScreen
         Text(canvas, view.JournalTitle, journalLeft, jy, journalWidth - 240, JobsHeadingPaint);
         jy += 30;
         float journalBottom = pt + ContractsLayout.PanelHeight - 60;
+        if (CurrentStoryObjective is { } storyGoal)
+        {
+            jy = Wrapped(canvas, Localization.Get("Demo.CampaignStory.Title"), journalLeft, jy, journalWidth, journalBottom, JobsHeadingPaint);
+            jy = Wrapped(canvas, storyGoal, journalLeft, jy, journalWidth, journalBottom, JobsTextPaint);
+        }
         if (OpeningJournal is { } opening)
         {
             jy = Wrapped(canvas, opening.Goal, journalLeft, jy, journalWidth, journalBottom, JobsHeadingPaint);
             jy = Wrapped(canvas, opening.NextStep, journalLeft, jy, journalWidth, journalBottom, JobsTextPaint);
         }
-        else if (view.JournalEmpty is { } none)
+        else if (CurrentStoryObjective is null && view.JournalEmpty is { } none)
             Text(canvas, none, journalLeft, jy, journalWidth, JobsDimPaint);
         foreach (string line in view.Journal)
         {
