@@ -1,0 +1,13 @@
+{
+  "quests": [
+    {
+      "questId": "demo.main",
+      "objectives": [
+        "intro",
+        "first-job",
+        "dangerous-job",
+        "captain"
+      ]
+    }
+  ]
+}
