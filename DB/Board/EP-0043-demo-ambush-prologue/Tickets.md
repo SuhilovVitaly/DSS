@@ -11,7 +11,7 @@
 | [EP-0043-US-0002-TK-0002-opening-dialogue-data](EP-0043-US-0002-ambush-opening/EP-0043-US-0002-TK-0002-opening-dialogue-data/EP-0043-US-0002-TK-0002-opening-dialogue-data.md) | Реализован |
 | [EP-0043-US-0002-TK-0003-opening-state](EP-0043-US-0002-ambush-opening/EP-0043-US-0002-TK-0003-opening-state/EP-0043-US-0002-TK-0003-opening-state.md) | Реализован |
 | [EP-0043-US-0002-TK-0004-opening-checkpoint](EP-0043-US-0002-ambush-opening/EP-0043-US-0002-TK-0004-opening-checkpoint/EP-0043-US-0002-TK-0004-opening-checkpoint.md) | Реализован |
-| [EP-0043-US-0002-TK-0005-opening-presentation](EP-0043-US-0002-ambush-opening/EP-0043-US-0002-TK-0005-opening-presentation/EP-0043-US-0002-TK-0005-opening-presentation.md) | Запланирован |
+| [EP-0043-US-0002-TK-0005-opening-presentation](EP-0043-US-0002-ambush-opening/EP-0043-US-0002-TK-0005-opening-presentation/EP-0043-US-0002-TK-0005-opening-presentation.md) | Реализован |
 | [EP-0043-US-0003-TK-0001-capture-projection](EP-0043-US-0003-mandatory-capture/EP-0043-US-0003-TK-0001-capture-projection/EP-0043-US-0003-TK-0001-capture-projection.md) | Запланирован |
 | [EP-0043-US-0003-TK-0002-opening-loot](EP-0043-US-0003-mandatory-capture/EP-0043-US-0003-TK-0002-opening-loot/EP-0043-US-0003-TK-0002-opening-loot.md) | Запланирован |
 | [EP-0043-US-0003-TK-0003-capture-exit-gate](EP-0043-US-0003-mandatory-capture/EP-0043-US-0003-TK-0003-capture-exit-gate/EP-0043-US-0003-TK-0003-capture-exit-gate.md) | Запланирован |

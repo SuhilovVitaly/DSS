@@ -1,4 +1,7 @@
 {
+  "Demo.Opening.BeaconLost": "Captain, the beacon on our course has stopped transmitting. We've lost its signal.",
+  "Demo.Opening.ScannerAmbush": "Ship engine signatures on the scanner. It's an ambush!",
+  "Demo.Opening.ToBattle": "Enter battle",
   "Demo.Route.Direct": "Direct",
   "Demo.Route.Detour": "Detour",
   "Demo.Route.Terms": "ETA ~{0} · Fuel {1} kg · {2}",

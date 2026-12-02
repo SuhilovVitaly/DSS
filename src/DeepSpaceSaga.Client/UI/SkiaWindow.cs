@@ -62,6 +62,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     private Task? _stationCleanupTask;
     private GameSessionHandle? _shipDestroyedSession;
     private Task? _shipDestroyedTransitionTask;
+    private GameSessionHandle? _openingAttemptSession;
     private int _modalDepth;
     private SimulationSpeed _savedSpeed = SimulationSpeed.Speed1;
     private bool _quickSaveLoadInFlight;
@@ -517,6 +518,16 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         if (_screens.Current is not GameSessionScreen gameSessionScreen)
             return;
 
+        if (_openingAttemptSession != _session) _openingAttemptSession = null;
+        if (_session is { } openingSession && openingSession.DemoCampaign?.Opening?.Phase == DemoOpeningPhase.ReadyForAmbush)
+        {
+            if (_openingAttemptSession is null && _transitionLock.CurrentCount != 0)
+            {
+                _openingAttemptSession = openingSession;
+                _ = HandleScreenEvent(ScreenEvent.OpenTacticalBattle);
+            }
+            return;
+        }
         var evt = gameSessionScreen.ConsumePendingAutoTransition();
         if (evt != ScreenEvent.None)
             _ = HandleScreenEvent(evt);
@@ -1022,6 +1033,19 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                     if (_session is { } battleSession && _screens.Count == 1 && _screens.Current is GameSessionScreen gameScreen)
                     {
                         Localization.ApplyLanguage(Localization.ReadLanguageSetting(SettingsFilePath));
+                        if (battleSession.DemoCampaign?.Opening is { Phase: DemoOpeningPhase.ReadyForAmbush } opening &&
+                            battleSession.Buffer.Latest?.Snapshot.CarrierOperations is { } wing)
+                        {
+                            var ambush = new TacticalBattleFlow(battleSession) { IsTutorial = true, RequireBattleResults = true };
+                            var request = OpeningBattleRequest(opening, wing);
+                            var response = await ambush.StartAsync(request!);
+                            if (response?.Accepted == true && !_closing && ReferenceEquals(_session, battleSession) &&
+                                ReferenceEquals(_screens.Current, gameScreen))
+                                await PushModalAsync(CreateTacticalBattleView(ambush), () => ReferenceEquals(_session, battleSession));
+                            else if (response?.Accepted != true)
+                                InterfaceLog.Write($"Opening ambush start failed; the map battle button retries: {ambush.Error}");
+                            break;
+                        }
                         var captured = battleSession.DemoCampaign?.WorldEncounter;
                         bool openLoot = battleSession.DemoCampaign?.Rewards?.Loot is { Phase: LootPhases.Open };
                         var flow = new TacticalBattleFlow(battleSession)
@@ -1409,6 +1433,18 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                 uiScale: (float)GetUiScale(), mapSettings: TacticalMapSettings.Load(Path.Combine(AppContext.BaseDirectory, "Settings.json")),
                 tacticalBattleInputs: _tacticalInputs, maneuverInputs: _maneuverInputs);
             Localization.ApplyLanguage(Localization.ReadLanguageSetting(SettingsFilePath));
+            if (StartsTutorialOnMap(session.DemoCampaign?.Opening))
+            {
+                if (_closing || _exitRequested) { await session.DisposeAsync(); return; }
+                _session = session;
+                _gameSessionScreen = gameScreen;
+                _modalDepth = 0;
+                _savedSpeed = SimulationSpeed.Speed0;
+                _screens.ReplaceAll(gameScreen);
+                session.DebugTuningFiles.Activate();
+                session.ActivateAutosave();
+                return;
+            }
             var flow = new TacticalBattleFlow(session) { IsTutorial = true, RequireBattleResults = true };
 
             // Same order as a battle opened from the map: authoritative pause first, then the battle.
@@ -1535,6 +1571,14 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     /// Seed of the tutorial battle (scenario «initial», default loadout). Pinned by <c>TutorialBattleWinnabilityTests</c>: on this seed the
     /// player's side wins both by Enter only and by following the officer's lessons (EP-0028-US-0005-TK-0002).
     /// </summary>
+    internal static bool StartsTutorialOnMap(DemoOpeningSnapshot? opening) => opening?.Phase == DemoOpeningPhase.Intro;
+
+    internal static StartTacticalBattleRequest? OpeningBattleRequest(DemoOpeningSnapshot? opening, CarrierOperationsSnapshot wing) =>
+        opening?.Phase == DemoOpeningPhase.ReadyForAmbush
+            ? new($"demo-opening/{wing.ShipId}/{wing.Revision}", TutorialBattleSeed, TutorialBattleScenarioId)
+            { SourceShipId = wing.ShipId, ExpectedCarrierRevision = wing.Revision, RequireBattleResults = true }
+            : null;
+
     internal const long TutorialBattleSeed = 1;
 
     /// <summary>The tutorial always launches the owned wing into the canonical first encounter.</summary>
