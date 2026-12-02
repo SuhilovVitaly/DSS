@@ -45,3 +45,7 @@ d72e20f5, fa28a13e, b5092a6d, ba971656. Client 29/29.
 ## US-0004
 
 80226b83, df0d04e3, 0f73ad76; af6bc840. 21/21 Performance + 40/40 Client.
+
+## US-0006
+
+fa7826fa, baeea5c5. 21/21 Performance, 7 историй, 17 тикетов, 0 битых ссылок и циклов.
