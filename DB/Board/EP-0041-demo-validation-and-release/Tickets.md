@@ -37,3 +37,7 @@ a54a202d. Performance 3/3, сквозной CLI PASS.
 ## US-0005
 
 d72e20f5, fa28a13e, b5092a6d, ba971656. Client 29/29.
+
+## US-0003
+
+6233d146, 97e151fb. Performance 5/5, Client 49/49.
