@@ -41,6 +41,10 @@ public sealed partial record DemoCampaignData(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? EstimateDestinationId { get; init; }
 
+    public bool CaptainSignalSent { get; init; }
+    public DemoFinaleSnapshot? FinaleResult { get; init; }
+    public long? GrossMarketSales { get; init; }
+
     public string? BountyCatalogFingerprint { get; init; }
     public ImmutableArray<BountyOrderData> BountyOrders { get; init; } = [];
     public ImmutableArray<BountyPaymentData> BountyPayments { get; init; } = [];
@@ -185,7 +189,7 @@ public sealed partial record DemoCampaignData(
             data.PirateWorld?.Groups.SingleOrDefault(g => g.GroupId == encounter.Binding.GroupId) is not { CompositionMaterialized: true } group ||
             (encounter.Phase == WorldEncounterPhases.Finished ? !group.Retired : group.Retired || group.Phase != "captured")))
             throw new ScenarioException("Invalid world encounter binding.");
-        if (data.SensorReports.IsDefault || data.SensorReports.Length > 4 || data.SensorReports.Any(r => r is null ||
+        if (data.SensorReports.IsDefault || data.SensorReports.Length > (data.PirateWorld?.Groups.Length ?? 0) || data.SensorReports.Any(r => r is null ||
             r.ReportId != "report:" + r.GroupId || string.IsNullOrWhiteSpace(r.GroupId) || r.ObservedMotionTimeMs < 0 ||
             !double.IsFinite(r.BearingDegrees) || r.BearingDegrees < 0 || r.BearingDegrees >= 360 ||
             !double.IsFinite(r.RangeWorldUnits) || r.RangeWorldUnits < 0 || r.ApproximateDroneCount < 0 ||
@@ -229,7 +233,7 @@ public sealed partial record DemoCampaignData(
                     (decimal)i.Quantity * i.UnitPrice != i.Total) || quote.Items.Sum(i => (decimal)i.Total) != quote.Total))
                 throw new ScenarioException("Invalid company repair quote.");
         }
-        if (data.SchemaVersion != 1 || data.Revision < 0 || data.CommitSequence < data.Revision ||
+        if (data.GrossMarketSales is < 0 || data.SchemaVersion != 1 || data.Revision < 0 || data.CommitSequence < data.Revision ||
             data.LastTickGameTimeMs < 0 || data.LastTickGameTimeMs > gameTimeMs || data.Receipts.IsDefault ||
             data.NextCrewSequence < 1 || data.NextDroneSequence < 1 || data.ServiceOfferUsage is null ||
             data.ServiceOfferUsage.Any(p => string.IsNullOrWhiteSpace(p.Key) || p.Value < 0) || data.PilotMemorial.IsDefault)

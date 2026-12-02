@@ -112,6 +112,8 @@ public sealed partial class SimulationEngine
         _objects[target.ObjectIndex] = updatedShip;
         _objects[target.StationIndex] = updatedStation;
         PlayerCredits = updatedPlayerCredits;
+        if (quote.CommandType == TradeCommandTypes.Sell && _demoCampaign.CatalogFingerprint is not null && _demoCampaign.FinaleResult is null)
+            _demoCampaign = _demoCampaign with { GrossMarketSales = SumStoryIncome([_demoCampaign.GrossMarketSales ?? 0, receipt.TotalCredits]) };
         _voyageLedgers = finance;
         if (quote.CommandType == TradeCommandTypes.Sell) RecordFirstStorySale(command.CommandId, receipt);
         CommitMarketRevision(station.InitialMotion.ObjectId, nextRevision);

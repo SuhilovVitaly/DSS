@@ -13,7 +13,7 @@ public sealed partial class SimulationEngine
         var pose = PredictMotion(player, Math.Max(0, _processedSimulationTimeMs - player.StartGameTimeMs));
         double radius = EvaluateCarrierSensor(player)?.RadiusWorldUnits ?? 0;
         var candidate = _demoCampaign;
-        foreach (var group in world.Groups.Where(g => !g.Retired && !g.ReportConsumed).OrderBy(g => g.GroupId, StringComparer.Ordinal))
+        foreach (var group in world.Groups.Where(g => !g.Retired && !g.ReportConsumed && !CaptainWaiting(g.GroupId, player.IsDocked)).OrderBy(g => g.GroupId, StringComparer.Ordinal))
             if (SensorCovers(radius, pose.X, pose.Y, group.X, group.Y))
             {
                 candidate = EnsurePirateComposition(candidate, group.GroupId);
@@ -37,6 +37,9 @@ public sealed partial class SimulationEngine
         var group = world.Groups[index];
         if (group.CompositionMaterialized) return campaign;
         var compositions = GeneratePirateComposition(MasterSeed, group);
+        if (_demoDefinitions.Encounters?.Captain is { } c && groupId == c.GroupId)
+            compositions = compositions.Select(p => p with
+            { Drones = p.Drones.Select(d => d with { LayoutId = c.EscortLayoutId }).ToImmutableArray() }).ToImmutableArray();
         return campaign with
         {
             PirateCompositions = campaign.PirateCompositions.AddRange(compositions),

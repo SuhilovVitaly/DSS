@@ -128,6 +128,7 @@ public sealed partial class SimulationEngine
         ResolveTransportFailures(gameTimeMs); // EP-0034 US-0003: expiry/loss/disembarkation, each obligation closes once
         ReturnFailedContractCargo(gameTimeMs); // EP-0034 US-0004: failed cargo is taken back once at a human station
         TickStoryJobs(gameTimeMs);
+        EnsureCaptainEncounter();
         if (gameTimeMs <= _demoCampaign.LastTickGameTimeMs) return;
         var candidate = _demoCampaign;
         TickDemoCampaignSections(gameTimeMs, ref candidate);
@@ -157,6 +158,10 @@ public sealed partial class SimulationEngine
         handled = true;
         switch (command)
         {
+            case ChallengeCaptainCommand:
+                reason = CaptainSignalBlocker();
+                if (reason is null) candidate = candidate with { CaptainSignalSent = true };
+                break;
             case AcknowledgeIntroCommand intro:
                 PrepareIntroAcknowledgement(intro, ref reason, ref commit);
                 break;

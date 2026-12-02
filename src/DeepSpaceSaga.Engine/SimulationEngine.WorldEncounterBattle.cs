@@ -173,7 +173,8 @@ public sealed partial class SimulationEngine
             var member = group.Members[memberIndex];
             var composition = _demoCampaign.PirateCompositions.Single(c => c.GroupId == groupId && c.CarrierId == member.CarrierId);
             double centerY = group.Members.Length == 2 ? 150 + 300 * memberIndex : 250;
-            carriers.Add(new(member.CarrierId, "carrier.standard", 850, centerY, 180));
+            string layout = _demoDefinitions.Encounters?.Captain is { } c && groupId == c.GroupId ? c.LayoutId : "carrier.standard";
+            carriers.Add(new(member.CarrierId, layout, 850, centerY, 180));
             for (int i = 0; i < composition.Drones.Length; i++)
             {
                 var drone = composition.Drones[i];

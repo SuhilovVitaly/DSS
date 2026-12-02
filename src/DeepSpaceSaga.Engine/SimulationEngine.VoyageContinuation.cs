@@ -92,7 +92,8 @@ public sealed partial class SimulationEngine
                 foreach (var p in postings)
                 {
                     if (p.GrossSalesCredits < 0 || p.CostOfGoodsSoldCredits < 0 || p.RouteFuelCostCredits < 0 ||
-                        p.PortFeesAssessedCredits < 0 || p.PortFeesPaidCredits < 0 || p.OutstandingPortFeeDebtCredits < 0 ||
+                        p.PortFeesAssessedCredits < 0 || p.PortFeesPaidCredits < 0 || p.OutstandingPortFeeDebtCredits < 0 &&
+                        (!p.PostingId.StartsWith("port-debt:", StringComparison.Ordinal) || p.PortFeesAssessedCredits != 0) ||
                         p.EventCostsCredits < 0 || p.PassengerPayoutCredits < 0 || p.PassengerPenaltyCredits < 0 ||
                         (Int128)p.PortFeesPaidCredits + p.OutstandingPortFeeDebtCredits != p.PortFeesAssessedCredits)
                         throw InvalidVoyageContinuation("invalid monetary posting");

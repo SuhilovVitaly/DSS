@@ -121,6 +121,7 @@ public sealed partial class SimulationEngine
         _demoCampaign = candidate;
         _objects[shipIndex] = ship with { Passengers = passengers };
         PlayerCredits = credits;
+        SettlePortDebtFromTransport(station, postings[0].PostingId, postings.Sum(p => p.Credits) - repaid);
         if (arrivalLedger is not null)
             foreach (var (postingId, amount) in postings)
                 RecordVoyageAmount(postingId, VoyageAmountKind.PassengerPayout, amount);

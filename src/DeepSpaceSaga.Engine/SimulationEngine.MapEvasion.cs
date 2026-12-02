@@ -36,7 +36,7 @@ public sealed partial class SimulationEngine
         for (int i = 0; i < groups.Count; i++)
         {
             var group = groups[i];
-            if (group.Retired || group.Phase == "captured") continue;
+            if (group.Retired || group.Phase == "captured" || CaptainWaiting(group.GroupId, player.IsDocked)) continue;
             var capability = PirateGroupCapabilities(group, world);
             if (group.MotionPlan is null || group.MotionPlan.EndMs <= world.LastMotionTimeMs)
             {

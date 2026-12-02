@@ -513,6 +513,9 @@ public sealed partial class SimulationEngine : IDisposable
             throw new ScenarioException("Prisoner custody must belong to the player carrier.");
         ValidatePilotLossForLoad(restoredDemoCampaign, gs);
         ValidateStoryJobsForLoad(restoredDemoCampaign, gs);
+        ValidateStoryEnding(restoredDemoCampaign, gs);
+        if (restoredDemoCampaign.GrossMarketSales is null && (restoredDemoCampaign.CatalogFingerprint is not null || gs.DemoCampaign is not null))
+            restoredDemoCampaign = restoredDemoCampaign with { GrossMarketSales = SumStoryIncome(gs.VoyageLedgers?.Select(l => l.Finance.GrossSalesCredits) ?? []) };
         ValidatePilotAwards(restoredDemoCampaign, gs);
         restoredDemoCampaign = RestorePilotRanks(restoredDemoCampaign, runtimeObjects, gs);
         ValidatePassengerContractsForLoad(restoredDemoCampaign, gs); // EP-0034 US-0002

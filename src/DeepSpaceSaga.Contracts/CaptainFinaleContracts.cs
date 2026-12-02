@@ -10,7 +10,7 @@ public sealed record CaptainChallengeSnapshot(string GroupId, string StationId, 
 public sealed record ChallengeCaptainCommand(string CommandId, long ExpectedRevision) : DemoCampaignCommand(CommandId, ExpectedRevision);
 public sealed record DemoFinaleSnapshot(string Outcome, string BattleId, long ElapsedGameTimeMs, long EarnedTokens,
     System.Collections.Immutable.ImmutableArray<string> LostCrewIds, System.Collections.Immutable.ImmutableArray<string> LostDroneIds,
-    int CompletedJobs, string? FinalRewardReceipt);
+    int CompletedJobs, string? FinalRewardReceipt, string? NarrativeTextKey = null, long FinalRewardTokens = 0);
 public sealed partial record DemoStorySnapshot
 {
     public CaptainChallengeSnapshot? Captain { get; init; }

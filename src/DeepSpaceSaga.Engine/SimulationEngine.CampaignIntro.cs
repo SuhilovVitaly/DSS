@@ -53,6 +53,8 @@ public sealed partial class SimulationEngine
 
     private DemoStorySnapshot? BuildStoryProjection()
     {
+        if (_demoCampaign.FinaleResult is { } finale)
+            return (_demoCampaign.Story ?? new()) with { Objective = null, Finale = finale };
         string? objective = CurrentStoryObjective() ??
             (_dialogue.Active?.DialogueDefinitionId == CampaignBriefingDialogue ? CampaignStoryIds.Intro : null);
         if (objective is null) return _demoCampaign.Story;
@@ -61,7 +63,8 @@ public sealed partial class SimulationEngine
             Objective = new(CampaignStoryIds.MainQuest, objective, "active", "Demo.CampaignStory." + objective,
                 _demoCampaign.StoryJobs.GetValueOrDefault(objective)?.ContractId),
             FirstJob = BuildFirstStoryJob(),
-            DangerousJob = BuildDangerousStoryJob()
+            DangerousJob = BuildDangerousStoryJob(),
+            Captain = BuildCaptainChallenge()
         };
     }
 
