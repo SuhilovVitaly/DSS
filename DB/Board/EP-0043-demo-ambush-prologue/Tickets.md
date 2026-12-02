@@ -29,3 +29,7 @@
 ## US-0001
 
 TK-0001 `185c944c`, TK-0002 `712b7d00`, TK-0003 `cd538f2d`. Contracts 3/3, Engine 14/14, Client 11/11.
+
+## US-0002
+
+TK-0001 `53f4be58`, TK-0002 `c7f3b1a4`, TK-0003 `b56c3792`, TK-0004 `14fba19e`, TK-0005 `3f68d55a`. Contracts 2/2, Engine 6/6, Client 12/12.
