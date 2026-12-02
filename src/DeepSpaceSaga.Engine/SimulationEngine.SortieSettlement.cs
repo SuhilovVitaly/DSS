@@ -61,6 +61,7 @@ public sealed partial class SimulationEngine
 
             var pilotLosses = PreparePilotLosses(shipId, session.Id, wing, lostIds.ToArray());
             var campaign = PrepareEncounterSettlement(pilotLosses.Campaign, session, loot?.Map);
+            campaign = AwardPilotExperience(campaign, session, exitKind, wing, pilotLosses.Ship);
             if (loot is not null) campaign = campaign with { LootSession = loot };
             ValidateDemoCampaignSections(campaign);
             long campaignRevision = checked(_demoCampaign.Revision + 1);

@@ -4,6 +4,8 @@ using DeepSpaceSaga.Contracts;
 
 namespace DeepSpaceSaga.Engine.Scenario;
 
+public sealed record PilotAwardData(string CrewId, string BattleId, int Delta, string Reason);
+
 public sealed record BountyOrderData(string Id, string IssuerStationId, string TargetGroupId,
     long RewardTokens, bool Tracking, string? PaidPostingId = null);
 public sealed record BountyPaymentData(string BountyId, string IssuerStationId, string TargetGroupId,
@@ -45,6 +47,8 @@ public sealed partial record DemoCampaignData(
     public string? OpeningPrisonerId { get; init; }
     public DebugSortiePrisonerSource? OpeningPrisonerSource { get; init; }
     public ImmutableArray<DebugSortiePrisonerSource> DebugSortiePrisonerSources { get; init; } = [];
+
+    public ImmutableArray<PilotAwardData> PilotAwards { get; init; } = [];
 
     [JsonPropertyName("pilotMemorial")]
     public ImmutableArray<PilotMemorialEntry> PilotMemorial { get; init; } = [];
