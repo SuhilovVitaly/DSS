@@ -12,7 +12,7 @@ epic_approval_utc: 2026-11-16T19:49:59Z
 priority: P1
 workstream: feature
 dependencies: [EP-0034-demo-transport-contracts, EP-0037-demo-voyage-economy, EP-0035-demo-pirate-encounters, EP-0036-demo-bounties-and-loot, EP-0032-demo-campaign-continuity]
-implementation_status: not-started
+implementation_status: in-progress
 ---
 
 # EP-0039 — Сюжет кластера и финал демо
