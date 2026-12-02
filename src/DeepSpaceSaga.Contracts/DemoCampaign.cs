@@ -25,7 +25,15 @@ public sealed record DemoCampaignSnapshot(
     WorldEncounterSnapshot? WorldEncounter = null,
     ThreatRoutesSnapshot? ThreatRoutes = null, DemoDebugSettings? DebugSettings = null)
 {
+    public DemoOpeningSnapshot? Opening { get; init; }
     public BattleResultsSnapshot? BattleResults { get; init; }
+}
+
+public sealed record DemoOpeningSnapshot(DemoOpeningPhase Phase, string? BattleId = null);
+
+public enum DemoOpeningPhase
+{
+    Intro, ReadyForAmbush, Ambush, Loot, Interrogation, FuelBriefingPending, Guidance
 }
 
 public sealed record DemoCompanySnapshot(CampaignRoundtripSnapshot? Roundtrip = null, PilotLossSnapshot? PilotLoss = null,
