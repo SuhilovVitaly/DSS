@@ -41,3 +41,7 @@ TK-0001 `4d6c5e57`, TK-0002 `153de8e8` и `d19fa934`, TK-0003 `8251a911`, TK-000
 ## US-0004
 
 TK-0001 `992dd41f`, TK-0002 `71c3a583`, TK-0003 `350abb84`. Engine 6/6, Client 11/11.
+
+## US-0005
+
+TK-0001 `c27dafbd`, TK-0002 `d4389ed6`, TK-0003 `62d45c7c`, TK-0004 `e5e42da4`. Contracts 2/2, Engine 8/11, Client 14/16. Все 10 проверок EP-0043 US-0005 прошли. Пять соседних падений также воспроизведены в исходном checkout (`baseline-flight/Engine.trx` и `baseline-flight/Client.trx`).
