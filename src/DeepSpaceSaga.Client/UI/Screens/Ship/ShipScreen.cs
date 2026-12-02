@@ -41,6 +41,8 @@ public sealed partial class ShipScreen : IScreen
     private bool _isCloseHovered;
     private bool _showCrew = true;
     private bool _showPrisoners;
+    private bool _showPilots;
+    private int _pilotIndex;
     private int _prisonerScroll;
     internal IReadOnlyList<PrisonerSnapshot> Prisoners => _campaign?.Invoke()?.Company?.Prisoners?.Prisoners.ToArray() ?? [];
 
@@ -104,8 +106,21 @@ public sealed partial class ShipScreen : IScreen
             return ScreenEvent.None;
 
         float sx = x - ShipLayout.PanelLeft(_screenWidth), sy = y - ShipLayout.PanelTop(_screenHeight);
+        if (sy >= 90 && sy <= 122 && sx >= 560 && sx <= 720 && _campaign?.Invoke()?.Progression is not null)
+        {
+            _showPilots = true;
+            _showCrew = true;
+            _showPrisoners = false;
+            return ScreenEvent.None;
+        }
+        if (_showPilots && sy >= 160 && sy <= 192 && sx >= 730 && sx <= 1030)
+        {
+            _pilotIndex += sx < 880 ? -1 : 1;
+            return ScreenEvent.None;
+        }
         if (sx >= 730 && sx <= 1340 && sy >= 90 && sy <= 122)
         {
+            _showPilots = false;
             _showPrisoners = sx >= 880 && sx <= 1020;
             _showCrew = sx < 1030;
             return ScreenEvent.None;
@@ -343,11 +358,14 @@ public sealed partial class ShipScreen : IScreen
             if (_selectedRow >= 0)
                 DrawRearmControls(canvas, pl, pt);
 
+            if (_campaign?.Invoke()?.Progression is not null)
+                DrawLocalButton(canvas, pl, pt, (560, 90, 720, 122), PilotExperiencePresentation.Text("Title"), true);
             DrawLocalButton(canvas, pl, pt, (730, 90, 870, 122), Localization.Get("Ship.Crew"), true);
             DrawLocalButton(canvas, pl, pt, (880, 90, 1020, 122), Localization.Get("Prisoners.Title"), true);
             DrawLocalButton(canvas, pl, pt, (1030, 90, 1340, 122), Localization.Get("Demo.Replacement.Services"), true);
             // Crew, sensor and passenger information share one tab, separate from service controls.
-            if (_showPrisoners)
+            if (_showPilots) DrawPilots(canvas, pl, pt, bodyPaint);
+            else if (_showPrisoners)
             {
                 var prisoners = Prisoners;
                 var capacity = _campaign?.Invoke()?.Transport?.PassengerCapacity;
@@ -396,6 +414,36 @@ public sealed partial class ShipScreen : IScreen
         }
         DrawCloseButton(canvas, pl, pt);
         if (!_showCrew) DrawServices(canvas, pl, pt);
+    }
+
+    internal string? SelectedPilotId { get; private set; }
+    internal IReadOnlyList<string> PilotLines { get; private set; } = [];
+
+    private void DrawPilots(SKCanvas canvas, float left, float top, SKPaint paint)
+    {
+        var progression = _campaign?.Invoke()?.Progression;
+        var pilots = _model.Crew.Where(c => c.Role == CrewRole.Pilot).ToArray();
+        _pilotIndex = Math.Clamp(_pilotIndex, 0, Math.Max(0, pilots.Length - 1));
+        var person = pilots.ElementAtOrDefault(_pilotIndex);
+        SelectedPilotId = person?.Id;
+        var experience = progression?.Experience.FirstOrDefault(e => e.CrewId == person?.Id);
+        if (experience is null || person is null || progression is null)
+        {
+            PilotLines = [PilotExperiencePresentation.Text("Empty")];
+        }
+        else
+        {
+            DrawLocalButton(canvas, left, top, (730, 160, 870, 192), PilotExperiencePresentation.Text("Previous"), _pilotIndex > 0);
+            DrawLocalButton(canvas, left, top, (880, 160, 1030, 192), PilotExperiencePresentation.Text("Following"), _pilotIndex < pilots.Length - 1);
+            PilotLines = PilotExperiencePresentation.Lines(person.DisplayName, experience, progression);
+        }
+        float y = top + 225;
+        foreach (string line in PilotLines)
+            foreach (string wrapped in WrapToWidth(line, 610, paint))
+            {
+                canvas.DrawText(wrapped, left + 730, y, paint);
+                y += 25;
+            }
     }
 
     internal void RequestRepair(string target)
