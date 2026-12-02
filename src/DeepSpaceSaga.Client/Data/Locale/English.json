@@ -719,6 +719,8 @@
   "Finance.VoyageProfit.TotalDebt": "Outstanding debt",
   "Finance.VoyageProfit.Receivables": "Earned, awaiting payment",
   "Finance.VoyageProfit.UnknownBasis": "Cost basis unknown",
+  "Demo.Replacement.Item.heavy.sword.refit": "Heavy refit frame",
+  "Finance.VoyageProfit.DryPort": "Tank and station fuel are empty. This port produces no fuel. Load an earlier save to continue.",
   "Finance.VoyageProfit.Forecast": "Preflight estimate",
   "Finance.VoyageProfit.Route": "Next destination",
   "Finance.VoyageProfit.NoRoute": "No route available from this dock",

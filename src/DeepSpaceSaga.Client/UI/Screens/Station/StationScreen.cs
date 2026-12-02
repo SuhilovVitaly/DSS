@@ -466,7 +466,8 @@ public sealed class StationScreen : IScreen
         using var text = MenuStyle.TextStatus.Clone();
         text.TextAlign = SKTextAlign.Left;
         text.TextSize = 12;
-        canvas.DrawText("DESTINATION", pl + 400, pt + 430, text);
+        canvas.DrawText(snapshot?.DemoCampaign?.VoyageReadiness?.StrandedAtDryPort == true
+            ? Localization.Get("Finance.VoyageProfit.DryPort") : "DESTINATION", pl + 400, pt + 430, text);
         var v = StationLayout.RouteViewportLocalRect();
         canvas.Save();
         canvas.ClipRect(new(pl + v.Left, pt + v.Top, pl + v.Right, pt + v.Bottom));

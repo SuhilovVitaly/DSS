@@ -231,7 +231,7 @@ public sealed partial class SimulationEngine
         try
         {
             finance = PrepareVoyageDockingFinance(result!.Objects, result.Credits);
-            foreach (var removed in result.CargoRemovals) finance = PrepareVoyageCargoRemoval(finance, removed.ItemTypeIndex, removed.Quantity);
+            foreach (var removed in result.CargoRemovals) finance = PrepareVoyageCargoRemoval(finance, removed.ItemTypeIndex, removed.Quantity, removed.RealizedCost);
         }
         catch (OverflowException) { return "dialogue_value_overflow"; }
         var previous = ResolveUtterance(active, currentNode);

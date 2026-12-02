@@ -24,4 +24,7 @@ public sealed record VoyageEstimateOption(string StationId, string StationName, 
 public sealed record VoyageReadinessSnapshot(string? SelectedStationId, int FreeCabins, long FuelAboardKg,
     int ReadyDrones, int WingSize, long? NextDeadlineGameTimeMs,
     [property: JsonConverter(typeof(ImmutableArrayDefaultJsonConverter<VoyageEstimateOption>))]
-    ImmutableArray<VoyageEstimateOption> Routes);
+    ImmutableArray<VoyageEstimateOption> Routes)
+{
+    public bool StrandedAtDryPort { get; init; }
+}

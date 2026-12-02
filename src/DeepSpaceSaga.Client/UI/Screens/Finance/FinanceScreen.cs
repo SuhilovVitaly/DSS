@@ -295,6 +295,8 @@ public sealed partial class FinanceScreen : IScreen
     internal string EstimateFeedback(VoyageEstimateOption? option)
     {
         string feedback = EstimateStatus;
+        if (Campaign?.VoyageReadiness?.StrandedAtDryPort == true)
+            return VoyageProfitPresentation.Text("DryPort");
         if (option is not { CanDepart: false }) return feedback;
         string reason = VoyageProfitPresentation.BlockedDeparture(option.BlockReason);
         return feedback.Length == 0 ? reason : reason + " · " + feedback;

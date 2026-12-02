@@ -210,7 +210,7 @@ public sealed partial class SimulationEngine
         _voyageLedgers.Select(ProjectVoyageProfit).ToImmutableArray();
 
     private ImmutableArray<VoyageLedgerEntry> PrepareVoyageCargoRemoval(ImmutableArray<VoyageLedgerEntry> entries,
-        int itemTypeIndex, long removedQuantity)
+        int itemTypeIndex, long removedQuantity, long? realizedCost)
     {
         if (removedQuantity <= 0) return entries;
         string itemId = _registry.ItemTypes.GetDefinition(itemTypeIndex).TypeId;
@@ -223,8 +223,8 @@ public sealed partial class SimulationEngine
                 var carried = f.UnsoldCargo[c];
                 if (carried.ItemTypeId != itemId) continue;
                 long removed = Math.Min(carried.Quantity, removedQuantity);
-                long? basis = carried.CostBasisCredits is { } known
-                    ? known - AllocateFuelCostBasis(carried.Quantity, known, removed) : null;
+                long? used = realizedCost is long actual ? AllocateFuelCostBasis(removedQuantity, actual, removed) : null;
+                long? basis = carried.CostBasisCredits is long known && used is long cost && cost <= known ? known - cost : null;
                 var remainder = carried with { Quantity = carried.Quantity - removed, CostBasisCredits = basis };
                 f = f with { UnsoldCargo = remainder.Quantity == 0 ? f.UnsoldCargo.RemoveAt(c) : f.UnsoldCargo.SetItem(c, remainder) };
                 // Consumption/grants have no sales posting and never manufacture COGS or net profit.

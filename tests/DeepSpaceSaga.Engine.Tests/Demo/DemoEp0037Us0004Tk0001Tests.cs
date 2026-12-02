@@ -245,6 +245,32 @@ public sealed class DemoEp0037Us0004Tk0001Tests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void SellingZeroCostAmmoFromOneHoldPreservesOtherHoldsActualBasis()
+    {
+        const string ammo = "item.drone-torpedo.t1";
+        using var engine = Docked();
+        var save = engine.CaptureSaveState();
+        var ship = save.GameState.SpaceObjects.Single(o => o.ObjectId == Ship);
+        var hold = ship.Modules!.Single(m => m.ModuleId == "MOD-PLAYER-CARGO-01");
+        var free = hold with { Cargo = hold.Cargo!.Select(c => c.ItemTypeId == ammo
+            ? c with { Quantity = 1, CostBasisCredits = 0, AcquisitionSources = ["salvaged"] } : c).ToArray() };
+        var paid = hold with { ModuleId = "MOD-PLAYER-CARGO-02", OccupiedCells = [new(3, 2)],
+            Cargo = [new CargoStackData(ammo, 1, 100, ["purchased"])] };
+        var changed = ship with { Modules = ship.Modules!.Select(m => m == hold ? free : m).Append(paid).ToArray() };
+        engine.LoadScenario(save with { GameState = save.GameState with { SpaceObjects = save.GameState.SpaceObjects
+            .Select(o => o.ObjectId == Ship ? changed : o).ToArray() } }, true);
+        var flight = new Flight(engine);
+        flight.Undock(Mine);
+        flight.Arrive(Mine);
+        flight.Undock(Start);
+        flight.Arrive(Start);
+        flight.Trade(TradeCommandTypes.Sell, ammo, 1);
+        var remaining = flight.Capture().VoyageFinances.Last().UnsoldCargo.Single(c => c.ItemTypeId == ammo);
+        Assert.Equal(1, remaining.Quantity);
+        Assert.Equal(100, remaining.CostBasisCredits);
+    }
+
+    [Fact]
     public void OfflineHangarIsExcludedFromPreflightReadiness()
     {
         using var engine = Docked();
@@ -281,6 +307,7 @@ public sealed class DemoEp0037Us0004Tk0001Tests(ITestOutputHelper output)
         var refuel = engine.GetTradeQuote(new("dry-port", Ship, "MOD-PLAYER-ENGINE-01", TradeCommandTypes.Refuel, "item.fuel", 1));
         Assert.Equal(0, refuel.ExecutableQuantity);
         Assert.Equal(CommandReasonCodes.InsufficientStationStock, refuel.DisabledReason);
+        Assert.True(flight.Capture().DemoCampaign!.VoyageReadiness!.StrandedAtDryPort);
         Assert.All(flight.Capture().DemoCampaign!.VoyageReadiness!.Routes, route => Assert.False(route.CanDepart));
     }
 }

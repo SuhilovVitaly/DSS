@@ -718,6 +718,8 @@
   "Finance.VoyageProfit.TotalDebt": "Непогашенные долги",
   "Finance.VoyageProfit.Receivables": "Заработано к получению",
   "Finance.VoyageProfit.UnknownBasis": "Неизвестная себестоимость",
+  "Demo.Replacement.Item.heavy.sword.refit": "Тяжёлое шасси для дооснащения",
+  "Finance.VoyageProfit.DryPort": "Бак и запас станции пусты. Здесь не производят топливо. Чтобы продолжить, загрузите более раннее сохранение.",
   "Finance.VoyageProfit.Forecast": "Прогноз перед вылетом",
   "Finance.VoyageProfit.Route": "Следующая станция",
   "Finance.VoyageProfit.NoRoute": "С этой станции нет доступных направлений",

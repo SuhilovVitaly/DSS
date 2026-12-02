@@ -59,7 +59,7 @@ public sealed partial class SimulationEngine
         int itemIndex, TradeExecutionReceipt receipt, long expensedOnSale)
     {
         bool sale = commandType == TradeCommandTypes.Sell;
-        var entries = sale ? PrepareVoyageCargoRemoval(_voyageLedgers, itemIndex, receipt.ExecutedQuantity) : _voyageLedgers;
+        var entries = sale ? PrepareVoyageCargoRemoval(_voyageLedgers, itemIndex, receipt.ExecutedQuantity, receipt.RealizedCargoCostCredits) : _voyageLedgers;
         var entry = entries[^1];
         string id = (sale ? "sale:" : "ammo:") + commandId;
         if (entry.PostingIds.Contains(id)) return _voyageLedgers;
@@ -151,7 +151,13 @@ public sealed partial class SimulationEngine
         var wing = GetOwnedWing(ship.InitialMotion.ObjectId);
         long? deadline = _demoCampaign.StationJobs?.Obligations.Where(o => o.Status == StationJobStatuses.Active)
             .Select(o => (long?)o.DeadlineGameTimeMs).Min();
-        return new(selected, GetAvailablePrisonerCabins(ship, _demoCampaign), ship.Modules.Sum(m => m.FuelAmountKg),
-            wing.Count(d => CanDeployDrone(ship, d)), wing.Count(d => d.ReplacesDroneId is null), deadline, sorted);
+        long aboard = ship.Modules.Sum(m => m.FuelAmountKg);
+        var port = _objects.First(o => o.InitialMotion.ObjectId == origin);
+        bool stranded = aboard == 0 && !sorted.IsEmpty && sorted.All(r => r.FuelRequiredKg > 0) &&
+            port.ProducingModules.IsDefaultOrEmpty && TryGetMarket(port, out _, out var market) &&
+            !market.HourlyOutputs.Any(output => output.ItemTypeId == "item.fuel") &&
+            !port.Inventory.Any(stack => _registry.ItemTypes.GetDefinition(stack.ItemTypeIndex).TypeId == "item.fuel" && stack.StockQuantity > 0);
+        return new(selected, GetAvailablePrisonerCabins(ship, _demoCampaign), aboard,
+            wing.Count(d => CanDeployDrone(ship, d)), wing.Count(d => d.ReplacesDroneId is null), deadline, sorted) { StrandedAtDryPort = stranded };
     }
 }
