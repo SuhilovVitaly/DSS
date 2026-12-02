@@ -12,7 +12,7 @@ priority: P1
 workstream: cross-cutting
 dependencies: [EP-0041-US-0003-release-candidate, EP-0040-US-0003-independent-demo, EP-0039-US-0004-optional-events, EP-0032-US-0006-documentation, EP-0033-US-0006-documentation, EP-0034-US-0007-documentation, EP-0035-US-0006-documentation, EP-0036-US-0005-documentation, EP-0037-US-0005-documentation, EP-0038-US-0004-documentation, EP-0039-US-0006-documentation, EP-0040-US-0004-documentation]
 created: 2026-11-16T19:49:59Z
-implementation_status: not-started
+implementation_status: implemented
 ---
 
 # Приёмка демо на 60–120 минут
@@ -112,3 +112,10 @@ Engine authority; stable IDs; один receipt/side effect; calendar deadlines; 
 
 Баланс, художественное качество, реальная производительность, независимый игрок и выпускное решение не установлены планированием. Прежние вопросы о checkpoint, wage, deadline, loot и XP уточнены A-assumptions в соответствующих тикетах, не human decisions. Если allowlist не выдерживает фактический diff, сначала уточнить Board.
 
+
+
+## Исполнение истории
+
+Матрица принимает критерии из Board точной версии и сохраняет открытые строки. Производительность оценивается по интервалам реальных кадров. Независимое прохождение и прослушивание остаются открытыми.
+
+Граница истории — 21/21 Performance + 40/40 Client. Результаты в [D:/DeepSpaceSaga/artifacts/validation/ep-0041/20261202-1648](D:/DeepSpaceSaga/artifacts/validation/ep-0041/20261202-1648).

@@ -41,3 +41,7 @@ d72e20f5, fa28a13e, b5092a6d, ba971656. Client 29/29.
 ## US-0003
 
 6233d146, 97e151fb. Performance 5/5, Client 49/49.
+
+## US-0004
+
+80226b83, df0d04e3, 0f73ad76; af6bc840. 21/21 Performance + 40/40 Client.
