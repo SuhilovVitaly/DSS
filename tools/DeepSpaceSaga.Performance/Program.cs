@@ -10,6 +10,14 @@ using DeepSpaceSaga.Engine.Scenario;
 using DeepSpaceSaga.Motion;
 using SkiaSharp;
 
+if (args.Length >= 1 && args[0] == "demo-native")
+{
+    if (args.Length != 7 || args[1] != "--frames" || args[3] != "--commit" || args[5] != "--output")
+        throw new ArgumentException("demo-native --frames <directory> --commit <sha> --output <directory>");
+    await DemoNativeAcceptance.Summarize(args[2], args[4], args[6]);
+    return;
+}
+
 if (args.Length >= 1 && args[0] == "demo-release-matrix")
 {
     if (args.Length is not (5 or 7) || args[1] != "--output" || args[3] != "--commit" || args.Length == 7 && args[5] != "--gates")

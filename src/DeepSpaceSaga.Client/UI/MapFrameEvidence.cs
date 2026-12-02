@@ -9,6 +9,7 @@ namespace DeepSpaceSaga.Client.UI;
 internal sealed class MapFrameEvidence
 {
     private readonly string _path;
+    private readonly string? _demoCase;
     private readonly List<double> _intervals = new(600);
     private readonly List<double> _submit = new(600);
     private readonly List<double> _swap = new(600);
@@ -18,7 +19,7 @@ internal sealed class MapFrameEvidence
     internal bool Completed { get; private set; }
     internal int FrameCount => _frames;
 
-    internal MapFrameEvidence(string path) => _path = Path.GetFullPath(path);
+    internal MapFrameEvidence(string path, string? demoCase = null) { _path = Path.GetFullPath(path); _demoCase = demoCase; }
     internal static MapFrameEvidence? FromEnvironment() =>
         Create(Environment.GetEnvironmentVariable("DSS_MAP_FRAME_REPORT"));
     internal static MapFrameEvidence? Create(string? path) =>
@@ -43,8 +44,8 @@ internal sealed class MapFrameEvidence
             schemaVersion = 1,
             status = "measured",
             backend = "OpenGL/Skia native window; swap-completion intervals",
-            startedFrom = Environment.GetEnvironmentVariable("DSS_MAP_FRAME_CASE") ?? "interactive",
-            commit = Environment.GetEnvironmentVariable("DSS_MAP_FRAME_COMMIT") ??
+            startedFrom = _demoCase ?? Environment.GetEnvironmentVariable("DSS_MAP_FRAME_CASE") ?? "interactive",
+            commit = (_demoCase is null ? Environment.GetEnvironmentVariable("DSS_MAP_FRAME_COMMIT") : null) ??
                 typeof(MapFrameEvidence).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion,
             moduleId = typeof(MapFrameEvidence).Assembly.ManifestModule.ModuleVersionId,
             machine = new

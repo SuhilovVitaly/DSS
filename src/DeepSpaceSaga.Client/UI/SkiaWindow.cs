@@ -91,6 +91,10 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     private long _previousProfileRenderTimestamp;
     private string? _graphicsRenderer;
     private string? _graphicsVersion;
+    private readonly string? _demoFrameRoot = Environment.GetEnvironmentVariable("DSS_DEMO_FRAME_ROOT");
+    private readonly HashSet<string> _finishedFrameCases = new();
+    private string? _frameCase;
+    private MapFrameEvidence? _caseFrames;
     private readonly MapFrameEvidence? _mapFrameEvidence = MapFrameEvidence.FromEnvironment();
     private double? _monitorRefreshHz;
     private readonly bool _requireSmallerMonitor = Environment.GetEnvironmentVariable("DSS_VALIDATION_SMALL_MONITOR") == "1";
@@ -354,7 +358,8 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         }
         var battle = (_screens.Current as TacticalBattleModalScreen)?.Flow.State;
         _audio.Music(_session is null ? null : battle is null ? "music-map" : "music-battle");
-        _audioEvents.Observe(_session?.Buffer.Latest?.Snapshot, battle);
+        _audioEvents.Observe(_session?.Buffer.Latest?.Snapshot);
+        if (_screens.Current is TacticalBattleScreen active) _audioEvents.ObserveSalvo(active.AudioSalvo, active.ClockMilliseconds());
     }
 
     private void OnRender(double deltaTime)
@@ -398,6 +403,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         canvas.Save();
         canvas.Scale(scaleX, scaleY);
 
+        var drawnScreen = _screens.Current;
         int index = RenderScreenStack(canvas, windowSize.X, windowSize.Y, out var profiledScreen);
 
         if (isFirstFrame)
@@ -435,6 +441,34 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         NativeFramePresented?.Invoke(_screens.Current, Stopwatch.GetTimestamp(),
             Stopwatch.GetElapsedTime(callbackStart, presentStart).TotalMilliseconds, presentWaitMs,
             Stopwatch.GetElapsedTime(flushStart, flushEnd).TotalMilliseconds);
+        if (_demoFrameRoot is not null && _requireSmallerMonitor && Path.IsPathFullyQualified(_demoFrameRoot) &&
+            ReferenceEquals(drawnScreen, _screens.Current))
+        {
+            string? name = drawnScreen switch
+            {
+                CapturedEncounterScreen => "encounter",
+                TacticalBattleScreen combat when combat.Flow.State?.Anomalies.Any(a => a.Kind == TacticalAnomalyKindCode.Dust) == true => "battle-clouds",
+                TacticalBattleScreen => "battle", StationScreen => "route", ContractsScreen => "journal",
+                ShipScreen => "ship", GameSessionScreen => "map", _ => null
+            };
+            if (name != _frameCase)
+            {
+                _frameCase = name;
+                _caseFrames = name is null || _finishedFrameCases.Contains(name) ? null :
+                    new MapFrameEvidence(Path.Combine(_demoFrameRoot, name + ".json"), name);
+            }
+            if (_caseFrames is { Completed: false } frames && name is not null)
+            {
+                var world = _session?.Buffer.Latest?.Snapshot;
+                frames.Record(Stopwatch.GetTimestamp(), Stopwatch.GetElapsedTime(callbackStart, presentStart).TotalMilliseconds,
+                    new(fbSize.X, fbSize.Y, _window.VSync, _monitorRefreshHz, _graphicsRenderer, _graphicsVersion,
+                        profiledScreen?.UiScale ?? (drawnScreen as TacticalBattleModalScreen)?.UiScale ?? 1f,
+                        world?.CurrentSpeed.ToString() ?? "unavailable", world?.SolarSystemMap?.Seed, world?.SolarSystemMap?.GeneratorVersion,
+                        world?.SolarSystemMap?.Planets.Length ?? 0, world?.SolarSystemMap?.Belts.Length ?? 0, world?.Objects.Length ?? 0,
+                        profiledScreen?.CameraPixelsPerWorldUnit ?? 0, profiledScreen?.SelectedObjectId), presentWaitMs);
+                if (frames.Completed) _finishedFrameCases.Add(name);
+            }
+        }
         if (_mapFrameEvidence is { Completed: false } evidence && profiledScreen is not null)
         {
             var snapshot = profiledScreen.FrameEvidenceSnapshot;
