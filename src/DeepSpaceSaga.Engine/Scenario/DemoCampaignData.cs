@@ -29,6 +29,9 @@ public sealed partial record DemoCampaignData(
     [JsonPropertyName("catalogFingerprint")]
     public string? CatalogFingerprint { get; init; }
 
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DemoOpeningSnapshot? Opening { get; init; }
+
     public string? BountyCatalogFingerprint { get; init; }
     public ImmutableArray<BountyOrderData> BountyOrders { get; init; } = [];
     public ImmutableArray<BountyPaymentData> BountyPayments { get; init; } = [];

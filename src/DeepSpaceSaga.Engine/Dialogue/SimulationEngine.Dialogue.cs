@@ -227,6 +227,12 @@ public sealed partial class SimulationEngine
         _voyageLedgers = finance;
         if (choice.NextNodeId is null || result.EndDialogue)
         {
+            if (active.DialogueDefinitionId == OpeningAmbushDialogue && choice.ChoiceId == "enter-battle" &&
+                _demoCampaign.Opening?.Phase == DemoOpeningPhase.Intro)
+            {
+                _demoCampaign = _demoCampaign with { Opening = new(DemoOpeningPhase.ReadyForAmbush) };
+                _dialogue.ResumeSpeed = SimulationSpeed.Speed0;
+            }
             EndDialogue(time, command.CommandId, "dialogue_completed");
             return null;
         }

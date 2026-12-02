@@ -10,6 +10,7 @@ namespace DeepSpaceSaga.Engine;
 
 public sealed partial class SimulationEngine
 {
+    internal const string OpeningAmbushDialogue = "dialogue.demo-opening-ambush";
     private DemoCampaignData _demoCampaign = new();
     private DemoCampaignDefinitions _demoDefinitions = new(null, null);
 
@@ -120,7 +121,7 @@ public sealed partial class SimulationEngine
         BuildDemoTransportProjection(), BuildPirateGroupsProjection(), BuildDemoRewardsProjection(),
         _demoCampaign.Progression, _demoCampaign.Story, BuildDemoStartProjection(), BuildPlayerSensorProjection(),
         BuildSensorOperatorProjection(), new(DemoDebugSettings.FogOfWar), _demoCampaign.PendingSensorReport, BuildWorldEncounterProjection(), BuildThreatRoutes(), DemoDebugSettings)
-    { BattleResults = BuildBattleResultsProjection() };
+    { BattleResults = BuildBattleResultsProjection(), Opening = _demoCampaign.Opening };
 
     private DemoCampaignData CaptureDemoCampaignState() => _demoCampaign with
     {

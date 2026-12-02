@@ -6,10 +6,11 @@ title: Состояние пролога и разрешение на бой
 stage: approved
 layer: engine
 depends_on: [EP-0043-US-0002-TK-0002-opening-dialogue-data, EP-0043-US-0001-TK-0002-speaker-projection, EP-0043-US-0002-TK-0001-opening-phase-contract]
-files_touched: 5
+files_touched: 6
 serves: [AC-01, AC-02, AC-03]
 created: 2026-11-20T10:58:51Z
 revision: 1
+implementation_status: implemented
 ---
 
 # Состояние пролога и разрешение на бой
@@ -35,6 +36,8 @@ A-01. [Предположения эпика](../../Documentation.md#техни�
 | `src/DeepSpaceSaga.Engine/Dialogue/SimulationEngine.Dialogue.cs` | `src/DeepSpaceSaga.Engine/Dialogue/SimulationEngine.Dialogue.cs:147` | Только необходимая интеграция или проверка данных в рамках шагов. |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.TacticalBattle.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.TacticalBattle.cs:52` | Только необходимая интеграция или проверка данных в рамках шагов. |
 | `tests/DeepSpaceSaga.Engine.Tests/DemoEp0043Us0002Tk0003Tests.cs` | Новый файл в DeepSpaceSaga.Engine.Tests. | Только именованные тесты тикета. |
+
+В область тикета включён `src/DeepSpaceSaga.Engine/Scenario/DemoCampaignData.cs`: поле хранится рядом с существующими полями кампании, без смены пространств имён реализации.
 
 ## Public API after the change
 
@@ -76,3 +79,7 @@ dotnet format whitespace tests/DeepSpaceSaga.Engine.Tests/DeepSpaceSaga.Engine.T
 ## Self-containment check
 
 Code context задаёт разрешённые точки интеграции. Входные решения, предшествующие работы и наблюдаемый результат указаны в истории и depends_on. Статус утверждения относится к декомпозиции по workflow.
+
+## Исполнение
+
+Сценарий demo начинает с реплики инженера. Только принятое подтверждение второй реплики разрешает бой initial/seed 1 с собственным крылом и обязательными результатами. ID записывается из боевой сессии. В старом сохранении отсутствующее поле оставляет прежний путь. Engine.Tests собран. Тесты отложены до конца истории.

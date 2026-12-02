@@ -519,6 +519,16 @@ public sealed partial class SimulationEngine : IDisposable
         DemoCampaignData.Validate(restoredDemoCampaign, gs.GameTimeMs);
         restoredDemoCampaign = PreparePirateWorldForLoad(restoredDemoCampaign, runtimeObjects, gs, loadingSave, resolvedMasterSeed);
         restoredDemoCampaign = PrepareBountiesForLoad(restoredDemoCampaign);
+        bool startOpening = !loadingSave && scenario.Metadata.ScenarioId == "demo";
+        if (startOpening && (!_registry.Dialogues.Contains(OpeningAmbushDialogue) || gs.DialogueState?.ActiveDialogue is not null))
+            throw new ScenarioException("The demo requires its opening dialogue.");
+        if (startOpening)
+            restoredDemoCampaign = restoredDemoCampaign with { Opening = new(DemoOpeningPhase.Intro) };
+        if (!startOpening && restoredDemoCampaign.Opening is { } opening &&
+            (!Enum.IsDefined(opening.Phase) ||
+             (opening.Phase == DemoOpeningPhase.Intro) != (gs.DialogueState?.ActiveDialogue?.DialogueDefinitionId == OpeningAmbushDialogue) ||
+             (opening.Phase is DemoOpeningPhase.Intro or DemoOpeningPhase.ReadyForAmbush) != (opening.BattleId is null)))
+            throw new ScenarioException("Inconsistent saved opening phase.");
         ValidateBattleLootForLoad(restoredDemoCampaign);
         var restoredBattleResults = ValidateFrozenBattleResults(restoredDemoCampaign, gs, speed);
         if (restoredDemoCampaign.LootSession?.Phase == LootPhases.Open && gs.DialogueState?.ActiveDialogue is not null)
@@ -576,6 +586,8 @@ public sealed partial class SimulationEngine : IDisposable
             _processedWorldTimeMs = gs.GameTimeMs;
             _processedSimulationTimeMs = gs.MotionTimeMs;
             LoadDialogueState(gs.DialogueState, gs.MotionTimeMs);
+            if (startOpening)
+                StartDialogue(OpeningAmbushDialogue, null, gs.PlayerShipObjectId, "opening-intro", gs.MotionTimeMs);
             _economyTime = (gs.EconomyTime ?? new EconomyTimeData()) with
             {
                 ActiveContracts = (gs.EconomyTime?.ActiveContracts ?? []).ToImmutableArray()

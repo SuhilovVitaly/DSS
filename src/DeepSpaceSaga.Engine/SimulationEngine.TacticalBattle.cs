@@ -55,6 +55,11 @@ public sealed partial class SimulationEngine
         return ExecuteTactical(request.CommandId, request, () =>
         {
             if (CombatOrLootOpen) return RejectTactical(request.CommandId, TacticalBattleRejectionCode.AlreadyActive);
+            if (_demoCampaign.Opening?.Phase == DemoOpeningPhase.Intro ||
+                _demoCampaign.Opening?.Phase == DemoOpeningPhase.ReadyForAmbush &&
+                (request.SourceShipId != PlayerShipObjectId || request.ScenarioId != "initial" || request.Seed != 1 ||
+                 !request.RequireBattleResults || request.OwnTacticId is not null || request.EnemyTacticId is not null))
+                return RejectTactical(request.CommandId, TacticalBattleRejectionCode.WrongPhase);
             if (HasCapturedEncounter || _encounterStoragePending) return RejectTactical(request.CommandId, TacticalBattleRejectionCode.WrongPhase);
             if (_registry.TacticalBattle.Catalog is not { } catalog)
             {
@@ -123,6 +128,8 @@ public sealed partial class SimulationEngine
         var session = TacticalBattleSession.Create(battle, request.CommandId, playerSide);
         _tacticalBattleSession = session;
         _tacticalBattleSourceShipId = sourceShipId;
+        if (_demoCampaign.Opening?.Phase == DemoOpeningPhase.ReadyForAmbush)
+            _demoCampaign = _demoCampaign with { Opening = new(DemoOpeningPhase.Ambush, session.Id) };
         _requireBattleResults = request.RequireBattleResults;
         SetTacticalBattleCommandBlock(true);
         return session.Initial(request.CommandId);
