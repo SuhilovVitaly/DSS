@@ -51,6 +51,8 @@ public sealed partial record DemoCampaignData(
     public ImmutableArray<DebugSortiePrisonerSource> DebugSortiePrisonerSources { get; init; } = [];
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? PilotRankVersion { get; init; }
+
     public ImmutableDictionary<string, PilotRankData>? PilotRanks { get; init; }
 
     public ImmutableArray<PilotAwardData> PilotAwards { get; init; } = [];

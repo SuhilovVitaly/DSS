@@ -62,7 +62,9 @@ public sealed partial class SimulationEngine
             var pilotLosses = PreparePilotLosses(shipId, session.Id, wing, lostIds.ToArray());
             var campaign = PrepareEncounterSettlement(pilotLosses.Campaign, session, loot?.Map);
             campaign = AwardPilotExperience(campaign, session, exitKind, wing, pilotLosses.Ship);
-            var promoted = GrantFirstRanks(campaign, pilotLosses.Ship);
+            var promoted = GrantFirstRanks(campaign, pilotLosses.Ship, id =>
+                session.Battle.Drones.FirstOrDefault(d => d.Side == session.PlayerSide && d.PilotId == id) is { } flown
+                ? (flown.Accuracy, flown.Maneuver, flown.Initiative) : null);
             campaign = promoted.Campaign;
             if (loot is not null) campaign = campaign with { LootSession = loot };
             ValidateDemoCampaignSections(campaign);

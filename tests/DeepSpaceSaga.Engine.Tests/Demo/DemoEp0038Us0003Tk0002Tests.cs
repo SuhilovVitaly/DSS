@@ -43,6 +43,23 @@ public sealed class DemoEp0038Us0003Tk0002Tests
         var restored = engine.CaptureSnapshot();
         var entries = restored.DemoCampaign!.Progression!.History!;
         Assert.Equal(memorial, Assert.Single(entries.MemorialEntries));
+        var baseline = engine.CaptureSaveState();
+        var campaign = baseline.GameState.DemoCampaign!;
+        foreach (var invalid in new[] { campaign with { PilotRanks = campaign.PilotRanks!.Remove(pilot) }, campaign with { PilotRanks = null },
+            campaign with { PilotAwards = campaign.PilotAwards.Add(new(pilot, memorial.DeathBattleId!, 20, PilotAwardReasons.Victory)) } })
+        {
+            Assert.Throws<ScenarioException>(() => engine.LoadScenario(baseline with { GameState = baseline.GameState with { DemoCampaign = invalid } }, true));
+            Assert.Equal(ScenarioLoader.Serialize(baseline), ScenarioLoader.Serialize(engine.CaptureSaveState()));
+        }
+        var historicalPilot = memorial.Member with { Accuracy = 40, Maneuver = 47 };
+        var oldLoss = campaign.PilotMemorial.Single() with { Pilot = historicalPilot };
+        var oldJournal = campaign with { PilotRankVersion = null, PilotRanks = null, PilotMemorial = [oldLoss] };
+        engine.LoadScenario(baseline with { GameState = baseline.GameState with { DemoCampaign = oldJournal } }, true);
+        var migrated = Assert.Single(engine.CaptureSnapshot().DemoCampaign!.Progression!.History!.MemorialEntries);
+        Assert.Equal(1, migrated.Rank);
+        Assert.Equal(45, migrated.Member.Accuracy);
+        Assert.Equal(47, migrated.Member.Maneuver);
+        Assert.Null(migrated.Specialization);
         var recruit = entries.LiveEntries.Single(p => p.Member.Id == offer.CrewId);
         Assert.NotEqual(pilot, recruit.Member.Id);
         Assert.Equal(otherDrone.Id, recruit.AssignedDroneId);

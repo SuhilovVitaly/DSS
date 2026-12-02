@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using DeepSpaceSaga.Contracts;
 using DeepSpaceSaga.Engine.Content;
 using DeepSpaceSaga.Engine.Scenario;
+using DeepSpaceSaga.Engine.TacticalBattle;
 
 namespace DeepSpaceSaga.Engine;
 
@@ -15,7 +16,8 @@ public sealed partial class SimulationEngine
         skill == "accuracy" ? skills with { Accuracy = Math.Min(100, skills.Accuracy + bonus) } :
             skills with { Maneuver = Math.Min(100, skills.Maneuver + bonus) };
 
-    private (DemoCampaignData Campaign, SpaceObjectRuntime Ship) GrantFirstRanks(DemoCampaignData state, SpaceObjectRuntime ship)
+    private (DemoCampaignData Campaign, SpaceObjectRuntime Ship) GrantFirstRanks(DemoCampaignData state, SpaceObjectRuntime ship,
+        Func<string, (int Accuracy, int Maneuver, int Initiative)?> legacySkills)
     {
         if (state.CatalogFingerprint is null || _demoDefinitions.Progression is not { } rules) return (state, ship);
         var ranks = state.PilotRanks ?? ImmutableDictionary<string, PilotRankData>.Empty;
@@ -25,12 +27,14 @@ public sealed partial class SimulationEngine
         {
             var member = crew[i];
             if (ranks.ContainsKey(member.Id) || awards[member.Id].Sum(a => (long)a.Delta) < rules.Thresholds[0]) continue;
+            if (member.AccuracySkill == 0 && member.ManeuverabilitySkill == 0 && legacySkills(member.Id) is { } legacy)
+                member = member with { AccuracySkill = legacy.Accuracy, ManeuverabilitySkill = legacy.Maneuver, Initiative = legacy.Initiative };
             var before = Skills(member);
             var after = SkillBonus(before, "accuracy", rules.FirstRankAccuracyBonus);
             ranks = ranks.Add(member.Id, new(1, before, after));
             crew = crew.SetItem(i, WithSkills(member, after));
         }
-        return (state with { PilotRanks = ranks }, ship with { Crew = crew });
+        return (state with { PilotRankVersion = 1, PilotRanks = ranks }, ship with { Crew = crew });
     }
 
     private ImmutableArray<PilotPromotionSnapshot> BuildPilotPromotions(SpaceObjectRuntime ship, ImmutableArray<PilotExperienceSnapshot> experience)
@@ -81,21 +85,51 @@ public sealed partial class SimulationEngine
         };
     }
 
-    private DemoCampaignData RestorePilotRanks(DemoCampaignData state, List<SpaceObjectRuntime> objects, string? shipId)
+    private (int Accuracy, int Maneuver, int Initiative)? LegacyPilotSkills(DemoCampaignData state, string id, IReadOnlyCollection<OwnedDroneData> wing)
+    {
+        var last = state.EncounterResults.SelectMany(r => r.Units.Where(u => u.Side == r.PlayerSide && u.Build?.PilotId == id)).LastOrDefault();
+        if (last?.Initiative is int initiative) return (last.Accuracy, last.Maneuver, initiative);
+        if (_registry.TacticalBattle.Catalog is not { } catalog) return null;
+        var scenario = catalog.Scenarios[catalog.Scenarios.Entries[0].Id];
+        var side = scenario.Sides.First(s => s.Id == (scenario.Goal?.PlayerSide ?? "A"));
+        int slot = Array.FindIndex(OwnedBattleAssembly.OrderedWing(wing), d => d.CrewId == id);
+        if (slot < 0 || slot >= side.Drones.Length) return null;
+        var pilot = catalog.Pilots[side.Drones[slot].Pilot];
+        return (pilot.Accuracy.Minimum, pilot.Maneuver.Minimum, pilot.Initiative.Minimum);
+    }
+
+    private DemoCampaignData RestorePilotRanks(DemoCampaignData state, List<SpaceObjectRuntime> objects, GameStateData world)
     {
         if (state.CatalogFingerprint is null || _demoDefinitions.Progression is not { } rules)
         {
             if (state.PilotRanks is { Count: > 0 }) throw new ScenarioException("Pilot rank content is unavailable.");
             return state;
         }
-        int index = objects.FindIndex(o => o.InitialMotion.ObjectId == shipId);
+        if (state.PilotRankVersion is not (null or 1) || state.PilotRankVersion == 1 && state.PilotRanks is null)
+            throw new ScenarioException("Missing or unsupported pilot rank journal.");
+        int index = objects.FindIndex(o => o.InitialMotion.ObjectId == world.PlayerShipObjectId);
         if (index < 0) return state;
         var ship = objects[index];
         if (state.PilotRanks is null)
         {
-            var upgraded = GrantFirstRanks(state, ship);
+            var savedWing = world.SpaceObjects.First(o => o.ObjectId == world.PlayerShipObjectId).CarrierState?.OwnedDrones ?? [];
+            var upgraded = GrantFirstRanks(state, ship, id => LegacyPilotSkills(state, id, savedWing));
             objects[index] = upgraded.Ship;
-            return upgraded.Campaign;
+            var ranks = upgraded.Campaign.PilotRanks!;
+            var memorial = state.PilotMemorial.ToBuilder();
+            for (int i = 0; i < memorial.Count; i++)
+            {
+                var loss = memorial[i];
+                if (state.PilotAwards.Where(a => a.CrewId == loss.Pilot.Id).Sum(a => (long)a.Delta) < rules.Thresholds[0]) continue;
+                var person = loss.Pilot;
+                if (person.Accuracy == 0 && person.Maneuver == 0 && LegacyPilotSkills(state, person.Id, savedWing) is { } legacy)
+                    person = person with { Accuracy = legacy.Accuracy, Maneuver = legacy.Maneuver, Initiative = legacy.Initiative };
+                var before = new PilotSkillSnapshot(person.Accuracy, person.Maneuver);
+                var after = SkillBonus(before, "accuracy", rules.FirstRankAccuracyBonus);
+                ranks = ranks.Add(person.Id, new(1, before, after));
+                memorial[i] = loss with { Pilot = person with { Accuracy = after.Accuracy, Maneuver = after.Maneuver } };
+            }
+            return upgraded.Campaign with { PilotRanks = ranks, PilotMemorial = memorial.ToImmutable() };
         }
         var awards = state.PilotAwards.ToLookup(a => a.CrewId);
         foreach (var (id, rank) in state.PilotRanks)
@@ -111,8 +145,8 @@ public sealed partial class SimulationEngine
                 rank.Rank == 2 && (choice is null || rank.After != SkillBonus(rank.Before, choice.Skill, choice.Bonus)))
                 throw new ScenarioException("Invalid pilot promotion effect.");
         }
-        if (ship.Crew.Any(c => awards[c.Id].Sum(a => (long)a.Delta) >= rules.Thresholds[0] && !state.PilotRanks.ContainsKey(c.Id)))
+        if (awards.Any(a => a.Sum(row => (long)row.Delta) >= rules.Thresholds[0] && !state.PilotRanks.ContainsKey(a.Key)))
             throw new ScenarioException("Earned pilot rank missing.");
-        return state;
+        return state with { PilotRankVersion = 1 };
     }
 }

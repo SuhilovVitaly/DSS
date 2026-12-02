@@ -513,7 +513,7 @@ public sealed partial class SimulationEngine : IDisposable
             throw new ScenarioException("Prisoner custody must belong to the player carrier.");
         ValidatePilotLossForLoad(restoredDemoCampaign, gs);
         ValidatePilotAwards(restoredDemoCampaign, gs);
-        restoredDemoCampaign = RestorePilotRanks(restoredDemoCampaign, runtimeObjects, gs.PlayerShipObjectId);
+        restoredDemoCampaign = RestorePilotRanks(restoredDemoCampaign, runtimeObjects, gs);
         ValidatePassengerContractsForLoad(restoredDemoCampaign, gs); // EP-0034 US-0002
         ValidateTransportFailuresForLoad(restoredDemoCampaign, gs); // EP-0034 US-0003
         ValidateCargoContractsForLoad(restoredDemoCampaign); // EP-0034 US-0004

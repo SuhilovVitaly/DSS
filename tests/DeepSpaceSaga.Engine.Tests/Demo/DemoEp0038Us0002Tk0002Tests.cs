@@ -13,6 +13,7 @@ public sealed class DemoEp0038Us0002Tk0002Tests
         var save = engine.CaptureSaveState();
         var state = save.GameState.DemoCampaign! with
         {
+            PilotRankVersion = null,
             PilotRanks = null,
             PilotAwards =
             [new(pilot, "ambush", 20, PilotAwardReasons.Victory), new(pilot, "shipping", 20, PilotAwardReasons.Victory),
@@ -66,6 +67,48 @@ public sealed class DemoEp0038Us0002Tk0002Tests
         Assert.Equal(applied.Revision, engine.ExecuteDemoCampaign(choose).Revision);
         Assert.Equal(PilotPromotionReasons.AlreadyChosen, engine.ExecuteDemoCampaign(choose with
         { CommandId = "alternate", ExpectedRevision = applied.Revision, SpecializationId = "navigator" }).Reason);
+    }
+
+    [Fact]
+    public void ThreeFinishedSortiesPromoteTheSameLegacyPilotAcrossSaveLoad()
+    {
+        using var engine = DemoEp0037Us0004Tk0001Tests.Docked();
+        var world = engine.CaptureSaveState();
+        var ship = world.GameState.SpaceObjects.Single(o => o.ObjectId == world.GameState.PlayerShipObjectId);
+        string id = ship.CarrierState!.OwnedDrones!.First().CrewId;
+        var legacy = ship with { Crew = ship.Crew!.Select(c => c.CrewId == id ?
+            c with { AccuracySkill = 0, ManeuverabilitySkill = 0, Initiative = 0 } : c).ToArray() };
+        engine.LoadScenario(world with { GameState = world.GameState with
+            { SpaceObjects = world.GameState.SpaceObjects.Select(o => o.ObjectId == ship.ObjectId ? legacy : o).ToArray() } }, true);
+        int accuracy = 0, maneuver = 0, initiative = 0;
+        for (int i = 1; i <= 3; i++)
+        {
+            DemoEp0032Us0001Tk0002Tests.Start(engine, $"sortie-{i}");
+            var session = engine.TacticalBattleSessionForTests!;
+            var flown = session.Battle.Drones.Single(d => d.PilotId == id);
+            if (i == 1) (accuracy, maneuver, initiative) = (flown.Accuracy, flown.Maneuver, flown.Initiative);
+            Assert.True(accuracy > 0 && maneuver > 0 && initiative > 0);
+            Assert.Equal(i == 1 ? accuracy : accuracy + 5, flown.Accuracy);
+            Assert.Equal(maneuver, flown.Maneuver);
+            Assert.Equal(initiative, flown.Initiative);
+            foreach (var enemy in session.Battle.Drones.Where(d => d.Side != session.PlayerSide).ToArray())
+                Assert.True(engine.DebugDestroyTacticalUnit(new($"destroy-{i}-{enemy.Id}", session.Id, session.Revision, enemy.Id)).Accepted);
+            Assert.NotNull(session.Battle.Result);
+            if (engine.IsTacticalBattleActive) Assert.True(engine.ExitTacticalBattle(new($"exit-{i}", session.Id)).Accepted);
+            var campaign = engine.CaptureSnapshot().DemoCampaign!;
+            if (campaign.Rewards?.Loot is { Phase: LootPhases.Open } loot)
+                Assert.True(engine.ExecuteDemoCampaign(new FinishBattleLootCommand($"finish-{i}", campaign.Revision, loot.BattleId, true)).Applied);
+            var save = ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(engine.CaptureSaveState()), true, true);
+            engine.LoadScenario(save, true);
+            var progression = engine.CaptureSnapshot().DemoCampaign!.Progression!;
+            Assert.Equal(20 * i, progression.Experience.Single(e => e.CrewId == id).TotalXp);
+            Assert.Equal(i >= 3 ? 2 : 0, progression.Promotions.Single(p => p.CrewId == id).Choices.Length);
+        }
+        var state = engine.CaptureSnapshot().DemoCampaign!;
+        Assert.True(engine.ExecuteDemoCampaign(new ChooseSpecializationCommand("choose-final", state.Revision, id, "navigator")).Applied);
+        DemoEp0032Us0001Tk0002Tests.Start(engine, "fourth-sortie");
+        var final = engine.TacticalBattleSessionForTests!.Battle.Drones.Single(d => d.PilotId == id);
+        Assert.Equal((accuracy + 5, maneuver + 5, initiative), (final.Accuracy, final.Maneuver, final.Initiative));
     }
 
     [Fact]

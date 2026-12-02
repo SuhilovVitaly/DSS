@@ -16,6 +16,7 @@ public sealed class DemoEp0038Us0002Tk0003Tests
         id = ShipViewModel.From(engine.CaptureSnapshot().CarrierOperations).Crew.First(c => c.Role == CrewRole.Pilot).Id;
         var state = save.GameState.DemoCampaign! with
         {
+            PilotRankVersion = null,
             PilotRanks = null,
             PilotAwards = [
             new(id, "one", 20, PilotAwardReasons.Victory), new(id, "two", 20, PilotAwardReasons.Victory),
