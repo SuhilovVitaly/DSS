@@ -1815,7 +1815,8 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
 
         var session = _session;
         await PushModalAsync(new ContractsScreen(session?.Buffer, session is null ? null : () => session.DemoCampaign,
-            session is null ? null : command => session.ExecuteDemoCampaignAsync(command)));
+            session is null ? null : command => session.ExecuteDemoCampaignAsync(command),
+            TutorialHintsPreference.Read(SettingsFilePath, LogTutorialHintsWarning), TrySetTutorialHints));
     }
 
     private async Task OpenSettingsAsync()

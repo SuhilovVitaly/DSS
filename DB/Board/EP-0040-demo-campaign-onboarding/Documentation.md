@@ -12,7 +12,7 @@ epic_approval_utc: 2026-11-16T19:49:59Z
 priority: P1
 workstream: cross-cutting
 dependencies: [EP-0034-demo-transport-contracts, EP-0037-demo-voyage-economy, EP-0035-demo-pirate-encounters, EP-0033-demo-company-services, EP-0039-demo-cluster-story, EP-0038-demo-pilot-progression]
-implementation_status: not-started
+implementation_status: in-progress
 ---
 
 # EP-0040 — Обучение и понятность кампании

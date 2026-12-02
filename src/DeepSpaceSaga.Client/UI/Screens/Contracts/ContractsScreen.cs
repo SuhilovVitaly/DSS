@@ -73,6 +73,9 @@ public sealed class ContractsScreen : IScreen
     private readonly Func<DemoCampaignSnapshot?>? _campaign;
     private readonly Func<DemoCampaignCommand, ValueTask<DemoCampaignResponse>>? _execute;
     private readonly object _jobsGate = new();
+    private bool _hintsEnabled;
+    private readonly Func<bool, bool>? _persistHints;
+    private SKRect _hintsToggle;
     private bool _showBounties;
     private bool _showReport;
     internal SKRect CaptainSignalBounds { get; private set; }
@@ -112,11 +115,13 @@ public sealed class ContractsScreen : IScreen
     private static readonly SKPaint JobsButtonPaint = new() { Typeface = MenuStyle.TextButton.Typeface, TextSize = MenuStyle.ButtonFontSize, Color = TabletopStyle.Ink, IsAntialias = true };
 
     public ContractsScreen(SnapshotBuffer? buffer = null, Func<DemoCampaignSnapshot?>? campaign = null,
-        Func<DemoCampaignCommand, ValueTask<DemoCampaignResponse>>? execute = null)
+        Func<DemoCampaignCommand, ValueTask<DemoCampaignResponse>>? execute = null, bool hintsEnabled = false, Func<bool, bool>? persistHints = null)
     {
         _buffer = buffer;
         _campaign = campaign;
         _execute = execute;
+        _hintsEnabled = hintsEnabled;
+        _persistHints = persistHints;
     }
 
     /// <summary>Test seam — the board/journal exactly as drawn from the latest authoritative campaign snapshot.</summary>
@@ -429,6 +434,11 @@ public sealed class ContractsScreen : IScreen
         if (IsStationNameHit(x, y))
             return ScreenEvent.NavigateToStation;
 
+        if (!_hintsToggle.IsEmpty && _hintsToggle.Contains(x, y))
+        {
+            if (_persistHints?.Invoke(!_hintsEnabled) == true) _hintsEnabled = !_hintsEnabled;
+            return ScreenEvent.None;
+        }
         if (CaptainSignalBounds.Contains(x, y)) { _ = SignalCaptainAsync(); return ScreenEvent.None; }
         if (_reportTab.Contains(x, y))
         {
@@ -527,6 +537,7 @@ public sealed class ContractsScreen : IScreen
         _screenWidth = width;
         _screenHeight = height;
         CaptainSignalBounds = SKRect.Empty;
+        _hintsToggle = SKRect.Empty;
 
         float pl = ContractsLayout.PanelLeft(width);
         float pt = ContractsLayout.PanelTop(height);
@@ -683,9 +694,19 @@ public sealed class ContractsScreen : IScreen
         canvas.Save();
         canvas.ClipRect(journalClip);
         float jy = journalClip.Top - _journalOffset;
-        Text(canvas, view.JournalTitle, journalLeft, jy, journalWidth, JobsHeadingPaint);
+        if (Campaign?.Start is not null && _persistHints is not null)
+        {
+            var toggle = new SKRect(journalClip.Right - 174, jy, journalClip.Right, jy + 26);
+            if (journalClip.Contains(toggle)) _hintsToggle = toggle;
+            TabletopStyle.Button(canvas, toggle, ButtonState.Normal, primary: false);
+            JobsButtonPaint.Color = TabletopStyle.Ink;
+            TabletopStyle.Label(canvas, toggle, Localization.Get(_hintsEnabled ? "Demo.Hints.Hide" : "Demo.Hints.Show"), JobsButtonPaint);
+        }
+        Text(canvas, view.JournalTitle, journalLeft, jy, journalWidth - (_persistHints is null ? 0 : 185), JobsHeadingPaint);
         jy += 30;
         const float journalBottom = float.MaxValue;
+        foreach (string hint in FirstVoyageGuidance.Lines(Campaign, _hintsEnabled, StationName))
+            jy = Wrapped(canvas, hint, journalLeft, jy, journalWidth, journalBottom, JobsTextPaint);
         if (CurrentStoryObjective is { } storyGoal)
         {
             jy = Wrapped(canvas, Localization.Get("Demo.CampaignStory.Title"), journalLeft, jy, journalWidth, journalBottom, JobsHeadingPaint);
