@@ -1,0 +1,20 @@
+# EP-0037 — реестр исполнения
+
+Общая ветка `feature/ep-0043-demo-sequence`. База эпика `aa46b413`. Внешние зависимости EP-0032, EP-0033, EP-0034 и EP-0036 сверены по карточкам Board. Приоритет P0. Порядок внутри историй учитывает локализацию до потребляющего экрана.
+
+| Тикет | Состояние | Зависит от |
+|---|---|---|
+| [EP-0037-US-0001-TK-0001-trade-balance](EP-0037-US-0001-trade-opportunities/EP-0037-US-0001-TK-0001-trade-balance/EP-0037-US-0001-TK-0001-trade-balance.md) | Запланирован | [EP-0034-US-0001-TK-0004-client, EP-0032-US-0004-TK-0004-client, EP-0034-US-0002-TK-0003-client] |
+| [EP-0037-US-0001-TK-0002-market-knowledge](EP-0037-US-0001-trade-opportunities/EP-0037-US-0001-TK-0002-market-knowledge/EP-0037-US-0001-TK-0002-market-knowledge.md) | Запланирован | [EP-0037-US-0001-TK-0003-localized-feedback] |
+| [EP-0037-US-0001-TK-0003-localized-feedback](EP-0037-US-0001-trade-opportunities/EP-0037-US-0001-TK-0003-localized-feedback/EP-0037-US-0001-TK-0003-localized-feedback.md) | Запланирован | [EP-0037-US-0001-TK-0001-trade-balance] |
+| [EP-0037-US-0002-TK-0001-contracts](EP-0037-US-0002-voyage-profit/EP-0037-US-0002-TK-0001-contracts/EP-0037-US-0002-TK-0001-contracts.md) | Запланирован | [EP-0033-US-0001-TK-0004-client, EP-0033-US-0002-TK-0004-client, EP-0033-US-0005-TK-0003-client, EP-0034-US-0005-TK-0002-transport-flow, EP-0036-US-0004-TK-0002-reward-report] |
+| [EP-0037-US-0002-TK-0002-engine](EP-0037-US-0002-voyage-profit/EP-0037-US-0002-TK-0002-engine/EP-0037-US-0002-TK-0002-engine.md) | Запланирован | [EP-0037-US-0002-TK-0001-contracts] |
+| [EP-0037-US-0002-TK-0003-client](EP-0037-US-0002-voyage-profit/EP-0037-US-0002-TK-0003-client/EP-0037-US-0002-TK-0003-client.md) | Запланирован | [EP-0037-US-0002-TK-0004-localized-feedback] |
+| [EP-0037-US-0002-TK-0004-localized-feedback](EP-0037-US-0002-voyage-profit/EP-0037-US-0002-TK-0004-localized-feedback/EP-0037-US-0002-TK-0004-localized-feedback.md) | Запланирован | [EP-0037-US-0002-TK-0002-engine] |
+| [EP-0037-US-0003-TK-0001-upgrade-offers](EP-0037-US-0003-first-upgrade/EP-0037-US-0003-TK-0001-upgrade-offers/EP-0037-US-0003-TK-0001-upgrade-offers.md) | Запланирован | [EP-0033-US-0003-TK-0004-client, EP-0037-US-0001-TK-0002-market-knowledge] |
+| [EP-0037-US-0003-TK-0002-upgrade-comparison](EP-0037-US-0003-first-upgrade/EP-0037-US-0003-TK-0002-upgrade-comparison/EP-0037-US-0003-TK-0002-upgrade-comparison.md) | Запланирован | [EP-0037-US-0003-TK-0003-localized-feedback] |
+| [EP-0037-US-0003-TK-0003-localized-feedback](EP-0037-US-0003-first-upgrade/EP-0037-US-0003-TK-0003-localized-feedback/EP-0037-US-0003-TK-0003-localized-feedback.md) | Запланирован | [EP-0037-US-0003-TK-0001-upgrade-offers] |
+| [EP-0037-US-0004-TK-0001-economy-corpus](EP-0037-US-0004-recovery-playtest/EP-0037-US-0004-TK-0001-economy-corpus/EP-0037-US-0004-TK-0001-economy-corpus.md) | Запланирован | [EP-0037-US-0002-TK-0003-client, EP-0037-US-0003-TK-0002-upgrade-comparison, EP-0033-US-0004-TK-0004-client] |
+| [EP-0037-US-0004-TK-0002-balance-calibration](EP-0037-US-0004-recovery-playtest/EP-0037-US-0004-TK-0002-balance-calibration/EP-0037-US-0004-TK-0002-balance-calibration.md) | Запланирован | [EP-0037-US-0004-TK-0001-economy-corpus] |
+| [EP-0037-US-0005-TK-0001-current-contracts](EP-0037-US-0005-documentation/EP-0037-US-0005-TK-0001-current-contracts/EP-0037-US-0005-TK-0001-current-contracts.md) | Запланирован | [EP-0037-US-0001-TK-0002-market-knowledge, EP-0037-US-0002-TK-0003-client, EP-0037-US-0003-TK-0002-upgrade-comparison, EP-0037-US-0004-TK-0002-balance-calibration] |
+| [EP-0037-US-0005-TK-0002-board-status](EP-0037-US-0005-documentation/EP-0037-US-0005-TK-0002-board-status/EP-0037-US-0005-TK-0002-board-status.md) | Запланирован | [EP-0037-US-0005-TK-0001-current-contracts] |

@@ -33,15 +33,14 @@ revision: 1
 
 ## Code context
 
-| File | Current state | Allowed change |
-|---|---|---|
-| `src/DeepSpaceSaga.Client/Data/Items/Good/items-good.json` | `src/DeepSpaceSaga.Client/Data/Items/Good/items-good.json:87` — "schemaVersion": 2, | Только изменения, перечисленные в Implementation steps; прочие функции сохраняются. |
-| `src/DeepSpaceSaga.Client/Data/Items/Resource/items-resource.json` | `src/DeepSpaceSaga.Client/Data/Items/Resource/items-resource.json:76` — "schemaVersion": 2, | Только изменения, перечисленные в Implementation steps; прочие функции сохраняются. |
-| `src/DeepSpaceSaga.Client/Data/Markets/station-market-profiles.json` | `src/DeepSpaceSaga.Client/Data/Markets/station-market-profiles.json:2` — "schemaVersion": 1, | Только изменения, перечисленные в Implementation steps; прочие функции сохраняются. |
-| `src/DeepSpaceSaga.Client/Data/Demo/cluster.json` | Планируемый файл; создаётся в `EP-0032-US-0004-TK-0002-content`, не текущая реализация. | Только изменения, перечисленные в Implementation steps; прочие функции сохраняются. |
-| `tests/DeepSpaceSaga.Client.Tests/Demo/DemoEp0037Us0001Tk0001Tests.cs` | Новый файл этого тикета; на момент grounding отсутствует. | Именованные проверки этого тикета; не менять production из тестов. |
+Проверка исходников перед исполнением обнаружила, что cluster.json входит в fingerprint старых сохранений. Отдельный каталог задаёт восемь основных товаров демо. Существующие рынки определяют их реальные остатки и спрос. Стартовые запасы конкретной станции задаёт сценарий.
 
-Разрешены только эти 5 implementation/documentation files. Board evidence/status этого тикета обновляются отдельно как каноническая история исполнения; не дают разрешения править произвольный production. Read-only архитектурные источники: `DB/Documentation/00-Process/CLAUDE.md`, `DB/Documentation/01-Requirements/EngineRequirements.md` и [общая карта](../../../EP-0041-demo-validation-and-release/TicketPlan.md).
+| Файл | Изменение |
+|---|---|
+| `src/DeepSpaceSaga.Client/Data/Demo/trade.json` | Восемь основных товарных позиций демо. |
+| `src/DeepSpaceSaga.Engine/Content/DemoCampaignDefinitions.cs` | Строгая загрузка необязательного каталога без изменения идентичности кластера. |
+| `src/DeepSpaceSaga.Client/Scenarios/Demo/scenario.json` | Конечный стартовый запас на безопасном рейсе. |
+| `tests/DeepSpaceSaga.Client.Tests/Demo/DemoEp0037Us0001Tk0001Tests.cs` | Реальные котировки и доступный груз. |
 
 ## Public API after the change
 

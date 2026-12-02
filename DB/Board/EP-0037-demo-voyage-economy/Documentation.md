@@ -12,7 +12,7 @@ epic_approval_utc: 2026-11-16T19:49:59Z
 priority: P0
 workstream: feature
 dependencies: [EP-0034-demo-transport-contracts, EP-0032-demo-campaign-continuity, EP-0033-demo-company-services, EP-0036-demo-bounties-and-loot]
-implementation_status: not-started
+implementation_status: in-progress
 ---
 
 # EP-0037 — Экономика рейса и первое улучшение
