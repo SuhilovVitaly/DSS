@@ -287,11 +287,17 @@ public sealed partial class FinanceScreen : IScreen
             VoyageProfitPresentation.Text("Estimate", DeepSpaceSaga.Client.UI.Screens.Station.StationRoutePresentation.FormatGameDuration(option.TravelGameTimeMs), option.FuelRequiredKg?.ToString() ?? "—",
                 MoneyText(option.FuelCostCredits), MoneyText(option.EntryFeeCredits));
         painter.Text(cost, new(560, 231, 1560, 254), 14);
-        string status = EstimateStatus;
-        if (status.Length == 0 && option is { CanDepart: false })
-            status = VoyageProfitPresentation.BlockedDeparture(option.BlockReason);
+        string status = EstimateFeedback(option);
         painter.Text(status, new(560, 256, 1560, 280), 14, TradePainter.Amber);
         canvas.Restore();
+    }
+
+    internal string EstimateFeedback(VoyageEstimateOption? option)
+    {
+        string feedback = EstimateStatus;
+        if (option is not { CanDepart: false }) return feedback;
+        string reason = VoyageProfitPresentation.BlockedDeparture(option.BlockReason);
+        return feedback.Length == 0 ? reason : reason + " · " + feedback;
     }
 
     private string? _selectedVoyageId;

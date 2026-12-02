@@ -136,11 +136,18 @@ public sealed class DemoEp0037Us0004Tk0001Tests(ITestOutputHelper output)
         var hire = flight.Capture().DemoCampaign!.Company!.Recruitment!.Offers.First();
         Assert.True(flight.Campaign((id, revision) => new HirePilotCommand(id, revision, hire.Id)).Applied);
         Assert.True(flight.Campaign((id, revision) => new AssignPilotCommand(id, revision, hire.CrewId, drone)).Applied);
+        var beforeAmmo = flight.Capture();
         flight.Trade(TradeCommandTypes.Buy, "item.drone-torpedo.t1", 1);
+        var afterAmmo = flight.Capture();
+        long paid = beforeAmmo.PlayerCredits - afterAmmo.PlayerCredits;
+        Assert.True(paid > 0);
+        Assert.Equal(beforeAmmo.VoyageFinances.Last().NetProfitCredits - paid, afterAmmo.VoyageFinances.Last().NetProfitCredits);
         var rearm = engine.RearmDrone(new("recovery-rearm", Ship, drone, 2, flight.Capture().CarrierOperations!.Revision));
         Assert.True(rearm.Accepted, rearm.Reason);
         var final = flight.Capture();
         Assert.True(final.DemoCampaign!.VoyageReadiness!.ReadyDrones > 0);
+        Assert.Equal(afterAmmo.VoyageFinances.Last().NetProfitCredits, final.VoyageFinances.Last().NetProfitCredits);
+        Assert.Equal(4, final.DemoCampaign.VoyageReadiness.WingSize);
         Assert.Equal(2, final.CarrierOperations!.OwnedDrones.Single(d => d.Id == drone).AmmoCurrent);
         Assert.Contains(final.VoyageFinances.Last().Profit!.Postings, p => p.Kind == "ammo" && p.Credits > 0);
         var saved = engine.CaptureSaveStateForTests(flight.GameTime, SimulationSpeed.Speed0, flight.GameTime / 300);
@@ -159,9 +166,108 @@ public sealed class DemoEp0037Us0004Tk0001Tests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void AmmoExpenseSurvivesSaveAndIsNotDeductedAgainAtResale()
+    {
+        const string ammo = "item.drone-torpedo.t1";
+        using var engine = Docked();
+        var flight = new Flight(engine);
+        flight.Undock(Mine);
+        flight.Arrive(Mine);
+        flight.Undock(Start);
+        flight.Arrive(Start);
+        var before = flight.Capture();
+        flight.Trade(TradeCommandTypes.Buy, ammo, 2);
+        var bought = flight.Capture();
+        long paid = before.PlayerCredits - bought.PlayerCredits;
+        Assert.Equal(paid, Assert.Single(bought.VoyageFinances.Last().Profit!.Postings, p => p.Kind == "ammo").Credits);
+        var save = engine.CaptureSaveStateForTests(flight.GameTime, SimulationSpeed.Speed0, flight.GameTime / 300);
+        engine.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(save), true, true), true);
+        var stock = save.GameState.SpaceObjects.Single(o => o.ObjectId == Ship).Modules!
+            .SelectMany(m => m.Cargo ?? []).Single(c => c.ItemTypeId == ammo && c.ExpensedAmmoCredits > 0);
+        Assert.Equal(paid, stock.ExpensedAmmoCredits);
+        flight.Trade(TradeCommandTypes.Sell, ammo, 1);
+        var sold = flight.Capture();
+        long sale = sold.PlayerCredits - bought.PlayerCredits;
+        long? actualCost = SimulationEngine.AllocateFuelCostBasis(stock.Quantity, stock.CostBasisCredits!.Value, 1);
+        long credited = SimulationEngine.AllocateFuelCostBasis(stock.Quantity, paid, 1);
+        Assert.Equal(bought.VoyageFinances.Last().NetProfitCredits + sale - actualCost + credited, sold.VoyageFinances.Last().NetProfitCredits);
+        Assert.Single(sold.VoyageFinances.Last().Profit!.Postings, p => p.Kind == "ammo");
+    }
+
+    [Fact]
+    public void SalvageCollectedInFlightIsRecognizedOnceWhenSold()
+    {
+        const string ammo = "item.drone-torpedo.t1";
+        using var engine = Docked();
+        var initial = engine.CaptureSaveState();
+        var ship = initial.GameState.SpaceObjects.Single(o => o.ObjectId == Ship);
+        var empty = ship with { Modules = ship.Modules!.Select(m => m.Cargo is null ? m :
+            m with { Cargo = m.Cargo.Where(c => c.ItemTypeId != ammo).ToArray() }).ToArray() };
+        engine.LoadScenario(initial with { GameState = initial.GameState with { SpaceObjects = initial.GameState.SpaceObjects
+            .Select(o => o.ObjectId == Ship ? empty : o).ToArray() } }, true);
+        var flight = new Flight(engine);
+        flight.Undock(Mine);
+        flight.Arrive(Mine);
+        flight.Undock(Start);
+        Assert.DoesNotContain(flight.Capture().VoyageFinances.Last().UnsoldCargo, c => c.ItemTypeId == ammo);
+        engine.LoadScenario(Ep0035Us3Tk2Tests.CapturedScenario(engine), true);
+        var encounter = engine.CaptureSnapshot().DemoCampaign!;
+        if (encounter.PendingSensorReport is { } report)
+            Assert.True(engine.ExecuteDemoCampaign(new DismissSensorContactReportRequest("ack-contact", encounter.Revision, report.BatchId)).Applied);
+        encounter = engine.CaptureSnapshot().DemoCampaign!;
+        var start = engine.ExecuteDemoCampaign(new BeginEncounterBattleCommand("salvage-sortie", encounter.Revision, encounter.WorldEncounter!.Binding.EncounterId));
+        Assert.True(start.Applied, start.Reason);
+        var battle = engine.TacticalBattleSessionForTests!;
+        var enemies = battle.Battle.Drones.Where(d => d.Side != battle.PlayerSide).ToArray();
+        foreach (var drone in enemies.Skip(1)) drone.Status = DeepSpaceSaga.Engine.TacticalBattle.TacticalDroneStatus.Disabled;
+        Assert.True(engine.DebugDestroyTacticalUnit(new("salvage-victory", battle.Id, battle.Revision, enemies[0].Id)).Accepted);
+        var world = engine.CaptureSnapshot().DemoCampaign!;
+        var loot = world.Rewards!.Loot!;
+        var source = loot.Objects.First(s => s.Consumables.Any(c => c.ItemTypeId == ammo && c.Remaining > 0));
+        var collect = new CollectLootConsumablesCommand("salvage-ammo", world.Revision, loot.BattleId, source.ObjectId, ammo, 1);
+        var result = engine.ExecuteDemoCampaign(collect);
+        Assert.True(result.Applied, result.Reason);
+        var saved = engine.CaptureSaveStateForTests(flight.GameTime, SimulationSpeed.Speed0, flight.GameTime / 300);
+        engine.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(saved), true, true), true);
+        Assert.True(engine.ExecuteDemoCampaign(collect).Applied);
+        var carried = Assert.Single(flight.Capture().VoyageFinances.Last().UnsoldCargo, c => c.ItemTypeId == ammo);
+        Assert.Equal(1, carried.Quantity);
+        Assert.Equal(0, carried.CostBasisCredits);
+        Assert.True(flight.Campaign((id, rev) => new FinishBattleLootCommand(id, rev, loot.BattleId, true)).Applied);
+        flight.Arrive(Start);
+        var before = flight.Capture();
+        flight.Trade(TradeCommandTypes.Sell, ammo, 1);
+        var after = flight.Capture();
+        Assert.True(after.PlayerCredits > before.PlayerCredits);
+        Assert.Equal(before.VoyageFinances.Last().NetProfitCredits + after.PlayerCredits - before.PlayerCredits,
+            after.VoyageFinances.Last().NetProfitCredits);
+        Assert.DoesNotContain(after.VoyageFinances.Last().UnsoldCargo, c => c.ItemTypeId == ammo);
+    }
+
+    [Fact]
+    public void OfflineHangarIsExcludedFromPreflightReadiness()
+    {
+        using var engine = Docked();
+        var save = engine.CaptureSaveState();
+        var ship = save.GameState.SpaceObjects.Single(o => o.ObjectId == Ship);
+        var hangars = ship.CarrierState!.OwnedDrones!.Select(d => d.HangarModuleId).ToHashSet();
+        Assert.True(engine.CaptureSnapshot().DemoCampaign!.VoyageReadiness!.ReadyDrones > 0);
+        var changed = ship with { Modules = ship.Modules!.Select(m => hangars.Contains(m.ModuleId)
+            ? m with { PowerState = "Off" } : m).ToArray() };
+        engine.LoadScenario(save with { GameState = save.GameState with { SpaceObjects = save.GameState.SpaceObjects
+            .Select(o => o.ObjectId == Ship ? changed : o).ToArray() } }, true);
+        Assert.Equal(0, engine.CaptureSnapshot().DemoCampaign!.VoyageReadiness!.ReadyDrones);
+    }
+
+    [Fact]
     public void LowCash_ExplainsAvailableRecoveryOrTerminalState()
     {
         using var engine = Docked(broke: true);
+        var save = engine.CaptureSaveState();
+        var port = save.GameState.SpaceObjects.Single(o => o.ObjectId == Start);
+        var empty = port with { Inventory = port.Inventory!.Select(i => i.ItemTypeId == "item.fuel" ? i with { Quantity = 0 } : i).ToArray() };
+        engine.LoadScenario(save with { GameState = save.GameState with { SpaceObjects = save.GameState.SpaceObjects
+            .Select(o => o.ObjectId == Start ? empty : o).ToArray() } }, true);
         var flight = new Flight(engine);
         var ready = flight.Snapshot.DemoCampaign!.VoyageReadiness!;
         Assert.All(ready.Routes, route => Assert.False(route.CanDepart));
@@ -172,5 +278,9 @@ public sealed class DemoEp0037Us0004Tk0001Tests(ITestOutputHelper output)
             TradeCommandTypes.Sell, c.ItemTypeId, 1))).First(q => q.ExecutableQuantity == 1);
         flight.Trade(TradeCommandTypes.Sell, sale.ItemTypeId, 1);
         Assert.True(flight.Snapshot.PlayerCredits > 0);
+        var refuel = engine.GetTradeQuote(new("dry-port", Ship, "MOD-PLAYER-ENGINE-01", TradeCommandTypes.Refuel, "item.fuel", 1));
+        Assert.Equal(0, refuel.ExecutableQuantity);
+        Assert.Equal(CommandReasonCodes.InsufficientStationStock, refuel.DisabledReason);
+        Assert.All(flight.Capture().DemoCampaign!.VoyageReadiness!.Routes, route => Assert.False(route.CanDepart));
     }
 }

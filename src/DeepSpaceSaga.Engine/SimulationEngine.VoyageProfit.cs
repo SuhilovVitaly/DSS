@@ -39,20 +39,42 @@ public sealed partial class SimulationEngine
             throw InvalidVoyageContinuation("invalid profit receipt boundaries");
     }
 
-    private ImmutableArray<VoyageLedgerEntry> PrepareVoyageAmmoUse(int itemIndex, long quantity, string commandId, long? issueCost)
+    private ImmutableArray<VoyageLedgerEntry> PrepareVoyageLootGrant(string commandId, string itemId, long quantity)
     {
-        var entries = PrepareVoyageCargoRemoval(_voyageLedgers, itemIndex, quantity);
-        if (entries.IsEmpty || entries[^1].ProfitWindow is null || entries[^1].Finance.State is not
-            (VoyageFinanceStates.InTransit or VoyageFinanceStates.AwaitingRealization)) return entries;
+        if (_voyageLedgers.IsEmpty || _voyageLedgers[^1] is not { ProfitWindow: not null,
+            Finance.State: VoyageFinanceStates.InTransit } entry) return _voyageLedgers;
+        string id = "loot:" + commandId;
+        if (entry.PostingIds.Contains(id)) return _voyageLedgers;
+        var carried = entry.Finance.UnsoldCargo;
+        var previous = carried.FirstOrDefault(c => c.ItemTypeId == itemId);
+        var updated = previous is null ? carried.Add(new(itemId, quantity, 0)) :
+            carried.Replace(previous, previous with { Quantity = checked(previous.Quantity + quantity) });
+        var f = entry.Finance with { UnsoldCargo = updated.OrderBy(c => c.ItemTypeId, StringComparer.Ordinal).ToImmutableArray() };
+        return _voyageLedgers.SetItem(_voyageLedgers.Length - 1, AppendVoyagePosting(entry, f, entry.PostingIds.Add(id)));
+    }
+
+    // Paid ammunition is an operating expense at purchase. Its physical cost basis stays on the stack.
+    // On resale only the share of cost that was never expensed enters realized cargo cost.
+    private ImmutableArray<VoyageLedgerEntry> PrepareVoyageAmmoTrade(string commandId, string commandType,
+        int itemIndex, TradeExecutionReceipt receipt, long expensedOnSale)
+    {
+        bool sale = commandType == TradeCommandTypes.Sell;
+        var entries = sale ? PrepareVoyageCargoRemoval(_voyageLedgers, itemIndex, receipt.ExecutedQuantity) : _voyageLedgers;
         var entry = entries[^1];
-        string id = "ammo:" + commandId;
-        if (entry.PostingIds.Contains(id)) return entries;
-        var f = entry.Finance with
+        string id = (sale ? "sale:" : "ammo:") + commandId;
+        if (entry.PostingIds.Contains(id)) return _voyageLedgers;
+        var f = entry.Finance;
+        if (sale)
         {
-            EventCostsCredits = checked(entry.Finance.EventCostsCredits + (issueCost ?? 0)),
-            HasUnknownCostOfGoodsSold = entry.Finance.HasUnknownCostOfGoodsSold || issueCost is null,
-            CostOfGoodsSoldCredits = issueCost is null ? null : entry.Finance.CostOfGoodsSoldCredits
-        };
+            long? cost = receipt.RealizedCargoCostCredits - expensedOnSale;
+            f = f with
+            {
+                GrossSalesCredits = checked(f.GrossSalesCredits + receipt.TotalCredits),
+                CostOfGoodsSoldCredits = checked(f.CostOfGoodsSoldCredits + cost),
+                HasUnknownCostOfGoodsSold = f.HasUnknownCostOfGoodsSold || cost is null
+            };
+        }
+        else f = f with { EventCostsCredits = checked(f.EventCostsCredits + receipt.TotalCredits) };
         f = f with { NetProfitCredits = VoyageNet(f) };
         return entries.SetItem(entries.Length - 1, AppendVoyagePosting(entry, f, entry.PostingIds.Add(id)));
     }
@@ -130,6 +152,6 @@ public sealed partial class SimulationEngine
         long? deadline = _demoCampaign.StationJobs?.Obligations.Where(o => o.Status == StationJobStatuses.Active)
             .Select(o => (long?)o.DeadlineGameTimeMs).Min();
         return new(selected, GetAvailablePrisonerCabins(ship, _demoCampaign), ship.Modules.Sum(m => m.FuelAmountKg),
-            wing.Count(d => BuildReadinessReasons(d).IsEmpty), wing.Length, deadline, sorted);
+            wing.Count(d => CanDeployDrone(ship, d)), wing.Count(d => d.ReplacesDroneId is null), deadline, sorted);
     }
 }

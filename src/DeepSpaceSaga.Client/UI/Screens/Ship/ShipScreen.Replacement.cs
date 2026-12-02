@@ -62,14 +62,14 @@ public sealed partial class ShipScreen
         for (int i = 0; i < state.Offers.Length; i++)
         {
             float top = OfferTop(i, state.Offers.Length);
-            if (y < top + 39 || y > top + 64) continue;
+            if (y < top + 36 || y > top + 58) continue;
             var offer = state.Offers[i];
             if (offer.Reason is not null || offer.Stock <= 0) return;
             if (offer.Equipment && _selectedRow >= 0 && SelectedComparison(offer)?.Reason is null) EquipReplacement(offer, _drones[_selectedRow].Id);
             else if (!offer.Equipment && slots.Length > 0) PurchaseReplacement(offer, slots[_slotSelection % slots.Length]);
         }
     }
-    private static float OfferTop(int index, int count) => 405 + index * (count <= 4 ? 80 : 64);
+    private static float OfferTop(int index, int count) => (count <= 4 ? 405 : 398) + index * (count <= 4 ? 80 : 74);
     private DroneUpgradeComparison? SelectedComparison(ReplacementOffer offer) =>
         _selectedRow < 0 || offer.Comparisons.IsDefaultOrEmpty ? null :
         offer.Comparisons.FirstOrDefault(c => c.DroneId == _drones[_selectedRow].Id);
@@ -122,12 +122,12 @@ public sealed partial class ShipScreen
                 var offer = state.Offers[i]; float y = OfferTop(i, state.Offers.Length);
                 canvas.DrawText(string.Format(Localization.Get("Demo.Replacement.Offer"), Localization.Get("Demo.Replacement." + offer.Id), offer.Total, offer.Stock), left + 730, top + y, text);
                 DrawShipyardItems(canvas, OfferComparisonText(offer), left + 730, top + y + 17);
-                DrawLocalButton(canvas, left, top, (730, y + 39, 1340, y + 64), Localization.Get(offer.Equipment ? "Demo.Replacement.Equip" : "Demo.Replacement.Buy") + " · " +
+                DrawLocalButton(canvas, left, top, (730, y + 36, 1340, y + 58), Localization.Get(offer.Equipment ? "Demo.Replacement.Equip" : "Demo.Replacement.Buy") + " · " +
                     string.Format(Localization.Get("Demo.Upgrade.Total"), offer.Total),
                     PendingService is not { IsCompleted: false } && !IsPending && offer.Reason is null && (offer.Equipment ? _selectedRow >= 0 && SelectedComparison(offer)?.Reason is null : slot is not null));
             }
-        canvas.DrawText(ReplacementStatus, left + 730, top + 735, text);
-        canvas.DrawText(Localization.Get("Demo.Replacement.Help"), left + 730, top + 760, text);
+        canvas.DrawText(ReplacementStatus, left + 730, top + 768, text);
+        canvas.DrawText(Localization.Get("Demo.Replacement.Help"), left + 730, top + 786, text);
         canvas.Restore();
     }
 }

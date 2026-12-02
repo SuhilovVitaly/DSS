@@ -431,6 +431,9 @@ public static class ScenarioLoader
     private static void ValidateCargoCostMetadata(CargoStackData stack, int version)
     {
         void Reject() => throw new ScenarioException($"Cargo '{stack.ItemTypeId}' costBasisCredits/acquisitionSources metadata is invalid for save format {version}.");
+        if (stack.ExpensedAmmoCredits < 0 || stack.ExpensedAmmoCredits > 0 &&
+            (version == 0 || stack.ItemTypeId != SimulationEngine.TorpedoItemTypeId || stack.Quantity <= 0 ||
+             stack.CostBasisCredits is long known && stack.ExpensedAmmoCredits > known)) Reject();
         bool missing = stack.CostBasisCredits is null && stack.AcquisitionSources is null;
         if (missing)
         {

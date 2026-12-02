@@ -66,6 +66,10 @@ public sealed class DemoEp0037Us0002Tk0003Tests
         Render(screen);
         screen.OnMouseDown(FinanceLayout.PanelLeft(1920) + 1400, FinanceLayout.PanelTop(1080) + 160);
         Assert.Contains("updated", screen.EstimateStatus);
+        var blocked = engine.CaptureSnapshot().DemoCampaign!.VoyageReadiness!.Routes[0] with
+            { CanDepart = false, BlockReason = CommandReasonCodes.InsufficientVoyageFuel };
+        Assert.Contains("fuel", screen.EstimateFeedback(blocked), StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("updated", screen.EstimateFeedback(blocked));
         Assert.NotEqual(original, engine.CaptureSnapshot().DemoCampaign!.VoyageReadiness!.SelectedStationId);
         Assert.Equal(ScreenEvent.CloseFinance, screen.OnKeyDown(Key.Escape));
         Render(Open());

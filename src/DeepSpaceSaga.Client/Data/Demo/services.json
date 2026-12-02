@@ -36,7 +36,7 @@
     },
     {
       "id": "replacement.heavy",
-      "catalogId": "heavy.sword.shield",
+      "catalogId": "heavy.sword.refit",
       "price": 2200,
       "stock": 1,
       "stationIds": [

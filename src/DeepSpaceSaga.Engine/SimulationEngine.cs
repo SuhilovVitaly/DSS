@@ -1332,7 +1332,8 @@ public sealed partial class SimulationEngine : IDisposable
             cargo.Add(new CargoStackData(ItemTypeId: itemType.TypeId, Quantity: stack.Quantity,
                 CostBasisCredits: stack.Quantity == 0 ? 0 : stack.CostBasisCredits,
                 AcquisitionSources: stack.Quantity == 0 ? ["bootstrap"] : stack.AcquisitionSources.IsDefaultOrEmpty
-                    ? [CargoAcquisitionSources.LegacyUnknown] : stack.AcquisitionSources.ToArray()));
+                    ? [CargoAcquisitionSources.LegacyUnknown] : stack.AcquisitionSources.ToArray(),
+                ExpensedAmmoCredits: stack.ExpensedAmmoCredits));
         }
 
         return cargo;
@@ -1567,7 +1568,7 @@ public sealed partial class SimulationEngine : IDisposable
                 sources = ["bootstrap"];
             }
             else if (sources.IsDefault) sources = [CargoAcquisitionSources.LegacyUnknown];
-            cargo.Add(new CargoStackRuntime(itemTypeIndex, stack.Quantity, basis, sources));
+            cargo.Add(new CargoStackRuntime(itemTypeIndex, stack.Quantity, basis, sources, stack.ExpensedAmmoCredits));
         }
 
         return cargo.ToImmutable();
@@ -4218,7 +4219,8 @@ internal sealed record CargoStackRuntime(
     int ItemTypeIndex,
     long Quantity,
     long? CostBasisCredits = null,
-    ImmutableArray<string> AcquisitionSources = default);
+    ImmutableArray<string> AcquisitionSources = default,
+    long ExpensedAmmoCredits = 0);
 
 /// <summary>One tradeable item's stock on a station (see StationInventoryItemData).</summary>
 internal sealed record StationInventoryItemRuntime(

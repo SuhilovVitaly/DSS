@@ -12,6 +12,19 @@
     ],
     "module": "decoy.t1"
   },
+  "heavy.sword.refit": {
+    "name": "Тяжёлый · меч I · средние плиты · щит I",
+    "class": "heavy",
+    "weapon": "gun.sword.t1",
+    "armor": "plate.medium",
+    "shield": "shield.t1",
+    "shieldCount": 1,
+    "engines": [
+      "drive.standard",
+      "drive.standard"
+    ],
+    "module": "decoy.t1"
+  },
   "heavy.spear.shield": {
     "name": "Тяжёлый · копьё I · средние плиты · щит I ×2",
     "class": "heavy",

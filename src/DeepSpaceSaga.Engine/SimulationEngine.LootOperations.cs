@@ -139,7 +139,7 @@ public sealed partial class SimulationEngine
             updated = source with { Modules = source.Modules.Replace(module, module with { State = LootAttemptStates.Collected }) };
         }
         else { reason = BattleLootReasons.InvalidTarget; return; }
-        if (!TryPrepareLootCargo(itemId, quantity, out commit)) { reason = BattleLootReasons.CargoFull; return; }
+        if (!TryPrepareLootCargo(command.CommandId, itemId, quantity, out commit)) { reason = BattleLootReasons.CargoFull; return; }
         candidate = candidate with { LootSession = loot with { Sources = loot.Sources.Replace(source, updated) } };
     }
 }

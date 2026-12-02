@@ -620,7 +620,8 @@ public sealed record CargoStackData(
     [property: JsonPropertyName("itemTypeId")] string ItemTypeId,
     [property: JsonPropertyName("quantity")] long Quantity,
     [property: JsonPropertyName("costBasisCredits")] long? CostBasisCredits = null,
-    [property: JsonPropertyName("acquisitionSources")] IReadOnlyList<string>? AcquisitionSources = null);
+    [property: JsonPropertyName("acquisitionSources")] IReadOnlyList<string>? AcquisitionSources = null,
+    [property: JsonPropertyName("expensedAmmoCredits"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] long ExpensedAmmoCredits = 0);
 
 internal static class CargoAcquisitionSources
 {

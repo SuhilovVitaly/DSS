@@ -83,7 +83,7 @@ public sealed partial class SimulationEngine
                 true, null, Gender: pilot.PilotGender ?? CrewGender.Female), [], null, []);
     }
 
-    private bool TryPrepareLootCargo(string itemId, long quantity, out Action? commit)
+    private bool TryPrepareLootCargo(string commandId, string itemId, long quantity, out Action? commit)
     {
         commit = null;
         int shipIndex = _objects.FindIndex(o => o.InitialMotion.ObjectId == PlayerShipObjectId);
@@ -117,7 +117,12 @@ public sealed partial class SimulationEngine
         }
         if (remaining != 0) return false;
         var replacement = ship with { Modules = modules };
-        commit = () => _objects[shipIndex] = replacement;
+        var finance = PrepareVoyageLootGrant(commandId, itemId, quantity);
+        commit = () =>
+        {
+            _objects[shipIndex] = replacement;
+            _voyageLedgers = finance;
+        };
         return true;
     }
 
@@ -168,14 +173,14 @@ public sealed partial class SimulationEngine
             if (item is null) { reason = BattleLootReasons.InvalidTarget; return; }
             if (collect.Quantity <= 0 || collect.Quantity > item.Remaining) { reason = BattleLootReasons.InvalidQuantity; return; }
             long quantity = completingOperation ? MaximumLootQuantity(item.ItemTypeId, collect.Quantity) : collect.Quantity;
-            if (!TryPrepareLootCargo(item.ItemTypeId, quantity, out commit)) { reason = BattleLootReasons.CargoFull; return; }
+            if (!TryPrepareLootCargo(command.CommandId, item.ItemTypeId, quantity, out commit)) { reason = BattleLootReasons.CargoFull; return; }
             source = source with { Consumables = source.Consumables.Replace(item, item with { Remaining = item.Remaining - quantity }) };
         }
         else if (command is AttemptScrapCommand)
         {
             if (source.Scrap is not { } scrap) { reason = BattleLootReasons.InvalidTarget; return; }
             if (scrap.State != LootAttemptStates.NotAttempted) { reason = BattleLootReasons.AlreadyAttempted; return; }
-            bool fits = TryPrepareLootCargo(scrap.ItemTypeId, scrap.Quantity, out var grant);
+            bool fits = TryPrepareLootCargo(command.CommandId, scrap.ItemTypeId, scrap.Quantity, out var grant);
             if (!fits && !completingOperation) { reason = BattleLootReasons.CargoFull; return; }
             string state = ResolveLootAttempt(ref loot, scrap.ChanceBasisPoints, fits);
             source = source with { Scrap = scrap with { State = state } };

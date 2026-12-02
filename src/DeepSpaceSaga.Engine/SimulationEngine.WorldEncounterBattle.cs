@@ -136,7 +136,7 @@ public sealed partial class SimulationEngine
         if (_registry.TacticalBattle.Catalog is not { } catalog) { reason = "battle_unavailable"; return; }
         var ship = _objects.Single(o => o.InitialMotion.ObjectId == PlayerShipObjectId);
         var wing = GetOwnedWing(PlayerShipObjectId!).OrderBy(d => d.DroneId, StringComparer.Ordinal).ToImmutableArray();
-        var deployable = wing.Where(d => !d.Destroyed && !d.Disabled && ship.Crew.Any(c => c.Id == d.CrewId) && IsHangarReady(d.HangarModuleId))
+        var deployable = wing.Where(d => CanDeployDrone(ship, d))
             .Select(d => d.DroneId).ToImmutableHashSet(StringComparer.Ordinal);
         var scenario = BuildPirateEncounterScenario(encounter.Binding.GroupId, catalog);
         var battle = OwnedBattleAssembly.Create(catalog, PlayerShipObjectId!,

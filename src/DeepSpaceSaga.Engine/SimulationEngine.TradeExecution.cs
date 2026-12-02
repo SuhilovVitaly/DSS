@@ -61,8 +61,16 @@ public sealed partial class SimulationEngine
         SpaceObjectRuntime updatedStation;
         SpaceObjectRuntime updatedShip;
         long? realizedCost = null;
+        bool voyageAmmo = quote.ItemTypeId == TorpedoItemTypeId && !_voyageLedgers.IsEmpty &&
+            _voyageLedgers[^1] is { ProfitWindow: not null, Finance.State: VoyageFinanceStates.AwaitingRealization };
+        long expensedOnSale = 0;
         if (quote.CommandType == TradeCommandTypes.Sell)
         {
+            if (voyageAmmo)
+            {
+                var stack = target.Module.Cargo[FindCargoStackIndex(target.Module.Cargo, target.ItemTypeIndex)];
+                expensedOnSale = AllocateFuelCostBasis(stack.Quantity, stack.ExpensedAmmoCredits, executed);
+            }
             bool bounded = TryGetMarket(station, out _, out _);
             updatedPlayerCredits = checked(PlayerCredits + total);
             updatedStation = station with
@@ -88,7 +96,7 @@ public sealed partial class SimulationEngine
             updatedShip = quote.CommandType == TradeCommandTypes.Refuel
                 ? UpdateModule(target.Ship, target.ModuleIndex, m => m with { FuelAmountKg = checked(m.FuelAmountKg + executed), FuelCostBasisCredits = checked(m.FuelCostBasisCredits + total) })
                 : UpdateModule(target.Ship, target.ModuleIndex,
-                    m => WithCargoDelta(m, target.ModuleType, target.ItemTypeIndex, executed, out _, total));
+                    m => WithCargoDelta(m, target.ModuleType, target.ItemTypeIndex, executed, out _, total, voyageAmmo ? total : 0));
         }
 
         var receipt = new TradeExecutionReceipt(
@@ -96,8 +104,9 @@ public sealed partial class SimulationEngine
             quote.RequestedQuantity, executed, total, quote.LimitReasons, realizedCost,
             realizedCost is { } cost ? checked(total - cost) : null);
 
-        var finance = quote.CommandType == TradeCommandTypes.Sell
-            ? PrepareVoyageSale("sale:" + command.CommandId, receipt) : _voyageLedgers;
+        var finance = voyageAmmo
+            ? PrepareVoyageAmmoTrade(command.CommandId, quote.CommandType, target.ItemTypeIndex, receipt, expensedOnSale)
+            : quote.CommandType == TradeCommandTypes.Sell ? PrepareVoyageSale("sale:" + command.CommandId, receipt) : _voyageLedgers;
 
         // 7-9. Commit: plain assignments only, then the result, then the quote is consumed.
         _objects[target.ObjectIndex] = updatedShip;
@@ -316,13 +325,13 @@ public sealed partial class SimulationEngine
     /// <summary>Add (positive) or remove (negative) units of one item and refresh the stored free capacity.</summary>
     private InstalledModuleRuntime WithCargoDelta(
         InstalledModuleRuntime module, ModuleTypeDefinition moduleType, int itemTypeIndex, long delta,
-        out long? realizedCost, long acquisitionCostCredits = 0)
+        out long? realizedCost, long acquisitionCostCredits = 0, long expensedAmmoCredits = 0)
     {
         int stackIndex = FindCargoStackIndex(module.Cargo, itemTypeIndex);
         var existing = stackIndex < 0 ? null : module.Cargo[stackIndex];
         CargoStackRuntime? replacement;
         realizedCost = null;
-        if (delta > 0) replacement = AddCargoCost(existing, itemTypeIndex, delta, acquisitionCostCredits, "purchased");
+        if (delta > 0) replacement = AddCargoCost(existing, itemTypeIndex, delta, acquisitionCostCredits, "purchased", expensedAmmoCredits);
         else
         {
             if (existing is null) throw new ArgumentException("Cargo removal requires its source stack.");

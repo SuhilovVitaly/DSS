@@ -44,7 +44,7 @@ public sealed partial class SimulationEngine
         var module = source.Modules.FirstOrDefault(m => m.InstanceId == command.InstanceId && !m.Destroyed);
         if (module is null) { reason = BattleLootReasons.InvalidTarget; return; }
         if (module.State != LootAttemptStates.NotAttempted) { reason = BattleLootReasons.AlreadyAttempted; return; }
-        bool fits = TryPrepareLootCargo(module.ItemTypeId, 1, out var grant);
+        bool fits = TryPrepareLootCargo(command.CommandId, module.ItemTypeId, 1, out var grant);
         if (!fits && !completingOperation) { reason = BattleLootReasons.CargoFull; return; }
         string state = ResolveLootAttempt(ref loot, module.ChanceBasisPoints, fits);
         source = source with { Modules = source.Modules.Replace(module, module with { State = state }) };

@@ -27,25 +27,30 @@ public sealed class DemoEp0037Us0003Tk0001Tests
         var denied = engine.ExecuteDemoCampaign(new EquipDroneCommand("full-shields", state.Revision, ship.Id, "equipment.shield"));
         Assert.False(denied.Applied);
         Assert.Equal(5000, engine.PlayerCredits);
+        AtDock(engine, "SPC-0006");
         var save = engine.CaptureSaveState();
         var carrier = save.GameState.SpaceObjects.Single(o => o.ObjectId == Ship);
-        var refit = carrier.CarrierState! with
-        {
-            OwnedDrones = carrier.CarrierState!.OwnedDrones!
-            .Select(d => d.DroneId == ship.Id ? d with { ShieldCount = d.ShieldCount - 1, ShieldId = d.ShieldCount == 1 ? null : d.ShieldId } : d).ToArray()
-        };
-        engine.LoadScenario(save with
-        {
-            GameState = save.GameState with
-            {
-                SpaceObjects = save.GameState.SpaceObjects
-            .Select(o => o.ObjectId == Ship ? o with { CarrierState = refit } : o).ToArray()
-            }
-        }, true);
-        Assert.True(engine.ExecuteDemoCampaign(new EquipDroneCommand("replace-shield", state.Revision, ship.Id, "equipment.shield")).Applied);
-        var after = engine.CaptureSnapshot().CarrierOperations!.OwnedDrones.Single(d => d.Id == ship.Id);
-        Assert.Equal(ship.ShieldSlots, after.ShieldCount);
-        Assert.Equal(ship.AmmoCurrent, after.AmmoCurrent);
+        var original = carrier.CarrierState!.OwnedDrones!.First();
+        // A combat loss frees a hangar slot. The replacement and both shield states come from ordinary purchases.
+        var lost = original with { Destroyed = true, CurrentHull = 0, CrewId = "" };
+        var wing = carrier.CarrierState.OwnedDrones!.Select(d => d == original ? lost : d).ToArray();
+        engine.LoadScenario(save with { GameState = save.GameState with { SpaceObjects = save.GameState.SpaceObjects
+            .Select(o => o.ObjectId == Ship ? o with { CarrierState = o.CarrierState! with { OwnedDrones = wing } } : o).ToArray() } }, true);
+        var market = engine.CaptureSnapshot().DemoCampaign!;
+        var offer = market.Company!.Replacement!.Offers.Single(o => o.Id == "replacement.heavy");
+        var slot = offer.CompatibleSlots.First();
+        var purchase = engine.ExecuteDemoCampaign(new PurchaseDroneCommand("refit-hull", market.Revision, offer.Id,
+            slot.HangarModuleId, slot.SlotIndex));
+        Assert.True(purchase.Applied, purchase.Reason);
+        var id = purchase.Replacement!.LastDroneId!;
+        var before = engine.CaptureSnapshot().CarrierOperations!.OwnedDrones.Single(d => d.Id == id);
+        Assert.Equal(1, before.ShieldCount);
+        var fitted = engine.ExecuteDemoCampaign(new EquipDroneCommand("replace-shield", purchase.Revision, id, "equipment.shield"));
+        Assert.True(fitted.Applied, fitted.Reason);
+        var after = engine.CaptureSnapshot().CarrierOperations!.OwnedDrones.Single(d => d.Id == id);
+        Assert.Equal(2, after.ShieldCount);
+        Assert.Equal(before.AmmoCurrent, after.AmmoCurrent);
+        Assert.Equal(400, engine.PlayerCredits);
     }
 
     [Fact]
