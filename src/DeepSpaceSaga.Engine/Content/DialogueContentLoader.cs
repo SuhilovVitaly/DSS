@@ -52,6 +52,9 @@ internal static class DialogueContentLoader
         foreach (var quest in quests)
             if (string.IsNullOrWhiteSpace(quest.QuestId) || quest.Objectives.IsDefaultOrEmpty ||
                 quest.Objectives.Any(string.IsNullOrWhiteSpace) || quest.Objectives.Distinct().Count() != quest.Objectives.Length ||
+                quest.RadioCalls?.Any(r => !quest.Objectives.Contains(r.Key) || r.Value is null ||
+                    r.Value.Kind is not ("cargo" or "bounty") || string.IsNullOrWhiteSpace(r.Value.DuringObjective) ||
+                    string.IsNullOrWhiteSpace(r.Value.DialogueId) || r.Value.Kind == "cargo" && quest.StoryRoutes?.ContainsKey(r.Key) != true) == true ||
                 quest.StoryRoutes?.Any(r => !quest.Objectives.Contains(r.Key) || r.Value is null ||
                     string.IsNullOrWhiteSpace(r.Value.OriginStationId) || string.IsNullOrWhiteSpace(r.Value.DestinationStationId) ||
                     r.Value.OriginStationId == r.Value.DestinationStationId || r.Value.Type is not ("passenger" or "cargo") ||

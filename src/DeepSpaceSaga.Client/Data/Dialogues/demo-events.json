@@ -1,0 +1,52 @@
+{
+  "dialogues": [
+    {
+      "dialogueId": "dialogue.demo-radio-freight",
+      "displayName": "Freight dispatch",
+      "entryNodeId": "offer",
+      "canAbort": true,
+      "allowManualStart": false,
+      "nodes": [
+        {
+          "nodeId": "offer",
+          "speakerRole": "Dock Operator",
+          "textKey": "Demo.Radio.FreightBrief",
+          "choices": [
+            {
+              "choiceId": "accept",
+              "textKey": "Demo.Radio.FreightAccept"
+            },
+            {
+              "choiceId": "decline",
+              "textKey": "Demo.Radio.Decline"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "dialogueId": "dialogue.demo-radio-bounty",
+      "displayName": "Bounty dispatch",
+      "entryNodeId": "offer",
+      "canAbort": true,
+      "allowManualStart": false,
+      "nodes": [
+        {
+          "nodeId": "offer",
+          "speakerRole": "Dock Operator",
+          "textKey": "Demo.Radio.BountyBrief",
+          "choices": [
+            {
+              "choiceId": "accept",
+              "textKey": "Demo.Radio.BountyAccept"
+            },
+            {
+              "choiceId": "decline",
+              "textKey": "Demo.Radio.Decline"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

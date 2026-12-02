@@ -22,8 +22,9 @@ internal sealed record DialogueEffect(string Type, long Amount = 0, string? Amou
     string? StationScope = null, string? IncidentType = null);
 internal sealed record StoryRouteRule(string OriginStationId, string DestinationStationId, string Type, string? TradeItemId, string BriefingDialogueId,
     bool PublishedCorridorRisk = false, long DetourGraceGameTimeMs = 0);
+internal sealed record RadioCallRule(string DuringObjective, string Kind, string DialogueId);
 internal sealed record QuestDefinition(string QuestId, ImmutableArray<string> Objectives,
-    ImmutableDictionary<string, StoryRouteRule>? StoryRoutes = null) : ITypeDefinition
+    ImmutableDictionary<string, StoryRouteRule>? StoryRoutes = null, ImmutableDictionary<string, RadioCallRule>? RadioCalls = null) : ITypeDefinition
 {
     public string TypeId => QuestId;
 }

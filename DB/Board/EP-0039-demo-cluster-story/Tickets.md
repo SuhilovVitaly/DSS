@@ -20,7 +20,7 @@
 | [EP-0039-US-0003-TK-0004-client](EP-0039-US-0003-captain-finale/EP-0039-US-0003-TK-0004-client/EP-0039-US-0003-TK-0004-client.md) | Реализован | [EP-0039-US-0003-TK-0005-localized-feedback] |
 | [EP-0039-US-0003-TK-0005-localized-feedback](EP-0039-US-0003-captain-finale/EP-0039-US-0003-TK-0005-localized-feedback/EP-0039-US-0003-TK-0005-localized-feedback.md) | Реализован | [EP-0039-US-0003-TK-0003-engine] |
 | [EP-0039-US-0004-TK-0001-contracts](EP-0039-US-0004-optional-events/EP-0039-US-0004-TK-0001-contracts/EP-0039-US-0004-TK-0001-contracts.md) | Реализован | [EP-0039-US-0002-TK-0004-client] |
-| [EP-0039-US-0004-TK-0002-content](EP-0039-US-0004-optional-events/EP-0039-US-0004-TK-0002-content/EP-0039-US-0004-TK-0002-content.md) | Запланирован | [EP-0039-US-0004-TK-0001-contracts] |
+| [EP-0039-US-0004-TK-0002-content](EP-0039-US-0004-optional-events/EP-0039-US-0004-TK-0002-content/EP-0039-US-0004-TK-0002-content.md) | Реализован | [EP-0039-US-0004-TK-0001-contracts] |
 | [EP-0039-US-0004-TK-0003-engine](EP-0039-US-0004-optional-events/EP-0039-US-0004-TK-0003-engine/EP-0039-US-0004-TK-0003-engine.md) | Запланирован | [EP-0039-US-0004-TK-0002-content] |
 | [EP-0039-US-0004-TK-0004-client](EP-0039-US-0004-optional-events/EP-0039-US-0004-TK-0004-client/EP-0039-US-0004-TK-0004-client.md) | Запланирован | [EP-0039-US-0004-TK-0005-localized-feedback] |
 | [EP-0039-US-0004-TK-0005-localized-feedback](EP-0039-US-0004-optional-events/EP-0039-US-0004-TK-0005-localized-feedback/EP-0039-US-0004-TK-0005-localized-feedback.md) | Запланирован | [EP-0039-US-0004-TK-0003-engine] |
