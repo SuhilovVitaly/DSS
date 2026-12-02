@@ -39,6 +39,7 @@ public sealed partial record DemoCampaignData(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public BattleResultsData? BattleResults { get; init; }
     public ImmutableArray<PrisonerSnapshot> Prisoners { get; init; } = [];
+    public string? OpeningPrisonerId { get; init; }
     public DebugSortiePrisonerSource? OpeningPrisonerSource { get; init; }
     public ImmutableArray<DebugSortiePrisonerSource> DebugSortiePrisonerSources { get; init; } = [];
 
@@ -118,6 +119,9 @@ public sealed partial record DemoCampaignData(
             debugSources.Select(source => source.BattleId).Distinct(StringComparer.Ordinal).Count() != debugSources.Length)
             throw new ScenarioException("Invalid debug sortie prisoner provenance.");
 
+        if (data.OpeningPrisonerId is { } speakerId &&
+            (data.Prisoners.IsDefault || !data.Prisoners.Any(p => p is not null && p.Id == speakerId && p.SourceBattleId == data.Opening?.BattleId)))
+            throw new ScenarioException("Unknown opening interrogation participant.");
         var openingSource = data.OpeningPrisonerSource;
         if (openingSource is not null && (openingSource.BattleId != data.Opening?.BattleId ||
             string.IsNullOrWhiteSpace(openingSource.ShipId) || openingSource.PlayerSide is not ("A" or "B") ||

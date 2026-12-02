@@ -101,6 +101,12 @@ public sealed partial class SimulationEngine
     private void TickDemoCampaign(long gameTimeMs)
     {
         if (LootOpen || BattleResultsPending) return;
+        if (_demoCampaign.Opening?.Phase == DemoOpeningPhase.Interrogation)
+        {
+            if (!_encounterStoragePending && _dialogue.Active is null && _demoCampaign.OpeningPrisonerId is { } prisonerId)
+                StartDialogue(OpeningInterrogationDialogue, null, prisonerId, "opening-interrogation", _processedSimulationTimeMs);
+            return;
+        }
         ObservePirateGroups(gameTimeMs);
         PublishCapturedEncounter();
         OpenPendingSensorReport(_processedSimulationTimeMs);

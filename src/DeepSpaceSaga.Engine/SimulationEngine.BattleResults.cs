@@ -140,6 +140,11 @@ public sealed partial class SimulationEngine
             PrepareFinishBattleLoot(new(command.CommandId, command.ExpectedRevision, command.BattleId, command.ConfirmDiscard),
                 ref candidate, ref reason, ref commit);
             if (reason is not null) return;
+            if (candidate.Opening is { Phase: DemoOpeningPhase.Loot } opening && opening.BattleId == command.BattleId)
+            {
+                var prisoner = OpeningPrisoner(candidate, command.BattleId)!;
+                candidate = candidate with { Opening = opening with { Phase = DemoOpeningPhase.Interrogation }, OpeningPrisonerId = prisoner.Id };
+            }
         }
         commit = () =>
         {

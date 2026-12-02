@@ -9,6 +9,7 @@ namespace DeepSpaceSaga.Engine;
 
 public sealed partial class SimulationEngine
 {
+    private const string OpeningInterrogationDialogue = "dialogue.demo-opening-interrogation";
     private readonly DialogueRuntime _dialogue = new();
     private readonly Queue<DialogueCommand> _pendingDialogueCommands = new();
 
@@ -231,6 +232,12 @@ public sealed partial class SimulationEngine
                 _demoCampaign.Opening?.Phase == DemoOpeningPhase.Intro)
             {
                 _demoCampaign = _demoCampaign with { Opening = new(DemoOpeningPhase.ReadyForAmbush) };
+                _dialogue.ResumeSpeed = SimulationSpeed.Speed0;
+            }
+            if (active.DialogueDefinitionId == OpeningInterrogationDialogue && choice.ChoiceId == "reveal-outpost" &&
+                _demoCampaign.Opening is { Phase: DemoOpeningPhase.Interrogation } opening)
+            {
+                _demoCampaign = _demoCampaign with { Opening = opening with { Phase = DemoOpeningPhase.FuelBriefingPending } };
                 _dialogue.ResumeSpeed = SimulationSpeed.Speed0;
             }
             EndDialogue(time, command.CommandId, "dialogue_completed");
