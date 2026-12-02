@@ -49,7 +49,7 @@ public sealed partial record DemoRewardsSnapshot
     public BountyPaymentSnapshot? BountyPayment { get; init; }
     public LootSessionSnapshot? Loot { get; init; }
 }
-public sealed record DemoProgressionSnapshot;
+public sealed partial record DemoProgressionSnapshot;
 public sealed record DemoStorySnapshot
 {
     public OpeningInvestigationSnapshot? OpeningInvestigation { get; init; }
