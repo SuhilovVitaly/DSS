@@ -29,6 +29,7 @@ internal static class SolarNativeEvidence
         config = config with
         {
             GeneratorVersion = 1,
+            DistanceScale = 1,
             BeltWidthFraction = .08,
             Clusters = config.Clusters is null ? null : config.Clusters with
             {
