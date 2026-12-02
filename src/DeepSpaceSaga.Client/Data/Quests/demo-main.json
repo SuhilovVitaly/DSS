@@ -2,6 +2,15 @@
   "quests": [
     {
       "questId": "demo.main",
+      "storyRoutes": {
+        "first-job": {
+          "originStationId": "SPC-0002",
+          "destinationStationId": "SPC-0005",
+          "type": "passenger",
+          "tradeItemId": "item.steel",
+          "briefingDialogueId": "dialogue.demo-first-job"
+        }
+      },
       "objectives": [
         "intro",
         "first-job",

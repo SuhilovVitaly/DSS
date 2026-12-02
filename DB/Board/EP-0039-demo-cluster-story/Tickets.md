@@ -5,7 +5,7 @@
 | Тикет | Состояние | Зависимости |
 |---|---|---|
 | [EP-0039-US-0001-TK-0001-contracts](EP-0039-US-0001-first-job/EP-0039-US-0001-TK-0001-contracts/EP-0039-US-0001-TK-0001-contracts.md) | Реализован | [EP-0034-US-0005-TK-0002-transport-flow, EP-0037-US-0001-TK-0002-market-knowledge, EP-0039-US-0005-TK-0004-client] |
-| [EP-0039-US-0001-TK-0002-content](EP-0039-US-0001-first-job/EP-0039-US-0001-TK-0002-content/EP-0039-US-0001-TK-0002-content.md) | Запланирован | [EP-0039-US-0001-TK-0001-contracts] |
+| [EP-0039-US-0001-TK-0002-content](EP-0039-US-0001-first-job/EP-0039-US-0001-TK-0002-content/EP-0039-US-0001-TK-0002-content.md) | Реализован | [EP-0039-US-0001-TK-0001-contracts] |
 | [EP-0039-US-0001-TK-0003-engine](EP-0039-US-0001-first-job/EP-0039-US-0001-TK-0003-engine/EP-0039-US-0001-TK-0003-engine.md) | Запланирован | [EP-0039-US-0001-TK-0002-content] |
 | [EP-0039-US-0001-TK-0004-client](EP-0039-US-0001-first-job/EP-0039-US-0001-TK-0004-client/EP-0039-US-0001-TK-0004-client.md) | Запланирован | [EP-0039-US-0001-TK-0005-localized-feedback] |
 | [EP-0039-US-0001-TK-0005-localized-feedback](EP-0039-US-0001-first-job/EP-0039-US-0001-TK-0005-localized-feedback/EP-0039-US-0001-TK-0005-localized-feedback.md) | Запланирован | [EP-0039-US-0001-TK-0003-engine] |

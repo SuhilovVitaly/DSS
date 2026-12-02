@@ -738,6 +738,7 @@
   "Demo.CampaignIntro.Captain": "Captain Rook has been hunting our haulers. Start with passengers to the nearby station. Bring some goods of your own to sell there.",
   "Demo.CampaignIntro.Skip": "Skip briefing",
   "Demo.CampaignIntro.Accept": "Take the first assignment",
+  "Demo.FirstJob.Brief": "There are passengers for Mining Station. Bring steel from your hold or buy it with your own credits. The client pays for transport and the local market buys the steel.",
   "Demo.PilotRank.Rank": "Rank {0}",
   "Demo.PilotRank.Skills": "Accuracy {0} → {1}   Maneuver {2} → {3}",
   "Demo.PilotRank.NextBattle": "Skills apply on the next sortie.",
