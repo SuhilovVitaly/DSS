@@ -4,6 +4,8 @@ using DeepSpaceSaga.Contracts;
 
 namespace DeepSpaceSaga.Engine.Scenario;
 
+public sealed record PilotRankData(int Rank, PilotSkillSnapshot Before, PilotSkillSnapshot After, string? Specialization = null);
+
 public sealed record PilotAwardData(string CrewId, string BattleId, int Delta, string Reason);
 
 public sealed record BountyOrderData(string Id, string IssuerStationId, string TargetGroupId,
@@ -47,6 +49,9 @@ public sealed partial record DemoCampaignData(
     public string? OpeningPrisonerId { get; init; }
     public DebugSortiePrisonerSource? OpeningPrisonerSource { get; init; }
     public ImmutableArray<DebugSortiePrisonerSource> DebugSortiePrisonerSources { get; init; } = [];
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ImmutableDictionary<string, PilotRankData>? PilotRanks { get; init; }
 
     public ImmutableArray<PilotAwardData> PilotAwards { get; init; } = [];
 

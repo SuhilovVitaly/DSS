@@ -222,6 +222,9 @@ public sealed partial class SimulationEngine
             case PayCrewDebtCommand debt:
                 PrepareCrewDebt(debt, ref candidate, ref reason, ref commit);
                 break;
+            case ChooseSpecializationCommand choose:
+                PrepareSpecialization(choose, ref candidate, ref reason, ref commit);
+                break;
             case HirePilotCommand or AssignPilotCommand:
                 PrepareRecruitment(command, ref candidate, ref reason, ref commit);
                 break;
