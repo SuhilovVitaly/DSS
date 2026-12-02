@@ -10,6 +10,21 @@ using DeepSpaceSaga.Engine.Scenario;
 using DeepSpaceSaga.Motion;
 using SkiaSharp;
 
+if (args.Length >= 1 && args[0] == "demo-playtest")
+{
+    if (args.Length is not (3 or 5) || args[1] != "--output" || args.Length == 5 && args[3] != "--input")
+        throw new ArgumentException("demo-playtest --output <absolute directory> [--input <completed protocol.json>]");
+    var cases = DemoPlaytestProtocol.New();
+    if (args.Length == 5)
+    {
+        using var source = JsonDocument.Parse(await File.ReadAllTextAsync(args[4]));
+        cases = source.RootElement.GetProperty("observations").Deserialize<DemoPlaytestProtocol.Case[]>()
+            ?? throw new InvalidDataException("Missing playtest cases");
+    }
+    await DemoPlaytestProtocol.Write(args[2], cases);
+    return;
+}
+
 if (args.Length >= 1 && args[0] == "demo-continuity")
 {
     if (args.Length != 3 || args[1] != "--output") throw new ArgumentException("demo-continuity --output <absolute directory>");
