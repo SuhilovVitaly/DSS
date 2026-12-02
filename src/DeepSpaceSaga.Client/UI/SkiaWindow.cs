@@ -163,6 +163,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             throw;
         }
         _audio = new(AppContext.BaseDirectory, message => InterfaceLog.Write(message));
+        _audio.Configure(DeepSpaceSaga.Client.Audio.AudioSettings.Read(SettingsFilePath));
         _audioEvents = new(_audio.Play);
         _window.Load += OnLoad;
         _window.Render += OnRender;
@@ -1870,7 +1871,13 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             uiScale, SaveUiScale,
             language, SaveLanguage,
             _battleSkinCatalog.Options, _battleSkin.Id, TrySelectBattleSkin,
-            TutorialHintsPreference.Read(SettingsFilePath, LogTutorialHintsWarning), TrySetTutorialHints));
+            TutorialHintsPreference.Read(SettingsFilePath, LogTutorialHintsWarning), TrySetTutorialHints,
+            DeepSpaceSaga.Client.Audio.AudioSettings.Read(SettingsFilePath), levels =>
+            {
+                if (!DeepSpaceSaga.Client.Audio.AudioSettings.Write(SettingsFilePath, levels)) return false;
+                _audio?.Configure(levels);
+                return true;
+            }));
     }
 
     private bool TrySetTutorialHints(bool enabled) =>

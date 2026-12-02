@@ -23,6 +23,7 @@
   "defaultScenario": "Scenarios/Demo/scenario.json",
   "gameSettings": {
     "campaignProfile": "demo",
+    "audio": { "master": 0.7, "music": 0.6, "effects": 0.8, "mute": false },
     "showTrajectoryPrediction": true,
     "selectedMonitorIndex": 0,
     "uiScale": 1.0,
