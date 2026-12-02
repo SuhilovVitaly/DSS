@@ -5,7 +5,7 @@ ticket: EP-0041-US-0007-TK-0004-music-and-manifest
 title: Музыка, манифест и происхождение файлов
 stage: approved
 approval_kind: workflow
-implementation_status: not-started
+implementation_status: implemented
 layer: content-data
 matching_test_project: tests/DeepSpaceSaga.Client.Tests
 depends_on: [EP-0041-US-0007-TK-0003-combat-effects]
@@ -108,3 +108,7 @@ Native запуск — только после проверки display layout,
 ## Self-containment check
 
 Prerequisites, allowlist, новые схемы/команды, concrete steps, критерии и named tests перечислены здесь. Для новых файлов указан создатель; их наличие до исполнения dependency не предполагается. Чтение источников допустимо для проверки drift, но новый продуктовый выбор или расширение files требует явной правки Board.
+
+## Исполнение
+
+Две темы по 32 секунды. Все 9 файлов сверены с SHA-256, buses, gain, loop и исходным рецептом. Художественная и аппаратная слуховая приёмка OPEN.

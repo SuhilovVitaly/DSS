@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "tracks": [
+    {
+      "id": "ui-confirm",
+      "path": "Audio/ui-confirm.wav",
+      "bus": "Effects",
+      "gain": 0.8,
+      "loop": false,
+      "sha256": "a01b377f1f80a797b21a105088036abf3577f8910ca3447caf293332d75b6b3d"
+    },
+    {
+      "id": "dock-complete",
+      "path": "Audio/dock-complete.wav",
+      "bus": "Effects",
+      "gain": 0.8,
+      "loop": false,
+      "sha256": "00efbfa0811cb941c70985dbdb4d0a33d900a111f515bbc1c02059b0253716a7"
+    },
+    {
+      "id": "encounter-warning",
+      "path": "Audio/encounter-warning.wav",
+      "bus": "Effects",
+      "gain": 0.8,
+      "loop": false,
+      "sha256": "364be9218182f35bc7bcc498939b956d962533bb17ea8972b1aee32fc90d1cc3"
+    },
+    {
+      "id": "battle-fire",
+      "path": "Audio/battle-fire.wav",
+      "bus": "Effects",
+      "gain": 0.8,
+      "loop": false,
+      "sha256": "d0bb94372400aeb663c004051f22b1b43ce4faeb67651133a762e48753b40330"
+    },
+    {
+      "id": "battle-hit",
+      "path": "Audio/battle-hit.wav",
+      "bus": "Effects",
+      "gain": 0.8,
+      "loop": false,
+      "sha256": "112c07d92f68bcbcfea5bd8064e8322318cdb67175ff6a9358db98a376f38ead"
+    },
+    {
+      "id": "drone-destroyed",
+      "path": "Audio/drone-destroyed.wav",
+      "bus": "Effects",
+      "gain": 0.8,
+      "loop": false,
+      "sha256": "224ba9d8a3409de99a6480c3c34bdf5ad7d5d76cd8a4d2ad9014c3782a96e5bf"
+    },
+    {
+      "id": "reward-paid",
+      "path": "Audio/reward-paid.wav",
+      "bus": "Effects",
+      "gain": 0.8,
+      "loop": false,
+      "sha256": "d1d8c364d4ac8a8da1c832f0fb39c0be0664c83457a67c5d984e9924fa29e85a"
+    },
+    {
+      "id": "music-map",
+      "path": "Audio/music-map.wav",
+      "bus": "Music",
+      "gain": 0.65,
+      "loop": true,
+      "sha256": "c2c6e2e46dbb7cbc862f7fbb4068f217e9da343ac2280946e2cbf72b50af0571"
+    },
+    {
+      "id": "music-battle",
+      "path": "Audio/music-battle.wav",
+      "bus": "Music",
+      "gain": 0.65,
+      "loop": true,
+      "sha256": "4136193ff1fabdf98795366412485f298126d168d3d1d0d78e6b86d64065f441"
+    }
+  ]
+}
