@@ -12,12 +12,16 @@ epic_approval_utc: 2026-11-16T19:49:59Z
 priority: P1
 workstream: cross-cutting
 dependencies: [EP-0032-demo-campaign-continuity, EP-0033-demo-company-services, EP-0037-demo-voyage-economy, EP-0040-demo-campaign-onboarding, EP-0039-demo-cluster-story, EP-0034-demo-transport-contracts, EP-0035-demo-pirate-encounters, EP-0036-demo-bounties-and-loot, EP-0038-demo-pilot-progression]
-implementation_status: in-progress
+implementation_status: implemented
 ---
 
 # EP-0041 — Сквозная проверка и выпуск демо
 
 Д11 одобренного плана. **Объём: 7 пользовательских историй, 17 тикетов.** Сквозная работа начинается с доступных историй, не ждёт завершения всех эпиков из aggregate dependencies.
+
+## Текущее состояние
+
+Реализованы семь историй и 17 тикетов. [Реестр тикетов](Tickets.md) содержит отдельные поставки и проверки историй. Пакет Windows x64, сквозной сценарий, звук и инструменты приёмки готовы к проверке владельцем. Требуются независимое прохождение 60–120 минут и прослушивание. Публичный выпуск остаётся открытым. [Действующий контракт](../../Documentation/06-Tooling/DemoRelease.md).
 
 ## Исходный запрос и граница поручения
 
