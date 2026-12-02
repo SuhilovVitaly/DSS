@@ -138,7 +138,7 @@ public sealed partial class SimulationEngine
         BuildDemoTransportProjection(), BuildPirateGroupsProjection(), BuildDemoRewardsProjection(),
         _demoCampaign.Progression, _demoCampaign.Story, BuildDemoStartProjection(), BuildPlayerSensorProjection(),
         BuildSensorOperatorProjection(), new(DemoDebugSettings.FogOfWar), _demoCampaign.PendingSensorReport, BuildWorldEncounterProjection(), BuildThreatRoutes(), DemoDebugSettings)
-    { BattleResults = BuildBattleResultsProjection(), Opening = _demoCampaign.Opening };
+    { BattleResults = BuildBattleResultsProjection(), Opening = _demoCampaign.Opening, VoyageReadiness = BuildVoyageReadiness() };
 
     private DemoCampaignData CaptureDemoCampaignState() => _demoCampaign with
     {
@@ -155,6 +155,12 @@ public sealed partial class SimulationEngine
         handled = true;
         switch (command)
         {
+            case SelectVoyageEstimateCommand estimate:
+                var readiness = BuildVoyageReadiness();
+                if (readiness is null) reason = VoyageProfitReasons.NotDocked;
+                else if (!readiness.Routes.Any(r => r.StationId == estimate.DestinationStationId)) reason = VoyageProfitReasons.RouteUnavailable;
+                else candidate = candidate with { EstimateDestinationId = estimate.DestinationStationId };
+                break;
             case OpenBattleResultsCommand open:
                 PrepareOpenBattleResults(open, ref reason, ref commit);
                 break;

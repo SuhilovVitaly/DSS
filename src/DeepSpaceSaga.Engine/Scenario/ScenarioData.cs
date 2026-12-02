@@ -156,7 +156,12 @@ public sealed record EngineIdentityCountersData(
 /// <summary>Persisted authoritative ledger and its stable monetary postings; no recalculation on load.</summary>
 public sealed record VoyageLedgerData(
     [property: JsonPropertyName("finance")] DeepSpaceSaga.Contracts.VoyageFinanceSnapshot Finance,
-    [property: JsonPropertyName("postings")] IReadOnlyList<VoyageLedgerPostingData> Postings);
+    [property: JsonPropertyName("postings")] IReadOnlyList<VoyageLedgerPostingData> Postings,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] VoyageProfitWindowData? ProfitWindow = null);
+
+/// <summary>Immutable boundaries into append-only company receipts and the actual wallet.</summary>
+public sealed record VoyageProfitMarkData(long Cash, int ServiceCount, int BountyCount, long WagesAccrued, long Debt, long Receivables);
+public sealed record VoyageProfitWindowData(VoyageProfitMarkData Opening, VoyageProfitMarkData? Closing = null);
 
 public sealed record VoyageLedgerPostingData(
     string PostingId, long GrossSalesCredits = 0, long CostOfGoodsSoldCredits = 0,

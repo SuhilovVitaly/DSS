@@ -118,7 +118,8 @@ public sealed partial class SimulationEngine
             }
             else if (f.RouteFuelCostCredits != 0 || ids.Contains("fuel:" + f.VoyageId, StringComparer.Ordinal))
                 throw InvalidVoyageContinuation("missing fuel settlement");
-            restored.Add(new(f with { UnsoldCargo = f.UnsoldCargo.ToImmutableArray() }, ids.ToImmutableHashSet(StringComparer.Ordinal), postings.ToImmutableArray()));
+            ValidateProfitWindow(saved.ProfitWindow, state, f);
+            restored.Add(new(f with { UnsoldCargo = f.UnsoldCargo.ToImmutableArray() }, ids.ToImmutableHashSet(StringComparer.Ordinal), postings.ToImmutableArray(), saved.ProfitWindow));
         }
         if (current && active && (!seen.Contains(voyage!.VoyageId!) || terminal.Contains(voyage.VoyageId!)))
             throw InvalidVoyageContinuation("active voyage requires exactly one open ledger");
@@ -152,7 +153,7 @@ public sealed partial class SimulationEngine
     }
 
     private VoyageLedgerData[] CaptureVoyageLedgers() => _voyageLedgers.Select(l => new VoyageLedgerData(l.Finance,
-        (l.Postings.IsDefault ? [] : l.Postings).OrderBy(p => p.PostingId, StringComparer.Ordinal).ToArray())).ToArray();
+        (l.Postings.IsDefault ? [] : l.Postings).OrderBy(p => p.PostingId, StringComparer.Ordinal).ToArray(), l.ProfitWindow)).ToArray();
 
     private void CommitVoyageContinuation(StagedVoyageContinuation staged)
     {
