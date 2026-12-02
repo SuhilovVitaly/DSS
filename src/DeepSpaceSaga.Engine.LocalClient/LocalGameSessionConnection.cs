@@ -137,9 +137,8 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection
     public async ValueTask<TacticalBattleResponse> StartTacticalBattleAsync(StartTacticalBattleRequest request, CancellationToken cancellationToken = default)
     {
         // Keep a recoverable living world even for the first tutorial sortie.
-        if (request is not null && request.SourceShipId is not null && !string.IsNullOrWhiteSpace(_saveDirectory) && _engine.GetTacticalBattleState() is null)
-            await SaveAsync(SaveSlotNaming.ContinuationSlotId, cancellationToken).ConfigureAwait(false);
-        return await TacticalLootCall(() => _engine.StartTacticalBattle(request!), cancellationToken).ConfigureAwait(false);
+        return await TacticalLootCall(() => _engine.StartTacticalBattle(request!), cancellationToken,
+            checkpointBeforeOwnedStart: request?.SourceShipId is not null).ConfigureAwait(false);
     }
     public ValueTask<TacticalBattleResponse> MoveTacticalBattleAsync(MoveTacticalBattleRequest request, CancellationToken cancellationToken = default) =>
         TacticalLootCall(() => _engine.MoveTacticalBattle(request), cancellationToken);
@@ -149,13 +148,16 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection
         TacticalLootCall(() => _engine.DebugDestroyTacticalUnit(request), cancellationToken);
 
     private string? _pendingLootCheckpoint;
-    private async ValueTask<TacticalBattleResponse> TacticalLootCall(Func<TacticalBattleResponse> action, CancellationToken token)
+    private async ValueTask<TacticalBattleResponse> TacticalLootCall(Func<TacticalBattleResponse> action, CancellationToken token,
+        bool checkpointBeforeOwnedStart = false)
     {
         await _checkpointGate.WaitAsync(token).ConfigureAwait(false);
         try
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
             if (_pendingLootCheckpoint is { } pending) await WriteContinuationCheckpointAsync(pending, token).ConfigureAwait(false);
+            if (checkpointBeforeOwnedStart && !string.IsNullOrWhiteSpace(_saveDirectory) && _engine.GetTacticalBattleState() is null)
+                await WriteSaveAsync(SaveSlotNaming.ContinuationSlotId, null, token).ConfigureAwait(false);
             var response = action();
             if (response.Accepted && response.Settlement is { } settlement && !_checkpointedBattles.Contains(settlement.BattleId))
             {
@@ -350,12 +352,24 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection
         return ValueTask.FromResult(_engine.GetTradeQuote(request));
     }
 
-    public ValueTask SendDialogueCommandAsync(DialogueCommand command, CancellationToken cancellationToken = default)
+    public async ValueTask SendDialogueCommandAsync(DialogueCommand command, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         ObjectDisposedException.ThrowIf(_disposed, this);
-        _engine.ReceiveDialogueCommand(command);
-        return ValueTask.CompletedTask;
+        if (string.IsNullOrWhiteSpace(_saveDirectory) || _engine.CaptureSnapshot().DemoCampaign?.Opening?.Phase
+            is not (DemoOpeningPhase.Intro or DemoOpeningPhase.Interrogation or DemoOpeningPhase.FuelBriefingPending))
+        {
+            _engine.ReceiveDialogueCommand(command);
+            return;
+        }
+        await _checkpointGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            _engine.ReceiveDialogueCommand(command);
+            // Capturing drains the engine command queue and writes the accepted node and phase together.
+            await WriteSaveAsync(SaveSlotNaming.ContinuationSlotId, null, cancellationToken).ConfigureAwait(false);
+        }
+        finally { _checkpointGate.Release(); }
     }
 
     public ValueTask<StationTravelResult> TravelStationAsync(StationTravelCommand command,
