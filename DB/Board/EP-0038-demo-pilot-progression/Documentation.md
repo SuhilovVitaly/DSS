@@ -12,7 +12,7 @@ epic_approval_utc: 2026-11-16T19:49:59Z
 priority: P1
 workstream: feature
 dependencies: [EP-0032-demo-campaign-continuity, EP-0033-demo-company-services]
-implementation_status: in-progress
+implementation_status: implemented
 ---
 
 # EP-0038 — Ограниченное развитие пилотов
@@ -78,7 +78,7 @@ Aggregate dependencies в frontmatter — перечень внешних ист
 
 ## Статусы поставки
 
-Planning: подготовлено по одобренному плану. Implementation: NOT STARTED. Automated/runtime/native/product acceptance: NOT RUN / OPEN. Никаких новых свидетельств готовности игры этот документ не создаёт.
+Реализованы четыре истории и 15 тикетов. В игре проверены выбор специализации и мемориал. Владельческая приёмка баланса остаётся открытой. [Проверки](FinalValidation.md) и [ревью](ReviewFindings.md).
 
 
 ## Тикетная декомпозиция первого демо

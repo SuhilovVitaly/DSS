@@ -34,7 +34,7 @@
 | Д5 | [EP-0035](../EP-0035-demo-pirate-encounters/Documentation.md) — Пиратские встречи и избегание перехвата | P0 | 6 | EP-0032, EP-0034 |
 | Д6 | [EP-0036](../EP-0036-demo-bounties-and-loot/Documentation.md) — Боевые заказы и пообъектная добыча | P0 | 12 | EP-0034, EP-0035 |
 | Д7 | [EP-0037](../EP-0037-demo-voyage-economy/Documentation.md) — Экономика рейса и первое улучшение. [Реализация и проверка](../EP-0037-demo-voyage-economy/FinalValidation.md) | P0 | 5 | EP-0034, EP-0032, EP-0033, EP-0036 |
-| Д8 | [EP-0038](../EP-0038-demo-pilot-progression/Documentation.md) — Ограниченное развитие пилотов | P1 | 4 | EP-0032, EP-0033 |
+| Д8 | [EP-0038](../EP-0038-demo-pilot-progression/Documentation.md) — Ограниченное развитие пилотов. [Реализация и проверка](../EP-0038-demo-pilot-progression/FinalValidation.md) | P1 | 4 | EP-0032, EP-0033 |
 | Д9 | [EP-0039](../EP-0039-demo-cluster-story/Documentation.md) — Сюжет кластера и финал демо | P1 | 6 | EP-0034, EP-0037, EP-0035, EP-0036, EP-0032 |
 | Д10 | [EP-0040](../EP-0040-demo-campaign-onboarding/Documentation.md) — Обучение и понятность кампании | P1 / сквозной | 5 | EP-0034, EP-0037, EP-0035, EP-0033, EP-0039, EP-0038 |
 | Д11 | [EP-0041](../EP-0041-demo-validation-and-release/Documentation.md) — Сквозная проверка и выпуск демо | P1 / сквозной | 7 | EP-0032, EP-0033, EP-0037, EP-0040, EP-0039, EP-0034, EP-0035, EP-0036, EP-0038 |
