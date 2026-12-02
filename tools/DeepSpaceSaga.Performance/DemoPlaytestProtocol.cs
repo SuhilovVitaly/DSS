@@ -16,6 +16,49 @@ internal static class DemoPlaytestProtocol
         public long? CashDelta => Observation is null ? null : Observation.EndingCredits - Observation.StartingCredits;
     }
 
+    internal static readonly string[] OwnerChecks = ["first-job", "dangerous-freight", "captain-and-finale", "useful-upgrade",
+        "optional-skip", "ru-and-en", "load-in-flight", "wing-and-pilot-loss", "sound-controls", "no-required-grind"];
+    internal sealed record OwnerObservation(string Id, string Status, string? Evidence);
+    internal sealed record OwnerReview(string Commit, string? Reviewer, string? NewPlayer, double? WallMinutes,
+        string Decision, OwnerObservation[] Checks);
+
+    internal static OwnerReview NewOwnerReview(string commit) => new(commit, null, null, null, "OPEN",
+        OwnerChecks.Select(id => new OwnerObservation(id, "OPEN", null)).ToArray());
+
+    internal static string OwnerVerdict(string commit, OwnerReview review)
+    {
+        if (commit.Length != 40 || !commit.All(Uri.IsHexDigit) || review.Commit != commit ||
+            !review.Checks.Select(c => c.Id).Order().SequenceEqual(OwnerChecks.Order()) ||
+            review.Decision is not ("OPEN" or "PASS" or "BLOCKED")) throw new InvalidDataException("Invalid owner review or build.");
+        foreach (var row in review.Checks)
+            if (row.Status is not ("OPEN" or "PASS" or "BLOCKED") || row.Status != "OPEN" &&
+                (string.IsNullOrWhiteSpace(row.Evidence) || !Path.IsPathFullyQualified(row.Evidence) || !File.Exists(row.Evidence)))
+                throw new InvalidDataException("Missing owner evidence for " + row.Id);
+        if (review.Decision != "OPEN" && string.IsNullOrWhiteSpace(review.Reviewer)) throw new InvalidDataException("Named owner decision required.");
+        if (review.Decision == "PASS" && (string.IsNullOrWhiteSpace(review.NewPlayer) ||
+            review.WallMinutes is not (>= 60 and <= 120) || review.Checks.Any(c => c.Status != "PASS")))
+            throw new InvalidDataException("Incomplete independent playthrough.");
+        return review.Checks.Any(c => c.Status == "BLOCKED") ? "BLOCKED" : review.Decision;
+    }
+
+    internal static async Task WriteOwnerReview(string commit, string output, string? input)
+    {
+        if (!Path.IsPathFullyQualified(output)) throw new ArgumentException("Absolute directory required.");
+        var review = input is null ? NewOwnerReview(commit) : JsonSerializer.Deserialize<OwnerReview>(await File.ReadAllTextAsync(input))
+            ?? throw new InvalidDataException("Missing owner review.");
+        _ = OwnerVerdict(commit, review);
+        Directory.CreateDirectory(output);
+        string path = Path.Combine(output, "owner-review.json");
+        if (input is null && File.Exists(path)) return;
+        string temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            await File.WriteAllTextAsync(temp, JsonSerializer.Serialize(review, new JsonSerializerOptions { WriteIndented = true }));
+            File.Move(temp, path, input is not null);
+        }
+        finally { if (File.Exists(temp)) File.Delete(temp); }
+    }
+
     internal static Case[] New() =>
     [
         new("passenger-trade", "Accept passengers and carry owned goods; record settlement and net margin.", "EP-0034 / EP-0037"),

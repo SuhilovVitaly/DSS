@@ -10,6 +10,14 @@ using DeepSpaceSaga.Engine.Scenario;
 using DeepSpaceSaga.Motion;
 using SkiaSharp;
 
+if (args.Length >= 1 && args[0] == "demo-owner")
+{
+    if (args.Length is not (5 or 7) || args[1] != "--commit" || args[3] != "--output" || args.Length == 7 && args[5] != "--input")
+        throw new ArgumentException("demo-owner --commit <sha> --output <directory> [--input <owner-review.json>]");
+    await DemoPlaytestProtocol.WriteOwnerReview(args[2], args[4], args.Length == 7 ? args[6] : null);
+    return;
+}
+
 if (args.Length >= 1 && args[0] == "demo-native")
 {
     if (args.Length != 7 || args[1] != "--frames" || args[3] != "--commit" || args[5] != "--output")
