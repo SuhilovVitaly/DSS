@@ -97,6 +97,15 @@
     ],
     "module": "decoy.t1"
   },
+  "carrier.rook": {
+    "name": "Носитель капитана Рука",
+    "class": "carrier",
+    "armor": "plate.heavy",
+    "weapon": null,
+    "shield": null,
+    "engines": [],
+    "module": null
+  },
   "carrier.standard": {
     "name": "Носитель · без вооружения",
     "class": "carrier",
