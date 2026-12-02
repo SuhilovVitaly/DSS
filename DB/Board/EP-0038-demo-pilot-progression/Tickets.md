@@ -23,3 +23,7 @@
 ## US-0001
 
 TK-0001 c0d510e8, TK-0002 efb35f82, TK-0003 7cc0e963, TK-0005 72a0cd92, TK-0004 b673273f, исправление 93e804cc. Contracts 3/3, Engine 11/11, Client 7/7 (us1-Contracts, us1-Engine, us1-final-Client).
+
+## US-0002
+
+TK-0001 e4ae8d8a, TK-0002 65c607d8, TK-0004 fc224112, TK-0003 95c1bfa2. Contracts 6/6, Engine 12/12, Client 12/12.
