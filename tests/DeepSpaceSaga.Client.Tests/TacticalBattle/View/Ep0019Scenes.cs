@@ -19,6 +19,8 @@ internal sealed class Ep0019Scenes : IAsyncDisposable
     private string? _contentFixture;
     private string[] _ownedIds = [];
     private bool _manualDamage;
+    internal string OwnedDroneId(string deploySlot) => Own(_ownedIds, deploySlot);
+
     private static string Own(IReadOnlyList<string> ownedIds, string alias)
     {
         int index = Array.IndexOf(OwnAliases, alias);
@@ -138,9 +140,9 @@ internal sealed class Ep0019Scenes : IAsyncDisposable
                 Assert.True(result.Screen.HasSalvoPresentation);
                 if (result.Screen.CaptureFrame(1920, 1080)!.Salvo!.InFlight) result.Screen.OnKeyDown(Key.Enter);
             }
-            var hoverName = scene.Contains("anomaly", StringComparison.Ordinal) || scene is "1-move-no-hover" or "5-outcome" ? null : scene == "2-fire-hover-own" ? Own(result._ownedIds, "Олег") : "Таг-6";
+            var hoverId = scene.Contains("anomaly", StringComparison.Ordinal) || scene is "1-move-no-hover" or "5-outcome" ? null : scene == "2-fire-hover-own" ? Own(result._ownedIds, "Олег") : "Таг-6";
             result.Screen.HoverUnitId = result.Screen.Flow.State!.Units.FirstOrDefault(u =>
-                (u.Build?.PilotName ?? u.Id) == hoverName)?.Id;
+                u.Id == hoverId)?.Id;
             if (scene == "1-anomaly-hover")
             {
                 using (var initial = result.Render()) { }

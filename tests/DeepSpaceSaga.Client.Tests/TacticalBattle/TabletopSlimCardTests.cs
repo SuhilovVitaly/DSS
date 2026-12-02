@@ -43,7 +43,14 @@ public sealed class TabletopSlimCardTests
                 Assert.Equal((float)stat.Fill * bar.Width, fill.Width, 3);
                 Assert.Contains(layout.Texts, text => text.Text == stat.Value);
             }
-            Assert.Contains(layout.Texts, t => t.Text == card.Name);
+            float nameWidth = disabled ? 55.2f : 68;
+            string displayed = BuildCardModel.Ellipsize(card.Name, nameWidth, 9.8f, true);
+            Assert.Contains(layout.Texts, t => t.Text == displayed);
+            if (displayed != card.Name)
+            {
+                Assert.EndsWith("…", displayed);
+                Assert.StartsWith(displayed[..^1], card.Name);
+            }
             Assert.DoesNotContain(layout.Texts, t => t.Text == card.PhaseText && card.PhaseText.Length > 0);
             Assert.DoesNotContain("pilot-damage-armor:" + card.UnitId, layout.Rects.Keys);
             Assert.DoesNotContain("pilot-damage-hull:" + card.UnitId, layout.Rects.Keys);
