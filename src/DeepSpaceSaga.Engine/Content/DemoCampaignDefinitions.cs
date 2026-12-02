@@ -43,7 +43,7 @@ public sealed record DemoRegion(double X, double Y, double Radius);
 public sealed record DemoExperienceAwards(int Participation, int VictoryBonus);
 public sealed record DemoSpecialization(string Id, string Skill, int Bonus);
 public sealed record DemoProgressionDefinition(int SchemaVersion, DemoExperienceAwards Awards,
-    ImmutableArray<int> Thresholds, ImmutableArray<DemoSpecialization> Specializations);
+    ImmutableArray<int> Thresholds, ImmutableArray<DemoSpecialization> Specializations, int FirstRankAccuracyBonus = 5);
 
 /// <summary>Frozen content used by this epic. Further sections are owned by their feature epics.</summary>
 public sealed record DemoCampaignDefinitions(DemoClusterDefinition? Cluster, string? Fingerprint,
@@ -209,9 +209,9 @@ public sealed record DemoCampaignDefinitions(DemoClusterDefinition? Cluster, str
         }
         Encounters?.Validate();
         if (Progression is { } p)
-            Require(p.SchemaVersion == 1 && p.Awards is { Participation: >= 0, VictoryBonus: >= 0 } && !p.Thresholds.IsDefaultOrEmpty &&
-                p.Thresholds.All(t => t > 0) && p.Thresholds.SequenceEqual(p.Thresholds.Distinct().Order()) && !p.Specializations.IsDefault &&
-                p.Specializations.All(s => s is not null && !string.IsNullOrWhiteSpace(s.Id) && !string.IsNullOrWhiteSpace(s.Skill) && s.Bonus >= 0) &&
+            Require(p.SchemaVersion == 1 && p.Awards is { Participation: >= 0, VictoryBonus: >= 0 } && p.Thresholds.Length == 2 && p.FirstRankAccuracyBonus is >= 0 and <= 100 &&
+                p.Thresholds.All(t => t > 0) && p.Thresholds.SequenceEqual(p.Thresholds.Distinct().Order()) && p.Specializations.Length == 2 &&
+                p.Specializations.All(s => s is not null && !string.IsNullOrWhiteSpace(s.Id) && s.Skill is "accuracy" or "maneuver" && s.Bonus is >= 0 and <= 100) &&
                 p.Specializations.Select(s => s.Id).Distinct(StringComparer.Ordinal).Count() == p.Specializations.Length, "progression");
     }
 
