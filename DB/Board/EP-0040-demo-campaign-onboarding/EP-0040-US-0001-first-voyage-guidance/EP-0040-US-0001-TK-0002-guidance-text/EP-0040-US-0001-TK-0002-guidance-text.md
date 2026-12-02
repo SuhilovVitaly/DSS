@@ -5,7 +5,7 @@ ticket: EP-0040-US-0001-TK-0002-guidance-text
 title: Тексты и проверка понятности
 stage: approved
 approval_kind: workflow
-implementation_status: not-started
+implementation_status: implemented
 layer: content-data
 matching_test_project: tests/DeepSpaceSaga.Client.Tests
 depends_on: [EP-0040-US-0001-TK-0001-guidance-runtime]
@@ -106,3 +106,7 @@ Native запуск — только после проверки display layout,
 ## Self-containment check
 
 Prerequisites, allowlist, новые схемы/команды, concrete steps, критерии и named tests перечислены здесь. Для новых файлов указан создатель; их наличие до исполнения dependency не предполагается. Чтение источников допустимо для проверки drift, но новый продуктовый выбор или расширение files требует явной правки Board.
+
+## Исполнение
+
+Опубликованы восемь описаний шагов с привязкой к экрану, тексты RU/EN, причины отказа и возможность скрыть подсказки. Обе локали проверены с живой доской и отрисованным журналом. Наблюдение за новым игроком вынесено в US-0003.
