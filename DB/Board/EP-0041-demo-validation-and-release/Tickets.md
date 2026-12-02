@@ -25,3 +25,7 @@
 ## US-0001
 
 a54a202d. Performance 3/3, сквозной CLI PASS.
+
+## US-0002
+
+15eb15cf. Performance 6/6.
