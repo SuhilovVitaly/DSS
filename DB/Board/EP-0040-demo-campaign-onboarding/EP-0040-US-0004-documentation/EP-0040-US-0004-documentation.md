@@ -12,7 +12,7 @@ priority: P1
 workstream: feature
 dependencies: [EP-0040-US-0001-first-voyage-guidance, EP-0040-US-0002-threat-guidance, EP-0040-US-0003-independent-demo, EP-0040-US-0005-demo-ru-en]
 created: 2026-11-16T20:02:53Z
-implementation_status: not-started
+implementation_status: implemented
 ---
 
 # Документация проекта по итогам эпика
@@ -94,3 +94,10 @@ Engine authority; stable IDs; один receipt/side effect; calendar deadlines; 
 
 Баланс, художественное качество, реальная производительность, независимый игрок и выпускное решение не установлены планированием. Прежние вопросы о checkpoint, wage, deadline, loot и XP уточнены A-assumptions в соответствующих тикетах, не human decisions. Если allowlist не выдерживает фактический diff, сначала уточнить Board.
 
+
+
+## Исполнение истории
+
+Текущие контракты актуализированы, граф имеет семантические привязки, обе независимые сессии остаются открытыми.
+
+Граница истории — Client 30/30, Board 9/9, 6 документов. Результаты в [D:/DeepSpaceSaga/artifacts/validation/ep-0040/20261202-1559](D:/DeepSpaceSaga/artifacts/validation/ep-0040/20261202-1559).
