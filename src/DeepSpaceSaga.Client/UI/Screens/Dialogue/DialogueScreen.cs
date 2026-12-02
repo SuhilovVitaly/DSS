@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using DeepSpaceSaga.Client.UI.Controls;
+using DeepSpaceSaga.Client.UI.Demo;
 using DeepSpaceSaga.Client.UI.Portraits;
 using DeepSpaceSaga.Contracts;
 using Silk.NET.Input;
@@ -17,6 +18,9 @@ internal sealed class DialogueScreen : IScreen
     private DialogueCommand? _sentCommand;
     private string? _ackCode;
     private Task? _sendTask;
+    private Task<DemoCampaignResponse>? _radioChoice;
+    private OptionalEventSnapshot? Radio => _buffer.Latest?.Snapshot.DemoCampaign?.Story?.OptionalEvents
+        .FirstOrDefault(e => e.DialogueId == _state.DialogueDefinitionId);
     private string? _error;
     private int _width, _height, _hover = -1, _scroll;
     // Speech field scroll: first visible wrapped line, plus the line counts measured by the last render.
@@ -48,6 +52,13 @@ internal sealed class DialogueScreen : IScreen
     {
         var snapshot = _buffer.Latest?.Snapshot;
         if (snapshot is null) return ScreenEvent.None;
+        if (_radioChoice is { IsCompletedSuccessfully: true } reply && !reply.Result.Applied)
+        {
+            _error = reply.Result.Reason ?? DemoCampaignReasons.Unavailable;
+            _sentCommand = null;
+            _sendTask = null;
+            _radioChoice = null;
+        }
         if (_sentCommand is { } sent)
         {
             if (!snapshot.DialogueEvents.IsDefaultOrEmpty)
@@ -79,7 +90,13 @@ internal sealed class DialogueScreen : IScreen
         if (_sentCommand is { } previous && (previous.Action != action || previous.ChoiceId != choiceId)) return;
         _error = null;
         _sentCommand ??= new DialogueCommand($"dialogue-cmd-{Guid.NewGuid():N}", action, _instanceId, _state.Revision, choiceId);
-        try { _sendTask = _handle.SendDialogueCommandAsync(_sentCommand).AsTask(); }
+        try
+        {
+            if (Radio is { } radio && _handle.DemoCampaign is { } campaign)
+                _sendTask = _radioChoice = _handle.ExecuteDemoCampaignAsync(new ChooseDemoEventCommand(_sentCommand.CommandId,
+                    campaign.Revision, radio.Id, action == DialogueAction.Abort ? "decline" : choiceId ?? "")).AsTask();
+            else _sendTask = _handle.SendDialogueCommandAsync(_sentCommand).AsTask();
+        }
         catch (Exception) { _error = "send_failed"; }
     }
     public ScreenEvent OnKeyDown(Key key)
@@ -109,7 +126,8 @@ internal sealed class DialogueScreen : IScreen
         if (_state.CanAbort && (DialogueLayout.Cancel(_width, _height).Contains(x, y) || !DialogueLayout.Panel(_width, _height).Contains(x, y)))
             Send(DialogueAction.Abort);
         for (int i = 0; i < DialogueLayout.VisibleChoices && i + _scroll < _state.Choices.Length; i++)
-            if (DialogueLayout.Choice(i, _width, _height).Contains(x, y) && _state.Choices[i + _scroll].Enabled)
+            if (DialogueLayout.Choice(i, _width, _height).Contains(x, y) && _state.Choices[i + _scroll].Enabled &&
+                (Radio?.UnavailableReason is null || _state.Choices[i + _scroll].ChoiceId != "accept"))
                 Send(DialogueAction.Choose, _state.Choices[i + _scroll].ChoiceId);
         return ScreenEvent.None;
     }
@@ -136,6 +154,8 @@ internal sealed class DialogueScreen : IScreen
         if (key == "Demo.SensorReport.Intro" && parameters.TryGetValue("sensorBatchId", out var id) &&
             _buffer.Latest?.Snapshot.DemoCampaign?.PendingSensorReport is { } batch && batch.BatchId == id)
             return SensorReportText(batch);
+        if (Radio is { } radio && key == radio.MessageKey)
+            return OptionalStoryEventsPresentation.Message(radio, id => _buffer.Latest?.Snapshot.Objects.FirstOrDefault(o => o.ObjectId == id)?.DisplayName ?? id);
         string text = Localization.Get(key);
         foreach (var (name, value) in parameters) text = text.Replace("{" + name + "}", value, StringComparison.Ordinal);
         return text;
@@ -152,6 +172,8 @@ internal sealed class DialogueScreen : IScreen
         })) + "\n\n" + Localization.Get("Demo.SensorReport.Footer");
     private static string ErrorText(string error)
     {
+        if (error == TargetBountyReasons.Unavailable) return Localization.Get("Demo.Radio.Gone");
+        if (error == DemoCampaignReasons.StaleRevision) return Localization.Get("Demo.Radio.Stale");
         string key = "Dialogue.Error." + error, text = Localization.Get(key);
         return text == key ? Localization.Get("Dialogue.Error.generic") : text;
     }
@@ -218,7 +240,7 @@ internal sealed class DialogueScreen : IScreen
         {
             var choice = _state.Choices[i + _scroll];
             var rect = DialogueLayout.Choice(i, width, height);
-            GenericButtonTypeA.Draw(canvas, rect, Text(choice.TextKey), !choice.Enabled || IsPending ? ButtonState.Disabled : _hover == i ? ButtonState.Hovered : ButtonState.Normal);
+            GenericButtonTypeA.Draw(canvas, rect, Text(choice.TextKey), !choice.Enabled || IsPending || choice.ChoiceId == "accept" && Radio?.UnavailableReason is not null ? ButtonState.Disabled : _hover == i ? ButtonState.Hovered : ButtonState.Normal);
             if (choice.DisabledReasonKey is { } reason)
             {
                 using var reasonPaint = MenuStyle.TextStatus.Clone();

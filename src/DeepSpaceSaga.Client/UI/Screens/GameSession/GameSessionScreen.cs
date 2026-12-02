@@ -39,6 +39,9 @@ public sealed partial class GameSessionScreen : IScreen
     private readonly List<string> _visualObjectIdsToRemove = new();
     private readonly HashSet<string> _initialTrailBootstrapObjectIds = new(StringComparer.Ordinal);
     private readonly GameSessionHandle? _handle;
+    internal SKRect RadioBounds { get; private set; }
+    private Task<DemoCampaignResponse>? _radioRequest;
+    private string? _radioError;
     private readonly Func<long> _timestampProvider;
     private readonly bool _showTrajectoryPrediction;
     private readonly string _tacticalMapSnapshotDirectory;
@@ -415,6 +418,16 @@ public sealed partial class GameSessionScreen : IScreen
 
         if (button == MouseButton.Left)
         {
+            if (RadioBounds.Contains(uiX, uiY))
+            {
+                if (_radioRequest is not { IsCompleted: false } && _handle?.DemoCampaign is { Story: { } story } campaign &&
+                    story.OptionalEvents.FirstOrDefault(e => !e.Consumed) is { } message)
+                {
+                    _radioError = null;
+                    _radioRequest = _handle.ExecuteDemoCampaignAsync(new OpenDemoEventCommand(Guid.NewGuid().ToString("N"), campaign.Revision, message.Id)).AsTask();
+                }
+                return ScreenEvent.None;
+            }
             if (CanOpenTacticalBattle && _tacticalBattleEntry.OnMouseDown(uiX, uiY, button))
             {
                 _tacticalBattleEntry.HasFocus = false;
@@ -1071,7 +1084,7 @@ public sealed partial class GameSessionScreen : IScreen
     /// </summary>
     private bool IsClickOnUiPanel(float uiX, float uiY)
     {
-        if (_tacticalBattleEntry.Bounds.Contains(uiX, uiY) || _mapToolbarRect.Contains(uiX, uiY) || _lastScalePanelRect.Contains(uiX, uiY) ||
+        if (RadioBounds.Contains(uiX, uiY) || _tacticalBattleEntry.Bounds.Contains(uiX, uiY) || _mapToolbarRect.Contains(uiX, uiY) || _lastScalePanelRect.Contains(uiX, uiY) ||
             _lastSpeedPanelRect.Contains(uiX, uiY) || _lastMechanicsPanelRect.Contains(uiX, uiY)) return true;
         if (HitTestScalePanel(uiX, uiY) >= 0)
             return true;
@@ -1378,6 +1391,21 @@ public sealed partial class GameSessionScreen : IScreen
         DrawMapToolbar(canvas);
         DrawGameTime(canvas);
         DrawTacticalBattleEntry(canvas);
+        RadioBounds = SKRect.Empty;
+        if (_radioRequest?.IsCompleted == true)
+        {
+            if (_radioRequest.IsFaulted) { _ = _radioRequest.Exception; _radioError = "Demo.Radio.Reject"; }
+            else if (_radioRequest.IsCanceled) _radioError = "Demo.Radio.Reject";
+            else if (!_radioRequest.Result.Applied) _radioError = _radioRequest.Result.Reason == DemoCampaignReasons.StaleRevision ? "Demo.Radio.Stale" : "Demo.Radio.Reject";
+            _radioRequest = null;
+        }
+        if (buffered?.Snapshot.DemoCampaign?.Story?.OptionalEvents.Any(e => !e.Consumed) == true)
+        {
+            float middle = _uiViewportW / 2;
+            RadioBounds = new(middle - 152, 72, middle + 152, 109);
+            MenuStyle.DrawButton(canvas, RadioBounds, Localization.Get(_radioError ?? (_radioRequest is null ? "Demo.Radio.Incoming" : "Demo.Radio.Opening")),
+                _radioRequest is null ? ButtonState.Normal : ButtonState.Disabled);
+        }
         if (_panelVisible)
         {
             TabletopStyle.Button(canvas, _lastCloseRect, ButtonState.Normal);

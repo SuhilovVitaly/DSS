@@ -687,6 +687,13 @@ public sealed class ContractsScreen : IScreen
                     jy = Wrapped(canvas, Localization.Get("Demo.Captain.WrongPort"), journalLeft, jy, journalWidth, journalBottom, JobsTextPaint);
             }
         }
+        if (Campaign?.Story is { } radioStory)
+            foreach (var item in radioStory.OptionalEvents.Where(e => e.Consumed))
+            {
+                string title = Localization.Get(item.Id == "freight" ? "Demo.Radio.FreightDone" : "Demo.Radio.BountyDone");
+                string? key = item.Choices.FirstOrDefault(c => c.Id == item.ChosenId)?.ConsequenceKey;
+                if (key is not null) jy = Wrapped(canvas, title + " · " + Localization.Get(key), journalLeft, jy, journalWidth, journalBottom, JobsTextPaint);
+            }
         if (OpeningJournal is { } opening)
         {
             jy = Wrapped(canvas, opening.Goal, journalLeft, jy, journalWidth, journalBottom, JobsHeadingPaint);
