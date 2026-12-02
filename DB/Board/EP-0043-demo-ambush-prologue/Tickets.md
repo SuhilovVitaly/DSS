@@ -1,0 +1,27 @@
+# Исполнение EP-0043
+
+Общая ветка `feature/ep-0043-demo-sequence`, база `b6d5f39460b0a7ff5180abb85e21b51cbfeddfe7`. Реализация разрешена 2 декабря. По итогам каждой истории выполняются её тематические тесты, после эпика — тематический прогон и независимое ревью общего diff.
+
+| Тикет | Этап |
+|---|---|
+| [EP-0043-US-0001-TK-0001-dialogue-contract](EP-0043-US-0001-dialogue-context/EP-0043-US-0001-TK-0001-dialogue-contract/EP-0043-US-0001-TK-0001-dialogue-contract.md) | Запланирован |
+| [EP-0043-US-0001-TK-0002-speaker-projection](EP-0043-US-0001-dialogue-context/EP-0043-US-0001-TK-0002-speaker-projection/EP-0043-US-0001-TK-0002-speaker-projection.md) | Запланирован |
+| [EP-0043-US-0001-TK-0003-dialogue-layout](EP-0043-US-0001-dialogue-context/EP-0043-US-0001-TK-0003-dialogue-layout/EP-0043-US-0001-TK-0003-dialogue-layout.md) | Запланирован |
+| [EP-0043-US-0002-TK-0001-opening-phase-contract](EP-0043-US-0002-ambush-opening/EP-0043-US-0002-TK-0001-opening-phase-contract/EP-0043-US-0002-TK-0001-opening-phase-contract.md) | Запланирован |
+| [EP-0043-US-0002-TK-0002-opening-dialogue-data](EP-0043-US-0002-ambush-opening/EP-0043-US-0002-TK-0002-opening-dialogue-data/EP-0043-US-0002-TK-0002-opening-dialogue-data.md) | Запланирован |
+| [EP-0043-US-0002-TK-0003-opening-state](EP-0043-US-0002-ambush-opening/EP-0043-US-0002-TK-0003-opening-state/EP-0043-US-0002-TK-0003-opening-state.md) | Запланирован |
+| [EP-0043-US-0002-TK-0004-opening-checkpoint](EP-0043-US-0002-ambush-opening/EP-0043-US-0002-TK-0004-opening-checkpoint/EP-0043-US-0002-TK-0004-opening-checkpoint.md) | Запланирован |
+| [EP-0043-US-0002-TK-0005-opening-presentation](EP-0043-US-0002-ambush-opening/EP-0043-US-0002-TK-0005-opening-presentation/EP-0043-US-0002-TK-0005-opening-presentation.md) | Запланирован |
+| [EP-0043-US-0003-TK-0001-capture-projection](EP-0043-US-0003-mandatory-capture/EP-0043-US-0003-TK-0001-capture-projection/EP-0043-US-0003-TK-0001-capture-projection.md) | Запланирован |
+| [EP-0043-US-0003-TK-0002-opening-loot](EP-0043-US-0003-mandatory-capture/EP-0043-US-0003-TK-0002-opening-loot/EP-0043-US-0003-TK-0002-opening-loot.md) | Запланирован |
+| [EP-0043-US-0003-TK-0003-capture-exit-gate](EP-0043-US-0003-mandatory-capture/EP-0043-US-0003-TK-0003-capture-exit-gate/EP-0043-US-0003-TK-0003-capture-exit-gate.md) | Запланирован |
+| [EP-0043-US-0003-TK-0004-capture-capacity](EP-0043-US-0003-mandatory-capture/EP-0043-US-0003-TK-0004-capture-capacity/EP-0043-US-0003-TK-0004-capture-capacity.md) | Запланирован |
+| [EP-0043-US-0003-TK-0005-capture-results-ui](EP-0043-US-0003-mandatory-capture/EP-0043-US-0003-TK-0005-capture-results-ui/EP-0043-US-0003-TK-0005-capture-results-ui.md) | Запланирован |
+| [EP-0043-US-0004-TK-0001-interrogation-data](EP-0043-US-0004-prisoner-interrogation/EP-0043-US-0004-TK-0001-interrogation-data/EP-0043-US-0004-TK-0001-interrogation-data.md) | Запланирован |
+| [EP-0043-US-0004-TK-0002-interrogation-state](EP-0043-US-0004-prisoner-interrogation/EP-0043-US-0004-TK-0002-interrogation-state/EP-0043-US-0004-TK-0002-interrogation-state.md) | Запланирован |
+| [EP-0043-US-0004-TK-0003-interrogation-text](EP-0043-US-0004-prisoner-interrogation/EP-0043-US-0004-TK-0003-interrogation-text/EP-0043-US-0004-TK-0003-interrogation-text.md) | Запланирован |
+| [EP-0043-US-0005-TK-0001-story-target-contract](EP-0043-US-0005-refuel-guidance/EP-0043-US-0005-TK-0001-story-target-contract/EP-0043-US-0005-TK-0001-story-target-contract.md) | Запланирован |
+| [EP-0043-US-0005-TK-0002-refuel-dialogue-data](EP-0043-US-0005-refuel-guidance/EP-0043-US-0005-TK-0002-refuel-dialogue-data/EP-0043-US-0005-TK-0002-refuel-dialogue-data.md) | Запланирован |
+| [EP-0043-US-0005-TK-0003-refuel-eligibility](EP-0043-US-0005-refuel-guidance/EP-0043-US-0005-TK-0003-refuel-eligibility/EP-0043-US-0005-TK-0003-refuel-eligibility.md) | Запланирован |
+| [EP-0043-US-0005-TK-0004-map-and-journal](EP-0043-US-0005-refuel-guidance/EP-0043-US-0005-TK-0004-map-and-journal/EP-0043-US-0005-TK-0004-map-and-journal.md) | Запланирован |
+| [EP-0043-US-0006-TK-0001-project-contracts](EP-0043-US-0006-project-documentation/EP-0043-US-0006-TK-0001-project-contracts/EP-0043-US-0006-TK-0001-project-contracts.md) | Запланирован |
