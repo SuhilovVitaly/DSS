@@ -520,7 +520,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             return;
 
         if (_openingAttemptSession != _session) { _openingAttemptSession = null; _openingStartAttempt = 0; }
-        if (_session is { } openingSession && openingSession.DemoCampaign?.Opening?.Phase == DemoOpeningPhase.ReadyForAmbush)
+        if (_session is { } openingSession && openingSession.Buffer.Latest?.Snapshot.DemoCampaign?.Opening?.Phase == DemoOpeningPhase.ReadyForAmbush)
         {
             if (_openingAttemptSession is null && _transitionLock.CurrentCount != 0)
             {
@@ -921,6 +921,8 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             if (battle.Flow.Pending) return DebugCommandResult.Busy();
 
             bool unfinished = battle.Flow.State is { Outcome: null };
+            if (unfinished && battle.Flow.IsOpeningAmbush)
+                return DebugCommandResult.Error("Засада у маяка продолжается. Для выхода откройте главное меню. «Продолжить» перезапустит засаду с контрольной точки.");
             // A failed exit/checkpoint keeps the battle open; the next exit_battle retries without re-settling.
             if (!await battle.Flow.ExitAsync())
                 return DebugCommandResult.Error("Не удалось завершить бой: " + battle.Flow.Error + ". Повторите exit_battle");
@@ -1034,8 +1036,9 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                     if (_session is { } battleSession && _screens.Count == 1 && _screens.Current is GameSessionScreen gameScreen)
                     {
                         Localization.ApplyLanguage(Localization.ReadLanguageSetting(SettingsFilePath));
-                        if (battleSession.DemoCampaign?.Opening is { Phase: DemoOpeningPhase.ReadyForAmbush } opening &&
-                            battleSession.Buffer.Latest?.Snapshot.CarrierOperations is { } wing)
+                        var snapshot = battleSession.Buffer.Latest?.Snapshot;
+                        if (snapshot?.DemoCampaign?.Opening is { Phase: DemoOpeningPhase.ReadyForAmbush } opening &&
+                            snapshot.CarrierOperations is { } wing)
                         {
                             var ambush = new TacticalBattleFlow(battleSession) { IsTutorial = true, IsOpeningAmbush = true, RequireBattleResults = true };
                             var request = OpeningBattleRequest(opening, wing, _openingStartAttempt);
@@ -1439,7 +1442,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                 uiScale: (float)GetUiScale(), mapSettings: TacticalMapSettings.Load(Path.Combine(AppContext.BaseDirectory, "Settings.json")),
                 tacticalBattleInputs: _tacticalInputs, maneuverInputs: _maneuverInputs);
             Localization.ApplyLanguage(Localization.ReadLanguageSetting(SettingsFilePath));
-            if (StartsTutorialOnMap(session.DemoCampaign?.Opening))
+            if (StartsTutorialOnMap(session.Buffer.Latest?.Snapshot.DemoCampaign?.Opening))
             {
                 if (_closing || _exitRequested) { await session.DisposeAsync(); return; }
                 _session = session;
