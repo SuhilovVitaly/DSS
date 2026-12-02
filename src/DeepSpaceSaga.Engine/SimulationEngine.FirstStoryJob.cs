@@ -16,6 +16,7 @@ public sealed partial class SimulationEngine
 
     private void TickStoryJobs(long now)
     {
+        if (CurrentStoryObjective() == CampaignStoryIds.DangerousJob) { TickDangerousStoryJob(now); return; }
         if (CurrentStoryObjective() != CampaignStoryIds.FirstJob || _demoCampaign.StationJobs is not { } jobs ||
             StoryRule(CampaignStoryIds.FirstJob) is not { } rule) return;
         var row = _demoCampaign.StoryJobs.GetValueOrDefault(CampaignStoryIds.FirstJob);

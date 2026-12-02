@@ -137,11 +137,11 @@ public sealed class DemoEp0034Us0005Tk0001Tests
 
         private ObjectMotionSnapshot Me => Snapshot.Objects.Single(o => o.ObjectId == Ship);
 
-        internal void WaitUntil(Func<bool> done, string phase)
+        internal void WaitUntil(Func<bool> done, string phase, int motionStepMs = 1000)
         {
             for (int i = 0; i < 5000 && !done(); i++)
             {
-                _motion += 1000;
+                _motion += motionStepMs;
                 Capture();
             }
             Assert.True(done(), phase);

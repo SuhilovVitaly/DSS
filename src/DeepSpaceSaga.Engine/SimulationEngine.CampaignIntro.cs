@@ -60,7 +60,8 @@ public sealed partial class SimulationEngine
         {
             Objective = new(CampaignStoryIds.MainQuest, objective, "active", "Demo.CampaignStory." + objective,
                 _demoCampaign.StoryJobs.GetValueOrDefault(objective)?.ContractId),
-            FirstJob = BuildFirstStoryJob()
+            FirstJob = BuildFirstStoryJob(),
+            DangerousJob = BuildDangerousStoryJob()
         };
     }
 

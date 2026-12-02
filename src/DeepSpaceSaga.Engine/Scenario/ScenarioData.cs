@@ -203,7 +203,7 @@ public sealed record VoyageStateData(
     ThreatRouteSelectionData? ThreatRoute = null);
 
 public sealed record ThreatRouteSelectionData(ThreatRouteOption Option, double OriginX, double OriginY,
-    int NextWaypoint = 0, bool NavigationStarted = false, bool Suspended = false);
+    int NextWaypoint = 0, bool NavigationStarted = false, bool Suspended = false, double? DepartureCruiseKmS = null);
 
 public sealed record VoyageFuelReservationPartData(
     [property: JsonPropertyName("moduleId")] string ModuleId,

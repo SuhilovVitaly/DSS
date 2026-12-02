@@ -9,7 +9,7 @@ public sealed partial class SimulationEngine
 {
     private VoyageStateData? _voyageState;
 
-    private static VoyageStateData? ValidateVoyageState(GameStateData state, IReadOnlyList<SpaceObjectRuntime> objects)
+    private VoyageStateData? ValidateVoyageState(GameStateData state, IReadOnlyList<SpaceObjectRuntime> objects)
     {
         var ship = objects.FirstOrDefault(o => o.InitialMotion.ObjectId == state.PlayerShipObjectId);
         var saved = state.VoyageState;
@@ -21,7 +21,8 @@ public sealed partial class SimulationEngine
         if (saved.ThreatRoute is { } selected)
         {
             var option = selected.Option;
-            if (option is null || !double.IsFinite(selected.OriginX) || !double.IsFinite(selected.OriginY) ||
+            if (option is null || selected.DepartureCruiseKmS is { } cruise &&
+                (!double.IsFinite(cruise) || cruise <= 0 || cruise > (GetMaxSpeedKmS(ship) ?? 0)) || !double.IsFinite(selected.OriginX) || !double.IsFinite(selected.OriginY) ||
                 option.RouteId != (option.IsDetour ? "detour:" : "direct:") + option.DestinationStationId ||
                 option.Waypoints.IsDefaultOrEmpty || option.Waypoints.Length != (option.IsDetour ? 3 : 1) ||
                 option.Waypoints.Any(p => p is null || !double.IsFinite(p.X) || !double.IsFinite(p.Y)) ||
