@@ -49,7 +49,13 @@ public sealed partial record DemoRewardsSnapshot
     public LootSessionSnapshot? Loot { get; init; }
 }
 public sealed record DemoProgressionSnapshot;
-public sealed record DemoStorySnapshot;
+public sealed record DemoStorySnapshot
+{
+    public OpeningInvestigationSnapshot? OpeningInvestigation { get; init; }
+}
+
+public sealed record OpeningInvestigationSnapshot(double OutpostX, double OutpostY, DemoOpeningPhase Stage,
+    string RecommendedStationId, string RecommendedStationName, string ObjectiveKey, string NextStepKey);
 
 public static class DemoCampaignReasons
 {
