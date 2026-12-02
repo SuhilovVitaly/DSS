@@ -9,7 +9,7 @@
 | [EP-0038-US-0001-TK-0003-engine](EP-0038-US-0001-earned-experience/EP-0038-US-0001-TK-0003-engine/EP-0038-US-0001-TK-0003-engine.md) | Реализован | [EP-0038-US-0001-TK-0002-content] |
 | [EP-0038-US-0001-TK-0004-client](EP-0038-US-0001-earned-experience/EP-0038-US-0001-TK-0004-client/EP-0038-US-0001-TK-0004-client.md) | Реализован | [EP-0038-US-0001-TK-0005-localized-feedback] |
 | [EP-0038-US-0001-TK-0005-localized-feedback](EP-0038-US-0001-earned-experience/EP-0038-US-0001-TK-0005-localized-feedback/EP-0038-US-0001-TK-0005-localized-feedback.md) | Реализован | [EP-0038-US-0001-TK-0003-engine] |
-| [EP-0038-US-0002-TK-0001-contracts](EP-0038-US-0002-two-promotions/EP-0038-US-0002-TK-0001-contracts/EP-0038-US-0002-TK-0001-contracts.md) | Запланирован | [EP-0038-US-0001-TK-0004-client] |
+| [EP-0038-US-0002-TK-0001-contracts](EP-0038-US-0002-two-promotions/EP-0038-US-0002-TK-0001-contracts/EP-0038-US-0002-TK-0001-contracts.md) | Реализован | [EP-0038-US-0001-TK-0004-client] |
 | [EP-0038-US-0002-TK-0002-engine](EP-0038-US-0002-two-promotions/EP-0038-US-0002-TK-0002-engine/EP-0038-US-0002-TK-0002-engine.md) | Запланирован | [EP-0038-US-0002-TK-0001-contracts] |
 | [EP-0038-US-0002-TK-0003-client](EP-0038-US-0002-two-promotions/EP-0038-US-0002-TK-0003-client/EP-0038-US-0002-TK-0003-client.md) | Запланирован | [EP-0038-US-0002-TK-0004-localized-feedback] |
 | [EP-0038-US-0002-TK-0004-localized-feedback](EP-0038-US-0002-two-promotions/EP-0038-US-0002-TK-0004-localized-feedback/EP-0038-US-0002-TK-0004-localized-feedback.md) | Запланирован | [EP-0038-US-0002-TK-0002-engine] |
