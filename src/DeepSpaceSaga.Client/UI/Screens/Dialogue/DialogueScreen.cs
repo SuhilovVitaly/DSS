@@ -14,7 +14,8 @@ internal sealed class DialogueScreen : IScreen
     private readonly GameSessionHandle? _handle;
     private readonly string _instanceId;
     private DialogueState _state;
-    private string? _pendingCommandId;
+    private DialogueCommand? _sentCommand;
+    private string? _ackCode;
     private Task? _sendTask;
     private string? _error;
     private int _width, _height, _hover = -1, _scroll;
@@ -23,7 +24,7 @@ internal sealed class DialogueScreen : IScreen
     private ImmutableArray<string> _visibleSpeechLines = [];
     private SKBitmap? _speakerPortrait, _otherPortrait;
     private (string? Path, string Person)? _speakerKey, _otherKey;
-    internal bool IsPending => _pendingCommandId is not null;
+    internal bool IsPending => _sentCommand is not null && _error != "send_failed";
     internal DialogueState State => _state;
     internal string? Error => _error;
     internal int SpeechScroll => _speechScroll;
@@ -47,21 +48,27 @@ internal sealed class DialogueScreen : IScreen
     {
         var snapshot = _buffer.Latest?.Snapshot;
         if (snapshot is null) return ScreenEvent.None;
-        if (_sendTask is { IsFaulted: true } or { IsCanceled: true })
-        { _ = _sendTask.Exception; _error = "send_failed"; _pendingCommandId = null; _sendTask = null; }
-        if (_pendingCommandId is { } pending && !snapshot.DialogueEvents.IsDefaultOrEmpty)
+        if (_sentCommand is { } sent)
         {
-            var ack = snapshot.DialogueEvents.LastOrDefault(e => e.CommandId == pending);
-            if (ack is not null)
+            if (!snapshot.DialogueEvents.IsDefaultOrEmpty)
+                _ackCode ??= snapshot.DialogueEvents.LastOrDefault(e => e.CommandId == sent.CommandId)?.EventCode;
+            if (_sendTask is { IsFaulted: true } or { IsCanceled: true })
             {
-                _pendingCommandId = null;
+                _ = _sendTask.Exception;
                 _sendTask = null;
-                _error = ack.EventCode is "dialogue_advanced" or "dialogue_completed" or "dialogue_aborted" or "dialogue_duplicate"
-                    ? null : ack.EventCode;
+                _error = "send_failed";
             }
+            if (_error == "send_failed" || _sendTask is { IsCompleted: false }) return ScreenEvent.None;
+            if (_ackCode is null && snapshot.ActiveDialogue?.InstanceId == _instanceId &&
+                snapshot.ActiveDialogue.Revision == _state.Revision) return ScreenEvent.None;
+            _error = _ackCode is null or "dialogue_advanced" or "dialogue_completed" or "dialogue_aborted" or "dialogue_duplicate"
+                ? null : _ackCode;
+            _sentCommand = null;
+            _sendTask = null;
+            _ackCode = null;
         }
         if (snapshot.ActiveDialogue?.InstanceId != _instanceId) return ScreenEvent.CloseDialogue;
-        if (snapshot.ActiveDialogue.Revision != _state.Revision) { _scroll = 0; _speechScroll = 0; _pendingCommandId = null; }
+        if (snapshot.ActiveDialogue.Revision != _state.Revision) { _scroll = 0; _speechScroll = 0; }
         _state = snapshot.ActiveDialogue;
         return ScreenEvent.None;
     }
@@ -69,11 +76,11 @@ internal sealed class DialogueScreen : IScreen
     private void Send(DialogueAction action, string? choiceId = null)
     {
         if (IsPending || _handle is null) return;
+        if (_sentCommand is { } previous && (previous.Action != action || previous.ChoiceId != choiceId)) return;
         _error = null;
-        _pendingCommandId = $"dialogue-cmd-{Guid.NewGuid():N}";
-        var command = new DialogueCommand(_pendingCommandId, action, _instanceId, _state.Revision, choiceId);
-        try { _sendTask = _handle.SendDialogueCommandAsync(command).AsTask(); }
-        catch (Exception) { _error = "send_failed"; _pendingCommandId = null; }
+        _sentCommand ??= new DialogueCommand($"dialogue-cmd-{Guid.NewGuid():N}", action, _instanceId, _state.Revision, choiceId);
+        try { _sendTask = _handle.SendDialogueCommandAsync(_sentCommand).AsTask(); }
+        catch (Exception) { _error = "send_failed"; }
     }
     public ScreenEvent OnKeyDown(Key key)
     {

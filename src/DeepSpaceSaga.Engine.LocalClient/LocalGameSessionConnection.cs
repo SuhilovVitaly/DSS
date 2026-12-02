@@ -148,6 +148,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection
         TacticalLootCall(() => _engine.DebugDestroyTacticalUnit(request), cancellationToken);
 
     private string? _pendingLootCheckpoint;
+    private DialogueCommand? _pendingDialogueCheckpoint;
     private async ValueTask<TacticalBattleResponse> TacticalLootCall(Func<TacticalBattleResponse> action, CancellationToken token,
         bool checkpointBeforeOwnedStart = false)
     {
@@ -156,6 +157,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
             if (_pendingLootCheckpoint is { } pending) await WriteContinuationCheckpointAsync(pending, token).ConfigureAwait(false);
+            await FlushDialogueCheckpointAsync(token).ConfigureAwait(false);
             if (checkpointBeforeOwnedStart && !string.IsNullOrWhiteSpace(_saveDirectory) && _engine.GetTacticalBattleState() is null)
                 await WriteSaveAsync(SaveSlotNaming.ContinuationSlotId, null, token).ConfigureAwait(false);
             var response = action();
@@ -356,8 +358,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection
     {
         cancellationToken.ThrowIfCancellationRequested();
         ObjectDisposedException.ThrowIf(_disposed, this);
-        if (string.IsNullOrWhiteSpace(_saveDirectory) || _engine.CaptureSnapshot().DemoCampaign?.Opening?.Phase
-            is not (DemoOpeningPhase.Intro or DemoOpeningPhase.Interrogation or DemoOpeningPhase.FuelBriefingPending))
+        if (string.IsNullOrWhiteSpace(_saveDirectory))
         {
             _engine.ReceiveDialogueCommand(command);
             return;
@@ -365,11 +366,28 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection
         await _checkpointGate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            _engine.ReceiveDialogueCommand(command);
-            // Capturing drains the engine command queue and writes the accepted node and phase together.
-            await WriteSaveAsync(SaveSlotNaming.ContinuationSlotId, null, cancellationToken).ConfigureAwait(false);
+            var pending = _pendingDialogueCheckpoint;
+            if (pending is not null)
+            {
+                if (pending.CommandId == command.CommandId && pending != command)
+                    throw new InvalidOperationException("Conflicting dialogue command identity.");
+                await FlushDialogueCheckpointAsync(cancellationToken).ConfigureAwait(false);
+                if (pending == command) return;
+            }
+            if (_engine.QueueDialogueCommand(command))
+            {
+                _pendingDialogueCheckpoint = command;
+                await FlushDialogueCheckpointAsync(cancellationToken).ConfigureAwait(false);
+            }
         }
         finally { _checkpointGate.Release(); }
+    }
+
+    private async ValueTask FlushDialogueCheckpointAsync(CancellationToken token)
+    {
+        if (_pendingDialogueCheckpoint is null) return;
+        await WriteSaveAsync(SaveSlotNaming.ContinuationSlotId, null, token).ConfigureAwait(false);
+        _pendingDialogueCheckpoint = null;
     }
 
     public ValueTask<StationTravelResult> TravelStationAsync(StationTravelCommand command,
@@ -452,14 +470,12 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection
             // Capture stays inside the gate: Engine rejects a terminal world before any
             // directory/temp-file write, including saves queued while the player was alive.
             // An immutable pre-death capture may still finish its atomic write afterwards.
-            if (slotId == SaveSlotNaming.ContinuationSlotId)
-            {
-                var snapshot = _engine.CaptureSnapshot();
-                if (snapshot.Objects.Any(o => o.ObjectId == snapshot.PlayerShipObjectId && o.IsDestroyed) &&
-                    snapshot.DemoCampaign?.WorldEncounter?.Phase != WorldEncounterPhases.Finished) return;
-            }
             SaveStageForTests?.Invoke("before_capture");
             var saveState = capture is not null ? capture() : _engine.CaptureSaveState();
+            var world = saveState.GameState;
+            if (slotId == SaveSlotNaming.ContinuationSlotId &&
+                world.SpaceObjects.Any(o => o.ObjectId == world.PlayerShipObjectId && o.IsDestroyed) &&
+                world.DemoCampaign?.WorldEncounter?.Phase != WorldEncounterPhases.Finished) return;
             if (capture is null && saveState.GameState.DemoCampaign?.WorldEncounter is { Phase: WorldEncounterPhases.Captured } &&
                 _pendingEncounterCheckpoint is { } pending) saveState = pending;
             if (minimumSequence is { } required && (saveState.GameState.DemoCampaign?.CommitSequence ?? 0) < required)

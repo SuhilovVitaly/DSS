@@ -13,13 +13,18 @@ public sealed partial class SimulationEngine
     private readonly DialogueRuntime _dialogue = new();
     private readonly Queue<DialogueCommand> _pendingDialogueCommands = new();
 
-    public void ReceiveDialogueCommand(DialogueCommand command)
+    public void ReceiveDialogueCommand(DialogueCommand command) => QueueDialogueCommand(command);
+
+    /// <summary>Queue the command and report whether its owning scene requires a continuation checkpoint.</summary>
+    public bool QueueDialogueCommand(DialogueCommand command)
     {
         ArgumentNullException.ThrowIfNull(command);
         lock (_worldStateLock)
         {
             if (CombatOrLootOpen) RejectDialogueCommandDuringTacticalBattle(command);
             else _pendingDialogueCommands.Enqueue(command);
+            return _dialogue.Active?.InstanceId == command.DialogueInstanceId &&
+                _dialogue.Active.DialogueDefinitionId is OpeningAmbushDialogue or OpeningInterrogationDialogue or OpeningFuelDialogue;
         }
     }
 

@@ -38,6 +38,32 @@ public class DemoEp0043Us0002Tk0004Tests
     }
 
     [Fact]
+    public async Task RetryFinalChoicePersistsOriginalCommandAndPreservesWorldReceipts()
+    {
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            using var engine = Demo();
+            await using var connection = new LocalGameSessionConnection(engine, directory.FullName);
+            await Choose(connection, engine, "continue");
+            var state = engine.CaptureSnapshot();
+            var scanner = state.ActiveDialogue!;
+            var command = new DialogueCommand("durable-enter", DialogueAction.Choose, scanner.InstanceId, scanner.Revision, "enter-battle");
+            engine.ReceiveCommand(new("keep-world-receipt", 1, state.PlayerShipObjectId!, "unknown-module", "unknown-command"));
+            connection.SaveStageForTests = stage => { if (stage == "before_replace") throw new IOException("interrupted"); };
+            await Assert.ThrowsAsync<IOException>(async () => await connection.SendDialogueCommandAsync(command));
+            Assert.Contains(engine.CaptureSnapshot().CommandResults, result => result.CommandId == "keep-world-receipt");
+            string slot = Path.Combine(directory.FullName, SaveSlotNaming.ContinuationSlotId + ".json");
+            Assert.Equal("scanner", ScenarioLoader.LoadFromFile(slot).GameState.DialogueState!.ActiveDialogue!.CurrentNodeId);
+            connection.SaveStageForTests = null;
+            await connection.SendDialogueCommandAsync(command);
+            using var restored = SimulationEngine.CreateFromSaveFile(Path.Combine(Root, "Settings.json"), slot);
+            Assert.Equal(DemoOpeningPhase.ReadyForAmbush, restored.CaptureSnapshot().DemoCampaign!.Opening!.Phase);
+        }
+        finally { directory.Delete(true); }
+    }
+
+    [Fact]
     public async Task LeavingUnfinishedAmbushPreservesPlayableContinuation()
     {
         var directory = Directory.CreateTempSubdirectory();
