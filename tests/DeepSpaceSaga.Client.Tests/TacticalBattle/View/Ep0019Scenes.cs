@@ -46,7 +46,7 @@ internal sealed class Ep0019Scenes : IAsyncDisposable
     private Ep0019Scenes(BattleNavigationTests.Fixture fixture) => Fixture = fixture;
     internal static async Task<Ep0019Scenes> Create(string scene, bool withoutModules = false, bool withoutAnomalies = false, string? settingsPath = null)
     {
-        long seed = scene == "2-anomaly-dust" ? 6 : 1;
+        long seed = scene switch { "2-anomaly-dust" => 6, "4-anomaly-absorbed" => 4, _ => 1 };
         string? directory = null;
         string? settings = withoutModules || withoutAnomalies ? LegacySettings(out directory, withoutModules, withoutModules || withoutAnomalies) : null;
         BattleNavigationTests.Fixture f;
@@ -65,6 +65,7 @@ internal sealed class Ep0019Scenes : IAsyncDisposable
             if (seed != 1)
             {
                 var form = (TacticalBattleSetupScreen)setup;
+                Assert.True(form.CanStart, form.Flow.Error);
                 Assert.True(form.OwnedWingMode);
                 var originalWing = form.WingComposition.Select(drone => drone.Id).ToArray();
                 for (int i = 0; form.SeedText.Length > 0 && i < 128; i++) { form.OnKeyDown(Key.Tab); form.OnKeyDown(Key.Backspace); }
@@ -134,13 +135,15 @@ internal sealed class Ep0019Scenes : IAsyncDisposable
                 await Until(s => s.Phase == TacticalBattlePhase.Move && EndInDust(s) is not null);
                 SelectDrone(EndInDust(result.Screen.Flow.State!)!);
             }
+            if (scene == "4-salvo-kill")
+                await Until(s => s.Shots.Any(shot => shot.Killed && s.Units.Any(u => u.Id == shot.TargetId && u.State == TacticalUnitState.Destroyed)));
             if (scene == "4-anomaly-absorbed")
             {
                 await Until(s => s.Shots.FirstOrDefault(shot => s.Units.Any(u => u.Id == shot.ShooterId && u.Side == s.PlayerSide))?.Absorbed == true);
                 Assert.True(result.Screen.HasSalvoPresentation);
                 if (result.Screen.CaptureFrame(1920, 1080)!.Salvo!.InFlight) result.Screen.OnKeyDown(Key.Enter);
             }
-            var hoverId = scene.Contains("anomaly", StringComparison.Ordinal) || scene is "1-move-no-hover" or "5-outcome" ? null : scene == "2-fire-hover-own" ? Own(result._ownedIds, "Олег") : "Таг-6";
+            var hoverId = scene.Contains("anomaly", StringComparison.Ordinal) || scene is "1-move-no-hover" or "5-outcome" or "4-salvo-results" or "4-decoy-results" ? null : scene == "2-fire-hover-own" ? Own(result._ownedIds, "Олег") : "Таг-6";
             result.Screen.HoverUnitId = result.Screen.Flow.State!.Units.FirstOrDefault(u =>
                 u.Id == hoverId)?.Id;
             if (scene == "1-anomaly-hover")
@@ -177,7 +180,7 @@ internal sealed class Ep0019Scenes : IAsyncDisposable
                 for (int i = 0; !predicate(result.Screen.Flow.State!) && i < 100; i++)
                 { Assert.NotEqual(TacticalBattlePhase.Over, result.Screen.Flow.State!.Phase); f.FinishPresentation(); await f.Route(result.Screen.OnKeyDown(Key.Enter)); }
                 Assert.True(predicate(result.Screen.Flow.State!), scene);
-                if (scene != "4-anomaly-absorbed") f.FinishPresentation();
+                if (scene is not ("4-anomaly-absorbed" or "4-salvo-kill")) f.FinishPresentation();
             }
             static string? EndInDust(TacticalBattleSnapshot state)
             {

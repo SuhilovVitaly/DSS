@@ -10,6 +10,23 @@ namespace DeepSpaceSaga.Client.Tests.TacticalBattle;
 public sealed class SidesAndLogTests
 {
     [Fact]
+    public async Task JournalResolvesPlayerPilotAndCarrierNamesWithoutChangingIds()
+    {
+        await using var fixture = await BattleNavigationTests.Fixture.Create();
+        var screen = await Start(fixture);
+        var frame = screen.CaptureFrame(1280, 720)!;
+        var drone = frame.Battle.Units.First(u => u.Side == frame.Battle.PlayerSide && fixture.Handle.CarrierOperations!.OwnedDrones.Any(d => d.Id == u.Id));
+        var carrier = frame.Battle.Units.Single(u => u.Side == frame.Battle.PlayerSide && u.Kind == TacticalUnitKind.Carrier);
+        var moved = new TacticalBattleLogEvent(1, 1, TacticalBattlePhase.Move, TacticalBattleLogKind.Moved, drone.Id);
+        var journal = TacticalBattleLogTab.FormatJournal(frame with { Battle = frame.Battle with { Log = [moved, moved with { ActorId = carrier.Id }] } });
+        Assert.Contains(drone.Build!.PilotName, journal);
+        Assert.DoesNotContain(drone.Id, journal);
+        Assert.Equal(fixture.Handle.CarrierOperations!.Name, frame.UnitName(carrier));
+        Assert.Contains(frame.UnitName(carrier), journal);
+        Assert.Equal("Claire Morgan", BattleDesign.Genitive("Claire Morgan"));
+    }
+
+    [Fact]
     public async Task JournalGroupsTurnsAndPhasesAndSummarizesOnlyCompleteNoTargetQueues()
     {
         await using var fixture = await BattleNavigationTests.Fixture.Create();

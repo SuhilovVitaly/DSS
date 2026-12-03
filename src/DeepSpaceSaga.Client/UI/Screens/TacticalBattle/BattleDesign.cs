@@ -88,7 +88,11 @@ internal static class BattleDesign
     public static string Pct(double value) => Math.Round(value * 100).ToString(CultureInfo.InvariantCulture) + "%";
     public static string Plural(int n, string one, string few, string many) => n + " " +
         (n % 10 == 1 && n % 100 != 11 ? one : n % 10 is >= 2 and <= 4 && n % 100 is not (>= 12 and <= 14) ? few : many);
-    public static string Genitive(string name) => name.Length > 1 && name.EndsWith('а') ? name[..^1] + ("гкхжшчщ".Contains(name[^2]) ? "и" : "ы") : name + "а";
+    public static string Genitive(string name)
+    {
+        if (name.Length == 0 || name.Any(char.IsAsciiLetter) || !char.IsLetter(name[^1])) return name;
+        return name.Length > 1 && name.EndsWith('а') ? name[..^1] + ("гкхжшчщ".Contains(name[^2]) ? "и" : "ы") : name + "а";
+    }
     public static float Measure(string text, float size, bool bold = false)
     { using var p = BattleTypography.TextPaint(size, bold); return p.MeasureText(text); }
     public static float FitSize(string text, float size, float width, bool bold = false)

@@ -14,7 +14,7 @@ internal static partial class TacticalBattleMapRenderer
         bool disabled = !carrier && u.State == TacticalUnitState.Disabled;
         bool showHealth = !wreck && !disabled;
         float size = carrier ? 13 : 11, boxes = carrier ? 30 : 44, gap = carrier ? 20 : 15;
-        string name = carrier ? u.Id : PilotCardModel.Name(u);
+        string name = f.UnitName(u);
         float iconWidth = disabled ? size + 3 : 0;
         float width = Math.Max(showHealth ? boxes : 0, Measure(name, size, true) + iconWidth) + 4;
         float height = size + (showHealth ? 16 : 2);

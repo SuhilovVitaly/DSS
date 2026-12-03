@@ -27,7 +27,7 @@ internal sealed partial class PhasePanel
         var salvo = _frame.Salvo!;
         var current = salvo.InFlight ? salvo.Flights.FirstOrDefault(f => f.Flying) ?? salvo.Flights.FirstOrDefault(f => !f.Arrived) ?? salvo.Flights.LastOrDefault() : null;
         var shot = current?.Shot ?? PilotCardModel.ResultShot(_frame);
-        string Name(string id) => _frame.Battle.Units.FirstOrDefault(u => u.Id == id) is { } u ? PilotCardModel.Name(u) : id;
+        string Name(string id) => _frame.UnitName(id);
         Head(c, shot is null ? "—" : Name(shot.ShooterId) + " → " + Name(shot.TargetId), salvo.InFlight ? "FlightTag" : "ResultTag");
         if (salvo.InFlight)
         {
