@@ -58,7 +58,12 @@ internal sealed class PilotPortraitCatalog : IDisposable
 
     public bool IsFemale(string pilotId) => _pilots.TryGetValue(pilotId, out var entry) && entry.Female;
 
-    internal static readonly SKRect SourceRect = new(170, 70, 854, 754);
+    internal static SKRect SourceRect(SKBitmap portrait)
+    {
+        // Face framing is authored on the 1024-square reference canvas; W10 uses 512.
+        float scale = Math.Min(portrait.Width, portrait.Height) / 1024f;
+        return SKRect.Create((portrait.Width - 684 * scale) / 2, 70 * scale, 684 * scale, 684 * scale);
+    }
 
     private bool TryGetAsset(string? portraitAssetId, out SKBitmap bitmap)
     {

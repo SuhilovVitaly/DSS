@@ -10,16 +10,17 @@ public sealed class PilotPortraitCatalogTests
     public void Loads_reference_pilots()
     {
         using var c = PilotPortraitCatalog.Load(AppContext.BaseDirectory);
-        foreach (var (id, filename) in new[]
+        foreach (var (id, outfit) in new[]
         {
-            ("vera", "CHR-20260915-102445-3C5C5D"), ("yun", "CHR-20260915-102448-E2757F"),
-            ("marta", "CHR-20260915-104315-4DF131"), ("oleg", "CHR-20260915-102447-5F3DEF")
+            ("vera", "Eleanor_Pike/IVORYFLIGHT"), ("yun", "Haruka_Senda/ONYXWING"),
+            ("marta", "Milagros_Vidal/IVORYFLIGHT"), ("oleg", "Eleanor_Pike/OXBLOODAEGIS")
         })
         {
             Assert.True(c.TryGet(id, out var image));
-            using var expected = SKBitmap.Decode(Path.Combine(AppContext.BaseDirectory, "Images", "Persons", "W4", "Portraits", filename + ".png"));
+            using var expected = SKBitmap.Decode(Path.Combine(AppContext.BaseDirectory, "Images/Persons/W10/Whole", outfit, "portrait/indifference.png"));
             Assert.NotNull(expected);
             Assert.Equal(expected.Bytes, image.Bytes);
+            Assert.Equal(new SKRect(85, 35, 427, 377), PilotPortraitCatalog.SourceRect(image));
         }
         Assert.True(c.IsFemale("vera"));
         Assert.False(c.TryGet("unknown", out _));
