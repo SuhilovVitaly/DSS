@@ -9,7 +9,6 @@
       "nodes": [
         {
           "nodeId": "engineer",
-          "portraitBackground": "station-flight-control-pixel.png",
           "speakerRole": "Engineer",
           "textKey": "Demo.Opening.BeaconLost",
           "choices": [
@@ -22,14 +21,54 @@
         },
         {
           "nodeId": "scanner",
-          "portraitBackground": "station-flight-control-pixel.png",
           "speakerRole": "Scanner",
           "textKey": "Demo.Opening.ScannerAmbush",
           "choices": [
             {
-              "choiceId": "enter-battle",
-              "textKey": "Demo.Opening.ToBattle"
+              "choiceId": "sound-alarm",
+              "textKey": "Demo.Opening.ToBattle",
+              "nextNodeId": "captain"
             }
+          ]
+        },
+        {
+          "nodeId": "captain",
+          "speakerRole": "Captain",
+          "textKey": "Demo.Opening.CaptainAlarm",
+          "choices": [
+            {
+              "choiceId": "enter-battle",
+              "textKey": "Demo.Opening.EnterBattle"
+            },
+            {
+              "choiceId": "talk-to-astrid",
+              "textKey": "Demo.Probes.Next",
+              "nextNodeId": "probe-greeting"
+            }
+          ]
+        },
+        {
+          "nodeId": "probe-greeting",
+          "speakerRole": "Captain",
+          "textKey": "Demo.Probes.Greeting",
+          "choices": [
+            { "choiceId": "listen", "textKey": "Demo.Probes.Reply", "nextNodeId": "probe-reply" }
+          ]
+        },
+        {
+          "nodeId": "probe-reply",
+          "speakerRole": "Engineer",
+          "textKey": "Demo.Probes.Listening",
+          "choices": [
+            { "choiceId": "ask-about-probes", "textKey": "Demo.Probes.Reply", "nextNodeId": "probe-question" }
+          ]
+        },
+        {
+          "nodeId": "probe-question",
+          "speakerRole": "Captain",
+          "textKey": "Demo.Probes.Question",
+          "choices": [
+            { "choiceId": "return-to-alarm", "textKey": "Demo.Probes.Return", "nextNodeId": "captain" }
           ]
         }
       ]

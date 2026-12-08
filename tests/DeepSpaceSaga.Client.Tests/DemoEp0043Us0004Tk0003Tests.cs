@@ -23,6 +23,7 @@ public class DemoEp0043Us0004Tk0003Tests
             engine.CaptureSnapshot();
         }
         Choose("continue");
+        Choose("sound-alarm");
         Choose("enter-battle");
         var wing = engine.CaptureSnapshot().CarrierOperations!;
         var battle = engine.StartTacticalBattle(new("ambush", 1, "initial") { SourceShipId = wing.ShipId, ExpectedCarrierRevision = wing.Revision, RequireBattleResults = true }).State!;

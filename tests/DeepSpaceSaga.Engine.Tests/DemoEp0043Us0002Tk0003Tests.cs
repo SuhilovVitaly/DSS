@@ -33,6 +33,10 @@ public class DemoEp0043Us0002Tk0003Tests
         using var engine = DemoEp0033Us0001Tk0003Tests.Demo();
         Assert.False(engine.StartTacticalBattle(Request(engine, "early")).Accepted);
         DialogueTests.Choose(engine, "continue");
+        var announced = DialogueTests.Choose(engine, "sound-alarm");
+        Assert.Equal("captain", announced.ActiveDialogue!.CurrentNodeId);
+        Assert.Equal("Dunkan Su", announced.ActiveDialogue.SpeakerDisplayName);
+        Assert.False(engine.StartTacticalBattle(Request(engine, "during-announcement")).Accepted);
         var armed = DialogueTests.Choose(engine, "enter-battle");
         Assert.Null(armed.ActiveDialogue);
         Assert.Equal("opening_ambush_pending", engine.TrySetSpeed(SimulationSpeed.Speed4));

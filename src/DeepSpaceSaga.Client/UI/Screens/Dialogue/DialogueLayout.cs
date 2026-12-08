@@ -10,7 +10,8 @@ public static class DialogueLayout
     public static float Top(int height) => (height - PanelHeight) / 2;
     public static SKRect Panel(int width, int height) => new(Left(width), Top(height), Left(width) + PanelWidth, Top(height) + PanelHeight);
     public static SKRect Choice(int index, int width, int height) =>
-        new(Left(width) + 410, Top(height) + 470 + index * 75, Left(width) + 990, Top(height) + 528 + index * 75);
+        new(Math.Max(0, Left(width)) + 24, Top(height) + 510 + index * 66,
+            width - Math.Max(0, Left(width)) - 24, Top(height) + 560 + index * 66);
     public static SKRect Cancel(int width, int height) =>
         new(Left(width) + 510, Top(height) + 725, Left(width) + 890, Top(height) + 765);
     public static SKRect Operator(int width, int height) => new(Left(width) + 70, Top(height) + 170, Left(width) + 370, Top(height) + 470);

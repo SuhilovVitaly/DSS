@@ -1417,7 +1417,7 @@ public sealed partial class SimulationEngine : IDisposable
         return new ShipCrewMemberData(member.Id, member.DisplayName,
             member.AccuracySkill, member.ManeuverabilitySkill,
             member.Gender, member.PortraitAssetId, member.Role, member.Initiative, member.SensorRangeBonusPercent,
-            member.SalvageBonusPercentagePoints);
+            member.SalvageBonusPercentagePoints, member.DialogueDuty);
     }
 
     private static StationCrewMemberData BuildSaveStationCrewMember(StationCrewMemberRuntime member) =>
@@ -2067,7 +2067,7 @@ public sealed partial class SimulationEngine : IDisposable
             crew.Add(new CrewMemberRuntime(member.CrewId, member.DisplayName,
                 member.AccuracySkill, member.ManeuverabilitySkill,
                 member.Gender, member.PortraitAssetId, member.Role, member.Initiative, member.SensorRangeBonusPercent,
-                ResolveEngineerBonus(resolvedMasterSeed, obj.ObjectId, member)));
+                ResolveEngineerBonus(resolvedMasterSeed, obj.ObjectId, member), member.DialogueDuty));
         }
 
         return crew.ToImmutable();
@@ -4183,7 +4183,7 @@ internal sealed record SpaceObjectRuntime(
 internal sealed record CrewMemberRuntime(string Id, string DisplayName,
     int AccuracySkill = 0, int ManeuverabilitySkill = 0,
     string? Gender = null, string? PortraitAssetId = null, string? Role = null, int Initiative = 0,
-    int SensorRangeBonusPercent = 0, int SalvageBonusPercentagePoints = 0);
+    int SensorRangeBonusPercent = 0, int SalvageBonusPercentagePoints = 0, string? DialogueDuty = null);
 
 /// <summary>One named crew member displayed on a station (see <see cref="StationCrewMemberData"/>).</summary>
 internal sealed record StationCrewMemberRuntime(string Id, string Role, string DisplayName, string PortraitImage);

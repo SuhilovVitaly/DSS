@@ -11,7 +11,7 @@ public class DemoEp0043Us0003Tk0004Tests
         string client = Path.Combine(TestPaths.Repository, "src", "DeepSpaceSaga.Client");
         using var engine = SimulationEngine.CreateFromScenarioFile(Path.Combine(client, "Settings.json"),
             Path.Combine(client, "Scenarios/Demo/scenario.json"));
-        foreach (string choice in new[] { "continue", "enter-battle" })
+        foreach (string choice in new[] { "continue", "sound-alarm", "enter-battle" })
         {
             var previous = engine.CaptureSnapshot().ActiveDialogue!;
             engine.ReceiveDialogueCommand(new(choice, DialogueAction.Choose, previous.InstanceId, previous.Revision, choice));

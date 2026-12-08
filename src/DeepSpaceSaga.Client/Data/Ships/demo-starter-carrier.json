@@ -152,6 +152,7 @@
     {
       "crewId": "CHR-PLAYER-ENGINEER",
       "displayName": "Astrid Lind",
+      "dialogueDuty": "Navigator",
       "gender": "Female",
       "portraitAssetId": "Images/Persons/W10/Whole/Astrid_Lind/IVORYFLIGHT/portrait/indifference.png",
       "role": "Engineer"
@@ -159,6 +160,7 @@
     {
       "crewId": "CHR-PLAYER-DEFENSE",
       "displayName": "Vera Lisova",
+      "dialogueDuty": "Scanner",
       "sensorRangeBonusPercent": 10,
       "accuracySkill": 0,
       "maneuverabilitySkill": 0,

@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using DeepSpaceSaga.Client.UI.Controls;
 using DeepSpaceSaga.Client.UI.Screens;
 using DeepSpaceSaga.Client.UI.Screens.Dialogue;
 using DeepSpaceSaga.Client.UI.Screens.GameSession;
@@ -13,6 +14,21 @@ namespace DeepSpaceSaga.Client.Tests;
 public class DialogueScreenTests
 {
     private const string CustomCaptainPortrait = CharacterPortraits.MaleFolder + "/CHR-20260915-105946-BD904A.png";
+    [Fact]
+    public void Dialogue_names_use_authored_duties_and_support_legacy_crew()
+    {
+        using var locale = Localization.UseLocaleForTests("Russian");
+        ImmutableArray<CrewMemberSnapshot> crew =
+        [
+            new("navigator", "Ada", CrewGender.Female, Role: CrewRole.Engineer, DialogueDuty: "Navigator"),
+            new("pilot", "Evelyn Ward", CrewGender.Female, Role: CrewRole.Pilot)
+        ];
+        Assert.Equal("Ada — штурман", DialogueCrewCaption.For("Ada", "Engineer", crew).Text);
+        Assert.Equal("Evelyn Ward — пилот", DialogueCrewCaption.For("Evelyn Ward", "Pilot", crew).Text);
+        Assert.Equal("Астрид Линд — штурман", DialogueCrewCaption.For("Astrid Lind", "Engineer", default).Text);
+        Assert.Equal("Вера Лисова — оператор сканера", DialogueCrewCaption.For("Vera Lisova", "Sensor Operator", default).Text);
+        Assert.Equal("Дункан Су — капитан", DialogueCrewCaption.For("Dunkan Su", "Captain", default).Text);
+    }
     private static DialogueState State(bool canAbort = true) => new("instance", "dialogue.station-docking", "station", "operator", "request_ship_id", 0, canAbort,
         [new("truthful_id", "Dialogue.Docking.AnswerTruthfulId", true), new("false_id", "Dialogue.Docking.AnswerFalseId", true)],
         "Dialogue.Docking.RequestShipId", "Dock Operator", "Operator", null, ImmutableDictionary<string, string>.Empty);
@@ -137,70 +153,210 @@ public class DialogueScreenTests
         }
         screen.OnDeactivated();
     }
-    [Fact]
-    public void Opening_demo_renders_both_ivoryflight_portraits_and_reflects_the_previous_speaker()
+    [Theory]
+    [InlineData("engineer")]
+    [InlineData("scanner")]
+    [InlineData("captain")]
+    public void Beacon_bubble_expands_away_from_the_speaker_for_a_longer_line(string node)
     {
+        using var storyboard = new BeaconStoryboard();
+        using var bitmap = new SKBitmap(1400, 800);
+        using var canvas = new SKCanvas(bitmap);
+        var state = State() with { CurrentNodeId = node, SpeakerRole = node == "captain" ? "Captain" : node };
+        var shortLine = PaperEdges("Да.");
+        var longerLine = PaperEdges("Сигнал пропал.");
+        if (node == "engineer")
+        {
+            Assert.Equal(shortLine.Left, longerLine.Left);
+            Assert.True(longerLine.Right > shortLine.Right);
+        }
+        else
+        {
+            Assert.Equal(shortLine.Right, longerLine.Right);
+            Assert.True(longerLine.Left < shortLine.Left);
+        }
+
+        (int Left, int Right) PaperEdges(string speech)
+        {
+            storyboard.Draw(canvas, bitmap.Width, bitmap.Height, state, null, [], speech, "OK",
+                ButtonState.Normal, ButtonState.Normal, null);
+            var paper = new SKColor(244, 229, 204);
+            // Sample the top padding inside this shot's speech area, clear of lettering and panel borders.
+            int left = node == "scanner" ? 620 : node == "captain" ? 92 : 518;
+            int right = node == "engineer" ? 1308 : 985;
+            var span = Enumerable.Range(left, right - left).Where(x => bitmap.GetPixel(x, 118) == paper).ToArray();
+            Assert.NotEmpty(span);
+            return (span[0], span[^1]);
+        }
+    }
+
+    [Theory]
+    [InlineData(1600, 900, "Russian")]
+    [InlineData(1024, 640, "English")]
+    public async Task Beacon_storyboard_keeps_seats_and_only_the_footer_advances_the_real_demo(int width, int height, string language)
+    {
+        using var locale = Localization.UseLocaleForTests(language);
         string root = AppContext.BaseDirectory;
         using var engine = EngineContentLoader.CreateEngineFromScenarioFile(Path.Combine(root, "Settings.json"),
             Path.Combine(root, "Scenarios/Demo/scenario.json"));
         var first = engine.CaptureSnapshot();
-        var state = first.ActiveDialogue!;
-        var buffer = new SnapshotBuffer();
-        buffer.Update(first);
-        var screen = new DialogueScreen(buffer, null, state);
-        using var bitmap = new SKBitmap(1600, 900);
+        var connection = new RecordingConnection();
+        await using var handle = new GameSessionHandle(connection);
+        handle.Buffer.Update(first);
+        var screen = new DialogueScreen(handle.Buffer, handle, first.ActiveDialogue!);
+        using var bitmap = new SKBitmap(width, height);
         using var canvas = new SKCanvas(bitmap);
-        var left = DialogueLayout.Operator(1600, 900);
-        var right = DialogueLayout.Captain(1600, 900);
-        using var station = BackgroundTile("station-flight-control-pixel.png");
         try
         {
-            screen.Render(canvas, 1600, 900);
-            CheckBackdrop(bitmap, station, left);
-            CheckBackdrop(bitmap, station, right);
-            CheckPortrait("Astrid_Lind", left, false);
-            CheckPortrait("Marek_Havel", right, true);
+            screen.Render(canvas, width, height);
+            CheckBust("Astrid_Lind", "indifference", false);
+            CheckRoom("bridge", new(23, 22, 1376, 677), 1150, 480);
             SavePreview("engineer");
-            engine.ReceiveDialogueCommand(new("next", DialogueAction.Choose, state.InstanceId, state.Revision, "continue"));
-            buffer.Update(engine.CaptureSnapshot());
-            screen.Render(canvas, 1600, 900);
-            CheckBackdrop(bitmap, station, left);
-            CheckBackdrop(bitmap, station, right);
-            CheckPortrait("Vera_Lisova", left, false);
-            CheckPortrait("Astrid_Lind", right, true);
+            screen.OnMouseDown(width / 2, height / 2, MouseButton.Left);
+            Assert.Empty(connection.Commands);
+            Choose("engineer", "continue");
+            var second = engine.CaptureSnapshot();
+            handle.Buffer.Update(second);
+            screen.Render(canvas, width, height);
+            CheckBust("Astrid_Lind", "indifference", false);
+            CheckBust("Vera_Lisova", "fear", true);
+            CheckRoom("bridge", new(23, 22, 602, 677), 535, 352);
+            CheckRoom("scanner", new(522, 22, 1376, 677), 748, 485);
             SavePreview("scanner");
+
+            // Continue from the second snapshot without the first shot's cached bitmaps.
+            screen.OnDeactivated();
+            screen = new DialogueScreen(handle.Buffer, handle, second.ActiveDialogue!);
+            screen.Render(canvas, width, height);
+            CheckBust("Astrid_Lind", "indifference", false);
+            CheckBust("Vera_Lisova", "fear", true);
+            Choose("scanner", "sound-alarm");
+            var third = engine.CaptureSnapshot();
+            Assert.Equal(DemoOpeningPhase.Intro, third.DemoCampaign!.Opening!.Phase);
+            Assert.Equal("Captain", third.ActiveDialogue!.SpeakerRole);
+            handle.Buffer.Update(third);
+            // The window redraws the world below each overlay before rendering a new shot.
+            canvas.Clear(SKColors.Black);
+            screen.Render(canvas, width, height);
+            CheckBust("Marek_Havel", "indifference", true);
+            SavePreview("captain");
+            // A second click in the old alarm button cannot dismiss the announcement.
+            var alarm = BeaconStoryboard.Button("scanner", width, height);
+            Assert.Equal(ScreenEvent.None, screen.OnMouseDown(alarm.MidX, alarm.MidY, MouseButton.Left));
+            var leave = BeaconStoryboard.MenuButton(width, height);
+            var fight = BeaconStoryboard.Button("captain", width, height);
+            Assert.Equal(fight.Left, leave.Left);
+            Assert.Equal(fight.Right, leave.Right);
+            Assert.Equal(alarm.Width, fight.Width);
+            Assert.True(fight.Width >= Math.Min(1400, width) * .95f);
+            Assert.True(fight.Bottom < leave.Top && leave.Bottom < alarm.Top);
+            var normal = bitmap.GetPixel((int)leave.MidX, (int)leave.Top + 5);
+            Assert.True(screen.OnMouseMove(leave.MidX, leave.MidY));
+            screen.Render(canvas, width, height);
+            Assert.NotEqual(normal, bitmap.GetPixel((int)leave.MidX, (int)leave.Top + 5));
+            Assert.Equal(ScreenEvent.MainMenu, screen.OnMouseDown(leave.MidX, leave.MidY, MouseButton.Left));
+            Assert.Equal(ScreenEvent.None, screen.OnMouseDown(fight.MidX, fight.MidY, MouseButton.Left));
+            Assert.Equal(2, connection.Commands.Count);
+            Assert.Equal(DemoOpeningPhase.Intro, engine.CaptureSnapshot().DemoCampaign!.Opening!.Phase);
+
+            screen.OnDeactivated();
+            screen = new DialogueScreen(handle.Buffer, handle, third.ActiveDialogue!);
+            screen.Render(canvas, width, height);
+            var next = BeaconStoryboard.Button("captain", width, height, 1);
+            Assert.Equal(fight.Width, next.Width);
+            Assert.True(leave.Bottom < next.Top && next.Bottom < alarm.Top);
+            Choose("captain", "talk-to-astrid", 1);
+            foreach (var (node, role, split, advance) in new[]
+            {
+                ("probe-greeting", "Captain", 460, "listen"),
+                ("probe-reply", "Engineer", 996, "ask-about-probes"),
+                ("probe-question", "Captain", 460, "return-to-alarm")
+            })
+            {
+                if (node == "probe-reply")
+                {
+                    engine.LoadScenario(engine.CaptureSaveState());
+                    screen.OnDeactivated();
+                    screen = new DialogueScreen(handle.Buffer, handle, engine.CaptureSnapshot().ActiveDialogue!);
+                }
+                var conversation = engine.CaptureSnapshot();
+                Assert.Equal(node, conversation.ActiveDialogue!.CurrentNodeId);
+                Assert.Equal(role, conversation.ActiveDialogue.SpeakerRole);
+                Assert.Equal(DemoOpeningPhase.Intro, conversation.DemoCampaign!.Opening!.Phase);
+                handle.Buffer.Update(conversation);
+                screen.Render(canvas, width, height);
+                CheckBust("Astrid_Lind", "indifference", false, split);
+                CheckBust("Marek_Havel", "indifference", true, split);
+                if (width == 1600)
+                    Assert.Equal(new SKColor(11, 23, 33), bitmap.GetPixel(100 + split - 40, 50 + 350));
+                SavePreview(node);
+                Choose(node, advance);
+            }
+            handle.Buffer.Update(engine.CaptureSnapshot());
+            screen.Render(canvas, width, height);
+            Assert.Equal("captain", screen.State.CurrentNodeId);
+            Choose("captain", "enter-battle");
+            Assert.Equal(ScreenEvent.None, screen.OnMouseDown(leave.MidX, leave.MidY, MouseButton.Left));
+            Assert.Equal(DemoOpeningPhase.ReadyForAmbush, engine.CaptureSnapshot().DemoCampaign!.Opening!.Phase);
         }
         finally { screen.OnDeactivated(); }
 
-        void CheckPortrait(string character, SKRect slot, bool mirrored)
+        void Choose(string node, string id, int index = 0)
         {
-            using var source = SKBitmap.Decode(Path.Combine(root, $"Images/Persons/W10/Whole/{character}/IVORYFLIGHT/portrait/indifference.png"));
-            Assert.NotNull(source);
-            using var scaled = source.Resize(new SKImageInfo(292, 292), SKFilterQuality.None);
-            int lastPixel = Array.FindLastIndex(source.Pixels, pixel => pixel.Alpha > 16);
-            Assert.True(lastPixel >= 0);
-            int lastCostumeRow = (int)Math.Round((lastPixel / source.Width + 1) * scaled.Height / (double)source.Height) - 1;
-            Assert.InRange(lastCostumeRow, 0, scaled.Height - 1);
-            using var expected = station.Copy();
-            using var referenceCanvas = new SKCanvas(expected);
-            if (mirrored) referenceCanvas.Scale(-1, 1, 148, 148);
-            int top = expected.Height - 1 - lastCostumeRow;
-            referenceCanvas.DrawBitmap(scaled, 2, top);
-            int lastInteriorRow = (int)slot.Bottom - 3;
-            Assert.NotEqual(station.GetPixel(148, 295), bitmap.GetPixel((int)slot.MidX, lastInteriorRow));
-            Assert.Equal(bitmap.GetPixel((int)slot.Left + 5, lastInteriorRow + 1), bitmap.GetPixel((int)slot.MidX, lastInteriorRow + 1));
-            for (int y = 10; y <= lastCostumeRow; y += 17)
-            for (int x = 10; x < 292; x += 17)
+            var button = BeaconStoryboard.Button(node, width, height, index);
+            Assert.True(button.Bottom <= height && button.Top > height * .65f);
+            Assert.True(screen.OnMouseMove(button.MidX, button.MidY));
+            int before = connection.Commands.Count;
+            screen.OnMouseDown(button.MidX, button.MidY, MouseButton.Left);
+            screen.OnMouseDown(button.MidX, button.MidY, MouseButton.Left);
+            var sent = Assert.Single(connection.Commands.Skip(before));
+            Assert.Equal(id, sent.ChoiceId);
+            engine.ReceiveDialogueCommand(sent);
+        }
+
+        void CheckBust(string who, string emotion, bool right, int? split = null)
+        {
+            if (width != 1600) return;
+            using var sprite = SKBitmap.Decode(Path.Combine(root, $"Images/Persons/W10/Whole/{who}/IVORYFLIGHT/portrait/{emotion}.png"));
+            using var scaled = sprite.Resize(new SKImageInfo(624, 624), SKFilterQuality.None);
+            int checkedPixels = 0;
+            // Sample above the captain's nameplate in the shorter, three-choice shot.
+            for (int y = 195; y < (who == "Marek_Havel" ? 400 : 508); y += 17)
+            for (int x = 194; x < 410; x += 19)
             {
-                Assert.Equal(expected.GetPixel(x + 2, top + y),
-                    bitmap.GetPixel((int)slot.Left + 4 + x, lastInteriorRow - lastCostumeRow + y));
+                int portraitX = (right ? 820 : -16) + x;
+                if (split is { } top)
+                {
+                    float divider = top - 93f * (82 + y - 22) / 655;
+                    if (right ? portraitX < divider + 16 : portraitX > divider - 3) continue;
+                }
+                var pixel = scaled.GetPixel(right ? 623 - x : x, y);
+                // W10 exports include near-opaque pixels (Vera's fear frame has alpha 253).
+                if (pixel.Alpha < 253) continue;
+                var actual = bitmap.GetPixel(100 + portraitX, 50 + 82 + y);
+                int tolerance = 255 - pixel.Alpha + 1;
+                Assert.InRange(Math.Abs(actual.Red - pixel.Red), 0, tolerance);
+                Assert.InRange(Math.Abs(actual.Green - pixel.Green), 0, tolerance);
+                Assert.InRange(Math.Abs(actual.Blue - pixel.Blue), 0, tolerance);
+                checkedPixels++;
             }
+            Assert.True(checkedPixels > 50);
+        }
+
+        void CheckRoom(string name, SKRect bounds, int x, int y)
+        {
+            if (width != 1600) return;
+            using var room = SKBitmap.Decode(Path.Combine(root, $"Images/Persons/Background/Tetrarch-Comic/{name}.png"));
+            using var expected = new SKBitmap(1400, 800);
+            using var reference = new SKCanvas(expected);
+            reference.DrawBitmap(room, SKRect.Create(room.Width, room.Height).AspectFit(bounds.Size), bounds);
+            Assert.Equal(expected.GetPixel(x, y), bitmap.GetPixel(100 + x, 50 + y));
         }
 
         void SavePreview(string node)
         {
             if (Environment.GetEnvironmentVariable("DSS_OPENING_PREVIEW_DIR") is not { } dir) return;
-            using var file = File.Create(Path.Combine(dir, node + ".png"));
+            using var file = File.Create(Path.Combine(dir, $"{node}-{language}.png"));
             bitmap.Encode(file, SKEncodedImageFormat.Png, 100);
         }
     }

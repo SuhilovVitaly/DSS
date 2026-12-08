@@ -69,7 +69,8 @@ public sealed record CrewMemberSnapshot(
     int Maneuver = 0,
     int Initiative = 0,
     int SensorRangeBonusPercent = 0,
-    int SalvageBonusPercentagePoints = 0);
+    int SalvageBonusPercentagePoints = 0,
+    string? DialogueDuty = null);
 
 /// <summary>
 /// One owned drone of the player's persistent wing, placed at a unique hangar slot.
