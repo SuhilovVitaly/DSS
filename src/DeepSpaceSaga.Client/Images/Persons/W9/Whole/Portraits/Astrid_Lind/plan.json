@@ -1,0 +1,430 @@
+{
+  "character": "Astrid_Lind",
+  "yawDegrees": 28,
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-elin-lind/w9-composite/IVORYFLIGHT/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          265.0,
+          139.0
+        ],
+        [
+          352.0,
+          138.0
+        ]
+      ],
+      "noseBridge": [
+        315.0,
+        142.0
+      ],
+      "neckAnchor": [
+        300.0,
+        256.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          210.0,
+          169.0
+        ],
+        "skullTop": [
+          245.0,
+          28.0
+        ],
+        "chinTip": [
+          315.0,
+          238.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-elin-lind/w9-composite/IVORYFLIGHT/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          263.937,
+          142.56
+        ],
+        [
+          352.048,
+          141.319
+        ]
+      ],
+      "noseBridge": [
+        315.0,
+        142.0
+      ],
+      "neckAnchor": [
+        300.0,
+        256.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          210.0,
+          169.0
+        ],
+        "skullTop": [
+          245.0,
+          28.0
+        ],
+        "chinTip": [
+          313.152,
+          240.095
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-elin-lind/w9-composite/IVORYFLIGHT/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          265.52,
+          140.81
+        ],
+        [
+          349.567,
+          138.481
+        ]
+      ],
+      "noseBridge": [
+        315.0,
+        142.0
+      ],
+      "neckAnchor": [
+        300.0,
+        256.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          210.0,
+          169.0
+        ],
+        "skullTop": [
+          245.0,
+          28.0
+        ],
+        "chinTip": [
+          317.628,
+          244.838
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-elin-lind/w9-composite/ONYXWING/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          246.0,
+          135.0
+        ],
+        [
+          329.0,
+          133.0
+        ]
+      ],
+      "noseBridge": [
+        301.0,
+        138.0
+      ],
+      "neckAnchor": [
+        282.0,
+        242.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          199.0,
+          161.0
+        ],
+        "skullTop": [
+          236.0,
+          29.0
+        ],
+        "chinTip": [
+          292.0,
+          228.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-elin-lind/w9-composite/ONYXWING/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          245.613,
+          138.417
+        ],
+        [
+          327.682,
+          134.832
+        ]
+      ],
+      "noseBridge": [
+        301.0,
+        138.0
+      ],
+      "neckAnchor": [
+        282.0,
+        242.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          199.0,
+          161.0
+        ],
+        "skullTop": [
+          236.0,
+          29.0
+        ],
+        "chinTip": [
+          284.863,
+          228.131
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-elin-lind/w9-composite/ONYXWING/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          250.339,
+          133.899
+        ],
+        [
+          329.381,
+          134.753
+        ]
+      ],
+      "noseBridge": [
+        301.0,
+        138.0
+      ],
+      "neckAnchor": [
+        282.0,
+        242.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          199.0,
+          161.0
+        ],
+        "skullTop": [
+          236.0,
+          29.0
+        ],
+        "chinTip": [
+          289.19,
+          226.549
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-elin-lind/w9-composite/OXBLOODAEGIS/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          254.0,
+          137.0
+        ],
+        [
+          340.0,
+          134.0
+        ]
+      ],
+      "noseBridge": [
+        309.0,
+        138.0
+      ],
+      "neckAnchor": [
+        296.0,
+        251.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          206.0,
+          164.0
+        ],
+        "skullTop": [
+          240.0,
+          28.0
+        ],
+        "chinTip": [
+          302.0,
+          232.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-elin-lind/w9-composite/OXBLOODAEGIS/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          249.929,
+          136.174
+        ],
+        [
+          343.177,
+          133.713
+        ]
+      ],
+      "noseBridge": [
+        309.0,
+        138.0
+      ],
+      "neckAnchor": [
+        296.0,
+        251.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          206.0,
+          164.0
+        ],
+        "skullTop": [
+          240.0,
+          28.0
+        ],
+        "chinTip": [
+          299.022,
+          230.263
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-elin-lind/w9-composite/OXBLOODAEGIS/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          252.549,
+          136.538
+        ],
+        [
+          339.171,
+          131.657
+        ]
+      ],
+      "noseBridge": [
+        309.0,
+        138.0
+      ],
+      "neckAnchor": [
+        296.0,
+        251.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          206.0,
+          164.0
+        ],
+        "skullTop": [
+          240.0,
+          28.0
+        ],
+        "chinTip": [
+          299.843,
+          231.814
+        ],
+        "jaw": "open"
+      }
+    }
+  ],
+  "headRegions": {
+    "IVORYFLIGHT": "D:/DeepSpaceSaga/artifacts/validation/w10-elin-lind/w9-composite/IVORYFLIGHT/head-region.png",
+    "ONYXWING": "D:/DeepSpaceSaga/artifacts/validation/w10-elin-lind/w9-composite/ONYXWING/head-region.png",
+    "OXBLOODAEGIS": "D:/DeepSpaceSaga/artifacts/validation/w10-elin-lind/w9-composite/OXBLOODAEGIS/head-region.png"
+  },
+  "faceIdentity": {
+    "traits": [
+      "Низкие прямые брови, серо-зелёные глаза с тяжёлым верхним веком.",
+      "Короткий нос с мягко округлённым кончиком и заметными веснушками на переносице.",
+      "Компактный округлый подбородок, светло-пшеничные волосы в прибранных косах."
+    ],
+    "appeal": "Внимательное спокойствие, устойчивый взгляд вправо и расслабленные губы.",
+    "selection": "Астрид Линд, 19-летняя скандинавка. Из трёх нейтралей два варианта перерисованы в W10. Выбран вариант с серо-зелёными глазами. В страхе сохраняются форма носа, веснушки и округлая линия подбородка. Вариант выбран исполнителем после сопоставления с Aino_Koskinen и Signe_Lind.",
+    "referenceFrames": [
+      "IVORYFLIGHT/portrait/indifference.png",
+      "IVORYFLIGHT/portrait/fear.png"
+    ],
+    "nearestCharacters": [
+      {
+        "character": "Aino_Koskinen",
+        "difference": "У Астрид короче нос и мягче дуга подбородка, брови ниже и светлее."
+      },
+      {
+        "character": "Signe_Lind",
+        "difference": "У Астрид глубже верхнее веко, серо-зелёная радужка и веснушки на короткой переносице."
+      }
+    ]
+  }
+}
