@@ -1,0 +1,432 @@
+{
+  "character": "Haruka_Senda",
+  "yawDegrees": 30,
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Haruka_Senda/w9-composite/IVORYFLIGHT/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          255.0,
+          157.0
+        ],
+        [
+          352.0,
+          156.0
+        ]
+      ],
+      "noseBridge": [
+        319.0,
+        158.0
+      ],
+      "neckAnchor": [
+        302.0,
+        275.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          217.0,
+          185.0
+        ],
+        "skullTop": [
+          249.0,
+          42.0
+        ],
+        "chinTip": [
+          328.0,
+          265.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Haruka_Senda/w9-composite/IVORYFLIGHT/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          259.58,
+          159.412
+        ],
+        [
+          354.649,
+          156.757
+        ]
+      ],
+      "noseBridge": [
+        319.0,
+        158.0
+      ],
+      "neckAnchor": [
+        302.0,
+        275.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          217.0,
+          185.0
+        ],
+        "skullTop": [
+          249.0,
+          42.0
+        ],
+        "chinTip": [
+          327.682,
+          264.913
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Haruka_Senda/w9-composite/IVORYFLIGHT/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          262.53,
+          156.419
+        ],
+        [
+          355.619,
+          153.778
+        ]
+      ],
+      "noseBridge": [
+        319.0,
+        158.0
+      ],
+      "neckAnchor": [
+        302.0,
+        275.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          217.0,
+          185.0
+        ],
+        "skullTop": [
+          249.0,
+          42.0
+        ],
+        "chinTip": [
+          325.722,
+          267.898
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Haruka_Senda/w9-composite/ONYXWING/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          258.0,
+          159.0
+        ],
+        [
+          354.0,
+          157.0
+        ]
+      ],
+      "noseBridge": [
+        320.0,
+        159.0
+      ],
+      "neckAnchor": [
+        301.0,
+        272.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          217.0,
+          186.0
+        ],
+        "skullTop": [
+          252.0,
+          44.0
+        ],
+        "chinTip": [
+          329.0,
+          265.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Haruka_Senda/w9-composite/ONYXWING/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          258.258,
+          161.05
+        ],
+        [
+          356.393,
+          160.592
+        ]
+      ],
+      "noseBridge": [
+        320.0,
+        159.0
+      ],
+      "neckAnchor": [
+        301.0,
+        272.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          217.0,
+          186.0
+        ],
+        "skullTop": [
+          252.0,
+          44.0
+        ],
+        "chinTip": [
+          327.409,
+          265.34
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Haruka_Senda/w9-composite/ONYXWING/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          265.631,
+          155.803
+        ],
+        [
+          353.566,
+          156.559
+        ]
+      ],
+      "noseBridge": [
+        320.0,
+        159.0
+      ],
+      "neckAnchor": [
+        301.0,
+        272.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          217.0,
+          186.0
+        ],
+        "skullTop": [
+          252.0,
+          44.0
+        ],
+        "chinTip": [
+          319.176,
+          271.793
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Haruka_Senda/w9-composite/OXBLOODAEGIS/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          262.0,
+          157.0
+        ],
+        [
+          358.0,
+          156.0
+        ]
+      ],
+      "noseBridge": [
+        323.0,
+        158.0
+      ],
+      "neckAnchor": [
+        308.0,
+        274.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          221.0,
+          185.0
+        ],
+        "skullTop": [
+          254.0,
+          42.0
+        ],
+        "chinTip": [
+          331.0,
+          263.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Haruka_Senda/w9-composite/OXBLOODAEGIS/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          260.955,
+          161.19
+        ],
+        [
+          359.625,
+          159.953
+        ]
+      ],
+      "noseBridge": [
+        323.0,
+        158.0
+      ],
+      "neckAnchor": [
+        308.0,
+        274.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          221.0,
+          185.0
+        ],
+        "skullTop": [
+          254.0,
+          42.0
+        ],
+        "chinTip": [
+          331.374,
+          263.775
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Haruka_Senda/w9-composite/OXBLOODAEGIS/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          264.938,
+          156.406
+        ],
+        [
+          359.449,
+          155.43
+        ]
+      ],
+      "noseBridge": [
+        323.0,
+        158.0
+      ],
+      "neckAnchor": [
+        308.0,
+        274.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          221.0,
+          185.0
+        ],
+        "skullTop": [
+          254.0,
+          42.0
+        ],
+        "chinTip": [
+          327.748,
+          268.301
+        ],
+        "jaw": "open"
+      }
+    }
+  ],
+  "headRegions": {
+    "IVORYFLIGHT": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Haruka_Senda/w9-composite/IVORYFLIGHT/head-region.png",
+    "ONYXWING": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Haruka_Senda/w9-composite/ONYXWING/head-region.png",
+    "OXBLOODAEGIS": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Haruka_Senda/w9-composite/OXBLOODAEGIS/head-region.png"
+  },
+  "faceIdentity": {
+    "age": 24,
+    "origin": "японская",
+    "traits": [
+      "Короткое широкое лицо, округлые высокие скулы и округлый подбородок.",
+      "Широкая низкая переносица с округлым кончиком носа.",
+      "Высоко собранный тёмный хвост, выстриженный висок и серебристая прядь."
+    ],
+    "appeal": "Внимательная спокойная нейтраль со слегка расслабленной нижней губой.",
+    "selection": "Выбран первый из трёх W9 кандидатов после сравнения двух заново отрисованных W10 нейтралей рядом с галереей лиц.",
+    "referenceFrames": [
+      "IVORYFLIGHT/portrait/indifference.png",
+      "IVORYFLIGHT/portrait/fear.png"
+    ],
+    "nearestCharacters": [
+      {
+        "character": "Hana_Tanaka",
+        "difference": "У Харуки шире низкая переносица, выше скулы и плавнее линия челюсти."
+      },
+      {
+        "character": "Lan_Qiao",
+        "difference": "У Харуки шире округлый подбородок и полнее нижняя губа."
+      }
+    ]
+  }
+}

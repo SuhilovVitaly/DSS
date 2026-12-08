@@ -1,0 +1,65 @@
+{
+  "requests": [
+    [
+      "IVORYFLIGHT",
+      {
+        "prompt": "Draw a hand-pixelled DSS W10 dialogue bust. Input #1 is the W9 drawing to convert: preserve its exact head and clothing anatomy, silhouette and framing. Input #2 is the reference for the W10 pixel technique only. Input #3 is the identity and pixel-face reference for Marek Havel: eye shape, blunt nose, broad square jaw, side-swept dark wavy hair and visible dark three-day stubble. Use crisp hard-edged pixel clusters roughly two final pixels wide at 512x512, angular stair steps at the silhouette and all internal contours, deliberate palette ramps, sharp eyelids and readable eyes. No painterly blurring. Broad-shouldered adult masculine anatomy in an opaque structured flight garment. Squared rib cage, flat broad pectoral plane, flat uniform chest with straight construction seams and a dark high crew-neck undershirt where applicable. Remove any feminized breast shaping, paired chest bulges, low neckline and underbust contours. Keep costume features from first image. Both shoulders plus chest, same exact right-facing 3/4 angle and chest-length cut, space around image, isolated transparent background. Match exact pixel positions for face, collar and silhouette. Preserve the ivory panels, black shoulder panels, clean orbital sleeve patch and straight metal zip.",
+        "transparent_background": true,
+        "referenced_image_paths": [
+          "C:/Users/sushi/.codex/generated_images/01a25538-964d-7283-a699-ae5c0f35546f/exec-09b4bceb-da6c-459d-9334-d219d457a79b.png",
+          "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+          "C:/Users/sushi/.codex/generated_images/01a25538-964d-7283-a699-ae5c0f35546f/exec-1a70715d-d5d3-48d5-8f91-c51c11a5f9de.png"
+        ]
+      }
+    ],
+    [
+      "ONYXWING",
+      {
+        "prompt": "Draw a hand-pixelled DSS W10 dialogue bust. Input #1 is the W9 drawing to convert: preserve its exact head and clothing anatomy, silhouette and framing. Input #2 is the reference for W10 pixel technique. Input #3 is the pixel-face identity reference for Marek Havel: actual face exactly as drawn in #3 with eye shape, blunt nose, broad square jaw, side-swept dark wavy hair and visible dark three-day stubble. Crisp hard-edged pixel clusters, angular stair steps at silhouettes and interior contours, deliberate palette ramps, sharp eyelids and readable eyes. Broad adult male shoulders and square rib cage, flat chest with straight seams. The garment hangs straight across the pectoral plane. No breasts, no paired bulges, no underbust contours, no curved bust shaping seams. Black leather with the raised collar, angular panel seams, steel zipper, silver wing badge on his chest and round insignia on the sleeve. Gray highlights across the matte black leather preserve the shape. Show both shoulders and chest, same exact three-quarter right pose and chest-length crop, clear border space, only an isolated cutout on true transparency. Match exact pixel positions for face, collar and silhouette from #1.",
+        "transparent_background": true,
+        "referenced_image_paths": [
+          "C:/Users/sushi/.codex/generated_images/01a25538-964d-7283-a699-ae5c0f35546f/exec-6ba710b4-e757-4e8d-bf1d-fb3963ee040f.png",
+          "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+          "C:/Users/sushi/.codex/generated_images/01a25538-964d-7283-a699-ae5c0f35546f/exec-6ac40b46-f3bd-47ed-b43d-01c6f10bd93f.png"
+        ]
+      }
+    ],
+    [
+      "OXBLOODAEGIS",
+      {
+        "prompt": "Draw a hand-pixelled DSS W10 dialogue bust. Input #1 is the W9 drawing to convert: preserve its exact head and clothing anatomy, silhouette and framing. Input #2 is the reference for W10 pixel technique. Input #3 is the pixel-face identity reference for Marek Havel: actual face exactly as drawn in #3 with eye shape, blunt nose, broad square jaw, side-swept dark wavy hair and visible dark three-day stubble. Crisp hard-edged pixel clusters, angular stair steps at silhouettes and interior contours, deliberate palette ramps, sharp eyelids and readable eyes. Broad adult male shoulders and square rib cage, flat chest with straight seams. The garment hangs straight across the pectoral plane. No breasts, no paired bulges, no underbust contours, no curved bust shaping seams. Burgundy leather, stacked steel pauldrons, burgundy collar, brass chest clasp, harness and full assembly of buckles. Retain the flat male armor and straight chest seams. Show both shoulders and chest, same exact three-quarter right pose and chest-length crop, clear border space, only an isolated cutout on true transparency. Match exact pixel positions for face, collar and silhouette from #1.",
+        "transparent_background": true,
+        "referenced_image_paths": [
+          "C:/Users/sushi/.codex/generated_images/01a25538-964d-7283-a699-ae5c0f35546f/exec-a2c0692d-f03c-41ff-98bc-8fa05da340b7.png",
+          "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+          "C:/Users/sushi/.codex/generated_images/01a25538-964d-7283-a699-ae5c0f35546f/exec-6ac40b46-f3bd-47ed-b43d-01c6f10bd93f.png"
+        ]
+      }
+    ],
+    [
+      "rage",
+      {
+        "prompt": "Edit input #1, the chosen W10 neutral of Marek Havel. Input #2 is the actual W9 muscular expression target for rage. Input #3 is W10 pixel rendering technique. Inward lowered brows, contracted lower lids, tense cheeks, subtly flared nostrils and a tight scowl with visibly clenched teeth in a narrow opening. Keep jaw position and height. Start from the neutral and redraw only the brows, eyes, cheeks, mouth and chin shadow as one coordinated movement. Preserve exact image geometry, head pose, dark wavy hair, ear, short blunt nose, cheekbone width, square masculine jaw, dark short stubble, neck position. Use the exact same crisply defined retro pixel clusters, lighting, scale and palette. The man still looks SCREEN RIGHT. True transparent background. The portrait will be composited using only the head; keep the region below the collar neutral without adding anything.",
+        "transparent_background": true,
+        "referenced_image_paths": [
+          "C:/Users/sushi/.codex/generated_images/01a25538-964d-7283-a699-ae5c0f35546f/exec-1a70715d-d5d3-48d5-8f91-c51c11a5f9de.png",
+          "C:/Users/sushi/.codex/generated_images/01a25538-964d-7283-a699-ae5c0f35546f/exec-be0623e7-1c61-4e77-8447-68815f9d9ef6.png",
+          "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+        ]
+      }
+    ],
+    [
+      "fear",
+      {
+        "prompt": "Edit input #1, the chosen W10 neutral of Marek Havel. Input #2 is the actual W9 muscular expression target for fear. Input #3 is W10 pixel rendering technique. Lift inner brows and upper eyelids with visible sclera and steady screen-right gaze. Mouth clearly opens in a short slightly irregular oval, jaw hinges down at the ear, chin and chin shadow follow a little, with continuous neck skin under the chin. Start from the neutral and redraw only the brows, eyes, cheeks, mouth and chin shadow as one coordinated movement. Preserve exact image geometry, head pose, dark wavy hair, ear, short blunt nose, cheekbone width, square masculine jaw, dark short stubble, neck position. Use the exact same crisply defined retro pixel clusters, lighting, scale and palette. The man still looks SCREEN RIGHT. True transparent background. The portrait will be composited using only the head; keep the region below the collar neutral without adding anything.",
+        "transparent_background": true,
+        "referenced_image_paths": [
+          "C:/Users/sushi/.codex/generated_images/01a25538-964d-7283-a699-ae5c0f35546f/exec-1a70715d-d5d3-48d5-8f91-c51c11a5f9de.png",
+          "C:/Users/sushi/.codex/generated_images/01a25538-964d-7283-a699-ae5c0f35546f/exec-203764c4-b9ad-49a2-945f-c8fbb069d800.png",
+          "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+        ]
+      }
+    ]
+  ],
+  "assembly": "Two separately drawn facial expressions were fitted onto the neutral face of each costume. The costume pixels were held fixed between expressions."
+}
