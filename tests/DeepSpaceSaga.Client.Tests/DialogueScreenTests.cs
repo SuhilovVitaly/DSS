@@ -12,6 +12,7 @@ namespace DeepSpaceSaga.Client.Tests;
 
 public class DialogueScreenTests
 {
+    private const string CustomCaptainPortrait = CharacterPortraits.MaleFolder + "/CHR-20260915-105946-BD904A.png";
     private static DialogueState State(bool canAbort = true) => new("instance", "dialogue.station-docking", "station", "operator", "request_ship_id", 0, canAbort,
         [new("truthful_id", "Dialogue.Docking.AnswerTruthfulId", true), new("false_id", "Dialogue.Docking.AnswerFalseId", true)],
         "Dialogue.Docking.RequestShipId", "Dock Operator", "Operator", null, ImmutableDictionary<string, string>.Empty);
@@ -113,14 +114,14 @@ public class DialogueScreenTests
             Choices = [new("accept_fee", "Dialogue.Docking.AcceptFee", true), new("refuse_fee", "Dialogue.Docking.RefuseFee", true)] };
         var buffer = new SnapshotBuffer();
         buffer.Update(Snapshot(state) with { Objects = [new("player", 0, 0, 0, 0,
-            CaptainDisplayName: "Captain", CaptainPortraitImage: CharacterPortraits.DefaultMale)] });
+            CaptainDisplayName: "Captain", CaptainPortraitImage: CustomCaptainPortrait)] });
         var screen = new DialogueScreen(buffer, null, state);
         using var bitmap = new SKBitmap(1600, 900); using var canvas = new SKCanvas(bitmap);
         canvas.Clear(SKColors.Black); screen.Render(canvas, 1600, 900);
         Assert.Equal(2, screen.State.Choices.Length);
         using var operatorImage = DeepSpaceSaga.Client.UI.Portraits.DialoguePortraitComposer.Compose(state.SpeakerPortraitImage,
             DeepSpaceSaga.Client.UI.Portraits.PersonSex.Female, "station/operator/Dock Operator");
-        using var captainImage = DeepSpaceSaga.Client.UI.Portraits.DialoguePortraitComposer.Compose(CharacterPortraits.DefaultMale,
+        using var captainImage = DeepSpaceSaga.Client.UI.Portraits.DialoguePortraitComposer.Compose(CustomCaptainPortrait,
             DeepSpaceSaga.Client.UI.Portraits.PersonSex.Male, "player");
         Assert.NotNull(operatorImage); Assert.NotNull(captainImage);
         var left = DialogueLayout.Operator(1600, 900); var right = DialogueLayout.Captain(1600, 900);
@@ -158,6 +159,7 @@ public class DialogueScreenTests
             CheckBackdrop(bitmap, station, left);
             CheckBackdrop(bitmap, station, right);
             CheckPortrait("Astrid_Lind", left, false);
+            CheckPortrait("Marek_Havel", right, true);
             SavePreview("engineer");
             engine.ReceiveDialogueCommand(new("next", DialogueAction.Choose, state.InstanceId, state.Revision, "continue"));
             buffer.Update(engine.CaptureSnapshot());
@@ -175,9 +177,9 @@ public class DialogueScreenTests
             using var source = SKBitmap.Decode(Path.Combine(root, $"Images/Persons/W10/Whole/{character}/IVORYFLIGHT/portrait/indifference.png"));
             Assert.NotNull(source);
             using var scaled = source.Resize(new SKImageInfo(292, 292), SKFilterQuality.None);
-            int lastCostumeRow = scaled.Height - 1;
-            while (lastCostumeRow >= 0 && scaled.GetPixel(scaled.Width / 2, lastCostumeRow).Alpha < 128)
-                lastCostumeRow--;
+            int lastPixel = Array.FindLastIndex(source.Pixels, pixel => pixel.Alpha > 16);
+            Assert.True(lastPixel >= 0);
+            int lastCostumeRow = (int)Math.Round((lastPixel / source.Width + 1) * scaled.Height / (double)source.Height) - 1;
             Assert.InRange(lastCostumeRow, 0, scaled.Height - 1);
             using var expected = station.Copy();
             using var referenceCanvas = new SKCanvas(expected);
@@ -209,7 +211,7 @@ public class DialogueScreenTests
         var buffer = new SnapshotBuffer();
         var initial = State() with { SpeakerPortraitImage = CharacterPortraits.DefaultFemale };
         var snapshot = Snapshot(initial) with { Objects = [new("player", 0, 0, 0, 0,
-            CaptainDisplayName: "Captain", CaptainPortraitImage: CharacterPortraits.DefaultMale)] };
+            CaptainDisplayName: "Captain", CaptainPortraitImage: CustomCaptainPortrait)] };
         buffer.Update(snapshot);
         var screen = new DialogueScreen(buffer, null, initial);
         using var bitmap = new SKBitmap(1600, 900); using var canvas = new SKCanvas(bitmap);
@@ -217,7 +219,7 @@ public class DialogueScreenTests
         bitmap.Erase(SKColors.Black);
         screen.Render(canvas, 1600, 900);
         var before = bitmap.GetPixel((int)left.Left + 150, (int)left.Top + 150);
-        var speakingCaptain = initial with { Revision = 1, SpeakerRole = "Captain", SpeakerPortraitImage = CharacterPortraits.DefaultMale,
+        var speakingCaptain = initial with { Revision = 1, SpeakerRole = "Captain", SpeakerPortraitImage = CustomCaptainPortrait,
             PortraitBackground = "station-flight-docking-control-cente.png" };
         buffer.Update(snapshot with { SnapshotSequence = 2, ActiveDialogue = speakingCaptain });
         screen.Render(canvas, 1600, 900);

@@ -1432,7 +1432,7 @@ public class ScenarioEngineTests
         var ship = engine.RuntimeObjects.Single(o => o.InitialMotion.ObjectId == "SHIP");
         Assert.False(string.IsNullOrWhiteSpace(ship.CaptainDisplayName));
         Assert.False(string.IsNullOrWhiteSpace(ship.CaptainPortraitImage));
-        Assert.Equal(CharacterPortraits.DefaultMale, ship.CaptainPortraitImage);
+        Assert.Equal(CharacterPortraits.PlayerCaptain, ship.CaptainPortraitImage);
     }
 
     [Fact]

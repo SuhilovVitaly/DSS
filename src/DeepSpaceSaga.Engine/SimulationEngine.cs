@@ -411,7 +411,7 @@ public sealed partial class SimulationEngine : IDisposable
                 ? obj.CaptainDisplayName ?? ResolveCaptainDisplayName(obj.ObjectId, resolvedMasterSeed)
                 : null;
             string? captainPortraitImage = isShip
-                ? obj.CaptainPortraitImage ?? ResolveCaptainPortrait(obj.ObjectId, resolvedMasterSeed)
+                ? ResolveCaptainPortrait(obj.CaptainPortraitImage, isPlayerShip)
                 : null;
 
             runtimeObjects.Add(new SpaceObjectRuntime(
@@ -2144,10 +2144,8 @@ public sealed partial class SimulationEngine : IDisposable
     }
 
     /// <summary>Resolve the ship's captain portrait image; see <see cref="ResolveCaptainDisplayName"/>.</summary>
-    private static string ResolveCaptainPortrait(string shipObjectId, ulong masterSeed)
-    {
-        return CharacterPortraits.DefaultMale;
-    }
+    private static string ResolveCaptainPortrait(string? portrait, bool playerShip) =>
+        playerShip ? CharacterPortraits.ResolvePlayerCaptain(portrait) : portrait ?? CharacterPortraits.DefaultMale;
 
     /// <summary>
     /// True when <paramref name="itemTypeId"/> is a <see cref="TradeCategory.Resource"/> input

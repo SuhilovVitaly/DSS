@@ -229,7 +229,7 @@ public sealed class Ep0029Us0013Tk0002Tests
 
             // Stable identifiers and display names are locale-independent technical facts.
             Assert.Equal(
-                ["Dunkan Su", "Irina Volskaya", "Evelyn Ward", "Audrey Bennett", "Claire Morgan", "Rachel Hayes"],
+                ["Dunkan Su", "Vera Lisova", "Evelyn Ward", "Audrey Bennett", "Claire Morgan", "Rachel Hayes"],
                 carrier.Crew.Select(member => member.DisplayName));
             foreach (var pilot in carrier.Crew.Where(member => member.Role == CrewRole.Pilot))
             {

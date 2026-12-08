@@ -190,6 +190,8 @@ internal sealed class DialogueScreen : IScreen
 
     private SKBitmap? Portrait(string role, string? path, string person)
     {
+        // A previous captain utterance can still carry the standard M4 portrait in an older save.
+        if (role == "Captain") path = CharacterPortraits.ResolvePlayerCaptain(path);
         if (role != "Prisoner")
             return DialoguePortraitComposer.Compose(path,
                 DialoguePortraitComposer.SexFor(path, role == "Captain" ? PersonSex.Male : PersonSex.Female), person);
