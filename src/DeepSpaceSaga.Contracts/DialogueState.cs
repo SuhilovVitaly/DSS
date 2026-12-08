@@ -18,6 +18,7 @@ public sealed record DialogueState(
     ImmutableDictionary<string, string> Parameters)
 {
     public DialogueUtteranceSnapshot? PreviousUtterance { get; init; }
+    public string? PortraitBackground { get; init; }
 }
 
 public sealed record DialogueUtteranceSnapshot(

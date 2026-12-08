@@ -131,6 +131,7 @@ public sealed partial class SimulationEngine
             SpeakerRole = utterance.SpeakerRole,
             SpeakerDisplayName = utterance.SpeakerDisplayName,
             SpeakerPortraitImage = utterance.SpeakerPortraitImage,
+            PortraitBackground = node.PortraitBackground ?? definition.PortraitBackground,
             Choices = node.Choices.IsEmpty
                 ? [new DialogueChoiceSnapshot("continue", "Dialogue.Continue", true)]
                 : node.Choices.Select(choice =>

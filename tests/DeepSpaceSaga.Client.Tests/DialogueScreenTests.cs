@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using DeepSpaceSaga.Client.UI.Controls;
 using DeepSpaceSaga.Client.UI.Screens;
 using DeepSpaceSaga.Client.UI.Screens.Dialogue;
 using DeepSpaceSaga.Client.UI.Screens.GameSession;
@@ -23,6 +22,24 @@ public class DialogueScreenTests
         using var bitmap = new SKBitmap(1600, 900);
         using var canvas = new SKCanvas(bitmap);
         screen.Render(canvas, 1600, 900);
+    }
+
+    private static SKBitmap BackgroundTile(string name)
+    {
+        using var source = SKBitmap.Decode(Path.Combine(AppContext.BaseDirectory, "Images/Persons/Background", name));
+        Assert.NotNull(source);
+        var tile = new SKBitmap(296, 296);
+        using var canvas = new SKCanvas(tile);
+        int side = Math.Min(source.Width, source.Height);
+        canvas.DrawBitmap(source, SKRect.Create((source.Width - side) / 2, (source.Height - side) / 2, side, side),
+            SKRect.Create(tile.Width, tile.Height));
+        return tile;
+    }
+
+    private static void CheckBackdrop(SKBitmap screen, SKBitmap tile, SKRect slot)
+    {
+        foreach (int x in new[] { 5, 85, 181, 289 })
+            Assert.Equal(tile.GetPixel(x, 1), screen.GetPixel((int)slot.Left + 2 + x, (int)slot.Top + 3));
     }
     [Fact]
     public async Task Double_click_waits_for_acknowledgement_and_rejection_unlocks_choices()
@@ -107,6 +124,9 @@ public class DialogueScreenTests
             DeepSpaceSaga.Client.UI.Portraits.PersonSex.Male, "player");
         Assert.NotNull(operatorImage); Assert.NotNull(captainImage);
         var left = DialogueLayout.Operator(1600, 900); var right = DialogueLayout.Captain(1600, 900);
+        using var deck = BackgroundTile("background-command-deck.png");
+        CheckBackdrop(bitmap, deck, left);
+        CheckBackdrop(bitmap, deck, right);
         Assert.Equal(operatorImage.GetPixel(150, 150), bitmap.GetPixel((int)left.Left + 150, (int)left.Top + 152));
         Assert.Equal(captainImage.GetPixel(149, 150), bitmap.GetPixel((int)right.Left + 150, (int)right.Top + 152));
         if (Environment.GetEnvironmentVariable("DSS_DIALOGUE_PREVIEW") is { } path)
@@ -131,14 +151,19 @@ public class DialogueScreenTests
         using var canvas = new SKCanvas(bitmap);
         var left = DialogueLayout.Operator(1600, 900);
         var right = DialogueLayout.Captain(1600, 900);
+        using var station = BackgroundTile("station-flight-control-pixel.png");
         try
         {
             screen.Render(canvas, 1600, 900);
+            CheckBackdrop(bitmap, station, left);
+            CheckBackdrop(bitmap, station, right);
             CheckPortrait("Astrid_Lind", left, false);
             SavePreview("engineer");
             engine.ReceiveDialogueCommand(new("next", DialogueAction.Choose, state.InstanceId, state.Revision, "continue"));
             buffer.Update(engine.CaptureSnapshot());
             screen.Render(canvas, 1600, 900);
+            CheckBackdrop(bitmap, station, left);
+            CheckBackdrop(bitmap, station, right);
             CheckPortrait("Vera_Lisova", left, false);
             CheckPortrait("Astrid_Lind", right, true);
             SavePreview("scanner");
@@ -154,19 +179,19 @@ public class DialogueScreenTests
             while (lastCostumeRow >= 0 && scaled.GetPixel(scaled.Width / 2, lastCostumeRow).Alpha < 128)
                 lastCostumeRow--;
             Assert.InRange(lastCostumeRow, 0, scaled.Height - 1);
-            using var expected = new SKBitmap(292, 292);
+            using var expected = station.Copy();
             using var referenceCanvas = new SKCanvas(expected);
-            referenceCanvas.Clear(TabletopStyle.Inset);
-            referenceCanvas.DrawBitmap(scaled, 0, 0);
+            if (mirrored) referenceCanvas.Scale(-1, 1, 148, 148);
+            int top = expected.Height - 1 - lastCostumeRow;
+            referenceCanvas.DrawBitmap(scaled, 2, top);
             int lastInteriorRow = (int)slot.Bottom - 3;
-            Assert.NotEqual(TabletopStyle.Inset, bitmap.GetPixel((int)slot.MidX, lastInteriorRow));
+            Assert.NotEqual(station.GetPixel(148, 295), bitmap.GetPixel((int)slot.MidX, lastInteriorRow));
             Assert.Equal(bitmap.GetPixel((int)slot.Left + 5, lastInteriorRow + 1), bitmap.GetPixel((int)slot.MidX, lastInteriorRow + 1));
             for (int y = 10; y <= lastCostumeRow; y += 17)
             for (int x = 10; x < 292; x += 17)
             {
-                var color = expected.GetPixel(x, y);
-                int screenX = mirrored ? (int)slot.Right - 5 - x : (int)slot.Left + 4 + x;
-                Assert.Equal(color, bitmap.GetPixel(screenX, lastInteriorRow - lastCostumeRow + y));
+                Assert.Equal(expected.GetPixel(x + 2, top + y),
+                    bitmap.GetPixel((int)slot.Left + 4 + x, lastInteriorRow - lastCostumeRow + y));
             }
         }
 
@@ -192,12 +217,16 @@ public class DialogueScreenTests
         bitmap.Erase(SKColors.Black);
         screen.Render(canvas, 1600, 900);
         var before = bitmap.GetPixel((int)left.Left + 150, (int)left.Top + 150);
-        var speakingCaptain = initial with { Revision = 1, SpeakerRole = "Captain", SpeakerPortraitImage = CharacterPortraits.DefaultMale };
+        var speakingCaptain = initial with { Revision = 1, SpeakerRole = "Captain", SpeakerPortraitImage = CharacterPortraits.DefaultMale,
+            PortraitBackground = "station-flight-docking-control-cente.png" };
         buffer.Update(snapshot with { SnapshotSequence = 2, ActiveDialogue = speakingCaptain });
         screen.Render(canvas, 1600, 900);
+        using var station = BackgroundTile(speakingCaptain.PortraitBackground);
+        CheckBackdrop(bitmap, station, right);
         Assert.NotEqual(before, bitmap.GetPixel((int)left.Left + 150, (int)left.Top + 150));
-        for (int y = 4; y < 296; y++)
-        for (int x = 4; x < 296; x++)
+        // The captain's opaque uniform mirrors while the room behind him keeps its orientation.
+        for (int y = 230; y < 270; y++)
+        for (int x = 130; x < 170; x++)
             Assert.Equal(bitmap.GetPixel((int)left.Left + x, (int)left.Top + y), bitmap.GetPixel((int)right.Right - 1 - x, (int)right.Top + y));
         var rendered = bitmap.Bytes;
         screen.OnDeactivated(); screen.OnActivated();

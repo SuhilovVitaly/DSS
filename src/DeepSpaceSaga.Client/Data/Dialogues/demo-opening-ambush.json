@@ -9,6 +9,7 @@
       "nodes": [
         {
           "nodeId": "engineer",
+          "portraitBackground": "station-flight-control-pixel.png",
           "speakerRole": "Engineer",
           "textKey": "Demo.Opening.BeaconLost",
           "choices": [
@@ -21,6 +22,7 @@
         },
         {
           "nodeId": "scanner",
+          "portraitBackground": "station-flight-control-pixel.png",
           "speakerRole": "Scanner",
           "textKey": "Demo.Opening.ScannerAmbush",
           "choices": [

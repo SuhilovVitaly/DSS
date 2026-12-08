@@ -27,6 +27,9 @@ internal sealed class DialogueScreen : IScreen
     private int _speechScroll, _speechLineCount, _speechVisibleLines = int.MaxValue;
     private ImmutableArray<string> _visibleSpeechLines = [];
     private SKBitmap? _speakerPortrait, _otherPortrait;
+    private const string DefaultBackground = "background-command-deck.png";
+    private SKBitmap? _background;
+    private string? _backgroundName;
     private int _speakerVisibleHeight, _otherVisibleHeight;
     private (string? Path, string Person)? _speakerKey, _otherKey;
     internal bool IsPending => _sentCommand is not null && _error != "send_failed";
@@ -46,6 +49,7 @@ internal sealed class DialogueScreen : IScreen
     public void OnDeactivated()
     {
         _speakerPortrait?.Dispose(); _otherPortrait?.Dispose();
+        _background?.Dispose(); _background = null; _backgroundName = null;
         _speakerPortrait = null; _otherPortrait = null; _speakerKey = null; _otherKey = null;
     }
 
@@ -230,6 +234,15 @@ internal sealed class DialogueScreen : IScreen
             _otherPortrait = otherKey is { } key ? Portrait(otherRole, key.Path, key.Person) : null;
             _otherVisibleHeight = VisiblePortraitHeight(_otherPortrait);
         }
+        string backgroundName = _state.PortraitBackground ?? DefaultBackground;
+        if (_backgroundName != backgroundName)
+        {
+            _background?.Dispose();
+            _background = LoadBackground(backgroundName);
+            if (_background is null && backgroundName != DefaultBackground)
+                _background = LoadBackground(DefaultBackground);
+            _backgroundName = backgroundName;
+        }
         DrawPortrait(canvas, DialogueLayout.Operator(width, height), _speakerPortrait, _speakerVisibleHeight,
             sensorScript ? Localization.Get("Demo.SensorReport.Script") : _state.SpeakerDisplayName);
         DrawPortrait(canvas, DialogueLayout.Captain(width, height), _otherPortrait, _otherVisibleHeight,
@@ -271,16 +284,32 @@ internal sealed class DialogueScreen : IScreen
         return 0;
     }
 
-    private static void DrawPortrait(SKCanvas canvas, SKRect rect, SKBitmap? image, int visibleHeight, string? name, bool mirror = false)
+    private static SKBitmap? LoadBackground(string name)
+    {
+        if (!name.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ||
+            name.IndexOfAny(['/', '\\', ':']) >= 0 || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+            return null;
+        string path = Path.Combine(AppContext.BaseDirectory, "Images", "Persons", "Background", name);
+        return File.Exists(path) ? SKBitmap.Decode(path) : null;
+    }
+
+    private void DrawPortrait(SKCanvas canvas, SKRect rect, SKBitmap? image, int visibleHeight, string? name, bool mirror = false)
     {
         TabletopStyle.Field(canvas, rect);
+        var interior = rect;
+        interior.Inflate(-2, -2);
+        if (_background is not null)
+        {
+            var crop = SKRect.Create(_background.Width, _background.Height).AspectFit(interior.Size);
+            canvas.DrawBitmap(_background, crop, interior);
+        }
         if (image is not null && visibleHeight > 0)
         {
             var content = rect;
             content.Inflate(-4, -4);
             float scale = Math.Min(content.Width / image.Width, content.Height / image.Height);
             var size = new SKSize(image.Width * scale, image.Height * scale);
-            float floor = rect.Bottom - 2; // Inner edge of TabletopStyle.Field's bevel.
+            float floor = interior.Bottom;
             float top = floor - MathF.Round(visibleHeight * scale);
             canvas.Save();
             canvas.ClipRect(new SKRect(content.Left, content.Top, content.Right, floor));

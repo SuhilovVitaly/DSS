@@ -5,14 +5,14 @@ namespace DeepSpaceSaga.Engine.Content;
 
 internal sealed record DialogueDefinition(string DialogueId, string DisplayName, string EntryNodeId,
     bool CanAbort, ImmutableArray<DialogueNode> Nodes, bool AllowManualStart = false,
-    ImmutableArray<DialogueCondition> Conditions = default) : ITypeDefinition
+    ImmutableArray<DialogueCondition> Conditions = default, string? PortraitBackground = null) : ITypeDefinition
 {
     public string TypeId => DialogueId;
     public DialogueNode Node(string id) => Nodes.Single(n => n.NodeId == id);
 }
 
 internal sealed record DialogueNode(string NodeId, string SpeakerRole, string TextKey,
-    ImmutableArray<DialogueChoice> Choices);
+    ImmutableArray<DialogueChoice> Choices, string? PortraitBackground = null);
 internal sealed record DialogueChoice(string ChoiceId, string TextKey, string? NextNodeId = null,
     ImmutableArray<DialogueEffect> Effects = default, ImmutableArray<DialogueCondition> Conditions = default);
 internal sealed record DialogueCondition(string Type, string Key, long Value = 0, string? QuestId = null);
