@@ -38,7 +38,15 @@
   <ItemGroup>
     <!-- The user moved the complete portrait pack into the client project.
          Authoring sources, previews and the test golden image do not ship. -->
+    <Compile Remove="Images\Persons\W5\**" />
+    <Compile Remove="Images\Persons\W8\**" />
+    <Content Remove="Images\Persons\W5\**" />
+    <Content Remove="Images\Persons\W8\**" />
+    <EmbeddedResource Remove="Images\Persons\W5\**" />
+    <EmbeddedResource Remove="Images\Persons\W8\**" />
     <None Remove="Images/Persons/W/PortraitGenerator/**" />
+    <None Remove="Images\Persons\W5\**" />
+    <None Remove="Images\Persons\W8\**" />
     <Content Include="Images/Persons/W/PortraitGenerator/**/*.png;Images/Persons/W/PortraitGenerator/**/*.json" Exclude="Images/Persons/W/PortraitGenerator/Sources/**;Images/Persons/W/PortraitGenerator/Generated/**;Images/Persons/W/PortraitGenerator/Golden/**">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
@@ -112,9 +120,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Images\Persons\W5\Clothes\" />
-    <Folder Include="Images\Persons\W5\Portraits\" />
-    <Folder Include="Images\Persons\W8\Clothes\" />
     <Folder Include="Images\UI\GameSessionScreenUI\title-bar\" />
     <Folder Include="UI\Screens\" />
   </ItemGroup>
