@@ -27,6 +27,7 @@ internal sealed class DialogueScreen : IScreen
     private int _speechScroll, _speechLineCount, _speechVisibleLines = int.MaxValue;
     private ImmutableArray<string> _visibleSpeechLines = [];
     private SKBitmap? _speakerPortrait, _otherPortrait;
+    private int _speakerVisibleHeight, _otherVisibleHeight;
     private (string? Path, string Person)? _speakerKey, _otherKey;
     internal bool IsPending => _sentCommand is not null && _error != "send_failed";
     internal DialogueState State => _state;
@@ -213,6 +214,7 @@ internal sealed class DialogueScreen : IScreen
         {
             _speakerPortrait?.Dispose(); _speakerKey = speakerKey;
             _speakerPortrait = sensorScript ? null : Portrait(_state.SpeakerRole, _state.SpeakerPortraitImage, speakerPerson);
+            _speakerVisibleHeight = VisiblePortraitHeight(_speakerPortrait);
         }
         var previous = _state.PreviousUtterance;
         var addressee = AddressedPrisoner;
@@ -226,11 +228,12 @@ internal sealed class DialogueScreen : IScreen
             _otherPortrait?.Dispose();
             _otherKey = otherKey;
             _otherPortrait = otherKey is { } key ? Portrait(otherRole, key.Path, key.Person) : null;
+            _otherVisibleHeight = VisiblePortraitHeight(_otherPortrait);
         }
-        DrawPortrait(canvas, DialogueLayout.Operator(width, height), _speakerPortrait,
+        DrawPortrait(canvas, DialogueLayout.Operator(width, height), _speakerPortrait, _speakerVisibleHeight,
             sensorScript ? Localization.Get("Demo.SensorReport.Script") : _state.SpeakerDisplayName);
-        DrawPortrait(canvas, DialogueLayout.Captain(width, height), _otherPortrait,
-            previous is null ? addressee?.DisplayName ?? captain?.CaptainDisplayName : previous.SpeakerDisplayName);
+        DrawPortrait(canvas, DialogueLayout.Captain(width, height), _otherPortrait, _otherVisibleHeight,
+            previous is null ? addressee?.DisplayName ?? captain?.CaptainDisplayName : previous.SpeakerDisplayName, mirror: true);
         using var paint = new SKPaint { Color = MenuStyle.ColorText, TextSize = 18, Typeface = MenuStyle.TypefaceRegular, IsAntialias = true };
         var speech = SpeechField(panel);
         TabletopStyle.Field(canvas, speech);
@@ -258,16 +261,32 @@ internal sealed class DialogueScreen : IScreen
         }
         if (_state.CanAbort) GenericButtonTypeA.Draw(canvas, DialogueLayout.Cancel(width, height), Localization.Get("Dialogue.Cancel"), IsPending ? ButtonState.Disabled : ButtonState.Normal);
     }
-    private static void DrawPortrait(SKCanvas canvas, SKRect rect, SKBitmap? image, string? name)
+    private static int VisiblePortraitHeight(SKBitmap? image)
+    {
+        if (image is null) return 0;
+        // Ignore near-transparent export fringes when finding the bottom of the costume.
+        for (int y = image.Height - 1; y >= 0; y--)
+            for (int x = 0; x < image.Width; x++)
+                if (image.GetPixel(x, y).Alpha > 16) return y + 1;
+        return 0;
+    }
+
+    private static void DrawPortrait(SKCanvas canvas, SKRect rect, SKBitmap? image, int visibleHeight, string? name, bool mirror = false)
     {
         TabletopStyle.Field(canvas, rect);
-        if (image is not null)
+        if (image is not null && visibleHeight > 0)
         {
             var content = rect;
             content.Inflate(-4, -4);
             float scale = Math.Min(content.Width / image.Width, content.Height / image.Height);
             var size = new SKSize(image.Width * scale, image.Height * scale);
-            canvas.DrawBitmap(image, SKRect.Create(content.MidX - size.Width / 2, content.MidY - size.Height / 2, size.Width, size.Height));
+            float floor = rect.Bottom - 2; // Inner edge of TabletopStyle.Field's bevel.
+            float top = floor - MathF.Round(visibleHeight * scale);
+            canvas.Save();
+            canvas.ClipRect(new SKRect(content.Left, content.Top, content.Right, floor));
+            if (mirror) canvas.Scale(-1, 1, content.MidX, content.MidY);
+            canvas.DrawBitmap(image, SKRect.Create(content.MidX - size.Width / 2, top, size.Width, size.Height));
+            canvas.Restore();
         }
         if (name is not null)
             TabletopStyle.Label(canvas, new(rect.Left, rect.Bottom + 5, rect.Right, rect.Bottom + 35),

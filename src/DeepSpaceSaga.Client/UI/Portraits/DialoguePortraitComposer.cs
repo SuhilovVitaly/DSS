@@ -7,7 +7,7 @@ using SkiaSharp;
 
 namespace DeepSpaceSaga.Client.UI.Portraits;
 
-/// <summary>Whole W4/M4 heads and costumes, using the same canvas and renderer as the workshop.</summary>
+/// <summary>Loads finished W10 portraits or composes W4/M4 heads and costumes with the workshop renderer.</summary>
 public static class DialoguePortraitComposer
 {
     public static PersonSex SexFor(string? path, PersonSex fallback = PersonSex.Female)
@@ -27,11 +27,17 @@ public static class DialoguePortraitComposer
         try
         {
             string root = Path.GetFullPath(contentRoot ?? AppContext.BaseDirectory);
+            string? normalized = portraitPath?.Replace('\\', '/');
+            if (normalized?.Split('/') is ["Images", "Persons", "W10", "Whole", var character, var costume, "portrait", var frame])
+            {
+                if (!IsAssetName(character) || !IsAssetName(costume) || !frame.EndsWith(".png", StringComparison.Ordinal) ||
+                    !IsAssetName(Path.GetFileNameWithoutExtension(frame))) return null;
+                return SKBitmap.Decode(Path.Combine(root, normalized));
+            }
             string pack = sex == PersonSex.Male ? "M4" : "W4";
             var assets = new PortraitAssetRepository(Path.Combine(root, "Images", "Persons", pack), validateTextures: false);
             int seed = BinaryPrimitives.ReadInt32LittleEndian(SHA256.HashData(Encoding.UTF8.GetBytes(personKey)));
             var appearance = new PortraitGenerator(assets).Generate(seed);
-            string? normalized = portraitPath?.Replace('\\', '/');
             bool legacy = normalized is null || normalized.Contains("Persons/W/", StringComparison.OrdinalIgnoreCase) ||
                 normalized.Contains("Persons/M/", StringComparison.OrdinalIgnoreCase);
             if (sex == PersonSex.Male && legacy) normalized = CharacterPortraits.DefaultMale;
@@ -53,4 +59,7 @@ public static class DialoguePortraitComposer
             return null;
         }
     }
+
+    private static bool IsAssetName(string name) => name.Length > 0 &&
+        name.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-');
 }

@@ -1,8 +1,10 @@
 using System.Collections.Immutable;
+using DeepSpaceSaga.Client.UI.Controls;
 using DeepSpaceSaga.Client.UI.Screens;
 using DeepSpaceSaga.Client.UI.Screens.Dialogue;
 using DeepSpaceSaga.Client.UI.Screens.GameSession;
 using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Engine.Content;
 using DeepSpaceSaga.Motion;
 using Silk.NET.Input;
 using SkiaSharp;
@@ -105,8 +107,8 @@ public class DialogueScreenTests
             DeepSpaceSaga.Client.UI.Portraits.PersonSex.Male, "player");
         Assert.NotNull(operatorImage); Assert.NotNull(captainImage);
         var left = DialogueLayout.Operator(1600, 900); var right = DialogueLayout.Captain(1600, 900);
-        Assert.Equal(operatorImage.GetPixel(150, 150), bitmap.GetPixel((int)left.Left + 150, (int)left.Top + 150));
-        Assert.Equal(captainImage.GetPixel(150, 150), bitmap.GetPixel((int)right.Left + 150, (int)right.Top + 150));
+        Assert.Equal(operatorImage.GetPixel(150, 150), bitmap.GetPixel((int)left.Left + 150, (int)left.Top + 152));
+        Assert.Equal(captainImage.GetPixel(149, 150), bitmap.GetPixel((int)right.Left + 150, (int)right.Top + 152));
         if (Environment.GetEnvironmentVariable("DSS_DIALOGUE_PREVIEW") is { } path)
         {
             using var image = SKImage.FromBitmap(bitmap); using var data = image.Encode(SKEncodedImageFormat.Png, 100);
@@ -114,6 +116,68 @@ public class DialogueScreenTests
         }
         screen.OnDeactivated();
     }
+    [Fact]
+    public void Opening_demo_renders_both_ivoryflight_portraits_and_reflects_the_previous_speaker()
+    {
+        string root = AppContext.BaseDirectory;
+        using var engine = EngineContentLoader.CreateEngineFromScenarioFile(Path.Combine(root, "Settings.json"),
+            Path.Combine(root, "Scenarios/Demo/scenario.json"));
+        var first = engine.CaptureSnapshot();
+        var state = first.ActiveDialogue!;
+        var buffer = new SnapshotBuffer();
+        buffer.Update(first);
+        var screen = new DialogueScreen(buffer, null, state);
+        using var bitmap = new SKBitmap(1600, 900);
+        using var canvas = new SKCanvas(bitmap);
+        var left = DialogueLayout.Operator(1600, 900);
+        var right = DialogueLayout.Captain(1600, 900);
+        try
+        {
+            screen.Render(canvas, 1600, 900);
+            CheckPortrait("Astrid_Lind", left, false);
+            SavePreview("engineer");
+            engine.ReceiveDialogueCommand(new("next", DialogueAction.Choose, state.InstanceId, state.Revision, "continue"));
+            buffer.Update(engine.CaptureSnapshot());
+            screen.Render(canvas, 1600, 900);
+            CheckPortrait("Vera_Lisova", left, false);
+            CheckPortrait("Astrid_Lind", right, true);
+            SavePreview("scanner");
+        }
+        finally { screen.OnDeactivated(); }
+
+        void CheckPortrait(string character, SKRect slot, bool mirrored)
+        {
+            using var source = SKBitmap.Decode(Path.Combine(root, $"Images/Persons/W10/Whole/{character}/IVORYFLIGHT/portrait/indifference.png"));
+            Assert.NotNull(source);
+            using var scaled = source.Resize(new SKImageInfo(292, 292), SKFilterQuality.None);
+            int lastCostumeRow = scaled.Height - 1;
+            while (lastCostumeRow >= 0 && scaled.GetPixel(scaled.Width / 2, lastCostumeRow).Alpha < 128)
+                lastCostumeRow--;
+            Assert.InRange(lastCostumeRow, 0, scaled.Height - 1);
+            using var expected = new SKBitmap(292, 292);
+            using var referenceCanvas = new SKCanvas(expected);
+            referenceCanvas.Clear(TabletopStyle.Inset);
+            referenceCanvas.DrawBitmap(scaled, 0, 0);
+            int lastInteriorRow = (int)slot.Bottom - 3;
+            Assert.NotEqual(TabletopStyle.Inset, bitmap.GetPixel((int)slot.MidX, lastInteriorRow));
+            Assert.Equal(bitmap.GetPixel((int)slot.Left + 5, lastInteriorRow + 1), bitmap.GetPixel((int)slot.MidX, lastInteriorRow + 1));
+            for (int y = 10; y <= lastCostumeRow; y += 17)
+            for (int x = 10; x < 292; x += 17)
+            {
+                var color = expected.GetPixel(x, y);
+                int screenX = mirrored ? (int)slot.Right - 5 - x : (int)slot.Left + 4 + x;
+                Assert.Equal(color, bitmap.GetPixel(screenX, lastInteriorRow - lastCostumeRow + y));
+            }
+        }
+
+        void SavePreview(string node)
+        {
+            if (Environment.GetEnvironmentVariable("DSS_OPENING_PREVIEW_DIR") is not { } dir) return;
+            using var file = File.Create(Path.Combine(dir, node + ".png"));
+            bitmap.Encode(file, SKEncodedImageFormat.Png, 100);
+        }
+    }
+
     [Fact]
     public void Portraits_refresh_when_speaker_changes_and_when_window_reopens()
     {
@@ -132,9 +196,9 @@ public class DialogueScreenTests
         buffer.Update(snapshot with { SnapshotSequence = 2, ActiveDialogue = speakingCaptain });
         screen.Render(canvas, 1600, 900);
         Assert.NotEqual(before, bitmap.GetPixel((int)left.Left + 150, (int)left.Top + 150));
-        for (int y = 0; y < 300; y++)
-        for (int x = 0; x < 300; x++)
-            Assert.Equal(bitmap.GetPixel((int)left.Left + x, (int)left.Top + y), bitmap.GetPixel((int)right.Left + x, (int)right.Top + y));
+        for (int y = 4; y < 296; y++)
+        for (int x = 4; x < 296; x++)
+            Assert.Equal(bitmap.GetPixel((int)left.Left + x, (int)left.Top + y), bitmap.GetPixel((int)right.Right - 1 - x, (int)right.Top + y));
         var rendered = bitmap.Bytes;
         screen.OnDeactivated(); screen.OnActivated();
         bitmap.Erase(SKColors.Black); screen.Render(canvas, 1600, 900);

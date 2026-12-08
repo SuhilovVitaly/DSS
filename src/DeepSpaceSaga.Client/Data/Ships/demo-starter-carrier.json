@@ -151,19 +151,19 @@
     },
     {
       "crewId": "CHR-PLAYER-ENGINEER",
-      "displayName": "Alex Morgan",
-      "gender": "Male",
-      "portraitAssetId": "Images/Persons/M4/Portraits/CHR-20260915-105946-BD904A.png",
+      "displayName": "Astrid Lind",
+      "gender": "Female",
+      "portraitAssetId": "Images/Persons/W10/Whole/Astrid_Lind/IVORYFLIGHT/portrait/indifference.png",
       "role": "Engineer"
     },
     {
       "crewId": "CHR-PLAYER-DEFENSE",
-      "displayName": "Irina Volskaya",
+      "displayName": "Vera Lisova",
       "sensorRangeBonusPercent": 10,
       "accuracySkill": 0,
       "maneuverabilitySkill": 0,
       "gender": "Female",
-      "portraitAssetId": "Images/Persons/W4/Portraits/CHR-20260915-104309-12BAB0.png",
+      "portraitAssetId": "Images/Persons/W10/Whole/Vera_Lisova/IVORYFLIGHT/portrait/indifference.png",
       "role": "Officer",
       "initiative": 0
     },
