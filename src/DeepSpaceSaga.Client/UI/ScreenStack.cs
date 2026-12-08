@@ -46,7 +46,7 @@ public sealed class ScreenStack
         if (_stack.Count > 0)
             Current.OnDeactivated();
 
-        _stack.Clear();
+        while (_stack.TryPop(out var removed)) removed.OnRemoved();
         _stack.Push(screen);
         screen.OnActivated();
     }
@@ -69,6 +69,7 @@ public sealed class ScreenStack
 
         var old = _stack.Pop();
         old.OnDeactivated();
+        old.OnRemoved();
 
         Current.OnActivated();
     }
@@ -80,6 +81,7 @@ public sealed class ScreenStack
         {
             var old = _stack.Pop();
             old.OnDeactivated();
+            old.OnRemoved();
         }
 
         _stack.Push(screen);
@@ -93,7 +95,7 @@ public sealed class ScreenStack
         if (_stack.Count > 0)
             Current.OnDeactivated();
 
-        _stack.Clear();
+        while (_stack.TryPop(out var removed)) removed.OnRemoved();
         _stack.Push(screen);
         screen.OnActivated();
     }
@@ -104,6 +106,6 @@ public sealed class ScreenStack
         if (_stack.Count > 0)
             Current.OnDeactivated();
 
-        _stack.Clear();
+        while (_stack.TryPop(out var removed)) removed.OnRemoved();
     }
 }

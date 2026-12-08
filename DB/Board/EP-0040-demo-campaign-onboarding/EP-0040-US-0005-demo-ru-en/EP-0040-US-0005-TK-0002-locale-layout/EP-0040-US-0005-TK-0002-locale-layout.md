@@ -5,11 +5,11 @@ ticket: EP-0040-US-0005-TK-0002-locale-layout
 title: Читаемость и сохранение языка
 stage: approved
 approval_kind: workflow
-implementation_status: not-started
+implementation_status: implemented
 layer: client
 matching_test_project: tests/DeepSpaceSaga.Client.Tests
 depends_on: [EP-0040-US-0005-TK-0001-locale-parity]
-files_touched: 5
+files_touched: 7
 serves: [AC-01, AC-02, AC-03, AC-04]
 created: 2026-11-16T20:32:46.441Z
 revision: 1
@@ -41,7 +41,7 @@ revision: 1
 | `src/DeepSpaceSaga.Client/UI/Screens/Settings/SettingsScreen.cs` | `src/DeepSpaceSaga.Client/UI/Screens/Settings/SettingsScreen.cs:9` — public sealed class SettingsScreen : IScreen | Только изменения, перечисленные в Implementation steps; прочие функции сохраняются. |
 | `tests/DeepSpaceSaga.Client.Tests/Demo/DemoEp0040Us0005Tk0002Tests.cs` | Новый файл этого тикета; на момент grounding отсутствует. | Именованные проверки этого тикета; не менять production из тестов. |
 
-Разрешены только эти 5 implementation/documentation files. Board evidence/status этого тикета обновляются отдельно как каноническая история исполнения; не дают разрешения править произвольный production. Read-only архитектурные источники: `DB/Documentation/00-Process/CLAUDE.md`, `DB/Documentation/01-Requirements/EngineRequirements.md` и [общая карта](../../../EP-0041-demo-validation-and-release/TicketPlan.md).
+Общий размер 1600×800 используется Contracts, Finance и Station. При физическом 1280×720 необходим единый обратный пересчёт координат ввода и изображения. Дополнительные владельцы: `src/DeepSpaceSaga.Client/UI/Controls/StationPanelViewport.cs`, `src/DeepSpaceSaga.Client/UI/Screens/Station/StationScreen.cs`. Разрешены только эти 7 implementation/documentation files. Board evidence/status этого тикета обновляются отдельно как каноническая история исполнения; не дают разрешения править произвольный production. Read-only архитектурные источники: `DB/Documentation/00-Process/CLAUDE.md`, `DB/Documentation/01-Requirements/EngineRequirements.md` и [общая карта](../../../EP-0041-demo-validation-and-release/TicketPlan.md).
 
 ## Public API after the change
 
@@ -108,3 +108,7 @@ Native запуск — только после проверки display layout,
 ## Self-containment check
 
 Prerequisites, allowlist, новые схемы/команды, concrete steps, критерии и named tests перечислены здесь. Для новых файлов указан создатель; их наличие до исполнения dependency не предполагается. Чтение источников допустимо для проверки drift, но новый продуктовый выбор или расширение files требует явной правки Board.
+
+## Исполнение
+
+Панели 1600×800 вписываются в доступное окно; координаты ввода используют то же преобразование. Полный текст журнала прокручивается мышью и Page Up/Down/Home/End; стрелки листают заказы, Finance поддерживает прокрутку деталей клавиатурой. Живые кнопки проверены в RU/EN на 1024×768 и 1280×720.

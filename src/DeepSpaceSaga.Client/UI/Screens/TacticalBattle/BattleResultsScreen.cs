@@ -8,16 +8,19 @@ using static DeepSpaceSaga.Client.UI.Screens.TacticalBattle.BattleDesign;
 
 namespace DeepSpaceSaga.Client.UI.Screens.TacticalBattle;
 
-internal sealed partial class BattleResultsScreen(TacticalBattleFlow flow, float uiScale)
+internal sealed partial class BattleResultsScreen(TacticalBattleFlow flow, float uiScale, bool hintsEnabled = false)
     : TacticalBattleModalScreen(flow, isSetup: false, uiScale)
 {
     internal enum LootStep { Pilots, Components, Scrap }
     private LootStep? _lootStep;
-    internal LootStep? CurrentStep => _lootStep ??= CurrentLoot is { } loot
-        ? loot.Objects.Any(source => source.Kind == "DisabledDrone" && source.Pilot is { Alive: true, Captured: false, CaptureReason: null })
-            ? LootStep.Pilots : LootStep.Components
-        : null;
+    internal static LootStep FirstStep(LootSessionSnapshot loot) =>
+        loot.RequiresPrisonerBeforeExit || loot.Objects.Any(source => source.Pilot is { Alive: true, Captured: false, CaptureReason: null })
+            ? LootStep.Pilots : LootStep.Components;
+    internal LootStep? CurrentStep => _lootStep ??= CurrentLoot is { } loot ? FirstStep(loot) : null;
+    private bool CaptureRequired => CurrentLoot?.RequiresPrisonerBeforeExit == true;
 
+    private readonly ScrollTextPanel _recoveryHints = new() { AutoScroll = false, HasFocus = true };
+    private SKRect _recoveryBounds;
     private SKRect _exitBounds;
     private bool _acknowledgeRequested;
     internal bool ConfirmDiscard { get; private set; }
@@ -62,6 +65,19 @@ internal sealed partial class BattleResultsScreen(TacticalBattleFlow flow, float
         if (step is { } activeStep && !ConfirmDiscard)
             T(canvas, ResultsText("Step" + activeStep), panel.Left + 20, panel.Top + 143, 20, Text, true);
         Contents = new(panel.Left + 20, panel.Top + (step is null || ConfirmDiscard ? 148 : 158), panel.Right - 20, _exitBounds.Top - 53);
+        _recoveryBounds = default;
+        if (hintsEnabled && !ConfirmDiscard && _terminalBattle is { } ended && Flow.Session.DemoCampaign is { } campaign)
+        {
+            var lines = ThreatGuidance.AfterBattle(campaign, Flow.Session.Buffer.Latest?.Snapshot, ended);
+            if (lines.Length > 0 && Contents.Height > 145)
+            {
+                _recoveryBounds = new(Contents.Left, Contents.Top, Contents.Right, Contents.Top + Math.Min(90, Contents.Height / 3));
+                _recoveryHints.Layout(_recoveryBounds, 1);
+                _recoveryHints.SetText(string.Join("\n", lines));
+                _recoveryHints.Draw(canvas);
+                Contents = new(Contents.Left, _recoveryBounds.Bottom + 6, Contents.Right, Contents.Bottom);
+            }
+        }
         if (ConfirmDiscard) DrawLeaveWarning(canvas);
         else DrawSources(canvas);
         string nextLabel = step switch
@@ -71,7 +87,9 @@ internal sealed partial class BattleResultsScreen(TacticalBattleFlow flow, float
             _ => Localization.Get("TacticalBattle.ToMap")
         };
         MenuStyle.DrawButton(canvas, _exitBounds, ConfirmDiscard ? ResultsText("Leave") : nextLabel,
-            ExitBlocked ? ButtonState.Disabled : ButtonState.Normal);
+            ExitBlocked || CaptureRequired ? ButtonState.Disabled : ButtonState.Normal);
+        if (CaptureRequired)
+            T(canvas, Localization.Get("loot." + BattleLootReasons.PrisonerRequired), Contents.Left, _exitBounds.Top - 34, 16, Yellow);
         DrawCapacity(canvas);
         if (!ConfirmDiscard) DrawLootFooter(canvas);
         if (Flow.Error.Length > 0)
@@ -107,7 +125,7 @@ internal sealed partial class BattleResultsScreen(TacticalBattleFlow flow, float
 
     private ScreenEvent RequestExit()
     {
-        if (ExitBlocked) return ScreenEvent.None;
+        if (ExitBlocked || CaptureRequired) return ScreenEvent.None;
         if (CurrentStep is { } step && step != LootStep.Scrap)
         {
             _lootStep = step == LootStep.Pilots ? LootStep.Components : LootStep.Scrap;
@@ -138,6 +156,7 @@ internal sealed partial class BattleResultsScreen(TacticalBattleFlow flow, float
     public override ScreenEvent OnMouseDown(float x, float y, MouseButton button)
     {
         if (button != MouseButton.Left) return ScreenEvent.None;
+        if (!_recoveryBounds.IsEmpty && _recoveryHints.OnMouseDown(x, y, button)) return ScreenEvent.None;
         if (ConfirmDiscard && StayBounds.Contains(x, y) && !Flow.Pending)
         {
             ConfirmDiscard = false;
@@ -147,9 +166,11 @@ internal sealed partial class BattleResultsScreen(TacticalBattleFlow flow, float
         if (!ConfirmDiscard && !ClickLootAction(x, y) && Contents.Contains(x, y)) ToggleSource(x, y);
         return ScreenEvent.None;
     }
-    public override bool OnMouseMove(float x, float y) => _exitBounds.Contains(x, y) || Contents.Contains(x, y);
+    public override bool OnMouseMove(float x, float y) => (!_recoveryBounds.IsEmpty && _recoveryHints.OnMouseMove(x, y)) || _exitBounds.Contains(x, y) || Contents.Contains(x, y);
+    public override void OnMouseUp(float x, float y, MouseButton button) => _recoveryHints.OnMouseUp(button);
     public override ScreenEvent OnMouseWheel(float x, float y, float delta)
     {
+        if (_recoveryBounds.Contains(x, y)) { _recoveryHints.OnMouseWheel(x, y, delta); return ScreenEvent.None; }
         if (!Contents.Contains(x, y) || !float.IsFinite(delta)) return ScreenEvent.None;
         if (ConfirmDiscard) _warningScroll = Math.Clamp(_warningScroll + delta, 0, _warningMaxScroll);
         else
@@ -167,6 +188,7 @@ internal sealed partial class BattleResultsScreen(TacticalBattleFlow flow, float
     public override ScreenEvent OnKeyDown(Key key, KeyModifiers modifiers, bool repeat)
     {
         if (Flow.Pending || repeat || modifiers != KeyModifiers.None) return ScreenEvent.None;
+        if (!_recoveryBounds.IsEmpty && _recoveryHints.OnKeyDown(key)) return ScreenEvent.None;
         if (key is Key.F5 or Key.F9)
             return CanSaveLoad ? (key == Key.F5 ? ScreenEvent.QuickSave : ScreenEvent.QuickLoad) : ScreenEvent.None;
         if (key == Key.Escape) ConfirmDiscard = false;

@@ -10,6 +10,7 @@ files_touched: 5
 serves: [AC-01, AC-03]
 created: 2026-11-20T10:58:51Z
 revision: 1
+implementation_status: implemented
 ---
 
 # Выживший и результаты стартового боя
@@ -35,6 +36,8 @@ A-02. [Предположения эпика](../../Documentation.md#техни�
 | `src/DeepSpaceSaga.Engine/SimulationEngine.Prisoners.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.Prisoners.cs:14` | Только необходимая интеграция или проверка данных в рамках шагов. |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.SortieSettlement.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.SortieSettlement.cs:12` | Только необходимая интеграция или проверка данных в рамках шагов. |
 | `tests/DeepSpaceSaga.Engine.Tests/DemoEp0043Us0003Tk0002Tests.cs` | Новый файл в DeepSpaceSaga.Engine.Tests. | Только именованные тесты тикета. |
+
+Дополнительная область — Scenario/BattleLootData.cs и Scenario/DemoCampaignData.cs для структурной проверки капсулы и происхождения пленных в сохранении.
 
 ## Public API after the change
 
@@ -75,3 +78,11 @@ dotnet format whitespace tests/DeepSpaceSaga.Engine.Tests/DeepSpaceSaga.Engine.T
 ## Self-containment check
 
 Code context задаёт разрешённые точки интеграции. Входные решения, предшествующие работы и наблюдаемый результат указаны в истории и depends_on. Статус утверждения относится к декомпозиции по workflow.
+
+## Проверка совместимости обычных встреч
+
+Первый прогон истории выявил семь падений в подготовке старой фикстуры. Для проверки встречи в свободном полёте фикстура ContactScenario теперь явно загружает мир вне пролога. Исходные assertions боя и добычи сохранены.
+
+## Исполнение
+
+Победа с точным ID открывает обычный ledger добычи. Если нет отключённого вражеского дрона, из замороженного состава боя выбирается одна капсула. Пилот, поза, источник и принадлежность проверяются на загрузке; материалы капсулы и дополнительные броски RNG отсутствуют. Engine.Tests собран. Тесты запланированы после истории.

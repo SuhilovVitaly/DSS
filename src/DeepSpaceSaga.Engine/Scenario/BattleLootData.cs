@@ -35,10 +35,15 @@ public sealed record BattleLootData(string BattleId, string Phase, string Catalo
         foreach (var s in data.Sources)
         {
             Require(!string.IsNullOrWhiteSpace(s.ObjectId) && !string.IsNullOrWhiteSpace(s.LayoutId) &&
-                s.Kind is "DisabledDrone" or "DestroyedDrone" or "Carrier" or "SelfDestructCarrier" && double.IsFinite(s.X) && double.IsFinite(s.Y) && double.IsFinite(s.Direction) &&
+                s.Kind is LootSourceKinds.EscapePod or "DisabledDrone" or "DestroyedDrone" or "Carrier" or "SelfDestructCarrier" && double.IsFinite(s.X) && double.IsFinite(s.Y) && double.IsFinite(s.Direction) &&
                 !s.Consumables.IsDefault && !s.Modules.IsDefault && s.Consumables.All(c => c is not null) && s.Modules.All(m => m is not null));
             Require(s.Consumables.Select(c => c.ItemTypeId).Distinct(StringComparer.Ordinal).Count() == s.Consumables.Length &&
                 s.Modules.Select(m => m.InstanceId).Distinct(StringComparer.Ordinal).Count() == s.Modules.Length);
+            if (s.Kind == LootSourceKinds.EscapePod)
+            {
+                Require(s.Pilot is { Alive: true, Captured: false } && s.Scrap is null && s.Modules.IsEmpty && s.Consumables.IsEmpty);
+                continue;
+            }
             Require(s.Kind == "DisabledDrone" ? s.Scrap is null : s.Pilot is null && s.Consumables.IsEmpty && s.Modules.IsEmpty && s.Scrap is not null);
             foreach (var c in s.Consumables)
             {

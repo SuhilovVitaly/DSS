@@ -14,9 +14,10 @@ public sealed partial class GameSessionScreen
 {
     private readonly TacticalBattleInputSettings _tacticalBattleInputs;
     private readonly ShortcutButton _tacticalBattleEntry = new("");
-    private bool CanOpenTacticalBattle => _handle is { Failure: null };
+    private bool CanOpenTacticalBattle => _handle is { Failure: null } && (!PublicDemoProfile.Enabled ||
+        _handle.Buffer.Latest?.Snapshot.DemoCampaign?.Opening?.Phase == DeepSpaceSaga.Contracts.DemoOpeningPhase.ReadyForAmbush);
     internal SKRect TacticalBattleEntryBounds => _tacticalBattleEntry.Bounds;
-    internal string TacticalBattleHint => _tacticalBattleInputs.ShortcutAvailable
+    internal string TacticalBattleHint => !PublicDemoProfile.Enabled && _tacticalBattleInputs.ShortcutAvailable
         ? string.Format(CultureInfo.InvariantCulture, BattleFormat.Localize("OpenHint"), _tacticalBattleInputs.TacticalBattle)
         : BattleFormat.Localize("BattleTitle");
     private readonly TacticalMapSettings _mapSettings;
@@ -109,6 +110,8 @@ public sealed partial class GameSessionScreen
                 labelCandidates.Add((state.Pose.ObjectId, 0, GetClickPriority(state), 0));
         }
         // A compact plaque may overlap another object: actual marker hits win.
+        if (candidates.Count == 0 && RecommendedStationId is { } recommended && OpeningStationLabel.Contains(x, y))
+            return (recommended, 0);
         if (candidates.Count == 0) candidates.AddRange(labelCandidates);
         if (MapLayers.HasFlag(MapLayerFlags.PointsOfInterest))
             foreach (var point in _poiGeometry)
@@ -130,9 +133,11 @@ public sealed partial class GameSessionScreen
         return sorted.Length == 0 ? (null, -1) : (sorted[_selectionCycleIndex].Id, sorted[_selectionCycleIndex].Kind);
     }
 
-    private bool IsImportantMapObject(string id) => id == _selectedObjectId || id == _activeObjectId || id == _navigationTargetId ||
+    internal SKRect OpeningStationLabel { get; private set; }
+    private string? RecommendedStationId => _mapPresentationSnapshot?.DemoCampaign?.Story?.OpeningInvestigation?.RecommendedStationId;
+    private bool IsImportantMapObject(string id) => id == RecommendedStationId || id == _selectedObjectId || id == _activeObjectId || id == _navigationTargetId ||
         id == _mapPresentationSnapshot?.PlayerShipObjectId;
-    private bool IsPrimaryMapLabel(string id) => id == _selectedObjectId || id == _navigationTargetId ||
+    private bool IsPrimaryMapLabel(string id) => id == RecommendedStationId || id == _selectedObjectId || id == _navigationTargetId ||
         id == _mapPresentationSnapshot?.PlayerShipObjectId;
     private static bool HasSelectableMapLabel(ObjectMotionSnapshot source) => ObjectLabelRenderer.HasSelectableShipLabel(source) ||
         source.RenderObjectType is SpaceObjectType.Station or SpaceObjectType.Asteroid or SpaceObjectType.Planet or SpaceObjectType.Sun;
@@ -183,7 +188,7 @@ public sealed partial class GameSessionScreen
                 if (MapDetail == MapDetailLevel.System || separationPx < minimumFactorySeparationPx)
                     _clusteredObjectIds.Add(pose.ObjectId);
             }
-            var poses = _renderStates.Select(s => s.Predicted);
+            var poses = _mapPoses;
             if (MapDetail == MapDetailLevel.System)
             {
                 foreach (var marker in ClusterMapPresentation.DomainMarkers(map, poses))
@@ -293,6 +298,7 @@ public sealed partial class GameSessionScreen
 
     private bool TryExpandMapCluster(float x, float y)
     {
+        if (OpeningStationLabel.Contains(x, y)) return false;
         // Visible canonical markers win over aggregates beside their owners.
         if (_renderStates.Any(s => !_clusteredObjectIds.Contains(s.Pose.ObjectId) && MarkerHit(s.Pose.X, s.Pose.Y))) return false;
         if (MapLayers.HasFlag(MapLayerFlags.PointsOfInterest) && _poiGeometry.Any(p => Near(p.X, p.Y))) return false;
@@ -366,7 +372,7 @@ public sealed partial class GameSessionScreen
     {
         var cluster = _mapPresentationSnapshot?.ClusterMap?.Clusters.FirstOrDefault(c => c.Id == clusterId);
         if (cluster is null || _viewportW <= 0 || _viewportH <= 0) return false;
-        var bounds = ClusterMapPresentation.Bounds(cluster, _renderStates.Select(s => s.Predicted));
+        var bounds = ClusterMapPresentation.Bounds(cluster, _mapPoses);
         if (!bounds.HasValue) return false;
         _fittedClusterId = clusterId;
         FitMapBounds(bounds);
@@ -376,7 +382,7 @@ public sealed partial class GameSessionScreen
     internal bool FocusStation(string stationId)
     {
         if (_viewportW <= 0 || _viewportH <= 0) return false;
-        var bounds = ClusterMapPresentation.StationBounds(stationId, _renderStates.Select(s => s.Predicted));
+        var bounds = ClusterMapPresentation.StationBounds(stationId, _mapPoses.Count > 0 ? _mapPoses : _renderStates.Select(s => s.Predicted));
         if (!bounds.HasValue) return false;
         _selectionCycle = []; _selectionCycleIndex = 0;
         _visibleSummaryLabels.Clear();
@@ -461,15 +467,24 @@ public sealed partial class GameSessionScreen
     }
 
     internal readonly List<string> OffscreenMarkerIds = new();
-    private void DrawOffscreenTargets(SKCanvas canvas)
+    private void DrawOffscreenTargets(SKCanvas canvas, OpeningInvestigationSnapshot? investigation)
     {
         OffscreenMarkerIds.Clear();
+        OpeningStationLabel = SKRect.Empty;
         var rect = AvailableMapRect(); rect.Inflate(-18, -18);
         if (rect.Width <= 0 || rect.Height <= 0) return;
         var screenBounds = new SKRect(0, 0, _viewportW, _viewportH);
         var emitted = new HashSet<string>(StringComparer.Ordinal);
         var player = FindPlayerShip(_renderStates);
         var ship = player?.Predicted;
+        if (investigation is { } target)
+        {
+            Draw("demo-opening-outpost", target.OutpostX, target.OutpostY, Localization.Get("Demo.Opening.Outpost"), storyLayer: 1);
+            foreach (var state in _renderStates)
+                if (state.Pose.ObjectId == target.RecommendedStationId)
+                    Draw(state.Pose.ObjectId, state.Pose.X, state.Pose.Y,
+                        Localization.Get("Demo.Opening.RefuelAt").Replace("{stationName}", target.RecommendedStationName), storyLayer: 2);
+        }
         if (player is { } own)
             Draw(own.Pose.ObjectId, own.Pose.X, own.Pose.Y, "World.Panel.PlayerShip", showDistance: false);
         foreach (var state in _renderStates)
@@ -479,10 +494,23 @@ public sealed partial class GameSessionScreen
             (_navigationTargetId is null || !_renderStates.Any(s => s.Pose.ObjectId == _navigationTargetId)))
             Draw(_navigationTargetId ?? "navigation-point", tx, ty, "Map.Target");
 
-        void Draw(string id, double worldX, double worldY, string labelKey, bool showDistance = true)
+        void Draw(string id, double worldX, double worldY, string labelKey, bool showDistance = true, int storyLayer = 0)
         {
             var (sx, sy) = _camera.WorldToScreen(worldX, worldY, _viewportW, _viewportH);
-            if (screenBounds.Contains(sx, sy) || !emitted.Add(id)) return;
+            if (!emitted.Add(id)) return;
+            if ((storyLayer > 0 ? rect : screenBounds).Contains(sx, sy))
+            {
+                if (storyLayer > 0)
+                {
+                    using var ring = new SKPaint { Color = TacticalMapPalette.Target, IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = 2 };
+                    canvas.DrawCircle(sx, sy, 13, ring);
+                    float left = Math.Clamp(sx + 17, rect.Left, Math.Max(rect.Left, rect.Right - _panelTextPaint.MeasureText(labelKey)));
+                    if (storyLayer == 2) OpeningStationLabel = SKRect.Create(left, sy - 8 - _panelTextPaint.TextSize,
+                        _panelTextPaint.MeasureText(labelKey), _panelTextPaint.TextSize + 4);
+                    canvas.DrawText(labelKey, left, sy - 8, _panelTextPaint);
+                }
+                return;
+            }
             OffscreenMarkerIds.Add(id);
             double dx = sx - rect.MidX, dy = sy - rect.MidY;
             double scale = Math.Min(rect.Width / 2 / Math.Max(.001, Math.Abs(dx)), rect.Height / 2 / Math.Max(.001, Math.Abs(dy)));
@@ -492,14 +520,15 @@ public sealed partial class GameSessionScreen
             _mapMarkerPaint.Color = TacticalMapPalette.Target;
             using var arrow = new SKPath(); arrow.MoveTo(8, 0); arrow.LineTo(-5, -5); arrow.LineTo(-5, 5); arrow.Close();
             canvas.DrawPath(arrow, _mapMarkerPaint); canvas.Restore();
-            string text = Localization.Get(labelKey);
+            string text = storyLayer > 0 ? labelKey : Localization.Get(labelKey);
             if (showDistance)
             {
                 double meters = ship is null ? 0 : Math.Sqrt(Math.Pow(worldX - ship.X, 2) + Math.Pow(worldY - ship.Y, 2)) * 100;
                 text += $" · {TacticalMapSettings.FormatDistance(meters)}";
             }
             float textX = Math.Clamp(x - _panelTextPaint.MeasureText(text) / 2, rect.Left, Math.Max(rect.Left, rect.Right - _panelTextPaint.MeasureText(text)));
-            canvas.DrawText(text, textX, y < rect.MidY ? y + 22 : y - 12, _panelTextPaint);
+            float labelOffset = storyLayer == 2 ? 18 : 0;
+            canvas.DrawText(text, textX, y < rect.MidY ? y + 22 + labelOffset : y - 12 - labelOffset, _panelTextPaint);
         }
     }
 

@@ -55,7 +55,13 @@ public sealed class DemoEp0034Us0002Tk0002Tests
         };
         engine.LoadScenario(save with
         {
-            GameState = save.GameState with { SpaceObjects = save.GameState.SpaceObjects.Select(s => s.ObjectId == Ship ? ship : s).ToArray() }
+            GameState = save.GameState with
+            {
+                // This fixture starts a normal passenger voyage after the opening encounter.
+                DemoCampaign = save.GameState.DemoCampaign! with { Opening = null },
+                DialogueState = null,
+                SpaceObjects = save.GameState.SpaceObjects.Select(s => s.ObjectId == Ship ? ship : s).ToArray()
+            }
         }, isSave: true);
         engine.SetSpeed(SimulationSpeed.Speed0);
         return engine;

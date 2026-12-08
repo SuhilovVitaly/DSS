@@ -243,6 +243,28 @@ internal sealed class TradeModel
     internal InstalledModuleSnapshot? Module => Modules.FirstOrDefault(m => m.ModuleId == SelectedModuleId);
     internal StationInventoryItemSnapshot? Item => Rows.FirstOrDefault(i => i.ItemTypeId == SelectedItemId);
     internal string CommandType => TradeQuote.CommandType(Mode);
+
+    // Pick an observed destination for the selected good. An unvisited station carries no price or stock evidence.
+    internal (string Observation, string Qualification) RemoteMarketSummary()
+    {
+        if (_snapshot is { } world && !world.StationMarketKnowledge.IsDefaultOrEmpty && SelectedItemId is { } item)
+        {
+            var destinations = world.StationMarketKnowledge.Where(m => m.IsAvailable && m.StationObjectId != StationId &&
+                m.ObservedAtGameTimeMs >= 0 && m.ObservedAtGameTimeMs <= world.GameTimeMs && !m.StockBands.IsDefaultOrEmpty)
+                .SelectMany(m => m.StockBands.Where(b => b.ItemTypeId == item).Select(b => (Market: m, Band: b.StockState)))
+                .OrderBy(pair => pair.Market.IsStale).ThenBy(pair => pair.Band != StationMarketStockState.Shortage)
+                .ThenByDescending(pair => pair.Market.ObservedAtGameTimeMs).ThenBy(pair => pair.Market.StationObjectId, StringComparer.Ordinal);
+            foreach (var (market, band) in destinations)
+            {
+                string? name = world.Objects.FirstOrDefault(o => o.ObjectId == market.StationObjectId)?.DisplayName;
+                if (string.IsNullOrWhiteSpace(name)) continue;
+                var observed = market.ObservedAtGameTimeMs;
+                return (TradeScreen.F("VoyageObserved", name, TradeScreen.StockStateLabel(band), observed / 3_600_000,
+                    (world.GameTimeMs - observed) / 60_000), TradeScreen.L(market.IsStale ? "VoyageStale" : "VoyageEstimate"));
+            }
+        }
+        return (TradeScreen.L("VoyageUnknown"), "");
+    }
     internal string? StationId => LocalStationObjectId;
     internal TradeQuote Quote => LocalStationObjectId is null
         ? new(0, 0, 0, 0, 0, _snapshot?.PlayerCredits ?? 0, "NotDocked", "NotDocked")

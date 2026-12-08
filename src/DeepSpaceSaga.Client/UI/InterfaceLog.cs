@@ -13,7 +13,7 @@ public static class InterfaceLog
         get
         {
             string? root = Environment.GetEnvironmentVariable("DSS_VALIDATION_ROOT");
-            if (string.IsNullOrWhiteSpace(root)) return "Interface.log";
+            if (string.IsNullOrWhiteSpace(root)) return PublicDemoProfile.Enabled ? Path.Combine(PublicDemoProfile.Root, "Interface.log") : "Interface.log";
             if (!Path.IsPathFullyQualified(root)) throw new InvalidOperationException("DSS_VALIDATION_ROOT must be absolute.");
             return Path.Combine(root, "Interface.log");
         }

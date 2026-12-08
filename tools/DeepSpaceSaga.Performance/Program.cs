@@ -10,6 +10,67 @@ using DeepSpaceSaga.Engine.Scenario;
 using DeepSpaceSaga.Motion;
 using SkiaSharp;
 
+if (args.Length >= 1 && args[0] == "demo-owner")
+{
+    if (args.Length is not (5 or 7) || args[1] != "--commit" || args[3] != "--output" || args.Length == 7 && args[5] != "--input")
+        throw new ArgumentException("demo-owner --commit <sha> --output <directory> [--input <owner-review.json>]");
+    await DemoPlaytestProtocol.WriteOwnerReview(args[2], args[4], args.Length == 7 ? args[6] : null);
+    return;
+}
+
+if (args.Length >= 1 && args[0] == "demo-native")
+{
+    if (args.Length != 7 || args[1] != "--frames" || args[3] != "--commit" || args[5] != "--output")
+        throw new ArgumentException("demo-native --frames <directory> --commit <sha> --output <directory>");
+    await DemoNativeAcceptance.Summarize(args[2], args[4], args[6]);
+    return;
+}
+
+if (args.Length >= 1 && args[0] == "demo-release-matrix")
+{
+    if (args.Length is not (5 or 7) || args[1] != "--output" || args[3] != "--commit" || args.Length == 7 && args[5] != "--gates")
+        throw new ArgumentException("demo-release-matrix --output <directory> --commit <SHA> [--gates <json>]");
+    await DemoReleaseAcceptance.WriteMatrix(Directory.GetCurrentDirectory(), args[2], args[4], args.Length == 7 ? args[6] : null);
+    return;
+}
+
+if (args.Length >= 1 && args[0] == "demo-package")
+{
+    if (args.Length != 7 || args[1] != "--package" || args[3] != "--output" || args[5] != "--commit")
+        throw new ArgumentException("demo-package --package <install> --output <evidence> --commit <SHA>");
+    await DemoReleaseAcceptance.RunPackage(args[2], args[4], args[6]);
+    return;
+}
+
+if (args.Length >= 1 && args[0] == "demo-playtest")
+{
+    if (args.Length is not (3 or 5) || args[1] != "--output" || args.Length == 5 && args[3] != "--input")
+        throw new ArgumentException("demo-playtest --output <absolute directory> [--input <completed protocol.json>]");
+    var cases = DemoPlaytestProtocol.New();
+    if (args.Length == 5)
+    {
+        using var source = JsonDocument.Parse(await File.ReadAllTextAsync(args[4]));
+        cases = source.RootElement.GetProperty("observations").Deserialize<DemoPlaytestProtocol.Case[]>()
+            ?? throw new InvalidDataException("Missing playtest cases");
+    }
+    await DemoPlaytestProtocol.Write(args[2], cases, update: args.Length == 5);
+    return;
+}
+
+if (args.Length >= 1 && args[0] == "demo-audio-assets")
+{
+    if (args.Length != 3 || args[1] != "--output") throw new ArgumentException("demo-audio-assets --output <absolute directory>");
+    await DemoAudioAssets.Generate(args[2]);
+    return;
+}
+
+if (args.Length >= 1 && args[0] == "demo-continuity")
+{
+    if (args.Length != 3 || args[1] != "--output") throw new ArgumentException("demo-continuity --output <absolute directory>");
+    Environment.ExitCode = await DemoContinuityAcceptance.Run(args[2], Path.GetFullPath("src/DeepSpaceSaga.Client"));
+    return;
+}
+
 if (args.Length == 3 && args[2] == "--tabletop-client-raster")
 {
     TabletopClientRaster.Run(Path.GetFullPath(args[0]), args[1]);
@@ -22,7 +83,7 @@ if (args.Length == 3 && args[2] == "--tactical-performance")
     return;
 }
 
-if (args.Length >= 3 && args[2] == "--tactical-window")
+if (args.Length >= 3 && args[2] is "--tactical-window" or "--tactical-cloud-window")
 {
     Environment.ExitCode = TacticalBattleNativeEvidence.Run(args);
     return;

@@ -81,6 +81,12 @@ public sealed partial class SimulationEngine
         {
             var result = session.Battle.Result!;
             settlement = CommitSortieOutcome(session, MapSortieExitKind(result.Kind, result.Reasons));
+            if (_demoCampaign.Opening?.BattleId == session.Id)
+            {
+                _demoCampaign = _demoCampaign with { Opening = null };
+                if (settlement?.ShipDestroyed == false)
+                    _dialogue.Progress = _dialogue.Progress with { Flags = _dialogue.Progress.Flags.Add(SurvivedOpeningLoss) };
+            }
         }
 
         _frozenBattleResults = CreateFrozenResults(map, canLoot, BattleResultsStage.AwaitingOpen, settlement?.ConsumedTorpedoes);
@@ -138,6 +144,11 @@ public sealed partial class SimulationEngine
             PrepareFinishBattleLoot(new(command.CommandId, command.ExpectedRevision, command.BattleId, command.ConfirmDiscard),
                 ref candidate, ref reason, ref commit);
             if (reason is not null) return;
+            if (candidate.Opening is { Phase: DemoOpeningPhase.Loot } opening && opening.BattleId == command.BattleId)
+            {
+                var prisoner = OpeningPrisoner(candidate, command.BattleId)!;
+                candidate = candidate with { Opening = opening with { Phase = DemoOpeningPhase.Interrogation }, OpeningPrisonerId = prisoner.Id };
+            }
         }
         commit = () =>
         {

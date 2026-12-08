@@ -10,6 +10,7 @@ files_touched: 4
 serves: [AC-01, AC-02]
 created: 2026-11-20T10:58:51Z
 revision: 1
+implementation_status: implemented
 ---
 
 # Два доклада в контенте демо
@@ -72,3 +73,7 @@ dotnet build src/DeepSpaceSaga.Client/DeepSpaceSaga.Client.csproj -c Release --a
 ## Self-containment check
 
 Code context задаёт разрешённые точки интеграции. Входные решения, предшествующие работы и наблюдаемый результат указаны в истории и depends_on. Статус утверждения относится к декомпозиции по workflow.
+
+## Исполнение
+
+Добавлены два узла обязательной сцены. Инженеру назначен отдельный поставляемый портрет. Сборка Client.Tests прошла. Тесты запланированы на окончание истории.

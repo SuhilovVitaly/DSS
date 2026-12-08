@@ -10,6 +10,7 @@ files_touched: 5
 serves: [AC-02, AC-03]
 created: 2026-11-20T10:58:51Z
 revision: 1
+implementation_status: implemented
 ---
 
 # Выход только после захвата
@@ -75,3 +76,7 @@ dotnet format whitespace tests/DeepSpaceSaga.Engine.Tests/DeepSpaceSaga.Engine.T
 ## Self-containment check
 
 Code context задаёт разрешённые точки интеграции. Входные решения, предшествующие работы и наблюдаемый результат указаны в истории и depends_on. Статус утверждения относится к декомпозиции по workflow.
+
+## Исполнение
+
+Команда выхода и проекция читают одну проверку пленных текущего корабля и боя, до обработки discard. Первый пленный определяется порядком успешных арестов. Поражение завершает пролог без допроса. Сборка Engine.Tests прошла.

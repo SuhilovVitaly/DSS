@@ -11,7 +11,7 @@ plan_status: approved
 priority: P0
 dependencies: []
 created: 2026-11-16T20:32:46.441Z
-implementation_status: not-started
+implementation_status: implemented
 ---
 
 # Звуковой комплект первого демо
@@ -64,3 +64,10 @@ Engine authority; stable IDs; один receipt/side effect; calendar deadlines; 
 
 Баланс, художественное качество, реальная производительность, независимый игрок и выпускное решение не установлены планированием. Прежние вопросы о checkpoint, wage, deadline, loot и XP уточнены A-assumptions в соответствующих тикетах, не human decisions. Если allowlist не выдерживает фактический diff, сначала уточнить Board.
 
+
+
+## Исполнение истории
+
+Девять оригинальных дорожек привязаны к воспроизводимому рецепту и хешам. Субъективная оценка на оборудовании остаётся открытой.
+
+Граница истории — Performance 3/3, Client 3/3. Результаты в [D:/DeepSpaceSaga/artifacts/validation/ep-0041/20261202-1648](D:/DeepSpaceSaga/artifacts/validation/ep-0041/20261202-1648).

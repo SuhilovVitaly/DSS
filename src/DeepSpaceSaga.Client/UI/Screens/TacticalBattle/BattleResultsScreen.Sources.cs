@@ -79,7 +79,7 @@ internal sealed partial class BattleResultsScreen
     private void DrawSourceCard(SKCanvas canvas, LootObjectSnapshot source, SKRect card, bool expanded)
     {
         var unit = _terminalBattle!.Units.FirstOrDefault(unit => unit.Id == source.ObjectId);
-        string name = unit is null ? source.ObjectId : PilotCardModel.Name(unit);
+        string name = unit is null ? source.Pilot?.DisplayName ?? source.ObjectId : PilotCardModel.Name(unit);
         string kind = Localization.Get("loot.source." + source.Kind);
         Round(canvas, card, expanded ? PanelSel : Box, BoxEdge);
         T(canvas, expanded ? "−" : "+", card.Left + 10, card.Top + 24, 18, Yellow, true);

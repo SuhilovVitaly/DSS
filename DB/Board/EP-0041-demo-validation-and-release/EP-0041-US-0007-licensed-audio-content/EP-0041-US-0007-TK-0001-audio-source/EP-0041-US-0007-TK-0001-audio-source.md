@@ -5,7 +5,7 @@ ticket: EP-0041-US-0007-TK-0001-audio-source
 title: Воспроизводимый исходный звуковой комплект
 stage: approved
 approval_kind: workflow
-implementation_status: not-started
+implementation_status: implemented
 layer: tooling
 matching_test_project: tools/DeepSpaceSaga.Performance.Tests
 depends_on: []
@@ -106,3 +106,7 @@ Native запуск — только после проверки display layout,
 ## Self-containment check
 
 Prerequisites, allowlist, новые схемы/команды, concrete steps, критерии и named tests перечислены здесь. Для новых файлов указан создатель; их наличие до исполнения dependency не предполагается. Чтение источников допустимо для проверки drift, но новый продуктовый выбор или расширение files требует явной правки Board.
+
+## Исполнение
+
+В CLI demo-audio-assets создано девять независимых PCM16/48 кГц stereo дорожек; проверены пики, длина, нулевые граничные сэмплы и повторяемость хешей. Рецепт и хеши в D:/DeepSpaceSaga/artifacts/validation/ep-0041/20261202-1648/audio-source/recipe.json. Художественное прослушивание открыто.

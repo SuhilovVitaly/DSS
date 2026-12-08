@@ -171,8 +171,11 @@ public sealed partial class SimulationEngine : IDisposable
     {
         lock (_worldStateLock)
         {
+            if (CampaignEnded && speed != SimulationSpeed.Speed0) return CampaignEndedReason;
             if (CombatOrLootOpen && speed != SimulationSpeed.Speed0) return TacticalBattleActiveReason;
             if (_encounterStoragePending && speed != SimulationSpeed.Speed0) return "encounter_checkpoint_pending";
+            if (_demoCampaign.Opening?.Phase is DemoOpeningPhase.Intro or DemoOpeningPhase.ReadyForAmbush && speed != SimulationSpeed.Speed0)
+                return "opening_ambush_pending";
             if (HasCapturedEncounter && speed != SimulationSpeed.Speed0) return "encounter_captured";
             if (_demoCampaign.PendingSensorReport is not null && speed != SimulationSpeed.Speed0) return "sensor_report_pending";
             if (IsStoppedByStationSecurity) return StationSecurityStoppedReason;
@@ -509,16 +512,47 @@ public sealed partial class SimulationEngine : IDisposable
         var restoredDemoCampaign = DemoCampaignData.Validate(gs.DemoCampaign, gs.GameTimeMs);
         if (restoredDemoCampaign.Prisoners.Any(p => p.ShipId != gs.PlayerShipObjectId))
             throw new ScenarioException("Prisoner custody must belong to the player carrier.");
+        if (scenario.Metadata.ScenarioId != "demo" && restoredDemoCampaign.CatalogFingerprint is null &&
+            (restoredDemoCampaign.StoryVersion is not null || restoredDemoCampaign.LegacyBriefingPending ||
+            gs.DialogueState?.Progress.Quests.ContainsKey(CampaignStoryIds.MainQuest) == true))
+            throw new ScenarioException("Saved campaign story requires a demo world.");
+        if (restoredDemoCampaign.StoryVersion is not (null or 1) ||
+            restoredDemoCampaign.Story is { } storedStory && (storedStory.Objective is not null || storedStory.Finale is not null ||
+            storedStory.FirstJob is not null || storedStory.DangerousJob is not null || storedStory.Captain is not null ||
+            !storedStory.OptionalEvents.IsDefaultOrEmpty))
+            throw new ScenarioException("Invalid saved campaign story projection or version.");
         ValidatePilotLossForLoad(restoredDemoCampaign, gs);
+        ValidateStoryJobsForLoad(restoredDemoCampaign, gs);
+        ValidateStoryEnding(restoredDemoCampaign, gs);
+        ValidateOptionalRadio(restoredDemoCampaign, gs);
+        if (restoredDemoCampaign.GrossMarketSales is null && (restoredDemoCampaign.CatalogFingerprint is not null || gs.DemoCampaign is not null))
+            restoredDemoCampaign = restoredDemoCampaign with { GrossMarketSales = SumStoryIncome(gs.VoyageLedgers?.Select(l => l.Finance.GrossSalesCredits) ?? []) };
+        ValidatePilotAwards(restoredDemoCampaign, gs);
+        restoredDemoCampaign = RestorePilotRanks(restoredDemoCampaign, runtimeObjects, gs);
         ValidatePassengerContractsForLoad(restoredDemoCampaign, gs); // EP-0034 US-0002
         ValidateTransportFailuresForLoad(restoredDemoCampaign, gs); // EP-0034 US-0003
         ValidateCargoContractsForLoad(restoredDemoCampaign); // EP-0034 US-0004
         _demoDefinitions.ValidateWorld(scenario with { GameState = gs });
         if (scenario.Metadata.ScenarioId == "demo" || restoredDemoCampaign.CatalogFingerprint is not null)
-            restoredDemoCampaign = restoredDemoCampaign with { CatalogFingerprint = _demoDefinitions.Fingerprint };
+        {
+            bool migrate = loadingSave && restoredDemoCampaign.StoryVersion is null && restoredDemoCampaign.Opening is null &&
+                gs.DialogueState?.Progress.Quests.ContainsKey(CampaignStoryIds.MainQuest) != true;
+            restoredDemoCampaign = restoredDemoCampaign with
+            {
+                CatalogFingerprint = _demoDefinitions.Fingerprint,
+                StoryVersion = 1,
+                LegacyBriefingPending = restoredDemoCampaign.LegacyBriefingPending || migrate
+            };
+        }
         DemoCampaignData.Validate(restoredDemoCampaign, gs.GameTimeMs);
         restoredDemoCampaign = PreparePirateWorldForLoad(restoredDemoCampaign, runtimeObjects, gs, loadingSave, resolvedMasterSeed);
         restoredDemoCampaign = PrepareBountiesForLoad(restoredDemoCampaign);
+        bool startOpening = !loadingSave && scenario.Metadata.ScenarioId == "demo";
+        if (startOpening && (!_registry.Dialogues.Contains(OpeningAmbushDialogue) || gs.DialogueState?.ActiveDialogue is not null))
+            throw new ScenarioException("The demo requires its opening dialogue.");
+        if (startOpening)
+            restoredDemoCampaign = restoredDemoCampaign with { Opening = new(DemoOpeningPhase.Intro) };
+        if (!startOpening) ValidateSavedOpening(restoredDemoCampaign, gs);
         ValidateBattleLootForLoad(restoredDemoCampaign);
         var restoredBattleResults = ValidateFrozenBattleResults(restoredDemoCampaign, gs, speed);
         if (restoredDemoCampaign.LootSession?.Phase == LootPhases.Open && gs.DialogueState?.ActiveDialogue is not null)
@@ -576,6 +610,8 @@ public sealed partial class SimulationEngine : IDisposable
             _processedWorldTimeMs = gs.GameTimeMs;
             _processedSimulationTimeMs = gs.MotionTimeMs;
             LoadDialogueState(gs.DialogueState, gs.MotionTimeMs);
+            if (startOpening)
+                StartDialogue(OpeningAmbushDialogue, null, gs.PlayerShipObjectId, "opening-intro", gs.MotionTimeMs);
             _economyTime = (gs.EconomyTime ?? new EconomyTimeData()) with
             {
                 ActiveContracts = (gs.EconomyTime?.ActiveContracts ?? []).ToImmutableArray()
@@ -1322,7 +1358,8 @@ public sealed partial class SimulationEngine : IDisposable
             cargo.Add(new CargoStackData(ItemTypeId: itemType.TypeId, Quantity: stack.Quantity,
                 CostBasisCredits: stack.Quantity == 0 ? 0 : stack.CostBasisCredits,
                 AcquisitionSources: stack.Quantity == 0 ? ["bootstrap"] : stack.AcquisitionSources.IsDefaultOrEmpty
-                    ? [CargoAcquisitionSources.LegacyUnknown] : stack.AcquisitionSources.ToArray()));
+                    ? [CargoAcquisitionSources.LegacyUnknown] : stack.AcquisitionSources.ToArray(),
+                ExpensedAmmoCredits: stack.ExpensedAmmoCredits));
         }
 
         return cargo;
@@ -1557,7 +1594,7 @@ public sealed partial class SimulationEngine : IDisposable
                 sources = ["bootstrap"];
             }
             else if (sources.IsDefault) sources = [CargoAcquisitionSources.LegacyUnknown];
-            cargo.Add(new CargoStackRuntime(itemTypeIndex, stack.Quantity, basis, sources));
+            cargo.Add(new CargoStackRuntime(itemTypeIndex, stack.Quantity, basis, sources, stack.ExpensedAmmoCredits));
         }
 
         return cargo.ToImmutable();
@@ -2339,6 +2376,11 @@ public sealed partial class SimulationEngine : IDisposable
 
         foreach (var command in commands)
         {
+            if (CampaignEnded)
+            {
+                RecordCommandResult(command, CommandResultStatus.Rejected, gameTimeMs, CampaignEndedReason);
+                continue;
+            }
             if (CombatOrLootOpen || HasCapturedEncounter || _encounterStoragePending)
             {
                 RecordCommandResult(command, CommandResultStatus.Rejected, gameTimeMs, TacticalBattleActiveReason);
@@ -4208,7 +4250,8 @@ internal sealed record CargoStackRuntime(
     int ItemTypeIndex,
     long Quantity,
     long? CostBasisCredits = null,
-    ImmutableArray<string> AcquisitionSources = default);
+    ImmutableArray<string> AcquisitionSources = default,
+    long ExpensedAmmoCredits = 0);
 
 /// <summary>One tradeable item's stock on a station (see StationInventoryItemData).</summary>
 internal sealed record StationInventoryItemRuntime(

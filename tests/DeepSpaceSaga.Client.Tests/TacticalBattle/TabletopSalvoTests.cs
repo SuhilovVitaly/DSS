@@ -137,14 +137,14 @@ public sealed class TabletopSalvoTests
     [InlineData(1000, -1)]
     public async Task Kill_explosion_finishes_without_leaving_a_target_marker(int age, int expectedFrame)
     {
-        await using var scene = await Ep0019Scenes.Create("3-salvo-flight");
+        await using var scene = await Ep0019Scenes.Create("4-salvo-kill");
         var frame = scene.Frame;
-        var original = frame.Salvo!.Flights[0];
-        var flight = original with
-        {
-            Shot = original.Shot with { Hit = true, Killed = true, Absorbed = false },
-            ElapsedMs = original.LaunchMs + original.DurationMs + age
-        };
+        var original = frame.Salvo!.Flights.First(f => f.Shot.Killed && scene.Screen.Flow.State!.Units.Any(u =>
+            u.Id == f.Shot.TargetId && u.State == DeepSpaceSaga.Contracts.TacticalUnitState.Destroyed));
+        scene.Fixture.AdvanceAnimation((long)Math.Ceiling(original.LaunchMs + original.DurationMs + age - original.ElapsedMs));
+        frame = scene.Screen.CaptureFrame(1920, 1080)!;
+        var flight = frame.Salvo!.Flights.Single(f => f.Index == original.Index);
+        Assert.Equal(DeepSpaceSaga.Contracts.TacticalUnitState.Destroyed, frame.Battle.Units.Single(u => u.Id == flight.Shot.TargetId).State);
         frame = frame with
         {
             Battle = frame.Battle with { Anomalies = [] },

@@ -5,11 +5,11 @@ ticket: EP-0041-US-0003-TK-0001-public-profile
 title: Публичный профиль и корректный выход
 stage: approved
 approval_kind: workflow
-implementation_status: not-started
+implementation_status: implemented
 layer: client
 matching_test_project: tests/DeepSpaceSaga.Client.Tests
 depends_on: [EP-0041-US-0002-TK-0001-first-playtest, EP-0041-US-0005-TK-0003-audio-settings]
-files_touched: 5
+files_touched: 11
 serves: [AC-01, AC-02, AC-03, AC-04]
 created: 2026-11-16T20:32:46.441Z
 revision: 2
@@ -41,7 +41,7 @@ revision: 2
 | `src/DeepSpaceSaga.Client/DeepSpaceSaga.Client.csproj` | `src/DeepSpaceSaga.Client/DeepSpaceSaga.Client.csproj:1` — <Project Sdk="Microsoft.NET.Sdk"> | Только изменения, перечисленные в Implementation steps; прочие функции сохраняются. |
 | `tests/DeepSpaceSaga.Client.Tests/Demo/DemoEp0041Us0003Tk0001Tests.cs` | Новый файл этого тикета; на момент grounding отсутствует. | Именованные проверки этого тикета; не менять production из тестов. |
 
-Разрешены только эти 5 implementation/documentation files. Board evidence/status этого тикета обновляются отдельно как каноническая история исполнения; не дают разрешения править произвольный production. Read-only архитектурные источники: `DB/Documentation/00-Process/CLAUDE.md`, `DB/Documentation/01-Requirements/EngineRequirements.md` и [общая карта](../../TicketPlan.md).
+Program, профиль путей, точки ввода карты, журнал и отдельный tactical transport являются фактическими владельцами границы public/dev. Дополнительные владельцы: `src/DeepSpaceSaga.Client/Program.cs`, `src/DeepSpaceSaga.Client/PublicDemoProfile.cs`, `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.MapView.cs`, `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.DebugTuning.cs`, `src/DeepSpaceSaga.Client/GameSessionHandle.TacticalBattle.cs`, `src/DeepSpaceSaga.Client/UI/InterfaceLog.cs`. Разрешены только эти 11 implementation/documentation files. Board evidence/status этого тикета обновляются отдельно как каноническая история исполнения; не дают разрешения править произвольный production. Read-only архитектурные источники: `DB/Documentation/00-Process/CLAUDE.md`, `DB/Documentation/01-Requirements/EngineRequirements.md` и [общая карта](../../TicketPlan.md).
 
 ## Public API after the change
 
@@ -112,3 +112,7 @@ Prerequisites, allowlist, новые схемы/команды, concrete steps, 
 ## Revision log
 
 - 2026-11-17 — ревизия 2 по ревью декомпозиции: `src/DeepSpaceSaga.Client/Program.cs` заменён в allowlist на `src/DeepSpaceSaga.Client/UI/SkiaWindow.cs`. `Program.cs` только создаёт `SkiaWindow` и главное меню; открытие экранов, передача transport-делегатов и обработка `ScreenEvent` находятся в `SkiaWindow.Open*Async`. Число файлов и шаги по существу не изменились.
+
+## Исполнение
+
+Public build включается флагом DssPublicDemo=true. Настройки и слоты находятся в профиле, мир читает неизменяемые данные пакета; F8, F12, консоль и debug-destroy ограничены. Development сохраняет прежние команды.

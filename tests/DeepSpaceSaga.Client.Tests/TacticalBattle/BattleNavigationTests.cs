@@ -395,6 +395,11 @@ public sealed class BattleNavigationTests
         {
             string settings = engineSettingsPath ?? Path.Combine(AppContext.BaseDirectory, "Settings.json");
             Engine = SimulationEngine.CreateFromSettingsFile(settings);
+            // This fixture begins on the free-flight map and opens battle setup. The demo prologue has a separate entry path.
+            var freeFlight = Engine.CaptureSaveState();
+            if (freeFlight.GameState.DemoCampaign?.Opening is not null)
+                Engine.LoadScenario(freeFlight with { GameState = freeFlight.GameState with
+                    { DialogueState = null, DemoCampaign = freeFlight.GameState.DemoCampaign with { Opening = null } } }, isSave: true);
             Engine.SetSpeed(initialSpeed);
             var connection = DispatchProxy.Create<IGameSessionConnection, ConnectionProxy>();
             Proxy = (ConnectionProxy)(object)connection;

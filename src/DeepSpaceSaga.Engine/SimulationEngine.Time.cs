@@ -37,6 +37,7 @@ public sealed partial class SimulationEngine
         ArgumentNullException.ThrowIfNull(command);
         lock (_worldStateLock)
         {
+            if (CampaignEnded) return new(false, CampaignEndedReason, CaptureSnapshot());
             if (CombatOrLootOpen || HasCapturedEncounter || _encounterStoragePending) return new(false, TacticalBattleActiveReason, CaptureSnapshot());
             if (IsStoppedByStationSecurity) return new(false, StationSecurityStoppedReason, CaptureSnapshot());
             if (string.IsNullOrWhiteSpace(command.CommandId) || !Enum.IsDefined(command.Destination))

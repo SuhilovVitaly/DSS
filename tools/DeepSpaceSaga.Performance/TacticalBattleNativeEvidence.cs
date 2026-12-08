@@ -45,7 +45,9 @@ internal static class TacticalBattleNativeEvidence
         var captures = new List<string>();
         var drawMs = new List<double>();
         int tacticalFrames = 0;
-        bool measureCadence = Environment.GetEnvironmentVariable("DSS_TACTICAL_MEASURE_CADENCE") == "1";
+        bool cloudsOnly = args[2] == "--tactical-cloud-window";
+        bool measuredClouds = false;
+        bool measureCadence = !cloudsOnly && Environment.GetEnvironmentVariable("DSS_TACTICAL_MEASURE_CADENCE") == "1";
         const int warmup = 120, samples = 600;
         string[] cases = ["steady", "pan", "zoom", "salvo"];
         var intervals = cases.Select(_ => new List<double>(samples)).ToArray();
@@ -71,6 +73,13 @@ internal static class TacticalBattleNativeEvidence
         {
             Directory.SetCurrentDirectory(directory);
             var engine = SimulationEngine.CreateFromSettingsFile(settings);
+            if (cloudsOnly)
+            {
+                if (scale != 1.5f || width != 1920 || height != 1080 || expectedSkin != "tabletop" ||
+                    Environment.GetEnvironmentVariable("DSS_VALIDATION_SMALL_MONITOR") != "1")
+                    throw new ArgumentException("Cloud timing requires 1920x1080/S1.5 on a verified smaller display and a Tabletop profile.");
+                engine.LoadScenario(ScenarioLoader.LoadFromFile(Path.Combine(Path.GetDirectoryName(settings)!, "Scenarios/Default/scenario.json")));
+            }
             engine.SetSpeed(SimulationSpeed.Speed0);
             string world = ScenarioLoader.Serialize(engine.CaptureSaveState());
             var handle = new GameSessionHandle(new LocalGameSessionConnection(engine, saves), deferDebugTuningWrites: true);
@@ -204,9 +213,23 @@ internal static class TacticalBattleNativeEvidence
                             Check("battle", battle.UiScale == scale && battle.Flow.State is { Seed: 1, ScenarioId: "initial", Phase: TacticalBattlePhase.Move });
                             if (expectedSkin is not null)
                                 Check(restarted ? "restarted-battle-skin" : "battle-skin", battle.SkinId == expectedSkin);
-                            if (!restarted && battle.SkinId == "tabletop" && Environment.GetEnvironmentVariable("DSS_TACTICAL_CLOUD_TIMING") == "1")
-                                TacticalBattleCloudEvidence.Measure(Field<GRContext>(window, "_grContext"), battle.CaptureFrame(1920, 1080)!,
-                                    Path.Combine(directory, Path.GetFileNameWithoutExtension(output) + "-clouds.json"));
+                            if (!restarted && battle.SkinId == "tabletop" && (cloudsOnly || Environment.GetEnvironmentVariable("DSS_TACTICAL_CLOUD_TIMING") == "1"))
+                            {
+                                string clouds = Path.Combine(directory, Path.GetFileNameWithoutExtension(output) + "-clouds.json");
+                                TacticalBattleCloudEvidence.Measure(Field<GRContext>(window, "_grContext"), battle.CaptureFrame(1920, 1080)!, clouds);
+                                if (cloudsOnly)
+                                {
+                                    if (Environment.GetEnvironmentVariable("DSS_TACTICAL_BAKE_NOISE") == "1")
+                                        TacticalBattleCloudEvidence.BakeScreenNoise(Field<GRContext>(window, "_grContext"), Path.Combine(directory, "tabletop-screen-noise.rg"));
+                                    using var report = JsonDocument.Parse(File.ReadAllText(clouds));
+                                    var scenes = report.RootElement.EnumerateArray().ToArray();
+                                    measuredClouds = scenes.Length == 3 && scenes.All(s => s.GetProperty("status").GetString() == "measured");
+                                    checks["all-cloud-rebuilds-within-budget"] = measuredClouds && scenes.All(s => s.GetProperty("budgetPassed").GetBoolean() && s.GetProperty("reused").GetBoolean() && s.GetProperty("BuildCount").GetInt32() == 9);
+                                    Capture(surface, "clouds");
+                                    native.Close();
+                                    return;
+                                }
+                            }
                             ulong revision = battle.Flow.State!.Revision;
                             foreach (var key in new[] { Key.F5, Key.F9, Key.F12, Key.F8, Key.Space, Key.I, Key.Number1, Key.Number2, Key.Number3, Key.Number4 })
                                 KeyDown(key);
@@ -448,12 +471,13 @@ internal static class TacticalBattleNativeEvidence
             checks["cadence-pan-input"] = panObserved;
             checks["cadence-zoom-input"] = zoomObserved;
         }
-        bool passed = step == 8 && failure is null && checks.Values.All(v => v);
+        bool passed = (cloudsOnly ? measuredClouds : step == 8) && failure is null && checks.Values.All(v => v);
         var sorted = drawMs.Order().ToArray();
         var nativeDraw = sorted.Length == 0 ? null : new { count = sorted.Length, p95Ms = sorted[(int)Math.Ceiling(sorted.Length * .95) - 1], maxMs = sorted[^1] };
         File.WriteAllText(output, JsonSerializer.Serialize(new
         {
             passed,
+            workflow = cloudsOnly ? "cloud-cache-budget" : "tactical-battle",
             failure,
             stage = step,
             frames,

@@ -5,11 +5,11 @@ ticket: EP-0037-US-0005-TK-0002-board-status
 title: Board, реестр и состояние демо
 stage: approved
 approval_kind: workflow
-implementation_status: not-started
+implementation_status: implemented
 layer: tooling
 matching_test_project: tools/DeepSpaceSaga.Performance.Tests
 depends_on: [EP-0037-US-0005-TK-0001-current-contracts]
-files_touched: 3
+files_touched: 5
 serves: [AC-01, AC-03, AC-04]
 created: 2026-11-16T20:32:46.441Z
 revision: 1
@@ -39,7 +39,7 @@ revision: 1
 | `DB/Board/README.md` | `DB/Board/README.md:1` — # Board: реестр эпиков | Только актуальные описания/ссылки по шагам ниже. |
 | `DB/Board/EP-0031-board-and-demo-scope/DemoPlan.md` | `DB/Board/EP-0031-board-and-demo-scope/DemoPlan.md:1` — # Сокращённый план первой демо — ревизия 2 | Только актуальные описания/ссылки по шагам ниже. |
 
-Разрешены только эти 3 implementation/documentation files. Board evidence/status этого тикета обновляются отдельно как каноническая история исполнения; не дают разрешения править произвольный production. Read-only архитектурные источники: `DB/Documentation/00-Process/CLAUDE.md`, `DB/Documentation/01-Requirements/EngineRequirements.md` и [общая карта](../../../EP-0041-demo-validation-and-release/TicketPlan.md).
+В ходе независимого ревью потребовались два приложения Board — `ReviewFindings.md` и `FinalValidation.md`. Разрешены пять явно перечисленных Board-файлов. Board evidence/status этого тикета обновляются отдельно как каноническая история исполнения; не дают разрешения править произвольный production. Read-only архитектурные источники: `DB/Documentation/00-Process/CLAUDE.md`, `DB/Documentation/01-Requirements/EngineRequirements.md` и [общая карта](../../../EP-0041-demo-validation-and-release/TicketPlan.md).
 
 ## Public API after the change
 
@@ -87,3 +87,7 @@ No API change.
 ## Self-containment check
 
 Prerequisites, allowlist, новые схемы/команды, concrete steps, критерии и named tests перечислены здесь. Для новых файлов указан создатель; их наличие до исполнения dependency не предполагается. Чтение источников допустимо для проверки drift, но новый продуктовый выбор или расширение files требует явной правки Board.
+
+## Исполнение
+
+Финальный код b7940b3d, Engine 77/77, Client 67/67, Contracts 12/12. Реальные окна Finance, Trade, промышленная верфь и оплаченная установка щита. Ревьюер подтвердил закрытие остаточных P2. См. FinalValidation.md.

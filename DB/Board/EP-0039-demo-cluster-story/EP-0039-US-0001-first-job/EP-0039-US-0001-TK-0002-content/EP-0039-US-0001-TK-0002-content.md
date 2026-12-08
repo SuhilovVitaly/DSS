@@ -5,11 +5,11 @@ ticket: EP-0039-US-0001-TK-0002-content
 title: Контент: Первое сюжетное задание знакомит с рейсом
 stage: approved
 approval_kind: workflow
-implementation_status: not-started
+implementation_status: implemented
 layer: content-data
 matching_test_project: tests/DeepSpaceSaga.Client.Tests
 depends_on: [EP-0039-US-0001-TK-0001-contracts]
-files_touched: 3
+files_touched: 7
 serves: [AC-01, AC-02, AC-03, AC-04]
 created: 2026-11-16T20:32:46.441Z
 revision: 1
@@ -39,7 +39,7 @@ revision: 1
 | `src/DeepSpaceSaga.Client/Data/Dialogues/demo-first-job.json` | Новый файл этого тикета; на момент grounding отсутствует. | Только изменения, перечисленные в Implementation steps; прочие функции сохраняются. |
 | `tests/DeepSpaceSaga.Client.Tests/Demo/DemoEp0039Us0001Tk0002Tests.cs` | Новый файл этого тикета; на момент grounding отсутствует. | Именованные проверки этого тикета; не менять production из тестов. |
 
-Разрешены только эти 3 implementation/documentation files. Board evidence/status этого тикета обновляются отдельно как каноническая история исполнения; не дают разрешения править произвольный production. Read-only архитектурные источники: `DB/Documentation/00-Process/CLAUDE.md`, `DB/Documentation/01-Requirements/EngineRequirements.md` и [общая карта](../../../EP-0041-demo-validation-and-release/TicketPlan.md).
+Станции и тип поручения читает существующий QuestDefinition. Два словаря содержат реплику диспетчера. Дополнительные владельцы: `src/DeepSpaceSaga.Engine/Content/DialogueDefinition.cs`, `src/DeepSpaceSaga.Engine/Content/DialogueContentLoader.cs`, `src/DeepSpaceSaga.Client/Data/Locale/Russian.json`, `src/DeepSpaceSaga.Client/Data/Locale/English.json`. Разрешены только эти 7 implementation/documentation files. Board evidence/status этого тикета обновляются отдельно как каноническая история исполнения; не дают разрешения править произвольный production. Read-only архитектурные источники: `DB/Documentation/00-Process/CLAUDE.md`, `DB/Documentation/01-Requirements/EngineRequirements.md` и [общая карта](../../../EP-0041-demo-validation-and-release/TicketPlan.md).
 
 ## Public API after the change
 
@@ -105,3 +105,7 @@ Native запуск — только после проверки display layout,
 ## Self-containment check
 
 Prerequisites, allowlist, новые схемы/команды, concrete steps, критерии и named tests перечислены здесь. Для новых файлов указан создатель; их наличие до исполнения dependency не предполагается. Чтение источников допустимо для проверки drift, но новый продуктовый выбор или расширение files требует явной правки Board.
+
+## Исполнение
+
+Конфигурация квеста связывает стартовую и горную станции, пассажирский заказ, сталь и реплику диспетчера. Выплата остаётся в обычной экономике.

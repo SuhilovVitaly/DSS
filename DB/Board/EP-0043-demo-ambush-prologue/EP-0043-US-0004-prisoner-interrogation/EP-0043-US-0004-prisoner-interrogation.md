@@ -2,7 +2,7 @@
 epic: EP-0043-demo-ambush-prologue
 story: EP-0043-US-0004-prisoner-interrogation
 title: Допрос и отметка аванпоста
-stage: draft
+stage: implemented
 dependencies: [EP-0043-US-0001-dialogue-context, EP-0043-US-0003-mandatory-capture]
 created: 2026-11-20T10:58:51Z
 source_request: "D-03 и D-05. Захваченный пират раскрывает происхождение маяка и судьбу пилотов."
@@ -58,3 +58,10 @@ D-03 и D-05. Продуктовые ответы и время их запис�
 ## Gaps and backlog
 
 Сведение с дальнейшей цепочкой EP-0039 учитывается в границах эпика.
+
+
+## Исполнение истории
+
+Пройдены блокировка допроса до подтверждённого выхода, сохранение и загрузка реального пленного, завершение сцены и RU/EN.
+
+Граница истории — Engine 6/6, Client 11/11. Результаты в [D:/DeepSpaceSaga/artifacts/validation/ep-0043/20261202-0830](D:/DeepSpaceSaga/artifacts/validation/ep-0043/20261202-0830).

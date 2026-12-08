@@ -27,6 +27,43 @@ public sealed class EnvironmentFieldRenderingTests
     }
 
     [Fact]
+    public void VisitingSeparatedCloudsKeepsRasterMemoryBounded()
+    {
+        var renderer = new EnvironmentFieldRenderer();
+        using var bitmap = new SKBitmap(80, 80);
+        using var canvas = new SKCanvas(bitmap);
+        var fields = Enumerable.Range(0, 7).Select(i => new EnvironmentFieldRenderer.Geometry(
+            Field("Dust") with { Id = $"cloud-{i}", OuterRadius = 300 }, i * 1000, 0)).ToArray();
+        foreach (var field in fields)
+        {
+            renderer.Draw(canvas, fields, new(field.X, 0, 1), 80, 80, null);
+            Assert.InRange(renderer.CloudCacheBytes, 1024 * 1024 * 4, EnvironmentFieldRenderer.CloudCacheBudget);
+        }
+        renderer.ReleaseClouds();
+        Assert.Equal(0, renderer.CloudCacheBytes);
+    }
+
+    [Fact]
+    public void ChangingCloudDataWithTheSameIdInvalidatesItsImage()
+    {
+        var renderer = new EnvironmentFieldRenderer();
+        using var bitmap = new SKBitmap(240, 240);
+        using var canvas = new SKCanvas(bitmap);
+        byte[] Draw(string kind)
+        {
+            canvas.Clear(SKColors.Transparent);
+            renderer.Draw(canvas, [new(Field(kind), 0, 0)], new(0, 0, 1), 240, 240, null);
+            return bitmap.Bytes;
+        }
+        var dust = Draw("Dust");
+        var radiation = Draw("Radiation");
+        Assert.False(dust.SequenceEqual(radiation));
+        renderer.ReleaseClouds();
+        Assert.Equal(radiation, Draw("Radiation"));
+        renderer.ReleaseClouds();
+    }
+
+    [Fact]
     public void DustIsPurpleSoftAndWorldAnchored()
     {
         var renderer = new EnvironmentFieldRenderer();

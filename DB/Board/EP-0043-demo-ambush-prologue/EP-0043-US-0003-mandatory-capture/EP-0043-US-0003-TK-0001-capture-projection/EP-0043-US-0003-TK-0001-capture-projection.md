@@ -10,6 +10,7 @@ files_touched: 2
 serves: [AC-01, AC-02]
 created: 2026-11-20T10:58:51Z
 revision: 1
+implementation_status: implemented
 ---
 
 # Контракт обязательного захвата
@@ -72,3 +73,7 @@ dotnet format whitespace tests/DeepSpaceSaga.Contracts.Tests/DeepSpaceSaga.Contr
 ## Self-containment check
 
 Code context задаёт разрешённые точки интеграции. Входные решения, предшествующие работы и наблюдаемый результат указаны в истории и depends_on. Статус утверждения относится к декомпозиции по workflow.
+
+## Исполнение
+
+Публичный раздел добычи получил необязательный флаг, общий reason отказа и тип источника EscapePod. Release-сборка Contracts.Tests прошла; тесты на границе истории.

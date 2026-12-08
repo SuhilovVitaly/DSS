@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "steps": [
+    {
+      "stepId": "first.offer",
+      "trigger": "offer",
+      "textKey": "Demo.Hints.First.offer",
+      "targetScreen": "Contracts"
+    },
+    {
+      "stepId": "first.preflight",
+      "trigger": "preflight",
+      "textKey": "Demo.Hints.First.preflight",
+      "targetScreen": "Station"
+    },
+    {
+      "stepId": "first.approach",
+      "trigger": "approach",
+      "textKey": "Demo.Hints.First.approach",
+      "targetScreen": "TacticalMap"
+    },
+    {
+      "stepId": "first.dock",
+      "trigger": "dock",
+      "textKey": "Demo.Hints.First.dock",
+      "targetScreen": "Station"
+    },
+    {
+      "stepId": "first.sell",
+      "trigger": "sell",
+      "textKey": "Demo.Hints.First.sell",
+      "targetScreen": "Trade"
+    },
+    {
+      "stepId": "first.finance",
+      "trigger": "finance",
+      "textKey": "Demo.Hints.First.finance",
+      "targetScreen": "Finance"
+    },
+    {
+      "stepId": "first.retry",
+      "trigger": "retry",
+      "textKey": "Demo.Hints.First.retry",
+      "targetScreen": "Contracts"
+    },
+    {
+      "stepId": "first.market",
+      "trigger": "market",
+      "textKey": "Demo.Hints.First.market",
+      "targetScreen": "Trade"
+    }
+  ]
+}

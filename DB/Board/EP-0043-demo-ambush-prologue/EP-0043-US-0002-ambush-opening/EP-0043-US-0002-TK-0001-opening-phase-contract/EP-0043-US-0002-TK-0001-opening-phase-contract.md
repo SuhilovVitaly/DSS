@@ -10,6 +10,7 @@ files_touched: 2
 serves: [AC-02, AC-03]
 created: 2026-11-20T10:58:51Z
 revision: 1
+implementation_status: implemented
 ---
 
 # Фаза пролога для запуска и Continue
@@ -72,3 +73,7 @@ dotnet format whitespace tests/DeepSpaceSaga.Contracts.Tests/DeepSpaceSaga.Contr
 ## Self-containment check
 
 Code context задаёт разрешённые точки интеграции. Входные решения, предшествующие работы и наблюдаемый результат указаны в истории и depends_on. Статус утверждения относится к декомпозиции по workflow.
+
+## Исполнение
+
+Публичная проекция содержит фазу и необязательный ID боя. Исторический JSON совместим с отсутствующим разделом. Release-сборка Contracts.Tests прошла. Тесты отложены до окончания US-0002.

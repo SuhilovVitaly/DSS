@@ -5,11 +5,11 @@ ticket: EP-0037-US-0004-TK-0002-balance-calibration
 title: Калибровка рейса и первого улучшения
 stage: approved
 approval_kind: workflow
-implementation_status: not-started
+implementation_status: implemented
 layer: content-data
-matching_test_project: tests/DeepSpaceSaga.Client.Tests
+matching_test_project: tests/DeepSpaceSaga.Engine.Tests
 depends_on: [EP-0037-US-0004-TK-0001-economy-corpus]
-files_touched: 4
+files_touched: 5
 serves: [AC-01, AC-02, AC-03, AC-04]
 created: 2026-11-16T20:32:46.441Z
 revision: 1
@@ -38,9 +38,10 @@ revision: 1
 | `src/DeepSpaceSaga.Client/Data/Demo/services.json` | Планируемый файл; создаётся в `EP-0033-US-0001-TK-0002-content`, не текущая реализация. | Только изменения, перечисленные в Implementation steps; прочие функции сохраняются. |
 | `src/DeepSpaceSaga.Client/Data/Demo/jobs.json` | Планируемый файл; создаётся в `EP-0034-US-0006-TK-0002-content`, не текущая реализация. | Только изменения, перечисленные в Implementation steps; прочие функции сохраняются. |
 | `src/DeepSpaceSaga.Client/Data/Markets/station-market-profiles.json` | `src/DeepSpaceSaga.Client/Data/Markets/station-market-profiles.json:2` — "schemaVersion": 1, | Только изменения, перечисленные в Implementation steps; прочие функции сохраняются. |
-| `tests/DeepSpaceSaga.Client.Tests/Demo/DemoEp0037Us0004Tk0002Tests.cs` | Новый файл этого тикета; на момент grounding отсутствует. | Именованные проверки этого тикета; не менять production из тестов. |
+| `tests/DeepSpaceSaga.Engine.Tests/Demo/DemoEp0037Us0004Tk0002Tests.cs` | Калибровка через реальный полёт и оплату улучшения, с повтором исходной команды. |
+| `tests/DeepSpaceSaga.Engine.Tests/Demo/DemoEp0034Us0005Tk0001Tests.cs` | Наблюдение за прохождением первого участка выбранного пути через существующие часы полёта. |
 
-Разрешены только эти 4 implementation/documentation files. Board evidence/status этого тикета обновляются отдельно как каноническая история исполнения; не дают разрешения править произвольный production. Read-only архитектурные источники: `DB/Documentation/00-Process/CLAUDE.md`, `DB/Documentation/01-Requirements/EngineRequirements.md` и [общая карта](../../../EP-0041-demo-validation-and-release/TicketPlan.md).
+Разрешены эти 5 implementation/documentation files. Корпус выполняется в проекте Engine.Tests рядом со штатным полётным стендом; клиентское представление проходит на границе истории. Board evidence/status этого тикета обновляются отдельно как каноническая история исполнения; не дают разрешения править произвольный production. Read-only архитектурные источники: `DB/Documentation/00-Process/CLAUDE.md`, `DB/Documentation/01-Requirements/EngineRequirements.md` и [общая карта](../../../EP-0041-demo-validation-and-release/TicketPlan.md).
 
 ## Public API after the change
 
@@ -107,3 +108,7 @@ Native запуск — только после проверки display layout,
 ## Self-containment check
 
 Prerequisites, allowlist, новые схемы/команды, concrete steps, критерии и named tests перечислены здесь. Для новых файлов указан создатель; их наличие до исполнения dependency не предполагается. Чтение источников допустимо для проверки drift, но новый продуктовый выбор или расширение files требует явной правки Board.
+
+## Исполнение
+
+Seed 320032. После смешанного рейса и обратного манёвра уклонения с ручным возвращением фактическая прибыль рейсов 662 и 127, касса 2849, долг 0. Покупка и установка spear за 2250 оставляет 599. Повтор принятого заказа не создаёт второго дохода. Продолжение долгого обхода до первой дальней точки дало за 33,65 игровых суток кассу 895 и долг 2666. Файлы tk2-mixed-course-Engine/result.trx и economy-continuation.json.

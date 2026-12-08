@@ -10,6 +10,7 @@ files_touched: 2
 serves: [AC-03]
 created: 2026-11-20T10:58:51Z
 revision: 1
+implementation_status: implemented
 ---
 
 # Восстановление начатого пролога
@@ -71,3 +72,7 @@ dotnet format whitespace tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.T
 ## Self-containment check
 
 Code context задаёт разрешённые точки интеграции. Входные решения, предшествующие работы и наблюдаемый результат указаны в истории и depends_on. Статус утверждения относится к декомпозиции по workflow.
+
+## Исполнение
+
+Существующий continuation хранит узел и фазу. Снимок перед собственным вылетом и запуск сериализованы одним gate. После ошибки записи движок ещё не запустил бой. Client.Tests собран; тесты отложены до конца истории.

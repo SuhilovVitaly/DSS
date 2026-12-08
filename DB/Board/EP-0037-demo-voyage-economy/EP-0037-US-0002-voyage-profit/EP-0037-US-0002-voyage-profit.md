@@ -12,7 +12,7 @@ priority: P0
 workstream: feature
 dependencies: [EP-0033-US-0001-station-repairs, EP-0033-US-0002-ammunition-supply, EP-0033-US-0005-crew-upkeep, EP-0034-US-0005-transport-continuation, EP-0036-US-0004-reward-continuation]
 created: 2026-11-16T19:49:59Z
-implementation_status: not-started
+implementation_status: implemented
 ---
 
 # Расходы и прибыль понятны игроку
@@ -99,3 +99,10 @@ Engine authority; stable IDs; один receipt/side effect; calendar deadlines; 
 
 Баланс, художественное качество, реальная производительность, независимый игрок и выпускное решение не установлены планированием. Прежние вопросы о checkpoint, wage, deadline, loot и XP уточнены A-assumptions в соответствующих тикетах, не human decisions. Если allowlist не выдерживает фактический diff, сначала уточнить Board.
 
+
+
+## Исполнение истории
+
+Смешанный рейс сохранил пассажиров, контрактный груз, проводки и журнал при повторных загрузках. Контроль выявил изменение ревизии старой квитанции при восстановлении наград. Исправленный обработчик сохраняет исходную ревизию.
+
+Граница истории — Contracts 3/3, Engine 7/7, Client 37/37 (`us2-Contracts`, `us2-receipts-Engine`, `us2-confirmed-Client`). Результаты в [D:/DeepSpaceSaga/artifacts/validation/ep-0037/20261202-1110](D:/DeepSpaceSaga/artifacts/validation/ep-0037/20261202-1110).

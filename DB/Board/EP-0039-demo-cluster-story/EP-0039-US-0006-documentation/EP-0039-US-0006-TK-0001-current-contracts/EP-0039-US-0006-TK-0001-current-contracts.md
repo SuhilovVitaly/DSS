@@ -5,11 +5,11 @@ ticket: EP-0039-US-0006-TK-0001-current-contracts
 title: Актуальные механики и технические контракты
 stage: approved
 approval_kind: workflow
-implementation_status: not-started
+implementation_status: implemented
 layer: tooling
 matching_test_project: tools/DeepSpaceSaga.Performance.Tests
 depends_on: [EP-0039-US-0001-TK-0004-client, EP-0039-US-0002-TK-0004-client, EP-0039-US-0003-TK-0004-client, EP-0039-US-0004-TK-0004-client, EP-0039-US-0005-TK-0004-client]
-files_touched: 3
+files_touched: 9
 serves: [AC-01, AC-02, AC-04]
 created: 2026-11-16T20:32:46.441Z
 revision: 1
@@ -39,7 +39,7 @@ revision: 1
 | `DB/Documentation/04-Engineering/DemoStory.md` | Новый файл этого тикета; на момент grounding отсутствует. | Только актуальные описания/ссылки по шагам ниже. |
 | `DB/Documentation/01-Requirements/EngineRequirements.md` | `DB/Documentation/01-Requirements/EngineRequirements.md:1` — # Требования к движку и игровым контрактам | Только актуальные описания/ссылки по шагам ниже. |
 
-Разрешены только эти 3 implementation/documentation files. Board evidence/status этого тикета обновляются отдельно как каноническая история исполнения; не дают разрешения править произвольный production. Read-only архитектурные источники: `DB/Documentation/00-Process/CLAUDE.md`, `DB/Documentation/01-Requirements/EngineRequirements.md` и [общая карта](../../../EP-0041-demo-validation-and-release/TicketPlan.md).
+Влияние включает навигацию по документации, экран Contracts, сохранение, общую кампанию и канонический охват Graphify. Дополнительные владельцы: `DB/Documentation/README.md`, `DB/Documentation/02-FirstRelease/Screens/Contracts.md`, `DB/Documentation/04-Engineering/DemoCampaign.md`, `DB/Documentation/04-Engineering/SaveFormat.md`, `DB/Documentation/06-Tooling/Graphify.md`, `tools/graphify/rebuild.py`. Разрешены только эти 9 implementation/documentation files. Board evidence/status этого тикета обновляются отдельно как каноническая история исполнения; не дают разрешения править произвольный production. Read-only архитектурные источники: `DB/Documentation/00-Process/CLAUDE.md`, `DB/Documentation/01-Requirements/EngineRequirements.md` и [общая карта](../../../EP-0041-demo-validation-and-release/TicketPlan.md).
 
 ## Public API after the change
 
@@ -87,3 +87,7 @@ No API change.
 ## Self-containment check
 
 Prerequisites, allowlist, новые схемы/команды, concrete steps, критерии и named tests перечислены здесь. Для новых файлов указан создатель; их наличие до исполнения dependency не предполагается. Чтение источников допустимо для проверки drift, но новый продуктовый выбор или расширение files требует явной правки Board.
+
+## Исполнение
+
+Сверены восемь нормативных документов и семь первичных файлов для семантического графа. Все относительные ссылки разрешились. Описаны обе доставки, радио, брифинг, служебные поля сохранения, терминальный исход и миграция прежнего демо. Evidence: docs-graph.py / semantics, D:/DeepSpaceSaga/artifacts/validation/ep-0039/20261202-1406.

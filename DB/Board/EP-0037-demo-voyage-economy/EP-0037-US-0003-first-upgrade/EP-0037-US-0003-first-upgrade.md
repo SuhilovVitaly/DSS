@@ -12,7 +12,7 @@ priority: P0
 workstream: feature
 dependencies: [EP-0033-US-0003-drone-replacement, EP-0037-US-0001-trade-opportunities]
 created: 2026-11-16T19:49:59Z
-implementation_status: not-started
+implementation_status: implemented
 ---
 
 # Первое желанное улучшение компании
@@ -92,3 +92,10 @@ Engine authority; stable IDs; один receipt/side effect; calendar deadlines; 
 
 Баланс, художественное качество, реальная производительность, независимый игрок и выпускное решение не установлены планированием. Прежние вопросы о checkpoint, wage, deadline, loot и XP уточнены A-assumptions в соответствующих тикетах, не human decisions. Если allowlist не выдерживает фактический diff, сначала уточнить Board.
 
+
+
+## Исполнение истории
+
+Верфь сравнивает характеристики и полную цену конкретной замены, подтверждает реальную установку, сохраняет исходную сборку при отказе. Испытаны старая команда, повторная оплата и число секций щита.
+
+Граница истории — Engine 4/4, Client 16/16 (`us3-Engine`, `us3-Client`). Результаты в [D:/DeepSpaceSaga/artifacts/validation/ep-0037/20261202-1110](D:/DeepSpaceSaga/artifacts/validation/ep-0037/20261202-1110).

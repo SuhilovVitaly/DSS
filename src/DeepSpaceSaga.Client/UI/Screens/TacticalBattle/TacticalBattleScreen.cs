@@ -17,6 +17,11 @@ public sealed record TacticalBattleFrame(TacticalBattleSnapshot Battle, Tactical
     public bool AimingMovement { get; init; }
     /// <summary>World carrier appearance id projected from the authoritative carrier surface.</summary>
     public string? CarrierAppearanceId { get; init; }
+    internal string? CarrierDisplayName { get; init; }
+
+    internal string UnitName(string id) => Battle.Units.FirstOrDefault(u => u.Id == id) is { } unit ? UnitName(unit) : id;
+    internal string UnitName(TacticalUnitSnapshot unit) => unit.Kind == TacticalUnitKind.Carrier && unit.Side == Battle.PlayerSide &&
+        CarrierDisplayName is { Length: > 0 } carrierName ? carrierName : PilotCardModel.Name(unit);
 }
 
 public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
@@ -98,6 +103,7 @@ public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
     internal bool CanSubmitTurn(ScreenEvent evt) => !TurnBusy && !HasSalvoPresentation && !ConfirmExit &&
         Flow.State?.Phase == (evt == ScreenEvent.MoveTacticalBattle ? TacticalBattlePhase.Move : TacticalBattlePhase.Fire);
 
+    internal TacticalBattleResults? AudioSalvo => Volatile.Read(ref _presentation)?.Results;
     private bool SalvoInFlight => Volatile.Read(ref _presentation)?.Results?.InFlight(ClockMilliseconds()) == true;
     internal bool CanStartNewBattle => !Flow.IsTutorial && !Flow.IsCampaign && !TurnBusy && !SalvoInFlight && !ConfirmExit &&
         Flow.State is { } state && !(Flow.RequireBattleResults && state.Phase == TacticalBattlePhase.Over);
@@ -142,6 +148,9 @@ public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
             HoverPoint: _lastPointer is { } pointer && !OverlayHit(pointer) ? pointer : null)
         {
             AimingMovement = _orderDrag && !_camera.Panning && !ConfirmExit && !Flow.Pending,
+            CarrierDisplayName = Flow.Session.CarrierOperations is { } carrier &&
+                (state.SourceShipId == carrier.ShipId || state.Units.Any(u => u.Kind == TacticalUnitKind.Carrier && u.Side == state.PlayerSide && u.Id == carrier.ShipId))
+                ? carrier.Name : null,
             CarrierAppearanceId = Flow.Session.CarrierOperations?.AppearanceId
         };
     }

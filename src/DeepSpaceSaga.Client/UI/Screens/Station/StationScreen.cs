@@ -49,6 +49,7 @@ public sealed class StationScreen : IScreen
         }
     }
 
+    private readonly StationPanelViewport _viewport = new();
     private int _screenWidth;
     private int _screenHeight;
     private StationButton _hoveredButton = StationButton.None;
@@ -64,9 +65,18 @@ public sealed class StationScreen : IScreen
         (_buffer?.Latest?.Snapshot.DemoCampaign?.ThreatRoutes is { } threats
             ? ThreatRoutesPresentation.Rows(threats, _buffer.Latest.Snapshot.GameTimeMs)
             : StationRoutePresentation.Build(_buffer?.Latest?.Snapshot.TradingRoutes ?? default))
-            .Select(row => ClusterMapPresentation.ClusterName(_buffer?.Latest?.Snapshot, row.DestinationStationObjectId) is { } cluster
-                ? row with { PrimaryText = row.PrimaryText.Replace(row.DestinationStationObjectId, $"{row.DestinationStationObjectId} · {cluster}", StringComparison.Ordinal) } : row)
+            .Select(row => ApplyDestinationName(row, _buffer?.Latest?.Snapshot))
             .ToImmutableArray();
+
+    internal static StationRouteRow ApplyDestinationName(StationRouteRow row, AuthoritativeSnapshot? snapshot)
+    {
+        if (snapshot is null) return row;
+        string id = row.DestinationStationObjectId;
+        string name = snapshot.Objects.FirstOrDefault(o => o.ObjectId == id)?.DisplayName ?? id;
+        string? cluster = ClusterMapPresentation.ClusterName(snapshot, id);
+        string label = cluster is null ? name : $"{name} · {cluster}";
+        return row with { PrimaryText = row.PrimaryText.Replace(id, label, StringComparison.Ordinal) };
+    }
 
     internal string? SelectedVoyageDestinationObjectId
     {
@@ -152,17 +162,17 @@ public sealed class StationScreen : IScreen
     internal static string RouteOptionText(VoyageRouteOptionSnapshot option) =>
         $"{option.DestinationDisplayName}  {option.DistanceClass}  ETA {TimeSpan.FromMilliseconds(option.TravelEstimateGameTimeMs):g}";
 
-    internal static string DepartureReasonText(string? code) => code switch
+    internal static string DepartureReasonText(string? code, bool diagnostic = false) => code switch
     {
-        CommandReasonCodes.VoyageDestinationRequired => "Select a destination",
-        CommandReasonCodes.VoyageDestinationUnavailable => "Destination unavailable",
-        CommandReasonCodes.RouteUnavailable => "Route temporarily unavailable",
-        CommandReasonCodes.VoyageAlreadyActive => "A voyage is already active",
-        CommandReasonCodes.VoyageWrongDestination => "Dock at the voyage destination",
-        CommandReasonCodes.VoyageOutstandingDebt => "Settle outstanding port debt",
-        CommandReasonCodes.VoyageInsufficientFuel or CommandReasonCodes.InsufficientVoyageFuel => "Insufficient fuel",
-        CommandReasonCodes.FuelEfficiencyUnavailable => "Engine fuel efficiency unavailable",
-        _ => string.IsNullOrWhiteSpace(code) ? "Departure unavailable" : $"Departure unavailable ({code})",
+        CommandReasonCodes.VoyageDestinationRequired => Localization.Get("Demo.Port.SelectDestination"),
+        CommandReasonCodes.VoyageDestinationUnavailable => Localization.Get("Demo.Port.MissingDestination"),
+        CommandReasonCodes.RouteUnavailable => Localization.Get("Demo.Port.UnavailableRoute"),
+        CommandReasonCodes.VoyageAlreadyActive => Localization.Get("Demo.Port.InFlight"),
+        CommandReasonCodes.VoyageWrongDestination => Localization.Get("Demo.Port.DockDestination"),
+        CommandReasonCodes.VoyageOutstandingDebt => Localization.Get("Demo.Port.Debt"),
+        CommandReasonCodes.VoyageInsufficientFuel or CommandReasonCodes.InsufficientVoyageFuel => Localization.Get("Demo.Port.Fuel"),
+        CommandReasonCodes.FuelEfficiencyUnavailable => Localization.Get("Demo.Port.NoDrive"),
+        _ => diagnostic && !string.IsNullOrWhiteSpace(code) ? $"{Localization.Get("Demo.Port.CannotDepart")} ({code})" : Localization.Get("Demo.Port.CannotDepart"),
     };
     /// <summary>
     /// Real-time (Environment.TickCount64) timestamp the pointer first entered the
@@ -221,8 +231,8 @@ public sealed class StationScreen : IScreen
     /// </summary>
     private static readonly (int Row, string Text)[] PlaceholderLines =
     {
-        (2, "Representatives: not available yet"),
-        (3, "Install Drilling Unit: not available yet"),
+        (2, "Demo.Port.Representatives"),
+        (3, "Demo.Port.Drilling"),
     };
 
     public void OnActivated()
@@ -246,6 +256,7 @@ public sealed class StationScreen : IScreen
 
     public ScreenEvent OnMouseDown(float x, float y, MouseButton button)
     {
+        _viewport.ToPanel(ref x, ref y);
         if (button != MouseButton.Left)
             return ScreenEvent.None;
 
@@ -301,6 +312,7 @@ public sealed class StationScreen : IScreen
 
     public bool OnMouseMove(float x, float y)
     {
+        _viewport.ToPanel(ref x, ref y);
         _hoveredButton = StationLayout.HitTest(x, y, _screenWidth, _screenHeight);
         if (_hoveredButton == StationButton.Trade && !HasValidVisit)
             _hoveredButton = StationButton.None;
@@ -382,6 +394,7 @@ public sealed class StationScreen : IScreen
 
     public ScreenEvent OnMouseWheel(float x, float y, float delta)
     {
+        _viewport.ToPanel(ref x, ref y);
         RefreshRouteSelection(_buffer?.Latest?.Snapshot);
         var viewport = StationLayout.RouteViewportLocalRect();
         if (delta != 0 && float.IsFinite(delta) && x >= StationLayout.PanelLeft(_screenWidth) + viewport.Left &&
@@ -393,6 +406,8 @@ public sealed class StationScreen : IScreen
 
     public void Render(SKCanvas canvas, int width, int height)
     {
+        using var restore = new SKAutoCanvasRestore(canvas);
+        _viewport.Fit(canvas, ref width, ref height, StationLayout.PanelWidth, StationLayout.PanelHeight);
         _screenWidth = width;
         _screenHeight = height;
 
@@ -423,18 +438,18 @@ public sealed class StationScreen : IScreen
 
         DrawRoutes(canvas, snapshot, pl, pt);
 
-        string[] districts = ["Док", "Рынок", "Жилой район", "Администрация"];
+        string[] districts = [Localization.Get("Demo.Port.Dock"), Localization.Get("Demo.Port.Market"), Localization.Get("Demo.Port.Housing"), Localization.Get("Demo.Port.Admin")];
         for (int i = 0; i < districts.Length; i++)
             MenuStyle.DrawButton(canvas, DistrictRect(i), districts[i],
                 _session?.StationTravelPending == true || snapshot?.CurrentStationDistrict == (StationDistrict)i
                     ? ButtonState.Disabled : ButtonState.Normal);
-        canvas.DrawText("Переход в другой район: 1 час. Возврат также занимает 1 час.",
+        canvas.DrawText(Localization.Get("Demo.Port.Transit"),
             cx, pt + 390, MenuStyle.TextStatus);
 
         foreach (var (row, text) in PlaceholderLines)
         {
             float textY = pt + StationLayout.BodyStartY + row * StationLayout.BodyLineHeight;
-            canvas.DrawText(text, cx, textY, MenuStyle.TextStatus);
+            canvas.DrawText(Localization.Get(text), cx, textY, MenuStyle.TextStatus);
         }
 
         // Drawn last: the tooltip hangs below the toolbar into the body area and must
@@ -466,7 +481,8 @@ public sealed class StationScreen : IScreen
         using var text = MenuStyle.TextStatus.Clone();
         text.TextAlign = SKTextAlign.Left;
         text.TextSize = 12;
-        canvas.DrawText("DESTINATION", pl + 400, pt + 430, text);
+        canvas.DrawText(snapshot?.DemoCampaign?.VoyageReadiness?.StrandedAtDryPort == true
+            ? Localization.Get("Finance.VoyageProfit.DryPort") : Localization.Get("Demo.Port.Destination"), pl + 400, pt + 430, text);
         var v = StationLayout.RouteViewportLocalRect();
         canvas.Save();
         canvas.ClipRect(new(pl + v.Left, pt + v.Top, pl + v.Right, pt + v.Bottom));
@@ -494,7 +510,7 @@ public sealed class StationScreen : IScreen
         canvas.Restore();
         if (_routeFeedback is not null) canvas.DrawText(_routeFeedback, pl + 400, pt + 790, text);
         if (rows.Length > StationLayout.VisibleRouteRows)
-            canvas.DrawText($"{_routeScroll + 1}-{Math.Min(_routeScroll + StationLayout.VisibleRouteRows, rows.Length)} / {rows.Length}  Scroll", pl + 400, pt + 745, text);
+            canvas.DrawText(string.Format(Localization.Get("Demo.Port.RouteScroll"), _routeScroll + 1, Math.Min(_routeScroll + StationLayout.VisibleRouteRows, rows.Length), rows.Length), pl + 400, pt + 745, text);
         if (snapshot?.Voyage?.BlockReasonCode is { } reasonCode)
             canvas.DrawText(DepartureReasonText(reasonCode), pl + 400, pt + 775, text);
     }
@@ -504,7 +520,7 @@ public sealed class StationScreen : IScreen
         var (left, top, right, bottom) = StationLayout.TradeButtonLocalRect();
         var rect = new SKRect(panelLeft + left, panelTop + top, panelLeft + right, panelTop + bottom);
 
-        MenuStyle.DrawButton(canvas, rect, "TRADE",
+        MenuStyle.DrawButton(canvas, rect, Localization.Get("Trade.Title"),
             !HasValidVisit ? ButtonState.Disabled :
             _hoveredButton == StationButton.Trade ? ButtonState.Hovered : ButtonState.Normal);
     }
@@ -514,7 +530,7 @@ public sealed class StationScreen : IScreen
         var (left, top, right, bottom) = StationLayout.HireButtonLocalRect();
         var rect = new SKRect(panelLeft + left, panelTop + top, panelLeft + right, panelTop + bottom);
 
-        MenuStyle.DrawButton(canvas, rect, "HIRE",
+        MenuStyle.DrawButton(canvas, rect, Localization.Get("Demo.Port.Hire"),
             _hoveredButton == StationButton.Hire ? ButtonState.Hovered : ButtonState.Normal);
     }
 
@@ -523,7 +539,7 @@ public sealed class StationScreen : IScreen
         var (left, top, right, bottom) = StationLayout.FinanceButtonLocalRect();
         var rect = new SKRect(panelLeft + left, panelTop + top, panelLeft + right, panelTop + bottom);
 
-        MenuStyle.DrawButton(canvas, rect, "FINANCE",
+        MenuStyle.DrawButton(canvas, rect, Localization.Get("Demo.Port.Finance"),
             _hoveredButton == StationButton.Finance ? ButtonState.Hovered : ButtonState.Normal);
     }
 
@@ -532,7 +548,7 @@ public sealed class StationScreen : IScreen
         var (left, top, right, bottom) = StationLayout.ContractsButtonLocalRect();
         var rect = new SKRect(panelLeft + left, panelTop + top, panelLeft + right, panelTop + bottom);
 
-        MenuStyle.DrawButton(canvas, rect, "CONTRACTS",
+        MenuStyle.DrawButton(canvas, rect, Localization.Get("Demo.Port.Contracts"),
             _hoveredButton == StationButton.Contracts ? ButtonState.Hovered : ButtonState.Normal);
     }
 
@@ -541,7 +557,7 @@ public sealed class StationScreen : IScreen
         var (left, top, right, bottom) = StationLayout.UndockButtonLocalRect();
         var rect = new SKRect(panelLeft + left, panelTop + top, panelLeft + right, panelTop + bottom);
 
-        MenuStyle.DrawButton(canvas, rect, "UNDOCK",
+        MenuStyle.DrawButton(canvas, rect, Localization.Get("Demo.Port.Undock"),
             _buffer is not null && SelectedDestinationId is null ? ButtonState.Disabled :
             _hoveredButton == StationButton.Undock ? ButtonState.Hovered : ButtonState.Normal);
     }

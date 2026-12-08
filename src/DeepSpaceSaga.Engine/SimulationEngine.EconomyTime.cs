@@ -164,7 +164,7 @@ public sealed partial class SimulationEngine
                         needed -= consumed;
                         if (consumed == 0) continue;
                         var removed = RemoveCargoCost(cargo[c], consumed);
-                        finance = PrepareVoyageCargoRemoval(finance, ration, consumed);
+                        finance = PrepareVoyageCargoRemoval(finance, ration, consumed, removed.RealizedCostCredits);
                         if (removed.Remaining is null) cargo.RemoveAt(c);
                         else cargo[c] = removed.Remaining;
                     }

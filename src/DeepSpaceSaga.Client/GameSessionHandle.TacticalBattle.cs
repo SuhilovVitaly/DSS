@@ -53,6 +53,7 @@ public sealed partial class GameSessionHandle
         SendTactical("exit", request.CommandId, request, () => _connection.ExitTacticalBattleAsync(request, cancellationToken), cancellationToken);
     /// <summary>Debug console (EP-0030): authoritative forced destruction of one tactical drone; transport failures map to Unavailable.</summary>
     public ValueTask<TacticalBattleResponse> DebugDestroyTacticalUnitAsync(DebugDestroyTacticalUnitRequest request, CancellationToken cancellationToken = default) =>
+        PublicDemoProfile.Enabled ? ValueTask.FromResult(new TacticalBattleResponse(request.CommandId, false, TacticalBattleRejectionCode.Unavailable, null, null, [], null)) :
         SendTactical("debug-destroy", request.CommandId, request, () => _connection.DebugDestroyTacticalUnitAsync(request, cancellationToken), cancellationToken);
 
     private async ValueTask<TacticalBattleResponse> SendTactical<T>(string operation, string id, T request,

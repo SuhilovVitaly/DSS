@@ -36,7 +36,7 @@
     },
     {
       "id": "replacement.heavy",
-      "catalogId": "heavy.sword.shield",
+      "catalogId": "heavy.sword.refit",
       "price": 2200,
       "stock": 1,
       "stationIds": [
@@ -48,7 +48,7 @@
     {
       "id": "equipment.spear",
       "catalogId": "gun.spear.t1",
-      "price": 400,
+      "price": 2250,
       "stock": 3,
       "stationIds": [
         "SPC-0002",
@@ -58,9 +58,19 @@
     {
       "id": "equipment.armor",
       "catalogId": "plate.heavy",
-      "price": 600,
+      "price": 3150,
       "stock": 2,
       "stationIds": [
+        "SPC-0006"
+      ]
+    },
+    {
+      "id": "equipment.shield",
+      "catalogId": "shield.t1",
+      "price": 2400,
+      "stock": 2,
+      "stationIds": [
+        "SPC-0002",
         "SPC-0006"
       ]
     }

@@ -137,9 +137,8 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection
     public async ValueTask<TacticalBattleResponse> StartTacticalBattleAsync(StartTacticalBattleRequest request, CancellationToken cancellationToken = default)
     {
         // Keep a recoverable living world even for the first tutorial sortie.
-        if (request is not null && request.SourceShipId is not null && !string.IsNullOrWhiteSpace(_saveDirectory) && _engine.GetTacticalBattleState() is null)
-            await SaveAsync(SaveSlotNaming.ContinuationSlotId, cancellationToken).ConfigureAwait(false);
-        return await TacticalLootCall(() => _engine.StartTacticalBattle(request!), cancellationToken).ConfigureAwait(false);
+        return await TacticalLootCall(() => _engine.StartTacticalBattle(request!), cancellationToken,
+            checkpointBeforeOwnedStart: request?.SourceShipId is not null).ConfigureAwait(false);
     }
     public ValueTask<TacticalBattleResponse> MoveTacticalBattleAsync(MoveTacticalBattleRequest request, CancellationToken cancellationToken = default) =>
         TacticalLootCall(() => _engine.MoveTacticalBattle(request), cancellationToken);
@@ -149,13 +148,18 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection
         TacticalLootCall(() => _engine.DebugDestroyTacticalUnit(request), cancellationToken);
 
     private string? _pendingLootCheckpoint;
-    private async ValueTask<TacticalBattleResponse> TacticalLootCall(Func<TacticalBattleResponse> action, CancellationToken token)
+    private DialogueCommand? _pendingDialogueCheckpoint;
+    private async ValueTask<TacticalBattleResponse> TacticalLootCall(Func<TacticalBattleResponse> action, CancellationToken token,
+        bool checkpointBeforeOwnedStart = false)
     {
         await _checkpointGate.WaitAsync(token).ConfigureAwait(false);
         try
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
             if (_pendingLootCheckpoint is { } pending) await WriteContinuationCheckpointAsync(pending, token).ConfigureAwait(false);
+            await FlushDialogueCheckpointAsync(token).ConfigureAwait(false);
+            if (checkpointBeforeOwnedStart && !string.IsNullOrWhiteSpace(_saveDirectory) && _engine.GetTacticalBattleState() is null)
+                await WriteSaveAsync(SaveSlotNaming.ContinuationSlotId, null, token).ConfigureAwait(false);
             var response = action();
             if (response.Accepted && response.Settlement is { } settlement && !_checkpointedBattles.Contains(settlement.BattleId))
             {
@@ -350,12 +354,40 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection
         return ValueTask.FromResult(_engine.GetTradeQuote(request));
     }
 
-    public ValueTask SendDialogueCommandAsync(DialogueCommand command, CancellationToken cancellationToken = default)
+    public async ValueTask SendDialogueCommandAsync(DialogueCommand command, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         ObjectDisposedException.ThrowIf(_disposed, this);
-        _engine.ReceiveDialogueCommand(command);
-        return ValueTask.CompletedTask;
+        if (string.IsNullOrWhiteSpace(_saveDirectory))
+        {
+            _engine.ReceiveDialogueCommand(command);
+            return;
+        }
+        await _checkpointGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            var pending = _pendingDialogueCheckpoint;
+            if (pending is not null)
+            {
+                if (pending.CommandId == command.CommandId && pending != command)
+                    throw new InvalidOperationException("Conflicting dialogue command identity.");
+                await FlushDialogueCheckpointAsync(cancellationToken).ConfigureAwait(false);
+                if (pending == command) return;
+            }
+            if (_engine.QueueDialogueCommand(command))
+            {
+                _pendingDialogueCheckpoint = command;
+                await FlushDialogueCheckpointAsync(cancellationToken).ConfigureAwait(false);
+            }
+        }
+        finally { _checkpointGate.Release(); }
+    }
+
+    private async ValueTask FlushDialogueCheckpointAsync(CancellationToken token)
+    {
+        if (_pendingDialogueCheckpoint is null) return;
+        await WriteSaveAsync(SaveSlotNaming.ContinuationSlotId, null, token).ConfigureAwait(false);
+        _pendingDialogueCheckpoint = null;
     }
 
     public ValueTask<StationTravelResult> TravelStationAsync(StationTravelCommand command,
@@ -438,14 +470,12 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection
             // Capture stays inside the gate: Engine rejects a terminal world before any
             // directory/temp-file write, including saves queued while the player was alive.
             // An immutable pre-death capture may still finish its atomic write afterwards.
-            if (slotId == SaveSlotNaming.ContinuationSlotId)
-            {
-                var snapshot = _engine.CaptureSnapshot();
-                if (snapshot.Objects.Any(o => o.ObjectId == snapshot.PlayerShipObjectId && o.IsDestroyed) &&
-                    snapshot.DemoCampaign?.WorldEncounter?.Phase != WorldEncounterPhases.Finished) return;
-            }
             SaveStageForTests?.Invoke("before_capture");
             var saveState = capture is not null ? capture() : _engine.CaptureSaveState();
+            var world = saveState.GameState;
+            if (slotId == SaveSlotNaming.ContinuationSlotId &&
+                world.SpaceObjects.Any(o => o.ObjectId == world.PlayerShipObjectId && o.IsDestroyed) &&
+                world.DemoCampaign?.WorldEncounter?.Phase != WorldEncounterPhases.Finished) return;
             if (capture is null && saveState.GameState.DemoCampaign?.WorldEncounter is { Phase: WorldEncounterPhases.Captured } &&
                 _pendingEncounterCheckpoint is { } pending) saveState = pending;
             if (minimumSequence is { } required && (saveState.GameState.DemoCampaign?.CommitSequence ?? 0) < required)

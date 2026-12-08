@@ -136,7 +136,7 @@ public sealed partial class SimulationEngine
         if (_registry.TacticalBattle.Catalog is not { } catalog) { reason = "battle_unavailable"; return; }
         var ship = _objects.Single(o => o.InitialMotion.ObjectId == PlayerShipObjectId);
         var wing = GetOwnedWing(PlayerShipObjectId!).OrderBy(d => d.DroneId, StringComparer.Ordinal).ToImmutableArray();
-        var deployable = wing.Where(d => !d.Destroyed && !d.Disabled && ship.Crew.Any(c => c.Id == d.CrewId) && IsHangarReady(d.HangarModuleId))
+        var deployable = wing.Where(d => CanDeployDrone(ship, d))
             .Select(d => d.DroneId).ToImmutableHashSet(StringComparer.Ordinal);
         var scenario = BuildPirateEncounterScenario(encounter.Binding.GroupId, catalog);
         var battle = OwnedBattleAssembly.Create(catalog, PlayerShipObjectId!,
@@ -173,7 +173,8 @@ public sealed partial class SimulationEngine
             var member = group.Members[memberIndex];
             var composition = _demoCampaign.PirateCompositions.Single(c => c.GroupId == groupId && c.CarrierId == member.CarrierId);
             double centerY = group.Members.Length == 2 ? 150 + 300 * memberIndex : 250;
-            carriers.Add(new(member.CarrierId, "carrier.standard", 850, centerY, 180));
+            string layout = _demoDefinitions.Encounters?.Captain is { } c && groupId == c.GroupId ? c.LayoutId : "carrier.standard";
+            carriers.Add(new(member.CarrierId, layout, 850, centerY, 180));
             for (int i = 0; i < composition.Drones.Length; i++)
             {
                 var drone = composition.Drones[i];

@@ -92,7 +92,8 @@ public sealed partial class SimulationEngine
                 foreach (var p in postings)
                 {
                     if (p.GrossSalesCredits < 0 || p.CostOfGoodsSoldCredits < 0 || p.RouteFuelCostCredits < 0 ||
-                        p.PortFeesAssessedCredits < 0 || p.PortFeesPaidCredits < 0 || p.OutstandingPortFeeDebtCredits < 0 ||
+                        p.PortFeesAssessedCredits < 0 || p.PortFeesPaidCredits < 0 || p.OutstandingPortFeeDebtCredits < 0 &&
+                        (!p.PostingId.StartsWith("port-debt:", StringComparison.Ordinal) || p.PortFeesAssessedCredits != 0) ||
                         p.EventCostsCredits < 0 || p.PassengerPayoutCredits < 0 || p.PassengerPenaltyCredits < 0 ||
                         (Int128)p.PortFeesPaidCredits + p.OutstandingPortFeeDebtCredits != p.PortFeesAssessedCredits)
                         throw InvalidVoyageContinuation("invalid monetary posting");
@@ -118,7 +119,8 @@ public sealed partial class SimulationEngine
             }
             else if (f.RouteFuelCostCredits != 0 || ids.Contains("fuel:" + f.VoyageId, StringComparer.Ordinal))
                 throw InvalidVoyageContinuation("missing fuel settlement");
-            restored.Add(new(f with { UnsoldCargo = f.UnsoldCargo.ToImmutableArray() }, ids.ToImmutableHashSet(StringComparer.Ordinal), postings.ToImmutableArray()));
+            ValidateProfitWindow(saved.ProfitWindow, state, f);
+            restored.Add(new(f with { UnsoldCargo = f.UnsoldCargo.ToImmutableArray() }, ids.ToImmutableHashSet(StringComparer.Ordinal), postings.ToImmutableArray(), saved.ProfitWindow));
         }
         if (current && active && (!seen.Contains(voyage!.VoyageId!) || terminal.Contains(voyage.VoyageId!)))
             throw InvalidVoyageContinuation("active voyage requires exactly one open ledger");
@@ -152,7 +154,7 @@ public sealed partial class SimulationEngine
     }
 
     private VoyageLedgerData[] CaptureVoyageLedgers() => _voyageLedgers.Select(l => new VoyageLedgerData(l.Finance,
-        (l.Postings.IsDefault ? [] : l.Postings).OrderBy(p => p.PostingId, StringComparer.Ordinal).ToArray())).ToArray();
+        (l.Postings.IsDefault ? [] : l.Postings).OrderBy(p => p.PostingId, StringComparer.Ordinal).ToArray(), l.ProfitWindow)).ToArray();
 
     private void CommitVoyageContinuation(StagedVoyageContinuation staged)
     {

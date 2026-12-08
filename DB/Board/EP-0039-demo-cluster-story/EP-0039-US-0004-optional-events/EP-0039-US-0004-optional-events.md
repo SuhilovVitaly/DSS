@@ -12,7 +12,7 @@ priority: P1
 workstream: feature
 dependencies: [EP-0039-US-0002-dangerous-job]
 created: 2026-11-16T19:49:59Z
-implementation_status: not-started
+implementation_status: implemented
 ---
 
 # Дополнительная работа и короткие события
@@ -92,3 +92,10 @@ Engine authority; stable IDs; один receipt/side effect; calendar deadlines; 
 
 Баланс, художественное качество, реальная производительность, независимый игрок и выпускное решение не установлены планированием. Прежние вопросы о checkpoint, wage, deadline, loot и XP уточнены A-assumptions в соответствующих тикетах, не human decisions. Если allowlist не выдерживает фактический diff, сначала уточнить Board.
 
+
+
+## Исполнение истории
+
+В рейсе карта показывает необязательный вызов. Проверены принятие, отказ, отсутствие немедленного начисления, сохранение диалога, переход к настоящей накладной или живой награде и завершение основного сюжета без побочных заданий.
+
+Граница истории — Contracts 11/11, Engine 14/14, Client 32/32. Результаты в [D:/DeepSpaceSaga/artifacts/validation/ep-0039/20261202-1406](D:/DeepSpaceSaga/artifacts/validation/ep-0039/20261202-1406).

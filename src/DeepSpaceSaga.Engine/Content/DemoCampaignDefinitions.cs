@@ -10,6 +10,8 @@ namespace DeepSpaceSaga.Engine.Content;
 public sealed record DemoClusterDefinition(int SchemaVersion, ImmutableArray<string> StationIds,
     ImmutableArray<string> Roles, ulong Seed, string StartStationId);
 
+public sealed record DemoTradeDefinition(int SchemaVersion, ImmutableArray<string> CoreItemTypeIds);
+
 public sealed record DemoRepairRates(long Hull, long Armor, long Engine, long Jam, long DecoyCharge);
 public sealed record DemoOffer(string Id, string CatalogId, long Price, int Stock, ImmutableArray<string> StationIds);
 public sealed record DemoRecruitment(ImmutableArray<string> Portraits, int SkillMin, int SkillMax, long Price, long RefreshGameTimeMs, long DailyWage = 20);
@@ -41,7 +43,7 @@ public sealed record DemoRegion(double X, double Y, double Radius);
 public sealed record DemoExperienceAwards(int Participation, int VictoryBonus);
 public sealed record DemoSpecialization(string Id, string Skill, int Bonus);
 public sealed record DemoProgressionDefinition(int SchemaVersion, DemoExperienceAwards Awards,
-    ImmutableArray<int> Thresholds, ImmutableArray<DemoSpecialization> Specializations);
+    ImmutableArray<int> Thresholds, ImmutableArray<DemoSpecialization> Specializations, int FirstRankAccuracyBonus = 5);
 
 /// <summary>Frozen content used by this epic. Further sections are owned by their feature epics.</summary>
 public sealed record DemoCampaignDefinitions(DemoClusterDefinition? Cluster, string? Fingerprint,
@@ -55,6 +57,7 @@ public sealed record DemoCampaignDefinitions(DemoClusterDefinition? Cluster, str
 
     public string? LegacyClusterFingerprint { get; init; }
     public DemoLootDefinitions? Loot { get; init; }
+    public DemoTradeDefinition? Trade { get; init; }
 
     // Optional reward catalogs have their own identity. Existing Save22 cluster hashes remain valid.
     public string? BountyFingerprint => Jobs is { Bounties.IsDefaultOrEmpty: false } jobs
@@ -106,7 +109,8 @@ public sealed record DemoCampaignDefinitions(DemoClusterDefinition? Cluster, str
                 services, jobs, encounters, progression)
             {
                 LegacyClusterFingerprint = fingerprint.Length == 0 ? null : Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(fingerprint.ToString()))),
-                Loot = Read<DemoLootDefinitions>("loot")
+                Loot = Read<DemoLootDefinitions>("loot"),
+                Trade = Read<DemoTradeDefinition>("trade")
             };
             definitions.Validate();
             if (services?.Recruitment is { } recruitment && recruitment.Portraits.Any(p => !File.Exists(Path.Combine(contentRoot, p))))
@@ -137,8 +141,48 @@ public sealed record DemoCampaignDefinitions(DemoClusterDefinition? Cluster, str
                 if (!registry.ItemTypes.Contains(itemTypeId) ||
                     registry.ItemTypes.GetDefinition(registry.ItemTypes.GetIndex(itemTypeId)) is not { UnitMassKg: > 0, StorageKind: ItemStorageKind.Cargo })
                     throw new ScenarioException("Unknown demo job cargo: " + itemTypeId);
+        if (Trade is { } trade)
+            foreach (string item in trade.CoreItemTypeIds)
+                if (!registry.ItemTypes.Contains(item) ||
+                    registry.ItemTypes.GetDefinition(registry.ItemTypes.GetIndex(item)).StorageKind != ItemStorageKind.Cargo)
+                    throw new ScenarioException("Unknown demo trade cargo: " + item);
+        if (Cluster is { } cluster)
+        {
+            if (Encounters?.Captain is { } captain && !cluster.StationIds.Contains(captain.StationId))
+                throw new ScenarioException("Unknown captain challenge station: " + captain.StationId);
+            ValidateStoryReferences(registry, cluster);
+        }
         Encounters?.ValidateReferences(registry);
         Loot?.ValidateReferences(registry, Encounters);
+    }
+
+    private void ValidateStoryReferences(GameDataRegistry registry, DemoClusterDefinition cluster)
+    {
+        if (!registry.Quests.Contains("demo.main")) return;
+        var main = registry.Quests.GetDefinition(registry.Quests.GetIndex("demo.main"));
+        foreach (var id in new[] { "demo.main", "demo.side" })
+        {
+            if (!registry.Quests.Contains(id)) continue;
+            var quest = registry.Quests.GetDefinition(registry.Quests.GetIndex(id));
+            foreach (var route in quest.StoryRoutes?.Values.AsEnumerable() ?? [])
+                if (!cluster.StationIds.Contains(route.OriginStationId) || !cluster.StationIds.Contains(route.DestinationStationId) ||
+                    !registry.Dialogues.Contains(route.BriefingDialogueId) || route.TradeItemId is { } item && !registry.ItemTypes.Contains(item))
+                    throw new ScenarioException("Unknown story route station, item or briefing in " + id);
+            foreach (var radio in quest.RadioCalls?.Values.AsEnumerable() ?? [])
+            {
+                if (!main.Objectives.Contains(radio.DuringObjective) || !registry.Dialogues.Contains(radio.DialogueId))
+                    throw new ScenarioException("Unknown radio dialogue or main objective in " + id);
+                var dialogue = registry.Dialogues.GetDefinition(registry.Dialogues.GetIndex(radio.DialogueId));
+                if (!dialogue.Node(dialogue.EntryNodeId).Choices.Select(c => c.ChoiceId).ToHashSet().SetEquals(["accept", "decline"]))
+                    throw new ScenarioException("Radio dialogue requires accept and decline choices.");
+            }
+        }
+        if (Encounters?.Captain is { } boss && registry.Dialogues.Contains(boss.DialogueId))
+        {
+            var finale = registry.Dialogues.GetDefinition(registry.Dialogues.GetIndex(boss.DialogueId));
+            if (new[] { "victory", "carrier_lost", "defeat" }.Any(id => !finale.Nodes.Any(n => n.NodeId == id)))
+                throw new ScenarioException("Captain dialogue is missing an outcome.");
+        }
     }
 
     private void Validate()
@@ -154,6 +198,10 @@ public sealed record DemoCampaignDefinitions(DemoClusterDefinition? Cluster, str
         bool Offers(ImmutableArray<DemoOffer> offers) => !offers.IsDefault && offers.All(o => o is not null &&
             !string.IsNullOrWhiteSpace(o.Id) && !string.IsNullOrWhiteSpace(o.CatalogId) && o.Price >= 0 && o.Stock >= 0 && Stations(o.StationIds)) &&
             offers.Select(o => o.Id).Distinct(StringComparer.Ordinal).Count() == offers.Length;
+        if (Trade is { } trade)
+            Require(trade.SchemaVersion == 1 && !trade.CoreItemTypeIds.IsDefault &&
+                trade.CoreItemTypeIds.Length is >= 6 and <= 10 && trade.CoreItemTypeIds.All(id => !string.IsNullOrWhiteSpace(id)) &&
+                trade.CoreItemTypeIds.Distinct(StringComparer.Ordinal).Count() == trade.CoreItemTypeIds.Length, "trade cargo");
         if (Services is { } s)
         {
             Require(s.SchemaVersion == 1 && Stations(s.StationIds) && s.RepairRates is { Hull: >= 0, Armor: >= 0, Engine: >= 0, Jam: >= 0, DecoyCharge: >= 0 } &&
@@ -196,9 +244,9 @@ public sealed record DemoCampaignDefinitions(DemoClusterDefinition? Cluster, str
         }
         Encounters?.Validate();
         if (Progression is { } p)
-            Require(p.SchemaVersion == 1 && p.Awards is { Participation: >= 0, VictoryBonus: >= 0 } && !p.Thresholds.IsDefaultOrEmpty &&
-                p.Thresholds.All(t => t > 0) && p.Thresholds.SequenceEqual(p.Thresholds.Distinct().Order()) && !p.Specializations.IsDefault &&
-                p.Specializations.All(s => s is not null && !string.IsNullOrWhiteSpace(s.Id) && !string.IsNullOrWhiteSpace(s.Skill) && s.Bonus >= 0) &&
+            Require(p.SchemaVersion == 1 && p.Awards is { Participation: >= 0, VictoryBonus: >= 0 } && (long)p.Awards.Participation + p.Awards.VictoryBonus <= int.MaxValue && !p.Thresholds.IsDefault && p.Thresholds.Length == 2 && p.FirstRankAccuracyBonus is >= 0 and <= 100 &&
+                p.Thresholds.All(t => t > 0) && p.Thresholds.SequenceEqual(p.Thresholds.Distinct().Order()) && !p.Specializations.IsDefault && p.Specializations.Length == 2 &&
+                p.Specializations.All(s => s is not null && !string.IsNullOrWhiteSpace(s.Id) && (s.Id, s.Skill) is ("gunner", "accuracy") or ("navigator", "maneuver") && s.Bonus is >= 0 and <= 100) &&
                 p.Specializations.Select(s => s.Id).Distinct(StringComparer.Ordinal).Count() == p.Specializations.Length, "progression");
     }
 

@@ -40,4 +40,8 @@ public sealed record VoyageFinanceSnapshot(
     long PassengerPenaltyCredits,
     long? NetProfitCredits,
     [property: JsonConverter(typeof(ImmutableArrayDefaultJsonConverter<VoyageCargoRemainderSnapshot>))]
-    ImmutableArray<VoyageCargoRemainderSnapshot> UnsoldCargo = default);
+    ImmutableArray<VoyageCargoRemainderSnapshot> UnsoldCargo = default)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public VoyageProfitSnapshot? Profit { get; init; }
+}

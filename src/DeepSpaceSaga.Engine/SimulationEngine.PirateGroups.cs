@@ -75,7 +75,8 @@ public sealed partial class SimulationEngine
 
     private void ValidatePirateWorld(PirateWorldData world, IReadOnlyList<SpaceObjectRuntime> objects, GameStateData state)
     {
-        if (_demoDefinitions.Encounters is not { } definition || world.Version != 2 || world.Groups.IsDefault || world.Groups.Length != 4 ||
+        if (_demoDefinitions.Encounters is not { } definition || world.Version != 2 || world.Groups.IsDefault || (world.Groups.Length != definition.GroupCount + world.Groups.Count(g => g is not null && g.GroupId == definition.Captain?.GroupId) ||
+            world.Groups.Count(g => g is not null && g.GroupId == definition.Captain?.GroupId) > 1) ||
             !double.IsFinite(world.CapturedPlayerMaxSpeedKmS) || world.CapturedPlayerMaxSpeedKmS <= 0 ||
             !double.IsFinite(world.AccelerationKmS2) || world.AccelerationKmS2 <= 0 ||
             !double.IsFinite(world.TurnRateDegreesPerSecond) || world.TurnRateDegreesPerSecond <= 0 ||
@@ -177,7 +178,7 @@ public sealed partial class SimulationEngine
         var pose = PredictMotion(player, Math.Max(0, time - player.StartGameTimeMs));
         double radius = EvaluateCarrierSensor(player)?.RadiusWorldUnits ?? 0;
         var result = ImmutableArray.CreateBuilder<PirateGroupSnapshot>();
-        foreach (var group in world.Groups.Where(g => !g.Retired).OrderBy(g => g.GroupId, StringComparer.Ordinal))
+        foreach (var group in world.Groups.Where(g => !g.Retired && !CaptainWaiting(g.GroupId, player.IsDocked)).OrderBy(g => g.GroupId, StringComparer.Ordinal))
         {
             bool detected = SensorCovers(radius, pose.X, pose.Y, group.X, group.Y);
             if (!detected && DemoDebugSettings.FogOfWar)

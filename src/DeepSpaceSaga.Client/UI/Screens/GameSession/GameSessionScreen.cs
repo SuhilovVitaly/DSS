@@ -24,6 +24,7 @@ public sealed partial class GameSessionScreen : IScreen
     private readonly ObjectLabelRenderer _labelRenderer;
     private readonly TacticalMapDepthRenderer _depthRenderer;
     private readonly List<ObjectRenderState> _renderStates = new();
+    private readonly List<ObjectMotionSnapshot> _mapPoses = new();
     private readonly List<FutureTrajectoryPoint> _futureTrajectoryPoints = new(FutureTrajectoryProjector.MaxSamplePoints);
     private readonly SolarSystemLayerRenderer _solarSystemLayer = new();
     private readonly Dictionary<string, RenderMotion> _pausedVisualAnchors = new(StringComparer.Ordinal);
@@ -39,6 +40,9 @@ public sealed partial class GameSessionScreen : IScreen
     private readonly List<string> _visualObjectIdsToRemove = new();
     private readonly HashSet<string> _initialTrailBootstrapObjectIds = new(StringComparer.Ordinal);
     private readonly GameSessionHandle? _handle;
+    internal SKRect RadioBounds { get; private set; }
+    private Task<DemoCampaignResponse>? _radioRequest;
+    private string? _radioError;
     private readonly Func<long> _timestampProvider;
     private readonly bool _showTrajectoryPrediction;
     private readonly string _tacticalMapSnapshotDirectory;
@@ -389,6 +393,8 @@ public sealed partial class GameSessionScreen : IScreen
         _hasMousePosition = false;
     }
 
+    public void OnRemoved() => _fieldRenderer.ReleaseClouds();
+
     public void OnDeactivated()
     {
         _tacticalBattleEntry.ResetInput();
@@ -415,6 +421,16 @@ public sealed partial class GameSessionScreen : IScreen
 
         if (button == MouseButton.Left)
         {
+            if (RadioBounds.Contains(uiX, uiY))
+            {
+                if (_radioRequest is not { IsCompleted: false } && _handle?.DemoCampaign is { Story: { } story } campaign &&
+                    story.OptionalEvents.FirstOrDefault(e => !e.Consumed) is { } message)
+                {
+                    _radioError = null;
+                    _radioRequest = _handle.ExecuteDemoCampaignAsync(new OpenDemoEventCommand(Guid.NewGuid().ToString("N"), campaign.Revision, message.Id)).AsTask();
+                }
+                return ScreenEvent.None;
+            }
             if (CanOpenTacticalBattle && _tacticalBattleEntry.OnMouseDown(uiX, uiY, button))
             {
                 _tacticalBattleEntry.HasFocus = false;
@@ -473,7 +489,7 @@ public sealed partial class GameSessionScreen : IScreen
             return ScreenEvent.OpenShip;
         if (_lastJournalButtonRect.Contains(uiX, uiY))
             return ScreenEvent.OpenContracts;
-        if (_lastTempCharacterImageButtonRect.Contains(uiX, uiY))
+        if (!PublicDemoProfile.Enabled && _lastTempCharacterImageButtonRect.Contains(uiX, uiY))
             return ScreenEvent.OpenTempCharacterImage;
 
         // 4. Info panel (consume, don't pan)
@@ -631,7 +647,7 @@ public sealed partial class GameSessionScreen : IScreen
     public ScreenEvent OnKeyDown(Key key)
     {
         if (HandleDebugKey(key)) return ScreenEvent.None;
-        if (CanOpenTacticalBattle && _tacticalBattleInputs.ShortcutAvailable && key == _tacticalBattleInputs.TacticalBattle)
+        if (!PublicDemoProfile.Enabled && CanOpenTacticalBattle && _tacticalBattleInputs.ShortcutAvailable && key == _tacticalBattleInputs.TacticalBattle)
             return ScreenEvent.OpenTacticalBattle;
         if (HandleManeuverKey(key)) return ScreenEvent.None;
         if (key is Key.Equal or Key.KeypadAdd or Key.Minus or Key.KeypadSubtract)
@@ -1071,7 +1087,7 @@ public sealed partial class GameSessionScreen : IScreen
     /// </summary>
     private bool IsClickOnUiPanel(float uiX, float uiY)
     {
-        if (_tacticalBattleEntry.Bounds.Contains(uiX, uiY) || _mapToolbarRect.Contains(uiX, uiY) || _lastScalePanelRect.Contains(uiX, uiY) ||
+        if (RadioBounds.Contains(uiX, uiY) || _tacticalBattleEntry.Bounds.Contains(uiX, uiY) || _mapToolbarRect.Contains(uiX, uiY) || _lastScalePanelRect.Contains(uiX, uiY) ||
             _lastSpeedPanelRect.Contains(uiX, uiY) || _lastMechanicsPanelRect.Contains(uiX, uiY)) return true;
         if (HitTestScalePanel(uiX, uiY) >= 0)
             return true;
@@ -1146,6 +1162,9 @@ public sealed partial class GameSessionScreen : IScreen
 
         bool mapWorldChanged = UpdateMapWorld(buffered?.Snapshot);
         UpdateObjectRenderStates(prediction, deltaSeconds);
+        _mapPoses.Clear();
+        if (buffered?.Snapshot is { AiMap: not null } or { ClusterMap: not null })
+            foreach (var state in _renderStates) _mapPoses.Add(state.Predicted);
         if (!_mapCameraInitialized && FindPlayerShip(_renderStates) is not null)
         {
             _mapCameraInitialized = true;
@@ -1155,10 +1174,10 @@ public sealed partial class GameSessionScreen : IScreen
         }
         _travelEstimateMotionTimeMs = prediction is null ? 0 : GetPredictedGameTimeMs(prediction);
         _fieldGeometry = buffered is null ? [] : EnvironmentFieldRenderer.Resolve(buffered.Snapshot,
-            _renderStates.Select(s => s.Predicted), _travelEstimateMotionTimeMs);
+            _mapPoses, _travelEstimateMotionTimeMs);
         if (_selectedFieldId is not null && !_fieldGeometry.Any(f => f.Data.Id == _selectedFieldId)) _selectedFieldId = null;
         _poiGeometry = buffered is not null && MapLayers.HasFlag(MapLayerFlags.PointsOfInterest)
-            ? AiMapPresentation.Points(buffered.Snapshot, _renderStates.Select(s => s.Predicted), _travelEstimateMotionTimeMs)
+            ? AiMapPresentation.Points(buffered.Snapshot, _mapPoses, _travelEstimateMotionTimeMs)
             : [];
         if (_selectedPoiId is not null && !_poiGeometry.Any(p => p.Data.ObjectId == _selectedPoiId)) _selectedPoiId = null;
 
@@ -1178,18 +1197,20 @@ public sealed partial class GameSessionScreen : IScreen
 
         // 1. Grid
         _grid.Draw(canvas, _camera, width, height, TabletopStyle.Background);
+        RenderStageCompleted?.Invoke("gridLines");
 
         _solarSystemLayer.Draw(canvas, buffered?.Snapshot.SolarSystemMap, _camera, SKRect.Create(width, height),
             ShowOrbits, _renderStates, _clusteredObjectIds, VisibleDistrictOrbits(), _districtOrbitMemberIds);
+        RenderStageCompleted?.Invoke("solar");
 
         // 2. Camera focus indicator
         if (buffered is not null)
         {
             if (MapLayers.HasFlag(MapLayerFlags.Fields)) _fieldRenderer.Draw(canvas, _fieldGeometry, _camera, width, height, _selectedFieldId);
             RenderStageCompleted?.Invoke("fields");
-            if (MapLayers.HasFlag(MapLayerFlags.Territories)) AiMapPresentation.DrawTerritories(canvas, buffered.Snapshot, _renderStates.Select(s => s.Predicted), _camera, width, height, _selectedObjectId);
+            if (MapLayers.HasFlag(MapLayerFlags.Territories)) AiMapPresentation.DrawTerritories(canvas, buffered.Snapshot, _mapPoses, _camera, width, height, _selectedObjectId);
             RenderStageCompleted?.Invoke("territories");
-            ClusterMapPresentation.Draw(canvas, buffered.Snapshot, _renderStates.Select(s => s.Predicted), _camera, width, height, _selectedObjectId, MapDetail);
+            ClusterMapPresentation.Draw(canvas, buffered.Snapshot, _mapPoses, _camera, width, height, _selectedObjectId, MapDetail);
         }
         float cx = width / 2f;
         float cy = height / 2f;
@@ -1324,7 +1345,7 @@ public sealed partial class GameSessionScreen : IScreen
             DeepSpaceSaga.Client.UI.Demo.PirateGroupsPresentation.Draw(canvas,
                 buffered?.Snapshot.DemoCampaign?.Encounters, _camera, width, height);
             RenderStageCompleted?.Invoke("label_plaques");
-            DrawOffscreenTargets(canvas);
+            DrawOffscreenTargets(canvas, buffered?.Snapshot.DemoCampaign?.Story?.OpeningInvestigation);
             CompleteRenderStage("markers_and_labels");
         }
 
@@ -1378,6 +1399,21 @@ public sealed partial class GameSessionScreen : IScreen
         DrawMapToolbar(canvas);
         DrawGameTime(canvas);
         DrawTacticalBattleEntry(canvas);
+        RadioBounds = SKRect.Empty;
+        if (_radioRequest?.IsCompleted == true)
+        {
+            if (_radioRequest.IsFaulted) { _ = _radioRequest.Exception; _radioError = "Demo.Radio.Reject"; }
+            else if (_radioRequest.IsCanceled) _radioError = "Demo.Radio.Reject";
+            else if (!_radioRequest.Result.Applied) _radioError = _radioRequest.Result.Reason == DemoCampaignReasons.StaleRevision ? "Demo.Radio.Stale" : "Demo.Radio.Reject";
+            _radioRequest = null;
+        }
+        if (buffered?.Snapshot.DemoCampaign?.Story?.OptionalEvents.Any(e => !e.Consumed) == true)
+        {
+            float middle = _uiViewportW / 2;
+            RadioBounds = new(middle - 152, 72, middle + 152, 109);
+            MenuStyle.DrawButton(canvas, RadioBounds, Localization.Get(_radioError ?? (_radioRequest is null ? "Demo.Radio.Incoming" : "Demo.Radio.Opening")),
+                _radioRequest is null ? ButtonState.Normal : ButtonState.Disabled);
+        }
         if (_panelVisible)
         {
             TabletopStyle.Button(canvas, _lastCloseRect, ButtonState.Normal);
@@ -1971,7 +2007,7 @@ public sealed partial class GameSessionScreen : IScreen
     {
         string text = GameTimeDisplay.Minutes(_buffer.Presented?.Snapshot.GameTimeMs)
             + " · " + GameTimeDisplay.Status(_buffer.CurrentSpeed);
-        if (_buffer.Presented?.Snapshot.MissingRations > 0) text += " · Не хватает рационов";
+        if (_buffer.Presented?.Snapshot.MissingRations > 0) text += " · " + Localization.Get("Demo.Port.RationsAlert");
         float width = _gameTimeTextPaint.MeasureText(text) + 24;
         float left = BottomControlLeft(width);
         var rect = new SKRect(left, ComputeScaleSpeedRowY() - 128,
@@ -2352,7 +2388,7 @@ public sealed partial class GameSessionScreen : IScreen
     }
 
     internal static string VoyageReasonText(string? reasonCode) =>
-        Station.StationScreen.DepartureReasonText(reasonCode);
+        Station.StationScreen.DepartureReasonText(reasonCode, diagnostic: true);
 
     // ── Object Info panel (top-right) ────────────────────────────
 
@@ -2450,6 +2486,7 @@ public sealed partial class GameSessionScreen : IScreen
         _lastJournalButtonRect = new SKRect(btnX, btnY, btnX + MechanicsButtonWidth, btnY + MechanicsButtonHeight);
         DrawMechanicsButton(canvas, _lastJournalButtonRect, "J", _isJournalButtonHovered);
         btnX += MechanicsButtonWidth + MechanicsButtonGap;
+        if (PublicDemoProfile.Enabled) { _lastTempCharacterImageButtonRect = SKRect.Empty; return; }
         _lastTempCharacterImageButtonRect = new SKRect(btnX, btnY, btnX + PortraitButtonWidth, btnY + MechanicsButtonHeight);
         TabletopStyle.Button(canvas, _lastTempCharacterImageButtonRect, _isTempCharacterImageButtonHovered ? ButtonState.Hovered : ButtonState.Normal);
         canvas.DrawText("TempCharacterImage", _lastTempCharacterImageButtonRect.MidX, _lastTempCharacterImageButtonRect.MidY + 5, PortraitButtonTextPaint);

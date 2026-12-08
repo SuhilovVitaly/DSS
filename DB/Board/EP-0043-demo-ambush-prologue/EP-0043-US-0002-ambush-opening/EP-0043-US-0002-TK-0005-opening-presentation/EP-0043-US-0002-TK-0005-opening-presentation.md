@@ -10,6 +10,7 @@ files_touched: 4
 serves: [AC-01, AC-02, AC-03]
 created: 2026-11-20T10:58:51Z
 revision: 1
+implementation_status: implemented
 ---
 
 # Карта и кнопка запуска боя
@@ -75,3 +76,7 @@ dotnet format whitespace tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.T
 ## Self-containment check
 
 Code context задаёт разрешённые точки интеграции. Входные решения, предшествующие работы и наблюдаемый результат указаны в истории и depends_on. Статус утверждения относится к декомпозиции по workflow.
+
+## Исполнение
+
+На старте демо применяется карта с диалогом. После подтверждения и при Continue один обработчик перехода запускает подготовленный бой с ревизией крыла. После отказа допускается ручной повтор с карты. Добавлены RU/EN строки. Сборка Client.Tests прошла.

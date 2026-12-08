@@ -22,6 +22,7 @@ internal sealed class TacticalBattleLogTab
     internal static string FormatJournal(TacticalBattleFrame frame)
     {
         var lines = new List<string>();
+        var names = frame.Battle.Units.IsDefaultOrEmpty ? null : frame.Battle.Units.ToDictionary(u => u.Id, frame.UnitName, StringComparer.Ordinal);
         foreach (var turn in Visible(frame).GroupBy(entry => entry.Turn))
         {
             var steps = turn.Where(entry => entry.Phase == TacticalBattlePhase.Fire && entry.FireStepIndex.HasValue).ToArray();
@@ -34,7 +35,7 @@ internal sealed class TacticalBattleLogTab
             foreach (var phase in phases)
             {
                 var entries = phase.Where(entry => !NoTargetSkip(entry) && entry.Kind != TacticalBattleLogKind.NoTargets);
-                var body = entries.Select(BattleLogFormatter.Body).ToList();
+                var body = entries.Select(entry => BattleLogFormatter.Body(entry, names)).ToList();
                 if (noTargets && phase.Key == TacticalBattlePhase.Fire)
                     body.Add(BattleFormat.Localize("Log.AllNoTargets"));
                 if (body.Count == 0) continue;

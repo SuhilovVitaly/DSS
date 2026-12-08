@@ -22,30 +22,33 @@ public sealed class TabletopPanelProbeTests
         using var canvas = new SKCanvas(bitmap);
         scene.Screen.Render(canvas, bitmap.Width, bitmap.Height);
         var layout = scene.Screen.Layout;
+        string firstPilot = scene.OwnedDroneId("Вера"), secondPilot = scene.OwnedDroneId("Юн");
         Assert.Equal("tabletop", scene.Screen.SkinId);
         if (name == "1-move-no-hover")
         {
-            Assert.Equal(new SKRect(6, 6, 156, 46), layout.Rects["pilot:Вера"]);
+            Assert.Equal(new SKRect(6, 6, 156, 46), layout.Rects[$"pilot:{firstPilot}"]);
             Assert.Null(scene.Frame.SelectedDroneId);
             Assert.DoesNotContain(layout.Rects.Keys, key => key.StartsWith("pilot-panel:", StringComparison.Ordinal));
-            Assert.Equal(51, layout.Rects["pilot:Юн"].Top);
+            Assert.Equal(51, layout.Rects[$"pilot:{secondPilot}"].Top);
             var color = Pixel(112, 12);
             int steel = Math.Min(Distance(color, SKColor.Parse("#3A4450")), Distance(color, SKColor.Parse("#212831")));
             Assert.True(steel < Distance(color, SKColor.Parse("#0E1B1F")));
         }
         else if (name == "2-fire-hover-own")
         {
-            var panel = layout.Rects["pilot-panel:Юн"];
+            var panel = layout.Rects[$"pilot-panel:{secondPilot}"];
             foreach (string command in new[] { "target:Таг-5", "target:Таг-6", "decoy", "evade", "hold" })
                 Assert.True(panel.Contains(layout.Rects["card-command:" + command]));
             var target = layout.Rects["card-command:target:Таг-5"];
             scene.Screen.OnMouseDown(target.MidX * scale, target.MidY * scale, MouseButton.Left);
-            Assert.Equal("Таг-5", scene.Screen.BuildFireRequest().Targets.Single(t => t.DroneId == "Юн").TargetId);
+            Assert.Equal("Таг-5", scene.Screen.BuildFireRequest().Targets.Single(t => t.DroneId == secondPilot).TargetId);
         }
         else
         {
-            var armor = layout.Rects["pilot-armor:Юн"];
-            Assert.InRange(Distance(Pixel(armor.Left + 6, armor.MidY), SKColor.Parse("#5A7CA8")), 0, 50);
+            var armored = scene.Frame.Battle.Units.First(unit => unit.Side == scene.Frame.Battle.PlayerSide &&
+                unit.Armor > 0 && layout.Rects.TryGetValue($"pilot-armor-fill:{unit.Id}", out var fill) && fill.Width >= 6);
+            var armor = layout.Rects[$"pilot-armor-fill:{armored.Id}"];
+            Assert.InRange(Distance(Pixel(armor.Left + 2, armor.MidY), SKColor.Parse("#5A7CA8")), 0, 50);
             Assert.Contains(layout.Texts, text => text.Text is "ПОПАДАНИЕ" or "ПРОМАХ" or "ПОГЛОЩЁН" or "УКЛОНЕНИЕ");
         }
         var phase = layout.Rects["phase"];

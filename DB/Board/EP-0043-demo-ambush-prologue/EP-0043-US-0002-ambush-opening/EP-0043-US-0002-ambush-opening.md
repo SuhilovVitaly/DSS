@@ -2,7 +2,7 @@
 epic: EP-0043-demo-ambush-prologue
 story: EP-0043-US-0002-ambush-opening
 title: Доклад о засаде на карте
-stage: draft
+stage: implemented
 dependencies: [EP-0043-US-0001-dialogue-context]
 created: 2026-11-20T10:58:51Z
 source_request: "D-01 и D-02. Новый старт демо предваряет существующее столкновение."
@@ -59,3 +59,10 @@ D-01 и D-02. Продуктовые ответы и время их запис�
 ## Gaps and backlog
 
 Контрольные запуски и ручная приёмка входят в критерии соответствующих тикетов.
+
+
+## Исполнение истории
+
+Проверены две обязательные реплики, отказ преждевременному старту, собственное крыло, чтение продолжения и повтор после ошибки предбоевой записи.
+
+Граница истории — Contracts 2/2, Engine 6/6, Client 12/12. Результаты в [D:/DeepSpaceSaga/artifacts/validation/ep-0043/20261202-0830](D:/DeepSpaceSaga/artifacts/validation/ep-0043/20261202-0830).

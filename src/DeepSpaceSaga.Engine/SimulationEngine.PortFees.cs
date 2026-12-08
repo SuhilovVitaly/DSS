@@ -26,6 +26,35 @@ public sealed partial class SimulationEngine
             ? new(first, next, ship.PortFeeDebt) : null;
     }
 
+    private void SettlePortDebtFromTransport(string stationId, string receiptId, long netProceeds)
+    {
+        int i = _objects.FindIndex(o => o.InitialMotion.ObjectId == PlayerShipObjectId);
+        var ship = _objects[i];
+        long paid = Math.Min(ship.PortFeeDebt, Math.Min(PlayerCredits, netProceeds));
+        if (paid <= 0) return;
+        int stationIndex = _objects.FindIndex(o => o.InitialMotion.ObjectId == stationId);
+        var station = _objects[stationIndex];
+        paid = Math.Min(paid, long.MaxValue - station.Credits);
+        if (paid == 0) return;
+        if (ArrivalLedger(stationId) is { } entry)
+        {
+            long credited = Math.Min(entry.Finance.OutstandingPortFeeDebtCredits, paid);
+            if (credited > 0)
+            {
+                var f = entry.Finance with
+                {
+                    PortFeesPaidCredits = checked(entry.Finance.PortFeesPaidCredits + credited),
+                    OutstandingPortFeeDebtCredits = entry.Finance.OutstandingPortFeeDebtCredits - credited
+                };
+                _voyageLedgers = _voyageLedgers.SetItem(_voyageLedgers.Length - 1,
+                    AppendVoyagePosting(entry, f, entry.PostingIds.Add("port-debt:" + receiptId)));
+            }
+        }
+        PlayerCredits -= paid;
+        _objects[stationIndex] = station with { Credits = station.Credits + paid };
+        _objects[i] = ship with { PortFeeDebt = ship.PortFeeDebt - paid };
+    }
+
     private void RenewPortFees(long time)
     {
         for (int i = 0; i < _objects.Count; i++)

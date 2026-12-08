@@ -12,7 +12,7 @@ priority: P1
 workstream: cross-cutting
 dependencies: [EP-0032-US-0003-persistent-outcomes, EP-0033-US-0003-drone-replacement, EP-0033-US-0004-pilot-recruitment]
 created: 2026-11-16T19:49:59Z
-implementation_status: not-started
+implementation_status: implemented
 ---
 
 # Ранняя проверка потерь и восстановления
@@ -92,3 +92,10 @@ Engine authority; stable IDs; один receipt/side effect; calendar deadlines; 
 
 Баланс, художественное качество, реальная производительность, независимый игрок и выпускное решение не установлены планированием. Прежние вопросы о checkpoint, wage, deadline, loot и XP уточнены A-assumptions в соответствующих тикетах, не human decisions. Если allowlist не выдерживает фактический diff, сначала уточнить Board.
 
+
+
+## Исполнение истории
+
+После ремонта, покупки, найма и пополнения остались 180 кредитов и 41 торпеда. Пилот в мемориале, новый пилот участвует во втором бою после загрузки.
+
+Граница истории — Performance 3/3, сквозной CLI PASS. Результаты в [D:/DeepSpaceSaga/artifacts/validation/ep-0041/20261202-1648](D:/DeepSpaceSaga/artifacts/validation/ep-0041/20261202-1648).

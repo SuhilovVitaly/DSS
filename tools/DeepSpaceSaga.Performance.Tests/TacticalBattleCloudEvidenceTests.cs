@@ -44,12 +44,29 @@ public sealed class TacticalBattleCloudEvidenceTests
         });
     }
 
-    private static JsonDocument Measure(TacticalBattleFrame frame, Func<SKImageInfo, SKSurface?> createSurface)
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void MissingInnerRebuildCannotPassUsingAnEmptyOrStaleImage(int successfulBuilds)
+    {
+        int builds = 0;
+        using var report = Measure(Frame(new TacticalClumpSnapshot(0, 0, 100, 5, 3, 0)),
+            size => { builds = 0; return SKSurface.Create(size); },
+            (size, _) => builds++ < successfulBuilds ? SKSurface.Create(size) : null);
+        Assert.All(report.RootElement.EnumerateArray(), scene =>
+        {
+            Assert.Equal("cloud-cache-rebuild-unavailable", scene.GetProperty("reason").GetString());
+            Assert.Equal(successfulBuilds, scene.GetProperty("sample").GetInt32());
+            Assert.False(scene.TryGetProperty("budgetPassed", out _));
+        });
+    }
+
+    private static JsonDocument Measure(TacticalBattleFrame frame, Func<SKImageInfo, SKSurface?> createSurface, Func<SKImageInfo, GRContext?, SKSurface?>? createCacheSurface = null)
     {
         string path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + "-clouds.json");
         try
         {
-            TacticalBattleCloudEvidence.Measure(frame, path, null, createSurface);
+            TacticalBattleCloudEvidence.Measure(frame, path, null, createSurface, createCacheSurface);
             return JsonDocument.Parse(File.ReadAllText(path));
         }
         finally { File.Delete(path); }

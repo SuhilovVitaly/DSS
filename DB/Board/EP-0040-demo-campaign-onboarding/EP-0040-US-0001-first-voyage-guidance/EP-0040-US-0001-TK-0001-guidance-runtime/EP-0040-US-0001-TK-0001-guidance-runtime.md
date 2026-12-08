@@ -5,7 +5,7 @@ ticket: EP-0040-US-0001-TK-0001-guidance-runtime
 title: Подсказки: Обучение первому мирному рейсу
 stage: approved
 approval_kind: workflow
-implementation_status: not-started
+implementation_status: implemented
 layer: client
 matching_test_project: tests/DeepSpaceSaga.Client.Tests
 depends_on: [EP-0034-US-0002-TK-0003-client, EP-0037-US-0001-TK-0002-market-knowledge]
@@ -112,3 +112,7 @@ Prerequisites, allowlist, новые схемы/команды, concrete steps, 
 ## Revision log
 
 - 2026-11-17 — ревизия 2 по ревью декомпозиции: `src/DeepSpaceSaga.Client/Program.cs` заменён в allowlist на `src/DeepSpaceSaga.Client/UI/SkiaWindow.cs`. `Program.cs` только создаёт `SkiaWindow` и главное меню; открытие экранов, передача transport-делегатов и обработка `ScreenEvent` находятся в `SkiaWindow.Open*Async`. Число файлов и шаги по существу не изменились.
+
+## Исполнение
+
+Курс обучения определяется подтверждённым договором и текущим снимком выбранной кампании. Переключатель журнала использует общий tutorialHints. Отключение сохраняет доступ к заказам и журналу. Release-сборка и именованная проверка с настоящим отказом, посадкой пассажиров и Load прошли.

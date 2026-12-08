@@ -20,7 +20,7 @@ public sealed partial class SimulationEngine
     private const string RearmReasonDuplicate = "duplicate_command";
     private const string RearmReasonIdentityConflict = "identity_conflict";
 
-    private const string TorpedoItemTypeId = "item.drone-torpedo.t1";
+    internal const string TorpedoItemTypeId = "item.drone-torpedo.t1";
 
     // CommandId -> request, for idempotency + conflict detection (in-memory). The last committed
     // rearm is persisted via CarrierStateData.LastRearm so a reload never re-spends it.
@@ -63,7 +63,7 @@ public sealed partial class SimulationEngine
         var ship = _objects.FirstOrDefault(o => o.InitialMotion.ObjectId == shipId);
         if (ship is null || ship.IsDestroyed)
             return RejectRearm(request.CommandId, RearmReasonCarrierNotReady, revision);
-        if (CombatOrLootOpen || HasCapturedEncounter || _encounterStoragePending)
+        if (CampaignEnded || CombatOrLootOpen || HasCapturedEncounter || _encounterStoragePending)
             return RejectRearm(request.CommandId, RearmReasonBattleActive, revision);
         if (request.ExpectedRevision != revision)
             return RejectRearm(request.CommandId, RearmReasonStaleRevision, revision);
@@ -101,6 +101,7 @@ public sealed partial class SimulationEngine
 
         // Validate-before-mutate is complete: apply the atomic transfer.
         long remaining = request.Quantity;
+        long? removedCost = 0;
         var modules = ship.Modules;
         for (int mi = 0; mi < modules.Length && remaining > 0; mi++)
         {
@@ -108,7 +109,8 @@ public sealed partial class SimulationEngine
             int stackIndex = FindCargoStackIndex(module.Cargo, torpedoIndex);
             if (stackIndex < 0) continue;
             long take = Math.Min(remaining, module.Cargo[stackIndex].Quantity);
-            var (updatedStack, _) = RemoveCargoCost(module.Cargo[stackIndex], take);
+            var (updatedStack, cost) = RemoveCargoCost(module.Cargo[stackIndex], take);
+            removedCost = checked(removedCost + cost);
             var cargo = updatedStack is null ? module.Cargo.RemoveAt(stackIndex) : module.Cargo.SetItem(stackIndex, updatedStack);
             var moduleType = _registry.ModuleTypes.GetDefinition(module.ModuleTypeIndex);
             modules = modules.SetItem(mi, module with
@@ -119,7 +121,9 @@ public sealed partial class SimulationEngine
             remaining -= take;
         }
 
-        int newRevision = revision + 1;
+        var finance = PrepareVoyageCargoRemoval(_voyageLedgers, torpedoIndex, request.Quantity, removedCost);
+        int newRevision = checked(revision + 1);
+        _voyageLedgers = finance;
         _ownedWing[shipId] = wing.SetItem(droneIndex, drone with { AmmoCurrent = drone.AmmoCurrent + request.Quantity });
         _carrierHull[shipId] = new CarrierHullRuntime(GetCarrierHullCurrent(shipId, GetCarrierHullMax(shipId)), newRevision);
         for (int i = 0; i < _objects.Count; i++)

@@ -10,6 +10,7 @@ files_touched: 4
 serves: [AC-01, AC-02, AC-03]
 created: 2026-11-20T10:58:51Z
 revision: 1
+implementation_status: implemented
 ---
 
 # Привязка допроса и открытие цели
@@ -34,6 +35,8 @@ A-02 и A-05. [Предположения эпика](../../Documentation.md#т�
 | `src/DeepSpaceSaga.Engine/Dialogue/SimulationEngine.Dialogue.cs` | `src/DeepSpaceSaga.Engine/Dialogue/SimulationEngine.Dialogue.cs:68` | Только необходимая интеграция или проверка данных в рамках шагов. |
 | `src/DeepSpaceSaga.Engine/Scenario/DemoCampaignData.cs` | `src/DeepSpaceSaga.Engine/Scenario/DemoCampaignData.cs:13` | Только необходимая интеграция или проверка данных в рамках шагов. |
 | `tests/DeepSpaceSaga.Engine.Tests/DemoEp0043Us0004Tk0002Tests.cs` | Новый файл в DeepSpaceSaga.Engine.Tests. | Только именованные тесты тикета. |
+
+Дополнительная точка интеграции SimulationEngine.DemoCampaign.cs — запуск ожидающего допроса в штатном тике после снятия storage gate, включая Continue.
 
 ## Public API after the change
 
@@ -75,3 +78,7 @@ dotnet format whitespace tests/DeepSpaceSaga.Engine.Tests/DeepSpaceSaga.Engine.T
 ## Self-containment check
 
 Code context задаёт разрешённые точки интеграции. Входные решения, предшествующие работы и наблюдаемый результат указаны в истории и depends_on. Статус утверждения относится к декомпозиции по workflow.
+
+## Исполнение
+
+Принятый выход из результатов сохраняет фазу и ID первого пленного. Открытие сцены ждёт снятия storage gate. Завершение финальной реплики вооружает инженерный доклад. Сборка Engine.Tests прошла.

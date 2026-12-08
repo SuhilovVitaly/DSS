@@ -2,7 +2,7 @@
 epic: EP-0043-demo-ambush-prologue
 story: EP-0043-US-0001-dialogue-context
 title: Два голоса в окне диалога
-stage: draft
+stage: implemented
 dependencies: []
 created: 2026-11-20T10:58:51Z
 source_request: "D-01. Вступление, допрос и доклад инженера используют одно представление реплик."
@@ -57,3 +57,10 @@ D-01. Продуктовые ответы и время их записи при
 ## Gaps and backlog
 
 Контрольные запуски и ручная приёмка входят в критерии соответствующих тикетов.
+
+
+## Исполнение истории
+
+Проверены legacy JSON, принятые и отклонённые переходы, восстановление реплик из сохранения, независимые портреты и прокрутка локализованного текста. Использованы headless-тесты.
+
+Граница истории — Contracts 3/3, Engine 14/14, Client 11/11. Результаты в [D:/DeepSpaceSaga/artifacts/validation/ep-0043/20261202-0830](D:/DeepSpaceSaga/artifacts/validation/ep-0043/20261202-0830).

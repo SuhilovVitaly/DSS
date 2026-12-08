@@ -5,11 +5,11 @@ ticket: EP-0041-US-0004-TK-0001-release-matrix
 title: Полнота технической приёмки
 stage: approved
 approval_kind: workflow
-implementation_status: not-started
+implementation_status: implemented
 layer: tooling
 matching_test_project: tools/DeepSpaceSaga.Performance.Tests
 depends_on: [EP-0041-US-0003-TK-0002-package-smoke, EP-0040-US-0003-TK-0001-independent-protocol, EP-0039-US-0004-TK-0004-client, EP-0032-US-0006-TK-0002-board-status, EP-0033-US-0006-TK-0002-board-status, EP-0034-US-0007-TK-0002-board-status, EP-0035-US-0006-TK-0002-board-status, EP-0036-US-0005-TK-0002-board-status, EP-0037-US-0005-TK-0002-board-status, EP-0038-US-0004-TK-0002-board-status, EP-0039-US-0006-TK-0002-board-status, EP-0040-US-0004-TK-0002-board-status]
-files_touched: 3
+files_touched: 4
 serves: [AC-01, AC-02, AC-03, AC-04]
 created: 2026-11-16T20:32:46.441Z
 revision: 1
@@ -39,7 +39,7 @@ revision: 1
 | `tools/DeepSpaceSaga.Performance/DemoContinuityAcceptance.cs` | Планируемый файл; создаётся в `EP-0041-US-0001-TK-0001-continuity-harness`, не текущая реализация. | Только изменения, перечисленные в Implementation steps; прочие функции сохраняются. |
 | `tools/DeepSpaceSaga.Performance.Tests/Demo/DemoEp0041Us0004Tk0001Tests.cs` | Новый файл этого тикета; на момент grounding отсутствует. | Именованные проверки этого тикета; не менять production из тестов. |
 
-Разрешены только эти 3 implementation/documentation files. Board evidence/status этого тикета обновляются отдельно как каноническая история исполнения; не дают разрешения править произвольный production. Read-only архитектурные источники: `DB/Documentation/00-Process/CLAUDE.md`, `DB/Documentation/01-Requirements/EngineRequirements.md` и [общая карта](../../TicketPlan.md).
+CLI добавляет проверку на точный SHA кандидата через штатный Program. Дополнительные владельцы: `tools/DeepSpaceSaga.Performance/Program.cs`. Разрешены только эти 4 implementation/documentation files. Board evidence/status этого тикета обновляются отдельно как каноническая история исполнения; не дают разрешения править произвольный production. Read-only архитектурные источники: `DB/Documentation/00-Process/CLAUDE.md`, `DB/Documentation/01-Requirements/EngineRequirements.md` и [общая карта](../../TicketPlan.md).
 
 ## Public API after the change
 
@@ -106,3 +106,7 @@ Native запуск — только после проверки display layout,
 ## Self-containment check
 
 Prerequisites, allowlist, новые схемы/команды, concrete steps, критерии и named tests перечислены здесь. Для новых файлов указан создатель; их наличие до исполнения dependency не предполагается. Чтение источников допустимо для проверки drift, но новый продуктовый выбор или расширение files требует явной правки Board.
+
+## Исполнение
+
+Матрица выделяет 13 ворот и критерии историй Board. Источники на другом коммите и пропущенные обязательные ворота отклоняются. Непроверенные измерения стартуют OPEN.

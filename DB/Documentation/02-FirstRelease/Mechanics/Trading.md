@@ -13,3 +13,7 @@ Refuel, не как cargo. Sell может быть ограничен дост�
 вычетом этого резерва ([перевозки](DemoTransportContracts.md)).
 
 Источники: [TradeQuoteCalculator.cs](../../../../src/DeepSpaceSaga.Engine/TradeQuoteCalculator.cs), [TradeModel.cs](../../../../src/DeepSpaceSaga.Client/UI/Screens/Trade/TradeModel.cs).
+
+## Планирование закупки в демо
+
+Восемь базовых товаров задаёт [демо-каталог](../../../../src/DeepSpaceSaga.Client/Data/Demo/trade.json). Сравнивайте доступный объём и стоимость местной сделки с последним наблюдением другой станции. Экран показывает возраст и категорию запаса на момент наблюдения. Выручка зависит от исполнимой котировки при следующем посещении. Топливо для перехода и портовый сбор видны в [финансах](../Screens/Finance.md).

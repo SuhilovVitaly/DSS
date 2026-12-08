@@ -27,6 +27,7 @@ public interface IScreen
     void OnTextInput(char c) { }
     void OnActivated();
     void OnDeactivated();
+    void OnRemoved() { }
 }
 
 public static class MouseWheelInput

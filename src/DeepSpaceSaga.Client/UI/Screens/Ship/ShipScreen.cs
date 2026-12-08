@@ -1,5 +1,6 @@
 using DeepSpaceSaga.Client.UI.Controls;
 using DeepSpaceSaga.Client.UI.Demo;
+using DeepSpaceSaga.Client.UI.Screens.TacticalBattle;
 using DeepSpaceSaga.Client.UI.Screens;
 using DeepSpaceSaga.Contracts;
 using Silk.NET.Input;
@@ -41,6 +42,16 @@ public sealed partial class ShipScreen : IScreen
     private bool _isCloseHovered;
     private bool _showCrew = true;
     private bool _showPrisoners;
+    private bool _showPilots;
+    private int _pilotIndex;
+    private bool _historyMemorial;
+    internal IReadOnlyList<string> CrewHistoryLines { get; private set; } = [];
+    private PilotPromotionSnapshot? _visiblePromotion;
+    private long _visiblePromotionRevision;
+    private string? _submittedPilot;
+    internal Task<DemoCampaignResponse>? PromotionRequest { get; private set; }
+    internal string PromotionFeedback => _submittedPilot == SelectedPilotId && PromotionRequest is { } task
+        ? PilotPromotionsPresentation.Feedback(task) : "";
     private int _prisonerScroll;
     internal IReadOnlyList<PrisonerSnapshot> Prisoners => _campaign?.Invoke()?.Company?.Prisoners?.Prisoners.ToArray() ?? [];
 
@@ -104,8 +115,39 @@ public sealed partial class ShipScreen : IScreen
             return ScreenEvent.None;
 
         float sx = x - ShipLayout.PanelLeft(_screenWidth), sy = y - ShipLayout.PanelTop(_screenHeight);
+        if (sy >= 90 && sy <= 122 && sx >= 560 && sx <= 720 && _campaign?.Invoke()?.Progression is not null)
+        {
+            _showPilots = true;
+            _showCrew = true;
+            _showPrisoners = false;
+            return ScreenEvent.None;
+        }
+        if (_showPilots && sy >= 160 && sy <= 192 && sx >= 1040 && sx <= 1340 && _campaign?.Invoke()?.Progression?.History is not null)
+        {
+            bool memorial = sx >= 1195;
+            if (_historyMemorial != memorial)
+            {
+                _historyMemorial = memorial;
+                _visiblePromotion = null;
+                _pilotIndex = 0;
+            }
+            return ScreenEvent.None;
+        }
+        if (_showPilots && sy >= 160 && sy <= 192 && sx >= 730 && sx <= 1030)
+        {
+            _pilotIndex += sx < 880 ? -1 : 1;
+            _visiblePromotion = null;
+            return ScreenEvent.None;
+        }
+        if (_showPilots && sx >= 730 && sx <= 1340 && sy >= 535 && sy <= 607)
+        {
+            int choice = sy <= 567 ? 0 : sy >= 575 ? 1 : -1;
+            if (choice >= 0) ChooseSpecialization(choice);
+            return ScreenEvent.None;
+        }
         if (sx >= 730 && sx <= 1340 && sy >= 90 && sy <= 122)
         {
+            _showPilots = false;
             _showPrisoners = sx >= 880 && sx <= 1020;
             _showCrew = sx < 1030;
             return ScreenEvent.None;
@@ -343,11 +385,14 @@ public sealed partial class ShipScreen : IScreen
             if (_selectedRow >= 0)
                 DrawRearmControls(canvas, pl, pt);
 
+            if (_campaign?.Invoke()?.Progression is not null)
+                DrawLocalButton(canvas, pl, pt, (560, 90, 720, 122), PilotExperiencePresentation.Text("Title"), true);
             DrawLocalButton(canvas, pl, pt, (730, 90, 870, 122), Localization.Get("Ship.Crew"), true);
             DrawLocalButton(canvas, pl, pt, (880, 90, 1020, 122), Localization.Get("Prisoners.Title"), true);
             DrawLocalButton(canvas, pl, pt, (1030, 90, 1340, 122), Localization.Get("Demo.Replacement.Services"), true);
             // Crew, sensor and passenger information share one tab, separate from service controls.
-            if (_showPrisoners)
+            if (_showPilots) DrawPilots(canvas, pl, pt, bodyPaint);
+            else if (_showPrisoners)
             {
                 var prisoners = Prisoners;
                 var capacity = _campaign?.Invoke()?.Transport?.PassengerCapacity;
@@ -396,6 +441,92 @@ public sealed partial class ShipScreen : IScreen
         }
         DrawCloseButton(canvas, pl, pt);
         if (!_showCrew) DrawServices(canvas, pl, pt);
+    }
+
+    internal string? SelectedPilotId { get; private set; }
+    internal IReadOnlyList<string> PilotLines { get; private set; } = [];
+
+    private void DrawPilots(SKCanvas canvas, float left, float top, SKPaint paint)
+    {
+        var campaign = _campaign?.Invoke();
+        var progression = campaign?.Progression;
+        var history = progression?.History;
+        var entries = _historyMemorial ? history?.MemorialEntries.ToArray() :
+            history?.LiveEntries.OrderByDescending(e => e.Member.Role == CrewRole.Pilot).ToArray();
+        var legacy = entries is null && !_historyMemorial ? _model.Crew.Where(c => c.Role == CrewRole.Pilot).ToArray() : [];
+        int count = entries?.Length ?? legacy.Length;
+        _pilotIndex = Math.Clamp(_pilotIndex, 0, Math.Max(0, count - 1));
+        var entry = entries?.ElementAtOrDefault(_pilotIndex);
+        var person = entry?.Member;
+        var previous = legacy.ElementAtOrDefault(_pilotIndex);
+        SelectedPilotId = person?.Id ?? previous?.Id;
+        string? name = person?.DisplayName ?? previous?.DisplayName;
+        if (history is not null)
+        {
+            DrawLocalButton(canvas, left, top, (1040, 160, 1190, 192), CrewHistoryPresentation.Text("Live"), _historyMemorial);
+            DrawLocalButton(canvas, left, top, (1195, 160, 1340, 192), CrewHistoryPresentation.Text("Memorial"), !_historyMemorial);
+        }
+        DrawLocalButton(canvas, left, top, (730, 160, 870, 192), PilotExperiencePresentation.Text("Previous"), _pilotIndex > 0);
+        DrawLocalButton(canvas, left, top, (880, 160, 1030, 192), PilotExperiencePresentation.Text("Following"), _pilotIndex < count - 1);
+        var experience = progression?.Experience.FirstOrDefault(e => e.CrewId == SelectedPilotId);
+        PilotLines = name is null ? [CrewHistoryPresentation.Text(_historyMemorial ? "EmptyMemorial" : "EmptyLive")] :
+            experience is not null && progression is not null && !_historyMemorial
+                ? PilotExperiencePresentation.Lines(name, experience, progression) : [name];
+        CrewHistoryLines = entry is null ? [] : CrewHistoryPresentation.Lines(entry);
+        if (person is not null)
+        {
+            var portraits = PilotPortraitCatalog.Default;
+            if (portraits.TryGet(person.Id, person.PortraitAssetId, out var portrait))
+                canvas.DrawBitmap(portrait, PilotPortraitCatalog.SourceRect,
+                    new SKRect(left + 1268, top + 209, left + 1338, top + 279));
+        }
+        _visiblePromotionRevision = campaign?.Revision ?? 0;
+        _visiblePromotion = progression?.Promotions.FirstOrDefault(p => p.CrewId == SelectedPilotId);
+        if (_visiblePromotion is { } promotion)
+        {
+            PilotLines = PilotLines.Concat(PilotPromotionsPresentation.Lines(promotion)).ToArray();
+            for (int i = 0; i < Math.Min(2, promotion.Choices.Length); i++)
+            {
+                int buttonTop = 535 + 40 * i;
+                var option = promotion.Choices[i];
+                DrawLocalButton(canvas, left, top, (730, buttonTop, 1340, buttonTop + 32),
+                    PilotPromotionsPresentation.Preview(option), CanChoose());
+            }
+        }
+        if (PromotionFeedback.Length > 0)
+            canvas.DrawText(PromotionFeedback, left + 730, top + 638, paint);
+        float y = top + 225;
+        foreach (string line in PilotLines)
+            foreach (string wrapped in WrapToWidth(line, y < top + 295 ? 520 : 610, paint))
+            {
+                canvas.DrawText(wrapped, left + 730, y, paint);
+                y += 25;
+            }
+        float detailY = _historyMemorial || experience is null ? y + 10 : top + 670;
+        foreach (var line in CrewHistoryLines)
+            foreach (var wrapped in WrapToWidth(line, 605, paint))
+            {
+                canvas.DrawText(wrapped, left + 730, detailY, paint);
+                detailY += 23;
+            }
+    }
+
+    private bool CanChoose() => _service is not null && PromotionRequest is not { IsCompleted: false } &&
+        !(PromotionRequest is { IsCompletedSuccessfully: true } task && task.Result.Applied &&
+          _submittedPilot == SelectedPilotId && _visiblePromotionRevision < task.Result.Revision);
+
+    private void ChooseSpecialization(int index)
+    {
+        if (!CanChoose() || _visiblePromotion is not { } pilot || index >= pilot.Choices.Length) return;
+        _submittedPilot = pilot.CrewId;
+        var command = new ChooseSpecializationCommand(_commandId(), _visiblePromotionRevision, pilot.CrewId, pilot.Choices[index].Id);
+        PromotionRequest = SendPromotion(command);
+    }
+
+    private async Task<DemoCampaignResponse> SendPromotion(ChooseSpecializationCommand command)
+    {
+        try { return await _service!(command, CancellationToken.None); }
+        catch (Exception) { return new(command.CommandId, false, DemoCampaignReasons.Unavailable, command.ExpectedRevision); }
     }
 
     internal void RequestRepair(string target)

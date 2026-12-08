@@ -47,14 +47,27 @@ internal static class TacticalBattleContentLoader
             string field = "$." + p.Name;
             Require(!string.IsNullOrWhiteSpace(p.Name), "pilots.json", field, "Pilot ID must not be empty.");
             Require(p.Value.ValueKind == JsonValueKind.Object, "pilots.json", field, "Expected pilot object.");
-            Require(p.Value.EnumerateObject().All(v => v.Name is "name" or "accuracy" or "maneuver" or "initiative"), "pilots.json", field, "Unknown pilot field.");
+            Require(p.Value.EnumerateObject().All(v => v.Name is "name" or "accuracy" or "maneuver" or "initiative" or "gender" or "portraitAssetId"), "pilots.json", field, "Unknown pilot field.");
             string name = Property(p.Value, "name", "pilots.json", field).ValueKind == JsonValueKind.String
                 ? p.Value.GetProperty("name").GetString()! : throw Error("pilots.json", field + ".name", "Expected name.");
             var initiative = Skill(Property(p.Value, "initiative", "pilots.json", field), field + ".initiative");
             Require(initiative.Minimum >= 0 && initiative.Maximum <= 100, "pilots.json", field + ".initiative", "Initiative must be in [0,100].");
+            DeepSpaceSaga.Contracts.CrewGender? gender = null;
+            string? portrait = null;
+            if (p.Value.TryGetProperty("portraitAssetId", out var asset) || p.Value.TryGetProperty("gender", out _))
+            {
+                var sex = Property(p.Value, "gender", "pilots.json", field);
+                if (sex.ValueKind != JsonValueKind.String || !Enum.TryParse<DeepSpaceSaga.Contracts.CrewGender>(sex.GetString(), out var parsed) ||
+                    !Enum.IsDefined(parsed)) throw Error("pilots.json", field + ".gender", "Expected a known pilot gender.");
+                gender = parsed;
+                portrait = asset.ValueKind == JsonValueKind.String ? asset.GetString() : null;
+                Require(portrait is not null && portrait.StartsWith("Images/Persons/", StringComparison.Ordinal) &&
+                    portrait.EndsWith(".png", StringComparison.OrdinalIgnoreCase) && !portrait.Contains('\\') && !portrait.Contains(':') &&
+                    !portrait.Split('/').Any(part => part is "" or "." or ".."), "pilots.json", field + ".portraitAssetId", "Expected a relative person PNG.");
+            }
             return (p.Name, new BattlePilot(name, Skill(Property(p.Value, "accuracy", "pilots.json", field), field + ".accuracy"),
                 Skill(Property(p.Value, "maneuver", "pilots.json", field), field + ".maneuver"))
-            { Initiative = initiative });
+            { Initiative = initiative, PortraitAssetId = portrait, Gender = gender });
         }));
         var catalog = new TacticalBattleCatalog(rules, ai, DirectoryCatalog<BattleFrame>("Frames"),
             DirectoryCatalog<BattleWeapon>("Modules/Weapons"), DirectoryCatalog<BattleEngine>("Modules/Engines"),

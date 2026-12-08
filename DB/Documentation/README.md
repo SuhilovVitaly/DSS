@@ -91,6 +91,9 @@
 архивы и старые журналы запусков не являются документацией игры. Исторические
 версии документов доступны через Git; планы и execution evidence находятся в Board.
 
+- [Публичная сборка и проверка демо](06-Tooling/DemoRelease.md), [звуковые события и настройки](04-Engineering/DemoAudio.md).
+- [Подсказки демо-кампании](02-FirstRelease/Mechanics/DemoOnboarding.md) и [локализация экранов](04-Engineering/DemoLocalization.md).
+- [Сюжетные рейсы и встреча с капитаном](02-FirstRelease/Mechanics/DemoStory.md).
 - [Непрерывная демо-кампания, пилоты и автосохранение](04-Engineering/DemoCampaign.md).
 
 - [Станционные услуги компании](04-Engineering/CompanyServices.md) — ремонт, снабжение, замена, наём, payroll и сохранение.

@@ -5,7 +5,7 @@ ticket: EP-0041-US-0005-TK-0004-localized-feedback
 title: RU/EN условия, результаты и причины отказа
 stage: approved
 approval_kind: workflow
-implementation_status: not-started
+implementation_status: implemented
 layer: content-data
 matching_test_project: tests/DeepSpaceSaga.Client.Tests
 depends_on: [EP-0041-US-0007-TK-0004-music-and-manifest, EP-0035-US-0003-TK-0003-client, EP-0036-US-0002-TK-0003-client]
@@ -94,3 +94,7 @@ No API change. Существующие словари Russian/English; язык
 ## Self-containment check
 
 История, контрактные причины и следующий экран доступны по карте этой story. Allowlist состоит из двух существующих словарей и одного теста; игровые правила и frontend wiring принадлежат соседним тикетам. Новые ключи согласовать с их объявленным API, а не с догадкой о скрытом состоянии.
+
+## Исполнение
+
+Обе локали проверены на всех семи фактически отображаемых ключах. Ошибка сохранения сообщает действие для повторной попытки.

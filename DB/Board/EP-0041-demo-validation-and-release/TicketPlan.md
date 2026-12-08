@@ -427,7 +427,7 @@ Content definitions: cluster(stationIds,roles,seed,startStationId), services(rep
 
 ### Результат проверки документов
 
-Проверены 58 stories и 200 tickets: ID/пути, AC coverage, лимиты, локальные ссылки и ацикличный граф зависимостей — PASS. Подробности: [Validation.md](../../../../artifacts/validation/demo-ticket-planning/20261116-board/Validation.md). Build/runtime/native/audio/product не запускались.
+Проверены 58 stories и 200 tickets: ID/пути, AC coverage, лимиты, локальные ссылки и ацикличный граф зависимостей — PASS. Подробности: [Validation.md](D:/DeepSpaceSaga/artifacts/validation/demo-ticket-planning/20261116-board/Validation.md). Build/runtime/native/audio/product не запускались.
 
 ## Ревью декомпозиции 2026-11-17
 

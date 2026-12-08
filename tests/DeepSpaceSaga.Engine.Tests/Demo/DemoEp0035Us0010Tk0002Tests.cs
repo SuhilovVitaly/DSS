@@ -27,6 +27,9 @@ public sealed class DemoEp0035Us0010Tk0002Tests
         var group = save.GameState.DemoCampaign!.PirateWorld!.Groups[0];
         return save with { GameState = save.GameState with
         {
+            // This fixture models an ordinary contact in free flight after the opening, using a legacy campaign snapshot.
+            DialogueState = null,
+            DemoCampaign = save.GameState.DemoCampaign with { Opening = null },
             SpaceObjects = save.GameState.SpaceObjects.Select(s => s.ObjectId != save.GameState.PlayerShipObjectId ? s : s with
             {
                 PositionX = group.X, PositionY = group.Y + 1500, SpeedMps = 0, Orbit = null, IsDocked = false, DockedStationObjectId = null,

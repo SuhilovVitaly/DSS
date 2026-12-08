@@ -10,6 +10,7 @@ files_touched: 2
 serves: [AC-01]
 created: 2026-11-20T10:58:51Z
 revision: 1
+implementation_status: implemented
 ---
 
 # Стартовая свободная каюта
@@ -69,3 +70,7 @@ dotnet build src/DeepSpaceSaga.Client/DeepSpaceSaga.Client.csproj -c Release --a
 ## Self-containment check
 
 Code context задаёт разрешённые точки интеграции. Входные решения, предшествующие работы и наблюдаемый результат указаны в истории и depends_on. Статус утверждения относится к декомпозиции по workflow.
+
+## Исполнение
+
+Добавлена проверка фактически свободных кают после обеих реплик поставляемого сценария. Стартовый корабль использует стандартный расчёт. Client.Tests собран; проверка запускается в составе истории.

@@ -41,6 +41,8 @@ internal readonly record struct PilotSkill(int Minimum, int Maximum, bool IsRang
 }
 internal sealed record BattlePilot(string Name, PilotSkill Accuracy, PilotSkill Maneuver)
 {
+    public DeepSpaceSaga.Contracts.CrewGender? Gender { get; init; }
+    public string? PortraitAssetId { get; init; }
     public PilotSkill Initiative { get; init; } = PilotSkill.Fixed(50);
 }
 internal sealed record BattleLayout(string Name, string Class, string Armor, string? Weapon,

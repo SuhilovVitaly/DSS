@@ -54,7 +54,13 @@ public sealed partial class SimulationEngine
         if (request is null) { lock (_worldStateLock) return RejectTactical("", TacticalBattleRejectionCode.InvalidRequest); }
         return ExecuteTactical(request.CommandId, request, () =>
         {
+            if (CampaignEnded) return RejectTactical(request.CommandId, TacticalBattleRejectionCode.WrongPhase);
             if (CombatOrLootOpen) return RejectTactical(request.CommandId, TacticalBattleRejectionCode.AlreadyActive);
+            if (_demoCampaign.Opening?.Phase == DemoOpeningPhase.Intro ||
+                _demoCampaign.Opening?.Phase == DemoOpeningPhase.ReadyForAmbush &&
+                (request.SourceShipId != PlayerShipObjectId || request.ScenarioId != "initial" || request.Seed != 1 ||
+                 !request.RequireBattleResults || request.OwnTacticId is not null || request.EnemyTacticId is not null))
+                return RejectTactical(request.CommandId, TacticalBattleRejectionCode.WrongPhase);
             if (HasCapturedEncounter || _encounterStoragePending) return RejectTactical(request.CommandId, TacticalBattleRejectionCode.WrongPhase);
             if (_registry.TacticalBattle.Catalog is not { } catalog)
             {
@@ -109,7 +115,7 @@ public sealed partial class SimulationEngine
         // another pilot's alias. An empty deployable set refuses entry (never a fallback).
         var wing = GetOwnedWing(sourceShipId).OrderBy(d => d.DroneId, StringComparer.Ordinal).ToImmutableArray();
         var deployable = wing
-            .Where(d => !d.Destroyed && !d.Disabled && ship.Crew.Any(c => c.Id == d.CrewId) && IsHangarReady(d.HangarModuleId))
+            .Where(d => CanDeployDrone(ship, d))
             .Select(d => d.DroneId)
             .ToImmutableHashSet(StringComparer.Ordinal);
         if (deployable.IsEmpty)
@@ -119,10 +125,13 @@ public sealed partial class SimulationEngine
         int hullCurrent = GetCarrierHullCurrent(sourceShipId, hullMax);
         int maneuver = GetShipManeuver(sourceShipId);
         var battle = OwnedBattleAssembly.Create(catalog, sourceShipId, hullCurrent, maneuver, wing,
-            ship.Crew, scenario, scenarioId, request.Seed, playerSide, deployable);
+            ship.Crew, scenario, scenarioId, request.Seed, playerSide, deployable,
+            openingAmbush: _demoCampaign.Opening?.Phase == DemoOpeningPhase.ReadyForAmbush);
         var session = TacticalBattleSession.Create(battle, request.CommandId, playerSide);
         _tacticalBattleSession = session;
         _tacticalBattleSourceShipId = sourceShipId;
+        if (_demoCampaign.Opening?.Phase == DemoOpeningPhase.ReadyForAmbush)
+            _demoCampaign = _demoCampaign with { Opening = new(DemoOpeningPhase.Ambush, session.Id) };
         _requireBattleResults = request.RequireBattleResults;
         SetTacticalBattleCommandBlock(true);
         return session.Initial(request.CommandId);
@@ -165,7 +174,7 @@ public sealed partial class SimulationEngine
                     TacticalBattlePhase.Over, _demoCampaign.LootSession!.Map, [])
                 { Settlement = newlySettled };
             var session = _tacticalBattleSession;
-            if (HasCapturedEncounter && session.Battle.Result is null)
+            if ((HasCapturedEncounter || _demoCampaign.Opening is { Phase: DemoOpeningPhase.Ambush } opening && opening.BattleId == session.Id) && session.Battle.Result is null)
                 return RejectTactical(request.CommandId, TacticalBattleRejectionCode.WrongPhase);
             SortieSettlementSnapshot? settlement = null;
             if (_tacticalBattleSourceShipId is not null)

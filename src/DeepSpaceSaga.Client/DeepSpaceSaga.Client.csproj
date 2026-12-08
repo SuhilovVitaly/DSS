@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <PropertyGroup Condition="'$(DssPublicDemo)' == 'true'">
+    <DefineConstants>$(DefineConstants);DSS_PUBLIC_DEMO</DefineConstants>
+  </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\DeepSpaceSaga.Contracts\DeepSpaceSaga.Contracts.csproj" />
     <ProjectReference Include="..\DeepSpaceSaga.Motion\DeepSpaceSaga.Motion.csproj" />
@@ -7,6 +11,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="UI/Screens/TacticalBattle/tabletop-screen-noise.rg" LogicalName="TabletopScreenNoise" />
+    <None Update="Audio/**/*.wav;Data/Audio/*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Remove="Images/Persons/W1/**" />
     <None Remove="Images/Persons/W2/**" />
     <None Remove="Images/Persons/W4/**" />

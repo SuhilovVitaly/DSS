@@ -12,7 +12,7 @@ priority: P1
 workstream: cross-cutting
 dependencies: [EP-0035-US-0003-world-battle, EP-0033-US-0004-pilot-recruitment]
 created: 2026-11-16T19:49:59Z
-implementation_status: not-started
+implementation_status: implemented
 ---
 
 # Понятность угрозы, боя и восстановления
@@ -91,3 +91,10 @@ Engine authority; stable IDs; один receipt/side effect; calendar deadlines; 
 
 Баланс, художественное качество, реальная производительность, независимый игрок и выпускное решение не установлены планированием. Прежние вопросы о checkpoint, wage, deadline, loot и XP уточнены A-assumptions в соответствующих тикетах, не human decisions. Если allowlist не выдерживает фактический diff, сначала уточнить Board.
 
+
+
+## Исполнение истории
+
+Проверены предупреждение и перехват, наблюдаемое окончание погони, причины недоступности, результаты боя, пилоты, помощь и скрытие. Проверка ясности независимым игроком остаётся открытой.
+
+Граница истории — Client 51/51. Результаты в [D:/DeepSpaceSaga/artifacts/validation/ep-0040/20261202-1559](D:/DeepSpaceSaga/artifacts/validation/ep-0040/20261202-1559).

@@ -24,8 +24,10 @@ public sealed partial class SimulationEngine
         int chance = 2500 + (int)Math.Round(GetAssignedEngineerBonusFraction() * 10000);
         var sources = ImmutableArray.CreateBuilder<LootSourceData>();
         var frozen = session.Capture();
-        if (debugSortie) frozen = frozen with { SourceShipId = _tacticalBattleSourceShipId };
-        var scenarioEnemy = debugSortie ? session.Battle.Catalog.Scenarios[session.Battle.ScenarioId].Sides
+        bool opening = _demoCampaign.Opening is { Phase: DemoOpeningPhase.Ambush } intro && intro.BattleId == session.Id;
+        bool scenarioSortie = debugSortie || opening;
+        if (scenarioSortie) frozen = frozen with { SourceShipId = _tacticalBattleSourceShipId };
+        var scenarioEnemy = scenarioSortie ? session.Battle.Catalog.Scenarios[session.Battle.ScenarioId].Sides
             .Single(s => s.Id != session.PlayerSide) : null;
         foreach (var drone in session.Battle.Drones.Where(d => d.Side != session.PlayerSide).OrderBy(d => d.Id, StringComparer.Ordinal))
         {
@@ -36,7 +38,7 @@ public sealed partial class SimulationEngine
             if (drone.Status == TacticalDroneStatus.Destroyed)
             {
                 sources.Add(new(drone.Id, "DestroyedDrone", layoutId, drone.Pose.X, drone.Pose.Y, drone.Pose.Course, null, [],
-                    new(definitions.ScrapItemTypeId, DroneLootScrapQuantity(definitions, drone.Frame.Id, debugSortie), chance), []));
+                    new(definitions.ScrapItemTypeId, DroneLootScrapQuantity(definitions, drone.Frame.Id, scenarioSortie), chance), []));
                 continue;
             }
             var consumables = ImmutableArray.CreateBuilder<LootConsumableData>();
@@ -53,7 +55,7 @@ public sealed partial class SimulationEngine
             var pilot = new LootPilotSnapshot(LootPilotIdentity(session.Id, drone.Id, build.PilotId), build.PilotName, build.PilotPortraitAssetId,
                 true, null, Gender: build.PilotGender ?? CrewGender.Female);
             sources.Add(new(drone.Id, "DisabledDrone", layoutId, drone.Pose.X, drone.Pose.Y, drone.Pose.Course,
-                pilot, consumables.ToImmutable(), null, InitializeLootModules(session.Id, drone, seed, ref draws, chance, debugSortie)));
+                pilot, consumables.ToImmutable(), null, InitializeLootModules(session.Id, drone, seed, ref draws, chance, scenarioSortie)));
         }
         foreach (var carrier in session.Battle.Carriers.Where(c => c.Side != session.PlayerSide && !c.IsActive).OrderBy(c => c.Id, StringComparer.Ordinal))
         {
@@ -64,10 +66,24 @@ public sealed partial class SimulationEngine
             sources.Add(new(carrier.Id, session.Battle.SelfDestructedCarrierIds.Contains(carrier.Id) ? "SelfDestructCarrier" : "Carrier", layout, carrier.Pose.X, carrier.Pose.Y, carrier.Pose.Course, null, [],
                 new(definitions.ScrapItemTypeId, definitions.CarrierScrapQuantityByLayout[layout], chance), []));
         }
+        if (opening && OpeningEscapePod(frozen) is { } pod)
+            sources.Add(pod);
         return new(session.Id, LootPhases.Open, definitions.Fingerprint, seed, draws, frozen, sources.ToImmutable()) { DebugSortie = debugSortie };
     }
 
-    private bool TryPrepareLootCargo(string itemId, long quantity, out Action? commit)
+    internal static LootSourceData? OpeningEscapePod(TacticalBattleSnapshot map)
+    {
+        var enemies = map.Units.Where(unit => unit.Side != map.PlayerSide && unit.Kind == TacticalUnitKind.Drone);
+        if (enemies.Any(unit => unit.State == TacticalUnitState.Disabled && unit.Build is not null)) return null;
+        var donor = enemies.Where(unit => unit.Build is not null).OrderBy(unit => unit.Id, StringComparer.Ordinal).FirstOrDefault();
+        if (donor?.Build is not { } pilot) return null;
+        string id = "escape-pod/" + donor.Id;
+        return new(id, LootSourceKinds.EscapePod, "escape-pod", donor.Pose.X, donor.Pose.Y, donor.Pose.Course,
+            new(LootPilotIdentity(map.BattleId, id, pilot.PilotId), pilot.PilotName, pilot.PilotPortraitAssetId,
+                true, null, Gender: pilot.PilotGender ?? CrewGender.Female), [], null, []);
+    }
+
+    private bool TryPrepareLootCargo(string commandId, string itemId, long quantity, out Action? commit)
     {
         commit = null;
         int shipIndex = _objects.FindIndex(o => o.InitialMotion.ObjectId == PlayerShipObjectId);
@@ -101,7 +117,12 @@ public sealed partial class SimulationEngine
         }
         if (remaining != 0) return false;
         var replacement = ship with { Modules = modules };
-        commit = () => _objects[shipIndex] = replacement;
+        var finance = PrepareVoyageLootGrant(commandId, itemId, quantity);
+        commit = () =>
+        {
+            _objects[shipIndex] = replacement;
+            _voyageLedgers = finance;
+        };
         return true;
     }
 
@@ -152,14 +173,14 @@ public sealed partial class SimulationEngine
             if (item is null) { reason = BattleLootReasons.InvalidTarget; return; }
             if (collect.Quantity <= 0 || collect.Quantity > item.Remaining) { reason = BattleLootReasons.InvalidQuantity; return; }
             long quantity = completingOperation ? MaximumLootQuantity(item.ItemTypeId, collect.Quantity) : collect.Quantity;
-            if (!TryPrepareLootCargo(item.ItemTypeId, quantity, out commit)) { reason = BattleLootReasons.CargoFull; return; }
+            if (!TryPrepareLootCargo(command.CommandId, item.ItemTypeId, quantity, out commit)) { reason = BattleLootReasons.CargoFull; return; }
             source = source with { Consumables = source.Consumables.Replace(item, item with { Remaining = item.Remaining - quantity }) };
         }
         else if (command is AttemptScrapCommand)
         {
             if (source.Scrap is not { } scrap) { reason = BattleLootReasons.InvalidTarget; return; }
             if (scrap.State != LootAttemptStates.NotAttempted) { reason = BattleLootReasons.AlreadyAttempted; return; }
-            bool fits = TryPrepareLootCargo(scrap.ItemTypeId, scrap.Quantity, out var grant);
+            bool fits = TryPrepareLootCargo(command.CommandId, scrap.ItemTypeId, scrap.Quantity, out var grant);
             if (!fits && !completingOperation) { reason = BattleLootReasons.CargoFull; return; }
             string state = ResolveLootAttempt(ref loot, scrap.ChanceBasisPoints, fits);
             source = source with { Scrap = scrap with { State = state } };
@@ -212,6 +233,7 @@ public sealed partial class SimulationEngine
             Cargo = BuildLootCargo(),
             FreeCargoKg = freeMass,
             FreePrisonerCabins = ship is null ? null : freeCabins,
+            RequiresPrisonerBeforeExit = open && RequiresOpeningPrisoner(_demoCampaign, loot.BattleId),
             Operations = ProjectLootOperations()
         };
     }

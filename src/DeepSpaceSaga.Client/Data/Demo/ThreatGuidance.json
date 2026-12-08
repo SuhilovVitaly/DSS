@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "steps": [
+    {
+      "stepId": "threat.capture",
+      "trigger": "capture",
+      "textKey": "Demo.Hints.Threat.capture",
+      "targetScreen": "Encounter"
+    },
+    {
+      "stepId": "threat.contact_lost",
+      "trigger": "contact_lost",
+      "textKey": "Demo.Hints.Threat.contact_lost",
+      "targetScreen": "TacticalMap"
+    },
+    {
+      "stepId": "threat.start_safe",
+      "trigger": "start_safe",
+      "textKey": "Demo.Hints.Threat.start_safe",
+      "targetScreen": "TacticalMap"
+    },
+    {
+      "stepId": "threat.lostDrone",
+      "trigger": "lostDrone",
+      "textKey": "Demo.Hints.Threat.lostDrone",
+      "targetScreen": "BattleResults"
+    },
+    {
+      "stepId": "threat.lostPilot",
+      "trigger": "lostPilot",
+      "textKey": "Demo.Hints.Threat.lostPilot",
+      "targetScreen": "BattleResults"
+    },
+    {
+      "stepId": "threat.ammo",
+      "trigger": "ammo",
+      "textKey": "Demo.Hints.Threat.ammo",
+      "targetScreen": "BattleResults"
+    },
+    {
+      "stepId": "threat.port",
+      "trigger": "port",
+      "textKey": "Demo.Hints.Threat.port",
+      "targetScreen": "BattleResults"
+    },
+    {
+      "stepId": "threat.emptyWing",
+      "trigger": "emptyWing",
+      "textKey": "Demo.Hints.Threat.emptyWing",
+      "targetScreen": "Ship"
+    },
+    {
+      "stepId": "threat.fuel",
+      "trigger": "fuel",
+      "textKey": "Demo.Hints.Threat.fuel",
+      "targetScreen": "Station"
+    },
+    {
+      "stepId": "threat.cabins",
+      "trigger": "cabins",
+      "textKey": "Demo.Hints.Threat.cabins",
+      "targetScreen": "Hire"
+    },
+    {
+      "stepId": "threat.funds",
+      "trigger": "funds",
+      "textKey": "Demo.Hints.Threat.funds",
+      "targetScreen": "Finance"
+    }
+  ]
+}

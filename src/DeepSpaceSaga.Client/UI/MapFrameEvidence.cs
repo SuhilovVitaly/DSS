@@ -9,6 +9,7 @@ namespace DeepSpaceSaga.Client.UI;
 internal sealed class MapFrameEvidence
 {
     private readonly string _path;
+    private readonly string? _demoCase;
     private readonly List<double> _intervals = new(600);
     private readonly List<double> _submit = new(600);
     private readonly List<double> _swap = new(600);
@@ -18,7 +19,7 @@ internal sealed class MapFrameEvidence
     internal bool Completed { get; private set; }
     internal int FrameCount => _frames;
 
-    internal MapFrameEvidence(string path) => _path = Path.GetFullPath(path);
+    internal MapFrameEvidence(string path, string? demoCase = null) { _path = Path.GetFullPath(path); _demoCase = demoCase; }
     internal static MapFrameEvidence? FromEnvironment() =>
         Create(Environment.GetEnvironmentVariable("DSS_MAP_FRAME_REPORT"));
     internal static MapFrameEvidence? Create(string? path) =>
@@ -36,15 +37,15 @@ internal sealed class MapFrameEvidence
         if (_intervals.Count < 600) return;
         var frame = Statistics(_intervals);
         var cpu = Statistics(_submit);
-        bool displayLimited = context.VSync && context.MonitorRefreshHz is > 0 and < 80;
-        string verdict = displayLimited ? "display-limited" : frame.P99Ms <= 12.5 ? "passed" : "failed";
+        string verdict = Verdict(frame.P99Ms, context.VSync, context.MonitorRefreshHz);
+        bool displayLimited = verdict == "display-limited";
         var report = new
         {
             schemaVersion = 1,
             status = "measured",
             backend = "OpenGL/Skia native window; swap-completion intervals",
-            startedFrom = Environment.GetEnvironmentVariable("DSS_MAP_FRAME_CASE") ?? "interactive",
-            commit = Environment.GetEnvironmentVariable("DSS_MAP_FRAME_COMMIT") ??
+            startedFrom = _demoCase ?? Environment.GetEnvironmentVariable("DSS_MAP_FRAME_CASE") ?? "interactive",
+            commit = (_demoCase is null ? Environment.GetEnvironmentVariable("DSS_MAP_FRAME_COMMIT") : null) ??
                 typeof(MapFrameEvidence).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion,
             moduleId = typeof(MapFrameEvidence).Assembly.ManifestModule.ModuleVersionId,
             machine = new
@@ -72,6 +73,9 @@ internal sealed class MapFrameEvidence
         File.WriteAllText(_path, JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }));
         Completed = true;
     }
+
+    internal static string Verdict(double p99, bool vsync, double? refreshHz) =>
+        vsync && refreshHz is > 0 and < 80 ? "display-limited" : p99 <= 12.5 ? "passed" : "failed";
 
     internal static FrameStatistics Statistics(IEnumerable<double> source)
     {

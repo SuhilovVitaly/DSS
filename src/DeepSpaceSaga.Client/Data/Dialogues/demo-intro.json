@@ -1,0 +1,60 @@
+{
+  "dialogues": [
+    {
+      "dialogueId": "dialogue.demo-campaign-intro",
+      "displayName": "Station control briefing",
+      "entryNodeId": "contact",
+      "canAbort": false,
+      "allowManualStart": false,
+      "nodes": [
+        {
+          "nodeId": "contact",
+          "speakerRole": "Dock Operator",
+          "textKey": "Demo.CampaignIntro.Contact",
+          "choices": [
+            {
+              "choiceId": "continue",
+              "textKey": "Dialogue.Continue",
+              "nextNodeId": "company"
+            },
+            {
+              "choiceId": "skip",
+              "textKey": "Demo.CampaignIntro.Skip"
+            }
+          ]
+        },
+        {
+          "nodeId": "company",
+          "speakerRole": "Captain",
+          "textKey": "Demo.CampaignIntro.Reply",
+          "choices": [
+            {
+              "choiceId": "continue",
+              "textKey": "Dialogue.Continue",
+              "nextNodeId": "captain"
+            },
+            {
+              "choiceId": "skip",
+              "textKey": "Demo.CampaignIntro.Skip"
+            }
+          ]
+        },
+        {
+          "nodeId": "captain",
+          "speakerRole": "Dock Operator",
+          "textKey": "Demo.CampaignIntro.Captain",
+          "choices": [
+            {
+              "choiceId": "accept",
+              "textKey": "Demo.CampaignIntro.Accept"
+            },
+            {
+              "choiceId": "skip",
+              "textKey": "Demo.CampaignIntro.Skip"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

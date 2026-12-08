@@ -12,7 +12,7 @@ priority: P0
 workstream: feature
 dependencies: [EP-0034-US-0001-passenger-ready-start, EP-0032-US-0004-demo-campaign-start, EP-0034-US-0002-passenger-contract]
 created: 2026-11-16T19:49:59Z
-implementation_status: not-started
+implementation_status: implemented
 ---
 
 # Понятные торговые возможности первого рейса
@@ -94,3 +94,10 @@ Engine authority; stable IDs; один receipt/side effect; calendar deadlines; 
 
 Баланс, художественное качество, реальная производительность, независимый игрок и выпускное решение не установлены планированием. Прежние вопросы о checkpoint, wage, deadline, loot и XP уточнены A-assumptions в соответствующих тикетах, не human decisions. Если allowlist не выдерживает фактический diff, сначала уточнить Board.
 
+
+
+## Исполнение истории
+
+Первая торговая партия, конечные бюджеты, обе локали, свежесть удалённых сведений и текущая котировка проверены на каталогах демо и штатном экране.
+
+Граница истории — Client 84/84 (`us1-final-Client`). Результаты в [D:/DeepSpaceSaga/artifacts/validation/ep-0037/20261202-1110](D:/DeepSpaceSaga/artifacts/validation/ep-0037/20261202-1110).

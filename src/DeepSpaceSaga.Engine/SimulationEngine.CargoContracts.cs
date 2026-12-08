@@ -132,6 +132,7 @@ public sealed partial class SimulationEngine
         // Commit: campaign receipt (hold freed), money and the arrival voyage posting together.
         _demoCampaign = candidate;
         PlayerCredits = credits;
+        SettlePortDebtFromTransport(station, postings[0].PostingId, postings.Sum(p => p.Credits) - repaid);
         if (arrivalLedger is not null)
             foreach (var (postingId, amount) in postings)
                 RecordVoyageAmount(postingId, VoyageAmountKind.PassengerPayout, amount);

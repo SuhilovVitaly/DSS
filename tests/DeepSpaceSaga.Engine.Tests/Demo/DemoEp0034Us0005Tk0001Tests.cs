@@ -38,7 +38,8 @@ public sealed class DemoEp0034Us0005Tk0001Tests
 
     private static string NewRun()
     {
-        string directory = Path.Combine("D:/DeepSpaceSaga/artifacts/validation/EP-0034/us0005-tk0001-fixtures", Guid.NewGuid().ToString("N"));
+        string directory = Path.Combine(Environment.GetEnvironmentVariable("DSS_VALIDATION_ROOT") ??
+            "D:/DeepSpaceSaga/artifacts/validation/EP-0034/us0005-tk0001-fixtures", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
         return directory;
     }
@@ -65,12 +66,15 @@ public sealed class DemoEp0034Us0005Tk0001Tests
             quarters["moduleId"] = "MOD-PLAYER-LIVING-QUARTERS-03";
             quarters["occupiedCells"] = new JsonArray(new JsonObject { ["x"] = 4, ["y"] = 1 });
             modules.Add(quarters);
+            // The transport fixture starts after the opening, already docked and free to trade.
+            save["gameState"]!["demoCampaign"]!.AsObject().Remove(nameof(DemoCampaignData.Opening));
+            save["gameState"]!.AsObject().Remove("dialogueState");
             save["gameState"]!["demoCampaign"]!.AsObject().Remove("stationJobs");
         });
     }
 
     /// <summary>Command-driven voyage in calendar time (physical = calendar / 300); can continue in a loaded engine.</summary>
-    private sealed class Flight
+    internal sealed class Flight
     {
         private readonly SimulationEngine _engine;
         private long _motion;
@@ -133,11 +137,11 @@ public sealed class DemoEp0034Us0005Tk0001Tests
 
         private ObjectMotionSnapshot Me => Snapshot.Objects.Single(o => o.ObjectId == Ship);
 
-        private void WaitUntil(Func<bool> done, string phase)
+        internal void WaitUntil(Func<bool> done, string phase, int motionStepMs = 1000)
         {
             for (int i = 0; i < 5000 && !done(); i++)
             {
-                _motion += 1000;
+                _motion += motionStepMs;
                 Capture();
             }
             Assert.True(done(), phase);
@@ -466,7 +470,8 @@ public sealed class DemoEp0034Us0005Tk0001Tests
             }
 
             // A duplicate acceptance returns the stored receipt; a new identity is refused; neither pays.
-            Assert.Equal(accepted, loaded.ExecuteDemoCampaign(new AcceptJobOfferCommand("accept", 0, offer.Id)));
+            var duplicate = loaded.ExecuteDemoCampaign(new AcceptJobOfferCommand("accept", 0, offer.Id));
+            Assert.Equal(JsonSerializer.Serialize(accepted), JsonSerializer.Serialize(duplicate));
             Assert.Equal(StationJobReasons.OfferAlreadyAccepted, resumed.Campaign((id, revision) => new AcceptJobOfferCommand(id, revision, offer.Id)).Reason);
             Assert.Equal(credits, resumed.Capture().PlayerCredits);
 

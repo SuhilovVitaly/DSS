@@ -89,12 +89,13 @@ public sealed class TabletopPanelFrameTests
         using var bitmap = new SKBitmap(1920, 1080); using var canvas = new SKCanvas(bitmap);
         try
         {
-            screen.HoverUnitId = "Вера";
+            var unit = scene.Frame.Battle.Units.Single(u => u.Id == scene.OwnedDroneId("Вера"));
+            screen.HoverUnitId = unit.Id;
             screen.Render(canvas, 1920, 1080);
             var build = screen.Layout.Rects["hover"];
             Assert.Equal(SKColor.Parse(hullHex), bitmap.GetPixel((int)((build.Left + 150) * 1.5f), (int)((build.Top + 53.5f) * 1.5f)));
             Assert.Equal(SKColor.Parse(armorHex), bitmap.GetPixel((int)((build.Left + 150) * 1.5f), (int)((build.Top + 72.5f) * 1.5f)));
-            Assert.Contains(screen.Layout.Texts, t => t.Text == "Вера");
+            Assert.Contains(screen.Layout.Texts, t => t.Text == PilotCardModel.Name(unit));
         }
         finally { screen.OnDeactivated(); }
     }

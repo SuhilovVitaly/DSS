@@ -31,7 +31,11 @@ public sealed partial class SimulationEngine
             var targetPose = PredictMotion(target, Math.Max(0, _processedSimulationTimeMs - target.StartGameTimeMs));
             var end = new ThreatRouteWaypoint(targetPose.X, targetPose.Y);
             var direct = ImmutableArray.Create(end);
-            var detour = ChooseThreatDetour(start, end, hazards);
+            var knownRisks = hazards;
+            if (CurrentStoryObjective() == CampaignStoryIds.DangerousJob && StoryRule(CampaignStoryIds.DangerousJob) is
+                { PublishedCorridorRisk: true } rule && origin == rule.OriginStationId && destination == rule.DestinationStationId)
+                knownRisks = [.. hazards, new((start.X + end.X) / 2, (start.Y + end.Y) / 2)];
+            var detour = ChooseThreatDetour(start, end, knownRisks);
             foreach (bool avoid in new[] { false, true })
             {
                 var points = avoid ? detour : direct;
@@ -52,9 +56,9 @@ public sealed partial class SimulationEngine
                 var deadlines = (transport?.PassengerContracts?.Active.Where(c => c.DestinationStationId == destination).Select(c => c.DeadlineGameTimeMs) ?? [])
                     .Concat(transport?.CargoContracts?.Contracts.Where(c => c.Status == StationJobStatuses.Active && c.DestinationStationId == destination)
                         .Select(c => c.DeadlineGameTimeMs) ?? []).ToArray();
-                double exposure = ThreatExposure(start, points, hazards);
+                double exposure = ThreatExposure(start, points, knownRisks);
                 options.Add(new((avoid ? "detour:" : "direct:") + destination, destination, avoid, points, eta, fuel,
-                    hazards.Length == 0 ? "unknown" : exposure > 0 ? "exposed" : "lower", exposure,
+                    knownRisks.Length == 0 ? "unknown" : exposure > 0 ? "exposed" : "lower", exposure,
                     deadlines.Length == 0 ? null : deadlines.Min() - eta, blocked));
             }
         }
@@ -110,7 +114,7 @@ public sealed partial class SimulationEngine
         if (option.UnavailableReason is { } unavailable) { reason = unavailable; return; }
         var ship = _objects.Single(o => o.InitialMotion.ObjectId == PlayerShipObjectId);
         var pose = PredictMotion(ship, Math.Max(0, _processedSimulationTimeMs - ship.StartGameTimeMs));
-        var selected = new ThreatRouteSelectionData(option, pose.X, pose.Y);
+        var selected = new ThreatRouteSelectionData(option, pose.X, pose.Y, DepartureCruiseKmS: ThreatDepartureCruise(ship, pose));
         commit = () => _voyageState = _voyageState! with { ThreatRoute = selected };
     }
 
@@ -127,18 +131,27 @@ public sealed partial class SimulationEngine
         };
     }
 
-    private long ThreatTravelDuration(EffectiveTradingRoute route, double distanceKm, SpaceObjectRuntime ship, ObjectMotionSnapshot pose)
+    private double ThreatDepartureCruise(SpaceObjectRuntime ship, ObjectMotionSnapshot pose)
     {
         var type = ship.Modules.Select(m => _registry.ModuleTypes.GetDefinition(m.ModuleTypeIndex)).FirstOrDefault(IsEngineCategory);
         double acceleration = (type?.LinearInertiaMps2 ?? 0) / 1000.0;
         double cycleSeconds = type is null ? 0 : ComputeEffectiveCycleTimeMs(type, ShipEngineCommandTypes.Accelerate) / 1000.0;
         double maximum = GetMaxSpeedKmS(ship) ?? pose.SpeedKmS;
-        // Preserve an existing departure speed. From rest, one existing acceleration
-        // cycle starts motion; immediately steer at that speed, with no blind run-up.
-        double cruise = pose.SpeedKmS > 0 ? pose.SpeedKmS : Math.Min(maximum, acceleration * cycleSeconds);
-        double startup = pose.SpeedKmS <= 0 ? cycleSeconds : 0;
-        return checked(Math.Max(1, (long)Math.Ceiling(route.EffectiveTravelEstimateGameTimeMs * distanceKm / route.BaseEdge.DistanceKm *
-            (cruise > 0 ? maximum / cruise : 1) + startup * 300000)));
+        // Instantaneous acceleration commands finish at the next motion update, which may be
+        // a fraction of a second. Plan and fly the same bounded launch speed for every frame partition.
+        return pose.SpeedKmS > 0 ? pose.SpeedKmS : Math.Min(maximum, acceleration * Math.Max(1, cycleSeconds));
+    }
+
+    private long ThreatTravelDuration(EffectiveTradingRoute route, double distanceKm, SpaceObjectRuntime ship, ObjectMotionSnapshot pose)
+    {
+        double cruise = ThreatDepartureCruise(ship, pose);
+        var type = ship.Modules.Select(m => _registry.ModuleTypes.GetDefinition(m.ModuleTypeIndex)).FirstOrDefault(IsEngineCategory);
+        double acceleration = (type?.LinearInertiaMps2 ?? 0) / 1000.0;
+        double startup = pose.SpeedKmS <= 0 && acceleration > 0 ? cruise / acceleration : 0;
+        double multiplier = (double)route.EffectiveTravelEstimateGameTimeMs / route.BaseEdge.TravelEstimateGameTimeMs;
+        double travel = cruise > 0 ? distanceKm / cruise * 300000 * multiplier :
+            route.EffectiveTravelEstimateGameTimeMs * distanceKm / route.BaseEdge.DistanceKm;
+        return checked(Math.Max(1, (long)Math.Ceiling(travel + startup * 300000)));
     }
 
     private void AdvanceThreatRoute(long time)
@@ -153,7 +166,7 @@ public sealed partial class SimulationEngine
         if (engine is null) return;
         if (engine.ActiveCycle is { } cycle &&
             (cycle.CommandType != ShipEngineCommandTypes.Accelerate || cycle.CommandId?.StartsWith("route:", StringComparison.Ordinal) != true ||
-             pose.SpeedKmS <= 0)) return;
+             pose.SpeedKmS < (selected.DepartureCruiseKmS ?? double.Epsilon))) return;
         if (selected.NavigationStarted)
         {
             var current = PredictMotion(ship, Math.Max(0, time - ship.StartGameTimeMs));
@@ -170,7 +183,8 @@ public sealed partial class SimulationEngine
             if (selected.NextWaypoint >= selected.Option.Waypoints.Length) return;
         }
         var target = selected.Option.Waypoints[selected.NextWaypoint];
-        bool accelerate = pose.SpeedKmS <= 0;
+        bool accelerate = pose.SpeedKmS <= 0 || selected.NextWaypoint == 0 &&
+            pose.SpeedKmS + 1e-9 < selected.DepartureCruiseKmS;
         var command = new PlayerCommand($"route:{state.VoyageId}:{selected.NextWaypoint}:{time}", 0, ship.InitialMotion.ObjectId,
             engine.ModuleId, accelerate ? ShipEngineCommandTypes.Accelerate : ShipEngineCommandTypes.Orbit,
             TargetWorldX: target.X, TargetWorldY: target.Y);

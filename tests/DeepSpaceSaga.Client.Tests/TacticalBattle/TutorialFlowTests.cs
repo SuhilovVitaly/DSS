@@ -384,6 +384,10 @@ public sealed class TutorialFlowTests
         fixture.FinishPresentation();
         Assert.Equal(TacticalBattlePhase.Over, battle.Flow.State!.Phase);
         await fixture.PressKey(Key.Escape);
+        Assert.Same(battle, fixture.Screens.Current);
+        await fixture.PressKey(Key.Enter);
+        var results = Assert.IsType<BattleResultsScreen>(fixture.Screens.Current);
+        await fixture.Route(results.OnKeyDown(Key.Enter));
         Assert.IsType<GameSessionScreen>(fixture.Screens.Current);
 
         await fixture.Route(ScreenEvent.OpenTacticalBattle);
@@ -478,11 +482,17 @@ public sealed class TutorialFlowTests
         fixture.FinishPresentation();
         Assert.Equal(TacticalBattlePhase.Over, battle.Flow.State!.Phase);
         await fixture.PressKey(Key.Escape);
+        Assert.Same(battle, fixture.Screens.Current);
+        await fixture.PressKey(Key.Enter);
+        var results = Assert.IsType<BattleResultsScreen>(fixture.Screens.Current);
+        await fixture.Route(results.OnKeyDown(Key.Enter));
         Assert.IsType<GameSessionScreen>(fixture.Screens.Current);
 
         await fixture.Route(ScreenEvent.OpenTacticalBattle);
         var setup = Assert.IsType<TacticalBattleSetupScreen>(fixture.Screens.Current);
         await setup.Flow.OptionsTask!;
+        fixture.Session!.Buffer.Update(fixture.Engine!.CaptureSnapshot());
+        Assert.True(setup.CanStart, $"Owned drones: {fixture.Session.CarrierOperations?.OwnedDrones.Length}, ready: {setup.WingComposition.Length}, error: {setup.Flow.Error}");
         await fixture.Route(ScreenEvent.StartTacticalBattle);
         var regular = Assert.IsType<TacticalBattleScreen>(fixture.Screens.Current);
         Assert.False(regular.Flow.IsTutorial);

@@ -5,7 +5,7 @@ ticket: EP-0041-US-0001-TK-0001-continuity-harness
 title: Ранний сквозной технический прогон
 stage: approved
 approval_kind: workflow
-implementation_status: not-started
+implementation_status: implemented
 layer: tooling
 matching_test_project: tools/DeepSpaceSaga.Performance.Tests
 depends_on: [EP-0032-US-0003-TK-0004-terminal-save-policy, EP-0033-US-0003-TK-0004-client, EP-0033-US-0004-TK-0004-client]
@@ -106,3 +106,7 @@ Native запуск — только после проверки display layout,
 ## Self-containment check
 
 Prerequisites, allowlist, новые схемы/команды, concrete steps, критерии и named tests перечислены здесь. Для новых файлов указан создатель; их наличие до исполнения dependency не предполагается. Чтение источников допустимо для проверки drift, но новый продуктовый выбор или расширение files требует явной правки Board.
+
+## Исполнение
+
+CLI demo-continuity прошёл на реальном LocalGameSessionConnection: два вылета, гибель, ремонт, найм, замена, снабжение, повтор квитанции и отказ записи. Контрольная точка после пролога, выведение дронов из строя через debug. Отчёт D:/DeepSpaceSaga/artifacts/validation/ep-0041/20261202-1648/continuity/continuity.json.

@@ -1,0 +1,36 @@
+{
+  "dialogues": [
+    {
+      "dialogueId": "dialogue.demo-opening-ambush",
+      "displayName": "Ambush at the beacon",
+      "entryNodeId": "engineer",
+      "canAbort": false,
+      "allowManualStart": false,
+      "nodes": [
+        {
+          "nodeId": "engineer",
+          "speakerRole": "Engineer",
+          "textKey": "Demo.Opening.BeaconLost",
+          "choices": [
+            {
+              "choiceId": "continue",
+              "textKey": "Demo.Opening.Next",
+              "nextNodeId": "scanner"
+            }
+          ]
+        },
+        {
+          "nodeId": "scanner",
+          "speakerRole": "Scanner",
+          "textKey": "Demo.Opening.ScannerAmbush",
+          "choices": [
+            {
+              "choiceId": "enter-battle",
+              "textKey": "Demo.Opening.ToBattle"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
