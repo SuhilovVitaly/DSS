@@ -79,6 +79,40 @@ public class DialogueScreenTests
         screen.OnDeactivated();
     }
     [Fact]
+    public async Task Next_line_waits_for_durable_ack_and_retry_can_use_the_already_received_snapshot()
+    {
+        var save = new TaskCompletionSource();
+        var connection = new RecordingConnection { SendTask = save.Task };
+        await using var handle = new GameSessionHandle(connection);
+        var state = State();
+        handle.Buffer.Update(Snapshot(state));
+        var screen = new DialogueScreen(handle.Buffer, handle, state);
+        try
+        {
+            Render(screen);
+            var button = DialogueLayout.Choice(0, 1600, 900);
+            screen.OnMouseDown(button.MidX, button.MidY, MouseButton.Left);
+            var next = state with { Revision = state.Revision + 1, CurrentNodeId = "next" };
+            handle.Buffer.Update(Snapshot(next, 2));
+            screen.Poll();
+            Assert.Equal(state, screen.State);
+
+            save.SetException(new IOException("checkpoint failed"));
+            screen.Poll();
+            Assert.Equal("send_failed", screen.Error);
+            Assert.Equal(state, screen.State);
+
+            connection.SendTask = Task.CompletedTask;
+            screen.OnMouseDown(button.MidX, button.MidY, MouseButton.Left);
+            screen.Poll();
+            Assert.Equal(next, screen.State);
+            Assert.Equal(2, connection.Commands.Count);
+            Assert.Equal(connection.Commands[0], connection.Commands[1]);
+        }
+        finally { screen.OnDeactivated(); }
+    }
+
+    [Fact]
     public async Task Disabled_choice_is_not_sent_and_escape_obeys_can_abort()
     {
         var connection = new RecordingConnection();
@@ -449,8 +483,9 @@ public class DialogueScreenTests
     private sealed class RecordingConnection : IGameSessionConnection
     {
         public List<DialogueCommand> Commands { get; } = [];
+        public Task SendTask { get; set; } = Task.CompletedTask;
         public ValueTask SendDialogueCommandAsync(DialogueCommand command, CancellationToken cancellationToken = default)
-        { Commands.Add(command); return ValueTask.CompletedTask; }
+        { Commands.Add(command); return new(SendTask); }
         public ValueTask SendCommandAsync(PlayerCommand command, CancellationToken cancellationToken = default) => ValueTask.CompletedTask;
         public ValueTask SetSimulationSpeedAsync(SimulationSpeed speed, CancellationToken cancellationToken = default) => ValueTask.CompletedTask;
         public ValueTask SetObjectInteractionStateAsync(string? activeObjectId, string? selectedObjectId, CancellationToken cancellationToken = default) => ValueTask.CompletedTask;

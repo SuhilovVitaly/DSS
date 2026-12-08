@@ -17,6 +17,37 @@ public class DemoEp0043Us0002Tk0004Tests
         await connection.SendDialogueCommandAsync(new("command-" + choice, DialogueAction.Choose, node.InstanceId, node.Revision, choice));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task DialogueChoiceMakesNextSnapshotAvailableBeforePeriodicTick(bool saveCheckpoint)
+    {
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            using var engine = Demo();
+            await using var connection = new LocalGameSessionConnection(engine, saveCheckpoint ? directory.FullName : null);
+            // Drive the single producer directly so the periodic wait cannot expire during the save.
+            await using var stream = engine.RunAsync().GetAsyncEnumerator();
+            Assert.True(await stream.MoveNextAsync());
+            var node = stream.Current.ActiveDialogue!;
+            var command = new DialogueCommand("next-line", DialogueAction.Choose, node.InstanceId, node.Revision, "continue");
+            await connection.SendDialogueCommandAsync(command);
+            var next = stream.MoveNextAsync();
+            bool alreadyAvailable = next.IsCompletedSuccessfully;
+            Assert.True(await next);
+            Assert.True(alreadyAvailable);
+            Assert.Equal("scanner", stream.Current.ActiveDialogue!.CurrentNodeId);
+            Assert.Contains(stream.Current.DialogueEvents, e => e.CommandId == command.CommandId);
+            if (saveCheckpoint)
+            {
+                var saved = ScenarioLoader.LoadFromFile(Path.Combine(directory.FullName, SaveSlotNaming.ContinuationSlotId + ".json"));
+                Assert.Equal(stream.Current.ActiveDialogue.CurrentNodeId, saved.GameState.DialogueState!.ActiveDialogue!.CurrentNodeId);
+            }
+        }
+        finally { directory.Delete(true); }
+    }
+
     [Fact]
     public async Task ContinueRestoresCorrectOpeningPhase()
     {

@@ -10,13 +10,14 @@ namespace DeepSpaceSaga.Engine;
 
 /// <summary>
 /// Authoritative game simulation.
-/// Produces immutable snapshots on a fixed interval (1 Hz by default).
+/// Produces immutable snapshots on a regular interval and when a dialogue changes.
 /// Uses DeepSpaceSaga.Motion for deterministic position calculation —
 /// the same library the client uses for prediction.
 /// </summary>
 public sealed partial class SimulationEngine : IDisposable
 {
     public const int SnapshotIntervalMs = 1000;
+    private readonly SemaphoreSlim _snapshotRequested = new(0, 1);
 
     private readonly SimulationClock _clock;
     private GameDataRegistry _registry;
@@ -710,6 +711,15 @@ public sealed partial class SimulationEngine : IDisposable
         _objects.Add(new SpaceObjectRuntime(initial, "Test", 0, ImmutableArray<InstalledModuleRuntime>.Empty));
     }
 
+    /// <summary>Wake the snapshot producer, coalescing requests that precede its next capture.</summary>
+    public void RequestSnapshot()
+    {
+        lock (_worldStateLock)
+        {
+            if (_snapshotRequested.CurrentCount == 0) _snapshotRequested.Release();
+        }
+    }
+
     public async IAsyncEnumerable<AuthoritativeSnapshot> RunAsync(
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
@@ -722,7 +732,7 @@ public sealed partial class SimulationEngine : IDisposable
 
         while (!cancellationToken.IsCancellationRequested && !_disposed)
         {
-            await Task.Delay(SnapshotIntervalMs, cancellationToken);
+            await _snapshotRequested.WaitAsync(SnapshotIntervalMs, cancellationToken).ConfigureAwait(false);
 
             yield return CaptureSnapshot(advanceClock: true);
         }
