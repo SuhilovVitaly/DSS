@@ -477,7 +477,7 @@ public sealed partial class ShipScreen : IScreen
         {
             var portraits = PilotPortraitCatalog.Default;
             if (portraits.TryGet(person.Id, person.PortraitAssetId, out var portrait))
-                canvas.DrawBitmap(portrait, portraits.SourceRect(person.Id, person.PortraitAssetId),
+                canvas.DrawBitmap(portrait, PilotPortraitCatalog.SourceRect,
                     new SKRect(left + 1268, top + 209, left + 1338, top + 279));
         }
         _visiblePromotionRevision = campaign?.Revision ?? 0;
