@@ -59,6 +59,10 @@ D:\DeepSpaceSaga\DSS\DB\Board\EP-0004-ai-territories-and-map-environment
 
 Production layer: **client**. Matching test project: `D:/DeepSpaceSaga/DSS/tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.Tests.csproj`.
 
+## Уточнение области повторной проверки
+
+Актуальный владелец сборки сценария — `tools/DeepSpaceSaga.Performance/SolarNativeEvidence.cs`. Разрешена коррекция параметров диагностической конфигурации v1 при чтении действующего контента v2.
+
 ## Public API after the change
 
 No session API change. Optional diagnostic output расширяется mapCounts/layers/epoch, unit tests не объявляются FPS проверкой.
@@ -190,3 +194,20 @@ Native collector: 120 warmup +600 measured swap-completion intervals per case, V
 Actual reproduction: `dotnet tools/DeepSpaceSaga.Performance/bin/Release/net8.0/DeepSpaceSaga.Performance.dll <absolute-root> <absolute-output.json> --solar-window max base 1.5 1280x720 --clusters --all-map-layers`. Vary final case matrix as recorded in evidence. Separate one-case PlayerShipOnly --solar-map probe with absolute --client-frame-report path verified hashed native reference and retained failed verdict. Temporary native JSON/PNG removed after durable summaries/hashes and visual review, as required.
 
 Remaining work: diagnose presentation pacing on the target environment and obtain native p99<=12.5ms before performance acceptance. This is measured failure, not an unavailable native run. US9 documentation may proceed independently under the user's execution prompt; it must preserve this open gate. Self-review is not independent approval.
+
+
+## Повторная проверка 2026-12-02
+
+Исправлено создание проверочных миров v1 после перехода основного контента на масштаб v2. Обе конфигурации требуют масштаба 1 для версии генератора 1. Запись полного минимального мира показала P99 40,38 мс на меньшем мониторе 1920×1080, 59 Гц; цель 12,5 мс остаётся открытой. При проверке выбора на карте совпадающие экранные позиции привели к выбору SYS-PLANET-2. Тематический прогон 2/3, FullMapInteractionMatrix требует дальнейшего разбора. Тикет остаётся в работе. [Артефакты обоих запусков](D:/DeepSpaceSaga/artifacts/validation/ep-0004/20261202-1756), [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0004/20261202-1756/map.trx).
+
+## Продолжение проверки карты
+
+После изменения контракта локальной географии базы ИИ скрыты, а точки интереса по умолчанию выключены. Проверяем выбор видимой станции, разделение выбора сенсорной точки и поля, скрытые базы, реальные состояния кнопок и отдельные стадии времени кадра. Область включает FullMapRenderEvidenceTests, SolarNativeEvidence и владельцев отрисовки нижних слоёв в Client. Критерий 80 FPS проверяется на реальных swap по допустимому дисплею.
+
+### 2026-12-02 — проверка выбора и оптимизация карты
+
+Проверены клики по видимой станции, полю и POI, скрытие баз ИИ, пауза и возврат к ходу времени. На максимальной карте P99 CPU отрисовки полей снизился с 37.257 до 1.9453 ms. Два отдельных uncapped прогона по 600 кадров дали 1,288,575,424 и 775,116,248 выделенных байт до и после повторного использования координат. Физический порог 80 FPS остаётся открытым. Материалы: D:/DeepSpaceSaga/artifacts/validation/ep-0004/20261202191001918-resume. Изменения затрагивают EnvironmentFieldRenderer, SolarSystemLayerRenderer, GameSessionScreen/MapView, ScreenStack/IScreen, SkiaWindow, SolarNativeEvidence и тематические клиентские тесты. После исправлений выбора, инвалидации кэша и жизненного цикла прошли 38 из 38 тестов истории.
+
+Повторное независимое ревью a6bd5320 выявило два случая: ложное подтверждение выбора другого POI/поля и накопление текстур посещённых полей. Исправление сверяет точные ID во время клика и при фиксации результата, ограничивает растровый кэш 16 MiB и предусматривает прямую отрисовку при заполнении текущим кадром. Добавлена проверка последовательного обхода удалённых полей.
+
+Расширенный прогон эпика выявил устаревшее ожидание в TerritoryRenderingTests: выбор скрытой базы при наложении. Проверка обновлена по текущему контракту карты, с кликами по видимой планете в центре скрытой базы и проверкой второго перекрывающегося района.

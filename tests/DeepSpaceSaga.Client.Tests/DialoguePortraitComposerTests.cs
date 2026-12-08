@@ -12,18 +12,8 @@ namespace DeepSpaceSaga.Client.Tests;
 
 public sealed class DialoguePortraitComposerTests
 {
-    [Fact]
-    public void Assigned_dialogue_uses_the_casual_hair_composition()
-    {
-        const string path = CharacterPortraits.FemaleFolder + "/CHR-20260915-102445-3C5C5D.png";
-        using var actual = DialoguePortraitComposer.Compose(path, PersonSex.Female, "station/operator");
-        using var expected = ModularCrewPortraits.Compose(AppContext.BaseDirectory, "violet", "casual:01");
-        Assert.NotNull(actual);
-        Assert.NotNull(expected);
-        Assert.Equal(expected.Bytes, actual.Bytes);
-    }
-
     [Theory]
+    [InlineData(CharacterPortraits.FemaleFolder + "/CHR-20260915-102445-3C5C5D.png", PersonSex.Female, "station/operator")]
     [InlineData(CharacterPortraits.DefaultFemale, PersonSex.Female, "station/operator")]
     [InlineData(CharacterPortraits.DefaultMale, PersonSex.Male, "captain")]
     public void Dialogue_matches_the_workshop_composition_at_300_pixels(string path, PersonSex sex, string key)
@@ -33,7 +23,7 @@ public sealed class DialoguePortraitComposerTests
         Assert.Equal(300, actual.Width);
         Assert.Equal(300, actual.Height);
         string pack = sex == PersonSex.Male ? "M4" : "W4";
-        var assets = new PortraitAssetRepository(Path.Combine(AppContext.BaseDirectory, "Images", "Persons", pack));
+        var assets = new PortraitAssetRepository(Path.Combine(AppContext.BaseDirectory, "Images", "Persons", pack), validateTextures: false);
         var head = assets.Parts.Single(p => p.Category == "Portrait" &&
             assets.TexturePath(p.Texture) == Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, path)));
         int seed = BinaryPrimitives.ReadInt32LittleEndian(SHA256.HashData(Encoding.UTF8.GetBytes(key)));

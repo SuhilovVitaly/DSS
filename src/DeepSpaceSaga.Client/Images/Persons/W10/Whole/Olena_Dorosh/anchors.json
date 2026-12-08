@@ -1,0 +1,196 @@
+{
+  "version": 1,
+  "coordinates": "Pixels from top-left of the PNG. target = targetAnchor + scale * (source - sourceAnchor).",
+  "portraitReference": "IVORYFLIGHT/portrait/indifference.png",
+  "frames": {
+    "ONYXWING/portrait/indifference.png": {
+      "eyeCorners": [
+        [
+          246.41899999999998,
+          160.44
+        ],
+        [
+          353.791,
+          159.273
+        ]
+      ],
+      "sourceAnchor": [
+        300.105,
+        159.85649999999998
+      ],
+      "targetAnchor": [
+        301.0475,
+        159.9665
+      ],
+      "scale": 1.0003259310305974
+    },
+    "ONYXWING/portrait/rage.png": {
+      "eyeCorners": [
+        [
+          248.158,
+          165.608
+        ],
+        [
+          353.23,
+          162.105
+        ]
+      ],
+      "sourceAnchor": [
+        300.694,
+        163.85649999999998
+      ],
+      "targetAnchor": [
+        301.0475,
+        159.9665
+      ],
+      "scale": 1.0217155365509494
+    },
+    "ONYXWING/portrait/fear.png": {
+      "eyeCorners": [
+        [
+          248.95,
+          161.273
+        ],
+        [
+          354.099,
+          158.938
+        ]
+      ],
+      "sourceAnchor": [
+        301.5245,
+        160.1055
+      ],
+      "targetAnchor": [
+        301.0475,
+        159.9665
+      ],
+      "scale": 1.021282798324793
+    },
+    "OXBLOODAEGIS/portrait/indifference.png": {
+      "eyeCorners": [
+        [
+          246.418,
+          160.44
+        ],
+        [
+          353.79,
+          159.273
+        ]
+      ],
+      "sourceAnchor": [
+        300.10400000000004,
+        159.85649999999998
+      ],
+      "targetAnchor": [
+        301.0475,
+        159.9665
+      ],
+      "scale": 1.0003259310305974
+    },
+    "OXBLOODAEGIS/portrait/rage.png": {
+      "eyeCorners": [
+        [
+          248.158,
+          166.608
+        ],
+        [
+          353.23,
+          163.105
+        ]
+      ],
+      "sourceAnchor": [
+        300.694,
+        164.85649999999998
+      ],
+      "targetAnchor": [
+        301.0475,
+        159.9665
+      ],
+      "scale": 1.0217155365509494
+    },
+    "OXBLOODAEGIS/portrait/fear.png": {
+      "eyeCorners": [
+        [
+          247.667,
+          162.273
+        ],
+        [
+          352.667,
+          159.938
+        ]
+      ],
+      "sourceAnchor": [
+        300.167,
+        161.1055
+      ],
+      "targetAnchor": [
+        301.0475,
+        159.9665
+      ],
+      "scale": 1.0227313314084383
+    },
+    "IVORYFLIGHT/portrait/indifference.png": {
+      "eyeCorners": [
+        [
+          247.344,
+          160.55
+        ],
+        [
+          354.751,
+          159.383
+        ]
+      ],
+      "sourceAnchor": [
+        301.0475,
+        159.9665
+      ],
+      "targetAnchor": [
+        301.0475,
+        159.9665
+      ],
+      "scale": 1.0
+    },
+    "IVORYFLIGHT/portrait/rage.png": {
+      "eyeCorners": [
+        [
+          248.158,
+          165.717
+        ],
+        [
+          353.23,
+          162.216
+        ]
+      ],
+      "sourceAnchor": [
+        300.694,
+        163.9665
+      ],
+      "targetAnchor": [
+        301.0475,
+        159.9665
+      ],
+      "scale": 1.0217161840216242
+    },
+    "IVORYFLIGHT/portrait/fear.png": {
+      "eyeCorners": [
+        [
+          248.782,
+          160.78
+        ],
+        [
+          355.936,
+          158.4
+        ]
+      ],
+      "sourceAnchor": [
+        302.359,
+        159.59
+      ],
+      "targetAnchor": [
+        301.0475,
+        159.9665
+      ],
+      "scale": 1.0021730815120302
+    }
+  }
+}

@@ -189,3 +189,12 @@ US9 документация/evidence не превращают этот рез�
 Graph10376 nodes/32530 edges/320 communities built from692 hashed inputs after final code/text;0 dangling/missing endpoints,0 self-loops. Health limits:1077 collapsed parallel/reverse edges and2144 unlocated AST reference nodes, retained and explained in [Graphify report](https://github.com/SuhilovVitaly/DSS/blob/aa8750dbac35f25b82b3ec44cbe5011fc02740a0/Documentation/06-Tooling/AiMapGraphify.md). All320 labels reviewed, source paths/line bounds and CLI traversal checked. Four self-referential run/status documents explicitly outside graph hash inputs.
 
 Board9 stories/26 unique tickets;25 done, US8 TK3 in_progress (native FPS OPEN). All25 predecessor ticket commits verified ancestors of remote6f9a666; final own SHA checked after publication in Git and final response. Documentation links and diff check PASS. Original DSS HEAD02c89d4 and its pre-existing four status entries unchanged. No new runtime code in final docs/graph ticket. Overall result remains partial acceptance: all functional implementation/evidence delivered, native80FPS criterion unmet.
+
+
+## Повторная проверка 2026-12-02
+
+Исправлено создание проверочных миров v1 после перехода основного контента на масштаб v2. Обе конфигурации требуют масштаба 1 для версии генератора 1. Запись полного минимального мира показала P99 40,38 мс на меньшем мониторе 1920×1080, 59 Гц; цель 12,5 мс остаётся открытой. При проверке выбора на карте совпадающие экранные позиции привели к выбору SYS-PLANET-2. Тематический прогон 2/3, FullMapInteractionMatrix требует дальнейшего разбора. Тикет остаётся в работе. [Артефакты обоих запусков](D:/DeepSpaceSaga/artifacts/validation/ep-0004/20261202-1756), [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0004/20261202-1756/map.trx).
+
+### Проверка 2026-12-02 на общей ветке
+
+В сборке d317b0b4 все 8 нативных сценариев подтвердили точный выбор видимой станции, радиационного поля и POI, скрытие баз ИИ, выключение и включение слоёв, паузу и продолжение времени. 600 кадров после 120 кадров прогрева в каждом сценарии. P99 от 10,7493 до 39,6849 мс, максимальная карта Solar System — 33,387 мс. Монитор 1920×1080, 59 Гц. Порог 12,5 мс и физический показ 80 FPS остаются открытыми. Независимое ревью исправило точность выбора и ограничение памяти (16 МиБ). После корректировки устаревшего ожидания на перекрытии территорий в 3c64dc06 прошли 41 клиентский, 11 движковых и 4 контрактных теста эпика. Нативные JSON и скриншоты: D:/DeepSpaceSaga/artifacts/validation/ep-0004/20261202191001918-resume/published-d317b0b4.

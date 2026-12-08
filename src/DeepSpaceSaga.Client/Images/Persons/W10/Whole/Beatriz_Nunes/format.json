@@ -1,0 +1,31 @@
+{
+  "edition": "W10",
+  "mode": "limited",
+  "costumes": [
+    "ONYXWING",
+    "OXBLOODAEGIS",
+    "IVORYFLIGHT"
+  ],
+  "background": "straight alpha PNG",
+  "portrait": {
+    "width": 512,
+    "height": 512,
+    "visibleBoundsCenter": [
+      256,
+      256
+    ],
+    "sheet": {
+      "columns": 3,
+      "rows": 1,
+      "cells": [
+        "portrait/indifference.png",
+        "portrait/rage.png",
+        "portrait/fear.png"
+      ]
+    }
+  },
+  "character": "Beatriz_Nunes",
+  "yawDegrees": 30,
+  "missingFrames": [],
+  "rendering": "pixel-art"
+}

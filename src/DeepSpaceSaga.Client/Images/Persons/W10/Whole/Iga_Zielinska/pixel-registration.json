@@ -1,0 +1,110 @@
+{
+  "IVORYFLIGHT/portrait/indifference.png": {
+    "eyeCorners": [
+      [
+        270.01,
+        173.778
+      ],
+      [
+        373.914,
+        170.28
+      ]
+    ]
+  },
+  "IVORYFLIGHT/portrait/rage.png": {
+    "eyeCorners": [
+      [
+        265.01,
+        174.832
+      ],
+      [
+        367.746,
+        168.993
+      ]
+    ]
+  },
+  "IVORYFLIGHT/portrait/fear.png": {
+    "eyeCorners": [
+      [
+        269.607,
+        174.278
+      ],
+      [
+        375.887,
+        167.273
+      ]
+    ]
+  },
+  "ONYXWING/portrait/indifference.png": {
+    "eyeCorners": [
+      [
+        270.01,
+        173.496
+      ],
+      [
+        373.914,
+        169.993
+      ]
+    ]
+  },
+  "ONYXWING/portrait/rage.png": {
+    "eyeCorners": [
+      [
+        265.01,
+        174.0
+      ],
+      [
+        367.746,
+        168.161
+      ]
+    ]
+  },
+  "ONYXWING/portrait/fear.png": {
+    "eyeCorners": [
+      [
+        269.794,
+        171.917
+      ],
+      [
+        377.745,
+        164.793
+      ]
+    ]
+  },
+  "OXBLOODAEGIS/portrait/indifference.png": {
+    "eyeCorners": [
+      [
+        270.01,
+        173.056
+      ],
+      [
+        373.914,
+        169.554
+      ]
+    ]
+  },
+  "OXBLOODAEGIS/portrait/rage.png": {
+    "eyeCorners": [
+      [
+        265.01,
+        173.557
+      ],
+      [
+        367.746,
+        167.722
+      ]
+    ]
+  },
+  "OXBLOODAEGIS/portrait/fear.png": {
+    "eyeCorners": [
+      [
+        266.967,
+        171.879
+      ],
+      [
+        374.575,
+        164.789
+      ]
+    ]
+  }
+}

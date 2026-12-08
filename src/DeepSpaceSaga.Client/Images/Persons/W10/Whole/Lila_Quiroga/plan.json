@@ -1,0 +1,195 @@
+{
+  "character": "Lila_Quiroga",
+  "yawDegrees": 26,
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25202-e8f4-7b21-9326-f6e75deb1476\\exec-422c05cc-2395-4584-a3b3-b721392bf457.png",
+      "rect": [
+        0,
+        0,
+        418,
+        418
+      ],
+      "eyeCorners": [
+        [
+          213,
+          141
+        ],
+        [
+          306,
+          137
+        ]
+      ]
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25202-e8f4-7b21-9326-f6e75deb1476\\exec-422c05cc-2395-4584-a3b3-b721392bf457.png",
+      "rect": [
+        418,
+        0,
+        829,
+        418
+      ],
+      "eyeCorners": [
+        [
+          621,
+          151
+        ],
+        [
+          713,
+          146
+        ]
+      ]
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25202-e8f4-7b21-9326-f6e75deb1476\\exec-422c05cc-2395-4584-a3b3-b721392bf457.png",
+      "rect": [
+        829,
+        0,
+        1254,
+        418
+      ],
+      "eyeCorners": [
+        [
+          1030,
+          143
+        ],
+        [
+          1124,
+          138
+        ]
+      ]
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25202-e8f4-7b21-9326-f6e75deb1476\\exec-422c05cc-2395-4584-a3b3-b721392bf457.png",
+      "rect": [
+        0,
+        426,
+        418,
+        836
+      ],
+      "eyeCorners": [
+        [
+          213,
+          559
+        ],
+        [
+          306,
+          555
+        ]
+      ]
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25202-e8f4-7b21-9326-f6e75deb1476\\exec-422c05cc-2395-4584-a3b3-b721392bf457.png",
+      "rect": [
+        418,
+        426,
+        829,
+        836
+      ],
+      "eyeCorners": [
+        [
+          621,
+          569
+        ],
+        [
+          713,
+          564
+        ]
+      ]
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25202-e8f4-7b21-9326-f6e75deb1476\\exec-422c05cc-2395-4584-a3b3-b721392bf457.png",
+      "rect": [
+        829,
+        426,
+        1254,
+        836
+      ],
+      "eyeCorners": [
+        [
+          1030,
+          561
+        ],
+        [
+          1124,
+          556
+        ]
+      ]
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25202-e8f4-7b21-9326-f6e75deb1476\\exec-422c05cc-2395-4584-a3b3-b721392bf457.png",
+      "rect": [
+        0,
+        843,
+        418,
+        1254
+      ],
+      "eyeCorners": [
+        [
+          213,
+          977
+        ],
+        [
+          306,
+          973
+        ]
+      ]
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25202-e8f4-7b21-9326-f6e75deb1476\\exec-422c05cc-2395-4584-a3b3-b721392bf457.png",
+      "rect": [
+        418,
+        843,
+        829,
+        1254
+      ],
+      "eyeCorners": [
+        [
+          621,
+          987
+        ],
+        [
+          713,
+          982
+        ]
+      ]
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25202-e8f4-7b21-9326-f6e75deb1476\\exec-422c05cc-2395-4584-a3b3-b721392bf457.png",
+      "rect": [
+        829,
+        843,
+        1254,
+        1254
+      ],
+      "eyeCorners": [
+        [
+          1030,
+          979
+        ],
+        [
+          1124,
+          974
+        ]
+      ]
+    }
+  ]
+}
