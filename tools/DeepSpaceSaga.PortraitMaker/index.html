@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171e22">
+<title>DSS · Мастер портретов</title>
+<link rel="stylesheet" href="studio.css">
+<script defer src="artwork.js"></script>
+<script defer src="hair-fit.js"></script>
+<script defer src="face-paint.js"></script>
+<script defer src='catalog.js'></script>
+<script defer src='hair.js'></script>
+<script defer src='suit.js'></script>
+<script defer src='render.js'></script>
+<script defer src='export.js'></script>
+<script defer src="studio.js"></script>
+</head>
+<body>
+<header class="mast"><div class="brand"><span class="insignia" aria-hidden="true">✦</span><div>DEEP SPACE SAGA<small>CREW SYSTEMS</small></div></div><button id="openExport" class="primary" disabled><span aria-hidden="true">↓</span> Экспорт</button></header>
+<main>
+<div class="title"><h1>Мастер портретов</h1><span id="status" role="status" aria-live="polite">Загрузка портретов…</span></div>
+<div class="workbench">
+<section class="preview panel" aria-label="Предпросмотр">
+<div class="bar"><h2>Предпросмотр</h2><div class="segments" id="modes"></div></div>
+<div class="stage" id="stage">
+<div class="stage-info"><b id="stageName"></b><span id="stageAngle"></span></div>
+<canvas id="portrait" width="400" height="400" aria-label="Выбранный портрет"></canvas>
+<button class="turn prev" id="prev" aria-label="Предыдущий ракурс">‹</button><button class="turn next" id="next" aria-label="Следующий ракурс">›</button>
+<span class="registration tl"></span><span class="registration tr"></span><span class="registration bl"></span><span class="registration br"></span>
+</div>
+<div class="angles"><div class="caption"><h3>Ракурсы</h3><span id="viewCount"></span></div><div id="film"></div></div>
+</section>
+<section class="controls panel" aria-label="Параметры персонажа"><div class="bar"><h2>Внешность</h2><div><button id="gloria" class="text-button">Собрать Глорию</button> <button id="reset" class="text-button">Оставить шею</button></div></div>
+<div id="tabs" class="tabs" aria-label="Раздел настроек"></div><div id="options"></div>
+<div class="random"><button id="full"><span aria-hidden="true">⚄</span> Полный рандом</button><button id="soft"><span aria-hidden="true">≈</span> Мягкий рандом</button></div>
+</section></div></main>
+<dialog id="exportDialog"><form method="dialog"><div class="dialog-head"><h2>Экспорт</h2><button aria-label="Закрыть" value="close">×</button></div></form>
+<fieldset><legend>Что сохранить</legend><label><input type="radio" name="layout" value="single" checked> Текущий ракурс</label><label><input type="radio" name="layout" value="sheet"> Лист всех ракурсов</label></fieldset>
+<label class="export-label" for="exportLayer">Содержимое файла</label><select id="exportLayer"><option value="composite">Сборка как в предпросмотре</option><option value="zip">Все слои для скафандра (ZIP)</option><option value="back">Волосы сзади</option><option value="core">Голова с шеей</option><option value="neck">Только шея</option><option value="suit">Плечи скафандра</option><option value="front">Волосы спереди</option></select><p id="exportInfo"></p><button class="primary" id="save">↓ Скачать PNG</button></dialog>
+</body></html>
+
+

@@ -94,7 +94,6 @@ public sealed class BattleLootWindow(BattleLootPresentation presentation, Func<s
                 y += 112;
                 if (_portraits.Get(pilot) is { } portrait)
                 {
-                    // Uniform fit; preserve the full kneeling pose, including knees and hands.
                     float scale = Math.Min((clip.Width - 8) / portrait.Width, 240f / portrait.Height);
                     float w = portrait.Width * scale, h = portrait.Height * scale;
                     canvas.DrawBitmap(portrait, new SKRect(clip.MidX - w / 2, y, clip.MidX + w / 2, y + h));

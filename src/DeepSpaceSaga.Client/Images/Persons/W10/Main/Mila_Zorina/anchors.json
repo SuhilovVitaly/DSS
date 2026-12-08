@@ -1,0 +1,880 @@
+{
+  "version": 1,
+  "coordinates": "Pixels from top-left of the PNG. target = targetAnchor + scale * (source - sourceAnchor).",
+  "portraitReference": "IVORYFLIGHT/portrait/indifference.png",
+  "frames": {
+    "ONYXWING/portrait/rage.png": {
+      "eyeCorners": [
+        [
+          254.493,
+          174.331
+        ],
+        [
+          359.239,
+          170.298
+        ]
+      ],
+      "sourceAnchor": [
+        306.866,
+        172.3145
+      ],
+      "targetAnchor": [
+        316.4345,
+        177.64249999999998
+      ],
+      "scale": 1.0970948203877633
+    },
+    "ONYXWING/portrait/indifference.png": {
+      "eyeCorners": [
+        [
+          260.536,
+          171.306
+        ],
+        [
+          370.318,
+          167.273
+        ]
+      ],
+      "sourceAnchor": [
+        315.427,
+        169.2895
+      ],
+      "targetAnchor": [
+        316.4345,
+        177.64249999999998
+      ],
+      "scale": 1.046837542286481
+    },
+    "ONYXWING/portrait/fear.png": {
+      "eyeCorners": [
+        [
+          256.504,
+          168.281
+        ],
+        [
+          369.309,
+          165.256
+        ]
+      ],
+      "sourceAnchor": [
+        312.90650000000005,
+        166.76850000000002
+      ],
+      "targetAnchor": [
+        316.4345,
+        177.64249999999998
+      ],
+      "scale": 1.0191047799260604
+    },
+    "ONYXWING/portrait/joy.png": {
+      "eyeCorners": [
+        [
+          257.01,
+          173.656
+        ],
+        [
+          366.043,
+          167.594
+        ]
+      ],
+      "sourceAnchor": [
+        311.5265,
+        170.625
+      ],
+      "targetAnchor": [
+        316.4345,
+        177.64249999999998
+      ],
+      "scale": 1.0531133783574682
+    },
+    "ONYXWING/portrait/pain.png": {
+      "eyeCorners": [
+        [
+          258.024,
+          174.667
+        ],
+        [
+          370.089,
+          171.636
+        ]
+      ],
+      "sourceAnchor": [
+        314.0565,
+        173.1515
+      ],
+      "targetAnchor": [
+        316.4345,
+        177.64249999999998
+      ],
+      "scale": 1.0258278786527117
+    },
+    "ONYXWING/portrait/neutral-alt.png": {
+      "eyeCorners": [
+        [
+          257.014,
+          173.656
+        ],
+        [
+          369.079,
+          169.615
+        ]
+      ],
+      "sourceAnchor": [
+        313.04650000000004,
+        171.6355
+      ],
+      "targetAnchor": [
+        316.4345,
+        177.64249999999998
+      ],
+      "scale": 1.0255364947991126
+    },
+    "OXBLOODAEGIS/portrait/rage.png": {
+      "eyeCorners": [
+        [
+          261.099,
+          182.138
+        ],
+        [
+          375.112,
+          180.1
+        ]
+      ],
+      "sourceAnchor": [
+        318.1055,
+        181.119
+      ],
+      "targetAnchor": [
+        316.4345,
+        177.64249999999998
+      ],
+      "scale": 1.0085084449982855
+    },
+    "OXBLOODAEGIS/portrait/indifference.png": {
+      "eyeCorners": [
+        [
+          257.531,
+          179.75
+        ],
+        [
+          374.336,
+          175.683
+        ]
+      ],
+      "sourceAnchor": [
+        315.9335,
+        177.7165
+      ],
+      "targetAnchor": [
+        316.4345,
+        177.64249999999998
+      ],
+      "scale": 0.9839629670311462
+    },
+    "OXBLOODAEGIS/portrait/fear.png": {
+      "eyeCorners": [
+        [
+          254.993,
+          176.358
+        ],
+        [
+          368.503,
+          170.27
+        ]
+      ],
+      "sourceAnchor": [
+        311.748,
+        173.31400000000002
+      ],
+      "targetAnchor": [
+        316.4345,
+        177.64249999999998
+      ],
+      "scale": 1.0116852301200159
+    },
+    "OXBLOODAEGIS/portrait/joy.png": {
+      "eyeCorners": [
+        [
+          263.126,
+          179.081
+        ],
+        [
+          379.18,
+          172.969
+        ]
+      ],
+      "sourceAnchor": [
+        321.153,
+        176.02499999999998
+      ],
+      "targetAnchor": [
+        316.4345,
+        177.64249999999998
+      ],
+      "scale": 0.9895590644460979
+    },
+    "OXBLOODAEGIS/portrait/pain.png": {
+      "eyeCorners": [
+        [
+          258.547,
+          181.783
+        ],
+        [
+          374.345,
+          178.733
+        ]
+      ],
+      "sourceAnchor": [
+        316.446,
+        180.25799999999998
+      ],
+      "targetAnchor": [
+        316.4345,
+        177.64249999999998
+      ],
+      "scale": 0.9927768333813224
+    },
+    "OXBLOODAEGIS/portrait/neutral-alt.png": {
+      "eyeCorners": [
+        [
+          253.461,
+          178.733
+        ],
+        [
+          368.238,
+          175.683
+        ]
+      ],
+      "sourceAnchor": [
+        310.84950000000003,
+        177.208
+      ],
+      "targetAnchor": [
+        316.4345,
+        177.64249999999998
+      ],
+      "scale": 1.0016018858147504
+    },
+    "IVORYFLIGHT/portrait/rage.png": {
+      "eyeCorners": [
+        [
+          260.977,
+          184.294
+        ],
+        [
+          375.45,
+          181.306
+        ]
+      ],
+      "sourceAnchor": [
+        318.21349999999995,
+        182.8
+      ],
+      "targetAnchor": [
+        316.4345,
+        177.64249999999998
+      ],
+      "scale": 1.0042742384450294
+    },
+    "IVORYFLIGHT/portrait/indifference.png": {
+      "eyeCorners": [
+        [
+          258.968,
+          179.626
+        ],
+        [
+          373.901,
+          175.659
+        ]
+      ],
+      "sourceAnchor": [
+        316.4345,
+        177.64249999999998
+      ],
+      "targetAnchor": [
+        316.4345,
+        177.64249999999998
+      ],
+      "scale": 1.0
+    },
+    "IVORYFLIGHT/portrait/fear.png": {
+      "eyeCorners": [
+        [
+          262.966,
+          177.322
+        ],
+        [
+          376.441,
+          172.343
+        ]
+      ],
+      "sourceAnchor": [
+        319.70349999999996,
+        174.83249999999998
+      ],
+      "targetAnchor": [
+        316.4345,
+        177.64249999999998
+      ],
+      "scale": 1.0124776276134797
+    },
+    "IVORYFLIGHT/portrait/joy.png": {
+      "eyeCorners": [
+        [
+          262.452,
+          178.974
+        ],
+        [
+          374.674,
+          174.998
+        ]
+      ],
+      "sourceAnchor": [
+        318.563,
+        176.986
+      ],
+      "targetAnchor": [
+        316.4345,
+        177.64249999999998
+      ],
+      "scale": 1.0241247763731647
+    },
+    "IVORYFLIGHT/portrait/pain.png": {
+      "eyeCorners": [
+        [
+          267.421,
+          187.919
+        ],
+        [
+          376.662,
+          191.894
+        ]
+      ],
+      "sourceAnchor": [
+        322.0415,
+        189.9065
+      ],
+      "targetAnchor": [
+        316.4345,
+        177.64249999999998
+      ],
+      "scale": 1.0520352576396532
+    },
+    "IVORYFLIGHT/portrait/neutral-alt.png": {
+      "eyeCorners": [
+        [
+          259.476,
+          178.974
+        ],
+        [
+          374.676,
+          175.992
+        ]
+      ],
+      "sourceAnchor": [
+        317.076,
+        177.483
+      ],
+      "targetAnchor": [
+        316.4345,
+        177.64249999999998
+      ],
+      "scale": 0.9979421211119918
+    },
+    "IVORYFLIGHT/standing/rage.png": {
+      "sourceAnchor": [
+        326,
+        549
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "IVORYFLIGHT/standing/indifference.png": {
+      "sourceAnchor": [
+        325,
+        549
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "IVORYFLIGHT/standing/fear.png": {
+      "sourceAnchor": [
+        326,
+        548
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "IVORYFLIGHT/standing/joy.png": {
+      "sourceAnchor": [
+        324,
+        549
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "IVORYFLIGHT/standing/pain.png": {
+      "sourceAnchor": [
+        324,
+        548
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "IVORYFLIGHT/captive/pain.png": {
+      "sourceAnchor": [
+        260,
+        443
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "IVORYFLIGHT/captive/fear.png": {
+      "sourceAnchor": [
+        266,
+        447
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "IVORYFLIGHT/defeated/pain.png": {
+      "sourceAnchor": [
+        323,
+        350
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "IVORYFLIGHT/defeated/fear.png": {
+      "sourceAnchor": [
+        323,
+        350
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "IVORYFLIGHT/mercy/fear.png": {
+      "sourceAnchor": [
+        320,
+        483
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "IVORYFLIGHT/combat/rage.png": {
+      "sourceAnchor": [
+        306,
+        532
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "IVORYFLIGHT/combat/fear.png": {
+      "sourceAnchor": [
+        308,
+        535
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "IVORYFLIGHT/combat/pain.png": {
+      "sourceAnchor": [
+        310,
+        532
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "IVORYFLIGHT/combat/ready.png": {
+      "sourceAnchor": [
+        309,
+        530
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "IVORYFLIGHT/defeated/unconscious.png": {
+      "sourceAnchor": [
+        323,
+        350
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "GARNETRIBBON/standing/rage.png": {
+      "sourceAnchor": [
+        320,
+        548
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "GARNETRIBBON/standing/indifference.png": {
+      "sourceAnchor": [
+        321,
+        549
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "GARNETRIBBON/standing/fear.png": {
+      "sourceAnchor": [
+        319,
+        548
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "GARNETRIBBON/standing/joy.png": {
+      "sourceAnchor": [
+        319,
+        548
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "GARNETRIBBON/standing/pain.png": {
+      "sourceAnchor": [
+        321,
+        548
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "GARNETRIBBON/captive/pain.png": {
+      "sourceAnchor": [
+        253,
+        439
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "GARNETRIBBON/captive/fear.png": {
+      "sourceAnchor": [
+        260,
+        446
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "GARNETRIBBON/defeated/pain.png": {
+      "sourceAnchor": [
+        319,
+        349
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "GARNETRIBBON/defeated/fear.png": {
+      "sourceAnchor": [
+        319,
+        349
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "GARNETRIBBON/mercy/fear.png": {
+      "sourceAnchor": [
+        318,
+        473
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "GARNETRIBBON/combat/rage.png": {
+      "sourceAnchor": [
+        299,
+        516
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "GARNETRIBBON/combat/fear.png": {
+      "sourceAnchor": [
+        304,
+        513
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "GARNETRIBBON/combat/pain.png": {
+      "sourceAnchor": [
+        306,
+        513
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "GARNETRIBBON/combat/ready.png": {
+      "sourceAnchor": [
+        306,
+        515
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "GARNETRIBBON/defeated/unconscious.png": {
+      "sourceAnchor": [
+        319,
+        350
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "ONYXWING/standing/rage.png": {
+      "sourceAnchor": [
+        318,
+        549
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "ONYXWING/standing/indifference.png": {
+      "sourceAnchor": [
+        323,
+        549
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "ONYXWING/standing/fear.png": {
+      "sourceAnchor": [
+        317,
+        549
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "ONYXWING/standing/joy.png": {
+      "sourceAnchor": [
+        317,
+        549
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "ONYXWING/standing/pain.png": {
+      "sourceAnchor": [
+        320,
+        549
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "ONYXWING/captive/pain.png": {
+      "sourceAnchor": [
+        252,
+        442
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "ONYXWING/captive/fear.png": {
+      "sourceAnchor": [
+        260,
+        450
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "ONYXWING/defeated/pain.png": {
+      "sourceAnchor": [
+        323,
+        349
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "ONYXWING/defeated/fear.png": {
+      "sourceAnchor": [
+        323,
+        349
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "ONYXWING/mercy/fear.png": {
+      "sourceAnchor": [
+        318,
+        471
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "ONYXWING/combat/rage.png": {
+      "sourceAnchor": [
+        304,
+        529
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "ONYXWING/combat/fear.png": {
+      "sourceAnchor": [
+        302,
+        534
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "ONYXWING/combat/pain.png": {
+      "sourceAnchor": [
+        307,
+        529
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "ONYXWING/combat/ready.png": {
+      "sourceAnchor": [
+        307,
+        526
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    },
+    "ONYXWING/defeated/unconscious.png": {
+      "sourceAnchor": [
+        323,
+        350
+      ],
+      "targetAnchor": [
+        320,
+        550
+      ],
+      "scale": 1.0
+    }
+  }
+}
