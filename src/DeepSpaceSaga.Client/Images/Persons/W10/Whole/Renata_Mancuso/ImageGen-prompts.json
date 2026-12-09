@@ -1,0 +1,236 @@
+{
+  "character": "Renata_Mancuso",
+  "candidates": {
+    "id": "Renata_Mancuso",
+    "look": "34-year-old Sicilian Italian woman. Deep warm olive complexion. Strong broad bony long face with prominent slightly crooked convex nose, pursed softly downturned mouth and short squared chin. Olive green/hazel eyes with a heavier near upper lid and naturally lower crescent brow. Coal brown shoulder-length loose waves brushed fully to screen-left and pinned with two small oxidized-metal pins, off-center part, one distinct white streak starts exactly at the right temple. Hair stays behind the near shoulder to reveal a clear jaw and point of collar. Lived-in thoughtful face with faint under-eye creases and a tiny high arched crease over far brow. Keep adult features and visual strength without makeup. Long-haul stardock supervisor.",
+    "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nDesign three distinct interpretations of the same character. 34-year-old Sicilian Italian woman. Deep warm olive complexion. Strong broad bony long face with prominent slightly crooked convex nose, pursed softly downturned mouth and short squared chin. Olive green/hazel eyes with a heavier near upper lid and naturally lower crescent brow. Coal brown shoulder-length loose waves brushed fully to screen-left and pinned with two small oxidized-metal pins, off-center part, one distinct white streak starts exactly at the right temple. Hair stays behind the near shoulder to reveal a clear jaw and point of collar. Lived-in thoughtful face with faint under-eye creases and a tiny high arched crease over far brow. Keep adult features and visual strength without makeup. Long-haul stardock supervisor. Exactly three complete, detached chest-length busts, equal scale and crop; each has ample alpha around all edges, isolated transparent background. Slightly different eyes, bone structure, nose and mouth shape within the given character. The third reference depicts the exact IVORYFLIGHT uniform; the fourth sets framing only. Nose points to the right of the screen, shoulders rotate with the head, yaw 35 degrees. Both shoulders, emblem and visible zipper, straight chest cut and no labels.",
+    "paths": [
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png",
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png"
+    ],
+    "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-fc1ff6f4-8fbf-428e-849d-9982d779e042.png"
+  },
+  "pixelStudies": [
+    {
+      "i": 2,
+      "prompt": "Generate one PNG containing EXACTLY ONE character bust as native DSS W10 pixel art. One isolated large bust, single person in the entire image. No sheet, grid, options, extra poses, additional busts, or inset. 34-year-old Sicilian Italian woman. Deep warm olive complexion. Strong broad bony long face with prominent slightly crooked convex nose, pursed softly downturned mouth and short squared chin. Olive green/hazel eyes with a heavier near upper lid and naturally lower crescent brow. Coal brown shoulder-length loose waves brushed fully to screen-left and pinned with two small oxidized-metal pins, off-center part, one distinct white streak starts exactly at the right temple. Hair stays behind the near shoulder to reveal a clear jaw and point of collar. Lived-in thoughtful face with faint under-eye creases and a tiny high arched crease over far brow. Keep adult features and visual strength without makeup. Long-haul stardock supervisor. Use second reference only for pixel technique. Keep the chosen character's facial structure, hairstyle, adult age, expression, recognizable asymmetry, position, shoulders, chest crop, full sleeve emblem and zipper. Details read at 512 px. Transparent full bust, screened right pose.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/candidate-2.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-8d16f96d-5163-491f-bc2a-8ec0077c5830.png"
+    },
+    {
+      "i": 3,
+      "prompt": "Generate one PNG containing EXACTLY ONE character bust as native DSS W10 pixel art. One isolated large bust, single person in the entire image. No sheet, grid, options, extra poses, additional busts, or inset. 34-year-old Sicilian Italian woman. Deep warm olive complexion. Strong broad bony long face with prominent slightly crooked convex nose, pursed softly downturned mouth and short squared chin. Olive green/hazel eyes with a heavier near upper lid and naturally lower crescent brow. Coal brown shoulder-length loose waves brushed fully to screen-left and pinned with two small oxidized-metal pins, off-center part, one distinct white streak starts exactly at the right temple. Hair stays behind the near shoulder to reveal a clear jaw and point of collar. Lived-in thoughtful face with faint under-eye creases and a tiny high arched crease over far brow. Keep adult features and visual strength without makeup. Long-haul stardock supervisor. Use second reference only for pixel technique. Keep the chosen character's facial structure, hairstyle, adult age, expression, recognizable asymmetry, position, shoulders, chest crop, full sleeve emblem and zipper. Details read at 512 px. Transparent full bust, screened right pose.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/candidate-3.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-043f906d-76a0-48e2-9a14-a6f6e36e5515.png"
+    }
+  ],
+  "ivoryRenders": [
+    {
+      "edition": "w9",
+      "emotion": "rage",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait to lower inner brows, tense cheeks and lower lids, close and compress both lips with unchanged closed jaw height. 34-year-old Sicilian Italian woman. Deep warm olive complexion. Strong broad bony long face with prominent slightly crooked convex nose, pursed softly downturned mouth and short squared chin. Olive green/hazel eyes with a heavier near upper lid and naturally lower crescent brow. Coal brown shoulder-length loose waves brushed fully to screen-left and pinned with two small oxidized-metal pins, off-center part, one distinct white streak starts exactly at the right temple. Hair stays behind the near shoulder to reveal a clear jaw and point of collar. Lived-in thoughtful face with faint under-eye creases and a tiny high arched crease over far brow. Keep adult features and visual strength without makeup. Long-haul stardock supervisor.. Maintain exactly identity, scalp, hair position, lower chest line, collar, angle and nose, camera, and shoulders. Fourth attached is the outfit shape. Single transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/candidate-2.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-2e70d0db-285a-4f82-b6f2-3046aa20521e.png"
+    },
+    {
+      "edition": "w10",
+      "emotion": "rage",
+      "prompt": "Edit the first W10 pixel portrait so she will lower inner brows, tense cheeks and lower lids, close and compress both lips with unchanged closed jaw height. 34-year-old Sicilian Italian woman. Deep warm olive complexion. Strong broad bony long face with prominent slightly crooked convex nose, pursed softly downturned mouth and short squared chin. Olive green/hazel eyes with a heavier near upper lid and naturally lower crescent brow. Coal brown shoulder-length loose waves brushed fully to screen-left and pinned with two small oxidized-metal pins, off-center part, one distinct white streak starts exactly at the right temple. Hair stays behind the near shoulder to reveal a clear jaw and point of collar. Lived-in thoughtful face with faint under-eye creases and a tiny high arched crease over far brow. Keep adult features and visual strength without makeup. Long-haul stardock supervisor.. Image two gives the intended expression, only three sets pixel art style. Keep position, geometry, clothing, eyes focus, age, shoulder and hairstyle fixed, modifying only appropriate parts of the face and lower jaw. One complete transparent chest-length sprite.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/pixel-2.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w9-IVORYFLIGHT-rage.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-148ecc08-f0f5-456a-9649-7ce2ff82d6a0.png"
+    },
+    {
+      "edition": "w9",
+      "emotion": "fear",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait to raise inner brows, widen focused eyes looking right and open the mouth, letting the chin follow the drop of the jaw naturally. 34-year-old Sicilian Italian woman. Deep warm olive complexion. Strong broad bony long face with prominent slightly crooked convex nose, pursed softly downturned mouth and short squared chin. Olive green/hazel eyes with a heavier near upper lid and naturally lower crescent brow. Coal brown shoulder-length loose waves brushed fully to screen-left and pinned with two small oxidized-metal pins, off-center part, one distinct white streak starts exactly at the right temple. Hair stays behind the near shoulder to reveal a clear jaw and point of collar. Lived-in thoughtful face with faint under-eye creases and a tiny high arched crease over far brow. Keep adult features and visual strength without makeup. Long-haul stardock supervisor.. Maintain exactly identity, scalp, hair position, lower chest line, collar, angle and nose, camera, and shoulders. Fourth attached is the outfit shape. Single transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/candidate-2.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-fb632d9c-2f91-4ffe-b833-2b6e7384c4aa.png"
+    },
+    {
+      "edition": "w10",
+      "emotion": "fear",
+      "prompt": "Edit the first W10 pixel portrait so she will raise inner brows, widen focused eyes looking right and open the mouth, letting the chin follow the drop of the jaw naturally. 34-year-old Sicilian Italian woman. Deep warm olive complexion. Strong broad bony long face with prominent slightly crooked convex nose, pursed softly downturned mouth and short squared chin. Olive green/hazel eyes with a heavier near upper lid and naturally lower crescent brow. Coal brown shoulder-length loose waves brushed fully to screen-left and pinned with two small oxidized-metal pins, off-center part, one distinct white streak starts exactly at the right temple. Hair stays behind the near shoulder to reveal a clear jaw and point of collar. Lived-in thoughtful face with faint under-eye creases and a tiny high arched crease over far brow. Keep adult features and visual strength without makeup. Long-haul stardock supervisor.. Image two gives the intended expression, only three sets pixel art style. Keep position, geometry, clothing, eyes focus, age, shoulder and hairstyle fixed, modifying only appropriate parts of the face and lower jaw. One complete transparent chest-length sprite.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/pixel-2.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w9-IVORYFLIGHT-fear.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-08319117-3edb-4adc-b2d5-a4a2c7362559.png"
+    }
+  ],
+  "remainingRenders": [
+    {
+      "key": "w9-ONYXWING-indifference",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit third image to replace its clothing with ONYXWING; the fourth image is only the mannequin of this exact uniform. Preserve the exact head and hair, shoulder position, expression and angle from the third image. 34-year-old Sicilian Italian woman. Deep warm olive complexion. Strong broad bony long face with prominent slightly crooked convex nose, pursed softly downturned mouth and short squared chin. Olive green/hazel eyes with a heavier near upper lid and naturally lower crescent brow. Coal brown shoulder-length loose waves brushed fully to screen-left and pinned with two small oxidized-metal pins, off-center part, one distinct white streak starts exactly at the right temple. Hair stays behind the near shoulder to reveal a clear jaw and point of collar. Lived-in thoughtful face with faint under-eye creases and a tiny high arched crease over far brow. Keep adult features and visual strength without makeup. Long-haul stardock supervisor.. Show the full chest cut, high neckline, both shoulders and uniform hardware at same frame and scale. Pose and nose stay screen right. Transparent background, one bust. Fifth image is W10 face identity only.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w9-IVORYFLIGHT-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/ONYXWINGMEDIUM.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w10-IVORYFLIGHT-indifference.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-68dc1085-9dff-47cd-b162-b06ff2c83edc.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w9-ONYXWING-indifference.png"
+    },
+    {
+      "key": "w10-ONYXWING-indifference",
+      "prompt": "Redraw the first full W9 bust as native detailed W10 pixel art, use second reference as technique and the remaining two as identity. 34-year-old Sicilian Italian woman. Deep warm olive complexion. Strong broad bony long face with prominent slightly crooked convex nose, pursed softly downturned mouth and short squared chin. Olive green/hazel eyes with a heavier near upper lid and naturally lower crescent brow. Coal brown shoulder-length loose waves brushed fully to screen-left and pinned with two small oxidized-metal pins, off-center part, one distinct white streak starts exactly at the right temple. Hair stays behind the near shoulder to reveal a clear jaw and point of collar. Lived-in thoughtful face with faint under-eye creases and a tiny high arched crease over far brow. Keep adult features and visual strength without makeup. Long-haul stardock supervisor.. Keep the exact first head scale, collar placement, silhouette, direction, costume details and chest crop. Preserve identity and angle. Draw crisp clustered eyelids and highlights, seamless neck, one bust on transparent.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w9-ONYXWING-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-9a529879-e279-4f30-a9b5-a10283b7bf45.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w10-ONYXWING-indifference.png"
+    },
+    {
+      "key": "w9-OXBLOODAEGIS-indifference",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit third image to replace its clothing with OXBLOODAEGIS; the fourth image is only the mannequin of this exact uniform. Preserve the exact head and hair, shoulder position, expression and angle from the third image. 34-year-old Sicilian Italian woman. Deep warm olive complexion. Strong broad bony long face with prominent slightly crooked convex nose, pursed softly downturned mouth and short squared chin. Olive green/hazel eyes with a heavier near upper lid and naturally lower crescent brow. Coal brown shoulder-length loose waves brushed fully to screen-left and pinned with two small oxidized-metal pins, off-center part, one distinct white streak starts exactly at the right temple. Hair stays behind the near shoulder to reveal a clear jaw and point of collar. Lived-in thoughtful face with faint under-eye creases and a tiny high arched crease over far brow. Keep adult features and visual strength without makeup. Long-haul stardock supervisor.. Show the full chest cut, high neckline, both shoulders and uniform hardware at same frame and scale. Pose and nose stay screen right. Transparent background, one bust. Fifth image is W10 face identity only.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w9-IVORYFLIGHT-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/OXBLOODAEGISMEDIUM.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w10-IVORYFLIGHT-indifference.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-2e10061e-6fce-40a9-a2ef-c8f884070d9d.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w9-OXBLOODAEGIS-indifference.png"
+    },
+    {
+      "key": "w9-ONYXWING-fear",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait only in the face so she will raise inner brows, widen her eyes maintaining direction, and lower the jaw naturally as her lips part. 34-year-old Sicilian Italian woman. Deep warm olive complexion. Strong broad bony long face with prominent slightly crooked convex nose, pursed softly downturned mouth and short squared chin. Olive green/hazel eyes with a heavier near upper lid and naturally lower crescent brow. Coal brown shoulder-length loose waves brushed fully to screen-left and pinned with two small oxidized-metal pins, off-center part, one distinct white streak starts exactly at the right temple. Hair stays behind the near shoulder to reveal a clear jaw and point of collar. Lived-in thoughtful face with faint under-eye creases and a tiny high arched crease over far brow. Keep adult features and visual strength without makeup. Long-haul stardock supervisor.. Keep the third image costume exactly, including neckline, collar and colors. Third image is the only portrait to change. Same age, head scale, pose, all hair, neck and shoulders anchored. First two images set style. Fourth is mannequin of the same costume. Screen right, chest-length transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w9-ONYXWING-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/ONYXWINGMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-49239b28-43a9-4594-8a76-aedc96303904.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w9-ONYXWING-fear.png"
+    },
+    {
+      "key": "w9-ONYXWING-rage",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait only in the face so she will lower her brows, tighten her lower lids and cheeks, press lips firm and keep her original closed jaw depth. 34-year-old Sicilian Italian woman. Deep warm olive complexion. Strong broad bony long face with prominent slightly crooked convex nose, pursed softly downturned mouth and short squared chin. Olive green/hazel eyes with a heavier near upper lid and naturally lower crescent brow. Coal brown shoulder-length loose waves brushed fully to screen-left and pinned with two small oxidized-metal pins, off-center part, one distinct white streak starts exactly at the right temple. Hair stays behind the near shoulder to reveal a clear jaw and point of collar. Lived-in thoughtful face with faint under-eye creases and a tiny high arched crease over far brow. Keep adult features and visual strength without makeup. Long-haul stardock supervisor.. Keep the third image costume exactly, including neckline, collar and colors. Third image is the only portrait to change. Same age, head scale, pose, all hair, neck and shoulders anchored. First two images set style. Fourth is mannequin of the same costume. Screen right, chest-length transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w9-ONYXWING-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/ONYXWINGMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-3e97dc8c-9e43-48cf-99b3-c8679bc5b2c6.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w9-ONYXWING-rage.png"
+    },
+    {
+      "key": "w10-OXBLOODAEGIS-indifference",
+      "prompt": "Redraw the first full W9 bust as native detailed W10 pixel art, use second reference as technique and the remaining two as identity. 34-year-old Sicilian Italian woman. Deep warm olive complexion. Strong broad bony long face with prominent slightly crooked convex nose, pursed softly downturned mouth and short squared chin. Olive green/hazel eyes with a heavier near upper lid and naturally lower crescent brow. Coal brown shoulder-length loose waves brushed fully to screen-left and pinned with two small oxidized-metal pins, off-center part, one distinct white streak starts exactly at the right temple. Hair stays behind the near shoulder to reveal a clear jaw and point of collar. Lived-in thoughtful face with faint under-eye creases and a tiny high arched crease over far brow. Keep adult features and visual strength without makeup. Long-haul stardock supervisor.. Keep the exact first head scale, collar placement, silhouette, direction, costume details and chest crop. Preserve identity and angle. Draw crisp clustered eyelids and highlights, seamless neck, one bust on transparent.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w9-OXBLOODAEGIS-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-82cd4483-2652-4c74-b314-99f90936fbbe.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w10-OXBLOODAEGIS-indifference.png"
+    },
+    {
+      "key": "w9-OXBLOODAEGIS-rage",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait only in the face so she will lower her brows, tighten her lower lids and cheeks, press lips firm and keep her original closed jaw depth. 34-year-old Sicilian Italian woman. Deep warm olive complexion. Strong broad bony long face with prominent slightly crooked convex nose, pursed softly downturned mouth and short squared chin. Olive green/hazel eyes with a heavier near upper lid and naturally lower crescent brow. Coal brown shoulder-length loose waves brushed fully to screen-left and pinned with two small oxidized-metal pins, off-center part, one distinct white streak starts exactly at the right temple. Hair stays behind the near shoulder to reveal a clear jaw and point of collar. Lived-in thoughtful face with faint under-eye creases and a tiny high arched crease over far brow. Keep adult features and visual strength without makeup. Long-haul stardock supervisor.. Keep the third image costume exactly, including neckline, collar and colors. Third image is the only portrait to change. Same age, head scale, pose, all hair, neck and shoulders anchored. First two images set style. Fourth is mannequin of the same costume. Screen right, chest-length transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w9-OXBLOODAEGIS-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/OXBLOODAEGISMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-f0624246-fde7-4de2-b1d9-5bc154f467f4.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w9-OXBLOODAEGIS-rage.png"
+    },
+    {
+      "key": "w9-OXBLOODAEGIS-fear",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait only in the face so she will raise inner brows, widen her eyes maintaining direction, and lower the jaw naturally as her lips part. 34-year-old Sicilian Italian woman. Deep warm olive complexion. Strong broad bony long face with prominent slightly crooked convex nose, pursed softly downturned mouth and short squared chin. Olive green/hazel eyes with a heavier near upper lid and naturally lower crescent brow. Coal brown shoulder-length loose waves brushed fully to screen-left and pinned with two small oxidized-metal pins, off-center part, one distinct white streak starts exactly at the right temple. Hair stays behind the near shoulder to reveal a clear jaw and point of collar. Lived-in thoughtful face with faint under-eye creases and a tiny high arched crease over far brow. Keep adult features and visual strength without makeup. Long-haul stardock supervisor.. Keep the third image costume exactly, including neckline, collar and colors. Third image is the only portrait to change. Same age, head scale, pose, all hair, neck and shoulders anchored. First two images set style. Fourth is mannequin of the same costume. Screen right, chest-length transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w9-OXBLOODAEGIS-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/OXBLOODAEGISMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-860af4cd-bb41-4fe2-9c00-daa6d1d3a18c.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w9-OXBLOODAEGIS-fear.png"
+    },
+    {
+      "key": "w10-OXBLOODAEGIS-rage",
+      "prompt": "Edit first pixel-art bust so she will lower her brows, tighten her lower lids and cheeks, press lips firm and keep her original closed jaw depth. 34-year-old Sicilian Italian woman. Deep warm olive complexion. Strong broad bony long face with prominent slightly crooked convex nose, pursed softly downturned mouth and short squared chin. Olive green/hazel eyes with a heavier near upper lid and naturally lower crescent brow. Coal brown shoulder-length loose waves brushed fully to screen-left and pinned with two small oxidized-metal pins, off-center part, one distinct white streak starts exactly at the right temple. Hair stays behind the near shoulder to reveal a clear jaw and point of collar. Lived-in thoughtful face with faint under-eye creases and a tiny high arched crease over far brow. Keep adult features and visual strength without makeup. Long-haul stardock supervisor.. Image two is facial action only, three is DSS W10 technique, four and five are chosen identity neutral and fear. Keep hair, spine, ear, nose bridge, chest, shoulders, collar and body anchored in first. One right-facing pixel art bust, identical framing, transparent background.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w10-OXBLOODAEGIS-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w9-OXBLOODAEGIS-rage.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-7a4e855f-467a-4ccb-842c-2283d1aee93f.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w10-OXBLOODAEGIS-rage.png"
+    },
+    {
+      "key": "w10-ONYXWING-fear",
+      "prompt": "Edit first pixel-art bust so she will raise inner brows, widen her eyes maintaining direction, and lower the jaw naturally as her lips part. 34-year-old Sicilian Italian woman. Deep warm olive complexion. Strong broad bony long face with prominent slightly crooked convex nose, pursed softly downturned mouth and short squared chin. Olive green/hazel eyes with a heavier near upper lid and naturally lower crescent brow. Coal brown shoulder-length loose waves brushed fully to screen-left and pinned with two small oxidized-metal pins, off-center part, one distinct white streak starts exactly at the right temple. Hair stays behind the near shoulder to reveal a clear jaw and point of collar. Lived-in thoughtful face with faint under-eye creases and a tiny high arched crease over far brow. Keep adult features and visual strength without makeup. Long-haul stardock supervisor.. Image two is facial action only, three is DSS W10 technique, four and five are chosen identity neutral and fear. Keep hair, spine, ear, nose bridge, chest, shoulders, collar and body anchored in first. One right-facing pixel art bust, identical framing, transparent background.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w10-ONYXWING-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w9-ONYXWING-fear.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-2f564341-b548-44bb-88cc-1cb8814a6d81.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w10-ONYXWING-fear.png"
+    },
+    {
+      "key": "w10-ONYXWING-rage",
+      "prompt": "Edit first pixel-art bust so she will lower her brows, tighten her lower lids and cheeks, press lips firm and keep her original closed jaw depth. 34-year-old Sicilian Italian woman. Deep warm olive complexion. Strong broad bony long face with prominent slightly crooked convex nose, pursed softly downturned mouth and short squared chin. Olive green/hazel eyes with a heavier near upper lid and naturally lower crescent brow. Coal brown shoulder-length loose waves brushed fully to screen-left and pinned with two small oxidized-metal pins, off-center part, one distinct white streak starts exactly at the right temple. Hair stays behind the near shoulder to reveal a clear jaw and point of collar. Lived-in thoughtful face with faint under-eye creases and a tiny high arched crease over far brow. Keep adult features and visual strength without makeup. Long-haul stardock supervisor.. Image two is facial action only, three is DSS W10 technique, four and five are chosen identity neutral and fear. Keep hair, spine, ear, nose bridge, chest, shoulders, collar and body anchored in first. One right-facing pixel art bust, identical framing, transparent background.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w10-ONYXWING-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w9-ONYXWING-rage.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-fc60ebac-af49-48f5-9646-6915cdfe0644.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w10-ONYXWING-rage.png"
+    },
+    {
+      "key": "w10-OXBLOODAEGIS-fear",
+      "prompt": "Edit first pixel-art bust so she will raise inner brows, widen her eyes maintaining direction, and lower the jaw naturally as her lips part. 34-year-old Sicilian Italian woman. Deep warm olive complexion. Strong broad bony long face with prominent slightly crooked convex nose, pursed softly downturned mouth and short squared chin. Olive green/hazel eyes with a heavier near upper lid and naturally lower crescent brow. Coal brown shoulder-length loose waves brushed fully to screen-left and pinned with two small oxidized-metal pins, off-center part, one distinct white streak starts exactly at the right temple. Hair stays behind the near shoulder to reveal a clear jaw and point of collar. Lived-in thoughtful face with faint under-eye creases and a tiny high arched crease over far brow. Keep adult features and visual strength without makeup. Long-haul stardock supervisor.. Image two is facial action only, three is DSS W10 technique, four and five are chosen identity neutral and fear. Keep hair, spine, ear, nose bridge, chest, shoulders, collar and body anchored in first. One right-facing pixel art bust, identical framing, transparent background.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w10-OXBLOODAEGIS-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w9-OXBLOODAEGIS-fear.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-f1b2c9cd-a2e8-4682-932a-3876aae5e8c7.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Renata_Mancuso/w10-OXBLOODAEGIS-fear.png"
+    }
+  ],
+  "registration": "Длинная волнистая прядь с серебром и двумя заколками, тяжёлое верхнее веко, выпуклая переносица и широкие скулы."
+}

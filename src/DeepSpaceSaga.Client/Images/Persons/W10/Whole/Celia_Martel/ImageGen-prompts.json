@@ -1,0 +1,236 @@
+{
+  "character": "Celia_Martel",
+  "candidates": {
+    "id": "Celia_Martel",
+    "look": "Célia Martel, a fictional French adult woman aged 31. Cool freckled ivory complexion, narrow hazel-grey eyes, pale low flat eyebrows with the outer corner of the near eyebrow lifted a little, long prominent nasal bridge with a sharp straight tip, wide flat-set mouth and a very compact angular chin. Platinum-blonde close-cropped geometric bowl cut, micro fringe lying flat and straight above the eyebrows, undercut at the visible ear, dark roots showing in a soft even band beneath the cap. Bare unobstructed face, tiny dark freckle on upper cheek, no glasses or earrings. Neutral composed expression with a rested gaze.",
+    "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nDesign three distinct interpretations of the same character. Célia Martel, a fictional French adult woman aged 31. Cool freckled ivory complexion, narrow hazel-grey eyes, pale low flat eyebrows with the outer corner of the near eyebrow lifted a little, long prominent nasal bridge with a sharp straight tip, wide flat-set mouth and a very compact angular chin. Platinum-blonde close-cropped geometric bowl cut, micro fringe lying flat and straight above the eyebrows, undercut at the visible ear, dark roots showing in a soft even band beneath the cap. Bare unobstructed face, tiny dark freckle on upper cheek, no glasses or earrings. Neutral composed expression with a rested gaze. Exactly three complete, detached chest-length busts, equal scale and crop; each has ample alpha around all edges, isolated transparent background. Slightly different eyes, bone structure, nose and mouth shape within the given character. The third reference depicts the exact IVORYFLIGHT uniform; the fourth sets framing only. Nose points to the right of the screen, shoulders rotate with the head, yaw 35 degrees. Both shoulders, emblem and visible zipper, straight chest cut and no labels.",
+    "paths": [
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png",
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png"
+    ],
+    "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-f1c930e7-ccea-4e02-8680-66dced12b669.png"
+  },
+  "pixelStudies": [
+    {
+      "i": 1,
+      "prompt": "Render the first character bust as native DSS W10 pixel art. Célia Martel, a fictional French adult woman aged 31. Cool freckled ivory complexion, narrow hazel-grey eyes, pale low flat eyebrows with the outer corner of the near eyebrow lifted a little, long prominent nasal bridge with a sharp straight tip, wide flat-set mouth and a very compact angular chin. Platinum-blonde close-cropped geometric bowl cut, micro fringe lying flat and straight above the eyebrows, undercut at the visible ear, dark roots showing in a soft even band beneath the cap. Bare unobstructed face, tiny dark freckle on upper cheek, no glasses or earrings. Neutral composed expression with a rested gaze. Use second reference only for pixel technique. Keep the chosen character's facial structure, hairstyle, adult age, expression, recognizable asymmetry, position, shoulders, chest crop, full sleeve emblem and zipper. Details read at 512 px. Transparent full bust, screened right pose.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/candidate-1.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-9dda5cd4-d10d-46b6-87f1-33fdccaee9cd.png"
+    },
+    {
+      "i": 3,
+      "prompt": "Render the first character bust as native DSS W10 pixel art. Célia Martel, a fictional French adult woman aged 31. Cool freckled ivory complexion, narrow hazel-grey eyes, pale low flat eyebrows with the outer corner of the near eyebrow lifted a little, long prominent nasal bridge with a sharp straight tip, wide flat-set mouth and a very compact angular chin. Platinum-blonde close-cropped geometric bowl cut, micro fringe lying flat and straight above the eyebrows, undercut at the visible ear, dark roots showing in a soft even band beneath the cap. Bare unobstructed face, tiny dark freckle on upper cheek, no glasses or earrings. Neutral composed expression with a rested gaze. Use second reference only for pixel technique. Keep the chosen character's facial structure, hairstyle, adult age, expression, recognizable asymmetry, position, shoulders, chest crop, full sleeve emblem and zipper. Details read at 512 px. Transparent full bust, screened right pose.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/candidate-3.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-5d8dfb04-2cd8-4c26-867c-f5f679fbd213.png"
+    }
+  ],
+  "ivoryRenders": [
+    {
+      "edition": "w9",
+      "emotion": "fear",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait to raise inner brows, widen focused eyes looking right and open the mouth, letting the chin follow the drop of the jaw naturally. Célia Martel, a fictional French adult woman aged 31. Cool freckled ivory complexion, narrow hazel-grey eyes, pale low flat eyebrows with the outer corner of the near eyebrow lifted a little, long prominent nasal bridge with a sharp straight tip, wide flat-set mouth and a very compact angular chin. Platinum-blonde close-cropped geometric bowl cut, micro fringe lying flat and straight above the eyebrows, undercut at the visible ear, dark roots showing in a soft even band beneath the cap. Bare unobstructed face, tiny dark freckle on upper cheek, no glasses or earrings. Neutral composed expression with a rested gaze.. Maintain exactly identity, scalp, hair position, lower chest line, collar, angle and nose, camera, and shoulders. Fourth attached is the outfit shape. Single transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/candidate-1.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-28225b34-6eb8-4e5a-a313-88527a372e43.png"
+    },
+    {
+      "edition": "w9",
+      "emotion": "rage",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait to lower inner brows, tense cheeks and lower lids, close and compress both lips with unchanged closed jaw height. Célia Martel, a fictional French adult woman aged 31. Cool freckled ivory complexion, narrow hazel-grey eyes, pale low flat eyebrows with the outer corner of the near eyebrow lifted a little, long prominent nasal bridge with a sharp straight tip, wide flat-set mouth and a very compact angular chin. Platinum-blonde close-cropped geometric bowl cut, micro fringe lying flat and straight above the eyebrows, undercut at the visible ear, dark roots showing in a soft even band beneath the cap. Bare unobstructed face, tiny dark freckle on upper cheek, no glasses or earrings. Neutral composed expression with a rested gaze.. Maintain exactly identity, scalp, hair position, lower chest line, collar, angle and nose, camera, and shoulders. Fourth attached is the outfit shape. Single transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/candidate-1.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-bcc1d8ec-8238-4583-9495-33cd7f724757.png"
+    },
+    {
+      "edition": "w10",
+      "emotion": "fear",
+      "prompt": "Edit the first W10 pixel portrait so she will raise inner brows, widen focused eyes looking right and open the mouth, letting the chin follow the drop of the jaw naturally. Célia Martel, a fictional French adult woman aged 31. Cool freckled ivory complexion, narrow hazel-grey eyes, pale low flat eyebrows with the outer corner of the near eyebrow lifted a little, long prominent nasal bridge with a sharp straight tip, wide flat-set mouth and a very compact angular chin. Platinum-blonde close-cropped geometric bowl cut, micro fringe lying flat and straight above the eyebrows, undercut at the visible ear, dark roots showing in a soft even band beneath the cap. Bare unobstructed face, tiny dark freckle on upper cheek, no glasses or earrings. Neutral composed expression with a rested gaze.. Image two gives the intended expression, only three sets pixel art style. Keep position, geometry, clothing, eyes focus, age, shoulder and hairstyle fixed, modifying only appropriate parts of the face and lower jaw. One complete transparent chest-length sprite.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/pixel-1.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w9-IVORYFLIGHT-fear.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-ba26689a-1ddc-42c1-a34a-82617341915d.png"
+    },
+    {
+      "edition": "w10",
+      "emotion": "rage",
+      "prompt": "Edit the first W10 pixel portrait so she will lower inner brows, tense cheeks and lower lids, close and compress both lips with unchanged closed jaw height. Célia Martel, a fictional French adult woman aged 31. Cool freckled ivory complexion, narrow hazel-grey eyes, pale low flat eyebrows with the outer corner of the near eyebrow lifted a little, long prominent nasal bridge with a sharp straight tip, wide flat-set mouth and a very compact angular chin. Platinum-blonde close-cropped geometric bowl cut, micro fringe lying flat and straight above the eyebrows, undercut at the visible ear, dark roots showing in a soft even band beneath the cap. Bare unobstructed face, tiny dark freckle on upper cheek, no glasses or earrings. Neutral composed expression with a rested gaze.. Image two gives the intended expression, only three sets pixel art style. Keep position, geometry, clothing, eyes focus, age, shoulder and hairstyle fixed, modifying only appropriate parts of the face and lower jaw. One complete transparent chest-length sprite.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/pixel-1.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w9-IVORYFLIGHT-rage.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-85197953-0af3-4b46-942d-3f8d541c9bf1.png"
+    }
+  ],
+  "remainingRenders": [
+    {
+      "key": "w9-OXBLOODAEGIS-indifference",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit third image to replace its clothing with OXBLOODAEGIS; the fourth image is only the mannequin of this exact uniform. Preserve the exact head and hair, shoulder position, expression and angle from the third image. Célia Martel, a fictional French adult woman aged 31. Cool freckled ivory complexion, narrow hazel-grey eyes, pale low flat eyebrows with the outer corner of the near eyebrow lifted a little, long prominent nasal bridge with a sharp straight tip, wide flat-set mouth and a very compact angular chin. Platinum-blonde close-cropped geometric bowl cut, micro fringe lying flat and straight above the eyebrows, undercut at the visible ear, dark roots showing in a soft even band beneath the cap. Bare unobstructed face, tiny dark freckle on upper cheek, no glasses or earrings. Neutral composed expression with a rested gaze.. Show the full chest cut, high neckline, both shoulders and uniform hardware at same frame and scale. Pose and nose stay screen right. Transparent background, one bust. Fifth image is W10 face identity only.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w9-IVORYFLIGHT-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/OXBLOODAEGISMEDIUM.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w10-IVORYFLIGHT-indifference.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-3563006a-7ff0-4ae4-b115-37b0f48582f1.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w9-OXBLOODAEGIS-indifference.png"
+    },
+    {
+      "key": "w10-OXBLOODAEGIS-indifference",
+      "prompt": "Redraw the first full W9 bust as native detailed W10 pixel art, use second reference as technique and the remaining two as identity. Célia Martel, a fictional French adult woman aged 31. Cool freckled ivory complexion, narrow hazel-grey eyes, pale low flat eyebrows with the outer corner of the near eyebrow lifted a little, long prominent nasal bridge with a sharp straight tip, wide flat-set mouth and a very compact angular chin. Platinum-blonde close-cropped geometric bowl cut, micro fringe lying flat and straight above the eyebrows, undercut at the visible ear, dark roots showing in a soft even band beneath the cap. Bare unobstructed face, tiny dark freckle on upper cheek, no glasses or earrings. Neutral composed expression with a rested gaze.. Keep the exact first head scale, collar placement, silhouette, direction, costume details and chest crop. Preserve identity and angle. Draw crisp clustered eyelids and highlights, seamless neck, one bust on transparent.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w9-OXBLOODAEGIS-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-abf57b6f-5278-4817-83cd-33f1beaf8e38.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w10-OXBLOODAEGIS-indifference.png"
+    },
+    {
+      "key": "w9-ONYXWING-indifference",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit third image to replace its clothing with ONYXWING; the fourth image is only the mannequin of this exact uniform. Preserve the exact head and hair, shoulder position, expression and angle from the third image. Célia Martel, a fictional French adult woman aged 31. Cool freckled ivory complexion, narrow hazel-grey eyes, pale low flat eyebrows with the outer corner of the near eyebrow lifted a little, long prominent nasal bridge with a sharp straight tip, wide flat-set mouth and a very compact angular chin. Platinum-blonde close-cropped geometric bowl cut, micro fringe lying flat and straight above the eyebrows, undercut at the visible ear, dark roots showing in a soft even band beneath the cap. Bare unobstructed face, tiny dark freckle on upper cheek, no glasses or earrings. Neutral composed expression with a rested gaze.. Show the full chest cut, high neckline, both shoulders and uniform hardware at same frame and scale. Pose and nose stay screen right. Transparent background, one bust. Fifth image is W10 face identity only.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w9-IVORYFLIGHT-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/ONYXWINGMEDIUM.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w10-IVORYFLIGHT-indifference.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-48010db7-21e6-44c4-bf8f-829421009b83.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w9-ONYXWING-indifference.png"
+    },
+    {
+      "key": "w9-OXBLOODAEGIS-rage",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait only in the face so she will lower her brows, tighten her lower lids and cheeks, press lips firm and keep her original closed jaw depth. Célia Martel, a fictional French adult woman aged 31. Cool freckled ivory complexion, narrow hazel-grey eyes, pale low flat eyebrows with the outer corner of the near eyebrow lifted a little, long prominent nasal bridge with a sharp straight tip, wide flat-set mouth and a very compact angular chin. Platinum-blonde close-cropped geometric bowl cut, micro fringe lying flat and straight above the eyebrows, undercut at the visible ear, dark roots showing in a soft even band beneath the cap. Bare unobstructed face, tiny dark freckle on upper cheek, no glasses or earrings. Neutral composed expression with a rested gaze.. Keep the third image costume exactly, including neckline, collar and colors. Third image is the only portrait to change. Same age, head scale, pose, all hair, neck and shoulders anchored. First two images set style. Fourth is mannequin of the same costume. Screen right, chest-length transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w9-OXBLOODAEGIS-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/OXBLOODAEGISMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-de94ad88-6487-4f0d-adb3-c34486355495.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w9-OXBLOODAEGIS-rage.png"
+    },
+    {
+      "key": "w9-OXBLOODAEGIS-fear",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait only in the face so she will raise inner brows, widen her eyes maintaining direction, and lower the jaw naturally as her lips part. Célia Martel, a fictional French adult woman aged 31. Cool freckled ivory complexion, narrow hazel-grey eyes, pale low flat eyebrows with the outer corner of the near eyebrow lifted a little, long prominent nasal bridge with a sharp straight tip, wide flat-set mouth and a very compact angular chin. Platinum-blonde close-cropped geometric bowl cut, micro fringe lying flat and straight above the eyebrows, undercut at the visible ear, dark roots showing in a soft even band beneath the cap. Bare unobstructed face, tiny dark freckle on upper cheek, no glasses or earrings. Neutral composed expression with a rested gaze.. Keep the third image costume exactly, including neckline, collar and colors. Third image is the only portrait to change. Same age, head scale, pose, all hair, neck and shoulders anchored. First two images set style. Fourth is mannequin of the same costume. Screen right, chest-length transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w9-OXBLOODAEGIS-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/OXBLOODAEGISMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-b5f61118-e07b-4c2b-8a4e-90e5b83f0750.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w9-OXBLOODAEGIS-fear.png"
+    },
+    {
+      "key": "w10-OXBLOODAEGIS-rage",
+      "prompt": "Edit first pixel-art bust so she will lower her brows, tighten her lower lids and cheeks, press lips firm and keep her original closed jaw depth. Célia Martel, a fictional French adult woman aged 31. Cool freckled ivory complexion, narrow hazel-grey eyes, pale low flat eyebrows with the outer corner of the near eyebrow lifted a little, long prominent nasal bridge with a sharp straight tip, wide flat-set mouth and a very compact angular chin. Platinum-blonde close-cropped geometric bowl cut, micro fringe lying flat and straight above the eyebrows, undercut at the visible ear, dark roots showing in a soft even band beneath the cap. Bare unobstructed face, tiny dark freckle on upper cheek, no glasses or earrings. Neutral composed expression with a rested gaze.. Image two is facial action only, three is DSS W10 technique, four and five are chosen identity neutral and fear. Keep hair, spine, ear, nose bridge, chest, shoulders, collar and body anchored in first. One right-facing pixel art bust, identical framing, transparent background.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w10-OXBLOODAEGIS-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w9-OXBLOODAEGIS-rage.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-43fdb2c0-3413-410b-afe0-689e0f2f3b74.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w10-OXBLOODAEGIS-rage.png"
+    },
+    {
+      "key": "w10-ONYXWING-indifference",
+      "prompt": "Redraw the first full W9 bust as native detailed W10 pixel art, use second reference as technique and the remaining two as identity. Célia Martel, a fictional French adult woman aged 31. Cool freckled ivory complexion, narrow hazel-grey eyes, pale low flat eyebrows with the outer corner of the near eyebrow lifted a little, long prominent nasal bridge with a sharp straight tip, wide flat-set mouth and a very compact angular chin. Platinum-blonde close-cropped geometric bowl cut, micro fringe lying flat and straight above the eyebrows, undercut at the visible ear, dark roots showing in a soft even band beneath the cap. Bare unobstructed face, tiny dark freckle on upper cheek, no glasses or earrings. Neutral composed expression with a rested gaze.. Keep the exact first head scale, collar placement, silhouette, direction, costume details and chest crop. Preserve identity and angle. Draw crisp clustered eyelids and highlights, seamless neck, one bust on transparent.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w9-ONYXWING-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-e28cfa03-7ea6-40d2-a4eb-758e73edcd76.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w10-ONYXWING-indifference.png"
+    },
+    {
+      "key": "w10-OXBLOODAEGIS-fear",
+      "prompt": "Edit first pixel-art bust so she will raise inner brows, widen her eyes maintaining direction, and lower the jaw naturally as her lips part. Célia Martel, a fictional French adult woman aged 31. Cool freckled ivory complexion, narrow hazel-grey eyes, pale low flat eyebrows with the outer corner of the near eyebrow lifted a little, long prominent nasal bridge with a sharp straight tip, wide flat-set mouth and a very compact angular chin. Platinum-blonde close-cropped geometric bowl cut, micro fringe lying flat and straight above the eyebrows, undercut at the visible ear, dark roots showing in a soft even band beneath the cap. Bare unobstructed face, tiny dark freckle on upper cheek, no glasses or earrings. Neutral composed expression with a rested gaze.. Image two is facial action only, three is DSS W10 technique, four and five are chosen identity neutral and fear. Keep hair, spine, ear, nose bridge, chest, shoulders, collar and body anchored in first. One right-facing pixel art bust, identical framing, transparent background.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w10-OXBLOODAEGIS-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w9-OXBLOODAEGIS-fear.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-0a387355-4732-46fe-aa50-b0154f83a55e.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w10-OXBLOODAEGIS-fear.png"
+    },
+    {
+      "key": "w9-ONYXWING-rage",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait only in the face so she will lower her brows, tighten her lower lids and cheeks, press lips firm and keep her original closed jaw depth. Célia Martel, a fictional French adult woman aged 31. Cool freckled ivory complexion, narrow hazel-grey eyes, pale low flat eyebrows with the outer corner of the near eyebrow lifted a little, long prominent nasal bridge with a sharp straight tip, wide flat-set mouth and a very compact angular chin. Platinum-blonde close-cropped geometric bowl cut, micro fringe lying flat and straight above the eyebrows, undercut at the visible ear, dark roots showing in a soft even band beneath the cap. Bare unobstructed face, tiny dark freckle on upper cheek, no glasses or earrings. Neutral composed expression with a rested gaze.. Keep the third image costume exactly, including neckline, collar and colors. Third image is the only portrait to change. Same age, head scale, pose, all hair, neck and shoulders anchored. First two images set style. Fourth is mannequin of the same costume. Screen right, chest-length transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w9-ONYXWING-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/ONYXWINGMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-ddf7ed3b-a582-4453-adec-b2c0783fefc2.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w9-ONYXWING-rage.png"
+    },
+    {
+      "key": "w10-ONYXWING-rage",
+      "prompt": "Edit first pixel-art bust so she will lower her brows, tighten her lower lids and cheeks, press lips firm and keep her original closed jaw depth. Célia Martel, a fictional French adult woman aged 31. Cool freckled ivory complexion, narrow hazel-grey eyes, pale low flat eyebrows with the outer corner of the near eyebrow lifted a little, long prominent nasal bridge with a sharp straight tip, wide flat-set mouth and a very compact angular chin. Platinum-blonde close-cropped geometric bowl cut, micro fringe lying flat and straight above the eyebrows, undercut at the visible ear, dark roots showing in a soft even band beneath the cap. Bare unobstructed face, tiny dark freckle on upper cheek, no glasses or earrings. Neutral composed expression with a rested gaze.. Image two is facial action only, three is DSS W10 technique, four and five are chosen identity neutral and fear. Keep hair, spine, ear, nose bridge, chest, shoulders, collar and body anchored in first. One right-facing pixel art bust, identical framing, transparent background.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w10-ONYXWING-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w9-ONYXWING-rage.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-e34a89e5-3807-4812-b773-0ba7b44f6295.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w10-ONYXWING-rage.png"
+    },
+    {
+      "key": "w9-ONYXWING-fear",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait only in the face so she will raise inner brows, widen her eyes maintaining direction, and lower the jaw naturally as her lips part. Célia Martel, a fictional French adult woman aged 31. Cool freckled ivory complexion, narrow hazel-grey eyes, pale low flat eyebrows with the outer corner of the near eyebrow lifted a little, long prominent nasal bridge with a sharp straight tip, wide flat-set mouth and a very compact angular chin. Platinum-blonde close-cropped geometric bowl cut, micro fringe lying flat and straight above the eyebrows, undercut at the visible ear, dark roots showing in a soft even band beneath the cap. Bare unobstructed face, tiny dark freckle on upper cheek, no glasses or earrings. Neutral composed expression with a rested gaze.. Keep the third image costume exactly, including neckline, collar and colors. Third image is the only portrait to change. Same age, head scale, pose, all hair, neck and shoulders anchored. First two images set style. Fourth is mannequin of the same costume. Screen right, chest-length transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w9-ONYXWING-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/ONYXWINGMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-c3dfc146-c4d6-4659-b157-f817527c07e1.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w9-ONYXWING-fear.png"
+    },
+    {
+      "key": "w10-ONYXWING-fear",
+      "prompt": "Edit first pixel-art bust so she will raise inner brows, widen her eyes maintaining direction, and lower the jaw naturally as her lips part. Célia Martel, a fictional French adult woman aged 31. Cool freckled ivory complexion, narrow hazel-grey eyes, pale low flat eyebrows with the outer corner of the near eyebrow lifted a little, long prominent nasal bridge with a sharp straight tip, wide flat-set mouth and a very compact angular chin. Platinum-blonde close-cropped geometric bowl cut, micro fringe lying flat and straight above the eyebrows, undercut at the visible ear, dark roots showing in a soft even band beneath the cap. Bare unobstructed face, tiny dark freckle on upper cheek, no glasses or earrings. Neutral composed expression with a rested gaze.. Image two is facial action only, three is DSS W10 technique, four and five are chosen identity neutral and fear. Keep hair, spine, ear, nose bridge, chest, shoulders, collar and body anchored in first. One right-facing pixel art bust, identical framing, transparent background.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w10-ONYXWING-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w9-ONYXWING-fear.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-91b48b29-490f-47f6-8ff6-a07ce1fa3084.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Celia_Martel/w10-ONYXWING-fear.png"
+    }
+  ],
+  "registration": "Платиновая чёлка с чётким краем, выбритый висок, длинный узкий нос, светлые глаза и родинка на скуле."
+}

@@ -1,0 +1,432 @@
+{
+  "character": "Noemi_Azuelos",
+  "yawDegrees": 28,
+  "faceIdentity": {
+    "age": 28,
+    "background": "Франция, французская еврейская семья",
+    "traits": [
+      "широкая переносица между глубоко посаженными голубыми глазами",
+      "округлый выступающий подбородок и слегка асимметричная дуга рта",
+      "короткие каштановые волосы уложены крупными холодными волнами"
+    ],
+    "appeal": "Спокойная внимательность, мягкие брови и уверенная посадка головы.",
+    "selection": "B выбран за более выразительный профиль носа и асимметричный рот.",
+    "referenceFrames": [
+      "IVORYFLIGHT/portrait/indifference.png",
+      "IVORYFLIGHT/portrait/fear.png"
+    ],
+    "nearestCharacters": [
+      {
+        "character": "Frida_Keller",
+        "difference": "У Ноэми шире переносица и округлее кончик подбородка."
+      },
+      {
+        "character": "Eliette_Caron",
+        "difference": "У Ноэми более широкая нижняя губа и сильнее изгиб линии брови."
+      }
+    ]
+  },
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Noemi_Azuelos\\source\\IVORYFLIGHT\\portrait\\indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        332.2,
+        147.1
+      ],
+      "eyeCorners": [
+        [
+          275.3,
+          152.4
+        ],
+        [
+          359.1,
+          150.1
+        ]
+      ],
+      "neckAnchor": [
+        256,
+        299
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          211.0,
+          181.0
+        ],
+        "skullTop": [
+          259.0,
+          37.0
+        ],
+        "chinTip": [
+          330.0,
+          276.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Noemi_Azuelos\\source\\IVORYFLIGHT\\portrait\\rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        332.2,
+        147.1
+      ],
+      "eyeCorners": [
+        [
+          279.3,
+          151.4
+        ],
+        [
+          362.2,
+          149.0
+        ]
+      ],
+      "neckAnchor": [
+        256,
+        299
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          211.0,
+          181.0
+        ],
+        "skullTop": [
+          259.0,
+          37.0
+        ],
+        "chinTip": [
+          330.0,
+          276.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Noemi_Azuelos\\source\\IVORYFLIGHT\\portrait\\fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        332.2,
+        147.1
+      ],
+      "eyeCorners": [
+        [
+          276.3,
+          153.0
+        ],
+        [
+          362.1,
+          153.1
+        ]
+      ],
+      "neckAnchor": [
+        256,
+        299
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          211.0,
+          181.0
+        ],
+        "skullTop": [
+          259.0,
+          37.0
+        ],
+        "chinTip": [
+          332.8,
+          284.6
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Noemi_Azuelos\\source\\ONYXWING\\portrait\\indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        332.2,
+        147.1
+      ],
+      "eyeCorners": [
+        [
+          275.3,
+          152.4
+        ],
+        [
+          359.1,
+          150.0
+        ]
+      ],
+      "neckAnchor": [
+        256,
+        303
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          211.0,
+          181.0
+        ],
+        "skullTop": [
+          259.0,
+          37.0
+        ],
+        "chinTip": [
+          330.0,
+          276.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Noemi_Azuelos\\source\\ONYXWING\\portrait\\rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        332.2,
+        147.1
+      ],
+      "eyeCorners": [
+        [
+          278.3,
+          152.7
+        ],
+        [
+          358.7,
+          150.6
+        ]
+      ],
+      "neckAnchor": [
+        256,
+        303
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          211.0,
+          181.0
+        ],
+        "skullTop": [
+          259.0,
+          37.0
+        ],
+        "chinTip": [
+          330.0,
+          276.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Noemi_Azuelos\\source\\ONYXWING\\portrait\\fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        332.2,
+        147.1
+      ],
+      "eyeCorners": [
+        [
+          279.6,
+          154.3
+        ],
+        [
+          364.2,
+          155.3
+        ]
+      ],
+      "neckAnchor": [
+        256,
+        303
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          211.0,
+          181.0
+        ],
+        "skullTop": [
+          259.0,
+          37.0
+        ],
+        "chinTip": [
+          331.8,
+          281.0
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Noemi_Azuelos\\source\\OXBLOODAEGIS\\portrait\\indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        332.2,
+        147.1
+      ],
+      "eyeCorners": [
+        [
+          275.1,
+          152.5
+        ],
+        [
+          359.2,
+          149.9
+        ]
+      ],
+      "neckAnchor": [
+        256,
+        302
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          211.0,
+          181.0
+        ],
+        "skullTop": [
+          259.0,
+          37.0
+        ],
+        "chinTip": [
+          330.0,
+          276.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Noemi_Azuelos\\source\\OXBLOODAEGIS\\portrait\\rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        332.2,
+        147.1
+      ],
+      "eyeCorners": [
+        [
+          277.6,
+          153.6
+        ],
+        [
+          358.0,
+          150.5
+        ]
+      ],
+      "neckAnchor": [
+        256,
+        302
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          211.0,
+          181.0
+        ],
+        "skullTop": [
+          259.0,
+          37.0
+        ],
+        "chinTip": [
+          330.0,
+          276.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Noemi_Azuelos\\source\\OXBLOODAEGIS\\portrait\\fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        332.2,
+        147.1
+      ],
+      "eyeCorners": [
+        [
+          280.0,
+          154.7
+        ],
+        [
+          364.3,
+          154.4
+        ]
+      ],
+      "neckAnchor": [
+        256,
+        302
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          211.0,
+          181.0
+        ],
+        "skullTop": [
+          259.0,
+          37.0
+        ],
+        "chinTip": [
+          334.9,
+          280.5
+        ],
+        "jaw": "open"
+      }
+    }
+  ],
+  "headRegions": {
+    "IVORYFLIGHT": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Noemi_Azuelos\\source\\IVORYFLIGHT\\head-region.png",
+    "ONYXWING": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Noemi_Azuelos\\source\\ONYXWING\\head-region.png",
+    "OXBLOODAEGIS": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Noemi_Azuelos\\source\\OXBLOODAEGIS\\head-region.png"
+  }
+}

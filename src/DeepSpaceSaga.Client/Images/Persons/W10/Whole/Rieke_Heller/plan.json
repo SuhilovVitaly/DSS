@@ -1,0 +1,432 @@
+{
+  "character": "Rieke_Heller",
+  "yawDegrees": 34,
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Rieke_Heller/w9-composite/IVORYFLIGHT/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          266.0,
+          155.0
+        ],
+        [
+          359.0,
+          153.0
+        ]
+      ],
+      "noseBridge": [
+        325.0,
+        146.0
+      ],
+      "neckAnchor": [
+        292.0,
+        303.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          213.0,
+          179.0
+        ],
+        "skullTop": [
+          258.0,
+          42.0
+        ],
+        "chinTip": [
+          329.0,
+          277.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Rieke_Heller/w9-composite/IVORYFLIGHT/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          266.284,
+          157.734
+        ],
+        [
+          359.078,
+          151.963
+        ]
+      ],
+      "noseBridge": [
+        325.0,
+        146.0
+      ],
+      "neckAnchor": [
+        292.0,
+        303.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          213.0,
+          179.0
+        ],
+        "skullTop": [
+          258.0,
+          42.0
+        ],
+        "chinTip": [
+          329.0,
+          277.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Rieke_Heller/w9-composite/IVORYFLIGHT/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          268.339,
+          154.502
+        ],
+        [
+          359.122,
+          154.956
+        ]
+      ],
+      "noseBridge": [
+        325.0,
+        146.0
+      ],
+      "neckAnchor": [
+        292.0,
+        303.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          213.0,
+          179.0
+        ],
+        "skullTop": [
+          258.0,
+          42.0
+        ],
+        "chinTip": [
+          327.244,
+          282.677
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Rieke_Heller/w9-composite/ONYXWING/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          260.0,
+          152.0
+        ],
+        [
+          353.0,
+          150.0
+        ]
+      ],
+      "noseBridge": [
+        319.0,
+        143.0
+      ],
+      "neckAnchor": [
+        286,
+        287
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          207.0,
+          176.0
+        ],
+        "skullTop": [
+          252.0,
+          39.0
+        ],
+        "chinTip": [
+          323.0,
+          274.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Rieke_Heller/w9-composite/ONYXWING/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          260.284,
+          154.734
+        ],
+        [
+          353.078,
+          148.963
+        ]
+      ],
+      "noseBridge": [
+        319.0,
+        143.0
+      ],
+      "neckAnchor": [
+        286,
+        287
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          207.0,
+          176.0
+        ],
+        "skullTop": [
+          252.0,
+          39.0
+        ],
+        "chinTip": [
+          323.0,
+          274.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Rieke_Heller/w9-composite/ONYXWING/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          262.339,
+          151.502
+        ],
+        [
+          353.122,
+          151.956
+        ]
+      ],
+      "noseBridge": [
+        319.0,
+        143.0
+      ],
+      "neckAnchor": [
+        286,
+        287
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          207.0,
+          176.0
+        ],
+        "skullTop": [
+          252.0,
+          39.0
+        ],
+        "chinTip": [
+          321.244,
+          279.677
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Rieke_Heller/w9-composite/OXBLOODAEGIS/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          261.0,
+          150.0
+        ],
+        [
+          354.0,
+          148.0
+        ]
+      ],
+      "noseBridge": [
+        320.0,
+        141.0
+      ],
+      "neckAnchor": [
+        287,
+        285
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          208.0,
+          174.0
+        ],
+        "skullTop": [
+          253.0,
+          37.0
+        ],
+        "chinTip": [
+          324.0,
+          272.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Rieke_Heller/w9-composite/OXBLOODAEGIS/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          261.284,
+          152.734
+        ],
+        [
+          354.078,
+          146.963
+        ]
+      ],
+      "noseBridge": [
+        320.0,
+        141.0
+      ],
+      "neckAnchor": [
+        287,
+        285
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          208.0,
+          174.0
+        ],
+        "skullTop": [
+          253.0,
+          37.0
+        ],
+        "chinTip": [
+          324.0,
+          272.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Rieke_Heller/w9-composite/OXBLOODAEGIS/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          263.339,
+          149.502
+        ],
+        [
+          354.122,
+          149.956
+        ]
+      ],
+      "noseBridge": [
+        320.0,
+        141.0
+      ],
+      "neckAnchor": [
+        287,
+        285
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          208.0,
+          174.0
+        ],
+        "skullTop": [
+          253.0,
+          37.0
+        ],
+        "chinTip": [
+          322.244,
+          277.677
+        ],
+        "jaw": "open"
+      }
+    }
+  ],
+  "headRegions": {
+    "IVORYFLIGHT": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Rieke_Heller/w9-composite/IVORYFLIGHT/head-region.png",
+    "ONYXWING": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Rieke_Heller/w9-composite/ONYXWING/head-region.png",
+    "OXBLOODAEGIS": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Rieke_Heller/w9-composite/OXBLOODAEGIS/head-region.png"
+  },
+  "faceIdentity": {
+    "age": 29,
+    "background": "German",
+    "traits": [
+      "High angular cheekbones and a long narrow chin",
+      "One gray-blue iris and a turquoise far eye",
+      "Short narrow mouth with a near cheek dimple and a freckle above the brow"
+    ],
+    "appeal": "A swept sandy quiff over a shaved temple frames two differently colored eyes.",
+    "selection": "Selected candidate two for its asymmetric eye color, inner cheek contour and restrained expression.",
+    "referenceFrames": [
+      "IVORYFLIGHT/portrait/indifference.png",
+      "IVORYFLIGHT/portrait/fear.png"
+    ],
+    "nearestCharacters": [
+      {
+        "character": "Frida_Keller",
+        "difference": "Rieke has a sharper chin, a near-cheek dimple and softer gray-blue upper lids."
+      },
+      {
+        "character": "Clara_Vogt",
+        "difference": "Rieke has more angular outer cheeks and distinctly mismatched iris colors."
+      }
+    ]
+  }
+}

@@ -1,0 +1,168 @@
+{
+  "character": "Nerea_Salvat",
+  "description": "35-year-old Spanish woman with deep-set eyes, strong nose bridge, square chin, three temple braids and a high chestnut ponytail.",
+  "references": [
+    "portrait-reference-20261203.jpg",
+    "W9-Portrait-Style-Reference.png",
+    "bust-framing-w9.png",
+    "approved-portrait.png"
+  ],
+  "initialDirection": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.",
+  "ivorySources": {
+    "w9Sheet": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-b9eaf012-ad18-47e3-9ea7-ee74a2fe8d74.png",
+    "w9Rage": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-722012b1-d78e-43f3-8f74-5db8f30dda95.png",
+    "w9Fear": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-e9118932-f1f3-4e04-a77c-17b2ca05bfc8.png",
+    "w10Neutral": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-9fe7627c-059a-46d2-a3ed-302ad16c9e53.png",
+    "w10Rage": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-19f0a3dd-5640-45c2-ad8a-7313d828a6bb.png",
+    "w10Fear": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-86384de5-bb27-446b-8a3a-a96814213051.png"
+  },
+  "renders": [
+    {
+      "key": "w9-ONYXWING-indifference"
+    },
+    {
+      "key": "w9-ONYXWING-rage",
+      "name": "exec-f9c90007-066e-44a9-a4b4-f75e75dfd79e.png",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-6283ddeb-3653-4680-befb-9bb4e091f641.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/ONYXWINGMEDIUM.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Nerea_Salvat/w9-IVORYFLIGHT-rage.png"
+      ],
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit image three to show firm clenched anger: lower the inner brows, tighten eyelids and cheek muscles and bring lips together; hold chin at neutral depth. Same Nerea Salvat, 35, narrow deep-set dark eyes, strong slightly asymmetric nose bridge, long square chin, three temple braids and high chestnut ponytail. Fixed costume, ponytail, shirt seam, camera, neck and anchor. First two are style; fourth is costume; fifth is intended expression of same woman. Screen-right, show chest with both shoulders, transparent background."
+    },
+    {
+      "key": "w9-ONYXWING-fear",
+      "name": "exec-174b4f84-3a86-4833-affe-1a5aeed1d2fc.png",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-6283ddeb-3653-4680-befb-9bb4e091f641.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/ONYXWINGMEDIUM.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Nerea_Salvat/w9-IVORYFLIGHT-fear.png"
+      ],
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit image three to show sudden fear: raise inner eyebrows, open eyes while maintaining right-directed gaze, part lips and drop jaw and chin naturally. Same Nerea Salvat, 35, narrow deep-set dark eyes, strong slightly asymmetric nose bridge, long square chin, three temple braids and high chestnut ponytail. Fixed costume, ponytail, shirt seam, camera, neck and anchor. First two are style; fourth is costume; fifth is intended expression of same woman. Screen-right, show chest with both shoulders, transparent background."
+    },
+    {
+      "key": "w10-ONYXWING-indifference",
+      "name": "exec-e524bf49-4d30-4155-93be-70d14ce417c0.png",
+      "paths": [
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-6283ddeb-3653-4680-befb-9bb4e091f641.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Nerea_Salvat/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Nerea_Salvat/w10-IVORYFLIGHT-fear.png"
+      ],
+      "prompt": "Convert the first full bust of Nerea Salvat, 35, narrow deep-set dark eyes, strong slightly asymmetric nose bridge, long square chin, three temple braids and high chestnut ponytail into detailed DSS W10 pixel art. Second reference is technique. Third and fourth show exact identity neutral and fear; use first costume. Match first size, mouth and chin height, shoulders, collar and hair edge placement accurately. Fine pixel clusters, crisp eyes and garment hardware. Full right-facing chest-length isolated bust on alpha, no words."
+    },
+    {
+      "key": "w10-ONYXWING-rage",
+      "name": "exec-8ba07206-c7c0-4771-ad15-a8f608f53a07.png",
+      "paths": [
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-e524bf49-4d30-4155-93be-70d14ce417c0.png",
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-f9c90007-066e-44a9-a4b4-f75e75dfd79e.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Nerea_Salvat/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Nerea_Salvat/w10-IVORYFLIGHT-fear.png"
+      ],
+      "prompt": "Edit the first native pixel art bust of Nerea Salvat, 35, narrow deep-set dark eyes, strong slightly asymmetric nose bridge, long square chin, three temple braids and high chestnut ponytail to show firm clenched anger: lower the inner brows, tighten eyelids and cheek muscles and bring lips together; hold chin at neutral depth. Second is expression model; third pixel technique; fourth and fifth identity neutral and fear. Preserve neck with costume, shoulders, hair, ear and exact position and scale. Apply only facial changes. Full right-facing chest-length isolated bust on transparent background, crisp details."
+    },
+    {
+      "key": "w10-ONYXWING-fear",
+      "name": "exec-de973ea4-4327-4d3f-8581-fafe3d4d2856.png",
+      "paths": [
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-e524bf49-4d30-4155-93be-70d14ce417c0.png",
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-174b4f84-3a86-4833-affe-1a5aeed1d2fc.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Nerea_Salvat/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Nerea_Salvat/w10-IVORYFLIGHT-fear.png"
+      ],
+      "prompt": "Edit the first native pixel art bust of Nerea Salvat, 35, narrow deep-set dark eyes, strong slightly asymmetric nose bridge, long square chin, three temple braids and high chestnut ponytail to show sudden fear: raise inner eyebrows, open eyes while maintaining right-directed gaze, part lips and drop jaw and chin naturally. Second is expression model; third pixel technique; fourth and fifth identity neutral and fear. Preserve neck with costume, shoulders, hair, ear and exact position and scale. Apply only facial changes. Full right-facing chest-length isolated bust on transparent background, crisp details."
+    },
+    {
+      "key": "w9-OXBLOODAEGIS-indifference"
+    },
+    {
+      "key": "w9-OXBLOODAEGIS-rage",
+      "name": "exec-b8542dd5-c885-4d4e-906d-5fbd445c2692.png",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-b0d1b167-4b3d-4eea-b8da-944cde6544ff.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/OXBLOODAEGISMEDIUM.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Nerea_Salvat/w9-IVORYFLIGHT-rage.png"
+      ],
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit image three to show firm clenched anger: lower the inner brows, tighten eyelids and cheek muscles and bring lips together; hold chin at neutral depth. Same Nerea Salvat, 35, narrow deep-set dark eyes, strong slightly asymmetric nose bridge, long square chin, three temple braids and high chestnut ponytail. Fixed costume, ponytail, shirt seam, camera, neck and anchor. First two are style; fourth is costume; fifth is intended expression of same woman. Screen-right, show chest with both shoulders, transparent background."
+    },
+    {
+      "key": "w9-OXBLOODAEGIS-fear",
+      "name": "exec-0a3f18f8-26a4-42dd-afaa-df824e887d62.png",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-b0d1b167-4b3d-4eea-b8da-944cde6544ff.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/OXBLOODAEGISMEDIUM.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Nerea_Salvat/w9-IVORYFLIGHT-fear.png"
+      ],
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit image three to show sudden fear: raise inner eyebrows, open eyes while maintaining right-directed gaze, part lips and drop jaw and chin naturally. Same Nerea Salvat, 35, narrow deep-set dark eyes, strong slightly asymmetric nose bridge, long square chin, three temple braids and high chestnut ponytail. Fixed costume, ponytail, shirt seam, camera, neck and anchor. First two are style; fourth is costume; fifth is intended expression of same woman. Screen-right, show chest with both shoulders, transparent background."
+    },
+    {
+      "key": "w10-OXBLOODAEGIS-indifference",
+      "name": "exec-13f50e4a-4b66-47b5-a000-c20d89f169bd.png",
+      "paths": [
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-b0d1b167-4b3d-4eea-b8da-944cde6544ff.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Nerea_Salvat/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Nerea_Salvat/w10-IVORYFLIGHT-fear.png"
+      ],
+      "prompt": "Convert the first full bust of Nerea Salvat, 35, narrow deep-set dark eyes, strong slightly asymmetric nose bridge, long square chin, three temple braids and high chestnut ponytail into detailed DSS W10 pixel art. Second reference is technique. Third and fourth show exact identity neutral and fear; use first costume. Match first size, mouth and chin height, shoulders, collar and hair edge placement accurately. Fine pixel clusters, crisp eyes and garment hardware. Full right-facing chest-length isolated bust on alpha, no words."
+    },
+    {
+      "key": "w10-OXBLOODAEGIS-rage",
+      "name": "exec-4e7fbb08-cc35-4974-9d0d-211c86b9d77b.png",
+      "paths": [
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-13f50e4a-4b66-47b5-a000-c20d89f169bd.png",
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-b8542dd5-c885-4d4e-906d-5fbd445c2692.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Nerea_Salvat/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Nerea_Salvat/w10-IVORYFLIGHT-fear.png"
+      ],
+      "prompt": "Edit the first native pixel art bust of Nerea Salvat, 35, narrow deep-set dark eyes, strong slightly asymmetric nose bridge, long square chin, three temple braids and high chestnut ponytail to show firm clenched anger: lower the inner brows, tighten eyelids and cheek muscles and bring lips together; hold chin at neutral depth. Second is expression model; third pixel technique; fourth and fifth identity neutral and fear. Preserve neck with costume, shoulders, hair, ear and exact position and scale. Apply only facial changes. Full right-facing chest-length isolated bust on transparent background, crisp details."
+    },
+    {
+      "key": "w10-OXBLOODAEGIS-fear",
+      "name": "exec-2c09f712-bc0a-4ee1-891c-7b81632076d9.png",
+      "paths": [
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-13f50e4a-4b66-47b5-a000-c20d89f169bd.png",
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-0a3f18f8-26a4-42dd-afaa-df824e887d62.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Nerea_Salvat/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Nerea_Salvat/w10-IVORYFLIGHT-fear.png"
+      ],
+      "prompt": "Edit the first native pixel art bust of Nerea Salvat, 35, narrow deep-set dark eyes, strong slightly asymmetric nose bridge, long square chin, three temple braids and high chestnut ponytail to show sudden fear: raise inner eyebrows, open eyes while maintaining right-directed gaze, part lips and drop jaw and chin naturally. Second is expression model; third pixel technique; fourth and fifth identity neutral and fear. Preserve neck with costume, shoulders, hair, ear and exact position and scale. Apply only facial changes. Full right-facing chest-length isolated bust on transparent background, crisp details."
+    },
+    {
+      "key": "w9-OXBLOODAEGIS-rage-retry",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nThis is an edit of the third image. Third image is the sole image to modify and the only identity and framing source. Keep absolutely all of the third image's deep burgundy high closed collar, metal shoulder armor, brass chest straps, cut, torso proportions, hair, ear, face shape, orientation, camera, lighting and transparent background. In the third image Nerea is 35 and clenches her jaw at its exact original height, narrows the lower lids, lowers her brows, and presses her lips firmly together. Preserve exactly the costume shown in image three. The fourth image shows that same burgundy costume's construction only. The first two images are for style only; do not borrow the ivory clothes. Full chest-length bust, exact third image outline and position.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Nerea_Salvat/w9-OXBLOODAEGIS-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/OXBLOODAEGISMEDIUM.png"
+      ],
+      "name": "exec-83fba1ba-847e-4dfb-8231-0178d294e0b0.png"
+    },
+    {
+      "key": "w9-OXBLOODAEGIS-fear-retry",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nThis is an edit of the third image. Third image is the sole image to modify and the only identity and framing source. Keep absolutely all of the third image's deep burgundy high closed collar, metal shoulder armor, brass chest straps, cut, torso proportions, hair, ear, face shape, orientation, camera, lighting and transparent background. In the third image Nerea is 35 and widens her right-looking eyes, raises the inner brows, and lowers the jaw naturally with a half-open mouth. Preserve exactly the costume shown in image three. The fourth image shows that same burgundy costume's construction only. The first two images are for style only; do not borrow the ivory clothes. Full chest-length bust, exact third image outline and position.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Nerea_Salvat/w9-OXBLOODAEGIS-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/OXBLOODAEGISMEDIUM.png"
+      ],
+      "name": "exec-bd148fed-229c-4eec-ae75-936910c49028.png"
+    }
+  ],
+  "registration": "W10 OXBLOODAEGIS uses the selected IVORYFLIGHT head to keep skull and chin dimensions consistent; shoulders and collar are the separately rendered maroon costume."
+}

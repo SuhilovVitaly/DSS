@@ -1,0 +1,430 @@
+{
+  "character": "Micaela_Arce",
+  "yawDegrees": 33,
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Micaela_Arce/w9-composite/IVORYFLIGHT/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          259.0,
+          140.0
+        ],
+        [
+          352.0,
+          138.0
+        ]
+      ],
+      "noseBridge": [
+        317.0,
+        133.0
+      ],
+      "neckAnchor": [
+        271.0,
+        284.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          217.0,
+          179.0
+        ],
+        "skullTop": [
+          268.0,
+          36.0
+        ],
+        "chinTip": [
+          312.0,
+          250.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Micaela_Arce/w9-composite/IVORYFLIGHT/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          259.579,
+          140.13
+        ],
+        [
+          355.899,
+          140.698
+        ]
+      ],
+      "noseBridge": [
+        317.0,
+        133.0
+      ],
+      "neckAnchor": [
+        271.0,
+        284.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          217.0,
+          179.0
+        ],
+        "skullTop": [
+          268.0,
+          36.0
+        ],
+        "chinTip": [
+          312.049,
+          248.795
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Micaela_Arce/w9-composite/IVORYFLIGHT/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          261.894,
+          138.566
+        ],
+        [
+          352.195,
+          134.022
+        ]
+      ],
+      "noseBridge": [
+        317.0,
+        133.0
+      ],
+      "neckAnchor": [
+        271.0,
+        284.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          217.0,
+          179.0
+        ],
+        "skullTop": [
+          268.0,
+          36.0
+        ],
+        "chinTip": [
+          313.241,
+          249.657
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Micaela_Arce/w9-composite/ONYXWING/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          259.0,
+          138.0
+        ],
+        [
+          347.0,
+          139.0
+        ]
+      ],
+      "noseBridge": [
+        312.0,
+        133.0
+      ],
+      "neckAnchor": [
+        266.0,
+        273.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          214.0,
+          175.0
+        ],
+        "skullTop": [
+          263.0,
+          42.0
+        ],
+        "chinTip": [
+          306.0,
+          242.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Micaela_Arce/w9-composite/ONYXWING/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          263.172,
+          137.806
+        ],
+        [
+          351.632,
+          140.798
+        ]
+      ],
+      "noseBridge": [
+        312.0,
+        133.0
+      ],
+      "neckAnchor": [
+        266.0,
+        273.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          214.0,
+          175.0
+        ],
+        "skullTop": [
+          263.0,
+          42.0
+        ],
+        "chinTip": [
+          305.11,
+          241.276
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Micaela_Arce/w9-composite/ONYXWING/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          258.615,
+          139.323
+        ],
+        [
+          349.757,
+          136.001
+        ]
+      ],
+      "noseBridge": [
+        312.0,
+        133.0
+      ],
+      "neckAnchor": [
+        266.0,
+        273.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          214.0,
+          175.0
+        ],
+        "skullTop": [
+          263.0,
+          42.0
+        ],
+        "chinTip": [
+          310.798,
+          241.115
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Micaela_Arce/w9-composite/OXBLOODAEGIS/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          260.0,
+          140.0
+        ],
+        [
+          347.0,
+          139.0
+        ]
+      ],
+      "noseBridge": [
+        311.0,
+        134.0
+      ],
+      "neckAnchor": [
+        290.0,
+        289.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          213.0,
+          174.0
+        ],
+        "skullTop": [
+          264.0,
+          41.0
+        ],
+        "chinTip": [
+          306.0,
+          243.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Micaela_Arce/w9-composite/OXBLOODAEGIS/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          257.077,
+          140.284
+        ],
+        [
+          351.932,
+          141.769
+        ]
+      ],
+      "noseBridge": [
+        311.0,
+        134.0
+      ],
+      "neckAnchor": [
+        290.0,
+        289.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          213.0,
+          174.0
+        ],
+        "skullTop": [
+          264.0,
+          41.0
+        ],
+        "chinTip": [
+          308.047,
+          244.539
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Micaela_Arce/w9-composite/OXBLOODAEGIS/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          260.171,
+          140.633
+        ],
+        [
+          349.977,
+          137.5
+        ]
+      ],
+      "noseBridge": [
+        311.0,
+        134.0
+      ],
+      "neckAnchor": [
+        290.0,
+        289.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          213.0,
+          174.0
+        ],
+        "skullTop": [
+          264.0,
+          41.0
+        ],
+        "chinTip": [
+          309.394,
+          243.832
+        ],
+        "jaw": "open"
+      }
+    }
+  ],
+  "headRegions": {
+    "IVORYFLIGHT": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Micaela_Arce/w9-composite/IVORYFLIGHT/head-region.png",
+    "ONYXWING": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Micaela_Arce/w9-composite/ONYXWING/head-region.png",
+    "OXBLOODAEGIS": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Micaela_Arce/w9-composite/OXBLOODAEGIS/head-region.png"
+  },
+  "faceIdentity": {
+    "traits": [
+      "Short straight nose and a long tapered chin",
+      "Low rounded dark eyebrows framing hazel eyes and a slim face",
+      "Smooth rounded black bob with a single narrow vertical strand beside the cheek"
+    ],
+    "appeal": "The one fine side strand and long tapered chin distinguish her from other dark bobs.",
+    "selection": "Selected W9 candidate 1 and the corresponding W10 tile 1. Confirmed the fine strand and long chin through the ivory neutral and fear.",
+    "nearestCharacters": [
+      {
+        "character": "Qiao_Yun",
+        "difference": "Micaela has a slim extended chin, short nose and individual threadlike cheek strand. Qiao has a solid symmetric bob, prominent long bridge and strong square jaw."
+      },
+      {
+        "character": "Shiori_Iwata",
+        "difference": "Micaela has a smooth centered drop of hair by the cheek and a tapered longer point to the chin. Shiori has a deeper side part with a swept wave and stronger chin width."
+      }
+    ],
+    "referenceFrames": [
+      "IVORYFLIGHT/portrait/indifference.png",
+      "IVORYFLIGHT/portrait/fear.png"
+    ]
+  }
+}

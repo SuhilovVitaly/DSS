@@ -1,0 +1,432 @@
+{
+  "character": "Meryem_Ait_Haddou",
+  "yawDegrees": 34,
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Meryem_Ait_Haddou/w9-composite/IVORYFLIGHT/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          253.0,
+          150.0
+        ],
+        [
+          365.0,
+          151.0
+        ]
+      ],
+      "noseBridge": [
+        319.0,
+        144.0
+      ],
+      "neckAnchor": [
+        262.0,
+        299.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          201.0,
+          183.0
+        ],
+        "skullTop": [
+          253.0,
+          41.0
+        ],
+        "chinTip": [
+          325.0,
+          273.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Meryem_Ait_Haddou/w9-composite/IVORYFLIGHT/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          250.666,
+          154.135
+        ],
+        [
+          366.423,
+          149.301
+        ]
+      ],
+      "noseBridge": [
+        319.0,
+        144.0
+      ],
+      "neckAnchor": [
+        262.0,
+        299.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          201.0,
+          183.0
+        ],
+        "skullTop": [
+          253.0,
+          41.0
+        ],
+        "chinTip": [
+          325.0,
+          273.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Meryem_Ait_Haddou/w9-composite/IVORYFLIGHT/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          250.602,
+          147.295
+        ],
+        [
+          365.515,
+          149.409
+        ]
+      ],
+      "noseBridge": [
+        319.0,
+        144.0
+      ],
+      "neckAnchor": [
+        262.0,
+        299.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          201.0,
+          183.0
+        ],
+        "skullTop": [
+          253.0,
+          41.0
+        ],
+        "chinTip": [
+          323.599,
+          281.767
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Meryem_Ait_Haddou/w9-composite/ONYXWING/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          255.0,
+          150.0
+        ],
+        [
+          367.0,
+          151.0
+        ]
+      ],
+      "noseBridge": [
+        321.0,
+        144.0
+      ],
+      "neckAnchor": [
+        263,
+        289
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          203.0,
+          183.0
+        ],
+        "skullTop": [
+          255.0,
+          41.0
+        ],
+        "chinTip": [
+          327.0,
+          273.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Meryem_Ait_Haddou/w9-composite/ONYXWING/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          252.666,
+          154.135
+        ],
+        [
+          368.423,
+          149.301
+        ]
+      ],
+      "noseBridge": [
+        321.0,
+        144.0
+      ],
+      "neckAnchor": [
+        263,
+        289
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          203.0,
+          183.0
+        ],
+        "skullTop": [
+          255.0,
+          41.0
+        ],
+        "chinTip": [
+          327.0,
+          273.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Meryem_Ait_Haddou/w9-composite/ONYXWING/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          252.602,
+          147.295
+        ],
+        [
+          367.515,
+          149.409
+        ]
+      ],
+      "noseBridge": [
+        321.0,
+        144.0
+      ],
+      "neckAnchor": [
+        263,
+        289
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          203.0,
+          183.0
+        ],
+        "skullTop": [
+          255.0,
+          41.0
+        ],
+        "chinTip": [
+          325.599,
+          281.767
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Meryem_Ait_Haddou/w9-composite/OXBLOODAEGIS/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          257.0,
+          145.0
+        ],
+        [
+          369.0,
+          146.0
+        ]
+      ],
+      "noseBridge": [
+        323.0,
+        139.0
+      ],
+      "neckAnchor": [
+        270,
+        282
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          205.0,
+          178.0
+        ],
+        "skullTop": [
+          257.0,
+          36.0
+        ],
+        "chinTip": [
+          329.0,
+          268.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Meryem_Ait_Haddou/w9-composite/OXBLOODAEGIS/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          254.666,
+          149.135
+        ],
+        [
+          370.423,
+          144.301
+        ]
+      ],
+      "noseBridge": [
+        323.0,
+        139.0
+      ],
+      "neckAnchor": [
+        270,
+        282
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          205.0,
+          178.0
+        ],
+        "skullTop": [
+          257.0,
+          36.0
+        ],
+        "chinTip": [
+          329.0,
+          268.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Meryem_Ait_Haddou/w9-composite/OXBLOODAEGIS/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          254.602,
+          142.295
+        ],
+        [
+          369.515,
+          144.409
+        ]
+      ],
+      "noseBridge": [
+        323.0,
+        139.0
+      ],
+      "neckAnchor": [
+        270,
+        282
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          205.0,
+          178.0
+        ],
+        "skullTop": [
+          257.0,
+          36.0
+        ],
+        "chinTip": [
+          327.599,
+          276.767
+        ],
+        "jaw": "open"
+      }
+    }
+  ],
+  "headRegions": {
+    "IVORYFLIGHT": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Meryem_Ait_Haddou/w9-composite/IVORYFLIGHT/head-region.png",
+    "ONYXWING": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Meryem_Ait_Haddou/w9-composite/ONYXWING/head-region.png",
+    "OXBLOODAEGIS": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Meryem_Ait_Haddou/w9-composite/OXBLOODAEGIS/head-region.png"
+  },
+  "faceIdentity": {
+    "age": 23,
+    "background": "Moroccan",
+    "traits": [
+      "Wide-set dark amber eyes and fine straight brows",
+      "Low rounded nose with a subtle bridge bump",
+      "Wide asymmetric mouth and a rounded compact chin"
+    ],
+    "appeal": "Bright attention with open amber eyes and softly upturned mouth corners",
+    "selection": "Selected the second W10 candidate. Wider eyes and a rounder chin distinguish Meryem from Tais and Luisa. These traits remain distinct in fear.",
+    "nearestCharacters": [
+      {
+        "character": "Tais_Freire",
+        "difference": "Meryem has wider-spaced eyes and a shorter rounded chin."
+      },
+      {
+        "character": "Luisa_Nascimento",
+        "difference": "Meryem has a softer nasal transition and rounder upper eyelids."
+      }
+    ],
+    "referenceFrames": [
+      "IVORYFLIGHT/portrait/indifference.png",
+      "IVORYFLIGHT/portrait/fear.png"
+    ]
+  }
+}

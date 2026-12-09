@@ -1,0 +1,236 @@
+{
+  "character": "Bia_Siqueira",
+  "candidates": {
+    "id": "Bia_Siqueira",
+    "look": "32-year-old Black Brazilian woman from Recife, dark brown skin with rich neutral undertone. Very closely cropped natural black micro-coils all over, with only a single short curved shaved part near the screen-left temple. No bangs, no bun, no crest, no braids. Short rounded square face, full rounded cheeks, broad nose with a low bridge, very wide lips and a broad smile curve yet in neutral with closed lips, small deep brown eyes with straight outer corners. A small round dark birthmark under the visible ear at the upper neck. Plain one-piece dark copper stud in the near ear. Mature, intelligent expression. Independent port medic.",
+    "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nDesign three distinct interpretations of the same character. 32-year-old Black Brazilian woman from Recife, dark brown skin with rich neutral undertone. Very closely cropped natural black micro-coils all over, with only a single short curved shaved part near the screen-left temple. No bangs, no bun, no crest, no braids. Short rounded square face, full rounded cheeks, broad nose with a low bridge, very wide lips and a broad smile curve yet in neutral with closed lips, small deep brown eyes with straight outer corners. A small round dark birthmark under the visible ear at the upper neck. Plain one-piece dark copper stud in the near ear. Mature, intelligent expression. Independent port medic. Exactly three complete, detached chest-length busts, equal scale and crop; each has ample alpha around all edges, isolated transparent background. Slightly different eyes, bone structure, nose and mouth shape within the given character. The third reference depicts the exact IVORYFLIGHT uniform; the fourth sets framing only. Nose points to the right of the screen, shoulders rotate with the head, yaw 35 degrees. Both shoulders, emblem and visible zipper, straight chest cut and no labels.",
+    "paths": [
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png",
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png"
+    ],
+    "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-a3ec6aee-9dd3-4620-a7dc-a8552f800550.png"
+  },
+  "pixelStudies": [
+    {
+      "i": 2,
+      "prompt": "Generate one PNG containing EXACTLY ONE character bust as native DSS W10 pixel art. One isolated large bust, single person in the entire image. No sheet, grid, options, extra poses, additional busts, or inset. 32-year-old Black Brazilian woman from Recife, dark brown skin with rich neutral undertone. Very closely cropped natural black micro-coils all over, with only a single short curved shaved part near the screen-left temple. No bangs, no bun, no crest, no braids. Short rounded square face, full rounded cheeks, broad nose with a low bridge, very wide lips and a broad smile curve yet in neutral with closed lips, small deep brown eyes with straight outer corners. A small round dark birthmark under the visible ear at the upper neck. Plain one-piece dark copper stud in the near ear. Mature, intelligent expression. Independent port medic. Use second reference only for pixel technique. Keep the chosen character's facial structure, hairstyle, adult age, expression, recognizable asymmetry, position, shoulders, chest crop, full sleeve emblem and zipper. Details read at 512 px. Transparent full bust, screened right pose.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/candidate-2.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-305f430c-ae76-49e4-a315-a69e6a4e7157.png"
+    },
+    {
+      "i": 3,
+      "prompt": "Generate one PNG containing EXACTLY ONE character bust as native DSS W10 pixel art. One isolated large bust, single person in the entire image. No sheet, grid, options, extra poses, additional busts, or inset. 32-year-old Black Brazilian woman from Recife, dark brown skin with rich neutral undertone. Very closely cropped natural black micro-coils all over, with only a single short curved shaved part near the screen-left temple. No bangs, no bun, no crest, no braids. Short rounded square face, full rounded cheeks, broad nose with a low bridge, very wide lips and a broad smile curve yet in neutral with closed lips, small deep brown eyes with straight outer corners. A small round dark birthmark under the visible ear at the upper neck. Plain one-piece dark copper stud in the near ear. Mature, intelligent expression. Independent port medic. Use second reference only for pixel technique. Keep the chosen character's facial structure, hairstyle, adult age, expression, recognizable asymmetry, position, shoulders, chest crop, full sleeve emblem and zipper. Details read at 512 px. Transparent full bust, screened right pose.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/candidate-3.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-d3f52206-8235-4529-ae0c-dbe25cd574b5.png"
+    }
+  ],
+  "ivoryRenders": [
+    {
+      "edition": "w9",
+      "emotion": "fear",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait to raise inner brows, widen focused eyes looking right and open the mouth, letting the chin follow the drop of the jaw naturally. 32-year-old Black Brazilian woman from Recife, dark brown skin with rich neutral undertone. Very closely cropped natural black micro-coils all over, with only a single short curved shaved part near the screen-left temple. No bangs, no bun, no crest, no braids. Short rounded square face, full rounded cheeks, broad nose with a low bridge, very wide lips and a broad smile curve yet in neutral with closed lips, small deep brown eyes with straight outer corners. A small round dark birthmark under the visible ear at the upper neck. Plain one-piece dark copper stud in the near ear. Mature, intelligent expression. Independent port medic.. Maintain exactly identity, scalp, hair position, lower chest line, collar, angle and nose, camera, and shoulders. Fourth attached is the outfit shape. Single transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/candidate-2.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-ec525fae-6409-47e1-9882-6ec512047dcf.png"
+    },
+    {
+      "edition": "w10",
+      "emotion": "fear",
+      "prompt": "Edit the first W10 pixel portrait so she will raise inner brows, widen focused eyes looking right and open the mouth, letting the chin follow the drop of the jaw naturally. 32-year-old Black Brazilian woman from Recife, dark brown skin with rich neutral undertone. Very closely cropped natural black micro-coils all over, with only a single short curved shaved part near the screen-left temple. No bangs, no bun, no crest, no braids. Short rounded square face, full rounded cheeks, broad nose with a low bridge, very wide lips and a broad smile curve yet in neutral with closed lips, small deep brown eyes with straight outer corners. A small round dark birthmark under the visible ear at the upper neck. Plain one-piece dark copper stud in the near ear. Mature, intelligent expression. Independent port medic.. Image two gives the intended expression, only three sets pixel art style. Keep position, geometry, clothing, eyes focus, age, shoulder and hairstyle fixed, modifying only appropriate parts of the face and lower jaw. One complete transparent chest-length sprite.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/pixel-2.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w9-IVORYFLIGHT-fear.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-967c2bfe-c2b8-4f3b-9bfb-d2724ab84871.png"
+    },
+    {
+      "edition": "w9",
+      "emotion": "rage",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait to lower inner brows, tense cheeks and lower lids, close and compress both lips with unchanged closed jaw height. 32-year-old Black Brazilian woman from Recife, dark brown skin with rich neutral undertone. Very closely cropped natural black micro-coils all over, with only a single short curved shaved part near the screen-left temple. No bangs, no bun, no crest, no braids. Short rounded square face, full rounded cheeks, broad nose with a low bridge, very wide lips and a broad smile curve yet in neutral with closed lips, small deep brown eyes with straight outer corners. A small round dark birthmark under the visible ear at the upper neck. Plain one-piece dark copper stud in the near ear. Mature, intelligent expression. Independent port medic.. Maintain exactly identity, scalp, hair position, lower chest line, collar, angle and nose, camera, and shoulders. Fourth attached is the outfit shape. Single transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/candidate-2.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-e691fd94-efa9-41c3-a3d1-3060d688553d.png"
+    },
+    {
+      "edition": "w10",
+      "emotion": "rage",
+      "prompt": "Edit the first W10 pixel portrait so she will lower inner brows, tense cheeks and lower lids, close and compress both lips with unchanged closed jaw height. 32-year-old Black Brazilian woman from Recife, dark brown skin with rich neutral undertone. Very closely cropped natural black micro-coils all over, with only a single short curved shaved part near the screen-left temple. No bangs, no bun, no crest, no braids. Short rounded square face, full rounded cheeks, broad nose with a low bridge, very wide lips and a broad smile curve yet in neutral with closed lips, small deep brown eyes with straight outer corners. A small round dark birthmark under the visible ear at the upper neck. Plain one-piece dark copper stud in the near ear. Mature, intelligent expression. Independent port medic.. Image two gives the intended expression, only three sets pixel art style. Keep position, geometry, clothing, eyes focus, age, shoulder and hairstyle fixed, modifying only appropriate parts of the face and lower jaw. One complete transparent chest-length sprite.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/pixel-2.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w9-IVORYFLIGHT-rage.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-a50ae8dd-aece-49ab-acf2-e8a2a207fdfb.png"
+    }
+  ],
+  "remainingRenders": [
+    {
+      "key": "w9-OXBLOODAEGIS-indifference",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit third image to replace its clothing with OXBLOODAEGIS; the fourth image is only the mannequin of this exact uniform. Preserve the exact head and hair, shoulder position, expression and angle from the third image. 32-year-old Black Brazilian woman from Recife, dark brown skin with rich neutral undertone. Very closely cropped natural black micro-coils all over, with only a single short curved shaved part near the screen-left temple. No bangs, no bun, no crest, no braids. Short rounded square face, full rounded cheeks, broad nose with a low bridge, very wide lips and a broad smile curve yet in neutral with closed lips, small deep brown eyes with straight outer corners. A small round dark birthmark under the visible ear at the upper neck. Plain one-piece dark copper stud in the near ear. Mature, intelligent expression. Independent port medic.. Show the full chest cut, high neckline, both shoulders and uniform hardware at same frame and scale. Pose and nose stay screen right. Transparent background, one bust. Fifth image is W10 face identity only.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w9-IVORYFLIGHT-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/OXBLOODAEGISMEDIUM.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w10-IVORYFLIGHT-indifference.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-7f3d1306-515b-4f47-8ac0-6b6ae65d42d4.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w9-OXBLOODAEGIS-indifference.png"
+    },
+    {
+      "key": "w9-ONYXWING-indifference",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit third image to replace its clothing with ONYXWING; the fourth image is only the mannequin of this exact uniform. Preserve the exact head and hair, shoulder position, expression and angle from the third image. 32-year-old Black Brazilian woman from Recife, dark brown skin with rich neutral undertone. Very closely cropped natural black micro-coils all over, with only a single short curved shaved part near the screen-left temple. No bangs, no bun, no crest, no braids. Short rounded square face, full rounded cheeks, broad nose with a low bridge, very wide lips and a broad smile curve yet in neutral with closed lips, small deep brown eyes with straight outer corners. A small round dark birthmark under the visible ear at the upper neck. Plain one-piece dark copper stud in the near ear. Mature, intelligent expression. Independent port medic.. Show the full chest cut, high neckline, both shoulders and uniform hardware at same frame and scale. Pose and nose stay screen right. Transparent background, one bust. Fifth image is W10 face identity only.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w9-IVORYFLIGHT-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/ONYXWINGMEDIUM.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w10-IVORYFLIGHT-indifference.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-66c953fa-5469-425e-a741-12e406edb416.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w9-ONYXWING-indifference.png"
+    },
+    {
+      "key": "w10-OXBLOODAEGIS-indifference",
+      "prompt": "Redraw the first full W9 bust as native detailed W10 pixel art, use second reference as technique and the remaining two as identity. 32-year-old Black Brazilian woman from Recife, dark brown skin with rich neutral undertone. Very closely cropped natural black micro-coils all over, with only a single short curved shaved part near the screen-left temple. No bangs, no bun, no crest, no braids. Short rounded square face, full rounded cheeks, broad nose with a low bridge, very wide lips and a broad smile curve yet in neutral with closed lips, small deep brown eyes with straight outer corners. A small round dark birthmark under the visible ear at the upper neck. Plain one-piece dark copper stud in the near ear. Mature, intelligent expression. Independent port medic.. Keep the exact first head scale, collar placement, silhouette, direction, costume details and chest crop. Preserve identity and angle. Draw crisp clustered eyelids and highlights, seamless neck, one bust on transparent.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w9-OXBLOODAEGIS-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-5d8216ab-b39f-484a-b622-f4794ea718f4.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w10-OXBLOODAEGIS-indifference.png"
+    },
+    {
+      "key": "w10-ONYXWING-indifference",
+      "prompt": "Redraw the first full W9 bust as native detailed W10 pixel art, use second reference as technique and the remaining two as identity. 32-year-old Black Brazilian woman from Recife, dark brown skin with rich neutral undertone. Very closely cropped natural black micro-coils all over, with only a single short curved shaved part near the screen-left temple. No bangs, no bun, no crest, no braids. Short rounded square face, full rounded cheeks, broad nose with a low bridge, very wide lips and a broad smile curve yet in neutral with closed lips, small deep brown eyes with straight outer corners. A small round dark birthmark under the visible ear at the upper neck. Plain one-piece dark copper stud in the near ear. Mature, intelligent expression. Independent port medic.. Keep the exact first head scale, collar placement, silhouette, direction, costume details and chest crop. Preserve identity and angle. Draw crisp clustered eyelids and highlights, seamless neck, one bust on transparent.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w9-ONYXWING-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-fd76b78b-295e-4aa1-9a24-1984e24223c1.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w10-ONYXWING-indifference.png"
+    },
+    {
+      "key": "w9-OXBLOODAEGIS-rage",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait only in the face so she will lower her brows, tighten her lower lids and cheeks, press lips firm and keep her original closed jaw depth. 32-year-old Black Brazilian woman from Recife, dark brown skin with rich neutral undertone. Very closely cropped natural black micro-coils all over, with only a single short curved shaved part near the screen-left temple. No bangs, no bun, no crest, no braids. Short rounded square face, full rounded cheeks, broad nose with a low bridge, very wide lips and a broad smile curve yet in neutral with closed lips, small deep brown eyes with straight outer corners. A small round dark birthmark under the visible ear at the upper neck. Plain one-piece dark copper stud in the near ear. Mature, intelligent expression. Independent port medic.. Keep the third image costume exactly, including neckline, collar and colors. Third image is the only portrait to change. Same age, head scale, pose, all hair, neck and shoulders anchored. First two images set style. Fourth is mannequin of the same costume. Screen right, chest-length transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w9-OXBLOODAEGIS-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/OXBLOODAEGISMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-5ee7d2b6-e61c-4580-8ddd-46f8fc3fe2f5.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w9-OXBLOODAEGIS-rage.png"
+    },
+    {
+      "key": "w9-ONYXWING-fear",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait only in the face so she will raise inner brows, widen her eyes maintaining direction, and lower the jaw naturally as her lips part. 32-year-old Black Brazilian woman from Recife, dark brown skin with rich neutral undertone. Very closely cropped natural black micro-coils all over, with only a single short curved shaved part near the screen-left temple. No bangs, no bun, no crest, no braids. Short rounded square face, full rounded cheeks, broad nose with a low bridge, very wide lips and a broad smile curve yet in neutral with closed lips, small deep brown eyes with straight outer corners. A small round dark birthmark under the visible ear at the upper neck. Plain one-piece dark copper stud in the near ear. Mature, intelligent expression. Independent port medic.. Keep the third image costume exactly, including neckline, collar and colors. Third image is the only portrait to change. Same age, head scale, pose, all hair, neck and shoulders anchored. First two images set style. Fourth is mannequin of the same costume. Screen right, chest-length transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w9-ONYXWING-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/ONYXWINGMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-219ca445-158e-45e4-913e-0577808d852c.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w9-ONYXWING-fear.png"
+    },
+    {
+      "key": "w10-OXBLOODAEGIS-rage",
+      "prompt": "Edit first pixel-art bust so she will lower her brows, tighten her lower lids and cheeks, press lips firm and keep her original closed jaw depth. 32-year-old Black Brazilian woman from Recife, dark brown skin with rich neutral undertone. Very closely cropped natural black micro-coils all over, with only a single short curved shaved part near the screen-left temple. No bangs, no bun, no crest, no braids. Short rounded square face, full rounded cheeks, broad nose with a low bridge, very wide lips and a broad smile curve yet in neutral with closed lips, small deep brown eyes with straight outer corners. A small round dark birthmark under the visible ear at the upper neck. Plain one-piece dark copper stud in the near ear. Mature, intelligent expression. Independent port medic.. Image two is facial action only, three is DSS W10 technique, four and five are chosen identity neutral and fear. Keep hair, spine, ear, nose bridge, chest, shoulders, collar and body anchored in first. One right-facing pixel art bust, identical framing, transparent background.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w10-OXBLOODAEGIS-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w9-OXBLOODAEGIS-rage.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-3badb2c2-f64c-4d16-a583-76b8f50ebfbc.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w10-OXBLOODAEGIS-rage.png"
+    },
+    {
+      "key": "w9-OXBLOODAEGIS-fear",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait only in the face so she will raise inner brows, widen her eyes maintaining direction, and lower the jaw naturally as her lips part. 32-year-old Black Brazilian woman from Recife, dark brown skin with rich neutral undertone. Very closely cropped natural black micro-coils all over, with only a single short curved shaved part near the screen-left temple. No bangs, no bun, no crest, no braids. Short rounded square face, full rounded cheeks, broad nose with a low bridge, very wide lips and a broad smile curve yet in neutral with closed lips, small deep brown eyes with straight outer corners. A small round dark birthmark under the visible ear at the upper neck. Plain one-piece dark copper stud in the near ear. Mature, intelligent expression. Independent port medic.. Keep the third image costume exactly, including neckline, collar and colors. Third image is the only portrait to change. Same age, head scale, pose, all hair, neck and shoulders anchored. First two images set style. Fourth is mannequin of the same costume. Screen right, chest-length transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w9-OXBLOODAEGIS-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/OXBLOODAEGISMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-225ea234-72bf-45f4-959b-6b9f09b8917a.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w9-OXBLOODAEGIS-fear.png"
+    },
+    {
+      "key": "w9-ONYXWING-rage",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait only in the face so she will lower her brows, tighten her lower lids and cheeks, press lips firm and keep her original closed jaw depth. 32-year-old Black Brazilian woman from Recife, dark brown skin with rich neutral undertone. Very closely cropped natural black micro-coils all over, with only a single short curved shaved part near the screen-left temple. No bangs, no bun, no crest, no braids. Short rounded square face, full rounded cheeks, broad nose with a low bridge, very wide lips and a broad smile curve yet in neutral with closed lips, small deep brown eyes with straight outer corners. A small round dark birthmark under the visible ear at the upper neck. Plain one-piece dark copper stud in the near ear. Mature, intelligent expression. Independent port medic.. Keep the third image costume exactly, including neckline, collar and colors. Third image is the only portrait to change. Same age, head scale, pose, all hair, neck and shoulders anchored. First two images set style. Fourth is mannequin of the same costume. Screen right, chest-length transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w9-ONYXWING-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/ONYXWINGMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-1c7858c5-f8b2-4317-95bc-e68d57773fec.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w9-ONYXWING-rage.png"
+    },
+    {
+      "key": "w10-ONYXWING-fear",
+      "prompt": "Edit first pixel-art bust so she will raise inner brows, widen her eyes maintaining direction, and lower the jaw naturally as her lips part. 32-year-old Black Brazilian woman from Recife, dark brown skin with rich neutral undertone. Very closely cropped natural black micro-coils all over, with only a single short curved shaved part near the screen-left temple. No bangs, no bun, no crest, no braids. Short rounded square face, full rounded cheeks, broad nose with a low bridge, very wide lips and a broad smile curve yet in neutral with closed lips, small deep brown eyes with straight outer corners. A small round dark birthmark under the visible ear at the upper neck. Plain one-piece dark copper stud in the near ear. Mature, intelligent expression. Independent port medic.. Image two is facial action only, three is DSS W10 technique, four and five are chosen identity neutral and fear. Keep hair, spine, ear, nose bridge, chest, shoulders, collar and body anchored in first. One right-facing pixel art bust, identical framing, transparent background.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w10-ONYXWING-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w9-ONYXWING-fear.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-b04aec8a-25d0-48de-8d00-c74e05b9c2cb.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w10-ONYXWING-fear.png"
+    },
+    {
+      "key": "w10-OXBLOODAEGIS-fear",
+      "prompt": "Edit first pixel-art bust so she will raise inner brows, widen her eyes maintaining direction, and lower the jaw naturally as her lips part. 32-year-old Black Brazilian woman from Recife, dark brown skin with rich neutral undertone. Very closely cropped natural black micro-coils all over, with only a single short curved shaved part near the screen-left temple. No bangs, no bun, no crest, no braids. Short rounded square face, full rounded cheeks, broad nose with a low bridge, very wide lips and a broad smile curve yet in neutral with closed lips, small deep brown eyes with straight outer corners. A small round dark birthmark under the visible ear at the upper neck. Plain one-piece dark copper stud in the near ear. Mature, intelligent expression. Independent port medic.. Image two is facial action only, three is DSS W10 technique, four and five are chosen identity neutral and fear. Keep hair, spine, ear, nose bridge, chest, shoulders, collar and body anchored in first. One right-facing pixel art bust, identical framing, transparent background.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w10-OXBLOODAEGIS-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w9-OXBLOODAEGIS-fear.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-821f76b3-30c8-460e-9a28-254dd696120a.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w10-OXBLOODAEGIS-fear.png"
+    },
+    {
+      "key": "w10-ONYXWING-rage",
+      "prompt": "Edit first pixel-art bust so she will lower her brows, tighten her lower lids and cheeks, press lips firm and keep her original closed jaw depth. 32-year-old Black Brazilian woman from Recife, dark brown skin with rich neutral undertone. Very closely cropped natural black micro-coils all over, with only a single short curved shaved part near the screen-left temple. No bangs, no bun, no crest, no braids. Short rounded square face, full rounded cheeks, broad nose with a low bridge, very wide lips and a broad smile curve yet in neutral with closed lips, small deep brown eyes with straight outer corners. A small round dark birthmark under the visible ear at the upper neck. Plain one-piece dark copper stud in the near ear. Mature, intelligent expression. Independent port medic.. Image two is facial action only, three is DSS W10 technique, four and five are chosen identity neutral and fear. Keep hair, spine, ear, nose bridge, chest, shoulders, collar and body anchored in first. One right-facing pixel art bust, identical framing, transparent background.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w10-ONYXWING-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w9-ONYXWING-rage.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-3011150d-47a1-4f6e-91fa-359fa74a675e.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Bia_Siqueira/w10-ONYXWING-rage.png"
+    }
+  ],
+  "registration": "Очень короткие кудри с выбритой дугой, широкие щёки, низкая переносица, родинка под ухом и медная серьга."
+}

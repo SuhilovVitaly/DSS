@@ -1,0 +1,432 @@
+{
+  "character": "Sayuri_Uchida",
+  "yawDegrees": 34,
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Sayuri_Uchida/w9-composite/IVORYFLIGHT/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          270.0,
+          154.0
+        ],
+        [
+          360.0,
+          151.0
+        ]
+      ],
+      "noseBridge": [
+        331.0,
+        148.0
+      ],
+      "neckAnchor": [
+        296.0,
+        299.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          213.0,
+          181.0
+        ],
+        "skullTop": [
+          273.0,
+          50.0
+        ],
+        "chinTip": [
+          326.0,
+          262.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Sayuri_Uchida/w9-composite/IVORYFLIGHT/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          269.88,
+          155.407
+        ],
+        [
+          362.609,
+          150.917
+        ]
+      ],
+      "noseBridge": [
+        331.0,
+        148.0
+      ],
+      "neckAnchor": [
+        296.0,
+        299.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          213.0,
+          181.0
+        ],
+        "skullTop": [
+          273.0,
+          50.0
+        ],
+        "chinTip": [
+          326.0,
+          262.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Sayuri_Uchida/w9-composite/IVORYFLIGHT/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          269.263,
+          152.5
+        ],
+        [
+          366.81,
+          150.266
+        ]
+      ],
+      "noseBridge": [
+        331.0,
+        148.0
+      ],
+      "neckAnchor": [
+        296.0,
+        299.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          213.0,
+          181.0
+        ],
+        "skullTop": [
+          273.0,
+          50.0
+        ],
+        "chinTip": [
+          331.06,
+          269.414
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Sayuri_Uchida/w9-composite/ONYXWING/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          273.0,
+          145.0
+        ],
+        [
+          363.0,
+          142.0
+        ]
+      ],
+      "noseBridge": [
+        334.0,
+        139.0
+      ],
+      "neckAnchor": [
+        295,
+        281
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          216.0,
+          172.0
+        ],
+        "skullTop": [
+          276.0,
+          41.0
+        ],
+        "chinTip": [
+          329.0,
+          253.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Sayuri_Uchida/w9-composite/ONYXWING/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          272.88,
+          146.407
+        ],
+        [
+          365.609,
+          141.917
+        ]
+      ],
+      "noseBridge": [
+        334.0,
+        139.0
+      ],
+      "neckAnchor": [
+        295,
+        281
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          216.0,
+          172.0
+        ],
+        "skullTop": [
+          276.0,
+          41.0
+        ],
+        "chinTip": [
+          329.0,
+          253.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Sayuri_Uchida/w9-composite/ONYXWING/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          272.263,
+          143.5
+        ],
+        [
+          369.81,
+          141.266
+        ]
+      ],
+      "noseBridge": [
+        334.0,
+        139.0
+      ],
+      "neckAnchor": [
+        295,
+        281
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          216.0,
+          172.0
+        ],
+        "skullTop": [
+          276.0,
+          41.0
+        ],
+        "chinTip": [
+          334.06,
+          260.414
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Sayuri_Uchida/w9-composite/OXBLOODAEGIS/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          275.0,
+          145.0
+        ],
+        [
+          365.0,
+          142.0
+        ]
+      ],
+      "noseBridge": [
+        336.0,
+        139.0
+      ],
+      "neckAnchor": [
+        299,
+        268
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          218.0,
+          172.0
+        ],
+        "skullTop": [
+          278.0,
+          41.0
+        ],
+        "chinTip": [
+          331.0,
+          253.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Sayuri_Uchida/w9-composite/OXBLOODAEGIS/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          274.88,
+          146.407
+        ],
+        [
+          367.609,
+          141.917
+        ]
+      ],
+      "noseBridge": [
+        336.0,
+        139.0
+      ],
+      "neckAnchor": [
+        299,
+        268
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          218.0,
+          172.0
+        ],
+        "skullTop": [
+          278.0,
+          41.0
+        ],
+        "chinTip": [
+          331.0,
+          253.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Sayuri_Uchida/w9-composite/OXBLOODAEGIS/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          274.263,
+          143.5
+        ],
+        [
+          371.81,
+          141.266
+        ]
+      ],
+      "noseBridge": [
+        336.0,
+        139.0
+      ],
+      "neckAnchor": [
+        299,
+        268
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          218.0,
+          172.0
+        ],
+        "skullTop": [
+          278.0,
+          41.0
+        ],
+        "chinTip": [
+          336.06,
+          260.414
+        ],
+        "jaw": "open"
+      }
+    }
+  ],
+  "headRegions": {
+    "IVORYFLIGHT": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Sayuri_Uchida/w9-composite/IVORYFLIGHT/head-region.png",
+    "ONYXWING": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Sayuri_Uchida/w9-composite/ONYXWING/head-region.png",
+    "OXBLOODAEGIS": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Sayuri_Uchida/w9-composite/OXBLOODAEGIS/head-region.png"
+  },
+  "faceIdentity": {
+    "age": 35,
+    "background": "Japanese",
+    "traits": [
+      "Long tapered jaw with a high cheek plane",
+      "Slim straight nose and a quiet mouth with a sharp upper rim",
+      "Gray-brown eyes with elongated outer corners"
+    ],
+    "appeal": "A high violet-tipped ponytail and a deliberate, level gaze",
+    "selection": "Selected candidate two for the angular jaw, clean brow shape and uninterrupted ponytail silhouette.",
+    "nearestCharacters": [
+      {
+        "character": "Sayaka_Mizuno",
+        "difference": "Sayuri has a longer, lower-tapering jaw and sharply swept outer corners."
+      },
+      {
+        "character": "Kanami_Ogura",
+        "difference": "Sayuri has a slimmer nose and a narrower lower face beneath the cheekbones."
+      }
+    ],
+    "referenceFrames": [
+      "IVORYFLIGHT/portrait/indifference.png",
+      "IVORYFLIGHT/portrait/fear.png"
+    ]
+  }
+}

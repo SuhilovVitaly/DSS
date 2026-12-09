@@ -1,0 +1,256 @@
+{
+  "character": "Noa_Admoni",
+  "candidates": {
+    "id": "Noa_Admoni",
+    "look": "Noa Admoni is a fictional Israeli Jewish adult woman aged 26. Head angled right. She has a broad forehead, small blue-black deep-set eyes with visibly uneven lid folds, a pronounced long nose with a slanting tip, a broad blunt angular jaw tapering to a short cleft chin. Wide soft lips and three fine cheek freckles. Neuromod technician with a confident level gaze. Hair dark auburn shaved to a close matte taper on the visible temple and side of the head with two short clean cut lines. A sculptural, tight curly mohawk arranged up and back that narrows to a small knot on the upper nape, with a muted indigo ribbon only around that small knot. No loose chin-level curls or bob. Visible pale copper side skin texture, fully visible ear.",
+    "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nDesign three distinct interpretations of the same character. Noa Admoni is a fictional Israeli Jewish adult woman aged 26. Head angled right. She has a broad forehead, small blue-black deep-set eyes with visibly uneven lid folds, a pronounced long nose with a slanting tip, a broad blunt angular jaw tapering to a short cleft chin. Wide soft lips and three fine cheek freckles. Neuromod technician with a confident level gaze. Hair dark auburn shaved to a close matte taper on the visible temple and side of the head with two short clean cut lines. A sculptural, tight curly mohawk arranged up and back that narrows to a small knot on the upper nape, with a muted indigo ribbon only around that small knot. No loose chin-level curls or bob. Visible pale copper side skin texture, fully visible ear. Exactly three complete, detached chest-length busts, equal scale and crop; each has ample alpha around all edges, isolated transparent background. Slightly different eyes, bone structure, nose and mouth shape within the given character. The third reference depicts the exact IVORYFLIGHT uniform; the fourth sets framing only. Nose points to the right of the screen, shoulders rotate with the head, yaw 35 degrees. Both shoulders, emblem and visible zipper, straight chest cut and no labels.",
+    "paths": [
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png",
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png"
+    ],
+    "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-e769a125-fa08-4605-a673-c1042d611d5a.png"
+  },
+  "pixelStudies": [
+    {
+      "i": 1,
+      "prompt": "Render the first character bust as native DSS W10 pixel art. Noa Admoni is a fictional Israeli Jewish adult woman aged 26. Head angled right. She has a broad forehead, small blue-black deep-set eyes with visibly uneven lid folds, a pronounced long nose with a slanting tip, a broad blunt angular jaw tapering to a short cleft chin. Wide soft lips and three fine cheek freckles. Neuromod technician with a confident level gaze. Hair dark auburn shaved to a close matte taper on the visible temple and side of the head with two short clean cut lines. A sculptural, tight curly mohawk arranged up and back that narrows to a small knot on the upper nape, with a muted indigo ribbon only around that small knot. No loose chin-level curls or bob. Visible pale copper side skin texture, fully visible ear. The image must contain absolutely no glow, mist, solid backdrop or shadow outside her contour. True transparent alpha beyond the subject. Use second reference only for pixel technique. Keep the chosen character's facial structure, hairstyle, adult age, expression, recognizable asymmetry, position, shoulders, chest crop, full sleeve emblem and zipper. Details read at 512 px. Transparent full bust, screened right pose.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/candidate-1.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-60cc301b-ac95-42bb-8b9b-a3529d3ce022.png"
+    },
+    {
+      "i": 2,
+      "prompt": "Render the first character bust as native DSS W10 pixel art. Noa Admoni is a fictional Israeli Jewish adult woman aged 26. Head angled right. She has a broad forehead, small blue-black deep-set eyes with visibly uneven lid folds, a pronounced long nose with a slanting tip, a broad blunt angular jaw tapering to a short cleft chin. Wide soft lips and three fine cheek freckles. Neuromod technician with a confident level gaze. Hair dark auburn shaved to a close matte taper on the visible temple and side of the head with two short clean cut lines. A sculptural, tight curly mohawk arranged up and back that narrows to a small knot on the upper nape, with a muted indigo ribbon only around that small knot. No loose chin-level curls or bob. Visible pale copper side skin texture, fully visible ear. The image must contain absolutely no glow, mist, solid backdrop or shadow outside her contour. True transparent alpha beyond the subject. Use second reference only for pixel technique. Keep the chosen character's facial structure, hairstyle, adult age, expression, recognizable asymmetry, position, shoulders, chest crop, full sleeve emblem and zipper. Details read at 512 px. Transparent full bust, screened right pose.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/candidate-2.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-71c9bf9a-b6fa-4add-b3dd-5276d2f526f1.png"
+    }
+  ],
+  "ivoryRenders": [
+    {
+      "edition": "w9",
+      "emotion": "fear",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait to raise inner brows, widen focused eyes looking right and open the mouth, letting the chin follow the drop of the jaw naturally. Noa Admoni is a fictional Israeli Jewish adult woman aged 26. Head angled right. She has a broad forehead, small blue-black deep-set eyes with visibly uneven lid folds, a pronounced long nose with a slanting tip, a broad blunt angular jaw tapering to a short cleft chin. Wide soft lips and three fine cheek freckles. Neuromod technician with a confident level gaze. Hair dark auburn shaved to a close matte taper on the visible temple and side of the head with two short clean cut lines. A sculptural, tight curly mohawk arranged up and back that narrows to a small knot on the upper nape, with a muted indigo ribbon only around that small knot. No loose chin-level curls or bob. Visible pale copper side skin texture, fully visible ear. Clean the outer background to transparent alpha, with no haze or glow around the bust.. Maintain exactly identity, scalp, hair position, lower chest line, collar, angle and nose, camera, and shoulders. Fourth attached is the outfit shape. Single transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/candidate-1.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-2fdbdd36-5a95-4313-9aeb-37247449535f.png"
+    },
+    {
+      "edition": "w10",
+      "emotion": "fear",
+      "prompt": "Edit the first W10 pixel portrait so she will raise inner brows, widen focused eyes looking right and open the mouth, letting the chin follow the drop of the jaw naturally. Noa Admoni is a fictional Israeli Jewish adult woman aged 26. Head angled right. She has a broad forehead, small blue-black deep-set eyes with visibly uneven lid folds, a pronounced long nose with a slanting tip, a broad blunt angular jaw tapering to a short cleft chin. Wide soft lips and three fine cheek freckles. Neuromod technician with a confident level gaze. Hair dark auburn shaved to a close matte taper on the visible temple and side of the head with two short clean cut lines. A sculptural, tight curly mohawk arranged up and back that narrows to a small knot on the upper nape, with a muted indigo ribbon only around that small knot. No loose chin-level curls or bob. Visible pale copper side skin texture, fully visible ear. Clean the outer background to transparent alpha, with no haze or glow around the bust.. Image two gives the intended expression, only three sets pixel art style. Keep position, geometry, clothing, eyes focus, age, shoulder and hairstyle fixed, modifying only appropriate parts of the face and lower jaw. One complete transparent chest-length sprite.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/pixel-1.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w9-IVORYFLIGHT-fear.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-20836bfb-39af-47cc-b184-71e7bdcaeb12.png"
+    },
+    {
+      "edition": "w9",
+      "emotion": "rage",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait to lower inner brows, tense cheeks and lower lids, close and compress both lips with unchanged closed jaw height. Noa Admoni is a fictional Israeli Jewish adult woman aged 26. Head angled right. She has a broad forehead, small blue-black deep-set eyes with visibly uneven lid folds, a pronounced long nose with a slanting tip, a broad blunt angular jaw tapering to a short cleft chin. Wide soft lips and three fine cheek freckles. Neuromod technician with a confident level gaze. Hair dark auburn shaved to a close matte taper on the visible temple and side of the head with two short clean cut lines. A sculptural, tight curly mohawk arranged up and back that narrows to a small knot on the upper nape, with a muted indigo ribbon only around that small knot. No loose chin-level curls or bob. Visible pale copper side skin texture, fully visible ear. Clean the outer background to transparent alpha, with no haze or glow around the bust.. Maintain exactly identity, scalp, hair position, lower chest line, collar, angle and nose, camera, and shoulders. Fourth attached is the outfit shape. Single transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/candidate-1.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-74fde4d3-e335-4224-8615-79be8754cd78.png"
+    },
+    {
+      "edition": "w10",
+      "emotion": "rage",
+      "prompt": "Edit the first W10 pixel portrait so she will lower inner brows, tense cheeks and lower lids, close and compress both lips with unchanged closed jaw height. Noa Admoni is a fictional Israeli Jewish adult woman aged 26. Head angled right. She has a broad forehead, small blue-black deep-set eyes with visibly uneven lid folds, a pronounced long nose with a slanting tip, a broad blunt angular jaw tapering to a short cleft chin. Wide soft lips and three fine cheek freckles. Neuromod technician with a confident level gaze. Hair dark auburn shaved to a close matte taper on the visible temple and side of the head with two short clean cut lines. A sculptural, tight curly mohawk arranged up and back that narrows to a small knot on the upper nape, with a muted indigo ribbon only around that small knot. No loose chin-level curls or bob. Visible pale copper side skin texture, fully visible ear. Clean the outer background to transparent alpha, with no haze or glow around the bust.. Image two gives the intended expression, only three sets pixel art style. Keep position, geometry, clothing, eyes focus, age, shoulder and hairstyle fixed, modifying only appropriate parts of the face and lower jaw. One complete transparent chest-length sprite.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/pixel-1.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w9-IVORYFLIGHT-rage.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-29766688-c816-4549-99f3-f8c961491bef.png"
+    }
+  ],
+  "remainingRenders": [
+    {
+      "key": "w9-OXBLOODAEGIS-indifference",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit third image to replace its clothing with OXBLOODAEGIS; the fourth image is only the mannequin of this exact uniform. Preserve the exact head and hair, shoulder position, expression and angle from the third image. Noa Admoni is a fictional Israeli Jewish adult woman aged 26. Head angled right. She has a broad forehead, small blue-black deep-set eyes with visibly uneven lid folds, a pronounced long nose with a slanting tip, a broad blunt angular jaw tapering to a short cleft chin. Wide soft lips and three fine cheek freckles. Neuromod technician with a confident level gaze. Hair dark auburn shaved to a close matte taper on the visible temple and side of the head with two short clean cut lines. A sculptural, tight curly mohawk arranged up and back that narrows to a small knot on the upper nape, with a muted indigo ribbon only around that small knot. No loose chin-level curls or bob. Visible pale copper side skin texture, fully visible ear. The third image may have pale remnants of a backdrop. Remove these, keeping true alpha and no colored edge or glow even between the curls.. Show the full chest cut, high neckline, both shoulders and uniform hardware at same frame and scale. Pose and nose stay screen right. Transparent background, one bust. Fifth image is W10 face identity only.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w9-IVORYFLIGHT-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/OXBLOODAEGISMEDIUM.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w10-IVORYFLIGHT-indifference.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-7639bc1b-5071-45a3-a496-bfa7bd087206.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w9-OXBLOODAEGIS-indifference.png"
+    },
+    {
+      "key": "w10-OXBLOODAEGIS-indifference",
+      "prompt": "Redraw the first full W9 bust as native detailed W10 pixel art, use second reference as technique and the remaining two as identity. Noa Admoni is a fictional Israeli Jewish adult woman aged 26. Head angled right. She has a broad forehead, small blue-black deep-set eyes with visibly uneven lid folds, a pronounced long nose with a slanting tip, a broad blunt angular jaw tapering to a short cleft chin. Wide soft lips and three fine cheek freckles. Neuromod technician with a confident level gaze. Hair dark auburn shaved to a close matte taper on the visible temple and side of the head with two short clean cut lines. A sculptural, tight curly mohawk arranged up and back that narrows to a small knot on the upper nape, with a muted indigo ribbon only around that small knot. No loose chin-level curls or bob. Visible pale copper side skin texture, fully visible ear. The third image may have pale remnants of a backdrop. Remove these, keeping true alpha and no colored edge or glow even between the curls.. Keep the exact first head scale, collar placement, silhouette, direction, costume details and chest crop. Preserve identity and angle. Draw crisp clustered eyelids and highlights, seamless neck, one bust on transparent.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w9-OXBLOODAEGIS-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-75d5336e-0ed1-4a88-9f64-b3a9d1045cd5.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w10-OXBLOODAEGIS-indifference.png"
+    },
+    {
+      "key": "w9-ONYXWING-indifference",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit third image to replace its clothing with ONYXWING; the fourth image is only the mannequin of this exact uniform. Preserve the exact head and hair, shoulder position, expression and angle from the third image. Noa Admoni is a fictional Israeli Jewish adult woman aged 26. Head angled right. She has a broad forehead, small blue-black deep-set eyes with visibly uneven lid folds, a pronounced long nose with a slanting tip, a broad blunt angular jaw tapering to a short cleft chin. Wide soft lips and three fine cheek freckles. Neuromod technician with a confident level gaze. Hair dark auburn shaved to a close matte taper on the visible temple and side of the head with two short clean cut lines. A sculptural, tight curly mohawk arranged up and back that narrows to a small knot on the upper nape, with a muted indigo ribbon only around that small knot. No loose chin-level curls or bob. Visible pale copper side skin texture, fully visible ear. The third image may have pale remnants of a backdrop. Remove these, keeping true alpha and no colored edge or glow even between the curls.. Show the full chest cut, high neckline, both shoulders and uniform hardware at same frame and scale. Pose and nose stay screen right. Transparent background, one bust. Fifth image is W10 face identity only.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w9-IVORYFLIGHT-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/ONYXWINGMEDIUM.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w10-IVORYFLIGHT-indifference.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-85f3d84e-92fb-4ec3-be8a-26278dacbd51.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w9-ONYXWING-indifference.png"
+    },
+    {
+      "key": "w9-ONYXWING-rage",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait only in the face so she will lower her brows, tighten her lower lids and cheeks, press lips firm and keep her original closed jaw depth. Noa Admoni is a fictional Israeli Jewish adult woman aged 26. Head angled right. She has a broad forehead, small blue-black deep-set eyes with visibly uneven lid folds, a pronounced long nose with a slanting tip, a broad blunt angular jaw tapering to a short cleft chin. Wide soft lips and three fine cheek freckles. Neuromod technician with a confident level gaze. Hair dark auburn shaved to a close matte taper on the visible temple and side of the head with two short clean cut lines. A sculptural, tight curly mohawk arranged up and back that narrows to a small knot on the upper nape, with a muted indigo ribbon only around that small knot. No loose chin-level curls or bob. Visible pale copper side skin texture, fully visible ear. The third image may have pale remnants of a backdrop. Remove these, keeping true alpha and no colored edge or glow even between the curls.. Keep the third image costume exactly, including neckline, collar and colors. Third image is the only portrait to change. Same age, head scale, pose, all hair, neck and shoulders anchored. First two images set style. Fourth is mannequin of the same costume. Screen right, chest-length transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w9-ONYXWING-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/ONYXWINGMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-5ea666bf-4712-4fd0-b2a7-7e47e48a25d5.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w9-ONYXWING-rage.png"
+    },
+    {
+      "key": "w9-OXBLOODAEGIS-rage",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait only in the face so she will lower her brows, tighten her lower lids and cheeks, press lips firm and keep her original closed jaw depth. Noa Admoni is a fictional Israeli Jewish adult woman aged 26. Head angled right. She has a broad forehead, small blue-black deep-set eyes with visibly uneven lid folds, a pronounced long nose with a slanting tip, a broad blunt angular jaw tapering to a short cleft chin. Wide soft lips and three fine cheek freckles. Neuromod technician with a confident level gaze. Hair dark auburn shaved to a close matte taper on the visible temple and side of the head with two short clean cut lines. A sculptural, tight curly mohawk arranged up and back that narrows to a small knot on the upper nape, with a muted indigo ribbon only around that small knot. No loose chin-level curls or bob. Visible pale copper side skin texture, fully visible ear. The third image may have pale remnants of a backdrop. Remove these, keeping true alpha and no colored edge or glow even between the curls.. Keep the third image costume exactly, including neckline, collar and colors. Third image is the only portrait to change. Same age, head scale, pose, all hair, neck and shoulders anchored. First two images set style. Fourth is mannequin of the same costume. Screen right, chest-length transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w9-OXBLOODAEGIS-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/OXBLOODAEGISMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-0782496c-58ca-4b77-b438-0b51e597051f.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w9-OXBLOODAEGIS-rage.png"
+    },
+    {
+      "key": "w9-ONYXWING-fear",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait only in the face so she will raise inner brows, widen her eyes maintaining direction, and lower the jaw naturally as her lips part. Noa Admoni is a fictional Israeli Jewish adult woman aged 26. Head angled right. She has a broad forehead, small blue-black deep-set eyes with visibly uneven lid folds, a pronounced long nose with a slanting tip, a broad blunt angular jaw tapering to a short cleft chin. Wide soft lips and three fine cheek freckles. Neuromod technician with a confident level gaze. Hair dark auburn shaved to a close matte taper on the visible temple and side of the head with two short clean cut lines. A sculptural, tight curly mohawk arranged up and back that narrows to a small knot on the upper nape, with a muted indigo ribbon only around that small knot. No loose chin-level curls or bob. Visible pale copper side skin texture, fully visible ear. The third image may have pale remnants of a backdrop. Remove these, keeping true alpha and no colored edge or glow even between the curls.. Keep the third image costume exactly, including neckline, collar and colors. Third image is the only portrait to change. Same age, head scale, pose, all hair, neck and shoulders anchored. First two images set style. Fourth is mannequin of the same costume. Screen right, chest-length transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w9-ONYXWING-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/ONYXWINGMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-6ebc9baf-85db-4cf3-8481-ec9ea024f262.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w9-ONYXWING-fear.png"
+    },
+    {
+      "key": "w9-OXBLOODAEGIS-fear",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait only in the face so she will raise inner brows, widen her eyes maintaining direction, and lower the jaw naturally as her lips part. Noa Admoni is a fictional Israeli Jewish adult woman aged 26. Head angled right. She has a broad forehead, small blue-black deep-set eyes with visibly uneven lid folds, a pronounced long nose with a slanting tip, a broad blunt angular jaw tapering to a short cleft chin. Wide soft lips and three fine cheek freckles. Neuromod technician with a confident level gaze. Hair dark auburn shaved to a close matte taper on the visible temple and side of the head with two short clean cut lines. A sculptural, tight curly mohawk arranged up and back that narrows to a small knot on the upper nape, with a muted indigo ribbon only around that small knot. No loose chin-level curls or bob. Visible pale copper side skin texture, fully visible ear. The third image may have pale remnants of a backdrop. Remove these, keeping true alpha and no colored edge or glow even between the curls.. Keep the third image costume exactly, including neckline, collar and colors. Third image is the only portrait to change. Same age, head scale, pose, all hair, neck and shoulders anchored. First two images set style. Fourth is mannequin of the same costume. Screen right, chest-length transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w9-OXBLOODAEGIS-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/OXBLOODAEGISMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-72aac868-98f9-4221-bbfb-9a9a05227367.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w9-OXBLOODAEGIS-fear.png"
+    },
+    {
+      "key": "w10-ONYXWING-indifference",
+      "prompt": "Redraw the first full W9 bust as native detailed W10 pixel art, use second reference as technique and the remaining two as identity. Noa Admoni is a fictional Israeli Jewish adult woman aged 26. Head angled right. She has a broad forehead, small blue-black deep-set eyes with visibly uneven lid folds, a pronounced long nose with a slanting tip, a broad blunt angular jaw tapering to a short cleft chin. Wide soft lips and three fine cheek freckles. Neuromod technician with a confident level gaze. Hair dark auburn shaved to a close matte taper on the visible temple and side of the head with two short clean cut lines. A sculptural, tight curly mohawk arranged up and back that narrows to a small knot on the upper nape, with a muted indigo ribbon only around that small knot. No loose chin-level curls or bob. Visible pale copper side skin texture, fully visible ear. The third image may have pale remnants of a backdrop. Remove these, keeping true alpha and no colored edge or glow even between the curls.. Keep the exact first head scale, collar placement, silhouette, direction, costume details and chest crop. Preserve identity and angle. Draw crisp clustered eyelids and highlights, seamless neck, one bust on transparent.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w9-ONYXWING-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-21263f37-5ec6-4826-9d07-c16ebd16a651.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w10-ONYXWING-indifference.png"
+    },
+    {
+      "key": "w10-OXBLOODAEGIS-rage",
+      "prompt": "Edit first pixel-art bust so she will lower her brows, tighten her lower lids and cheeks, press lips firm and keep her original closed jaw depth. Noa Admoni is a fictional Israeli Jewish adult woman aged 26. Head angled right. She has a broad forehead, small blue-black deep-set eyes with visibly uneven lid folds, a pronounced long nose with a slanting tip, a broad blunt angular jaw tapering to a short cleft chin. Wide soft lips and three fine cheek freckles. Neuromod technician with a confident level gaze. Hair dark auburn shaved to a close matte taper on the visible temple and side of the head with two short clean cut lines. A sculptural, tight curly mohawk arranged up and back that narrows to a small knot on the upper nape, with a muted indigo ribbon only around that small knot. No loose chin-level curls or bob. Visible pale copper side skin texture, fully visible ear. The third image may have pale remnants of a backdrop. Remove these, keeping true alpha and no colored edge or glow even between the curls.. Image two is facial action only, three is DSS W10 technique, four and five are chosen identity neutral and fear. Keep hair, spine, ear, nose bridge, chest, shoulders, collar and body anchored in first. One right-facing pixel art bust, identical framing, transparent background.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w10-OXBLOODAEGIS-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w9-OXBLOODAEGIS-rage.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-9873b575-65f1-4350-9236-d081891b8738.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w10-OXBLOODAEGIS-rage.png"
+    },
+    {
+      "key": "w10-ONYXWING-fear",
+      "prompt": "Edit first pixel-art bust so she will raise inner brows, widen her eyes maintaining direction, and lower the jaw naturally as her lips part. Noa Admoni is a fictional Israeli Jewish adult woman aged 26. Head angled right. She has a broad forehead, small blue-black deep-set eyes with visibly uneven lid folds, a pronounced long nose with a slanting tip, a broad blunt angular jaw tapering to a short cleft chin. Wide soft lips and three fine cheek freckles. Neuromod technician with a confident level gaze. Hair dark auburn shaved to a close matte taper on the visible temple and side of the head with two short clean cut lines. A sculptural, tight curly mohawk arranged up and back that narrows to a small knot on the upper nape, with a muted indigo ribbon only around that small knot. No loose chin-level curls or bob. Visible pale copper side skin texture, fully visible ear. The third image may have pale remnants of a backdrop. Remove these, keeping true alpha and no colored edge or glow even between the curls.. Image two is facial action only, three is DSS W10 technique, four and five are chosen identity neutral and fear. Keep hair, spine, ear, nose bridge, chest, shoulders, collar and body anchored in first. One right-facing pixel art bust, identical framing, transparent background.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w10-ONYXWING-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w9-ONYXWING-fear.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-ded76c73-a8a1-4333-a36b-3a613d588d04.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w10-ONYXWING-fear.png"
+    },
+    {
+      "key": "w10-ONYXWING-rage",
+      "prompt": "Edit first pixel-art bust so she will lower her brows, tighten her lower lids and cheeks, press lips firm and keep her original closed jaw depth. Noa Admoni is a fictional Israeli Jewish adult woman aged 26. Head angled right. She has a broad forehead, small blue-black deep-set eyes with visibly uneven lid folds, a pronounced long nose with a slanting tip, a broad blunt angular jaw tapering to a short cleft chin. Wide soft lips and three fine cheek freckles. Neuromod technician with a confident level gaze. Hair dark auburn shaved to a close matte taper on the visible temple and side of the head with two short clean cut lines. A sculptural, tight curly mohawk arranged up and back that narrows to a small knot on the upper nape, with a muted indigo ribbon only around that small knot. No loose chin-level curls or bob. Visible pale copper side skin texture, fully visible ear. The third image may have pale remnants of a backdrop. Remove these, keeping true alpha and no colored edge or glow even between the curls.. Image two is facial action only, three is DSS W10 technique, four and five are chosen identity neutral and fear. Keep hair, spine, ear, nose bridge, chest, shoulders, collar and body anchored in first. One right-facing pixel art bust, identical framing, transparent background.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w10-ONYXWING-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w9-ONYXWING-rage.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-24d9a53d-4c8d-49b5-9137-61f0931797b2.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w10-ONYXWING-rage.png"
+    },
+    {
+      "key": "w10-OXBLOODAEGIS-fear",
+      "prompt": "Edit first pixel-art bust so she will raise inner brows, widen her eyes maintaining direction, and lower the jaw naturally as her lips part. Noa Admoni is a fictional Israeli Jewish adult woman aged 26. Head angled right. She has a broad forehead, small blue-black deep-set eyes with visibly uneven lid folds, a pronounced long nose with a slanting tip, a broad blunt angular jaw tapering to a short cleft chin. Wide soft lips and three fine cheek freckles. Neuromod technician with a confident level gaze. Hair dark auburn shaved to a close matte taper on the visible temple and side of the head with two short clean cut lines. A sculptural, tight curly mohawk arranged up and back that narrows to a small knot on the upper nape, with a muted indigo ribbon only around that small knot. No loose chin-level curls or bob. Visible pale copper side skin texture, fully visible ear. The third image may have pale remnants of a backdrop. Remove these, keeping true alpha and no colored edge or glow even between the curls.. Image two is facial action only, three is DSS W10 technique, four and five are chosen identity neutral and fear. Keep hair, spine, ear, nose bridge, chest, shoulders, collar and body anchored in first. One right-facing pixel art bust, identical framing, transparent background.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w10-OXBLOODAEGIS-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w9-OXBLOODAEGIS-fear.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-1ceea53b-8e1f-4b57-b5ad-522a9916782c.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w10-OXBLOODAEGIS-fear.png"
+    },
+    {
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third image of Noa only to clean the cutout. Preserve the exactly same adult neutral face, head orientation, camera and size, curls, two shaved lines, indigo knot and outfit chest cut from image three. Remove all gray, white or misty outline and haze through all exterior and negative space between curls. Return an isolated chest-length portrait on true transparent alpha with clean RGB at the real edge. Third image is exact pose and image to edit, fourth uniform reference, fifth exact identity in pixel art. No contour glow, no words.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w9-IVORYFLIGHT-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w10-IVORYFLIGHT-indifference.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-0d8c72e6-e5e4-47d6-9809-5a4f9d01019b.png"
+    },
+    {
+      "prompt": "Redraw the first clean W9 bust of Noa Admoni as native detailed DSS W10 pixel art. Technique is the second image and accepted W10 character identity is the third. First image governs exact upper-body dimensions: preserve the full width across both shoulders, exact left pale sleeve outline, complete sleeve emblem and length of visible chest below the metal zipper pull, and exact right shoulder and chest edge. Draw the cream fabric within two pixels of the outer contour. Hold the same outfit and preserve the near full chest in the frame, natural thin dark outline on a clean alpha boundary, no background or mist or shadows outside her. One single chest-length bust, no text.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w9-IVORYFLIGHT-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Noa_Admoni/w10-IVORYFLIGHT-indifference.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-d8d123c5-c993-4045-82a1-40db3726175d.png"
+    }
+  ],
+  "registration": "The W9 neutral cutout was re-rendered with a clean alpha perimeter. W10 IVORYFLIGHT received a separate sleeve and chest pass to remove the thick extended contour."
+}

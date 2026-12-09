@@ -1,0 +1,79 @@
+{
+  "chosenCandidate": 1,
+  "character": "Micaela_Arce",
+  "renders": [
+    {
+      "key": "w10-candidates-pair",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-70a2075c-257b-4994-82b1-9fbff2bda72a.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Micaela_Arce/raw/w10-candidates-pair.png",
+      "prompt": "Output a perfectly divisible two-square transparent diptych. Pixel-paint first source for left tile, third source for right tile. Second source is the W10 pixel art reference. Fictional 22-year-old Argentine adult woman with a smooth black chin-length geometric bob, an isolated fine straight face-framing strand at the near cheekbone and smooth shallow center-right part. Short straight nose, elongated narrow chin with a tapered tip, low naturally rounded dark brows and clear dark hazel eyes. Overall lithe long lower face and olive-neutral skin. Preserve actual differences between two W9 facial variations. Fine clustered color like the approved pixel portrait. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Both complete white IVORYFLIGHT busts with entire black ringed-planet insignia visible, exact shoulders, chest and zipper pull just as each source. No text.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Micaela_Arce/raw/candidate-1.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Micaela_Arce/raw/candidate-3.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png"
+      ]
+    },
+    {
+      "key": "w10-IVORYFLIGHT-fear",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-dfd98bd9-1f17-4c95-bb7f-8bcdbceff4f4.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Micaela_Arce/raw/w10-IVORYFLIGHT-fear.png",
+      "prompt": "Edit the first complete W10 pixel bust, use only muscle action from input 2, technique from input 3. Fictional 22-year-old Argentine adult woman with a smooth black chin-length geometric bob, an isolated fine straight face-framing strand at the near cheekbone and smooth shallow center-right part. Short straight nose, elongated narrow chin with a tapered tip, low naturally rounded dark brows and clear dark hazel eyes. Overall lithe long lower face and olive-neutral skin. Readable worry and fear, raised inner brow, wider eyes focused toward screen right, lips slightly apart and jaw hinged gently at the ear. Keep chin volume and a continuous neck with natural jaw shadow. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Hair, neck, ear and shoulders all stay stable. Crisp pixel art, sharp eyelid contour and detail. Output one original bust with exact existing framing.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Micaela_Arce/raw/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Micaela_Arce/raw/w9-IVORYFLIGHT-fear.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ]
+    },
+    {
+      "key": "w10-IVORYFLIGHT-rage",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-9529d696-4f34-4755-8bf3-30213b8753df.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Micaela_Arce/raw/w10-IVORYFLIGHT-rage.png",
+      "prompt": "Edit the first complete W10 pixel bust, use only muscle action from input 2, technique from input 3. Fictional 22-year-old Argentine adult woman with a smooth black chin-length geometric bob, an isolated fine straight face-framing strand at the near cheekbone and smooth shallow center-right part. Short straight nose, elongated narrow chin with a tapered tip, low naturally rounded dark brows and clear dark hazel eyes. Overall lithe long lower face and olive-neutral skin. ANGER with inner brows pulled down into a sharp V toward the bridge, narrow lower and upper eyelids with clear tension, jaw set and lips tightly compressed into a completely closed mouth. Keep chin height. Do not raise inner brows, widen eyes, open the mouth, or show fear. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Hair, neck, ear and shoulders all stay stable. Crisp pixel art, sharp eyelid contour and detail. Output one original bust with exact existing framing.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Micaela_Arce/raw/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Micaela_Arce/raw/w9-IVORYFLIGHT-rage.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ]
+    },
+    {
+      "key": "w10-other-fear",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-c756ba86-da94-43b3-8ad2-55f8d69a9091.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Micaela_Arce/raw/w10-other-fear.png",
+      "prompt": "Edit the exact existing diptych in source 1. Output exactly two separate equal square portrait tiles on one wide transparent canvas, with a generous alpha-zero gap between their unchanged complete silhouettes. LEFT black ONYXWING, RIGHT burgundy OXBLOODAEGIS with bronze pauldrons. No text. Fictional 22-year-old Argentine adult woman with a smooth black chin-length geometric bob, an isolated fine straight face-framing strand at the near cheekbone and smooth shallow center-right part. Short straight nose, elongated narrow chin with a tapered tip, low naturally rounded dark brows and clear dark hazel eyes. Overall lithe long lower face and olive-neutral skin. Readable worry and fear, raised inner brow, wider eyes focused toward screen right, lips slightly apart and jaw hinged gently at the ear. Keep chin volume and a continuous neck with natural jaw shadow. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Inputs 2 and 3 are respective W9 muscle action, 4 W10 pixel art technique, and 5 exact same character/expression. Maintain same hairstyle, skull and ear body position. Preserve exactly the W10 first input skin palette and illumination around the temples, forehead, cheeks, and jaw so that the edit blends seamlessly with the neutral. Only facial muscles should move. Crisp stepped contours.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Micaela_Arce/raw/w10-other-neutrals.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Micaela_Arce/stage/W9/Whole/Portraits/Micaela_Arce/ONYXWING/portrait/fear.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Micaela_Arce/stage/W9/Whole/Portraits/Micaela_Arce/OXBLOODAEGIS/portrait/fear.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Micaela_Arce/raw/w10-IVORYFLIGHT-fear.png"
+      ]
+    },
+    {
+      "key": "w10-other-neutrals",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-e7956374-1314-43d4-8fcd-4c06cc066a19.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Micaela_Arce/raw/w10-other-neutrals.png",
+      "prompt": "Output exactly two separate equal square portrait tiles on one wide transparent canvas, with a generous alpha-zero gap between their unchanged complete silhouettes. LEFT black ONYXWING, RIGHT burgundy OXBLOODAEGIS with bronze pauldrons. No text. Redraw W9 input 1 as W10 left and 2 as W10 right. Input 3 demonstrates W10 pixel rendering, 4 and 5 show the exact same character. Fictional 22-year-old Argentine adult woman with a smooth black chin-length geometric bob, an isolated fine straight face-framing strand at the near cheekbone and smooth shallow center-right part. Short straight nose, elongated narrow chin with a tapered tip, low naturally rounded dark brows and clear dark hazel eyes. Overall lithe long lower face and olive-neutral skin. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Both tiles use the exact neutral expression of the source. Crisp detailed pixel clusters at each source's camera distance and original frame.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Micaela_Arce/stage/W9/Whole/Portraits/Micaela_Arce/ONYXWING/portrait/indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Micaela_Arce/stage/W9/Whole/Portraits/Micaela_Arce/OXBLOODAEGIS/portrait/indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Micaela_Arce/raw/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Micaela_Arce/raw/w10-IVORYFLIGHT-fear.png"
+      ]
+    },
+    {
+      "key": "w10-other-rage",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-4040b7d2-67e5-45ac-a9d0-cda68ea2f227.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Micaela_Arce/raw/w10-other-rage.png",
+      "prompt": "Edit the exact existing diptych in source 1. Output exactly two separate equal square portrait tiles on one wide transparent canvas, with a generous alpha-zero gap between their unchanged complete silhouettes. LEFT black ONYXWING, RIGHT burgundy OXBLOODAEGIS with bronze pauldrons. No text. Fictional 22-year-old Argentine adult woman with a smooth black chin-length geometric bob, an isolated fine straight face-framing strand at the near cheekbone and smooth shallow center-right part. Short straight nose, elongated narrow chin with a tapered tip, low naturally rounded dark brows and clear dark hazel eyes. Overall lithe long lower face and olive-neutral skin. ANGER with inner brows pulled down into a sharp V toward the bridge, narrow lower and upper eyelids with clear tension, jaw set and lips tightly compressed into a completely closed mouth. Keep chin height. Do not raise inner brows, widen eyes, open the mouth, or show fear. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Inputs 2 and 3 are respective W9 muscle action, 4 W10 pixel art technique, and 5 exact same character/expression. Maintain same hairstyle, skull and ear body position. Preserve exactly the W10 first input skin palette and illumination around the temples, forehead, cheeks, and jaw so that the edit blends seamlessly with the neutral. Only facial muscles should move. Crisp stepped contours.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Micaela_Arce/raw/w10-other-neutrals.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Micaela_Arce/stage/W9/Whole/Portraits/Micaela_Arce/ONYXWING/portrait/rage.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Micaela_Arce/stage/W9/Whole/Portraits/Micaela_Arce/OXBLOODAEGIS/portrait/rage.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Micaela_Arce/raw/w10-IVORYFLIGHT-rage.png"
+      ]
+    }
+  ]
+}

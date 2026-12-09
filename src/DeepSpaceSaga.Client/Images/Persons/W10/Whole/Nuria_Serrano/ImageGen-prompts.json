@@ -1,0 +1,18 @@
+{
+  "mode": "built-in ImageGen",
+  "character": "Nuria_Serrano",
+  "renders": [
+    {
+      "key": "w10-pair",
+      "prompt": "The first image is a row of candidates for the same character. Translate only views 1 and 2 of the first image into two separate neutral pixel artwork portraits. Single row of 2 columns on transparent background, no text. Exact facial anatomy, original hair, iris color, costume and torso framing. Use second reference for handmade videogame pixel artwork with crisp eyelids, facial features in deliberate fine pixel clusters, textured costume in grouped pixels. Clear silhouettes and game readable facial structure. Both shoulders and whole sleeve patch visible."
+    },
+    {
+      "key": "w10-sheet",
+      "prompt": "Convert exact sheet in first input to fine hand-drawn pixel art, keeping the SAME GRID of nine images 3 columns x 3 rows across a square canvas at least 1536 square. Costume rows: ivory flight suit, black jacket, burgundy armor. Expression columns: indifference, clenched anger, open mouth fear. First input is authoritative for costumes, expression, shoulder and body crops, fixed ear position, nose bridge and neck collar junction, head size and orientation. Second input supplies the exact selected neutral identity, hairstyle, skin tone and eyes. Use only the third image as pixel art style guide. Crisp deliberate visually distinct pixel clusters and fine graphics around eyes. Each figure faces screen-right and keeps the same shape across emotions. Large transparent separations between figures, no labels, render all 9 with both shoulders and chest."
+    },
+    {
+      "key": "w10-retry",
+      "prompt": "Rework input 1 as a 3x3 game sprite sheet. Keep its exact costume and expression ordering, right-facing pose, dark short undercut hairstyle, near-cheek mole, almond eyes, costume palette. IMPORTANT repair compressed lower-face proportions so that they adhere to W9 geometry in input 2. The gap from nose bridge to chin on neutral and rage must be about 93 pixels at a 512×512 cell, i.e. reduce existing lower-face length by approximately 14 percent. Preserve cranial and nose appearance and art style, shorten lower cheek and chin while maintaining a tapered chin. Keep the fixed ear and nose bridge, and a smooth continuous neck to unchanged collar. Clearly readable rage and fear, fear lowers jaw a little. First row IvoryFlight, next Onyxwing, last OxbloodAegis. Same crisp pixel clusters as input 1. Nine separate equally-sized busts on a transparent canvas, both shoulders and chest with original costume, no labels."
+    }
+  ]
+}

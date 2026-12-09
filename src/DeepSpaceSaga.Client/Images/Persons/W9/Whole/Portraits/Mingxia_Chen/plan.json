@@ -1,0 +1,432 @@
+{
+  "character": "Mingxia_Chen",
+  "yawDegrees": 34,
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w9-composite/IVORYFLIGHT/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          260.0,
+          152.0
+        ],
+        [
+          356.0,
+          151.0
+        ]
+      ],
+      "noseBridge": [
+        315.0,
+        144.0
+      ],
+      "neckAnchor": [
+        293.0,
+        298.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          206.0,
+          184.0
+        ],
+        "skullTop": [
+          255.0,
+          45.0
+        ],
+        "chinTip": [
+          327.0,
+          270.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w9-composite/IVORYFLIGHT/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          256.832,
+          153.687
+        ],
+        [
+          358.707,
+          151.03
+        ]
+      ],
+      "noseBridge": [
+        315.0,
+        144.0
+      ],
+      "neckAnchor": [
+        293.0,
+        298.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          206.0,
+          184.0
+        ],
+        "skullTop": [
+          255.0,
+          45.0
+        ],
+        "chinTip": [
+          327.0,
+          270.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w9-composite/IVORYFLIGHT/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          259.69,
+          151.8
+        ],
+        [
+          356.458,
+          151.974
+        ]
+      ],
+      "noseBridge": [
+        315.0,
+        144.0
+      ],
+      "neckAnchor": [
+        293.0,
+        298.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          206.0,
+          184.0
+        ],
+        "skullTop": [
+          255.0,
+          45.0
+        ],
+        "chinTip": [
+          326.612,
+          276.337
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w9-composite/ONYXWING/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          256.0,
+          150.0
+        ],
+        [
+          352.0,
+          149.0
+        ]
+      ],
+      "noseBridge": [
+        311.0,
+        142.0
+      ],
+      "neckAnchor": [
+        286,
+        292
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          202.0,
+          182.0
+        ],
+        "skullTop": [
+          251.0,
+          43.0
+        ],
+        "chinTip": [
+          323.0,
+          268.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w9-composite/ONYXWING/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          252.832,
+          151.687
+        ],
+        [
+          354.707,
+          149.03
+        ]
+      ],
+      "noseBridge": [
+        311.0,
+        142.0
+      ],
+      "neckAnchor": [
+        286,
+        292
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          202.0,
+          182.0
+        ],
+        "skullTop": [
+          251.0,
+          43.0
+        ],
+        "chinTip": [
+          323.0,
+          268.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w9-composite/ONYXWING/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          255.69,
+          149.8
+        ],
+        [
+          352.458,
+          149.974
+        ]
+      ],
+      "noseBridge": [
+        311.0,
+        142.0
+      ],
+      "neckAnchor": [
+        286,
+        292
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          202.0,
+          182.0
+        ],
+        "skullTop": [
+          251.0,
+          43.0
+        ],
+        "chinTip": [
+          322.612,
+          274.337
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w9-composite/OXBLOODAEGIS/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          258.0,
+          149.0
+        ],
+        [
+          354.0,
+          148.0
+        ]
+      ],
+      "noseBridge": [
+        313.0,
+        141.0
+      ],
+      "neckAnchor": [
+        286,
+        290
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          204.0,
+          181.0
+        ],
+        "skullTop": [
+          253.0,
+          42.0
+        ],
+        "chinTip": [
+          325.0,
+          267.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w9-composite/OXBLOODAEGIS/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          254.832,
+          150.687
+        ],
+        [
+          356.707,
+          148.03
+        ]
+      ],
+      "noseBridge": [
+        313.0,
+        141.0
+      ],
+      "neckAnchor": [
+        286,
+        290
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          204.0,
+          181.0
+        ],
+        "skullTop": [
+          253.0,
+          42.0
+        ],
+        "chinTip": [
+          325.0,
+          267.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w9-composite/OXBLOODAEGIS/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          257.69,
+          148.8
+        ],
+        [
+          354.458,
+          148.974
+        ]
+      ],
+      "noseBridge": [
+        313.0,
+        141.0
+      ],
+      "neckAnchor": [
+        286,
+        290
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          204.0,
+          181.0
+        ],
+        "skullTop": [
+          253.0,
+          42.0
+        ],
+        "chinTip": [
+          324.612,
+          273.337
+        ],
+        "jaw": "open"
+      }
+    }
+  ],
+  "headRegions": {
+    "IVORYFLIGHT": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w9-composite/IVORYFLIGHT/head-region.png",
+    "ONYXWING": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w9-composite/ONYXWING/head-region.png",
+    "OXBLOODAEGIS": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w9-composite/OXBLOODAEGIS/head-region.png"
+  },
+  "faceIdentity": {
+    "age": 28,
+    "background": "Chinese, Fujian",
+    "traits": [
+      "Wide cheek plane and a short rounded chin",
+      "Short broad nose with slightly upturned tip",
+      "Large round brown eyes and a break in the near brow"
+    ],
+    "appeal": "A full low halo of matte black curls with a small teal ribbon and a forthright gaze.",
+    "selection": "Selected candidate two for its broad features and steady expression.",
+    "referenceFrames": [
+      "IVORYFLIGHT/portrait/indifference.png",
+      "IVORYFLIGHT/portrait/fear.png"
+    ],
+    "nearestCharacters": [
+      {
+        "character": "Gao_Lian",
+        "difference": "Mingxia has rounder eyes and a shorter nasal bridge with a wider tip."
+      },
+      {
+        "character": "Mei_Lin_Zhao",
+        "difference": "Mingxia has fuller cheeks and a broader jaw under the mouth."
+      }
+    ]
+  }
+}

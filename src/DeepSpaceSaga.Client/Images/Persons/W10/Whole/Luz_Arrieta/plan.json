@@ -1,0 +1,432 @@
+{
+  "character": "Luz_Arrieta",
+  "yawDegrees": 35,
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Luz_Arrieta/w9-composite/IVORYFLIGHT/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          274.0,
+          150.0
+        ],
+        [
+          372.0,
+          149.0
+        ]
+      ],
+      "noseBridge": [
+        334.0,
+        143.0
+      ],
+      "neckAnchor": [
+        275.0,
+        294.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          220.0,
+          178.0
+        ],
+        "skullTop": [
+          259.0,
+          36.0
+        ],
+        "chinTip": [
+          344.0,
+          269.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Luz_Arrieta/w9-composite/IVORYFLIGHT/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          272.462,
+          147.308
+        ],
+        [
+          372.997,
+          146.974
+        ]
+      ],
+      "noseBridge": [
+        334.0,
+        143.0
+      ],
+      "neckAnchor": [
+        275.0,
+        294.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          220.0,
+          178.0
+        ],
+        "skullTop": [
+          259.0,
+          36.0
+        ],
+        "chinTip": [
+          344.0,
+          269.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Luz_Arrieta/w9-composite/IVORYFLIGHT/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          273.376,
+          146.01
+        ],
+        [
+          370.686,
+          146.561
+        ]
+      ],
+      "noseBridge": [
+        334.0,
+        143.0
+      ],
+      "neckAnchor": [
+        275.0,
+        294.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          220.0,
+          178.0
+        ],
+        "skullTop": [
+          259.0,
+          36.0
+        ],
+        "chinTip": [
+          337.861,
+          275.137
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Luz_Arrieta/w9-composite/ONYXWING/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          269.0,
+          150.0
+        ],
+        [
+          367.0,
+          149.0
+        ]
+      ],
+      "noseBridge": [
+        329.0,
+        143.0
+      ],
+      "neckAnchor": [
+        270,
+        284
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          215.0,
+          178.0
+        ],
+        "skullTop": [
+          254.0,
+          36.0
+        ],
+        "chinTip": [
+          339.0,
+          269.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Luz_Arrieta/w9-composite/ONYXWING/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          267.462,
+          147.308
+        ],
+        [
+          367.997,
+          146.974
+        ]
+      ],
+      "noseBridge": [
+        329.0,
+        143.0
+      ],
+      "neckAnchor": [
+        270,
+        284
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          215.0,
+          178.0
+        ],
+        "skullTop": [
+          254.0,
+          36.0
+        ],
+        "chinTip": [
+          339.0,
+          269.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Luz_Arrieta/w9-composite/ONYXWING/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          268.376,
+          146.01
+        ],
+        [
+          365.686,
+          146.561
+        ]
+      ],
+      "noseBridge": [
+        329.0,
+        143.0
+      ],
+      "neckAnchor": [
+        270,
+        284
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          215.0,
+          178.0
+        ],
+        "skullTop": [
+          254.0,
+          36.0
+        ],
+        "chinTip": [
+          332.861,
+          275.137
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Luz_Arrieta/w9-composite/OXBLOODAEGIS/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          271.0,
+          149.0
+        ],
+        [
+          369.0,
+          148.0
+        ]
+      ],
+      "noseBridge": [
+        331.0,
+        142.0
+      ],
+      "neckAnchor": [
+        271,
+        290
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          217.0,
+          177.0
+        ],
+        "skullTop": [
+          256.0,
+          35.0
+        ],
+        "chinTip": [
+          341.0,
+          268.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Luz_Arrieta/w9-composite/OXBLOODAEGIS/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          269.462,
+          146.308
+        ],
+        [
+          369.997,
+          145.974
+        ]
+      ],
+      "noseBridge": [
+        331.0,
+        142.0
+      ],
+      "neckAnchor": [
+        271,
+        290
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          217.0,
+          177.0
+        ],
+        "skullTop": [
+          256.0,
+          35.0
+        ],
+        "chinTip": [
+          341.0,
+          268.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Luz_Arrieta/w9-composite/OXBLOODAEGIS/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          270.376,
+          145.01
+        ],
+        [
+          367.686,
+          145.561
+        ]
+      ],
+      "noseBridge": [
+        331.0,
+        142.0
+      ],
+      "neckAnchor": [
+        271,
+        290
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          217.0,
+          177.0
+        ],
+        "skullTop": [
+          256.0,
+          35.0
+        ],
+        "chinTip": [
+          334.861,
+          274.137
+        ],
+        "jaw": "open"
+      }
+    }
+  ],
+  "headRegions": {
+    "IVORYFLIGHT": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Luz_Arrieta/w9-composite/IVORYFLIGHT/head-region.png",
+    "ONYXWING": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Luz_Arrieta/w9-composite/ONYXWING/head-region.png",
+    "OXBLOODAEGIS": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Luz_Arrieta/w9-composite/OXBLOODAEGIS/head-region.png"
+  },
+  "faceIdentity": {
+    "age": 18,
+    "background": "Argentine",
+    "traits": [
+      "Round amber eyes and two visible creases in the upper lid",
+      "Fine long bridge with a slightly deflected nose tip",
+      "Two faint mouth-corner freckles over a short broad lower jaw"
+    ],
+    "appeal": "Attentive gaze and a straight relaxed mouth",
+    "selection": "The first W10 candidate has a gentler jaw and a longer bridge than Isabel and a softer lower face than Milagros. The tilted nasal tip remains visible in fear.",
+    "nearestCharacters": [
+      {
+        "character": "Isabel_Cruz",
+        "difference": "Luz has a longer delicate bridge and less rounded mouth corners."
+      },
+      {
+        "character": "Milagros_Vidal",
+        "difference": "Luz has rounder amber eyes and a softer lower jaw."
+      }
+    ],
+    "referenceFrames": [
+      "IVORYFLIGHT/portrait/indifference.png",
+      "IVORYFLIGHT/portrait/fear.png"
+    ]
+  }
+}
