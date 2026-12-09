@@ -2,7 +2,7 @@
 epic: EP-0024-battle-field-redesign
 story: EP-0024-US-0004-painted-clouds
 title: Облака жара и пыли «краской»
-stage: approved
+stage: done
 dependencies: [EP-0024-US-0001]
 created: 2026-11-12T13:00:00Z
 source_request: "Рисовать в режиме облака аномалий из сгустков боя слоями размывки и ядра с шумом и зерном, с кэшем."
@@ -55,6 +55,10 @@ D-01, A-07. Сейчас — `AnomalyFieldLayer.cs`, `InteractiveAnomalyField.cs
 
 
 ## Итог исполнения
+
+На Intel Arc 140V при 1920×1080/S1.5 прошли 27 из 27 пересборок с ожиданием GPU. Максимум для движения, центра облака и обзора составил соответственно 8,4274, 10,0039 и 9,9663 мс. Повторный кадр во всех трёх сценах использовал кэш. Реализация и измерения опубликованы в `b070e7e5`. [Протокол 2 декабря](D:/DeepSpaceSaga/artifacts/validation/ep-0024/20261202-cloud-review/gpu-authored-table/native-clouds.json).
+
+### Ноябрьские измерения до оптимизации
 
 Продолжение US4-TK2 уменьшило первую сборку камеры движения с20.609ms до7.49ms. Центр облака13.7655ms и обзор177 сгустков81.275ms превышают бюджет; история остаётся PARTIAL. Проверки32/32, native46/46; подробности — [CloudOptimization](../CloudOptimization.md).
 
