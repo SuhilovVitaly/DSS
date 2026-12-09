@@ -1,0 +1,83 @@
+{
+  "renders": [
+    {
+      "key": "w9-ivory-candidates",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-85b75896-7ee0-40eb-9959-399246acd30e.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Leonie_Sutter/raw/w9-ivory-candidates.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nFictional Swiss European woman aged 31. Ash-brown-gray architectural short angled bob with a dramatically cropped open nape and slightly longer straight face-side tips at cheekbone level, precise undercut and different endpoint angles. Hair is smooth low-volume with a deep left part and slate ash color, without flyaways. Solid heavy rounded chin, prominent sculpted bridge with a distinct bony ridge and broad nostril placement, gray-blue eyes under horizontal lower lids and a thin hairline brow, fair cool beige skin with natural aging near her eyes. Quiet mature serious expression, slightly square lower face. Show open nape behind the jaw and a clear downward diagonal cut across the side of her hair. Avoid a standard blunt long bob; the profile must be highly asymmetrical front to back. Create one three-across evenly divisible strip of three complete same-age neutral portraits of this character. Slightly vary the defining facial geometry and brow shape across options, without changing hair or age. Output three equal square tiles. Outside each entire silhouette and between tiles give generous alpha-zero edges and gutters. No matte, checkerboard, white tint, haze or shadows on the background. Gaze on-screen right, with a 37-degree turn to screen right. Uniform white IVORYFLIGHT exactly from the mannequin, complete black ringed-planet sleeve emblem and zipper pull visible, full shoulders and upper chest, same crop as the W9 bust framing. No writing.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png"
+      ]
+    },
+    {
+      "key": "w9-IVORYFLIGHT-fear",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-035ab313-eb2d-4f6e-8af5-ca824c393ebc.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Leonie_Sutter/raw/w9-IVORYFLIGHT-fear.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the last complete bust. Fictional Swiss European woman aged 31. Ash-brown-gray architectural short angled bob with a dramatically cropped open nape and slightly longer straight face-side tips at cheekbone level, precise undercut and different endpoint angles. Hair is smooth low-volume with a deep left part and slate ash color, without flyaways. Solid heavy rounded chin, prominent sculpted bridge with a distinct bony ridge and broad nostril placement, gray-blue eyes under horizontal lower lids and a thin hairline brow, fair cool beige skin with natural aging near her eyes. Quiet mature serious expression, slightly square lower face. Readable worry and fear, raised inner brow, wider eyes focused toward screen right, lips slightly apart and jaw hinged gently at the ear. Keep chin volume and a continuous neck with natural jaw shadow. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Preserve hair, ear and part. Clothing is ivory IVORYFLIGHT as shown. Output a single transparent W9 hand-painted portrait.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Leonie_Sutter/raw/w9-IVORYFLIGHT-indifference.png"
+      ]
+    },
+    {
+      "key": "w9-IVORYFLIGHT-rage",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-a84d0f2f-b727-441a-a798-18d334b3e9a5.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Leonie_Sutter/raw/w9-IVORYFLIGHT-rage.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the last complete bust. Fictional Swiss European woman aged 31. Ash-brown-gray architectural short angled bob with a dramatically cropped open nape and slightly longer straight face-side tips at cheekbone level, precise undercut and different endpoint angles. Hair is smooth low-volume with a deep left part and slate ash color, without flyaways. Solid heavy rounded chin, prominent sculpted bridge with a distinct bony ridge and broad nostril placement, gray-blue eyes under horizontal lower lids and a thin hairline brow, fair cool beige skin with natural aging near her eyes. Quiet mature serious expression, slightly square lower face. ANGER with inner brows pulled down into a sharp V toward the bridge, narrow lower and upper eyelids with clear tension, jaw set and lips tightly compressed into a completely closed mouth. Keep chin height. Do not raise inner brows, widen eyes, open the mouth, or show fear. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Preserve hair, ear and part. Clothing is ivory IVORYFLIGHT as shown. Output a single transparent W9 hand-painted portrait.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Leonie_Sutter/raw/w9-IVORYFLIGHT-indifference.png"
+      ]
+    },
+    {
+      "key": "w9-other-fear",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-c46d89a7-d4b0-4252-a87b-7a826e65e56a.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Leonie_Sutter/raw/w9-other-fear.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the last transparent diptych using the fourth reference as the exact facial muscle guide. Output exactly two separate equal square portrait tiles on one wide transparent canvas, with a generous alpha-zero gap between their unchanged complete silhouettes. LEFT black ONYXWING, RIGHT burgundy OXBLOODAEGIS with bronze pauldrons. No text. Fictional Swiss European woman aged 31. Ash-brown-gray architectural short angled bob with a dramatically cropped open nape and slightly longer straight face-side tips at cheekbone level, precise undercut and different endpoint angles. Hair is smooth low-volume with a deep left part and slate ash color, without flyaways. Solid heavy rounded chin, prominent sculpted bridge with a distinct bony ridge and broad nostril placement, gray-blue eyes under horizontal lower lids and a thin hairline brow, fair cool beige skin with natural aging near her eyes. Quiet mature serious expression, slightly square lower face. Readable worry and fear, raised inner brow, wider eyes focused toward screen right, lips slightly apart and jaw hinged gently at the ear. Keep chin volume and a continuous neck with natural jaw shadow. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Shirts and both uniform panels keep exact appearance and placement. Do not reframe. Head and hairstyle hold exact same silhouette except jaw moves naturally for fear.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/mannequins-onyx-ox.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Leonie_Sutter/raw/w9-IVORYFLIGHT-fear.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Leonie_Sutter/raw/w9-other-neutrals.png"
+      ]
+    },
+    {
+      "key": "w9-other-neutrals",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-53e320d7-3eae-43ad-9e74-86c579f16038.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Leonie_Sutter/raw/w9-other-neutrals.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nOutput exactly two separate equal square portrait tiles on one wide transparent canvas, with a generous alpha-zero gap between their unchanged complete silhouettes. LEFT black ONYXWING, RIGHT burgundy OXBLOODAEGIS with bronze pauldrons. No text. Depict the last input twice, change only the uniform to the respective mannequin. Fictional Swiss European woman aged 31. Ash-brown-gray architectural short angled bob with a dramatically cropped open nape and slightly longer straight face-side tips at cheekbone level, precise undercut and different endpoint angles. Hair is smooth low-volume with a deep left part and slate ash color, without flyaways. Solid heavy rounded chin, prominent sculpted bridge with a distinct bony ridge and broad nostril placement, gray-blue eyes under horizontal lower lids and a thin hairline brow, fair cool beige skin with natural aging near her eyes. Quiet mature serious expression, slightly square lower face. Neutral face with same geometry, gaze direction and pose as last source. Entire upper chest, shoulders and zipper visible. Eye and nose face to the right on screen. Leave transparent safety margins, keep each square location centered separately.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/mannequins-onyx-ox.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Leonie_Sutter/raw/w9-IVORYFLIGHT-indifference.png"
+      ]
+    },
+    {
+      "key": "w9-other-rage",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-c87f6650-a56f-4d10-9242-a5b52cca1e49.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Leonie_Sutter/raw/w9-other-rage.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the last transparent diptych using the fourth reference as the exact facial muscle guide. Output exactly two separate equal square portrait tiles on one wide transparent canvas, with a generous alpha-zero gap between their unchanged complete silhouettes. LEFT black ONYXWING, RIGHT burgundy OXBLOODAEGIS with bronze pauldrons. No text. Fictional Swiss European woman aged 31. Ash-brown-gray architectural short angled bob with a dramatically cropped open nape and slightly longer straight face-side tips at cheekbone level, precise undercut and different endpoint angles. Hair is smooth low-volume with a deep left part and slate ash color, without flyaways. Solid heavy rounded chin, prominent sculpted bridge with a distinct bony ridge and broad nostril placement, gray-blue eyes under horizontal lower lids and a thin hairline brow, fair cool beige skin with natural aging near her eyes. Quiet mature serious expression, slightly square lower face. ANGER with inner brows pulled down into a sharp V toward the bridge, narrow lower and upper eyelids with clear tension, jaw set and lips tightly compressed into a completely closed mouth. Keep chin height. Do not raise inner brows, widen eyes, open the mouth, or show fear. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Shirts and both uniform panels keep exact appearance and placement. Do not reframe. Head and hairstyle hold exact same silhouette except jaw moves naturally for fear.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/mannequins-onyx-ox.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Leonie_Sutter/raw/w9-IVORYFLIGHT-rage.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Leonie_Sutter/raw/w9-other-neutrals.png"
+      ]
+    }
+  ],
+  "chosenCandidate": 2,
+  "character": "Leonie_Sutter"
+}

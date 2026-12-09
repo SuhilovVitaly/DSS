@@ -1,0 +1,79 @@
+{
+  "renders": [
+    {
+      "key": "w10-candidates-pair",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-1abf1f1e-782d-4165-923e-efe96fda872f.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Orli_Keshet/raw/w10-candidates-pair.png",
+      "prompt": "Output a perfectly divisible two-square transparent diptych. Pixel-paint first source for left tile, third source for right tile. Second source is the W10 pixel art reference. Orli Keshet, a 26-year-old Jewish woman with dark chestnut small waves, rich restrained volume at the back and one distinct short lock tucked behind the near ear, an oval face with large dark brown expressive eyes, a short nasal bridge, a broad horizontally resting mouth with a small center dimple in her lower lip, medium olive skin and calm warmth in her eyes. Preserve actual differences between two W9 facial variations. Fine clustered color like the approved pixel portrait. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. Keep every shoulder, collar, seam, zipper and crest in the same position. Both complete white IVORYFLIGHT busts with entire black ringed-planet insignia visible, exact shoulders, chest and zipper pull just as each source. No text.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Orli_Keshet/raw/candidate-1.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Orli_Keshet/raw/candidate-2.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png"
+      ]
+    },
+    {
+      "key": "w10-IVORYFLIGHT-fear",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-90806ffc-ee72-4c50-9ff3-88441201e436.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Orli_Keshet/raw/w10-IVORYFLIGHT-fear.png",
+      "prompt": "Edit the first complete W10 pixel bust, use only muscle action from input 2, technique from input 3. Orli Keshet, a 26-year-old Jewish woman with dark chestnut small waves, rich restrained volume at the back and one distinct short lock tucked behind the near ear, an oval face with large dark brown expressive eyes, a short nasal bridge, a broad horizontally resting mouth with a small center dimple in her lower lip, medium olive skin and calm warmth in her eyes. Readable worry and fear, raised inner brow, wider eyes focused toward screen right, lips slightly apart and jaw hinged gently at the ear. Keep chin volume and a continuous neck with natural jaw shadow. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. Keep every shoulder, collar, seam, zipper and crest in the same position. Hair, neck, ear and shoulders all stay stable. Crisp pixel art, sharp eyelid contour and detail. Output one original bust with exact existing framing.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Orli_Keshet/raw/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Orli_Keshet/raw/w9-IVORYFLIGHT-fear.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ]
+    },
+    {
+      "key": "w10-IVORYFLIGHT-rage",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-facf147c-7bf6-4e33-9373-834da974ccc6.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Orli_Keshet/raw/w10-IVORYFLIGHT-rage.png",
+      "prompt": "Edit the first complete W10 pixel bust, use only muscle action from input 2, technique from input 3. Orli Keshet, a 26-year-old Jewish woman with dark chestnut small waves, rich restrained volume at the back and one distinct short lock tucked behind the near ear, an oval face with large dark brown expressive eyes, a short nasal bridge, a broad horizontally resting mouth with a small center dimple in her lower lip, medium olive skin and calm warmth in her eyes. Controlled anger with brows pulled inward/down, tension in lower eyelids and cheeks, closed tightly compressed jaw and lips. Keep original chin height, no shouting or sneer. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. Keep every shoulder, collar, seam, zipper and crest in the same position. Hair, neck, ear and shoulders all stay stable. Crisp pixel art, sharp eyelid contour and detail. Output one original bust with exact existing framing.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Orli_Keshet/raw/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Orli_Keshet/raw/w9-IVORYFLIGHT-rage.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ]
+    },
+    {
+      "key": "w10-other-fear",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-e2ec0a5e-2b23-43e5-b92f-48d0c87e1104.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Orli_Keshet/raw/w10-other-fear.png",
+      "prompt": "Edit the exact existing diptych in source 1. Output exactly two separate equal square portrait tiles on one wide transparent canvas, with a generous transparent gap between their unchanged complete silhouettes. LEFT black ONYXWING, RIGHT burgundy OXBLOODAEGIS with bronze pauldrons. No text. Orli Keshet, a 26-year-old Jewish woman with dark chestnut small waves, rich restrained volume at the back and one distinct short lock tucked behind the near ear, an oval face with large dark brown expressive eyes, a short nasal bridge, a broad horizontally resting mouth with a small center dimple in her lower lip, medium olive skin and calm warmth in her eyes. Readable worry and fear, raised inner brow, wider eyes focused toward screen right, lips slightly apart and jaw hinged gently at the ear. Keep chin volume and a continuous neck with natural jaw shadow. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. Keep every shoulder, collar, seam, zipper and crest in the same position. Inputs 2 and 3 are respective W9 muscle action, 4 W10 pixel art technique, and 5 exact same character/expression. Maintain same hairstyle, skull and ear body position. Crisp stepped contours.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Orli_Keshet/raw/w10-other-neutrals.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Orli_Keshet/stage/W9/Whole/Portraits/Orli_Keshet/ONYXWING/portrait/fear.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Orli_Keshet/stage/W9/Whole/Portraits/Orli_Keshet/OXBLOODAEGIS/portrait/fear.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Orli_Keshet/raw/w10-IVORYFLIGHT-fear.png"
+      ]
+    },
+    {
+      "key": "w10-other-neutrals",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-5030a628-72b4-4c7e-be82-db97f1e05558.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Orli_Keshet/raw/w10-other-neutrals.png",
+      "prompt": "Output exactly two separate equal square portrait tiles on one wide transparent canvas, with a generous transparent gap between their unchanged complete silhouettes. LEFT black ONYXWING, RIGHT burgundy OXBLOODAEGIS with bronze pauldrons. No text. Redraw W9 input 1 as W10 left and 2 as W10 right. Input 3 demonstrates W10 pixel rendering, 4 and 5 show the exact same character. Orli Keshet, a 26-year-old Jewish woman with dark chestnut small waves, rich restrained volume at the back and one distinct short lock tucked behind the near ear, an oval face with large dark brown expressive eyes, a short nasal bridge, a broad horizontally resting mouth with a small center dimple in her lower lip, medium olive skin and calm warmth in her eyes. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. Keep every shoulder, collar, seam, zipper and crest in the same position. Both tiles use the exact neutral expression of the source. Crisp detailed pixel clusters at each source's camera distance and original frame.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Orli_Keshet/stage/W9/Whole/Portraits/Orli_Keshet/ONYXWING/portrait/indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Orli_Keshet/stage/W9/Whole/Portraits/Orli_Keshet/OXBLOODAEGIS/portrait/indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Orli_Keshet/raw/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Orli_Keshet/raw/w10-IVORYFLIGHT-fear.png"
+      ]
+    },
+    {
+      "key": "w10-other-rage",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-8867b8a4-5e8b-4a60-a62d-6e44966a4337.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Orli_Keshet/raw/w10-other-rage.png",
+      "prompt": "Edit the exact existing diptych in source 1. Output exactly two separate equal square portrait tiles on one wide transparent canvas, with a generous transparent gap between their unchanged complete silhouettes. LEFT black ONYXWING, RIGHT burgundy OXBLOODAEGIS with bronze pauldrons. No text. Orli Keshet, a 26-year-old Jewish woman with dark chestnut small waves, rich restrained volume at the back and one distinct short lock tucked behind the near ear, an oval face with large dark brown expressive eyes, a short nasal bridge, a broad horizontally resting mouth with a small center dimple in her lower lip, medium olive skin and calm warmth in her eyes. Controlled anger with brows pulled inward/down, tension in lower eyelids and cheeks, closed tightly compressed jaw and lips. Keep original chin height, no shouting or sneer. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. Keep every shoulder, collar, seam, zipper and crest in the same position. Inputs 2 and 3 are respective W9 muscle action, 4 W10 pixel art technique, and 5 exact same character/expression. Maintain same hairstyle, skull and ear body position. Crisp stepped contours.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Orli_Keshet/raw/w10-other-neutrals.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Orli_Keshet/stage/W9/Whole/Portraits/Orli_Keshet/ONYXWING/portrait/rage.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Orli_Keshet/stage/W9/Whole/Portraits/Orli_Keshet/OXBLOODAEGIS/portrait/rage.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Orli_Keshet/raw/w10-IVORYFLIGHT-rage.png"
+      ]
+    }
+  ],
+  "character": "Orli_Keshet",
+  "chosenCandidate": 1
+}

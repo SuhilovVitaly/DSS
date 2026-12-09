@@ -1,0 +1,430 @@
+{
+  "character": "Natsumi_Kido",
+  "yawDegrees": 27,
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Natsumi_Kido/w9-composite/IVORYFLIGHT/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          245.0,
+          151.0
+        ],
+        [
+          346.0,
+          151.0
+        ]
+      ],
+      "noseBridge": [
+        306.0,
+        151.0
+      ],
+      "neckAnchor": [
+        266.0,
+        281.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          198.0,
+          182.0
+        ],
+        "skullTop": [
+          249.0,
+          38.0
+        ],
+        "chinTip": [
+          298.0,
+          262.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Natsumi_Kido/w9-composite/IVORYFLIGHT/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          244.894,
+          154.794
+        ],
+        [
+          349.524,
+          150.512
+        ]
+      ],
+      "noseBridge": [
+        306.0,
+        151.0
+      ],
+      "neckAnchor": [
+        266.0,
+        281.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          198.0,
+          182.0
+        ],
+        "skullTop": [
+          249.0,
+          38.0
+        ],
+        "chinTip": [
+          299.965,
+          259.891
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Natsumi_Kido/w9-composite/IVORYFLIGHT/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          246.0,
+          151.0
+        ],
+        [
+          345.0,
+          150.0
+        ]
+      ],
+      "noseBridge": [
+        306.0,
+        151.0
+      ],
+      "neckAnchor": [
+        266.0,
+        281.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          198.0,
+          182.0
+        ],
+        "skullTop": [
+          249.0,
+          38.0
+        ],
+        "chinTip": [
+          297.0,
+          259.0
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Natsumi_Kido/w9-composite/ONYXWING/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          248.0,
+          155.0
+        ],
+        [
+          345.0,
+          155.0
+        ]
+      ],
+      "noseBridge": [
+        304.0,
+        155.0
+      ],
+      "neckAnchor": [
+        263.0,
+        280.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          200.0,
+          180.0
+        ],
+        "skullTop": [
+          249.0,
+          44.0
+        ],
+        "chinTip": [
+          299.0,
+          258.5
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Natsumi_Kido/w9-composite/ONYXWING/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          243.647,
+          156.901
+        ],
+        [
+          350.797,
+          154.905
+        ]
+      ],
+      "noseBridge": [
+        304.0,
+        155.0
+      ],
+      "neckAnchor": [
+        263.0,
+        280.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          200.0,
+          180.0
+        ],
+        "skullTop": [
+          249.0,
+          44.0
+        ],
+        "chinTip": [
+          298.741,
+          260.964
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Natsumi_Kido/w9-composite/ONYXWING/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          244.165,
+          153.828
+        ],
+        [
+          345.62,
+          153.786
+        ]
+      ],
+      "noseBridge": [
+        304.0,
+        155.0
+      ],
+      "neckAnchor": [
+        263.0,
+        280.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          200.0,
+          180.0
+        ],
+        "skullTop": [
+          249.0,
+          44.0
+        ],
+        "chinTip": [
+          297.938,
+          257.35
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Natsumi_Kido/w9-composite/OXBLOODAEGIS/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          248.0,
+          154.0
+        ],
+        [
+          346.0,
+          154.0
+        ]
+      ],
+      "noseBridge": [
+        305.0,
+        154.0
+      ],
+      "neckAnchor": [
+        265.0,
+        282.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          200.0,
+          181.0
+        ],
+        "skullTop": [
+          250.0,
+          43.0
+        ],
+        "chinTip": [
+          300.0,
+          258.5
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Natsumi_Kido/w9-composite/OXBLOODAEGIS/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          245.177,
+          156.043
+        ],
+        [
+          350.128,
+          154.042
+        ]
+      ],
+      "noseBridge": [
+        305.0,
+        154.0
+      ],
+      "neckAnchor": [
+        265.0,
+        282.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          200.0,
+          181.0
+        ],
+        "skullTop": [
+          250.0,
+          43.0
+        ],
+        "chinTip": [
+          301.752,
+          261.045
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Natsumi_Kido/w9-composite/OXBLOODAEGIS/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          248.033,
+          153.657
+        ],
+        [
+          346.958,
+          154.989
+        ]
+      ],
+      "noseBridge": [
+        305.0,
+        154.0
+      ],
+      "neckAnchor": [
+        265.0,
+        282.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          200.0,
+          181.0
+        ],
+        "skullTop": [
+          250.0,
+          43.0
+        ],
+        "chinTip": [
+          297.557,
+          257.778
+        ],
+        "jaw": "open"
+      }
+    }
+  ],
+  "headRegions": {
+    "IVORYFLIGHT": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Natsumi_Kido/w9-composite/IVORYFLIGHT/head-region.png",
+    "ONYXWING": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Natsumi_Kido/w9-composite/ONYXWING/head-region.png",
+    "OXBLOODAEGIS": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Natsumi_Kido/w9-composite/OXBLOODAEGIS/head-region.png"
+  },
+  "faceIdentity": {
+    "traits": [
+      "Widely placed eyes with a visible double upper lid crease",
+      "Small straight nose and a narrow squared lower lip",
+      "Short dark bob with both tips turned outward at the cheeks"
+    ],
+    "appeal": "An attentive expression, compact nose and crisp lip shape beneath the flared haircut.",
+    "selection": "Compared W9 choices 2 and 3 as W10 portraits. Candidate 2 has the stronger square lower lip and clearer second eyelid crease at 224 pixels. Compared native crops beside Kazue Ishii and Shiori Iwata. The short nose and square lip silhouette remain characteristic across both expressions.",
+    "nearestCharacters": [
+      {
+        "character": "Kazue_Ishii",
+        "difference": "Natsumi has a smaller straighter nasal tip and more defined double crease. Kazue has a longer upper lip line and a visible cheek mark."
+      },
+      {
+        "character": "Shiori_Iwata",
+        "difference": "Natsumi has wider-set eyes and a lighter upper-lid shape, with a shorter nose. Shiori has more hooded narrow eyes and a longer jaw and cheek."
+      }
+    ],
+    "referenceFrames": [
+      "IVORYFLIGHT/portrait/indifference.png",
+      "IVORYFLIGHT/portrait/fear.png"
+    ]
+  }
+}

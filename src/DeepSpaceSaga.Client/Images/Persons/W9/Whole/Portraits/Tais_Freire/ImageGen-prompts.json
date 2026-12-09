@@ -1,0 +1,83 @@
+{
+  "character": "Tais_Freire",
+  "chosenCandidate": 3,
+  "renders": [
+    {
+      "key": "w9-ivory-candidates",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-085d4fac-3719-4509-8a19-9c6521f163ee.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Tais_Freire/raw/w9-ivory-candidates.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nCreate three separate equal-square transparent chest-up concept candidate portraits, the same original adult woman in three alternative face designs. Tais Freire, a 34-year-old Brazilian Afro-descendant adult woman with dozens of tight dense thin black microbraids gathered into a broad flat braided knot above the nape, individual microbraids visible around crown and temples, deep-set dark eyes, high rounded nostril wings and a strongly rounded chin, rich warm brown skin. LEFT slightly rounded midface and strong jaw. CENTER deeply inset eyes and higher winged rounded nose. RIGHT broader jaw and round chin with visible lower eyelid arcs. In all, a broad low-horizontal braided knot rather than a round high bun, closely following a visible dense microbraid pattern. Neutral eye contact toward SCREEN RIGHT with face, nose and shoulders turned twenty-nine degrees right. Exact original IVORYFLIGHT flight jacket in all tiles with visible shoulders, chest, full sleeve planet emblem and zipper pull. Separate equally sized tiles with ample clear transparent margins on all sides, no cropping hair or badge. Transparent background and no text.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png"
+      ]
+    },
+    {
+      "key": "w9-IVORYFLIGHT-fear",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-0f90a95e-113d-47cc-97f3-ca843c0b75ea.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Tais_Freire/raw/w9-IVORYFLIGHT-fear.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the last complete bust. Tais Freire, a 34-year-old Brazilian Afro-descendant adult woman with dozens of tight dense thin black microbraids gathered into a broad flat braided knot above the nape, individual microbraids visible around crown and temples, deep-set dark eyes, high rounded nostril wings and a strongly rounded chin, rich warm brown skin. Readable worry and fear, raised inner brow, wider eyes focused toward screen right, lips slightly apart and jaw hinged gently at the ear. Keep chin volume and a continuous neck with natural jaw shadow. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. Keep every shoulder, collar, seam, zipper and crest in the same position. Preserve hair, ear and part. Clothing is ivory IVORYFLIGHT as shown. Output a single transparent W9 hand-painted portrait.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Tais_Freire/raw/w9-IVORYFLIGHT-indifference.png"
+      ]
+    },
+    {
+      "key": "w9-IVORYFLIGHT-rage",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-250c447f-7889-4bd9-b13e-a13ee7ff156c.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Tais_Freire/raw/w9-IVORYFLIGHT-rage.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the last complete bust. Tais Freire, a 34-year-old Brazilian Afro-descendant adult woman with dozens of tight dense thin black microbraids gathered into a broad flat braided knot above the nape, individual microbraids visible around crown and temples, deep-set dark eyes, high rounded nostril wings and a strongly rounded chin, rich warm brown skin. Controlled anger with brows pulled inward/down, tension in lower eyelids and cheeks, closed tightly compressed jaw and lips. Keep original chin height, no shouting or sneer. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. Keep every shoulder, collar, seam, zipper and crest in the same position. Preserve hair, ear and part. Clothing is ivory IVORYFLIGHT as shown. Output a single transparent W9 hand-painted portrait.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Tais_Freire/raw/w9-IVORYFLIGHT-indifference.png"
+      ]
+    },
+    {
+      "key": "w9-other-fear",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-7b47d2ef-4afe-4779-b187-ee518625fe21.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Tais_Freire/raw/w9-other-fear.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the last transparent diptych using the fourth reference as the exact facial muscle guide. Output exactly two separate equal square portrait tiles on one wide transparent canvas, with a generous transparent gap between their unchanged complete silhouettes. LEFT black ONYXWING, RIGHT burgundy OXBLOODAEGIS with bronze pauldrons. No text. Tais Freire, a 34-year-old Brazilian Afro-descendant adult woman with dozens of tight dense thin black microbraids gathered into a broad flat braided knot above the nape, individual microbraids visible around crown and temples, deep-set dark eyes, high rounded nostril wings and a strongly rounded chin, rich warm brown skin. Readable worry and fear, raised inner brow, wider eyes focused toward screen right, lips slightly apart and jaw hinged gently at the ear. Keep chin volume and a continuous neck with natural jaw shadow. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. Keep every shoulder, collar, seam, zipper and crest in the same position. Shirts and both uniform panels keep exact appearance and placement. Do not reframe. Head and hairstyle hold exact same silhouette except jaw moves naturally for fear.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/mannequins-onyx-ox.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Tais_Freire/raw/w9-IVORYFLIGHT-fear.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Tais_Freire/raw/w9-other-neutrals.png"
+      ]
+    },
+    {
+      "key": "w9-other-neutrals",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-cfbeb61d-ffc1-4783-994d-c37ce4eef928.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Tais_Freire/raw/w9-other-neutrals.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nOutput exactly two separate equal square portrait tiles on one wide transparent canvas, with a generous transparent gap between their unchanged complete silhouettes. LEFT black ONYXWING, RIGHT burgundy OXBLOODAEGIS with bronze pauldrons. No text. Depict the last input twice, change only the uniform to the respective mannequin. Tais Freire, a 34-year-old Brazilian Afro-descendant adult woman with dozens of tight dense thin black microbraids gathered into a broad flat braided knot above the nape, individual microbraids visible around crown and temples, deep-set dark eyes, high rounded nostril wings and a strongly rounded chin, rich warm brown skin. Neutral face with same geometry, gaze direction and pose as last source. Entire upper chest, shoulders and zipper visible. Eye and nose face to the right on screen. Leave transparent safety margins, keep each square location centered separately.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/mannequins-onyx-ox.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Tais_Freire/raw/w9-IVORYFLIGHT-indifference.png"
+      ]
+    },
+    {
+      "key": "w9-other-rage",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-d64980a3-5a26-4a34-9334-4fa360eb7ed8.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Tais_Freire/raw/w9-other-rage.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the last transparent diptych using the fourth reference as the exact facial muscle guide. Output exactly two separate equal square portrait tiles on one wide transparent canvas, with a generous transparent gap between their unchanged complete silhouettes. LEFT black ONYXWING, RIGHT burgundy OXBLOODAEGIS with bronze pauldrons. No text. Tais Freire, a 34-year-old Brazilian Afro-descendant adult woman with dozens of tight dense thin black microbraids gathered into a broad flat braided knot above the nape, individual microbraids visible around crown and temples, deep-set dark eyes, high rounded nostril wings and a strongly rounded chin, rich warm brown skin. Controlled anger with brows pulled inward/down, tension in lower eyelids and cheeks, closed tightly compressed jaw and lips. Keep original chin height, no shouting or sneer. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. Keep every shoulder, collar, seam, zipper and crest in the same position. Shirts and both uniform panels keep exact appearance and placement. Do not reframe. Head and hairstyle hold exact same silhouette except jaw moves naturally for fear.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/mannequins-onyx-ox.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Tais_Freire/raw/w9-IVORYFLIGHT-rage.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Tais_Freire/raw/w9-other-neutrals.png"
+      ]
+    }
+  ]
+}

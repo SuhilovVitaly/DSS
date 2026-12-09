@@ -1,0 +1,430 @@
+{
+  "character": "Rafaela_Pires",
+  "yawDegrees": 37,
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/w9-composite/IVORYFLIGHT/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          265.0,
+          147.0
+        ],
+        [
+          345.0,
+          147.0
+        ]
+      ],
+      "noseBridge": [
+        315.0,
+        150.0
+      ],
+      "neckAnchor": [
+        270.0,
+        287.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          205.0,
+          170.0
+        ],
+        "skullTop": [
+          264.0,
+          49.0
+        ],
+        "chinTip": [
+          307.0,
+          258.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/w9-composite/IVORYFLIGHT/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          264.653,
+          143.063
+        ],
+        [
+          345.199,
+          149.934
+        ]
+      ],
+      "noseBridge": [
+        315.0,
+        150.0
+      ],
+      "neckAnchor": [
+        270.0,
+        287.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          205.0,
+          170.0
+        ],
+        "skullTop": [
+          264.0,
+          49.0
+        ],
+        "chinTip": [
+          306.173,
+          256.722
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/w9-composite/IVORYFLIGHT/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          258.553,
+          153.015
+        ],
+        [
+          349.311,
+          150.403
+        ]
+      ],
+      "noseBridge": [
+        315.0,
+        150.0
+      ],
+      "neckAnchor": [
+        270.0,
+        287.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          205.0,
+          170.0
+        ],
+        "skullTop": [
+          264.0,
+          49.0
+        ],
+        "chinTip": [
+          305.829,
+          259.126
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/w9-composite/ONYXWING/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          264.0,
+          146.0
+        ],
+        [
+          343.0,
+          147.0
+        ]
+      ],
+      "noseBridge": [
+        313.0,
+        144.0
+      ],
+      "neckAnchor": [
+        267.0,
+        282.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          206.0,
+          165.0
+        ],
+        "skullTop": [
+          264.0,
+          45.0
+        ],
+        "chinTip": [
+          306.0,
+          248.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/w9-composite/ONYXWING/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          260.891,
+          145.536
+        ],
+        [
+          345.369,
+          145.132
+        ]
+      ],
+      "noseBridge": [
+        313.0,
+        144.0
+      ],
+      "neckAnchor": [
+        267.0,
+        282.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          206.0,
+          165.0
+        ],
+        "skullTop": [
+          264.0,
+          45.0
+        ],
+        "chinTip": [
+          309.819,
+          248.402
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/w9-composite/ONYXWING/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          259.046,
+          147.595
+        ],
+        [
+          340.604,
+          146.264
+        ]
+      ],
+      "noseBridge": [
+        313.0,
+        144.0
+      ],
+      "neckAnchor": [
+        267.0,
+        282.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          206.0,
+          165.0
+        ],
+        "skullTop": [
+          264.0,
+          45.0
+        ],
+        "chinTip": [
+          308.921,
+          250.193
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/w9-composite/OXBLOODAEGIS/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          264.0,
+          144.0
+        ],
+        [
+          343.0,
+          146.0
+        ]
+      ],
+      "noseBridge": [
+        314.0,
+        144.0
+      ],
+      "neckAnchor": [
+        293.0,
+        282.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          206.0,
+          165.0
+        ],
+        "skullTop": [
+          264.0,
+          44.0
+        ],
+        "chinTip": [
+          307.0,
+          248.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/w9-composite/OXBLOODAEGIS/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          261.196,
+          144.682
+        ],
+        [
+          346.124,
+          145.656
+        ]
+      ],
+      "noseBridge": [
+        314.0,
+        144.0
+      ],
+      "neckAnchor": [
+        293.0,
+        282.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          206.0,
+          165.0
+        ],
+        "skullTop": [
+          264.0,
+          44.0
+        ],
+        "chinTip": [
+          308.116,
+          249.703
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/w9-composite/OXBLOODAEGIS/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          259.094,
+          147.405
+        ],
+        [
+          343.59,
+          146.317
+        ]
+      ],
+      "noseBridge": [
+        314.0,
+        144.0
+      ],
+      "neckAnchor": [
+        293.0,
+        282.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          206.0,
+          165.0
+        ],
+        "skullTop": [
+          264.0,
+          44.0
+        ],
+        "chinTip": [
+          309.54,
+          251.037
+        ],
+        "jaw": "open"
+      }
+    }
+  ],
+  "headRegions": {
+    "IVORYFLIGHT": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/w9-composite/IVORYFLIGHT/head-region.png",
+    "ONYXWING": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/w9-composite/ONYXWING/head-region.png",
+    "OXBLOODAEGIS": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/w9-composite/OXBLOODAEGIS/head-region.png"
+  },
+  "faceIdentity": {
+    "traits": [
+      "Broad angular mandible with a short rounded chin",
+      "High nasal bridge and rounded nose tip",
+      "Cinnamon skin with faint freckles and asymmetric bronze-blonde waves with clipped temple"
+    ],
+    "appeal": "A confident composure and sculpted wave against the clipped temple keep the head readable at dialogue size.",
+    "selection": "Selected W9 candidate 2 and W10 test 2 after comparing the neutral on equal canvases. Reviewed IVORYFLIGHT neutral-to-fear before other costumes.",
+    "nearestCharacters": [
+      {
+        "character": "Azul_Mansilla",
+        "difference": "Rafaela has a broader jaw, softer nose tip and longer lateral waves, with a different brow angle."
+      },
+      {
+        "character": "Eden_Barama",
+        "difference": "Rafaela has a lower, rounder chin and fuller brows, with long sweeping waves around the clipped temple."
+      }
+    ],
+    "referenceFrames": [
+      "IVORYFLIGHT/portrait/indifference.png",
+      "IVORYFLIGHT/portrait/fear.png"
+    ]
+  }
+}

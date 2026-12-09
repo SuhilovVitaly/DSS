@@ -1,0 +1,432 @@
+{
+  "character": "Qiao_Yun",
+  "yawDegrees": 30,
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Qiao_Yun/w9-composite/IVORYFLIGHT/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          261.0,
+          151.0
+        ],
+        [
+          369.0,
+          150.0
+        ]
+      ],
+      "noseBridge": [
+        329.0,
+        154.0
+      ],
+      "neckAnchor": [
+        311.0,
+        280.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          217.0,
+          185.0
+        ],
+        "skullTop": [
+          256.0,
+          36.0
+        ],
+        "chinTip": [
+          330.0,
+          273.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Qiao_Yun/w9-composite/IVORYFLIGHT/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          257.672,
+          151.813
+        ],
+        [
+          372.009,
+          150.231
+        ]
+      ],
+      "noseBridge": [
+        329.0,
+        154.0
+      ],
+      "neckAnchor": [
+        311.0,
+        280.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          217.0,
+          185.0
+        ],
+        "skullTop": [
+          256.0,
+          36.0
+        ],
+        "chinTip": [
+          332.53,
+          270.298
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Qiao_Yun/w9-composite/IVORYFLIGHT/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          264.134,
+          149.483
+        ],
+        [
+          366.03,
+          150.01
+        ]
+      ],
+      "noseBridge": [
+        329.0,
+        154.0
+      ],
+      "neckAnchor": [
+        311.0,
+        280.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          217.0,
+          185.0
+        ],
+        "skullTop": [
+          256.0,
+          36.0
+        ],
+        "chinTip": [
+          334.543,
+          273.116
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Qiao_Yun/w9-composite/ONYXWING/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          252.0,
+          142.0
+        ],
+        [
+          350.0,
+          141.0
+        ]
+      ],
+      "noseBridge": [
+        313.0,
+        145.0
+      ],
+      "neckAnchor": [
+        298.0,
+        255.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          210.0,
+          169.0
+        ],
+        "skullTop": [
+          246.0,
+          36.0
+        ],
+        "chinTip": [
+          317.0,
+          250.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Qiao_Yun/w9-composite/ONYXWING/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          250.384,
+          143.756
+        ],
+        [
+          351.95,
+          141.419
+        ]
+      ],
+      "noseBridge": [
+        313.0,
+        145.0
+      ],
+      "neckAnchor": [
+        298.0,
+        255.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          210.0,
+          169.0
+        ],
+        "skullTop": [
+          246.0,
+          36.0
+        ],
+        "chinTip": [
+          316.416,
+          250.657
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Qiao_Yun/w9-composite/ONYXWING/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          256.541,
+          140.303
+        ],
+        [
+          349.816,
+          140.894
+        ]
+      ],
+      "noseBridge": [
+        313.0,
+        145.0
+      ],
+      "neckAnchor": [
+        298.0,
+        255.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          210.0,
+          169.0
+        ],
+        "skullTop": [
+          246.0,
+          36.0
+        ],
+        "chinTip": [
+          313.181,
+          248.654
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Qiao_Yun/w9-composite/OXBLOODAEGIS/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          252.0,
+          146.0
+        ],
+        [
+          352.0,
+          144.0
+        ]
+      ],
+      "noseBridge": [
+        315.0,
+        145.0
+      ],
+      "neckAnchor": [
+        300.0,
+        262.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          211.0,
+          174.0
+        ],
+        "skullTop": [
+          245.0,
+          38.0
+        ],
+        "chinTip": [
+          307.0,
+          255.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Qiao_Yun/w9-composite/OXBLOODAEGIS/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          249.118,
+          144.466
+        ],
+        [
+          354.286,
+          141.497
+        ]
+      ],
+      "noseBridge": [
+        315.0,
+        145.0
+      ],
+      "neckAnchor": [
+        300.0,
+        262.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          211.0,
+          174.0
+        ],
+        "skullTop": [
+          245.0,
+          38.0
+        ],
+        "chinTip": [
+          319.056,
+          253.347
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Qiao_Yun/w9-composite/OXBLOODAEGIS/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          252.471,
+          142.043
+        ],
+        [
+          355.335,
+          140.922
+        ]
+      ],
+      "noseBridge": [
+        315.0,
+        145.0
+      ],
+      "neckAnchor": [
+        300.0,
+        262.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          211.0,
+          174.0
+        ],
+        "skullTop": [
+          245.0,
+          38.0
+        ],
+        "chinTip": [
+          319.157,
+          257.945
+        ],
+        "jaw": "open"
+      }
+    }
+  ],
+  "headRegions": {
+    "IVORYFLIGHT": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Qiao_Yun/w9-composite/IVORYFLIGHT/head-region.png",
+    "ONYXWING": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Qiao_Yun/w9-composite/ONYXWING/head-region.png",
+    "OXBLOODAEGIS": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Qiao_Yun/w9-composite/OXBLOODAEGIS/head-region.png"
+  },
+  "faceIdentity": {
+    "age": 31,
+    "origin": "китайская",
+    "traits": [
+      "Прямоугольная выступающая нижняя челюсть и широкий подбородок.",
+      "Глубоко посаженные тёмно-карие глаза, длинная низкая переносица.",
+      "Тонкий рот с чуть опущенными уголками, гладкий прямой боб с центральным пробором."
+    ],
+    "appeal": "Сдержанное внимание и собранность, прямой взгляд вправо.",
+    "selection": "Второй кандидат W9, первый в полосе из двух отрисованных W10 нейтралей.",
+    "referenceFrames": [
+      "IVORYFLIGHT/portrait/indifference.png",
+      "IVORYFLIGHT/portrait/fear.png"
+    ],
+    "nearestCharacters": [
+      {
+        "character": "Kazue_Ishii",
+        "difference": "У Цяо глубже глазницы, шире прямоугольная челюсть и тяжелее нижнее веко."
+      },
+      {
+        "character": "Ning_Shen",
+        "difference": "У Цяо длиннее спинка носа, выразительнее нижняя линия челюсти и сильнее опущены уголки рта."
+      }
+    ]
+  }
+}

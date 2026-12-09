@@ -1,0 +1,430 @@
+{
+  "character": "Alondra_Nava",
+  "yawDegrees": 29,
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Alondra_Nava/w9-composite/IVORYFLIGHT/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          255.0,
+          144.0
+        ],
+        [
+          361.0,
+          143.0
+        ]
+      ],
+      "noseBridge": [
+        321.0,
+        146.0
+      ],
+      "neckAnchor": [
+        269.0,
+        274.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          210.0,
+          180.0
+        ],
+        "skullTop": [
+          253.0,
+          35.0
+        ],
+        "chinTip": [
+          320.0,
+          259.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Alondra_Nava/w9-composite/IVORYFLIGHT/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          256.69,
+          144.898
+        ],
+        [
+          365.509,
+          149.557
+        ]
+      ],
+      "noseBridge": [
+        321.0,
+        146.0
+      ],
+      "neckAnchor": [
+        269.0,
+        274.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          210.0,
+          180.0
+        ],
+        "skullTop": [
+          253.0,
+          35.0
+        ],
+        "chinTip": [
+          319.244,
+          261.142
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Alondra_Nava/w9-composite/IVORYFLIGHT/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          254.899,
+          143.974
+        ],
+        [
+          363.035,
+          147.926
+        ]
+      ],
+      "noseBridge": [
+        321.0,
+        146.0
+      ],
+      "neckAnchor": [
+        269.0,
+        274.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          210.0,
+          180.0
+        ],
+        "skullTop": [
+          253.0,
+          35.0
+        ],
+        "chinTip": [
+          314.68,
+          262.052
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Alondra_Nava/w9-composite/ONYXWING/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          252.0,
+          143.0
+        ],
+        [
+          354.0,
+          141.0
+        ]
+      ],
+      "noseBridge": [
+        314.0,
+        144.0
+      ],
+      "neckAnchor": [
+        265.0,
+        274.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          204.0,
+          175.0
+        ],
+        "skullTop": [
+          248.0,
+          35.0
+        ],
+        "chinTip": [
+          312.0,
+          255.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Alondra_Nava/w9-composite/ONYXWING/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          248.437,
+          146.16
+        ],
+        [
+          356.031,
+          144.297
+        ]
+      ],
+      "noseBridge": [
+        314.0,
+        144.0
+      ],
+      "neckAnchor": [
+        265.0,
+        274.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          204.0,
+          175.0
+        ],
+        "skullTop": [
+          248.0,
+          35.0
+        ],
+        "chinTip": [
+          312.86,
+          255.746
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Alondra_Nava/w9-composite/ONYXWING/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          252.411,
+          143.218
+        ],
+        [
+          361.165,
+          146.412
+        ]
+      ],
+      "noseBridge": [
+        314.0,
+        144.0
+      ],
+      "neckAnchor": [
+        265.0,
+        274.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          204.0,
+          175.0
+        ],
+        "skullTop": [
+          248.0,
+          35.0
+        ],
+        "chinTip": [
+          309.569,
+          259.906
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Alondra_Nava/w9-composite/OXBLOODAEGIS/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          258.0,
+          145.0
+        ],
+        [
+          359.0,
+          144.0
+        ]
+      ],
+      "noseBridge": [
+        320.0,
+        145.0
+      ],
+      "neckAnchor": [
+        266.0,
+        273.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          211.0,
+          175.0
+        ],
+        "skullTop": [
+          253.0,
+          37.0
+        ],
+        "chinTip": [
+          312.0,
+          255.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Alondra_Nava/w9-composite/OXBLOODAEGIS/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          253.301,
+          144.667
+        ],
+        [
+          357.972,
+          144.164
+        ]
+      ],
+      "noseBridge": [
+        320.0,
+        145.0
+      ],
+      "neckAnchor": [
+        266.0,
+        273.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          211.0,
+          175.0
+        ],
+        "skullTop": [
+          253.0,
+          37.0
+        ],
+        "chinTip": [
+          317.394,
+          255.812
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Alondra_Nava/w9-composite/OXBLOODAEGIS/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          254.476,
+          143.685
+        ],
+        [
+          360.322,
+          145.809
+        ]
+      ],
+      "noseBridge": [
+        320.0,
+        145.0
+      ],
+      "neckAnchor": [
+        266.0,
+        273.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          211.0,
+          175.0
+        ],
+        "skullTop": [
+          253.0,
+          37.0
+        ],
+        "chinTip": [
+          308.662,
+          257.721
+        ],
+        "jaw": "open"
+      }
+    }
+  ],
+  "headRegions": {
+    "IVORYFLIGHT": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Alondra_Nava/w9-composite/IVORYFLIGHT/head-region.png",
+    "ONYXWING": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Alondra_Nava/w9-composite/ONYXWING/head-region.png",
+    "OXBLOODAEGIS": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Alondra_Nava/w9-composite/OXBLOODAEGIS/head-region.png"
+  },
+  "faceIdentity": {
+    "traits": [
+      "Long dark almond eyes with outer corners downturned",
+      "High gently convex bridge and two small freckles beside the mouth",
+      "Slick straight black hair with a low folded ponytail"
+    ],
+    "appeal": "A measured, watchful look from narrow downturned lids, paired with an unstrained mouth.",
+    "selection": "Compared source faces 2 and 3 in W10. Face 2 keeps the stronger convex bridge and low horizontal jaw at 224 pixels, with two marks near the mouth. Reviewed native crops beside Marisol Trejo and Sofia Medina. The nose profile and the two small dots remain visible in fear.",
+    "nearestCharacters": [
+      {
+        "character": "Marisol_Trejo",
+        "difference": "Alondra has a stronger convex nasal bridge with farther-downturned eyelids and a pair of dots beside the mouth. Marisol has a more angular chin and a straighter nose."
+      },
+      {
+        "character": "Sofia_Medina",
+        "difference": "Alondra has a narrower elongated eye opening and a longer lower face. Sofia has an uplift to the outer eye and one mark higher on the cheek."
+      }
+    ],
+    "referenceFrames": [
+      "IVORYFLIGHT/portrait/indifference.png",
+      "IVORYFLIGHT/portrait/fear.png"
+    ]
+  }
+}

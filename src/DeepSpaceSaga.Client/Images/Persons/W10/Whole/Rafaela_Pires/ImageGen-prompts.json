@@ -1,0 +1,92 @@
+{
+  "renders": [
+    {
+      "key": "w10-candidates-pair",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-9df03eab-baed-458f-8f31-5e526f53e7d0.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/raw/w10-candidates-pair.png",
+      "prompt": "Output a perfectly divisible two-square transparent diptych. Pixel-paint first source for left tile, third source for right tile. Second source is the W10 pixel art reference. Rafaela Pires, a twenty-five-year-old Brazilian adult woman with asymmetrical short sun-bleached bronze-brown waves swept to one side, visibly shorter near temple, high nose bridge ending in a rounded tip, broad mandibular line, dark obliquely set almond eyes, warm cinnamon tan with a scattering of very faint sun freckles. Preserve actual differences between two W9 facial variations. Fine clustered color like the approved pixel portrait. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Both complete white IVORYFLIGHT busts with entire black ringed-planet insignia visible, exact shoulders, chest and zipper pull just as each source. No text.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/raw/candidate-1.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/raw/candidate-2.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png"
+      ]
+    },
+    {
+      "key": "w10-IVORYFLIGHT-fear",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-95f8b315-6de5-461f-9d44-e268a8364690.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/raw/w10-IVORYFLIGHT-fear.png",
+      "prompt": "Edit the first complete W10 pixel bust, use only muscle action from input 2, technique from input 3. Rafaela Pires, a twenty-five-year-old Brazilian adult woman with asymmetrical short sun-bleached bronze-brown waves swept to one side, visibly shorter near temple, high nose bridge ending in a rounded tip, broad mandibular line, dark obliquely set almond eyes, warm cinnamon tan with a scattering of very faint sun freckles. Readable worry and fear, raised inner brow, wider eyes focused toward screen right, lips slightly apart and jaw hinged gently at the ear. Keep chin volume and a continuous neck with natural jaw shadow. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Hair, neck, ear and shoulders all stay stable. Crisp pixel art, sharp eyelid contour and detail. Output one original bust with exact existing framing.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/raw/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/raw/w9-IVORYFLIGHT-fear.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ]
+    },
+    {
+      "key": "w10-IVORYFLIGHT-rage",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-659572e5-db4d-4fbe-a6e1-5dbfc3d6afea.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/raw/w10-IVORYFLIGHT-rage.png",
+      "prompt": "Edit the first complete W10 pixel bust, use only muscle action from input 2, technique from input 3. Rafaela Pires, a twenty-five-year-old Brazilian adult woman with asymmetrical short sun-bleached bronze-brown waves swept to one side, visibly shorter near temple, high nose bridge ending in a rounded tip, broad mandibular line, dark obliquely set almond eyes, warm cinnamon tan with a scattering of very faint sun freckles. ANGER with inner brows pulled down into a sharp V toward the bridge, narrow lower and upper eyelids with clear tension, jaw set and lips tightly compressed into a completely closed mouth. Keep chin height. Do not raise inner brows, widen eyes, open the mouth, or show fear. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Hair, neck, ear and shoulders all stay stable. Crisp pixel art, sharp eyelid contour and detail. Output one original bust with exact existing framing.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/raw/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/raw/w9-IVORYFLIGHT-rage.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ]
+    },
+    {
+      "key": "w10-other-fear",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-ec15c102-3a0e-472b-b1b4-ab56da057f56.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/raw/w10-other-fear.png",
+      "prompt": "Edit the exact existing diptych in source 1. Output exactly two separate equal square portrait tiles on one wide transparent canvas, with a generous alpha-zero gap between their unchanged complete silhouettes. LEFT black ONYXWING, RIGHT burgundy OXBLOODAEGIS with bronze pauldrons. No text. Rafaela Pires, a twenty-five-year-old Brazilian adult woman with asymmetrical short sun-bleached bronze-brown waves swept to one side, visibly shorter near temple, high nose bridge ending in a rounded tip, broad mandibular line, dark obliquely set almond eyes, warm cinnamon tan with a scattering of very faint sun freckles. Readable worry and fear, raised inner brow, wider eyes focused toward screen right, lips slightly apart and jaw hinged gently at the ear. Keep chin volume and a continuous neck with natural jaw shadow. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Inputs 2 and 3 are respective W9 muscle action, 4 W10 pixel art technique, and 5 exact same character/expression. Maintain same hairstyle, skull and ear body position. Crisp stepped contours.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/raw/w10-other-neutrals.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/stage/W9/Whole/Portraits/Rafaela_Pires/ONYXWING/portrait/fear.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/stage/W9/Whole/Portraits/Rafaela_Pires/OXBLOODAEGIS/portrait/fear.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/raw/w10-IVORYFLIGHT-fear.png"
+      ]
+    },
+    {
+      "key": "w10-other-neutrals",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-b9043e23-79a8-4c43-a4f1-ec8b16a1cf18.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/raw/w10-other-neutrals.png",
+      "prompt": "Output exactly two separate equal square portrait tiles on one wide transparent canvas, with a generous alpha-zero gap between their unchanged complete silhouettes. LEFT black ONYXWING, RIGHT burgundy OXBLOODAEGIS with bronze pauldrons. No text. Redraw W9 input 1 as W10 left and 2 as W10 right. Input 3 demonstrates W10 pixel rendering, 4 and 5 show the exact same character. Rafaela Pires, a twenty-five-year-old Brazilian adult woman with asymmetrical short sun-bleached bronze-brown waves swept to one side, visibly shorter near temple, high nose bridge ending in a rounded tip, broad mandibular line, dark obliquely set almond eyes, warm cinnamon tan with a scattering of very faint sun freckles. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Both tiles use the exact neutral expression of the source. Crisp detailed pixel clusters at each source's camera distance and original frame.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/stage/W9/Whole/Portraits/Rafaela_Pires/ONYXWING/portrait/indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/stage/W9/Whole/Portraits/Rafaela_Pires/OXBLOODAEGIS/portrait/indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/raw/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/raw/w10-IVORYFLIGHT-fear.png"
+      ]
+    },
+    {
+      "key": "w10-other-rage-color",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-7032ede0-1cc2-491f-9c36-1b55831760f7.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/raw/w10-other-rage-color.png",
+      "prompt": "Surgical pixel-art edit of the first image, the two unchanged Rafaela Pires portraits. Keep the exact warm honey-brown skin palette and illumination, hairline, broad jaw, pose and hard clusters of FIRST IMAGE. Set both faces to clearly clenched anger: sharply down-angled inner eyebrows, lids narrow, nostrils firm, unsmiling closed lips. Reference 2 shows the pixel-art rendering, 3-5 only muscle action. Keep skin hues and contours of the first image, especially forehead, cheek and ear, with motion limited to the angry muscles. NO REPAINT OF SHADOWS outside the eyes, lips and their immediate surroundings. Both original complete silhouettes with full costumes. Same equal square layout, transparent alpha-zero between and outside both portraits. Left black, right wine and bronze, no text.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/raw/w10-other-neutrals.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/raw/w10-IVORYFLIGHT-rage.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/stage/W9/Whole/Portraits/Rafaela_Pires/ONYXWING/portrait/rage.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/stage/W9/Whole/Portraits/Rafaela_Pires/OXBLOODAEGIS/portrait/rage.png"
+      ]
+    },
+    {
+      "key": "w10-other-rage",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-f4cd6058-0617-47c1-b132-386e3536156c.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/raw/w10-other-rage.png",
+      "prompt": "Edit the exact existing diptych in source 1. Output exactly two separate equal square portrait tiles on one wide transparent canvas, with a generous alpha-zero gap between their unchanged complete silhouettes. LEFT black ONYXWING, RIGHT burgundy OXBLOODAEGIS with bronze pauldrons. No text. Rafaela Pires, a twenty-five-year-old Brazilian adult woman with asymmetrical short sun-bleached bronze-brown waves swept to one side, visibly shorter near temple, high nose bridge ending in a rounded tip, broad mandibular line, dark obliquely set almond eyes, warm cinnamon tan with a scattering of very faint sun freckles. ANGER with inner brows pulled down into a sharp V toward the bridge, narrow lower and upper eyelids with clear tension, jaw set and lips tightly compressed into a completely closed mouth. Keep chin height. Do not raise inner brows, widen eyes, open the mouth, or show fear. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Inputs 2 and 3 are respective W9 muscle action, 4 W10 pixel art technique, and 5 exact same character/expression. Maintain same hairstyle, skull and ear body position. Crisp stepped contours.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/raw/w10-other-neutrals.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/stage/W9/Whole/Portraits/Rafaela_Pires/ONYXWING/portrait/rage.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/stage/W9/Whole/Portraits/Rafaela_Pires/OXBLOODAEGIS/portrait/rage.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/raw/w10-IVORYFLIGHT-rage.png"
+      ]
+    }
+  ],
+  "chosenCandidate": 2,
+  "character": "Rafaela_Pires"
+}

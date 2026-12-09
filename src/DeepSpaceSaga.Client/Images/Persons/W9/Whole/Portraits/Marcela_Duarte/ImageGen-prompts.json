@@ -1,0 +1,83 @@
+{
+  "character": "Marcela_Duarte",
+  "chosenCandidate": 1,
+  "renders": [
+    {
+      "key": "w9-ivory-candidates",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-d55c4b60-eeef-4bb2-b6fc-4f7ccfc9f20c.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Marcela_Duarte/raw/w9-ivory-candidates.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nCreate three independent alternate face designs for ONE original 28-year-old adult Brazilian Deep Space Saga woman, Marcela Duarte, each taking one equally wide square tile (horizontal triptych, clear transparent margins between portrait silhouettes, no labels). Warm medium brown skin, short dense dark brown natural curls cropped close around ears, with one long unmistakable curled lock over her upper forehead, rounded prominent broad nose, wide mouth line even when neutral, defined transverse fold beneath the lower lip. No jewelry. Option left round cheeks and lower cheekbones, option middle broad forehead, wide set almond eyes and soft medium-width chin, option right prominent cheekbones and tapered chin. All neutral affect, mature adult face, same visual short curls. Same exact ivory flight high-collared outfit, mannequin trim and zipper, dark actual existing shoulder mission patch entirely above lower cut. Nose points screen RIGHT, right-facing stable three-quarter turn around 25 degrees. Both shoulders and garment chest fully visible exactly at reference scale, enough space below collar and above hair, all silhouettes complete inside their own square. Hand-painted W9 concept portraits, no pixelation yet. Transparent surrounding canvas.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png"
+      ]
+    },
+    {
+      "key": "w9-IVORYFLIGHT-fear",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-cc4d7563-c32b-44a6-97b1-82db3b0e6f5a.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Marcela_Duarte/raw/w9-IVORYFLIGHT-fear.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the last full neutral bust, retaining its original exact framing. Marcela Duarte, a 28-year-old Brazilian woman with a wide rounded jaw and full cheeks, prominent rounded broad nose, wide lips with a noticeable horizontal fold under the lower lip, naturally dense short dark espresso curls and one long unmistakable curl down her forehead. Readable worry and fear, raised inner brow, wider eyes focused toward screen right, lips slightly apart and jaw hinged gently at the ear. Keep chin volume and a continuous neck with natural jaw shadow. Preserve her hair strand placement, original crown, eye spacing, nose tip, stance and ear. Do not turn head: face and nose remain three-quarter to screen right, exact existing tilt, shoulders and open ivory uniform are static. Same fully visible mission patch, zipper pull and chest crop, ample transparency on top and sides, no background. One independent W9 hand-painted chest-up portrait, no text. ",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Marcela_Duarte/raw/w9-IVORYFLIGHT-indifference.png"
+      ]
+    },
+    {
+      "key": "w9-IVORYFLIGHT-rage",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-6a2a437e-2b1f-4515-ad38-31c568b7dc2f.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Marcela_Duarte/raw/w9-IVORYFLIGHT-rage.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the last full neutral bust, retaining its original exact framing. Marcela Duarte, a 28-year-old Brazilian woman with a wide rounded jaw and full cheeks, prominent rounded broad nose, wide lips with a noticeable horizontal fold under the lower lip, naturally dense short dark espresso curls and one long unmistakable curl down her forehead. Controlled anger with brows pulled inward/down, tension in lower eyelids and cheeks, closed tightly compressed jaw and lips. Keep original chin height, no shouting or sneer. Preserve her hair strand placement, original crown, eye spacing, nose tip, stance and ear. Do not turn head: face and nose remain three-quarter to screen right, exact existing tilt, shoulders and open ivory uniform are static. Same fully visible mission patch, zipper pull and chest crop, ample transparency on top and sides, no background. One independent W9 hand-painted chest-up portrait, no text. ",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Marcela_Duarte/raw/w9-IVORYFLIGHT-indifference.png"
+      ]
+    },
+    {
+      "key": "w9-other-fear",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-cccb98f7-f810-45fe-b3ba-045b3c62fa07.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Marcela_Duarte/raw/w9-other-fear.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit LAST transparent diptych, exact pair LEFT black ONYXWING, RIGHT bronze and burgundy OXBLOODAEGIS. Marcela Duarte, a 28-year-old Brazilian woman with a wide rounded jaw and full cheeks, prominent rounded broad nose, wide lips with a noticeable horizontal fold under the lower lip, naturally dense short dark espresso curls and one long unmistakable curl down her forehead. Change the same expression in the two individual tiles. Readable worry and fear, raised inner brow, wider eyes focused toward screen right, lips slightly apart and jaw hinged gently at the ear. Keep chin volume and a continuous neck with natural jaw shadow. Retain entire original head, exact hair silhouette, front curl and ear, same pose, face and gaze turned toward screen RIGHT. Keep two equally wide tiles, the exact same motionless shoulders, collars, upper chest, trim and costume silhouettes, transparent separation. Do not reframe any bust. No text. Hand-painted concept sprites, not pixel art yet.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/mannequins-onyx-ox.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Marcela_Duarte/raw/w9-other-neutrals.png"
+      ]
+    },
+    {
+      "key": "w9-other-neutrals",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-6aa93c2b-4faa-4193-9f8a-1430af6c65c9.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Marcela_Duarte/raw/w9-other-neutrals.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nTransparent W9 hand-painted DIPTYCH of two separate square portrait tiles. Last reference establishes exact face and close framing of ONE person, Marcela Duarte, a 28-year-old Brazilian woman with a wide rounded jaw and full cheeks, prominent rounded broad nose, wide lips with a noticeable horizontal fold under the lower lip, naturally dense short dark espresso curls and one long unmistakable curl down her forehead. Keep chin width, soft full cheeks, forelock, skin and age identical in both. Image 3 shows paired costumes. LEFT TILE redraw same neutral adult bust in black ONYXWING with exact black semi-armoured lapels, no helmet. RIGHT TILE redraw same neutral adult bust in red OXBLOODAEGIS with bronze pauldrons and no unrelated insignia. Retain head and shoulders turned to screen right around 25 degrees at exactly the same scale, neutral lips and expression. Both shoulders and broad chest visible with original zipper detailing. Leave transparent safety margins at sides and above hair. Exactly two separate busts, equal square tiles, transparent gap; no text.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/mannequins-onyx-ox.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Marcela_Duarte/raw/w9-IVORYFLIGHT-indifference.png"
+      ]
+    },
+    {
+      "key": "w9-other-rage",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-a35d6c85-04b9-48f0-8f85-db5360cf2785.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Marcela_Duarte/raw/w9-other-rage.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit LAST transparent diptych, exact pair LEFT black ONYXWING, RIGHT bronze and burgundy OXBLOODAEGIS. Marcela Duarte, a 28-year-old Brazilian woman with a wide rounded jaw and full cheeks, prominent rounded broad nose, wide lips with a noticeable horizontal fold under the lower lip, naturally dense short dark espresso curls and one long unmistakable curl down her forehead. Change the same expression in the two individual tiles. Controlled anger with brows pulled inward/down, tension in lower eyelids and cheeks, closed tightly compressed jaw and lips. Keep original chin height, no shouting or sneer. Retain entire original head, exact hair silhouette, front curl and ear, same pose, face and gaze turned toward screen RIGHT. Keep two equally wide tiles, the exact same motionless shoulders, collars, upper chest, trim and costume silhouettes, transparent separation. Do not reframe any bust. No text. Hand-painted concept sprites, not pixel art yet.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/mannequins-onyx-ox.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Marcela_Duarte/raw/w9-other-neutrals.png"
+      ]
+    }
+  ]
+}

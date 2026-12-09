@@ -1,0 +1,317 @@
+{
+  "IVORYFLIGHT/portrait/indifference.png": {
+    "eyeCorners": [
+      [
+        253.418,
+        149.698
+      ],
+      [
+        345.509,
+        144.732
+      ]
+    ],
+    "noseBridge": [
+      315.449,
+      139.169
+    ],
+    "neckAnchor": [
+      276.161,
+      285.983
+    ],
+    "headLandmarks": {
+      "earRoot": [
+        213.232,
+        184.704
+      ],
+      "skullTop": [
+        256.668,
+        38.693
+      ],
+      "chinTip": [
+        321.409,
+        249.678
+      ],
+      "jaw": "closed"
+    }
+  },
+  "IVORYFLIGHT/portrait/rage.png": {
+    "eyeCorners": [
+      [
+        256.244,
+        151.67
+      ],
+      [
+        352.19,
+        145.88
+      ]
+    ],
+    "noseBridge": [
+      315.449,
+      139.169
+    ],
+    "neckAnchor": [
+      276.161,
+      285.983
+    ],
+    "headLandmarks": {
+      "earRoot": [
+        213.232,
+        184.704
+      ],
+      "skullTop": [
+        256.668,
+        38.693
+      ],
+      "chinTip": [
+        323.297,
+        249.475
+      ],
+      "jaw": "closed"
+    }
+  },
+  "IVORYFLIGHT/portrait/fear.png": {
+    "eyeCorners": [
+      [
+        252.873,
+        149.901
+      ],
+      [
+        347.838,
+        141.77
+      ]
+    ],
+    "noseBridge": [
+      315.449,
+      139.169
+    ],
+    "neckAnchor": [
+      276.161,
+      285.983
+    ],
+    "headLandmarks": {
+      "earRoot": [
+        213.232,
+        184.704
+      ],
+      "skullTop": [
+        256.668,
+        38.693
+      ],
+      "chinTip": [
+        330.634,
+        247.691
+      ],
+      "jaw": "open"
+    }
+  },
+  "ONYXWING/portrait/indifference.png": {
+    "eyeCorners": [
+      [
+        254.757,
+        148.65
+      ],
+      [
+        347.684,
+        144.991
+      ]
+    ],
+    "noseBridge": [
+      313.109,
+      139.306
+    ],
+    "neckAnchor": [
+      274.684,
+      276.827
+    ],
+    "headLandmarks": {
+      "earRoot": [
+        213.646,
+        189.048
+      ],
+      "skullTop": [
+        264.411,
+        39.825
+      ],
+      "chinTip": [
+        310.783,
+        249.052
+      ],
+      "jaw": "closed"
+    }
+  },
+  "ONYXWING/portrait/rage.png": {
+    "eyeCorners": [
+      [
+        253.516,
+        147.099
+      ],
+      [
+        351.589,
+        141.612
+      ]
+    ],
+    "noseBridge": [
+      313.109,
+      139.306
+    ],
+    "neckAnchor": [
+      274.684,
+      276.827
+    ],
+    "headLandmarks": {
+      "earRoot": [
+        213.646,
+        189.048
+      ],
+      "skullTop": [
+        264.411,
+        39.825
+      ],
+      "chinTip": [
+        310.334,
+        249.312
+      ],
+      "jaw": "closed"
+    }
+  },
+  "ONYXWING/portrait/fear.png": {
+    "eyeCorners": [
+      [
+        252.055,
+        147.414
+      ],
+      [
+        350.031,
+        140.974
+      ]
+    ],
+    "noseBridge": [
+      313.109,
+      139.306
+    ],
+    "neckAnchor": [
+      274.684,
+      276.827
+    ],
+    "headLandmarks": {
+      "earRoot": [
+        213.646,
+        189.048
+      ],
+      "skullTop": [
+        264.411,
+        39.825
+      ],
+      "chinTip": [
+        312.333,
+        251.074
+      ],
+      "jaw": "open"
+    }
+  },
+  "OXBLOODAEGIS/portrait/indifference.png": {
+    "eyeCorners": [
+      [
+        249.733,
+        147.536
+      ],
+      [
+        347.171,
+        147.258
+      ]
+    ],
+    "noseBridge": [
+      311.316,
+      139.168
+    ],
+    "neckAnchor": [
+      293.735,
+      284.985
+    ],
+    "headLandmarks": {
+      "earRoot": [
+        209.842,
+        184.909
+      ],
+      "skullTop": [
+        266.634,
+        37.714
+      ],
+      "chinTip": [
+        305.002,
+        249.19
+      ],
+      "jaw": "closed"
+    }
+  },
+  "OXBLOODAEGIS/portrait/rage.png": {
+    "eyeCorners": [
+      [
+        250.507,
+        145.292
+      ],
+      [
+        352.353,
+        144.485
+      ]
+    ],
+    "noseBridge": [
+      311.316,
+      139.168
+    ],
+    "neckAnchor": [
+      293.735,
+      284.985
+    ],
+    "headLandmarks": {
+      "earRoot": [
+        209.842,
+        184.909
+      ],
+      "skullTop": [
+        266.634,
+        37.714
+      ],
+      "chinTip": [
+        308.667,
+        249.596
+      ],
+      "jaw": "closed"
+    }
+  },
+  "OXBLOODAEGIS/portrait/fear.png": {
+    "eyeCorners": [
+      [
+        249.753,
+        146.478
+      ],
+      [
+        349.349,
+        144.122
+      ]
+    ],
+    "noseBridge": [
+      311.316,
+      139.168
+    ],
+    "neckAnchor": [
+      293.735,
+      284.985
+    ],
+    "headLandmarks": {
+      "earRoot": [
+        209.842,
+        184.909
+      ],
+      "skullTop": [
+        266.634,
+        37.714
+      ],
+      "chinTip": [
+        307.059,
+        252.406
+      ],
+      "jaw": "open"
+    }
+  }
+}
