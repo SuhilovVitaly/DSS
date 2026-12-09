@@ -229,7 +229,18 @@ public sealed class DemoEp0034Us0004Tk0002Tests
             var offer = CargoOffer(At(origin, 0));
             var accepted = origin.ExecuteDemoCampaign(new AcceptJobOfferCommand("seal", At(origin, 0).DemoCampaign!.Revision, offer.Id));
             Assert.True(accepted.Applied, accepted.Reason);
-            using var reloaded = Reload(origin, directory, 0, FreeHold(Cargo(At(origin, 0)), 5));
+            using var reloaded = Reload(origin, directory, 0, save =>
+            {
+                FreeHold(Cargo(At(origin, 0)), 5)(save);
+                var modules = PlayerShip(save)["modules"]!.AsArray();
+                var damaged = modules.Single(m => (string?)m!["moduleId"] == Hold)!.DeepClone();
+                damaged["moduleId"] = "DAMAGED-HOLD";
+                damaged["structurePoints"] = 0;
+                damaged["destroyed"] = true;
+                damaged["occupiedCells"] = new JsonArray(new JsonObject { ["x"] = 4, ["y"] = 1 });
+                damaged["cargo"] = new JsonArray();
+                modules.Insert(0, damaged);
+            });
             using var engine = WithCargoDialogue(reloaded);
             engine.ReceiveDialogueCommand(new("start-grant", DialogueAction.Start, "", 0,
                 DialogueDefinitionId: "cargo-grant", ParticipantId: Ship));
@@ -250,6 +261,9 @@ public sealed class DemoEp0034Us0004Tk0002Tests
             using var saved = Reload(engine, directory, 0);
             Assert.Equal(Cargo(granted).FreeHoldKg, Cargo(At(saved, 0)).FreeHoldKg);
             Assert.Equal(HoldStacks(engine, 0), HoldStacks(saved, 0));
+            var persisted = saved.CaptureSaveStateForTests(0, SimulationSpeed.Speed0, 0).GameState.SpaceObjects.Single(o => o.ObjectId == Ship);
+            Assert.Empty(persisted.Modules!.Single(m => m.ModuleId == "DAMAGED-HOLD").Cargo ?? []);
+            Assert.NotEqual(stacks, HoldStacks(saved, 0));
         }
         finally { Directory.Delete(directory, true); }
     }
@@ -450,7 +464,8 @@ public sealed class DemoEp0034Us0004Tk0002Tests
             {
                 var after = At(loaded, t);
                 Assert.Equal(JsonSerializer.Serialize(Cargo(before)), JsonSerializer.Serialize(Cargo(after)));
-                Assert.Equal(accepted, loaded.ExecuteDemoCampaign(new AcceptJobOfferCommand("accept", 0, offer.Id)));
+                var receipt = loaded.ExecuteDemoCampaign(new AcceptJobOfferCommand("accept", 0, offer.Id));
+                Assert.Equal(JsonSerializer.Serialize(accepted), JsonSerializer.Serialize(receipt));
                 Assert.Equal(offer.MassKg, Cargo(At(loaded, t)).ReservedMassKg);
             }
 
