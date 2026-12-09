@@ -15,7 +15,8 @@ internal static class DialogueEffectTransaction
 {
     public static string? Prepare(GameDataRegistry registry, ImmutableArray<SpaceObjectRuntime> objects,
         string playerId, DialogueState dialogue, DialogueProgressState progress, long credits, long time,
-        ImmutableArray<DialogueEffect> effects, Func<string?> validateDock, out DialogueEffectResult? result, long? calendarTimeMs = null)
+        ImmutableArray<DialogueEffect> effects, Func<string?> validateDock, Func<SpaceObjectRuntime, long> freeHoldKg,
+        out DialogueEffectResult? result, long? calendarTimeMs = null)
     {
         result = null;
         var candidate = objects.ToBuilder();
@@ -124,6 +125,9 @@ internal static class DialogueEffectTransaction
                             if (!registry.ItemTypes.Contains(effect.ItemTypeId!)) return CommandReasonCodes.UnknownItemType;
                             int itemIndex = registry.ItemTypes.GetIndex(effect.ItemTypeId!);
                             var cargoShip = candidate[shipIndex];
+                            long unitMass = registry.ItemTypes.GetDefinition(itemIndex).UnitMassKg;
+                            if (effect.Type == "AddCargoItem" && unitMass > 0 && effect.Quantity > freeHoldKg(cargoShip) / unitMass)
+                                return CommandReasonCodes.CargoCapacityExceeded;
                             var modules = cargoShip.Modules.ToBuilder();
                             long remaining = effect.Quantity;
                             for (int i = 0; i < modules.Count && remaining > 0; i++)
@@ -131,12 +135,12 @@ internal static class DialogueEffectTransaction
                                 var module = modules[i];
                                 var type = registry.ModuleTypes.GetDefinition(module.ModuleTypeIndex);
                                 if (type.CargoCapacityKg is not { } capacity) continue;
+                                if (effect.Type == "AddCargoItem" && (module.Destroyed || module.StructurePoints <= 0)) continue;
                                 var cargo = module.Cargo.IsDefault ? ImmutableArray<CargoStackRuntime>.Empty : module.Cargo;
                                 int stackIndex = Array.FindIndex(cargo.ToArray(), s => s.ItemTypeIndex == itemIndex);
                                 long oldQuantity = stackIndex < 0 ? 0 : cargo[stackIndex].Quantity;
                                 long mass = 0;
                                 foreach (var stack in cargo) mass += stack.Quantity * registry.ItemTypes.GetDefinition(stack.ItemTypeIndex).UnitMassKg;
-                                long unitMass = registry.ItemTypes.GetDefinition(itemIndex).UnitMassKg;
                                 long changed = effect.Type == "RemoveCargoItem" ? Math.Min(oldQuantity, remaining)
                                     : Math.Min(remaining, unitMass == 0 ? remaining : Math.Max(0, capacity - mass) / unitMass);
                                 if (changed == 0) continue;

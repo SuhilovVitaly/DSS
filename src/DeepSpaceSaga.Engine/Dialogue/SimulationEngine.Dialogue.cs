@@ -117,7 +117,7 @@ public sealed partial class SimulationEngine
         var error = DialogueChoiceValidator.Validate(choice.Conditions, _dialogue.Progress);
         return error ?? DialogueEffectTransaction.Prepare(_registry, _objects.ToImmutableArray(), PlayerShipObjectId!,
             active, _dialogue.Progress, PlayerCredits, time, choice.Effects,
-            () => ValidateDialogueDock(active, time), out result, _processedWorldTimeMs);
+            () => ValidateDialogueDock(active, time), PlayerFreeHoldKg, out result, _processedWorldTimeMs);
     }
 
     private DialogueState? BuildDialogueSnapshot(long time)
