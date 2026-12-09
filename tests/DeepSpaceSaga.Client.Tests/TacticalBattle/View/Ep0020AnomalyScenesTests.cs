@@ -12,7 +12,7 @@ public sealed class Ep0020AnomalyScenesTests
         { "1-anomaly-move-dust", 1, 3 }, { "2-anomaly-absorption", 1, 4 }, { "2-anomaly-dust", 6, 5 },
         { "1-anomaly-hover", 1, 1 }, { "4-anomaly-absorbed", 4, 11 }
     };
-    [Theory, MemberData(nameof(Scenes))]
+    [Theory, MemberData(nameof(Scenes)), Trait("Category", "Ep0020View")]
     public async Task Real_scene_uses_production_handlers(string name, int seed, int turn)
     {
         await using var scene = await Ep0019Scenes.Create(name); using var locale = Localization.UseLocaleForTests("Russian");
