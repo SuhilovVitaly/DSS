@@ -8,7 +8,7 @@ Current implementation is described in [CompanyServices](../../Documentation/04-
 | Persistence | SaveFormat describes optional campaign services, employment/payroll, replacement ancestry and ephemeral quotes; Save22 remains writer. |
 | Content / scenarios | CompanyServices describes finite torpedo markets, services.json, deterministic recruitment and captured wage. Starter scenario, quest/story and portrait assembly workflows are unchanged. |
 | Screens / design | Ship, Hire, Finance, Station, ScreenCatalog and TabletopClient replace obsolete placeholder statements with actual flows and remaining Contracts shell. |
-| Mechanics / requirements | Money, CrewAndHabitation and FirstReleaseRequirements cover real Tokens, cabins, food and payroll; passenger contract integration remains external. |
+| Mechanics / requirements | Money, CrewAndHabitation and FirstReleaseRequirements cover real Tokens, cabins, food and payroll; passenger boarding, meals, employment and delivery are cross-referenced in CompanyServices. |
 | Documentation index | Documentation/README.md links CompanyServices. No repository-root README exists. |
 | Board / roadmap | ExecutionStatus, AcceptanceCoverage, Tickets, FinalValidation, epic/story/ticket frontmatter, Board README and DemoPlan carry implementation evidence and open acceptance. Historical planning statements remain dated history. |
 | Tests / tooling | Owning tests and source helpers match external artifact paths; existing Graphify rebuild includes EP-0033. GraphifyRebuild describes current corpus. No test/run artifacts enter Documentation. |

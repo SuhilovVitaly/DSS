@@ -3,7 +3,13 @@
 Branch: `feature/ep-0033-demo-company-services`; remote: origin, https://github.com/SuhilovVitaly/DSS.
 Base: `83782f77394c652435df2341977bf99df751ef82`. User authorized autonomous execution and per-ticket commit/immediate push; tests ran at each story end. `feature/` is the owner's standing epic branch preference.
 
-## Delivery and remaining acceptance
+## Продолжение 9 декабря 2026
+
+Все 6 историй и 26 тикетов реализованы. Последняя техническая зависимость US-0005 от EP-0034 закрыта. На реальном пассажирском заказе проверены каюта и питание, зарплата только экипажа, сохранение в полёте, высадка после подтверждения стыковки и однократная выплата. Оконное прохождение услуг, независимая игровая и балансовая приёмка остаются владельцу. [Протокол и сценарий осмотра](FinalValidation.md).
+
+Ветка `feature/ep-0033-demo-company-services` продолжена от актуальной интеграционной базы `c0debb12`, содержащей EP-0033 и EP-0034. Проверки рейса опубликованы в `f2e4b047`, описание механики — в `e33b80d2`. [Публикации](Tickets.md).
+
+## Историческая поставка 17 ноября
 
 Six stories / 26 tickets implemented, including final documentation. Repair, finite supply, replacement/equipment, recruitment/assignment, payroll/debt and current contracts are delivered. This is **implementation delivered, full epic acceptance OPEN**, not release approval.
 

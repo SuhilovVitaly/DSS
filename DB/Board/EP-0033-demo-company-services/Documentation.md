@@ -106,5 +106,9 @@ Planning: подготовлено по одобренному плану. Imple
 
 [Глобальная карта, полные пути, release gates и открытые допущения](../EP-0041-demo-validation-and-release/TicketPlan.md). Новые API/файлы в тикетах — проект, а не текущая реализация.
 
-## Current delivery — 2026-11-17
+## Текущий результат — 9 декабря 2026
+
+Техническая интеграция содержания компании с пассажирскими контрактами проверена на сохранённом рейсе. Для владельца остаются оконное прохождение услуг и оценка экономики. [Статус и проверки](ExecutionStatus.md).
+
+## Historical delivery — 2026-11-17
 The owner explicitly authorized autonomous execution, a new feature/ branch, tests at each story end, and a commit/push for every ticket. All 26 tickets have implementation/documentation delivered; full epic acceptance remains OPEN. [Execution status](ExecutionStatus.md), [coverage](AcceptanceCoverage.md), [current services contract](../../Documentation/04-Engineering/CompanyServices.md). Historical statements above describe the planning stage, not current runtime. EP-0034-US-0002 passenger-contract integration is still external and not implemented here.
