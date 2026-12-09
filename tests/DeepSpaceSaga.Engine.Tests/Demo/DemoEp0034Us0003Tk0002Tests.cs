@@ -33,7 +33,8 @@ public sealed class DemoEp0034Us0003Tk0002Tests
 
     private static string NewRun()
     {
-        string directory = Path.Combine("D:/DeepSpaceSaga/artifacts/validation/EP-0034/us0003-tk0002-fixtures", Guid.NewGuid().ToString("N"));
+        string directory = Path.Combine(Environment.GetEnvironmentVariable("DSS_VALIDATION_ROOT") ??
+            "D:/DeepSpaceSaga/artifacts/validation/EP-0034/us0003-tk0002-fixtures", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
         return directory;
     }
@@ -57,7 +58,12 @@ public sealed class DemoEp0034Us0003Tk0002Tests
         };
         engine.LoadScenario(save with
         {
-            GameState = save.GameState with { SpaceObjects = save.GameState.SpaceObjects.Select(s => s.ObjectId == Ship ? ship : s).ToArray() }
+            GameState = save.GameState with
+            {
+                DialogueState = null,
+                DemoCampaign = save.GameState.DemoCampaign! with { Opening = null, StationJobs = null },
+                SpaceObjects = save.GameState.SpaceObjects.Select(s => s.ObjectId == Ship ? ship : s).ToArray()
+            }
         }, isSave: true);
         engine.SetSpeed(SimulationSpeed.Speed0);
         return engine;
@@ -350,7 +356,8 @@ public sealed class DemoEp0034Us0003Tk0002Tests
                 Assert.Equal(JsonSerializer.Serialize(Failures(before)), JsonSerializer.Serialize(Failures(after)));
                 Assert.Equal(before.PlayerCredits, after.PlayerCredits);
                 Assert.Equal(PassengersAboard(space, t), PassengersAboard(loaded, t));
-                Assert.Equal(cancel, loaded.ExecuteDemoCampaign(new CancelTransportCommand("cancel", 1, ContractId)));
+                var receipt = loaded.ExecuteDemoCampaign(new CancelTransportCommand("cancel", 1, ContractId));
+                Assert.Equal(JsonSerializer.Serialize(cancel), JsonSerializer.Serialize(receipt));
                 Assert.Equal(before.PlayerCredits, At(loaded, t).PlayerCredits);
             }
 
