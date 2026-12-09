@@ -93,7 +93,7 @@ Headless Engine 3/3 и Client 2/2 прошли по фильтру EP0042Us0006.
 
 ## Итоговый тематический набор
 
-- Contracts Tests — `PostbattleResults|TacticalBattleContractTests` для совместимости Save/transport DTO и тактической проекции.
+- Contracts Tests — `EP0042Us000|PostbattleResults|TacticalBattleContractTests` для совместимости Save/transport DTO и тактической проекции.
 - Engine Tests — `PostbattleResults|Ep0035Us15Tk3Tests|DemoEp0036Us0007Tk0003Tests|DemoEp0036Us0006Tk0003Tests` для результатов, таймеров, legacy settlement, команд добычи, RNG и сохранения.
 - Client Tests — `PostbattleResults|BattleAndResultsReplaceOneOpaqueModalAndRestoreWorldCameraAndSpeed|ClickFrozenDroneOpensItsWindow_AndEscapeWarns` для реального headless маршрута, двух skin, совместимости legacy представления и Save/Load.
 
@@ -102,3 +102,7 @@ Headless Engine 3/3 и Client 2/2 прошли по фильтру EP0042Us0006.
 Повтор US-0006 после TK-0005 прошёл в Engine 3/3 и Client 3/3. [Артефакты](<D:/DeepSpaceSaga/artifacts/validation/ep-0042/20261120-134316-826-us0006-legacy-rerun>).
 
 [Итоговая проверка и независимый review](FinalValidation.md).
+
+## Продолжение 9 декабря 2026 года
+
+US-0001-TK-0004 — `b327d5bc`, повторная проверка формата событий боевого журнала. US-0007-TK-0001 — итоговый коммит продолжения в той же ветке. Количество карточек сохранилось. [Протокол трёх проектов](FinalValidation.md).
