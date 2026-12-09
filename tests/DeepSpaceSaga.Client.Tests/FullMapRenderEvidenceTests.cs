@@ -12,7 +12,7 @@ using SkiaSharp;
 
 namespace DeepSpaceSaga.Client.Tests;
 
-public sealed class FullMapRenderEvidenceTests
+public sealed class FullMapRenderEvidenceTests(Xunit.Abstractions.ITestOutputHelper output)
 {
     internal static AuthoritativeSnapshot Maximum()
     {
@@ -32,23 +32,76 @@ public sealed class FullMapRenderEvidenceTests
         return engine.CaptureSnapshot();
     }
 
-    [Fact]
-    public async Task RenderNeverCallsSession()
+    [Theory]
+    [InlineData(SimulationSpeed.Speed0)]
+    [InlineData(SimulationSpeed.Speed1)]
+    public async Task RenderNeverCallsSession(SimulationSpeed speed)
     {
-        var connection = new ThrowingConnection(); await using var handle = new GameSessionHandle(connection);
-        var snapshot = Maximum(); handle.Buffer.Update(snapshot);
-        var screen = new GameSessionScreen(handle.Buffer, new LinearMotionPredictor(), handle);
+        long clock = 0;
+        var connection = new ThrowingConnection();
+        await using var handle = new GameSessionHandle(connection, new SnapshotBuffer(() => clock));
+        var snapshot = Maximum() with { CurrentSpeed = speed };
+        handle.Buffer.Update(snapshot);
+        var screen = new GameSessionScreen(handle.Buffer, new LinearMotionPredictor(), handle, timestampProvider: () => clock);
         using var bitmap = new SKBitmap(1280, 720); using var canvas = new SKCanvas(bitmap);
         screen.Render(canvas, 1280, 720); screen.FitMapView(MapFitMode.System);
         var poi = screen.MapViewButtonRects[10];
         screen.OnMouseDown(poi.MidX, poi.MidY); screen.OnMouseUp(poi.MidX, poi.MidY);
         Assert.Equal(MapLayerFlags.All, screen.MapLayers);
-        for (int i = 0; i < 100; i++) screen.Render(canvas, 1280, 720);
+        void DrawFrame()
+        {
+            clock += Stopwatch.Frequency / 80;
+            screen.Render(canvas, 1280, 720);
+        }
+        for (int i = 0; i < 20; i++) DrawFrame();
+        var warmedPoses = screen.RenderStates.Select(s => s.Pose).ToArray();
+        long[] durations = new long[100];
+        long allocated = GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 0; i < durations.Length; i++)
+        {
+            long start = Stopwatch.GetTimestamp();
+            DrawFrame();
+            durations[i] = Stopwatch.GetTimestamp() - start;
+        }
+        allocated = GC.GetAllocatedBytesForCurrentThread() - allocated;
+        Array.Sort(durations);
+        output.WriteLine($"Raster 1280x720, {speed}, all layers, {snapshot.Objects.Length} objects, 100 frames: " +
+            $"{allocated / durations.Length} managed B/frame, P50 {Stopwatch.GetElapsedTime(0, durations[49]).TotalMilliseconds:F3} ms, " +
+            $"P99 {Stopwatch.GetElapsedTime(0, durations[98]).TotalMilliseconds:F3} ms.");
+        if (speed != SimulationSpeed.Speed0)
+            Assert.Contains(screen.RenderStates.Zip(warmedPoses), p => p.First.Pose.X != p.Second.X || p.First.Pose.Y != p.Second.Y);
         Assert.Equal(0, connection.Calls); Assert.Null(handle.Failure);
         var changed = snapshot with { SolarSystemMap = snapshot.SolarSystemMap! with { Belts = snapshot.SolarSystemMap!.Belts.Select(b => b with { DecorationSamples = 1 }).ToImmutableArray() } };
         handle.Buffer.Update(changed with { SnapshotSequence = snapshot.SnapshotSequence + 1 });
         screen.Render(canvas, 1280, 720);
         Assert.Equal(snapshot.Objects.Length, handle.Buffer.Latest!.Snapshot.Objects.Length); Assert.Equal(0, connection.Calls);
+    }
+
+    [Fact]
+    public void FrameIndexReusesStorageAndReplacesPredictedPositions()
+    {
+        var star = new ObjectMotionSnapshot("sun", 0, 0, 0, 0, RenderObjectType: SpaceObjectType.Sun);
+        var station = new ObjectMotionSnapshot("Station", 1, 2, 3, 4);
+        var states = new List<ObjectRenderState> { new(star, star, false), new(station, station, false) };
+        var index = new FrameMapPoses();
+        index.Update(states, cluster: true, ai: true);
+        long allocated = GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 0; i < 100; i++)
+        {
+            states[1] = new(station, new RenderMotion(station, i, -i, 4), false);
+            index.Update(states, cluster: true, ai: true);
+        }
+        Assert.Equal(0L, GC.GetAllocatedBytesForCurrentThread() - allocated);
+        Assert.Equal((99d, -99d), (index.Cluster["Station"].X, index.Ai["station"].Y));
+        Assert.False(index.Cluster.ContainsKey("station"));
+        Assert.Equal(star.ObjectId, index.Sun?.ObjectId);
+        states.RemoveAt(0);
+        index.Update(states, cluster: false, ai: true);
+        Assert.Empty(index.Cluster);
+        Assert.False(index.Ai.ContainsKey("sun"));
+        Assert.Null(index.Sun);
+        index.Update(states, cluster: false, ai: false);
+        Assert.Empty(index.Ai);
     }
 
     [Fact]

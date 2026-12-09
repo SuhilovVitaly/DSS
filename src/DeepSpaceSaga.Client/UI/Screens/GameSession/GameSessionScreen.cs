@@ -24,7 +24,7 @@ public sealed partial class GameSessionScreen : IScreen
     private readonly ObjectLabelRenderer _labelRenderer;
     private readonly TacticalMapDepthRenderer _depthRenderer;
     private readonly List<ObjectRenderState> _renderStates = new();
-    private readonly List<ObjectMotionSnapshot> _mapPoses = new();
+    private readonly FrameMapPoses _mapPoses = new();
     private readonly List<FutureTrajectoryPoint> _futureTrajectoryPoints = new(FutureTrajectoryProjector.MaxSamplePoints);
     private readonly SolarSystemLayerRenderer _solarSystemLayer = new();
     private readonly Dictionary<string, RenderMotion> _pausedVisualAnchors = new(StringComparer.Ordinal);
@@ -1162,9 +1162,7 @@ public sealed partial class GameSessionScreen : IScreen
 
         bool mapWorldChanged = UpdateMapWorld(buffered?.Snapshot);
         UpdateObjectRenderStates(prediction, deltaSeconds);
-        _mapPoses.Clear();
-        if (buffered?.Snapshot is { AiMap: not null } or { ClusterMap: not null })
-            foreach (var state in _renderStates) _mapPoses.Add(state.Predicted);
+        _mapPoses.Update(_renderStates, buffered?.Snapshot.ClusterMap is not null, buffered?.Snapshot.AiMap is not null);
         if (!_mapCameraInitialized && FindPlayerShip(_renderStates) is not null)
         {
             _mapCameraInitialized = true;
@@ -1173,11 +1171,11 @@ public sealed partial class GameSessionScreen : IScreen
             _camera.SetZoom(LocalMaximumPpu, _mapSettings.MinimumPpu, LocalMaximumPpu);
         }
         _travelEstimateMotionTimeMs = prediction is null ? 0 : GetPredictedGameTimeMs(prediction);
-        _fieldGeometry = buffered is null ? [] : EnvironmentFieldRenderer.Resolve(buffered.Snapshot,
+        _fieldGeometry = buffered is null ? [] : EnvironmentFieldRenderer.ResolveIndexed(buffered.Snapshot,
             _mapPoses, _travelEstimateMotionTimeMs);
         if (_selectedFieldId is not null && !_fieldGeometry.Any(f => f.Data.Id == _selectedFieldId)) _selectedFieldId = null;
         _poiGeometry = buffered is not null && MapLayers.HasFlag(MapLayerFlags.PointsOfInterest)
-            ? AiMapPresentation.Points(buffered.Snapshot, _mapPoses, _travelEstimateMotionTimeMs)
+            ? AiMapPresentation.PointsIndexed(buffered.Snapshot, _mapPoses, _travelEstimateMotionTimeMs)
             : [];
         if (_selectedPoiId is not null && !_poiGeometry.Any(p => p.Data.ObjectId == _selectedPoiId)) _selectedPoiId = null;
 
@@ -1208,9 +1206,9 @@ public sealed partial class GameSessionScreen : IScreen
         {
             if (MapLayers.HasFlag(MapLayerFlags.Fields)) _fieldRenderer.Draw(canvas, _fieldGeometry, _camera, width, height, _selectedFieldId);
             RenderStageCompleted?.Invoke("fields");
-            if (MapLayers.HasFlag(MapLayerFlags.Territories)) AiMapPresentation.DrawTerritories(canvas, buffered.Snapshot, _mapPoses, _camera, width, height, _selectedObjectId);
+            if (MapLayers.HasFlag(MapLayerFlags.Territories)) AiMapPresentation.DrawTerritoriesIndexed(canvas, buffered.Snapshot, _mapPoses, _camera, width, height, _selectedObjectId);
             RenderStageCompleted?.Invoke("territories");
-            ClusterMapPresentation.Draw(canvas, buffered.Snapshot, _mapPoses, _camera, width, height, _selectedObjectId, MapDetail);
+            ClusterMapPresentation.DrawIndexed(canvas, buffered.Snapshot, _mapPoses, _camera, width, height, _selectedObjectId, MapDetail);
         }
         float cx = width / 2f;
         float cy = height / 2f;
