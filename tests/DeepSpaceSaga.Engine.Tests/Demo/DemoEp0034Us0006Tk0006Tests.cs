@@ -47,7 +47,12 @@ public sealed class DemoEp0034Us0006Tk0006Tests(ITestOutputHelper output)
         };
         engine.LoadScenario(save with
         {
-            GameState = save.GameState with { SpaceObjects = save.GameState.SpaceObjects.Select(s => s.ObjectId == Ship ? ship : s).ToArray() }
+            GameState = save.GameState with
+            {
+                DialogueState = null,
+                DemoCampaign = save.GameState.DemoCampaign! with { Opening = null, StationJobs = null },
+                SpaceObjects = save.GameState.SpaceObjects.Select(s => s.ObjectId == Ship ? ship : s).ToArray()
+            }
         }, isSave: true);
         engine.SetSpeed(SimulationSpeed.Speed0);
         return engine;
@@ -185,17 +190,20 @@ public sealed class DemoEp0034Us0006Tk0006Tests(ITestOutputHelper output)
     [InlineData("cruisePermille", 999)]
     public void InvalidFlightEstimate_RejectsContent(string field, long value)
     {
-        string directory = Path.Combine("D:/DeepSpaceSaga/artifacts/validation/EP-0034/us0006-tk0006-fixtures", Guid.NewGuid().ToString("N"));
+        string directory = Path.Combine(Environment.GetEnvironmentVariable("DSS_VALIDATION_ROOT") ??
+            "D:/DeepSpaceSaga/artifacts/validation/EP-0034/us0006-tk0006-fixtures", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(Path.Combine(directory, "Data", "Demo"));
         try
         {
-            File.Copy(Path.Combine(Root(), "Data", "Demo", "cluster.json"), Path.Combine(directory, "Data", "Demo", "cluster.json"));
+            foreach (string dependency in new[] { "cluster.json", "encounters.json" })
+                File.Copy(Path.Combine(Root(), "Data", "Demo", dependency), Path.Combine(directory, "Data", "Demo", dependency));
             var jobs = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(Root(), "Data", "Demo", "jobs.json")))!;
             File.WriteAllText(Path.Combine(directory, "Data", "Demo", "jobs.json"), jobs.ToJsonString());
             Assert.NotNull(DemoCampaignDefinitions.Load(directory).Jobs); // the shipped values are valid
             jobs["deadlines"]![field] = value;
             File.WriteAllText(Path.Combine(directory, "Data", "Demo", "jobs.json"), jobs.ToJsonString());
-            Assert.Throws<DeepSpaceSaga.Engine.Scenario.ScenarioException>(() => DemoCampaignDefinitions.Load(directory));
+            var error = Assert.Throws<DeepSpaceSaga.Engine.Scenario.ScenarioException>(() => DemoCampaignDefinitions.Load(directory));
+            Assert.Equal("Invalid demo jobs.", error.Message);
         }
         finally { Directory.Delete(directory, true); }
     }
