@@ -195,7 +195,7 @@ public sealed class DemoEp0034Us0006Tk0006Tests(ITestOutputHelper output)
         Directory.CreateDirectory(Path.Combine(directory, "Data", "Demo"));
         try
         {
-            foreach (string dependency in new[] { "cluster.json", "encounters.json" })
+            foreach (string dependency in new[] { "cluster.json", "encounters.json", "loot.json" })
                 File.Copy(Path.Combine(Root(), "Data", "Demo", dependency), Path.Combine(directory, "Data", "Demo", dependency));
             var jobs = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(Root(), "Data", "Demo", "jobs.json")))!;
             File.WriteAllText(Path.Combine(directory, "Data", "Demo", "jobs.json"), jobs.ToJsonString());
