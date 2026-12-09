@@ -31,12 +31,12 @@ public sealed partial class Ep0019ViewTests
         float top = 6;
         foreach (var u in f.Battle.Units.Where(u => u.Kind == TacticalUnitKind.Drone && u.Side == f.Battle.PlayerSide))
         {
-            float height = (name, u.Id) switch
+            float height = name switch
             {
-                ("1-move" or "1-move-no-hover", "Вера") => 196,
-                ("2-fire" or "2-fire-hover-own", "Юн") => 224,
-                ("3-salvo-flight", "Марта") => 108,
-                ("4-salvo-results", "Марта") => 122,
+                "1-move" or "1-move-no-hover" when u.Id == s.OwnedDroneId("Вера") => 196,
+                "2-fire" or "2-fire-hover-own" when u.Id == s.OwnedDroneId("Юн") => 244,
+                "3-salvo-flight" when u.Id == s.OwnedDroneId("Марта") => 108,
+                "4-salvo-results" when u.Id == s.OwnedDroneId("Марта") => 122,
                 _ => 82
             };
             Rect(new(6, top, 196, top + height), l.Rects["pilot:" + u.Id]);
@@ -70,16 +70,16 @@ public sealed partial class Ep0019ViewTests
         }
         if (name.StartsWith("2-", StringComparison.Ordinal))
         {
-            Rect(new(12, 283, 99, 300), l.Rects["card-command:hold"]);
-            Rect(new(103, 283, 190, 300), l.Rects["card-command:evade"]);
+            Rect(new(12, 303, 99, 320), l.Rects["card-command:hold"]);
+            Rect(new(103, 303, 190, 320), l.Rects["card-command:evade"]);
             Rect(new(1048, 242, 1266, 270), l.Rects["button:primary"]);
             Assert.DoesNotContain(l.Rects.Keys, key => key is "button:hold" or "button:evade" or "button:decoy"
                 || key.StartsWith("button:target:", StringComparison.Ordinal));
-            var unit = f.Battle.Units.Single(u => u.Id == "Марта"); var position = f.View.Project(unit.Pose);
+            var unit = f.Battle.Units.Single(u => u.Id == s.OwnedDroneId("Юн")); var position = f.View.Project(unit.Pose);
             using var text = BattleTypography.TextPaint(10, false);
-            float width = Math.Max(25, text.MeasureText("Марта"));
+            float width = Math.Max(25, text.MeasureText(unit.Build!.PilotName));
             // The selected unit is placed first; its first left candidate is clear in the supplied seed1 geometry.
-            Rect(SKRect.Create(position.X - 9 - width, position.Y - 9.5f, width, 19), l.Rects["label:Марта"]);
+            Rect(SKRect.Create(position.X - 9 - width, position.Y - 9.5f, width, 19), l.Rects["label:" + unit.Id]);
         }
         Save(name, bitmap, l);
         static void Rect(SKRect expected, SKRect actual)
@@ -87,11 +87,11 @@ public sealed partial class Ep0019ViewTests
     }
     private static string[] ExpectedTexts(string name) => name switch
     {
-        "1-move" or "1-move-no-hover" => ["ХОД 1  •", "ДВИЖЕНИЕ", "Начальный бой · свои 4 · враг 6 · потери 0:0", "Скорость: 77,3", "50,0", "77,3", "Поворот: +5,5°", "−38,4°", "+38,4°", "4 предложения ИИ", "Движение не выполнено", "Выполнить движение [Enter]", "Движение: скорость 77,4 · поворот −24,3°", "Движение: скорость 81,4 · поворот +4,3°", "Движение: скорость 81,6 · поворот −6,8°", "ИИ"],
-        "2-fire" or "2-fire-hover-own" => ["ХОД 4  •", "СТРЕЛЬБА", "73%", "73,4 у.е. · 0,4°", "Копьё I · урон 40–60", "Таг-6: броня 20/20, затем корпус 40/40", "Ловушка [D]", "Не стрелять", "Уклониться [E]", "3 стреляют · 1 без цели", "План готов к отправке", "Выполнить залп [Enter]", "нет целей", "Таг-1 55%", "Таг-6 73%", "Таг-6 71%", "Стрельба: целей 2 · урон 40–60 · иниц. 53"],
-        "3-salvo-flight" => ["ХОД 4  •", "ЗАЛП", "Марта → Таг-1", "ВЫСТРЕЛ В ПОЛЁТЕ", "Очерёдность огня", "Снаряды в полёте", "Выстрел 1 из 4", "Пропустить полёт [Enter]", "огонь", "ждёт", "без цели"],
-        "4-salvo-results" => ["ХОД 4  •", "РЕЗУЛЬТАТЫ", "Марта → Таг-1", "РЕЗУЛЬТАТ ВЫСТРЕЛА", "ПРОМАХ", "Нанесённый урон: 0", "Повреждения Марты", "Броня: 80 → 80", "100%", "Корпус: 55/55 · без урона", "В строю", "Залп завершён", "4 выстрела · 3 попадания", "ловушка цели", "55% → 34%", "→ Таг-1 · 34%", "урон 0", "↺ Повтор", "К движению [Enter]", "не стреляла", "попадание", "промах"],
-        _ => ["ХОД 21  •", "ИТОГ", "Начальный бой · свои 4 · враг 1 · потери 1:5", "Начальный бой", "ИТОГ БОЯ", "ПОБЕДА", "носитель Логово уничтожен", "Ходов", "21", "Выстрелов", "40", "Попаданий", "20", "Потери", "свои 1 · враг 5", "Бой окончен", "Esc — вернуться на карту мира", "Новый бой", "Выйти [Esc]", "Итог: нанесено 205 · получено 0", "Итог: нанесено 228 · получено −34", "Итог: нанесено 51 · получено −130", "Итог: нанесено 176 · получено 0"]
+        "1-move" or "1-move-no-hover" => ["ХОД 1  •", "ДВИЖЕНИЕ", "Начальный бой · свои 4 · враг 6 · потери 0:0", "Скорость: 77,0", "50,0", "77,0", "Поворот: +5,5°", "−37,8°", "+37,8°", "4 предложения ИИ", "Движение не выполнено", "Выполнить движение [Enter]", "Движение: скорость 77,1 · поворот −24,3°", "Движение: скорость 81,2 · поворот +4,3°", "Движение: скорость 81,4 · поворот −6,8°", "ИИ"],
+        "2-fire" or "2-fire-hover-own" => ["ХОД 4  •", "СТРЕЛЬБА", "72%", "75,4 у.е. · 0,9°", "Копьё I · урон 40–60", "Таг-6: броня 20/20, затем корпус 40/40", "Ловушка [D]", "Не стрелять", "Уклониться [E]", "3 стреляют · 1 без цели", "План готов к отправке", "Выполнить залп [Enter]", "нет целей", "Таг-1 56%", "Таг-6 72%", "Таг-6 71%", "Стрельба: целей 3 · урон 40–60 · иниц. 53"],
+        "3-salvo-flight" => ["ХОД 4  •", "ЗАЛП", "Claire Morgan → Таг-1", "ВЫСТРЕЛ В ПОЛЁТЕ", "Очерёдность огня", "Снаряды в полёте", "Выстрел 1 из 5", "Пропустить полёт [Enter]", "огонь", "ждёт", "без цели"],
+        "4-salvo-results" => ["ХОД 4  •", "РЕЗУЛЬТАТЫ", "Claire Morgan → Таг-1", "РЕЗУЛЬТАТ ВЫСТРЕЛА", "ПРОМАХ", "Нанесённый урон: 0", "Повреждения Claire Morgan", "Броня: 80 → 80", "100%", "Корпус: 55/55 · без урона", "В строю", "Залп завершён", "5 выстрелов · 3 попадания", "ловушка цели", "56% → 34%", "→ Таг-1 · 34%", "урон 0", "↺ Повтор", "К движению [Enter]", "не стреляла", "попадание", "промах"],
+        _ => ["ХОД 18  •", "ИТОГ", "Начальный бой · свои 4 · враг 1 · потери 0:6", "Начальный бой", "ИТОГ БОЯ", "ПОБЕДА", "носитель Логово уничтожен", "Ходов", "18", "Выстрелов", "29", "Попаданий", "17", "Потери", "свои 0 · враг 6", "Бой окончен", "Skitalets  356/400", "Логово  0/400", "Результаты боя", "Итог: нанесено 133 · получено 0", "Итог: нанесено 205 · получено −98", "Итог: нанесено 131 · получено −57", "Итог: нанесено 43 · получено −40"]
     };
     [Theory, MemberData(nameof(Scenes)), Trait("Category", "Ep0019View")]
     public async Task Scene_texts_match_design_spec(string name)
@@ -99,10 +99,10 @@ public sealed partial class Ep0019ViewTests
         await using var s = await Ep0019Scenes.Create(name); using var locale = Localization.UseLocaleForTests("Russian"); using var bitmap = s.Render();
         foreach (string text in ExpectedTexts(name)) Assert.Contains(s.Screen.Layout.Texts, t => t.Text == text);
         if (name is not ("1-move-no-hover" or "4-salvo-results" or "5-outcome"))
-            foreach (string text in name == "2-fire-hover-own" ? new[] { "ПОД КУРСОРОМ · ПИЛОТ", "Олег", "Корпус 55/55", "Броня 80/80" } : new[] { "ПОД КУРСОРОМ · ПРОТИВНИК", "Таг-6", "Корпус 40/40", "Броня 20/20", "Обрез I · 40–50 · дальн. 110 · иниц. 41" }) Assert.Contains(s.Screen.Layout.Texts, t => t.Text == text);
+            foreach (string text in name == "2-fire-hover-own" ? new[] { "ПОД КУРСОРОМ · ПИЛОТ", "Rachel Hayes", "Корпус 55/55", "Броня 80/80" } : new[] { "ПОД КУРСОРОМ · ПРОТИВНИК", "Таг-6", "Корпус 40/40", "Броня 20/20", "Обрез I · 40–50 · дальн. 110 · иниц. 41" }) Assert.Contains(s.Screen.Layout.Texts, t => t.Text == text);
         Assert.Contains(s.Screen.Layout.Texts, t => t.Text == "Журнал боя");
         if (name == "3-salvo-flight")
-            foreach (string row in new[] { "Марта → Таг-1", "Вера — нет цели", "Таг-2 — нет цели", "Юн → Таг-6", "Олег → Таг-6", "Таг-1 — нет цели", "Таг-5 → Юн", "Таг-3 — нет цели", "Таг-4 — нет цели", "Таг-6 — нет цели" }) Assert.Contains(s.Screen.Layout.Texts, t => t.Text == row);
+            foreach (string row in new[] { "Claire Morgan → Таг-1", "Evelyn Ward — нет цели", "Таг-2 — нет цели", "Audrey Bennett → Таг-6", "Rachel Hayes → Таг-6", "Таг-1 — нет цели", "Таг-5 → Audrey Bennett", "Таг-3 → Audrey Bennett", "Таг-4 — нет цели", "Таг-6 — нет цели" }) Assert.Contains(s.Screen.Layout.Texts, t => t.Text == row);
         Assert.DoesNotContain(s.Screen.Layout.Texts, t => t.Text.Contains("TacticalBattle.", StringComparison.Ordinal));
     }
     [Theory, MemberData(nameof(Scenes)), Trait("Category", "Ep0019View")]

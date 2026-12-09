@@ -1,6 +1,8 @@
 using System.Runtime.CompilerServices;
 using System.Text.Json;
+using DeepSpaceSaga.Client.UI.Screens;
 using DeepSpaceSaga.Client.UI.Screens.TacticalBattle;
+using Silk.NET.Input;
 using SkiaSharp;
 
 namespace DeepSpaceSaga.Client.Tests.TacticalBattle.View;
@@ -22,6 +24,15 @@ public sealed class TabletopSnapshots
         await using var scene = await Ep0019Scenes.Create(name, settingsPath: profile.SettingsPath);
         Assert.Equal("tabletop", scene.Screen.SkinId);
         using var current = scene.Render();
+        if (name == "5-outcome")
+        {
+            var layout = scene.Screen.Layout;
+            var button = layout.Rects["button:primary"];
+            Assert.True(layout.Rects["action"].Contains(button));
+            Assert.Contains(layout.Texts, row => row.Text == "Результаты боя");
+            Assert.Equal(ScreenEvent.OpenBattleResults,
+                scene.Screen.OnMouseDown(button.MidX * 1.5f, button.MidY * 1.5f, MouseButton.Left));
+        }
         string output = Path.Combine(profile.ValidationRoot, "tabletop", name);
         Directory.CreateDirectory(output);
         using var png = current.Encode(SKEncodedImageFormat.Png, 100);
