@@ -6,7 +6,7 @@ created: 2026-11-12T13:00:00Z
 
 # EP-0024 — карта тикетов
 
-Текущее исполнение: **PARTIAL — 24/26 после финальной документации**. Runtime использует переданный манифест D-13 и готовые PNG. US2-TK3 BLOCKED по исходникам; US4-TK2 IMPLEMENTED с открытым GPU12ms gate. [Статусы, проверки и SHA](ExecutionStatus.md), [покрытие](AcceptanceCoverage.md), [влияние на документацию](DocumentationImpact.md).
+**24 из 26 тикетов закрыты.** Два открытых пункта — оригинальные генераторы спрайтов и совместимость 15 исторических эталонов Classic с текущим сценарием. Все девять снимков Tabletop проходят. Бюджет облаков подтверждён на Intel Arc 140V. [Статусы и SHA](ExecutionStatus.md), [покрытие критериев](AcceptanceCoverage.md).
 
 [Эпик и решения](Documentation.md) · [UiSpec](UiSpec.md) · 13 историй, 26 тикетов. Порядок строк соблюдает зависимости. База — `main` @ `d7895f73` (после EP-0023). Материалы — [Materials](Materials/README.md).
 

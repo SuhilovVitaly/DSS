@@ -3,7 +3,7 @@ epic: EP-0024-battle-field-redesign
 story: EP-0024-US-0009-view-regression
 ticket: EP-0024-US-0009-TK-0001-snapshots
 title: Снимки `tabletop` и проверка Classic
-stage: done
+stage: approved
 layer: client-tests
 test_project: tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.Tests.csproj
 depends_on: [EP-0024-US-0007-TK-0002-torpedo-fx, EP-0024-US-0007-TK-0001-salvo, EP-0024-US-0008-TK-0001-camera, EP-0024-US-0004-TK-0002-clouds-cache, EP-0024-US-0005-TK-0001-templates]
