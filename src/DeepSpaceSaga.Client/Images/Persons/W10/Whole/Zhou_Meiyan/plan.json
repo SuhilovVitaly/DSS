@@ -1,0 +1,430 @@
+{
+  "character": "Zhou_Meiyan",
+  "yawDegrees": 35,
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Zhou_Meiyan/w9-composite/IVORYFLIGHT/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          255.0,
+          140.0
+        ],
+        [
+          349.0,
+          140.0
+        ]
+      ],
+      "noseBridge": [
+        316.0,
+        140.0
+      ],
+      "neckAnchor": [
+        270.0,
+        287.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          205.0,
+          164.0
+        ],
+        "skullTop": [
+          268.0,
+          39.0
+        ],
+        "chinTip": [
+          309.0,
+          254.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Zhou_Meiyan/w9-composite/IVORYFLIGHT/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          257.723,
+          143.902
+        ],
+        [
+          352.863,
+          141.52
+        ]
+      ],
+      "noseBridge": [
+        316.0,
+        140.0
+      ],
+      "neckAnchor": [
+        270.0,
+        287.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          205.0,
+          164.0
+        ],
+        "skullTop": [
+          268.0,
+          39.0
+        ],
+        "chinTip": [
+          310.474,
+          254.697
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Zhou_Meiyan/w9-composite/IVORYFLIGHT/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          255.026,
+          144.582
+        ],
+        [
+          351.579,
+          141.437
+        ]
+      ],
+      "noseBridge": [
+        316.0,
+        140.0
+      ],
+      "neckAnchor": [
+        270.0,
+        287.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          205.0,
+          164.0
+        ],
+        "skullTop": [
+          268.0,
+          39.0
+        ],
+        "chinTip": [
+          314.121,
+          257.487
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Zhou_Meiyan/w9-composite/ONYXWING/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          258.0,
+          140.0
+        ],
+        [
+          350.0,
+          139.0
+        ]
+      ],
+      "noseBridge": [
+        314.0,
+        135.0
+      ],
+      "neckAnchor": [
+        272.0,
+        285.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          205.0,
+          161.0
+        ],
+        "skullTop": [
+          268.0,
+          38.0
+        ],
+        "chinTip": [
+          312.0,
+          246.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Zhou_Meiyan/w9-composite/ONYXWING/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          253.43,
+          139.394
+        ],
+        [
+          351.043,
+          136.256
+        ]
+      ],
+      "noseBridge": [
+        314.0,
+        135.0
+      ],
+      "neckAnchor": [
+        272.0,
+        285.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          205.0,
+          161.0
+        ],
+        "skullTop": [
+          268.0,
+          38.0
+        ],
+        "chinTip": [
+          311.216,
+          244.052
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Zhou_Meiyan/w9-composite/ONYXWING/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          252.711,
+          142.713
+        ],
+        [
+          351.967,
+          139.266
+        ]
+      ],
+      "noseBridge": [
+        314.0,
+        135.0
+      ],
+      "neckAnchor": [
+        272.0,
+        285.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          205.0,
+          161.0
+        ],
+        "skullTop": [
+          268.0,
+          38.0
+        ],
+        "chinTip": [
+          313.196,
+          250.352
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Zhou_Meiyan/w9-composite/OXBLOODAEGIS/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          257.0,
+          139.0
+        ],
+        [
+          349.0,
+          140.0
+        ]
+      ],
+      "noseBridge": [
+        314.0,
+        135.0
+      ],
+      "neckAnchor": [
+        290.0,
+        286.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          204.0,
+          161.0
+        ],
+        "skullTop": [
+          268.0,
+          38.0
+        ],
+        "chinTip": [
+          311.0,
+          246.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Zhou_Meiyan/w9-composite/OXBLOODAEGIS/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          252.738,
+          138.921
+        ],
+        [
+          350.421,
+          138.679
+        ]
+      ],
+      "noseBridge": [
+        314.0,
+        135.0
+      ],
+      "neckAnchor": [
+        290.0,
+        286.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          204.0,
+          161.0
+        ],
+        "skullTop": [
+          268.0,
+          38.0
+        ],
+        "chinTip": [
+          308.185,
+          246.272
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Zhou_Meiyan/w9-composite/OXBLOODAEGIS/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          251.544,
+          142.411
+        ],
+        [
+          352.491,
+          140.227
+        ]
+      ],
+      "noseBridge": [
+        314.0,
+        135.0
+      ],
+      "neckAnchor": [
+        290.0,
+        286.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          204.0,
+          161.0
+        ],
+        "skullTop": [
+          268.0,
+          38.0
+        ],
+        "chinTip": [
+          310.434,
+          250.21
+        ],
+        "jaw": "open"
+      }
+    }
+  ],
+  "headRegions": {
+    "IVORYFLIGHT": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Zhou_Meiyan/w9-composite/IVORYFLIGHT/head-region.png",
+    "ONYXWING": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Zhou_Meiyan/w9-composite/ONYXWING/head-region.png",
+    "OXBLOODAEGIS": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Zhou_Meiyan/w9-composite/OXBLOODAEGIS/head-region.png"
+  },
+  "faceIdentity": {
+    "traits": [
+      "High nose root with broad nostril wings and a round base",
+      "Oblong cheeks tapering to a compact square chin, defined lower lip, and narrow fine eyebrows",
+      "Thick ink-black braid pinned into one large ring at the rear of the head"
+    ],
+    "appeal": "The broad woven ring holds its profile at dialogue size, while the sharp lower lip and high nose anchor the face.",
+    "selection": "Selected W9 candidate 2 and the corresponding W10 comparison tile 1. The IVORYFLIGHT neutral-to-fear pair is the identity reference.",
+    "nearestCharacters": [
+      {
+        "character": "Kanami_Ogura",
+        "difference": "Meiyan has a rear braid ring and lifted wide hairline, with a broader nose base, more defined lower lip and shorter chin. Kanami wears a small smooth low knot with a pale hair stick."
+      },
+      {
+        "character": "Luo_Xiaolan",
+        "difference": "Meiyan has narrow lids and mature oblong cheeks, a high exposed hairline, and a visibly woven rear ring. Xiaolan has rounder eyes and a loose compact nape bun."
+      }
+    ],
+    "referenceFrames": [
+      "IVORYFLIGHT/portrait/indifference.png",
+      "IVORYFLIGHT/portrait/fear.png"
+    ]
+  }
+}

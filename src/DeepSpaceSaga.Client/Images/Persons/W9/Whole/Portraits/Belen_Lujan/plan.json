@@ -1,0 +1,430 @@
+{
+  "character": "Belen_Lujan",
+  "yawDegrees": 27,
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Belen_Lujan/w9-composite/IVORYFLIGHT/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          247.0,
+          139.0
+        ],
+        [
+          352.0,
+          137.0
+        ]
+      ],
+      "noseBridge": [
+        311.0,
+        140.0
+      ],
+      "neckAnchor": [
+        266.0,
+        274.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          205.0,
+          171.0
+        ],
+        "skullTop": [
+          252.0,
+          35.0
+        ],
+        "chinTip": [
+          302.0,
+          250.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Belen_Lujan/w9-composite/IVORYFLIGHT/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          248.014,
+          142.811
+        ],
+        [
+          353.32,
+          141.225
+        ]
+      ],
+      "noseBridge": [
+        311.0,
+        140.0
+      ],
+      "neckAnchor": [
+        266.0,
+        274.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          205.0,
+          171.0
+        ],
+        "skullTop": [
+          252.0,
+          35.0
+        ],
+        "chinTip": [
+          303.267,
+          251.458
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Belen_Lujan/w9-composite/IVORYFLIGHT/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          249.316,
+          139.304
+        ],
+        [
+          353.471,
+          140.479
+        ]
+      ],
+      "noseBridge": [
+        311.0,
+        140.0
+      ],
+      "neckAnchor": [
+        266.0,
+        274.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          205.0,
+          171.0
+        ],
+        "skullTop": [
+          252.0,
+          35.0
+        ],
+        "chinTip": [
+          307.676,
+          255.255
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Belen_Lujan/w9-composite/ONYXWING/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          245.0,
+          138.0
+        ],
+        [
+          344.0,
+          136.0
+        ]
+      ],
+      "noseBridge": [
+        305.0,
+        137.0
+      ],
+      "neckAnchor": [
+        262.0,
+        267.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          204.0,
+          166.0
+        ],
+        "skullTop": [
+          249.0,
+          38.0
+        ],
+        "chinTip": [
+          304.0,
+          241.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Belen_Lujan/w9-composite/ONYXWING/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          239.997,
+          138.041
+        ],
+        [
+          346.937,
+          135.956
+        ]
+      ],
+      "noseBridge": [
+        305.0,
+        137.0
+      ],
+      "neckAnchor": [
+        262.0,
+        267.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          204.0,
+          166.0
+        ],
+        "skullTop": [
+          249.0,
+          38.0
+        ],
+        "chinTip": [
+          303.94,
+          242.891
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Belen_Lujan/w9-composite/ONYXWING/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          244.175,
+          135.022
+        ],
+        [
+          349.899,
+          136.726
+        ]
+      ],
+      "noseBridge": [
+        305.0,
+        137.0
+      ],
+      "neckAnchor": [
+        262.0,
+        267.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          204.0,
+          166.0
+        ],
+        "skullTop": [
+          249.0,
+          38.0
+        ],
+        "chinTip": [
+          300.303,
+          242.676
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Belen_Lujan/w9-composite/OXBLOODAEGIS/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          248.0,
+          139.0
+        ],
+        [
+          350.0,
+          138.0
+        ]
+      ],
+      "noseBridge": [
+        309.0,
+        139.0
+      ],
+      "neckAnchor": [
+        267.0,
+        271.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          204.0,
+          168.0
+        ],
+        "skullTop": [
+          251.0,
+          36.0
+        ],
+        "chinTip": [
+          303.0,
+          243.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Belen_Lujan/w9-composite/OXBLOODAEGIS/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          243.093,
+          141.389
+        ],
+        [
+          352.585,
+          137.763
+        ]
+      ],
+      "noseBridge": [
+        309.0,
+        139.0
+      ],
+      "neckAnchor": [
+        267.0,
+        271.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          204.0,
+          168.0
+        ],
+        "skullTop": [
+          251.0,
+          36.0
+        ],
+        "chinTip": [
+          306.23,
+          244.264
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Belen_Lujan/w9-composite/OXBLOODAEGIS/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          246.315,
+          137.255
+        ],
+        [
+          352.507,
+          137.486
+        ]
+      ],
+      "noseBridge": [
+        309.0,
+        139.0
+      ],
+      "neckAnchor": [
+        267.0,
+        271.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          204.0,
+          168.0
+        ],
+        "skullTop": [
+          251.0,
+          36.0
+        ],
+        "chinTip": [
+          304.736,
+          244.134
+        ],
+        "jaw": "open"
+      }
+    }
+  ],
+  "headRegions": {
+    "IVORYFLIGHT": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Belen_Lujan/w9-composite/IVORYFLIGHT/head-region.png",
+    "ONYXWING": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Belen_Lujan/w9-composite/ONYXWING/head-region.png",
+    "OXBLOODAEGIS": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Belen_Lujan/w9-composite/OXBLOODAEGIS/head-region.png"
+  },
+  "faceIdentity": {
+    "traits": [
+      "Long lower face with a distinct resting dimple in the visible cheek",
+      "Deep green eyes and strongly curved Cupid's bow",
+      "Copper chestnut shoulder-length waves and a precise center part"
+    ],
+    "appeal": "A focused gaze, sculpted lower face, and a relaxed expressive mouth with a single dimple.",
+    "selection": "Compared W9 face choices 2 and 3 in W10 after correcting the source sheet transparency. Face 2 has the clearest dimple and longest readily identifiable jawline. Compared native crops beside Orli Keshet and Renata Aguirre. Checked that the distinctive cheek depression remains visible in fear.",
+    "nearestCharacters": [
+      {
+        "character": "Orli_Keshet",
+        "difference": "Belen has a longer lower face, olive-green eyes and a deeply curved lip, while Orli has round dark eyes and a shorter bridge."
+      },
+      {
+        "character": "Renata_Aguirre",
+        "difference": "Belen's cheek depression sits higher and shows contour and shadow, and her upper lip has a deeper curve. Renata has a surface mole and a more square chin."
+      }
+    ],
+    "referenceFrames": [
+      "IVORYFLIGHT/portrait/indifference.png",
+      "IVORYFLIGHT/portrait/fear.png"
+    ]
+  }
+}

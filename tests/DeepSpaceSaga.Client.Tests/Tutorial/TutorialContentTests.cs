@@ -1,8 +1,8 @@
 using DeepSpaceSaga.Client.UI.Controls;
-using DeepSpaceSaga.Client.UI.Portraits;
 using DeepSpaceSaga.Client.UI.Screens.TacticalBattle;
 using DeepSpaceSaga.Client.UI.Screens.Tutorial;
 using DeepSpaceSaga.Contracts;
+using SkiaSharp;
 
 namespace DeepSpaceSaga.Client.Tests.Tutorial;
 
@@ -49,6 +49,7 @@ public sealed class TutorialContentTests
         Assert.Equal("Tutorial.Officer.Name", script.Officer!.NameKey);
         Assert.Equal("Tutorial.Officer.Role", script.Officer.RoleKey);
         Assert.Equal(TutorialCommsPanelTests.OfficerPortrait, script.Officer.Portrait);
+        Assert.Equal("CHR-PLAYER-DEFENSE", script.Officer.CrewId);
         Assert.Equal("tutorial.officer", script.Officer.PortraitKey);
     }
 
@@ -128,13 +129,13 @@ public sealed class TutorialContentTests
         var officer = Shipped().Officer!;
         using (Localization.UseLocaleForTests("Russian"))
         {
-            Assert.Contains("Вольская", Localization.Get(officer.NameKey), StringComparison.Ordinal);
+            Assert.Equal("Вера Лисова", Localization.Get(officer.NameKey));
             Assert.Contains("Скитал", Localization.Get(officer.RoleKey), StringComparison.Ordinal);
             Assert.Contains("Командир", Localization.Get(StepOf(Shipped(), "intro").LineKey), StringComparison.Ordinal);
         }
         using (Localization.UseLocaleForTests("English"))
         {
-            Assert.Contains("Volskaya", Localization.Get(officer.NameKey), StringComparison.Ordinal);
+            Assert.Equal("Vera Lisova", Localization.Get(officer.NameKey));
             Assert.Contains("Skitalets", Localization.Get(officer.RoleKey), StringComparison.Ordinal);
             Assert.Contains("Commander", Localization.Get(StepOf(Shipped(), "intro").LineKey), StringComparison.Ordinal);
         }
@@ -269,19 +270,22 @@ public sealed class TutorialContentTests
     }
 
     [Fact]
-    public void OfficerPortraitComposesDeterministicallyFromExistingHead()
+    public void OfficerPortraitFollowsTheAssignedCrewMemberAcrossScreenActivation()
     {
-        var officer = Shipped().Officer!;
-        using var first = DialoguePortraitComposer.Compose(officer.Portrait, PersonSex.Female, officer.PortraitKey);
-        using var second = DialoguePortraitComposer.Compose(officer.Portrait, PersonSex.Female, officer.PortraitKey);
-        Assert.NotNull(first);
-        Assert.NotNull(second);
-        Assert.Equal(300, first!.Width);
-        Assert.Equal(300, first.Height);
-        Assert.Equal(first.Bytes, second!.Bytes);
-        Assert.True(File.Exists(Path.Combine(AppContext.BaseDirectory, officer.Portrait)));
-        Assert.NotEqual(CharacterPortraits.DefaultFemale, officer.Portrait);
-        string pilots = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "UI", "tactical-battle-pilots.json"));
-        Assert.DoesNotContain(Path.GetFileNameWithoutExtension(officer.Portrait), pilots, StringComparison.Ordinal);
+        var script = Shipped();
+        const string assigned = "Images/Persons/W10/Whole/Astrid_Lind/IVORYFLIGHT/portrait/indifference.png";
+        var carrier = new CarrierOperationsSnapshot("ship", "class", "Skitalets", 1, 100, 100, false, Crew:
+            [new("other", "Other", CrewGender.Female, script.Officer!.Portrait),
+             new("CHR-PLAYER-DEFENSE", "Officer", CrewGender.Female, assigned)]);
+        using var expected = SKBitmap.Decode(Path.Combine(AppContext.BaseDirectory, assigned));
+        var session = new TutorialSession(script, carrier);
+        try
+        {
+            Assert.Equal(expected.Bytes, session.Portrait!.Bytes);
+            session.Release();
+            session.Prepare();
+            Assert.Equal(expected.Bytes, session.Portrait!.Bytes);
+        }
+        finally { session.Release(); }
     }
 }

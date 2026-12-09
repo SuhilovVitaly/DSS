@@ -203,11 +203,11 @@ public sealed class Ep0029Us0011Tk0002Tests
 
         var approved = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["CHR-PLAYER-DEFENSE"] = "Images/Persons/W4/Portraits/CHR-20260915-104309-12BAB0.png",
-            ["CHR-PLAYER-EVELYN"] = "Images/Persons/W4/Portraits/CHR-20260915-102445-3C5C5D.png",
-            ["CHR-PLAYER-AUDREY"] = "Images/Persons/W4/Portraits/CHR-20260915-102448-E2757F.png",
-            ["CHR-PLAYER-CLAIRE"] = "Images/Persons/W4/Portraits/CHR-20260915-104315-4DF131.png",
-            ["CHR-PLAYER-RACHEL"] = "Images/Persons/W4/Portraits/CHR-20260915-102447-5F3DEF.png",
+            ["CHR-PLAYER-DEFENSE"] = "Images/Persons/W10/Whole/Vera_Lisova/IVORYFLIGHT/portrait/indifference.png",
+            ["CHR-PLAYER-EVELYN"] = "Images/Persons/W10/Whole/Eleanor_Pike/IVORYFLIGHT/portrait/indifference.png",
+            ["CHR-PLAYER-AUDREY"] = "Images/Persons/W10/Whole/Haruka_Senda/ONYXWING/portrait/indifference.png",
+            ["CHR-PLAYER-CLAIRE"] = "Images/Persons/W10/Whole/Milagros_Vidal/IVORYFLIGHT/portrait/indifference.png",
+            ["CHR-PLAYER-RACHEL"] = "Images/Persons/W10/Whole/Eleanor_Pike/OXBLOODAEGIS/portrait/indifference.png",
         };
         foreach (var member in crew)
         {
@@ -235,7 +235,7 @@ public sealed class Ep0029Us0011Tk0002Tests
             var ship = PlayerShip(scenario);
             Assert.Equal("Skitalets", ship.Name);
             Assert.Equal("Dunkan Su", ship.CaptainDisplayName);
-            Assert.Equal("Images/Persons/M4/Portraits/CHR-20260915-105947-6DC202.png", ship.CaptainPortraitImage);
+            Assert.Equal(DeepSpaceSaga.Contracts.CharacterPortraits.PlayerCaptain, ship.CaptainPortraitImage);
         }
     }
 

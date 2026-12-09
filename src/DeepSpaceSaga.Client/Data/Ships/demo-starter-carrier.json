@@ -151,19 +151,21 @@
     },
     {
       "crewId": "CHR-PLAYER-ENGINEER",
-      "displayName": "Alex Morgan",
-      "gender": "Male",
-      "portraitAssetId": "Images/Persons/M4/Portraits/CHR-20260915-105946-BD904A.png",
+      "displayName": "Astrid Lind",
+      "dialogueDuty": "Navigator",
+      "gender": "Female",
+      "portraitAssetId": "Images/Persons/W10/Whole/Astrid_Lind/IVORYFLIGHT/portrait/indifference.png",
       "role": "Engineer"
     },
     {
       "crewId": "CHR-PLAYER-DEFENSE",
-      "displayName": "Irina Volskaya",
+      "displayName": "Vera Lisova",
+      "dialogueDuty": "Scanner",
       "sensorRangeBonusPercent": 10,
       "accuracySkill": 0,
       "maneuverabilitySkill": 0,
       "gender": "Female",
-      "portraitAssetId": "Images/Persons/W4/Portraits/CHR-20260915-104309-12BAB0.png",
+      "portraitAssetId": "Images/Persons/W10/Whole/Vera_Lisova/IVORYFLIGHT/portrait/indifference.png",
       "role": "Officer",
       "initiative": 0
     },
@@ -173,7 +175,7 @@
       "accuracySkill": 55,
       "maneuverabilitySkill": 52,
       "gender": "Female",
-      "portraitAssetId": "Images/Persons/W4/Portraits/CHR-20260915-102445-3C5C5D.png",
+      "portraitAssetId": "Images/Persons/W10/Whole/Eleanor_Pike/IVORYFLIGHT/portrait/indifference.png",
       "role": "Pilot",
       "initiative": 55
     },
@@ -183,7 +185,7 @@
       "accuracySkill": 53,
       "maneuverabilitySkill": 55,
       "gender": "Female",
-      "portraitAssetId": "Images/Persons/W4/Portraits/CHR-20260915-102448-E2757F.png",
+      "portraitAssetId": "Images/Persons/W10/Whole/Haruka_Senda/ONYXWING/portrait/indifference.png",
       "role": "Pilot",
       "initiative": 53
     },
@@ -193,7 +195,7 @@
       "accuracySkill": 59,
       "maneuverabilitySkill": 54,
       "gender": "Female",
-      "portraitAssetId": "Images/Persons/W4/Portraits/CHR-20260915-104315-4DF131.png",
+      "portraitAssetId": "Images/Persons/W10/Whole/Milagros_Vidal/IVORYFLIGHT/portrait/indifference.png",
       "role": "Pilot",
       "initiative": 59
     },
@@ -203,7 +205,7 @@
       "accuracySkill": 50,
       "maneuverabilitySkill": 51,
       "gender": "Female",
-      "portraitAssetId": "Images/Persons/W4/Portraits/CHR-20260915-102447-5F3DEF.png",
+      "portraitAssetId": "Images/Persons/W10/Whole/Eleanor_Pike/OXBLOODAEGIS/portrait/indifference.png",
       "role": "Pilot",
       "initiative": 50
     }

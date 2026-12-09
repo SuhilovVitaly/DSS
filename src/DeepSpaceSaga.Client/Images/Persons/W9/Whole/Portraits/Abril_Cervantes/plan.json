@@ -1,0 +1,430 @@
+{
+  "character": "Abril_Cervantes",
+  "yawDegrees": 34,
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Abril_Cervantes/w9-composite/IVORYFLIGHT/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          256.0,
+          147.0
+        ],
+        [
+          353.0,
+          148.0
+        ]
+      ],
+      "noseBridge": [
+        316.0,
+        145.0
+      ],
+      "neckAnchor": [
+        270.0,
+        294.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          207.0,
+          171.0
+        ],
+        "skullTop": [
+          264.0,
+          43.0
+        ],
+        "chinTip": [
+          311.0,
+          266.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Abril_Cervantes/w9-composite/IVORYFLIGHT/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          253.552,
+          150.044
+        ],
+        [
+          355.437,
+          151.422
+        ]
+      ],
+      "noseBridge": [
+        316.0,
+        145.0
+      ],
+      "neckAnchor": [
+        270.0,
+        294.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          207.0,
+          171.0
+        ],
+        "skullTop": [
+          264.0,
+          43.0
+        ],
+        "chinTip": [
+          311.858,
+          263.067
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Abril_Cervantes/w9-composite/IVORYFLIGHT/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          251.171,
+          148.567
+        ],
+        [
+          357.219,
+          149.157
+        ]
+      ],
+      "noseBridge": [
+        316.0,
+        145.0
+      ],
+      "neckAnchor": [
+        270.0,
+        294.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          207.0,
+          171.0
+        ],
+        "skullTop": [
+          264.0,
+          43.0
+        ],
+        "chinTip": [
+          313.363,
+          265.765
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Abril_Cervantes/w9-composite/ONYXWING/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          257.0,
+          151.0
+        ],
+        [
+          356.0,
+          151.0
+        ]
+      ],
+      "noseBridge": [
+        318.0,
+        147.0
+      ],
+      "neckAnchor": [
+        273.0,
+        299.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          208.0,
+          172.0
+        ],
+        "skullTop": [
+          264.0,
+          46.0
+        ],
+        "chinTip": [
+          316.0,
+          268.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Abril_Cervantes/w9-composite/ONYXWING/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          252.28,
+          152.037
+        ],
+        [
+          357.728,
+          150.657
+        ]
+      ],
+      "noseBridge": [
+        318.0,
+        147.0
+      ],
+      "neckAnchor": [
+        273.0,
+        299.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          208.0,
+          172.0
+        ],
+        "skullTop": [
+          264.0,
+          46.0
+        ],
+        "chinTip": [
+          315.395,
+          267.119
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Abril_Cervantes/w9-composite/ONYXWING/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          250.09,
+          151.798
+        ],
+        [
+          364.269,
+          150.321
+        ]
+      ],
+      "noseBridge": [
+        318.0,
+        147.0
+      ],
+      "neckAnchor": [
+        273.0,
+        299.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          208.0,
+          172.0
+        ],
+        "skullTop": [
+          264.0,
+          46.0
+        ],
+        "chinTip": [
+          314.251,
+          277.609
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Abril_Cervantes/w9-composite/OXBLOODAEGIS/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          258.0,
+          151.0
+        ],
+        [
+          357.0,
+          152.0
+        ]
+      ],
+      "noseBridge": [
+        319.0,
+        147.0
+      ],
+      "neckAnchor": [
+        302.0,
+        308.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          209.0,
+          173.0
+        ],
+        "skullTop": [
+          265.0,
+          46.0
+        ],
+        "chinTip": [
+          315.0,
+          268.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Abril_Cervantes/w9-composite/OXBLOODAEGIS/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          252.349,
+          152.704
+        ],
+        [
+          359.255,
+          152.044
+        ]
+      ],
+      "noseBridge": [
+        319.0,
+        147.0
+      ],
+      "neckAnchor": [
+        302.0,
+        308.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          209.0,
+          173.0
+        ],
+        "skullTop": [
+          265.0,
+          46.0
+        ],
+        "chinTip": [
+          313.395,
+          267.706
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Abril_Cervantes/w9-composite/OXBLOODAEGIS/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          249.819,
+          150.922
+        ],
+        [
+          366.48,
+          150.239
+        ]
+      ],
+      "noseBridge": [
+        319.0,
+        147.0
+      ],
+      "neckAnchor": [
+        302.0,
+        308.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          209.0,
+          173.0
+        ],
+        "skullTop": [
+          265.0,
+          46.0
+        ],
+        "chinTip": [
+          315.517,
+          276.037
+        ],
+        "jaw": "open"
+      }
+    }
+  ],
+  "headRegions": {
+    "IVORYFLIGHT": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Abril_Cervantes/w9-composite/IVORYFLIGHT/head-region.png",
+    "ONYXWING": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Abril_Cervantes/w9-composite/ONYXWING/head-region.png",
+    "OXBLOODAEGIS": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Abril_Cervantes/w9-composite/OXBLOODAEGIS/head-region.png"
+  },
+  "faceIdentity": {
+    "traits": [
+      "Close-set round dark eyes above short cheek length and a compact rounded jaw",
+      "Wide defined lower lip, small low nose bridge, and tiny moles on the near cheek",
+      "Dense straight micro fringe with a low straight ponytail and exposed ears"
+    ],
+    "appeal": "Her blunt high fringe and wide lower lip stay legible in a small dialogue portrait, with the round eyes carrying the changes in expression.",
+    "selection": "Selected W9 neutral candidate 1 and its W10 redraw. Verified the IVORYFLIGHT neutral-to-fear pair before the other costumes.",
+    "nearestCharacters": [
+      {
+        "character": "Isabel_Cruz",
+        "difference": "Abril pairs a dense short fringe with one straight ponytail, larger round close-set eyes, and a broad lower lip. Isabel has two high knots and a narrow mouth."
+      },
+      {
+        "character": "Ruoxi_Lu",
+        "difference": "Abril has a low compact nose and short cheeks, a straight solid ponytail behind an exposed ear, and characteristic cheek moles. Ruoxi has long loose hair, side locks and a sharper chin."
+      }
+    ],
+    "referenceFrames": [
+      "IVORYFLIGHT/portrait/indifference.png",
+      "IVORYFLIGHT/portrait/fear.png"
+    ]
+  }
+}

@@ -1671,7 +1671,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         {
             LaunchKey = _tacticalInputs.TacticalBattle,
             WorldDebugKey = _maneuverInputs.DebugPanel,
-            Tutorial = flow.IsTutorial ? CreateTutorialSession() : null,
+            Tutorial = flow.IsTutorial ? CreateTutorialSession(flow.Session) : null,
         };
 
     /// <summary>Tabletop for the tutorial battle without touching the saved preference; without the pack, the preferred skin (A-07).</summary>
@@ -1684,8 +1684,8 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     }
 
     /// <summary>The tutorial battle's session: hints start from <c>gameSettings.tutorialHints</c>; in-battle switches are saved there.</summary>
-    private TutorialSession CreateTutorialSession() =>
-        new(TutorialScriptLoader.Load(AppContext.BaseDirectory, LogTutorialWarning))
+    private TutorialSession CreateTutorialSession(GameSessionHandle session) =>
+        new(TutorialScriptLoader.Load(AppContext.BaseDirectory, LogTutorialWarning), session.CarrierOperations)
         {
             HintsEnabled = TutorialHintsPreference.Read(SettingsFilePath, LogTutorialHintsWarning),
             PersistHints = TrySetTutorialHints,

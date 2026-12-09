@@ -167,8 +167,10 @@ internal sealed class TutorialCommsPanel
             using var clip = new SKRoundRect(face, 3, 3);
             c.ClipRoundRect(clip, antialias: true);
             using var paint = new SKPaint { IsAntialias = true, FilterQuality = SKFilterQuality.High };
-            // The composed bust is 300x300; the square above the shoulders keeps the face readable at 72 px.
-            c.DrawBitmap(portrait, new SKRect(45, 10, 255, 220), face, paint);
+            // Keep the same head-and-shoulders framing for composed busts and full-resolution W10 portraits.
+            float side = Math.Min(portrait.Width, portrait.Height) * 0.7f;
+            var source = SKRect.Create((portrait.Width - side) / 2, portrait.Height / 30f, side, side);
+            c.DrawBitmap(portrait, source, face, paint);
             c.Restore();
             return;
         }

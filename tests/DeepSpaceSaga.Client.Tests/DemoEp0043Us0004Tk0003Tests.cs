@@ -23,9 +23,21 @@ public class DemoEp0043Us0004Tk0003Tests
             engine.CaptureSnapshot();
         }
         Choose("continue");
+        Choose("sound-alarm");
         Choose("enter-battle");
         var wing = engine.CaptureSnapshot().CarrierOperations!;
         var battle = engine.StartTacticalBattle(new("ambush", 1, "initial") { SourceShipId = wing.ShipId, ExpectedCarrierRevision = wing.Revision, RequireBattleResults = true }).State!;
+        var pilotBuilds = battle.Units.Where(u => u.Side == battle.PlayerSide && u.Kind == TacticalUnitKind.Drone)
+            .Select(u => u.Build!).ToArray();
+        Assert.Equal(4, pilotBuilds.Length);
+        Assert.Equal(4, pilotBuilds.Select(build => build.PilotPortraitAssetId).Distinct().Count());
+        foreach (var build in pilotBuilds)
+        {
+            var pilot = Assert.Single(wing.Crew, member => member.Id == build.PilotId);
+            Assert.Equal(pilot.PortraitAssetId, build.PilotPortraitAssetId);
+            Assert.StartsWith("Images/Persons/W10/Whole/", build.PilotPortraitAssetId);
+            Assert.True(File.Exists(Path.Combine(root, build.PilotPortraitAssetId!)));
+        }
         var enemies = engine.TacticalBattleSessionForTests!.Battle.Drones.Where(drone => drone.Side != battle.PlayerSide).ToArray();
         Assert.Equal(6, enemies.Select(enemy => enemy.PilotPortraitAssetId).Distinct().Count());
         foreach (var enemy in enemies.Skip(1))

@@ -1,0 +1,83 @@
+{
+  "renders": [
+    {
+      "key": "w9-ivory-candidates",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-35f3099a-4d7d-4881-ae25-2c8624193f2a.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/raw/w9-ivory-candidates.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nThree alternate face designs of one original adult game heroine, Rafaela Pires, a twenty-five-year-old Brazilian adult woman with asymmetrical short sun-bleached bronze-brown waves swept to one side, visibly shorter near temple, high nose bridge ending in a rounded tip, broad mandibular line, dark obliquely set almond eyes, warm cinnamon tan with a scattering of very faint sun freckles. All show short soft sun-lightened waves and a visibly lower clipped near temple, no ponytail or long loose hair. Left: wide lower jaw and pronounced rounded nasal tip. Center: dark oblique eyes, slightly stronger rise in visible bridge and a flatter chin. Right: broad cheeks blended into a softly squared jaw and fuller lower lip. Every face neutral and poised, adult age twenty-five. Exactly three separate equal square tiles in a horizontal strip. Head and shoulders turned 29 degrees SCREEN RIGHT, nose and gaze consistently pointing to the right. Original IVORYFLIGHT white torso costume from reference, shoulder ringed-planet logo with sufficient white margin and full zipper pull. Full chest-up framing and both shoulders. Genuine transparent alpha-zero gaps and outer spaces, no matte or halo. No text.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png"
+      ]
+    },
+    {
+      "key": "w9-IVORYFLIGHT-fear",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-8a802c28-9776-4f7c-a370-e7bb0a1cf6ee.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/raw/w9-IVORYFLIGHT-fear.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the last complete bust. Rafaela Pires, a twenty-five-year-old Brazilian adult woman with asymmetrical short sun-bleached bronze-brown waves swept to one side, visibly shorter near temple, high nose bridge ending in a rounded tip, broad mandibular line, dark obliquely set almond eyes, warm cinnamon tan with a scattering of very faint sun freckles. Readable worry and fear, raised inner brow, wider eyes focused toward screen right, lips slightly apart and jaw hinged gently at the ear. Keep chin volume and a continuous neck with natural jaw shadow. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Preserve hair, ear and part. Clothing is ivory IVORYFLIGHT as shown. Output a single transparent W9 hand-painted portrait.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/raw/w9-IVORYFLIGHT-indifference.png"
+      ]
+    },
+    {
+      "key": "w9-IVORYFLIGHT-rage",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-cd0a495c-c791-4d68-9cf5-72e3773c8229.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/raw/w9-IVORYFLIGHT-rage.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the last complete bust. Rafaela Pires, a twenty-five-year-old Brazilian adult woman with asymmetrical short sun-bleached bronze-brown waves swept to one side, visibly shorter near temple, high nose bridge ending in a rounded tip, broad mandibular line, dark obliquely set almond eyes, warm cinnamon tan with a scattering of very faint sun freckles. ANGER with inner brows pulled down into a sharp V toward the bridge, narrow lower and upper eyelids with clear tension, jaw set and lips tightly compressed into a completely closed mouth. Keep chin height. Do not raise inner brows, widen eyes, open the mouth, or show fear. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Preserve hair, ear and part. Clothing is ivory IVORYFLIGHT as shown. Output a single transparent W9 hand-painted portrait.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/raw/w9-IVORYFLIGHT-indifference.png"
+      ]
+    },
+    {
+      "key": "w9-other-fear",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-ea8537f7-0bfc-425e-b6c6-93a976bb6242.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/raw/w9-other-fear.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the last transparent diptych using the fourth reference as the exact facial muscle guide. Output exactly two separate equal square portrait tiles on one wide transparent canvas, with a generous alpha-zero gap between their unchanged complete silhouettes. LEFT black ONYXWING, RIGHT burgundy OXBLOODAEGIS with bronze pauldrons. No text. Rafaela Pires, a twenty-five-year-old Brazilian adult woman with asymmetrical short sun-bleached bronze-brown waves swept to one side, visibly shorter near temple, high nose bridge ending in a rounded tip, broad mandibular line, dark obliquely set almond eyes, warm cinnamon tan with a scattering of very faint sun freckles. Readable worry and fear, raised inner brow, wider eyes focused toward screen right, lips slightly apart and jaw hinged gently at the ear. Keep chin volume and a continuous neck with natural jaw shadow. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Shirts and both uniform panels keep exact appearance and placement. Do not reframe. Head and hairstyle hold exact same silhouette except jaw moves naturally for fear.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/mannequins-onyx-ox.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/raw/w9-IVORYFLIGHT-fear.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/raw/w9-other-neutrals.png"
+      ]
+    },
+    {
+      "key": "w9-other-neutrals",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-7ef7bacc-0527-450a-adff-dc8c9a9773a4.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/raw/w9-other-neutrals.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nOutput exactly two separate equal square portrait tiles on one wide transparent canvas, with a generous alpha-zero gap between their unchanged complete silhouettes. LEFT black ONYXWING, RIGHT burgundy OXBLOODAEGIS with bronze pauldrons. No text. Depict the last input twice, change only the uniform to the respective mannequin. Rafaela Pires, a twenty-five-year-old Brazilian adult woman with asymmetrical short sun-bleached bronze-brown waves swept to one side, visibly shorter near temple, high nose bridge ending in a rounded tip, broad mandibular line, dark obliquely set almond eyes, warm cinnamon tan with a scattering of very faint sun freckles. Neutral face with same geometry, gaze direction and pose as last source. Entire upper chest, shoulders and zipper visible. Eye and nose face to the right on screen. Leave transparent safety margins, keep each square location centered separately.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/mannequins-onyx-ox.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/raw/w9-IVORYFLIGHT-indifference.png"
+      ]
+    },
+    {
+      "key": "w9-other-rage",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-eda67a2e-3eb3-4372-b5d8-b55614b8f074.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/raw/w9-other-rage.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the last transparent diptych using the fourth reference as the exact facial muscle guide. Output exactly two separate equal square portrait tiles on one wide transparent canvas, with a generous alpha-zero gap between their unchanged complete silhouettes. LEFT black ONYXWING, RIGHT burgundy OXBLOODAEGIS with bronze pauldrons. No text. Rafaela Pires, a twenty-five-year-old Brazilian adult woman with asymmetrical short sun-bleached bronze-brown waves swept to one side, visibly shorter near temple, high nose bridge ending in a rounded tip, broad mandibular line, dark obliquely set almond eyes, warm cinnamon tan with a scattering of very faint sun freckles. ANGER with inner brows pulled down into a sharp V toward the bridge, narrow lower and upper eyelids with clear tension, jaw set and lips tightly compressed into a completely closed mouth. Keep chin height. Do not raise inner brows, widen eyes, open the mouth, or show fear. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Shirts and both uniform panels keep exact appearance and placement. Do not reframe. Head and hairstyle hold exact same silhouette except jaw moves naturally for fear.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/mannequins-onyx-ox.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/raw/w9-IVORYFLIGHT-rage.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Rafaela_Pires/raw/w9-other-neutrals.png"
+      ]
+    }
+  ],
+  "chosenCandidate": 2,
+  "character": "Rafaela_Pires"
+}

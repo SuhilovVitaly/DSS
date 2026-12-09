@@ -320,7 +320,9 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection
         {
             cancellationToken.ThrowIfCancellationRequested();
             ObjectDisposedException.ThrowIf(_disposed, this);
-            return _engine.ExecuteDemoCampaign(command);
+            var response = _engine.ExecuteDemoCampaign(command);
+            if (command is ChooseDemoEventCommand && response.Applied) _engine.RequestSnapshot();
+            return response;
         }, cancellationToken).ConfigureAwait(false);
     }
 
@@ -361,6 +363,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection
         if (string.IsNullOrWhiteSpace(_saveDirectory))
         {
             _engine.ReceiveDialogueCommand(command);
+            _engine.RequestSnapshot();
             return;
         }
         await _checkpointGate.WaitAsync(cancellationToken).ConfigureAwait(false);
@@ -379,6 +382,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection
                 _pendingDialogueCheckpoint = command;
                 await FlushDialogueCheckpointAsync(cancellationToken).ConfigureAwait(false);
             }
+            else _engine.RequestSnapshot();
         }
         finally { _checkpointGate.Release(); }
     }
@@ -388,6 +392,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection
         if (_pendingDialogueCheckpoint is null) return;
         await WriteSaveAsync(SaveSlotNaming.ContinuationSlotId, null, token).ConfigureAwait(false);
         _pendingDialogueCheckpoint = null;
+        _engine.RequestSnapshot();
     }
 
     public ValueTask<StationTravelResult> TravelStationAsync(StationTravelCommand command,

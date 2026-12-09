@@ -1,0 +1,83 @@
+{
+  "renders": [
+    {
+      "key": "w9-ivory-candidates",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-b1ef16eb-fade-4f34-9214-8c3e12f47385.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Agostina_Soria/raw/w9-ivory-candidates.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nFictional Argentine woman aged 34. Distinctive collar-length medium chestnut brushed-back haircut, swept away from her forehead, with a narrow wave passed behind the near ear. Hooded heavy dark amber-brown eyelids with no cosmetics, high strongly projecting somewhat aquiline nose with a visible convex ridge, angular narrow pointed chin, muted light-olive skin and a faint asymmetry in her smile line. Mature angular face with recognizable lower-face taper and wide-set brows; an alert contained expression. No accessories, no mask. Create one three-across evenly divisible strip of three complete same-age neutral portrait options of this one character, varying the brow/eyelid slope, pronounced nose ridge and chin taper enough to choose one, with the same off-forehead hairstyle. Each tile full silhouette and alpha-zero exterior and borders. Gaze on-screen right, head turned right 37 degrees. Uniform white IVORYFLIGHT exactly from mannequin, with intact black ringed-planet insignia and zipper pull visible, upper chest, both shoulders, same camera distance and cut as W9 bust framing. No text.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png"
+      ]
+    },
+    {
+      "key": "w9-IVORYFLIGHT-fear",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-3e04f578-c130-49d6-a00c-34c2ec594658.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Agostina_Soria/raw/w9-IVORYFLIGHT-fear.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the last complete bust. Fictional Argentine woman aged 34. Distinctive collar-length medium chestnut brushed-back haircut, swept away from her forehead, with a narrow wave passed behind the near ear. Hooded heavy dark amber-brown eyelids with no cosmetics, high strongly projecting somewhat aquiline nose with a visible convex ridge, angular narrow pointed chin, muted light-olive skin and a faint asymmetry in her smile line. Mature angular face with recognizable lower-face taper and wide-set brows; an alert contained expression. No accessories, no mask. Readable worry and fear, raised inner brow, wider eyes focused toward screen right, lips slightly apart and jaw hinged gently at the ear. Keep chin volume and a continuous neck with natural jaw shadow. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Preserve hair, ear and part. Clothing is ivory IVORYFLIGHT as shown. Output a single transparent W9 hand-painted portrait.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Agostina_Soria/raw/w9-IVORYFLIGHT-indifference.png"
+      ]
+    },
+    {
+      "key": "w9-IVORYFLIGHT-rage",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-5354e0ef-059b-4aaa-8dd6-58f887034f86.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Agostina_Soria/raw/w9-IVORYFLIGHT-rage.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the last complete bust. Fictional Argentine woman aged 34. Distinctive collar-length medium chestnut brushed-back haircut, swept away from her forehead, with a narrow wave passed behind the near ear. Hooded heavy dark amber-brown eyelids with no cosmetics, high strongly projecting somewhat aquiline nose with a visible convex ridge, angular narrow pointed chin, muted light-olive skin and a faint asymmetry in her smile line. Mature angular face with recognizable lower-face taper and wide-set brows; an alert contained expression. No accessories, no mask. ANGER with inner brows pulled down into a sharp V toward the bridge, narrow lower and upper eyelids with clear tension, jaw set and lips tightly compressed into a completely closed mouth. Keep chin height. Do not raise inner brows, widen eyes, open the mouth, or show fear. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Preserve hair, ear and part. Clothing is ivory IVORYFLIGHT as shown. Output a single transparent W9 hand-painted portrait.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Agostina_Soria/raw/w9-IVORYFLIGHT-indifference.png"
+      ]
+    },
+    {
+      "key": "w9-other-fear",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-60f6dc8a-98bd-430b-a9e7-4c9b542a49e0.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Agostina_Soria/raw/w9-other-fear.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the last transparent diptych using the fourth reference as the exact facial muscle guide. Output exactly two separate equal square portrait tiles on one wide transparent canvas, with a generous alpha-zero gap between their unchanged complete silhouettes. LEFT black ONYXWING, RIGHT burgundy OXBLOODAEGIS with bronze pauldrons. No text. Fictional Argentine woman aged 34. Distinctive collar-length medium chestnut brushed-back haircut, swept away from her forehead, with a narrow wave passed behind the near ear. Hooded heavy dark amber-brown eyelids with no cosmetics, high strongly projecting somewhat aquiline nose with a visible convex ridge, angular narrow pointed chin, muted light-olive skin and a faint asymmetry in her smile line. Mature angular face with recognizable lower-face taper and wide-set brows; an alert contained expression. No accessories, no mask. Readable worry and fear, raised inner brow, wider eyes focused toward screen right, lips slightly apart and jaw hinged gently at the ear. Keep chin volume and a continuous neck with natural jaw shadow. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Shirts and both uniform panels keep exact appearance and placement. Do not reframe. Head and hairstyle hold exact same silhouette except jaw moves naturally for fear.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/mannequins-onyx-ox.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Agostina_Soria/raw/w9-IVORYFLIGHT-fear.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Agostina_Soria/raw/w9-other-neutrals.png"
+      ]
+    },
+    {
+      "key": "w9-other-neutrals",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-a645e58d-747d-4c31-8d8a-463e63302841.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Agostina_Soria/raw/w9-other-neutrals.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nOutput exactly two separate equal square portrait tiles on one wide transparent canvas, with a generous alpha-zero gap between their unchanged complete silhouettes. LEFT black ONYXWING, RIGHT burgundy OXBLOODAEGIS with bronze pauldrons. No text. Depict the last input twice, change only the uniform to the respective mannequin. Fictional Argentine woman aged 34. Distinctive collar-length medium chestnut brushed-back haircut, swept away from her forehead, with a narrow wave passed behind the near ear. Hooded heavy dark amber-brown eyelids with no cosmetics, high strongly projecting somewhat aquiline nose with a visible convex ridge, angular narrow pointed chin, muted light-olive skin and a faint asymmetry in her smile line. Mature angular face with recognizable lower-face taper and wide-set brows; an alert contained expression. No accessories, no mask. Neutral face with same geometry, gaze direction and pose as last source. Entire upper chest, shoulders and zipper visible. Eye and nose face to the right on screen. Leave transparent safety margins, keep each square location centered separately.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/mannequins-onyx-ox.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Agostina_Soria/raw/w9-IVORYFLIGHT-indifference.png"
+      ]
+    },
+    {
+      "key": "w9-other-rage",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-fa835caa-6e31-4511-93b5-0f0cb92e3476.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Agostina_Soria/raw/w9-other-rage.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the last transparent diptych using the fourth reference as the exact facial muscle guide. Output exactly two separate equal square portrait tiles on one wide transparent canvas, with a generous alpha-zero gap between their unchanged complete silhouettes. LEFT black ONYXWING, RIGHT burgundy OXBLOODAEGIS with bronze pauldrons. No text. Fictional Argentine woman aged 34. Distinctive collar-length medium chestnut brushed-back haircut, swept away from her forehead, with a narrow wave passed behind the near ear. Hooded heavy dark amber-brown eyelids with no cosmetics, high strongly projecting somewhat aquiline nose with a visible convex ridge, angular narrow pointed chin, muted light-olive skin and a faint asymmetry in her smile line. Mature angular face with recognizable lower-face taper and wide-set brows; an alert contained expression. No accessories, no mask. ANGER with inner brows pulled down into a sharp V toward the bridge, narrow lower and upper eyelids with clear tension, jaw set and lips tightly compressed into a completely closed mouth. Keep chin height. Do not raise inner brows, widen eyes, open the mouth, or show fear. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Shirts and both uniform panels keep exact appearance and placement. Do not reframe. Head and hairstyle hold exact same silhouette except jaw moves naturally for fear.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/mannequins-onyx-ox.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Agostina_Soria/raw/w9-IVORYFLIGHT-rage.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Agostina_Soria/raw/w9-other-neutrals.png"
+      ]
+    }
+  ],
+  "chosenCandidate": 1,
+  "character": "Agostina_Soria"
+}

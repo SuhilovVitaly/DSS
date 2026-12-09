@@ -1,0 +1,430 @@
+{
+  "character": "Leonie_Sutter",
+  "yawDegrees": 37,
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Leonie_Sutter/w9-composite/IVORYFLIGHT/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          254.0,
+          151.0
+        ],
+        [
+          347.0,
+          150.0
+        ]
+      ],
+      "noseBridge": [
+        317.0,
+        147.0
+      ],
+      "neckAnchor": [
+        270.0,
+        301.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          199.0,
+          174.0
+        ],
+        "skullTop": [
+          261.0,
+          41.0
+        ],
+        "chinTip": [
+          303.0,
+          269.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Leonie_Sutter/w9-composite/IVORYFLIGHT/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          251.631,
+          151.971
+        ],
+        [
+          352.848,
+          151.629
+        ]
+      ],
+      "noseBridge": [
+        317.0,
+        147.0
+      ],
+      "neckAnchor": [
+        270.0,
+        301.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          199.0,
+          174.0
+        ],
+        "skullTop": [
+          261.0,
+          41.0
+        ],
+        "chinTip": [
+          310.477,
+          269.781
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Leonie_Sutter/w9-composite/IVORYFLIGHT/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          249.495,
+          154.164
+        ],
+        [
+          351.87,
+          150.36
+        ]
+      ],
+      "noseBridge": [
+        317.0,
+        147.0
+      ],
+      "neckAnchor": [
+        270.0,
+        301.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          199.0,
+          174.0
+        ],
+        "skullTop": [
+          261.0,
+          41.0
+        ],
+        "chinTip": [
+          306.26,
+          270.52
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Leonie_Sutter/w9-composite/ONYXWING/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          258.0,
+          142.0
+        ],
+        [
+          344.0,
+          141.0
+        ]
+      ],
+      "noseBridge": [
+        311.0,
+        139.0
+      ],
+      "neckAnchor": [
+        276.0,
+        286.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          201.0,
+          164.0
+        ],
+        "skullTop": [
+          259.0,
+          43.0
+        ],
+        "chinTip": [
+          307.0,
+          251.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Leonie_Sutter/w9-composite/ONYXWING/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          250.892,
+          144.919
+        ],
+        [
+          341.831,
+          141.633
+        ]
+      ],
+      "noseBridge": [
+        311.0,
+        139.0
+      ],
+      "neckAnchor": [
+        276.0,
+        286.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          201.0,
+          164.0
+        ],
+        "skullTop": [
+          259.0,
+          43.0
+        ],
+        "chinTip": [
+          306.207,
+          253.863
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Leonie_Sutter/w9-composite/ONYXWING/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          250.215,
+          146.143
+        ],
+        [
+          342.573,
+          140.801
+        ]
+      ],
+      "noseBridge": [
+        311.0,
+        139.0
+      ],
+      "neckAnchor": [
+        276.0,
+        286.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          201.0,
+          164.0
+        ],
+        "skullTop": [
+          259.0,
+          43.0
+        ],
+        "chinTip": [
+          309.194,
+          251.311
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Leonie_Sutter/w9-composite/OXBLOODAEGIS/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          258.0,
+          143.0
+        ],
+        [
+          344.0,
+          142.0
+        ]
+      ],
+      "noseBridge": [
+        312.0,
+        139.0
+      ],
+      "neckAnchor": [
+        293.0,
+        285.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          202.0,
+          164.0
+        ],
+        "skullTop": [
+          259.0,
+          43.0
+        ],
+        "chinTip": [
+          307.0,
+          251.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Leonie_Sutter/w9-composite/OXBLOODAEGIS/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          251.784,
+          145.687
+        ],
+        [
+          344.103,
+          143.243
+        ]
+      ],
+      "noseBridge": [
+        312.0,
+        139.0
+      ],
+      "neckAnchor": [
+        293.0,
+        285.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          202.0,
+          164.0
+        ],
+        "skullTop": [
+          259.0,
+          43.0
+        ],
+        "chinTip": [
+          311.697,
+          254.086
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Leonie_Sutter/w9-composite/OXBLOODAEGIS/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          252.177,
+          145.398
+        ],
+        [
+          345.534,
+          143.086
+        ]
+      ],
+      "noseBridge": [
+        312.0,
+        139.0
+      ],
+      "neckAnchor": [
+        293.0,
+        285.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          202.0,
+          164.0
+        ],
+        "skullTop": [
+          259.0,
+          43.0
+        ],
+        "chinTip": [
+          309.837,
+          250.167
+        ],
+        "jaw": "open"
+      }
+    }
+  ],
+  "headRegions": {
+    "IVORYFLIGHT": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Leonie_Sutter/w9-composite/IVORYFLIGHT/head-region.png",
+    "ONYXWING": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Leonie_Sutter/w9-composite/ONYXWING/head-region.png",
+    "OXBLOODAEGIS": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Leonie_Sutter/w9-composite/OXBLOODAEGIS/head-region.png"
+  },
+  "faceIdentity": {
+    "traits": [
+      "Heavy rounded chin and a squared mandibular line",
+      "Sculpted high nasal ridge with broad nostril spacing, and cool gray-blue eyes under straight lower lids",
+      "Angular ash-gray bob with a deep asymmetrical part, short exposed nape and open undercut"
+    ],
+    "appeal": "The steep diagonal hair silhouette and wide rounded chin give the face a distinct shape in each costume.",
+    "selection": "Selected the calmer second W9 neutral and W10 tile 2 after comparing both W10 options and the closest roster faces.",
+    "nearestCharacters": [
+      {
+        "character": "Azul_Mansilla",
+        "difference": "Leonie has an ashy blunt diagonal bob with a visible shaved side instead of a teal wavy sweep, and a heavier chin and longer nasal ridge."
+      },
+      {
+        "character": "Nadeja_Ilieva",
+        "difference": "Leonie has a rounder and heavier chin, more projecting nasal ridge and an asymmetric bob. Nadeja wears a headband and smaller soft curls with a narrower lower face."
+      }
+    ],
+    "referenceFrames": [
+      "IVORYFLIGHT/portrait/indifference.png",
+      "IVORYFLIGHT/portrait/fear.png"
+    ]
+  }
+}

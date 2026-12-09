@@ -8,7 +8,7 @@ namespace DeepSpaceSaga.Client.Tests;
 /// <summary>
 /// EP-0029 US-0011 TK-0003: the tutorial speaks about a real battle with real losses and finite
 /// magazines, points to the ship screen and the 42-torpedo hold after a victory, and never promises
-/// a revival/return to the map after a terminal defeat. Irina stays the only speaker.
+/// a revival/return to the map after a terminal defeat. Vera stays the only speaker.
 /// </summary>
 [Collection("Battle localization")]
 public sealed class Ep0029Us0011Tk0003Tests
@@ -76,7 +76,7 @@ public sealed class Ep0029Us0011Tk0003Tests
             new[] { "limits", "officer", "schemaVersion", "steps" },
             script.RootElement.EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal).ToArray());
         Assert.Equal(
-            new[] { "nameKey", "portrait", "portraitKey", "roleKey" },
+            new[] { "crewId", "nameKey", "portrait", "portraitKey", "roleKey" },
             script.RootElement.GetProperty("officer").EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal).ToArray());
         Assert.False(script.RootElement.TryGetProperty("mode", out _));
         Assert.DoesNotContain("sandbox", File.ReadAllText(ScriptPath), StringComparison.OrdinalIgnoreCase);
@@ -166,14 +166,14 @@ public sealed class Ep0029Us0011Tk0003Tests
         Assert.Equal("Tutorial.Officer.Role", officer.GetProperty("roleKey").GetString());
         Assert.Equal("tutorial.officer", officer.GetProperty("portraitKey").GetString());
         string portrait = officer.GetProperty("portrait").GetString()!;
-        Assert.Equal("Images/Persons/W4/Portraits/CHR-20260915-104309-12BAB0.png", portrait);
+        Assert.Equal("Images/Persons/W10/Whole/Vera_Lisova/IVORYFLIGHT/portrait/indifference.png", portrait);
 
-        // Irina is the same crew member in the shared starter manifest and stays distinct from the
+        // Vera is the same crew member in the shared starter manifest and stays distinct from the
         // four pilot portraits (she is not a fifth pilot).
         using var manifest = JsonDocument.Parse(File.ReadAllText(ManifestPath));
         var crew = manifest.RootElement.GetProperty("crew").EnumerateArray().ToArray();
-        var irina = Assert.Single(crew, c => c.GetProperty("crewId").GetString() == "CHR-PLAYER-DEFENSE");
-        Assert.Equal(portrait, irina.GetProperty("portraitAssetId").GetString());
+        var vera = Assert.Single(crew, c => c.GetProperty("crewId").GetString() == officer.GetProperty("crewId").GetString());
+        Assert.Equal(portrait, vera.GetProperty("portraitAssetId").GetString());
         var pilotPortraits = crew
             .Where(c => c.GetProperty("role").GetString() == "Pilot")
             .Select(c => c.GetProperty("portraitAssetId").GetString()).ToArray();
@@ -182,13 +182,13 @@ public sealed class Ep0029Us0011Tk0003Tests
 
         using (Localization.UseLocaleForTests("Russian"))
         {
-            Assert.Contains("Вольская", Localization.Get("Tutorial.Officer.Name"), StringComparison.Ordinal);
+            Assert.Equal("Вера Лисова", Localization.Get("Tutorial.Officer.Name"));
             Assert.Contains("Скитал", Localization.Get("Tutorial.Officer.Role"), StringComparison.Ordinal);
         }
 
         using (Localization.UseLocaleForTests("English"))
         {
-            Assert.Contains("Volskaya", Localization.Get("Tutorial.Officer.Name"), StringComparison.Ordinal);
+            Assert.Equal(vera.GetProperty("displayName").GetString(), Localization.Get("Tutorial.Officer.Name"));
             Assert.Contains("Skitalets", Localization.Get("Tutorial.Officer.Role"), StringComparison.Ordinal);
         }
     }

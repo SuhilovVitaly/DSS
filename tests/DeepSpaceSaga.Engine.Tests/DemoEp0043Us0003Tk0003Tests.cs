@@ -48,6 +48,7 @@ public class DemoEp0043Us0003Tk0003Tests
     {
         using var engine = DemoEp0033Us0001Tk0003Tests.Demo();
         DialogueTests.Choose(engine, "continue");
+        DialogueTests.Choose(engine, "sound-alarm");
         DialogueTests.Choose(engine, "enter-battle");
         var battle = engine.StartTacticalBattle(DemoEp0043Us0002Tk0003Tests.Request(engine, "ambush")).State!;
         foreach (var drone in battle.Units.Where(u => u.Kind == TacticalUnitKind.Drone && u.Side == battle.PlayerSide))

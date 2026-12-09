@@ -1,0 +1,430 @@
+{
+  "character": "Marcela_Duarte",
+  "yawDegrees": 27,
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Marcela_Duarte/w9-composite/IVORYFLIGHT/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          251.0,
+          150.0
+        ],
+        [
+          348.0,
+          151.0
+        ]
+      ],
+      "noseBridge": [
+        306.0,
+        151.0
+      ],
+      "neckAnchor": [
+        266.0,
+        274.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          198.0,
+          174.0
+        ],
+        "skullTop": [
+          255.0,
+          40.0
+        ],
+        "chinTip": [
+          302.0,
+          259.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Marcela_Duarte/w9-composite/IVORYFLIGHT/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          253.235,
+          153.286
+        ],
+        [
+          348.626,
+          150.793
+        ]
+      ],
+      "noseBridge": [
+        306.0,
+        151.0
+      ],
+      "neckAnchor": [
+        266.0,
+        274.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          198.0,
+          174.0
+        ],
+        "skullTop": [
+          255.0,
+          40.0
+        ],
+        "chinTip": [
+          302.453,
+          256.569
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Marcela_Duarte/w9-composite/IVORYFLIGHT/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          253.46,
+          148.608
+        ],
+        [
+          350.711,
+          149.213
+        ]
+      ],
+      "noseBridge": [
+        306.0,
+        151.0
+      ],
+      "neckAnchor": [
+        266.0,
+        274.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          198.0,
+          174.0
+        ],
+        "skullTop": [
+          255.0,
+          40.0
+        ],
+        "chinTip": [
+          300.092,
+          261.013
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Marcela_Duarte/w9-composite/ONYXWING/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          251.0,
+          152.0
+        ],
+        [
+          350.0,
+          153.0
+        ]
+      ],
+      "noseBridge": [
+        307.0,
+        152.0
+      ],
+      "neckAnchor": [
+        262.0,
+        274.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          200.0,
+          176.0
+        ],
+        "skullTop": [
+          255.0,
+          39.0
+        ],
+        "chinTip": [
+          305.0,
+          259.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Marcela_Duarte/w9-composite/ONYXWING/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          252.016,
+          155.91
+        ],
+        [
+          351.841,
+          151.305
+        ]
+      ],
+      "noseBridge": [
+        307.0,
+        152.0
+      ],
+      "neckAnchor": [
+        262.0,
+        274.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          200.0,
+          176.0
+        ],
+        "skullTop": [
+          255.0,
+          39.0
+        ],
+        "chinTip": [
+          304.581,
+          259.069
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Marcela_Duarte/w9-composite/ONYXWING/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          255.015,
+          149.735
+        ],
+        [
+          350.032,
+          152.046
+        ]
+      ],
+      "noseBridge": [
+        307.0,
+        152.0
+      ],
+      "neckAnchor": [
+        262.0,
+        274.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          200.0,
+          176.0
+        ],
+        "skullTop": [
+          255.0,
+          39.0
+        ],
+        "chinTip": [
+          304.348,
+          261.019
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Marcela_Duarte/w9-composite/OXBLOODAEGIS/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          253.0,
+          146.0
+        ],
+        [
+          354.0,
+          146.0
+        ]
+      ],
+      "noseBridge": [
+        310.0,
+        148.0
+      ],
+      "neckAnchor": [
+        270.0,
+        270.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          200.0,
+          172.0
+        ],
+        "skullTop": [
+          255.0,
+          33.0
+        ],
+        "chinTip": [
+          305.0,
+          259.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Marcela_Duarte/w9-composite/OXBLOODAEGIS/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          254.358,
+          148.557
+        ],
+        [
+          357.409,
+          148.556
+        ]
+      ],
+      "noseBridge": [
+        310.0,
+        148.0
+      ],
+      "neckAnchor": [
+        270.0,
+        270.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          200.0,
+          172.0
+        ],
+        "skullTop": [
+          255.0,
+          33.0
+        ],
+        "chinTip": [
+          304.931,
+          259.346
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Marcela_Duarte/w9-composite/OXBLOODAEGIS/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          248.788,
+          147.897
+        ],
+        [
+          356.902,
+          146.277
+        ]
+      ],
+      "noseBridge": [
+        310.0,
+        148.0
+      ],
+      "neckAnchor": [
+        270.0,
+        270.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          200.0,
+          172.0
+        ],
+        "skullTop": [
+          255.0,
+          33.0
+        ],
+        "chinTip": [
+          308.621,
+          260.24
+        ],
+        "jaw": "open"
+      }
+    }
+  ],
+  "headRegions": {
+    "IVORYFLIGHT": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Marcela_Duarte/w9-composite/IVORYFLIGHT/head-region.png",
+    "ONYXWING": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Marcela_Duarte/w9-composite/ONYXWING/head-region.png",
+    "OXBLOODAEGIS": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Marcela_Duarte/w9-composite/OXBLOODAEGIS/head-region.png"
+  },
+  "faceIdentity": {
+    "traits": [
+      "Prominent rounded nose tip with broad soft nostril wings",
+      "Wide set lip line and visible crease below the lower lip",
+      "Short tightly grouped espresso curls with one deep curl on the forehead"
+    ],
+    "appeal": "Calm eye contact and an unforced, self-possessed mouth, with warm cinnamon skin and full rounded cheeks.",
+    "selection": "Three W9 candidates. Tested 1 and 3 in W10 and selected 1 for its broad lower face and round cheek plane. Compared Adina Tesfaye and Dandara Alves at 224 px and in native crops. Cheek shape and wide rounded nose remain visible in fear.",
+    "nearestCharacters": [
+      {
+        "character": "Adina_Tesfaye",
+        "difference": "Marcela has a wider, rounder nasal tip and fuller continuous cheek plane. Adina has a more angular cheek and narrower lip line."
+      },
+      {
+        "character": "Dandara_Alves",
+        "difference": "Marcela's lower jaw is rounder and mouth is broader with its deeper fold. Dandara has a taper at the chin and higher outer cheek, with freckles."
+      }
+    ],
+    "referenceFrames": [
+      "IVORYFLIGHT/portrait/indifference.png",
+      "IVORYFLIGHT/portrait/fear.png"
+    ]
+  }
+}

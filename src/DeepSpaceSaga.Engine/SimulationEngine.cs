@@ -10,13 +10,14 @@ namespace DeepSpaceSaga.Engine;
 
 /// <summary>
 /// Authoritative game simulation.
-/// Produces immutable snapshots on a fixed interval (1 Hz by default).
+/// Produces immutable snapshots on a regular interval and when a dialogue changes.
 /// Uses DeepSpaceSaga.Motion for deterministic position calculation —
 /// the same library the client uses for prediction.
 /// </summary>
 public sealed partial class SimulationEngine : IDisposable
 {
     public const int SnapshotIntervalMs = 1000;
+    private readonly SemaphoreSlim _snapshotRequested = new(0, 1);
 
     private readonly SimulationClock _clock;
     private GameDataRegistry _registry;
@@ -411,7 +412,7 @@ public sealed partial class SimulationEngine : IDisposable
                 ? obj.CaptainDisplayName ?? ResolveCaptainDisplayName(obj.ObjectId, resolvedMasterSeed)
                 : null;
             string? captainPortraitImage = isShip
-                ? obj.CaptainPortraitImage ?? ResolveCaptainPortrait(obj.ObjectId, resolvedMasterSeed)
+                ? ResolveCaptainPortrait(obj.CaptainPortraitImage, isPlayerShip)
                 : null;
 
             runtimeObjects.Add(new SpaceObjectRuntime(
@@ -710,6 +711,15 @@ public sealed partial class SimulationEngine : IDisposable
         _objects.Add(new SpaceObjectRuntime(initial, "Test", 0, ImmutableArray<InstalledModuleRuntime>.Empty));
     }
 
+    /// <summary>Wake the snapshot producer, coalescing requests that precede its next capture.</summary>
+    public void RequestSnapshot()
+    {
+        lock (_worldStateLock)
+        {
+            if (_snapshotRequested.CurrentCount == 0) _snapshotRequested.Release();
+        }
+    }
+
     public async IAsyncEnumerable<AuthoritativeSnapshot> RunAsync(
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
@@ -722,7 +732,7 @@ public sealed partial class SimulationEngine : IDisposable
 
         while (!cancellationToken.IsCancellationRequested && !_disposed)
         {
-            await Task.Delay(SnapshotIntervalMs, cancellationToken);
+            await _snapshotRequested.WaitAsync(SnapshotIntervalMs, cancellationToken).ConfigureAwait(false);
 
             yield return CaptureSnapshot(advanceClock: true);
         }
@@ -1417,7 +1427,7 @@ public sealed partial class SimulationEngine : IDisposable
         return new ShipCrewMemberData(member.Id, member.DisplayName,
             member.AccuracySkill, member.ManeuverabilitySkill,
             member.Gender, member.PortraitAssetId, member.Role, member.Initiative, member.SensorRangeBonusPercent,
-            member.SalvageBonusPercentagePoints);
+            member.SalvageBonusPercentagePoints, member.DialogueDuty);
     }
 
     private static StationCrewMemberData BuildSaveStationCrewMember(StationCrewMemberRuntime member) =>
@@ -2067,7 +2077,7 @@ public sealed partial class SimulationEngine : IDisposable
             crew.Add(new CrewMemberRuntime(member.CrewId, member.DisplayName,
                 member.AccuracySkill, member.ManeuverabilitySkill,
                 member.Gender, member.PortraitAssetId, member.Role, member.Initiative, member.SensorRangeBonusPercent,
-                ResolveEngineerBonus(resolvedMasterSeed, obj.ObjectId, member)));
+                ResolveEngineerBonus(resolvedMasterSeed, obj.ObjectId, member), member.DialogueDuty));
         }
 
         return crew.ToImmutable();
@@ -2144,10 +2154,8 @@ public sealed partial class SimulationEngine : IDisposable
     }
 
     /// <summary>Resolve the ship's captain portrait image; see <see cref="ResolveCaptainDisplayName"/>.</summary>
-    private static string ResolveCaptainPortrait(string shipObjectId, ulong masterSeed)
-    {
-        return CharacterPortraits.DefaultMale;
-    }
+    private static string ResolveCaptainPortrait(string? portrait, bool playerShip) =>
+        playerShip ? CharacterPortraits.ResolvePlayerCaptain(portrait) : portrait ?? CharacterPortraits.DefaultMale;
 
     /// <summary>
     /// True when <paramref name="itemTypeId"/> is a <see cref="TradeCategory.Resource"/> input
@@ -4185,7 +4193,7 @@ internal sealed record SpaceObjectRuntime(
 internal sealed record CrewMemberRuntime(string Id, string DisplayName,
     int AccuracySkill = 0, int ManeuverabilitySkill = 0,
     string? Gender = null, string? PortraitAssetId = null, string? Role = null, int Initiative = 0,
-    int SensorRangeBonusPercent = 0, int SalvageBonusPercentagePoints = 0);
+    int SensorRangeBonusPercent = 0, int SalvageBonusPercentagePoints = 0, string? DialogueDuty = null);
 
 /// <summary>One named crew member displayed on a station (see <see cref="StationCrewMemberData"/>).</summary>
 internal sealed record StationCrewMemberRuntime(string Id, string Role, string DisplayName, string PortraitImage);

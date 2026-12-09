@@ -1,0 +1,430 @@
+{
+  "character": "Vesna_Krstic",
+  "yawDegrees": 33,
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Vesna_Krstic/w9-composite/IVORYFLIGHT/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          251.0,
+          156.0
+        ],
+        [
+          357.0,
+          154.0
+        ]
+      ],
+      "noseBridge": [
+        319.0,
+        151.0
+      ],
+      "neckAnchor": [
+        273.0,
+        300.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          204.0,
+          182.0
+        ],
+        "skullTop": [
+          265.0,
+          47.0
+        ],
+        "chinTip": [
+          318.0,
+          274.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Vesna_Krstic/w9-composite/IVORYFLIGHT/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          249.54,
+          159.135
+        ],
+        [
+          358.001,
+          159.662
+        ]
+      ],
+      "noseBridge": [
+        319.0,
+        151.0
+      ],
+      "neckAnchor": [
+        273.0,
+        300.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          204.0,
+          182.0
+        ],
+        "skullTop": [
+          265.0,
+          47.0
+        ],
+        "chinTip": [
+          317.637,
+          272.773
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Vesna_Krstic/w9-composite/IVORYFLIGHT/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          249.745,
+          156.662
+        ],
+        [
+          357.654,
+          154.564
+        ]
+      ],
+      "noseBridge": [
+        319.0,
+        151.0
+      ],
+      "neckAnchor": [
+        273.0,
+        300.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          204.0,
+          182.0
+        ],
+        "skullTop": [
+          265.0,
+          47.0
+        ],
+        "chinTip": [
+          318.259,
+          271.81
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Vesna_Krstic/w9-composite/ONYXWING/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          248.0,
+          157.0
+        ],
+        [
+          352.0,
+          157.0
+        ]
+      ],
+      "noseBridge": [
+        316.0,
+        150.0
+      ],
+      "neckAnchor": [
+        272.0,
+        304.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          201.0,
+          180.0
+        ],
+        "skullTop": [
+          263.0,
+          47.0
+        ],
+        "chinTip": [
+          313.0,
+          272.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Vesna_Krstic/w9-composite/ONYXWING/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          242.197,
+          157.724
+        ],
+        [
+          353.14,
+          157.433
+        ]
+      ],
+      "noseBridge": [
+        316.0,
+        150.0
+      ],
+      "neckAnchor": [
+        272.0,
+        304.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          201.0,
+          180.0
+        ],
+        "skullTop": [
+          263.0,
+          47.0
+        ],
+        "chinTip": [
+          313.406,
+          270.25
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Vesna_Krstic/w9-composite/ONYXWING/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          243.449,
+          158.281
+        ],
+        [
+          353.057,
+          154.812
+        ]
+      ],
+      "noseBridge": [
+        316.0,
+        150.0
+      ],
+      "neckAnchor": [
+        272.0,
+        304.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          201.0,
+          180.0
+        ],
+        "skullTop": [
+          263.0,
+          47.0
+        ],
+        "chinTip": [
+          313.869,
+          271.754
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Vesna_Krstic/w9-composite/OXBLOODAEGIS/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          248.0,
+          157.0
+        ],
+        [
+          353.0,
+          157.0
+        ]
+      ],
+      "noseBridge": [
+        317.0,
+        150.0
+      ],
+      "neckAnchor": [
+        301.0,
+        310.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          202.0,
+          180.0
+        ],
+        "skullTop": [
+          264.0,
+          47.0
+        ],
+        "chinTip": [
+          313.0,
+          272.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Vesna_Krstic/w9-composite/OXBLOODAEGIS/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          244.125,
+          156.905
+        ],
+        [
+          355.953,
+          159.383
+        ]
+      ],
+      "noseBridge": [
+        317.0,
+        150.0
+      ],
+      "neckAnchor": [
+        301.0,
+        310.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          202.0,
+          180.0
+        ],
+        "skullTop": [
+          264.0,
+          47.0
+        ],
+        "chinTip": [
+          312.435,
+          271.054
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Vesna_Krstic/w9-composite/OXBLOODAEGIS/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          244.469,
+          156.641
+        ],
+        [
+          355.225,
+          156.255
+        ]
+      ],
+      "noseBridge": [
+        317.0,
+        150.0
+      ],
+      "neckAnchor": [
+        301.0,
+        310.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          202.0,
+          180.0
+        ],
+        "skullTop": [
+          264.0,
+          47.0
+        ],
+        "chinTip": [
+          313.285,
+          273.822
+        ],
+        "jaw": "open"
+      }
+    }
+  ],
+  "headRegions": {
+    "IVORYFLIGHT": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Vesna_Krstic/w9-composite/IVORYFLIGHT/head-region.png",
+    "ONYXWING": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Vesna_Krstic/w9-composite/ONYXWING/head-region.png",
+    "OXBLOODAEGIS": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Vesna_Krstic/w9-composite/OXBLOODAEGIS/head-region.png"
+  },
+  "faceIdentity": {
+    "traits": [
+      "Short wide-tipped nose and rounded high cheekbones",
+      "Large warm brown eyes above a short broad mouth and subtly cleft chin",
+      "Short tousled dark crop with two conspicuous thin front braids"
+    ],
+    "appeal": "The two braids make the crop legible in silhouette, and the cheeks and broad nose remain recognizable when the jaw moves.",
+    "selection": "Selected W9 candidate 2 and W10 candidate 2 after visual comparison. Verified the IVORYFLIGHT neutral-to-fear reference pair before the other costumes.",
+    "nearestCharacters": [
+      {
+        "character": "Bojana_Petrovic",
+        "difference": "Vesna has a short broad-tipped nose, rounder cheekbones and two thin braids framing a tousled crop. Bojana has a shaved-side swept wave and a narrower jaw."
+      },
+      {
+        "character": "Mizuki_Arakawa",
+        "difference": "Vesna has full cheeks and broad chin with two thin brown plaits. Mizuki has a dramatic smooth light streak and more angular jaw."
+      }
+    ],
+    "referenceFrames": [
+      "IVORYFLIGHT/portrait/indifference.png",
+      "IVORYFLIGHT/portrait/fear.png"
+    ]
+  }
+}

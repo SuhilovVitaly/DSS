@@ -1,0 +1,432 @@
+{
+  "character": "Zlata_Rudyk",
+  "yawDegrees": 30,
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Zlata_Rudyk/w9-composite/IVORYFLIGHT/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          259.0,
+          151.0
+        ],
+        [
+          360.0,
+          149.0
+        ]
+      ],
+      "noseBridge": [
+        322.0,
+        152.0
+      ],
+      "neckAnchor": [
+        210.0,
+        267.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          213.0,
+          177.0
+        ],
+        "skullTop": [
+          256.0,
+          36.0
+        ],
+        "chinTip": [
+          326.0,
+          258.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Zlata_Rudyk/w9-composite/IVORYFLIGHT/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          253.896,
+          153.725
+        ],
+        [
+          362.237,
+          152.2
+        ]
+      ],
+      "noseBridge": [
+        322.0,
+        152.0
+      ],
+      "neckAnchor": [
+        210.0,
+        267.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          213.0,
+          177.0
+        ],
+        "skullTop": [
+          256.0,
+          36.0
+        ],
+        "chinTip": [
+          321.462,
+          260.331
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Zlata_Rudyk/w9-composite/IVORYFLIGHT/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          260.814,
+          150.102
+        ],
+        [
+          359.206,
+          150.142
+        ]
+      ],
+      "noseBridge": [
+        322.0,
+        152.0
+      ],
+      "neckAnchor": [
+        210.0,
+        267.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          213.0,
+          177.0
+        ],
+        "skullTop": [
+          256.0,
+          36.0
+        ],
+        "chinTip": [
+          319.519,
+          264.373
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Zlata_Rudyk/w9-composite/ONYXWING/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          259.0,
+          152.0
+        ],
+        [
+          358.0,
+          149.0
+        ]
+      ],
+      "noseBridge": [
+        321.0,
+        153.0
+      ],
+      "neckAnchor": [
+        214.0,
+        264.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          212.0,
+          177.0
+        ],
+        "skullTop": [
+          256.0,
+          39.0
+        ],
+        "chinTip": [
+          326.0,
+          255.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Zlata_Rudyk/w9-composite/ONYXWING/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          259.43,
+          153.56
+        ],
+        [
+          359.337,
+          150.633
+        ]
+      ],
+      "noseBridge": [
+        321.0,
+        153.0
+      ],
+      "neckAnchor": [
+        214.0,
+        264.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          212.0,
+          177.0
+        ],
+        "skullTop": [
+          256.0,
+          39.0
+        ],
+        "chinTip": [
+          321.926,
+          254.944
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Zlata_Rudyk/w9-composite/ONYXWING/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          261.921,
+          152.246
+        ],
+        [
+          354.922,
+          151.495
+        ]
+      ],
+      "noseBridge": [
+        321.0,
+        153.0
+      ],
+      "neckAnchor": [
+        214.0,
+        264.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          212.0,
+          177.0
+        ],
+        "skullTop": [
+          256.0,
+          39.0
+        ],
+        "chinTip": [
+          316.76,
+          257.561
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Zlata_Rudyk/w9-composite/OXBLOODAEGIS/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          260.0,
+          149.0
+        ],
+        [
+          360.0,
+          147.0
+        ]
+      ],
+      "noseBridge": [
+        323.0,
+        150.0
+      ],
+      "neckAnchor": [
+        217.0,
+        264.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          216.0,
+          174.0
+        ],
+        "skullTop": [
+          258.0,
+          36.0
+        ],
+        "chinTip": [
+          327.0,
+          252.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Zlata_Rudyk/w9-composite/OXBLOODAEGIS/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          258.413,
+          150.988
+        ],
+        [
+          360.339,
+          149.003
+        ]
+      ],
+      "noseBridge": [
+        323.0,
+        150.0
+      ],
+      "neckAnchor": [
+        217.0,
+        264.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          216.0,
+          174.0
+        ],
+        "skullTop": [
+          258.0,
+          36.0
+        ],
+        "chinTip": [
+          321.957,
+          251.925
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Zlata_Rudyk/w9-composite/OXBLOODAEGIS/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          262.872,
+          148.236
+        ],
+        [
+          358.531,
+          147.502
+        ]
+      ],
+      "noseBridge": [
+        323.0,
+        150.0
+      ],
+      "neckAnchor": [
+        217.0,
+        264.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          216.0,
+          174.0
+        ],
+        "skullTop": [
+          258.0,
+          36.0
+        ],
+        "chinTip": [
+          321.597,
+          258.451
+        ],
+        "jaw": "open"
+      }
+    }
+  ],
+  "headRegions": {
+    "IVORYFLIGHT": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Zlata_Rudyk/w9-composite/IVORYFLIGHT/head-region.png",
+    "ONYXWING": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Zlata_Rudyk/w9-composite/ONYXWING/head-region.png",
+    "OXBLOODAEGIS": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Zlata_Rudyk/w9-composite/OXBLOODAEGIS/head-region.png"
+  },
+  "faceIdentity": {
+    "age": 22,
+    "origin": "славянская",
+    "traits": [
+      "Широко расставленные серые глаза с выраженным верхним веком.",
+      "Широковатый слегка вздёрнутый нос и короткий округлый подбородок, левый угол рта чуть выше.",
+      "Коронная русая коса, открытый ближний висок."
+    ],
+    "appeal": "Спокойная лёгкая улыбка с асимметричной линией губ и открытым взглядом.",
+    "selection": "Вторая из трёх проб W9 после сравнения двух W10 нейтралей.",
+    "referenceFrames": [
+      "IVORYFLIGHT/portrait/indifference.png",
+      "IVORYFLIGHT/portrait/fear.png"
+    ],
+    "nearestCharacters": [
+      {
+        "character": "Astrid_Lind",
+        "difference": "У Златы выше уголок рта, шире основание носа и более короткая закруглённая челюсть."
+      },
+      {
+        "character": "Aino_Koskinen",
+        "difference": "У Златы взгляд более открытый, меньше сужен подбородок и ниже кончик носа."
+      }
+    ]
+  }
+}

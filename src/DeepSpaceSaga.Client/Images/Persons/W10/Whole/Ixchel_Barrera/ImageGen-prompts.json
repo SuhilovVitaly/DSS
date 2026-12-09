@@ -1,0 +1,90 @@
+{
+  "renders": [
+    {
+      "key": "w10-candidates-pair",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-25b3a742-809a-4a22-94cf-50df07e230a1.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Ixchel_Barrera/raw/w10-candidates-pair.png",
+      "prompt": "Output a perfectly divisible two-square transparent diptych. Pixel-paint first source for left tile, third source for right tile. Second source is the W10 pixel art reference. Ixchel Barrera, a twenty-one-year-old Mexican adult woman with a single heavy straight black side braid that falls over her near shoulder, both temples open, a round face, broad low nasal bridge, slightly lifted outer half of her left eyebrow, warm tan skin and very dark eyes. Preserve actual differences between two W9 facial variations. Fine clustered color like the approved pixel portrait. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Both complete white IVORYFLIGHT busts with entire black ringed-planet insignia visible, exact shoulders, chest and zipper pull just as each source. No text.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Ixchel_Barrera/raw/candidate-1.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Ixchel_Barrera/raw/candidate-3.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png"
+      ]
+    },
+    {
+      "key": "w10-IVORYFLIGHT-badge-correction",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-3eca5ea7-3c22-49c2-9feb-d2845bd74f8d.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Ixchel_Barrera/raw/w10-IVORYFLIGHT-badge-correction.png",
+      "prompt": "Edit the first exact W10 transparent pixel portrait. Only move its black ringed planet sleeve patch inward on the visible white sleeve, from the left edge toward the center of the sleeve by roughly 25 pixels per 512-pixel canvas. Preserve breadth of white fabric outside the emblem and maintain space from chest seam. The entire circular ring and diagonal orbit must remain visible with an abundant white-cloth margin. Ref 3 shows the W9 user's intended sleeve emblem placement, ref 2 shows crisp W10 pixel texture. Preserve the existing face, braid, posture, body silhouette, uniform, left and right shoulders, zipper, chest crop and transparent margins pixel for pixel. Do not adjust facial detail or skin tone. Output one transparent W10 bust looking right, no extra changes.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Ixchel_Barrera/raw/w10-IVORYFLIGHT-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Ixchel_Barrera/stage/W9/Whole/Portraits/Ixchel_Barrera/IVORYFLIGHT/portrait/indifference.png"
+      ]
+    },
+    {
+      "key": "w10-IVORYFLIGHT-fear",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-dae1ec87-3450-4976-87d0-eb54e0c81f11.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Ixchel_Barrera/raw/w10-IVORYFLIGHT-fear.png",
+      "prompt": "Edit the first complete W10 pixel bust, use only muscle action from input 2, technique from input 3. Ixchel Barrera, a twenty-one-year-old Mexican adult woman with a single heavy straight black side braid that falls over her near shoulder, both temples open, a round face, broad low nasal bridge, slightly lifted outer half of her left eyebrow, warm tan skin and very dark eyes. Readable worry and fear, raised inner brow, wider eyes focused toward screen right, lips slightly apart and jaw hinged gently at the ear. Keep chin volume and a continuous neck with natural jaw shadow. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Hair, neck, ear and shoulders all stay stable. Crisp pixel art, sharp eyelid contour and detail. Output one original bust with exact existing framing.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Ixchel_Barrera/raw/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Ixchel_Barrera/raw/w9-IVORYFLIGHT-fear.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ]
+    },
+    {
+      "key": "w10-IVORYFLIGHT-rage",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-78f2aefd-12cc-4f64-b274-3a0d7712ee67.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Ixchel_Barrera/raw/w10-IVORYFLIGHT-rage.png",
+      "prompt": "Edit the first complete W10 pixel bust, use only muscle action from input 2, technique from input 3. Ixchel Barrera, a twenty-one-year-old Mexican adult woman with a single heavy straight black side braid that falls over her near shoulder, both temples open, a round face, broad low nasal bridge, slightly lifted outer half of her left eyebrow, warm tan skin and very dark eyes. Controlled anger with brows pulled inward/down, tension in lower eyelids and cheeks, closed tightly compressed jaw and lips. Keep original chin height, no shouting or sneer. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Hair, neck, ear and shoulders all stay stable. Crisp pixel art, sharp eyelid contour and detail. Output one original bust with exact existing framing.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Ixchel_Barrera/raw/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Ixchel_Barrera/raw/w9-IVORYFLIGHT-rage.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ]
+    },
+    {
+      "key": "w10-other-fear",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-c544cb7d-df27-46fd-8f86-4c1b869465c8.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Ixchel_Barrera/raw/w10-other-fear.png",
+      "prompt": "Edit the exact existing diptych in source 1. Output exactly two separate equal square portrait tiles on one wide transparent canvas, with a generous alpha-zero gap between their unchanged complete silhouettes. LEFT black ONYXWING, RIGHT burgundy OXBLOODAEGIS with bronze pauldrons. No text. Ixchel Barrera, a twenty-one-year-old Mexican adult woman with a single heavy straight black side braid that falls over her near shoulder, both temples open, a round face, broad low nasal bridge, slightly lifted outer half of her left eyebrow, warm tan skin and very dark eyes. Readable worry and fear, raised inner brow, wider eyes focused toward screen right, lips slightly apart and jaw hinged gently at the ear. Keep chin volume and a continuous neck with natural jaw shadow. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Inputs 2 and 3 are respective W9 muscle action, 4 W10 pixel art technique, and 5 exact same character/expression. Maintain same hairstyle, skull and ear body position. Crisp stepped contours.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Ixchel_Barrera/raw/w10-other-neutrals.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Ixchel_Barrera/stage/W9/Whole/Portraits/Ixchel_Barrera/ONYXWING/portrait/fear.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Ixchel_Barrera/stage/W9/Whole/Portraits/Ixchel_Barrera/OXBLOODAEGIS/portrait/fear.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Ixchel_Barrera/raw/w10-IVORYFLIGHT-fear.png"
+      ]
+    },
+    {
+      "key": "w10-other-neutrals",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-b5db3e7a-6c23-485f-a3e0-7878d8d04f88.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Ixchel_Barrera/raw/w10-other-neutrals.png",
+      "prompt": "Output exactly two separate equal square portrait tiles on one wide transparent canvas, with a generous alpha-zero gap between their unchanged complete silhouettes. LEFT black ONYXWING, RIGHT burgundy OXBLOODAEGIS with bronze pauldrons. No text. Redraw W9 input 1 as W10 left and 2 as W10 right. Input 3 demonstrates W10 pixel rendering, 4 and 5 show the exact same character. Ixchel Barrera, a twenty-one-year-old Mexican adult woman with a single heavy straight black side braid that falls over her near shoulder, both temples open, a round face, broad low nasal bridge, slightly lifted outer half of her left eyebrow, warm tan skin and very dark eyes. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Both tiles use the exact neutral expression of the source. Crisp detailed pixel clusters at each source's camera distance and original frame.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Ixchel_Barrera/stage/W9/Whole/Portraits/Ixchel_Barrera/ONYXWING/portrait/indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Ixchel_Barrera/stage/W9/Whole/Portraits/Ixchel_Barrera/OXBLOODAEGIS/portrait/indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Ixchel_Barrera/raw/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Ixchel_Barrera/raw/w10-IVORYFLIGHT-fear.png"
+      ]
+    },
+    {
+      "key": "w10-other-rage",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-003ebcd7-c3f7-428e-ad26-97747797fea2.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Ixchel_Barrera/raw/w10-other-rage.png",
+      "prompt": "Edit the exact existing diptych in source 1. Output exactly two separate equal square portrait tiles on one wide transparent canvas, with a generous alpha-zero gap between their unchanged complete silhouettes. LEFT black ONYXWING, RIGHT burgundy OXBLOODAEGIS with bronze pauldrons. No text. Ixchel Barrera, a twenty-one-year-old Mexican adult woman with a single heavy straight black side braid that falls over her near shoulder, both temples open, a round face, broad low nasal bridge, slightly lifted outer half of her left eyebrow, warm tan skin and very dark eyes. Controlled anger with brows pulled inward/down, tension in lower eyelids and cheeks, closed tightly compressed jaw and lips. Keep original chin height, no shouting or sneer. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Inputs 2 and 3 are respective W9 muscle action, 4 W10 pixel art technique, and 5 exact same character/expression. Maintain same hairstyle, skull and ear body position. Crisp stepped contours.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Ixchel_Barrera/raw/w10-other-neutrals.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Ixchel_Barrera/stage/W9/Whole/Portraits/Ixchel_Barrera/ONYXWING/portrait/rage.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Ixchel_Barrera/stage/W9/Whole/Portraits/Ixchel_Barrera/OXBLOODAEGIS/portrait/rage.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Ixchel_Barrera/raw/w10-IVORYFLIGHT-rage.png"
+      ]
+    }
+  ],
+  "chosenCandidate": 1,
+  "character": "Ixchel_Barrera"
+}

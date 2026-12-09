@@ -61,7 +61,7 @@ public sealed partial class HireScreen
             var offer = state.Offers[i]; float x = left + 40 + i * 510;
             canvas.Save(); canvas.ClipRect(new(x, top + 160, x + 460, top + 420));
             if (portraits.TryGet(offer.CrewId, offer.Portrait, out var bitmap))
-                canvas.DrawBitmap(bitmap, PilotPortraitCatalog.SourceRect, new SKRect(x, top + 170, x + 130, top + 300));
+                canvas.DrawBitmap(bitmap, PilotPortraitCatalog.SourceRect(bitmap), new SKRect(x, top + 170, x + 130, top + 300));
             canvas.DrawText(offer.Name, x + 145, top + 210, text);
             canvas.DrawText(string.Format(Localization.Get("Demo.Recruitment.Skills"), offer.Accuracy, offer.Maneuver, offer.Initiative), x, top + 325, text);
             long now = _buffer?.Latest?.Snapshot.GameTimeMs ?? 0;

@@ -3,6 +3,7 @@ using DeepSpaceSaga.Client.UI.Screens;
 using DeepSpaceSaga.Client.UI.Screens.TacticalBattle;
 using DeepSpaceSaga.Client.UI.Screens.Tutorial;
 using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Engine.Content;
 using Silk.NET.Input;
 using SkiaSharp;
 
@@ -12,7 +13,7 @@ namespace DeepSpaceSaga.Client.Tests.Tutorial;
 [Collection("Battle localization")]
 public sealed class TutorialCommsPanelTests
 {
-    internal const string OfficerPortrait = "Images/Persons/W4/Portraits/CHR-20260915-104309-12BAB0.png";
+    internal const string OfficerPortrait = "Images/Persons/W10/Whole/Vera_Lisova/IVORYFLIGHT/portrait/indifference.png";
 
     // Existing UI keys stand in for the officer/lesson keys that US-0003 adds; the panel must resolve whatever keys the script names.
     internal static TutorialOfficer Officer(string portrait = OfficerPortrait) =>
@@ -29,7 +30,8 @@ public sealed class TutorialCommsPanelTests
         new("Move", 1, TutorialTestBattle.Battle(TacticalBattlePhase.Move, 1), selected, null, null, now);
 
     /// <summary>Draws the session into a 1280x720 Tabletop canvas the way RenderFrame does and returns the recorded layout.</summary>
-    internal static BattleLayout Draw(TutorialSession session, float designWidth = 1280, long now = 0)
+    internal static BattleLayout Draw(TutorialSession session, float designWidth = 1280, long now = 0,
+        Action<SKBitmap, BattleLayout>? inspect = null)
     {
         using var skins = TacticalBattleSkinCatalog.Load(Path.Combine(AppContext.BaseDirectory, "Skins"));
         using var scope = TacticalBattleSkinRenderScope.Enter(skins.GetOrClassic("tabletop"));
@@ -39,10 +41,56 @@ public sealed class TutorialCommsPanelTests
         BattleDesign.Recording = layout;
         try { session.Draw(canvas, layout, designWidth, now); }
         finally { BattleDesign.Recording = null; }
+        inspect?.Invoke(bitmap, layout);
         return layout;
     }
 
     private static SKPoint Center(SKRect r) => new(r.MidX, r.MidY);
+
+    [Fact]
+    public void FirstLessonFramesVerasFaceFromTheShippedPortrait()
+    {
+        using var locale = Localization.UseLocaleForTests("Russian");
+        string root = AppContext.BaseDirectory;
+        using var engine = EngineContentLoader.CreateEngineFromScenarioFile(Path.Combine(root, "Settings.json"),
+            Path.Combine(root, "Scenarios/Tutorial/scenario.json"));
+        var carrier = engine.CaptureSnapshot().CarrierOperations!;
+        Assert.Equal(OfficerPortrait, carrier.Crew.Single(m => m.Id == "CHR-PLAYER-DEFENSE").PortraitAssetId);
+        var session = new TutorialSession(TutorialContentTests.Shipped(), carrier);
+        try
+        {
+            session.Observe(Move());
+            Draw(session, inspect: (screen, layout) =>
+            {
+                var face = layout.Rects["tutorial:portrait"];
+                using var source = SKBitmap.Decode(Path.Combine(AppContext.BaseDirectory, OfficerPortrait));
+                Assert.Equal(source.Bytes, session.Portrait!.Bytes);
+                using var expected = new SKBitmap((int)face.Width, (int)face.Height);
+                using var canvas = new SKCanvas(expected);
+                using var paint = new SKPaint { IsAntialias = true, FilterQuality = SKFilterQuality.High };
+                canvas.DrawBitmap(source, new SKRect(76.8f, 512f / 30, 435.2f, 512f / 30 + 358.4f),
+                    SKRect.Create(face.Width, face.Height), paint);
+                for (int y = 16; y < 48; y += 4)
+                for (int x = 24; x < 49; x += 4)
+                {
+                    var actual = screen.GetPixel((int)face.Left + x, (int)face.Top + y);
+                    var reference = expected.GetPixel(x, y);
+                    if (reference.Alpha < 250) continue;
+                    Assert.InRange(Math.Abs(actual.Red - reference.Red), 0, 5);
+                    Assert.InRange(Math.Abs(actual.Green - reference.Green), 0, 5);
+                    Assert.InRange(Math.Abs(actual.Blue - reference.Blue), 0, 5);
+                }
+                if (Environment.GetEnvironmentVariable("DSS_TUTORIAL_PANEL_PREVIEW") is { } path)
+                {
+                    using var panel = new SKBitmap();
+                    Assert.True(screen.ExtractSubset(panel, SKRectI.Ceiling(layout.Rects["tutorial:panel"])));
+                    using var file = File.Create(path);
+                    panel.Encode(file, SKEncodedImageFormat.Png, 100);
+                }
+            });
+        }
+        finally { session.Release(); }
+    }
 
     [Theory]
     [InlineData("Russian")]

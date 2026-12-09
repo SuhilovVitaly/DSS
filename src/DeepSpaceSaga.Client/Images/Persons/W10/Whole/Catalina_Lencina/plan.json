@@ -1,0 +1,430 @@
+{
+  "character": "Catalina_Lencina",
+  "yawDegrees": 35,
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Catalina_Lencina/w9-composite/IVORYFLIGHT/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          267.0,
+          146.0
+        ],
+        [
+          360.0,
+          142.0
+        ]
+      ],
+      "noseBridge": [
+        325.0,
+        141.0
+      ],
+      "neckAnchor": [
+        276.0,
+        288.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          217.0,
+          165.0
+        ],
+        "skullTop": [
+          273.0,
+          42.0
+        ],
+        "chinTip": [
+          322.0,
+          253.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Catalina_Lencina/w9-composite/IVORYFLIGHT/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          266.349,
+          145.529
+        ],
+        [
+          359.705,
+          144.38
+        ]
+      ],
+      "noseBridge": [
+        325.0,
+        141.0
+      ],
+      "neckAnchor": [
+        276.0,
+        288.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          217.0,
+          165.0
+        ],
+        "skullTop": [
+          273.0,
+          42.0
+        ],
+        "chinTip": [
+          322.35,
+          251.234
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Catalina_Lencina/w9-composite/IVORYFLIGHT/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          262.345,
+          145.591
+        ],
+        [
+          360.462,
+          142.146
+        ]
+      ],
+      "noseBridge": [
+        325.0,
+        141.0
+      ],
+      "neckAnchor": [
+        276.0,
+        288.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          217.0,
+          165.0
+        ],
+        "skullTop": [
+          273.0,
+          42.0
+        ],
+        "chinTip": [
+          321.714,
+          253.458
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Catalina_Lencina/w9-composite/ONYXWING/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          261.0,
+          145.0
+        ],
+        [
+          356.0,
+          146.0
+        ]
+      ],
+      "noseBridge": [
+        320.0,
+        141.0
+      ],
+      "neckAnchor": [
+        275.0,
+        289.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          211.0,
+          167.0
+        ],
+        "skullTop": [
+          268.0,
+          42.0
+        ],
+        "chinTip": [
+          316.0,
+          253.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Catalina_Lencina/w9-composite/ONYXWING/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          257.197,
+          143.775
+        ],
+        [
+          358.059,
+          146.337
+        ]
+      ],
+      "noseBridge": [
+        320.0,
+        141.0
+      ],
+      "neckAnchor": [
+        275.0,
+        289.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          211.0,
+          167.0
+        ],
+        "skullTop": [
+          268.0,
+          42.0
+        ],
+        "chinTip": [
+          314.288,
+          254.199
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Catalina_Lencina/w9-composite/ONYXWING/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          257.76,
+          144.517
+        ],
+        [
+          358.186,
+          143.704
+        ]
+      ],
+      "noseBridge": [
+        320.0,
+        141.0
+      ],
+      "neckAnchor": [
+        275.0,
+        289.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          211.0,
+          167.0
+        ],
+        "skullTop": [
+          268.0,
+          42.0
+        ],
+        "chinTip": [
+          314.894,
+          254.53
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Catalina_Lencina/w9-composite/OXBLOODAEGIS/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          261.0,
+          145.0
+        ],
+        [
+          355.0,
+          146.0
+        ]
+      ],
+      "noseBridge": [
+        319.0,
+        141.0
+      ],
+      "neckAnchor": [
+        290.0,
+        293.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          210.0,
+          166.0
+        ],
+        "skullTop": [
+          268.0,
+          42.0
+        ],
+        "chinTip": [
+          315.0,
+          253.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Catalina_Lencina/w9-composite/OXBLOODAEGIS/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          256.774,
+          146.033
+        ],
+        [
+          359.559,
+          145.618
+        ]
+      ],
+      "noseBridge": [
+        319.0,
+        141.0
+      ],
+      "neckAnchor": [
+        290.0,
+        293.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          210.0,
+          166.0
+        ],
+        "skullTop": [
+          268.0,
+          42.0
+        ],
+        "chinTip": [
+          314.386,
+          255.277
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Catalina_Lencina/w9-composite/OXBLOODAEGIS/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          256.02,
+          145.096
+        ],
+        [
+          357.699,
+          144.425
+        ]
+      ],
+      "noseBridge": [
+        319.0,
+        141.0
+      ],
+      "neckAnchor": [
+        290.0,
+        293.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          210.0,
+          166.0
+        ],
+        "skullTop": [
+          268.0,
+          42.0
+        ],
+        "chinTip": [
+          313.774,
+          254.98
+        ],
+        "jaw": "open"
+      }
+    }
+  ],
+  "headRegions": {
+    "IVORYFLIGHT": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Catalina_Lencina/w9-composite/IVORYFLIGHT/head-region.png",
+    "ONYXWING": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Catalina_Lencina/w9-composite/ONYXWING/head-region.png",
+    "OXBLOODAEGIS": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Catalina_Lencina/w9-composite/OXBLOODAEGIS/head-region.png"
+  },
+  "faceIdentity": {
+    "traits": [
+      "Wide angular mandible tapering to a prominent broad diamond-shaped chin",
+      "Clear steel-blue eyes and a thin high nasal bridge",
+      "Two flat straight cheek-framing strands, ash-taupe top knot and a visibly clipped taper behind the near ear"
+    ],
+    "appeal": "The two long linear locks echo the angular lower face and expose the ear, jaw and steel-blue eyes at dialogue scale.",
+    "selection": "Selected W9 candidate 1 and W10 candidate 1. Compared the neutral with the existing roster before using the IVORYFLIGHT neutral and fear as identity references.",
+    "nearestCharacters": [
+      {
+        "character": "Zlata_Rudyk",
+        "difference": "Catalina has a longer high thin bridge, a more pointed lower face and two long straight locks over a clipped nape. Zlata has a braid around her head and a short open jawline."
+      },
+      {
+        "character": "Aino_Koskinen",
+        "difference": "Catalina's two thin straight strands and cool brown-blonde knot differ from Aino's long pale braids. Catalina has stronger angular cheek structure and clearer blue eyes."
+      }
+    ],
+    "referenceFrames": [
+      "IVORYFLIGHT/portrait/indifference.png",
+      "IVORYFLIGHT/portrait/fear.png"
+    ]
+  }
+}

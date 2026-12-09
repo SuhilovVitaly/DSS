@@ -11,6 +11,7 @@ public class DemoEp0043Us0003Tk0002Tests
     {
         var engine = DemoEp0033Us0001Tk0003Tests.Demo();
         DialogueTests.Choose(engine, "continue");
+        DialogueTests.Choose(engine, "sound-alarm");
         DialogueTests.Choose(engine, "enter-battle");
         var start = engine.StartTacticalBattle(DemoEp0043Us0002Tk0003Tests.Request(engine, "opening"));
         Assert.True(start.Accepted);

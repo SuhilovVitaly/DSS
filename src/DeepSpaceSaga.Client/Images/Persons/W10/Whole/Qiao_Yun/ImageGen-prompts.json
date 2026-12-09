@@ -1,0 +1,78 @@
+{
+  "chosenCandidate": 2,
+  "renders": [
+    {
+      "key": "w10-candidates-pair",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-47452cee-47b3-463e-961c-794141978549.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Qiao_Yun/raw/w10-candidates-pair.png",
+      "prompt": "Make a horizontal sheet with exactly two equal isolated square transparent sprite cells, one portrait in each cell. Image 1 is the exact left portrait candidate, Image 2 is the exact right portrait candidate, Image 3 is only the W10 pixel technique. Redraw each independently into richly detailed crisp pixel clusters at a 512px finished read. Follow the angular rectangular jaw, deep-set eyes and subtle downturn of the lips of candidate 1 and the softer broad cheek, short lips and defined nose wings of candidate 2 exactly. The same woman for each candidate only, their identity differences preserved. Reproduce each silhouette and lighting, the chin-length black center-parted bob and the exact same IVORYFLIGHT garment, visible crest and zipper below its standing collar. Both shoulders visible, then horizontal chest cut. Face and shoulders exactly right-facing as in the references, separate generous transparent margins on all edges including bottom and blank middle gutter. No text, no watermark.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Qiao_Yun/raw/candidate-2.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Qiao_Yun/raw/candidate-3.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ]
+    },
+    {
+      "key": "w10-IVORYFLIGHT-fear",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-9bac9afc-e688-486d-aa21-841170cb6ee1.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Qiao_Yun/raw/w10-IVORYFLIGHT-fear.png",
+      "prompt": "First image is the exact neutral W10 pixel portrait to edit. Second image gives W9 muscle action only and the third is art technique. Keep Qiao Yun's rectangular jaw, deep-set eyes, straight low nasal bridge and slightly downward closed lip line at rest, sharp chin-length black bob, 31-year-old face and ear. Preserve exact existing pose, angle, gaze to screen right, body, colorful W10 pixel clusters, pixel detail at game size, silhouette and transparent margins. Put genuine fear in the face with lifted inner brows, eyes widened while gazing right, and moderately opened mouth. Rotate the jaw at the ear while the square chin and shadow lower coherently. Unchanged neck at the collar, chin-length bob, sleeve emblem and zipper, shoulders and opaque colors.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Qiao_Yun/raw/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Qiao_Yun/raw/w9-IVORYFLIGHT-fear.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ]
+    },
+    {
+      "key": "w10-IVORYFLIGHT-rage",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-4e267776-966e-4d69-8246-99b85efacee7.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Qiao_Yun/raw/w10-IVORYFLIGHT-rage.png",
+      "prompt": "First image is the exact neutral W10 pixel portrait to edit. Second image gives W9 muscle action only and the third is art technique. Keep Qiao Yun's rectangular jaw, deep-set eyes, straight low nasal bridge and slightly downward closed lip line at rest, sharp chin-length black bob, 31-year-old face and ear. Preserve exact existing pose, angle, gaze to screen right, body, colorful W10 pixel clusters, pixel detail at game size, silhouette and transparent margins. Controlled anger: pull brows in and down, tense lids and cheeks, compressed shut lips. Preserve closed-jaw height. The same exact IVORYFLIGHT costume is visible down to mid-chest with the full badge and zipper unchanged.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Qiao_Yun/raw/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Qiao_Yun/raw/w9-IVORYFLIGHT-rage.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ]
+    },
+    {
+      "key": "w10-other-fear",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-e898d382-1396-4547-81b6-6803cf2fab03.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Qiao_Yun/raw/w10-other-fear.png",
+      "prompt": "Edit the first image as an exact TWO-TILE extra-wide transparent diptych. Keep black ONYXWING bust on left and dark red bronze OXBLOODAEGIS on right, identical placement, complete same outfit and silhouette. Change the same expression in both tiles to fear: pulled-up inner eyebrows, raised upper eyelids, slightly open restrained mouth. Sources 2 and 3 are the matching muscle action. Source 4 is fine crisp W10 pixel art style, source 5 shows exact same Qiao Yun expression in her other outfit. Preserve her deep-set eyes, rectangular jaw, low straight nose bridge, adult Chinese 31-year-old face, chin-length center part blue-black bob tucked behind the near ear. Her shoulders and head stay in place, exactly the same three-quarter pose nose to screen RIGHT. Keep consistent transparent margins on every edge, especially between two equal square tiles. Pixel rendering, no soft blur, no text, no panels.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Qiao_Yun/raw/w10-other-neutrals.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Qiao_Yun/stage/W9/Whole/Portraits/Qiao_Yun/ONYXWING/portrait/fear.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Qiao_Yun/stage/W9/Whole/Portraits/Qiao_Yun/OXBLOODAEGIS/portrait/fear.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Qiao_Yun/raw/w10-IVORYFLIGHT-fear.png"
+      ]
+    },
+    {
+      "key": "w10-other-neutrals",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-1de4b3a6-6211-4cc3-84b1-c9f34892a812.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Qiao_Yun/raw/w10-other-neutrals.png",
+      "prompt": "Deliver a transparent extra-wide diptych of EXACTLY TWO independent equally wide square tiles separated by a clear transparent gap. Left redraws first input W9 black ONYXWING bust in W10 pixel-art, right redraws second input W9 crimson bronze OXBLOODAEGIS bust. Third input demonstrates pixel rendering, last two establish Qiao Yun's exact identity in that pixel rendering. In both tiles use her same clearly Chinese 31-year-old mature adult face with rectangular jaw, deep-set dark eyes, low straight nasal bridge, distinctive geometric center-part chin-length blue-black bob tucked behind the left ear. Both wear the neutral expression. Exact corresponding W9 uniform contours and open collar, shoulders, apparent head scale, camera, silhouette and angle; gaze and nose facing toward SCREEN RIGHT. No emblems added on sleeves. Broad chest-up bodies with clean compact silhouettes and transparent safety margin on all four sides. Pixel-art with unblended crisp orthogonal steps, many deliberate face color clusters, same as approved portrait. Keep each bust well inside its respective square. No boundary or text.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Qiao_Yun/stage/W9/Whole/Portraits/Qiao_Yun/ONYXWING/portrait/indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Qiao_Yun/stage/W9/Whole/Portraits/Qiao_Yun/OXBLOODAEGIS/portrait/indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Qiao_Yun/raw/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Qiao_Yun/raw/w10-IVORYFLIGHT-fear.png"
+      ]
+    },
+    {
+      "key": "w10-other-rage",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-19eaec1f-f72d-45da-ace9-9aeadd112b3f.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Qiao_Yun/raw/w10-other-rage.png",
+      "prompt": "Edit the first image as an exact TWO-TILE extra-wide transparent diptych. Keep black ONYXWING bust on left and dark red bronze OXBLOODAEGIS on right, identical placement, complete same outfit and silhouette. Change the same expression in both tiles to controlled angry rage: strong pulled-together eyebrows and tense compressed lips, no shout. Sources 2 and 3 are the matching muscle action. Source 4 is fine crisp W10 pixel art style, source 5 shows exact same Qiao Yun expression in her other outfit. Preserve her deep-set eyes, rectangular jaw, low straight nose bridge, adult Chinese 31-year-old face, chin-length center part blue-black bob tucked behind the near ear. Her shoulders and head stay in place, exactly the same three-quarter pose nose to screen RIGHT. Keep consistent transparent margins on every edge, especially between two equal square tiles. Pixel rendering, no soft blur, no text, no panels.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Qiao_Yun/raw/w10-other-neutrals.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Qiao_Yun/stage/W9/Whole/Portraits/Qiao_Yun/ONYXWING/portrait/rage.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Qiao_Yun/stage/W9/Whole/Portraits/Qiao_Yun/OXBLOODAEGIS/portrait/rage.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Qiao_Yun/raw/w10-IVORYFLIGHT-rage.png"
+      ]
+    }
+  ],
+  "character": "Qiao_Yun"
+}

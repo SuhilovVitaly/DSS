@@ -17,6 +17,37 @@ public class DemoEp0043Us0002Tk0004Tests
         await connection.SendDialogueCommandAsync(new("command-" + choice, DialogueAction.Choose, node.InstanceId, node.Revision, choice));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task DialogueChoiceMakesNextSnapshotAvailableBeforePeriodicTick(bool saveCheckpoint)
+    {
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            using var engine = Demo();
+            await using var connection = new LocalGameSessionConnection(engine, saveCheckpoint ? directory.FullName : null);
+            // Drive the single producer directly so the periodic wait cannot expire during the save.
+            await using var stream = engine.RunAsync().GetAsyncEnumerator();
+            Assert.True(await stream.MoveNextAsync());
+            var node = stream.Current.ActiveDialogue!;
+            var command = new DialogueCommand("next-line", DialogueAction.Choose, node.InstanceId, node.Revision, "continue");
+            await connection.SendDialogueCommandAsync(command);
+            var next = stream.MoveNextAsync();
+            bool alreadyAvailable = next.IsCompletedSuccessfully;
+            Assert.True(await next);
+            Assert.True(alreadyAvailable);
+            Assert.Equal("scanner", stream.Current.ActiveDialogue!.CurrentNodeId);
+            Assert.Contains(stream.Current.DialogueEvents, e => e.CommandId == command.CommandId);
+            if (saveCheckpoint)
+            {
+                var saved = ScenarioLoader.LoadFromFile(Path.Combine(directory.FullName, SaveSlotNaming.ContinuationSlotId + ".json"));
+                Assert.Equal(stream.Current.ActiveDialogue.CurrentNodeId, saved.GameState.DialogueState!.ActiveDialogue!.CurrentNodeId);
+            }
+        }
+        finally { directory.Delete(true); }
+    }
+
     [Fact]
     public async Task ContinueRestoresCorrectOpeningPhase()
     {
@@ -29,6 +60,16 @@ public class DemoEp0043Us0002Tk0004Tests
             await Choose(connection, engine, "continue");
             var scanner = ScenarioLoader.LoadFromFile(slot);
             Assert.Equal("scanner", scanner.GameState.DialogueState!.ActiveDialogue!.CurrentNodeId);
+            await Choose(connection, engine, "sound-alarm");
+            using (var resumed = SimulationEngine.CreateFromSaveFile(Path.Combine(Root, "Settings.json"), slot))
+            {
+                var paused = resumed.CaptureSnapshot();
+                Assert.Equal("captain", paused.ActiveDialogue!.CurrentNodeId);
+                var crew = paused.CarrierOperations!.Crew;
+                Assert.Equal("Navigator", crew.Single(member => member.DisplayName == "Astrid Lind").DialogueDuty);
+                Assert.Equal("Scanner", crew.Single(member => member.DisplayName == "Vera Lisova").DialogueDuty);
+                Assert.Equal(DemoOpeningPhase.Intro, paused.DemoCampaign!.Opening!.Phase);
+            }
             await Choose(connection, engine, "enter-battle");
             using var loaded = SimulationEngine.CreateFromSaveFile(Path.Combine(Root, "Settings.json"), slot);
             Assert.Null(loaded.CaptureSnapshot().ActiveDialogue);
@@ -46,15 +87,16 @@ public class DemoEp0043Us0002Tk0004Tests
             using var engine = Demo();
             await using var connection = new LocalGameSessionConnection(engine, directory.FullName);
             await Choose(connection, engine, "continue");
+            await Choose(connection, engine, "sound-alarm");
             var state = engine.CaptureSnapshot();
-            var scanner = state.ActiveDialogue!;
-            var command = new DialogueCommand("durable-enter", DialogueAction.Choose, scanner.InstanceId, scanner.Revision, "enter-battle");
+            var captain = state.ActiveDialogue!;
+            var command = new DialogueCommand("durable-enter", DialogueAction.Choose, captain.InstanceId, captain.Revision, "enter-battle");
             engine.ReceiveCommand(new("keep-world-receipt", 1, state.PlayerShipObjectId!, "unknown-module", "unknown-command"));
             connection.SaveStageForTests = stage => { if (stage == "before_replace") throw new IOException("interrupted"); };
             await Assert.ThrowsAsync<IOException>(async () => await connection.SendDialogueCommandAsync(command));
             Assert.Contains(engine.CaptureSnapshot().CommandResults, result => result.CommandId == "keep-world-receipt");
             string slot = Path.Combine(directory.FullName, SaveSlotNaming.ContinuationSlotId + ".json");
-            Assert.Equal("scanner", ScenarioLoader.LoadFromFile(slot).GameState.DialogueState!.ActiveDialogue!.CurrentNodeId);
+            Assert.Equal("captain", ScenarioLoader.LoadFromFile(slot).GameState.DialogueState!.ActiveDialogue!.CurrentNodeId);
             connection.SaveStageForTests = null;
             await connection.SendDialogueCommandAsync(command);
             using var restored = SimulationEngine.CreateFromSaveFile(Path.Combine(Root, "Settings.json"), slot);
@@ -76,6 +118,7 @@ public class DemoEp0043Us0002Tk0004Tests
             {
                 await using var connection = new LocalGameSessionConnection(engine, directory.FullName);
                 await Choose(connection, engine, "continue");
+                await Choose(connection, engine, "sound-alarm");
                 await Choose(connection, engine, "enter-battle");
                 var carrier = engine.CaptureSnapshot().CarrierOperations!;
                 start = new("opening/restart", 1, "initial") { SourceShipId = carrier.ShipId, ExpectedCarrierRevision = carrier.Revision, RequireBattleResults = true };
@@ -106,6 +149,7 @@ public class DemoEp0043Us0002Tk0004Tests
             using var engine = Demo();
             await using var connection = new LocalGameSessionConnection(engine, directory.FullName);
             await Choose(connection, engine, "continue");
+            await Choose(connection, engine, "sound-alarm");
             await Choose(connection, engine, "enter-battle");
             var carrier = engine.CaptureSnapshot().CarrierOperations!;
             var start = new StartTacticalBattleRequest("opening/initial", 1, "initial")

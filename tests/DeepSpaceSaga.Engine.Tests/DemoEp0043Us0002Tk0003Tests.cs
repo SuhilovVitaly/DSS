@@ -18,10 +18,13 @@ public class DemoEp0043Us0002Tk0003Tests
         var first = engine.CaptureSnapshot();
         Assert.Equal(SimulationSpeed.Speed0, first.CurrentSpeed);
         Assert.Equal(DemoOpeningPhase.Intro, first.DemoCampaign!.Opening!.Phase);
-        Assert.Equal("Alex Morgan", first.ActiveDialogue!.SpeakerDisplayName);
+        Assert.Equal("Astrid Lind", first.ActiveDialogue!.SpeakerDisplayName);
+        Assert.Equal("Images/Persons/W10/Whole/Astrid_Lind/IVORYFLIGHT/portrait/indifference.png", first.ActiveDialogue.SpeakerPortraitImage);
         var second = DialogueTests.Choose(engine, "continue");
-        Assert.Equal("Irina Volskaya", second.ActiveDialogue!.SpeakerDisplayName);
-        Assert.Equal("Alex Morgan", second.ActiveDialogue.PreviousUtterance!.SpeakerDisplayName);
+        Assert.Equal("Vera Lisova", second.ActiveDialogue!.SpeakerDisplayName);
+        Assert.Equal("Images/Persons/W10/Whole/Vera_Lisova/IVORYFLIGHT/portrait/indifference.png", second.ActiveDialogue.SpeakerPortraitImage);
+        Assert.Equal("Astrid Lind", second.ActiveDialogue.PreviousUtterance!.SpeakerDisplayName);
+        Assert.Equal(first.ActiveDialogue.SpeakerPortraitImage, second.ActiveDialogue.PreviousUtterance.SpeakerPortraitImage);
     }
 
     [Fact]
@@ -30,6 +33,10 @@ public class DemoEp0043Us0002Tk0003Tests
         using var engine = DemoEp0033Us0001Tk0003Tests.Demo();
         Assert.False(engine.StartTacticalBattle(Request(engine, "early")).Accepted);
         DialogueTests.Choose(engine, "continue");
+        var announced = DialogueTests.Choose(engine, "sound-alarm");
+        Assert.Equal("captain", announced.ActiveDialogue!.CurrentNodeId);
+        Assert.Equal("Dunkan Su", announced.ActiveDialogue.SpeakerDisplayName);
+        Assert.False(engine.StartTacticalBattle(Request(engine, "during-announcement")).Accepted);
         var armed = DialogueTests.Choose(engine, "enter-battle");
         Assert.Null(armed.ActiveDialogue);
         Assert.Equal("opening_ambush_pending", engine.TrySetSpeed(SimulationSpeed.Speed4));

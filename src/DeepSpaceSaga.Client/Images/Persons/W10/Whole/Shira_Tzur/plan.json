@@ -1,0 +1,430 @@
+{
+  "character": "Shira_Tzur",
+  "yawDegrees": 33,
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shira_Tzur/w9-composite/IVORYFLIGHT/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          257.0,
+          157.0
+        ],
+        [
+          356.0,
+          155.0
+        ]
+      ],
+      "noseBridge": [
+        317.0,
+        154.0
+      ],
+      "neckAnchor": [
+        274.0,
+        298.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          213.0,
+          190.0
+        ],
+        "skullTop": [
+          270.0,
+          53.0
+        ],
+        "chinTip": [
+          311.0,
+          267.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shira_Tzur/w9-composite/IVORYFLIGHT/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          258.017,
+          156.761
+        ],
+        [
+          354.655,
+          154.554
+        ]
+      ],
+      "noseBridge": [
+        317.0,
+        154.0
+      ],
+      "neckAnchor": [
+        274.0,
+        298.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          213.0,
+          190.0
+        ],
+        "skullTop": [
+          270.0,
+          53.0
+        ],
+        "chinTip": [
+          312.272,
+          265.986
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shira_Tzur/w9-composite/IVORYFLIGHT/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          254.532,
+          157.252
+        ],
+        [
+          357.676,
+          156.795
+        ]
+      ],
+      "noseBridge": [
+        317.0,
+        154.0
+      ],
+      "neckAnchor": [
+        274.0,
+        298.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          213.0,
+          190.0
+        ],
+        "skullTop": [
+          270.0,
+          53.0
+        ],
+        "chinTip": [
+          314.544,
+          271.042
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shira_Tzur/w9-composite/ONYXWING/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          252.0,
+          153.0
+        ],
+        [
+          349.0,
+          155.0
+        ]
+      ],
+      "noseBridge": [
+        310.0,
+        151.0
+      ],
+      "neckAnchor": [
+        266.0,
+        297.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          208.0,
+          186.0
+        ],
+        "skullTop": [
+          268.0,
+          51.0
+        ],
+        "chinTip": [
+          309.0,
+          263.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shira_Tzur/w9-composite/ONYXWING/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          249.887,
+          154.405
+        ],
+        [
+          350.79,
+          154.841
+        ]
+      ],
+      "noseBridge": [
+        310.0,
+        151.0
+      ],
+      "neckAnchor": [
+        266.0,
+        297.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          208.0,
+          186.0
+        ],
+        "skullTop": [
+          268.0,
+          51.0
+        ],
+        "chinTip": [
+          306.578,
+          264.151
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shira_Tzur/w9-composite/ONYXWING/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          247.0,
+          155.0
+        ],
+        [
+          350.0,
+          157.0
+        ]
+      ],
+      "noseBridge": [
+        310.0,
+        151.0
+      ],
+      "neckAnchor": [
+        266.0,
+        297.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          208.0,
+          186.0
+        ],
+        "skullTop": [
+          268.0,
+          51.0
+        ],
+        "chinTip": [
+          303.0,
+          268.0
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shira_Tzur/w9-composite/OXBLOODAEGIS/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          252.0,
+          153.0
+        ],
+        [
+          350.0,
+          153.0
+        ]
+      ],
+      "noseBridge": [
+        311.0,
+        151.0
+      ],
+      "neckAnchor": [
+        293.0,
+        302.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          208.0,
+          187.0
+        ],
+        "skullTop": [
+          266.0,
+          50.0
+        ],
+        "chinTip": [
+          309.0,
+          263.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shira_Tzur/w9-composite/OXBLOODAEGIS/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          250.087,
+          153.722
+        ],
+        [
+          350.28,
+          153.676
+        ]
+      ],
+      "noseBridge": [
+        311.0,
+        151.0
+      ],
+      "neckAnchor": [
+        293.0,
+        302.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          208.0,
+          187.0
+        ],
+        "skullTop": [
+          266.0,
+          50.0
+        ],
+        "chinTip": [
+          307.048,
+          263.631
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shira_Tzur/w9-composite/OXBLOODAEGIS/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          242.747,
+          155.994
+        ],
+        [
+          351.045,
+          155.401
+        ]
+      ],
+      "noseBridge": [
+        311.0,
+        151.0
+      ],
+      "neckAnchor": [
+        293.0,
+        302.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          208.0,
+          187.0
+        ],
+        "skullTop": [
+          266.0,
+          50.0
+        ],
+        "chinTip": [
+          308.885,
+          267.59
+        ],
+        "jaw": "open"
+      }
+    }
+  ],
+  "headRegions": {
+    "IVORYFLIGHT": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shira_Tzur/w9-composite/IVORYFLIGHT/head-region.png",
+    "ONYXWING": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shira_Tzur/w9-composite/ONYXWING/head-region.png",
+    "OXBLOODAEGIS": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shira_Tzur/w9-composite/OXBLOODAEGIS/head-region.png"
+  },
+  "faceIdentity": {
+    "traits": [
+      "Softly squared chin with rounded cheeks and a short bridge",
+      "Wide-set moss-green eyes and subtly asymmetric nostril wings",
+      "Short mahogany curls with a deep wavy fringe and one temple curl covering the ear edge"
+    ],
+    "appeal": "A dark round curl silhouette frames the wide-set green eyes, with a small asymmetry in the nose visible in the closest frame.",
+    "selection": "W9 candidate 1, pixel-art candidate 1. Reviewed the IVORYFLIGHT neutral-to-fear pair before the other costumes.",
+    "nearestCharacters": [
+      {
+        "character": "Naomi_Levin",
+        "difference": "Shira has rounder, wider-set green eyes, a shorter nasal profile and fuller forehead curls framing both sides of her face."
+      },
+      {
+        "character": "Orli_Keshet",
+        "difference": "Shira has a smaller nose, softer chin and a compact symmetric bob with cheek curls. Orli's wave is swept well off the visible ear."
+      }
+    ],
+    "referenceFrames": [
+      "IVORYFLIGHT/portrait/indifference.png",
+      "IVORYFLIGHT/portrait/fear.png"
+    ]
+  }
+}

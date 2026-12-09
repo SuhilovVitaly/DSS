@@ -1,0 +1,79 @@
+{
+  "renders": [
+    {
+      "key": "w10-candidates-pair",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-47901364-8efd-47ea-8a88-fdba602fd23c.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Sayaka_Mizuno/raw/w10-candidates-pair.png",
+      "prompt": "Output a perfectly divisible two-square transparent diptych. Pixel-paint first source for left tile, third source for right tile. Second source is the W10 pixel art reference. Fictional Japanese woman aged 31. Two compact stacked buns tied separately at the back with plain muted charcoal woven cotton ribbons, tucked ends short and visibly matte. In screen-right three-quarter view, near-side upper and lower buns form a distinctive double-knot silhouette above the nape, with an irregular swept-back part and no loose fringe. Very narrow long oval face with high temples and long neck, dark brown eyes with low flat upper lids, subtly wide corners on a neutral straight mouth and a neat narrow lower jaw. Warm beige skin with a few soft under-eye lines, discreet very dark eyebrows. No jewelry, no dramatic makeup. Preserve actual differences between two W9 facial variations. Fine clustered color like the approved pixel portrait. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Both complete white IVORYFLIGHT busts with entire black ringed-planet insignia visible, exact shoulders, chest and zipper pull just as each source. No text.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Sayaka_Mizuno/raw/candidate-1.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Sayaka_Mizuno/raw/candidate-3.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png"
+      ]
+    },
+    {
+      "key": "w10-IVORYFLIGHT-fear",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-1daf5d16-fb6f-4fb7-ab04-25a17f03d18a.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Sayaka_Mizuno/raw/w10-IVORYFLIGHT-fear.png",
+      "prompt": "Edit the first complete W10 pixel bust, use only muscle action from input 2, technique from input 3. Fictional Japanese woman aged 31. Two compact stacked buns tied separately at the back with plain muted charcoal woven cotton ribbons, tucked ends short and visibly matte. In screen-right three-quarter view, near-side upper and lower buns form a distinctive double-knot silhouette above the nape, with an irregular swept-back part and no loose fringe. Very narrow long oval face with high temples and long neck, dark brown eyes with low flat upper lids, subtly wide corners on a neutral straight mouth and a neat narrow lower jaw. Warm beige skin with a few soft under-eye lines, discreet very dark eyebrows. No jewelry, no dramatic makeup. Readable worry and fear, raised inner brow, wider eyes focused toward screen right, lips slightly apart and jaw hinged gently at the ear. Keep chin volume and a continuous neck with natural jaw shadow. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Hair, neck, ear and shoulders all stay stable. Crisp pixel art, sharp eyelid contour and detail. Output one original bust with exact existing framing.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Sayaka_Mizuno/raw/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Sayaka_Mizuno/raw/w9-IVORYFLIGHT-fear.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ]
+    },
+    {
+      "key": "w10-IVORYFLIGHT-rage",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-242fc8ce-98e6-4732-8f41-b61b7f28c6a0.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Sayaka_Mizuno/raw/w10-IVORYFLIGHT-rage.png",
+      "prompt": "Edit the first complete W10 pixel bust, use only muscle action from input 2, technique from input 3. Fictional Japanese woman aged 31. Two compact stacked buns tied separately at the back with plain muted charcoal woven cotton ribbons, tucked ends short and visibly matte. In screen-right three-quarter view, near-side upper and lower buns form a distinctive double-knot silhouette above the nape, with an irregular swept-back part and no loose fringe. Very narrow long oval face with high temples and long neck, dark brown eyes with low flat upper lids, subtly wide corners on a neutral straight mouth and a neat narrow lower jaw. Warm beige skin with a few soft under-eye lines, discreet very dark eyebrows. No jewelry, no dramatic makeup. ANGER with inner brows pulled down into a sharp V toward the bridge, narrow lower and upper eyelids with clear tension, jaw set and lips tightly compressed into a completely closed mouth. Keep chin height. Do not raise inner brows, widen eyes, open the mouth, or show fear. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Hair, neck, ear and shoulders all stay stable. Crisp pixel art, sharp eyelid contour and detail. Output one original bust with exact existing framing.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Sayaka_Mizuno/raw/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Sayaka_Mizuno/raw/w9-IVORYFLIGHT-rage.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ]
+    },
+    {
+      "key": "w10-other-fear",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-bbfc25b3-f2d9-41b2-b6a3-89f9d82fc1f2.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Sayaka_Mizuno/raw/w10-other-fear.png",
+      "prompt": "Edit the exact existing diptych in source 1. Output exactly two separate equal square portrait tiles on one wide transparent canvas, with a generous alpha-zero gap between their unchanged complete silhouettes. LEFT black ONYXWING, RIGHT burgundy OXBLOODAEGIS with bronze pauldrons. No text. Fictional Japanese woman aged 31. Two compact stacked buns tied separately at the back with plain muted charcoal woven cotton ribbons, tucked ends short and visibly matte. In screen-right three-quarter view, near-side upper and lower buns form a distinctive double-knot silhouette above the nape, with an irregular swept-back part and no loose fringe. Very narrow long oval face with high temples and long neck, dark brown eyes with low flat upper lids, subtly wide corners on a neutral straight mouth and a neat narrow lower jaw. Warm beige skin with a few soft under-eye lines, discreet very dark eyebrows. No jewelry, no dramatic makeup. Readable worry and fear, raised inner brow, wider eyes focused toward screen right, lips slightly apart and jaw hinged gently at the ear. Keep chin volume and a continuous neck with natural jaw shadow. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Inputs 2 and 3 are respective W9 muscle action, 4 W10 pixel art technique, and 5 exact same character/expression. Maintain same hairstyle, skull and ear body position. Preserve exactly the W10 first input skin palette and illumination around the temples, forehead, cheeks, and jaw so that the edit blends seamlessly with the neutral. Only facial muscles should move. Crisp stepped contours.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Sayaka_Mizuno/raw/w10-other-neutrals.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Sayaka_Mizuno/stage/W9/Whole/Portraits/Sayaka_Mizuno/ONYXWING/portrait/fear.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Sayaka_Mizuno/stage/W9/Whole/Portraits/Sayaka_Mizuno/OXBLOODAEGIS/portrait/fear.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Sayaka_Mizuno/raw/w10-IVORYFLIGHT-fear.png"
+      ]
+    },
+    {
+      "key": "w10-other-neutrals",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-5bb91bf8-1545-4cb5-ba8a-c7af21e77b08.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Sayaka_Mizuno/raw/w10-other-neutrals.png",
+      "prompt": "Output exactly two separate equal square portrait tiles on one wide transparent canvas, with a generous alpha-zero gap between their unchanged complete silhouettes. LEFT black ONYXWING, RIGHT burgundy OXBLOODAEGIS with bronze pauldrons. No text. Redraw W9 input 1 as W10 left and 2 as W10 right. Input 3 demonstrates W10 pixel rendering, 4 and 5 show the exact same character. Fictional Japanese woman aged 31. Two compact stacked buns tied separately at the back with plain muted charcoal woven cotton ribbons, tucked ends short and visibly matte. In screen-right three-quarter view, near-side upper and lower buns form a distinctive double-knot silhouette above the nape, with an irregular swept-back part and no loose fringe. Very narrow long oval face with high temples and long neck, dark brown eyes with low flat upper lids, subtly wide corners on a neutral straight mouth and a neat narrow lower jaw. Warm beige skin with a few soft under-eye lines, discreet very dark eyebrows. No jewelry, no dramatic makeup. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Both tiles use the exact neutral expression of the source. Crisp detailed pixel clusters at each source's camera distance and original frame.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Sayaka_Mizuno/stage/W9/Whole/Portraits/Sayaka_Mizuno/ONYXWING/portrait/indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Sayaka_Mizuno/stage/W9/Whole/Portraits/Sayaka_Mizuno/OXBLOODAEGIS/portrait/indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Sayaka_Mizuno/raw/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Sayaka_Mizuno/raw/w10-IVORYFLIGHT-fear.png"
+      ]
+    },
+    {
+      "key": "w10-other-rage",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-90bf9d40-0f33-4cb2-8f07-93faf654e032.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Sayaka_Mizuno/raw/w10-other-rage.png",
+      "prompt": "Edit the exact existing diptych in source 1. Output exactly two separate equal square portrait tiles on one wide transparent canvas, with a generous alpha-zero gap between their unchanged complete silhouettes. LEFT black ONYXWING, RIGHT burgundy OXBLOODAEGIS with bronze pauldrons. No text. Fictional Japanese woman aged 31. Two compact stacked buns tied separately at the back with plain muted charcoal woven cotton ribbons, tucked ends short and visibly matte. In screen-right three-quarter view, near-side upper and lower buns form a distinctive double-knot silhouette above the nape, with an irregular swept-back part and no loose fringe. Very narrow long oval face with high temples and long neck, dark brown eyes with low flat upper lids, subtly wide corners on a neutral straight mouth and a neat narrow lower jaw. Warm beige skin with a few soft under-eye lines, discreet very dark eyebrows. No jewelry, no dramatic makeup. ANGER with inner brows pulled down into a sharp V toward the bridge, narrow lower and upper eyelids with clear tension, jaw set and lips tightly compressed into a completely closed mouth. Keep chin height. Do not raise inner brows, widen eyes, open the mouth, or show fear. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Inputs 2 and 3 are respective W9 muscle action, 4 W10 pixel art technique, and 5 exact same character/expression. Maintain same hairstyle, skull and ear body position. Preserve exactly the W10 first input skin palette and illumination around the temples, forehead, cheeks, and jaw so that the edit blends seamlessly with the neutral. Only facial muscles should move. Crisp stepped contours.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Sayaka_Mizuno/raw/w10-other-neutrals.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Sayaka_Mizuno/stage/W9/Whole/Portraits/Sayaka_Mizuno/ONYXWING/portrait/rage.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Sayaka_Mizuno/stage/W9/Whole/Portraits/Sayaka_Mizuno/OXBLOODAEGIS/portrait/rage.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Sayaka_Mizuno/raw/w10-IVORYFLIGHT-rage.png"
+      ]
+    }
+  ],
+  "chosenCandidate": 1,
+  "character": "Sayaka_Mizuno"
+}

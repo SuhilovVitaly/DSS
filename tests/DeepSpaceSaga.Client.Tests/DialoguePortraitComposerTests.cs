@@ -78,7 +78,7 @@ public sealed class DialoguePortraitComposerTests
         using var engine = SimulationEngine.CreateFromScenarioFile(Path.Combine(root, "Settings.json"), scenarioPath);
         var saved = engine.CaptureSaveState();
         var player = saved.GameState.SpaceObjects.Single(o => o.ObjectId == saved.GameState.PlayerShipObjectId);
-        Assert.Equal(CharacterPortraits.DefaultMale, player.CaptainPortraitImage);
+        Assert.Equal(CharacterPortraits.PlayerCaptain, player.CaptainPortraitImage);
         var crew = saved.GameState.SpaceObjects.SelectMany(o => o.StationCrew ?? []).ToArray();
         Assert.NotEmpty(crew);
         foreach (var member in crew)

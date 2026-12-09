@@ -1,0 +1,430 @@
+{
+  "character": "Orli_Keshet",
+  "yawDegrees": 26,
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Orli_Keshet/w9-composite/IVORYFLIGHT/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          247.0,
+          150.0
+        ],
+        [
+          350.0,
+          152.0
+        ]
+      ],
+      "noseBridge": [
+        306.0,
+        151.0
+      ],
+      "neckAnchor": [
+        266.0,
+        280.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          193.0,
+          180.0
+        ],
+        "skullTop": [
+          258.0,
+          40.0
+        ],
+        "chinTip": [
+          302.0,
+          264.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Orli_Keshet/w9-composite/IVORYFLIGHT/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          245.154,
+          154.314
+        ],
+        [
+          349.621,
+          151.82
+        ]
+      ],
+      "noseBridge": [
+        306.0,
+        151.0
+      ],
+      "neckAnchor": [
+        266.0,
+        280.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          193.0,
+          180.0
+        ],
+        "skullTop": [
+          258.0,
+          40.0
+        ],
+        "chinTip": [
+          304.468,
+          262.585
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Orli_Keshet/w9-composite/IVORYFLIGHT/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          248.863,
+          152.599
+        ],
+        [
+          352.099,
+          151.327
+        ]
+      ],
+      "noseBridge": [
+        306.0,
+        151.0
+      ],
+      "neckAnchor": [
+        266.0,
+        280.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          193.0,
+          180.0
+        ],
+        "skullTop": [
+          258.0,
+          40.0
+        ],
+        "chinTip": [
+          311.189,
+          267.292
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Orli_Keshet/w9-composite/ONYXWING/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          240.0,
+          147.0
+        ],
+        [
+          339.0,
+          145.0
+        ]
+      ],
+      "noseBridge": [
+        298.0,
+        145.0
+      ],
+      "neckAnchor": [
+        258.0,
+        274.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          191.0,
+          172.0
+        ],
+        "skullTop": [
+          251.0,
+          38.0
+        ],
+        "chinTip": [
+          299.0,
+          251.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Orli_Keshet/w9-composite/ONYXWING/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          239.633,
+          145.994
+        ],
+        [
+          342.031,
+          145.022
+        ]
+      ],
+      "noseBridge": [
+        298.0,
+        145.0
+      ],
+      "neckAnchor": [
+        258.0,
+        274.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          191.0,
+          172.0
+        ],
+        "skullTop": [
+          251.0,
+          38.0
+        ],
+        "chinTip": [
+          299.994,
+          251.494
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Orli_Keshet/w9-composite/ONYXWING/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          240.732,
+          146.195
+        ],
+        [
+          342.199,
+          144.624
+        ]
+      ],
+      "noseBridge": [
+        298.0,
+        145.0
+      ],
+      "neckAnchor": [
+        258.0,
+        274.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          191.0,
+          172.0
+        ],
+        "skullTop": [
+          251.0,
+          38.0
+        ],
+        "chinTip": [
+          301.48,
+          253.525
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Orli_Keshet/w9-composite/OXBLOODAEGIS/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          241.0,
+          147.0
+        ],
+        [
+          341.0,
+          145.0
+        ]
+      ],
+      "noseBridge": [
+        301.0,
+        145.0
+      ],
+      "neckAnchor": [
+        260.0,
+        275.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          193.0,
+          172.0
+        ],
+        "skullTop": [
+          251.0,
+          38.0
+        ],
+        "chinTip": [
+          301.0,
+          252.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Orli_Keshet/w9-composite/OXBLOODAEGIS/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          236.775,
+          145.227
+        ],
+        [
+          343.463,
+          145.535
+        ]
+      ],
+      "noseBridge": [
+        301.0,
+        145.0
+      ],
+      "neckAnchor": [
+        260.0,
+        275.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          193.0,
+          172.0
+        ],
+        "skullTop": [
+          251.0,
+          38.0
+        ],
+        "chinTip": [
+          297.585,
+          251.649
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Orli_Keshet/w9-composite/OXBLOODAEGIS/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          243.774,
+          144.871
+        ],
+        [
+          346.082,
+          147.687
+        ]
+      ],
+      "noseBridge": [
+        301.0,
+        145.0
+      ],
+      "neckAnchor": [
+        260.0,
+        275.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          193.0,
+          172.0
+        ],
+        "skullTop": [
+          251.0,
+          38.0
+        ],
+        "chinTip": [
+          297.997,
+          252.322
+        ],
+        "jaw": "open"
+      }
+    }
+  ],
+  "headRegions": {
+    "IVORYFLIGHT": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Orli_Keshet/w9-composite/IVORYFLIGHT/head-region.png",
+    "ONYXWING": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Orli_Keshet/w9-composite/ONYXWING/head-region.png",
+    "OXBLOODAEGIS": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Orli_Keshet/w9-composite/OXBLOODAEGIS/head-region.png"
+  },
+  "faceIdentity": {
+    "traits": [
+      "Large rounded dark-brown eyes with visible upper eyelid arc",
+      "Short gently rounded nasal bridge",
+      "Broad mouth with centered lower-lip dimple and small dark waves tucked behind the visible ear"
+    ],
+    "appeal": "A calm, attentive expression with open dark eyes and a soft, level lip line.",
+    "selection": "Compared W9 candidates 1 and 2 in W10. Chose 1 for the larger dark eyes and softer rounded jaw. Compared against Naomi Levin and Tamar Ben Ami at 224 px and in native crops. The rounded eyes and short bridge hold through the fear expression.",
+    "nearestCharacters": [
+      {
+        "character": "Naomi_Levin",
+        "difference": "Orli has larger rounder eyes and a shorter smoother bridge. Naomi has more angular smaller eyes and a lifted tip."
+      },
+      {
+        "character": "Tamar_Ben_Ami",
+        "difference": "Orli has a rounded, shorter lower face and dark rounder eyes. Tamar has a longer lower jaw and more horizontally shaped green eyes."
+      }
+    ],
+    "referenceFrames": [
+      "IVORYFLIGHT/portrait/indifference.png",
+      "IVORYFLIGHT/portrait/fear.png"
+    ]
+  }
+}
