@@ -340,7 +340,10 @@ public sealed class DemoEp0034Us0003Tk0002Tests
         try
         {
             using var engine = NewDocked();
-            Assert.True(engine.ExecuteDemoCampaign(new AcceptJobOfferCommand("accept", 0, FirstOffer)).Applied);
+            var initial = At(engine, 0);
+            Assert.Contains(Board(initial).Offers, o => o.Id == FirstOffer);
+            var accepted = engine.ExecuteDemoCampaign(new AcceptJobOfferCommand("accept", initial.DemoCampaign!.Revision, FirstOffer));
+            Assert.True(accepted.Applied, accepted.Reason);
             using var space = Reload(engine, directory, 0, InSpace);
             long t = GameCalendar.HourMs / 4;
             var cancel = space.ExecuteDemoCampaign(new CancelTransportCommand("cancel", 1, ContractId));
