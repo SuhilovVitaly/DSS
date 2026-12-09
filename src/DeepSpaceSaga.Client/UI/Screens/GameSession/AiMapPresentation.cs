@@ -135,7 +135,10 @@ internal static class AiMapPresentation
     internal static AiBaseMapData? Base(AuthoritativeSnapshot? snapshot, string? id)
     {
         var bases = snapshot?.AiMap?.Bases ?? default;
-        return bases.IsDefaultOrEmpty ? null : bases.FirstOrDefault(b => string.Equals(b.ObjectId, id, StringComparison.OrdinalIgnoreCase));
+        if (!bases.IsDefaultOrEmpty)
+            foreach (var entry in bases)
+                if (string.Equals(entry.ObjectId, id, StringComparison.OrdinalIgnoreCase)) return entry;
+        return null;
     }
 
     internal static void DrawBase(SKCanvas canvas, AiBaseMapData data, float x, float y, float radius)

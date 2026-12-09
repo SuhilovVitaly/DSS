@@ -8,6 +8,21 @@ public static class OrbitalMotionMath
 {
     public static ObjectMotionSnapshot At(ObjectMotionSnapshot state, OrbitalElements orbit, long simulationTimeMs)
     {
+        var sample = Sample(state, orbit, simulationTimeMs);
+        return state with
+        {
+            X = sample.X,
+            Y = sample.Y,
+            SpeedKmS = sample.SpeedKmS,
+            Direction = sample.Direction,
+            Orbit = orbit,
+            OrbitSampleSimulationTimeMs = simulationTimeMs
+        };
+    }
+
+    public static (double X, double Y, double SpeedKmS, double Direction) Sample(
+        ObjectMotionSnapshot state, OrbitalElements orbit, long simulationTimeMs)
+    {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(orbit);
         if (simulationTimeMs < 0 || orbit.EpochSimulationTimeMs < 0 || orbit.OrbitalPeriodMs <= 0 ||
@@ -37,14 +52,6 @@ public static class OrbitalMotionMath
         double y = -orbit.SemiMinorAxis * Math.Cos(theta) + state.WorldOffsetY;
         if (!double.IsFinite(x) || !double.IsFinite(y) || !double.IsFinite(speed))
             throw new ArgumentOutOfRangeException(nameof(orbit), "Orbital pose or velocity exceeds the finite coordinate range.");
-        return state with
-        {
-            X = x,
-            Y = y,
-            SpeedKmS = speed,
-            Direction = heading,
-            Orbit = orbit,
-            OrbitSampleSimulationTimeMs = simulationTimeMs
-        };
+        return (x, y, speed, heading);
     }
 }

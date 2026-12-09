@@ -53,9 +53,23 @@ public sealed class FullMapRenderEvidenceTests(Xunit.Abstractions.ITestOutputHel
             clock += Stopwatch.Frequency / 80;
             screen.Render(canvas, 1280, 720);
         }
-        for (int i = 0; i < 20; i++) DrawFrame();
+        bool extended = Environment.GetEnvironmentVariable("DSS_MAP_RASTER_BENCHMARK") == "1";
+        int warmupFrames = extended ? 120 : 20;
+        for (int i = 0; i < warmupFrames; i++) DrawFrame();
+        var stages = new List<(string Stage, long Allocated)>(32);
+        long previous = GC.GetAllocatedBytesForCurrentThread();
+        screen.RenderStageCompleted = stage =>
+        {
+            long current = GC.GetAllocatedBytesForCurrentThread();
+            stages.Add((stage, current - previous));
+            previous = current;
+        };
+        DrawFrame();
+        screen.RenderStageCompleted = null;
+        stages.Add(("remaining", GC.GetAllocatedBytesForCurrentThread() - previous));
+        output.WriteLine("Managed bytes by stage: " + string.Join(", ", stages.Select(s => $"{s.Stage}={s.Allocated}")));
         var warmedPoses = screen.RenderStates.Select(s => s.Pose).ToArray();
-        long[] durations = new long[100];
+        long[] durations = new long[extended ? 600 : 100];
         long allocated = GC.GetAllocatedBytesForCurrentThread();
         for (int i = 0; i < durations.Length; i++)
         {
@@ -65,11 +79,15 @@ public sealed class FullMapRenderEvidenceTests(Xunit.Abstractions.ITestOutputHel
         }
         allocated = GC.GetAllocatedBytesForCurrentThread() - allocated;
         Array.Sort(durations);
-        output.WriteLine($"Raster 1280x720, {speed}, all layers, {snapshot.Objects.Length} objects, 100 frames: " +
-            $"{allocated / durations.Length} managed B/frame, P50 {Stopwatch.GetElapsedTime(0, durations[49]).TotalMilliseconds:F3} ms, " +
-            $"P99 {Stopwatch.GetElapsedTime(0, durations[98]).TotalMilliseconds:F3} ms.");
+        double Percentile(int percent) => Stopwatch.GetElapsedTime(0, durations[durations.Length * percent / 100 - 1]).TotalMilliseconds;
+        output.WriteLine($"Raster 1280x720, {speed}, all layers, {snapshot.Objects.Length} objects, {durations.Length} frames: " +
+            $"{allocated / durations.Length} managed B/frame, P50 {Percentile(50):F3} ms, P99 {Percentile(99):F3} ms.");
         if (speed != SimulationSpeed.Speed0)
             Assert.Contains(screen.RenderStates.Zip(warmedPoses), p => p.First.Pose.X != p.Second.X || p.First.Pose.Y != p.Second.Y);
+        var predictor = new LinearMotionPredictor();
+        var orbiting = screen.RenderStates.Where(s => s.Source.Orbit is not null).ToArray();
+        Assert.NotEmpty(orbiting);
+        Assert.All(orbiting, state => Assert.Equal(predictor.Predict(state.Source, handle.Buffer.EffectivePredictionDeltaMs), state.Predicted));
         Assert.Equal(0, connection.Calls); Assert.Null(handle.Failure);
         var changed = snapshot with { SolarSystemMap = snapshot.SolarSystemMap! with { Belts = snapshot.SolarSystemMap!.Belts.Select(b => b with { DecorationSamples = 1 }).ToImmutableArray() } };
         handle.Buffer.Update(changed with { SnapshotSequence = snapshot.SnapshotSequence + 1 });

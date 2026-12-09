@@ -1125,6 +1125,7 @@ public sealed partial class GameSessionScreen : IScreen
         LayoutTacticalBattleEntry();
         var prediction = _buffer.LatestPrediction;
         var buffered = prediction?.BufferedSnapshot;
+        bool sameSnapshot = ReferenceEquals(_mapPresentationSnapshot, buffered?.Snapshot);
         _mapPresentationSnapshot = buffered?.Snapshot;
 
         // Frame timing for label smoothing.
@@ -1161,8 +1162,20 @@ public sealed partial class GameSessionScreen : IScreen
         _zoomTransition.Advance(_camera, deltaSeconds, _isFocusAttachedToPlayer, _mapSettings, width, height, LocalMaximumPpu);
 
         bool mapWorldChanged = UpdateMapWorld(buffered?.Snapshot);
-        UpdateObjectRenderStates(prediction, deltaSeconds);
-        _mapPoses.Update(_renderStates, buffered?.Snapshot.ClusterMap is not null, buffered?.Snapshot.AiMap is not null);
+        if (sameSnapshot && _hasSnapshotBaseline && _predictor is LinearMotionPredictor &&
+            _previousRenderSpeed == SimulationSpeed.Speed0 && prediction is { CurrentSpeed: SimulationSpeed.Speed0 } &&
+            _travelEstimateMotionTimeMs == GetPredictedGameTimeMs(prediction) &&
+            _lastObservedForwardJumpMs == prediction.TotalReconciliationForwardJumpMs && !PauseResumeDiagnostics.Enabled)
+        {
+            // Selection and hover may change independently of the frozen world.
+            _profilePlayerRaw = PausedProfilePose(buffered!.Snapshot.PlayerShipObjectId, prediction.EffectivePredictionDeltaMs);
+            _profileTargetRaw = PausedProfilePose(_profileTargetId, prediction.EffectivePredictionDeltaMs);
+        }
+        else
+        {
+            UpdateObjectRenderStates(prediction, deltaSeconds);
+            _mapPoses.Update(_renderStates, buffered?.Snapshot.ClusterMap is not null, buffered?.Snapshot.AiMap is not null);
+        }
         if (!_mapCameraInitialized && FindPlayerShip(_renderStates) is not null)
         {
             _mapCameraInitialized = true;
@@ -1277,9 +1290,15 @@ public sealed partial class GameSessionScreen : IScreen
                     if (!TacticalMapMarkerPolicy.IsInViewport(sx, sy, r, width, height))
                         continue;
 
+                    PlanetMapData? planet = null;
                     if (state.Pose.RenderObjectType == SpaceObjectType.Planet && buffered?.Snapshot.SolarSystemMap is { } planetMap)
                     {
-                        var planet = planetMap.Planets.FirstOrDefault(p => p.ObjectId == state.Pose.ObjectId);
+                        foreach (var entry in planetMap.Planets)
+                        {
+                            if (entry.ObjectId != state.Pose.ObjectId) continue;
+                            planet = entry;
+                            break;
+                        }
                         if (planet is not null) SolarSystemLayerRenderer.DrawPlanet(canvas, planet, state.Pose.X, state.Pose.Y, _camera, width, height);
                     }
 
@@ -1309,8 +1328,7 @@ public sealed partial class GameSessionScreen : IScreen
                     {
                         var markerColor = SpaceMapColorResolver.GetColor(
                             state.Pose.RenderObjectType, state.Pose.RelationToPlayer);
-                        if (state.Pose.RenderObjectType == SpaceObjectType.Planet && buffered?.Snapshot.SolarSystemMap is { } map &&
-                            map.Planets.FirstOrDefault(p => p.ObjectId == state.Pose.ObjectId) is { } planet)
+                        if (planet is not null)
                             markerColor = SolarSystemLayerRenderer.PlanetColor(planet.Kind);
                         if (_camera.PixelsPerWorldUnit <= _mapSettings.CompactMarkerPpu && !IsImportantMapObject(state.Pose.ObjectId) &&
                             state.Pose.RenderObjectType is not (SpaceObjectType.Planet or SpaceObjectType.Sun))
@@ -1596,12 +1614,24 @@ public sealed partial class GameSessionScreen : IScreen
         _previousRenderSpeed = prediction.CurrentSpeed;
     }
 
+    private RenderMotion? PausedProfilePose(string? id, long elapsedMs) =>
+        id is not null && _lastSnapshotBaselineObjects.TryGetValue(id, out var source)
+            ? PredictRenderMotion(source, elapsedMs) : null;
+
     private RenderMotion PredictRenderMotion(ObjectMotionSnapshot state, long elapsedMs)
     {
         if (elapsedMs == 0 && state.Orbit is null) return new(state);
-        if (_predictor is LinearMotionPredictor &&
-            LinearMotionPredictor.TryPredictLinearPosition(state, elapsedMs, out double x, out double y))
-            return new(state, x, y, state.Direction);
+        if (_predictor is LinearMotionPredictor)
+        {
+            if (state.Orbit is { } orbit && state.SpeedHoldAccelerationKmS2 is null && state.TurnHoldRateDegPerSec is null)
+            {
+                long time = checked((state.OrbitSampleSimulationTimeMs ?? orbit.EpochSimulationTimeMs) + elapsedMs);
+                var sample = OrbitalMotionMath.Sample(state, orbit, time);
+                return new(state, sample.X, sample.Y, sample.Direction, sample.SpeedKmS, time);
+            }
+            if (LinearMotionPredictor.TryPredictLinearPosition(state, elapsedMs, out double x, out double y))
+                return new(state, x, y, state.Direction);
+        }
         return new(_predictor.Predict(state, elapsedMs));
     }
     private static RenderMotion ApplyVisualPose(

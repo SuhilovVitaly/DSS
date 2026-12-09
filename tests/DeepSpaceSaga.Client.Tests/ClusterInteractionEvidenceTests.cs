@@ -1,4 +1,3 @@
-using System.Text.Json;
 using DeepSpaceSaga.Client.UI.Screens.GameSession;
 using DeepSpaceSaga.Contracts;
 using DeepSpaceSaga.Engine;
@@ -11,12 +10,27 @@ namespace DeepSpaceSaga.Client.Tests;
 
 public sealed class ClusterInteractionEvidenceTests
 {
-    private static SimulationEngine Create()
+    private static SimulationEngine Create(int generatorVersion = 2)
     {
         string settings = DefaultSystemContentTests.Settings, client = Path.GetDirectoryName(settings)!;
-        var engine = new SimulationEngine(EngineContentLoader.LoadRegistryFromSettingsFile(settings, out _, out _));
-        engine.ConfigureStationResourceFields(JsonSerializer.Deserialize<StationResourceFieldConfig>(File.ReadAllText(Path.Combine(client, "Data/World/station-resource-fields.json")))!);
+        var engine = SimulationEngine.CreateFromSettingsFile(settings);
         var config = EngineContentLoader.LoadSolarSystemGenerationConfig(settings)!;
+        if (generatorVersion == 1)
+            config = config with
+            {
+                GeneratorVersion = 1,
+                DistanceScale = 1,
+                BeltWidthFraction = .08,
+                Clusters = config.Clusters! with
+                {
+                    NeighbourMinDays = .5,
+                    NeighbourMaxDays = 2,
+                    DiameterMinDays = 3,
+                    DiameterMaxDays = 7,
+                    InterclusterMinDays = 15,
+                    InterclusterMaxDays = 35
+                }
+            };
         var source = ScenarioLoader.LoadFromFile(Path.Combine(client, "Scenarios/Default_500/scenario.json"));
         engine.LoadScenario(source with { GameState = source.GameState with { MasterSeed = 1, CurrentSpeed = "Speed0" } }, generation: config with
         { MinPlanets = 7, MaxPlanets = 7, MinBelts = 5, MaxBelts = 5, Clusters = config.Clusters! with { MinClusters = 5, MaxClusters = 5, MinStations = 12, MaxStations = 12 } });
@@ -24,13 +38,22 @@ public sealed class ClusterInteractionEvidenceTests
     }
 
     [Theory]
-    [InlineData(1280, 720, 1f)]
-    [InlineData(1920, 1080, 1.2f)]
-    [InlineData(1920, 1080, 1.5f)]
-    public void EveryStationSelectableAtMaximumNetwork(int width, int height, float scale)
+    [InlineData(1280, 720, 1f, 1)]
+    [InlineData(1280, 720, 1f, 2)]
+    [InlineData(1920, 1080, 1.2f, 2)]
+    [InlineData(1920, 1080, 1.5f, 2)]
+    public void EveryStationSelectableAtMaximumNetwork(int width, int height, float scale, int generatorVersion)
     {
-        using var engine = Create(); var snapshot = engine.CaptureSnapshot();
-        Assert.Equal(60, snapshot.ClusterMap!.Stations.Length); Assert.True(snapshot.ClusterMap.ResourceBindings.Length > 500);
+        using var engine = Create(generatorVersion); var snapshot = engine.CaptureSnapshot();
+        Assert.Equal(60, snapshot.ClusterMap!.Stations.Length);
+        if (generatorVersion == 1)
+            Assert.True(snapshot.ClusterMap.ResourceBindings.Length > 500);
+        else
+        {
+            Assert.Equal(snapshot.ClusterMap.Stations.Select(s => s.ObjectId).Order(),
+                snapshot.ClusterMap.ResourceBindings.Select(b => b.AnchorStationId).Order());
+            Assert.Equal(300, snapshot.Objects.Count(o => o.RenderObjectType == SpaceObjectType.Factory));
+        }
         var buffer = new SnapshotBuffer(); buffer.Update(snapshot);
         var screen = new GameSessionScreen(buffer, new LinearMotionPredictor(), uiScale: scale);
         using var bitmap = new SKBitmap(width, height); using var canvas = new SKCanvas(bitmap);
