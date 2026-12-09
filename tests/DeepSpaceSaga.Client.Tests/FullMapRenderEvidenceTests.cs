@@ -79,6 +79,17 @@ public sealed class FullMapRenderEvidenceTests(Xunit.Abstractions.ITestOutputHel
         }
         allocated = GC.GetAllocatedBytesForCurrentThread() - allocated;
         Array.Sort(durations);
+        if (extended)
+        {
+            string digest = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bitmap.Bytes));
+            output.WriteLine($"Final raster SHA-256: {digest}");
+            var samples = screen.CaptureFrameProfile().Frames.TakeLast(durations.Length).ToArray();
+            var tail = samples.OrderByDescending(s => s.RenderCpuMs).Take(6).ToArray();
+            output.WriteLine($"Mean stage times of the six slowest draws (ms): coordinates={tail.Average(s => s.Stages.CoordinatesAndHitTestMs):F3}, " +
+                $"grid={tail.Average(s => s.Stages.GridMs):F3}, trails={tail.Average(s => s.Stages.TrailsMs):F3}, " +
+                $"forecasts={tail.Average(s => s.Stages.ForecastsMs):F3}, markers={tail.Average(s => s.Stages.MarkersAndLabelsMs):F3}, " +
+                $"commands={tail.Average(s => s.Stages.CommandPanelMs):F3}, panels={tail.Average(s => s.Stages.InfoPanelsMs):F3}.");
+        }
         double Percentile(int percent) => Stopwatch.GetElapsedTime(0, durations[durations.Length * percent / 100 - 1]).TotalMilliseconds;
         output.WriteLine($"Raster 1280x720, {speed}, all layers, {snapshot.Objects.Length} objects, {durations.Length} frames: " +
             $"{allocated / durations.Length} managed B/frame, P50 {Percentile(50):F3} ms, P99 {Percentile(99):F3} ms.");

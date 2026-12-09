@@ -10,7 +10,7 @@ namespace DeepSpaceSaga.Client.UI.Screens.GameSession;
 /// </summary>
 internal static class ObjectLabelLayout
 {
-    internal static bool TryPlace(SKRect desired, IReadOnlyList<SKRect> occupied, SKRect available, out SKRect placed)
+    internal static bool TryPlace(SKRect desired, List<SKRect> occupied, SKRect available, out SKRect placed, List<SKRect>? markers = null)
     {
         float left = available.Left + 2, top = available.Top + 2;
         float right = Math.Max(left, available.Right - desired.Width - 2);
@@ -21,9 +21,16 @@ internal static class ObjectLabelLayout
             float x = Math.Clamp(desired.Left, left, right), y = Math.Clamp(desired.Top + offset, top, bottom);
             placed = SKRect.Create(x, y, Math.Min(desired.Width, Math.Max(0, available.Width - 4)), desired.Height);
             var margin = placed; margin.Inflate(2, 2);
-            if (!occupied.Any(r => r.IntersectsWith(margin))) return true;
+            if (!Intersects(occupied, margin) && (markers is null || !Intersects(markers, margin))) return true;
         }
         placed = SKRect.Create(Math.Clamp(desired.Left, left, right), Math.Clamp(desired.Top, top, bottom), desired.Width, desired.Height);
+        return false;
+    }
+
+    private static bool Intersects(List<SKRect> obstacles, SKRect margin)
+    {
+        foreach (var rect in obstacles)
+            if (rect.IntersectsWith(margin)) return true;
         return false;
     }
 
