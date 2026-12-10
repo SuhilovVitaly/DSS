@@ -97,3 +97,7 @@ No API change. Существующие словари Russian/English; язык
 
 ## Execution
 RU/EN wages, separate debt, actual people/food and explicit payment feedback. Tests at story boundary; passenger-contract integration remains OPEN.
+
+## Статус 9 декабря 2026
+
+Интеграция US-0005 с реальным заказом EP-0034 проверена в `f2e4b047`. Открытые пункты о пассажирах выше относятся к ноябрьской поставке. [Итоговый прогон и границы приёмки](../../FinalValidation.md).

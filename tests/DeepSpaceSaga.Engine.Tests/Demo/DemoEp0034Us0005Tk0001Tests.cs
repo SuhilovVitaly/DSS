@@ -36,7 +36,7 @@ public sealed class DemoEp0034Us0005Tk0001Tests
     private static string Settings => Path.Combine(Root(), "Settings.json");
     private static string DemoScenario => Path.Combine(Root(), "Scenarios", "Demo", "scenario.json");
 
-    private static string NewRun()
+    internal static string NewRun()
     {
         string directory = Path.Combine(Environment.GetEnvironmentVariable("DSS_VALIDATION_ROOT") ??
             "D:/DeepSpaceSaga/artifacts/validation/EP-0034/us0005-tk0001-fixtures", Guid.NewGuid().ToString("N"));
@@ -262,7 +262,7 @@ public sealed class DemoEp0034Us0005Tk0001Tests
     }
 
     /// <summary>Save, load from the file and require the loaded game to continue with exactly the same state.</summary>
-    private static SimulationEngine RoundTrip(SimulationEngine engine, string directory, long gameTimeMs, string checkpoint)
+    internal static SimulationEngine RoundTrip(SimulationEngine engine, string directory, long gameTimeMs, string checkpoint)
     {
         string before = Continuation(engine, gameTimeMs);
         var loaded = Reload(engine, directory, gameTimeMs);
