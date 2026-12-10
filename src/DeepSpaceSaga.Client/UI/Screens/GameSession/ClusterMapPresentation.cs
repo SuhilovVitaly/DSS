@@ -11,23 +11,27 @@ internal sealed record DomainMapMarker(string Id, string Name, string[] MemberId
 internal static class ClusterMapPresentation
 {
     internal static IReadOnlyList<DomainMapMarker> DomainMarkers(StationClusterMapSnapshot map, IEnumerable<ObjectMotionSnapshot> objects)
+        => DomainMarkersIndexed(map, FrameMapPoses.FromSnapshots(objects, cluster: true).Cluster);
+
+    internal static IReadOnlyList<DomainMapMarker> DomainMarkersIndexed(StationClusterMapSnapshot map, IReadOnlyDictionary<string, RenderMotion> poses)
     {
-        var poses = PosesById(objects);
         return map.Clusters.Where(c => !c.StationIds.IsDefaultOrEmpty).Select(c =>
             Marker(c.Id, c.Name, c.StationIds.Where(poses.ContainsKey).Select(id => poses[id]).ToArray(), averageOrbit: true))
             .Where(m => m is not null).Cast<DomainMapMarker>().ToArray();
     }
 
     internal static IReadOnlyList<DomainMapMarker> ResourceMarkers(StationClusterMapSnapshot map, IEnumerable<ObjectMotionSnapshot> objects)
+        => ResourceMarkersIndexed(map, FrameMapPoses.FromSnapshots(objects, cluster: true).Cluster);
+
+    internal static IReadOnlyList<DomainMapMarker> ResourceMarkersIndexed(StationClusterMapSnapshot map, IReadOnlyDictionary<string, RenderMotion> poses)
     {
         if (map.ResourceBindings.IsDefaultOrEmpty) return [];
-        var poses = PosesById(objects);
         return map.ResourceBindings.GroupBy(b => b.AnchorStationId, StringComparer.Ordinal).OrderBy(g => g.Key, StringComparer.Ordinal)
             .Select(g => Marker(g.Key, g.Key, g.Where(b => poses.ContainsKey(b.FieldId)).Select(b => poses[b.FieldId]).ToArray()))
             .OfType<DomainMapMarker>().Where(m => m.MemberIds.Length > 1).ToArray();
     }
 
-    private static DomainMapMarker? Marker(string id, string name, ObjectMotionSnapshot[] members, bool averageOrbit = false)
+    private static DomainMapMarker? Marker(string id, string name, RenderMotion[] members, bool averageOrbit = false)
     {
         if (members.Length == 0) return null;
         MapWorldBounds bounds = new();
@@ -36,11 +40,11 @@ internal static class ClusterMapPresentation
         foreach (var member in members)
         {
             bounds.Include(member.X, member.Y);
-            if (!averageOrbit || member.Orbit is not { } orbit) continue;
+            if (!averageOrbit || member.Motion.Orbit is not { } orbit) continue;
             major += orbit.SemiMajorAxis;
             minor += orbit.SemiMinorAxis;
-            centerX += member.WorldOffsetX;
-            centerY += member.WorldOffsetY;
+            centerX += member.Motion.WorldOffsetX;
+            centerY += member.Motion.WorldOffsetY;
             count++;
         }
         double x = bounds.MinX + (bounds.MaxX - bounds.MinX) / 2;
@@ -100,17 +104,10 @@ internal static class ClusterMapPresentation
 
     internal static void DrawDirections(SKCanvas canvas, StationClusterMapSnapshot map, string? selectedId,
         IReadOnlyList<ObjectMotionSnapshot> poses, CameraState camera, int width, int height)
-        => DrawDirections(canvas, map, selectedId, PosesById(poses), camera, width, height);
-
-    private static Dictionary<string, ObjectMotionSnapshot> PosesById(IEnumerable<ObjectMotionSnapshot> objects)
-    {
-        var poses = new Dictionary<string, ObjectMotionSnapshot>(StringComparer.Ordinal);
-        foreach (var obj in objects) poses.TryAdd(obj.ObjectId, obj);
-        return poses;
-    }
+        => DrawDirections(canvas, map, selectedId, FrameMapPoses.FromSnapshots(poses, cluster: true).Cluster, camera, width, height);
 
     private static void DrawDirections(SKCanvas canvas, StationClusterMapSnapshot map, string? selectedId,
-        IReadOnlyDictionary<string, ObjectMotionSnapshot> poses, CameraState camera, int width, int height)
+        IReadOnlyDictionary<string, RenderMotion> poses, CameraState camera, int width, int height)
     {
         if (selectedId is null || map.Links.IsDefaultOrEmpty) return;
         if (!poses.TryGetValue(selectedId, out var source) || source.RenderObjectType != SpaceObjectType.Station) return;
@@ -150,25 +147,35 @@ internal static class ClusterMapPresentation
     }
 
     internal static MapWorldBounds Bounds(StationClusterData cluster, IEnumerable<ObjectMotionSnapshot> objects)
+        => BoundsIndexed(cluster, FrameMapPoses.FromSnapshots(objects, cluster: true).Cluster);
+
+    internal static MapWorldBounds BoundsIndexed(StationClusterData cluster, IReadOnlyDictionary<string, RenderMotion> poses)
     {
         MapWorldBounds bounds = new();
         if (cluster.StationIds.IsDefaultOrEmpty) return bounds;
-        var members = cluster.StationIds.ToHashSet(StringComparer.Ordinal);
-        foreach (var obj in objects) if (members.Contains(obj.ObjectId)) bounds.Include(obj.X, obj.Y);
+        foreach (string id in cluster.StationIds)
+            if (poses.TryGetValue(id, out var pose)) bounds.Include(pose.X, pose.Y);
         return bounds;
     }
 
-    internal static MapWorldBounds StationBounds(string stationId, IEnumerable<ObjectMotionSnapshot> objects)
+    internal static MapWorldBounds StationBounds(string stationId, List<ObjectRenderState> objects)
     {
         MapWorldBounds bounds = new();
-        var station = objects.FirstOrDefault(o => o.ObjectId == stationId && o.RenderObjectType == SpaceObjectType.Station);
-        if (station is null) return bounds;
-        bounds.Include(station.X, station.Y);
-        if (station.Orbit is null) return bounds;
-        foreach (var companion in objects)
+        OrbitalElements? orbit = null;
+        foreach (var state in objects)
         {
+            var station = state.Pose;
+            if (station.ObjectId != stationId || station.RenderObjectType != SpaceObjectType.Station) continue;
+            bounds.Include(station.X, station.Y);
+            orbit = station.Motion.Orbit;
+            break;
+        }
+        if (orbit is null) return bounds;
+        foreach (var state in objects)
+        {
+            var companion = state.Pose;
             if (companion.RenderObjectType == SpaceObjectType.Factory &&
-                companion.Orbit == station.Orbit && (companion.WorldOffsetX != 0 || companion.WorldOffsetY != 0))
+                companion.Motion.Orbit == orbit && (companion.Motion.WorldOffsetX != 0 || companion.Motion.WorldOffsetY != 0))
                 bounds.Include(companion.X, companion.Y);
         }
         return bounds;
@@ -205,22 +212,28 @@ internal static class ClusterMapPresentation
     }
 
     internal static void Draw(SKCanvas canvas, AuthoritativeSnapshot snapshot, IEnumerable<ObjectMotionSnapshot> objects, CameraState camera, int width, int height, string? selectedId = null, MapDetailLevel detail = MapDetailLevel.Cluster)
+        => DrawIndexed(canvas, snapshot, FrameMapPoses.FromSnapshots(objects, cluster: true), camera, width, height, selectedId, detail);
+
+    internal static void DrawIndexed(SKCanvas canvas, AuthoritativeSnapshot snapshot, FrameMapPoses framePoses, CameraState camera, int width, int height, string? selectedId = null, MapDetailLevel detail = MapDetailLevel.Cluster)
     {
         if (detail != MapDetailLevel.Cluster) return;
         if (snapshot.ClusterMap is not { } map || map.Clusters.IsDefaultOrEmpty) return;
-        var poses = PosesById(objects);
+        var poses = framePoses.Cluster;
         DrawDirections(canvas, map, selectedId, poses, camera, width, height);
         using var paint = new SKPaint { IsAntialias = true, Color = new SKColor(160, 210, 225), TextSize = 14 };
         foreach (var cluster in map.Clusters)
         {
             if (cluster.StationIds.IsDefaultOrEmpty) continue;
-            var members = cluster.StationIds.Where(poses.ContainsKey).Select(id => poses[id]).ToArray();
-            if (members.Length == 0) continue;
+            int memberCount = 0;
+            MapWorldBounds bounds = new();
             // The geometric center can sit in empty space between widely separated stations.
             (float X, float Y)? anchor = null;
             double bestDistance = double.PositiveInfinity;
-            foreach (var station in members)
+            foreach (var id in cluster.StationIds)
             {
+                if (!poses.TryGetValue(id, out var station)) continue;
+                memberCount++;
+                bounds.Include(station.X, station.Y);
                 if (station.RenderObjectType != SpaceObjectType.Station) continue;
                 var (sx, sy) = camera.WorldToScreen(station.X, station.Y, width, height);
                 if (!(sx >= 0 && sx < width && sy >= 0 && sy < height)) continue;
@@ -230,7 +243,6 @@ internal static class ClusterMapPresentation
                 bestDistance = distance;
             }
             if (anchor is not { } point) continue;
-            var bounds = Bounds(cluster, members);
             var (left, top) = camera.WorldToScreen(bounds.MinX, bounds.MinY, width, height);
             var (right, bottom) = camera.WorldToScreen(bounds.MaxX, bounds.MaxY, width, height);
             paint.Style = SKPaintStyle.Stroke;
@@ -238,7 +250,7 @@ internal static class ClusterMapPresentation
             canvas.DrawRoundRect(new SKRect(left - 10, top - 10, right + 10, bottom + 10), 8, 8, paint);
             paint.Style = SKPaintStyle.Fill;
             paint.Color = new SKColor(160, 210, 225);
-            string caption = $"{cluster.Name} · {members.Length} stations";
+            string caption = $"{cluster.Name} · {memberCount} stations";
             float textWidth = paint.MeasureText(caption);
             float captionX = Math.Clamp(point.X - textWidth / 2, 0, Math.Max(0, width - textWidth));
             float captionY = point.Y >= paint.TextSize + 18

@@ -39,7 +39,7 @@ internal sealed class ObjectLabelRenderer
     private readonly List<string> _staleLabels = new();
     private readonly List<SKRect> _occupiedPlaques = new();
     private readonly List<SKRect> _markerObstacles = new();
-    private readonly List<SKRect> _labelObstacles = new();
+    private readonly List<(int Index, bool Important, bool Semantic)>[] _labelPriorities = [new(), new(), new(), new()];
     private readonly record struct LabelMetrics(string? RenderType, string? Name, string Text, float Width, float MaximumWidth);
 
     public ObjectLabelRenderer()
@@ -139,23 +139,29 @@ internal sealed class ObjectLabelRenderer
             }
 
         // Reserve space for the player and explicit targets before secondary labels.
-        for (int pass = 0; pass < 4; pass++)
+        foreach (var group in _labelPriorities) group.Clear();
+        for (int i = 0; i < renderStates.Count; i++)
+        {
+            var state = renderStates[i];
+            var pose = state.Pose;
+            string id = pose.ObjectId;
+            if (clusteredIds?.Contains(id) == true) continue;
+            if (pose.RenderObjectType == SpaceObjectType.Factory && id != hoveredObjectId) continue;
+            bool required = id == selectedObjectId || id == hoveredObjectId || state.IsPlayerShip || isImportant?.Invoke(id) == true;
+            bool important = required || HasSelectableShipLabel(state.Source) ||
+                pose is { RenderObjectType: SpaceObjectType.NpcShip, RelationToPlayer: PlayerRelation.Enemy };
+            bool semantic = pose.RenderObjectType is SpaceObjectType.Station or SpaceObjectType.Planet or SpaceObjectType.Sun;
+            int priority = required ? 0 : semantic ? 1 : important ? 2 : 3;
+            _labelPriorities[priority].Add((i, important, semantic));
+        }
+        for (int pass = 0; pass < _labelPriorities.Length; pass++)
         {
             if (pass == 1 && summaryLabels is not null) _occupiedPlaques.AddRange(summaryLabels);
-            for (int i = 0; i < renderStates.Count; i++)
+            foreach (var (i, important, semantic) in _labelPriorities[pass])
             {
                 var state = renderStates[i];
                 var predicted = state.Pose;
                 string objectId = predicted.ObjectId;
-                if (clusteredIds?.Contains(objectId) == true) continue;
-                if (predicted.RenderObjectType == SpaceObjectType.Factory && objectId != hoveredObjectId) continue;
-                bool focused = objectId == selectedObjectId || objectId == hoveredObjectId;
-                bool required = focused || state.IsPlayerShip || isImportant?.Invoke(objectId) == true;
-                bool important = required || HasSelectableShipLabel(state.Source) ||
-                    predicted is { RenderObjectType: SpaceObjectType.NpcShip, RelationToPlayer: PlayerRelation.Enemy };
-                bool semantic = predicted.RenderObjectType is SpaceObjectType.Station or SpaceObjectType.Planet or SpaceObjectType.Sun;
-                int priority = required ? 0 : semantic ? 1 : important ? 2 : 3;
-                if (priority != pass) continue;
                 if (mapSettings is not null && !important && _geometries.Count >= mapSettings.MaximumLabels) continue;
                 bool detailedSemantic = semantic && detail != MapDetailLevel.Local;
                 if (mapSettings is not null && !important && !detailedSemantic && camera.PixelsPerWorldUnit < mapSettings.LabelDetailPpu * .5) continue;
@@ -219,13 +225,8 @@ internal sealed class ObjectLabelRenderer
                 if (mapSettings is not null)
                 {
                     var labelArea = availableMap is { Width: > 32, Height: > 24 } freeArea ? freeArea : SKRect.Create(viewportW, viewportH);
-                    IReadOnlyList<SKRect> obstacles = _occupiedPlaques;
-                    if (!state.IsPlayerShip && !HasSelectableShipLabel(state.Source))
-                    {
-                        _labelObstacles.Clear(); _labelObstacles.AddRange(_occupiedPlaques); _labelObstacles.AddRange(_markerObstacles);
-                        obstacles = _labelObstacles;
-                    }
-                    bool placed = ObjectLabelLayout.TryPlace(visiblePlaque, obstacles, labelArea, out var candidate);
+                    var markers = state.IsPlayerShip || HasSelectableShipLabel(state.Source) ? null : _markerObstacles;
+                    bool placed = ObjectLabelLayout.TryPlace(visiblePlaque, _occupiedPlaques, labelArea, out var candidate, markers);
                     if (!placed && !important) continue;
                     visiblePlaque = candidate;
                 }
@@ -343,9 +344,13 @@ internal sealed class ObjectLabelRenderer
                     _ => SpaceMapColorResolver.GetColor(predicted.RenderObjectType, predicted.RelationToPlayer)
                 };
 
-            if (predicted.RenderObjectType == SpaceObjectType.Planet && solarMap is not null &&
-                solarMap.Planets.FirstOrDefault(p => p.ObjectId == objectId) is { } planet)
-                objectColor = SolarSystemLayerRenderer.PlanetColor(planet.Kind);
+            if (predicted.RenderObjectType == SpaceObjectType.Planet && solarMap is not null)
+                foreach (var planet in solarMap.Planets)
+                {
+                    if (planet.ObjectId != objectId) continue;
+                    objectColor = SolarSystemLayerRenderer.PlanetColor(planet.Kind);
+                    break;
+                }
 
             // Plaque background + border
             canvas.DrawRect(plaqueRect, _plaqueBgPaint);

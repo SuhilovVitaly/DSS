@@ -1,0 +1,432 @@
+{
+  "character": "Nuria_Serrano",
+  "yawDegrees": 32,
+  "faceIdentity": {
+    "age": 22,
+    "background": "Spanish",
+    "traits": [
+      "Small upturned nose",
+      "Close-set almond-shaped eyes",
+      "Tapered chin and a mole on the near cheek"
+    ],
+    "appeal": "Alert eyes and a direct quiet expression",
+    "nearestCharacters": [
+      {
+        "character": "Akira_Morita",
+        "difference": "Nuria has an upturned nose and a longer, tapered chin."
+      },
+      {
+        "character": "Eden_Barama",
+        "difference": "Nuria has closer-set eyes and a more pointed chin."
+      }
+    ],
+    "selection": "Selected the IVORYFLIGHT candidate by comparing the eyes, nose and jaw with the closest roster faces in the dialogue crop.",
+    "referenceFrames": [
+      "IVORYFLIGHT/portrait/indifference.png",
+      "IVORYFLIGHT/portrait/fear.png"
+    ]
+  },
+  "headRegions": {
+    "IVORYFLIGHT": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a25980/Nuria_Serrano/w9-composite/IVORYFLIGHT/head-region.png",
+    "ONYXWING": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a25980/Nuria_Serrano/w9-composite/ONYXWING/head-region.png",
+    "OXBLOODAEGIS": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a25980/Nuria_Serrano/w9-composite/OXBLOODAEGIS/head-region.png"
+  },
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a25980/Nuria_Serrano/w9-composite/IVORYFLIGHT/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          255,
+          146
+        ],
+        [
+          347,
+          142
+        ]
+      ],
+      "noseBridge": [
+        320,
+        145
+      ],
+      "neckAnchor": [
+        284,
+        285
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          211,
+          171
+        ],
+        "skullTop": [
+          251,
+          39
+        ],
+        "chinTip": [
+          313,
+          240
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a25980/Nuria_Serrano/w9-composite/IVORYFLIGHT/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          250.804,
+          150.223
+        ],
+        [
+          345.079,
+          143.559
+        ]
+      ],
+      "noseBridge": [
+        320,
+        145
+      ],
+      "neckAnchor": [
+        284,
+        285
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          211,
+          171
+        ],
+        "skullTop": [
+          251,
+          39
+        ],
+        "chinTip": [
+          313.632,
+          240.506
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a25980/Nuria_Serrano/w9-composite/IVORYFLIGHT/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          254.0,
+          144.0
+        ],
+        [
+          347.0,
+          141.0
+        ]
+      ],
+      "noseBridge": [
+        320,
+        145
+      ],
+      "neckAnchor": [
+        284,
+        285
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          211,
+          171
+        ],
+        "skullTop": [
+          251,
+          39
+        ],
+        "chinTip": [
+          314.0,
+          243.0
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a25980/Nuria_Serrano/w9-composite/ONYXWING/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          255,
+          146
+        ],
+        [
+          347,
+          143
+        ]
+      ],
+      "noseBridge": [
+        320,
+        145
+      ],
+      "neckAnchor": [
+        283,
+        285
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          210,
+          170
+        ],
+        "skullTop": [
+          251,
+          39
+        ],
+        "chinTip": [
+          313,
+          240
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a25980/Nuria_Serrano/w9-composite/ONYXWING/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          251.805,
+          149.196
+        ],
+        [
+          347.081,
+          143.526
+        ]
+      ],
+      "noseBridge": [
+        320,
+        145
+      ],
+      "neckAnchor": [
+        283,
+        285
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          210,
+          170
+        ],
+        "skullTop": [
+          251,
+          39
+        ],
+        "chinTip": [
+          314.629,
+          240.468
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a25980/Nuria_Serrano/w9-composite/ONYXWING/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          253.295,
+          145.45
+        ],
+        [
+          348.272,
+          140.766
+        ]
+      ],
+      "noseBridge": [
+        320,
+        145
+      ],
+      "neckAnchor": [
+        283,
+        285
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          210,
+          170
+        ],
+        "skullTop": [
+          251,
+          39
+        ],
+        "chinTip": [
+          314.605,
+          244.087
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a25980/Nuria_Serrano/w9-composite/OXBLOODAEGIS/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          255,
+          146
+        ],
+        [
+          347,
+          143
+        ]
+      ],
+      "noseBridge": [
+        320,
+        146
+      ],
+      "neckAnchor": [
+        280,
+        274
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          210,
+          171
+        ],
+        "skullTop": [
+          251,
+          39
+        ],
+        "chinTip": [
+          312,
+          242
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a25980/Nuria_Serrano/w9-composite/OXBLOODAEGIS/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          250.818,
+          151.217
+        ],
+        [
+          346.077,
+          144.543
+        ]
+      ],
+      "noseBridge": [
+        320,
+        146
+      ],
+      "neckAnchor": [
+        280,
+        274
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          210,
+          171
+        ],
+        "skullTop": [
+          251,
+          39
+        ],
+        "chinTip": [
+          313.661,
+          243.493
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a25980/Nuria_Serrano/w9-composite/OXBLOODAEGIS/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          252.278,
+          145.446
+        ],
+        [
+          348.265,
+          140.756
+        ]
+      ],
+      "noseBridge": [
+        320,
+        146
+      ],
+      "neckAnchor": [
+        280,
+        274
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          210,
+          171
+        ],
+        "skullTop": [
+          251,
+          39
+        ],
+        "chinTip": [
+          312.59,
+          246.112
+        ],
+        "jaw": "open"
+      }
+    }
+  ]
+}

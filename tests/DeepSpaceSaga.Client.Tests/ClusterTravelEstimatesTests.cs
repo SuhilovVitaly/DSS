@@ -71,7 +71,8 @@ public sealed class ClusterTravelEstimatesTests
         foreach (double speed in new[] { 0d, -1d, double.NaN, double.PositiveInfinity })
             Assert.Null(ClusterMapPresentation.EstimateStraightDays(115200, speed));
         Assert.Null(ClusterMapPresentation.EstimateStraightDays(double.MaxValue, double.Epsilon));
-        using var engine = SimulationEngine.CreateFromSettingsFile(DefaultSystemContentTests.Settings);
+        using var engine = SimulationEngine.CreateFromScenarioFile(DefaultSystemContentTests.Settings,
+            Path.Combine(AppContext.BaseDirectory, "Scenarios", "Default_500", "scenario.json"));
         var first = engine.CaptureSnapshotForTests(0, SimulationSpeed.Speed0, 0);
         string remote = first.ClusterMap!.Clusters[1].StationIds[0];
         var before = Render(first with { SelectedObjectId = remote });

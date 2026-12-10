@@ -79,7 +79,7 @@ public sealed class OrbitalDockingDepartureTests
     [InlineData(42UL)]
     public void DialogueDockAndUndockOrbitContinuity(ulong seed)
     {
-        using var engine = Create(seed);
+        using var engine = StationGeographyBootstrapTests.Create(config: GenerationInputSchemaTests.V2Config(), seed: seed);
         long time = ApproachAndSynchronize(engine);
         var docked = Dock(engine, time);
         Assert.Equal(Target(docked).X + 1, Player(docked).X, 6);

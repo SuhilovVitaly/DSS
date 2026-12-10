@@ -1,0 +1,186 @@
+{
+  "character": "Samira_El_Mansouri",
+  "renders": [
+    {
+      "key": "w9-ivory-candidates",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\n\nDraw an exactly three-column one-row neutral candidate sheet, three separate complete busts with generous separation and equal framing, of Samira El Mansouri, fictional Moroccan woman aged 30. Small close-set deep-set olive-brown eyes with heavy straight lids, broad blunt nose with a slight convex bridge, wide angular jaw with a subtly cleft chin. Dark brown thick springy curls tied by a muted indigo scarf band into a high puff, exposed temples. Calm analytical gaze. Explore three different facial structures while retaining her given signature. Nose unmistakably points toward screen right (35 degrees yaw), shoulders turn with head. IVORYFLIGHT costume from third image, fourth image is framing only. Both shoulders and chest, whole sleeve emblem and zipper below collar, visible chest fabric below it, margins above hair and on sides. Every cell full bust separated on alpha. No text, no borders."
+    },
+    {
+      "key": "w10-ivory-candidates",
+      "prompt": "First image is the exact target bust of Samira El Mansouri, 30. Second image is pixel technique only. Redraw the whole first single subject as detailed DSS W10 dialogue pixel art with distinct deliberate pixel clusters, warm restrained skin ramps, crisp angular silhouettes, clean large eyelid highlights, intricate curl clusters, fabric seams, emblem and zipper readable. Preserve precisely her broad blunt nose, close-set hooded olive-brown eyes, wide angular jaw and subtle cleft chin, muted indigo wrapped hair band and high curly puff. Retain exact placement and sizes of eye corners, bridge, neck anchor, skull, shoulders, chest, zipper and emblem. Match the exact body crop and screen-right face pose from image one. One isolated image, transparent background, show whole chest crop, do not trim top hair, no text."
+    },
+    {
+      "key": "w9-ivory-rage",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nFor this edit of third image, depict clenched anger. Furrow brow, tense lower lids and cheeks, tight lips and clenched jaw, same chin height. Keep image one exactly anchored, same framing, transparent background, no text. Preserve ear, headband, high puff, exposed temples, nose, wide jaw, and olive eyes of Samira, 30. Keep costume silhouette and shoulders pixel-locked. Change only necessary facial muscles. One bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Samira_El_Mansouri/candidate-1.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png"
+      ]
+    },
+    {
+      "key": "w9-ivory-fear",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nFor this edit of third image, depict sudden fear. Raised inner brows, widened focused eyes, open mouth, jaw hinges downward and shifts chin shadow. Keep her recognizable. Keep image one exactly anchored, same framing, transparent background, no text. Preserve ear, headband, high puff, exposed temples, nose, wide jaw, and olive eyes of Samira, 30. Keep costume silhouette and shoulders pixel-locked. Change only necessary facial muscles. One bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Samira_El_Mansouri/candidate-1.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png"
+      ]
+    },
+    {
+      "key": "w10-ivory-rage",
+      "prompt": "Edit first pixel art portrait, second is pixel art technique reference. Depict very clear clenched anger with lowered brow, tight lower eyelids and cheeks, tightly compressed mouth and clenched jaw without changed chin height. Preserve pixel detail and exact art positioning. Keep image one exactly anchored, same framing, transparent background, no text. Preserve ear, headband, high puff, exposed temples, nose, wide jaw, and olive eyes of Samira, 30. Keep costume silhouette and shoulders pixel-locked. Change only necessary facial muscles. One bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-ea1ff5c0-9d8b-420f-be13-96046e210d95.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ]
+    },
+    {
+      "key": "w10-ivory-fear",
+      "prompt": "Edit first pixel art portrait, second is pixel art technique reference. Depict very clear sudden fear with raised inner brows, wide eyes focused right, open mouth and dropping jaw. Keep ears, width of chin, age, nose and head shape. Preserve pixel detail and exact art positioning. Keep image one exactly anchored, same framing, transparent background, no text. Preserve ear, headband, high puff, exposed temples, nose, wide jaw, and olive eyes of Samira, 30. Keep costume silhouette and shoulders pixel-locked. Change only necessary facial muscles. One bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-ea1ff5c0-9d8b-420f-be13-96046e210d95.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ]
+    },
+    {
+      "key": "w9-ONYXWING",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit third image only to replace the clothing below the neck with ONYXWING using the fourth image exact mannequin form, lines and colors. Keep the exact same face, neutral expression, hair silhouette, skin and neck emergence as third. Both shoulders visible, crop across the chest. Individual image, alpha background, no lettering.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Samira_El_Mansouri/candidate-1.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/ONYXWINGMEDIUM.png"
+      ]
+    },
+    {
+      "key": "w9-OXBLOODAEGIS",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit third image only to replace the clothing below the neck with OXBLOODAEGIS using the fourth image exact mannequin form, lines and colors. Keep the exact same face, neutral expression, hair silhouette, skin and neck emergence as third. Both shoulders visible, crop across the chest. Individual image, alpha background, no lettering.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Samira_El_Mansouri/candidate-1.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/OXBLOODAEGISMEDIUM.png"
+      ]
+    },
+    {
+      "key": "w10-ONYXWING-indifference",
+      "prompt": "Redraw first single W9 bust in Deep Space Saga W10 pixel art. Keep positions exactly, same right-facing angle, face size, outline, raised collar, costume fabric design and fasteners. Second reference is pixel cluster technique; third and fourth show exact identity. Olive-brown heavy-lidded close-set eyes, blunt nose with bent bridge, angular lower jaw, indigo headband and dark curl puff, age 30. Same neutral expression. Full bust with shoulder badges/armor and visible chest, transparent background. Keep pixel clusters precise. No words.",
+      "paths": [
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-5fc0b5b8-1fc8-4501-89d9-a7ea2c19283e.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-ea1ff5c0-9d8b-420f-be13-96046e210d95.png",
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-591800c0-46a4-446a-842f-e2ad965c31c1.png"
+      ]
+    },
+    {
+      "key": "w10-OXBLOODAEGIS-indifference",
+      "prompt": "Redraw first single W9 bust in Deep Space Saga W10 pixel art. Keep positions exactly, same right-facing angle, face size, outline, raised collar, costume fabric design and fasteners. Second reference is pixel cluster technique; third and fourth show exact identity. Olive-brown heavy-lidded close-set eyes, blunt nose with bent bridge, angular lower jaw, indigo headband and dark curl puff, age 30. Same neutral expression. Full bust with shoulder badges/armor and visible chest, transparent background. Keep pixel clusters precise. No words.",
+      "paths": [
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-e6317249-6988-480c-abd1-be8f7130c1fc.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-ea1ff5c0-9d8b-420f-be13-96046e210d95.png",
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-591800c0-46a4-446a-842f-e2ad965c31c1.png"
+      ]
+    },
+    {
+      "key": "w9-ONYXWING-rage",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit third image only in the moving facial area to depict clenched anger: lowered brows and tense eyelids and cheeks, tight closed mouth and unchanged chin height. Maintain identical face scale, age, head angle, hairstyle, ear, shoulders, costume, anchoring and chest crop. Fourth image is costume; fifth is the identity reference. One full bust on alpha.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-5fc0b5b8-1fc8-4501-89d9-a7ea2c19283e.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/ONYXWINGMEDIUM.png",
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-ea1ff5c0-9d8b-420f-be13-96046e210d95.png"
+      ],
+      "name": "exec-a2548210-429a-439c-b693-2080d88f9a41.png"
+    },
+    {
+      "key": "w9-ONYXWING-fear",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit third image only in the moving facial area to depict sudden fear: draw raised inner brows, wide focused eyes, open mouth and drop chin naturally from the hinge at the ear, adjusting jaw and neck shadow. Maintain identical face scale, age, head angle, hairstyle, ear, shoulders, costume, anchoring and chest crop. Fourth image is costume; fifth is the identity reference. One full bust on alpha.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-5fc0b5b8-1fc8-4501-89d9-a7ea2c19283e.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/ONYXWINGMEDIUM.png",
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-ea1ff5c0-9d8b-420f-be13-96046e210d95.png"
+      ],
+      "name": "exec-b1e13556-4a65-4c6a-9ebd-cddb113c40d2.png"
+    },
+    {
+      "key": "w10-ONYXWING-rage",
+      "prompt": "Edit first image. Clenched rage, lowered brows, tight lids, tense cheeks, firm compressed lips, chin and jaw contour at precisely the same height as neutral. Keep same exact pixel art character, muted indigo hair wrap, hand set curls, facial proportions, pose, camera and costume; change only the expressive facial area. Input two is expression reference, three is technique, four and five are the neutral/fear identity pair. Transparent isolated full bust, no text. Same placement, exact scale, exact costume cut, visible chest and shoulders.",
+      "paths": [
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-925b9c5b-4ce5-4a00-884a-bf544884938e.png",
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-a2548210-429a-439c-b693-2080d88f9a41.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-ea1ff5c0-9d8b-420f-be13-96046e210d95.png",
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-591800c0-46a4-446a-842f-e2ad965c31c1.png"
+      ],
+      "name": "exec-1c968124-74f5-49e7-9ac4-dc5ec9e25e1f.png"
+    },
+    {
+      "key": "w10-ONYXWING-fear",
+      "prompt": "Edit first image. Sudden fear with raised inner brows, wide focused eyes, and naturally parted lips with lowered jaw. Subtle change in chin contour and shadow, steady bones and nose. Keep same exact pixel art character, muted indigo hair wrap, hand set curls, facial proportions, pose, camera and costume; change only the expressive facial area. Input two is expression reference, three is technique, four and five are the neutral/fear identity pair. Transparent isolated full bust, no text. Same placement, exact scale, exact costume cut, visible chest and shoulders.",
+      "paths": [
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-925b9c5b-4ce5-4a00-884a-bf544884938e.png",
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-b1e13556-4a65-4c6a-9ebd-cddb113c40d2.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-ea1ff5c0-9d8b-420f-be13-96046e210d95.png",
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-591800c0-46a4-446a-842f-e2ad965c31c1.png"
+      ],
+      "name": "exec-07c7c9ca-5c36-4765-93eb-5cfe44ee9e17.png"
+    },
+    {
+      "key": "w9-OXBLOODAEGIS-rage",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit third image only in the moving facial area to depict clenched anger: lowered brows and tense eyelids and cheeks, tight closed mouth and unchanged chin height. Maintain identical face scale, age, head angle, hairstyle, ear, shoulders, costume, anchoring and chest crop. Fourth image is costume; fifth is the identity reference. One full bust on alpha.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-e6317249-6988-480c-abd1-be8f7130c1fc.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/OXBLOODAEGISMEDIUM.png",
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-ea1ff5c0-9d8b-420f-be13-96046e210d95.png"
+      ],
+      "name": "exec-a896ea58-dfa4-4055-b30d-74669c019487.png"
+    },
+    {
+      "key": "w9-OXBLOODAEGIS-fear",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit third image only in the moving facial area to depict sudden fear: draw raised inner brows, wide focused eyes, open mouth and drop chin naturally from the hinge at the ear, adjusting jaw and neck shadow. Maintain identical face scale, age, head angle, hairstyle, ear, shoulders, costume, anchoring and chest crop. Fourth image is costume; fifth is the identity reference. One full bust on alpha.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-e6317249-6988-480c-abd1-be8f7130c1fc.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/OXBLOODAEGISMEDIUM.png",
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-ea1ff5c0-9d8b-420f-be13-96046e210d95.png"
+      ],
+      "name": "exec-1e7febfe-f651-460b-893e-7c4e0c0f0c31.png"
+    },
+    {
+      "key": "w10-OXBLOODAEGIS-rage",
+      "prompt": "Edit first image. Clenched rage, lowered brows, tight lids, tense cheeks, firm compressed lips, chin and jaw contour at precisely the same height as neutral. Keep same exact pixel art character, muted indigo hair wrap, hand set curls, facial proportions, pose, camera and costume; change only the expressive facial area. Input two is expression reference, three is technique, four and five are the neutral/fear identity pair. Transparent isolated full bust, no text. Same placement, exact scale, exact costume cut, visible chest and shoulders.",
+      "paths": [
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-a8a78306-30ed-478b-9ab6-03063ef65139.png",
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-a896ea58-dfa4-4055-b30d-74669c019487.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-ea1ff5c0-9d8b-420f-be13-96046e210d95.png",
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-591800c0-46a4-446a-842f-e2ad965c31c1.png"
+      ],
+      "name": "exec-eaa7ee95-cb6c-42d0-a177-cd61db3d05ff.png"
+    },
+    {
+      "key": "w10-OXBLOODAEGIS-fear",
+      "prompt": "Edit first image. Sudden fear with raised inner brows, wide focused eyes, and naturally parted lips with lowered jaw. Subtle change in chin contour and shadow, steady bones and nose. Keep same exact pixel art character, muted indigo hair wrap, hand set curls, facial proportions, pose, camera and costume; change only the expressive facial area. Input two is expression reference, three is technique, four and five are the neutral/fear identity pair. Transparent isolated full bust, no text. Same placement, exact scale, exact costume cut, visible chest and shoulders.",
+      "paths": [
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-a8a78306-30ed-478b-9ab6-03063ef65139.png",
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-1e7febfe-f651-460b-893e-7c4e0c0f0c31.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-ea1ff5c0-9d8b-420f-be13-96046e210d95.png",
+        "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-591800c0-46a4-446a-842f-e2ad965c31c1.png"
+      ],
+      "name": "exec-3c3e2cb8-a601-44ce-be3f-577250ca0f98.png"
+    }
+  ],
+  "registration": "W10 retains the selected IVORYFLIGHT expression art across costumes. Neck joins were checked against dedicated costume redraws."
+}

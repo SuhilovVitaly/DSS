@@ -1,0 +1,432 @@
+{
+  "character": "Iona_MacRae",
+  "yawDegrees": 35,
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Iona_MacRae/w9-composite/IVORYFLIGHT/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          257.0,
+          149.0
+        ],
+        [
+          364.0,
+          148.0
+        ]
+      ],
+      "noseBridge": [
+        323.0,
+        145.0
+      ],
+      "neckAnchor": [
+        268.0,
+        307.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          204.0,
+          183.0
+        ],
+        "skullTop": [
+          254.0,
+          41.0
+        ],
+        "chinTip": [
+          323.0,
+          270.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Iona_MacRae/w9-composite/IVORYFLIGHT/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          254.226,
+          147.631
+        ],
+        [
+          365.733,
+          144.661
+        ]
+      ],
+      "noseBridge": [
+        323.0,
+        145.0
+      ],
+      "neckAnchor": [
+        268.0,
+        307.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          204.0,
+          183.0
+        ],
+        "skullTop": [
+          254.0,
+          41.0
+        ],
+        "chinTip": [
+          323.0,
+          270.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Iona_MacRae/w9-composite/IVORYFLIGHT/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          261.542,
+          147.407
+        ],
+        [
+          363.605,
+          147.356
+        ]
+      ],
+      "noseBridge": [
+        323.0,
+        145.0
+      ],
+      "neckAnchor": [
+        268.0,
+        307.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          204.0,
+          183.0
+        ],
+        "skullTop": [
+          254.0,
+          41.0
+        ],
+        "chinTip": [
+          320.759,
+          280.732
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Iona_MacRae/w9-composite/ONYXWING/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          253.0,
+          149.0
+        ],
+        [
+          360.0,
+          148.0
+        ]
+      ],
+      "noseBridge": [
+        319.0,
+        145.0
+      ],
+      "neckAnchor": [
+        262,
+        282
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          200.0,
+          183.0
+        ],
+        "skullTop": [
+          250.0,
+          41.0
+        ],
+        "chinTip": [
+          319.0,
+          270.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Iona_MacRae/w9-composite/ONYXWING/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          250.226,
+          147.631
+        ],
+        [
+          361.733,
+          144.661
+        ]
+      ],
+      "noseBridge": [
+        319.0,
+        145.0
+      ],
+      "neckAnchor": [
+        262,
+        282
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          200.0,
+          183.0
+        ],
+        "skullTop": [
+          250.0,
+          41.0
+        ],
+        "chinTip": [
+          319.0,
+          270.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Iona_MacRae/w9-composite/ONYXWING/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          257.542,
+          147.407
+        ],
+        [
+          359.605,
+          147.356
+        ]
+      ],
+      "noseBridge": [
+        319.0,
+        145.0
+      ],
+      "neckAnchor": [
+        262,
+        282
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          200.0,
+          183.0
+        ],
+        "skullTop": [
+          250.0,
+          41.0
+        ],
+        "chinTip": [
+          316.759,
+          280.732
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Iona_MacRae/w9-composite/OXBLOODAEGIS/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          259.0,
+          149.0
+        ],
+        [
+          366.0,
+          148.0
+        ]
+      ],
+      "noseBridge": [
+        325.0,
+        145.0
+      ],
+      "neckAnchor": [
+        267,
+        292
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          206.0,
+          183.0
+        ],
+        "skullTop": [
+          256.0,
+          41.0
+        ],
+        "chinTip": [
+          325.0,
+          270.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Iona_MacRae/w9-composite/OXBLOODAEGIS/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          256.226,
+          147.631
+        ],
+        [
+          367.733,
+          144.661
+        ]
+      ],
+      "noseBridge": [
+        325.0,
+        145.0
+      ],
+      "neckAnchor": [
+        267,
+        292
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          206.0,
+          183.0
+        ],
+        "skullTop": [
+          256.0,
+          41.0
+        ],
+        "chinTip": [
+          325.0,
+          270.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Iona_MacRae/w9-composite/OXBLOODAEGIS/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          263.542,
+          147.407
+        ],
+        [
+          365.605,
+          147.356
+        ]
+      ],
+      "noseBridge": [
+        325.0,
+        145.0
+      ],
+      "neckAnchor": [
+        267,
+        292
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          206.0,
+          183.0
+        ],
+        "skullTop": [
+          256.0,
+          41.0
+        ],
+        "chinTip": [
+          322.759,
+          280.732
+        ],
+        "jaw": "open"
+      }
+    }
+  ],
+  "headRegions": {
+    "IVORYFLIGHT": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Iona_MacRae/w9-composite/IVORYFLIGHT/head-region.png",
+    "ONYXWING": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Iona_MacRae/w9-composite/ONYXWING/head-region.png",
+    "OXBLOODAEGIS": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Iona_MacRae/w9-composite/OXBLOODAEGIS/head-region.png"
+  },
+  "faceIdentity": {
+    "age": 22,
+    "background": "Scottish",
+    "traits": [
+      "Open slate-blue eyes with rounded upper lids",
+      "Short gently upturned nasal tip",
+      "Pointed chin and a long upper lip with a flat cupid’s bow"
+    ],
+    "appeal": "Quiet alertness with a slight concentration of the mouth",
+    "selection": "Selected the first W10 version. Short nose and pointed lower face differ from Anais and Eleanor. Eye roundness and the small cheek mark remain clear in fear.",
+    "nearestCharacters": [
+      {
+        "character": "Anais_Vautrin",
+        "difference": "Iona has a longer upper lip and a narrower chin."
+      },
+      {
+        "character": "Eleanor_Pike",
+        "difference": "Iona has a shorter upturned nose and a more pointed chin."
+      }
+    ],
+    "referenceFrames": [
+      "IVORYFLIGHT/portrait/indifference.png",
+      "IVORYFLIGHT/portrait/fear.png"
+    ]
+  }
+}

@@ -1,0 +1,432 @@
+{
+  "character": "Sabine_Kern",
+  "yawDegrees": 28,
+  "faceIdentity": {
+    "age": 31,
+    "background": "Германия",
+    "traits": [
+      "очень короткие светлые завитки над тёмными висками",
+      "высокая переносица и опущенный кончик носа",
+      "асимметричная складка у рта и угловатые скулы"
+    ],
+    "appeal": "Внимательная инженер реактора с сосредоточенным взглядом.",
+    "selection": "У второго варианта самая отчётливая асимметрия губ и скул.",
+    "referenceFrames": [
+      "IVORYFLIGHT/portrait/indifference.png",
+      "IVORYFLIGHT/portrait/fear.png"
+    ],
+    "nearestCharacters": [
+      {
+        "character": "Clara_Vogt",
+        "difference": "У Клары прямые пряди и более короткий нос."
+      },
+      {
+        "character": "Saskia_Werner",
+        "difference": "У Саскии крупная гладкая волна и менее выраженная складка у рта."
+      }
+    ]
+  },
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Sabine_Kern\\source\\IVORYFLIGHT\\portrait\\indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        319.3,
+        139.9
+      ],
+      "eyeCorners": [
+        [
+          267.5,
+          143.6
+        ],
+        [
+          345.0,
+          143.3
+        ]
+      ],
+      "neckAnchor": [
+        243,
+        277
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          202.0,
+          170.0
+        ],
+        "skullTop": [
+          249.0,
+          30.0
+        ],
+        "chinTip": [
+          319.3,
+          259.2
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Sabine_Kern\\source\\IVORYFLIGHT\\portrait\\rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        319.3,
+        139.9
+      ],
+      "eyeCorners": [
+        [
+          269.9,
+          143.7
+        ],
+        [
+          344.6,
+          144.4
+        ]
+      ],
+      "neckAnchor": [
+        243,
+        277
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          202.0,
+          170.0
+        ],
+        "skullTop": [
+          249.0,
+          30.0
+        ],
+        "chinTip": [
+          319.3,
+          259.2
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Sabine_Kern\\source\\IVORYFLIGHT\\portrait\\fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        319.3,
+        139.9
+      ],
+      "eyeCorners": [
+        [
+          268.2,
+          144.9
+        ],
+        [
+          345.4,
+          145.4
+        ]
+      ],
+      "neckAnchor": [
+        243,
+        277
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          202.0,
+          170.0
+        ],
+        "skullTop": [
+          249.0,
+          30.0
+        ],
+        "chinTip": [
+          316.5,
+          266.0
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Sabine_Kern\\source\\ONYXWING\\portrait\\indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        319.3,
+        139.9
+      ],
+      "eyeCorners": [
+        [
+          267.2,
+          143.6
+        ],
+        [
+          344.8,
+          143.4
+        ]
+      ],
+      "neckAnchor": [
+        243,
+        276
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          202.0,
+          170.0
+        ],
+        "skullTop": [
+          249.0,
+          30.0
+        ],
+        "chinTip": [
+          319.3,
+          259.2
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Sabine_Kern\\source\\ONYXWING\\portrait\\rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        319.3,
+        139.9
+      ],
+      "eyeCorners": [
+        [
+          270.3,
+          142.5
+        ],
+        [
+          347.3,
+          141.6
+        ]
+      ],
+      "neckAnchor": [
+        243,
+        276
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          202.0,
+          170.0
+        ],
+        "skullTop": [
+          249.0,
+          30.0
+        ],
+        "chinTip": [
+          319.3,
+          259.2
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Sabine_Kern\\source\\ONYXWING\\portrait\\fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        319.3,
+        139.9
+      ],
+      "eyeCorners": [
+        [
+          267.2,
+          145.9
+        ],
+        [
+          344.9,
+          146.1
+        ]
+      ],
+      "neckAnchor": [
+        243,
+        276
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          202.0,
+          170.0
+        ],
+        "skullTop": [
+          249.0,
+          30.0
+        ],
+        "chinTip": [
+          317.9,
+          260.9
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Sabine_Kern\\source\\OXBLOODAEGIS\\portrait\\indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        319.3,
+        139.9
+      ],
+      "eyeCorners": [
+        [
+          267.5,
+          143.8
+        ],
+        [
+          344.6,
+          143.4
+        ]
+      ],
+      "neckAnchor": [
+        243,
+        275
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          202.0,
+          170.0
+        ],
+        "skullTop": [
+          249.0,
+          30.0
+        ],
+        "chinTip": [
+          319.3,
+          259.2
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Sabine_Kern\\source\\OXBLOODAEGIS\\portrait\\rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        319.3,
+        139.9
+      ],
+      "eyeCorners": [
+        [
+          271.4,
+          142.4
+        ],
+        [
+          347.5,
+          141.8
+        ]
+      ],
+      "neckAnchor": [
+        243,
+        275
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          202.0,
+          170.0
+        ],
+        "skullTop": [
+          249.0,
+          30.0
+        ],
+        "chinTip": [
+          319.3,
+          259.2
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Sabine_Kern\\source\\OXBLOODAEGIS\\portrait\\fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        319.3,
+        139.9
+      ],
+      "eyeCorners": [
+        [
+          267.7,
+          146.3
+        ],
+        [
+          345.4,
+          146.2
+        ]
+      ],
+      "neckAnchor": [
+        243,
+        275
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          202.0,
+          170.0
+        ],
+        "skullTop": [
+          249.0,
+          30.0
+        ],
+        "chinTip": [
+          318.4,
+          262.4
+        ],
+        "jaw": "open"
+      }
+    }
+  ],
+  "headRegions": {
+    "IVORYFLIGHT": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Sabine_Kern\\source\\IVORYFLIGHT\\head-region.png",
+    "ONYXWING": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Sabine_Kern\\source\\ONYXWING\\head-region.png",
+    "OXBLOODAEGIS": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Sabine_Kern\\source\\OXBLOODAEGIS\\head-region.png"
+  }
+}

@@ -11,7 +11,8 @@ public sealed class MultiClusterOverviewTests
     [Fact]
     public void AllClustersVisibleAndFittable()
     {
-        using var engine = SimulationEngine.CreateFromSettingsFile(DefaultSystemContentTests.Settings);
+        using var engine = SimulationEngine.CreateFromScenarioFile(DefaultSystemContentTests.Settings,
+            Path.Combine(AppContext.BaseDirectory, "Scenarios", "Default_500", "scenario.json"));
         var snapshot = engine.CaptureSnapshot();
         var buffer = new SnapshotBuffer(); buffer.Update(snapshot);
         var screen = new GameSessionScreen(buffer, new LinearMotionPredictor());
@@ -34,7 +35,8 @@ public sealed class MultiClusterOverviewTests
     [Fact]
     public void OrbitEpochMovesClusterBounds()
     {
-        using var engine = SimulationEngine.CreateFromSettingsFile(DefaultSystemContentTests.Settings);
+        using var engine = SimulationEngine.CreateFromScenarioFile(DefaultSystemContentTests.Settings,
+            Path.Combine(AppContext.BaseDirectory, "Scenarios", "Default_500", "scenario.json"));
         var first = engine.CaptureSnapshot();
         var later = engine.CaptureSnapshotForTests(86400000, DeepSpaceSaga.Contracts.SimulationSpeed.Speed0, 288000);
         Assert.Equal(JsonSerializer.Serialize(first.ClusterMap), JsonSerializer.Serialize(later.ClusterMap));

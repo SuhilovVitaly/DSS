@@ -3,7 +3,7 @@ epic: EP-0024-battle-field-redesign
 story: EP-0024-US-0004-painted-clouds
 ticket: EP-0024-US-0004-TK-0002-clouds-cache
 title: Кэш облаков и бюджет времени
-stage: approved
+stage: done
 layer: client-ui
 test_project: tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.Tests.csproj
 depends_on: [EP-0024-US-0004-TK-0001-clouds-render]

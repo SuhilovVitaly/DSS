@@ -1,0 +1,430 @@
+{
+  "character": "Elena_Riva",
+  "yawDegrees": 35,
+  "faceIdentity": {
+    "traits": [
+      "Long slim nose with a fine projecting tip",
+      "Low upper lids and a slightly lifted corner of the closed mouth",
+      "Loosely gathered chestnut hair with a curved lock in front of the ear"
+    ],
+    "appeal": "Quiet, attentive gaze and restrained half smile.",
+    "selection": "Compared two IVORYFLIGHT treatments. Selected the finer stepped shading for the upper eyelid and lip asymmetry. Fear retains the nose and the rounded chin. Production selection.",
+    "referenceFrames": [
+      "IVORYFLIGHT/portrait/indifference.png",
+      "IVORYFLIGHT/portrait/fear.png"
+    ],
+    "nearestCharacters": [
+      {
+        "character": "Micaela_Arce",
+        "difference": "Elena has lower lids and a more projecting fine nose tip."
+      },
+      {
+        "character": "Irina_Moroz",
+        "difference": "Elena has a thinner upper lip and a longer nose."
+      }
+    ]
+  },
+  "headRegions": {
+    "IVORYFLIGHT": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-dec09\\Elena_Riva\\w9-frames\\iv-mask.png",
+    "ONYXWING": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-dec09\\Elena_Riva\\w9-frames\\on-mask.png",
+    "OXBLOODAEGIS": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-dec09\\Elena_Riva\\w9-frames\\ox-mask.png"
+  },
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-dec09\\Elena_Riva\\w9-frames\\ivN.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          275,
+          138
+        ],
+        [
+          350,
+          136
+        ]
+      ],
+      "noseBridge": [
+        321,
+        137
+      ],
+      "neckAnchor": [
+        265,
+        270
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          210,
+          158
+        ],
+        "skullTop": [
+          255,
+          30
+        ],
+        "chinTip": [
+          319,
+          243
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-dec09\\Elena_Riva\\w9-frames\\ivR.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          274,
+          139
+        ],
+        [
+          349,
+          138
+        ]
+      ],
+      "noseBridge": [
+        321,
+        137
+      ],
+      "neckAnchor": [
+        265,
+        270
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          210,
+          158
+        ],
+        "skullTop": [
+          255,
+          30
+        ],
+        "chinTip": [
+          319,
+          242
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-dec09\\Elena_Riva\\w9-frames\\ivF.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          274,
+          138
+        ],
+        [
+          349,
+          137
+        ]
+      ],
+      "noseBridge": [
+        321,
+        137
+      ],
+      "neckAnchor": [
+        265,
+        270
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          210,
+          158
+        ],
+        "skullTop": [
+          255,
+          30
+        ],
+        "chinTip": [
+          319,
+          250
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-dec09\\Elena_Riva\\w9-frames\\onN.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          268,
+          133
+        ],
+        [
+          343,
+          131
+        ]
+      ],
+      "noseBridge": [
+        314,
+        132
+      ],
+      "neckAnchor": [
+        260,
+        266
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          204,
+          153
+        ],
+        "skullTop": [
+          248,
+          25
+        ],
+        "chinTip": [
+          313,
+          237
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-dec09\\Elena_Riva\\w9-frames\\onR.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          266,
+          134
+        ],
+        [
+          342,
+          133
+        ]
+      ],
+      "noseBridge": [
+        314,
+        132
+      ],
+      "neckAnchor": [
+        260,
+        266
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          204,
+          153
+        ],
+        "skullTop": [
+          248,
+          25
+        ],
+        "chinTip": [
+          311,
+          235
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-dec09\\Elena_Riva\\w9-frames\\onF.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          266,
+          133
+        ],
+        [
+          341,
+          132
+        ]
+      ],
+      "noseBridge": [
+        314,
+        132
+      ],
+      "neckAnchor": [
+        260,
+        266
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          204,
+          153
+        ],
+        "skullTop": [
+          248,
+          25
+        ],
+        "chinTip": [
+          311,
+          242
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-dec09\\Elena_Riva\\w9-frames\\oxN.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          266,
+          126
+        ],
+        [
+          341,
+          124
+        ]
+      ],
+      "noseBridge": [
+        312,
+        125
+      ],
+      "neckAnchor": [
+        285,
+        267
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          204,
+          150
+        ],
+        "skullTop": [
+          247,
+          20
+        ],
+        "chinTip": [
+          312,
+          231
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-dec09\\Elena_Riva\\w9-frames\\oxR.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          265,
+          126
+        ],
+        [
+          341,
+          125
+        ]
+      ],
+      "noseBridge": [
+        312,
+        125
+      ],
+      "neckAnchor": [
+        285,
+        267
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          204,
+          150
+        ],
+        "skullTop": [
+          247,
+          20
+        ],
+        "chinTip": [
+          312,
+          231
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-dec09\\Elena_Riva\\w9-frames\\oxF.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          265,
+          127
+        ],
+        [
+          340,
+          125
+        ]
+      ],
+      "noseBridge": [
+        312,
+        125
+      ],
+      "neckAnchor": [
+        285,
+        267
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          204,
+          150
+        ],
+        "skullTop": [
+          247,
+          20
+        ],
+        "chinTip": [
+          311,
+          237
+        ],
+        "jaw": "open"
+      }
+    }
+  ]
+}

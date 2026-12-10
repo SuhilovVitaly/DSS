@@ -1,0 +1,432 @@
+{
+  "character": "Milena_Savchuk",
+  "yawDegrees": 28,
+  "faceIdentity": {
+    "age": 33,
+    "background": "Украина",
+    "traits": [
+      "янтарные глаза и приподнятая спинка носа",
+      "чёткая линия скул и выступающий подбородок",
+      "две русые косы собраны в валик на затылке"
+    ],
+    "appeal": "Спокойный взгляд орбитального диспетчера.",
+    "selection": "Вторая версия сохраняет высокие скулы и ясно читаемый валик кос.",
+    "referenceFrames": [
+      "IVORYFLIGHT/portrait/indifference.png",
+      "IVORYFLIGHT/portrait/fear.png"
+    ],
+    "nearestCharacters": [
+      {
+        "character": "Iryna_Kovalchuk",
+        "difference": "У Ирины распущены волосы, нос короче и губы шире."
+      },
+      {
+        "character": "Vesna_Krstic",
+        "difference": "У Весны другая форма надбровий, тёмная короткая стрижка и иная линия нижней челюсти."
+      }
+    ]
+  },
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Milena_Savchuk\\source\\IVORYFLIGHT\\portrait\\indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        319.2,
+        144.6
+      ],
+      "eyeCorners": [
+        [
+          265.5,
+          147.9
+        ],
+        [
+          346.5,
+          146.8
+        ]
+      ],
+      "neckAnchor": [
+        243,
+        301
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          199.0,
+          181.0
+        ],
+        "skullTop": [
+          250.0,
+          31.0
+        ],
+        "chinTip": [
+          317.0,
+          270.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Milena_Savchuk\\source\\IVORYFLIGHT\\portrait\\rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        319.2,
+        144.6
+      ],
+      "eyeCorners": [
+        [
+          268.4,
+          149.3
+        ],
+        [
+          347.4,
+          147.8
+        ]
+      ],
+      "neckAnchor": [
+        243,
+        301
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          199.0,
+          181.0
+        ],
+        "skullTop": [
+          250.0,
+          31.0
+        ],
+        "chinTip": [
+          317.0,
+          270.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Milena_Savchuk\\source\\IVORYFLIGHT\\portrait\\fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        319.2,
+        144.6
+      ],
+      "eyeCorners": [
+        [
+          263.4,
+          150.9
+        ],
+        [
+          346.7,
+          149.4
+        ]
+      ],
+      "neckAnchor": [
+        243,
+        301
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          199.0,
+          181.0
+        ],
+        "skullTop": [
+          250.0,
+          31.0
+        ],
+        "chinTip": [
+          317.7,
+          276.9
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Milena_Savchuk\\source\\ONYXWING\\portrait\\indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        319.2,
+        144.6
+      ],
+      "eyeCorners": [
+        [
+          265.7,
+          148.0
+        ],
+        [
+          346.6,
+          146.9
+        ]
+      ],
+      "neckAnchor": [
+        243,
+        293
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          199.0,
+          181.0
+        ],
+        "skullTop": [
+          250.0,
+          31.0
+        ],
+        "chinTip": [
+          317.0,
+          270.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Milena_Savchuk\\source\\ONYXWING\\portrait\\rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        319.2,
+        144.6
+      ],
+      "eyeCorners": [
+        [
+          265.5,
+          146.6
+        ],
+        [
+          348.0,
+          146.7
+        ]
+      ],
+      "neckAnchor": [
+        243,
+        293
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          199.0,
+          181.0
+        ],
+        "skullTop": [
+          250.0,
+          31.0
+        ],
+        "chinTip": [
+          317.0,
+          270.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Milena_Savchuk\\source\\ONYXWING\\portrait\\fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        319.2,
+        144.6
+      ],
+      "eyeCorners": [
+        [
+          262.4,
+          150.4
+        ],
+        [
+          346.7,
+          149.1
+        ]
+      ],
+      "neckAnchor": [
+        243,
+        293
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          199.0,
+          181.0
+        ],
+        "skullTop": [
+          250.0,
+          31.0
+        ],
+        "chinTip": [
+          316.1,
+          276.2
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Milena_Savchuk\\source\\OXBLOODAEGIS\\portrait\\indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        319.2,
+        144.6
+      ],
+      "eyeCorners": [
+        [
+          265.6,
+          148.1
+        ],
+        [
+          346.6,
+          146.9
+        ]
+      ],
+      "neckAnchor": [
+        243,
+        296
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          199.0,
+          181.0
+        ],
+        "skullTop": [
+          250.0,
+          31.0
+        ],
+        "chinTip": [
+          317.0,
+          270.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Milena_Savchuk\\source\\OXBLOODAEGIS\\portrait\\rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        319.2,
+        144.6
+      ],
+      "eyeCorners": [
+        [
+          265.8,
+          147.4
+        ],
+        [
+          347.9,
+          147.6
+        ]
+      ],
+      "neckAnchor": [
+        243,
+        296
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          199.0,
+          181.0
+        ],
+        "skullTop": [
+          250.0,
+          31.0
+        ],
+        "chinTip": [
+          317.0,
+          270.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Milena_Savchuk\\source\\OXBLOODAEGIS\\portrait\\fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        319.2,
+        144.6
+      ],
+      "eyeCorners": [
+        [
+          263.6,
+          149.4
+        ],
+        [
+          346.7,
+          149.6
+        ]
+      ],
+      "neckAnchor": [
+        243,
+        296
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          199.0,
+          181.0
+        ],
+        "skullTop": [
+          250.0,
+          31.0
+        ],
+        "chinTip": [
+          315.7,
+          276.3
+        ],
+        "jaw": "open"
+      }
+    }
+  ],
+  "headRegions": {
+    "IVORYFLIGHT": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Milena_Savchuk\\source\\IVORYFLIGHT\\head-region.png",
+    "ONYXWING": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Milena_Savchuk\\source\\ONYXWING\\head-region.png",
+    "OXBLOODAEGIS": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Milena_Savchuk\\source\\OXBLOODAEGIS\\head-region.png"
+  }
+}

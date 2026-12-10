@@ -1,0 +1,14 @@
+{
+  "mode": "built-in ImageGen",
+  "character": "Clara_Vogt",
+  "renders": [
+    {
+      "key": "w10-pair",
+      "prompt": "The first image is a row of candidates for the same character. Translate only views 1 and 2 of the first image into two separate neutral pixel artwork portraits. Single row of 2 columns on transparent background, no text. Exact facial anatomy, original hair, iris color, costume and torso framing. Use second reference for handmade videogame pixel artwork with crisp eyelids, facial features in deliberate fine pixel clusters, textured costume in grouped pixels. Clear silhouettes and game readable facial structure. Both shoulders and whole sleeve patch visible."
+    },
+    {
+      "key": "w10-sheet",
+      "prompt": "Hand-pixel the EXACT nine-portrait sheet in input 1, with crisp intentional small pixel clusters like input 3. Same 3 rows of outfits and 3 columns of emotion. Input 2 gives the exact final look of Clara, her short blond pixie, round blue-gray eyes, very fair skin, and freckles. Preserve her features and hair. Costume rows ivory, onyx, oxblood, same suit chest and both shoulders visible. Columns left neutral, middle rage (furrowed brow and closed mouth), right fear (raised eyebrows and open mouth). All frames exactly oriented to screen right. Identical silhouette and costume pose across each row. Render 3x3 at full size square, transparent background and gutters, no captions."
+    }
+  ]
+}

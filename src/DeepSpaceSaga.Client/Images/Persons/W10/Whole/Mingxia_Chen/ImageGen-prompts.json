@@ -1,0 +1,236 @@
+{
+  "character": "Mingxia_Chen",
+  "candidates": {
+    "id": "Mingxia_Chen",
+    "look": "28-year-old Chinese woman from Fujian. Distinctive dense soft matte black curls in a wide short sculpted halo, one tiny muted turquoise fabric ribbon on screen-left just behind ear. No bangs below upper forehead. Broad soft cheeks, round but small pointed chin, wide straight slightly upturned nose with short bridge, gentle medium-dark brown eyes, one shorter brow with a tiny natural gap. Warm light medium ochre skin, no lipstick. Visible near ear and full right-facing face line. Her look is forthright, hands-on, a starmap maintenance engineer.",
+    "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nDesign three distinct interpretations of the same character. 28-year-old Chinese woman from Fujian. Distinctive dense soft matte black curls in a wide short sculpted halo, one tiny muted turquoise fabric ribbon on screen-left just behind ear. No bangs below upper forehead. Broad soft cheeks, round but small pointed chin, wide straight slightly upturned nose with short bridge, gentle medium-dark brown eyes, one shorter brow with a tiny natural gap. Warm light medium ochre skin, no lipstick. Visible near ear and full right-facing face line. Her look is forthright, hands-on, a starmap maintenance engineer. Exactly three complete, detached chest-length busts, equal scale and crop; each has ample alpha around all edges, isolated transparent background. Slightly different eyes, bone structure, nose and mouth shape within the given character. The third reference depicts the exact IVORYFLIGHT uniform; the fourth sets framing only. Nose points to the right of the screen, shoulders rotate with the head, yaw 35 degrees. Both shoulders, emblem and visible zipper, straight chest cut and no labels.",
+    "paths": [
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png",
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png"
+    ],
+    "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-d744a35b-2317-450d-9f96-d2fede2a3a97.png"
+  },
+  "pixelStudies": [
+    {
+      "i": 2,
+      "prompt": "Render the first character bust as native DSS W10 pixel art. 28-year-old Chinese woman from Fujian. Distinctive dense soft matte black curls in a wide short sculpted halo, one tiny muted turquoise fabric ribbon on screen-left just behind ear. No bangs below upper forehead. Broad soft cheeks, round but small pointed chin, wide straight slightly upturned nose with short bridge, gentle medium-dark brown eyes, one shorter brow with a tiny natural gap. Warm light medium ochre skin, no lipstick. Visible near ear and full right-facing face line. Her look is forthright, hands-on, a starmap maintenance engineer. Use second reference only for pixel technique. Keep the chosen character's facial structure, hairstyle, adult age, expression, recognizable asymmetry, position, shoulders, chest crop, full sleeve emblem and zipper. Details read at 512 px. Transparent full bust, screened right pose.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/candidate-2.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-e9531864-506b-4986-8d98-200472b77dcd.png"
+    },
+    {
+      "i": 3,
+      "prompt": "Render the first character bust as native DSS W10 pixel art. 28-year-old Chinese woman from Fujian. Distinctive dense soft matte black curls in a wide short sculpted halo, one tiny muted turquoise fabric ribbon on screen-left just behind ear. No bangs below upper forehead. Broad soft cheeks, round but small pointed chin, wide straight slightly upturned nose with short bridge, gentle medium-dark brown eyes, one shorter brow with a tiny natural gap. Warm light medium ochre skin, no lipstick. Visible near ear and full right-facing face line. Her look is forthright, hands-on, a starmap maintenance engineer. Use second reference only for pixel technique. Keep the chosen character's facial structure, hairstyle, adult age, expression, recognizable asymmetry, position, shoulders, chest crop, full sleeve emblem and zipper. Details read at 512 px. Transparent full bust, screened right pose.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/candidate-3.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-01a99c1d-d937-43f5-bd93-6aaf319b2f28.png"
+    }
+  ],
+  "ivoryRenders": [
+    {
+      "edition": "w9",
+      "emotion": "fear",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait to raise inner brows, widen focused eyes looking right and open the mouth, letting the chin follow the drop of the jaw naturally. 28-year-old Chinese woman from Fujian. Distinctive dense soft matte black curls in a wide short sculpted halo, one tiny muted turquoise fabric ribbon on screen-left just behind ear. No bangs below upper forehead. Broad soft cheeks, round but small pointed chin, wide straight slightly upturned nose with short bridge, gentle medium-dark brown eyes, one shorter brow with a tiny natural gap. Warm light medium ochre skin, no lipstick. Visible near ear and full right-facing face line. Her look is forthright, hands-on, a starmap maintenance engineer.. Maintain exactly identity, scalp, hair position, lower chest line, collar, angle and nose, camera, and shoulders. Fourth attached is the outfit shape. Single transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/candidate-2.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-bc07ef13-c1c9-4328-9a59-360d1fba532f.png"
+    },
+    {
+      "edition": "w9",
+      "emotion": "rage",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait to lower inner brows, tense cheeks and lower lids, close and compress both lips with unchanged closed jaw height. 28-year-old Chinese woman from Fujian. Distinctive dense soft matte black curls in a wide short sculpted halo, one tiny muted turquoise fabric ribbon on screen-left just behind ear. No bangs below upper forehead. Broad soft cheeks, round but small pointed chin, wide straight slightly upturned nose with short bridge, gentle medium-dark brown eyes, one shorter brow with a tiny natural gap. Warm light medium ochre skin, no lipstick. Visible near ear and full right-facing face line. Her look is forthright, hands-on, a starmap maintenance engineer.. Maintain exactly identity, scalp, hair position, lower chest line, collar, angle and nose, camera, and shoulders. Fourth attached is the outfit shape. Single transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/candidate-2.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-0d85c5b9-0fff-4d2e-8098-906670ec2be5.png"
+    },
+    {
+      "edition": "w10",
+      "emotion": "rage",
+      "prompt": "Edit the first W10 pixel portrait so she will lower inner brows, tense cheeks and lower lids, close and compress both lips with unchanged closed jaw height. 28-year-old Chinese woman from Fujian. Distinctive dense soft matte black curls in a wide short sculpted halo, one tiny muted turquoise fabric ribbon on screen-left just behind ear. No bangs below upper forehead. Broad soft cheeks, round but small pointed chin, wide straight slightly upturned nose with short bridge, gentle medium-dark brown eyes, one shorter brow with a tiny natural gap. Warm light medium ochre skin, no lipstick. Visible near ear and full right-facing face line. Her look is forthright, hands-on, a starmap maintenance engineer.. Image two gives the intended expression, only three sets pixel art style. Keep position, geometry, clothing, eyes focus, age, shoulder and hairstyle fixed, modifying only appropriate parts of the face and lower jaw. One complete transparent chest-length sprite.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/pixel-2.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w9-IVORYFLIGHT-rage.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-4fb70e1e-f10b-4c65-885e-b37cbcffc9c2.png"
+    },
+    {
+      "edition": "w10",
+      "emotion": "fear",
+      "prompt": "Edit the first W10 pixel portrait so she will raise inner brows, widen focused eyes looking right and open the mouth, letting the chin follow the drop of the jaw naturally. 28-year-old Chinese woman from Fujian. Distinctive dense soft matte black curls in a wide short sculpted halo, one tiny muted turquoise fabric ribbon on screen-left just behind ear. No bangs below upper forehead. Broad soft cheeks, round but small pointed chin, wide straight slightly upturned nose with short bridge, gentle medium-dark brown eyes, one shorter brow with a tiny natural gap. Warm light medium ochre skin, no lipstick. Visible near ear and full right-facing face line. Her look is forthright, hands-on, a starmap maintenance engineer.. Image two gives the intended expression, only three sets pixel art style. Keep position, geometry, clothing, eyes focus, age, shoulder and hairstyle fixed, modifying only appropriate parts of the face and lower jaw. One complete transparent chest-length sprite.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/pixel-2.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w9-IVORYFLIGHT-fear.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-e032e3af-5984-4756-8537-a71e3a5517a3.png"
+    }
+  ],
+  "remainingRenders": [
+    {
+      "key": "w9-ONYXWING-indifference",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit third image to replace its clothing with ONYXWING; the fourth image is only the mannequin of this exact uniform. Preserve the exact head and hair, shoulder position, expression and angle from the third image. 28-year-old Chinese woman from Fujian. Distinctive dense soft matte black curls in a wide short sculpted halo, one tiny muted turquoise fabric ribbon on screen-left just behind ear. No bangs below upper forehead. Broad soft cheeks, round but small pointed chin, wide straight slightly upturned nose with short bridge, gentle medium-dark brown eyes, one shorter brow with a tiny natural gap. Warm light medium ochre skin, no lipstick. Visible near ear and full right-facing face line. Her look is forthright, hands-on, a starmap maintenance engineer.. Show the full chest cut, high neckline, both shoulders and uniform hardware at same frame and scale. Pose and nose stay screen right. Transparent background, one bust. Fifth image is W10 face identity only.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w9-IVORYFLIGHT-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/ONYXWINGMEDIUM.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w10-IVORYFLIGHT-indifference.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-0f6250fe-754c-4799-950c-cb05313f7558.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w9-ONYXWING-indifference.png"
+    },
+    {
+      "key": "w9-OXBLOODAEGIS-indifference",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit third image to replace its clothing with OXBLOODAEGIS; the fourth image is only the mannequin of this exact uniform. Preserve the exact head and hair, shoulder position, expression and angle from the third image. 28-year-old Chinese woman from Fujian. Distinctive dense soft matte black curls in a wide short sculpted halo, one tiny muted turquoise fabric ribbon on screen-left just behind ear. No bangs below upper forehead. Broad soft cheeks, round but small pointed chin, wide straight slightly upturned nose with short bridge, gentle medium-dark brown eyes, one shorter brow with a tiny natural gap. Warm light medium ochre skin, no lipstick. Visible near ear and full right-facing face line. Her look is forthright, hands-on, a starmap maintenance engineer.. Show the full chest cut, high neckline, both shoulders and uniform hardware at same frame and scale. Pose and nose stay screen right. Transparent background, one bust. Fifth image is W10 face identity only.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w9-IVORYFLIGHT-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/OXBLOODAEGISMEDIUM.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w10-IVORYFLIGHT-indifference.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-0f92c701-fa91-4712-ac76-5a410d200999.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w9-OXBLOODAEGIS-indifference.png"
+    },
+    {
+      "key": "w9-OXBLOODAEGIS-fear",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait only in the face so she will raise inner brows, widen her eyes maintaining direction, and lower the jaw naturally as her lips part. 28-year-old Chinese woman from Fujian. Distinctive dense soft matte black curls in a wide short sculpted halo, one tiny muted turquoise fabric ribbon on screen-left just behind ear. No bangs below upper forehead. Broad soft cheeks, round but small pointed chin, wide straight slightly upturned nose with short bridge, gentle medium-dark brown eyes, one shorter brow with a tiny natural gap. Warm light medium ochre skin, no lipstick. Visible near ear and full right-facing face line. Her look is forthright, hands-on, a starmap maintenance engineer.. Keep the third image costume exactly, including neckline, collar and colors. Third image is the only portrait to change. Same age, head scale, pose, all hair, neck and shoulders anchored. First two images set style. Fourth is mannequin of the same costume. Screen right, chest-length transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w9-OXBLOODAEGIS-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/OXBLOODAEGISMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-7ad8611f-7ec6-42ef-8360-9fb0c7ab84e2.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w9-OXBLOODAEGIS-fear.png"
+    },
+    {
+      "key": "w9-ONYXWING-fear",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait only in the face so she will raise inner brows, widen her eyes maintaining direction, and lower the jaw naturally as her lips part. 28-year-old Chinese woman from Fujian. Distinctive dense soft matte black curls in a wide short sculpted halo, one tiny muted turquoise fabric ribbon on screen-left just behind ear. No bangs below upper forehead. Broad soft cheeks, round but small pointed chin, wide straight slightly upturned nose with short bridge, gentle medium-dark brown eyes, one shorter brow with a tiny natural gap. Warm light medium ochre skin, no lipstick. Visible near ear and full right-facing face line. Her look is forthright, hands-on, a starmap maintenance engineer.. Keep the third image costume exactly, including neckline, collar and colors. Third image is the only portrait to change. Same age, head scale, pose, all hair, neck and shoulders anchored. First two images set style. Fourth is mannequin of the same costume. Screen right, chest-length transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w9-ONYXWING-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/ONYXWINGMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-00889a3a-3ff9-4d0c-add4-f9a293adc9f1.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w9-ONYXWING-fear.png"
+    },
+    {
+      "key": "w10-OXBLOODAEGIS-indifference",
+      "prompt": "Redraw the first full W9 bust as native detailed W10 pixel art, use second reference as technique and the remaining two as identity. 28-year-old Chinese woman from Fujian. Distinctive dense soft matte black curls in a wide short sculpted halo, one tiny muted turquoise fabric ribbon on screen-left just behind ear. No bangs below upper forehead. Broad soft cheeks, round but small pointed chin, wide straight slightly upturned nose with short bridge, gentle medium-dark brown eyes, one shorter brow with a tiny natural gap. Warm light medium ochre skin, no lipstick. Visible near ear and full right-facing face line. Her look is forthright, hands-on, a starmap maintenance engineer.. Keep the exact first head scale, collar placement, silhouette, direction, costume details and chest crop. Preserve identity and angle. Draw crisp clustered eyelids and highlights, seamless neck, one bust on transparent.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w9-OXBLOODAEGIS-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-5f621d3a-8397-44b5-81d9-c8d6df86327d.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w10-OXBLOODAEGIS-indifference.png"
+    },
+    {
+      "key": "w9-ONYXWING-rage",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait only in the face so she will lower her brows, tighten her lower lids and cheeks, press lips firm and keep her original closed jaw depth. 28-year-old Chinese woman from Fujian. Distinctive dense soft matte black curls in a wide short sculpted halo, one tiny muted turquoise fabric ribbon on screen-left just behind ear. No bangs below upper forehead. Broad soft cheeks, round but small pointed chin, wide straight slightly upturned nose with short bridge, gentle medium-dark brown eyes, one shorter brow with a tiny natural gap. Warm light medium ochre skin, no lipstick. Visible near ear and full right-facing face line. Her look is forthright, hands-on, a starmap maintenance engineer.. Keep the third image costume exactly, including neckline, collar and colors. Third image is the only portrait to change. Same age, head scale, pose, all hair, neck and shoulders anchored. First two images set style. Fourth is mannequin of the same costume. Screen right, chest-length transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w9-ONYXWING-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/ONYXWINGMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-9986c8a2-1d6a-4ce3-81a2-0607ba561299.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w9-ONYXWING-rage.png"
+    },
+    {
+      "key": "w10-ONYXWING-indifference",
+      "prompt": "Redraw the first full W9 bust as native detailed W10 pixel art, use second reference as technique and the remaining two as identity. 28-year-old Chinese woman from Fujian. Distinctive dense soft matte black curls in a wide short sculpted halo, one tiny muted turquoise fabric ribbon on screen-left just behind ear. No bangs below upper forehead. Broad soft cheeks, round but small pointed chin, wide straight slightly upturned nose with short bridge, gentle medium-dark brown eyes, one shorter brow with a tiny natural gap. Warm light medium ochre skin, no lipstick. Visible near ear and full right-facing face line. Her look is forthright, hands-on, a starmap maintenance engineer.. Keep the exact first head scale, collar placement, silhouette, direction, costume details and chest crop. Preserve identity and angle. Draw crisp clustered eyelids and highlights, seamless neck, one bust on transparent.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w9-ONYXWING-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-d290e12d-a219-4396-9fa0-d714015d4ee4.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w10-ONYXWING-indifference.png"
+    },
+    {
+      "key": "w9-OXBLOODAEGIS-rage",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait only in the face so she will lower her brows, tighten her lower lids and cheeks, press lips firm and keep her original closed jaw depth. 28-year-old Chinese woman from Fujian. Distinctive dense soft matte black curls in a wide short sculpted halo, one tiny muted turquoise fabric ribbon on screen-left just behind ear. No bangs below upper forehead. Broad soft cheeks, round but small pointed chin, wide straight slightly upturned nose with short bridge, gentle medium-dark brown eyes, one shorter brow with a tiny natural gap. Warm light medium ochre skin, no lipstick. Visible near ear and full right-facing face line. Her look is forthright, hands-on, a starmap maintenance engineer.. Keep the third image costume exactly, including neckline, collar and colors. Third image is the only portrait to change. Same age, head scale, pose, all hair, neck and shoulders anchored. First two images set style. Fourth is mannequin of the same costume. Screen right, chest-length transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w9-OXBLOODAEGIS-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/OXBLOODAEGISMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-b015bbad-489f-4ad4-b988-3dedf856e63f.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w9-OXBLOODAEGIS-rage.png"
+    },
+    {
+      "key": "w10-OXBLOODAEGIS-fear",
+      "prompt": "Edit first pixel-art bust so she will raise inner brows, widen her eyes maintaining direction, and lower the jaw naturally as her lips part. 28-year-old Chinese woman from Fujian. Distinctive dense soft matte black curls in a wide short sculpted halo, one tiny muted turquoise fabric ribbon on screen-left just behind ear. No bangs below upper forehead. Broad soft cheeks, round but small pointed chin, wide straight slightly upturned nose with short bridge, gentle medium-dark brown eyes, one shorter brow with a tiny natural gap. Warm light medium ochre skin, no lipstick. Visible near ear and full right-facing face line. Her look is forthright, hands-on, a starmap maintenance engineer.. Image two is facial action only, three is DSS W10 technique, four and five are chosen identity neutral and fear. Keep hair, spine, ear, nose bridge, chest, shoulders, collar and body anchored in first. One right-facing pixel art bust, identical framing, transparent background.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w10-OXBLOODAEGIS-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w9-OXBLOODAEGIS-fear.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-ce4d3f9e-e6df-4459-a740-884f39e768f8.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w10-OXBLOODAEGIS-fear.png"
+    },
+    {
+      "key": "w10-ONYXWING-fear",
+      "prompt": "Edit first pixel-art bust so she will raise inner brows, widen her eyes maintaining direction, and lower the jaw naturally as her lips part. 28-year-old Chinese woman from Fujian. Distinctive dense soft matte black curls in a wide short sculpted halo, one tiny muted turquoise fabric ribbon on screen-left just behind ear. No bangs below upper forehead. Broad soft cheeks, round but small pointed chin, wide straight slightly upturned nose with short bridge, gentle medium-dark brown eyes, one shorter brow with a tiny natural gap. Warm light medium ochre skin, no lipstick. Visible near ear and full right-facing face line. Her look is forthright, hands-on, a starmap maintenance engineer.. Image two is facial action only, three is DSS W10 technique, four and five are chosen identity neutral and fear. Keep hair, spine, ear, nose bridge, chest, shoulders, collar and body anchored in first. One right-facing pixel art bust, identical framing, transparent background.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w10-ONYXWING-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w9-ONYXWING-fear.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-d0f10b2a-c085-48eb-bc10-7a0a7c9313ac.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w10-ONYXWING-fear.png"
+    },
+    {
+      "key": "w10-OXBLOODAEGIS-rage",
+      "prompt": "Edit first pixel-art bust so she will lower her brows, tighten her lower lids and cheeks, press lips firm and keep her original closed jaw depth. 28-year-old Chinese woman from Fujian. Distinctive dense soft matte black curls in a wide short sculpted halo, one tiny muted turquoise fabric ribbon on screen-left just behind ear. No bangs below upper forehead. Broad soft cheeks, round but small pointed chin, wide straight slightly upturned nose with short bridge, gentle medium-dark brown eyes, one shorter brow with a tiny natural gap. Warm light medium ochre skin, no lipstick. Visible near ear and full right-facing face line. Her look is forthright, hands-on, a starmap maintenance engineer.. Image two is facial action only, three is DSS W10 technique, four and five are chosen identity neutral and fear. Keep hair, spine, ear, nose bridge, chest, shoulders, collar and body anchored in first. One right-facing pixel art bust, identical framing, transparent background.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w10-OXBLOODAEGIS-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w9-OXBLOODAEGIS-rage.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-b08f6190-1c77-4f82-b774-0af3819cdf63.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w10-OXBLOODAEGIS-rage.png"
+    },
+    {
+      "key": "w10-ONYXWING-rage",
+      "prompt": "Edit first pixel-art bust so she will lower her brows, tighten her lower lids and cheeks, press lips firm and keep her original closed jaw depth. 28-year-old Chinese woman from Fujian. Distinctive dense soft matte black curls in a wide short sculpted halo, one tiny muted turquoise fabric ribbon on screen-left just behind ear. No bangs below upper forehead. Broad soft cheeks, round but small pointed chin, wide straight slightly upturned nose with short bridge, gentle medium-dark brown eyes, one shorter brow with a tiny natural gap. Warm light medium ochre skin, no lipstick. Visible near ear and full right-facing face line. Her look is forthright, hands-on, a starmap maintenance engineer.. Image two is facial action only, three is DSS W10 technique, four and five are chosen identity neutral and fear. Keep hair, spine, ear, nose bridge, chest, shoulders, collar and body anchored in first. One right-facing pixel art bust, identical framing, transparent background.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w10-ONYXWING-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w9-ONYXWING-rage.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-aba999e3-f72d-4547-9c0f-d8fa7a819876.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Mingxia_Chen/w10-ONYXWING-rage.png"
+    }
+  ],
+  "registration": "Матовые тёмные локоны, маленькая бирюзовая лента, круглая линия щёк и короткая широкая переносица."
+}

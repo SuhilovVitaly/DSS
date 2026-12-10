@@ -1,0 +1,432 @@
+{
+  "character": "Clara_Vogt",
+  "yawDegrees": 32,
+  "faceIdentity": {
+    "age": 19,
+    "background": "German",
+    "traits": [
+      "Round gray-blue eyes",
+      "Short straight nasal bridge and freckles",
+      "Rounded cheeks and a pronounced Cupid’s bow"
+    ],
+    "appeal": "Open, observant gaze with a neutral mouth",
+    "nearestCharacters": [
+      {
+        "character": "Ingrid_Sorlie",
+        "difference": "Clara has rounder eyes and fuller cheeks."
+      },
+      {
+        "character": "Saskia_Werner",
+        "difference": "Clara has a shorter nose and rounder chin."
+      }
+    ],
+    "selection": "Selected the IVORYFLIGHT candidate by comparing the eyes, nose and jaw with the closest roster faces in the dialogue crop.",
+    "referenceFrames": [
+      "IVORYFLIGHT/portrait/indifference.png",
+      "IVORYFLIGHT/portrait/fear.png"
+    ]
+  },
+  "headRegions": {
+    "IVORYFLIGHT": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a25980/Clara_Vogt/w9-composite/IVORYFLIGHT/head-region.png",
+    "ONYXWING": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a25980/Clara_Vogt/w9-composite/ONYXWING/head-region.png",
+    "OXBLOODAEGIS": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a25980/Clara_Vogt/w9-composite/OXBLOODAEGIS/head-region.png"
+  },
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a25980/Clara_Vogt/w9-composite/IVORYFLIGHT/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          254,
+          150
+        ],
+        [
+          361,
+          147
+        ]
+      ],
+      "noseBridge": [
+        321,
+        150
+      ],
+      "neckAnchor": [
+        289,
+        290
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          209,
+          178
+        ],
+        "skullTop": [
+          248,
+          43
+        ],
+        "chinTip": [
+          328,
+          260
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a25980/Clara_Vogt/w9-composite/IVORYFLIGHT/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          253.644,
+          152.715
+        ],
+        [
+          360.171,
+          146.994
+        ]
+      ],
+      "noseBridge": [
+        321,
+        150
+      ],
+      "neckAnchor": [
+        289,
+        290
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          209,
+          178
+        ],
+        "skullTop": [
+          248,
+          43
+        ],
+        "chinTip": [
+          331.852,
+          260.422
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a25980/Clara_Vogt/w9-composite/IVORYFLIGHT/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          253.864,
+          150.565
+        ],
+        [
+          362.058,
+          146.648
+        ]
+      ],
+      "noseBridge": [
+        321,
+        150
+      ],
+      "neckAnchor": [
+        289,
+        290
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          209,
+          178
+        ],
+        "skullTop": [
+          248,
+          43
+        ],
+        "chinTip": [
+          327.014,
+          269.2
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a25980/Clara_Vogt/w9-composite/ONYXWING/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          254,
+          150
+        ],
+        [
+          361,
+          147
+        ]
+      ],
+      "noseBridge": [
+        321,
+        150
+      ],
+      "neckAnchor": [
+        289,
+        290
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          209,
+          178
+        ],
+        "skullTop": [
+          248,
+          43
+        ],
+        "chinTip": [
+          328,
+          260
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a25980/Clara_Vogt/w9-composite/ONYXWING/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          253.644,
+          152.715
+        ],
+        [
+          360.171,
+          146.994
+        ]
+      ],
+      "noseBridge": [
+        321,
+        150
+      ],
+      "neckAnchor": [
+        289,
+        290
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          209,
+          178
+        ],
+        "skullTop": [
+          248,
+          43
+        ],
+        "chinTip": [
+          331.852,
+          260.422
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a25980/Clara_Vogt/w9-composite/ONYXWING/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          253.864,
+          150.565
+        ],
+        [
+          362.058,
+          146.648
+        ]
+      ],
+      "noseBridge": [
+        321,
+        150
+      ],
+      "neckAnchor": [
+        289,
+        290
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          209,
+          178
+        ],
+        "skullTop": [
+          248,
+          43
+        ],
+        "chinTip": [
+          327.014,
+          269.2
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a25980/Clara_Vogt/w9-composite/OXBLOODAEGIS/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          254,
+          150
+        ],
+        [
+          361,
+          147
+        ]
+      ],
+      "noseBridge": [
+        321,
+        150
+      ],
+      "neckAnchor": [
+        285,
+        289
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          209,
+          178
+        ],
+        "skullTop": [
+          248,
+          43
+        ],
+        "chinTip": [
+          328,
+          260
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a25980/Clara_Vogt/w9-composite/OXBLOODAEGIS/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          253.644,
+          152.715
+        ],
+        [
+          360.171,
+          146.994
+        ]
+      ],
+      "noseBridge": [
+        321,
+        150
+      ],
+      "neckAnchor": [
+        285,
+        289
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          209,
+          178
+        ],
+        "skullTop": [
+          248,
+          43
+        ],
+        "chinTip": [
+          331.852,
+          260.422
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a25980/Clara_Vogt/w9-composite/OXBLOODAEGIS/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          253.864,
+          150.565
+        ],
+        [
+          362.058,
+          146.648
+        ]
+      ],
+      "noseBridge": [
+        321,
+        150
+      ],
+      "neckAnchor": [
+        285,
+        289
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          209,
+          178
+        ],
+        "skullTop": [
+          248,
+          43
+        ],
+        "chinTip": [
+          327.014,
+          269.2
+        ],
+        "jaw": "open"
+      }
+    }
+  ]
+}

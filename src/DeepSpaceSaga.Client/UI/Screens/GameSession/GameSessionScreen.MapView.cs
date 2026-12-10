@@ -1,6 +1,7 @@
 using DeepSpaceSaga.Contracts;
 using DeepSpaceSaga.Client.UI.Controls;
 using DeepSpaceSaga.Client.UI.Screens.TacticalBattle;
+using System.Collections.Immutable;
 using System.Globalization;
 using SkiaSharp;
 
@@ -72,6 +73,8 @@ public sealed partial class GameSessionScreen
     private int _freeViewportHash;
     private SKRect _freeViewport;
     private string? _navigationTargetId;
+    private ImmutableArray<ClusterStationData> _indexedStations;
+    private readonly HashSet<string> _stationIds = new(StringComparer.Ordinal);
     private string? _fittedBeltId;
     private string? _fittedClusterId;
     internal MapLayerFlags MapLayers { get; private set; } = MapLayerFlags.All & ~MapLayerFlags.PointsOfInterest;
@@ -188,10 +191,10 @@ public sealed partial class GameSessionScreen
                 if (MapDetail == MapDetailLevel.System || separationPx < minimumFactorySeparationPx)
                     _clusteredObjectIds.Add(pose.ObjectId);
             }
-            var poses = _mapPoses;
+            var poses = _mapPoses.Cluster;
             if (MapDetail == MapDetailLevel.System)
             {
-                foreach (var marker in ClusterMapPresentation.DomainMarkers(map, poses))
+                foreach (var marker in ClusterMapPresentation.DomainMarkersIndexed(map, poses))
                 {
                     const double districtSummaryDiameterPx = 220;
                     if (marker.Diameter * _camera.PixelsPerWorldUnit > districtSummaryDiameterPx) continue;
@@ -208,7 +211,7 @@ public sealed partial class GameSessionScreen
             }
             else if (MapDetail is MapDetailLevel.Region or MapDetailLevel.Cluster)
             {
-                foreach (var marker in ClusterMapPresentation.ResourceMarkers(map, poses))
+                foreach (var marker in ClusterMapPresentation.ResourceMarkersIndexed(map, poses))
                 {
                     foreach (string id in marker.MemberIds) if (!IsImportantMapObject(id)) _clusteredObjectIds.Add(id);
                     _mapClusters.Add(new(marker.X, marker.Y, marker.MemberIds.Length, marker.Bounds));
@@ -216,11 +219,19 @@ public sealed partial class GameSessionScreen
             }
         }
         if (_camera.PixelsPerWorldUnit > _mapSettings.ClusterPpu) return;
+        var stations = map?.Stations ?? default;
+        if (stations != _indexedStations)
+        {
+            _stationIds.Clear();
+            if (!stations.IsDefaultOrEmpty)
+                foreach (var station in stations) _stationIds.Add(station.ObjectId);
+            _indexedStations = stations;
+        }
         double cellSize = _mapSettings.ClusterCellPixels / _camera.PixelsPerWorldUnit;
         foreach (var state in _renderStates)
         {
             var p = state.Pose;
-            if (_clusteredObjectIds.Contains(p.ObjectId) || map?.Stations.Any(s => s.ObjectId == p.ObjectId) == true) continue;
+            if (_clusteredObjectIds.Contains(p.ObjectId) || _stationIds.Contains(p.ObjectId)) continue;
             if (IsImportantMapObject(p.ObjectId) || p.RenderObjectType is SpaceObjectType.Sun or SpaceObjectType.Planet or SpaceObjectType.Factory or SpaceObjectType.Station) continue;
             if (p is { RenderObjectType: SpaceObjectType.NpcShip, RelationToPlayer: PlayerRelation.Enemy }) continue;
             var (sx, sy) = _camera.WorldToScreen(p.X, p.Y, _viewportW, _viewportH);
@@ -372,7 +383,7 @@ public sealed partial class GameSessionScreen
     {
         var cluster = _mapPresentationSnapshot?.ClusterMap?.Clusters.FirstOrDefault(c => c.Id == clusterId);
         if (cluster is null || _viewportW <= 0 || _viewportH <= 0) return false;
-        var bounds = ClusterMapPresentation.Bounds(cluster, _mapPoses);
+        var bounds = ClusterMapPresentation.BoundsIndexed(cluster, _mapPoses.Cluster);
         if (!bounds.HasValue) return false;
         _fittedClusterId = clusterId;
         FitMapBounds(bounds);
@@ -382,7 +393,7 @@ public sealed partial class GameSessionScreen
     internal bool FocusStation(string stationId)
     {
         if (_viewportW <= 0 || _viewportH <= 0) return false;
-        var bounds = ClusterMapPresentation.StationBounds(stationId, _mapPoses.Count > 0 ? _mapPoses : _renderStates.Select(s => s.Predicted));
+        var bounds = ClusterMapPresentation.StationBounds(stationId, _renderStates);
         if (!bounds.HasValue) return false;
         _selectionCycle = []; _selectionCycleIndex = 0;
         _visibleSummaryLabels.Clear();

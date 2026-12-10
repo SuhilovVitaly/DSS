@@ -1,0 +1,30 @@
+{
+  "mode": "built-in ImageGen",
+  "character": "Salma_El_Mansouri",
+  "renders": [
+    {
+      "key": "W10-кандидаты",
+      "prompt": "The first input is the W9 candidate strip for Salma. Hand-pixel the FIRST and SECOND faces as TWO panels side by side, preserve anatomical differences, hair bun, single loose temple curl, 32 degree screen-right orientation, bust and sleeve badge. Use second input for large deliberate pixel clusters, crisp eyelids and rich details at game resolution. Preserve oversized canvas with two separate figures. Transparent background, no labels."
+    },
+    {
+      "key": "w10-other-neutral",
+      "prompt": "Translate the two W9 portraits in input 1 to sophisticated hand-pixelled game artwork using input 2 for pixel cluster technique. First IVORYFLIGHT portrait from input 3 is the exact facial identity guide. Left ONYXWING suit, right OXBLOODAEGIS armor. Preserve exact clothing construction and shoulders, gaze, ear, nose, hair and anatomy of W9. Single strip 2×1, ample transparent margins, two equal cells, no annotations."
+    },
+    {
+      "key": "w10-ivory-rage",
+      "prompt": "Edit only the facial expression of the FIRST (left) portrait in input 1, a pixel art bust of Salma wearing IVORYFLIGHT. Deliver exactly ONE bust. Use input 2 for the muscle action: furrowed brows, narrowed lids, tightened cheeks, clenched lowered mouth corners, closed jaw. Input 3 guides pixel clusters. Preserve exact hairstyle, shoulders, uniform, zipper, neck/collar attachment, ear, nose length, head angle and identity. Tidy opaque pigment on figure, fully transparent background. Space above hair and around shoulders."
+    },
+    {
+      "key": "w10-ivory-fear",
+      "prompt": "Edit only the facial expression of the FIRST (left) portrait in input 1, a pixel art bust of Salma wearing IVORYFLIGHT. Deliver exactly ONE bust. Use input 2 for the muscle action: raised inner brows, wide alert eyes, open mouth, lowered jaw with continuous under-chin shadow. Input 3 guides pixel clusters. Preserve exact hairstyle, shoulders, uniform, zipper, neck/collar attachment, ear, nose length, head angle and identity. Tidy opaque pigment on figure, fully transparent background. Space above hair and around shoulders."
+    },
+    {
+      "key": "w10-other-rage",
+      "prompt": "Edit expressions on input 1, a pair of neutral game portraits of the SAME character Salma, and return exactly the same TWO portraits side by side on transparent background. From left to right black Onyxwing then burgundy plated Oxblood Aegis. Use input 2 as the same-costume W9 facial expression guide. Anger: lowered and furrowed brows, narrowed eyes, tense cheeks and closed compressed mouth. Input 3 for pixel scale. Preserve both outfits, hair, nose, ear, identity, shoulders and orientation exactly. Large separated cells, no text. Deliberate sharp game pixel clusters, no dithering."
+    },
+    {
+      "key": "w10-other-fear",
+      "prompt": "Edit expressions on input 1, a pair of neutral game portraits of the SAME character Salma, and return exactly the same TWO portraits side by side on transparent background. From left to right black Onyxwing then burgundy plated Oxblood Aegis. Use input 2 as the same-costume W9 facial expression guide. Fear: raised inner brows, widened eyes, open mouth, subtly hinged down chin and continuous neck shadow. Input 3 for pixel scale. Preserve both outfits, hair, nose, ear, identity, shoulders and orientation exactly. Large separated cells, no text. Deliberate sharp game pixel clusters, no dithering."
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 epic: EP-0024-battle-field-redesign
 story: EP-0024-US-0009-view-regression
 title: Эталонные снимки нового поля и неизменность Classic
-stage: done
+stage: approved
 dependencies: [EP-0024-US-0004, EP-0024-US-0005, EP-0024-US-0006, EP-0024-US-0007, EP-0024-US-0008, EP-0024-US-0011, EP-0024-US-0013]
 created: 2026-11-12T13:00:00Z
 source_request: "Завести эталонные снимки скина `tabletop` и проверить, что 15 снимков Classic не изменились."
@@ -56,4 +56,4 @@ A-13. Снимки — `View/Ep0019Snapshots.cs` (`DSS_EP0019_ACCEPT_SNAPSHOTS=1
 
 ## Итог исполнения
 
-DONE по автоматическим проверкам и просмотренным кадрам. Критерии и границы приёмки — [AcceptanceCoverage](../AcceptanceCoverage.md), проверки и SHA — [ExecutionStatus](../ExecutionStatus.md). Физический ввод и owner acceptance отдельно, не заменены автоматизацией.
+Снимки Tabletop, точечные проверки панелей и команд прошли. US9-AC2 открыт по 15 эталонам Classic. [Покрытие](../AcceptanceCoverage.md), [протокол и SHA](../ExecutionStatus.md).

@@ -42,19 +42,21 @@ internal sealed class EnvironmentFieldRenderer
     internal int CachedPatternCount => _patterns.Count;
 
     internal static IReadOnlyList<Geometry> Resolve(AuthoritativeSnapshot snapshot, IEnumerable<ObjectMotionSnapshot> poses, long motionTimeMs)
+        => ResolveIndexed(snapshot, FrameMapPoses.FromSnapshots(poses, cluster: false), motionTimeMs);
+
+    internal static IReadOnlyList<Geometry> ResolveIndexed(AuthoritativeSnapshot snapshot, FrameMapPoses poses, long motionTimeMs)
     {
         if (snapshot.AiMap is not { } map || map.Fields.IsDefaultOrEmpty) return [];
-        var objects = poses.ToDictionary(p => p.ObjectId, StringComparer.OrdinalIgnoreCase);
         var result = new List<Geometry>();
         foreach (var field in map.Fields.OrderBy(f => f.Id, StringComparer.Ordinal))
         {
-            ObjectMotionSnapshot? anchor = null;
-            if (field.AnchorKind == "Parent") objects.TryGetValue(field.ParentObjectId!, out anchor);
+            RenderMotion? anchor = null;
+            if (field.AnchorKind == "Parent" && poses.Ai.TryGetValue(field.ParentObjectId!, out var parent)) anchor = parent;
             else if (field.AnchorKind == "Orbit" && field.Orbit is { } orbit)
-                anchor = OrbitalMotionMath.At(new(field.Id, 0, 0, 0, 0), orbit, motionTimeMs);
+                anchor = new RenderMotion(OrbitalMotionMath.At(new(field.Id, 0, 0, 0, 0), orbit, motionTimeMs));
             else if (field.AnchorKind == "Sun")
-                anchor = objects.Values.FirstOrDefault(p => p.ObjectType == "Sun" || p.RenderObjectType == "Sun");
-            if (anchor is not null) result.Add(new(field, anchor.X + field.OffsetX, anchor.Y + field.OffsetY));
+                anchor = poses.Sun;
+            if (anchor is { } position) result.Add(new(field, position.X + field.OffsetX, position.Y + field.OffsetY));
         }
         return result;
     }

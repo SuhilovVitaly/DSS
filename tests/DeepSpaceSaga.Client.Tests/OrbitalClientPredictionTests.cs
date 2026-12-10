@@ -65,6 +65,17 @@ public sealed class OrbitalClientPredictionTests
         screen.Render(canvas, 1280, 720);
         clock += Stopwatch.Frequency / 10;
         buffer.CurrentSpeed = SimulationSpeed.Speed0;
+        Assert.True(buffer.EffectivePredictionDeltaMs > 0);
+        screen.Render(canvas, 1280, 720);
+        AssertPose(screen, buffer);
+        using (var frozen = screen.RenderStates.GetEnumerator())
+        {
+            Assert.True(frozen.MoveNext());
+            clock += Stopwatch.Frequency;
+            screen.Render(canvas, 1280, 720);
+            Assert.True(frozen.MoveNext());
+            AssertPose(screen, buffer);
+        }
         buffer.Update(Snapshot(2, 20000, SimulationSpeed.Speed0));
         screen.Render(canvas, 1280, 720);
         AssertPose(screen, buffer);

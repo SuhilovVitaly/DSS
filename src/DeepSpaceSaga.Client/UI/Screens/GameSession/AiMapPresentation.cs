@@ -10,16 +10,21 @@ internal static class AiMapPresentation
     internal sealed record PoiGeometry(PointOfInterestData Data, double X, double Y);
 
     internal static IReadOnlyList<PoiGeometry> Points(AuthoritativeSnapshot snapshot, IEnumerable<ObjectMotionSnapshot> poses, long motionTimeMs)
+        => PointsIndexed(snapshot, FrameMapPoses.FromSnapshots(poses, cluster: false), motionTimeMs);
+
+    internal static IReadOnlyList<PoiGeometry> PointsIndexed(AuthoritativeSnapshot snapshot, FrameMapPoses poses, long motionTimeMs)
     {
         if (snapshot.AiMap is not { } map || map.PointsOfInterest.IsDefaultOrEmpty) return [];
-        var objects = poses.ToDictionary(p => p.ObjectId, StringComparer.OrdinalIgnoreCase);
         var result = new List<PoiGeometry>();
         foreach (var point in map.PointsOfInterest.OrderBy(p => p.ObjectId, StringComparer.Ordinal))
         {
-            ObjectMotionSnapshot? anchor = null;
-            if (point.ParentObjectId is { } parent) objects.TryGetValue(parent, out anchor);
-            else if (point.Orbit is { } orbit) anchor = OrbitalMotionMath.At(new(point.ObjectId, 0, 0, 0, 0), orbit, motionTimeMs);
-            if (anchor is not null) result.Add(new(point, anchor.X + point.OffsetX, anchor.Y + point.OffsetY));
+            RenderMotion? anchor = null;
+            if (point.ParentObjectId is { } parent)
+            {
+                if (poses.Ai.TryGetValue(parent, out var pose)) anchor = pose;
+            }
+            else if (point.Orbit is { } orbit) anchor = new RenderMotion(OrbitalMotionMath.At(new(point.ObjectId, 0, 0, 0, 0), orbit, motionTimeMs));
+            if (anchor is { } position) result.Add(new(point, position.X + point.OffsetX, position.Y + point.OffsetY));
         }
         return result;
     }
@@ -71,17 +76,24 @@ internal static class AiMapPresentation
     }
 
     internal static IReadOnlyList<TerritoryGeometry> Territories(AuthoritativeSnapshot snapshot, IEnumerable<ObjectMotionSnapshot> poses)
+        => TerritoriesIndexed(snapshot, FrameMapPoses.FromSnapshots(poses, cluster: false));
+
+    private static IReadOnlyList<TerritoryGeometry> TerritoriesIndexed(AuthoritativeSnapshot snapshot, FrameMapPoses poses)
     {
         if (snapshot.AiMap is not { } map || map.Territories.IsDefaultOrEmpty) return [];
-        var byId = poses.ToDictionary(p => p.ObjectId, StringComparer.OrdinalIgnoreCase);
+        var byId = poses.Ai;
         return map.Territories.Where(t => byId.ContainsKey(t.BaseObjectId)).Select(t =>
             new TerritoryGeometry(t, byId[t.BaseObjectId].X, byId[t.BaseObjectId].Y, t.DefenceRadiusKm * 10, t.PatrolRadiusKm * 10)).ToArray();
     }
 
     internal static void DrawTerritories(SKCanvas canvas, AuthoritativeSnapshot snapshot, IEnumerable<ObjectMotionSnapshot> poses,
         CameraState camera, int width, int height, string? selectedId)
+        => DrawTerritoriesIndexed(canvas, snapshot, FrameMapPoses.FromSnapshots(poses, cluster: false), camera, width, height, selectedId);
+
+    internal static void DrawTerritoriesIndexed(SKCanvas canvas, AuthoritativeSnapshot snapshot, FrameMapPoses poses,
+        CameraState camera, int width, int height, string? selectedId)
     {
-        var rows = Territories(snapshot, poses);
+        var rows = TerritoriesIndexed(snapshot, poses);
         if (rows.Count == 0) return;
         using var outer = new SKPath { FillType = SKPathFillType.Winding };
         using var inner = new SKPath { FillType = SKPathFillType.Winding };
@@ -123,7 +135,10 @@ internal static class AiMapPresentation
     internal static AiBaseMapData? Base(AuthoritativeSnapshot? snapshot, string? id)
     {
         var bases = snapshot?.AiMap?.Bases ?? default;
-        return bases.IsDefaultOrEmpty ? null : bases.FirstOrDefault(b => string.Equals(b.ObjectId, id, StringComparison.OrdinalIgnoreCase));
+        if (!bases.IsDefaultOrEmpty)
+            foreach (var entry in bases)
+                if (string.Equals(entry.ObjectId, id, StringComparison.OrdinalIgnoreCase)) return entry;
+        return null;
     }
 
     internal static void DrawBase(SKCanvas canvas, AiBaseMapData data, float x, float y, float radius)

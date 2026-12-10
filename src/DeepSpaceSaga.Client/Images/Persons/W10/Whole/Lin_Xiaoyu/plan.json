@@ -1,0 +1,432 @@
+{
+  "character": "Lin_Xiaoyu",
+  "yawDegrees": 28,
+  "faceIdentity": {
+    "age": 29,
+    "background": "Китай",
+    "traits": [
+      "вытянутое лицо с плавно сужающейся челюстью",
+      "удлинённый прямой нос и тёмная складка верхних век",
+      "длинные сине-чёрные волосы с высокой петлёй и разделённой чёлкой"
+    ],
+    "appeal": "Любопытный взгляд при спокойной посадке головы.",
+    "selection": "Вариант B сохранил узкую челюсть и складку века при переходе в пиксельную графику.",
+    "referenceFrames": [
+      "IVORYFLIGHT/portrait/indifference.png",
+      "IVORYFLIGHT/portrait/fear.png"
+    ],
+    "nearestCharacters": [
+      {
+        "character": "Luo_Xiaolan",
+        "difference": "У Сяоюй более узкий подбородок, длиннее нос и ниже внешние уголки век."
+      },
+      {
+        "character": "Gao_Lian",
+        "difference": "У Сяоюй мягче линия челюсти и полнее нижняя губа."
+      }
+    ]
+  },
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Lin_Xiaoyu\\source\\IVORYFLIGHT\\portrait\\indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        329.9,
+        157.9
+      ],
+      "eyeCorners": [
+        [
+          280.6,
+          158.4
+        ],
+        [
+          358.3,
+          159.7
+        ]
+      ],
+      "neckAnchor": [
+        254,
+        294
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          218.0,
+          192.0
+        ],
+        "skullTop": [
+          273.0,
+          49.0
+        ],
+        "chinTip": [
+          323.0,
+          275.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Lin_Xiaoyu\\source\\IVORYFLIGHT\\portrait\\rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        329.9,
+        157.9
+      ],
+      "eyeCorners": [
+        [
+          285.0,
+          159.9
+        ],
+        [
+          358.4,
+          159.2
+        ]
+      ],
+      "neckAnchor": [
+        254,
+        294
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          218.0,
+          192.0
+        ],
+        "skullTop": [
+          273.0,
+          49.0
+        ],
+        "chinTip": [
+          323.0,
+          275.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Lin_Xiaoyu\\source\\IVORYFLIGHT\\portrait\\fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        329.9,
+        157.9
+      ],
+      "eyeCorners": [
+        [
+          280.6,
+          158.9
+        ],
+        [
+          358.3,
+          160.5
+        ]
+      ],
+      "neckAnchor": [
+        254,
+        294
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          218.0,
+          192.0
+        ],
+        "skullTop": [
+          273.0,
+          49.0
+        ],
+        "chinTip": [
+          322.7,
+          280.7
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Lin_Xiaoyu\\source\\ONYXWING\\portrait\\indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        329.9,
+        157.9
+      ],
+      "eyeCorners": [
+        [
+          280.5,
+          158.5
+        ],
+        [
+          358.3,
+          159.7
+        ]
+      ],
+      "neckAnchor": [
+        254,
+        288
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          218.0,
+          192.0
+        ],
+        "skullTop": [
+          273.0,
+          49.0
+        ],
+        "chinTip": [
+          323.0,
+          275.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Lin_Xiaoyu\\source\\ONYXWING\\portrait\\rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        329.9,
+        157.9
+      ],
+      "eyeCorners": [
+        [
+          284.8,
+          161.2
+        ],
+        [
+          358.6,
+          161.1
+        ]
+      ],
+      "neckAnchor": [
+        254,
+        288
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          218.0,
+          192.0
+        ],
+        "skullTop": [
+          273.0,
+          49.0
+        ],
+        "chinTip": [
+          323.0,
+          275.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Lin_Xiaoyu\\source\\ONYXWING\\portrait\\fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        329.9,
+        157.9
+      ],
+      "eyeCorners": [
+        [
+          280.9,
+          159.4
+        ],
+        [
+          357.2,
+          160.6
+        ]
+      ],
+      "neckAnchor": [
+        254,
+        288
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          218.0,
+          192.0
+        ],
+        "skullTop": [
+          273.0,
+          49.0
+        ],
+        "chinTip": [
+          323,
+          277
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Lin_Xiaoyu\\source\\OXBLOODAEGIS\\portrait\\indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        329.9,
+        157.9
+      ],
+      "eyeCorners": [
+        [
+          280.4,
+          158.5
+        ],
+        [
+          358.1,
+          159.9
+        ]
+      ],
+      "neckAnchor": [
+        254,
+        296
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          218.0,
+          192.0
+        ],
+        "skullTop": [
+          273.0,
+          49.0
+        ],
+        "chinTip": [
+          323.0,
+          275.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Lin_Xiaoyu\\source\\OXBLOODAEGIS\\portrait\\rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        329.9,
+        157.9
+      ],
+      "eyeCorners": [
+        [
+          284.8,
+          159.7
+        ],
+        [
+          359.2,
+          161.0
+        ]
+      ],
+      "neckAnchor": [
+        254,
+        296
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          218.0,
+          192.0
+        ],
+        "skullTop": [
+          273.0,
+          49.0
+        ],
+        "chinTip": [
+          323.0,
+          275.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Lin_Xiaoyu\\source\\OXBLOODAEGIS\\portrait\\fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        329.9,
+        157.9
+      ],
+      "eyeCorners": [
+        [
+          279.2,
+          158.1
+        ],
+        [
+          358.0,
+          160.4
+        ]
+      ],
+      "neckAnchor": [
+        254,
+        296
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          218.0,
+          192.0
+        ],
+        "skullTop": [
+          273.0,
+          49.0
+        ],
+        "chinTip": [
+          321,
+          277
+        ],
+        "jaw": "open"
+      }
+    }
+  ],
+  "headRegions": {
+    "IVORYFLIGHT": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Lin_Xiaoyu\\source\\IVORYFLIGHT\\head-region.png",
+    "ONYXWING": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Lin_Xiaoyu\\source\\ONYXWING\\head-region.png",
+    "OXBLOODAEGIS": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Lin_Xiaoyu\\source\\OXBLOODAEGIS\\head-region.png"
+  }
+}

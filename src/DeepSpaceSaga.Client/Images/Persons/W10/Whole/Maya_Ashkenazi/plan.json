@@ -1,0 +1,430 @@
+{
+  "character": "Maya_Ashkenazi",
+  "yawDegrees": 32,
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Maya_Ashkenazi/w9-composite/IVORYFLIGHT/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          255.0,
+          156.0
+        ],
+        [
+          359.0,
+          154.0
+        ]
+      ],
+      "noseBridge": [
+        322.0,
+        146.0
+      ],
+      "neckAnchor": [
+        273.0,
+        299.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          209.0,
+          189.0
+        ],
+        "skullTop": [
+          266.0,
+          43.0
+        ],
+        "chinTip": [
+          318.0,
+          262.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Maya_Ashkenazi/w9-composite/IVORYFLIGHT/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          254.918,
+          154.356
+        ],
+        [
+          363.187,
+          151.059
+        ]
+      ],
+      "noseBridge": [
+        322.0,
+        146.0
+      ],
+      "neckAnchor": [
+        273.0,
+        299.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          209.0,
+          189.0
+        ],
+        "skullTop": [
+          266.0,
+          43.0
+        ],
+        "chinTip": [
+          316.125,
+          264.018
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Maya_Ashkenazi/w9-composite/IVORYFLIGHT/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          257.276,
+          156.19
+        ],
+        [
+          360.81,
+          151.88
+        ]
+      ],
+      "noseBridge": [
+        322.0,
+        146.0
+      ],
+      "neckAnchor": [
+        273.0,
+        299.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          209.0,
+          189.0
+        ],
+        "skullTop": [
+          266.0,
+          43.0
+        ],
+        "chinTip": [
+          315.691,
+          267.15
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Maya_Ashkenazi/w9-composite/ONYXWING/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          251.0,
+          154.0
+        ],
+        [
+          353.0,
+          152.0
+        ]
+      ],
+      "noseBridge": [
+        316.0,
+        145.0
+      ],
+      "neckAnchor": [
+        270.0,
+        291.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          205.0,
+          188.0
+        ],
+        "skullTop": [
+          261.0,
+          46.0
+        ],
+        "chinTip": [
+          314.0,
+          257.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Maya_Ashkenazi/w9-composite/ONYXWING/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          255.65,
+          155.075
+        ],
+        [
+          350.433,
+          153.508
+        ]
+      ],
+      "noseBridge": [
+        316.0,
+        145.0
+      ],
+      "neckAnchor": [
+        270.0,
+        291.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          205.0,
+          188.0
+        ],
+        "skullTop": [
+          261.0,
+          46.0
+        ],
+        "chinTip": [
+          314.825,
+          256.975
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Maya_Ashkenazi/w9-composite/ONYXWING/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          255.347,
+          153.722
+        ],
+        [
+          349.936,
+          150.555
+        ]
+      ],
+      "noseBridge": [
+        316.0,
+        145.0
+      ],
+      "neckAnchor": [
+        270.0,
+        291.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          205.0,
+          188.0
+        ],
+        "skullTop": [
+          261.0,
+          46.0
+        ],
+        "chinTip": [
+          317.385,
+          256.545
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Maya_Ashkenazi/w9-composite/OXBLOODAEGIS/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          252.0,
+          153.0
+        ],
+        [
+          354.0,
+          152.0
+        ]
+      ],
+      "noseBridge": [
+        317.0,
+        147.0
+      ],
+      "neckAnchor": [
+        293.0,
+        299.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          205.0,
+          189.0
+        ],
+        "skullTop": [
+          261.0,
+          47.0
+        ],
+        "chinTip": [
+          315.0,
+          258.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Maya_Ashkenazi/w9-composite/OXBLOODAEGIS/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          254.282,
+          158.091
+        ],
+        [
+          352.307,
+          154.842
+        ]
+      ],
+      "noseBridge": [
+        317.0,
+        147.0
+      ],
+      "neckAnchor": [
+        293.0,
+        299.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          205.0,
+          189.0
+        ],
+        "skullTop": [
+          261.0,
+          47.0
+        ],
+        "chinTip": [
+          314.679,
+          258.227
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Maya_Ashkenazi/w9-composite/OXBLOODAEGIS/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          255.872,
+          156.409
+        ],
+        [
+          350.772,
+          152.114
+        ]
+      ],
+      "noseBridge": [
+        317.0,
+        147.0
+      ],
+      "neckAnchor": [
+        293.0,
+        299.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          205.0,
+          189.0
+        ],
+        "skullTop": [
+          261.0,
+          47.0
+        ],
+        "chinTip": [
+          318.739,
+          258.786
+        ],
+        "jaw": "open"
+      }
+    }
+  ],
+  "headRegions": {
+    "IVORYFLIGHT": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Maya_Ashkenazi/w9-composite/IVORYFLIGHT/head-region.png",
+    "ONYXWING": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Maya_Ashkenazi/w9-composite/ONYXWING/head-region.png",
+    "OXBLOODAEGIS": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Maya_Ashkenazi/w9-composite/OXBLOODAEGIS/head-region.png"
+  },
+  "faceIdentity": {
+    "traits": [
+      "Large gray eyes around a low nose bridge",
+      "Narrow jaw with a short philtrum and compact upper lip",
+      "Short chestnut crop with a long smooth diagonal fringe over the temple"
+    ],
+    "appeal": "The light gray eyes and strong diagonal of the fringe frame a narrow lower face easily recognized in all costumes.",
+    "selection": "Selected W9 candidate 1 and corresponding W10 tile 1. Checked IVORYFLIGHT neutral and fear first.",
+    "nearestCharacters": [
+      {
+        "character": "Leonie_Sutter",
+        "difference": "Maya has a short blunt chestnut nape and her broad fringe crosses the forehead. Leonie wears an ash-colored jaw-length sweep over a shaved side with narrower eyes."
+      },
+      {
+        "character": "Shiori_Iwata",
+        "difference": "Maya has much larger gray eyes, a low nose root, and a crop tight to the nape. Shiori has a rounded bob below her ear and dark narrow eyes."
+      }
+    ],
+    "referenceFrames": [
+      "IVORYFLIGHT/portrait/indifference.png",
+      "IVORYFLIGHT/portrait/fear.png"
+    ]
+  }
+}

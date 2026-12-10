@@ -1,0 +1,110 @@
+[
+  {
+    "frame": "w9N",
+    "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nФото задаёт строение лица, возрастной образ, цвет глаз и причёску. Сохрани узнаваемые черты и естественную асимметрию. Освещение и фактура фотографии не задают рисовку. Adult woman with a long slim projecting nose, gently convex bridge and fine tip, low relaxed upper lids, slim softly asymmetric mouth with a slightly lifted corner, rounded prominent chin. Chestnut medium-brown off-centre parted hair gathered loosely at the nape, long curved strands in front of ear, small plain stud. Calm reserved expression.\nOne single square transparent game portrait in IVORYFLIGHT, image 3 suit, image 4 face, image 5 exact framing. Both eyes visible, head AND shoulders turned 35 degrees to screen-right, nose points right. Match image 5 bust filling a square with sleeve emblem and front zipper fully readable. Crown to chin about 48% of square height. Horizontal straight crop at mid chest with lower transparent margin. Narrow clear top and side margins, no scenery, no labels.",
+    "referenced_image_paths": [
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png",
+      "C:/Users/sushi/AppData/Local/Temp/codex-clipboard-773dfcbb-f208-44c2-aca8-9282fa17da7a.png",
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png"
+    ],
+    "transparent_background": true
+  },
+  {
+    "frame": "iv9R",
+    "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nФото задаёт строение лица, возрастной образ, цвет глаз и причёску. Сохрани узнаваемые черты и естественную асимметрию. Освещение и фактура фотографии не задают рисовку. Adult woman with a long slim projecting nose, gently convex bridge and fine tip, low relaxed upper lids, slim softly asymmetric mouth with a slightly lifted corner, rounded prominent chin. Chestnut medium-brown off-centre parted hair gathered loosely at the nape, long curved strands in front of ear, small plain stud. Calm reserved expression.\nInput 3 suit, input 4 photo(left) + example framing(right), image 5 is the EXACT neutral to edit. Start each expression from a fresh copy of the same neutral portrait. Preserve the head pose, ear, hair part, nose length, cheekbone width, chin width and shoulders. Draw the expression as one coordinated movement of brows, lids, cheeks, lips and jaw. In clenched anger, keep the neutral lower-face height. For open-mouth fear, hinge the jaw at the ear and carry the chin pad and under-chin shadow with it. Keep continuous skin from jaw to collar. Edit only face of input 5. Same full square, framing, alignment, hair, neck and torso. Straight alpha. Clenched anger: furrowed V-shaped brows, pinched eyes, nostrils tense, lower lids pressed up and firm tight lips, same chin height.",
+    "referenced_image_paths": [
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png",
+      "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/Elena_Riva/identity-and-framing.png",
+      "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/Elena_Riva/neutral-source.png"
+    ],
+    "transparent_background": true
+  },
+  {
+    "frame": "iv9F",
+    "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nФото задаёт строение лица, возрастной образ, цвет глаз и причёску. Сохрани узнаваемые черты и естественную асимметрию. Освещение и фактура фотографии не задают рисовку. Adult woman with a long slim projecting nose, gently convex bridge and fine tip, low relaxed upper lids, slim softly asymmetric mouth with a slightly lifted corner, rounded prominent chin. Chestnut medium-brown off-centre parted hair gathered loosely at the nape, long curved strands in front of ear, small plain stud. Calm reserved expression.\nInput 3 suit, input 4 photo(left) + example framing(right), image 5 is the EXACT neutral to edit. Start each expression from a fresh copy of the same neutral portrait. Preserve the head pose, ear, hair part, nose length, cheekbone width, chin width and shoulders. Draw the expression as one coordinated movement of brows, lids, cheeks, lips and jaw. In clenched anger, keep the neutral lower-face height. For open-mouth fear, hinge the jaw at the ear and carry the chin pad and under-chin shadow with it. Keep continuous skin from jaw to collar. Edit only face of input 5. Same full square, framing, alignment, hair, neck and torso. Straight alpha. Startled fear: raised inner brows, tense lower lids, widened eyes fixed on the same spot to the right, visibly parted lips, slightly lowered jaw and shadow; one afraid portrait.",
+    "referenced_image_paths": [
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png",
+      "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/Elena_Riva/identity-and-framing.png",
+      "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/Elena_Riva/neutral-source.png"
+    ],
+    "transparent_background": true
+  },
+  {
+    "frame": "on9N",
+    "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nФото задаёт строение лица, возрастной образ, цвет глаз и причёску. Сохрани узнаваемые черты и естественную асимметрию. Освещение и фактура фотографии не задают рисовку. Adult woman with a long slim projecting nose, gently convex bridge and fine tip, low relaxed upper lids, slim softly asymmetric mouth with a slightly lifted corner, rounded prominent chin. Chestnut medium-brown off-centre parted hair gathered loosely at the nape, long curved strands in front of ear, small plain stud. Calm reserved expression.\nEdit the neutral heroine seen in input 5 left panel only. Input 5 centre and right show same heroine in pixel style for identity. Input 3 is new wardrobe ONYXWING. Input 4 is photo plus standard framing. Exactly reconstruct the FIRST NEUTRAL bust in image 5 in its precise scale, position and head and shoulders turn, and replace only her ivory jacket with the ONYXWING suit from input 3. Draw ONE neutral W9 portrait. Same gathered hair, single loose curved lock, ear stud, low eyelids, fine projecting nose, slight asymmetric mouth, exact same neutral face, camera and lighting. Match hair top margin, bust mass, bottom cut level of image 5 left. Single square with transparent surroundings and straight midchest lower edge.",
+    "referenced_image_paths": [
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/ONYXWINGMEDIUM.png",
+      "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/Elena_Riva/identity-and-framing.png",
+      "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/Elena_Riva/identity-trio.png"
+    ],
+    "transparent_background": true
+  },
+  {
+    "frame": "on9R",
+    "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nФото задаёт строение лица, возрастной образ, цвет глаз и причёску. Сохрани узнаваемые черты и естественную асимметрию. Освещение и фактура фотографии не задают рисовку. Adult woman with a long slim projecting nose, gently convex bridge and fine tip, low relaxed upper lids, slim softly asymmetric mouth with a slightly lifted corner, rounded prominent chin. Chestnut medium-brown off-centre parted hair gathered loosely at the nape, long curved strands in front of ear, small plain stud. Calm reserved expression.\nEdit the single full ONYXWING neutral portrait (last input). Change only expression, using image 4 as character and emotion references. Focus on the exact original canvas, head angle, nose bridge, ear, hairline, collar and suit pixels. Keep the square, alpha transparency and pose. Start each expression from a fresh copy of the same neutral portrait. Preserve the head pose, ear, hair part, nose length, cheekbone width, chin width and shoulders. Draw the expression as one coordinated movement of brows, lids, cheeks, lips and jaw. In clenched anger, keep the neutral lower-face height. For open-mouth fear, hinge the jaw at the ear and carry the chin pad and under-chin shadow with it. Keep continuous skin from jaw to collar. Clenched anger: furrowed V-shaped brows, pinched eyes, nostrils tense, lower lids pressed up and firm tight lips, same chin height.",
+    "referenced_image_paths": [
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/ONYXWINGMEDIUM.png",
+      "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/Elena_Riva/identity-trio.png",
+      "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/Elena_Riva/on9N.png"
+    ],
+    "transparent_background": true
+  },
+  {
+    "frame": "on9F",
+    "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nФото задаёт строение лица, возрастной образ, цвет глаз и причёску. Сохрани узнаваемые черты и естественную асимметрию. Освещение и фактура фотографии не задают рисовку. Adult woman with a long slim projecting nose, gently convex bridge and fine tip, low relaxed upper lids, slim softly asymmetric mouth with a slightly lifted corner, rounded prominent chin. Chestnut medium-brown off-centre parted hair gathered loosely at the nape, long curved strands in front of ear, small plain stud. Calm reserved expression.\nEdit the single full ONYXWING neutral portrait (last input). Change only expression, using image 4 as character and emotion references. Focus on the exact original canvas, head angle, nose bridge, ear, hairline, collar and suit pixels. Keep the square, alpha transparency and pose. Start each expression from a fresh copy of the same neutral portrait. Preserve the head pose, ear, hair part, nose length, cheekbone width, chin width and shoulders. Draw the expression as one coordinated movement of brows, lids, cheeks, lips and jaw. In clenched anger, keep the neutral lower-face height. For open-mouth fear, hinge the jaw at the ear and carry the chin pad and under-chin shadow with it. Keep continuous skin from jaw to collar. Startled fear: raised inner brows, tense lower lids, widened eyes fixed on the same spot to the right, visibly parted lips, slightly lowered jaw and shadow; one afraid portrait.",
+    "referenced_image_paths": [
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/ONYXWINGMEDIUM.png",
+      "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/Elena_Riva/identity-trio.png",
+      "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/Elena_Riva/on9N.png"
+    ],
+    "transparent_background": true
+  },
+  {
+    "frame": "ox9N",
+    "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nФото задаёт строение лица, возрастной образ, цвет глаз и причёску. Сохрани узнаваемые черты и естественную асимметрию. Освещение и фактура фотографии не задают рисовку. Adult woman with a long slim projecting nose, gently convex bridge and fine tip, low relaxed upper lids, slim softly asymmetric mouth with a slightly lifted corner, rounded prominent chin. Chestnut medium-brown off-centre parted hair gathered loosely at the nape, long curved strands in front of ear, small plain stud. Calm reserved expression.\nEdit the neutral heroine seen in input 5 left panel only. Input 5 centre and right show same heroine in pixel style for identity. Input 3 is new wardrobe OXBLOODAEGIS. Input 4 is photo plus standard framing. Exactly reconstruct the FIRST NEUTRAL bust in image 5 in its precise scale, position and head and shoulders turn, and replace only her ivory jacket with the OXBLOODAEGIS suit from input 3. Draw ONE neutral W9 portrait. Same gathered hair, single loose curved lock, ear stud, low eyelids, fine projecting nose, slight asymmetric mouth, exact same neutral face, camera and lighting. Match hair top margin, bust mass, bottom cut level of image 5 left. Single square with transparent surroundings and straight midchest lower edge.",
+    "referenced_image_paths": [
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/OXBLOODAEGISMEDIUM.png",
+      "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/Elena_Riva/identity-and-framing.png",
+      "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/Elena_Riva/identity-trio.png"
+    ],
+    "transparent_background": true
+  },
+  {
+    "frame": "ox9R",
+    "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nФото задаёт строение лица, возрастной образ, цвет глаз и причёску. Сохрани узнаваемые черты и естественную асимметрию. Освещение и фактура фотографии не задают рисовку. Adult woman with a long slim projecting nose, gently convex bridge and fine tip, low relaxed upper lids, slim softly asymmetric mouth with a slightly lifted corner, rounded prominent chin. Chestnut medium-brown off-centre parted hair gathered loosely at the nape, long curved strands in front of ear, small plain stud. Calm reserved expression.\nEdit the single full OXBLOODAEGIS neutral portrait (last input). Change only expression, using image 4 as character and emotion references. Focus on the exact original canvas, head angle, nose bridge, ear, hairline, collar and suit pixels. Keep the square, alpha transparency and pose. Start each expression from a fresh copy of the same neutral portrait. Preserve the head pose, ear, hair part, nose length, cheekbone width, chin width and shoulders. Draw the expression as one coordinated movement of brows, lids, cheeks, lips and jaw. In clenched anger, keep the neutral lower-face height. For open-mouth fear, hinge the jaw at the ear and carry the chin pad and under-chin shadow with it. Keep continuous skin from jaw to collar. Clenched anger: furrowed V-shaped brows, pinched eyes, nostrils tense, lower lids pressed up and firm tight lips, same chin height.",
+    "referenced_image_paths": [
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/OXBLOODAEGISMEDIUM.png",
+      "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/Elena_Riva/identity-trio.png",
+      "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/Elena_Riva/ox9N.png"
+    ],
+    "transparent_background": true
+  },
+  {
+    "frame": "ox9F",
+    "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nФото задаёт строение лица, возрастной образ, цвет глаз и причёску. Сохрани узнаваемые черты и естественную асимметрию. Освещение и фактура фотографии не задают рисовку. Adult woman with a long slim projecting nose, gently convex bridge and fine tip, low relaxed upper lids, slim softly asymmetric mouth with a slightly lifted corner, rounded prominent chin. Chestnut medium-brown off-centre parted hair gathered loosely at the nape, long curved strands in front of ear, small plain stud. Calm reserved expression.\nEdit the single full OXBLOODAEGIS neutral portrait (last input). Change only expression, using image 4 as character and emotion references. Focus on the exact original canvas, head angle, nose bridge, ear, hairline, collar and suit pixels. Keep the square, alpha transparency and pose. Start each expression from a fresh copy of the same neutral portrait. Preserve the head pose, ear, hair part, nose length, cheekbone width, chin width and shoulders. Draw the expression as one coordinated movement of brows, lids, cheeks, lips and jaw. In clenched anger, keep the neutral lower-face height. For open-mouth fear, hinge the jaw at the ear and carry the chin pad and under-chin shadow with it. Keep continuous skin from jaw to collar. Startled fear: raised inner brows, tense lower lids, widened eyes fixed on the same spot to the right, visibly parted lips, slightly lowered jaw and shadow; one afraid portrait.",
+    "referenced_image_paths": [
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/OXBLOODAEGISMEDIUM.png",
+      "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/Elena_Riva/identity-trio.png",
+      "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/Elena_Riva/ox9N.png"
+    ],
+    "transparent_background": true
+  }
+]

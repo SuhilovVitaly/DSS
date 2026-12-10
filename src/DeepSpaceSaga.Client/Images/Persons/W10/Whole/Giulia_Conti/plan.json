@@ -1,0 +1,432 @@
+{
+  "character": "Giulia_Conti",
+  "yawDegrees": 35,
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Giulia_Conti/w9-composite/IVORYFLIGHT/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          270.0,
+          150.0
+        ],
+        [
+          355.0,
+          149.0
+        ]
+      ],
+      "noseBridge": [
+        322.0,
+        143.0
+      ],
+      "neckAnchor": [
+        268.0,
+        284.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          219.0,
+          170.0
+        ],
+        "skullTop": [
+          251.0,
+          42.0
+        ],
+        "chinTip": [
+          331.0,
+          259.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Giulia_Conti/w9-composite/IVORYFLIGHT/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          269.57,
+          151.659
+        ],
+        [
+          354.386,
+          148.703
+        ]
+      ],
+      "noseBridge": [
+        322.0,
+        143.0
+      ],
+      "neckAnchor": [
+        268.0,
+        284.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          219.0,
+          170.0
+        ],
+        "skullTop": [
+          251.0,
+          42.0
+        ],
+        "chinTip": [
+          331.0,
+          259.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Giulia_Conti/w9-composite/IVORYFLIGHT/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          268.481,
+          149.152
+        ],
+        [
+          356.721,
+          147.826
+        ]
+      ],
+      "noseBridge": [
+        322.0,
+        143.0
+      ],
+      "neckAnchor": [
+        268.0,
+        284.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          219.0,
+          170.0
+        ],
+        "skullTop": [
+          251.0,
+          42.0
+        ],
+        "chinTip": [
+          328.422,
+          267.907
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Giulia_Conti/w9-seated/ONYXWING/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          281.0,
+          147.0
+        ],
+        [
+          366.0,
+          146.0
+        ]
+      ],
+      "noseBridge": [
+        333.0,
+        140.0
+      ],
+      "neckAnchor": [
+        265.0,
+        281.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          230.0,
+          167.0
+        ],
+        "skullTop": [
+          262.0,
+          39.0
+        ],
+        "chinTip": [
+          342.0,
+          256.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Giulia_Conti/w9-seated/ONYXWING/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          280.57,
+          148.659
+        ],
+        [
+          365.386,
+          145.703
+        ]
+      ],
+      "noseBridge": [
+        333.0,
+        140.0
+      ],
+      "neckAnchor": [
+        265.0,
+        281.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          230.0,
+          167.0
+        ],
+        "skullTop": [
+          262.0,
+          39.0
+        ],
+        "chinTip": [
+          342.0,
+          256.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Giulia_Conti/w9-seated/ONYXWING/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          279.481,
+          146.152
+        ],
+        [
+          367.721,
+          144.826
+        ]
+      ],
+      "noseBridge": [
+        333.0,
+        140.0
+      ],
+      "neckAnchor": [
+        265.0,
+        281.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          230.0,
+          167.0
+        ],
+        "skullTop": [
+          262.0,
+          39.0
+        ],
+        "chinTip": [
+          339.422,
+          264.907
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Giulia_Conti/w9-seated/OXBLOODAEGIS/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          275.0,
+          145.0
+        ],
+        [
+          360.0,
+          144.0
+        ]
+      ],
+      "noseBridge": [
+        327.0,
+        138.0
+      ],
+      "neckAnchor": [
+        264.0,
+        279.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          224.0,
+          165.0
+        ],
+        "skullTop": [
+          256.0,
+          37.0
+        ],
+        "chinTip": [
+          336.0,
+          254.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Giulia_Conti/w9-seated/OXBLOODAEGIS/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          274.57,
+          146.659
+        ],
+        [
+          359.386,
+          143.703
+        ]
+      ],
+      "noseBridge": [
+        327.0,
+        138.0
+      ],
+      "neckAnchor": [
+        264.0,
+        279.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          224.0,
+          165.0
+        ],
+        "skullTop": [
+          256.0,
+          37.0
+        ],
+        "chinTip": [
+          336.0,
+          254.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Giulia_Conti/w9-seated/OXBLOODAEGIS/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          273.481,
+          144.152
+        ],
+        [
+          361.721,
+          142.826
+        ]
+      ],
+      "noseBridge": [
+        327.0,
+        138.0
+      ],
+      "neckAnchor": [
+        264.0,
+        279.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          224.0,
+          165.0
+        ],
+        "skullTop": [
+          256.0,
+          37.0
+        ],
+        "chinTip": [
+          333.422,
+          262.907
+        ],
+        "jaw": "open"
+      }
+    }
+  ],
+  "headRegions": {
+    "IVORYFLIGHT": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Giulia_Conti/w9-composite/IVORYFLIGHT/head-region.png",
+    "ONYXWING": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Giulia_Conti/w9-seated/ONYXWING/head-region.png",
+    "OXBLOODAEGIS": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Giulia_Conti/w9-seated/OXBLOODAEGIS/head-region.png"
+  },
+  "faceIdentity": {
+    "age": 24,
+    "background": "Italian",
+    "traits": [
+      "Outer corners of grey-green eyes tilt slightly down",
+      "Long nasal bridge with a rounded tip",
+      "Short chin with a heart-shaped jaw"
+    ],
+    "appeal": "Alert composure through a steady gaze and relaxed mouth",
+    "selection": "Selected the first IVORYFLIGHT artwork. The narrow nasal bridge and short lower face distinguish her from Qiao and Reina and carry into fear.",
+    "nearestCharacters": [
+      {
+        "character": "Qiao_Yun",
+        "difference": "Giulia has a narrower nasal bridge and rounder chin."
+      },
+      {
+        "character": "Reina_Kobayashi",
+        "difference": "Giulia has softer downturned outer lids and a wider mouth."
+      }
+    ],
+    "referenceFrames": [
+      "IVORYFLIGHT/portrait/indifference.png",
+      "IVORYFLIGHT/portrait/fear.png"
+    ]
+  }
+}

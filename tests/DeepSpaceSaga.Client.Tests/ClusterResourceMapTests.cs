@@ -11,7 +11,8 @@ public sealed class ClusterResourceMapTests
     [Fact]
     public void ResourceLocationSelectableWithoutDisclosingComposition()
     {
-        using var engine = SimulationEngine.CreateFromSettingsFile(DefaultSystemContentTests.Settings);
+        using var engine = SimulationEngine.CreateFromScenarioFile(DefaultSystemContentTests.Settings,
+            Path.Combine(AppContext.BaseDirectory, "Scenarios", "Default_500", "scenario.json"));
         var first = engine.CaptureSnapshot();
         var binding = first.ClusterMap!.ResourceBindings[0];
         var snapshot = first with { SelectedObjectId = binding.FieldId };
@@ -31,7 +32,8 @@ public sealed class ClusterResourceMapTests
     [Fact]
     public void ResourceIdsStableAcrossLayers()
     {
-        using var engine = SimulationEngine.CreateFromSettingsFile(DefaultSystemContentTests.Settings);
+        using var engine = SimulationEngine.CreateFromScenarioFile(DefaultSystemContentTests.Settings,
+            Path.Combine(AppContext.BaseDirectory, "Scenarios", "Default_500", "scenario.json"));
         var snapshot = engine.CaptureSnapshot();
         var saved = engine.CaptureSaveState().GameState.StationResourceFields!;
         foreach (var field in saved.Asteroids)

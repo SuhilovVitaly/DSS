@@ -1,0 +1,432 @@
+{
+  "character": "Tomoe_Kishi",
+  "yawDegrees": 28,
+  "faceIdentity": {
+    "age": 32,
+    "background": "Япония",
+    "traits": [
+      "низкая складка узких век",
+      "короткий подбородок с широкой плоской нижней гранью",
+      "короткие тёмные волосы с серебристой прядью над ближним ухом"
+    ],
+    "appeal": "Спокойная сосредоточенность, утяжелённый взгляд и короткая линия рта.",
+    "selection": "Выбран второй эскиз после W10-проб A и B. При страхе сохраняются боковая плоскость скулы и ширина подбородка. Выбор исполнителя.",
+    "referenceFrames": [
+      "IVORYFLIGHT/portrait/indifference.png",
+      "IVORYFLIGHT/portrait/fear.png"
+    ],
+    "nearestCharacters": [
+      {
+        "character": "Natsumi_Kido",
+        "difference": "У Томоэ более плоский кончик подбородка и тяжелее верхнее веко."
+      },
+      {
+        "character": "Qiao_Yun",
+        "difference": "У Томоэ короче нос и выраженнее плоскость скулы под глазом."
+      }
+    ]
+  },
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Tomoe_Kishi\\source\\IVORYFLIGHT\\portrait\\indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        321.0,
+        165.0
+      ],
+      "eyeCorners": [
+        [
+          263.7,
+          166.8
+        ],
+        [
+          352.3,
+          167.6
+        ]
+      ],
+      "neckAnchor": [
+        240,
+        301
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          199.0,
+          193.0
+        ],
+        "skullTop": [
+          255.0,
+          40.0
+        ],
+        "chinTip": [
+          317.0,
+          287.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Tomoe_Kishi\\source\\IVORYFLIGHT\\portrait\\rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        321.0,
+        165.0
+      ],
+      "eyeCorners": [
+        [
+          265.3,
+          166.8
+        ],
+        [
+          352.0,
+          167.5
+        ]
+      ],
+      "neckAnchor": [
+        240,
+        301
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          199.0,
+          193.0
+        ],
+        "skullTop": [
+          255.0,
+          40.0
+        ],
+        "chinTip": [
+          317.0,
+          287.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Tomoe_Kishi\\source\\IVORYFLIGHT\\portrait\\fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        321.0,
+        165.0
+      ],
+      "eyeCorners": [
+        [
+          264.1,
+          166.3
+        ],
+        [
+          352.8,
+          168.7
+        ]
+      ],
+      "neckAnchor": [
+        240,
+        301
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          199.0,
+          193.0
+        ],
+        "skullTop": [
+          255.0,
+          40.0
+        ],
+        "chinTip": [
+          314.8,
+          294.8
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Tomoe_Kishi\\source\\ONYXWING\\portrait\\indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        321.0,
+        165.0
+      ],
+      "eyeCorners": [
+        [
+          263.9,
+          166.8
+        ],
+        [
+          352.1,
+          167.6
+        ]
+      ],
+      "neckAnchor": [
+        240,
+        301
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          199.0,
+          193.0
+        ],
+        "skullTop": [
+          255.0,
+          40.0
+        ],
+        "chinTip": [
+          317.0,
+          287.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Tomoe_Kishi\\source\\ONYXWING\\portrait\\rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        321.0,
+        165.0
+      ],
+      "eyeCorners": [
+        [
+          265.8,
+          165.1
+        ],
+        [
+          352.4,
+          166.9
+        ]
+      ],
+      "neckAnchor": [
+        240,
+        301
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          199.0,
+          193.0
+        ],
+        "skullTop": [
+          255.0,
+          40.0
+        ],
+        "chinTip": [
+          317.0,
+          287.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Tomoe_Kishi\\source\\ONYXWING\\portrait\\fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        321.0,
+        165.0
+      ],
+      "eyeCorners": [
+        [
+          264.1,
+          168.6
+        ],
+        [
+          350.8,
+          168.6
+        ]
+      ],
+      "neckAnchor": [
+        240,
+        301
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          199.0,
+          193.0
+        ],
+        "skullTop": [
+          255.0,
+          40.0
+        ],
+        "chinTip": [
+          316.1,
+          294.3
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Tomoe_Kishi\\source\\OXBLOODAEGIS\\portrait\\indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        321.0,
+        165.0
+      ],
+      "eyeCorners": [
+        [
+          263.5,
+          166.7
+        ],
+        [
+          352.5,
+          167.5
+        ]
+      ],
+      "neckAnchor": [
+        240,
+        311
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          199.0,
+          193.0
+        ],
+        "skullTop": [
+          255.0,
+          40.0
+        ],
+        "chinTip": [
+          317.0,
+          287.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Tomoe_Kishi\\source\\OXBLOODAEGIS\\portrait\\rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        321.0,
+        165.0
+      ],
+      "eyeCorners": [
+        [
+          267.2,
+          166.9
+        ],
+        [
+          352.2,
+          169.1
+        ]
+      ],
+      "neckAnchor": [
+        240,
+        311
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          199.0,
+          193.0
+        ],
+        "skullTop": [
+          255.0,
+          40.0
+        ],
+        "chinTip": [
+          317.0,
+          287.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Tomoe_Kishi\\source\\OXBLOODAEGIS\\portrait\\fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        321.0,
+        165.0
+      ],
+      "eyeCorners": [
+        [
+          263.9,
+          168.8
+        ],
+        [
+          352.8,
+          168.6
+        ]
+      ],
+      "neckAnchor": [
+        240,
+        311
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          199.0,
+          193.0
+        ],
+        "skullTop": [
+          255.0,
+          40.0
+        ],
+        "chinTip": [
+          315.6,
+          296.4
+        ],
+        "jaw": "open"
+      }
+    }
+  ],
+  "headRegions": {
+    "IVORYFLIGHT": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Tomoe_Kishi\\source\\IVORYFLIGHT\\head-region.png",
+    "ONYXWING": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Tomoe_Kishi\\source\\ONYXWING\\head-region.png",
+    "OXBLOODAEGIS": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Tomoe_Kishi\\source\\OXBLOODAEGIS\\head-region.png"
+  }
+}
