@@ -36,7 +36,7 @@ public class DemoEp0043Us0004Tk0003Tests
             var pilot = Assert.Single(wing.Crew, member => member.Id == build.PilotId);
             Assert.Equal(pilot.PortraitAssetId, build.PilotPortraitAssetId);
             Assert.StartsWith("Images/Persons/W10/Whole/", build.PilotPortraitAssetId);
-            Assert.True(File.Exists(Path.Combine(root, build.PilotPortraitAssetId!)));
+            Assert.True(PackedPortraitCatalog.ContentImageExists(root, build.PilotPortraitAssetId!), build.PilotPortraitAssetId);
         }
         var enemies = engine.TacticalBattleSessionForTests!.Battle.Drones.Where(drone => drone.Side != battle.PlayerSide).ToArray();
         Assert.Equal(6, enemies.Select(enemy => enemy.PilotPortraitAssetId).Distinct().Count());

@@ -1,0 +1,124 @@
+<Project>
+  <!--
+    EP-0046. Portrait delivery of the client:
+    * W9 never ships; its source files may stay in or leave the working tree.
+    * W10 bust frames (W10/<branch>/<character>/<costume>/portrait/*.png) ship only inside the pinned
+      per-character archives of Images/Persons/W10.pack. The individual PNGs stay artist sources.
+    * The build verifies the pinned archives (packs.sha256) and never reads the artist library;
+      tools/DeepSpaceSaga.W10PortraitPacker rebuilds the archives from an explicitly passed source folder.
+  -->
+  <PropertyGroup>
+    <W10PortraitPackFolder>$(MSBuildThisFileDirectory)Images/Persons/W10.pack/</W10PortraitPackFolder>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="Images/Persons/W9/**" />
+    <None Remove="Images/Persons/W10/*/*/*/portrait/**" />
+    <None Remove="Images/Persons/W10.pack.*/**" />
+    <None Remove="Images/Persons/W10.pack/**" />
+    <None Include="Images/Persons/W10.pack/manifest.json;Images/Persons/W10.pack/*/*.zip">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+  </ItemGroup>
+
+  <UsingTask TaskName="VerifyW10PortraitPacks" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Folder ParameterType="System.String" Required="true" />
+      <PinFile ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System" />
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Linq" />
+      <Using Namespace="System.Collections.Generic" />
+      <Using Namespace="System.Security.Cryptography" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        string pins = Path.Combine(Folder, PinFile);
+        if (!File.Exists(pins))
+        {
+            Log.LogError("W10 portrait packs are missing: " + pins + ". Run tools/DeepSpaceSaga.W10PortraitPacker --source <artist folder>.");
+            return false;
+        }
+        var expected = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (string raw in File.ReadAllLines(pins))
+        {
+            if (raw.Length == 0) continue;
+            int split = raw.IndexOf("  ", StringComparison.Ordinal);
+            if (split != 64 || raw.Length <= 66 || raw.Substring(66).Contains("..") || expected.ContainsKey(raw.Substring(66)))
+            {
+                Log.LogError("Malformed W10 portrait pin: " + raw);
+                return false;
+            }
+            expected.Add(raw.Substring(66), raw.Substring(0, 64));
+        }
+        if (!expected.ContainsKey("manifest.json")) Log.LogError("W10 portrait pins do not cover manifest.json.");
+        using (var sha = SHA256.Create())
+        {
+            foreach (var pin in expected)
+            {
+                string path = Path.Combine(Folder, pin.Key.Replace('/', Path.DirectorySeparatorChar));
+                if (!File.Exists(path)) { Log.LogError("Pinned W10 portrait file is missing: " + pin.Key); continue; }
+                string actual;
+                using (var stream = File.OpenRead(path))
+                    actual = BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
+                if (!string.Equals(actual, pin.Value, StringComparison.OrdinalIgnoreCase))
+                    Log.LogError("W10 portrait file does not match its pinned SHA-256: " + pin.Key);
+            }
+        }
+        foreach (string file in Directory.EnumerateFiles(Folder, "*", SearchOption.AllDirectories))
+        {
+            string relative = file.Substring(Folder.Length).TrimStart('/', '\\').Replace('\\', '/');
+            if (relative != PinFile && !expected.ContainsKey(relative))
+                Log.LogError("W10 portrait file is not pinned: " + relative);
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="VerifyW10PortraitPacks" BeforeTargets="PrepareForBuild" Condition="'$(SkipW10PortraitPackCheck)' != 'true'">
+    <VerifyW10PortraitPacks Folder="$([System.IO.Path]::GetFullPath('$(W10PortraitPackFolder)'))" PinFile="packs.sha256" />
+  </Target>
+
+  <!--
+    Incremental output folders keep files of earlier builds. Remove W9, loose W10 bust PNGs and archives
+    that are no longer part of the set, but only below the output folder, never in the project sources.
+  -->
+  <Target Name="RemoveStaleW10PortraitOutput" AfterTargets="CopyFilesToOutputDirectory">
+    <PropertyGroup>
+      <_DssPortraitRoot>$([System.IO.Path]::GetFullPath($([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(OutDir)'))))</_DssPortraitRoot>
+    </PropertyGroup>
+    <CallTarget Targets="_RemoveStaleW10Portraits" Condition="'$(_DssPortraitRoot.TrimEnd(`\/`))' != '$(MSBuildProjectDirectory.TrimEnd(`\/`))'" />
+  </Target>
+
+  <Target Name="RemoveStaleW10PortraitPublish" AfterTargets="Publish" Condition="'$(PublishDir)' != ''">
+    <PropertyGroup>
+      <_DssPortraitRoot>$([System.IO.Path]::GetFullPath($([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(PublishDir)'))))</_DssPortraitRoot>
+    </PropertyGroup>
+    <CallTarget Targets="_RemoveStaleW10PortraitsPublished" Condition="'$(_DssPortraitRoot.TrimEnd(`\/`))' != '$(MSBuildProjectDirectory.TrimEnd(`\/`))'" />
+  </Target>
+
+  <Target Name="_RemoveStaleW10Portraits">
+    <PropertyGroup>
+      <_DssOut>$([System.IO.Path]::GetFullPath($([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(OutDir)'))))</_DssOut>
+    </PropertyGroup>
+    <ItemGroup>
+      <_DssOutPack Include="$(_DssOut)Images/Persons/W10.pack/**" />
+      <_DssStalePortrait Include="$(_DssOut)Images/Persons/W9/**;$(_DssOut)Images/Persons/W10/*/*/*/portrait/**" />
+      <_DssStalePortrait Include="@(_DssOutPack)" Condition="!Exists('$(W10PortraitPackFolder)%(RecursiveDir)%(Filename)%(Extension)') Or '%(Extension)' == '.sha256'" />
+    </ItemGroup>
+    <Delete Files="@(_DssStalePortrait)" />
+  </Target>
+
+  <Target Name="_RemoveStaleW10PortraitsPublished">
+    <PropertyGroup>
+      <_DssPub>$([System.IO.Path]::GetFullPath($([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(PublishDir)'))))</_DssPub>
+    </PropertyGroup>
+    <ItemGroup>
+      <_DssPubPack Include="$(_DssPub)Images/Persons/W10.pack/**" />
+      <_DssStalePublished Include="$(_DssPub)Images/Persons/W9/**;$(_DssPub)Images/Persons/W10/*/*/*/portrait/**" />
+      <_DssStalePublished Include="@(_DssPubPack)" Condition="!Exists('$(W10PortraitPackFolder)%(RecursiveDir)%(Filename)%(Extension)') Or '%(Extension)' == '.sha256'" />
+    </ItemGroup>
+    <Delete Files="@(_DssStalePublished)" />
+  </Target>
+</Project>

@@ -135,6 +135,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="DeepSpaceSaga.Client.Tests" />
     <InternalsVisibleTo Include="DeepSpaceSaga.Performance" />
+    <InternalsVisibleTo Include="DeepSpaceSaga.W10PortraitPacker" />
   </ItemGroup>
 
   <ItemGroup>
@@ -323,5 +324,7 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
   </ItemGroup>
+
+  <Import Project="W10PortraitPack.targets" />
 
 </Project>

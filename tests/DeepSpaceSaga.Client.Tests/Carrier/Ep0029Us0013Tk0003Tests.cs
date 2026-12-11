@@ -83,9 +83,8 @@ public sealed class Ep0029Us0013Tk0003Tests
 
             foreach (string relative in portraits.Values.Append(CaptainPortrait()))
             {
-                string path = Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar));
-                Assert.True(File.Exists(path), $"missing portrait asset {relative} under {root}");
-                using var bitmap = SKBitmap.Decode(path);
+                Assert.True(PackedPortraitCatalog.ContentImageExists(root, relative), $"missing portrait asset {relative} under {root}");
+                using var bitmap = DeepSpaceSaga.Client.Portraits.Packed.ContentImages.Decode(root, relative);
                 Assert.NotNull(bitmap);
                 Assert.True(bitmap.Width > 0 && bitmap.Height > 0, $"undecodable portrait {relative}");
             }

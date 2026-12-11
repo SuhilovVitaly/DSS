@@ -277,7 +277,7 @@ public sealed class TutorialContentTests
         var carrier = new CarrierOperationsSnapshot("ship", "class", "Skitalets", 1, 100, 100, false, Crew:
             [new("other", "Other", CrewGender.Female, script.Officer!.Portrait),
              new("CHR-PLAYER-DEFENSE", "Officer", CrewGender.Female, assigned)]);
-        using var expected = SKBitmap.Decode(Path.Combine(AppContext.BaseDirectory, assigned));
+        using var expected = DeepSpaceSaga.Client.Portraits.Packed.ContentImages.Decode(AppContext.BaseDirectory, assigned)!;
         var session = new TutorialSession(script, carrier);
         try
         {

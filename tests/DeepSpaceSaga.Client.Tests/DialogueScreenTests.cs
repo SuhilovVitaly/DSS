@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using DeepSpaceSaga.Client.Portraits.Packed;
 using DeepSpaceSaga.Client.UI.Controls;
 using DeepSpaceSaga.Client.UI.Screens;
 using DeepSpaceSaga.Client.UI.Screens.Dialogue;
@@ -351,7 +352,7 @@ public class DialogueScreenTests
         void CheckBust(string who, string emotion, bool right, int? split = null)
         {
             if (width != 1600) return;
-            using var sprite = SKBitmap.Decode(Path.Combine(root, $"Images/Persons/W10/Whole/{who}/IVORYFLIGHT/portrait/{emotion}.png"));
+            using var sprite = ContentImages.Decode(root, $"Images/Persons/W10/Whole/{who}/IVORYFLIGHT/portrait/{emotion}.png")!;
             using var scaled = sprite.Resize(new SKImageInfo(624, 624), SKFilterQuality.None);
             int checkedPixels = 0;
             // Sample above the captain's nameplate in the shorter, three-choice shot.

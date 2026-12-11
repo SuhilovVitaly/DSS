@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using DeepSpaceSaga.Client.Portraits.Packed;
 using DeepSpaceSaga.Client.UI.Controls;
 using DeepSpaceSaga.Contracts;
 using SkiaSharp;
@@ -24,7 +25,7 @@ internal sealed class BeaconStoryboard : IDisposable
             (state.CurrentNodeId is "engineer" or "scanner" || IsProbeConversation(state.CurrentNodeId)) && state.Choices.Length == 1);
 
     private static SKBitmap Load(string asset) =>
-        SKBitmap.Decode(Path.Combine(AppContext.BaseDirectory, "Images", "Persons", asset))
+        ContentImages.Decode(AppContext.BaseDirectory, "Images/Persons/" + asset)
         ?? throw new InvalidDataException($"Missing beacon storyboard asset: {asset}");
 
     private static float Scale(int width, int height) =>

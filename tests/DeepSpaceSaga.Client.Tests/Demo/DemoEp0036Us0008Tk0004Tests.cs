@@ -14,7 +14,7 @@ public sealed class DemoEp0036Us0008Tk0004Tests
         var member = Assert.Single(engine.CaptureSnapshot().CarrierOperations!.Crew.Where(c => c.Role == CrewRole.Engineer));
         Assert.Equal("CHR-PLAYER-ENGINEER", member.Id);
         Assert.InRange(member.SalvageBonusPercentagePoints, 10, 15);
-        Assert.True(File.Exists(Path.Combine(AppContext.BaseDirectory, member.PortraitAssetId!)));
+        Assert.True(DeepSpaceSaga.Contracts.PackedPortraitCatalog.ContentImageExists(AppContext.BaseDirectory, member.PortraitAssetId!), member.PortraitAssetId);
         var save = engine.CaptureSaveState();
         var legacy = save with
         {

@@ -28,11 +28,10 @@ public sealed class Ep0029Us0002Tk0003Tests
             Assert.True(entry.GetProperty("female").GetBoolean(), $"{id} must be female");
 
             string relative = entry.GetProperty("portrait").GetString()!;
-            string path = Path.Combine(new[] { ClientRoot, "Images", "Persons" }
-                .Concat(relative.Split('/')).ToArray()) + ".png";
-            Assert.True(File.Exists(path), $"missing portrait {path}");
+            string path = "Images/Persons/" + relative + ".png";
+            Assert.True(DeepSpaceSaga.Contracts.PackedPortraitCatalog.ContentImageExists(ClientRoot, path), $"missing portrait {path}");
 
-            using var bitmap = SKBitmap.Decode(path);
+            using var bitmap = DeepSpaceSaga.Client.Portraits.Packed.ContentImages.Decode(ClientRoot, path);
             Assert.NotNull(bitmap);
             Assert.True(bitmap.Width > 0 && bitmap.Height > 0);
         }

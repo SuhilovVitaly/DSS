@@ -1,3 +1,4 @@
+using DeepSpaceSaga.Client.Portraits.Packed;
 using DeepSpaceSaga.Contracts;
 using SkiaSharp;
 
@@ -18,7 +19,8 @@ internal sealed class PrisonerPortraits(string root) : IDisposable
 
         try
         {
-            _image = SKBitmap.Decode(SafePath(root, asset));
+            SafePath(root, asset);
+            _image = ContentImages.Decode(root, asset);
             _image?.SetImmutable();
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException)
