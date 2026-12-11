@@ -1,6 +1,6 @@
 # Архитектура и работа с DSS
 
-Рабочий репозиторий: `D:/DeepSpaceSaga/DSS`. Правила операций — в [AGENTS.md](AGENTS.md),
+Рабочий репозиторий: текущий checkout DSS — корень git-репозитория сессии (в Claude Code его задаёт лаунчер через `DSS_ROOT`: `DSS` или `Dss-Main`). Все пути ниже — относительно этого корня. Правила операций — в [AGENTS.md](AGENTS.md),
 правила документации — в [DocumentationSystem.md](DocumentationSystem.md).
 Требования движка — в [EngineRequirements](../01-Requirements/EngineRequirements.md).
 Board — единственный источник задач. `$epic-writer` планирует, `$epic-executor`
