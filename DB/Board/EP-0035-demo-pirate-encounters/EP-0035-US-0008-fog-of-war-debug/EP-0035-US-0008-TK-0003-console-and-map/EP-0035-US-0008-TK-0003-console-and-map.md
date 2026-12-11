@@ -5,7 +5,7 @@ ticket: EP-0035-US-0008-TK-0003-console-and-map
 title: Команда fog_of_war и маркеры карты
 stage: approved
 approval_kind: workflow
-implementation_status: implemented-tests-pending
+implementation_status: implemented
 layer: client
 matching_test_project: tests/DeepSpaceSaga.Client.Tests
 depends_on: [EP-0035-US-0008-TK-0002-engine, EP-0035-US-0001-TK-0004-client, EP-0035-US-0008-TK-0004-app-overrides]

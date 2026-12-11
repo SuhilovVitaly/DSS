@@ -4,7 +4,7 @@ story: EP-0035-US-0008-fog-of-war-debug
 ticket: EP-0035-US-0008-TK-0005-session-overrides
 title: Передача overrides перед запуском сессии
 stage: draft
-implementation_status: implemented-tests-pending
+implementation_status: implemented
 layer: local-client
 matching_test_project: tests/DeepSpaceSaga.Engine.Tests
 depends_on: [EP-0035-US-0012-TK-0004-debug-engine, EP-0035-US-0008-TK-0001-contracts, EP-0035-US-0008-TK-0002-engine]

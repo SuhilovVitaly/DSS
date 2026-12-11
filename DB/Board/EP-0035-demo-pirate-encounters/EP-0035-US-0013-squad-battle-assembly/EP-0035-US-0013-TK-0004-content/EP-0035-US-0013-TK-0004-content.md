@@ -4,7 +4,7 @@ story: EP-0035-US-0013-squad-battle-assembly
 ticket: EP-0035-US-0013-TK-0004-content
 title: Совместимые боевые сценарии
 stage: draft
-implementation_status: implemented-tests-pending
+implementation_status: implemented
 layer: content-data
 matching_test_project: tests/DeepSpaceSaga.Client.Tests
 depends_on: [EP-0035-US-0013-TK-0003-assembly-engine]

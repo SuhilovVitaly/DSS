@@ -5,7 +5,7 @@ ticket: EP-0035-US-0016-TK-0002-durable-storage
 title: Durable границы запуска и завершения боя
 stage: approved
 approval_kind: workflow
-implementation_status: implemented-tests-pending
+implementation_status: implemented
 layer: local-client
 matching_test_project: tests/DeepSpaceSaga.Engine.Tests
 depends_on: [EP-0035-US-0016-TK-0001-engine-checkpoint]

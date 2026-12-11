@@ -5,7 +5,7 @@ ticket: EP-0032-US-0007-TK-0001-campaign-contract
 title: Команды, receipts и проекция кампании
 stage: approved
 approval_kind: workflow
-implementation_status: implemented-pending-story-validation
+implementation_status: implemented
 layer: contracts
 matching_test_project: tests/DeepSpaceSaga.Contracts.Tests
 depends_on: [EP-0031-US-0005-reduced-demo-contract]

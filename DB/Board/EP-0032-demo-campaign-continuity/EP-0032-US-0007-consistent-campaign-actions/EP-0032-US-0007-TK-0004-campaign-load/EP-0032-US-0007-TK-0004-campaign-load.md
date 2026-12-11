@@ -5,7 +5,7 @@ ticket: EP-0032-US-0007-TK-0004-campaign-load
 title: Безопасная загрузка Save22 и транспорт
 stage: approved
 approval_kind: workflow
-implementation_status: implemented-pending-story-validation
+implementation_status: implemented
 layer: local-client
 matching_test_project: tests/DeepSpaceSaga.Engine.Tests
 depends_on: [EP-0032-US-0007-TK-0003-campaign-loader]

@@ -4,7 +4,7 @@ story: EP-0035-US-0013-squad-battle-assembly
 ticket: EP-0035-US-0013-TK-0001-contracts
 title: Боевые identity и ownership
 stage: draft
-implementation_status: implemented-tests-pending
+implementation_status: implemented
 layer: contracts
 matching_test_project: tests/DeepSpaceSaga.Contracts.Tests
 depends_on: [EP-0035-US-0012-TK-0002-aggregate-engine, EP-0035-US-0003-TK-0001-contracts]

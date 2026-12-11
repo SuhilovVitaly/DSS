@@ -5,7 +5,7 @@ ticket: EP-0035-US-0009-TK-0004-crew-presentation
 title: Показ оператора сенсора в экипаже
 stage: draft
 approval_kind: workflow
-implementation_status: implemented-tests-pending
+implementation_status: implemented
 layer: client
 matching_test_project: tests/DeepSpaceSaga.Client.Tests
 depends_on: [EP-0035-US-0009-TK-0003-start-content]

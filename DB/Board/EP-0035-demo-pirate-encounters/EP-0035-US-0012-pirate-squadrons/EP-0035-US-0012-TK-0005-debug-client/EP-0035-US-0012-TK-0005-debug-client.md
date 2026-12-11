@@ -4,7 +4,7 @@ story: EP-0035-US-0012-pirate-squadrons
 ticket: EP-0035-US-0012-TK-0005-debug-client
 title: Команда pirate_squad_chance
 stage: draft
-implementation_status: implemented-tests-pending
+implementation_status: implemented
 layer: client
 matching_test_project: tests/DeepSpaceSaga.Client.Tests
 depends_on: [EP-0035-US-0012-TK-0004-debug-engine, EP-0035-US-0008-TK-0004-app-overrides]

@@ -5,7 +5,7 @@ ticket: EP-0035-US-0016-TK-0001-engine-checkpoint
 title: Pending encounter и фиксированный replay state
 stage: approved
 approval_kind: workflow
-implementation_status: implemented-tests-pending
+implementation_status: implemented
 layer: engine
 matching_test_project: tests/DeepSpaceSaga.Engine.Tests
 depends_on: [EP-0035-US-0015-TK-0004-save-engine, EP-0035-US-0017-TK-0002-world-step]

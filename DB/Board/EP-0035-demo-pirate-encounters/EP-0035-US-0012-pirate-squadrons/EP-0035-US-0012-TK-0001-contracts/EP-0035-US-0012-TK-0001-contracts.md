@@ -4,7 +4,7 @@ story: EP-0035-US-0012-pirate-squadrons
 ticket: EP-0035-US-0012-TK-0001-contracts
 title: Контракт группы и настройки появления
 stage: draft
-implementation_status: implemented-tests-pending
+implementation_status: implemented
 layer: contracts
 matching_test_project: tests/DeepSpaceSaga.Contracts.Tests
 depends_on: [EP-0035-US-0011-TK-0005-generation-engine]

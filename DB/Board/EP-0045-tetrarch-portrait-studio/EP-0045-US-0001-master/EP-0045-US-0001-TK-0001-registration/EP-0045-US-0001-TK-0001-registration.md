@@ -2,7 +2,7 @@
 epic: EP-0045-tetrarch-portrait-studio
 story: EP-0045-US-0001-master
 ticket: EP-0045-US-0001-TK-0001-registration
-implementation_status: in_progress
+implementation_status: delivered_for_acceptance
 layer: tooling
 ---
 # Подготовить мастер для письменной приёмки

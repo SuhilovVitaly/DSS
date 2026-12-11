@@ -4,7 +4,7 @@ story: EP-0035-US-0015-squad-battle-continuation
 ticket: EP-0035-US-0015-TK-0003-settlement-engine
 title: Единое применение результата к группе
 stage: draft
-implementation_status: implemented-tests-pending
+implementation_status: implemented
 layer: engine
 matching_test_project: tests/DeepSpaceSaga.Engine.Tests
 depends_on: [EP-0035-US-0015-TK-0002-results-client]

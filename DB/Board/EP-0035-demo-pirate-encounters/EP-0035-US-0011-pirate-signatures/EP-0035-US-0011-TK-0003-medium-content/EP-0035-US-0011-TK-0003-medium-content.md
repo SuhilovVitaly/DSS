@@ -5,7 +5,7 @@ ticket: EP-0035-US-0011-TK-0003-medium-content
 title: Каталог лёгких и тяжёлых дронов для пиратского пула
 stage: draft
 approval_kind: workflow
-implementation_status: implemented-tests-pending
+implementation_status: implemented
 layer: content-data
 matching_test_project: tests/DeepSpaceSaga.Client.Tests
 depends_on: [EP-0035-US-0011-TK-0002-schema-engine]

@@ -5,7 +5,7 @@ ticket: EP-0035-US-0001-TK-0002-content
 title: Контент: Наблюдаемая угроза на маршруте
 stage: approved
 approval_kind: workflow
-implementation_status: implemented-tests-pending
+implementation_status: implemented
 layer: content-data
 matching_test_project: tests/DeepSpaceSaga.Client.Tests
 depends_on: [EP-0035-US-0001-TK-0001-contracts, EP-0035-US-0007-TK-0003-sensor-content]

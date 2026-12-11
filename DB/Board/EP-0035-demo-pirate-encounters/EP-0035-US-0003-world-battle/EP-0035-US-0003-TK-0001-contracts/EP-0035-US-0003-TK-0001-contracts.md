@@ -5,7 +5,7 @@ ticket: EP-0035-US-0003-TK-0001-contracts
 title: Контракт: Перехват запускает бой с конкретной группой
 stage: approved
 approval_kind: workflow
-implementation_status: implemented-tests-pending
+implementation_status: implemented
 layer: contracts
 matching_test_project: tests/DeepSpaceSaga.Contracts.Tests
 depends_on: [EP-0035-US-0002-TK-0003-client, EP-0032-US-0003-TK-0004-terminal-save-policy]

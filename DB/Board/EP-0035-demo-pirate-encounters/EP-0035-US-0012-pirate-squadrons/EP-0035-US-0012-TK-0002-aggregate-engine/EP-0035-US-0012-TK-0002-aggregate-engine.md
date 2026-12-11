@@ -4,7 +4,7 @@ story: EP-0035-US-0012-pirate-squadrons
 ticket: EP-0035-US-0012-TK-0002-aggregate-engine
 title: Стабильная эскадра и минимум скоростей
 stage: draft
-implementation_status: implemented-tests-pending
+implementation_status: implemented
 layer: engine
 matching_test_project: tests/DeepSpaceSaga.Engine.Tests
 depends_on: [EP-0035-US-0012-TK-0001-contracts]

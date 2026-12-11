@@ -4,6 +4,7 @@ story: EP-maintenance-US-0008-map-menu-after-focus
 ticket: EP-maintenance-US-0008-TK-0001-first-escape-after-alt-tab
 title: Открывать меню первым нажатием Esc после Alt+Tab
 stage: approved
+implementation_status: implemented
 layer: client
 test_project: DeepSpaceSaga.Client.Tests
 depends_on: []

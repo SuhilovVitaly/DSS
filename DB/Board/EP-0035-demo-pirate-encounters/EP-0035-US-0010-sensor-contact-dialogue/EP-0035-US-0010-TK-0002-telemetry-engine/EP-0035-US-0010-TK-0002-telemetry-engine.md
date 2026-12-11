@@ -5,7 +5,7 @@ ticket: EP-0035-US-0010-TK-0002-telemetry-engine
 title: Авторитетный доклад при сенсорном обнаружении
 stage: draft
 approval_kind: workflow
-implementation_status: implemented-tests-pending
+implementation_status: implemented
 layer: engine
 matching_test_project: tests/DeepSpaceSaga.Engine.Tests
 depends_on: [EP-0035-US-0010-TK-0001-contracts, EP-0035-US-0009-TK-0002-engine, EP-0035-US-0001-TK-0003-engine, EP-0035-US-0011-TK-0005-generation-engine, EP-0035-US-0012-TK-0002-aggregate-engine, EP-0035-US-0002-TK-0002-engine]

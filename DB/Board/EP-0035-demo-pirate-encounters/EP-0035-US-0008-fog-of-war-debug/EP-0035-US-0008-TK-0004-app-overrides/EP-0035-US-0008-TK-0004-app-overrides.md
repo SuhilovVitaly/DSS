@@ -4,7 +4,7 @@ story: EP-0035-US-0008-fog-of-war-debug
 ticket: EP-0035-US-0008-TK-0004-app-overrides
 title: Настройки отладки на время процесса
 stage: draft
-implementation_status: implemented-tests-pending
+implementation_status: implemented
 layer: client
 matching_test_project: tests/DeepSpaceSaga.Client.Tests
 depends_on: [EP-0035-US-0008-TK-0001-contracts, EP-0035-US-0008-TK-0005-session-overrides]

@@ -4,6 +4,8 @@ Board — единственное место эпиков, историй и т
 действует ли результат каждого эпика в текущей игре и где лежит evidence.
 Сверка выполнена 2026-11-16 в [EP-0031](EP-0031-board-and-demo-scope/Documentation.md)
 по `title`/`stage` эпика, числу коммитов с его ID в `git log` и его собственным отчётам.
+Повторная сверка 2026-12-11 на `main` `18aa1250`: добавлены EP-0044…EP-0046, уточнены
+остатки EP-0001/0004/0015/0024, итог — в разделе [Сверка 2026-12-11](#сверка-2026-12-11).
 
 **Категория — не продуктовая приёмка.** Automated, native и owner acceptance
 каждого эпика записаны только в его отчётах; реестр их не подменяет.
@@ -20,10 +22,10 @@ Board — единственное место эпиков, историй и т
 
 | Эпик | `stage` в карточке | Коммитов | Категория | Evidence и примечание |
 |---|---|---:|---|---|
-| [EP-0001](EP-0001-trading-system/Documentation.md) Межстанционная торговля | draft | 76 | Частично | [ReviewStatus](EP-0001-trading-system/ReviewStatus.md): 74 тикета поставлены; [ImplementationStatus](EP-0001-trading-system/ImplementationStatus.md) перечисляет незакрытые US-0009…US-0011 |
+| [EP-0001](EP-0001-trading-system/Documentation.md) Межстанционная торговля | draft | 76 | Частично | [ReviewStatus](EP-0001-trading-system/ReviewStatus.md): 74 из 74 тикетов поставлены; открыты G03 (баланс US-0013) и G05 (ручное прохождение). Аудит [ImplementationStatus](EP-0001-trading-system/ImplementationStatus.md) 2026-10-05 исторический и сам помечен устаревшим |
 | [EP-0002](EP-0002-procedural-solar-system/Documentation.md) Процедурная система | draft | 30 | Действует | [ImplementationStatus](EP-0002-procedural-solar-system/ImplementationStatus.md) |
 | [EP-0003](EP-0003-station-clusters-and-trade-geography/Documentation.md) Кластеры и торговая география | draft | 34 | Действует | [ImplementationStatus](EP-0003-station-clusters-and-trade-geography/ImplementationStatus.md); география затем переделана EP-0018 |
-| [EP-0004](EP-0004-ai-territories-and-map-environment/Documentation.md) Территории ИИ и поля | in_progress | 0 | Частично | [ImplementationStatus](EP-0004-ai-territories-and-map-environment/ImplementationStatus.md): 25 из 26 тикетов done; коммиты без ID эпика |
+| [EP-0004](EP-0004-ai-territories-and-map-environment/Documentation.md) Территории ИИ и поля | in_progress | 0 | Частично | [ImplementationStatus](EP-0004-ai-territories-and-map-environment/ImplementationStatus.md): 25 из 26 тикетов done; US-0008-TK-0003 открыт: нативная цель 80 FPS (P99 ≤ 12,5 мс) не достигнута |
 | [EP-0005](EP-0005-optimization/Documentation.md) Оптимизация тактической карты | draft | 0 | Не начат | Отчёта исполнения нет |
 | [EP-0006](EP-0006-basic-torpedo-combat/Documentation.md) Первый торпедный бой | draft | 19 | Заменён | Бой реального времени удалён по D-USER-01 [EP-0015](EP-0015-tactical-carrier-battle/Documentation.md) |
 | [EP-0007](EP-0007-countermeasure-combat/Documentation.md) Противоракеты и операторы | draft | 1 | Заменён | План не исполнялся; D-USER-01 EP-0015 |
@@ -34,7 +36,7 @@ Board — единственное место эпиков, историй и т
 | [EP-0012](EP-0012-combat-rebuild/Documentation.md) Ребилд боя реального времени | in_progress | 95 | Заменён | [ImplementationStatus](EP-0012-combat-rebuild/ImplementationStatus.md): 73 из 73 тикетов; затем D-USER-01 EP-0015 |
 | [EP-0013](EP-0013-debug-tuning-panel/Documentation.md) Панель F12 и ручной манёвр | in-progress | 24 | Действует | [ExecutionStatus](EP-0013-debug-tuning-panel/ExecutionStatus.md); F12 входит в текущие границы релиза |
 | [EP-0014](EP-0014-module-panels/Documentation.md) Панели модулей для боя по точке | implementation-complete | 21 | Заменён | [ExecutionStatus](EP-0014-module-panels/ExecutionStatus.md); боевая часть удалена D-USER-01 EP-0015 |
-| [EP-0015](EP-0015-tactical-carrier-battle/Documentation.md) Тактический бой V4 | in-progress | 117 | Частично | [ExecutionStatus](EP-0015-tactical-carrier-battle/ExecutionStatus.md): бой работает; открыт расхождением одной балансной серии |
+| [EP-0015](EP-0015-tactical-carrier-battle/Documentation.md) Тактический бой V4 | in-progress | 117 | Частично | [ExecutionStatus](EP-0015-tactical-carrier-battle/ExecutionStatus.md): бой работает; 101 из 102 тикетов; открыт US-0016-TK-0001 — серия «Налёт» 856/140 вместо эталона 857/139 |
 | [EP-0016](EP-0016-tactical-battle-skins/Documentation.md) Скины боя | done | 16 | Действует | [ExecutionStatus](EP-0016-tactical-battle-skins/ExecutionStatus.md) |
 | [EP-0017](EP-0017-pilot-initiative/Documentation.md) Инициатива пилотов | implemented | 18 | Действует | [ExecutionStatus](EP-0017-pilot-initiative/ExecutionStatus.md); ручная приёмка открыта |
 | [EP-0018](EP-0018-map-geography-and-scale/Documentation.md) География и масштаб карты | approved | 33 | Действует | [ImplementationStatus](EP-0018-map-geography-and-scale/ImplementationStatus.md): 29 из 29 тикетов |
@@ -43,8 +45,8 @@ Board — единственное место эпиков, историй и т
 | [EP-0021](EP-0021-drone-combat-economy/Documentation.md) Дроны в экономике кампании | draft | 0 | Заменён | Пустой старт отменён D-01 EP-0031; части перенесены в EP-0029 и демо-эпики (пометка в карточке) |
 | [EP-0022](EP-0022-tactical-battle-xenon-star/Documentation.md) Скин Xenon Star | implemented | 9 | Действует | [ExecutionStatus](EP-0022-tactical-battle-xenon-star/ExecutionStatus.md); художественная приёмка открыта |
 | [EP-0023](EP-0023-pilot-card-commands/Documentation.md) Команды в карточке пилота | implemented | 16 | Действует | [ExecutionStatus](EP-0023-pilot-card-commands/ExecutionStatus.md) |
-| [EP-0024](EP-0024-battle-field-redesign/Documentation.md) Поле боя Tabletop | approved | 31 | Частично | [ExecutionStatus](EP-0024-battle-field-redesign/ExecutionStatus.md): 24 из 26 тикетов |
-| [EP-0025](EP-0025-modular-character-portraits/Documentation.md) Составные портреты | draft | 0 | Не начат | Отчёта исполнения нет |
+| [EP-0024](EP-0024-battle-field-redesign/Documentation.md) Поле боя Tabletop | approved | 31 | Частично | [ExecutionStatus](EP-0024-battle-field-redesign/ExecutionStatus.md): 24 из 26 тикетов; US-0002-TK-0003 заблокирован отсутствием исходников Bake, US-0004-TK-0002 не проходит GPU-бюджет 12 мс |
+| [EP-0025](EP-0025-modular-character-portraits/Documentation.md) Составные портреты | draft | 0 | Не начат | US-0001 approved, тикетов нет; US-0002/0003 draft. Пересечение с EP-0045/EP-0046 ждёт решения владельца |
 | [EP-0026](EP-0026-tabletop-client-ui/Documentation.md) Интерфейс Tabletop | implemented | 11 | Действует | [ExecutionStatus](EP-0026-tabletop-client-ui/ExecutionStatus.md) |
 | [EP-0027](EP-0027-tutorial-start/Documentation.md) Обучающий старт | implemented | 0 | Действует | Карточка эпика; коммиты без ID эпика |
 | [EP-0028](EP-0028-battle-tutorial/Documentation.md) Обучение в бою | implemented | 28 | Действует | Карточка эпика; приёмка владельцем по чек-листу US-0006-TK-0002 открыта |
@@ -63,7 +65,36 @@ Board — единственное место эпиков, историй и т
 | [EP-0041](EP-0041-demo-validation-and-release/Documentation.md) Сквозная проверка и выпуск демо | approved | 32 на d861434f | Кандидат Windows x64, решение о выпуске OPEN | [Итог проверки](EP-0041-demo-validation-and-release/FinalValidation.md), 17 тикетов; независимый плейтест и прослушивание открыты; [DemoPlan](EP-0031-board-and-demo-scope/DemoPlan.md) |
 | [EP-0042](EP-0042-postbattle-results-and-loot/Documentation.md) Результаты боя и параллельный сбор трофеев | implemented | 100 | Приёмка владельцем | 7 историй, 26 тикетов; [реестр исполнения](EP-0042-postbattle-results-and-loot/Tickets.md) |
 | [EP-0043](EP-0043-demo-ambush-prologue/Documentation.md) Засада у маяка и начало поисков пилотов | implemented | 100 | Приёмка владельцем | 6 историй, 21 тикет; [результаты](EP-0043-demo-ambush-prologue/FinalValidation.md) |
+| [EP-0044](EP-0044-tetrarch-face-builder/Documentation.md) TETRARCH Face Builder | draft | 1 | Частично | 1 из 3 тикетов implemented, 2 in_progress; инструмент продолжен в EP-0045 — закрытие как вытесненного ждёт решения владельца |
+| [EP-0045](EP-0045-tetrarch-portrait-studio/Documentation.md) Новый TETRARCH Face Builder | delivered_for_acceptance | 0 | Реализован; приёмка заказчика открыта | Версия 1.0.0 поставлена ([релизный тикет](EP-0045-tetrarch-portrait-studio/EP-0045-US-0003-library/EP-0045-US-0003-TK-0002-release/EP-0045-US-0003-TK-0002-release.md)); 4 тикета delivered_for_acceptance, US-0003-TK-0001 ждёт художественного ревью |
+| [EP-0046](EP-0046-w10-portrait-pack/Documentation.md) Компактная поставка портретов W10 | draft | 2 | Частично, вне Board | Состав историй не утверждён, тикетов нет. На `main` уже есть упаковщик и чтение W10 из пакета (`d82265ce`, `58d2ac44`); US-0006 (объём Git) необратима и требует отдельного решения |
 | [EP-maintenance](EP-maintenance/Documentation.md) Исправления и доделки | ongoing | 35 | Постоянный | Завершённые тикеты — `EP-maintenance/Done` |
+
+## Сверка 2026-12-11
+
+Процент считает реализованные тикеты по frontmatter и отчётам эпиков; приёмка владельцем
+в него не входит. Заменённые EP-0006…0010, 0012, 0014, 0021 не учитываются.
+
+- **Тикеты действующих эпиков:** 876 из 902 реализованы или поставлены на приёмку (≈97 %).
+  Открыты 26: EP-0004 — 1, EP-0005 — 20 (план не утверждён), EP-0015 — 1, EP-0024 — 2,
+  EP-0044 — 2.
+- **Без тикетов:** EP-0025 (3 истории) и EP-0046 (6 историй, часть кода уже на `main`).
+- **Синхронизированы статусы:** EP-0035 — 58 тикетов `implemented-tests-pending` →
+  `implemented` по [реестру публикации](EP-0035-demo-pirate-encounters/Tickets.md) и
+  итоговым проверкам; EP-0032 US-0007 — 4 тикета `implemented-pending-story-validation` →
+  `implemented` (story-end проверки записаны в карточке истории); EP-0045 US-0001-TK-0001,
+  US-0002-TK-0001/0002 → `delivered_for_acceptance` по релизу 1.0.0;
+  EP-maintenance US-0008 (коммит `b08ee4f0`) перенесена в `Done`.
+- **Не менялось:** `stage: draft` у 34 тикетов EP-0035 — это стадия планирования, её
+  перевод в approved требует решения владельца.
+
+| Кто блокирует | Что остаётся |
+|---|---|
+| Исполнитель, без внешних решений | Разбор 5 тактических регрессий EP-0041; диагностика «Налёта» EP-0015; оптимизация EP-0004/EP-0024 (замер — оконный запуск у владельца) |
+| Решение владельца | Эталон «Налёта» EP-0015; план EP-0005; состав EP-0046 и необратимая US-0006; судьба EP-0025 и EP-0044; выпуск демо EP-0041 |
+| Материалы владельца | Исходники Bake для EP-0024 US-0002-TK-0003 |
+| Приёмка владельцем | EP-0017, 0022, 0028, 0029, 0032…0039, 0042, 0043, 0045 |
+| Независимый тестер / физическое устройство | Плейтест EP-0040 и EP-0041, прослушивание звука EP-0041, 80 Гц-дисплей для EP-0004 |
 
 ## Дорожная карта первой демо-версии
 

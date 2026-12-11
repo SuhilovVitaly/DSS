@@ -2,7 +2,7 @@
 epic: EP-0045-tetrarch-portrait-studio
 story: EP-0045-US-0002-workbench
 ticket: EP-0045-US-0002-TK-0002-composer
-implementation_status: in_progress
+implementation_status: delivered_for_acceptance
 layer: tooling
 ---
 # Подключить библиотеку и редактирование персонажей

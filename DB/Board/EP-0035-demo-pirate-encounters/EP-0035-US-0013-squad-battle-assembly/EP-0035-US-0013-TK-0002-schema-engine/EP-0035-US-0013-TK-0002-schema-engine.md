@@ -4,7 +4,7 @@ story: EP-0035-US-0013-squad-battle-assembly
 ticket: EP-0035-US-0013-TK-0002-schema-engine
 title: Схема нескольких носителей стороны
 stage: draft
-implementation_status: implemented-tests-pending
+implementation_status: implemented
 layer: engine
 matching_test_project: tests/DeepSpaceSaga.Engine.Tests
 depends_on: [EP-0035-US-0013-TK-0001-contracts]

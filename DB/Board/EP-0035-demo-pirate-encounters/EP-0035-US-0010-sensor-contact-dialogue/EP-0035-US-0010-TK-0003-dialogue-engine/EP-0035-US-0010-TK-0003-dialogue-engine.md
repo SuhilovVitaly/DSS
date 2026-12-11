@@ -5,7 +5,7 @@ ticket: EP-0035-US-0010-TK-0003-dialogue-engine
 title: Диалоговый доклад реального члена экипажа
 stage: draft
 approval_kind: workflow
-implementation_status: implemented-tests-pending
+implementation_status: implemented
 layer: engine
 matching_test_project: tests/DeepSpaceSaga.Engine.Tests
 depends_on: [EP-0035-US-0010-TK-0002-telemetry-engine]

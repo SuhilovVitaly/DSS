@@ -5,7 +5,7 @@ ticket: EP-0035-US-0009-TK-0001-contracts
 title: Контракт назначения оператора сенсора
 stage: draft
 approval_kind: workflow
-implementation_status: implemented-tests-pending
+implementation_status: implemented
 layer: contracts
 matching_test_project: tests/DeepSpaceSaga.Contracts.Tests
 depends_on: [EP-0035-US-0007-TK-0001-contracts]

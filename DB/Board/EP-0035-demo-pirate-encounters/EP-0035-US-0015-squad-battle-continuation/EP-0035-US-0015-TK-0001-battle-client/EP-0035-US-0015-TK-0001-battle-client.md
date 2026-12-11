@@ -4,7 +4,7 @@ story: EP-0035-US-0015-squad-battle-continuation
 ticket: EP-0035-US-0015-TK-0001-battle-client
 title: Отображение и выбор обоих носителей
 stage: draft
-implementation_status: implemented-tests-pending
+implementation_status: implemented
 layer: client
 matching_test_project: tests/DeepSpaceSaga.Client.Tests
 depends_on: [EP-0035-US-0014-TK-0003-snapshot-engine]
