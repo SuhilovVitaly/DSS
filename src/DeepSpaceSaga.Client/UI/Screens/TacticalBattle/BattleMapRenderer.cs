@@ -148,6 +148,7 @@ internal static partial class TacticalBattleMapRenderer
         {
             var p = v.Project(u.Pose); bool own = u.Side == f.Battle.PlayerSide;
             if (Skin.Tabletop) p += TabletopDodgeOffset(f, u);
+            p += IdleBobOffset(f, u);
             string role = "field.unit." + (u.Kind == TacticalUnitKind.Carrier ? "carrier" : "drone") + (own ? ".own" : ".enemy");
             var color = u.State == TacticalUnitState.Disabled ? DisabledDrone : Skin.Color(role, "fill", own ? Cyan : Orange);
             if (u.Kind == TacticalUnitKind.Carrier)

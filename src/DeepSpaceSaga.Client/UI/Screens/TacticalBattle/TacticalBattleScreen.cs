@@ -15,6 +15,8 @@ public sealed record TacticalBattleFrame(TacticalBattleSnapshot Battle, Tactical
     TacticalFirePlan? FirePlan = null, TacticalSalvoFrame? Salvo = null, bool AllFireSectors = true, string? HoverUnitId = null, SKPoint? HoverPoint = null, string? LastSelectedDroneId = null)
 {
     public bool AimingMovement { get; init; }
+    /// <summary>Presentation clock at capture time; drives cosmetic idle animation only.</summary>
+    internal long ClockMilliseconds { get; init; }
     /// <summary>World carrier appearance id projected from the authoritative carrier surface.</summary>
     public string? CarrierAppearanceId { get; init; }
     internal string? CarrierDisplayName { get; init; }
@@ -148,6 +150,7 @@ public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
             HoverPoint: _lastPointer is { } pointer && !OverlayHit(pointer) ? pointer : null)
         {
             AimingMovement = _orderDrag && !_camera.Panning && !ConfirmExit && !Flow.Pending,
+            ClockMilliseconds = now,
             CarrierDisplayName = Flow.Session.CarrierOperations is { } carrier &&
                 (state.SourceShipId == carrier.ShipId || state.Units.Any(u => u.Kind == TacticalUnitKind.Carrier && u.Side == state.PlayerSide && u.Id == carrier.ShipId))
                 ? carrier.Name : null,
