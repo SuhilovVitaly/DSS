@@ -51,6 +51,13 @@ user-authorized planning scope. Do not implement from an external copy.
 - For necessary isolation, inspect existing Codex-managed worktrees and reuse a suitable one, or create one with Codex's `create_worktree` tool. Do not manually run `git worktree add` or `git clone` for task isolation.
 - Before completing work, preserve needed commits, uncommitted changes and non-ignored untracked files in a recoverable snapshot or branch; preserve needed ignored files separately. Archive task-created managed worktrees using Codex's `archive_worktree` tool after preserving needed work. Preserve the primary checkout and other tasks' active checkouts.
 
+### Claude Code sessions
+
+The Codex worktree tools above (`create_worktree`, `archive_worktree`) do not exist in
+Claude Code. A Claude Code session works in the checkout it was launched for (`DSS_ROOT`)
+and on its current branch; it creates no worktrees, sibling checkouts, branches or task
+folders unless the user explicitly asks for them.
+
 ## Requirements Engineering
 
 For an explicit request to execute or continue an entire DSS epic, use `$epic-executor` at `D:/DeepSpaceSaga/.agents/skills/epic-executor/SKILL.md`, based on `DB/Board/EpicExecutionPrompt.md`. Do not apply its execution/publication authorization to planning, discussion, skill maintenance or an unrelated single-ticket request.
