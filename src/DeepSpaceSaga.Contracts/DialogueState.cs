@@ -15,6 +15,17 @@ public sealed record DialogueState(
     string SpeakerRole,
     string? SpeakerDisplayName,
     string? SpeakerPortraitImage,
+    ImmutableDictionary<string, string> Parameters)
+{
+    public DialogueUtteranceSnapshot? PreviousUtterance { get; init; }
+    public string? PortraitBackground { get; init; }
+}
+
+public sealed record DialogueUtteranceSnapshot(
+    string SpeakerRole,
+    string? SpeakerDisplayName,
+    string? SpeakerPortraitImage,
+    string TextKey,
     ImmutableDictionary<string, string> Parameters);
 
 public sealed record PlayerCharacterState(ImmutableDictionary<string, int> Attributes);

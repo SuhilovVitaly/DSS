@@ -7,7 +7,7 @@ namespace DeepSpaceSaga.Engine;
 public sealed partial class SimulationEngine
 {
     internal sealed record VoyageLedgerEntry(VoyageFinanceSnapshot Finance, ImmutableHashSet<string> PostingIds,
-        ImmutableArray<VoyageLedgerPostingData> Postings = default);
+        ImmutableArray<VoyageLedgerPostingData> Postings = default, VoyageProfitWindowData? ProfitWindow = null);
     private ImmutableArray<VoyageLedgerEntry> _voyageLedgers = [];
     internal ImmutableArray<VoyageFinanceSnapshot> VoyageFinancesForTests => _voyageLedgers.Select(v => v.Finance).ToImmutableArray();
 
@@ -28,7 +28,7 @@ public sealed partial class SimulationEngine
             checked(after.EventCostsCredits - f.EventCostsCredits),
             checked(after.PassengerPayoutCredits - f.PassengerPayoutCredits),
             checked(after.PassengerPenaltyCredits - f.PassengerPenaltyCredits));
-        return new(after, ids, (before.Postings.IsDefault ? [] : before.Postings).Add(posting));
+        return before with { Finance = after, PostingIds = ids, Postings = (before.Postings.IsDefault ? [] : before.Postings).Add(posting) };
     }
 
     private static long? VoyageNet(VoyageFinanceSnapshot f) => f.HasUnknownCostOfGoodsSold ? null : checked(
@@ -54,9 +54,12 @@ public sealed partial class SimulationEngine
         var finance = new VoyageFinanceSnapshot(voyage.VoyageId!, voyage.OriginStationObjectId!,
             voyage.DestinationStationObjectId, gameTimeMs, null, VoyageFinanceStates.InTransit,
             0, 0, false, 0, 0, 0, 0, 0, 0, 0, 0, cargo.ToImmutable());
+        var mark = CaptureVoyageProfitMark();
         var previous = _voyageLedgers.Select(v => v.Finance.State == VoyageFinanceStates.AwaitingRealization
-            ? v with { Finance = v.Finance with { State = VoyageFinanceStates.Finalized } } : v).ToImmutableArray();
-        _voyageLedgers = TrimVoyageLedgers(previous.Add(new(finance, ImmutableHashSet.Create<string>(StringComparer.Ordinal))));
+            ? v with { Finance = v.Finance with { State = VoyageFinanceStates.Finalized },
+                ProfitWindow = v.ProfitWindow is { } window ? window with { Closing = mark } : null } : v).ToImmutableArray();
+        _voyageLedgers = TrimVoyageLedgers(previous.Add(new(finance, ImmutableHashSet.Create<string>(StringComparer.Ordinal),
+            ProfitWindow: mark is null ? null : new(mark))));
     }
 
     private static ImmutableArray<VoyageLedgerEntry> TrimVoyageLedgers(ImmutableArray<VoyageLedgerEntry> entries)
@@ -94,7 +97,10 @@ public sealed partial class SimulationEngine
                 State = interrupted ? VoyageFinanceStates.Interrupted : VoyageFinanceStates.AwaitingRealization
             };
             f = f with { NetProfitCredits = VoyageNet(f) };
-            return entries.SetItem(i, AppendVoyagePosting(entry, f, ids));
+            var updated = AppendVoyagePosting(entry, f, ids);
+            if (interrupted && updated.ProfitWindow is { Closing: null } window)
+                updated = updated with { ProfitWindow = window with { Closing = CaptureVoyageProfitMark() } };
+            return entries.SetItem(i, updated);
         }
         return entries;
     }
@@ -201,10 +207,10 @@ public sealed partial class SimulationEngine
     }
 
     private ImmutableArray<VoyageFinanceSnapshot> BuildVoyageFinanceProjection() =>
-        _voyageLedgers.Select(v => v.Finance).ToImmutableArray();
+        _voyageLedgers.Select(ProjectVoyageProfit).ToImmutableArray();
 
     private ImmutableArray<VoyageLedgerEntry> PrepareVoyageCargoRemoval(ImmutableArray<VoyageLedgerEntry> entries,
-        int itemTypeIndex, long removedQuantity)
+        int itemTypeIndex, long removedQuantity, long? realizedCost)
     {
         if (removedQuantity <= 0) return entries;
         string itemId = _registry.ItemTypes.GetDefinition(itemTypeIndex).TypeId;
@@ -217,8 +223,8 @@ public sealed partial class SimulationEngine
                 var carried = f.UnsoldCargo[c];
                 if (carried.ItemTypeId != itemId) continue;
                 long removed = Math.Min(carried.Quantity, removedQuantity);
-                long? basis = carried.CostBasisCredits is { } known
-                    ? known - AllocateFuelCostBasis(carried.Quantity, known, removed) : null;
+                long? used = realizedCost is long actual ? AllocateFuelCostBasis(removedQuantity, actual, removed) : null;
+                long? basis = carried.CostBasisCredits is long known && used is long cost && cost <= known ? known - cost : null;
                 var remainder = carried with { Quantity = carried.Quantity - removed, CostBasisCredits = basis };
                 f = f with { UnsoldCargo = remainder.Quantity == 0 ? f.UnsoldCargo.RemoveAt(c) : f.UnsoldCargo.SetItem(c, remainder) };
                 // Consumption/grants have no sales posting and never manufacture COGS or net profit.

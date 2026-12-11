@@ -33,7 +33,8 @@ public sealed class DemoEp0034Us0004Tk0002Tests
 
     private static string NewRun()
     {
-        string directory = Path.Combine("D:/DeepSpaceSaga/artifacts/validation/EP-0034/us0004-tk0002-fixtures", Guid.NewGuid().ToString("N"));
+        string directory = Path.Combine(Environment.GetEnvironmentVariable("DSS_VALIDATION_ROOT") ??
+            "D:/DeepSpaceSaga/artifacts/validation/EP-0034/us0004-tk0002-fixtures", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
         return directory;
     }
@@ -57,7 +58,13 @@ public sealed class DemoEp0034Us0004Tk0002Tests
         };
         engine.LoadScenario(save with
         {
-            GameState = save.GameState with { SpaceObjects = save.GameState.SpaceObjects.Select(s => s.ObjectId == Ship ? ship : s).ToArray() }
+            GameState = save.GameState with
+            {
+                // This transport fixture starts after the opening, docked and able to take jobs.
+                DialogueState = null,
+                DemoCampaign = save.GameState.DemoCampaign! with { Opening = null, StationJobs = null },
+                SpaceObjects = save.GameState.SpaceObjects.Select(s => s.ObjectId == Ship ? ship : s).ToArray()
+            }
         }, isSave: true);
         engine.SetSpeed(SimulationSpeed.Speed0);
         return engine;
@@ -189,6 +196,77 @@ public sealed class DemoEp0034Us0004Tk0002Tests
             ["costBasisCredits"] = 0,
             ["acquisitionSources"] = new JsonArray("dialogue-grant")
         });
+
+    private static SimulationEngine WithCargoDialogue(SimulationEngine source)
+    {
+        const string ore = "item.iron-ore";
+        DialogueDefinition grant = new("cargo-grant", "Cargo grant", "entry", true, [
+            new("entry", "Captain", "entry", [
+                new("over", "over", Effects: [new("AddCredits", Amount: 40), new("AddCargoItem", ItemTypeId: ore, Quantity: 3),
+                    new("AddCargoItem", ItemTypeId: ore, Quantity: 3)]),
+                new("exact", "exact", Effects: [new("RemoveCargoItem", ItemTypeId: ore, Quantity: 2),
+                    new("AddCargoItem", ItemTypeId: ore, Quantity: 7), new("EndDialogue")])])], AllowManualStart: true);
+        var data = EngineContentLoader.LoadRegistryFromSettingsFile(Settings, out _, out _);
+        static IEnumerable<T> All<T>(TypeRegistry<T> registry) where T : ITypeDefinition =>
+            Enumerable.Range(0, registry.Count).Select(registry.GetDefinition);
+        var registry = GameDataRegistry.Create(All(data.ModuleCategories), All(data.ModuleTypes), All(data.ItemTypes),
+            All(data.CommandDefinitions), All(data.FactoryTypes), All(data.Recipes), All(data.Dialogues).Append(grant),
+            All(data.Quests), data.CatalogVersion, data.LegacyCatalogFingerprint, All(data.StationMarketProfiles),
+            All(data.ShipClasses), All(data.StationMarketEvents), tacticalBattle: data.TacticalBattle);
+        var engine = new SimulationEngine(registry);
+        engine.ConfigureDemoCampaign(DemoCampaignDefinitions.Load(Root()));
+        engine.LoadScenario(source.CaptureSaveStateForTests(0, SimulationSpeed.Speed0, 0), isSave: true);
+        return engine;
+    }
+
+    [Fact]
+    public void Dialogue_grants_respect_sealed_cargo_after_load_and_roll_back_the_entire_choice()
+    {
+        string directory = NewRun();
+        try
+        {
+            using var origin = NewDocked();
+            var offer = CargoOffer(At(origin, 0));
+            var accepted = origin.ExecuteDemoCampaign(new AcceptJobOfferCommand("seal", At(origin, 0).DemoCampaign!.Revision, offer.Id));
+            Assert.True(accepted.Applied, accepted.Reason);
+            using var reloaded = Reload(origin, directory, 0, save =>
+            {
+                FreeHold(Cargo(At(origin, 0)), 5)(save);
+                var modules = PlayerShip(save)["modules"]!.AsArray();
+                var damaged = modules.Single(m => (string?)m!["moduleId"] == Hold)!.DeepClone();
+                damaged["moduleId"] = "DAMAGED-HOLD";
+                damaged["structurePoints"] = 0;
+                damaged["destroyed"] = true;
+                damaged["occupiedCells"] = new JsonArray(new JsonObject { ["x"] = 4, ["y"] = 1 });
+                damaged["cargo"] = new JsonArray();
+                modules.Insert(0, damaged);
+            });
+            using var engine = WithCargoDialogue(reloaded);
+            engine.ReceiveDialogueCommand(new("start-grant", DialogueAction.Start, "", 0,
+                DialogueDefinitionId: "cargo-grant", ParticipantId: Ship));
+            var before = At(engine, 0);
+            var dialogue = Assert.IsType<DialogueState>(before.ActiveDialogue);
+            Assert.Equal(5, Cargo(before).FreeHoldKg);
+            var over = dialogue.Choices.Single(c => c.ChoiceId == "over");
+            Assert.False(over.Enabled);
+            Assert.True(dialogue.Choices.Single(c => c.ChoiceId == "exact").Enabled);
+            string stacks = HoldStacks(engine, 0);
+            var refused = DialogueTests.Choose(engine, "over");
+            Assert.Contains(refused.DialogueEvents, e => e.EventCode == CommandReasonCodes.CargoCapacityExceeded);
+            Assert.Equal((before.PlayerCredits, stacks), (refused.PlayerCredits, HoldStacks(engine, 0)));
+            var granted = DialogueTests.Choose(engine, "exact");
+            Assert.Null(granted.ActiveDialogue);
+            Assert.Equal((0L, offer.MassKg, Cargo(before).PlayerCargoMassKg + 5),
+                (Cargo(granted).FreeHoldKg, Cargo(granted).ReservedMassKg, Cargo(granted).PlayerCargoMassKg));
+            using var saved = Reload(engine, directory, 0);
+            Assert.Equal(Cargo(granted).FreeHoldKg, Cargo(At(saved, 0)).FreeHoldKg);
+            Assert.Equal(HoldStacks(engine, 0), HoldStacks(saved, 0));
+            var persisted = saved.CaptureSaveStateForTests(0, SimulationSpeed.Speed0, 0).GameState.SpaceObjects.Single(o => o.ObjectId == Ship);
+            Assert.Empty(persisted.Modules!.Single(m => m.ModuleId == "DAMAGED-HOLD").Cargo ?? []);
+            Assert.NotEqual(stacks, HoldStacks(saved, 0));
+        }
+        finally { Directory.Delete(directory, true); }
+    }
 
     [Fact]
     public void HappyPath_MatchesStory()
@@ -386,7 +464,8 @@ public sealed class DemoEp0034Us0004Tk0002Tests
             {
                 var after = At(loaded, t);
                 Assert.Equal(JsonSerializer.Serialize(Cargo(before)), JsonSerializer.Serialize(Cargo(after)));
-                Assert.Equal(accepted, loaded.ExecuteDemoCampaign(new AcceptJobOfferCommand("accept", 0, offer.Id)));
+                var receipt = loaded.ExecuteDemoCampaign(new AcceptJobOfferCommand("accept", 0, offer.Id));
+                Assert.Equal(JsonSerializer.Serialize(accepted), JsonSerializer.Serialize(receipt));
                 Assert.Equal(offer.MassKg, Cargo(At(loaded, t)).ReservedMassKg);
             }
 

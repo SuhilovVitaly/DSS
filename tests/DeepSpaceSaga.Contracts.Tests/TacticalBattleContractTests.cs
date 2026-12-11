@@ -218,16 +218,42 @@ public sealed class TacticalBattleContractTests
         Assert.Equal(2, step.Events[0].FireStepIndex);
     }
 
-    [Fact]
-    public void OldTacticalEventsAndEnumIdsRemainReadable()
+    [Theory]
+    [InlineData(0, TacticalBattleLogKind.Started)]
+    [InlineData(1, TacticalBattleLogKind.RoleChanged)]
+    [InlineData(2, TacticalBattleLogKind.FighterBreak)]
+    [InlineData(3, TacticalBattleLogKind.NoTargets)]
+    [InlineData(4, TacticalBattleLogKind.ShotMissed)]
+    [InlineData(5, TacticalBattleLogKind.ShotHit)]
+    [InlineData(6, TacticalBattleLogKind.RearKill)]
+    [InlineData(7, TacticalBattleLogKind.Disabled)]
+    [InlineData(8, TacticalBattleLogKind.Destroyed)]
+    [InlineData(9, TacticalBattleLogKind.WeaponJammed)]
+    [InlineData(10, TacticalBattleLogKind.EngineDamaged)]
+    [InlineData(11, TacticalBattleLogKind.Outcome)]
+    [InlineData(12, TacticalBattleLogKind.Exited)]
+    [InlineData(13, TacticalBattleLogKind.DamageApplied)]
+    [InlineData(14, TacticalBattleLogKind.FireSkipped)]
+    [InlineData(15, TacticalBattleLogKind.DecoyLaunched)]
+    [InlineData(16, TacticalBattleLogKind.ShotAbsorbed)]
+    [InlineData(17, TacticalBattleLogKind.Moved)]
+    [InlineData(18, TacticalBattleLogKind.SelfDestructed)]
+    public void BattleLogEventWireIdsRemainCompatible(int id, TacticalBattleLogKind kind)
     {
-        var entry = JsonSerializer.Deserialize<TacticalBattleLogEvent>("""{"Sequence":1,"Turn":2,"Phase":1,"Kind":13}""")!;
-        Assert.Equal(TacticalBattleLogKind.DamageApplied, entry.Kind);
+        string json = $$"""{"Sequence":1,"Turn":2,"Phase":1,"Kind":{{id}}}""";
+        var entry = JsonSerializer.Deserialize<TacticalBattleLogEvent>(json)!;
+        Assert.Equal(kind, entry.Kind);
         Assert.Null(entry.SkipReason);
         Assert.Null(entry.FireStepIndex);
-        Assert.Equal(Enumerable.Range(0, 18), Enum.GetValues<TacticalBattleLogKind>().Select(e => (int)e));
-        var moved = new TacticalBattleLogEvent(1, 2, TacticalBattlePhase.Move, TacticalBattleLogKind.Moved, "drone");
-        Assert.Equal(moved, RoundTrip(moved));
+        var attributed = entry with { ActorId = "drone" };
+        var written = JsonSerializer.SerializeToElement(attributed);
+        Assert.Equal(id, written.GetProperty("Kind").GetInt32());
+        Assert.Equal(attributed, written.Deserialize<TacticalBattleLogEvent>());
+    }
+
+    [Fact]
+    public void LegacyBattleSnapshotWithoutFireStepsRemainsReadable()
+    {
         var node = System.Text.Json.Nodes.JsonNode.Parse(JsonSerializer.Serialize(Frame()))!.AsObject();
         node.Remove("FireQueue"); node.Remove("FireSteps");
         var legacy = JsonSerializer.Deserialize<TacticalBattleSnapshot>(node.ToJsonString())!;

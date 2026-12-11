@@ -30,10 +30,11 @@ public sealed class TerritoryRenderingTests
     }
 
     [Fact]
-    public void OverlapPreservesSelectionAndInformationalText()
+    public void OverlappingTerritoriesKeepHiddenBasesOutOfSelection()
     {
         var snapshot = new AuthoritativeSnapshot(1, 0, SimulationSpeed.Speed0,
             [new("ship", 0, 0, 0, 0, RenderObjectType: "PlayerShip"),
+             new("planet", 150, 0, 0, 0, RenderObjectType: "Planet"),
              new("base1", 150, 0, 0, 0, RenderObjectType: "Station"), new("base2", 210, 0, 0, 0, RenderObjectType: "Station")], "ship",
             AiMap: new(1, [new("base1", "Orbital", "Ai", null, null, 0, 0), new("base2", "Orbital", "Ai", null, null, 0, 0)],
                 [new("t1", "base1", 2, 10), new("t2", "base2", 2, 10)]));
@@ -42,14 +43,16 @@ public sealed class TerritoryRenderingTests
         using var bitmap = new SKBitmap(1920, 1080); using var canvas = new SKCanvas(bitmap);
         var stages = new List<string>(); screen.RenderStageCompleted = stages.Add;
         screen.Render(canvas, 1920, 1080);
-        foreach (var (id, x) in new[] { ("base1", 1110), ("base2", 1170) })
+        Assert.All(snapshot.AiMap!.Bases, b => Assert.Contains(b.ObjectId, screen.AggregatedMapObjectIds));
+        for (int click = 0; click < 2; click++)
         {
-            screen.OnMouseDown(x, 540); screen.OnMouseUp(x, 540); screen.Render(canvas, 1920, 1080);
-            Assert.Equal(id, screen.SelectedObjectId);
-            var lines = ObjectInfoPanel.BuildLines(screen.SelectedOrActiveObjectInfo);
-            Assert.Contains(lines, l => l.Value == AiMapPresentation.TerritoryNotice);
-            Assert.Contains(lines, l => l.Label == "Patrol radius" && l.Value == "10 km");
+            screen.OnMouseDown(1110, 540); screen.OnMouseUp(1110, 540); screen.Render(canvas, 1920, 1080);
+            Assert.Equal("planet", screen.SelectedObjectId);
+            Assert.DoesNotContain(ObjectInfoPanel.BuildLines(screen.SelectedOrActiveObjectInfo), l => l.Value == AiMapPresentation.TerritoryNotice);
         }
+        screen.OnMouseDown(1170, 540); screen.OnMouseUp(1170, 540);
+        Assert.NotEqual("base2", screen.SelectedObjectId);
+        Assert.Contains("territories", stages);
         Assert.True(stages.IndexOf("territories") < stages.IndexOf("marker_geometry"));
     }
 }

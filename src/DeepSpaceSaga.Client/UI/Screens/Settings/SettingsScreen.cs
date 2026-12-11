@@ -1,3 +1,4 @@
+using DeepSpaceSaga.Client.Audio;
 using DeepSpaceSaga.Client.UI.Controls;
 using DeepSpaceSaga.Client.UI.Screens;
 using DeepSpaceSaga.Client.UI.Screens.TacticalBattle;
@@ -35,6 +36,52 @@ public sealed class SettingsScreen : IScreen
     private int _selectedSkinIndex;
     internal string? SelectedSkinId => _skinPicker is { HasSelection: true } ? _skinPicker.SelectedItem.Id : null;
     internal bool SkinSaveFailed { get; private set; }
+
+    private DemoAudioMixer.Levels _audioLevels = new();
+    private Func<DemoAudioMixer.Levels, bool>? _saveAudio;
+    private bool _audioOpen, _audioSaveFailed;
+    private int _audioRow;
+    private static readonly string[] AudioKeys = ["Master", "Music", "Effects", "Mute", "Back"];
+    internal DemoAudioMixer.Levels CurrentAudio => _audioLevels;
+
+    private SKRect AudioButton(int row)
+    {
+        float w = Math.Min(355, Math.Max(0, _screenWidth - 16));
+        float y = row < 0 ? 73 : 126 + row * 58;
+        return SKRect.Create((_screenWidth - w) / 2, SettingsLayout.PanelTop(_screenHeight) + y, w, row < 0 ? 26 : 46);
+    }
+
+    private void ChangeAudio(int delta)
+    {
+        if (_audioRow == 4) { _audioOpen = false; return; }
+        double Change(double value) => Math.Round(Math.Clamp(value + delta * .1, 0, 1), 2);
+        var next = _audioRow switch
+        {
+            0 => _audioLevels with { Master = Change(_audioLevels.Master) },
+            1 => _audioLevels with { Music = Change(_audioLevels.Music) },
+            2 => _audioLevels with { Effects = Change(_audioLevels.Effects) },
+            _ => _audioLevels with { Mute = !_audioLevels.Mute }
+        };
+        _audioSaveFailed = _saveAudio?.Invoke(next) != true;
+        if (!_audioSaveFailed) _audioLevels = next;
+    }
+
+    private void DrawAudio(SKCanvas canvas)
+    {
+        for (int i = 0; i < AudioKeys.Length; i++)
+        {
+            string name = Localization.Get("Settings.Audio." + AudioKeys[i]);
+            double value = i == 0 ? _audioLevels.Master : i == 1 ? _audioLevels.Music : _audioLevels.Effects;
+            string label = i < 3 ? $"−   {name}   {value:P0}   +" : i == 3 ?
+                name + "   " + Localization.Get(_audioLevels.Mute ? "Settings.TutorialHints.On" : "Settings.TutorialHints.Off") : name;
+            MenuStyle.DrawButton(canvas, AudioButton(i), label, i == _audioRow ? ButtonState.Hovered : ButtonState.Normal);
+        }
+        if (_audioSaveFailed)
+        {
+            var back = AudioButton(4);
+            ControlVisuals.Label(canvas, Localization.Get("Settings.Audio.SaveFailed"), new(back.Left, back.Bottom + 4, back.Right, back.Bottom + 26), true, 1, center: true);
+        }
+    }
 
     private readonly Toggle? _tutorialHints;
     private readonly Func<bool, bool>? _trySetTutorialHints;
@@ -93,9 +140,12 @@ public sealed class SettingsScreen : IScreen
         IReadOnlyList<string> monitorNames, int selectedMonitorIndex, Action<int> onMonitorSelected,
         double selectedUiScale, Action<double> onUiScaleSelected, string selectedLanguage, Action<string> onLanguageSelected,
         IReadOnlyList<(string Id, string DisplayName)> skins, string effectiveSkinId, Func<string, bool> trySelectSkin,
-        bool tutorialHints = true, Func<bool, bool>? trySetTutorialHints = null)
+        bool tutorialHints = true, Func<bool, bool>? trySetTutorialHints = null,
+        DemoAudioMixer.Levels? audio = null, Func<DemoAudioMixer.Levels, bool>? saveAudio = null)
         : this(monitorNames, selectedMonitorIndex, onMonitorSelected, selectedUiScale, onUiScaleSelected, selectedLanguage, onLanguageSelected)
     {
+        _audioLevels = audio ?? new();
+        _saveAudio = saveAudio;
         _skinPicker = new(skins, skin => skin.Id == TacticalBattleSkin.ClassicId
             ? Localization.Get("Settings.TacticalBattleSkin.Classic") : skin.DisplayName);
         for (int i = 0; i < _skinPicker.Items.Length; i++)
@@ -143,6 +193,16 @@ public sealed class SettingsScreen : IScreen
             picker.OnKeyDown(key);
             return ScreenEvent.None;
         }
+        if (_audioOpen)
+        {
+            if (key == Key.Escape) _audioOpen = false;
+            else if (key == Key.Up) _audioRow = (_audioRow + 4) % 5;
+            else if (key is Key.Down or Key.Tab) _audioRow = (_audioRow + 1) % 5;
+            else if (key is Key.Left or Key.Right or Key.Enter or Key.Space) ChangeAudio(key == Key.Left ? -1 : 1);
+            return ScreenEvent.None;
+        }
+        if (key == Key.A && _saveAudio is not null && !_isMonitorComboOpen && !_isUiScaleComboOpen && !_isLanguageComboOpen)
+        { _audioOpen = true; _audioRow = 0; return ScreenEvent.None; }
         if (key != Key.Escape)
             return ScreenEvent.None;
 
@@ -221,6 +281,18 @@ public sealed class SettingsScreen : IScreen
             return ScreenEvent.None;
         }
 
+        if (_audioOpen)
+        {
+            for (int i = 0; i < AudioKeys.Length; i++)
+            {
+                var buttonBounds = AudioButton(i);
+                if (!buttonBounds.Contains(x, y)) continue;
+                _audioRow = i; ChangeAudio(x < buttonBounds.MidX ? -1 : 1); break;
+            }
+            return ScreenEvent.None;
+        }
+        if (_saveAudio is not null && AudioButton(-1).Contains(x, y))
+        { _audioOpen = true; _audioRow = 0; return ScreenEvent.None; }
         var hit = HitTest(x, y);
         if (hit == SettingsButton.TutorialHints)
         {
@@ -329,6 +401,8 @@ public sealed class SettingsScreen : IScreen
 
         GenericWindowTypeA.DrawTitle(canvas, panelRect, Localization.Get("Settings.Title"), _titleTextPaint);
 
+        if (_audioOpen) { DrawAudio(canvas); return; }
+        if (_saveAudio is not null) MenuStyle.DrawButton(canvas, AudioButton(-1), Localization.Get("Settings.Audio.Title") + " [A]", ButtonState.Normal);
         DrawMonitorRow(canvas, pl, pt, cx);
         DrawLanguageRow(canvas, pl, pt);
         DrawUiScaleRow(canvas, pl, pt);

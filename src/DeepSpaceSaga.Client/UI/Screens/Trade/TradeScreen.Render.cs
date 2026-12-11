@@ -81,6 +81,12 @@ public sealed partial class TradeScreen
         Button(p, TradeLayout.Goods, L("Goods"), Model.Filter == TradeFilter.Goods);
         p.Box(R(38, 218, 18, 18), Model.CargoOnly ? TradePainter.Accent : TradePainter.Surface, TradePainter.Border);
         p.Text(L("CargoOnly"), R(67, 211, 390, 33), 15, TradePainter.Muted);
+        if (_buffer?.Latest?.Snapshot is { InstalledModules.IsDefaultOrEmpty: false } world)
+        {
+            decimal fuel = world.InstalledModules.Sum(m => (decimal)(m.FuelAmountKg ?? 0));
+            p.Text(F("VoyageFuel", fuel.ToString("N0", CultureInfo.CurrentCulture)), R(490, 211, 480, 33), 14,
+                TradePainter.Muted, align: SKTextAlign.Right);
+        }
         string[] headings = [L("Item"), L("Price"), L("StationStock"), L("SelectedCargo")];
         for (int i = 0; i < headings.Length; i++)
         {
@@ -108,7 +114,9 @@ public sealed partial class TradeScreen
             p.Line(36, rect.Bottom, 970);
         }
         if (Model.Rows.Length == 0) p.Paragraph(L(_buffer?.Latest?.Snapshot.DockedStationTrade is null ? "NotDocked" : "NoMatches"), R(65, 335, 800, 100), 19);
-        p.Text(L("PriceNote"), R(36, 703, 510, 27), 13, TradePainter.Muted);
+        var remote = Model.RemoteMarketSummary();
+        p.Text(remote.Observation, R(36, 689, 680, 25), 14, TradePainter.TextColor);
+        p.Text(remote.Qualification, R(36, 714, 680, 23), 13, TradePainter.Muted);
         p.Text(F("Rows", Model.Rows.Length), R(730, 703, 240, 27), 13, TradePainter.Muted, align: SKTextAlign.Right);
     }
     private string ModuleLabel(InstalledModuleSnapshot module) => F(Model.FuelMode ? "TankNumber" : "HoldNumber",
@@ -165,7 +173,7 @@ public sealed partial class TradeScreen
         p.Box(R(1040 + (float)fraction * 508, 445, 12, 12), TradePainter.Accent);
         p.Text(QuoteMessage, R(1040, 470, 520, 25), 13, quote.DisabledReason is null ? TradePainter.Muted : TradePainter.Red);
         p.Line(1040, 504, 1560);
-        p.Text(L("Preview"), R(1040, 513, 520, 22), 13, TradePainter.Muted, true);
+        p.Text(quote.DisabledReason is null ? L("VoyageLocalQuote") : L("Preview"), R(1040, 513, 520, 22), 13, TradePainter.Muted, true);
         long credits = _buffer?.Latest?.Snapshot.PlayerCredits ?? 0;
         Summary(p, 540, L("Balance"), quote.DisabledReason is null ? $"{N(credits)} → {N(quote.BalanceAfter)}" : N(credits));
         string amountLabel = L(Model.FuelMode ? "Tank" : "CargoAmount");
@@ -214,7 +222,9 @@ public sealed partial class TradeScreen
         get
         {
             var quote = Model.Quote;
-            if (quote.DisabledReason is { } error) return L(error);
+            if (quote.DisabledReason is { } error)
+                return quote.Maximum > 0 && error is "StockLimit" or "MoneyLimit" or "CapacityLimit" or "TankLimit"
+                    ? F("Maximum", N(quote.Maximum), L(error)) : L(error);
             if (Model.Mode == TradeMode.Sell && quote.ExecutableQuantity < Model.Quantity)
                 return F("PartialPreview", N(quote.ExecutableQuantity), N(Model.Quantity), N(quote.Total));
             return F("Maximum", N(quote.Maximum), quote.LimitReason.Length > 0 ? L(quote.LimitReason) : "—");

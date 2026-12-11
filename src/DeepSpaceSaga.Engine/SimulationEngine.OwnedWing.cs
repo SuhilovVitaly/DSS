@@ -114,6 +114,9 @@ public partial class SimulationEngine
         return damage.ToImmutable();
     }
 
+    private bool CanDeployDrone(SpaceObjectRuntime ship, OwnedDroneData drone) =>
+        !drone.Destroyed && !drone.Disabled && ship.Crew.Any(c => c.Id == drone.CrewId) && IsHangarReady(drone.HangarModuleId);
+
     private static ImmutableArray<string> BuildReadinessReasons(OwnedDroneData drone) =>
         drone.Destroyed ? ImmutableArray.Create(OwnedWingReadiness.Destroyed)
         : drone.Disabled ? ImmutableArray.Create(OwnedWingReadiness.Disabled)

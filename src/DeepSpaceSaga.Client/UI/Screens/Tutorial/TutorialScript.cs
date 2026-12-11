@@ -3,7 +3,7 @@ using System.Collections.Immutable;
 namespace DeepSpaceSaga.Client.UI.Screens.Tutorial;
 
 /// <summary>Speaker of the battle tutorial; every text is a Locale key.</summary>
-internal sealed record TutorialOfficer(string NameKey, string RoleKey, string Portrait, string PortraitKey);
+internal sealed record TutorialOfficer(string NameKey, string RoleKey, string Portrait, string PortraitKey, string? CrewId = null);
 
 /// <summary>Pacing limits for the comms panel (applied by the quiet rules).</summary>
 internal sealed record TutorialLimits(int MinGapMs = 2500, int AutoCollapseMs = 15000, int MaxLinesPerPhase = 2);

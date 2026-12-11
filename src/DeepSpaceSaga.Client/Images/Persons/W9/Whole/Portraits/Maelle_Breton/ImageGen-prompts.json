@@ -1,0 +1,83 @@
+{
+  "renders": [
+    {
+      "key": "w9-ivory-candidates",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-dabdfa8a-399d-4ea8-ad50-ca7bb073bf58.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Maelle_Breton/raw/w9-ivory-candidates.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nDraw three alternate neutral full busts for ONE original adult female game character. Maelle Breton, 18-year-old adult European woman of Breton French background, with two narrow fine dark-ash-blonde braids beginning below the ears and uneven cropped wispy bangs, broad distinct cheekbones, short straight nose and prominent Cupid's bow, cool fair skin and clear muted blue eyes. Braids are two fine separate plaits, asymmetric by one small segment, ending before bottom of costume and never covering the insignia. Both must read. Left: wide cheeks, small chin, high cupid's bow. Center: wide angular cheeks, a pronounced curved upper lip and thin straight nasal shape. Right: slightly shorter mid-face and more oval jaw. All show the same distinctive broken wispy bangs and cool ash-blonde tone. Expression relaxed and attentively looking off to SCREEN RIGHT. Nose screen RIGHT at 28-degree yaw, fixed angle and head scale. Three independent equal square tiles with transparent gaps. Chest-up exact reference IVORYFLIGHT with both full shoulders and chest, visible zipper and entirely visible sleeve planet emblem, generous transparent margins around hair and coat. No text.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png"
+      ]
+    },
+    {
+      "key": "w9-IVORYFLIGHT-fear",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-141743b4-10ea-41c5-b7ce-74e8479ed6d8.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Maelle_Breton/raw/w9-IVORYFLIGHT-fear.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the last complete bust. Maelle Breton, 18-year-old adult European woman of Breton French background, with two narrow fine dark-ash-blonde braids beginning below the ears and uneven cropped wispy bangs, broad distinct cheekbones, short straight nose and prominent Cupid's bow, cool fair skin and clear muted blue eyes. Readable worry and fear, raised inner brow, wider eyes focused toward screen right, lips slightly apart and jaw hinged gently at the ear. Keep chin volume and a continuous neck with natural jaw shadow. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. Keep every shoulder, collar, seam, zipper and crest in the same position. Preserve hair, ear and part. Clothing is ivory IVORYFLIGHT as shown. Output a single transparent W9 hand-painted portrait.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Maelle_Breton/raw/w9-IVORYFLIGHT-indifference.png"
+      ]
+    },
+    {
+      "key": "w9-IVORYFLIGHT-rage",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-cc4899fc-e304-41e8-b9a8-12d5f8390e35.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Maelle_Breton/raw/w9-IVORYFLIGHT-rage.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the last complete bust. Maelle Breton, 18-year-old adult European woman of Breton French background, with two narrow fine dark-ash-blonde braids beginning below the ears and uneven cropped wispy bangs, broad distinct cheekbones, short straight nose and prominent Cupid's bow, cool fair skin and clear muted blue eyes. Controlled anger with brows pulled inward/down, tension in lower eyelids and cheeks, closed tightly compressed jaw and lips. Keep original chin height, no shouting or sneer. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. Keep every shoulder, collar, seam, zipper and crest in the same position. Preserve hair, ear and part. Clothing is ivory IVORYFLIGHT as shown. Output a single transparent W9 hand-painted portrait.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Maelle_Breton/raw/w9-IVORYFLIGHT-indifference.png"
+      ]
+    },
+    {
+      "key": "w9-other-fear",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-e83484e2-54bd-424a-ae61-596987af3bc5.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Maelle_Breton/raw/w9-other-fear.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the last transparent diptych. Output exactly two separate equal square portrait tiles on one wide transparent canvas, with a generous transparent gap between their unchanged complete silhouettes. LEFT black ONYXWING, RIGHT burgundy OXBLOODAEGIS with bronze pauldrons. No text. Maelle Breton, 18-year-old adult European woman of Breton French background, with two narrow fine dark-ash-blonde braids beginning below the ears and uneven cropped wispy bangs, broad distinct cheekbones, short straight nose and prominent Cupid's bow, cool fair skin and clear muted blue eyes. Readable worry and fear, raised inner brow, wider eyes focused toward screen right, lips slightly apart and jaw hinged gently at the ear. Keep chin volume and a continuous neck with natural jaw shadow. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. Keep every shoulder, collar, seam, zipper and crest in the same position. Shirts and both uniform panels keep exact appearance and placement. Do not reframe. Head and hairstyle hold exact same silhouette except jaw moves naturally for fear.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/mannequins-onyx-ox.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Maelle_Breton/raw/w9-other-neutrals.png"
+      ]
+    },
+    {
+      "key": "w9-other-neutrals",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-18d14f45-2104-4aef-9edd-1eff84db3d6d.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Maelle_Breton/raw/w9-other-neutrals.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nOutput exactly two separate equal square portrait tiles on one wide transparent canvas, with a generous transparent gap between their unchanged complete silhouettes. LEFT black ONYXWING, RIGHT burgundy OXBLOODAEGIS with bronze pauldrons. No text. Depict the last input twice, change only the uniform to the respective mannequin. Maelle Breton, 18-year-old adult European woman of Breton French background, with two narrow fine dark-ash-blonde braids beginning below the ears and uneven cropped wispy bangs, broad distinct cheekbones, short straight nose and prominent Cupid's bow, cool fair skin and clear muted blue eyes. Neutral face with same geometry, gaze direction and pose as last source. Entire upper chest, shoulders and zipper visible. Eye and nose face to the right on screen. Leave transparent safety margins, keep each square location centered separately.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/mannequins-onyx-ox.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Maelle_Breton/raw/w9-IVORYFLIGHT-indifference.png"
+      ]
+    },
+    {
+      "key": "w9-other-rage",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-d4495197-393c-4d34-98e9-b23d57e4e17a.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Maelle_Breton/raw/w9-other-rage.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the last transparent diptych. Output exactly two separate equal square portrait tiles on one wide transparent canvas, with a generous transparent gap between their unchanged complete silhouettes. LEFT black ONYXWING, RIGHT burgundy OXBLOODAEGIS with bronze pauldrons. No text. Maelle Breton, 18-year-old adult European woman of Breton French background, with two narrow fine dark-ash-blonde braids beginning below the ears and uneven cropped wispy bangs, broad distinct cheekbones, short straight nose and prominent Cupid's bow, cool fair skin and clear muted blue eyes. Controlled anger with brows pulled inward/down, tension in lower eyelids and cheeks, closed tightly compressed jaw and lips. Keep original chin height, no shouting or sneer. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. Keep every shoulder, collar, seam, zipper and crest in the same position. Shirts and both uniform panels keep exact appearance and placement. Do not reframe. Head and hairstyle hold exact same silhouette except jaw moves naturally for fear.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/mannequins-onyx-ox.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Maelle_Breton/raw/w9-other-neutrals.png"
+      ]
+    }
+  ],
+  "chosenCandidate": 2,
+  "character": "Maelle_Breton"
+}

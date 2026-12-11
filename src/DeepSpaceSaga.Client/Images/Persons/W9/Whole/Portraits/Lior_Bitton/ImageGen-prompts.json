@@ -1,0 +1,83 @@
+{
+  "character": "Lior_Bitton",
+  "renders": [
+    {
+      "key": "w9-ivory-candidates",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-29756f43-6489-4813-a75e-d8f83c6cefba.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Lior_Bitton/raw/w9-ivory-candidates.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nFictional 19-year-old adult of Jewish background, fair olive complexion with tiny freckles on the broad upper cheeks, softly cascading loose copper-red curls fuller above her left temple and below the ear with no bun or braid. High naturally arched pale auburn eyebrows, a rounded wide nose tip and low nasal bridge, small sharply bowed mouth, short gently pointed chin. Clear loose copper curl arcs falling unevenly to shoulder, a high eyebrow arc, low button-like bridge and small mouth. Her brow and short lower face should distinguish her from the older copper-haired characters. Create one three-across evenly divisible strip of three complete same-age neutral portraits of this character. Slightly vary the defining facial geometry and brow shape across options, without changing hair or age. Output three equal square tiles. Outside each entire silhouette and between tiles give generous alpha-zero edges and gutters. No matte, checkerboard, white tint, haze or shadows on the background. Gaze on-screen right, with a 40-degree turn to screen right. Uniform white IVORYFLIGHT exactly from the mannequin, complete black ringed-planet sleeve emblem and zipper pull visible, full shoulders and upper chest, same crop as the W9 bust framing. No writing.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png"
+      ]
+    },
+    {
+      "key": "w9-IVORYFLIGHT-fear",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-563f0ca9-c19d-4907-9795-c2b6cdb75ff5.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Lior_Bitton/raw/w9-IVORYFLIGHT-fear.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the last complete bust. Fictional 19-year-old adult of Jewish background, fair olive complexion with tiny freckles on the broad upper cheeks, softly cascading loose copper-red curls fuller above her left temple and below the ear with no bun or braid. High naturally arched pale auburn eyebrows, a rounded wide nose tip and low nasal bridge, small sharply bowed mouth, short gently pointed chin. Readable worry and fear, raised inner brow, wider eyes focused toward screen right, lips slightly apart and jaw hinged gently at the ear. Keep chin volume and a continuous neck with natural jaw shadow. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Preserve hair, ear and part. Clothing is ivory IVORYFLIGHT as shown. Output a single transparent W9 hand-painted portrait.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Lior_Bitton/raw/w9-IVORYFLIGHT-indifference.png"
+      ]
+    },
+    {
+      "key": "w9-IVORYFLIGHT-rage",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-b2745196-4835-418a-8a43-fa8d75dbaeb5.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Lior_Bitton/raw/w9-IVORYFLIGHT-rage.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the last complete bust. Fictional 19-year-old adult of Jewish background, fair olive complexion with tiny freckles on the broad upper cheeks, softly cascading loose copper-red curls fuller above her left temple and below the ear with no bun or braid. High naturally arched pale auburn eyebrows, a rounded wide nose tip and low nasal bridge, small sharply bowed mouth, short gently pointed chin. ANGER with inner brows pulled down into a sharp V toward the bridge, narrow lower and upper eyelids with clear tension, jaw set and lips tightly compressed into a completely closed mouth. Keep chin height. Do not raise inner brows, widen eyes, open the mouth, or show fear. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Preserve hair, ear and part. Clothing is ivory IVORYFLIGHT as shown. Output a single transparent W9 hand-painted portrait.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Lior_Bitton/raw/w9-IVORYFLIGHT-indifference.png"
+      ]
+    },
+    {
+      "key": "w9-other-fear",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-962e1730-81aa-4b78-b0d4-a742d6270bbb.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Lior_Bitton/raw/w9-other-fear.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the last transparent diptych using the fourth reference as the exact facial muscle guide. Output exactly two separate equal square portrait tiles on one wide transparent canvas, with a generous alpha-zero gap between their unchanged complete silhouettes. LEFT black ONYXWING, RIGHT burgundy OXBLOODAEGIS with bronze pauldrons. No text. Fictional 19-year-old adult of Jewish background, fair olive complexion with tiny freckles on the broad upper cheeks, softly cascading loose copper-red curls fuller above her left temple and below the ear with no bun or braid. High naturally arched pale auburn eyebrows, a rounded wide nose tip and low nasal bridge, small sharply bowed mouth, short gently pointed chin. Readable worry and fear, raised inner brow, wider eyes focused toward screen right, lips slightly apart and jaw hinged gently at the ear. Keep chin volume and a continuous neck with natural jaw shadow. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Shirts and both uniform panels keep exact appearance and placement. Do not reframe. Head and hairstyle hold exact same silhouette except jaw moves naturally for fear.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/mannequins-onyx-ox.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Lior_Bitton/raw/w9-IVORYFLIGHT-fear.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Lior_Bitton/raw/w9-other-neutrals.png"
+      ]
+    },
+    {
+      "key": "w9-other-neutrals",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-f928e121-ebbc-43c9-9037-74eaee202154.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Lior_Bitton/raw/w9-other-neutrals.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nOutput exactly two separate equal square portrait tiles on one wide transparent canvas, with a generous alpha-zero gap between their unchanged complete silhouettes. LEFT black ONYXWING, RIGHT burgundy OXBLOODAEGIS with bronze pauldrons. No text. Depict the last input twice, change only the uniform to the respective mannequin. Fictional 19-year-old adult of Jewish background, fair olive complexion with tiny freckles on the broad upper cheeks, softly cascading loose copper-red curls fuller above her left temple and below the ear with no bun or braid. High naturally arched pale auburn eyebrows, a rounded wide nose tip and low nasal bridge, small sharply bowed mouth, short gently pointed chin. Neutral face with same geometry, gaze direction and pose as last source. Entire upper chest, shoulders and zipper visible. Eye and nose face to the right on screen. Leave transparent safety margins, keep each square location centered separately.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/mannequins-onyx-ox.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Lior_Bitton/raw/w9-IVORYFLIGHT-indifference.png"
+      ]
+    },
+    {
+      "key": "w9-other-rage",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-02417f76-1a30-4351-aec8-72611a3b033f.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Lior_Bitton/raw/w9-other-rage.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the last transparent diptych using the fourth reference as the exact facial muscle guide. Output exactly two separate equal square portrait tiles on one wide transparent canvas, with a generous alpha-zero gap between their unchanged complete silhouettes. LEFT black ONYXWING, RIGHT burgundy OXBLOODAEGIS with bronze pauldrons. No text. Fictional 19-year-old adult of Jewish background, fair olive complexion with tiny freckles on the broad upper cheeks, softly cascading loose copper-red curls fuller above her left temple and below the ear with no bun or braid. High naturally arched pale auburn eyebrows, a rounded wide nose tip and low nasal bridge, small sharply bowed mouth, short gently pointed chin. ANGER with inner brows pulled down into a sharp V toward the bridge, narrow lower and upper eyelids with clear tension, jaw set and lips tightly compressed into a completely closed mouth. Keep chin height. Do not raise inner brows, widen eyes, open the mouth, or show fear. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Shirts and both uniform panels keep exact appearance and placement. Do not reframe. Head and hairstyle hold exact same silhouette except jaw moves naturally for fear.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/mannequins-onyx-ox.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Lior_Bitton/raw/w9-IVORYFLIGHT-rage.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Lior_Bitton/raw/w9-other-neutrals.png"
+      ]
+    }
+  ],
+  "chosenCandidate": 2
+}

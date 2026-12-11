@@ -12,7 +12,7 @@ priority: P1
 workstream: cross-cutting
 dependencies: [EP-0040-US-0001-first-voyage-guidance, EP-0040-US-0002-threat-guidance, EP-0039-US-0003-captain-finale, EP-0038-US-0003-crew-history, EP-0040-US-0005-demo-ru-en]
 created: 2026-11-16T19:49:59Z
-implementation_status: not-started
+implementation_status: implemented
 ---
 
 # Самостоятельное прохождение всей демо
@@ -96,3 +96,10 @@ Engine authority; stable IDs; один receipt/side effect; calendar deadlines; 
 
 Баланс, художественное качество, реальная производительность, независимый игрок и выпускное решение не установлены планированием. Прежние вопросы о checkpoint, wage, deadline, loot и XP уточнены A-assumptions в соответствующих тикетах, не human decisions. Если allowlist не выдерживает фактический diff, сначала уточнить Board.
 
+
+
+## Исполнение истории
+
+Протокол для двух новых игроков опубликован. Техническая проверка журнала и загрузки пройдена, независимые RU/EN сессии ожидают участников.
+
+Граница истории — Client 25/25. Результаты в [D:/DeepSpaceSaga/artifacts/validation/ep-0040/20261202-1559](D:/DeepSpaceSaga/artifacts/validation/ep-0040/20261202-1559).

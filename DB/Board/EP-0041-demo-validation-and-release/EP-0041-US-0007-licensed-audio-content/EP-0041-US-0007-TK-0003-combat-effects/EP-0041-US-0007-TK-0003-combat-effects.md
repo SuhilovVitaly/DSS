@@ -5,7 +5,7 @@ ticket: EP-0041-US-0007-TK-0003-combat-effects
 title: Звуки боя и награды
 stage: approved
 approval_kind: workflow
-implementation_status: not-started
+implementation_status: implemented
 layer: content-data
 matching_test_project: tests/DeepSpaceSaga.Client.Tests
 depends_on: [EP-0041-US-0007-TK-0002-interface-effects]
@@ -107,3 +107,7 @@ Native запуск — только после проверки display layout,
 ## Self-containment check
 
 Prerequisites, allowlist, новые схемы/команды, concrete steps, критерии и named tests перечислены здесь. Для новых файлов указан создатель; их наличие до исполнения dependency не предполагается. Чтение источников допустимо для проверки drift, но новый продуктовый выбор или расширение files требует явной правки Board.
+
+## Исполнение
+
+Проверены фактические байты поставляемых файлов, заголовок PCM, стерео, длительность, границы, пик и разные SHA. Субъективное прослушивание ожидает участника.

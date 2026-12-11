@@ -7,6 +7,29 @@ namespace DeepSpaceSaga.Engine.Tests;
 public sealed class DialoguePortraitGenerationTests
 {
     [Fact]
+    public void Reloading_old_standard_captain_portraits_updates_only_the_player()
+    {
+        var scenario = ScenarioLoader.LoadFromJson("""
+            { "scenarioMetadata": { "scenarioId": "captains", "name": "Captains" },
+              "gameState": { "gameTimeMs": 0, "currentSpeed": "Speed0", "playerShipObjectId": "ship",
+                "spaceObjects": [
+                  { "objectId": "ship", "objectType": "PlayerShip", "persistenceType": "Permanent", "positionX": 0, "positionY": 0, "speedMps": 0, "directionDegrees": 0, "movementType": "Stationary" },
+                  { "objectId": "npc", "objectType": "NpcShip", "persistenceType": "Permanent", "positionX": 5, "positionY": 0, "speedMps": 0, "directionDegrees": 0, "movementType": "Stationary" }
+                ] } }
+            """);
+        using var engine = new SimulationEngine();
+        engine.LoadScenario(scenario);
+        var save = engine.CaptureSaveState();
+        engine.LoadScenario(save with { GameState = save.GameState with
+        {
+            SpaceObjects = save.GameState.SpaceObjects.Select(o => o with { CaptainPortraitImage = CharacterPortraits.DefaultMale }).ToArray()
+        } }, isSave: true);
+        var ships = engine.CaptureSaveState().GameState.SpaceObjects;
+        Assert.Equal(CharacterPortraits.PlayerCaptain, ships.Single(o => o.ObjectId == "ship").CaptainPortraitImage);
+        Assert.Equal(CharacterPortraits.DefaultMale, ships.Single(o => o.ObjectId == "npc").CaptainPortraitImage);
+    }
+
+    [Fact]
     public void Discovered_portraits_generate_per_person_and_survive_catalog_changes_on_reload()
     {
         string root = Path.Combine(Path.GetTempPath(), "dss-dialogue-catalog-" + Guid.NewGuid().ToString("N"));
@@ -38,7 +61,7 @@ public sealed class DialoguePortraitGenerationTests
             var crew = saved.GameState.SpaceObjects.Single(o => o.ObjectId == "station").StationCrew!;
             Assert.All(crew, c => Assert.Contains(c.PortraitImage, catalog));
             Assert.Equal(2, crew.Select(c => c.PortraitImage).Distinct().Count());
-            Assert.Equal(CharacterPortraits.DefaultMale, saved.GameState.SpaceObjects.Single(o => o.ObjectId == "ship").CaptainPortraitImage);
+            Assert.Equal(CharacterPortraits.PlayerCaptain, saved.GameState.SpaceObjects.Single(o => o.ObjectId == "ship").CaptainPortraitImage);
 
             using var same = new SimulationEngine(GameDataRegistry.Empty, catalog);
             same.LoadScenario(scenario);

@@ -1,0 +1,57 @@
+{
+  "character": "Eleanor_Pike",
+  "imageDirectory": "C:/Users/sushi/.codex/generated_images/01a25513-2259-7503-997e-a47795b47b1e",
+  "chosenCandidate": 2,
+  "renders": [
+    {
+      "key": "ep_w10_candidate_1",
+      "file": "exec-f0a2da4e-0e57-4b2d-82e4-02ecd1d01359.png",
+      "prompt": "One isolated square W10 dialogue portrait, high fidelity hand-crafted pixel colors matching image 2. Image 1 is the exact woman, portrait pose, neutral expression, character anatomy, short copper haircut and pale brows, age 35, costume IVORYFLIGHT collar and cut, emblem and chest-length framing. Keep that specific variant's distinctive features. Face and both shoulders turn right for the observer. Keep chest, shoulders and zipper below the collar, true alpha background with transparent margins around the silhouette. No style transfer in haircut or facial traits from Image 2. Crisp grouped pixels, no loss of eye detail."
+    },
+    {
+      "key": "ep_w10_candidate_2",
+      "file": "exec-ce1c0c27-c70c-4aa3-889d-b0fb235d9105.png",
+      "prompt": "One isolated square W10 dialogue portrait, high fidelity hand-crafted pixel colors matching image 2. Image 1 is the exact woman, portrait pose, neutral expression, character anatomy, short copper haircut and pale brows, age 35, costume IVORYFLIGHT collar and cut, emblem and chest-length framing. Keep that specific variant's distinctive features. Face and both shoulders turn right for the observer. Keep chest, shoulders and zipper below the collar, true alpha background with transparent margins around the silhouette. No style transfer in haircut or facial traits from Image 2. Crisp grouped pixels, no loss of eye detail."
+    },
+    {
+      "key": "ep_w10_ivory_rage",
+      "file": "exec-8425f1c7-7f1b-44fe-97ba-d96f037d37a1.png",
+      "prompt": "First image is the single neutral W10 tile to edit, second is the W9 expression muscle reference, third is solely the art technique. Keep Eleanor Pike's precise identity: 35-year-old woman with a wide low chin, long lip line, slight convex nose bridge, heavy lower lid folds and gray-blue eyes, short copper waves. Preserve pose and scale, lighting, garment shape, all hair, emblem, both shoulders and chest cut exactly. Keep the whole square true-alpha canvas, crisp clusters and eyelid details, regard screen right. Retain the structure and expressive eye sockets.\nClenched anger: bring brows down and together, tighten lower lids and cheeks, flatten lip line with mouth tightly closed and unaltered closed-jaw height. Keep the exact IVORYFLIGHT of the first tile."
+    },
+    {
+      "key": "ep_w10_ivory_fear",
+      "file": "exec-1c7d0547-0967-4962-9ea8-45f00c72147c.png",
+      "prompt": "First image is the single neutral W10 tile to edit, second is the W9 expression muscle reference, third is solely the art technique. Keep Eleanor Pike's precise identity: 35-year-old woman with a wide low chin, long lip line, slight convex nose bridge, heavy lower lid folds and gray-blue eyes, short copper waves. Preserve pose and scale, lighting, garment shape, all hair, emblem, both shoulders and chest cut exactly. Keep the whole square true-alpha canvas, crisp clusters and eyelid details, regard screen right. Retain the structure and expressive eye sockets.\nFear: eyebrows lift at inner ends, eyes widen subtly looking right, mouth opens moderately. Retain chin shape as lower jaw hinges, with coherent shadow under chin and continuous neck skin. Use the exact IVORYFLIGHT emblem, hair and clothing from the first tile."
+    },
+    {
+      "key": "ep_w10_onyx_indifference",
+      "file": "exec-16df5c5e-e84a-4997-b5d2-ea36646da4cb.png",
+      "prompt": "One isolated square W10 dialogue portrait, high fidelity hand-crafted pixel colors matching image 2. Image 1 is the exact woman, portrait pose, neutral expression, character anatomy, short copper haircut and pale brows, age 35, costume IVORYFLIGHT collar and cut, emblem and chest-length framing. Keep that specific variant's distinctive features. Face and both shoulders turn right for the observer. Keep chest, shoulders and zipper below the collar, true alpha background with transparent margins around the silhouette. No style transfer in haircut or facial traits from Image 2. Crisp grouped pixels, no loss of eye detail. Preserve the black ONYXWING leather costume in image 1, circular star and wings badge fully visible on near sleeve, tall black collar, same chest and shoulders. Use images 3 and 4 for face identity only. Neutral expression."
+    },
+    {
+      "key": "ep_w10_onyx_rage",
+      "file": "exec-40f75045-eb4a-4722-962e-02dbcb2cbe98.png",
+      "prompt": "First image is the single neutral W10 tile to edit, second is the W9 expression muscle reference, third is solely the art technique. Keep Eleanor Pike's precise identity: 35-year-old woman with a wide low chin, long lip line, slight convex nose bridge, heavy lower lid folds and gray-blue eyes, short copper waves. Preserve pose and scale, lighting, garment shape, all hair, emblem, both shoulders and chest cut exactly. Keep the whole square true-alpha canvas, crisp clusters and eyelid details, regard screen right. Retain the structure and expressive eye sockets.\nControlled anger with knitted brows, tense lower eyelids and cheeks, closed long mouth, same lower face height. Keep only the exact black ONYXWING uniform reference in image 1 and match head identity from IVORYFLIGHT images 4 and 5."
+    },
+    {
+      "key": "ep_w10_onyx_fear",
+      "file": "exec-66113dff-f08e-493b-bf55-0b8d5a0d1fab.png",
+      "prompt": "First image is the single neutral W10 tile to edit, second is the W9 expression muscle reference, third is solely the art technique. Keep Eleanor Pike's precise identity: 35-year-old woman with a wide low chin, long lip line, slight convex nose bridge, heavy lower lid folds and gray-blue eyes, short copper waves. Preserve pose and scale, lighting, garment shape, all hair, emblem, both shoulders and chest cut exactly. Keep the whole square true-alpha canvas, crisp clusters and eyelid details, regard screen right. Retain the structure and expressive eye sockets.\nSudden fear with raised inner brows, widened eyes to screen right, mouth modestly opened, wide chin lowered with its shadow, continuous neck inside same collar. Keep only the exact black ONYXWING uniform reference in image 1 and match head identity from IVORYFLIGHT images 4 and 5."
+    },
+    {
+      "key": "ep_w10_ox_indifference",
+      "file": "exec-ecfd2e85-0762-4aae-8f53-0fe0dd47bf91.png",
+      "prompt": "Redraw image 1 pixel for pixel by shape, as a full-detail W10 pixel-art transparent dialogue bust. Image 1 defines exact face, hair, silhouette and burgundy OXBLOODAEGIS uniform. Image 2 defines W10 technique only. Images 3 and 4 only give neutral and fear identity of the same 35-year-old adult Eleanor Pike. Image 5 confirms costume. Keep smooth short copper waves, wide low chin, heavy lower lids, long lip line. Keep the segmented brass-gray shoulder plates, dark red fabric, zipped burgundy collar, straps, buckle and both shoulders in full. Plain burgundy sleeves with no emblem below the plates. Preserve geometry exact including chest depth and margins. Nose screen right, calm neutral gaze and mouth."
+    },
+    {
+      "key": "ep_w10_ox_rage",
+      "file": "exec-6ad06c34-4e7b-4bb1-b09f-11f518201867.png",
+      "prompt": "First image is the single neutral W10 tile to edit, second is the W9 expression muscle reference, third is solely the art technique. Keep Eleanor Pike's precise identity: 35-year-old woman with a wide low chin, long lip line, slight convex nose bridge, heavy lower lid folds and gray-blue eyes, short copper waves. Preserve pose and scale, lighting, garment shape, all hair, emblem, both shoulders and chest cut exactly. Keep the whole square true-alpha canvas, crisp clusters and eyelid details, regard screen right. Retain the structure and expressive eye sockets.\nControlled anger with knitted brows, tense lower eyelids and cheeks, closed long mouth, same lower face height. Keep the exact burgundy OXBLOODAEGIS, brass collar, shoulder plates, straps, no sleeve patches. Inputs 4 and 5 are identity only."
+    },
+    {
+      "key": "ep_w10_ox_fear",
+      "file": "exec-a282a452-ef2f-4e6a-85b1-f955d9677631.png",
+      "prompt": "First image is the single neutral W10 tile to edit, second is the W9 expression muscle reference, third is solely the art technique. Keep Eleanor Pike's precise identity: 35-year-old woman with a wide low chin, long lip line, slight convex nose bridge, heavy lower lid folds and gray-blue eyes, short copper waves. Preserve pose and scale, lighting, garment shape, all hair, emblem, both shoulders and chest cut exactly. Keep the whole square true-alpha canvas, crisp clusters and eyelid details, regard screen right. Retain the structure and expressive eye sockets.\nIntense fear with raised inner brows, widened eyes to screen right, mouth modestly opened, wide chin lowered with its shadow, continuous neck inside same high burgundy collar. Keep the exact burgundy OXBLOODAEGIS, brass collar, shoulder plates, straps, no sleeve patches. Inputs 4 and 5 are identity only."
+    }
+  ]
+}

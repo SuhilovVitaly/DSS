@@ -54,3 +54,7 @@ Functional/evidence predecessor published3b43569; FPS acceptance remains OPEN an
 ## Execution and self-review — 2026-10-08
 
 All20 scoped paths updated/reviewed; canonical map contract added,17 existing documentation/handoff files aligned, source comments corrected without gameplay changes. Registry contains document/influence/change/check inventory. Relative-link validation113 Markdown files/264 links/0 broken; scoped Client format and git diff --check PASS. Source/evidence cross-check corrected hover priority wording. Historical measurements remain dated; FPS acceptance OPEN preserved. No new runtime tests required for documentation/comments only.
+
+## 9 декабря 2026
+
+После 6cc224ea и 9fc6350d обновлены текущий контракт карты в DB/Documentation/04-Engineering/AiMapEnvironment.md и порядок растрового сравнения в tools/DeepSpaceSaga.Performance/README.md. Изменения затронули Client и способ получения орбитальных значений в Motion. Форматы мира, сохранения и назначение управляющих команд прежние.

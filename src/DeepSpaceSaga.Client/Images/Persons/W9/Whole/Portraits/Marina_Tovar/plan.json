@@ -1,0 +1,430 @@
+{
+  "character": "Marina_Tovar",
+  "yawDegrees": 33,
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Marina_Tovar/w9-composite/IVORYFLIGHT/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          263.0,
+          139.0
+        ],
+        [
+          357.0,
+          136.0
+        ]
+      ],
+      "noseBridge": [
+        314.0,
+        135.0
+      ],
+      "neckAnchor": [
+        273.0,
+        286.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          212.0,
+          171.0
+        ],
+        "skullTop": [
+          270.0,
+          39.0
+        ],
+        "chinTip": [
+          312.0,
+          251.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Marina_Tovar/w9-composite/IVORYFLIGHT/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          263.515,
+          143.3
+        ],
+        [
+          356.622,
+          137.024
+        ]
+      ],
+      "noseBridge": [
+        314.0,
+        135.0
+      ],
+      "neckAnchor": [
+        273.0,
+        286.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          212.0,
+          171.0
+        ],
+        "skullTop": [
+          270.0,
+          39.0
+        ],
+        "chinTip": [
+          313.715,
+          250.564
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Marina_Tovar/w9-composite/IVORYFLIGHT/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          266.085,
+          140.236
+        ],
+        [
+          356.106,
+          138.613
+        ]
+      ],
+      "noseBridge": [
+        314.0,
+        135.0
+      ],
+      "neckAnchor": [
+        273.0,
+        286.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          212.0,
+          171.0
+        ],
+        "skullTop": [
+          270.0,
+          39.0
+        ],
+        "chinTip": [
+          311.912,
+          253.427
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Marina_Tovar/w9-composite/ONYXWING/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          263.0,
+          148.0
+        ],
+        [
+          358.0,
+          146.0
+        ]
+      ],
+      "noseBridge": [
+        314.0,
+        142.0
+      ],
+      "neckAnchor": [
+        272.0,
+        288.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          211.0,
+          177.0
+        ],
+        "skullTop": [
+          269.0,
+          45.0
+        ],
+        "chinTip": [
+          312.0,
+          258.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Marina_Tovar/w9-composite/ONYXWING/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          260.253,
+          149.451
+        ],
+        [
+          355.983,
+          142.86
+        ]
+      ],
+      "noseBridge": [
+        314.0,
+        142.0
+      ],
+      "neckAnchor": [
+        272.0,
+        288.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          211.0,
+          177.0
+        ],
+        "skullTop": [
+          269.0,
+          45.0
+        ],
+        "chinTip": [
+          317.111,
+          256.806
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Marina_Tovar/w9-composite/ONYXWING/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          263.327,
+          148.526
+        ],
+        [
+          356.969,
+          143.385
+        ]
+      ],
+      "noseBridge": [
+        314.0,
+        142.0
+      ],
+      "neckAnchor": [
+        272.0,
+        288.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          211.0,
+          177.0
+        ],
+        "skullTop": [
+          269.0,
+          45.0
+        ],
+        "chinTip": [
+          320.438,
+          260.029
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Marina_Tovar/w9-composite/OXBLOODAEGIS/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          267.0,
+          149.0
+        ],
+        [
+          364.0,
+          147.0
+        ]
+      ],
+      "noseBridge": [
+        320.0,
+        142.0
+      ],
+      "neckAnchor": [
+        302.0,
+        298.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          214.0,
+          180.0
+        ],
+        "skullTop": [
+          271.0,
+          45.0
+        ],
+        "chinTip": [
+          320.0,
+          259.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Marina_Tovar/w9-composite/OXBLOODAEGIS/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          267.09,
+          148.57
+        ],
+        [
+          364.841,
+          144.667
+        ]
+      ],
+      "noseBridge": [
+        320.0,
+        142.0
+      ],
+      "neckAnchor": [
+        302.0,
+        298.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          214.0,
+          180.0
+        ],
+        "skullTop": [
+          271.0,
+          45.0
+        ],
+        "chinTip": [
+          319.989,
+          258.119
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Marina_Tovar/w9-composite/OXBLOODAEGIS/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          267.651,
+          149.825
+        ],
+        [
+          362.456,
+          146.999
+        ]
+      ],
+      "noseBridge": [
+        320.0,
+        142.0
+      ],
+      "neckAnchor": [
+        302.0,
+        298.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          214.0,
+          180.0
+        ],
+        "skullTop": [
+          271.0,
+          45.0
+        ],
+        "chinTip": [
+          321.801,
+          262.478
+        ],
+        "jaw": "open"
+      }
+    }
+  ],
+  "headRegions": {
+    "IVORYFLIGHT": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Marina_Tovar/w9-composite/IVORYFLIGHT/head-region.png",
+    "ONYXWING": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Marina_Tovar/w9-composite/ONYXWING/head-region.png",
+    "OXBLOODAEGIS": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Marina_Tovar/w9-composite/OXBLOODAEGIS/head-region.png"
+  },
+  "faceIdentity": {
+    "traits": [
+      "Closely set warm brown eyes under soft compact brow arches",
+      "Narrow raised bridge and a short chin with a subtle central cleft",
+      "Low braided loop with an open center behind the near ear, with a centered top part"
+    ],
+    "appeal": "The open-loop outline and small cleft pair with compact eyes and a fine bridge.",
+    "selection": "Selected W9 candidate 1 and W10 tile 1. Compared her IVORYFLIGHT neutral and fear for recognizable hairline, nose and chin.",
+    "nearestCharacters": [
+      {
+        "character": "Kanami_Ogura",
+        "difference": "Marina has an open braid loop, slimmer bridge and central chin crease. Kanami has a smooth pinned knot and a more angular chin."
+      },
+      {
+        "character": "Sayaka_Mizuno",
+        "difference": "Marina wears a compact braid loop with a centered part, and has rounder eyes and a shorter chin. Sayaka wears a ribbon in stacked rounded loops with longer cheek contours."
+      }
+    ],
+    "referenceFrames": [
+      "IVORYFLIGHT/portrait/indifference.png",
+      "IVORYFLIGHT/portrait/fear.png"
+    ]
+  }
+}

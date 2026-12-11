@@ -4,10 +4,21 @@ using DeepSpaceSaga.Contracts;
 
 namespace DeepSpaceSaga.Engine.Scenario;
 
+public sealed record PilotRankData(int Rank, PilotSkillSnapshot Before, PilotSkillSnapshot After, string? Specialization = null, bool AwaitingLegacyBase = false);
+
+public sealed record OptionalRadioData(string EventId, string BindingId, JobOffer? Offer = null, string? Choice = null, string? ReceiptId = null);
+public sealed record StoryJobData(int Attempt, string OfferId, string? ContractId = null, string? SaleId = null, TradeExecutionReceipt? Sale = null);
+
+public sealed record PilotAwardData(string CrewId, string BattleId, int Delta, string Reason);
+
 public sealed record BountyOrderData(string Id, string IssuerStationId, string TargetGroupId,
     long RewardTokens, bool Tracking, string? PaidPostingId = null);
 public sealed record BountyPaymentData(string BountyId, string IssuerStationId, string TargetGroupId,
     string BattleId, long RewardTokens, string PostingId, long PaidAtGameTimeMs);
+
+/// <summary>Frozen disabled enemy drones from a debug victory with a prisoner.</summary>
+public sealed record DebugSortiePrisonerSource(string BattleId, string ShipId, string PlayerSide,
+    ImmutableArray<TacticalUnitSnapshot> Drones);
 
 /// <summary>Campaign metadata only. Resources remain in the existing authoritative world.</summary>
 public sealed partial record DemoCampaignData(
@@ -25,11 +36,36 @@ public sealed partial record DemoCampaignData(
     [JsonPropertyName("catalogFingerprint")]
     public string? CatalogFingerprint { get; init; }
 
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DemoOpeningSnapshot? Opening { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? EstimateDestinationId { get; init; }
+
+    public ImmutableDictionary<string, OptionalRadioData> RadioEvents { get; init; } = ImmutableDictionary<string, OptionalRadioData>.Empty;
+    public int? StoryVersion { get; init; }
+    public bool LegacyBriefingPending { get; init; }
+    public bool CaptainSignalSent { get; init; }
+    public DemoFinaleSnapshot? FinaleResult { get; init; }
+    public long? GrossMarketSales { get; init; }
+
     public string? BountyCatalogFingerprint { get; init; }
     public ImmutableArray<BountyOrderData> BountyOrders { get; init; } = [];
     public ImmutableArray<BountyPaymentData> BountyPayments { get; init; } = [];
     public BattleLootData? LootSession { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public BattleResultsData? BattleResults { get; init; }
     public ImmutableArray<PrisonerSnapshot> Prisoners { get; init; } = [];
+    public string? OpeningPrisonerId { get; init; }
+    public DebugSortiePrisonerSource? OpeningPrisonerSource { get; init; }
+    public ImmutableArray<DebugSortiePrisonerSource> DebugSortiePrisonerSources { get; init; } = [];
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? PilotRankVersion { get; init; }
+
+    public ImmutableDictionary<string, PilotRankData>? PilotRanks { get; init; }
+
+    public ImmutableArray<PilotAwardData> PilotAwards { get; init; } = [];
 
     [JsonPropertyName("pilotMemorial")]
     public ImmutableArray<PilotMemorialEntry> PilotMemorial { get; init; } = [];
@@ -60,6 +96,7 @@ public sealed partial record DemoCampaignData(
     /// <summary>EP-0034 US-0006: published offers and the obligations journal; null until the first publication.</summary>
     [JsonPropertyName("stationJobs")]
     public StationJobsStateData? StationJobs { get; init; }
+    public ImmutableDictionary<string, StoryJobData> StoryJobs { get; init; } = ImmutableDictionary<string, StoryJobData>.Empty;
 
     /// <summary>EP-0034 US-0002: boarded passengers, payout posting and delivery receipt per passenger obligation.</summary>
     [JsonPropertyName("passengerContracts")]
@@ -72,6 +109,13 @@ public sealed partial record DemoCampaignData(
     /// <summary>EP-0034 US-0004: sealed cargo per cargo obligation — payout posting, delivery and return receipts.</summary>
     [JsonPropertyName("cargoContracts")]
     public ImmutableArray<CargoContractData> CargoContracts { get; init; } = [];
+
+    private static bool MatchesPrisonerSource(PrisonerSnapshot prisoner, string battleId, string playerSide, TacticalUnitSnapshot unit) =>
+        unit.Id == prisoner.SourceDroneId && unit.Side != playerSide && unit.Kind == TacticalUnitKind.Drone &&
+        unit.State == TacticalUnitState.Disabled && unit.Build is { } build &&
+        prisoner.SourcePilotId == SimulationEngine.LootPilotIdentity(battleId, unit.Id, build.PilotId) &&
+        prisoner.DisplayName == build.PilotName && prisoner.PortraitAssetId == build.PilotPortraitAssetId &&
+        prisoner.Gender == (build.PilotGender ?? CrewGender.Female);
 
     internal static DemoCampaignData Validate(DemoCampaignData? data, long gameTimeMs)
     {
@@ -87,12 +131,49 @@ public sealed partial record DemoCampaignData(
             !data.BountyOrders.IsEmpty && data.BountyCatalogFingerprint is null)
             throw new ScenarioException("Invalid saved bounty orders.");
         ValidateEncounterHistory(data);
+        var debugSources = data.DebugSortiePrisonerSources;
+        if (debugSources.IsDefault || debugSources.Any(source => source is null ||
+            string.IsNullOrWhiteSpace(source.BattleId) || string.IsNullOrWhiteSpace(source.ShipId) ||
+            source.PlayerSide is not ("A" or "B") ||
+            data.EncounterResults.Any(result => result.Binding.BattleId == source.BattleId) ||
+            source.Drones.IsDefaultOrEmpty || source.Drones.Any(drone => drone is null ||
+                string.IsNullOrWhiteSpace(drone.Id) || drone.Side != (source.PlayerSide == "A" ? "B" : "A") ||
+                drone.Kind != TacticalUnitKind.Drone || drone.State != TacticalUnitState.Disabled ||
+                drone.Build is not { } build || string.IsNullOrWhiteSpace(build.PilotId)) ||
+            source.Drones.Select(drone => drone.Id).Distinct(StringComparer.Ordinal).Count() != source.Drones.Length) ||
+            debugSources.Select(source => source.BattleId).Distinct(StringComparer.Ordinal).Count() != debugSources.Length)
+            throw new ScenarioException("Invalid debug sortie prisoner provenance.");
+
+        if (data.OpeningPrisonerId is { } speakerId &&
+            (data.Prisoners.IsDefault || !data.Prisoners.Any(p => p is not null && p.Id == speakerId && p.SourceBattleId == data.Opening?.BattleId)))
+            throw new ScenarioException("Unknown opening interrogation participant.");
+        var openingSource = data.OpeningPrisonerSource;
+        if (openingSource is not null && (openingSource.BattleId != data.Opening?.BattleId ||
+            string.IsNullOrWhiteSpace(openingSource.ShipId) || openingSource.PlayerSide is not ("A" or "B") ||
+            openingSource.Drones.IsDefaultOrEmpty || openingSource.Drones.Any(u => u is null || u.Build is null ||
+                u.Side != (openingSource.PlayerSide == "A" ? "B" : "A") || u.Kind != TacticalUnitKind.Drone) ||
+            openingSource.Drones.Select(u => u.Id).Distinct(StringComparer.Ordinal).Count() != openingSource.Drones.Length))
+            throw new ScenarioException("Invalid opening prisoner source.");
+        bool OpeningPrisonerMatches(PrisonerSnapshot prisoner)
+        {
+            if (openingSource is null || openingSource.BattleId != prisoner.SourceBattleId || openingSource.ShipId != prisoner.ShipId) return false;
+            var disabled = openingSource.Drones.Where(u => u.State == TacticalUnitState.Disabled).ToArray();
+            if (disabled.Length != 0) return disabled.Any(u => MatchesPrisonerSource(prisoner, openingSource.BattleId, openingSource.PlayerSide, u));
+            var donor = openingSource.Drones.MinBy(u => u.Id, StringComparer.Ordinal)!;
+            var pilot = donor.Build!;
+            string podId = "escape-pod/" + donor.Id;
+            return prisoner.SourceDroneId == podId &&
+                prisoner.SourcePilotId == SimulationEngine.LootPilotIdentity(openingSource.BattleId, podId, pilot.PilotId) &&
+                prisoner.DisplayName == pilot.PilotName && prisoner.PortraitAssetId == pilot.PilotPortraitAssetId &&
+                prisoner.Gender == (pilot.PilotGender ?? CrewGender.Female);
+        }
         if (data.Prisoners.IsDefault || data.Prisoners.Any(p => p is null || string.IsNullOrWhiteSpace(p.ShipId) ||
             string.IsNullOrWhiteSpace(p.DisplayName) || !Enum.IsDefined(p.Gender) || p.CapturedAt < 0 || p.CapturedAt > gameTimeMs ||
-            p.Id != "prisoner:" + p.SourcePilotId || !data.EncounterResults.Any(r => r.PlayerWon && r.Binding.BattleId == p.SourceBattleId &&
-                r.Units.Any(u => u.Id == p.SourceDroneId && u.Side != r.PlayerSide && u.Kind == TacticalUnitKind.Drone && u.State == TacticalUnitState.Disabled &&
-                    u.Build is { } build && p.SourcePilotId == SimulationEngine.LootPilotIdentity(r.Binding.BattleId, u.Id, build.PilotId) &&
-                    p.DisplayName == build.PilotName && p.PortraitAssetId == build.PilotPortraitAssetId && p.Gender == (build.PilotGender ?? CrewGender.Female)))) ||
+            p.Id != "prisoner:" + p.SourcePilotId ||
+            !(OpeningPrisonerMatches(p) || data.EncounterResults.Any(r => r.PlayerWon && r.Binding.BattleId == p.SourceBattleId &&
+                r.Units.Any(u => MatchesPrisonerSource(p, r.Binding.BattleId, r.PlayerSide, u))) ||
+            debugSources.Any(source => source.BattleId == p.SourceBattleId && source.ShipId == p.ShipId &&
+                source.Drones.Any(u => MatchesPrisonerSource(p, source.BattleId, source.PlayerSide, u))))) ||
             data.Prisoners.Select(p => p.Id).Distinct(StringComparer.Ordinal).Count() != data.Prisoners.Length ||
             data.Prisoners.Select(p => (p.SourceBattleId, p.SourceDroneId)).Distinct().Count() != data.Prisoners.Length)
             throw new ScenarioException("Invalid prisoner custody provenance.");
@@ -112,7 +193,7 @@ public sealed partial record DemoCampaignData(
             data.PirateWorld?.Groups.SingleOrDefault(g => g.GroupId == encounter.Binding.GroupId) is not { CompositionMaterialized: true } group ||
             (encounter.Phase == WorldEncounterPhases.Finished ? !group.Retired : group.Retired || group.Phase != "captured")))
             throw new ScenarioException("Invalid world encounter binding.");
-        if (data.SensorReports.IsDefault || data.SensorReports.Length > 4 || data.SensorReports.Any(r => r is null ||
+        if (data.SensorReports.IsDefault || data.SensorReports.Length > (data.PirateWorld?.Groups.Length ?? 0) || data.SensorReports.Any(r => r is null ||
             r.ReportId != "report:" + r.GroupId || string.IsNullOrWhiteSpace(r.GroupId) || r.ObservedMotionTimeMs < 0 ||
             !double.IsFinite(r.BearingDegrees) || r.BearingDegrees < 0 || r.BearingDegrees >= 360 ||
             !double.IsFinite(r.RangeWorldUnits) || r.RangeWorldUnits < 0 || r.ApproximateDroneCount < 0 ||
@@ -156,7 +237,7 @@ public sealed partial record DemoCampaignData(
                     (decimal)i.Quantity * i.UnitPrice != i.Total) || quote.Items.Sum(i => (decimal)i.Total) != quote.Total))
                 throw new ScenarioException("Invalid company repair quote.");
         }
-        if (data.SchemaVersion != 1 || data.Revision < 0 || data.CommitSequence < data.Revision ||
+        if (data.GrossMarketSales is < 0 || data.SchemaVersion != 1 || data.Revision < 0 || data.CommitSequence < data.Revision ||
             data.LastTickGameTimeMs < 0 || data.LastTickGameTimeMs > gameTimeMs || data.Receipts.IsDefault ||
             data.NextCrewSequence < 1 || data.NextDroneSequence < 1 || data.ServiceOfferUsage is null ||
             data.ServiceOfferUsage.Any(p => string.IsNullOrWhiteSpace(p.Key) || p.Value < 0) || data.PilotMemorial.IsDefault)

@@ -1,0 +1,432 @@
+{
+  "character": "Yevheniia_Taran",
+  "yawDegrees": 35,
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yevheniia_Taran/w9-composite/IVORYFLIGHT/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          266.0,
+          151.0
+        ],
+        [
+          381.0,
+          151.0
+        ]
+      ],
+      "noseBridge": [
+        337.0,
+        149.0
+      ],
+      "neckAnchor": [
+        268.0,
+        299.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          218.0,
+          176.0
+        ],
+        "skullTop": [
+          260.0,
+          42.0
+        ],
+        "chinTip": [
+          337.0,
+          279.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yevheniia_Taran/w9-composite/IVORYFLIGHT/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          267.685,
+          151.187
+        ],
+        [
+          382.875,
+          149.922
+        ]
+      ],
+      "noseBridge": [
+        337.0,
+        149.0
+      ],
+      "neckAnchor": [
+        268.0,
+        299.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          218.0,
+          176.0
+        ],
+        "skullTop": [
+          260.0,
+          42.0
+        ],
+        "chinTip": [
+          337.0,
+          279.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yevheniia_Taran/w9-composite/IVORYFLIGHT/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          271.684,
+          151.867
+        ],
+        [
+          379.295,
+          155.284
+        ]
+      ],
+      "noseBridge": [
+        337.0,
+        149.0
+      ],
+      "neckAnchor": [
+        268.0,
+        299.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          218.0,
+          176.0
+        ],
+        "skullTop": [
+          260.0,
+          42.0
+        ],
+        "chinTip": [
+          334.46,
+          291.228
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yevheniia_Taran/w9-composite/ONYXWING/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          255.0,
+          142.0
+        ],
+        [
+          370.0,
+          142.0
+        ]
+      ],
+      "noseBridge": [
+        326.0,
+        140.0
+      ],
+      "neckAnchor": [
+        262,
+        282
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          207.0,
+          167.0
+        ],
+        "skullTop": [
+          249.0,
+          33.0
+        ],
+        "chinTip": [
+          326.0,
+          270.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yevheniia_Taran/w9-composite/ONYXWING/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          256.685,
+          142.187
+        ],
+        [
+          371.875,
+          140.922
+        ]
+      ],
+      "noseBridge": [
+        326.0,
+        140.0
+      ],
+      "neckAnchor": [
+        262,
+        282
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          207.0,
+          167.0
+        ],
+        "skullTop": [
+          249.0,
+          33.0
+        ],
+        "chinTip": [
+          326.0,
+          270.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yevheniia_Taran/w9-composite/ONYXWING/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          260.684,
+          142.867
+        ],
+        [
+          368.295,
+          146.284
+        ]
+      ],
+      "noseBridge": [
+        326.0,
+        140.0
+      ],
+      "neckAnchor": [
+        262,
+        282
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          207.0,
+          167.0
+        ],
+        "skullTop": [
+          249.0,
+          33.0
+        ],
+        "chinTip": [
+          323.46,
+          282.228
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yevheniia_Taran/w9-composite/OXBLOODAEGIS/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          251.0,
+          140.0
+        ],
+        [
+          366.0,
+          140.0
+        ]
+      ],
+      "noseBridge": [
+        322.0,
+        138.0
+      ],
+      "neckAnchor": [
+        271,
+        277
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          203.0,
+          165.0
+        ],
+        "skullTop": [
+          245.0,
+          31.0
+        ],
+        "chinTip": [
+          322.0,
+          268.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yevheniia_Taran/w9-composite/OXBLOODAEGIS/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          252.685,
+          140.187
+        ],
+        [
+          367.875,
+          138.922
+        ]
+      ],
+      "noseBridge": [
+        322.0,
+        138.0
+      ],
+      "neckAnchor": [
+        271,
+        277
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          203.0,
+          165.0
+        ],
+        "skullTop": [
+          245.0,
+          31.0
+        ],
+        "chinTip": [
+          322.0,
+          268.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yevheniia_Taran/w9-composite/OXBLOODAEGIS/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          256.684,
+          140.867
+        ],
+        [
+          364.295,
+          144.284
+        ]
+      ],
+      "noseBridge": [
+        322.0,
+        138.0
+      ],
+      "neckAnchor": [
+        271,
+        277
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          203.0,
+          165.0
+        ],
+        "skullTop": [
+          245.0,
+          31.0
+        ],
+        "chinTip": [
+          319,
+          279
+        ],
+        "jaw": "open"
+      }
+    }
+  ],
+  "headRegions": {
+    "IVORYFLIGHT": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yevheniia_Taran/w9-composite/IVORYFLIGHT/head-region.png",
+    "ONYXWING": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yevheniia_Taran/w9-composite/ONYXWING/head-region.png",
+    "OXBLOODAEGIS": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yevheniia_Taran/w9-composite/OXBLOODAEGIS/head-region.png"
+  },
+  "faceIdentity": {
+    "age": 32,
+    "background": "Ukrainian",
+    "traits": [
+      "Long convex bridge and low nasal tip",
+      "Thin asymmetric mouth over a long rounded chin",
+      "Uneven pale grey-green eyes with a lower lid fold on one side"
+    ],
+    "appeal": "Calm intent through a level gaze and restrained lips",
+    "selection": "Selected the third candidate after comparing pixel neutral with Nadeja and Saskia. The long nasal bridge and thin mouth still read in the fear pose.",
+    "nearestCharacters": [
+      {
+        "character": "Nadeja_Ilieva",
+        "difference": "Yevheniia has a thinner upper lip and a longer convex nasal bridge."
+      },
+      {
+        "character": "Saskia_Werner",
+        "difference": "Yevheniia has a longer chin and more downturned nasal tip."
+      }
+    ],
+    "referenceFrames": [
+      "IVORYFLIGHT/portrait/indifference.png",
+      "IVORYFLIGHT/portrait/fear.png"
+    ]
+  }
+}

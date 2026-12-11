@@ -113,7 +113,8 @@ public partial class SimulationEngine
                 Maneuver: member.ManeuverabilitySkill,
                 Initiative: member.Initiative,
                 SensorRangeBonusPercent: member.SensorRangeBonusPercent,
-                SalvageBonusPercentagePoints: member.SalvageBonusPercentagePoints));
+                SalvageBonusPercentagePoints: member.SalvageBonusPercentagePoints,
+                DialogueDuty: member.DialogueDuty));
         }
         return crew.ToImmutable();
     }

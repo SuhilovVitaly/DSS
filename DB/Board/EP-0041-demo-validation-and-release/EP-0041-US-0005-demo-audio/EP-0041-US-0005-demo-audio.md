@@ -12,7 +12,7 @@ priority: P1
 workstream: feature
 dependencies: [EP-0041-US-0007-licensed-audio-content, EP-0035-US-0003-world-battle, EP-0036-US-0002-bounty-payment]
 created: 2026-11-16T20:31:00Z
-implementation_status: not-started
+implementation_status: implemented
 ---
 
 # Звук демо
@@ -94,3 +94,10 @@ Engine authority; stable IDs; один receipt/side effect; calendar deadlines; 
 
 Баланс, художественное качество, реальная производительность, независимый игрок и выпускное решение не установлены планированием. Прежние вопросы о checkpoint, wage, deadline, loot и XP уточнены A-assumptions в соответствующих тикетах, не human decisions. Если allowlist не выдерживает фактический diff, сначала уточнить Board.
 
+
+
+## Исполнение истории
+
+Микшер, вывод WinMM, доставка подтверждённых событий, профиль и RU/EN проверены. Аппаратное прослушивание и субъективная оценка ожидают участника.
+
+Граница истории — Client 29/29. Результаты в [D:/DeepSpaceSaga/artifacts/validation/ep-0041/20261202-1648](D:/DeepSpaceSaga/artifacts/validation/ep-0041/20261202-1648).

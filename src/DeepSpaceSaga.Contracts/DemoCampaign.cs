@@ -23,7 +23,19 @@ public sealed record DemoCampaignSnapshot(
     FogOfWarSnapshot? FogOfWar = null,
     SensorContactReportBatch? PendingSensorReport = null,
     WorldEncounterSnapshot? WorldEncounter = null,
-    ThreatRoutesSnapshot? ThreatRoutes = null, DemoDebugSettings? DebugSettings = null);
+    ThreatRoutesSnapshot? ThreatRoutes = null, DemoDebugSettings? DebugSettings = null)
+{
+    public DemoOpeningSnapshot? Opening { get; init; }
+    public VoyageReadinessSnapshot? VoyageReadiness { get; init; }
+    public BattleResultsSnapshot? BattleResults { get; init; }
+}
+
+public sealed record DemoOpeningSnapshot(DemoOpeningPhase Phase, string? BattleId = null);
+
+public enum DemoOpeningPhase
+{
+    Intro, ReadyForAmbush, Ambush, Loot, Interrogation, FuelBriefingPending, Guidance
+}
 
 public sealed record DemoCompanySnapshot(CampaignRoundtripSnapshot? Roundtrip = null, PilotLossSnapshot? PilotLoss = null,
     CampaignOutcomeSnapshot? Outcome = null, StationRepairSnapshot? StationRepair = null, SupplySnapshot? Supply = null,
@@ -37,8 +49,14 @@ public sealed partial record DemoRewardsSnapshot
     public BountyPaymentSnapshot? BountyPayment { get; init; }
     public LootSessionSnapshot? Loot { get; init; }
 }
-public sealed record DemoProgressionSnapshot;
-public sealed record DemoStorySnapshot;
+public sealed partial record DemoProgressionSnapshot;
+public sealed partial record DemoStorySnapshot
+{
+    public OpeningInvestigationSnapshot? OpeningInvestigation { get; init; }
+}
+
+public sealed record OpeningInvestigationSnapshot(double OutpostX, double OutpostY, DemoOpeningPhase Stage,
+    string RecommendedStationId, string RecommendedStationName, string ObjectiveKey, string NextStepKey);
 
 public static class DemoCampaignReasons
 {

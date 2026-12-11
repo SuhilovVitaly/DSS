@@ -12,12 +12,16 @@ epic_approval_utc: 2026-11-16T19:49:59Z
 priority: P1
 workstream: feature
 dependencies: [EP-0034-demo-transport-contracts, EP-0037-demo-voyage-economy, EP-0035-demo-pirate-encounters, EP-0036-demo-bounties-and-loot, EP-0032-demo-campaign-continuity]
-implementation_status: not-started
+implementation_status: implemented
 ---
 
 # EP-0039 — Сюжет кластера и финал демо
 
 Д9 одобренного плана. **Объём: 6 пользовательских историй, 27 тикетов.** Порядок определяется зависимостями конкретных историй, а не номером эпика.
+
+## Реализация
+
+В ветке `feature/ep-0043-demo-sequence` исполнены все 6 историй и 27 тикетов. [Итоговая проверка](FinalValidation.md), [ревью и исправления](ReviewFindings.md), [реестр тикетов](Tickets.md).
 
 ## Исходный запрос и граница поручения
 

@@ -5,7 +5,7 @@ ticket: EP-0037-US-0003-TK-0003-localized-feedback
 title: RU/EN условия, результаты и причины отказа
 stage: approved
 approval_kind: workflow
-implementation_status: not-started
+implementation_status: implemented
 layer: content-data
 matching_test_project: tests/DeepSpaceSaga.Client.Tests
 depends_on: [EP-0037-US-0003-TK-0001-upgrade-offers]
@@ -94,3 +94,7 @@ No API change. Существующие словари Russian/English; язык
 ## Self-containment check
 
 История, контрактные причины и следующий экран доступны по карте этой story. Allowlist состоит из двух существующих словарей и одного теста; игровые правила и frontend wiring принадлежат соседним тикетам. Новые ключи согласовать с их объявленным API, а не с догадкой о скрытом состоянии.
+
+## Исполнение
+
+Добавлены RU/EN названия щита, массы, дальности и урона, защиты и брони, цены и причин несовместимости. Проверяется совпадение всех аргументов формата.

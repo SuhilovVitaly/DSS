@@ -245,7 +245,7 @@ public sealed class ExitBattleDebugCommandTests
     }
 
     [Fact]
-    public async Task FinishedTutorialClosesNormally()
+    public async Task FinishedTutorialOpensItsRequiredResults()
     {
         await using var fixture = new Fixture();
         var battle = await fixture.StartTutorialAsync();
@@ -264,12 +264,10 @@ public sealed class ExitBattleDebugCommandTests
 
         var lines = await Submit(fixture.Window, "exit_battle");
 
-        Assert.Equal(MapOpened, lines[^1]);
-        Assert.IsType<GameSessionScreen>(fixture.Screens.Current);
-        Assert.Equal(1, fixture.Screens.Count);
+        Assert.Equal("Открыты результаты боя", lines[^1]);
+        Assert.IsType<BattleResultsScreen>(fixture.Screens.Current);
         Assert.False(fixture.Engine!.IsTacticalBattleActive);
-        var exit = Assert.Single(fixture.Proxy!.Exits);
-        Assert.Equal(finished.BattleId, exit.BattleId);
+        Assert.Empty(fixture.Proxy!.Exits);
         var carrier = ReadCarrier(Path.Combine(fixture.SaveDirectory, ContinuationFile));
         Assert.Equal(finished.BattleId, carrier.LastSettlement!.BattleId);
         Assert.Equal(1, carrier.Revision);

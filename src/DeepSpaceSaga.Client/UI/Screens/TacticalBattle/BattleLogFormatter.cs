@@ -11,9 +11,10 @@ public static class BattleLogFormatter
     internal static string Phase(TacticalBattlePhase phase) =>
         L(phase == TacticalBattlePhase.Fire ? "Log.FirePhase" : "Phase." + phase);
 
-    internal static string Body(TacticalBattleLogEvent entry)
+    internal static string Body(TacticalBattleLogEvent entry, IReadOnlyDictionary<string, string>? unitNames = null)
     {
-        string actor = entry.ActorId ?? "?", target = entry.TargetId ?? "?";
+        string Name(string? id) => id is null ? "?" : unitNames?.GetValueOrDefault(id) ?? id;
+        string actor = Name(entry.ActorId), target = Name(entry.TargetId);
         string chance = entry.Shot is { } shot ? BattleFormat.Probability(shot.Chance) : BattleFormat.Text("—");
         string body = entry.Kind switch
         {
@@ -46,7 +47,7 @@ public static class BattleLogFormatter
                 entry.Unit?.EngineFactor is { } factor ? BattleFormat.Probability(factor) : BattleFormat.Text("—")),
             TacticalBattleLogKind.Outcome when entry.Outcome is { } outcome => F("Log.Outcome", string.Join("; ",
                 outcome.Reasons.Select(r => F("OutcomeReason." + r.Kind,
-                    r.Cap is { } cap ? BattleFormat.Number(cap) : r.CarrierId ?? "?")))),
+                    r.Cap is { } cap ? BattleFormat.Number(cap) : Name(r.CarrierId))))),
             TacticalBattleLogKind.Exited => L("Log.Exited"),
             _ => L("Log.Unknown")
         };
@@ -56,6 +57,7 @@ public static class BattleLogFormatter
 
     private static string SkipText(TacticalFireSkipReason? reason) => reason switch
     {
+        TacticalFireSkipReason.NoAmmo => L("Skip.NoAmmo"),
         TacticalFireSkipReason.InDust => L("Skip.InDust"),
         TacticalFireSkipReason.Evading => L("Skip.Evading"),
         TacticalFireSkipReason.NoTarget => L("Skip.NoTarget"),

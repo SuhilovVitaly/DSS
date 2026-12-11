@@ -105,7 +105,7 @@ public sealed partial record DemoTransportSnapshot
 /// Accept one published offer. The engine re-checks docking, publication, capacity and revision; the client never
 /// sends prices or deadlines. Owning stories (passenger/cargo) extend what acceptance does for their order types.
 /// </summary>
-public sealed record AcceptJobOfferCommand(string CommandId, long ExpectedRevision, string OfferId)
+public record AcceptJobOfferCommand(string CommandId, long ExpectedRevision, string OfferId)
     : DemoCampaignCommand(CommandId, ExpectedRevision);
 
 /// <summary>Stable rejection codes of the board; the client localizes them and never shows the raw code.</summary>

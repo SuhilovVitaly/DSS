@@ -5,7 +5,7 @@ ticket: EP-0037-US-0001-TK-0002-market-knowledge
 title: Возраст торгового знания и доступная сделка
 stage: approved
 approval_kind: workflow
-implementation_status: not-started
+implementation_status: implemented
 layer: client
 matching_test_project: tests/DeepSpaceSaga.Client.Tests
 depends_on: [EP-0037-US-0001-TK-0003-localized-feedback]
@@ -106,3 +106,7 @@ Native запуск — только после проверки display layout,
 ## Self-containment check
 
 Prerequisites, allowlist, новые схемы/команды, concrete steps, критерии и named tests перечислены здесь. Для новых файлов указан создатель; их наличие до исполнения dependency не предполагается. Чтение источников допустимо для проверки drift, но новый продуктовый выбор или расширение files требует явной правки Board.
+
+## Исполнение
+
+Для выбранного товара отображаются станция, уровень запасов, время и возраст наблюдения. Обязательная проверка учла реальные начальные сведения о шахтёрах. Неизвестный рынок проверен на пустом снимке. Котировка, ограничения партии и топливо берутся из снимка текущей станции.

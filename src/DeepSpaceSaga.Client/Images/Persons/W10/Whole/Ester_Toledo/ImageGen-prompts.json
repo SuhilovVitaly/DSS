@@ -1,0 +1,236 @@
+{
+  "character": "Ester_Toledo",
+  "candidates": {
+    "id": "Ester_Toledo",
+    "look": "Ester Toledo, a fictional Afro-Spanish adult woman aged 25, medium warm mahogany skin. Unmistakable face: broad low rectangular nasal bridge with a slightly asymmetric round tip, prominent deep-set green-brown eyes, low straight asymmetric brows, long oval lower face with a little indentation in the left cheek and a straight full lower lip. Very short textured tight natural coils gathered into a narrow high crest above a temple fade, moving up and back, blunt angular outline instead of a round puff. Warm burnt umber at top tips on black hair, no braids, small copper ear cuff, no other ornament. Quiet neutral expression with a fixed steady gaze.",
+    "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nDesign three distinct interpretations of the same character. Ester Toledo, a fictional Afro-Spanish adult woman aged 25, medium warm mahogany skin. Unmistakable face: broad low rectangular nasal bridge with a slightly asymmetric round tip, prominent deep-set green-brown eyes, low straight asymmetric brows, long oval lower face with a little indentation in the left cheek and a straight full lower lip. Very short textured tight natural coils gathered into a narrow high crest above a temple fade, moving up and back, blunt angular outline instead of a round puff. Warm burnt umber at top tips on black hair, no braids, small copper ear cuff, no other ornament. Quiet neutral expression with a fixed steady gaze. Exactly three complete, detached chest-length busts, equal scale and crop; each has ample alpha around all edges, isolated transparent background. Slightly different eyes, bone structure, nose and mouth shape within the given character. The third reference depicts the exact IVORYFLIGHT uniform; the fourth sets framing only. Nose points to the right of the screen, shoulders rotate with the head, yaw 35 degrees. Both shoulders, emblem and visible zipper, straight chest cut and no labels.",
+    "paths": [
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png",
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png"
+    ],
+    "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-17ab59f4-9e60-4b4f-8e75-297c7ebc1246.png"
+  },
+  "pixelStudies": [
+    {
+      "i": 1,
+      "prompt": "Render the first character bust as native DSS W10 pixel art. Ester Toledo, a fictional Afro-Spanish adult woman aged 25, medium warm mahogany skin. Unmistakable face: broad low rectangular nasal bridge with a slightly asymmetric round tip, prominent deep-set green-brown eyes, low straight asymmetric brows, long oval lower face with a little indentation in the left cheek and a straight full lower lip. Very short textured tight natural coils gathered into a narrow high crest above a temple fade, moving up and back, blunt angular outline instead of a round puff. Warm burnt umber at top tips on black hair, no braids, small copper ear cuff, no other ornament. Quiet neutral expression with a fixed steady gaze. Use second reference only for pixel technique. Keep the chosen character's facial structure, hairstyle, adult age, expression, recognizable asymmetry, position, shoulders, chest crop, full sleeve emblem and zipper. Details read at 512 px. Transparent full bust, screened right pose.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/candidate-1.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-7269c7ce-747a-4223-b530-4bbb900f426b.png"
+    },
+    {
+      "i": 2,
+      "prompt": "Render the first character bust as native DSS W10 pixel art. Ester Toledo, a fictional Afro-Spanish adult woman aged 25, medium warm mahogany skin. Unmistakable face: broad low rectangular nasal bridge with a slightly asymmetric round tip, prominent deep-set green-brown eyes, low straight asymmetric brows, long oval lower face with a little indentation in the left cheek and a straight full lower lip. Very short textured tight natural coils gathered into a narrow high crest above a temple fade, moving up and back, blunt angular outline instead of a round puff. Warm burnt umber at top tips on black hair, no braids, small copper ear cuff, no other ornament. Quiet neutral expression with a fixed steady gaze. Use second reference only for pixel technique. Keep the chosen character's facial structure, hairstyle, adult age, expression, recognizable asymmetry, position, shoulders, chest crop, full sleeve emblem and zipper. Details read at 512 px. Transparent full bust, screened right pose.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/candidate-2.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-9f6e805d-0723-4801-b333-423ea4ce32e4.png"
+    }
+  ],
+  "ivoryRenders": [
+    {
+      "edition": "w9",
+      "emotion": "fear",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait to raise inner brows, widen focused eyes looking right and open the mouth, letting the chin follow the drop of the jaw naturally. Ester Toledo, a fictional Afro-Spanish adult woman aged 25, medium warm mahogany skin. Unmistakable face: broad low rectangular nasal bridge with a slightly asymmetric round tip, prominent deep-set green-brown eyes, low straight asymmetric brows, long oval lower face with a little indentation in the left cheek and a straight full lower lip. Very short textured tight natural coils gathered into a narrow high crest above a temple fade, moving up and back, blunt angular outline instead of a round puff. Warm burnt umber at top tips on black hair, no braids, small copper ear cuff, no other ornament. Quiet neutral expression with a fixed steady gaze.. Maintain exactly identity, scalp, hair position, lower chest line, collar, angle and nose, camera, and shoulders. Fourth attached is the outfit shape. Single transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/candidate-2.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-3be8d734-81a3-4afc-a419-87d4be66f6a2.png"
+    },
+    {
+      "edition": "w10",
+      "emotion": "fear",
+      "prompt": "Edit the first W10 pixel portrait so she will raise inner brows, widen focused eyes looking right and open the mouth, letting the chin follow the drop of the jaw naturally. Ester Toledo, a fictional Afro-Spanish adult woman aged 25, medium warm mahogany skin. Unmistakable face: broad low rectangular nasal bridge with a slightly asymmetric round tip, prominent deep-set green-brown eyes, low straight asymmetric brows, long oval lower face with a little indentation in the left cheek and a straight full lower lip. Very short textured tight natural coils gathered into a narrow high crest above a temple fade, moving up and back, blunt angular outline instead of a round puff. Warm burnt umber at top tips on black hair, no braids, small copper ear cuff, no other ornament. Quiet neutral expression with a fixed steady gaze.. Image two gives the intended expression, only three sets pixel art style. Keep position, geometry, clothing, eyes focus, age, shoulder and hairstyle fixed, modifying only appropriate parts of the face and lower jaw. One complete transparent chest-length sprite.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/pixel-2.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w9-IVORYFLIGHT-fear.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-7ee9c695-c996-4a60-be19-2d2f376b10b7.png"
+    },
+    {
+      "edition": "w9",
+      "emotion": "rage",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait to lower inner brows, tense cheeks and lower lids, close and compress both lips with unchanged closed jaw height. Ester Toledo, a fictional Afro-Spanish adult woman aged 25, medium warm mahogany skin. Unmistakable face: broad low rectangular nasal bridge with a slightly asymmetric round tip, prominent deep-set green-brown eyes, low straight asymmetric brows, long oval lower face with a little indentation in the left cheek and a straight full lower lip. Very short textured tight natural coils gathered into a narrow high crest above a temple fade, moving up and back, blunt angular outline instead of a round puff. Warm burnt umber at top tips on black hair, no braids, small copper ear cuff, no other ornament. Quiet neutral expression with a fixed steady gaze.. Maintain exactly identity, scalp, hair position, lower chest line, collar, angle and nose, camera, and shoulders. Fourth attached is the outfit shape. Single transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/candidate-2.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-01a47a9e-ff5b-466b-9804-45907038fb29.png"
+    },
+    {
+      "edition": "w10",
+      "emotion": "rage",
+      "prompt": "Edit the first W10 pixel portrait so she will lower inner brows, tense cheeks and lower lids, close and compress both lips with unchanged closed jaw height. Ester Toledo, a fictional Afro-Spanish adult woman aged 25, medium warm mahogany skin. Unmistakable face: broad low rectangular nasal bridge with a slightly asymmetric round tip, prominent deep-set green-brown eyes, low straight asymmetric brows, long oval lower face with a little indentation in the left cheek and a straight full lower lip. Very short textured tight natural coils gathered into a narrow high crest above a temple fade, moving up and back, blunt angular outline instead of a round puff. Warm burnt umber at top tips on black hair, no braids, small copper ear cuff, no other ornament. Quiet neutral expression with a fixed steady gaze.. Image two gives the intended expression, only three sets pixel art style. Keep position, geometry, clothing, eyes focus, age, shoulder and hairstyle fixed, modifying only appropriate parts of the face and lower jaw. One complete transparent chest-length sprite.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/pixel-2.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w9-IVORYFLIGHT-rage.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-5e1537ab-67e1-4a57-9e66-be45e0ec4452.png"
+    }
+  ],
+  "remainingRenders": [
+    {
+      "key": "w9-ONYXWING-indifference",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit third image to replace its clothing with ONYXWING; the fourth image is only the mannequin of this exact uniform. Preserve the exact head and hair, shoulder position, expression and angle from the third image. Ester Toledo, a fictional Afro-Spanish adult woman aged 25, medium warm mahogany skin. Unmistakable face: broad low rectangular nasal bridge with a slightly asymmetric round tip, prominent deep-set green-brown eyes, low straight asymmetric brows, long oval lower face with a little indentation in the left cheek and a straight full lower lip. Very short textured tight natural coils gathered into a narrow high crest above a temple fade, moving up and back, blunt angular outline instead of a round puff. Warm burnt umber at top tips on black hair, no braids, small copper ear cuff, no other ornament. Quiet neutral expression with a fixed steady gaze.. Show the full chest cut, high neckline, both shoulders and uniform hardware at same frame and scale. Pose and nose stay screen right. Transparent background, one bust. Fifth image is W10 face identity only.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w9-IVORYFLIGHT-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/ONYXWINGMEDIUM.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w10-IVORYFLIGHT-indifference.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-b078ca5d-ad90-4c51-897a-c51fb228d1db.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w9-ONYXWING-indifference.png"
+    },
+    {
+      "key": "w10-ONYXWING-indifference",
+      "prompt": "Redraw the first full W9 bust as native detailed W10 pixel art, use second reference as technique and the remaining two as identity. Ester Toledo, a fictional Afro-Spanish adult woman aged 25, medium warm mahogany skin. Unmistakable face: broad low rectangular nasal bridge with a slightly asymmetric round tip, prominent deep-set green-brown eyes, low straight asymmetric brows, long oval lower face with a little indentation in the left cheek and a straight full lower lip. Very short textured tight natural coils gathered into a narrow high crest above a temple fade, moving up and back, blunt angular outline instead of a round puff. Warm burnt umber at top tips on black hair, no braids, small copper ear cuff, no other ornament. Quiet neutral expression with a fixed steady gaze.. Keep the exact first head scale, collar placement, silhouette, direction, costume details and chest crop. Preserve identity and angle. Draw crisp clustered eyelids and highlights, seamless neck, one bust on transparent.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w9-ONYXWING-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-d04def6f-79fc-46c6-ab93-7c5ca6ea85e0.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w10-ONYXWING-indifference.png"
+    },
+    {
+      "key": "w9-OXBLOODAEGIS-indifference",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit third image to replace its clothing with OXBLOODAEGIS; the fourth image is only the mannequin of this exact uniform. Preserve the exact head and hair, shoulder position, expression and angle from the third image. Ester Toledo, a fictional Afro-Spanish adult woman aged 25, medium warm mahogany skin. Unmistakable face: broad low rectangular nasal bridge with a slightly asymmetric round tip, prominent deep-set green-brown eyes, low straight asymmetric brows, long oval lower face with a little indentation in the left cheek and a straight full lower lip. Very short textured tight natural coils gathered into a narrow high crest above a temple fade, moving up and back, blunt angular outline instead of a round puff. Warm burnt umber at top tips on black hair, no braids, small copper ear cuff, no other ornament. Quiet neutral expression with a fixed steady gaze.. Show the full chest cut, high neckline, both shoulders and uniform hardware at same frame and scale. Pose and nose stay screen right. Transparent background, one bust. Fifth image is W10 face identity only.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w9-IVORYFLIGHT-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/OXBLOODAEGISMEDIUM.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w10-IVORYFLIGHT-indifference.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-ee0f9d27-2618-44f9-a75e-160c5afc4b15.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w9-OXBLOODAEGIS-indifference.png"
+    },
+    {
+      "key": "w9-ONYXWING-rage",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait only in the face so she will lower her brows, tighten her lower lids and cheeks, press lips firm and keep her original closed jaw depth. Ester Toledo, a fictional Afro-Spanish adult woman aged 25, medium warm mahogany skin. Unmistakable face: broad low rectangular nasal bridge with a slightly asymmetric round tip, prominent deep-set green-brown eyes, low straight asymmetric brows, long oval lower face with a little indentation in the left cheek and a straight full lower lip. Very short textured tight natural coils gathered into a narrow high crest above a temple fade, moving up and back, blunt angular outline instead of a round puff. Warm burnt umber at top tips on black hair, no braids, small copper ear cuff, no other ornament. Quiet neutral expression with a fixed steady gaze.. Keep the third image costume exactly, including neckline, collar and colors. Third image is the only portrait to change. Same age, head scale, pose, all hair, neck and shoulders anchored. First two images set style. Fourth is mannequin of the same costume. Screen right, chest-length transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w9-ONYXWING-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/ONYXWINGMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-964c130d-26e0-4f3e-b6aa-88efe6ee36bd.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w9-ONYXWING-rage.png"
+    },
+    {
+      "key": "w10-OXBLOODAEGIS-indifference",
+      "prompt": "Redraw the first full W9 bust as native detailed W10 pixel art, use second reference as technique and the remaining two as identity. Ester Toledo, a fictional Afro-Spanish adult woman aged 25, medium warm mahogany skin. Unmistakable face: broad low rectangular nasal bridge with a slightly asymmetric round tip, prominent deep-set green-brown eyes, low straight asymmetric brows, long oval lower face with a little indentation in the left cheek and a straight full lower lip. Very short textured tight natural coils gathered into a narrow high crest above a temple fade, moving up and back, blunt angular outline instead of a round puff. Warm burnt umber at top tips on black hair, no braids, small copper ear cuff, no other ornament. Quiet neutral expression with a fixed steady gaze.. Keep the exact first head scale, collar placement, silhouette, direction, costume details and chest crop. Preserve identity and angle. Draw crisp clustered eyelids and highlights, seamless neck, one bust on transparent.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w9-OXBLOODAEGIS-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-d8da72dc-aa69-4729-b2ae-e2e0ac07eb5d.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w10-OXBLOODAEGIS-indifference.png"
+    },
+    {
+      "key": "w9-OXBLOODAEGIS-rage",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait only in the face so she will lower her brows, tighten her lower lids and cheeks, press lips firm and keep her original closed jaw depth. Ester Toledo, a fictional Afro-Spanish adult woman aged 25, medium warm mahogany skin. Unmistakable face: broad low rectangular nasal bridge with a slightly asymmetric round tip, prominent deep-set green-brown eyes, low straight asymmetric brows, long oval lower face with a little indentation in the left cheek and a straight full lower lip. Very short textured tight natural coils gathered into a narrow high crest above a temple fade, moving up and back, blunt angular outline instead of a round puff. Warm burnt umber at top tips on black hair, no braids, small copper ear cuff, no other ornament. Quiet neutral expression with a fixed steady gaze.. Keep the third image costume exactly, including neckline, collar and colors. Third image is the only portrait to change. Same age, head scale, pose, all hair, neck and shoulders anchored. First two images set style. Fourth is mannequin of the same costume. Screen right, chest-length transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w9-OXBLOODAEGIS-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/OXBLOODAEGISMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-d0e48cd5-8c3a-419b-9cc5-6d6dd32c3f65.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w9-OXBLOODAEGIS-rage.png"
+    },
+    {
+      "key": "w10-ONYXWING-rage",
+      "prompt": "Edit first pixel-art bust so she will lower her brows, tighten her lower lids and cheeks, press lips firm and keep her original closed jaw depth. Ester Toledo, a fictional Afro-Spanish adult woman aged 25, medium warm mahogany skin. Unmistakable face: broad low rectangular nasal bridge with a slightly asymmetric round tip, prominent deep-set green-brown eyes, low straight asymmetric brows, long oval lower face with a little indentation in the left cheek and a straight full lower lip. Very short textured tight natural coils gathered into a narrow high crest above a temple fade, moving up and back, blunt angular outline instead of a round puff. Warm burnt umber at top tips on black hair, no braids, small copper ear cuff, no other ornament. Quiet neutral expression with a fixed steady gaze.. Image two is facial action only, three is DSS W10 technique, four and five are chosen identity neutral and fear. Keep hair, spine, ear, nose bridge, chest, shoulders, collar and body anchored in first. One right-facing pixel art bust, identical framing, transparent background.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w10-ONYXWING-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w9-ONYXWING-rage.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-85996c8c-35c9-46b4-9619-01b791074c3d.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w10-ONYXWING-rage.png"
+    },
+    {
+      "key": "w9-OXBLOODAEGIS-fear",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait only in the face so she will raise inner brows, widen her eyes maintaining direction, and lower the jaw naturally as her lips part. Ester Toledo, a fictional Afro-Spanish adult woman aged 25, medium warm mahogany skin. Unmistakable face: broad low rectangular nasal bridge with a slightly asymmetric round tip, prominent deep-set green-brown eyes, low straight asymmetric brows, long oval lower face with a little indentation in the left cheek and a straight full lower lip. Very short textured tight natural coils gathered into a narrow high crest above a temple fade, moving up and back, blunt angular outline instead of a round puff. Warm burnt umber at top tips on black hair, no braids, small copper ear cuff, no other ornament. Quiet neutral expression with a fixed steady gaze.. Keep the third image costume exactly, including neckline, collar and colors. Third image is the only portrait to change. Same age, head scale, pose, all hair, neck and shoulders anchored. First two images set style. Fourth is mannequin of the same costume. Screen right, chest-length transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w9-OXBLOODAEGIS-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/OXBLOODAEGISMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-ab7aa4c3-efe3-41c0-875a-f74c1a23bc24.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w9-OXBLOODAEGIS-fear.png"
+    },
+    {
+      "key": "w10-OXBLOODAEGIS-rage",
+      "prompt": "Edit first pixel-art bust so she will lower her brows, tighten her lower lids and cheeks, press lips firm and keep her original closed jaw depth. Ester Toledo, a fictional Afro-Spanish adult woman aged 25, medium warm mahogany skin. Unmistakable face: broad low rectangular nasal bridge with a slightly asymmetric round tip, prominent deep-set green-brown eyes, low straight asymmetric brows, long oval lower face with a little indentation in the left cheek and a straight full lower lip. Very short textured tight natural coils gathered into a narrow high crest above a temple fade, moving up and back, blunt angular outline instead of a round puff. Warm burnt umber at top tips on black hair, no braids, small copper ear cuff, no other ornament. Quiet neutral expression with a fixed steady gaze.. Image two is facial action only, three is DSS W10 technique, four and five are chosen identity neutral and fear. Keep hair, spine, ear, nose bridge, chest, shoulders, collar and body anchored in first. One right-facing pixel art bust, identical framing, transparent background.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w10-OXBLOODAEGIS-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w9-OXBLOODAEGIS-rage.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-9ac4933e-9a6c-4ad6-ad9d-69a077355efc.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w10-OXBLOODAEGIS-rage.png"
+    },
+    {
+      "key": "w9-ONYXWING-fear",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait only in the face so she will raise inner brows, widen her eyes maintaining direction, and lower the jaw naturally as her lips part. Ester Toledo, a fictional Afro-Spanish adult woman aged 25, medium warm mahogany skin. Unmistakable face: broad low rectangular nasal bridge with a slightly asymmetric round tip, prominent deep-set green-brown eyes, low straight asymmetric brows, long oval lower face with a little indentation in the left cheek and a straight full lower lip. Very short textured tight natural coils gathered into a narrow high crest above a temple fade, moving up and back, blunt angular outline instead of a round puff. Warm burnt umber at top tips on black hair, no braids, small copper ear cuff, no other ornament. Quiet neutral expression with a fixed steady gaze.. Keep the third image costume exactly, including neckline, collar and colors. Third image is the only portrait to change. Same age, head scale, pose, all hair, neck and shoulders anchored. First two images set style. Fourth is mannequin of the same costume. Screen right, chest-length transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w9-ONYXWING-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/ONYXWINGMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-952adc98-6137-451b-84cb-592552b17b32.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w9-ONYXWING-fear.png"
+    },
+    {
+      "key": "w10-OXBLOODAEGIS-fear",
+      "prompt": "Edit first pixel-art bust so she will raise inner brows, widen her eyes maintaining direction, and lower the jaw naturally as her lips part. Ester Toledo, a fictional Afro-Spanish adult woman aged 25, medium warm mahogany skin. Unmistakable face: broad low rectangular nasal bridge with a slightly asymmetric round tip, prominent deep-set green-brown eyes, low straight asymmetric brows, long oval lower face with a little indentation in the left cheek and a straight full lower lip. Very short textured tight natural coils gathered into a narrow high crest above a temple fade, moving up and back, blunt angular outline instead of a round puff. Warm burnt umber at top tips on black hair, no braids, small copper ear cuff, no other ornament. Quiet neutral expression with a fixed steady gaze.. Image two is facial action only, three is DSS W10 technique, four and five are chosen identity neutral and fear. Keep hair, spine, ear, nose bridge, chest, shoulders, collar and body anchored in first. One right-facing pixel art bust, identical framing, transparent background.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w10-OXBLOODAEGIS-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w9-OXBLOODAEGIS-fear.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-53b854f1-3e62-41b2-b56e-2b5e513acda8.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w10-OXBLOODAEGIS-fear.png"
+    },
+    {
+      "key": "w10-ONYXWING-fear",
+      "prompt": "Edit first pixel-art bust so she will raise inner brows, widen her eyes maintaining direction, and lower the jaw naturally as her lips part. Ester Toledo, a fictional Afro-Spanish adult woman aged 25, medium warm mahogany skin. Unmistakable face: broad low rectangular nasal bridge with a slightly asymmetric round tip, prominent deep-set green-brown eyes, low straight asymmetric brows, long oval lower face with a little indentation in the left cheek and a straight full lower lip. Very short textured tight natural coils gathered into a narrow high crest above a temple fade, moving up and back, blunt angular outline instead of a round puff. Warm burnt umber at top tips on black hair, no braids, small copper ear cuff, no other ornament. Quiet neutral expression with a fixed steady gaze.. Image two is facial action only, three is DSS W10 technique, four and five are chosen identity neutral and fear. Keep hair, spine, ear, nose bridge, chest, shoulders, collar and body anchored in first. One right-facing pixel art bust, identical framing, transparent background.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w10-ONYXWING-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w9-ONYXWING-fear.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-a98ef6cf-90c9-4ebc-8b76-39754fe7621d.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Ester_Toledo/w10-ONYXWING-fear.png"
+    }
+  ],
+  "registration": "Медные кончики коротких локонов, выбритый висок, ямочка на скуле и тяжёлая линия бровей."
+}

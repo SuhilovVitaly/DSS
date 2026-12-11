@@ -30,6 +30,7 @@ public sealed partial class SimulationEngine
         long available = ship.Modules.SelectMany(m => m.Cargo).Where(c => c.ItemTypeIndex == itemIndex).Sum(c => c.Quantity);
         if (available < command.Quantity) { reason = BattleLootReasons.NotEnoughQuantity; return; }
         long remaining = command.Quantity;
+        long? removedCost = 0;
         var modules = ship.Modules;
         for (int i = 0; i < modules.Length && remaining > 0; i++)
         {
@@ -37,12 +38,13 @@ public sealed partial class SimulationEngine
             int stackIndex = FindCargoStackIndex(cargo, itemIndex);
             if (stackIndex < 0) continue;
             long amount = Math.Min(remaining, cargo[stackIndex].Quantity);
-            var removed = RemoveCargoCost(cargo[stackIndex], amount).Remaining;
+            var (removed, cost) = RemoveCargoCost(cargo[stackIndex], amount);
+            removedCost = checked(removedCost + cost);
             cargo = removed is null ? cargo.RemoveAt(stackIndex) : cargo.SetItem(stackIndex, removed);
             modules = modules.SetItem(i, module with { Cargo = cargo, AvailableCapacityKg = ComputeAvailableCapacityKg(_registry.ModuleTypes.GetDefinition(module.ModuleTypeIndex), cargo) });
             remaining -= amount;
         }
-        var finance = PrepareVoyageCargoRemoval(_voyageLedgers, itemIndex, command.Quantity);
+        var finance = PrepareVoyageCargoRemoval(_voyageLedgers, itemIndex, command.Quantity, removedCost);
         candidate = candidate with
         {
             LootSession = candidate.LootSession! with

@@ -36,7 +36,8 @@ public sealed class DemoEp0034Us0005Tk0002Tests
 
     private static string NewRun()
     {
-        string directory = Path.Combine("D:/DeepSpaceSaga/artifacts/validation/EP-0034/us0005-tk0002-fixtures", Guid.NewGuid().ToString("N"));
+        string directory = Path.Combine(Environment.GetEnvironmentVariable("DSS_VALIDATION_ROOT") ??
+            "D:/DeepSpaceSaga/artifacts/validation/EP-0034/us0005-tk0002-fixtures", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
         return directory;
     }
@@ -67,6 +68,16 @@ public sealed class DemoEp0034Us0005Tk0002Tests
             ship["dockedStationObjectId"] = Start;
             ship["firstPortFeeGameTimeMs"] = 0;
             ship["nextPortFeeDueGameTimeMs"] = GameCalendar.DayMs;
+            // Fit a third living quarters for the two passenger groups in this voyage fixture.
+            var modules = ship["modules"]!.AsArray();
+            var quarters = modules.Single(m => (string?)m!["moduleId"] == "MOD-PLAYER-LIVING-QUARTERS-01")!.DeepClone();
+            quarters["moduleId"] = "MOD-PLAYER-LIVING-QUARTERS-03";
+            quarters["occupiedCells"] = new JsonArray(new JsonObject { ["x"] = 4, ["y"] = 1 });
+            modules.Add(quarters);
+            // The transport fixture starts after the opening, already docked and free to trade.
+            save["gameState"]!["demoCampaign"]!.AsObject().Remove(nameof(DemoCampaignData.Opening));
+            save["gameState"]!.AsObject().Remove("dialogueState");
+            save["gameState"]!["demoCampaign"]!.AsObject().Remove("stationJobs");
         });
         engine.Dispose();
         return EngineFromSlot(saves);

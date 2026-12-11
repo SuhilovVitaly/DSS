@@ -12,7 +12,7 @@ priority: P1
 workstream: feature
 dependencies: [EP-0039-US-0002-dangerous-job, EP-0037-US-0004-recovery-playtest]
 created: 2026-11-16T19:49:59Z
-implementation_status: not-started
+implementation_status: implemented
 ---
 
 # Финальный заказ на пиратского капитана
@@ -94,3 +94,10 @@ Engine authority; stable IDs; один receipt/side effect; calendar deadlines; 
 
 Баланс, художественное качество, реальная производительность, независимый игрок и выпускное решение не установлены планированием. Прежние вопросы о checkpoint, wage, deadline, loot и XP уточнены A-assumptions в соответствующих тикетах, не human decisions. Если allowlist не выдерживает фактический diff, сначала уточнить Board.
 
+
+
+## Исполнение истории
+
+Реальный контакт после сигнала и взлёта. Проверены броня и эскорт, победа, гибель носителя, касса и отсутствие повторной награды при загрузке. Сериализация проверяет именно сохранённые идентификаторы экипажа и дронов.
+
+Граница истории — Contracts 9/9, Engine 24/24, Client 24/24. Результаты в [D:/DeepSpaceSaga/artifacts/validation/ep-0039/20261202-1406](D:/DeepSpaceSaga/artifacts/validation/ep-0039/20261202-1406).

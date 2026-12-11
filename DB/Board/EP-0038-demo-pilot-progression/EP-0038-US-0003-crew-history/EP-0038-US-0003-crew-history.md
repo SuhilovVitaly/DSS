@@ -12,7 +12,7 @@ priority: P1
 workstream: feature
 dependencies: [EP-0038-US-0002-two-promotions]
 created: 2026-11-16T19:49:59Z
-implementation_status: not-started
+implementation_status: implemented
 ---
 
 # История живых и погибших пилотов
@@ -91,3 +91,10 @@ Engine authority; stable IDs; один receipt/side effect; calendar deadlines; 
 
 Баланс, художественное качество, реальная производительность, независимый игрок и выпускное решение не установлены планированием. Прежние вопросы о checkpoint, wage, deadline, loot и XP уточнены A-assumptions в соответствующих тикетах, не human decisions. Если allowlist не выдерживает фактический diff, сначала уточнить Board.
 
+
+
+## Исполнение истории
+
+Гибель, освобождение каюты и последующий наём/назначение проверены с повторным settlement и Save/Load. Карточка в мемориале читает сохранённые имя, портрет и достижения.
+
+Граница истории — Contracts 9/9, Engine 13/13, Client 18/18. Результаты в [D:/DeepSpaceSaga/artifacts/validation/ep-0038/20261202-1302](D:/DeepSpaceSaga/artifacts/validation/ep-0038/20261202-1302).

@@ -23,7 +23,7 @@
         "persistenceType": "Permanent",
         "name": "Skitalets",
         "captainDisplayName": "Dunkan Su",
-        "captainPortraitImage": "Images/Persons/M4/Portraits/CHR-20260915-105947-6DC202.png",
+        "captainPortraitImage": "Images/Persons/W10/Whole/Marek_Havel/IVORYFLIGHT/portrait/indifference.png",
         "positionX": 10000.0,
         "positionY": 10000.0,
         "speedMps": 700,
@@ -56,6 +56,7 @@
         "marketProfileId": "market.transit",
         "explicitInventoryItemTypeIds": [
           "item.energy-cells",
+          "item.steel",
           "item.food-rations",
           "item.fuel",
           "item.ice",
@@ -71,6 +72,10 @@
           {
             "itemTypeId": "item.energy-cells",
             "quantity": 350
+          },
+          {
+            "itemTypeId": "item.steel",
+            "quantity": 265
           },
           {
             "itemTypeId": "item.fuel",

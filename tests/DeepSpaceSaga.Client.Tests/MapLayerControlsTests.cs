@@ -103,14 +103,15 @@ public sealed class MapLayerControlsTests
     }
 
     [Fact]
-    public void BaseAndFieldInfoStayReadable()
+    public void StationAndFieldInfoStayReadable()
     {
         var buffer = new SnapshotBuffer(); buffer.Update(Overlap()); var screen = new GameSessionScreen(buffer, new LinearMotionPredictor());
         using var bitmap = new SKBitmap(1920, 1080); using var canvas = new SKCanvas(bitmap); screen.Render(canvas, 1920, 1080);
         screen.OnMouseDown(1060, 540); screen.OnMouseUp(1060, 540); screen.Render(canvas, 1920, 1080);
         var lines = ObjectInfoPanel.BuildLines(screen.SelectedOrActiveObjectInfo);
-        Assert.Contains(lines, l => l.Value == "Ai"); Assert.Contains(lines, l => l.Label == "Defence radius" && l.Value == "20 km");
-        Assert.Contains(lines, l => l.Value == AiMapPresentation.TerritoryNotice);
+        Assert.Equal("base", screen.SelectedObjectId);
+        Assert.Contains(lines, l => l.Label == "Name" && l.Value == screen.SelectedObjectId);
+        Assert.DoesNotContain(lines, l => l.Value == AiMapPresentation.TerritoryNotice);
         screen.OnMouseDown(1120, 580); screen.OnMouseUp(1120, 580); screen.Render(canvas, 1920, 1080);
         lines = ObjectInfoPanel.BuildLines(screen.SelectedOrActiveObjectInfo);
         Assert.Contains(lines, l => l.Value == "Debris"); Assert.Contains(lines, l => l.Label == "Intensity" && l.Value == "0.75");

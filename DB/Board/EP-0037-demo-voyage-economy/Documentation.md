@@ -12,7 +12,7 @@ epic_approval_utc: 2026-11-16T19:49:59Z
 priority: P0
 workstream: feature
 dependencies: [EP-0034-demo-transport-contracts, EP-0032-demo-campaign-continuity, EP-0033-demo-company-services, EP-0036-demo-bounties-and-loot]
-implementation_status: not-started
+implementation_status: implemented
 ---
 
 # EP-0037 — Экономика рейса и первое улучшение
@@ -34,6 +34,8 @@ implementation_status: not-started
 Развитие EP-0001 и сокращённый баланс EP-0021 US-0007. Старые стартовые 56000 Tokens и пустая корзина сборки не являются параметрами демо.
 
 [Матрица соответствия старым эпикам](../EP-0031-board-and-demo-scope/DemoPlan.md#переиспользование-ep-0021-и-ep-0029) определяет владельцев без дублирования. Старые тикеты не копируются и не становятся автоматически разрешением на реализацию демо.
+
+[Проверка реализации и приёмка](FinalValidation.md) · [Реестр тикетов](Tickets.md) · [Независимое ревью](ReviewFindings.md).
 
 ## Целевой результат
 

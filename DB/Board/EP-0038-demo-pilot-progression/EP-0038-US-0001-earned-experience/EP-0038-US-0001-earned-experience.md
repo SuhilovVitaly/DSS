@@ -12,7 +12,7 @@ priority: P1
 workstream: feature
 dependencies: [EP-0032-US-0002-permanent-pilot-loss, EP-0033-US-0004-pilot-recruitment]
 created: 2026-11-16T19:49:59Z
-implementation_status: not-started
+implementation_status: implemented
 ---
 
 # Опыт пилота за участие в бою
@@ -94,3 +94,10 @@ Engine authority; stable IDs; один receipt/side effect; calendar deadlines; 
 
 Баланс, художественное качество, реальная производительность, независимый игрок и выпускное решение не установлены планированием. Прежние вопросы о checkpoint, wage, deadline, loot и XP уточнены A-assumptions в соответствующих тикетах, не human decisions. Если allowlist не выдерживает фактический diff, сначала уточнить Board.
 
+
+
+## Исполнение истории
+
+Опыт закреплён за CrewId. Проверены завершение победой, выход из незавершённого боя, восстановление после загрузки и чтение награды в Ship.
+
+Граница истории — Contracts 3/3, Engine 11/11, Client 7/7 (us1-Contracts, us1-Engine, us1-final-Client). Результаты в [D:/DeepSpaceSaga/artifacts/validation/ep-0038/20261202-1302](D:/DeepSpaceSaga/artifacts/validation/ep-0038/20261202-1302).

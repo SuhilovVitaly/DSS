@@ -1,0 +1,37 @@
+{
+  "dialogues": [
+    {
+      "dialogueId": "dialogue.demo-finale",
+      "displayName": "Rook at Far Trade",
+      "entryNodeId": "brief",
+      "canAbort": true,
+      "allowManualStart": false,
+      "nodes": [
+        {
+          "nodeId": "brief",
+          "speakerRole": "Dock Operator",
+          "textKey": "Demo.Captain.Brief",
+          "choices": []
+        },
+        {
+          "nodeId": "victory",
+          "speakerRole": "Dock Operator",
+          "textKey": "Demo.Captain.Victory",
+          "choices": []
+        },
+        {
+          "nodeId": "defeat",
+          "speakerRole": "Dock Operator",
+          "textKey": "Demo.Captain.Defeat",
+          "choices": []
+        },
+        {
+          "nodeId": "carrier_lost",
+          "speakerRole": "Dock Operator",
+          "textKey": "Demo.Captain.CarrierLost",
+          "choices": []
+        }
+      ]
+    }
+  ]
+}

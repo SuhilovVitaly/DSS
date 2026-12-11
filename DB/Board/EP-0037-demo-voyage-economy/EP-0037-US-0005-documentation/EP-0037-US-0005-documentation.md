@@ -12,7 +12,7 @@ priority: P0
 workstream: feature
 dependencies: [EP-0037-US-0001-trade-opportunities, EP-0037-US-0002-voyage-profit, EP-0037-US-0003-first-upgrade, EP-0037-US-0004-recovery-playtest]
 created: 2026-11-16T20:02:53Z
-implementation_status: not-started
+implementation_status: implemented
 ---
 
 # Документация проекта по итогам эпика
@@ -94,3 +94,10 @@ Engine authority; stable IDs; один receipt/side effect; calendar deadlines; 
 
 Баланс, художественное качество, реальная производительность, независимый игрок и выпускное решение не установлены планированием. Прежние вопросы о checkpoint, wage, deadline, loot и XP уточнены A-assumptions в соответствующих тикетах, не human decisions. Если allowlist не выдерживает фактический diff, сначала уточнить Board.
 
+
+
+## Исполнение истории
+
+Вся карта исполнения и доказательства приведены в FinalValidation.md и ReviewFindings.md. Graphify verification.json сохранён в каталоге graph; прежнее предупреждение AST в ModulePanelLocalizationTests.cs сохраняется.
+
+Граница истории — 8 документов, 0 битых ссылок, Graphify 2569 проверенных файлов, 7 semantic hashes, 0 отсутствующих источников/висячих рёбер/ошибочных позиций; epic-final 156/156. Результаты в [D:/DeepSpaceSaga/artifacts/validation/ep-0037/20261202-1110](D:/DeepSpaceSaga/artifacts/validation/ep-0037/20261202-1110).

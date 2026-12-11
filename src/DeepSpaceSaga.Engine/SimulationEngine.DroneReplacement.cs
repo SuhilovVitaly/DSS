@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using DeepSpaceSaga.Contracts;
 using DeepSpaceSaga.Engine.Content;
 using DeepSpaceSaga.Engine.Scenario;
+using DeepSpaceSaga.Engine.TacticalBattle.Content;
 
 namespace DeepSpaceSaga.Engine;
 
@@ -37,9 +38,41 @@ public sealed partial class SimulationEngine
                     .Where(x => x is not null).Select(x => x!).Concat(layout.Engines).ToImmutableArray();
             }
             offers.Add(new(offer.Id, offer.CatalogId, equipment, offer.Price, stock, items,
-                equipment ? [] : slots.ToImmutable(), stock == 0 || (!equipment && slots.Count == 0) ? CompanyServiceReasons.Unavailable : null));
+                equipment ? [] : slots.ToImmutable(), stock == 0 || (!equipment && slots.Count == 0) ? CompanyServiceReasons.Unavailable : null)
+            {
+                Comparisons = equipment && _registry.TacticalBattle.Catalog is { } equipmentCatalog
+                    ? wing.Where(d => !d.Destroyed).Select(d => CompareUpgrade(d, offer.CatalogId, equipmentCatalog)).ToImmutableArray() : []
+            });
         }
         return new(offers.ToImmutable(), lastId);
+    }
+
+    private static OwnedDroneData? ApplyUpgrade(OwnedDroneData drone, string item, TacticalBattleCatalog catalog)
+    {
+        if (catalog.Weapons.Contains(item) && drone.WeaponId != item) return drone with { WeaponId = item };
+        if (catalog.Armor.Contains(item) && drone.ArmorId != item)
+        {
+            int max = catalog.Armor[item].Armor;
+            return drone with { ArmorId = item, Armor = Math.Max(0, max - (drone.MaxArmor - drone.Armor)), MaxArmor = max };
+        }
+        if (catalog.Shields.Contains(item) && drone.ShieldCount < drone.ShieldSlots && (drone.ShieldId is null || drone.ShieldId == item))
+            return drone with { ShieldId = item, ShieldCount = drone.ShieldCount + 1 };
+        return null;
+    }
+
+    private DroneUpgradeComparison CompareUpgrade(OwnedDroneData drone, string item, TacticalBattleCatalog catalog)
+    {
+        DroneUpgradeStats Stats(OwnedDroneData d)
+        {
+            var weapon = catalog.Weapons[d.WeaponId];
+            int defense = d.ShieldId is { } id ? catalog.Shields[id].Defense * d.ShieldCount : 0;
+            return new(ComputeOwnedDroneMassKg(d), weapon.Range, weapon.DamageMin, weapon.DamageMax, d.Armor, defense);
+        }
+        var before = Stats(drone);
+        string kind = catalog.Weapons.Contains(item) ? "weapon" : catalog.Armor.Contains(item) ? "armor" : "shield";
+        if (!IsHangarReady(drone.HangarModuleId)) return new(drone.DroneId, kind, before, null, CompanyServiceReasons.InvalidTarget);
+        var after = ApplyUpgrade(drone, item, catalog);
+        return new(drone.DroneId, kind, before, after is null ? null : Stats(after), after is null ? CompanyServiceReasons.Unavailable : null);
     }
 
     private void PrepareReplacement(DemoCampaignCommand command, ref DemoCampaignData candidate, ref string? reason, ref Action? commit)
@@ -90,20 +123,9 @@ public sealed partial class SimulationEngine
             if (index < 0 || wing[index].Destroyed || !IsHangarReady(wing[index].HangarModuleId))
             { reason = CompanyServiceReasons.InvalidTarget; return; }
             drone = wing[index];
-            if (catalog.Weapons.Contains(offer.CatalogId))
-            {
-                if (drone.WeaponId == offer.CatalogId) { reason = CompanyServiceReasons.Unavailable; return; }
-                drone = drone with { WeaponId = offer.CatalogId };
-            }
-            else if (catalog.Armor.Contains(offer.CatalogId))
-            {
-                if (drone.ArmorId == offer.CatalogId) { reason = CompanyServiceReasons.Unavailable; return; }
-                int max = catalog.Armor[offer.CatalogId].Armor;
-                drone = drone with { ArmorId = offer.CatalogId, Armor = Math.Max(0, max - (drone.MaxArmor - drone.Armor)), MaxArmor = max };
-            }
-            else if (catalog.Shields.Contains(offer.CatalogId) && drone.ShieldSlots > 0)
-                drone = drone with { ShieldId = offer.CatalogId, ShieldCount = 1 };
-            else { reason = CompanyServiceReasons.Unavailable; return; }
+            var changed = ApplyUpgrade(drone, offer.CatalogId, catalog);
+            if (changed is null) { reason = CompanyServiceReasons.Unavailable; return; }
+            drone = changed;
             wing = wing.SetItem(index, drone);
         }
         try { OwnedWingValidator.Validate(ship, _registry, wing); }

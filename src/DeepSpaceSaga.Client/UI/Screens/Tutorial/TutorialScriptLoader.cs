@@ -71,7 +71,7 @@ internal static partial class TutorialScriptLoader
 
     private static TutorialOfficer ReadOfficer(JsonElement element)
     {
-        RequireObject(element, "officer", ["nameKey", "roleKey", "portrait", "portraitKey"]);
+        RequireObject(element, "officer", ["nameKey", "roleKey", "portrait", "portraitKey", "crewId"]);
         string name = RequireText(element, "nameKey", "officer.nameKey");
         string role = RequireText(element, "roleKey", "officer.roleKey");
         string portrait = RequireText(element, "portrait", "officer.portrait");
@@ -80,7 +80,8 @@ internal static partial class TutorialScriptLoader
         if (!portrait.EndsWith(".png", StringComparison.Ordinal) ||
             segments.Any(s => s is "." or ".." || !SegmentPattern().IsMatch(s)))
             throw Error("officer.portrait", "must be a relative .png path of [A-Za-z0-9._-] segments without '..'");
-        return new TutorialOfficer(name, role, portrait, key);
+        string? crewId = element.TryGetProperty("crewId", out _) ? RequireText(element, "crewId", "officer.crewId") : null;
+        return new TutorialOfficer(name, role, portrait, key, crewId);
     }
 
     private static TutorialLimits ReadLimits(JsonElement element)

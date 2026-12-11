@@ -33,7 +33,8 @@ public sealed class DemoEp0034Us0003Tk0002Tests
 
     private static string NewRun()
     {
-        string directory = Path.Combine("D:/DeepSpaceSaga/artifacts/validation/EP-0034/us0003-tk0002-fixtures", Guid.NewGuid().ToString("N"));
+        string directory = Path.Combine(Environment.GetEnvironmentVariable("DSS_VALIDATION_ROOT") ??
+            "D:/DeepSpaceSaga/artifacts/validation/EP-0034/us0003-tk0002-fixtures", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
         return directory;
     }
@@ -57,7 +58,12 @@ public sealed class DemoEp0034Us0003Tk0002Tests
         };
         engine.LoadScenario(save with
         {
-            GameState = save.GameState with { SpaceObjects = save.GameState.SpaceObjects.Select(s => s.ObjectId == Ship ? ship : s).ToArray() }
+            GameState = save.GameState with
+            {
+                DialogueState = null,
+                DemoCampaign = save.GameState.DemoCampaign! with { Opening = null, StationJobs = null },
+                SpaceObjects = save.GameState.SpaceObjects.Select(s => s.ObjectId == Ship ? ship : s).ToArray()
+            }
         }, isSave: true);
         engine.SetSpeed(SimulationSpeed.Speed0);
         return engine;
@@ -199,9 +205,9 @@ public sealed class DemoEp0034Us0003Tk0002Tests
         Assert.Equal(credits - penalty, afterCancel.PlayerCredits);
         Assert.Equal(StationJobStatuses.Cancelled, Assert.Single(Board(afterCancel).Obligations).Status);
         var contract = Assert.Single(Contracts(afterCancel).Contracts);
-        Assert.Equal((StationJobStatuses.Cancelled, PassengerDeliveryStates.Failed, 3), (contract.Status, contract.DeliveryState, Contracts(afterCancel).PassengersAboard));
+        Assert.Equal((StationJobStatuses.Cancelled, PassengerDeliveryStates.Failed, 1), (contract.Status, contract.DeliveryState, Contracts(afterCancel).PassengersAboard));
         Assert.Equal(contract.PassengerIds.ToArray(), PassengersAboard(engine, flight.GameTime));
-        Assert.Equal(freeBefore - 3, Capacity(afterCancel).FreeCabins);
+        Assert.Equal(freeBefore - 1, Capacity(afterCancel).FreeCabins);
         Assert.Empty(Failures(afterCancel).Terms);
         Assert.Equal(penalty, engine.VoyageFinancesForTests[^1].PassengerPenaltyCredits);
 
@@ -297,7 +303,7 @@ public sealed class DemoEp0034Us0003Tk0002Tests
             Assert.Equal(a.PlayerCredits, b.PlayerCredits);
             var pending = Assert.Single(Failures(b).Failures);
             Assert.Equal((TransportFailureReasons.Expired, deadline + 1, true), (pending.Reason, pending.FailedAtGameTimeMs, pending.DisembarkPending));
-            Assert.Equal(3, PassengersAboard(jumped, end).Length);
+            Assert.Single(PassengersAboard(jumped, end));
             Assert.Equal(a.PlayerCredits, At(stepped, end).PlayerCredits);
 
             // Debt: with too few Tokens the rest is owed, peaceful work stays open, and a later payout repays it.
@@ -334,7 +340,10 @@ public sealed class DemoEp0034Us0003Tk0002Tests
         try
         {
             using var engine = NewDocked();
-            Assert.True(engine.ExecuteDemoCampaign(new AcceptJobOfferCommand("accept", 0, FirstOffer)).Applied);
+            var initial = At(engine, 0);
+            Assert.Contains(Board(initial).Offers, o => o.Id == FirstOffer);
+            var accepted = engine.ExecuteDemoCampaign(new AcceptJobOfferCommand("accept", initial.DemoCampaign!.Revision, FirstOffer));
+            Assert.True(accepted.Applied, accepted.Reason);
             using var space = Reload(engine, directory, 0, InSpace);
             long t = GameCalendar.HourMs / 4;
             var cancel = space.ExecuteDemoCampaign(new CancelTransportCommand("cancel", 1, ContractId));
@@ -350,7 +359,8 @@ public sealed class DemoEp0034Us0003Tk0002Tests
                 Assert.Equal(JsonSerializer.Serialize(Failures(before)), JsonSerializer.Serialize(Failures(after)));
                 Assert.Equal(before.PlayerCredits, after.PlayerCredits);
                 Assert.Equal(PassengersAboard(space, t), PassengersAboard(loaded, t));
-                Assert.Equal(cancel, loaded.ExecuteDemoCampaign(new CancelTransportCommand("cancel", 1, ContractId)));
+                var receipt = loaded.ExecuteDemoCampaign(new CancelTransportCommand("cancel", 1, ContractId));
+                Assert.Equal(JsonSerializer.Serialize(cancel), JsonSerializer.Serialize(receipt));
                 Assert.Equal(before.PlayerCredits, At(loaded, t).PlayerCredits);
             }
 

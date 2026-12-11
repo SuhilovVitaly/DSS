@@ -1,0 +1,430 @@
+{
+  "character": "Eliette_Caron",
+  "yawDegrees": 35,
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Eliette_Caron/w9-composite/IVORYFLIGHT/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          257.0,
+          161.0
+        ],
+        [
+          347.0,
+          160.0
+        ]
+      ],
+      "noseBridge": [
+        315.0,
+        154.0
+      ],
+      "neckAnchor": [
+        269.0,
+        301.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          211.0,
+          188.0
+        ],
+        "skullTop": [
+          260.0,
+          54.0
+        ],
+        "chinTip": [
+          310.0,
+          267.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Eliette_Caron/w9-composite/IVORYFLIGHT/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          258.234,
+          160.006
+        ],
+        [
+          347.863,
+          159.294
+        ]
+      ],
+      "noseBridge": [
+        315.0,
+        154.0
+      ],
+      "neckAnchor": [
+        269.0,
+        301.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          211.0,
+          188.0
+        ],
+        "skullTop": [
+          260.0,
+          54.0
+        ],
+        "chinTip": [
+          315.354,
+          265.79
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Eliette_Caron/w9-composite/IVORYFLIGHT/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          261.633,
+          164.524
+        ],
+        [
+          346.438,
+          159.813
+        ]
+      ],
+      "noseBridge": [
+        315.0,
+        154.0
+      ],
+      "neckAnchor": [
+        269.0,
+        301.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          211.0,
+          188.0
+        ],
+        "skullTop": [
+          260.0,
+          54.0
+        ],
+        "chinTip": [
+          317.672,
+          266.215
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Eliette_Caron/w9-composite/ONYXWING/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          255.0,
+          165.0
+        ],
+        [
+          345.0,
+          165.0
+        ]
+      ],
+      "noseBridge": [
+        312.0,
+        156.0
+      ],
+      "neckAnchor": [
+        269.0,
+        290.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          210.0,
+          193.0
+        ],
+        "skullTop": [
+          261.0,
+          58.0
+        ],
+        "chinTip": [
+          310.0,
+          270.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Eliette_Caron/w9-composite/ONYXWING/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          255.171,
+          164.74
+        ],
+        [
+          345.497,
+          160.769
+        ]
+      ],
+      "noseBridge": [
+        312.0,
+        156.0
+      ],
+      "neckAnchor": [
+        269.0,
+        290.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          210.0,
+          193.0
+        ],
+        "skullTop": [
+          261.0,
+          58.0
+        ],
+        "chinTip": [
+          313.815,
+          268.265
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Eliette_Caron/w9-composite/ONYXWING/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          256.261,
+          168.255
+        ],
+        [
+          343.127,
+          161.302
+        ]
+      ],
+      "noseBridge": [
+        312.0,
+        156.0
+      ],
+      "neckAnchor": [
+        269.0,
+        290.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          210.0,
+          193.0
+        ],
+        "skullTop": [
+          261.0,
+          58.0
+        ],
+        "chinTip": [
+          312.584,
+          271.016
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Eliette_Caron/w9-composite/OXBLOODAEGIS/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          258.0,
+          166.0
+        ],
+        [
+          346.0,
+          166.0
+        ]
+      ],
+      "noseBridge": [
+        313.0,
+        158.0
+      ],
+      "neckAnchor": [
+        290.0,
+        303.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          211.0,
+          194.0
+        ],
+        "skullTop": [
+          259.0,
+          60.0
+        ],
+        "chinTip": [
+          309.0,
+          269.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Eliette_Caron/w9-composite/OXBLOODAEGIS/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          260.58,
+          165.713
+        ],
+        [
+          346.347,
+          162.597
+        ]
+      ],
+      "noseBridge": [
+        313.0,
+        158.0
+      ],
+      "neckAnchor": [
+        290.0,
+        303.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          211.0,
+          194.0
+        ],
+        "skullTop": [
+          259.0,
+          60.0
+        ],
+        "chinTip": [
+          312.103,
+          267.77
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Eliette_Caron/w9-composite/OXBLOODAEGIS/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          260.391,
+          169.026
+        ],
+        [
+          346.002,
+          163.317
+        ]
+      ],
+      "noseBridge": [
+        313.0,
+        158.0
+      ],
+      "neckAnchor": [
+        290.0,
+        303.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          211.0,
+          194.0
+        ],
+        "skullTop": [
+          259.0,
+          60.0
+        ],
+        "chinTip": [
+          312.276,
+          270.654
+        ],
+        "jaw": "open"
+      }
+    }
+  ],
+  "headRegions": {
+    "IVORYFLIGHT": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Eliette_Caron/w9-composite/IVORYFLIGHT/head-region.png",
+    "ONYXWING": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Eliette_Caron/w9-composite/ONYXWING/head-region.png",
+    "OXBLOODAEGIS": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Eliette_Caron/w9-composite/OXBLOODAEGIS/head-region.png"
+  },
+  "faceIdentity": {
+    "traits": [
+      "Aquiline nose with a discernible narrow ridge",
+      "Long angular lower cheek and a slender tapered jaw",
+      "High pile of pale champagne ringlets, with small freestanding corkscrews by the ears"
+    ],
+    "appeal": "The vertical ringlet pile and nearly profile nose bend distinguish her from other light-haired characters.",
+    "selection": "Selected W9 candidate 2 and W10 tile 1. Compared the neutral and fearful IVORYFLIGHT busts for nose, long jaw, and corkscrew placement.",
+    "nearestCharacters": [
+      {
+        "character": "Mila_Zoric",
+        "difference": "Eliette has a vertical formal bun, longer lower jaw and a more pronounced nose ridge. Mila has a wide loose curly bob and shorter nose."
+      },
+      {
+        "character": "Zlata_Rudyk",
+        "difference": "Eliette wears loose corkscrews and a high stacked bun. Zlata has an orderly braided crown and a stronger broader jaw with freckles."
+      }
+    ],
+    "referenceFrames": [
+      "IVORYFLIGHT/portrait/indifference.png",
+      "IVORYFLIGHT/portrait/fear.png"
+    ]
+  }
+}

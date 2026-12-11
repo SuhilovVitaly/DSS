@@ -12,7 +12,7 @@ priority: P1
 workstream: cross-cutting
 dependencies: [EP-0034-US-0002-passenger-contract, EP-0037-US-0001-trade-opportunities]
 created: 2026-11-16T19:49:59Z
-implementation_status: not-started
+implementation_status: implemented
 ---
 
 # Обучение первому мирному рейсу
@@ -91,3 +91,10 @@ Engine authority; stable IDs; один receipt/side effect; calendar deadlines; 
 
 Баланс, художественное качество, реальная производительность, независимый игрок и выпускное решение не установлены планированием. Прежние вопросы о checkpoint, wage, deadline, loot и XP уточнены A-assumptions в соответствующих тикетах, не human decisions. Если allowlist не выдерживает фактический diff, сначала уточнить Board.
 
+
+
+## Исполнение истории
+
+Проверены показ и скрытие подсказок, реальное принятие пассажирского заказа, повторное открытие журнала, квитанции и обе локали. Независимый первый рейс новым игроком остаётся в протоколе US-0003.
+
+Граница истории — Client 32/32. Результаты в [D:/DeepSpaceSaga/artifacts/validation/ep-0040/20261202-1559](D:/DeepSpaceSaga/artifacts/validation/ep-0040/20261202-1559).

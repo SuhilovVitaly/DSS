@@ -59,6 +59,46 @@ public sealed class TabletopCloudTests
         Assert.InRange(bitmap.GetPixel(0, 0).Alpha, Math.Max(0, alpha - 1), Math.Min(255, alpha + 1));
     }
 
+    [Theory]
+    [InlineData(1f)]
+    [InlineData(1.5f)]
+    public async Task HeadlessCachePreservesFullResolutionCoverageAndNoise(float scale)
+    {
+        await using var scene = await Ep0019Scenes.Create("1-move-no-hover");
+        var anomaly = scene.Frame.Battle.Anomalies.First(a => a.Clumps.Length > 0);
+        var clump = anomaly.Clumps[0] with { X = 0, Y = 0, SigmaX = 27, SigmaY = 9, Rotation = .8, Amplitude = 150 };
+        var frame = scene.Frame with
+        {
+            Battle = scene.Frame.Battle with { Anomalies = [anomaly with { Clumps = [clump, clump with { X = 20 }] }] },
+            View = new(240, 180, 0, 0, 1)
+        };
+        byte[] Pixels(bool cached)
+        {
+            using var bitmap = new SKBitmap((int)(240 * scale), (int)(180 * scale));
+            using var canvas = new SKCanvas(bitmap);
+            canvas.Clear(SKColors.Transparent);
+            canvas.Scale(scale);
+            if (cached)
+            {
+                using var layer = new PaintedCloudLayer();
+                layer.Draw(canvas, frame);
+            }
+            else
+            {
+                using var reference = SKSurface.Create(new SKImageInfo(bitmap.Width, bitmap.Height, SKColorType.Rgba8888, SKAlphaType.Premul));
+                reference.Canvas.Clear(SKColors.Transparent);
+                reference.Canvas.Scale(scale);
+                PaintedCloudLayer.PaintReference(reference.Canvas, frame, null);
+                using var image = reference.Snapshot();
+                canvas.DrawImage(image, SKRect.Create(240, 180));
+            }
+            return bitmap.Bytes;
+        }
+        var original = Pixels(false);
+        Assert.True(original.Max() > 40);
+        Assert.Equal(original, Pixels(true));
+    }
+
     [Fact]
     public async Task Screen_owns_and_releases_cloud_cache_on_exit()
     {

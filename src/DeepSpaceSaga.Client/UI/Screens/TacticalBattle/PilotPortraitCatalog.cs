@@ -1,12 +1,11 @@
 using System.Text.Json;
-using DeepSpaceSaga.Client.UI.Portraits;
 using SkiaSharp;
 
 namespace DeepSpaceSaga.Client.UI.Screens.TacticalBattle;
 
 internal sealed class PilotPortraitCatalog : IDisposable
 {
-    private readonly Dictionary<string, (SKBitmap? Bitmap, bool Female, bool Composed)> _pilots = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, (SKBitmap? Bitmap, bool Female)> _pilots = new(StringComparer.Ordinal);
     // Portraits decoded from the shared crew record's asset id, keyed by that stable id.
     private readonly Dictionary<string, SKBitmap> _assets = new(StringComparer.Ordinal);
     private readonly string _baseDir;
@@ -30,11 +29,9 @@ internal sealed class PilotPortraitCatalog : IDisposable
                     throw new FormatException("Invalid portrait path");
                 string path = Path.Combine(new[] { baseDir, "Images", "Persons" }.Concat(segments).ToArray()) + ".png";
                 bool female = pilot.Value.GetProperty("female").GetBoolean();
-                SKBitmap? bitmap = female ? ModularCrewPortraits.Pilot(baseDir, pilot.Name) : null;
-                bool composed = bitmap is not null;
-                bitmap ??= File.Exists(path) ? SKBitmap.Decode(path) : null;
+                SKBitmap? bitmap = File.Exists(path) ? SKBitmap.Decode(path) : null;
                 bitmap?.SetImmutable();
-                if (!catalog._pilots.TryAdd(pilot.Name, (bitmap, female, composed)))
+                if (!catalog._pilots.TryAdd(pilot.Name, (bitmap, female)))
                 { bitmap?.Dispose(); throw new FormatException("Duplicate pilot ID"); }
             }
         }
@@ -61,12 +58,12 @@ internal sealed class PilotPortraitCatalog : IDisposable
 
     public bool IsFemale(string pilotId) => _pilots.TryGetValue(pilotId, out var entry) && entry.Female;
 
-    internal SKRect SourceRect(string pilotId, string? portraitAssetId = null) =>
-        portraitAssetId is { Length: > 0 } && _assets.ContainsKey(portraitAssetId)
-            ? new SKRect(170, 70, 854, 754)
-            : _pilots.TryGetValue(pilotId, out var entry) && entry.Composed
-                ? new SKRect(33, 0, 267, 234)
-                : new SKRect(170, 70, 854, 754);
+    internal static SKRect SourceRect(SKBitmap portrait)
+    {
+        // Face framing is authored on the 1024-square reference canvas; W10 uses 512.
+        float scale = Math.Min(portrait.Width, portrait.Height) / 1024f;
+        return SKRect.Create((portrait.Width - 684 * scale) / 2, 70 * scale, 684 * scale, 684 * scale);
+    }
 
     private bool TryGetAsset(string? portraitAssetId, out SKBitmap bitmap)
     {

@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using DeepSpaceSaga.Contracts;
 using DeepSpaceSaga.Engine.Scenario;
 
@@ -14,7 +15,7 @@ public sealed partial class SimulationEngine
     private string? ArrestReason(DemoCampaignData state, BattleLootData loot, LootSourceData? source, int? freeCabins = null, bool? shipAvailable = null)
     {
         if (loot.Phase != LootPhases.Open) return BattleLootReasons.LootClosed;
-        if (source is not { Kind: "DisabledDrone", Pilot: { Alive: true } pilot }) return PrisonerCustodyReasons.NotCapturable;
+        if (source is not { Kind: "DisabledDrone" or LootSourceKinds.EscapePod, Pilot: { Alive: true } pilot }) return PrisonerCustodyReasons.NotCapturable;
         if (state.Prisoners.Any(p => p.SourceBattleId == loot.BattleId && p.SourceDroneId == source.ObjectId)) return PrisonerCustodyReasons.AlreadyCaptured;
         if (shipAvailable is { } available)
             return !available ? DemoCampaignReasons.CarrierDestroyed : freeCabins < 1 ? PrisonerCustodyReasons.NoCabin : null;
@@ -27,9 +28,22 @@ public sealed partial class SimulationEngine
         var source = loot.Sources.FirstOrDefault(s => s.ObjectId == command.DroneId);
         reason = ArrestReason(candidate, loot, source);
         if (reason is not null) return;
+        var debugSources = candidate.DebugSortiePrisonerSources;
+        if (loot.DebugSortie && !debugSources.Any(entry => entry.BattleId == loot.BattleId))
+        {
+            var map = loot.Map;
+            debugSources = debugSources.Add(new(loot.BattleId, PlayerShipObjectId!, map.PlayerSide,
+                map.Units.Where(unit => unit.Side != map.PlayerSide && unit.Kind == TacticalUnitKind.Drone &&
+                    unit.State == TacticalUnitState.Disabled).ToImmutableArray()));
+        }
         var pilot = source!.Pilot!;
         candidate = candidate with
         {
+            OpeningPrisonerSource = candidate.Opening?.BattleId == loot.BattleId
+                ? candidate.OpeningPrisonerSource ?? new(loot.BattleId, PlayerShipObjectId!, loot.Map.PlayerSide,
+                    loot.Map.Units.Where(u => u.Kind == TacticalUnitKind.Drone && u.Side != loot.Map.PlayerSide).ToImmutableArray())
+                : candidate.OpeningPrisonerSource,
+            DebugSortiePrisonerSources = debugSources,
             Prisoners = candidate.Prisoners.Add(new("prisoner:" + pilot.SourcePilotId,
             PlayerShipObjectId!, loot.BattleId, source.ObjectId, pilot.SourcePilotId, pilot.DisplayName, pilot.PortraitAssetId,
             _clock.GameTimeMs, pilot.Gender))

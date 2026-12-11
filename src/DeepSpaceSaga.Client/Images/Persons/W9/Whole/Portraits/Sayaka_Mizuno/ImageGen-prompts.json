@@ -1,0 +1,96 @@
+{
+  "renders": [
+    {
+      "key": "w9-ivory-candidate-1-clean",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-eac1051e-b7fb-460b-aee0-72ab44ad3b72.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Sayaka_Mizuno/raw/w9-ivory-candidate-1-clean.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nFictional Japanese woman aged 31. Two compact stacked buns tied separately at the back with plain muted charcoal woven cotton ribbons, tucked ends short and visibly matte. In screen-right three-quarter view, near-side upper and lower buns form a distinctive double-knot silhouette above the nape, with an irregular swept-back part and no loose fringe. Very narrow long oval face with high temples and long neck, dark brown eyes with low flat upper lids, subtly wide corners on a neutral straight mouth and a neat narrow lower jaw. Warm beige skin with a few soft under-eye lines, discreet very dark eyebrows. No jewelry, no dramatic makeup. Repaint the last source's identical single character and full costume. Preserve the lean adult face and clearly separate both buns and ribbons. Clean the exterior completely to actual zero alpha. No white matte, haze, off-white rims, shadow, remnants or white underpainting beyond actual costume or hair. Draw the thin ties with natural dark edges against transparency, no feathering into white. Breathable padding around the whole figure and upper chest. Face and gaze on-screen right, neutral expression. Single tile, no text.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Sayaka_Mizuno/raw/candidate-1.png"
+      ]
+    },
+    {
+      "key": "w9-ivory-candidates",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-541fc398-f3dd-403c-8ecc-0969232301a1.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Sayaka_Mizuno/raw/w9-ivory-candidates.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nFictional Japanese woman aged 31. Two compact stacked buns tied separately at the back with plain muted charcoal woven cotton ribbons, tucked ends short and visibly matte. In screen-right three-quarter view, near-side upper and lower buns form a distinctive double-knot silhouette above the nape, with an irregular swept-back part and no loose fringe. Very narrow long oval face with high temples and long neck, dark brown eyes with low flat upper lids, subtly wide corners on a neutral straight mouth and a neat narrow lower jaw. Warm beige skin with a few soft under-eye lines, discreet very dark eyebrows. No jewelry, no dramatic makeup. Make two small buns separately identifiable at the back silhouette, under each is a short fabric tie. Keep the face's elongated proportion distinct from broader, softer previous characters. Create one three-across evenly divisible strip of three complete same-age neutral portraits of this character. Slightly vary the defining facial geometry and brow shape across options, without changing hair or age. Output three equal square tiles. Outside each entire silhouette and between tiles give generous alpha-zero edges and gutters. No matte, checkerboard, white tint, haze or shadows on the background. Gaze on-screen right, with a 35-degree turn to screen right. Uniform white IVORYFLIGHT exactly from the mannequin, complete black ringed-planet sleeve emblem and zipper pull visible, full shoulders and upper chest, same crop as the W9 bust framing. No writing.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png"
+      ]
+    },
+    {
+      "key": "w9-IVORYFLIGHT-fear",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-eddaadff-ab55-45f1-bd52-9c01288311f1.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Sayaka_Mizuno/raw/w9-IVORYFLIGHT-fear.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the last complete bust. Fictional Japanese woman aged 31. Two compact stacked buns tied separately at the back with plain muted charcoal woven cotton ribbons, tucked ends short and visibly matte. In screen-right three-quarter view, near-side upper and lower buns form a distinctive double-knot silhouette above the nape, with an irregular swept-back part and no loose fringe. Very narrow long oval face with high temples and long neck, dark brown eyes with low flat upper lids, subtly wide corners on a neutral straight mouth and a neat narrow lower jaw. Warm beige skin with a few soft under-eye lines, discreet very dark eyebrows. No jewelry, no dramatic makeup. Readable worry and fear, raised inner brow, wider eyes focused toward screen right, lips slightly apart and jaw hinged gently at the ear. Keep chin volume and a continuous neck with natural jaw shadow. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Preserve hair, ear and part. Clothing is ivory IVORYFLIGHT as shown. Output a single transparent W9 hand-painted portrait.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Sayaka_Mizuno/raw/w9-IVORYFLIGHT-indifference.png"
+      ]
+    },
+    {
+      "key": "w9-IVORYFLIGHT-rage",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-ea4f85a1-a7d2-4f36-ad61-81ab98c94c8d.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Sayaka_Mizuno/raw/w9-IVORYFLIGHT-rage.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the last complete bust. Fictional Japanese woman aged 31. Two compact stacked buns tied separately at the back with plain muted charcoal woven cotton ribbons, tucked ends short and visibly matte. In screen-right three-quarter view, near-side upper and lower buns form a distinctive double-knot silhouette above the nape, with an irregular swept-back part and no loose fringe. Very narrow long oval face with high temples and long neck, dark brown eyes with low flat upper lids, subtly wide corners on a neutral straight mouth and a neat narrow lower jaw. Warm beige skin with a few soft under-eye lines, discreet very dark eyebrows. No jewelry, no dramatic makeup. ANGER with inner brows pulled down into a sharp V toward the bridge, narrow lower and upper eyelids with clear tension, jaw set and lips tightly compressed into a completely closed mouth. Keep chin height. Do not raise inner brows, widen eyes, open the mouth, or show fear. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Preserve hair, ear and part. Clothing is ivory IVORYFLIGHT as shown. Output a single transparent W9 hand-painted portrait.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Sayaka_Mizuno/raw/w9-IVORYFLIGHT-indifference.png"
+      ]
+    },
+    {
+      "key": "w9-other-fear",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-49fbdb7e-c5cf-45ac-b1ae-e04071de3b61.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Sayaka_Mizuno/raw/w9-other-fear.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the last transparent diptych using the fourth reference as the exact facial muscle guide. Output exactly two separate equal square portrait tiles on one wide transparent canvas, with a generous alpha-zero gap between their unchanged complete silhouettes. LEFT black ONYXWING, RIGHT burgundy OXBLOODAEGIS with bronze pauldrons. No text. Fictional Japanese woman aged 31. Two compact stacked buns tied separately at the back with plain muted charcoal woven cotton ribbons, tucked ends short and visibly matte. In screen-right three-quarter view, near-side upper and lower buns form a distinctive double-knot silhouette above the nape, with an irregular swept-back part and no loose fringe. Very narrow long oval face with high temples and long neck, dark brown eyes with low flat upper lids, subtly wide corners on a neutral straight mouth and a neat narrow lower jaw. Warm beige skin with a few soft under-eye lines, discreet very dark eyebrows. No jewelry, no dramatic makeup. Readable worry and fear, raised inner brow, wider eyes focused toward screen right, lips slightly apart and jaw hinged gently at the ear. Keep chin volume and a continuous neck with natural jaw shadow. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Shirts and both uniform panels keep exact appearance and placement. Do not reframe. Head and hairstyle hold exact same silhouette except jaw moves naturally for fear.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/mannequins-onyx-ox.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Sayaka_Mizuno/raw/w9-IVORYFLIGHT-fear.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Sayaka_Mizuno/raw/w9-other-neutrals.png"
+      ]
+    },
+    {
+      "key": "w9-other-neutrals",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-398eb0eb-8d28-4ed9-a7b8-0d9f6fbced85.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Sayaka_Mizuno/raw/w9-other-neutrals.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nOutput exactly two separate equal square portrait tiles on one wide transparent canvas, with a generous alpha-zero gap between their unchanged complete silhouettes. LEFT black ONYXWING, RIGHT burgundy OXBLOODAEGIS with bronze pauldrons. No text. Depict the last input twice, change only the uniform to the respective mannequin. Fictional Japanese woman aged 31. Two compact stacked buns tied separately at the back with plain muted charcoal woven cotton ribbons, tucked ends short and visibly matte. In screen-right three-quarter view, near-side upper and lower buns form a distinctive double-knot silhouette above the nape, with an irregular swept-back part and no loose fringe. Very narrow long oval face with high temples and long neck, dark brown eyes with low flat upper lids, subtly wide corners on a neutral straight mouth and a neat narrow lower jaw. Warm beige skin with a few soft under-eye lines, discreet very dark eyebrows. No jewelry, no dramatic makeup. Neutral face with same geometry, gaze direction and pose as last source. Entire upper chest, shoulders and zipper visible. Eye and nose face to the right on screen. Leave transparent safety margins, keep each square location centered separately.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/mannequins-onyx-ox.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Sayaka_Mizuno/raw/w9-IVORYFLIGHT-indifference.png"
+      ]
+    },
+    {
+      "key": "w9-other-rage",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-c8be4576-82f5-4059-b36c-fdfd5127f549.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Sayaka_Mizuno/raw/w9-other-rage.png",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the last transparent diptych using the fourth reference as the exact facial muscle guide. Output exactly two separate equal square portrait tiles on one wide transparent canvas, with a generous alpha-zero gap between their unchanged complete silhouettes. LEFT black ONYXWING, RIGHT burgundy OXBLOODAEGIS with bronze pauldrons. No text. Fictional Japanese woman aged 31. Two compact stacked buns tied separately at the back with plain muted charcoal woven cotton ribbons, tucked ends short and visibly matte. In screen-right three-quarter view, near-side upper and lower buns form a distinctive double-knot silhouette above the nape, with an irregular swept-back part and no loose fringe. Very narrow long oval face with high temples and long neck, dark brown eyes with low flat upper lids, subtly wide corners on a neutral straight mouth and a neat narrow lower jaw. Warm beige skin with a few soft under-eye lines, discreet very dark eyebrows. No jewelry, no dramatic makeup. ANGER with inner brows pulled down into a sharp V toward the bridge, narrow lower and upper eyelids with clear tension, jaw set and lips tightly compressed into a completely closed mouth. Keep chin height. Do not raise inner brows, widen eyes, open the mouth, or show fear. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Shirts and both uniform panels keep exact appearance and placement. Do not reframe. Head and hairstyle hold exact same silhouette except jaw moves naturally for fear.",
+      "references": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/mannequins-onyx-ox.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Sayaka_Mizuno/raw/w9-IVORYFLIGHT-rage.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Sayaka_Mizuno/raw/w9-other-neutrals.png"
+      ]
+    }
+  ],
+  "chosenCandidate": 1,
+  "character": "Sayaka_Mizuno"
+}

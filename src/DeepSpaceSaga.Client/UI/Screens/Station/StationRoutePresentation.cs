@@ -10,7 +10,7 @@ internal sealed record StationRouteRow(string DestinationStationObjectId, string
 
 internal static class StationRoutePresentation
 {
-    internal const string EmptyMessage = "Маршруты недоступны";
+    internal static string EmptyMessage => Localization.Get("Demo.Port.NoRoutes");
 
     internal static ImmutableArray<StationRouteRow> Build(ImmutableArray<TradingRouteSnapshot> routes)
     {

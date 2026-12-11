@@ -24,6 +24,8 @@
     "initiative": 50
   },
   "thug1": {
+    "gender": "Female",
+    "portraitAssetId": "Images/Persons/W4/Portraits/CHR-20261117-011947-JFG71U.png",
     "name": "Таг-1",
     "accuracy": [
       40,
@@ -39,6 +41,8 @@
     ]
   },
   "thug2": {
+    "gender": "Female",
+    "portraitAssetId": "Images/Persons/W4/Portraits/CHR-20261117-011947-SFGMKX.png",
     "name": "Таг-2",
     "accuracy": [
       40,
@@ -54,6 +58,8 @@
     ]
   },
   "thug3": {
+    "gender": "Female",
+    "portraitAssetId": "Images/Persons/W4/Portraits/CHR-20261117-012116-KBE86V.png",
     "name": "Таг-3",
     "accuracy": [
       40,
@@ -69,6 +75,8 @@
     ]
   },
   "thug4": {
+    "gender": "Female",
+    "portraitAssetId": "Images/Persons/W4/Portraits/CHR-20261117-012116-D8IV97.png",
     "name": "Таг-4",
     "accuracy": [
       40,
@@ -84,6 +92,8 @@
     ]
   },
   "thug5": {
+    "gender": "Male",
+    "portraitAssetId": "Images/Persons/M4/Portraits/CHR-20260915-105945-43299A.png",
     "name": "Таг-5",
     "accuracy": [
       40,
@@ -99,6 +109,8 @@
     ]
   },
   "thug6": {
+    "gender": "Male",
+    "portraitAssetId": "Images/Persons/M4/Portraits/CHR-20260915-105946-BD904A.png",
     "name": "Таг-6",
     "accuracy": [
       40,

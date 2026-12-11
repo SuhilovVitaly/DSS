@@ -1,0 +1,430 @@
+{
+  "character": "Iryna_Kovalchuk",
+  "yawDegrees": 34,
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Iryna_Kovalchuk/w9-composite/IVORYFLIGHT/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          252.0,
+          148.0
+        ],
+        [
+          346.0,
+          148.0
+        ]
+      ],
+      "noseBridge": [
+        313.0,
+        145.0
+      ],
+      "neckAnchor": [
+        271.0,
+        282.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          213.0,
+          172.0
+        ],
+        "skullTop": [
+          268.0,
+          44.0
+        ],
+        "chinTip": [
+          309.0,
+          247.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Iryna_Kovalchuk/w9-composite/IVORYFLIGHT/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          252.377,
+          150.717
+        ],
+        [
+          349.429,
+          146.626
+        ]
+      ],
+      "noseBridge": [
+        313.0,
+        145.0
+      ],
+      "neckAnchor": [
+        271.0,
+        282.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          213.0,
+          172.0
+        ],
+        "skullTop": [
+          268.0,
+          44.0
+        ],
+        "chinTip": [
+          311.078,
+          247.175
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Iryna_Kovalchuk/w9-composite/IVORYFLIGHT/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          250.279,
+          150.72
+        ],
+        [
+          352.602,
+          146.992
+        ]
+      ],
+      "noseBridge": [
+        313.0,
+        145.0
+      ],
+      "neckAnchor": [
+        271.0,
+        282.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          213.0,
+          172.0
+        ],
+        "skullTop": [
+          268.0,
+          44.0
+        ],
+        "chinTip": [
+          309.715,
+          250.551
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Iryna_Kovalchuk/w9-composite/ONYXWING/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          249.0,
+          147.0
+        ],
+        [
+          345.0,
+          145.0
+        ]
+      ],
+      "noseBridge": [
+        310.0,
+        143.0
+      ],
+      "neckAnchor": [
+        272.0,
+        282.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          210.0,
+          168.0
+        ],
+        "skullTop": [
+          267.0,
+          42.0
+        ],
+        "chinTip": [
+          310.0,
+          247.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Iryna_Kovalchuk/w9-composite/ONYXWING/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          246.115,
+          150.493
+        ],
+        [
+          349.743,
+          145.288
+        ]
+      ],
+      "noseBridge": [
+        310.0,
+        143.0
+      ],
+      "neckAnchor": [
+        272.0,
+        282.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          210.0,
+          168.0
+        ],
+        "skullTop": [
+          267.0,
+          42.0
+        ],
+        "chinTip": [
+          307.889,
+          250.208
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Iryna_Kovalchuk/w9-composite/ONYXWING/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          244.864,
+          149.457
+        ],
+        [
+          347.327,
+          144.054
+        ]
+      ],
+      "noseBridge": [
+        310.0,
+        143.0
+      ],
+      "neckAnchor": [
+        272.0,
+        282.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          210.0,
+          168.0
+        ],
+        "skullTop": [
+          267.0,
+          42.0
+        ],
+        "chinTip": [
+          311.385,
+          245.674
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Iryna_Kovalchuk/w9-composite/OXBLOODAEGIS/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          250.0,
+          146.0
+        ],
+        [
+          345.0,
+          145.0
+        ]
+      ],
+      "noseBridge": [
+        312.0,
+        144.0
+      ],
+      "neckAnchor": [
+        289.0,
+        291.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          211.0,
+          168.0
+        ],
+        "skullTop": [
+          269.0,
+          44.0
+        ],
+        "chinTip": [
+          311.0,
+          247.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Iryna_Kovalchuk/w9-composite/OXBLOODAEGIS/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          247.217,
+          148.533
+        ],
+        [
+          349.768,
+          148.42
+        ]
+      ],
+      "noseBridge": [
+        312.0,
+        144.0
+      ],
+      "neckAnchor": [
+        289.0,
+        291.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          211.0,
+          168.0
+        ],
+        "skullTop": [
+          269.0,
+          44.0
+        ],
+        "chinTip": [
+          306.905,
+          247.71
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Iryna_Kovalchuk/w9-composite/OXBLOODAEGIS/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          244.777,
+          148.745
+        ],
+        [
+          349.749,
+          147.702
+        ]
+      ],
+      "noseBridge": [
+        312.0,
+        144.0
+      ],
+      "neckAnchor": [
+        289.0,
+        291.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          211.0,
+          168.0
+        ],
+        "skullTop": [
+          269.0,
+          44.0
+        ],
+        "chinTip": [
+          306.929,
+          249.033
+        ],
+        "jaw": "open"
+      }
+    }
+  ],
+  "headRegions": {
+    "IVORYFLIGHT": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Iryna_Kovalchuk/w9-composite/IVORYFLIGHT/head-region.png",
+    "ONYXWING": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Iryna_Kovalchuk/w9-composite/ONYXWING/head-region.png",
+    "OXBLOODAEGIS": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Iryna_Kovalchuk/w9-composite/OXBLOODAEGIS/head-region.png"
+  },
+  "faceIdentity": {
+    "traits": [
+      "Long diamond-shaped face, subtly asymmetric lower mouth and low hooded gray-green eyes",
+      "Straight narrow nasal bridge with a slight bend toward the right near the tip",
+      "Collar-length ash-blonde shag with a broken diagonal part, lifted layers, and brown roots"
+    ],
+    "appeal": "The choppy lower tier and irregular part make a visible silhouette, with the relaxed heavy lid and small mouth keeping the face recognizable under expression.",
+    "selection": "Selected W9 candidate 3 and comparison W10 tile 2; compared the neutral with the existing roster before expression production.",
+    "nearestCharacters": [
+      {
+        "character": "Irina_Moroz",
+        "difference": "Iryna has straighter chopped ashen layers, a longer nasal bridge with a subtle bend and heavier upper eyelids. Irina has longer continuous waves and fuller lips."
+      },
+      {
+        "character": "Vera_Lisova",
+        "difference": "Iryna has jagged edges and flyaways with off-center lifted layers, whereas Vera's bob has a smooth, blunt edge. Iryna's nose profile is longer and her mouth narrower."
+      }
+    ],
+    "referenceFrames": [
+      "IVORYFLIGHT/portrait/indifference.png",
+      "IVORYFLIGHT/portrait/fear.png"
+    ]
+  }
+}

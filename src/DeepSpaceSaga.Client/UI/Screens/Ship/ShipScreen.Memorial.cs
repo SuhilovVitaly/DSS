@@ -30,7 +30,7 @@ public sealed partial class ShipScreen
             float y = top + 550 + i * 56;
             var portraits = PilotPortraitCatalog.Default;
             if (portraits.TryGet(entry.Pilot.Id, entry.Pilot.PortraitAssetId, out var bitmap))
-                canvas.DrawBitmap(bitmap, portraits.SourceRect(entry.Pilot.Id, entry.Pilot.PortraitAssetId), new SKRect(left + 32, y, left + 76, y + 44));
+                canvas.DrawBitmap(bitmap, PilotPortraitCatalog.SourceRect(bitmap), new SKRect(left + 32, y, left + 76, y + 44));
             canvas.DrawText(PilotLossPresentation.Entry(entry), left + 86, y + 25, text);
         }
         canvas.Restore();

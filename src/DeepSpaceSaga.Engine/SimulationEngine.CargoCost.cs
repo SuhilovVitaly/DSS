@@ -20,9 +20,9 @@ public sealed partial class SimulationEngine
     }
 
     internal static CargoStackRuntime AddCargoCost(CargoStackRuntime? existing, int itemTypeIndex,
-        long acquiredQuantity, long acquisitionCostCredits, string acquisitionSource)
+        long acquiredQuantity, long acquisitionCostCredits, string acquisitionSource, long expensedAmmoCredits = 0)
     {
-        if (acquiredQuantity <= 0 || acquisitionCostCredits < 0 || !CargoAcquisitionSources.IsKnown(acquisitionSource))
+        if (acquiredQuantity <= 0 || expensedAmmoCredits < 0 || expensedAmmoCredits > acquisitionCostCredits || acquisitionCostCredits < 0 || !CargoAcquisitionSources.IsKnown(acquisitionSource))
             throw new ArgumentOutOfRangeException(nameof(acquiredQuantity));
         if (existing is not null)
         {
@@ -30,13 +30,14 @@ public sealed partial class SimulationEngine
             if (existing.ItemTypeIndex != itemTypeIndex) throw new ArgumentException("Cannot merge different cargo types.");
         }
         if (existing is null || existing.Quantity == 0)
-            return new(itemTypeIndex, acquiredQuantity, acquisitionCostCredits, [acquisitionSource]);
+            return new(itemTypeIndex, acquiredQuantity, acquisitionCostCredits, [acquisitionSource], expensedAmmoCredits);
         long quantity = checked(existing.Quantity + acquiredQuantity);
+        long expensed = checked(existing.ExpensedAmmoCredits + expensedAmmoCredits);
         if (existing.CostBasisCredits is null)
-            return new(itemTypeIndex, quantity, null, [CargoAcquisitionSources.LegacyUnknown]);
+            return new(itemTypeIndex, quantity, null, [CargoAcquisitionSources.LegacyUnknown], expensed);
         long basis = checked(existing.CostBasisCredits.Value + acquisitionCostCredits);
         var sources = existing.AcquisitionSources.Append(acquisitionSource).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToImmutableArray();
-        return new(itemTypeIndex, quantity, basis, sources);
+        return new(itemTypeIndex, quantity, basis, sources, expensed);
     }
 
     internal static (CargoStackRuntime? Remaining, long? RealizedCostCredits) RemoveCargoCost(CargoStackRuntime existing, long removedQuantity)
@@ -48,6 +49,7 @@ public sealed partial class SimulationEngine
         return (existing with
         {
             Quantity = existing.Quantity - removedQuantity,
+            ExpensedAmmoCredits = existing.ExpensedAmmoCredits - AllocateFuelCostBasis(existing.Quantity, existing.ExpensedAmmoCredits, removedQuantity),
             CostBasisCredits = realized is null ? null : existing.CostBasisCredits!.Value - realized.Value,
             AcquisitionSources = realized is null ? [CargoAcquisitionSources.LegacyUnknown] : existing.AcquisitionSources
         }, realized);

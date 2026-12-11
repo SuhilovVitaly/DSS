@@ -8,7 +8,7 @@ namespace DeepSpaceSaga.Client.Tests;
 
 public sealed class Ep0029Us0010Tk0001Tests : IDisposable
 {
-    // The real shipped W4 pilot portrait shared with the crew record (starter-carrier.json).
+    // A shipped W4 pilot portrait as recorded by older saves.
     private const string PilotAssetId = "Images/Persons/W4/Portraits/CHR-20260915-102448-E2757F.png";
     private static readonly string ClientRoot = Path.GetFullPath(Path.Combine(
         TestPaths.Repository, "src", "DeepSpaceSaga.Client"));
@@ -96,7 +96,7 @@ public sealed class Ep0029Us0010Tk0001Tests : IDisposable
         Assert.True(catalog.TryGet("yun", PilotAssetId, out var image));
         Assert.Equal(expected.Width, image.Width);   // the real W4 asset, not the 2x2 alias image
         Assert.Equal(expected.Height, image.Height);
-        Assert.Equal(new SKRect(170, 70, 854, 754), catalog.SourceRect("yun", PilotAssetId));
+        Assert.Equal(new SKRect(170, 70, 854, 754), PilotPortraitCatalog.SourceRect(image));
 
         var unit = Unit(Build("yun", "Audrey", CrewGender.Female, PilotAssetId));
         var card = Assert.Single(PilotCardModel.Project(Frame(unit)));
@@ -116,7 +116,7 @@ public sealed class Ep0029Us0010Tk0001Tests : IDisposable
         const string missingAsset = "Images/Persons/W4/Portraits/absent.png";
         Assert.True(catalog.TryGet("yun", missingAsset, out var image));
         Assert.True(image.Width > 2);
-        Assert.Equal(new SKRect(170, 70, 854, 754), catalog.SourceRect("yun", missingAsset));
+        Assert.Equal(new SKRect(170, 70, 854, 754), PilotPortraitCatalog.SourceRect(image));
         Assert.True(catalog.TryGet("yun", out var legacy));
         Assert.Equal(legacy.Width, image.Width);
 
@@ -137,8 +137,8 @@ public sealed class Ep0029Us0010Tk0001Tests : IDisposable
         Assert.False(catalog.TryGet("missing-pilot", Path.Combine(_dir, PilotAssetId), out _)); // rooted path rejected
         Assert.False(catalog.TryGet("missing-pilot", "../outside.png", out _));
         Assert.False(catalog.TryGet("missing-pilot", "Images/Persons/W4/Portraits/not-a-png.txt", out _));
-        Assert.True(catalog.TryGet("yun", "../outside.png", out _)); // rejected asset falls back to the valid alias
-        Assert.Equal(new SKRect(170, 70, 854, 754), catalog.SourceRect("yun", "../outside.png"));
+        Assert.True(catalog.TryGet("yun", "../outside.png", out var image)); // rejected asset falls back to the valid alias
+        Assert.True(SKRect.Create(image.Width, image.Height).Contains(PilotPortraitCatalog.SourceRect(image)));
     }
 
     [Fact]

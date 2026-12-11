@@ -61,13 +61,25 @@ public sealed partial class SimulationEngine
 
             var pilotLosses = PreparePilotLosses(shipId, session.Id, wing, lostIds.ToArray());
             var campaign = PrepareEncounterSettlement(pilotLosses.Campaign, session, loot?.Map);
+            campaign = AwardPilotExperience(campaign, session, exitKind, wing, pilotLosses.Ship);
+            var promoted = GrantFirstRanks(campaign, pilotLosses.Ship, id =>
+                session.Battle.Drones.FirstOrDefault(d => d.Side == session.PlayerSide && d.PilotId == id) is { } flown
+                ? (flown.Accuracy, flown.Maneuver, flown.Initiative) : null);
+            campaign = promoted.Campaign;
             if (loot is not null) campaign = campaign with { LootSession = loot };
+            var ending = PrepareStoryEnding(campaign, session.Id, shipDestroyed, updated);
+            campaign = ending.Campaign;
             ValidateDemoCampaignSections(campaign);
             long campaignRevision = checked(_demoCampaign.Revision + 1);
             long commitSequence = checked(_demoCampaign.CommitSequence + 1);
+            if (ending.Quest is { } quest)
+            {
+                _dialogue.Progress = _dialogue.Progress with { Quests = _dialogue.Progress.Quests.SetItem(quest.QuestId, quest) };
+                PlayerCredits = ending.Balance;
+            }
             _ownedWing[shipId] = updated.ToImmutable();
             int shipIndex = _objects.FindIndex(o => o.InitialMotion.ObjectId == shipId);
-            _objects[shipIndex] = pilotLosses.Ship;
+            _objects[shipIndex] = promoted.Ship;
 
             int hullMax = GetCarrierHullMax(shipId);
             int revision = GetCarrierRevision(shipId) + 1;

@@ -12,7 +12,7 @@ priority: P1
 workstream: feature
 dependencies: [EP-0032-US-0004-demo-campaign-start, EP-0034-US-0006-station-job-board]
 created: 2026-11-16T20:31:00Z
-implementation_status: not-started
+implementation_status: implemented
 ---
 
 # Вступление и завязка кампании
@@ -93,3 +93,10 @@ Engine authority; stable IDs; один receipt/side effect; calendar deadlines; 
 
 Баланс, художественное качество, реальная производительность, независимый игрок и выпускное решение не установлены планированием. Прежние вопросы о checkpoint, wage, deadline, loot и XP уточнены A-assumptions в соответствующих тикетах, не human decisions. Если allowlist не выдерживает фактический diff, сначала уточнить Board.
 
+
+
+## Исполнение истории
+
+Брифинг и Skip дают одну цель в журнале после реального пролога, Dock/Refuel и Load. Первичный прогон обнаружил вмешательство сообщения в заправку, порядок исправлен и исходная покупка топлива повторно проверена.
+
+Граница истории — Contracts 3/3, Engine 19/19, Client 20/20. Результаты в [D:/DeepSpaceSaga/artifacts/validation/ep-0039/20261202-1406](D:/DeepSpaceSaga/artifacts/validation/ep-0039/20261202-1406).

@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using System.Globalization;
 using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Client.UI.Demo;
 using DeepSpaceSaga.Client.UI.Screens.Trade;
 using DeepSpaceSaga.Client.UI.Controls;
 using DeepSpaceSaga.Client.UI.Screens;
@@ -21,6 +22,7 @@ public sealed partial class FinanceScreen : IScreen
 {
     private readonly SnapshotBuffer? _buffer;
 
+    private readonly StationPanelViewport _viewport = new();
     private int _screenWidth;
     private int _screenHeight;
     private bool _isStationNameHovered;
@@ -88,6 +90,14 @@ public sealed partial class FinanceScreen : IScreen
     public ScreenEvent OnKeyDown(Key key)
     {
         if (key == Key.Escape) return ScreenEvent.CloseFinance;
+        if (key == Key.Right) { NextEstimate(); return ScreenEvent.None; }
+        if (key is Key.PageUp or Key.PageDown or Key.Home or Key.End)
+        {
+            int last = Math.Max(0, VoyageRows.Count - 13);
+            _detailScroll = key switch { Key.Home => 0, Key.End => last, Key.PageUp => Math.Max(0, _detailScroll - 12),
+                _ => Math.Min(last, _detailScroll + 12) };
+            return ScreenEvent.None;
+        }
         var reports = Reports;
         if (reports.IsEmpty || key is not (Key.Up or Key.Down)) return ScreenEvent.None;
         int index = Math.Clamp(SelectedIndex(reports) + (key == Key.Up ? -1 : 1), 0, reports.Length - 1);
@@ -97,6 +107,7 @@ public sealed partial class FinanceScreen : IScreen
 
     public ScreenEvent OnMouseDown(float x, float y, MouseButton button)
     {
+        _viewport.ToPanel(ref x, ref y);
         if (button != MouseButton.Left)
             return ScreenEvent.None;
 
@@ -113,6 +124,7 @@ public sealed partial class FinanceScreen : IScreen
         var reports = Reports;
         float localX = x - FinanceLayout.PanelLeft(_screenWidth), localY = y - FinanceLayout.PanelTop(_screenHeight);
         ClickUpkeep(localX, localY);
+        if (EstimateButton.Contains(localX, localY)) NextEstimate();
         if (localX is >= 40 and <= 510 && localY is >= 388 and < 748)
         {
             int index = _listScroll + (int)((localY - 388) / 36);
@@ -126,6 +138,7 @@ public sealed partial class FinanceScreen : IScreen
 
     public bool OnMouseMove(float x, float y)
     {
+        _viewport.ToPanel(ref x, ref y);
         _isStationNameHovered = IsStationNameHit(x, y);
         _isExitButtonHovered = IsExitButtonHit(x, y);
 
@@ -152,13 +165,14 @@ public sealed partial class FinanceScreen : IScreen
             _fuelHoverStartedAtMs = null;
 
         float localX = x - FinanceLayout.PanelLeft(_screenWidth), localY = y - FinanceLayout.PanelTop(_screenHeight);
-        return _isStationNameHovered || _isExitButtonHovered ||
+        return _isStationNameHovered || _isExitButtonHovered || CanChangeEstimate && EstimateButton.Contains(localX, localY) ||
             !Reports.IsEmpty && localX is >= 40 and <= 510 && localY is >= 388 and < 748 &&
             _listScroll + (int)((localY - 388) / 36) < Reports.Length;
     }
 
     public ScreenEvent OnMouseWheel(float x, float y, float delta)
     {
+        _viewport.ToPanel(ref x, ref y);
         float localX = x - FinanceLayout.PanelLeft(_screenWidth), localY = y - FinanceLayout.PanelTop(_screenHeight);
         if (delta == 0 || localY is < 350 or > 775) return ScreenEvent.None;
         int step = delta > 0 ? -3 : 3;
@@ -176,6 +190,8 @@ public sealed partial class FinanceScreen : IScreen
 
     public void Render(SKCanvas canvas, int width, int height)
     {
+        using var restore = new SKAutoCanvasRestore(canvas);
+        _viewport.Fit(canvas, ref width, ref height, FinanceLayout.PanelWidth, FinanceLayout.PanelHeight);
         _screenWidth = width;
         _screenHeight = height;
 
@@ -197,16 +213,16 @@ public sealed partial class FinanceScreen : IScreen
 
         float cx = pl + FinanceLayout.PanelWidth / 2f;
 
-        canvas.DrawText(snapshot is null ? "Ожидание данных о балансе" : $"Баланс: {snapshot.PlayerCredits:N0} Credits",
+        canvas.DrawText(snapshot is null ? VoyageProfitPresentation.Text("Waiting") : VoyageProfitPresentation.Text("Balance", snapshot.PlayerCredits.ToString("N0")),
             cx, pt + FinanceLayout.BodyStartY, MenuStyle.TextStatus);
-        canvas.DrawText(snapshot?.DockedStationTrade is not null ? "Цены и доступные партии — на экране торговли" : "Для торговли пристыкуйтесь к станции",
+        canvas.DrawText(VoyageProfitPresentation.Text(snapshot?.DockedStationTrade is not null ? "TradeAtDock" : "NotDocked"),
             cx, pt + FinanceLayout.BodyStartY + FinanceLayout.BodyLineHeight, MenuStyle.TextStatus);
 
         if (snapshot?.PortFees is { } fees)
         {
-            canvas.DrawText("Следующий портовый сбор: " + GameTimeDisplay.Minutes(fees.NextPortFeeDueGameTimeMs),
+            canvas.DrawText(VoyageProfitPresentation.Text("NextFee", fees.NextPortFeeDueGameTimeMs is long due ? StationJobsPresentation.Time(due) : "—"),
                 cx, pt + 300, MenuStyle.TextStatus);
-            canvas.DrawText($"Портовая задолженность: {fees.Debt}", cx, pt + 330, MenuStyle.TextStatus);
+            canvas.DrawText(VoyageProfitPresentation.Text("PortDebt", fees.Debt), cx, pt + 330, MenuStyle.TextStatus);
         }
 
         if (ServicePostings.LastOrDefault() is { } service)
@@ -216,6 +232,7 @@ public sealed partial class FinanceScreen : IScreen
             canvas.DrawText(string.Format(Localization.Get("Demo.Services.Paid"), service.Amount), pl + 40, pt + 325, servicePaint);
         }
         DrawUpkeep(canvas, pl, pt);
+        DrawEstimate(canvas, pl, pt);
         DrawVoyageFinances(canvas, pl, pt);
 
         // Drawn last: the tooltip hangs below the toolbar into the body area and must
@@ -225,6 +242,77 @@ public sealed partial class FinanceScreen : IScreen
             isCrewHovered: IsCrewTooltipVisible,
             isTokensHovered: IsTokensTooltipVisible,
             isFuelHovered: IsFuelTooltipVisible);
+    }
+
+    private static readonly SKRect EstimateButton = new(1250, 145, 1560, 177);
+    private Task<DemoCampaignResponse>? _estimateRequest;
+    private string _estimateStatus = "";
+    internal string EstimateStatus
+    {
+        get
+        {
+            if (_estimateRequest is { IsCompleted: true } completed)
+            {
+                _estimateStatus = completed.IsCompletedSuccessfully
+                    ? completed.Result.Applied ? "Changed" : VoyageProfitPresentation.Rejection(completed.Result.Reason)
+                    : "Unavailable";
+                _estimateRequest = null;
+            }
+            return _estimateRequest is not null ? VoyageProfitPresentation.Text("Pending") :
+                _estimateStatus.Length == 0 ? "" : VoyageProfitPresentation.Text(_estimateStatus);
+        }
+    }
+
+    private bool CanChangeEstimate => _service is not null && _estimateRequest is not { IsCompleted: false } &&
+        Campaign?.VoyageReadiness is { Routes.Length: > 1 };
+
+    internal void NextEstimate()
+    {
+        if (!CanChangeEstimate || Campaign is not { VoyageReadiness: { } ready } campaign) return;
+        var routes = ready.Routes;
+        int index = Array.FindIndex(routes.ToArray(), r => r.StationId == ready.SelectedStationId);
+        var next = routes[(index + 1) % routes.Length];
+        try
+        {
+            _estimateRequest = _service!(new SelectVoyageEstimateCommand(Guid.NewGuid().ToString("N"),
+                campaign.Revision, next.StationId), CancellationToken.None).AsTask();
+        }
+        catch (Exception) { _estimateRequest = null; _estimateStatus = "Unavailable"; }
+    }
+
+    private void DrawEstimate(SKCanvas canvas, float left, float top)
+    {
+        if (Campaign?.VoyageReadiness is not { } ready) return;
+        canvas.Save();
+        canvas.Translate(left, top);
+        using var painter = new TradePainter(canvas);
+        var option = ready.Routes.FirstOrDefault(r => r.StationId == ready.SelectedStationId);
+        painter.Text(VoyageProfitPresentation.Text("Forecast") + (option is null ? "" : " · " + option.StationName),
+            new(560, 145, 1235, 176), 17, bold: true);
+        if (ready.Routes.Length > 1)
+            painter.Button(EstimateButton, VoyageProfitPresentation.Text("Route"), false, enabled: CanChangeEstimate);
+        painter.Text(VoyageProfitPresentation.Text("Capacity", ready.FreeCabins, ready.FuelAboardKg, ready.ReadyDrones, ready.WingSize),
+            new(560, 181, 1560, 205), 15);
+        string deadline = ready.NextDeadlineGameTimeMs is long time ? VoyageProfitPresentation.Text("Deadline", StationJobsPresentation.Time(time)) :
+            VoyageProfitPresentation.Text("NoDeadline");
+        painter.Text(deadline, new(560, 207, 1560, 230), 14);
+        string cost = option is null ? VoyageProfitPresentation.Text("NoRoute") :
+            VoyageProfitPresentation.Text("Estimate", DeepSpaceSaga.Client.UI.Screens.Station.StationRoutePresentation.FormatGameDuration(option.TravelGameTimeMs), option.FuelRequiredKg?.ToString() ?? "—",
+                MoneyText(option.FuelCostCredits), MoneyText(option.EntryFeeCredits));
+        painter.Text(cost, new(560, 231, 1560, 254), 14);
+        string status = EstimateFeedback(option);
+        painter.Text(status, new(560, 256, 1560, 280), 14, TradePainter.Amber);
+        canvas.Restore();
+    }
+
+    internal string EstimateFeedback(VoyageEstimateOption? option)
+    {
+        string feedback = EstimateStatus;
+        if (Campaign?.VoyageReadiness?.StrandedAtDryPort == true)
+            return VoyageProfitPresentation.Text("DryPort");
+        if (option is not { CanDepart: false }) return feedback;
+        string reason = VoyageProfitPresentation.BlockedDeparture(option.BlockReason);
+        return feedback.Length == 0 ? reason : reason + " · " + feedback;
     }
 
     private string? _selectedVoyageId;
@@ -279,6 +367,18 @@ public sealed partial class FinanceScreen : IScreen
             if (f.EventCostsCredits != 0) Add("EventCosts", f.EventCostsCredits);
             if (f.PassengerPayoutCredits != 0) Add("PassengerPayout", f.PassengerPayoutCredits);
             if (f.PassengerPenaltyCredits != 0) Add("PassengerPenalty", f.PassengerPenaltyCredits);
+            if (f.Profit is { } profit)
+            {
+                void Detail(string key, long amount) => rows.Add(new(VoyageProfitPresentation.Text(key), MoneyText(amount)));
+                Detail("CashDelta", profit.CashDelta);
+                Detail("AccruedCosts", profit.AccruedCosts);
+                Detail("TotalDebt", profit.Debt);
+                Detail("Receivables", profit.Receivables);
+                foreach (var posting in profit.Postings)
+                    if (posting.Kind is "repair" or "decoy" or "hire" or "wages" or "drone" or "equipment" or "bounty")
+                        Detail(posting.Kind, posting.Credits);
+                if (profit.UnknownBasis) rows.Add(new(VoyageProfitPresentation.Text("UnknownBasis"), MoneyText(null)));
+            }
             Add("NetProfit", f.NetProfitCredits);
             if (!f.UnsoldCargo.IsDefaultOrEmpty)
                 foreach (var c in f.UnsoldCargo)

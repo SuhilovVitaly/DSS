@@ -12,7 +12,7 @@ priority: P1
 workstream: feature
 dependencies: [EP-0039-US-0001-first-job, EP-0035-US-0004-encounter-continuation, EP-0036-US-0004-reward-continuation, EP-0035-US-0005-route-threat-choice]
 created: 2026-11-16T19:49:59Z
-implementation_status: not-started
+implementation_status: implemented
 ---
 
 # Второе задание предлагает рискованный маршрут
@@ -98,3 +98,10 @@ Engine authority; stable IDs; один receipt/side effect; calendar deadlines; 
 
 Баланс, художественное качество, реальная производительность, независимый игрок и выпускное решение не установлены планированием. Прежние вопросы о checkpoint, wage, deadline, loot и XP уточнены A-assumptions в соответствующих тикетах, не human decisions. Если allowlist не выдерживает фактический diff, сначала уточнить Board.
 
+
+
+## Исполнение истории
+
+Оплачен грузовой манифест на Far Trade после физического перелёта обоими курсами. Зона патруля задана опубликованной сводкой. Клиент принимает контракт через живую сессию; авторитетные сроки и грузы совпадают после загрузки.
+
+Граница истории — Contracts 7/7, Engine 14/14, Client 21/21. Результаты в [D:/DeepSpaceSaga/artifacts/validation/ep-0039/20261202-1406](D:/DeepSpaceSaga/artifacts/validation/ep-0039/20261202-1406).

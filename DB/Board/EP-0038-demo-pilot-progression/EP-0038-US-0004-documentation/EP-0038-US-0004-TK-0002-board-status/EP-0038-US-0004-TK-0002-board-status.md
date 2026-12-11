@@ -5,7 +5,7 @@ ticket: EP-0038-US-0004-TK-0002-board-status
 title: Board, реестр и состояние демо
 stage: approved
 approval_kind: workflow
-implementation_status: not-started
+implementation_status: implemented
 layer: tooling
 matching_test_project: tools/DeepSpaceSaga.Performance.Tests
 depends_on: [EP-0038-US-0004-TK-0001-current-contracts]
@@ -87,3 +87,7 @@ No API change.
 ## Self-containment check
 
 Prerequisites, allowlist, новые схемы/команды, concrete steps, критерии и named tests перечислены здесь. Для новых файлов указан создатель; их наличие до исполнения dependency не предполагается. Чтение источников допустимо для проверки drift, но новый продуктовый выбор или расширение files требует явной правки Board.
+
+## Исполнение
+
+Обновлены реестр Board, DemoPlan и статус эпика. Зафиксированы 121/121 тематических проверок, путь нативного окна, результаты независимого ревью и границы приёмки.

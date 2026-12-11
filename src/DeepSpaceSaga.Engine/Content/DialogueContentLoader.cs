@@ -51,7 +51,15 @@ internal static class DialogueContentLoader
         var quests = files.SelectMany(f => f.Quests).ToArray();
         foreach (var quest in quests)
             if (string.IsNullOrWhiteSpace(quest.QuestId) || quest.Objectives.IsDefaultOrEmpty ||
-                quest.Objectives.Any(string.IsNullOrWhiteSpace) || quest.Objectives.Distinct().Count() != quest.Objectives.Length)
+                quest.Objectives.Any(string.IsNullOrWhiteSpace) || quest.Objectives.Distinct().Count() != quest.Objectives.Length ||
+                quest.RadioCalls?.Any(r => !quest.Objectives.Contains(r.Key) || r.Value is null ||
+                    r.Value.Kind is not ("cargo" or "bounty") || string.IsNullOrWhiteSpace(r.Value.DuringObjective) ||
+                    string.IsNullOrWhiteSpace(r.Value.DialogueId) || r.Value.Kind == "cargo" && quest.StoryRoutes?.ContainsKey(r.Key) != true) == true ||
+                quest.StoryRoutes?.Any(r => !quest.Objectives.Contains(r.Key) || r.Value is null ||
+                    string.IsNullOrWhiteSpace(r.Value.OriginStationId) || string.IsNullOrWhiteSpace(r.Value.DestinationStationId) ||
+                    r.Value.OriginStationId == r.Value.DestinationStationId || r.Value.Type is not ("passenger" or "cargo") ||
+                    r.Value.DetourGraceGameTimeMs < 0 || r.Value.PublishedCorridorRisk && r.Value.DetourGraceGameTimeMs == 0 ||
+                    string.IsNullOrWhiteSpace(r.Value.BriefingDialogueId)) == true)
                 throw new ContentException($"Invalid quest: {quest.QuestId}");
         return quests;
     }

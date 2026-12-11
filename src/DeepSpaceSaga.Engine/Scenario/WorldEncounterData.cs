@@ -1,9 +1,14 @@
 using DeepSpaceSaga.Contracts;
 using System.Collections.Immutable;
+using System.Text.Json.Serialization;
 
 namespace DeepSpaceSaga.Engine.Scenario;
 
-public sealed record WorldEncounterData(WorldBattleBinding Binding, long Seed, string Phase);
+public sealed record WorldEncounterData(WorldBattleBinding Binding, long Seed, string Phase)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? RequireBattleResults { get; init; }
+}
 public sealed record WorldEncounterResultData(WorldBattleBinding Binding, bool PlayerWon,
     TacticalOutcomeSnapshot Outcome, ImmutableArray<TacticalUnitSnapshot> Units, string PlayerSide = "A");
 
@@ -11,7 +16,7 @@ public sealed partial record DemoCampaignData
 {
     private static void ValidateEncounterHistory(DemoCampaignData data)
     {
-        if (data.EncounterResults.IsDefault || data.EncounterResults.Length > 4 || data.EncounterResults.Any(r => r is null || r.Binding is null ||
+        if (data.EncounterResults.IsDefault || data.EncounterResults.Length > (data.PirateWorld?.Groups.Length ?? 0) || data.EncounterResults.Any(r => r is null || r.Binding is null ||
             r.Outcome is null || !Enum.IsDefined(r.Outcome.Kind) || r.PlayerSide is not ("A" or "B") || r.PlayerWon != (r.Outcome.Kind.ToString() == r.PlayerSide) ||
             r.Binding.BattleId != "battle:" + r.Binding.GroupId || r.Binding.EncounterId != "encounter:" + r.Binding.GroupId ||
             r.Units.IsDefaultOrEmpty || r.Units.Any(u => u is null || string.IsNullOrWhiteSpace(u.Id) || u.Hull < 0 || u.Hull > u.MaxHull ||

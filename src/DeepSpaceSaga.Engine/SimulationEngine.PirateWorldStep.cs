@@ -5,7 +5,7 @@ namespace DeepSpaceSaga.Engine;
 public sealed partial class SimulationEngine
 {
     private SimulationClockState? _piratePauseClock;
-    private bool PirateWorldMustRemainPaused => _demoCampaign.PirateWorld is not null &&
+    private bool PirateWorldMustRemainPaused => CampaignEnded || _demoCampaign.PirateWorld is not null &&
         (_demoCampaign.PendingSensorReport is not null || HasCapturedEncounter || CombatOrLootOpen || _encounterStoragePending);
 
     private bool PreparePirateWorldStep()
@@ -33,7 +33,7 @@ public sealed partial class SimulationEngine
         var pose = PredictMotion(player, _processedSimulationTimeMs - player.StartGameTimeMs);
         var start = _objects.Single(o => o.InitialMotion.ObjectId == _demoDefinitions.Cluster!.StartStationId).InitialMotion;
         if (Distance(pose.X, pose.Y, start.X, start.Y) <= 8000) return;
-        var hit = world.Groups.Where(g => !g.Retired && PirateGroupCapabilities(g, world).SensorRadius >= 200 &&
+        var hit = world.Groups.Where(g => !g.Retired && !CaptainWaiting(g.GroupId, player.IsDocked) && PirateGroupCapabilities(g, world).SensorRadius >= 200 &&
             Distance(pose.X, pose.Y, g.X, g.Y) <= 200).OrderBy(g => g.GroupId, StringComparer.Ordinal).FirstOrDefault();
         if (hit is null) return;
         int index = world.Groups.IndexOf(hit);
@@ -55,7 +55,7 @@ public sealed partial class SimulationEngine
         SynchronizeOrbitalBindings(_objects, stopped.MotionTimeMs);
         UpdateVoyageForMotion(stopped.MotionTimeMs);
         _clock.Reset(stopped.GameTimeMs, SimulationSpeed.Speed0, stopped.MotionTimeMs, stopped.MotionQuarterRemainder);
-        PublishCapturedEncounter();
+        if (!CampaignEnded) PublishCapturedEncounter();
         return true;
     }
 }

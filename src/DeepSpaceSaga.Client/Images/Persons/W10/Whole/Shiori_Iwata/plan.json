@@ -1,0 +1,430 @@
+{
+  "character": "Shiori_Iwata",
+  "yawDegrees": 30,
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shiori_Iwata/w9-composite/IVORYFLIGHT/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          254.0,
+          156.0
+        ],
+        [
+          361.0,
+          156.0
+        ]
+      ],
+      "noseBridge": [
+        322.0,
+        156.0
+      ],
+      "neckAnchor": [
+        279.0,
+        290.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          205.0,
+          181.0
+        ],
+        "skullTop": [
+          250.0,
+          37.0
+        ],
+        "chinTip": [
+          319.0,
+          272.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shiori_Iwata/w9-composite/IVORYFLIGHT/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          254.707,
+          156.09
+        ],
+        [
+          362.167,
+          156.546
+        ]
+      ],
+      "noseBridge": [
+        322.0,
+        156.0
+      ],
+      "neckAnchor": [
+        279.0,
+        290.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          205.0,
+          181.0
+        ],
+        "skullTop": [
+          250.0,
+          37.0
+        ],
+        "chinTip": [
+          320.458,
+          269.472
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shiori_Iwata/w9-composite/IVORYFLIGHT/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          255.194,
+          153.956
+        ],
+        [
+          362.906,
+          155.643
+        ]
+      ],
+      "noseBridge": [
+        322.0,
+        156.0
+      ],
+      "neckAnchor": [
+        279.0,
+        290.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          205.0,
+          181.0
+        ],
+        "skullTop": [
+          250.0,
+          37.0
+        ],
+        "chinTip": [
+          320.219,
+          269.696
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shiori_Iwata/w9-composite/ONYXWING/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          246.0,
+          155.0
+        ],
+        [
+          351.0,
+          152.0
+        ]
+      ],
+      "noseBridge": [
+        311.0,
+        155.0
+      ],
+      "neckAnchor": [
+        262.0,
+        300.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          195.0,
+          177.0
+        ],
+        "skullTop": [
+          246.0,
+          36.0
+        ],
+        "chinTip": [
+          309.0,
+          272.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shiori_Iwata/w9-composite/ONYXWING/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          245.65,
+          160.111
+        ],
+        [
+          352.865,
+          153.975
+        ]
+      ],
+      "noseBridge": [
+        311.0,
+        155.0
+      ],
+      "neckAnchor": [
+        262.0,
+        300.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          195.0,
+          177.0
+        ],
+        "skullTop": [
+          246.0,
+          36.0
+        ],
+        "chinTip": [
+          307.947,
+          271.405
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shiori_Iwata/w9-composite/ONYXWING/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          249.587,
+          159.319
+        ],
+        [
+          353.558,
+          155.437
+        ]
+      ],
+      "noseBridge": [
+        311.0,
+        155.0
+      ],
+      "neckAnchor": [
+        262.0,
+        300.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          195.0,
+          177.0
+        ],
+        "skullTop": [
+          246.0,
+          36.0
+        ],
+        "chinTip": [
+          309.77,
+          274.755
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shiori_Iwata/w9-composite/OXBLOODAEGIS/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          257.0,
+          157.0
+        ],
+        [
+          366.0,
+          155.0
+        ]
+      ],
+      "noseBridge": [
+        326.0,
+        157.0
+      ],
+      "neckAnchor": [
+        276.0,
+        295.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          208.0,
+          181.0
+        ],
+        "skullTop": [
+          253.0,
+          34.0
+        ],
+        "chinTip": [
+          321.0,
+          273.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shiori_Iwata/w9-composite/OXBLOODAEGIS/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          250.219,
+          158.981
+        ],
+        [
+          366.484,
+          157.051
+        ]
+      ],
+      "noseBridge": [
+        326.0,
+        157.0
+      ],
+      "neckAnchor": [
+        276.0,
+        295.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          208.0,
+          181.0
+        ],
+        "skullTop": [
+          253.0,
+          34.0
+        ],
+        "chinTip": [
+          323.778,
+          273.26
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shiori_Iwata/w9-composite/OXBLOODAEGIS/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          255.895,
+          157.666
+        ],
+        [
+          366.485,
+          156.198
+        ]
+      ],
+      "noseBridge": [
+        326.0,
+        157.0
+      ],
+      "neckAnchor": [
+        276.0,
+        295.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          208.0,
+          181.0
+        ],
+        "skullTop": [
+          253.0,
+          34.0
+        ],
+        "chinTip": [
+          326.444,
+          275.484
+        ],
+        "jaw": "open"
+      }
+    }
+  ],
+  "headRegions": {
+    "IVORYFLIGHT": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shiori_Iwata/w9-composite/IVORYFLIGHT/head-region.png",
+    "ONYXWING": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shiori_Iwata/w9-composite/ONYXWING/head-region.png",
+    "OXBLOODAEGIS": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shiori_Iwata/w9-composite/OXBLOODAEGIS/head-region.png"
+  },
+  "faceIdentity": {
+    "traits": [
+      "Narrow deep-set eyes with a prominent upper eyelid fold",
+      "Long oval cheek and jaw contour with a short thin lip line",
+      "Ear-length chestnut bob with a high, deep side part and visible near ear"
+    ],
+    "appeal": "Thoughtful restraint in the steady narrow eyes, thin lips and visible lower orbital creases.",
+    "selection": "Compared W9 faces 2 and 3 in W10. Face 2 has more visible eyelid weight and the nose-to-mouth shape reads at 224 pixels. Compared with Qiao Yun and Kazue Ishii in native crops. The heavy upper eyelid and long cheek structure remain legible across both expressions.",
+    "nearestCharacters": [
+      {
+        "character": "Qiao_Yun",
+        "difference": "Shiori has a longer oval face and a narrower relaxed mouth. Qiao has a wide rectangular jaw and stronger downturned lower lip corners."
+      },
+      {
+        "character": "Kazue_Ishii",
+        "difference": "Shiori's upper lids are heavier and eyes narrower. Kazue has a rounder lower face with a cheek mark and a more upturned nasal tip."
+      }
+    ],
+    "referenceFrames": [
+      "IVORYFLIGHT/portrait/indifference.png",
+      "IVORYFLIGHT/portrait/fear.png"
+    ]
+  }
+}

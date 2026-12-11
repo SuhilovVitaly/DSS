@@ -15,6 +15,8 @@ public sealed class Ep0035Us5Tk2Tests
         {
             GameState = save.GameState with
             {
+                DemoCampaign = save.GameState.DemoCampaign! with { Opening = null },
+                DialogueState = null,
                 SpaceObjects = save.GameState.SpaceObjects.Select(s =>
             s.ObjectId == save.GameState.PlayerShipObjectId ? s with
             {

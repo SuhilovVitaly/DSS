@@ -21,29 +21,53 @@ internal sealed class EnvironmentFieldRenderer
     }
 
     private readonly Dictionary<(string Id, ulong Seed, int Count), (double Radius, double Angle)[]> _patterns = new();
+    private sealed record CloudImage(EnvironmentFieldData Field, int Diameter, SKImage Image)
+    {
+        internal long LastUsed { get; set; }
+        internal int Bytes => Diameter * Diameter * 4;
+    }
+    internal const int CloudCacheBudget = 16 * 1024 * 1024;
+    internal int CloudCacheBytes { get; private set; }
+    private long _drawNumber;
+    private readonly Dictionary<string, CloudImage> _clouds = new(StringComparer.Ordinal);
+
+    internal void ReleaseClouds()
+    {
+        foreach (var cloud in _clouds.Values) cloud.Image.Dispose();
+        _clouds.Clear();
+        CloudCacheBytes = 0;
+    }
+
     internal int DecorationSamples { get; set; } = 64;
     internal int CachedPatternCount => _patterns.Count;
 
     internal static IReadOnlyList<Geometry> Resolve(AuthoritativeSnapshot snapshot, IEnumerable<ObjectMotionSnapshot> poses, long motionTimeMs)
+        => ResolveIndexed(snapshot, FrameMapPoses.FromSnapshots(poses, cluster: false), motionTimeMs);
+
+    internal static IReadOnlyList<Geometry> ResolveIndexed(AuthoritativeSnapshot snapshot, FrameMapPoses poses, long motionTimeMs)
     {
         if (snapshot.AiMap is not { } map || map.Fields.IsDefaultOrEmpty) return [];
-        var objects = poses.ToDictionary(p => p.ObjectId, StringComparer.OrdinalIgnoreCase);
         var result = new List<Geometry>();
         foreach (var field in map.Fields.OrderBy(f => f.Id, StringComparer.Ordinal))
         {
-            ObjectMotionSnapshot? anchor = null;
-            if (field.AnchorKind == "Parent") objects.TryGetValue(field.ParentObjectId!, out anchor);
+            RenderMotion? anchor = null;
+            if (field.AnchorKind == "Parent" && poses.Ai.TryGetValue(field.ParentObjectId!, out var parent)) anchor = parent;
             else if (field.AnchorKind == "Orbit" && field.Orbit is { } orbit)
-                anchor = OrbitalMotionMath.At(new(field.Id, 0, 0, 0, 0), orbit, motionTimeMs);
+                anchor = new RenderMotion(OrbitalMotionMath.At(new(field.Id, 0, 0, 0, 0), orbit, motionTimeMs));
             else if (field.AnchorKind == "Sun")
-                anchor = objects.Values.FirstOrDefault(p => p.ObjectType == "Sun" || p.RenderObjectType == "Sun");
-            if (anchor is not null) result.Add(new(field, anchor.X + field.OffsetX, anchor.Y + field.OffsetY));
+                anchor = poses.Sun;
+            if (anchor is { } position) result.Add(new(field, position.X + field.OffsetX, position.Y + field.OffsetY));
         }
         return result;
     }
 
     internal void Draw(SKCanvas canvas, IReadOnlyList<Geometry> fields, CameraState camera, int width, int height, string? selectedId)
     {
+        _drawNumber++;
+        foreach (var id in _clouds.Keys.Where(id => !fields.Any(f => f.Data.Id == id && f.Data.Kind is "Dust" or "Radiation")).ToArray())
+        {
+            RemoveCloud(id);
+        }
         int count = Math.Clamp(DecorationSamples, 1, 256);
         var keys = fields.Where(f => f.Data.Kind == "Debris").Select(f => (f.Data.Id, f.Data.DecorationSeed, count)).ToHashSet();
         foreach (var stale in _patterns.Keys.Where(k => !keys.Contains(k)).ToArray()) _patterns.Remove(stale);
@@ -61,10 +85,22 @@ internal sealed class EnvironmentFieldRenderer
             canvas.Save(); canvas.ClipRect(SKRect.Create(width, height));
             if (data.Kind is "Dust" or "Radiation")
             {
-                canvas.Save();
-                canvas.ClipPath(path, antialias: true);
-                DrawCloudField(canvas, data, x, y, inner, outer, width, height);
-                canvas.Restore();
+                if (outer <= 512 && GetCloudImage(data, outer) is { } image)
+                {
+                    paint.Style = SKPaintStyle.Fill;
+                    paint.Color = SKColors.White;
+                    paint.FilterQuality = SKFilterQuality.Low;
+                    paint.BlendMode = SKBlendMode.Screen;
+                    canvas.DrawImage(image, new SKRect(x - outer, y - outer, x + outer, y + outer), paint);
+                    paint.BlendMode = SKBlendMode.SrcOver;
+                }
+                else
+                {
+                    canvas.Save();
+                    canvas.ClipPath(path, antialias: true);
+                    DrawCloudField(canvas, data, x, y, inner, outer, width, height);
+                    canvas.Restore();
+                }
                 if (data.Id == selectedId)
                 {
                     paint.Style = SKPaintStyle.Stroke; paint.StrokeWidth = 2;
@@ -95,6 +131,44 @@ internal sealed class EnvironmentFieldRenderer
             paint.Color = border; canvas.DrawPath(path, paint);
             canvas.Restore();
         }
+    }
+
+    private void RemoveCloud(string id)
+    {
+        var cloud = _clouds[id];
+        CloudCacheBytes -= cloud.Bytes;
+        cloud.Image.Dispose();
+        _clouds.Remove(id);
+    }
+
+    private SKImage? GetCloudImage(EnvironmentFieldData field, float projectedRadius)
+    {
+        // Keep one texture per field. Panning and moving orbital anchors only translate it.
+        int diameter = (int)System.Numerics.BitOperations.RoundUpToPowerOf2((uint)Math.Clamp(Math.Ceiling(2 * projectedRadius), 32, 1024));
+        if (_clouds.TryGetValue(field.Id, out var cached) && cached.Field == field && cached.Diameter == diameter)
+        {
+            cached.LastUsed = _drawNumber;
+            return cached.Image;
+        }
+        if (cached is not null) RemoveCloud(field.Id);
+        int bytes = diameter * diameter * 4;
+        while (CloudCacheBytes + bytes > CloudCacheBudget)
+        {
+            var oldest = _clouds.Values.MinBy(entry => entry.LastUsed)!;
+            if (oldest.LastUsed == _drawNumber) return null;
+            RemoveCloud(oldest.Field.Id);
+        }
+        using var surface = SKSurface.Create(new SKImageInfo(diameter, diameter, SKColorType.Bgra8888, SKAlphaType.Premul));
+        float radius = diameter * .5f;
+        float inner = (float)(radius * field.InnerRadius / field.OuterRadius);
+        surface.Canvas.Clear(SKColors.Transparent);
+        using var boundary = Sector(radius, radius, inner, radius, field.StartAngleDegrees, field.SweepDegrees);
+        surface.Canvas.ClipPath(boundary, antialias: true);
+        DrawCloudField(surface.Canvas, field, radius, radius, inner, radius, diameter, diameter);
+        var image = surface.Snapshot();
+        _clouds[field.Id] = new(field, diameter, image) { LastUsed = _drawNumber };
+        CloudCacheBytes += bytes;
+        return image;
     }
 
     internal static (SKColor Fill, SKColor Border) FieldColors(string kind, double intensity)

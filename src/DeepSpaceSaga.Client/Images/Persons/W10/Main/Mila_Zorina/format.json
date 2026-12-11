@@ -1,0 +1,80 @@
+{
+  "edition": "W10",
+  "mode": "main",
+  "costumes": [
+    "ONYXWING",
+    "OXBLOODAEGIS",
+    "IVORYFLIGHT"
+  ],
+  "background": "straight alpha PNG",
+  "portrait": {
+    "width": 512,
+    "height": 512,
+    "visibleBoundsCenter": [
+      256,
+      256
+    ],
+    "sheet": {
+      "columns": 3,
+      "rows": 2,
+      "cells": [
+        "portrait/rage.png",
+        "portrait/indifference.png",
+        "portrait/fear.png",
+        "portrait/joy.png",
+        "portrait/pain.png",
+        "portrait/neutral-alt.png"
+      ]
+    }
+  },
+  "character": "Mila_Zorina",
+  "yawDegrees": 32,
+  "missingFrames": [],
+  "pose": {
+    "width": 640,
+    "height": 640,
+    "visibleBoundsCenter": [
+      320,
+      320
+    ],
+    "standingReferenceHeight": 460,
+    "actionApproximateReferenceCrownToChin": 72,
+    "defeatedCamera": "Strict side profile, supine, head left, both knees extended straight with both legs on the floor in all defeated frames.",
+    "sheet": {
+      "columns": 5,
+      "rows": 3,
+      "cells": [
+        "standing/rage.png",
+        "standing/indifference.png",
+        "standing/fear.png",
+        "standing/joy.png",
+        "standing/pain.png",
+        "captive/pain.png",
+        "captive/fear.png",
+        "defeated/pain.png",
+        "defeated/fear.png",
+        "mercy/fear.png",
+        "combat/rage.png",
+        "combat/fear.png",
+        "combat/pain.png",
+        "combat/ready.png",
+        "defeated/unconscious.png"
+      ]
+    },
+    "defeatedReferenceWidth": 460,
+    "unconscious": "Both eyes fully closed, relaxed face and arms, back of the skull rests on the floor with no lift of the head or neck, both legs fully straight.",
+    "proportions": {
+      "relativeHeadTolerance": 0.1,
+      "relativeTorsoTolerance": 0.16,
+      "definition": "Measure anatomical crown to chin and visible hair crown to chin independently. Measure shoulder joint to hip joint along the body axis. Each head-to-torso ratio is checked against the master.",
+      "relativeHairHeadTolerance": 0.12
+    }
+  },
+  "poseCostumes": [
+    "IVORYFLIGHT",
+    "GARNETRIBBON",
+    "ONYXWING"
+  ],
+  "heightScale": 1.0,
+  "rendering": "pixel-art"
+}

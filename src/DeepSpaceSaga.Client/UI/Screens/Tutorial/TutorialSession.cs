@@ -17,8 +17,11 @@ internal sealed class TutorialSession
     private SKBitmap? _portrait;
     private TutorialStep[] _heardSteps = [];
 
-    internal TutorialSession(TutorialScript script)
+    internal TutorialSession(TutorialScript script, CarrierOperationsSnapshot? carrier = null)
     {
+        if (script.Officer is { CrewId: { } id } officer && carrier is { Crew.IsDefaultOrEmpty: false } &&
+            carrier.Crew.FirstOrDefault(member => member.Id == id)?.PortraitAssetId is { Length: > 0 } asset)
+            script = script with { Officer = officer with { Portrait = asset } };
         Script = script;
         Director = new(script);
         ComposePortrait(); // window transition, not a render frame
@@ -54,7 +57,7 @@ internal sealed class TutorialSession
     /// <summary>Step events of this battle; created from the first observation's battle when <see cref="MetricsDirectory"/> is set.</summary>
     internal TutorialMetrics? Metrics { get; private set; }
 
-    /// <summary>Officer portrait (300x300) or null: no officer, no head asset, or released.</summary>
+    /// <summary>Officer portrait at its native resolution, or null when unavailable or released.</summary>
     internal SKBitmap? Portrait => _portrait;
 
     /// <summary>Areas that capture input, in design coordinates (the panel or chip as last drawn, and the open journal).</summary>
@@ -188,6 +191,6 @@ internal sealed class TutorialSession
     {
         _portraitComposed = true;
         if (Script.Officer is { } officer)
-            _portrait = DialoguePortraitComposer.Compose(officer.Portrait, PersonSex.Female, officer.PortraitKey);
+            _portrait = DialoguePortraitComposer.Compose(officer.Portrait, DialoguePortraitComposer.SexFor(officer.Portrait), officer.PortraitKey);
     }
 }

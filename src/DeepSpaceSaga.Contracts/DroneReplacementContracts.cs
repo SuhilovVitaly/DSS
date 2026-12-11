@@ -8,5 +8,11 @@ public sealed record EquipDroneCommand(string CommandId, long ExpectedRevision, 
     : DemoCampaignCommand(CommandId, ExpectedRevision);
 public sealed record ReplacementSlot(string HangarModuleId, int SlotIndex);
 public sealed record ReplacementOffer(string Id, string CatalogId, bool Equipment, long Total, int Stock,
-    ImmutableArray<string> Items, ImmutableArray<ReplacementSlot> CompatibleSlots, string? Reason = null);
+    ImmutableArray<string> Items, ImmutableArray<ReplacementSlot> CompatibleSlots, string? Reason = null)
+{
+    [System.Text.Json.Serialization.JsonConverter(typeof(ImmutableArrayDefaultJsonConverter<DroneUpgradeComparison>))]
+    public ImmutableArray<DroneUpgradeComparison> Comparisons { get; init; } = [];
+}
+public sealed record DroneUpgradeStats(double MassKg, double Range, int DamageMin, int DamageMax, int Armor, int ShieldDefense);
+public sealed record DroneUpgradeComparison(string DroneId, string Kind, DroneUpgradeStats Before, DroneUpgradeStats? After, string? Reason);
 public sealed record ReplacementSnapshot(ImmutableArray<ReplacementOffer> Offers, string? LastDroneId = null, string? Reason = null);

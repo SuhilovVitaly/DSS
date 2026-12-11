@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "awards": { "participation": 10, "victoryBonus": 10 },
+  "thresholds": [20, 50],
+  "firstRankAccuracyBonus": 5,
+  "specializations": [
+    { "id": "gunner", "skill": "accuracy", "bonus": 5 },
+    { "id": "navigator", "skill": "maneuver", "bonus": 5 }
+  ]
+}

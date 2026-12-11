@@ -5,7 +5,7 @@ ticket: EP-0040-US-0003-TK-0001-independent-protocol
 title: Независимое прохождение без объяснений
 stage: approved
 approval_kind: workflow
-implementation_status: not-started
+implementation_status: implemented
 layer: client
 matching_test_project: tests/DeepSpaceSaga.Client.Tests
 depends_on: [EP-0040-US-0001-TK-0002-guidance-text, EP-0040-US-0002-TK-0002-guidance-text, EP-0039-US-0003-TK-0004-client, EP-0038-US-0003-TK-0003-client, EP-0040-US-0005-TK-0002-locale-layout]
@@ -106,3 +106,7 @@ Native запуск — только после проверки display layout,
 ## Self-containment check
 
 Prerequisites, allowlist, новые схемы/команды, concrete steps, критерии и named tests перечислены здесь. Для новых файлов указан создатель; их наличие до исполнения dependency не предполагается. Чтение источников допустимо для проверки drift, но новый продуктовый выбор или расширение files требует явной правки Board.
+
+## Исполнение
+
+Два протокола подготовлены. Техническая проверка выполняет реальную посадку пассажира, отстыковку и загрузку в другой Engine. Наблюдение за новыми игроками OPEN.

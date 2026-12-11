@@ -38,6 +38,9 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     private readonly IGameSessionFactory _sessionFactory;
     private readonly ManeuverInputSettings _maneuverInputs;
     private readonly ScreenStack _screens = new();
+    private readonly DeepSpaceSaga.Client.Audio.DemoAudioMixer? _audio;
+    private readonly DeepSpaceSaga.Client.Audio.DemoAudioEvents? _audioEvents;
+    private GameSessionHandle? _audioSession;
     private readonly WindowThreadContext _uiContext = new();
     private readonly SessionConnectionLoader _connectionLoader = new();
 
@@ -62,6 +65,8 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     private Task? _stationCleanupTask;
     private GameSessionHandle? _shipDestroyedSession;
     private Task? _shipDestroyedTransitionTask;
+    private GameSessionHandle? _openingAttemptSession;
+    private int _openingStartAttempt;
     private int _modalDepth;
     private SimulationSpeed _savedSpeed = SimulationSpeed.Speed1;
     private bool _quickSaveLoadInFlight;
@@ -86,6 +91,10 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     private long _previousProfileRenderTimestamp;
     private string? _graphicsRenderer;
     private string? _graphicsVersion;
+    private readonly string? _demoFrameRoot = Environment.GetEnvironmentVariable("DSS_DEMO_FRAME_ROOT");
+    private readonly HashSet<string> _finishedFrameCases = new();
+    private string? _frameCase;
+    private MapFrameEvidence? _caseFrames;
     private readonly MapFrameEvidence? _mapFrameEvidence = MapFrameEvidence.FromEnvironment();
     private double? _monitorRefreshHz;
     private readonly bool _requireSmallerMonitor = Environment.GetEnvironmentVariable("DSS_VALIDATION_SMALL_MONITOR") == "1";
@@ -102,12 +111,13 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     private bool _debugConsoleShown;
     private float _debugConsoleUiScale = 1;
     internal DebugConsoleController DebugConsole { get; }
+    internal Func<bool>? MapEvidenceReady { get; set; }
 
     public SkiaWindow(IScreen initialScreen, IGameSessionFactory sessionFactory, System.Diagnostics.Stopwatch? startupStopwatch = null)
         : this(initialScreen, sessionFactory, startupStopwatch, createNativeWindow: true) { }
 
     internal SkiaWindow(IScreen initialScreen, IGameSessionFactory sessionFactory,
-        System.Diagnostics.Stopwatch? startupStopwatch, bool createNativeWindow, string? settingsPath = null)
+        System.Diagnostics.Stopwatch? startupStopwatch, bool createNativeWindow, string? settingsPath = null, bool vsync = true)
     {
         _sessionFactory = sessionFactory;
         _maneuverInputs = ManeuverInputSettings.Load(Path.Combine(AppContext.BaseDirectory, ManeuverInputSettings.RelativePath));
@@ -119,8 +129,8 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         _startupStopwatch = startupStopwatch;
         DebugConsole = new DebugConsoleController(DebugCommandCatalog.CreateDefault(), this);
 
-        SettingsFilePath = Path.GetFullPath(settingsPath ?? Path.Combine(AppContext.BaseDirectory, "Settings.json"));
-        _battleSkinCatalog = TacticalBattleSkinCatalog.Load(Path.Combine(Path.GetDirectoryName(SettingsFilePath)!, "Skins"), LogSkinWarning);
+        SettingsFilePath = Path.GetFullPath(settingsPath ?? PublicDemoProfile.Settings);
+        _battleSkinCatalog = TacticalBattleSkinCatalog.Load(Path.Combine(settingsPath is null ? AppContext.BaseDirectory : Path.GetDirectoryName(SettingsFilePath)!, "Skins"), LogSkinWarning);
         _battleSkin = _battleSkinCatalog.GetPreferred(TacticalBattleSkinPreference.Read(SettingsFilePath, LogSkinWarning));
 
         _screens.SetRoot(initialScreen);
@@ -144,7 +154,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             // produces uneven frame delivery on 60/120/144 Hz displays.
             // The simulation clock and snapshot cadence remain independent.
             FramesPerSecond = 0,
-            VSync = true,
+            VSync = vsync,
             // Measure the presentation wait as well as CPU drawing; automatic
             // swapping happens outside OnRender and hid the map's GPU stalls.
             ShouldSwapAutomatically = false,
@@ -157,9 +167,12 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             _battleSkinCatalog.Dispose();
             throw;
         }
+        _audio = new(AppContext.BaseDirectory, message => InterfaceLog.Write(message));
+        _audio.Configure(DeepSpaceSaga.Client.Audio.AudioSettings.Read(SettingsFilePath));
+        _audioEvents = new(_audio.Play);
         _window.Load += OnLoad;
         _window.Render += OnRender;
-        _window.Update += _ => _uiContext.Drain();
+        _window.Update += _ => { _uiContext.Drain(); UpdateAudio(); };
         _window.FramebufferResize += OnFramebufferResize;
         _window.FocusChanged += OnFocusChanged;
         _window.Closing += OnClosing;
@@ -300,7 +313,8 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         _input?.Dispose();
         _input = null;
 
-        _ = _session?.DisposeAsync();
+        if (_session is { } closingSession)
+            _lastSessionDisposal = Task.WhenAll(_lastSessionDisposal, closingSession.DisposeAsync().AsTask());
         _session = null;
     }
 
@@ -332,6 +346,22 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         {
             return null;
         }
+    }
+
+    private void UpdateAudio()
+    {
+        if (_audio is null || _audioEvents is null) return;
+        if (!ReferenceEquals(_audioSession, _session))
+        {
+            if (_audioSession is not null) _audioSession.DemoCampaignResponded -= _audioEvents.Confirm;
+            _audioSession = _session;
+            _audioEvents.Reset();
+            if (_session is not null) _session.DemoCampaignResponded += _audioEvents.Confirm;
+        }
+        var battle = (_screens.Current as TacticalBattleModalScreen)?.Flow.State;
+        _audio.Music(_session is null ? null : battle is null ? "music-map" : "music-battle");
+        _audioEvents.Observe(_session?.Buffer.Latest?.Snapshot);
+        if (_screens.Current is TacticalBattleScreen active) _audioEvents.ObserveSalvo(active.AudioSalvo, active.ClockMilliseconds());
     }
 
     private void OnRender(double deltaTime)
@@ -375,6 +405,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         canvas.Save();
         canvas.Scale(scaleX, scaleY);
 
+        var drawnScreen = _screens.Current;
         int index = RenderScreenStack(canvas, windowSize.X, windowSize.Y, out var profiledScreen);
 
         if (isFirstFrame)
@@ -412,7 +443,35 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         NativeFramePresented?.Invoke(_screens.Current, Stopwatch.GetTimestamp(),
             Stopwatch.GetElapsedTime(callbackStart, presentStart).TotalMilliseconds, presentWaitMs,
             Stopwatch.GetElapsedTime(flushStart, flushEnd).TotalMilliseconds);
-        if (_mapFrameEvidence is { Completed: false } evidence && profiledScreen is not null)
+        if (_demoFrameRoot is not null && _requireSmallerMonitor && Path.IsPathFullyQualified(_demoFrameRoot) &&
+            ReferenceEquals(drawnScreen, _screens.Current))
+        {
+            string? name = drawnScreen switch
+            {
+                CapturedEncounterScreen => "encounter",
+                TacticalBattleScreen combat when combat.Flow.State?.Anomalies.Any(a => a.Kind == TacticalAnomalyKindCode.Dust) == true => "battle-clouds",
+                TacticalBattleScreen => "battle", StationScreen => "route", ContractsScreen => "journal",
+                ShipScreen => "ship", GameSessionScreen => "map", _ => null
+            };
+            if (name != _frameCase)
+            {
+                _frameCase = name;
+                _caseFrames = name is null || _finishedFrameCases.Contains(name) ? null :
+                    new MapFrameEvidence(Path.Combine(_demoFrameRoot, name + ".json"), name);
+            }
+            if (_caseFrames is { Completed: false } frames && name is not null)
+            {
+                var world = _session?.Buffer.Latest?.Snapshot;
+                frames.Record(Stopwatch.GetTimestamp(), Stopwatch.GetElapsedTime(callbackStart, presentStart).TotalMilliseconds,
+                    new(fbSize.X, fbSize.Y, _window.VSync, _monitorRefreshHz, _graphicsRenderer, _graphicsVersion,
+                        profiledScreen?.UiScale ?? (drawnScreen as TacticalBattleModalScreen)?.UiScale ?? 1f,
+                        world?.CurrentSpeed.ToString() ?? "unavailable", world?.SolarSystemMap?.Seed, world?.SolarSystemMap?.GeneratorVersion,
+                        world?.SolarSystemMap?.Planets.Length ?? 0, world?.SolarSystemMap?.Belts.Length ?? 0, world?.Objects.Length ?? 0,
+                        profiledScreen?.CameraPixelsPerWorldUnit ?? 0, profiledScreen?.SelectedObjectId), presentWaitMs);
+                if (frames.Completed) _finishedFrameCases.Add(name);
+            }
+        }
+        if (_mapFrameEvidence is { Completed: false } evidence && profiledScreen is not null && (MapEvidenceReady?.Invoke() ?? true))
         {
             var snapshot = profiledScreen.FrameEvidenceSnapshot;
             var map = snapshot?.SolarSystemMap;
@@ -484,7 +543,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     /// </summary>
     private void PollGameSessionAutoTransition()
     {
-        if (_session?.IsPlayerShipDestroyed == true)
+        if (_session?.IsPlayerShipDestroyed == true || _session?.DemoCampaign?.Story?.Finale is not null)
         {
             // The battle modal owns the screen until its authoritative exit/settlement/checkpoint
             // completes; replacing it here would hide a pending retry and lose the result.
@@ -517,6 +576,16 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         if (_screens.Current is not GameSessionScreen gameSessionScreen)
             return;
 
+        if (_openingAttemptSession != _session) { _openingAttemptSession = null; _openingStartAttempt = 0; }
+        if (_session is { } openingSession && openingSession.Buffer.Latest?.Snapshot.DemoCampaign?.Opening?.Phase == DemoOpeningPhase.ReadyForAmbush)
+        {
+            if (_openingAttemptSession is null && _transitionLock.CurrentCount != 0)
+            {
+                _openingAttemptSession = openingSession;
+                _ = HandleScreenEvent(ScreenEvent.OpenTacticalBattle);
+            }
+            return;
+        }
         var evt = gameSessionScreen.ConsumePendingAutoTransition();
         if (evt != ScreenEvent.None)
             _ = HandleScreenEvent(evt);
@@ -794,7 +863,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         // EP-0030: Ctrl+Alt+P toggles the debug console over any screen; while open it consumes every key except F10.
         if (DebugConsoleController.IsToggleChord(key, _keyboardEdges.Modifiers))
         {
-            if (!repeat)
+            if (!repeat && !PublicDemoProfile.Enabled)
             {
                 DebugConsole.Toggle();
                 SyncDebugConsoleState();
@@ -909,6 +978,14 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             if (battle.Flow.Pending) return DebugCommandResult.Busy();
 
             bool unfinished = battle.Flow.State is { Outcome: null };
+            if (!unfinished && battle.Flow.RequireBattleResults)
+            {
+                if (!await battle.Flow.OpenResultsAsync()) return DebugCommandResult.Error(battle.Flow.Error ?? "Не удалось открыть результаты боя.");
+                _screens.Replace(new BattleResultsScreen(battle.Flow, battle.UiScale, CampaignHintsEnabled()));
+                return new DebugCommandResult(["Открыты результаты боя"], CloseConsole: true);
+            }
+            if (unfinished && battle.Flow.IsOpeningAmbush)
+                return DebugCommandResult.Error("Засада у маяка продолжается. Для выхода откройте главное меню. «Продолжить» перезапустит засаду с контрольной точки.");
             // A failed exit/checkpoint keeps the battle open; the next exit_battle retries without re-settling.
             if (!await battle.Flow.ExitAsync())
                 return DebugCommandResult.Error("Не удалось завершить бой: " + battle.Flow.Error + ". Повторите exit_battle");
@@ -1002,11 +1079,14 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                 ScreenEvent.OpenLoadWindow or ScreenEvent.CloseLoadWindow or ScreenEvent.LoadSlotRequested or ScreenEvent.QuickLoad or ScreenEvent.NewGame or ScreenEvent.ContinueCheckpoint)) return;
             if (_session?.DemoCampaign?.WorldEncounter is { Phase: not WorldEncounterPhases.Finished } && evt is
                 (ScreenEvent.MainMenu or ScreenEvent.NewGame or ScreenEvent.OpenLoadWindow or ScreenEvent.LoadSlotRequested or ScreenEvent.QuickLoad or ScreenEvent.ContinueCheckpoint)) return;
+            if (_screens.Current is BattleResultsScreen &&
+                evt is not (ScreenEvent.None or ScreenEvent.AcknowledgeBattleResults or ScreenEvent.QuickSave or ScreenEvent.QuickLoad)) return;
             if (_screens.Current is TacticalBattleModalScreen activeBattle && evt is not
                 (ScreenEvent.None or ScreenEvent.StartTacticalBattle or ScreenEvent.MoveTacticalBattle or ScreenEvent.FireTacticalBattle or
-                ScreenEvent.NewTacticalBattle or ScreenEvent.CloseTacticalBattle) &&
+                ScreenEvent.NewTacticalBattle or ScreenEvent.CloseTacticalBattle or ScreenEvent.OpenBattleResults or ScreenEvent.AcknowledgeBattleResults) &&
                 !(evt == ScreenEvent.MainMenu && activeBattle.Flow.IsTutorial) &&
-                !(activeBattle is TacticalBattleScreen { CanUseLootSave: true } && evt is ScreenEvent.QuickSave or ScreenEvent.QuickLoad))
+                !(activeBattle is (TacticalBattleScreen { CanUseLootSave: true } or BattleResultsScreen { CanSaveLoad: true }) &&
+                    evt is ScreenEvent.QuickSave or ScreenEvent.QuickLoad))
             {
                 activeBattle.NotifyWorldActionBlocked();
                 return;
@@ -1016,18 +1096,47 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             switch (evt)
             {
                 case ScreenEvent.OpenTacticalBattle:
-                    if (_session is { } battleSession && _screens.Count == 1 && _screens.Current is GameSessionScreen)
+                    if (_session is { } battleSession && _screens.Count == 1 && _screens.Current is GameSessionScreen gameScreen)
                     {
                         Localization.ApplyLanguage(Localization.ReadLanguageSetting(SettingsFilePath));
+                        var snapshot = battleSession.Buffer.Latest?.Snapshot;
+                        if (snapshot?.DemoCampaign?.Opening is { Phase: DemoOpeningPhase.ReadyForAmbush } opening &&
+                            snapshot.CarrierOperations is { } wing)
+                        {
+                            var ambush = new TacticalBattleFlow(battleSession) { IsTutorial = true, IsOpeningAmbush = true, RequireBattleResults = true };
+                            var request = OpeningBattleRequest(opening, wing, _openingStartAttempt);
+                            var response = await ambush.StartAsync(request!);
+                            if (response?.Accepted == true && !_closing && ReferenceEquals(_session, battleSession) &&
+                                ReferenceEquals(_screens.Current, gameScreen))
+                                await PushModalAsync(CreateTacticalBattleView(ambush), () => ReferenceEquals(_session, battleSession));
+                            else if (response?.Accepted != true)
+                            {
+                                // Keep the identity after an ambiguous transport failure. A definite refusal has its own cached receipt.
+                                if (response is { Code: not TacticalBattleRejectionCode.Unavailable }) _openingStartAttempt++;
+                                InterfaceLog.Write($"Opening ambush start failed; the map battle button retries: {ambush.Error}");
+                            }
+                            break;
+                        }
                         var captured = battleSession.DemoCampaign?.WorldEncounter;
                         bool openLoot = battleSession.DemoCampaign?.Rewards?.Loot is { Phase: LootPhases.Open };
                         var flow = new TacticalBattleFlow(battleSession)
-                        { CampaignEncounter = captured is { Phase: not WorldEncounterPhases.Finished } || openLoot ? captured : null };
-                        if ((captured is { Phase: WorldEncounterPhases.PendingBattle } || openLoot) && await flow.StartEncounterAsync())
+                        {
+                            RequireBattleResults = true,
+                            CampaignEncounter = captured is { Phase: not WorldEncounterPhases.Finished } ? captured : null
+                        };
+                        if (openLoot && await RecoverBattleFlowAsync(battleSession) is { } recoveredFlow)
+                        {
+                            await PushModalAsync(recoveredFlow.RestoreResultsModal
+                                ? new BattleResultsScreen(recoveredFlow, gameScreen.UiScale, CampaignHintsEnabled())
+                                : CreateTacticalBattleView(recoveredFlow), () => ReferenceEquals(_session, battleSession));
+                            break;
+                        }
+                        if (captured is { Phase: WorldEncounterPhases.PendingBattle } && await flow.StartEncounterAsync())
                         {
                             await PushModalAsync(CreateTacticalBattleView(flow), () => ReferenceEquals(_session, battleSession));
                             break;
                         }
+                        if (PublicDemoProfile.Enabled && captured is not { CanContinue: true }) break;
                         var setup = CreateTacticalSetupView(flow);
                         await PushModalAsync(setup, () => ReferenceEquals(_session, battleSession));
                         if (ReferenceEquals(_screens.Current, setup))
@@ -1059,6 +1168,19 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                         if (response is not null && ReferenceEquals(_screens.Current, battle)) battle.OnBattleUpdated(before, response);
                     }
                     break;
+                case ScreenEvent.OpenBattleResults:
+                    if (ReferenceEquals(origin, _screens.Current) && _screens.Current is TacticalBattleScreen { CanOpenBattleResults: true } ended &&
+                        await ended.Flow.OpenResultsAsync())
+                        _screens.Replace(new BattleResultsScreen(ended.Flow, ended.UiScale, CampaignHintsEnabled()));
+                    break;
+                case ScreenEvent.AcknowledgeBattleResults:
+                    if (ReferenceEquals(origin, _screens.Current) && _screens.Current is BattleResultsScreen results &&
+                        results.ConsumeAcknowledgeRequest() && await results.Flow.AcknowledgeResultsAsync(results.ConfirmDiscard))
+                    {
+                        await PopModalAsync();
+                        EnsureShipDestroyedScreen();
+                    }
+                    break;
                 case ScreenEvent.NewTacticalBattle:
                 case ScreenEvent.CloseTacticalBattle:
                     if (_screens.Current is TacticalBattleModalScreen modal && !modal.Flow.Pending)
@@ -1075,7 +1197,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                     }
                     break;
                 case ScreenEvent.NewGame:
-                    if (_session?.IsPlayerShipDestroyed == true) await ReturnToMainMenuAsync();
+                    if (_session?.IsPlayerShipDestroyed == true || PublicDemoProfile.Enabled && _session is not null) await ReturnToMainMenuAsync();
                     if (_session is null && (_sessionFactory.IsDemoProfile || !HasAnySaveSlotForNewGame()))
                         await StartTutorialAsync();
                     else
@@ -1103,7 +1225,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                     }
                     break;
                 case ScreenEvent.ScenarioSelected:
-                    if (payload is not null)
+                    if (!PublicDemoProfile.Enabled && payload is not null)
                         await StartGameSessionAsync(payload);
                     break;
                 case ScreenEvent.OpenGameMenu:
@@ -1118,7 +1240,8 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                     if (_screens.Current is TacticalBattleModalScreen { IsSetup: false } abortingBattle)
                     {
                         bool unfinished = abortingBattle.Flow.State is { Outcome: null };
-                        if (!await abortingBattle.Flow.ExitAsync()) break;
+                        // The prepared ambush owns a durable pre-battle checkpoint. Disposing the live fight lets Continue restart it.
+                        if (!(unfinished && abortingBattle.Flow.IsOpeningAmbush) && !await abortingBattle.Flow.ExitAsync()) break;
                         // The exit wrote the battle report as "exited"; the tutorial journal marks the abandonment too.
                         if (unfinished && abortingBattle is TacticalBattleScreen { Tutorial: { } tutorial })
                             tutorial.RecordAbandoned();
@@ -1129,10 +1252,10 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                     _window.Close();
                     break;
                 case ScreenEvent.QuickSave:
-                    await QuickSaveAsync();
+                    if (ReferenceEquals(origin, _screens.Current)) await QuickSaveLoadFromCurrentAsync(save: true);
                     break;
                 case ScreenEvent.QuickLoad:
-                    await QuickLoadAsync();
+                    if (ReferenceEquals(origin, _screens.Current)) await QuickSaveLoadFromCurrentAsync(save: false);
                     break;
                 case ScreenEvent.OpenSettings:
                     await OpenSettingsAsync();
@@ -1202,7 +1325,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                     }
                     break;
                 case ScreenEvent.OpenTempCharacterImage:
-                    if (_screens.Current is GameSessionScreen)
+                    if (!PublicDemoProfile.Enabled && _screens.Current is GameSessionScreen)
                         await PushModalAsync(new Screens.TempCharacterImage.TempCharacterImageScreen());
                     break;
                 case ScreenEvent.CloseTempCharacterImage:
@@ -1383,7 +1506,19 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                 uiScale: (float)GetUiScale(), mapSettings: TacticalMapSettings.Load(Path.Combine(AppContext.BaseDirectory, "Settings.json")),
                 tacticalBattleInputs: _tacticalInputs, maneuverInputs: _maneuverInputs);
             Localization.ApplyLanguage(Localization.ReadLanguageSetting(SettingsFilePath));
-            var flow = new TacticalBattleFlow(session) { IsTutorial = true };
+            if (StartsTutorialOnMap(session.Buffer.Latest?.Snapshot.DemoCampaign?.Opening))
+            {
+                if (_closing || _exitRequested) { await session.DisposeAsync(); return; }
+                _session = session;
+                _gameSessionScreen = gameScreen;
+                _modalDepth = 0;
+                _savedSpeed = SimulationSpeed.Speed0;
+                _screens.ReplaceAll(gameScreen);
+                session.DebugTuningFiles.Activate();
+                session.ActivateAutosave();
+                return;
+            }
+            var flow = new TacticalBattleFlow(session) { IsTutorial = true, RequireBattleResults = true };
 
             // Same order as a battle opened from the map: authoritative pause first, then the battle.
             session.ClearStationTravelPause();
@@ -1489,7 +1624,8 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     /// <summary>Replaces the whole stack with the terminal screen once per destroyed session.</summary>
     private bool EnsureShipDestroyedScreen()
     {
-        if (_session?.IsPlayerShipDestroyed != true) return false;
+        var finale = _session?.DemoCampaign?.Story?.Finale;
+        if (finale is null && _session?.IsPlayerShipDestroyed != true) return false;
         // The battle screen is authoritative until its exit/settlement/checkpoint (and any retry)
         // succeeds. Only after the battle screen is gone may the terminal screen replace the world.
         if (_screens.Current is TacticalBattleModalScreen { IsSetup: false }) return false;
@@ -1498,17 +1634,27 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         _modalDepth = 0;
         _savedSpeed = SimulationSpeed.Speed0;
         _pendingUndockCommandId = null;
-        _screens.ReplaceAll(new ShipDestroyedScreen((float)GetUiScale()));
+        _screens.ReplaceAll(finale is null ? new ShipDestroyedScreen((float)GetUiScale()) : new CampaignFinaleScreen(finale));
         return true;
     }
 
+    private bool CampaignHintsEnabled() => TutorialHintsPreference.Read(SettingsFilePath, LogTutorialHintsWarning);
+
     private TacticalBattleModalScreen CreateTacticalSetupView(TacticalBattleFlow flow) =>
-        flow.IsCampaign ? new CapturedEncounterScreen(flow, _gameSessionScreen?.UiScale ?? 1)
+        flow.IsCampaign ? new CapturedEncounterScreen(flow, _gameSessionScreen?.UiScale ?? 1, CampaignHintsEnabled())
         : new TacticalBattleSetupScreen(flow, _gameSessionScreen?.UiScale ?? 1) { LaunchKey = _tacticalInputs.TacticalBattle, WorldDebugKey = _maneuverInputs.DebugPanel };
     /// <summary>
     /// Seed of the tutorial battle (scenario «initial», default loadout). Pinned by <c>TutorialBattleWinnabilityTests</c>: on this seed the
     /// player's side wins both by Enter only and by following the officer's lessons (EP-0028-US-0005-TK-0002).
     /// </summary>
+    internal static bool StartsTutorialOnMap(DemoOpeningSnapshot? opening) => opening?.Phase == DemoOpeningPhase.Intro;
+
+    internal static StartTacticalBattleRequest? OpeningBattleRequest(DemoOpeningSnapshot? opening, CarrierOperationsSnapshot wing, int attempt = 0) =>
+        opening?.Phase == DemoOpeningPhase.ReadyForAmbush
+            ? new($"demo-opening/{wing.ShipId}/{wing.Revision}/{attempt}", TutorialBattleSeed, TutorialBattleScenarioId)
+            { SourceShipId = wing.ShipId, ExpectedCarrierRevision = wing.Revision, RequireBattleResults = true }
+            : null;
+
     internal const long TutorialBattleSeed = 1;
 
     /// <summary>The tutorial always launches the owned wing into the canonical first encounter.</summary>
@@ -1525,7 +1671,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         {
             LaunchKey = _tacticalInputs.TacticalBattle,
             WorldDebugKey = _maneuverInputs.DebugPanel,
-            Tutorial = flow.IsTutorial ? CreateTutorialSession() : null,
+            Tutorial = flow.IsTutorial ? CreateTutorialSession(flow.Session) : null,
         };
 
     /// <summary>Tabletop for the tutorial battle without touching the saved preference; without the pack, the preferred skin (A-07).</summary>
@@ -1538,8 +1684,8 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     }
 
     /// <summary>The tutorial battle's session: hints start from <c>gameSettings.tutorialHints</c>; in-battle switches are saved there.</summary>
-    private TutorialSession CreateTutorialSession() =>
-        new(TutorialScriptLoader.Load(AppContext.BaseDirectory, LogTutorialWarning))
+    private TutorialSession CreateTutorialSession(GameSessionHandle session) =>
+        new(TutorialScriptLoader.Load(AppContext.BaseDirectory, LogTutorialWarning), session.CarrierOperations)
         {
             HintsEnabled = TutorialHintsPreference.Read(SettingsFilePath, LogTutorialHintsWarning),
             PersistHints = TrySetTutorialHints,
@@ -1729,7 +1875,8 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
 
         var session = _session;
         await PushModalAsync(new ContractsScreen(session?.Buffer, session is null ? null : () => session.DemoCampaign,
-            session is null ? null : command => session.ExecuteDemoCampaignAsync(command)));
+            session is null ? null : command => session.ExecuteDemoCampaignAsync(command),
+            TutorialHintsPreference.Read(SettingsFilePath, LogTutorialHintsWarning), TrySetTutorialHints));
     }
 
     private async Task OpenSettingsAsync()
@@ -1761,7 +1908,13 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             uiScale, SaveUiScale,
             language, SaveLanguage,
             _battleSkinCatalog.Options, _battleSkin.Id, TrySelectBattleSkin,
-            TutorialHintsPreference.Read(SettingsFilePath, LogTutorialHintsWarning), TrySetTutorialHints));
+            TutorialHintsPreference.Read(SettingsFilePath, LogTutorialHintsWarning), TrySetTutorialHints,
+            DeepSpaceSaga.Client.Audio.AudioSettings.Read(SettingsFilePath), levels =>
+            {
+                if (!DeepSpaceSaga.Client.Audio.AudioSettings.Write(SettingsFilePath, levels)) return false;
+                _audio?.Configure(levels);
+                return true;
+            }));
     }
 
     private bool TrySetTutorialHints(bool enabled) =>
@@ -2051,6 +2204,18 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     /// deliberately leaves the game at Speed0 afterwards — it does not restore the
     /// pre-save speed. Debounced: a save already in flight makes a new F5 a no-op.
     /// </summary>
+    private async Task QuickSaveLoadFromCurrentAsync(bool save)
+    {
+        var results = _screens.Current as BattleResultsScreen;
+        if (results is not null && !results.TryBeginSaveLoad()) return;
+        try
+        {
+            if (save) await QuickSaveAsync();
+            else await QuickLoadAsync();
+        }
+        finally { results?.EndSaveLoad(); }
+    }
+
     private async Task QuickSaveAsync()
     {
         if (_session is null || _session.IsPlayerShipDestroyed || _quickSaveLoadInFlight)
@@ -2154,6 +2319,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     /// </summary>
     private async Task<bool> LoadSlotCoreAsync(string slotId, string logPrefix)
     {
+        if (_screens.Current is BattleResultsScreen { SaveLoadInProgress: false }) return false;
         if (_screens.Current is LoadScreen loading) loading.ClearError();
         GameSessionHandle? newSession = null;
         TacticalBattleFlow? recoveredEncounter = null;
@@ -2187,7 +2353,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             if (newSession is not null) await newSession.DisposeAsync();
             previousSession?.DebugTuningFiles.Activate();
             previousSession?.ActivateAutosave();
-            if (!_closing && logPrefix is not ("Continue" or "Checkpoint"))
+            if (!_closing && _screens.Current is not BattleResultsScreen && logPrefix is not ("Continue" or "Checkpoint"))
             {
                 await OpenLoadWindowAsync();
                 if (_screens.Current is LoadScreen load) load.ShowError(SessionConnectionLoader.LoadErrorKey(ex));
@@ -2205,7 +2371,9 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         if (recoveredEncounter is not null)
         {
             _modalDepth = 1;
-            _screens.Push(CreateTacticalBattleView(recoveredEncounter));
+            _screens.Push(recoveredEncounter.RestoreResultsModal
+                ? new BattleResultsScreen(recoveredEncounter, newScreen.UiScale, CampaignHintsEnabled())
+                : CreateTacticalBattleView(recoveredEncounter));
         }
         if (oldSession is not null)
         {
@@ -2227,12 +2395,26 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         while (session.DemoCampaign is null) await Task.Delay(10, timeout.Token);
         var campaign = session.DemoCampaign;
         var encounter = campaign.WorldEncounter;
+        if (encounter?.Binding.BattleId != recovered.BattleId) encounter = null;
+        var results = campaign.BattleResults;
+        if (results?.BattleId != recovered.BattleId || recovered.Phase != TacticalBattlePhase.Over) results = null;
         bool frozenLoot = campaign.Rewards?.Loot is { Phase: LootPhases.Open } loot &&
             loot.BattleId == recovered.BattleId && recovered.Phase == TacticalBattlePhase.Over;
-        if (encounter is null || encounter.Phase != WorldEncounterPhases.PendingBattle && !frozenLoot)
+        if (encounter?.Phase != WorldEncounterPhases.PendingBattle && !frozenLoot && results is null)
             throw new IOException("Recovered battle has no pending encounter or frozen loot.");
-        var flow = new TacticalBattleFlow(session) { CampaignEncounter = encounter };
-        if (!flow.AdoptRecoveredEncounter(recovered)) throw new IOException("Recovered battle identity mismatch.");
+        var flow = new TacticalBattleFlow(session)
+        {
+            CampaignEncounter = encounter,
+            RequireBattleResults = results is not null || frozenLoot || encounter?.RequireBattleResults != false,
+            RestoreResultsModal = results?.Stage == BattleResultsStage.Open
+        };
+        bool adopted = frozenLoot && results is null ? flow.AdoptRecoveredLoot(recovered) : flow.AdoptRecoveredEncounter(recovered);
+        if (!adopted) throw new IOException("Recovered battle identity mismatch.");
+        if (frozenLoot && results is null)
+        {
+            if (!await flow.OpenResultsAsync(adoptLegacyCheckpoint: true)) throw new IOException("Could not adopt recovered loot results.");
+            flow.RestoreResultsModal = true;
+        }
         return flow;
     }
 
@@ -2261,6 +2443,8 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             return;
 
         _disposed = true;
+        if (_audioSession is not null && _audioEvents is not null) _audioSession.DemoCampaignResponded -= _audioEvents.Confirm;
+        _audio?.Dispose();
         DebugConsole.Dispose();
         _ = _connectionLoader.DisposeAsync();
 

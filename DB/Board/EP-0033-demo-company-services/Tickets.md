@@ -34,3 +34,11 @@ Branch `feature/ep-0033-demo-company-services`, origin `https://github.com/Suhil
 Scoped formatting-only commit: `a24afe3e`. Prep/branch-policy commit: `2498e44c`. No history rewrite or force push.
 
 Final documentation ticket publication verified with git ls-remote: 25d175e68e0170681cb9cf83f91644e55f6f48d0. The following receipt-only commit updates this map; its own HEAD is verified against origin outside this document to avoid a self-referencing SHA.
+
+## Продолжение 9 декабря
+
+| Тикет | Изменение | Публикация |
+|---|---|---|
+| EP-0033-US-0005-TK-0002 | Контрактный пассажир и содержание компании на сохранённом рейсе | `f2e4b047`, origin подтверждён |
+| EP-0033-US-0006-TK-0001 | Контракт содержания от посадки до высадки | `e33b80d2`, origin подтверждён |
+| EP-0033-US-0006-TK-0002 | Итоговая карта критериев и доказательства | Коммит с полным ID тикета в ветке эпика |

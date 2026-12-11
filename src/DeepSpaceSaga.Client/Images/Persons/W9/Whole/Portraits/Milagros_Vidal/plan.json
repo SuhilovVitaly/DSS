@@ -1,0 +1,430 @@
+{
+  "character": "Milagros_Vidal",
+  "yawDegrees": 30,
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-series/20261208-01a25513/w9-composite/IVORYFLIGHT/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          249.0,
+          146.0
+        ],
+        [
+          352.0,
+          145.0
+        ]
+      ],
+      "noseBridge": [
+        316.0,
+        150.0
+      ],
+      "neckAnchor": [
+        300.0,
+        264.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          212.0,
+          176.0
+        ],
+        "skullTop": [
+          253.0,
+          33.0
+        ],
+        "chinTip": [
+          323.0,
+          253.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-series/20261208-01a25513/w9-composite/IVORYFLIGHT/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          250.36,
+          149.51
+        ],
+        [
+          353.38,
+          148.259
+        ]
+      ],
+      "noseBridge": [
+        316.0,
+        150.0
+      ],
+      "neckAnchor": [
+        300.0,
+        264.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          212.0,
+          176.0
+        ],
+        "skullTop": [
+          253.0,
+          33.0
+        ],
+        "chinTip": [
+          324.312,
+          254.082
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-series/20261208-01a25513/w9-composite/IVORYFLIGHT/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          250.809,
+          148.57
+        ],
+        [
+          354.743,
+          145.15
+        ]
+      ],
+      "noseBridge": [
+        316.0,
+        150.0
+      ],
+      "neckAnchor": [
+        300.0,
+        264.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          212.0,
+          176.0
+        ],
+        "skullTop": [
+          253.0,
+          33.0
+        ],
+        "chinTip": [
+          322.431,
+          261.085
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-series/20261208-01a25513/w9-composite/ONYXWING/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          246.0,
+          151.0
+        ],
+        [
+          349.0,
+          150.0
+        ]
+      ],
+      "noseBridge": [
+        314.0,
+        152.0
+      ],
+      "neckAnchor": [
+        298.0,
+        265.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          210.0,
+          180.0
+        ],
+        "skullTop": [
+          251.0,
+          35.0
+        ],
+        "chinTip": [
+          321.0,
+          256.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-series/20261208-01a25513/w9-composite/ONYXWING/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          248.338,
+          153.526
+        ],
+        [
+          347.321,
+          153.261
+        ]
+      ],
+      "noseBridge": [
+        314.0,
+        152.0
+      ],
+      "neckAnchor": [
+        298.0,
+        265.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          210.0,
+          180.0
+        ],
+        "skullTop": [
+          251.0,
+          35.0
+        ],
+        "chinTip": [
+          318.267,
+          256.062
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-series/20261208-01a25513/w9-composite/ONYXWING/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          248.704,
+          150.791
+        ],
+        [
+          349.09,
+          151.151
+        ]
+      ],
+      "noseBridge": [
+        314.0,
+        152.0
+      ],
+      "neckAnchor": [
+        298.0,
+        265.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          210.0,
+          180.0
+        ],
+        "skullTop": [
+          251.0,
+          35.0
+        ],
+        "chinTip": [
+          319.452,
+          262.153
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-series/20261208-01a25513/w9-composite/OXBLOODAEGIS/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          248.0,
+          146.0
+        ],
+        [
+          350.0,
+          145.0
+        ]
+      ],
+      "noseBridge": [
+        314.0,
+        148.0
+      ],
+      "neckAnchor": [
+        306.0,
+        269.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          211.0,
+          175.0
+        ],
+        "skullTop": [
+          251.0,
+          32.0
+        ],
+        "chinTip": [
+          321.0,
+          251.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-series/20261208-01a25513/w9-composite/OXBLOODAEGIS/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          245.548,
+          150.179
+        ],
+        [
+          350.248,
+          147.379
+        ]
+      ],
+      "noseBridge": [
+        314.0,
+        148.0
+      ],
+      "neckAnchor": [
+        306.0,
+        269.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          211.0,
+          175.0
+        ],
+        "skullTop": [
+          251.0,
+          32.0
+        ],
+        "chinTip": [
+          322.824,
+          251.59
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-series/20261208-01a25513/w9-composite/OXBLOODAEGIS/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          251.103,
+          146.511
+        ],
+        [
+          348.269,
+          143.277
+        ]
+      ],
+      "noseBridge": [
+        314.0,
+        148.0
+      ],
+      "neckAnchor": [
+        306.0,
+        269.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          211.0,
+          175.0
+        ],
+        "skullTop": [
+          251.0,
+          32.0
+        ],
+        "chinTip": [
+          320.498,
+          258.842
+        ],
+        "jaw": "open"
+      }
+    }
+  ],
+  "headRegions": {
+    "IVORYFLIGHT": "D:/DeepSpaceSaga/artifacts/validation/w10-series/20261208-01a25513/w9-composite/IVORYFLIGHT/head-region.png",
+    "ONYXWING": "D:/DeepSpaceSaga/artifacts/validation/w10-series/20261208-01a25513/w9-composite/ONYXWING/head-region.png",
+    "OXBLOODAEGIS": "D:/DeepSpaceSaga/artifacts/validation/w10-series/20261208-01a25513/w9-composite/OXBLOODAEGIS/head-region.png"
+  },
+  "faceIdentity": {
+    "traits": [
+      "Широкая угловатая челюсть и широкий низкий подбородок.",
+      "Короткий слегка вздёрнутый нос с округлым кончиком и близко посаженные серо-оливковые глаза с тяжёлым верхним веком.",
+      "Низкий медно-каштановый пучок, боковой пробор."
+    ],
+    "appeal": "Спокойная наблюдательность, расслабленные губы и устойчивый взгляд вправо.",
+    "selection": "Милагрос Видаль, 29 лет, аргентинка. Рассмотрены три нейтральных варианта W9 и две пиксельные пробы W10. Выбран первый вариант с более широкой угловатой челюстью и коротким вздёрнутым носом.",
+    "referenceFrames": [
+      "IVORYFLIGHT/portrait/indifference.png",
+      "IVORYFLIGHT/portrait/fear.png"
+    ],
+    "nearestCharacters": [
+      {
+        "character": "Renata_Aguirre",
+        "difference": "У Милагрос челюсть шире и угловатее, переносица короче, нет родинки под скулой."
+      },
+      {
+        "character": "Naomi_Levin",
+        "difference": "У Милагрос тяжелее веки, короче нос, срез подбородка шире и горизонтальнее."
+      }
+    ]
+  }
+}

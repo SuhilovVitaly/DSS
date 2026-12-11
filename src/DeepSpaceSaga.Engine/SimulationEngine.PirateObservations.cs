@@ -20,7 +20,7 @@ public sealed partial class SimulationEngine
             // snapshot/save partitions must not change the final last-known observation.
             if (group.PlayerObservation is not null &&
                 (committedMotionTime is null || group.MotionPlan?.EndMs != time)) continue;
-            if (group.Retired || !SensorCovers(radius, pose.X, pose.Y, group.X, group.Y)) continue;
+            if (group.Retired || CaptainWaiting(group.GroupId, player.IsDocked) || !SensorCovers(radius, pose.X, pose.Y, group.X, group.Y)) continue;
             double angle = group.Direction * Math.PI / 180;
             var observed = new PirateObservationData(group.X, group.Y, Math.Sin(angle) * group.SpeedKmS * 10,
                 -Math.Cos(angle) * group.SpeedKmS * 10, time, ObservePursuit(group, pose, time));

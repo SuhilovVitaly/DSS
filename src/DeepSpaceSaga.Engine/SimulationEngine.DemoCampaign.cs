@@ -10,6 +10,7 @@ namespace DeepSpaceSaga.Engine;
 
 public sealed partial class SimulationEngine
 {
+    internal const string OpeningAmbushDialogue = "dialogue.demo-opening-ambush";
     private DemoCampaignData _demoCampaign = new();
     private DemoCampaignDefinitions _demoDefinitions = new(null, null);
 
@@ -19,10 +20,17 @@ public sealed partial class SimulationEngine
         _demoDefinitions = definitions;
     }
 
+    internal void ConfigureTutorialLoot(DemoLootDefinitions? loot)
+    {
+        loot?.ValidateReferences(_registry, null, allowStandalone: true);
+        _demoDefinitions = _demoDefinitions with { Loot = loot };
+    }
+
     public DemoCampaignResponse ExecuteDemoCampaign(DemoCampaignCommand command) => ExecuteDemoCampaign(command, out _);
 
     /// <summary>Reports a new application atomically, so transport never checkpoints a receipt replay.</summary>
-    public DemoCampaignResponse ExecuteDemoCampaign(DemoCampaignCommand command, out bool newlyApplied)
+    public DemoCampaignResponse ExecuteDemoCampaign(DemoCampaignCommand command, out bool newlyApplied,
+        bool deferBattleResultsRelease = false)
     {
         lock (_worldStateLock)
         {
@@ -36,7 +44,7 @@ public sealed partial class SimulationEngine
             var previous = _demoCampaign.Receipts.FirstOrDefault(r => r.Response.CommandId == command.CommandId);
             if (previous is not null)
                 return previous.PayloadHash == hash ? previous.Response.Rewards is not null ? previous.Response
-                    : previous.Response with { Rewards = BuildDemoRewardsProjection(), Revision = _demoCampaign.Revision }
+                    : previous.Response with { Rewards = BuildDemoRewardsProjection() }
                     : new(command.CommandId, false, DemoCampaignReasons.IdentityConflict, _demoCampaign.Revision);
             if (_demoCampaign.CommittedCommandHashes.TryGetValue(command.CommandId, out string? committedHash))
                 return new(command.CommandId, false, committedHash == hash ? DemoCampaignReasons.AlreadyApplied : DemoCampaignReasons.IdentityConflict, _demoCampaign.Revision);
@@ -46,15 +54,21 @@ public sealed partial class SimulationEngine
             bool handled = false;
             Action? commit = null;
             if (command.ExpectedRevision != _demoCampaign.Revision) reason = DemoCampaignReasons.StaleRevision;
+            else if (CampaignEnded && !(BattleResultsPending && IsBattleResultsCommandAllowed(command) ||
+                LootOpen && command is (ILootCampaignCommand or OpenBattleResultsCommand or AcknowledgeBattleResultsCommand)))
+                reason = CampaignEndedReason;
             else if (_tacticalBattleSession is not null && command is not SetLootDebugRequest) reason = DemoCampaignReasons.BattleActive;
-            else if (LootOpen && command is not (ILootCampaignCommand or SetLootDebugRequest)) reason = DemoCampaignReasons.BattleActive;
+            else if (BattleResultsPending && !IsBattleResultsCommandAllowed(command)) reason = DemoCampaignReasons.BattleActive;
+            else if (LootOpen && command is not (ILootCampaignCommand or OpenBattleResultsCommand or AcknowledgeBattleResultsCommand or SetLootDebugRequest))
+                reason = DemoCampaignReasons.BattleActive;
             else if (_encounterStoragePending) reason = "encounter_checkpoint_pending";
             else if (HasCapturedEncounter && command is not (BeginEncounterBattleCommand or DismissSensorContactReportRequest or SetFogOfWarRequest or SetLootDebugRequest))
                 reason = "encounter_captured";
-            else if (_objects.Any(o => o.InitialMotion.ObjectId == PlayerShipObjectId && o.IsDestroyed))
+            else if (command is not (OpenBattleResultsCommand or AcknowledgeBattleResultsCommand) &&
+                _objects.Any(o => o.InitialMotion.ObjectId == PlayerShipObjectId && o.IsDestroyed))
                 reason = DemoCampaignReasons.CarrierDestroyed;
             else
-                PrepareDemoCampaignCommand(command, ref candidate, ref handled, ref reason, ref commit);
+                PrepareDemoCampaignCommand(command, ref candidate, ref handled, ref reason, ref commit, deferBattleResultsRelease);
 
             reason ??= handled ? null : DemoCampaignReasons.Unsupported;
             bool applied = handled && reason is null;
@@ -77,8 +91,11 @@ public sealed partial class SimulationEngine
             ValidateDemoCampaignSections(candidate, Math.Max(_clock.GameTimeMs, candidate.LastTickGameTimeMs));
             if (applied) commit?.Invoke();
             _demoCampaign = candidate;
-            response = response with { Rewards = BuildDemoRewardsProjection() };
-            _demoCampaign = candidate with { Receipts = candidate.Receipts.SetItem(candidate.Receipts.Length - 1, new(hash, sequence, response)) };
+            if (applied && command is BeginEncounterBattleCommand { RequireBattleResults: true } &&
+                _tacticalBattleSession?.Phase == TacticalBattlePhase.Over)
+                FreezeBattleResults();
+            response = response with { Rewards = BuildDemoRewardsProjection(), Revision = _demoCampaign.Revision };
+            _demoCampaign = _demoCampaign with { Receipts = _demoCampaign.Receipts.SetItem(_demoCampaign.Receipts.Length - 1, new(hash, sequence, response)) };
             newlyApplied = applied;
             return response;
         }
@@ -86,15 +103,36 @@ public sealed partial class SimulationEngine
 
     private void TickDemoCampaign(long gameTimeMs)
     {
-        if (LootOpen) return;
-        ObservePirateGroups(gameTimeMs);
-        PublishCapturedEncounter();
-        OpenPendingSensorReport(_processedSimulationTimeMs);
+        if (CampaignEnded || LootOpen || BattleResultsPending) return;
+        if (_demoCampaign.Opening?.Phase == DemoOpeningPhase.Interrogation)
+        {
+            if (!_encounterStoragePending && _dialogue.Active is null && _demoCampaign.OpeningPrisonerId is { } prisonerId)
+                StartDialogue(OpeningInterrogationDialogue, null, prisonerId, "opening-interrogation", _processedSimulationTimeMs);
+            return;
+        }
+        if (_demoCampaign.Opening?.Phase == DemoOpeningPhase.FuelBriefingPending &&
+            _demoCampaign.Story?.OpeningInvestigation is { } target)
+        {
+            if (_dialogue.Active is null && !_encounterStoragePending &&
+                StartDialogue(OpeningFuelDialogue, null, PlayerShipObjectId!, "opening-fuel", _processedSimulationTimeMs) is null)
+                _dialogue.Active = _dialogue.Active! with { Parameters = _dialogue.Active.Parameters.SetItem("stationName", target.RecommendedStationName) };
+            return;
+        }
+        if (_demoCampaign.Opening?.Phase is not (DemoOpeningPhase.Intro or DemoOpeningPhase.ReadyForAmbush or DemoOpeningPhase.Ambush))
+        {
+            ObservePirateGroups(gameTimeMs);
+            PublishCapturedEncounter();
+            OpenPendingSensorReport(_processedSimulationTimeMs);
+        }
+        TryStartCampaignBriefing();
         PublishStationJobs(gameTimeMs); // EP-0034 US-0006: idempotent per calendar bucket, also while paused
         DeliverPassengerContracts(gameTimeMs); // EP-0034 US-0002: idempotent, a Completed contract never pays again
         DeliverCargoContracts(gameTimeMs); // EP-0034 US-0004: idempotent, a Completed contract never pays again
         ResolveTransportFailures(gameTimeMs); // EP-0034 US-0003: expiry/loss/disembarkation, each obligation closes once
         ReturnFailedContractCargo(gameTimeMs); // EP-0034 US-0004: failed cargo is taken back once at a human station
+        TickStoryJobs(gameTimeMs);
+        EnsureCaptainEncounter();
+        PublishOptionalRadio(gameTimeMs);
         if (gameTimeMs <= _demoCampaign.LastTickGameTimeMs) return;
         var candidate = _demoCampaign;
         TickDemoCampaignSections(gameTimeMs, ref candidate);
@@ -105,11 +143,13 @@ public sealed partial class SimulationEngine
     private DemoCampaignSnapshot BuildDemoCampaignProjection() => new(
         _demoCampaign.Revision, _demoCampaign.CommitSequence, BuildDemoCompanyProjection(),
         BuildDemoTransportProjection(), BuildPirateGroupsProjection(), BuildDemoRewardsProjection(),
-        _demoCampaign.Progression, _demoCampaign.Story, BuildDemoStartProjection(), BuildPlayerSensorProjection(),
-        BuildSensorOperatorProjection(), new(DemoDebugSettings.FogOfWar), _demoCampaign.PendingSensorReport, BuildWorldEncounterProjection(), BuildThreatRoutes(), DemoDebugSettings);
+        BuildPilotProgression(), BuildStoryProjection(), BuildDemoStartProjection(), BuildPlayerSensorProjection(),
+        BuildSensorOperatorProjection(), new(DemoDebugSettings.FogOfWar), _demoCampaign.PendingSensorReport, BuildWorldEncounterProjection(), BuildThreatRoutes(), DemoDebugSettings)
+    { BattleResults = BuildBattleResultsProjection(), Opening = _demoCampaign.Opening, VoyageReadiness = BuildVoyageReadiness() };
 
     private DemoCampaignData CaptureDemoCampaignState() => _demoCampaign with
     {
+        BattleResults = CaptureFrozenBattleResults(),
         // Rewards are a derived view of the one authoritative ledger, not receipt history.
         Receipts = _demoCampaign.Receipts.Select(r => r with { Response = r.Response with { Rewards = null } }).ToImmutableArray()
     };
@@ -117,11 +157,36 @@ public sealed partial class SimulationEngine
     // Central dispatch owns ordering. Feature helpers prepare candidates and deferred commits;
     // unsupported or rejected commands never mutate gameplay state.
     private void PrepareDemoCampaignCommand(DemoCampaignCommand command, ref DemoCampaignData candidate,
-        ref bool handled, ref string? reason, ref Action? commit)
+        ref bool handled, ref string? reason, ref Action? commit, bool deferBattleResultsRelease)
     {
         handled = true;
         switch (command)
         {
+            case OpenDemoEventCommand radio:
+                PrepareRadioOpen(radio, ref reason, ref commit);
+                break;
+            case ChooseDemoEventCommand choice:
+                PrepareRadioChoice(choice, ref candidate, ref reason, ref commit);
+                break;
+            case ChallengeCaptainCommand:
+                reason = CaptainSignalBlocker();
+                if (reason is null) candidate = candidate with { CaptainSignalSent = true };
+                break;
+            case AcknowledgeIntroCommand intro:
+                PrepareIntroAcknowledgement(intro, ref reason, ref commit);
+                break;
+            case SelectVoyageEstimateCommand estimate:
+                var readiness = BuildVoyageReadiness();
+                if (readiness is null) reason = VoyageProfitReasons.NotDocked;
+                else if (!readiness.Routes.Any(r => r.StationId == estimate.DestinationStationId)) reason = VoyageProfitReasons.RouteUnavailable;
+                else candidate = candidate with { EstimateDestinationId = estimate.DestinationStationId };
+                break;
+            case OpenBattleResultsCommand open:
+                PrepareOpenBattleResults(open, ref reason, ref commit);
+                break;
+            case AcknowledgeBattleResultsCommand acknowledge:
+                PrepareAcknowledgeBattleResults(acknowledge, ref candidate, ref reason, ref commit, deferBattleResultsRelease);
+                break;
             case SetLootDebugRequest debug:
                 if (debug.EngineerBonusPp is not (null or 0 or >= 10 and <= 15) ||
                     debug.DestructionRolls is not ("auto" or "keep" or "destroy") || debug.Attempts is not ("auto" or "success" or "fail"))
@@ -133,6 +198,15 @@ public sealed partial class SimulationEngine
                 break;
             case FinishBattleLootCommand finish:
                 PrepareFinishBattleLoot(finish, ref candidate, ref reason, ref commit);
+                break;
+            case StartLootOperationsCommand start:
+                PrepareStartLootOperations(start, ref reason, ref commit);
+                break;
+            case AdvanceLootOperationsCommand advance:
+                PrepareAdvanceLootOperations(advance, ref candidate, ref reason, ref commit);
+                break;
+            case ClaimExtractedLootCommand claimLoot:
+                PrepareClaimExtractedLoot(claimLoot, ref candidate, ref reason, ref commit);
                 break;
             case ILootCampaignCommand:
                 PrepareBattleLootCommand(command, ref candidate, ref reason, ref commit);
@@ -168,6 +242,9 @@ public sealed partial class SimulationEngine
             case PayCrewDebtCommand debt:
                 PrepareCrewDebt(debt, ref candidate, ref reason, ref commit);
                 break;
+            case ChooseSpecializationCommand choose:
+                PrepareSpecialization(choose, ref candidate, ref reason, ref commit);
+                break;
             case HirePilotCommand or AssignPilotCommand:
                 PrepareRecruitment(command, ref candidate, ref reason, ref commit);
                 break;
@@ -182,8 +259,12 @@ public sealed partial class SimulationEngine
                 break;
             default:
                 handled = false;
+                if (command is AcceptStoryJobCommand storyAccept && (storyAccept.ObjectiveId != CurrentStoryObjective() ||
+                    candidate.StoryJobs.GetValueOrDefault(storyAccept.ObjectiveId)?.OfferId != storyAccept.OfferId))
+                { handled = true; reason = CampaignStoryReasons.WrongStage; break; }
                 PrepareStationJobsCommand(command, ref candidate, ref handled, ref reason);
                 var boarding = PreparePassengerBoarding(command, ref candidate, handled, ref reason);
+                if (handled && reason is null && command is AcceptJobOfferCommand accepted) BindStoryAcceptance(accepted, ref candidate);
                 var cancellation = PrepareTransportCancellation(command, ref candidate, ref handled, ref reason);
                 PrepareCargoSealing(command, ref candidate, handled, reason);
                 PrepareCargoCancellationReturn(cancellation, ref candidate);

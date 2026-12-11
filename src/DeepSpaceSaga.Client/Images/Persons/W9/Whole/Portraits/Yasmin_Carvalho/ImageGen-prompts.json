@@ -1,0 +1,236 @@
+{
+  "character": "Yasmin_Carvalho",
+  "candidates": {
+    "id": "Yasmin_Carvalho",
+    "look": "Yasmin Carvalho, a fictional Brazilian adult woman aged 28. Deep espresso skin with two small natural lighter patches on the visible temple, hazel-brown eyes, broad high cheekbones with a round cheek fullness, short upturned nose with wide nostrils and a softly asymmetric tip, small round chin, wide mouth with a pronounced slightly uneven cupid's bow. Short springy 3C twists in an asymmetric rounded bob, tightly cropped above the visible ear, subdued auburn tips over a dark base. A thoughtful observant neutral expression, no decorative jewelry.",
+    "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nDesign three distinct interpretations of the same character. Yasmin Carvalho, a fictional Brazilian adult woman aged 28. Deep espresso skin with two small natural lighter patches on the visible temple, hazel-brown eyes, broad high cheekbones with a round cheek fullness, short upturned nose with wide nostrils and a softly asymmetric tip, small round chin, wide mouth with a pronounced slightly uneven cupid's bow. Short springy 3C twists in an asymmetric rounded bob, tightly cropped above the visible ear, subdued auburn tips over a dark base. A thoughtful observant neutral expression, no decorative jewelry. Exactly three complete, detached chest-length busts, equal scale and crop; each has ample alpha around all edges, isolated transparent background. Slightly different eyes, bone structure, nose and mouth shape within the given character. The third reference depicts the exact IVORYFLIGHT uniform; the fourth sets framing only. Nose points to the right of the screen, shoulders rotate with the head, yaw 35 degrees. Both shoulders, emblem and visible zipper, straight chest cut and no labels.",
+    "paths": [
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png",
+      "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png"
+    ],
+    "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-4a050529-02d7-4b89-8f7b-d5dc0afe4184.png"
+  },
+  "pixelStudies": [
+    {
+      "i": 1,
+      "prompt": "Render the first character bust as native DSS W10 pixel art. Yasmin Carvalho, a fictional Brazilian adult woman aged 28. Deep espresso skin with two small natural lighter patches on the visible temple, hazel-brown eyes, broad high cheekbones with a round cheek fullness, short upturned nose with wide nostrils and a softly asymmetric tip, small round chin, wide mouth with a pronounced slightly uneven cupid's bow. Short springy 3C twists in an asymmetric rounded bob, tightly cropped above the visible ear, subdued auburn tips over a dark base. A thoughtful observant neutral expression, no decorative jewelry. Use second reference only for pixel technique. Keep the chosen character's facial structure, hairstyle, adult age, expression, recognizable asymmetry, position, shoulders, chest crop, full sleeve emblem and zipper. Details read at 512 px. Transparent full bust, screened right pose.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/candidate-1.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-35182fd2-5968-42c1-ac82-f5c0ca56320c.png"
+    },
+    {
+      "i": 2,
+      "prompt": "Render the first character bust as native DSS W10 pixel art. Yasmin Carvalho, a fictional Brazilian adult woman aged 28. Deep espresso skin with two small natural lighter patches on the visible temple, hazel-brown eyes, broad high cheekbones with a round cheek fullness, short upturned nose with wide nostrils and a softly asymmetric tip, small round chin, wide mouth with a pronounced slightly uneven cupid's bow. Short springy 3C twists in an asymmetric rounded bob, tightly cropped above the visible ear, subdued auburn tips over a dark base. A thoughtful observant neutral expression, no decorative jewelry. Use second reference only for pixel technique. Keep the chosen character's facial structure, hairstyle, adult age, expression, recognizable asymmetry, position, shoulders, chest crop, full sleeve emblem and zipper. Details read at 512 px. Transparent full bust, screened right pose.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/candidate-2.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-a77d48b7-389a-4871-9934-03bf0d7595df.png"
+    }
+  ],
+  "ivoryRenders": [
+    {
+      "edition": "w9",
+      "emotion": "rage",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait to lower inner brows, tense cheeks and lower lids, close and compress both lips with unchanged closed jaw height. Yasmin Carvalho, a fictional Brazilian adult woman aged 28. Deep espresso skin with two small natural lighter patches on the visible temple, hazel-brown eyes, broad high cheekbones with a round cheek fullness, short upturned nose with wide nostrils and a softly asymmetric tip, small round chin, wide mouth with a pronounced slightly uneven cupid's bow. Short springy 3C twists in an asymmetric rounded bob, tightly cropped above the visible ear, subdued auburn tips over a dark base. A thoughtful observant neutral expression, no decorative jewelry.. Maintain exactly identity, scalp, hair position, lower chest line, collar, angle and nose, camera, and shoulders. Fourth attached is the outfit shape. Single transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/candidate-1.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-ab111dab-cea8-4c21-b4df-68130c706290.png"
+    },
+    {
+      "edition": "w10",
+      "emotion": "rage",
+      "prompt": "Edit the first W10 pixel portrait so she will lower inner brows, tense cheeks and lower lids, close and compress both lips with unchanged closed jaw height. Yasmin Carvalho, a fictional Brazilian adult woman aged 28. Deep espresso skin with two small natural lighter patches on the visible temple, hazel-brown eyes, broad high cheekbones with a round cheek fullness, short upturned nose with wide nostrils and a softly asymmetric tip, small round chin, wide mouth with a pronounced slightly uneven cupid's bow. Short springy 3C twists in an asymmetric rounded bob, tightly cropped above the visible ear, subdued auburn tips over a dark base. A thoughtful observant neutral expression, no decorative jewelry.. Image two gives the intended expression, only three sets pixel art style. Keep position, geometry, clothing, eyes focus, age, shoulder and hairstyle fixed, modifying only appropriate parts of the face and lower jaw. One complete transparent chest-length sprite.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/pixel-1.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w9-IVORYFLIGHT-rage.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-b7e56b39-fca0-48bc-b0b6-3bd6e179b240.png"
+    },
+    {
+      "edition": "w9",
+      "emotion": "fear",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait to raise inner brows, widen focused eyes looking right and open the mouth, letting the chin follow the drop of the jaw naturally. Yasmin Carvalho, a fictional Brazilian adult woman aged 28. Deep espresso skin with two small natural lighter patches on the visible temple, hazel-brown eyes, broad high cheekbones with a round cheek fullness, short upturned nose with wide nostrils and a softly asymmetric tip, small round chin, wide mouth with a pronounced slightly uneven cupid's bow. Short springy 3C twists in an asymmetric rounded bob, tightly cropped above the visible ear, subdued auburn tips over a dark base. A thoughtful observant neutral expression, no decorative jewelry.. Maintain exactly identity, scalp, hair position, lower chest line, collar, angle and nose, camera, and shoulders. Fourth attached is the outfit shape. Single transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/candidate-1.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-fe8201e2-e98a-4e84-af62-d972a1ee8986.png"
+    },
+    {
+      "edition": "w10",
+      "emotion": "fear",
+      "prompt": "Edit the first W10 pixel portrait so she will raise inner brows, widen focused eyes looking right and open the mouth, letting the chin follow the drop of the jaw naturally. Yasmin Carvalho, a fictional Brazilian adult woman aged 28. Deep espresso skin with two small natural lighter patches on the visible temple, hazel-brown eyes, broad high cheekbones with a round cheek fullness, short upturned nose with wide nostrils and a softly asymmetric tip, small round chin, wide mouth with a pronounced slightly uneven cupid's bow. Short springy 3C twists in an asymmetric rounded bob, tightly cropped above the visible ear, subdued auburn tips over a dark base. A thoughtful observant neutral expression, no decorative jewelry.. Image two gives the intended expression, only three sets pixel art style. Keep position, geometry, clothing, eyes focus, age, shoulder and hairstyle fixed, modifying only appropriate parts of the face and lower jaw. One complete transparent chest-length sprite.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/pixel-1.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w9-IVORYFLIGHT-fear.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-9b1a805f-8f9d-4412-b750-73401deb7635.png"
+    }
+  ],
+  "remainingRenders": [
+    {
+      "key": "w9-OXBLOODAEGIS-indifference",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit third image to replace its clothing with OXBLOODAEGIS; the fourth image is only the mannequin of this exact uniform. Preserve the exact head and hair, shoulder position, expression and angle from the third image. Yasmin Carvalho, a fictional Brazilian adult woman aged 28. Deep espresso skin with two small natural lighter patches on the visible temple, hazel-brown eyes, broad high cheekbones with a round cheek fullness, short upturned nose with wide nostrils and a softly asymmetric tip, small round chin, wide mouth with a pronounced slightly uneven cupid's bow. Short springy 3C twists in an asymmetric rounded bob, tightly cropped above the visible ear, subdued auburn tips over a dark base. A thoughtful observant neutral expression, no decorative jewelry. Preserve the exact two skin patches and their location.. Show the full chest cut, high neckline, both shoulders and uniform hardware at same frame and scale. Pose and nose stay screen right. Transparent background, one bust. Fifth image is W10 face identity only.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w9-IVORYFLIGHT-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/OXBLOODAEGISMEDIUM.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w10-IVORYFLIGHT-indifference.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-79b91489-be42-400b-a9d2-5cc25673f7f9.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w9-OXBLOODAEGIS-indifference.png"
+    },
+    {
+      "key": "w9-OXBLOODAEGIS-fear",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait only in the face so she will raise inner brows, widen her eyes maintaining direction, and lower the jaw naturally as her lips part. Yasmin Carvalho, a fictional Brazilian adult woman aged 28. Deep espresso skin with two small natural lighter patches on the visible temple, hazel-brown eyes, broad high cheekbones with a round cheek fullness, short upturned nose with wide nostrils and a softly asymmetric tip, small round chin, wide mouth with a pronounced slightly uneven cupid's bow. Short springy 3C twists in an asymmetric rounded bob, tightly cropped above the visible ear, subdued auburn tips over a dark base. A thoughtful observant neutral expression, no decorative jewelry. Preserve the exact two skin patches and their location.. Keep the third image costume exactly, including neckline, collar and colors. Third image is the only portrait to change. Same age, head scale, pose, all hair, neck and shoulders anchored. First two images set style. Fourth is mannequin of the same costume. Screen right, chest-length transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w9-OXBLOODAEGIS-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/OXBLOODAEGISMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-f975dc2e-eeaa-4903-88c7-323d034da23f.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w9-OXBLOODAEGIS-fear.png"
+    },
+    {
+      "key": "w9-ONYXWING-indifference",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit third image to replace its clothing with ONYXWING; the fourth image is only the mannequin of this exact uniform. Preserve the exact head and hair, shoulder position, expression and angle from the third image. Yasmin Carvalho, a fictional Brazilian adult woman aged 28. Deep espresso skin with two small natural lighter patches on the visible temple, hazel-brown eyes, broad high cheekbones with a round cheek fullness, short upturned nose with wide nostrils and a softly asymmetric tip, small round chin, wide mouth with a pronounced slightly uneven cupid's bow. Short springy 3C twists in an asymmetric rounded bob, tightly cropped above the visible ear, subdued auburn tips over a dark base. A thoughtful observant neutral expression, no decorative jewelry. Preserve the exact two skin patches and their location.. Show the full chest cut, high neckline, both shoulders and uniform hardware at same frame and scale. Pose and nose stay screen right. Transparent background, one bust. Fifth image is W10 face identity only.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w9-IVORYFLIGHT-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/ONYXWINGMEDIUM.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w10-IVORYFLIGHT-indifference.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-f9a9e430-fbf4-4464-a665-483383541c42.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w9-ONYXWING-indifference.png"
+    },
+    {
+      "key": "w10-OXBLOODAEGIS-indifference",
+      "prompt": "Redraw the first full W9 bust as native detailed W10 pixel art, use second reference as technique and the remaining two as identity. Yasmin Carvalho, a fictional Brazilian adult woman aged 28. Deep espresso skin with two small natural lighter patches on the visible temple, hazel-brown eyes, broad high cheekbones with a round cheek fullness, short upturned nose with wide nostrils and a softly asymmetric tip, small round chin, wide mouth with a pronounced slightly uneven cupid's bow. Short springy 3C twists in an asymmetric rounded bob, tightly cropped above the visible ear, subdued auburn tips over a dark base. A thoughtful observant neutral expression, no decorative jewelry. Preserve the exact two skin patches and their location.. Keep the exact first head scale, collar placement, silhouette, direction, costume details and chest crop. Preserve identity and angle. Draw crisp clustered eyelids and highlights, seamless neck, one bust on transparent.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w9-OXBLOODAEGIS-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-5e2ddec5-038f-4d27-aedd-c5c761560f6d.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w10-OXBLOODAEGIS-indifference.png"
+    },
+    {
+      "key": "w9-OXBLOODAEGIS-rage",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait only in the face so she will lower her brows, tighten her lower lids and cheeks, press lips firm and keep her original closed jaw depth. Yasmin Carvalho, a fictional Brazilian adult woman aged 28. Deep espresso skin with two small natural lighter patches on the visible temple, hazel-brown eyes, broad high cheekbones with a round cheek fullness, short upturned nose with wide nostrils and a softly asymmetric tip, small round chin, wide mouth with a pronounced slightly uneven cupid's bow. Short springy 3C twists in an asymmetric rounded bob, tightly cropped above the visible ear, subdued auburn tips over a dark base. A thoughtful observant neutral expression, no decorative jewelry. Preserve the exact two skin patches and their location.. Keep the third image costume exactly, including neckline, collar and colors. Third image is the only portrait to change. Same age, head scale, pose, all hair, neck and shoulders anchored. First two images set style. Fourth is mannequin of the same costume. Screen right, chest-length transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w9-OXBLOODAEGIS-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/OXBLOODAEGISMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-a98ca28e-8c21-4418-9857-39f12716a501.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w9-OXBLOODAEGIS-rage.png"
+    },
+    {
+      "key": "w10-OXBLOODAEGIS-fear",
+      "prompt": "Edit first pixel-art bust so she will raise inner brows, widen her eyes maintaining direction, and lower the jaw naturally as her lips part. Yasmin Carvalho, a fictional Brazilian adult woman aged 28. Deep espresso skin with two small natural lighter patches on the visible temple, hazel-brown eyes, broad high cheekbones with a round cheek fullness, short upturned nose with wide nostrils and a softly asymmetric tip, small round chin, wide mouth with a pronounced slightly uneven cupid's bow. Short springy 3C twists in an asymmetric rounded bob, tightly cropped above the visible ear, subdued auburn tips over a dark base. A thoughtful observant neutral expression, no decorative jewelry. Preserve the exact two skin patches and their location.. Image two is facial action only, three is DSS W10 technique, four and five are chosen identity neutral and fear. Keep hair, spine, ear, nose bridge, chest, shoulders, collar and body anchored in first. One right-facing pixel art bust, identical framing, transparent background.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w10-OXBLOODAEGIS-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w9-OXBLOODAEGIS-fear.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-a85fb556-38ed-46da-b8a4-776105e35b35.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w10-OXBLOODAEGIS-fear.png"
+    },
+    {
+      "key": "w10-OXBLOODAEGIS-rage",
+      "prompt": "Edit first pixel-art bust so she will lower her brows, tighten her lower lids and cheeks, press lips firm and keep her original closed jaw depth. Yasmin Carvalho, a fictional Brazilian adult woman aged 28. Deep espresso skin with two small natural lighter patches on the visible temple, hazel-brown eyes, broad high cheekbones with a round cheek fullness, short upturned nose with wide nostrils and a softly asymmetric tip, small round chin, wide mouth with a pronounced slightly uneven cupid's bow. Short springy 3C twists in an asymmetric rounded bob, tightly cropped above the visible ear, subdued auburn tips over a dark base. A thoughtful observant neutral expression, no decorative jewelry. Preserve the exact two skin patches and their location.. Image two is facial action only, three is DSS W10 technique, four and five are chosen identity neutral and fear. Keep hair, spine, ear, nose bridge, chest, shoulders, collar and body anchored in first. One right-facing pixel art bust, identical framing, transparent background.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w10-OXBLOODAEGIS-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w9-OXBLOODAEGIS-rage.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-1299ed1d-c292-4a47-9ab7-fb9e260ab5bc.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w10-OXBLOODAEGIS-rage.png"
+    },
+    {
+      "key": "w9-ONYXWING-rage",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait only in the face so she will lower her brows, tighten her lower lids and cheeks, press lips firm and keep her original closed jaw depth. Yasmin Carvalho, a fictional Brazilian adult woman aged 28. Deep espresso skin with two small natural lighter patches on the visible temple, hazel-brown eyes, broad high cheekbones with a round cheek fullness, short upturned nose with wide nostrils and a softly asymmetric tip, small round chin, wide mouth with a pronounced slightly uneven cupid's bow. Short springy 3C twists in an asymmetric rounded bob, tightly cropped above the visible ear, subdued auburn tips over a dark base. A thoughtful observant neutral expression, no decorative jewelry. Preserve the exact two skin patches and their location.. Keep the third image costume exactly, including neckline, collar and colors. Third image is the only portrait to change. Same age, head scale, pose, all hair, neck and shoulders anchored. First two images set style. Fourth is mannequin of the same costume. Screen right, chest-length transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w9-ONYXWING-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/ONYXWINGMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-8539426e-fab0-404a-9f10-45906095c8b2.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w9-ONYXWING-rage.png"
+    },
+    {
+      "key": "w10-ONYXWING-indifference",
+      "prompt": "Redraw the first full W9 bust as native detailed W10 pixel art, use second reference as technique and the remaining two as identity. Yasmin Carvalho, a fictional Brazilian adult woman aged 28. Deep espresso skin with two small natural lighter patches on the visible temple, hazel-brown eyes, broad high cheekbones with a round cheek fullness, short upturned nose with wide nostrils and a softly asymmetric tip, small round chin, wide mouth with a pronounced slightly uneven cupid's bow. Short springy 3C twists in an asymmetric rounded bob, tightly cropped above the visible ear, subdued auburn tips over a dark base. A thoughtful observant neutral expression, no decorative jewelry. Preserve the exact two skin patches and their location.. Keep the exact first head scale, collar placement, silhouette, direction, costume details and chest crop. Preserve identity and angle. Draw crisp clustered eyelids and highlights, seamless neck, one bust on transparent.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w9-ONYXWING-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-e06af3ed-b1e6-4b5c-a134-17900b9c03cc.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w10-ONYXWING-indifference.png"
+    },
+    {
+      "key": "w10-ONYXWING-rage",
+      "prompt": "Edit first pixel-art bust so she will lower her brows, tighten her lower lids and cheeks, press lips firm and keep her original closed jaw depth. Yasmin Carvalho, a fictional Brazilian adult woman aged 28. Deep espresso skin with two small natural lighter patches on the visible temple, hazel-brown eyes, broad high cheekbones with a round cheek fullness, short upturned nose with wide nostrils and a softly asymmetric tip, small round chin, wide mouth with a pronounced slightly uneven cupid's bow. Short springy 3C twists in an asymmetric rounded bob, tightly cropped above the visible ear, subdued auburn tips over a dark base. A thoughtful observant neutral expression, no decorative jewelry. Preserve the exact two skin patches and their location.. Image two is facial action only, three is DSS W10 technique, four and five are chosen identity neutral and fear. Keep hair, spine, ear, nose bridge, chest, shoulders, collar and body anchored in first. One right-facing pixel art bust, identical framing, transparent background.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w10-ONYXWING-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w9-ONYXWING-rage.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-b3117961-8c28-4924-af55-dc8b41408a5c.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w10-ONYXWING-rage.png"
+    },
+    {
+      "key": "w9-ONYXWING-fear",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\nEdit the third portrait only in the face so she will raise inner brows, widen her eyes maintaining direction, and lower the jaw naturally as her lips part. Yasmin Carvalho, a fictional Brazilian adult woman aged 28. Deep espresso skin with two small natural lighter patches on the visible temple, hazel-brown eyes, broad high cheekbones with a round cheek fullness, short upturned nose with wide nostrils and a softly asymmetric tip, small round chin, wide mouth with a pronounced slightly uneven cupid's bow. Short springy 3C twists in an asymmetric rounded bob, tightly cropped above the visible ear, subdued auburn tips over a dark base. A thoughtful observant neutral expression, no decorative jewelry. Preserve the exact two skin patches and their location.. Keep the third image costume exactly, including neckline, collar and colors. Third image is the only portrait to change. Same age, head scale, pose, all hair, neck and shoulders anchored. First two images set style. Fourth is mannequin of the same costume. Screen right, chest-length transparent bust.",
+      "paths": [
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w9-ONYXWING-indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/ONYXWINGMEDIUM.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-4d9e0f34-efc8-4df4-95c3-05ef7b1e39ad.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w9-ONYXWING-fear.png"
+    },
+    {
+      "key": "w10-ONYXWING-fear",
+      "prompt": "Edit first pixel-art bust so she will raise inner brows, widen her eyes maintaining direction, and lower the jaw naturally as her lips part. Yasmin Carvalho, a fictional Brazilian adult woman aged 28. Deep espresso skin with two small natural lighter patches on the visible temple, hazel-brown eyes, broad high cheekbones with a round cheek fullness, short upturned nose with wide nostrils and a softly asymmetric tip, small round chin, wide mouth with a pronounced slightly uneven cupid's bow. Short springy 3C twists in an asymmetric rounded bob, tightly cropped above the visible ear, subdued auburn tips over a dark base. A thoughtful observant neutral expression, no decorative jewelry. Preserve the exact two skin patches and their location.. Image two is facial action only, three is DSS W10 technique, four and five are chosen identity neutral and fear. Keep hair, spine, ear, nose bridge, chest, shoulders, collar and body anchored in first. One right-facing pixel art bust, identical framing, transparent background.",
+      "paths": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w10-ONYXWING-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w9-ONYXWING-fear.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w10-IVORYFLIGHT-fear.png"
+      ],
+      "source": "C:/Users/sushi/.codex/generated_images/01a2597f-9b03-7cb0-9135-064ebb8c0eb7/exec-0cc7e009-cb46-408b-a49b-1f0a1d0dae56.png",
+      "target": "D:/DeepSpaceSaga/artifacts/validation/w10-dec09/01a2597f/Yasmin_Carvalho/w10-ONYXWING-fear.png"
+    }
+  ],
+  "registration": "The chosen IVORYFLIGHT head was registered over the dedicated costume bases to preserve face and the natural temple patches across costumes."
+}

@@ -1,6 +1,15 @@
 {
   "schemaVersion": 2,
   "groupCount": 4,
+  "captain": {
+    "groupId": "captain:rook",
+    "stationId": "SPC-0008",
+    "signatureTypeId": "tancred",
+    "layoutId": "carrier.rook",
+    "escortLayoutId": "heavy.spear.shield",
+    "dialogueId": "dialogue.demo-finale",
+    "rewardTokens": 1000
+  },
   "region": { "x": 11000, "y": 11000, "radius": 50000 },
   "pursuit": { "captureRadius": 200, "startSafeRadius": 8000, "spawnStationRadius": 4000, "patrolRadius": 3000 },
   "lairWeight": 45,

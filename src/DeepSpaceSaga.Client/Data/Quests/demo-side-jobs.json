@@ -1,0 +1,31 @@
+{
+  "quests": [
+    {
+      "questId": "demo.side",
+      "objectives": [
+        "freight",
+        "bounty"
+      ],
+      "storyRoutes": {
+        "freight": {
+          "originStationId": "SPC-0005",
+          "destinationStationId": "SPC-0006",
+          "type": "cargo",
+          "briefingDialogueId": "dialogue.demo-radio-freight"
+        }
+      },
+      "radioCalls": {
+        "freight": {
+          "duringObjective": "first-job",
+          "kind": "cargo",
+          "dialogueId": "dialogue.demo-radio-freight"
+        },
+        "bounty": {
+          "duringObjective": "dangerous-job",
+          "kind": "bounty",
+          "dialogueId": "dialogue.demo-radio-bounty"
+        }
+      }
+    }
+  ]
+}

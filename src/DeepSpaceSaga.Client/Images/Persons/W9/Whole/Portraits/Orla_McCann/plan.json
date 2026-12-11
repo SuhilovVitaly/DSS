@@ -1,0 +1,432 @@
+{
+  "character": "Orla_McCann",
+  "yawDegrees": 28,
+  "faceIdentity": {
+    "age": 24,
+    "background": "Ирландия",
+    "traits": [
+      "короткий вздёрнутый нос с россыпью веснушек",
+      "широкий рот с приподнятым дальним уголком",
+      "коротко стриженные рыжие волосы и открытые виски"
+    ],
+    "appeal": "Собранность и прямота, ясный зелёный взгляд.",
+    "selection": "B выбран за читаемую линию скулы, рта и бровей.",
+    "referenceFrames": [
+      "IVORYFLIGHT/portrait/indifference.png",
+      "IVORYFLIGHT/portrait/fear.png"
+    ],
+    "nearestCharacters": [
+      {
+        "character": "Marit_Veldman",
+        "difference": "У Орлы шире рот, острее внешний угол века и длиннее подбородок."
+      },
+      {
+        "character": "Eleanor_Pike",
+        "difference": "У Орлы короче нос и заметнее веснушки."
+      }
+    ]
+  },
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Orla_McCann\\source\\IVORYFLIGHT\\portrait\\indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        324.0,
+        136.7
+      ],
+      "eyeCorners": [
+        [
+          268.3,
+          139.3
+        ],
+        [
+          352.0,
+          138.5
+        ]
+      ],
+      "neckAnchor": [
+        248,
+        281
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          201.0,
+          166.0
+        ],
+        "skullTop": [
+          246.0,
+          26.0
+        ],
+        "chinTip": [
+          320.0,
+          259.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Orla_McCann\\source\\IVORYFLIGHT\\portrait\\rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        324.0,
+        136.7
+      ],
+      "eyeCorners": [
+        [
+          269.8,
+          140.5
+        ],
+        [
+          350.3,
+          139.3
+        ]
+      ],
+      "neckAnchor": [
+        248,
+        281
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          201.0,
+          166.0
+        ],
+        "skullTop": [
+          246.0,
+          26.0
+        ],
+        "chinTip": [
+          320.0,
+          259.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Orla_McCann\\source\\IVORYFLIGHT\\portrait\\fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        324.0,
+        136.7
+      ],
+      "eyeCorners": [
+        [
+          269.9,
+          140.4
+        ],
+        [
+          351.5,
+          139.2
+        ]
+      ],
+      "neckAnchor": [
+        248,
+        281
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          201.0,
+          166.0
+        ],
+        "skullTop": [
+          246.0,
+          26.0
+        ],
+        "chinTip": [
+          320.7,
+          265.8
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Orla_McCann\\source\\ONYXWING\\portrait\\indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        324.0,
+        136.7
+      ],
+      "eyeCorners": [
+        [
+          268.4,
+          139.2
+        ],
+        [
+          351.9,
+          138.5
+        ]
+      ],
+      "neckAnchor": [
+        248,
+        287
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          201.0,
+          166.0
+        ],
+        "skullTop": [
+          246.0,
+          26.0
+        ],
+        "chinTip": [
+          320.0,
+          259.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Orla_McCann\\source\\ONYXWING\\portrait\\rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        324.0,
+        136.7
+      ],
+      "eyeCorners": [
+        [
+          268.8,
+          142.1
+        ],
+        [
+          350.8,
+          138.5
+        ]
+      ],
+      "neckAnchor": [
+        248,
+        287
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          201.0,
+          166.0
+        ],
+        "skullTop": [
+          246.0,
+          26.0
+        ],
+        "chinTip": [
+          320.0,
+          259.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Orla_McCann\\source\\ONYXWING\\portrait\\fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        324.0,
+        136.7
+      ],
+      "eyeCorners": [
+        [
+          267.9,
+          141.4
+        ],
+        [
+          352.6,
+          143.5
+        ]
+      ],
+      "neckAnchor": [
+        248,
+        287
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          201.0,
+          166.0
+        ],
+        "skullTop": [
+          246.0,
+          26.0
+        ],
+        "chinTip": [
+          318.4,
+          267.3
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Orla_McCann\\source\\OXBLOODAEGIS\\portrait\\indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        324.0,
+        136.7
+      ],
+      "eyeCorners": [
+        [
+          268.5,
+          139.3
+        ],
+        [
+          351.8,
+          138.5
+        ]
+      ],
+      "neckAnchor": [
+        248,
+        285
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          201.0,
+          166.0
+        ],
+        "skullTop": [
+          246.0,
+          26.0
+        ],
+        "chinTip": [
+          320.0,
+          259.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Orla_McCann\\source\\OXBLOODAEGIS\\portrait\\rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        324.0,
+        136.7
+      ],
+      "eyeCorners": [
+        [
+          269.4,
+          141.5
+        ],
+        [
+          352.4,
+          138.1
+        ]
+      ],
+      "neckAnchor": [
+        248,
+        285
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          201.0,
+          166.0
+        ],
+        "skullTop": [
+          246.0,
+          26.0
+        ],
+        "chinTip": [
+          320.0,
+          259.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Orla_McCann\\source\\OXBLOODAEGIS\\portrait\\fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "noseBridge": [
+        324.0,
+        136.7
+      ],
+      "eyeCorners": [
+        [
+          267.6,
+          141.4
+        ],
+        [
+          352.3,
+          142.8
+        ]
+      ],
+      "neckAnchor": [
+        248,
+        285
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          201.0,
+          166.0
+        ],
+        "skullTop": [
+          246.0,
+          26.0
+        ],
+        "chinTip": [
+          318.5,
+          266.1
+        ],
+        "jaw": "open"
+      }
+    }
+  ],
+  "headRegions": {
+    "IVORYFLIGHT": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Orla_McCann\\source\\IVORYFLIGHT\\head-region.png",
+    "ONYXWING": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Orla_McCann\\source\\ONYXWING\\head-region.png",
+    "OXBLOODAEGIS": "D:\\DeepSpaceSaga\\artifacts\\validation\\w10-20261209-1515\\Orla_McCann\\source\\OXBLOODAEGIS\\head-region.png"
+  }
+}

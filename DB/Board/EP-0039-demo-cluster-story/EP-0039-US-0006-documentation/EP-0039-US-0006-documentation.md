@@ -12,7 +12,7 @@ priority: P1
 workstream: feature
 dependencies: [EP-0039-US-0001-first-job, EP-0039-US-0002-dangerous-job, EP-0039-US-0003-captain-finale, EP-0039-US-0004-optional-events, EP-0039-US-0005-campaign-intro]
 created: 2026-11-16T20:02:53Z
-implementation_status: not-started
+implementation_status: implemented
 ---
 
 # Документация проекта по итогам эпика
@@ -96,3 +96,10 @@ Engine authority; stable IDs; один receipt/side effect; calendar deadlines; 
 
 Баланс, художественное качество, реальная производительность, независимый игрок и выпускное решение не установлены планированием. Прежние вопросы о checkpoint, wage, deadline, loot и XP уточнены A-assumptions в соответствующих тикетах, не human decisions. Если allowlist не выдерживает фактический diff, сначала уточнить Board.
 
+
+
+## Исполнение истории
+
+Сверены игровой цикл, сохранения, UI, текущие требования, реестр и исходники. Повторно выполнены проверки кода обеих сторон после публикации документации.
+
+Граница истории — Engine 17/17, Client 30/30; 6 историй, 27 тикетов, 0 нарушенных зависимостей и ссылок. Результаты в [D:/DeepSpaceSaga/artifacts/validation/ep-0039/20261202-1406](D:/DeepSpaceSaga/artifacts/validation/ep-0039/20261202-1406).

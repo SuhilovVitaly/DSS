@@ -5,11 +5,11 @@ ticket: EP-0037-US-0003-TK-0001-upgrade-offers
 title: Достижимые и ограниченные улучшения
 stage: approved
 approval_kind: workflow
-implementation_status: not-started
+implementation_status: implemented
 layer: content-data
 matching_test_project: tests/DeepSpaceSaga.Client.Tests
 depends_on: [EP-0033-US-0003-TK-0004-client, EP-0037-US-0001-TK-0002-market-knowledge]
-files_touched: 3
+files_touched: 4
 serves: [AC-01, AC-02, AC-03, AC-04]
 created: 2026-11-16T20:32:46.441Z
 revision: 1
@@ -36,10 +36,11 @@ revision: 1
 | File | Current state | Allowed change |
 |---|---|---|
 | `src/DeepSpaceSaga.Client/Data/Demo/services.json` | Планируемый файл; создаётся в `EP-0033-US-0001-TK-0002-content`, не текущая реализация. | Только изменения, перечисленные в Implementation steps; прочие функции сохраняются. |
-| `src/DeepSpaceSaga.Client/Data/Demo/jobs.json` | Планируемый файл; создаётся в `EP-0034-US-0006-TK-0002-content`, не текущая реализация. | Только изменения, перечисленные в Implementation steps; прочие функции сохраняются. |
+| `src/DeepSpaceSaga.Engine/SimulationEngine.DroneReplacement.cs` | Штатная установка добавляет один реальный щит на свободное место, сохраняет уже установленные секции. |
+| `tests/DeepSpaceSaga.Engine.Tests/Demo/DemoEp0033Us0003Tk0003Tests.cs` | Проверка EP-0033 получает актуальную цену из каталога и сохраняет прежние требования к установке. |
 | `tests/DeepSpaceSaga.Client.Tests/Demo/DemoEp0037Us0003Tk0001Tests.cs` | Новый файл этого тикета; на момент grounding отсутствует. | Именованные проверки этого тикета; не менять production из тестов. |
 
-Разрешены только эти 3 implementation/documentation files. Board evidence/status этого тикета обновляются отдельно как каноническая история исполнения; не дают разрешения править произвольный production. Read-only архитектурные источники: `DB/Documentation/00-Process/CLAUDE.md`, `DB/Documentation/01-Requirements/EngineRequirements.md` и [общая карта](../../../EP-0041-demo-validation-and-release/TicketPlan.md).
+Разрешены эти 4 implementation/documentation files. Board evidence/status этого тикета обновляются отдельно как каноническая история исполнения; не дают разрешения править произвольный production. Read-only архитектурные источники: `DB/Documentation/00-Process/CLAUDE.md`, `DB/Documentation/01-Requirements/EngineRequirements.md` и [общая карта](../../../EP-0041-demo-validation-and-release/TicketPlan.md).
 
 ## Public API after the change
 
@@ -106,3 +107,7 @@ Native запуск — только после проверки display layout,
 ## Self-containment check
 
 Prerequisites, allowlist, новые схемы/команды, concrete steps, критерии и named tests перечислены здесь. Для новых файлов указан создатель; их наличие до исполнения dependency не предполагается. Чтение источников допустимо для проверки drift, но новый продуктовый выбор или расширение files требует явной правки Board.
+
+## Исполнение
+
+Три позиции используют действующие ID каталога. Щит добавляет одну секцию только при наличии места, полное крепление отклоняется без оплаты. По результатам проверки конечного рынка цена копья установлена в 2250 жетонов. Три проверки установки, доступности на мирной торговле и повторной оплаты прошли.

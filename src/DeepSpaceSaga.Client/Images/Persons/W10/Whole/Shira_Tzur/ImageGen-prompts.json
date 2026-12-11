@@ -1,0 +1,79 @@
+{
+  "chosenCandidate": 1,
+  "renders": [
+    {
+      "key": "w10-candidates-pair",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-ddf9cee9-f691-49a5-9dda-d3bffc354b76.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shira_Tzur/raw/w10-candidates-pair.png",
+      "prompt": "Output a perfectly divisible two-square transparent diptych. Pixel-paint first source for left tile, third source for right tile. Second source is the W10 pixel art reference. Fictional Israeli Jewish woman, age 23. Distinct short dark mahogany curly bob, thick loose wavy curtain of forehead fringe, compact S-shaped curls above the jawline, full soft square chin, widely spaced moss-green eyes with round slightly hooded lids, subtly asymmetric nostril wings and nose tip, warm beige olive skin and a few tiny high freckles. Hair is rounded and lifted, distinctly short at the collar. Small adult nose, broad low cheek volume, a relaxed unguarded neutral mouth. No hair accessories. Preserve actual differences between two W9 facial variations. Fine clustered color like the approved pixel portrait. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Both complete white IVORYFLIGHT busts with entire black ringed-planet insignia visible, exact shoulders, chest and zipper pull just as each source. No text.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shira_Tzur/raw/candidate-1.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shira_Tzur/raw/candidate-2.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png"
+      ]
+    },
+    {
+      "key": "w10-IVORYFLIGHT-fear",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-780ceabd-78ae-4f71-8530-b3844bcdc90f.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shira_Tzur/raw/w10-IVORYFLIGHT-fear.png",
+      "prompt": "Edit the first complete W10 pixel bust, use only muscle action from input 2, technique from input 3. Fictional Israeli Jewish woman, age 23. Distinct short dark mahogany curly bob, thick loose wavy curtain of forehead fringe, compact S-shaped curls above the jawline, full soft square chin, widely spaced moss-green eyes with round slightly hooded lids, subtly asymmetric nostril wings and nose tip, warm beige olive skin and a few tiny high freckles. Hair is rounded and lifted, distinctly short at the collar. Small adult nose, broad low cheek volume, a relaxed unguarded neutral mouth. No hair accessories. Readable worry and fear, raised inner brow, wider eyes focused toward screen right, lips slightly apart and jaw hinged gently at the ear. Keep chin volume and a continuous neck with natural jaw shadow. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Hair, neck, ear and shoulders all stay stable. Crisp pixel art, sharp eyelid contour and detail. Output one original bust with exact existing framing.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shira_Tzur/raw/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shira_Tzur/raw/w9-IVORYFLIGHT-fear.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ]
+    },
+    {
+      "key": "w10-IVORYFLIGHT-rage",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-763eb73f-846b-4fce-8d8d-159364773c49.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shira_Tzur/raw/w10-IVORYFLIGHT-rage.png",
+      "prompt": "Edit the first complete W10 pixel bust, use only muscle action from input 2, technique from input 3. Fictional Israeli Jewish woman, age 23. Distinct short dark mahogany curly bob, thick loose wavy curtain of forehead fringe, compact S-shaped curls above the jawline, full soft square chin, widely spaced moss-green eyes with round slightly hooded lids, subtly asymmetric nostril wings and nose tip, warm beige olive skin and a few tiny high freckles. Hair is rounded and lifted, distinctly short at the collar. Small adult nose, broad low cheek volume, a relaxed unguarded neutral mouth. No hair accessories. ANGER with inner brows pulled down into a sharp V toward the bridge, narrow lower and upper eyelids with clear tension, jaw set and lips tightly compressed into a completely closed mouth. Keep chin height. Do not raise inner brows, widen eyes, open the mouth, or show fear. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Hair, neck, ear and shoulders all stay stable. Crisp pixel art, sharp eyelid contour and detail. Output one original bust with exact existing framing.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shira_Tzur/raw/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shira_Tzur/raw/w9-IVORYFLIGHT-rage.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png"
+      ]
+    },
+    {
+      "key": "w10-other-fear",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-0674e251-1e39-4216-b645-2d0faedbff30.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shira_Tzur/raw/w10-other-fear.png",
+      "prompt": "Edit the exact existing diptych in source 1. Output exactly two separate equal square portrait tiles on one wide transparent canvas, with a generous alpha-zero gap between their unchanged complete silhouettes. LEFT black ONYXWING, RIGHT burgundy OXBLOODAEGIS with bronze pauldrons. No text. Fictional Israeli Jewish woman, age 23. Distinct short dark mahogany curly bob, thick loose wavy curtain of forehead fringe, compact S-shaped curls above the jawline, full soft square chin, widely spaced moss-green eyes with round slightly hooded lids, subtly asymmetric nostril wings and nose tip, warm beige olive skin and a few tiny high freckles. Hair is rounded and lifted, distinctly short at the collar. Small adult nose, broad low cheek volume, a relaxed unguarded neutral mouth. No hair accessories. Readable worry and fear, raised inner brow, wider eyes focused toward screen right, lips slightly apart and jaw hinged gently at the ear. Keep chin volume and a continuous neck with natural jaw shadow. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Inputs 2 and 3 are respective W9 muscle action, 4 W10 pixel art technique, and 5 exact same character/expression. Maintain same hairstyle, skull and ear body position. Preserve exactly the W10 first input skin palette and illumination around the temples, forehead, cheeks, and jaw so that the edit blends seamlessly with the neutral. Only facial muscles should move. Crisp stepped contours.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shira_Tzur/raw/w10-other-neutrals.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shira_Tzur/stage/W9/Whole/Portraits/Shira_Tzur/ONYXWING/portrait/fear.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shira_Tzur/stage/W9/Whole/Portraits/Shira_Tzur/OXBLOODAEGIS/portrait/fear.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shira_Tzur/raw/w10-IVORYFLIGHT-fear.png"
+      ]
+    },
+    {
+      "key": "w10-other-neutrals",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-4800d480-58cc-4356-8e13-0a8180974ac5.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shira_Tzur/raw/w10-other-neutrals.png",
+      "prompt": "Output exactly two separate equal square portrait tiles on one wide transparent canvas, with a generous alpha-zero gap between their unchanged complete silhouettes. LEFT black ONYXWING, RIGHT burgundy OXBLOODAEGIS with bronze pauldrons. No text. Redraw W9 input 1 as W10 left and 2 as W10 right. Input 3 demonstrates W10 pixel rendering, 4 and 5 show the exact same character. Fictional Israeli Jewish woman, age 23. Distinct short dark mahogany curly bob, thick loose wavy curtain of forehead fringe, compact S-shaped curls above the jawline, full soft square chin, widely spaced moss-green eyes with round slightly hooded lids, subtly asymmetric nostril wings and nose tip, warm beige olive skin and a few tiny high freckles. Hair is rounded and lifted, distinctly short at the collar. Small adult nose, broad low cheek volume, a relaxed unguarded neutral mouth. No hair accessories. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Both tiles use the exact neutral expression of the source. Crisp detailed pixel clusters at each source's camera distance and original frame.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shira_Tzur/stage/W9/Whole/Portraits/Shira_Tzur/ONYXWING/portrait/indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shira_Tzur/stage/W9/Whole/Portraits/Shira_Tzur/OXBLOODAEGIS/portrait/indifference.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shira_Tzur/raw/w10-IVORYFLIGHT-indifference.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shira_Tzur/raw/w10-IVORYFLIGHT-fear.png"
+      ]
+    },
+    {
+      "key": "w10-other-rage",
+      "source": "C:\\Users\\sushi\\.codex\\generated_images\\01a25513-2259-7503-997e-a47795b47b1e\\exec-90b66cc1-76a0-4056-a80b-dd8b8d4ef625.png",
+      "output": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shira_Tzur/raw/w10-other-rage.png",
+      "prompt": "Edit the exact existing diptych in source 1. Output exactly two separate equal square portrait tiles on one wide transparent canvas, with a generous alpha-zero gap between their unchanged complete silhouettes. LEFT black ONYXWING, RIGHT burgundy OXBLOODAEGIS with bronze pauldrons. No text. Fictional Israeli Jewish woman, age 23. Distinct short dark mahogany curly bob, thick loose wavy curtain of forehead fringe, compact S-shaped curls above the jawline, full soft square chin, widely spaced moss-green eyes with round slightly hooded lids, subtly asymmetric nostril wings and nose tip, warm beige olive skin and a few tiny high freckles. Hair is rounded and lifted, distinctly short at the collar. Small adult nose, broad low cheek volume, a relaxed unguarded neutral mouth. No hair accessories. ANGER with inner brows pulled down into a sharp V toward the bridge, narrow lower and upper eyelids with clear tension, jaw set and lips tightly compressed into a completely closed mouth. Keep chin height. Do not raise inner brows, widen eyes, open the mouth, or show fear. Keep the precise head geometry and pose, original age, eyes and nose pointing toward screen RIGHT. Leave generous transparent outer margins. The entire area outside each bust must be alpha-zero, with no white matte, haze or halo. Keep every shoulder, collar, seam, zipper and crest in the same position. Inputs 2 and 3 are respective W9 muscle action, 4 W10 pixel art technique, and 5 exact same character/expression. Maintain same hairstyle, skull and ear body position. Preserve exactly the W10 first input skin palette and illumination around the temples, forehead, cheeks, and jaw so that the edit blends seamlessly with the neutral. Only facial muscles should move. Crisp stepped contours.",
+      "references": [
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shira_Tzur/raw/w10-other-neutrals.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shira_Tzur/stage/W9/Whole/Portraits/Shira_Tzur/ONYXWING/portrait/rage.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shira_Tzur/stage/W9/Whole/Portraits/Shira_Tzur/OXBLOODAEGIS/portrait/rage.png",
+        "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/approved-portrait.png",
+        "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Shira_Tzur/raw/w10-IVORYFLIGHT-rage.png"
+      ]
+    }
+  ],
+  "character": "Shira_Tzur"
+}

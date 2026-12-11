@@ -156,7 +156,12 @@ public sealed record EngineIdentityCountersData(
 /// <summary>Persisted authoritative ledger and its stable monetary postings; no recalculation on load.</summary>
 public sealed record VoyageLedgerData(
     [property: JsonPropertyName("finance")] DeepSpaceSaga.Contracts.VoyageFinanceSnapshot Finance,
-    [property: JsonPropertyName("postings")] IReadOnlyList<VoyageLedgerPostingData> Postings);
+    [property: JsonPropertyName("postings")] IReadOnlyList<VoyageLedgerPostingData> Postings,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] VoyageProfitWindowData? ProfitWindow = null);
+
+/// <summary>Immutable boundaries into append-only company receipts and the actual wallet.</summary>
+public sealed record VoyageProfitMarkData(long Cash, int ServiceCount, int BountyCount, long WagesAccrued, long Debt, long Receivables);
+public sealed record VoyageProfitWindowData(VoyageProfitMarkData Opening, VoyageProfitMarkData? Closing = null);
 
 public sealed record VoyageLedgerPostingData(
     string PostingId, long GrossSalesCredits = 0, long CostOfGoodsSoldCredits = 0,
@@ -198,7 +203,7 @@ public sealed record VoyageStateData(
     ThreatRouteSelectionData? ThreatRoute = null);
 
 public sealed record ThreatRouteSelectionData(ThreatRouteOption Option, double OriginX, double OriginY,
-    int NextWaypoint = 0, bool NavigationStarted = false, bool Suspended = false);
+    int NextWaypoint = 0, bool NavigationStarted = false, bool Suspended = false, double? DepartureCruiseKmS = null);
 
 public sealed record VoyageFuelReservationPartData(
     [property: JsonPropertyName("moduleId")] string ModuleId,
@@ -374,7 +379,8 @@ public sealed record ShipCrewMemberData(
     [property: JsonPropertyName("role")] string? Role = null,
     [property: JsonPropertyName("initiative")] int Initiative = 0,
     [property: JsonPropertyName("sensorRangeBonusPercent")] int SensorRangeBonusPercent = 0,
-    [property: JsonPropertyName("salvageBonusPercentagePoints")] int? SalvageBonusPercentagePoints = null);
+    [property: JsonPropertyName("salvageBonusPercentagePoints")] int? SalvageBonusPercentagePoints = null,
+    [property: JsonPropertyName("dialogueDuty")] string? DialogueDuty = null);
 
 /// <summary>
 /// One crew member displayed on a station (director/dock operator etc.), cosmetic/narrative
@@ -615,7 +621,8 @@ public sealed record CargoStackData(
     [property: JsonPropertyName("itemTypeId")] string ItemTypeId,
     [property: JsonPropertyName("quantity")] long Quantity,
     [property: JsonPropertyName("costBasisCredits")] long? CostBasisCredits = null,
-    [property: JsonPropertyName("acquisitionSources")] IReadOnlyList<string>? AcquisitionSources = null);
+    [property: JsonPropertyName("acquisitionSources")] IReadOnlyList<string>? AcquisitionSources = null,
+    [property: JsonPropertyName("expensedAmmoCredits"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] long ExpensedAmmoCredits = 0);
 
 internal static class CargoAcquisitionSources
 {

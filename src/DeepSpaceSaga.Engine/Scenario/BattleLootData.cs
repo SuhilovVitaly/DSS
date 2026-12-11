@@ -14,6 +14,9 @@ public sealed record LootSourceData(string ObjectId, string Kind, string LayoutI
 public sealed record BattleLootData(string BattleId, string Phase, string CatalogFingerprint, ulong Seed, long DrawCount,
     TacticalBattleSnapshot Map, ImmutableArray<LootSourceData> Sources)
 {
+    /// <summary>A debug victory in an owned sortie outside a campaign encounter.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool DebugSortie { get; init; }
     public ImmutableArray<LootJettisonData> Jettison { get; init; } = [];
     internal static void Validate(BattleLootData? data)
     {
@@ -27,14 +30,20 @@ public sealed record BattleLootData(string BattleId, string Phase, string Catalo
         Require(!data.Jettison.IsDefault && data.Jettison.All(j => j is not null && !string.IsNullOrWhiteSpace(j.CommandId) && !string.IsNullOrWhiteSpace(j.ItemTypeId) && j.Quantity > 0) &&
             data.Jettison.Select(j => j.CommandId).Distinct(StringComparer.Ordinal).Count() == data.Jettison.Length);
         long expectedDraws = 0;
-        bool Attempt(string state) => state is LootAttemptStates.NotAttempted or LootAttemptStates.Failed or LootAttemptStates.Collected;
+        bool Attempt(string state) => state is LootAttemptStates.NotAttempted or LootAttemptStates.Failed or
+            LootAttemptStates.Collected or LootAttemptStates.ExtractedWaiting;
         foreach (var s in data.Sources)
         {
             Require(!string.IsNullOrWhiteSpace(s.ObjectId) && !string.IsNullOrWhiteSpace(s.LayoutId) &&
-                s.Kind is "DisabledDrone" or "DestroyedDrone" or "Carrier" or "SelfDestructCarrier" && double.IsFinite(s.X) && double.IsFinite(s.Y) && double.IsFinite(s.Direction) &&
+                s.Kind is LootSourceKinds.EscapePod or "DisabledDrone" or "DestroyedDrone" or "Carrier" or "SelfDestructCarrier" && double.IsFinite(s.X) && double.IsFinite(s.Y) && double.IsFinite(s.Direction) &&
                 !s.Consumables.IsDefault && !s.Modules.IsDefault && s.Consumables.All(c => c is not null) && s.Modules.All(m => m is not null));
             Require(s.Consumables.Select(c => c.ItemTypeId).Distinct(StringComparer.Ordinal).Count() == s.Consumables.Length &&
                 s.Modules.Select(m => m.InstanceId).Distinct(StringComparer.Ordinal).Count() == s.Modules.Length);
+            if (s.Kind == LootSourceKinds.EscapePod)
+            {
+                Require(s.Pilot is { Alive: true, Captured: false } && s.Scrap is null && s.Modules.IsEmpty && s.Consumables.IsEmpty);
+                continue;
+            }
             Require(s.Kind == "DisabledDrone" ? s.Scrap is null : s.Pilot is null && s.Consumables.IsEmpty && s.Modules.IsEmpty && s.Scrap is not null);
             foreach (var c in s.Consumables)
             {

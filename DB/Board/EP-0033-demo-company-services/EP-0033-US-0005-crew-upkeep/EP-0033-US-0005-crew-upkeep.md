@@ -96,3 +96,7 @@ Engine authority; stable IDs; один receipt/side effect; calendar deadlines; 
 
 ## Story-boundary validation and remaining dependency
 Payroll/debt and actual crew/passenger food projection implemented. Final checks: 19 Engine, 12 Contracts, 100 Client PASS (includes real Engine-backed screen service flow and existing rearm regressions). Evidence: D:/DeepSpaceSaga/artifacts/validation/ep-0033/20261117-final/Engine.log, Contracts.log, Client3.log and screens/. Headless raster review is not native/product acceptance. EP-0034-US-0002 passenger-contract end-to-end integration remains OPEN; no passenger-contract runtime was fabricated.
+
+## Статус 9 декабря 2026
+
+Интеграция US-0005 с реальным заказом EP-0034 проверена в `f2e4b047`. Открытые пункты о пассажирах выше относятся к ноябрьской поставке. [Итоговый прогон и границы приёмки](../FinalValidation.md).

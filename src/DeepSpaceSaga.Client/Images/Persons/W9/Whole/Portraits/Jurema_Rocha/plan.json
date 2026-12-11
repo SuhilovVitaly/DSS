@@ -1,0 +1,430 @@
+{
+  "character": "Jurema_Rocha",
+  "yawDegrees": 32,
+  "frames": [
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Jurema_Rocha/w9-composite/IVORYFLIGHT/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          244.0,
+          168.0
+        ],
+        [
+          336.0,
+          166.0
+        ]
+      ],
+      "noseBridge": [
+        302.0,
+        161.0
+      ],
+      "neckAnchor": [
+        270.0,
+        293.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          202.0,
+          195.0
+        ],
+        "skullTop": [
+          250.0,
+          59.0
+        ],
+        "chinTip": [
+          302.0,
+          270.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Jurema_Rocha/w9-composite/IVORYFLIGHT/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          240.917,
+          170.313
+        ],
+        [
+          335.507,
+          163.498
+        ]
+      ],
+      "noseBridge": [
+        302.0,
+        161.0
+      ],
+      "neckAnchor": [
+        270.0,
+        293.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          202.0,
+          195.0
+        ],
+        "skullTop": [
+          250.0,
+          59.0
+        ],
+        "chinTip": [
+          305.225,
+          267.245
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "IVORYFLIGHT",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Jurema_Rocha/w9-composite/IVORYFLIGHT/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          245.842,
+          170.923
+        ],
+        [
+          337.856,
+          165.677
+        ]
+      ],
+      "noseBridge": [
+        302.0,
+        161.0
+      ],
+      "neckAnchor": [
+        270.0,
+        293.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          202.0,
+          195.0
+        ],
+        "skullTop": [
+          250.0,
+          59.0
+        ],
+        "chinTip": [
+          307.808,
+          268.857
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Jurema_Rocha/w9-composite/ONYXWING/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          248.0,
+          173.0
+        ],
+        [
+          339.0,
+          172.0
+        ]
+      ],
+      "noseBridge": [
+        303.0,
+        166.0
+      ],
+      "neckAnchor": [
+        273.0,
+        293.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          205.0,
+          201.0
+        ],
+        "skullTop": [
+          253.0,
+          64.0
+        ],
+        "chinTip": [
+          307.0,
+          273.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Jurema_Rocha/w9-composite/ONYXWING/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          240.658,
+          174.958
+        ],
+        [
+          337.533,
+          170.297
+        ]
+      ],
+      "noseBridge": [
+        303.0,
+        166.0
+      ],
+      "neckAnchor": [
+        273.0,
+        293.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          205.0,
+          201.0
+        ],
+        "skullTop": [
+          253.0,
+          64.0
+        ],
+        "chinTip": [
+          306.868,
+          272.283
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "ONYXWING",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Jurema_Rocha/w9-composite/ONYXWING/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          247.95,
+          174.082
+        ],
+        [
+          335.473,
+          169.809
+        ]
+      ],
+      "noseBridge": [
+        303.0,
+        166.0
+      ],
+      "neckAnchor": [
+        273.0,
+        293.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          205.0,
+          201.0
+        ],
+        "skullTop": [
+          253.0,
+          64.0
+        ],
+        "chinTip": [
+          309.305,
+          270.237
+        ],
+        "jaw": "open"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/indifference.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Jurema_Rocha/w9-composite/OXBLOODAEGIS/indifference.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          247.0,
+          173.0
+        ],
+        [
+          338.0,
+          174.0
+        ]
+      ],
+      "noseBridge": [
+        303.0,
+        168.0
+      ],
+      "neckAnchor": [
+        291.0,
+        310.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          205.0,
+          201.0
+        ],
+        "skullTop": [
+          253.0,
+          65.0
+        ],
+        "chinTip": [
+          305.0,
+          275.0
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/rage.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Jurema_Rocha/w9-composite/OXBLOODAEGIS/rage.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          243.711,
+          175.339
+        ],
+        [
+          338.49,
+          170.479
+        ]
+      ],
+      "noseBridge": [
+        303.0,
+        168.0
+      ],
+      "neckAnchor": [
+        291.0,
+        310.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          205.0,
+          201.0
+        ],
+        "skullTop": [
+          253.0,
+          65.0
+        ],
+        "chinTip": [
+          305.985,
+          274.281
+        ],
+        "jaw": "closed"
+      }
+    },
+    {
+      "costume": "OXBLOODAEGIS",
+      "path": "portrait/fear.png",
+      "source": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Jurema_Rocha/w9-composite/OXBLOODAEGIS/fear.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "eyeCorners": [
+        [
+          246.475,
+          175.306
+        ],
+        [
+          335.782,
+          172.754
+        ]
+      ],
+      "noseBridge": [
+        303.0,
+        168.0
+      ],
+      "neckAnchor": [
+        291.0,
+        310.0
+      ],
+      "headLandmarks": {
+        "earRoot": [
+          205.0,
+          201.0
+        ],
+        "skullTop": [
+          253.0,
+          65.0
+        ],
+        "chinTip": [
+          308.637,
+          274.159
+        ],
+        "jaw": "open"
+      }
+    }
+  ],
+  "headRegions": {
+    "IVORYFLIGHT": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Jurema_Rocha/w9-composite/IVORYFLIGHT/head-region.png",
+    "ONYXWING": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Jurema_Rocha/w9-composite/ONYXWING/head-region.png",
+    "OXBLOODAEGIS": "D:/DeepSpaceSaga/artifacts/validation/w10-new-50/20261208-01/Jurema_Rocha/w9-composite/OXBLOODAEGIS/head-region.png"
+  },
+  "faceIdentity": {
+    "traits": [
+      "Very low wide short nose bridge and clearly outlined lower lids",
+      "Long curved cheek contour with a short taper at the chin",
+      "Full free side-swept afro with many tightly clustered springs"
+    ],
+    "appeal": "The asymmetrical coil silhouette and low wide bridge remain distinct when the mouth or lids move.",
+    "selection": "Selected W9 candidate 1 and its W10 rendering. Compared the neutral and fear in white before adapting the costumes.",
+    "nearestCharacters": [
+      {
+        "character": "Adina_Tesfaye",
+        "difference": "Jurema has longer asymmetric springs across the forehead and a much lower wider nasal bridge. Adina has compact round coils with a small brow nick."
+      },
+      {
+        "character": "Marcela_Duarte",
+        "difference": "Jurema wears a large side-swept afro and has a long cheek line. Marcela has a tight clipped curl crop and a fuller round chin."
+      }
+    ],
+    "referenceFrames": [
+      "IVORYFLIGHT/portrait/indifference.png",
+      "IVORYFLIGHT/portrait/fear.png"
+    ]
+  }
+}

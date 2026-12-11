@@ -109,3 +109,7 @@ Prerequisites, allowlist, новые схемы/команды, concrete steps, 
 
 ## Execution and dependency scope
 Typed debt payment and upkeep projection implemented against real crew/passenger world data. EP-0034 passenger-contract dependency is not implemented; its integration acceptance remains OPEN. This does not prevent independently useful upkeep implementation; no substitute passenger contract is introduced. Tests at story boundary.
+
+## Статус 9 декабря 2026
+
+Интеграция US-0005 с реальным заказом EP-0034 проверена в `f2e4b047`. Открытые пункты о пассажирах выше относятся к ноябрьской поставке. [Итоговый прогон и границы приёмки](../../FinalValidation.md).

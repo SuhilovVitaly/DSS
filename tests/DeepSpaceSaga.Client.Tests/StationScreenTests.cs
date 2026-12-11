@@ -659,6 +659,7 @@ public class StationScreenTests
         var screen = new StationScreen(buffer);
         RenderScreen(screen);
         Assert.Empty(screen.RouteRows);
+        using var russianLocale = Localization.UseLocaleForTests("Russian");
         Assert.Equal("Маршруты недоступны", StationRoutePresentation.EmptyMessage);
         Assert.Null(screen.SelectedDestinationId);
         var r = StationLayout.UndockButtonLocalRect();

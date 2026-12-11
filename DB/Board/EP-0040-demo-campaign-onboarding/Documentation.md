@@ -12,10 +12,13 @@ epic_approval_utc: 2026-11-16T19:49:59Z
 priority: P1
 workstream: cross-cutting
 dependencies: [EP-0034-demo-transport-contracts, EP-0037-demo-voyage-economy, EP-0035-demo-pirate-encounters, EP-0033-demo-company-services, EP-0039-demo-cluster-story, EP-0038-demo-pilot-progression]
-implementation_status: not-started
+implementation_status: implemented
+independent_playtest: open
 ---
 
 # EP-0040 — Обучение и понятность кампании
+
+Реализованы пять историй и девять тикетов. [Подсказки демо](../../Documentation/02-FirstRelease/Mechanics/DemoOnboarding.md), [реестр тикетов](Tickets.md), [исправления](ReviewFindings.md). Две независимые сессии остаются открытыми. [Протокол](IndependentPlaytest.md).
 
 Д10 одобренного плана. **Объём: 5 пользовательских историй, 9 тикетов.** Сквозная работа начинается с доступных историй, не ждёт завершения всех эпиков из aggregate dependencies.
 

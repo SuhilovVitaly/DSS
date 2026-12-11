@@ -12,7 +12,7 @@ priority: P1
 workstream: feature
 dependencies: [EP-0038-US-0001-earned-experience]
 created: 2026-11-16T19:49:59Z
-implementation_status: not-started
+implementation_status: implemented
 ---
 
 # Два повышения и один выбор специализации
@@ -91,3 +91,10 @@ Engine authority; stable IDs; один receipt/side effect; calendar deadlines; 
 
 Баланс, художественное качество, реальная производительность, независимый игрок и выпускное решение не установлены планированием. Прежние вопросы о checkpoint, wage, deadline, loot и XP уточнены A-assumptions в соответствующих тикетах, не human decisions. Если allowlist не выдерживает фактический diff, сначала уточнить Board.
 
+
+
+## Исполнение истории
+
+Оба выбора сохраняются и применяются при сборке боевого дрона. Кнопки в карточке показывают прогноз навыков, ожидание ответа, подтверждение и причину отказа.
+
+Граница истории — Contracts 6/6, Engine 12/12, Client 12/12. Результаты в [D:/DeepSpaceSaga/artifacts/validation/ep-0038/20261202-1302](D:/DeepSpaceSaga/artifacts/validation/ep-0038/20261202-1302).

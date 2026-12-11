@@ -17,7 +17,7 @@ internal static class OwnedBattleAssembly
     public static TacticalBattle Create(TacticalBattleCatalog catalog, string shipId, int hullCurrent, int maneuver,
         ImmutableArray<OwnedDroneData> wing, ImmutableArray<CrewMemberRuntime> crew, BattleScenario encounter,
         string scenarioId, long seed, string playerSide = "A",
-        ImmutableHashSet<string>? deployableDroneIds = null)
+        ImmutableHashSet<string>? deployableDroneIds = null, bool openingAmbush = false)
     {
         encounter = TacticalBattleContentLoader.NormalizeScenario(encounter);
         var random = new Mulberry32(seed);
@@ -43,8 +43,7 @@ internal static class OwnedBattleAssembly
                 // deployableDroneIds null means the default rule (non-destroyed, non-disabled);
                 // disabling a drone is always a caller decision, so the persisted disabled restore
                 // stays reachable only through an explicit direct-caller set.
-                var ordered = wing.Where(d => d.ReplacesDroneId is null).OrderBy(d => d.DroneId, StringComparer.Ordinal)
-                    .Select(d => wing.FirstOrDefault(r => !r.Destroyed && r.ReplacesDroneId == d.DroneId) ?? d).ToArray();
+                var ordered = OrderedWing(wing);
                 for (int i = 0; i < ordered.Length && i < side.Drones.Length; i++)
                 {
                     var owned = ordered[i];
@@ -64,7 +63,7 @@ internal static class OwnedBattleAssembly
                         carrierFrame.Hull, catalog.Armor[layout.Armor].Armor, carrierFrame.Maneuver!.Value));
                 }
                 foreach (var start in side.Drones)
-                    drones.Add(BuildScenarioDrone(catalog, start, side.Id, random));
+                    drones.Add(BuildScenarioDrone(catalog, start, side.Id, random, openingAmbush));
             }
         }
 
@@ -112,6 +111,10 @@ internal static class OwnedBattleAssembly
         battle.InitializeFireOrder();
         return battle;
     }
+
+    internal static OwnedDroneData[] OrderedWing(IReadOnlyCollection<OwnedDroneData> wing) =>
+        wing.Where(d => d.ReplacesDroneId is null).OrderBy(d => d.DroneId, StringComparer.Ordinal)
+            .Select(d => wing.FirstOrDefault(r => !r.Destroyed && r.ReplacesDroneId == d.DroneId) ?? d).ToArray();
 
     private static TacticalDrone BuildOwnedDrone(TacticalBattleCatalog catalog, OwnedDroneData owned,
         BattleDroneStart start, string side, IReadOnlyDictionary<string, CrewMemberRuntime> crewById, string shipId)
@@ -181,7 +184,7 @@ internal static class OwnedBattleAssembly
             ? null
             : Enum.TryParse<CrewRole>(value, ignoreCase: true, out var role) ? role : null;
 
-    private static TacticalDrone BuildScenarioDrone(TacticalBattleCatalog catalog, BattleDroneStart start, string side, Mulberry32 random)
+    private static TacticalDrone BuildScenarioDrone(TacticalBattleCatalog catalog, BattleDroneStart start, string side, Mulberry32 random, bool openingAmbush)
     {
         var layout = catalog.Layouts[start.Layout];
         var frame = catalog.Frames[layout.Class];
@@ -204,6 +207,8 @@ internal static class OwnedBattleAssembly
             AmmoCapacity = frame.AmmoCapacity,
             AmmoUnitMassKg = 1.0,
             OriginCarrierId = start.OriginCarrierId,
+            PilotGender = openingAmbush ? pilot.Gender : null,
+            PilotPortraitAssetId = openingAmbush ? pilot.PortraitAssetId : null,
         };
 
         int Skill(PilotSkill skill) => skill.IsRange ? random.RandInt(skill.Minimum, skill.Maximum) : skill.Minimum;

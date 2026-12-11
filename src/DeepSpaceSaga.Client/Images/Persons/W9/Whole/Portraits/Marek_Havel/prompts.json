@@ -1,0 +1,60 @@
+{
+  "neutrals": [
+    [
+      "IVORYFLIGHT",
+      {
+        "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\n\nCreate one dialogue bust portrait of Marek Havel, a broad-shouldered Central European male about 37 with warm fair skin, dark espresso short wavy side swept hair, hazel gray eyes, heavy upper lids, short blunt nose, wide square jaw with light cleft, visible three-day dark stubble. Ref #5 determines his exact face, head rotation toward SCREEN RIGHT around 37 degrees, hairstyle, neck and identity. Match the head exactly. Ref #4 strictly supplies head size and chest-length crop. Ref #3 is costume hardware and material inspiration; completely redesign garment cutting and upper-body anatomy for this broad-shouldered adult man. Correct male thorax: broad squared rib cage, broad pectoral plane, straight or subtly angular front from collar to lower cut, flat uniform chest, no breasts, no individually bulging chest shapes, no cleavage, no curved bust shaping seams, no princess seams, no underbust contours, no fitted bra anatomy, no low neckline. Both shoulders and chest face SCREEN RIGHT. The garment should hang straight and naturally, with practical military tailoring. Bone-colored opaque high raised split collar base, black shoulder panels, orbital emblem on visible screen-left upper sleeve, straight central zipper closed up to mid sternum with a dark crew-neck undershirt. Use broad simple angular chest panels and straight panel seams. Neutral expression. Whole square cutout with clear margin, both shoulders, horizontal crop to below the emblem and clear zipper, true transparent background.",
+        "transparent_background": true,
+        "referenced_image_paths": [
+          "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+          "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+          "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/IVORYFLIGHTMEDIUM.png",
+          "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png",
+          "C:/Users/sushi/.codex/generated_images/01a25538-964d-7283-a699-ae5c0f35546f/exec-216e341c-521b-4457-a355-a710cb9f31c9.png"
+        ]
+      }
+    ],
+    [
+      "ONYXWING",
+      {
+        "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\n\nCreate one dialogue bust portrait of Marek Havel, a broad-shouldered Central European male about 37 with warm fair skin, dark espresso short wavy side swept hair, hazel gray eyes, heavy upper lids, short blunt nose, wide square jaw with light cleft, visible three-day dark stubble. Ref #5 determines his exact face, head rotation toward SCREEN RIGHT around 37 degrees, hairstyle, neck and identity. Match the head exactly. Ref #4 strictly supplies head size and chest-length crop. Ref #3 is costume hardware and material inspiration; completely redesign garment cutting and upper-body anatomy for this broad-shouldered adult man. Correct male thorax: broad squared rib cage, broad pectoral plane, straight or subtly angular front from collar to lower cut, flat uniform chest, no breasts, no individually bulging chest shapes, no cleavage, no curved bust shaping seams, no princess seams, no underbust contours, no fitted bra anatomy, no low neckline. Both shoulders and chest face SCREEN RIGHT. The garment should hang straight and naturally, with practical military tailoring. Black matte leather pilot jacket, dark charcoal highlights, sturdy raised split collar, black crew-neck undershirt, steel center zipper, circular insignia on visible screen-left upper sleeve and small silver wing badge on far chest. Use straight panel seams, lightly structured leather, angular folds. Neutral expression. Whole square cutout with clear margin, both shoulders, horizontal crop to below the emblem and clear zipper, true transparent background.",
+        "transparent_background": true,
+        "referenced_image_paths": [
+          "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+          "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+          "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/ONYXWINGMEDIUM.png",
+          "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png",
+          "C:/Users/sushi/.codex/generated_images/01a25538-964d-7283-a699-ae5c0f35546f/exec-216e341c-521b-4457-a355-a710cb9f31c9.png"
+        ]
+      }
+    ],
+    [
+      "OXBLOODAEGIS",
+      {
+        "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\n\nCreate one dialogue bust portrait of Marek Havel, a broad-shouldered Central European male about 37 with warm fair skin, dark espresso short wavy side swept hair, hazel gray eyes, heavy upper lids, short blunt nose, wide square jaw with light cleft, visible three-day dark stubble. Ref #5 determines his exact face, head rotation toward SCREEN RIGHT around 37 degrees, hairstyle, neck and identity. Match the head exactly. Ref #4 strictly supplies head size and chest-length crop. Ref #3 is costume hardware and material inspiration; completely redesign garment cutting and upper-body anatomy for this broad-shouldered adult man. Correct male thorax: broad squared rib cage, broad pectoral plane, straight or subtly angular front from collar to lower cut, flat uniform chest, no breasts, no individually bulging chest shapes, no cleavage, no curved bust shaping seams, no princess seams, no underbust contours, no fitted bra anatomy, no low neckline. Both shoulders and chest face SCREEN RIGHT. The garment should hang straight and naturally, with practical military tailoring. Ox-blood burgundy matte heavy leather duty jacket with stacked worn steel pauldrons, short upright fastened collar, straight front zip, two practical chest harness straps and a rectangular brass center clasp. Flat armor across sternum, broad chest plate with seam direction predominantly vertical and diagonal. Neutral expression. Whole square cutout with clear margin, both shoulders, horizontal crop to below the emblem and clear zipper, true transparent background.",
+        "transparent_background": true,
+        "referenced_image_paths": [
+          "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/portrait-reference-20261203.jpg",
+          "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/W9-Portrait-Style-Reference.png",
+          "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/outfits/OXBLOODAEGISMEDIUM.png",
+          "C:/Users/sushi/.codex/skills/dss-w10-whole-character/references/bust-framing-w9.png",
+          "C:/Users/sushi/.codex/generated_images/01a25538-964d-7283-a699-ae5c0f35546f/exec-216e341c-521b-4457-a355-a710cb9f31c9.png"
+        ]
+      }
+    ]
+  ],
+  "facialMasters": [
+    {
+      "emotion": "rage",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\n\nEdit only the expression of image #5, the immutable layout and exact identity reference. Visible restrained RAGE. Draw inward lowered brows, contracted lower lids, tense cheeks, subtly flared nostrils and a tight scowl with visibly clenched teeth in a narrow opening. Keep the jaw position and height. Keep the frontal tilt, three-quarter SCREEN RIGHT rotation, unchanged bridge, short blunt nose, ear, dark side-swept hair shape including the loose lock, broad square chin and distinct three-day stubble. Do not recenter or recrop. Every part of the jacket, raised collar, shoulder, insignia and zipper stays in exactly the input position. Preserve precisely the head scale and the same square canvas; no change in exposure or palette. Transparent background.",
+      "reference": "C:/Users/sushi/.codex/generated_images/01a25538-964d-7283-a699-ae5c0f35546f/exec-216e341c-521b-4457-a355-a710cb9f31c9.png",
+      "render": "C:/Users/sushi/.codex/generated_images/01a25538-964d-7283-a699-ae5c0f35546f/exec-be0623e7-1c61-4e77-8447-68815f9d9ef6.png"
+    },
+    {
+      "emotion": "fear",
+      "prompt": "РИСОВКА DSS W9\n\nГлавный эталон — первый приложенный лист девяти лиц. Воспроизведи его толщину и мягкость контура, степень обобщения кожи, размер рисованных прядей и переходы между светом и тенью. Сохрани ту же степень стилизации лица, волос и одежды. Второй лист, с готовыми портретами W9, задаёт кадрирование погрудного портрета и посадку костюма. Манекен задаёт крой и фурнитуру. Если образцы различаются по рисовке, следуй первому листу.\n\nEdit only the expression of image #5, the immutable layout and exact identity reference. Visible FEAR. Lift inner brows and upper eyelids with rounder visible sclera and steady screen-right gaze. Mouth clearly opens in a short, slightly irregular oval, jaw hinges down at the ear, chin and chin shadow follow a little, with continuous neck skin under the chin. Strong enough to read in a small dialogue portrait. Keep the frontal tilt, three-quarter SCREEN RIGHT rotation, unchanged bridge, short blunt nose, ear, dark side-swept hair shape including the loose lock, broad square chin and distinct three-day stubble. Do not recenter or recrop. Every part of the jacket, raised collar, shoulder, insignia and zipper stays in exactly the input position. Preserve precisely the head scale and the same square canvas; no change in exposure or palette. Transparent background.",
+      "reference": "C:/Users/sushi/.codex/generated_images/01a25538-964d-7283-a699-ae5c0f35546f/exec-216e341c-521b-4457-a355-a710cb9f31c9.png",
+      "render": "C:/Users/sushi/.codex/generated_images/01a25538-964d-7283-a699-ae5c0f35546f/exec-203764c4-b9ad-49a2-945f-c8fbb069d800.png"
+    }
+  ]
+}

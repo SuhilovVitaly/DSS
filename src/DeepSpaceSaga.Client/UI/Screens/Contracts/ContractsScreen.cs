@@ -26,6 +26,7 @@ public sealed class ContractsScreen : IScreen
 {
     private readonly SnapshotBuffer? _buffer;
 
+    private readonly StationPanelViewport _viewport = new();
     private int _screenWidth;
     private int _screenHeight;
     private bool _isStationNameHovered;
@@ -73,10 +74,17 @@ public sealed class ContractsScreen : IScreen
     private readonly Func<DemoCampaignSnapshot?>? _campaign;
     private readonly Func<DemoCampaignCommand, ValueTask<DemoCampaignResponse>>? _execute;
     private readonly object _jobsGate = new();
+    private bool _hintsEnabled;
+    private readonly Func<bool, bool>? _persistHints;
+    private SKRect _hintsToggle;
     private bool _showBounties;
     private bool _showReport;
+    internal SKRect CaptainSignalBounds { get; private set; }
     private SKRect _reportTab;
     private float _reportScroll;
+    private int _offerOffset;
+    private float _journalOffset;
+    private float _journalMaxOffset;
     private SKRect _bountyTab;
     private readonly List<(SKRect Rect, string BountyId)> _bountyButtons = [];
     private readonly List<(SKRect Rect, string BountyId)> _claimButtons = [];
@@ -108,11 +116,13 @@ public sealed class ContractsScreen : IScreen
     private static readonly SKPaint JobsButtonPaint = new() { Typeface = MenuStyle.TextButton.Typeface, TextSize = MenuStyle.ButtonFontSize, Color = TabletopStyle.Ink, IsAntialias = true };
 
     public ContractsScreen(SnapshotBuffer? buffer = null, Func<DemoCampaignSnapshot?>? campaign = null,
-        Func<DemoCampaignCommand, ValueTask<DemoCampaignResponse>>? execute = null)
+        Func<DemoCampaignCommand, ValueTask<DemoCampaignResponse>>? execute = null, bool hintsEnabled = false, Func<bool, bool>? persistHints = null)
     {
         _buffer = buffer;
         _campaign = campaign;
         _execute = execute;
+        _hintsEnabled = hintsEnabled;
+        _persistHints = persistHints;
     }
 
     /// <summary>Test seam — the board/journal exactly as drawn from the latest authoritative campaign snapshot.</summary>
@@ -123,6 +133,25 @@ public sealed class ContractsScreen : IScreen
     internal string? JobsFeedback { get { lock (_jobsGate) return _jobsFeedback; } }
 
     internal bool IsAcceptPending { get { lock (_jobsGate) return _pendingCommandId is not null; } }
+
+    internal IReadOnlyList<string> FirstJobLines => Campaign?.Story is { Objective.ObjectiveId: CampaignStoryIds.FirstJob, FirstJob: { } job }
+        ? FirstStoryJobPresentation.Lines(job, StationName) : [];
+    internal IReadOnlyList<string> DangerousJobLines => Campaign is
+    {
+        Story.Objective.ObjectiveId: CampaignStoryIds.DangerousJob,
+        Story.DangerousJob: { } job
+    } campaign ? DangerousStoryJobPresentation.Lines(job, campaign.ThreatRoutes, StationName) : [];
+
+    private static string? PinnedOffer(DemoStorySnapshot? story) => story?.Objective?.ObjectiveId switch
+    {
+        CampaignStoryIds.FirstJob => story.FirstJob?.OfferId,
+        CampaignStoryIds.DangerousJob => story.DangerousJob?.OfferId,
+        _ => null
+    };
+    internal string? CurrentStoryObjective => CampaignIntroPresentation.Objective(Campaign?.Story);
+    internal (string Goal, string NextStep)? OpeningJournal => Campaign?.Story?.OpeningInvestigation is { } target
+        ? (Localization.Get(target.ObjectiveKey), Localization.Get(target.NextStepKey).Replace("{stationName}", target.RecommendedStationName))
+        : null;
 
     private DemoCampaignSnapshot? Campaign => _campaign?.Invoke() ?? _buffer?.Latest?.Snapshot.DemoCampaign;
 
@@ -262,7 +291,10 @@ public sealed class ContractsScreen : IScreen
                 _jobsFeedbackIsError = true;
                 return null;
             }
-            command = new AcceptJobOfferCommand("jobs-accept-" + Guid.NewGuid().ToString("N"), campaign!.Revision, offerId);
+            string commandId = "jobs-accept-" + Guid.NewGuid().ToString("N");
+            command = campaign!.Story?.Objective is { } objective && PinnedOffer(campaign.Story) == offerId
+                ? new AcceptStoryJobCommand(commandId, campaign.Revision, offerId, objective.ObjectiveId)
+                : new AcceptJobOfferCommand(commandId, campaign.Revision, offerId);
             _pendingCommandId = command.CommandId;
             _acceptedOfferId = null;
             _cancelledContractId = null;
@@ -284,12 +316,38 @@ public sealed class ContractsScreen : IScreen
             _pendingCommandId = null;
             _jobsFeedbackIsError = !response.Applied;
             if (response.Applied) _acceptedOfferId = command.OfferId;
-            _jobsFeedback = response.Applied ? StationJobsPresentation.Accepted : StationJobsPresentation.Reason(response.Reason);
+            _jobsFeedback = response.Applied ? StationJobsPresentation.Accepted :
+                response.Reason == CampaignStoryReasons.WrongStage ? Localization.Get("Demo.CampaignStory.WrongStage") :
+                StationJobsPresentation.Reason(response.Reason);
         }
     }
 
     private string StationName(string stationId) =>
         _buffer?.Latest?.Snapshot.Objects.FirstOrDefault(o => o.ObjectId == stationId)?.DisplayName is { Length: > 0 } name ? name : stationId;
+
+    internal async Task SignalCaptainAsync()
+    {
+        var campaign = Campaign;
+        if (_execute is null || campaign?.Story?.Captain is not { SignalSent: false, UnavailableReason: null }) return;
+        var command = new ChallengeCaptainCommand("captain-" + Guid.NewGuid().ToString("N"), campaign.Revision);
+        lock (_jobsGate)
+        {
+            if (_pendingCommandId is not null) return;
+            _pendingCommandId = command.CommandId;
+            _jobsFeedback = Localization.Get("Demo.Captain.Pending");
+            _jobsFeedbackIsError = false;
+        }
+        DemoCampaignResponse response;
+        try { response = await _execute(command).ConfigureAwait(false); }
+        catch (Exception) { response = new(command.CommandId, false, DemoCampaignReasons.Unavailable, command.ExpectedRevision); }
+        lock (_jobsGate)
+        {
+            _pendingCommandId = null;
+            _jobsFeedbackIsError = !response.Applied;
+            _jobsFeedback = Localization.Get(response.Applied ? "Demo.Captain.SignalSent" :
+                response.Reason == DemoCampaignReasons.StaleRevision ? "Demo.Route.Stale" : "Demo.Captain.Refused");
+        }
+    }
 
     internal Task? TryToggleBounty(string bountyId)
     {
@@ -363,11 +421,25 @@ public sealed class ContractsScreen : IScreen
         lock (_jobsGate) _armedContractId = null; // a confirmation never survives closing the screen
     }
 
-    public ScreenEvent OnKeyDown(Key key) =>
-        key == Key.Escape ? ScreenEvent.CloseContracts : ScreenEvent.None;
+    public ScreenEvent OnKeyDown(Key key)
+    {
+        if (key == Key.Escape) return ScreenEvent.CloseContracts;
+        if (key is Key.PageDown or Key.PageUp or Key.Home or Key.End)
+        {
+            float next = key switch { Key.PageDown => _journalOffset + 260, Key.PageUp => _journalOffset - 260,
+                Key.End => _journalMaxOffset, _ => 0 };
+            if (_showReport) _reportScroll = key switch { Key.PageDown => _reportScroll + 260, Key.PageUp => Math.Max(0, _reportScroll - 260),
+                Key.End => float.MaxValue, _ => 0 };
+            else if (!_showBounties) _journalOffset = Math.Clamp(next, 0, _journalMaxOffset);
+        }
+        else if (!_showReport && !_showBounties && key is Key.Up or Key.Down)
+            _offerOffset = Math.Max(0, _offerOffset + (key == Key.Down ? 1 : -1));
+        return ScreenEvent.None;
+    }
 
     public ScreenEvent OnMouseDown(float x, float y, MouseButton button)
     {
+        _viewport.ToPanel(ref x, ref y);
         if (button != MouseButton.Left)
             return ScreenEvent.None;
 
@@ -377,6 +449,12 @@ public sealed class ContractsScreen : IScreen
         if (IsStationNameHit(x, y))
             return ScreenEvent.NavigateToStation;
 
+        if (!_hintsToggle.IsEmpty && _hintsToggle.Contains(x, y))
+        {
+            if (_persistHints?.Invoke(!_hintsEnabled) == true) _hintsEnabled = !_hintsEnabled;
+            return ScreenEvent.None;
+        }
+        if (CaptainSignalBounds.Contains(x, y)) { _ = SignalCaptainAsync(); return ScreenEvent.None; }
         if (_reportTab.Contains(x, y))
         {
             _showReport = !_showReport;
@@ -425,6 +503,7 @@ public sealed class ContractsScreen : IScreen
 
     public bool OnMouseMove(float x, float y)
     {
+        _viewport.ToPanel(ref x, ref y);
         _isStationNameHovered = IsStationNameHit(x, y);
         _isExitButtonHovered = IsExitButtonHit(x, y);
         _hoveredAcceptIndex = _acceptButtons.FindIndex(b => b.Rect.Contains(x, y));
@@ -457,14 +536,27 @@ public sealed class ContractsScreen : IScreen
 
     public ScreenEvent OnMouseWheel(float x, float y, float delta)
     {
-        if (_showReport) _reportScroll = Math.Max(0, _reportScroll + delta * .4f);
+        _viewport.ToPanel(ref x, ref y);
+        if (delta == 0) return ScreenEvent.None;
+        float direction = delta < 0 ? 1 : -1;
+        if (_showReport) _reportScroll = Math.Max(0, _reportScroll + direction * 56);
+        else if (!_showBounties)
+        {
+            if (x >= ContractsLayout.PanelLeft(_screenWidth) + JournalLeft)
+                _journalOffset = Math.Clamp(_journalOffset + direction * 62, 0, _journalMaxOffset);
+            else _offerOffset = Math.Max(0, _offerOffset + (int)direction);
+        }
         return ScreenEvent.None;
     }
 
     public void Render(SKCanvas canvas, int width, int height)
     {
+        using var restore = new SKAutoCanvasRestore(canvas);
+        _viewport.Fit(canvas, ref width, ref height, ContractsLayout.PanelWidth, ContractsLayout.PanelHeight);
         _screenWidth = width;
         _screenHeight = height;
+        CaptainSignalBounds = SKRect.Empty;
+        _hintsToggle = SKRect.Empty;
 
         float pl = ContractsLayout.PanelLeft(width);
         float pt = ContractsLayout.PanelTop(height);
@@ -584,12 +676,16 @@ public sealed class ContractsScreen : IScreen
             Text(canvas, empty, left, y, JobsColumnWidth, JobsDimPaint);
 
         bool pending = IsAcceptPending;
-        foreach (var row in view.Offers)
+        var pinned = PinnedOffer(Campaign?.Story);
+        int visible = Math.Max(1, (int)((pt + ContractsLayout.PanelHeight - 66 - y) / JobsRowHeight));
+        _offerOffset = Math.Clamp(_offerOffset, 0, Math.Max(0, view.Offers.Length - visible));
+        foreach (var row in view.Offers.OrderByDescending(row => row.OfferId == pinned).Skip(_offerOffset).Take(visible))
         {
             var card = new SKRect(left, y, left + JobsColumnWidth, y + JobsRowHeight - 8);
             TabletopStyle.Field(canvas, card);
             float textWidth = JobsColumnWidth - AcceptButtonWidth - 36;
-            Text(canvas, row.Headline, card.Left + 12, card.Top + 6, textWidth, JobsTextPaint);
+            string headline = row.OfferId == pinned ? string.Format(Localization.Get("Demo.FirstJob.Pinned"), row.Headline) : row.Headline;
+            Text(canvas, headline, card.Left + 12, card.Top + 6, textWidth, JobsTextPaint);
             Text(canvas, row.Terms, card.Left + 12, card.Top + 26, textWidth, JobsDimPaint);
             Text(canvas, row.Payout, card.Left + 12, card.Top + 46, textWidth, JobsDimPaint);
             if (row.Blocker is { } blocker)
@@ -607,18 +703,73 @@ public sealed class ContractsScreen : IScreen
             y += JobsRowHeight;
         }
 
+        if (view.Offers.Length > visible)
+            Text(canvas, string.Format(Localization.Get("Demo.Jobs.ScrollOffers"), _offerOffset + 1, _offerOffset + visible, view.Offers.Length),
+                left, y, JobsColumnWidth, JobsDimPaint);
+
         float journalLeft = pl + JournalLeft;
         float journalWidth = ContractsLayout.PanelWidth - JournalLeft - JobsLeftMargin;
-        float jy = pt + ContractsLayout.BodyStartY;
-        Text(canvas, view.JournalTitle, journalLeft, jy, journalWidth - 240, JobsHeadingPaint);
+        var journalClip = new SKRect(journalLeft, _reportTab.Bottom + 8, journalLeft + journalWidth, pt + ContractsLayout.PanelHeight - 60);
+        canvas.Save();
+        canvas.ClipRect(journalClip);
+        float jy = journalClip.Top - _journalOffset;
+        if (Campaign?.Start is not null && _persistHints is not null)
+        {
+            var toggle = new SKRect(journalClip.Right - 174, jy, journalClip.Right, jy + 26);
+            if (journalClip.Contains(toggle)) _hintsToggle = toggle;
+            TabletopStyle.Button(canvas, toggle, ButtonState.Normal, primary: false);
+            JobsButtonPaint.Color = TabletopStyle.Ink;
+            TabletopStyle.Label(canvas, toggle, Localization.Get(_hintsEnabled ? "Demo.Hints.Hide" : "Demo.Hints.Show"), JobsButtonPaint);
+        }
+        Text(canvas, view.JournalTitle, journalLeft, jy, journalWidth - (_persistHints is null ? 0 : 185), JobsHeadingPaint);
         jy += 30;
-        if (view.JournalEmpty is { } none)
+        const float journalBottom = float.MaxValue;
+        foreach (string hint in FirstVoyageGuidance.Lines(Campaign, _hintsEnabled, StationName))
+            jy = Wrapped(canvas, hint, journalLeft, jy, journalWidth, journalBottom, JobsTextPaint);
+        foreach (string hint in ThreatGuidance.Journal(Campaign, _buffer?.Latest?.Snapshot, _hintsEnabled))
+            jy = Wrapped(canvas, hint, journalLeft, jy, journalWidth, journalBottom, JobsTextPaint);
+        if (CurrentStoryObjective is { } storyGoal)
+        {
+            jy = Wrapped(canvas, Localization.Get("Demo.CampaignStory.Title"), journalLeft, jy, journalWidth, journalBottom, JobsHeadingPaint);
+            jy = Wrapped(canvas, storyGoal, journalLeft, jy, journalWidth, journalBottom, JobsTextPaint);
+            foreach (string line in FirstJobLines.Concat(DangerousJobLines))
+                jy = Wrapped(canvas, line, journalLeft, jy, journalWidth, journalBottom, JobsTextPaint);
+        }
+        if (Campaign?.Story?.Captain is { } captain)
+        {
+            var message = Localization.Get(captain.SignalSent ? "Demo.Captain.SignalSent" : captain.BriefingTextKey);
+            foreach (string line in ControlText.Wrap(ControlText.SafeSymbols(message), journalWidth, JobsTextPaint))
+                jy = Wrapped(canvas, line, journalLeft, jy, journalWidth, journalBottom, JobsTextPaint);
+            if (!captain.SignalSent)
+            {
+                CaptainSignalBounds = new(journalLeft, jy, journalLeft + Math.Min(220, journalWidth), jy + 34);
+                var state = captain.UnavailableReason is null && !IsAcceptPending ? ButtonState.Normal : ButtonState.Disabled;
+                TabletopStyle.Button(canvas, CaptainSignalBounds, state, primary: true);
+                JobsButtonPaint.Color = TabletopStyle.ButtonInk(state, true);
+                TabletopStyle.Label(canvas, CaptainSignalBounds, Localization.Get("Demo.Captain.Signal"), JobsButtonPaint);
+                jy += 42;
+                if (captain.UnavailableReason == StationJobReasons.NotDockedAtOrigin)
+                    jy = Wrapped(canvas, Localization.Get("Demo.Captain.WrongPort"), journalLeft, jy, journalWidth, journalBottom, JobsTextPaint);
+            }
+        }
+        if (Campaign?.Story is { } radioStory)
+            foreach (var item in radioStory.OptionalEvents.Where(e => e.Consumed))
+            {
+                string title = Localization.Get(item.Id == "freight" ? "Demo.Radio.FreightDone" : "Demo.Radio.BountyDone");
+                string? key = item.Choices.FirstOrDefault(c => c.Id == item.ChosenId)?.ConsequenceKey;
+                if (key is not null) jy = Wrapped(canvas, title + " · " + Localization.Get(key), journalLeft, jy, journalWidth, journalBottom, JobsTextPaint);
+            }
+        if (OpeningJournal is { } opening)
+        {
+            jy = Wrapped(canvas, opening.Goal, journalLeft, jy, journalWidth, journalBottom, JobsHeadingPaint);
+            jy = Wrapped(canvas, opening.NextStep, journalLeft, jy, journalWidth, journalBottom, JobsTextPaint);
+        }
+        else if (CurrentStoryObjective is null && view.JournalEmpty is { } none)
             Text(canvas, none, journalLeft, jy, journalWidth, JobsDimPaint);
-        float journalBottom = pt + ContractsLayout.PanelHeight - 60;
         foreach (string line in view.Journal)
         {
             if (jy + ContractsLayout.BodyLineHeight > journalBottom) break;
-            foreach (string wrapped in ControlText.Wrap(ControlText.SafeSymbols(line), journalWidth, JobsTextPaint).Take(2))
+            foreach (string wrapped in ControlText.Wrap(ControlText.SafeSymbols(line), journalWidth, JobsTextPaint))
             {
                 Text(canvas, wrapped, journalLeft, jy, journalWidth, JobsTextPaint);
                 jy += 20;
@@ -627,7 +778,12 @@ public sealed class ContractsScreen : IScreen
         }
         jy = DrawFailures(canvas, journalLeft, jy + 12, journalWidth, journalBottom);
         jy = DrawPassengers(canvas, journalLeft, jy + 12, journalWidth, journalBottom);
-        DrawCargo(canvas, journalLeft, jy + 12, journalWidth, journalBottom); // EP-0034 US-0004
+        jy = DrawCargo(canvas, journalLeft, jy + 12, journalWidth, journalBottom);
+        canvas.Restore();
+        _journalMaxOffset = Math.Max(0, jy + _journalOffset - journalClip.Bottom);
+        _journalOffset = Math.Min(_journalOffset, _journalMaxOffset);
+        if (!journalClip.Contains(CaptainSignalBounds)) CaptainSignalBounds = SKRect.Empty;
+        _cancelButtons.RemoveAll(button => !journalClip.Contains(button.Rect));
 
         string? feedback;
         bool error;
@@ -687,7 +843,7 @@ public sealed class ContractsScreen : IScreen
     private static float Wrapped(SKCanvas canvas, string? line, float left, float y, float width, float bottom, SKPaint paint)
     {
         if (line is null || y + ContractsLayout.BodyLineHeight > bottom) return y;
-        foreach (string wrapped in ControlText.Wrap(ControlText.SafeSymbols(line), width, paint).Take(2))
+        foreach (string wrapped in ControlText.Wrap(ControlText.SafeSymbols(line), width, paint))
         {
             Text(canvas, wrapped, left, y, width, paint);
             y += 20;
@@ -705,7 +861,7 @@ public sealed class ContractsScreen : IScreen
         foreach (string? line in new[] { view.Summary, view.Empty })
         {
             if (line is null || y + ContractsLayout.BodyLineHeight > bottom) continue;
-            foreach (string wrapped in ControlText.Wrap(ControlText.SafeSymbols(line), width, JobsDimPaint).Take(2))
+            foreach (string wrapped in ControlText.Wrap(ControlText.SafeSymbols(line), width, JobsDimPaint))
             {
                 Text(canvas, wrapped, left, y, width, JobsDimPaint);
                 y += 20;
@@ -715,7 +871,7 @@ public sealed class ContractsScreen : IScreen
         foreach (string line in view.Lines)
         {
             if (y + ContractsLayout.BodyLineHeight > bottom) break;
-            foreach (string wrapped in ControlText.Wrap(ControlText.SafeSymbols(line), width, JobsTextPaint).Take(2))
+            foreach (string wrapped in ControlText.Wrap(ControlText.SafeSymbols(line), width, JobsTextPaint))
             {
                 Text(canvas, wrapped, left, y, width, JobsTextPaint);
                 y += 20;
@@ -729,9 +885,9 @@ public sealed class ContractsScreen : IScreen
     /// EP-0034 US-0004: the not-for-sale rule while cargo is sealed, each cargo contract with its hold state and the
     /// confirmed delivery or return. The hold split itself is drawn under the board title.
     /// </summary>
-    private void DrawCargo(SKCanvas canvas, float left, float y, float width, float bottom)
+    private float DrawCargo(SKCanvas canvas, float left, float y, float width, float bottom)
     {
-        if (y + ContractsLayout.BodyLineHeight > bottom) return;
+        if (y + ContractsLayout.BodyLineHeight > bottom) return y;
         var view = CargoView;
         Text(canvas, view.Title, left, y, width, JobsHeadingPaint);
         y += 30;
@@ -739,6 +895,7 @@ public sealed class ContractsScreen : IScreen
             y = Wrapped(canvas, note, left, y, width, bottom, JobsDimPaint);
         foreach (string line in view.Lines)
             y = Wrapped(canvas, line, left, y, width, bottom, JobsTextPaint);
+        return y;
     }
 
     private static void Text(SKCanvas canvas, string text, float x, float y, float width, SKPaint paint)

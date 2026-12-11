@@ -92,4 +92,6 @@ Prerequisites, allowlist, новые схемы/команды, concrete steps, 
 Owning descriptions: Documentation/04-Engineering/{CompanyServices,DemoCampaign,SaveFormat}.md; 01-Requirements/{EngineRequirements,FirstReleaseRequirements}.md; 02-FirstRelease/Mechanics/{CrewAndHabitation,Money}.md; Screens/{Ship,Hire,Finance,Station,ScreenCatalog}.md; 03-Design/TabletopClient.md; Documentation/README.md; 06-Tooling/GraphifyRebuild.md. tools/graphify/rebuild.py includes EP-0033 in the existing offline corpus. Board DocumentationImpact.md records whole-repository inventory and unchanged areas. No root README exists; the maintained documentation and Board README indices are updated. Run history stays in Board only.
 
 ## Implementation evidence
+
+9 декабря 2026. Уточнена связь посадки с каютами и пайками, а высадки с единственной выплатой. Календарное жалованье относится к экипажу. Источник — реализация содержания и перевозки, проверенная на сохранённом рейсе в `f2e4b047`. [Контракт услуг](../../../../Documentation/04-Engineering/CompanyServices.md).
 Current contracts and source-based impact inventory updated. Story-end link/ID/graph checks are recorded in FinalValidation; publication and acceptance gates are owned by TK-0002. No independent review or product approval is claimed.
