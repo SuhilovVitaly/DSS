@@ -1,7 +1,7 @@
 # AGENTS.md
 
 The sole diagnostic artifact root is `D:/DeepSpaceSaga/artifacts/validation/`.
-Do not create `D:/DeepSpaceSaga/DSS/artifacts/`; avoid relative `artifacts/...`
+Do not create `artifacts/` inside the repository; avoid relative `artifacts/...`
 output paths when running repository commands. Tracked evidence explicitly
 required inside Board remains part of the canonical task documentation.
 
@@ -16,7 +16,7 @@ be verified, run headless checks only.
 
 ## DSS Board is the only task source
 
-For Deep Space Saga, `D:/DeepSpaceSaga/DSS/DB/Board/` is the only authoritative
+For Deep Space Saga, `DB/Board/` of the current checkout is the only authoritative
 location for epics, user stories and tickets. Read, create and update these
 artifacts only there, following the canonical Epic -> User Story -> Ticket
 layout. Resolve IDs and dependencies against Board before planning,
