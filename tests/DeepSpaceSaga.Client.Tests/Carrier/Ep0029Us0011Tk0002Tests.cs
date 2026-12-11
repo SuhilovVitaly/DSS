@@ -215,9 +215,9 @@ public sealed class Ep0029Us0011Tk0002Tests
             if (approved.TryGetValue(id, out string? expected))
             {
                 Assert.Equal(expected, member.GetProperty("portraitAssetId").GetString());
-                Assert.True(File.Exists(Path.Combine(ClientRoot, expected.Replace('/', Path.DirectorySeparatorChar))),
+                Assert.True(DeepSpaceSaga.Contracts.PackedPortraitCatalog.ContentImageExists(ClientRoot, expected),
                     $"missing portrait asset {expected}");
-                Assert.True(File.Exists(Path.Combine(BaseDir, expected.Replace('/', Path.DirectorySeparatorChar))),
+                Assert.True(DeepSpaceSaga.Contracts.PackedPortraitCatalog.ContentImageExists(BaseDir, expected),
                     $"portrait asset not copied to the client output: {expected}");
             }
             else

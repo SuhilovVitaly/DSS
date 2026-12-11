@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using System.Security.Cryptography;
 using System.Text;
 using DeepSpaceSaga.Client.Portraits;
+using DeepSpaceSaga.Client.Portraits.Packed;
 using DeepSpaceSaga.Contracts;
 using SkiaSharp;
 
@@ -32,7 +33,7 @@ public static class DialoguePortraitComposer
             {
                 if (!IsAssetName(character) || !IsAssetName(costume) || !frame.EndsWith(".png", StringComparison.Ordinal) ||
                     !IsAssetName(Path.GetFileNameWithoutExtension(frame))) return null;
-                return SKBitmap.Decode(Path.Combine(root, normalized));
+                return ContentImages.Decode(root, normalized);
             }
             string pack = sex == PersonSex.Male ? "M4" : "W4";
             var assets = new PortraitAssetRepository(Path.Combine(root, "Images", "Persons", pack), validateTextures: false);

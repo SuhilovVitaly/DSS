@@ -47,8 +47,18 @@ internal static class W10PortraitPackBuilder
         try
         {
             var results = new ConcurrentBag<PackResult>();
-            Parallel.ForEach(groups, new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount },
-                group => results.Add(BuildPack(group.Key, group.Value, staging)));
+            try
+            {
+                Parallel.ForEach(groups, new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount },
+                    group => results.Add(BuildPack(group.Key, group.Value, staging)));
+            }
+            catch (AggregateException error)
+            {
+                // Report the frame failure itself, and the same one on every run when several packs fail at once.
+                var first = error.Flatten().InnerExceptions.OrderBy(e => e.Message, StringComparer.Ordinal).First();
+                System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(first).Throw();
+                throw;
+            }
             var ordered = results.OrderBy(r => r.Pack.File, StringComparer.Ordinal).ToArray();
             var manifest = new PackedPortraitManifest(PackedPortraitCatalog.FormatName, PackedPortraitCatalog.CurrentVersion,
                 ordered.Select(r => r.Pack).ToArray(),

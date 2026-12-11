@@ -10,7 +10,7 @@ public sealed class DemoEp0033Us0004Tk0002Tests
         using var doc = JsonDocument.Parse(File.ReadAllText(Root() + "/Data/Demo/services.json"));
         var recruitment = doc.RootElement.GetProperty("recruitment");
         foreach (var portrait in recruitment.GetProperty("portraits").EnumerateArray())
-            Assert.True(File.Exists(Path.Combine(Root(), portrait.GetString()!)));
+            Assert.True(DeepSpaceSaga.Contracts.PackedPortraitCatalog.ContentImageExists(Root(), portrait.GetString()!), portrait.GetString());
         Assert.Equal(86400000, recruitment.GetProperty("refreshGameTimeMs").GetInt64());
         Assert.True(recruitment.GetProperty("dailyWage").GetInt64() > 0);
         Assert.True(doc.RootElement.GetProperty("stationIds").GetArrayLength() >= 2);

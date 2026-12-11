@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using DeepSpaceSaga.Contracts;
 using DeepSpaceSaga.Engine.Scenario;
 
 namespace DeepSpaceSaga.Engine.Content;
@@ -78,6 +79,17 @@ public sealed record DemoCampaignDefinitions(DemoClusterDefinition? Cluster, str
             : null;
     }
 
+    /// <summary>
+    /// Every recruitment portrait must exist as a file or as a listed frame of a present W10 pack.
+    /// Only names are checked; decoding stays with the client.
+    /// </summary>
+    private static void ValidateRecruitmentPortraits(string contentRoot, IEnumerable<string> portraits)
+    {
+        foreach (string portrait in portraits)
+            if (!PackedPortraitCatalog.ContentImageExists(contentRoot, portrait))
+                throw new ScenarioException($"Demo recruitment portrait does not exist: {portrait}");
+    }
+
     public static DemoCampaignDefinitions Load(string contentRoot)
     {
         string path = Path.Combine(contentRoot, "Data", "Demo", "cluster.json");
@@ -113,9 +125,13 @@ public sealed record DemoCampaignDefinitions(DemoClusterDefinition? Cluster, str
                 Trade = Read<DemoTradeDefinition>("trade")
             };
             definitions.Validate();
-            if (services?.Recruitment is { } recruitment && recruitment.Portraits.Any(p => !File.Exists(Path.Combine(contentRoot, p))))
-                throw new ScenarioException("Demo recruitment portrait does not exist.");
+            if (services?.Recruitment is { } recruitment)
+                ValidateRecruitmentPortraits(contentRoot, recruitment.Portraits);
             return definitions;
+        }
+        catch (InvalidDataException error)
+        {
+            throw new ScenarioException($"Demo recruitment portraits cannot be checked: {error.Message}", error);
         }
         catch (JsonException error)
         {

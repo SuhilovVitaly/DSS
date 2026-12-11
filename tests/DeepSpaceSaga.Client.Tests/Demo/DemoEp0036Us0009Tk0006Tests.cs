@@ -16,7 +16,7 @@ public sealed class DemoEp0036Us0009Tk0006Tests
         foreach (var suffix in new[] { "JFG71U", "SFGMKX" })
         {
             var pilot = Pilot(suffix, captured);
-            using var expected = SkiaSharp.SKBitmap.Decode(Path.Combine(AppContext.BaseDirectory, pilot.PortraitAssetId!));
+            using var expected = DeepSpaceSaga.Client.Portraits.Packed.ContentImages.Decode(AppContext.BaseDirectory, pilot.PortraitAssetId!);
             var image = portraits.Get(pilot);
             Assert.NotNull(expected);
             Assert.NotNull(image);

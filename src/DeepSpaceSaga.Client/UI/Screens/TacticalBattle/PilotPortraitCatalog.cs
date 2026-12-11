@@ -1,4 +1,5 @@
 using System.Text.Json;
+using DeepSpaceSaga.Client.Portraits.Packed;
 using SkiaSharp;
 
 namespace DeepSpaceSaga.Client.UI.Screens.TacticalBattle;
@@ -27,9 +28,9 @@ internal sealed class PilotPortraitCatalog : IDisposable
                 var segments = relative.Split('/');
                 if (segments.Any(s => s is "" or "." or ".." || s.Any(c => !char.IsAsciiLetterOrDigit(c) && c is not ('-' or '_'))))
                     throw new FormatException("Invalid portrait path");
-                string path = Path.Combine(new[] { baseDir, "Images", "Persons" }.Concat(segments).ToArray()) + ".png";
+                string asset = "Images/Persons/" + string.Join('/', segments) + ".png";
                 bool female = pilot.Value.GetProperty("female").GetBoolean();
-                SKBitmap? bitmap = File.Exists(path) ? SKBitmap.Decode(path) : null;
+                SKBitmap? bitmap = ContentImages.Decode(baseDir, asset);
                 bitmap?.SetImmutable();
                 if (!catalog._pilots.TryAdd(pilot.Name, (bitmap, female)))
                 { bitmap?.Dispose(); throw new FormatException("Duplicate pilot ID"); }
@@ -73,7 +74,7 @@ internal sealed class PilotPortraitCatalog : IDisposable
         if (!TryResolveAssetPath(portraitAssetId, out string path)) return false;
         try
         {
-            var decoded = SKBitmap.Decode(path);
+            var decoded = ContentImages.Decode(_baseDir, Path.GetRelativePath(_baseDir, path).Replace('\\', '/'));
             if (decoded is null) return false;
             decoded.SetImmutable();
             _assets[portraitAssetId] = decoded;

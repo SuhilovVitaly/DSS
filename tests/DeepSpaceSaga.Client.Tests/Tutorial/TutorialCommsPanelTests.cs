@@ -63,7 +63,7 @@ public sealed class TutorialCommsPanelTests
             Draw(session, inspect: (screen, layout) =>
             {
                 var face = layout.Rects["tutorial:portrait"];
-                using var source = SKBitmap.Decode(Path.Combine(AppContext.BaseDirectory, OfficerPortrait));
+                using var source = DeepSpaceSaga.Client.Portraits.Packed.ContentImages.Decode(AppContext.BaseDirectory, OfficerPortrait)!;
                 Assert.Equal(source.Bytes, session.Portrait!.Bytes);
                 using var expected = new SKBitmap((int)face.Width, (int)face.Height);
                 using var canvas = new SKCanvas(expected);

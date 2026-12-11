@@ -10,19 +10,32 @@ namespace DeepSpaceSaga.Client.Portraits.Packed;
 /// </summary>
 internal static class ContentImages
 {
+    private const string PackedPrefix = "Images/Persons/W10/";
+
     /// <summary>A new caller-owned bitmap, or null when the image is absent, unsafe or damaged.</summary>
     public static SKBitmap? Decode(string contentRoot, string relativeId)
     {
         string id = PackedPortraitCatalog.Normalize(relativeId);
         if (!PackedPortraitCatalog.IsSafeRelative(id)) return null;
+        if (id.StartsWith(PackedPrefix, StringComparison.Ordinal))
+        {
+            try
+            {
+                var store = W10PortraitStore.For(contentRoot);
+                if (store?.Contains(id) == true) return store.Decode(id);
+            }
+            catch (Exception ex) when (IsContentFailure(ex))
+            {
+                // A damaged frame never falls back to another frame; only the same ID as a file may still load.
+                InterfaceLog.Write($"Packed portrait {id} unavailable: {ex.Message}");
+            }
+        }
         try
         {
-            var store = W10PortraitStore.For(contentRoot);
-            if (store?.Contains(id) == true) return store.Decode(id);
             string path = Path.Combine(contentRoot, id);
             return File.Exists(path) ? SKBitmap.Decode(path) : null;
         }
-        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException)
+        catch (Exception ex) when (IsContentFailure(ex))
         {
             InterfaceLog.Write($"Content image {id} unavailable: {ex.Message}");
             return null;
@@ -33,10 +46,13 @@ internal static class ContentImages
     public static bool Exists(string contentRoot, string relativeId)
     {
         try { return PackedPortraitCatalog.ContentImageExists(contentRoot, relativeId); }
-        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException)
+        catch (Exception ex) when (IsContentFailure(ex))
         {
             InterfaceLog.Write($"Content image {relativeId} unavailable: {ex.Message}");
             return false;
         }
     }
+
+    private static bool IsContentFailure(Exception ex) =>
+        ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException;
 }

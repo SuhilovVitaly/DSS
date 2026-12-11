@@ -26,6 +26,6 @@ public class DemoEp0043Us0002Tk0002Tests
         using var scenario = JsonDocument.Parse(File.ReadAllText(Path.Combine(client, "Scenarios/Demo/scenario.json")));
         var captain = scenario.RootElement.GetProperty("gameState").GetProperty("spaceObjects")[0].GetProperty("captainPortraitImage").GetString();
         Assert.NotEqual(captain, portrait);
-        Assert.True(File.Exists(Path.Combine(client, portrait)));
+        Assert.True(DeepSpaceSaga.Contracts.PackedPortraitCatalog.ContentImageExists(client, portrait), portrait);
     }
 }

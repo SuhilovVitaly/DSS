@@ -252,7 +252,11 @@ internal sealed class Ep0019Scenes : IAsyncDisposable
             string relative = portrait!.GetValue<string>();
             string target = Path.Combine(directory, relative);
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-            File.Copy(Path.Combine(AppContext.BaseDirectory, relative), target);
+            // EP-0046: W10 bust frames ship only inside W10.pack; materialize the logical ID as a PNG in the fixture.
+            using var frame = DeepSpaceSaga.Client.Portraits.Packed.ContentImages.Decode(AppContext.BaseDirectory, relative)
+                ?? throw new FileNotFoundException("Recruitment portrait is missing from the client output.", relative);
+            using var encoded = frame.Encode(SKEncodedImageFormat.Png, 100);
+            File.WriteAllBytes(target, encoded.ToArray());
         }
         string destination = Path.Combine(directory, "Settings.json");
         File.WriteAllText(destination, settings.ToJsonString());
