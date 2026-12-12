@@ -2,7 +2,7 @@
 epic: EP-0050-scenario-content
 story: EP-0050-US-0004-packaged-scenarios
 title: "Сценарии в чистой установке"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 dependencies: [EP-0050-US-0002-script-migration, EP-0050-US-0003-local-assets]
 created: 2026-12-12T08:22:40Z
@@ -60,3 +60,14 @@ D. «Все диалоги и сценарные скрипты нужно пе�
 ## Gaps and backlog
 
 A. Рабочий пакет включает весь разрешённый локальный контент. Публичный получает только Demo и необходимые общие данные. Проверки выполняются на чистом выходе отдельно от исходников. Реализация и доказательства проверок запланированы. Приёмка в реальном окне остаётся владельцу.
+
+## Проверка истории
+
+AC-01/02/03 — для каждого режима проверены содержимое сборки и старый профиль, смена локалей, распаковка портрета, совпадение хешей со статикой publish, реальная сессия с двумя восстановлениями и переходом scanner → captain. В dev также PlayerShipOnly между сохранением и загрузкой. Удаление opening.json во временной установке выявлено. Регрессия EP-0041 проверяет запасной слот. Проверены имена тестов и diff от cb191817, без вызова RunPackage или игры. Выходы dev4 и pub4 созданы через dotnet build tests/DeepSpaceSaga.Client.Tests и dotnet publish src/DeepSpaceSaga.Client -c Debug с DssPublicDemo=false/true. В Performance задан DSS_CLIENT_OUTPUT на bin/DeepSpaceSaga.Client/debug соответствующей сборки, DSS_PACKAGE_PUBLISH на соседний каталог с суффиксом -publish, DSS_PACKAGE_PUBLIC 0/1. Код клиента с dd25403a неизменён.
+
+Проверено на `91796b203d9dbe994df907794557118a130e67d8` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us4-dev-Client — 11/11, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/dev4/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0050Us0004|FullyQualifiedName~Ep0050Us0001Tk0004|FullyQualifiedName~Ep0050Us0003|FullyQualifiedName~Ep0050Us0008 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\us4-dev-Client --logger trx;LogFileName=us4-dev-Client.trx`.
+- us4-dev-Performance — 3/3, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Performance.Tests/debug/DeepSpaceSaga.Performance.Tests.dll --filter FullyQualifiedName~Ep0050Us0004|FullyQualifiedName~DemoEp0041Us0003Tk0002Tests --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\us4-dev-Performance --logger trx;LogFileName=us4-dev-Performance.trx`.
+- us4-public-Client — 11/11, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/pub4/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0050Us0004|FullyQualifiedName~Ep0050Us0001Tk0004|FullyQualifiedName~Ep0050Us0003|FullyQualifiedName~Ep0050Us0008 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\us4-public-Client --logger trx;LogFileName=us4-public-Client.trx`.
+- us4-public-Performance — 3/3, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Performance.Tests/debug/DeepSpaceSaga.Performance.Tests.dll --filter FullyQualifiedName~Ep0050Us0004|FullyQualifiedName~DemoEp0041Us0003Tk0002Tests --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\us4-public-Performance --logger trx;LogFileName=us4-public-Performance.trx`.

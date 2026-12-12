@@ -98,4 +98,4 @@ git diff --check
 
 Установка задаёт статические настройки отдельно от изменяемого профиля. Добавлены исключения тестовых файлов и точек в public. Проверены чистые Debug build и publish в dev4, pub4 и одноимённых каталогах с суффиксом -publish, в public только Demo и _Shared. Игра не запускалась.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0004 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).
