@@ -21,6 +21,7 @@ public sealed partial class SimulationEngine : IDisposable
 
     private readonly SimulationClock _clock;
     private GameDataRegistry _registry;
+    private ScenarioContext? _scenarioContext;
     private readonly GameDataRegistry _catalogRegistry;
     private DebugTuningState _debugTuning;
     private bool _hasLoadedScenario;
@@ -276,6 +277,7 @@ public sealed partial class SimulationEngine : IDisposable
             throw new ScenarioException("Save was not migrated to the current format.");
         scenario = ScenarioLoader.ValidateAndNormalize(scenario, allowNonZeroGameTime: true);
         var gs = scenario.GameState;
+        var context = ScenarioContext.Prepare(_catalogRegistry.Scope, scenario, isSave || scenario.SaveFormatVersion > 0);
         PlacementValidationResult? aiPlacementValidation = null;
         if ((isSave || scenario.SaveFormatVersion > 0) && gs.MarketEventCatalogFingerprint is { } eventFingerprint && eventFingerprint != _registry.StationMarketEventCatalogFingerprint)
             throw new ScenarioException("Incompatible market event catalog fingerprint. Save was not modified.");
@@ -565,6 +567,7 @@ public sealed partial class SimulationEngine : IDisposable
             throw new ScenarioException("Pending encounter requires paused, acknowledged, available battle content.");
         lock (_worldStateLock)
         {
+            _scenarioContext = context;
             PlayerShipObjectId = gs.PlayerShipObjectId;
             _hasLoadedScenario = true;
             // Session-interaction state (§54) — never carried over from the previous
@@ -928,7 +931,8 @@ public sealed partial class SimulationEngine : IDisposable
                 VoyageFinances: BuildVoyageFinanceProjection(),
                 StationMarketKnowledge: BuildStationMarketKnowledgeProjection(clockState.GameTimeMs), ClusterMap: _clusterMap, AiMap: _aiMap,
                 DebugTuning: CaptureDebugTuning(),
-                IsTacticalBattleActive: _tacticalBattleSession is not null);
+                IsTacticalBattleActive: _tacticalBattleSession is not null)
+            { Scenario = _scenarioContext?.View };
             return snapshot;
         }
     }
@@ -1317,6 +1321,7 @@ public sealed partial class SimulationEngine : IDisposable
             Metadata: new ScenarioMetadata(ScenarioId: "quicksave", Name: "Quicksave"),
             GameState: gameState with
             {
+                ScenarioContext = _scenarioContext,
                 TradingEconomyContinuation = CaptureMarketContinuation(TradingEconomySaveMigration.ManifestFromPersistedFacts(gameState))
                 with
                 { DurableTerminalReceiptIds = _durableVoyageTerminalIds.Order(StringComparer.Ordinal).ToArray() }

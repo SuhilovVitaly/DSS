@@ -130,6 +130,9 @@ public sealed record GameStateData(
     [property: JsonPropertyName("demoCampaign"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     DemoCampaignData? DemoCampaign = null)
 {
+    [JsonPropertyName("scenarioContext"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ScenarioContext? ScenarioContext { get; init; }
+
     /// <summary>Absent in legacy saves, whose motion baselines used GameTimeMs.</summary>
     [JsonIgnore]
     public long MotionTimeMs => SimulationTimeMs ?? GameTimeMs;

@@ -68,3 +68,4 @@ AC-01…03 подтверждены. A и B переключают реплик�
 | EP-0050-US-0001-TK-0003 Exercise isolated transitions through local sessions | `6565d23f6f9a4054bedc46021861ffe41852899a` |
 | EP-0050-US-0001-TK-0004 Copy package resources by build profile | `8864bf2e730c2f98672b4254593230866b6e4baf` |
 | EP-0050-US-0001 Record story checks and review | `3c2b2f0a06c90c3fb1c3cc0fa1827e43235d963f` |
+| EP-0050-US-0005-TK-0001 Expose accepted scenario identity without private paths | `f8c32c5a77b0ee5ebba303bd1c99cd2b4583f441` |

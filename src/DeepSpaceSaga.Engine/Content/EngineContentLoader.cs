@@ -233,7 +233,7 @@ public static class EngineContentLoader
             dialogues, quests, catalogVersion: catalog.Version,
             legacyCatalogFingerprint: settings.Economy?.LegacyCatalogFingerprint, stationMarketProfiles: profiles,
             shipClasses: shipClasses, stationMarketEvents: marketEvents, requireCompleteMarketEventSet: marketEvents is not null,
-            tacticalBattle: TacticalBattleContentLoader.FromSettings(settingsPath, basePath, settings.TypeData.TacticalBattle));
+            scope: scope, tacticalBattle: TacticalBattleContentLoader.FromSettings(settingsPath, basePath, settings.TypeData.TacticalBattle));
     }
 
     internal static IReadOnlyList<StationMarketEventDefinition> LoadStationMarketEvents(string path)
