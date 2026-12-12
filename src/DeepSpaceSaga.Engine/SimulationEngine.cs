@@ -3031,6 +3031,9 @@ public sealed partial class SimulationEngine : IDisposable
         if (!IsEngineCommandType(moduleType, command.CommandType))
             return CommandStartOutcome.Rejected(CommandReasonCodes.UnknownCommandType);
 
+        if (RescueDry(obj) && command.CommandType != ShipEngineCommandTypes.CancelAll)
+            return CommandStartOutcome.Rejected(OutOfRescueFuel);
+
         // Match commands (engine.speedSynchronization / engine.directionSynchronization, §56.9)
         // carry an explicit, authoritative target. Parameter validation comes right after
         // UnknownCommandType and before CancelAll/state checks: a parameter-level error
@@ -3659,6 +3662,7 @@ public sealed partial class SimulationEngine : IDisposable
                     _objects.Any(o => o.InitialMotion.ObjectId == PlayerShipObjectId && !o.IsDestroyed) &&
                     _objects.Any(o => o.InitialMotion.ObjectId == incident.StationObjectId && o.SecurityZoneRadiusKm is not null))
                     next = Math.Min(next, incident.DeadlineGameTimeMs);
+            if (shuttle >= 0 && next > _appliedMotionTimeMs) next = LimitRescueStep(shuttle, next);
             var pirateStep = AdvancePirateWorld(next);
             next = pirateStep.Time;
             if (shuttle >= 0 && next > _appliedMotionTimeMs) DebitRescueFuel(shuttle, next);

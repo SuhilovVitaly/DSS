@@ -58,6 +58,27 @@ public sealed partial class SimulationEngine
         return FlightPathLength.Kilometres(ship.InitialMotion, end) - FlightPathLength.Kilometres(ship.InitialMotion, start);
     }
 
+    private const string OutOfRescueFuel = "rescue_out_of_fuel";
+    private bool RescueDry(SpaceObjectRuntime ship) => ship.ShipClassId == RescueClass &&
+        _voyageState?.FuelReservationParts is not { Count: > 0 } &&
+        ship.Modules.Any(m => m.ModuleId == "rescue-engine" && m.FuelAmountKg == 0);
+
+    private long LimitRescueStep(int index, long end)
+    {
+        var ship = _objects[index];
+        var motor = ship.Modules.Single(m => m.ModuleId == "rescue-engine");
+        decimal range = (motor.FuelAmountKg - ship.RescueFuelUsedFraction!.Value) * RescueEfficiency;
+        if (range <= 0 || RescueDistance(ship, end) < range) return end;
+        long low = _appliedMotionTimeMs + 1;
+        while (low < end)
+        {
+            long middle = low + (end - low) / 2;
+            if (RescueDistance(ship, middle) >= range) end = middle;
+            else low = middle + 1;
+        }
+        return end;
+    }
+
     private void DebitRescueFuel(int index, long until)
     {
         var ship = _objects[index];
@@ -73,6 +94,18 @@ public sealed partial class SimulationEngine
             AllocateFuelCostBasis(motor.FuelAmountKg, motor.FuelCostBasisCredits, whole)
         };
         _objects[index] = ship with { RescueFuelUsedFraction = remaining == 0 ? 0 : used - whole, Modules = ship.Modules.Replace(motor, changed) };
+        if (remaining != 0) return;
+        var drift = ClearSteeringControls(RuntimeMotion.At(ship, until));
+        var stopped = _objects[index];
+        var modules = stopped.Modules.ToBuilder();
+        for (int i = 0; i < modules.Count; i++)
+        {
+            if (modules[i].ActiveCycle is not { } cycle) continue;
+            RecordCommandResultFromCycle(cycle, CommandResultStatus.Cancelled, until, OutOfRescueFuel);
+            modules[i] = modules[i] with { ActiveCycle = null };
+        }
+        _objects[index] = stopped with { InitialMotion = drift, StartGameTimeMs = until, Modules = modules.ToImmutable() };
+        RecordShipEvent(ship.InitialMotion.ObjectId, motor.ModuleId, ShipEventTypes.CycleInterrupted, OutOfRescueFuel, until);
     }
 
     private void ValidateRescueShip(GameStateData gs)
@@ -88,6 +121,9 @@ public sealed partial class SimulationEngine
             if (ship.ObjectId != gs.PlayerShipObjectId || ship.ObjectType != "PlayerShip" || gs.SpaceObjects.Count(o => o.ObjectType == "PlayerShip") != 1 ||
                 ship.Crew is not [{ Role: "Captain" } captain] || ship.Modules == null)
                 throw new ScenarioException("Invalid rescue owner.");
+            if (ship.Modules.Any(m => m.ModuleId == "rescue-engine" && m.FuelAmountKg == 0) &&
+                ship.Modules.Any(m => m.ActiveCycle != null) && gs.VoyageState?.FuelReservationParts is not { Count: > 0 })
+                throw new ScenarioException("Empty rescue ship cannot have active thrust.");
             var expected = CreateRescueShuttle(ship.ObjectId, captain, ship.PositionX, ship.PositionY, ship.DirectionDegrees, 0);
             if (!ship.Modules.Any(m => m.ModuleId == "rescue-engine" && m.FuelAmountKg != null) || ship.Modules.Count != expected.Modules!.Count || expected.Modules.Any(m => ship.Modules.Count(o => o.ModuleId == m.ModuleId && o.ModuleTypeId == m.ModuleTypeId &&
                 o.OccupiedCells.SequenceEqual(m.OccupiedCells) && o.OperatorCrewId == null) != 1))
