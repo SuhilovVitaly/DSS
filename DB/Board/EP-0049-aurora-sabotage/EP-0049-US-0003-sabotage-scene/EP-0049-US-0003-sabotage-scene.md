@@ -61,6 +61,7 @@ revision: 2
 | [EP-0049-US-0003-TK-0006-clock-rate](EP-0049-US-0003-TK-0006-clock-rate/EP-0049-US-0003-TK-0006-clock-rate.md) | Проверить физический множитель 2× | engine | EP-0049-US-0003-TK-0005-scene-view | AC-01 |
 | [EP-0049-US-0003-TK-0007-motion-quarter](EP-0049-US-0003-TK-0007-motion-quarter/EP-0049-US-0003-TK-0007-motion-quarter.md) | Учитывать остаток физической миллисекунды | engine | EP-0049-US-0003-TK-0006-clock-rate | AC-01, AC-02 |
 | [EP-0049-US-0003-TK-0008-modal-save](EP-0049-US-0003-TK-0008-modal-save/EP-0049-US-0003-TK-0008-modal-save.md) | Проверить целостность обязательного кадра | engine | EP-0049-US-0003-TK-0007-motion-quarter | AC-02, AC-03 |
+| [EP-0049-US-0003-TK-0009-course-speeds](EP-0049-US-0003-TK-0009-course-speeds/EP-0049-US-0003-TK-0009-course-speeds.md) | Дать доступ к 2× на паузе | client | EP-0049-US-0003-TK-0008-modal-save | AC-01 |
 
 ## Gaps and backlog
 
@@ -90,3 +91,5 @@ G-3 · Проверки из Completion evidence ожидают реализац
 Исправление добавлено после b1e610a1.
 
 Исправление добавлено после 20edbea5.
+
+Исправление добавлено после 0ad27b8a.

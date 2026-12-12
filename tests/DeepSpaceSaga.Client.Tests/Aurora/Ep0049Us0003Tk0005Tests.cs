@@ -2,6 +2,9 @@ using DeepSpaceSaga.Engine.Content;
 using DeepSpaceSaga.Contracts;
 using System.Text.Json.Nodes;
 using SkiaSharp;
+using DeepSpaceSaga.Motion;
+using DeepSpaceSaga.Client.UI.Screens.GameSession;
+using Silk.NET.Input;
 using DeepSpaceSaga.Client.UI.Screens.Dialogue;
 using DeepSpaceSaga.Client.UI.Controls;
 using DeepSpaceSaga.Client.UI.Portraits;
@@ -13,6 +16,17 @@ public sealed class Ep0049Us0003Tk0005Tests
     [Fact]
     public void FrameIdentity()
     {
+        var buffer = new SnapshotBuffer();
+        buffer.Update(new AuthoritativeSnapshot(1, 0, SimulationSpeed.Speed0, [], "carrier", DemoCampaign: new DemoCampaignSnapshot(1, 1) { Aurora = new("course", "SPC-0002") }));
+        var map = new GameSessionScreen(buffer, new LinearMotionPredictor());
+        using (var surface = new SKBitmap(1920, 1080))
+        using (var display = new SKCanvas(surface)) map.Render(display, 1920, 1080);
+        var rect = map.SpeedButtonRects[2]; map.OnMouseDown(rect.MidX, rect.MidY);
+        Assert.Equal(SimulationSpeed.SpeedDouble, buffer.CurrentSpeed);
+        buffer.CurrentSpeed = SimulationSpeed.Speed0;
+        map.OnKeyDown(Key.Number2);
+        Assert.Equal(SimulationSpeed.SpeedDouble, buffer.CurrentSpeed);
+        map.OnRemoved();
         var dir = Path.Combine(TestPaths.ClientOutput, "Scenarios/Aurora");
         var package = ScenarioContent.Load(Path.Combine(dir, "scenario.json"), "aurora")!;
         using var story = new SabotageStoryboard(SKBitmap.Decode(Path.Combine(dir, "Images/sabotage.png")));

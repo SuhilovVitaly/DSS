@@ -46,6 +46,7 @@
 | EP-0049-US-0006 | AC-01, AC-03 | [EP-0049-US-0006-TK-0006-rescue-identity](EP-0049-US-0006-rescue-retry/EP-0049-US-0006-TK-0006-rescue-identity/EP-0049-US-0006-TK-0006-rescue-identity.md) | Ep0049Us0006Tk0003Tests.RescueRoundtrip |
 | EP-0049-US-0003 | AC-01, AC-02 | [EP-0049-US-0003-TK-0007-motion-quarter](EP-0049-US-0003-sabotage-scene/EP-0049-US-0003-TK-0007-motion-quarter/EP-0049-US-0003-TK-0007-motion-quarter.md) | Ep0049Us0003Tk0001Tests.MotionBoundary |
 | EP-0049-US-0003 | AC-02, AC-03 | [EP-0049-US-0003-TK-0008-modal-save](EP-0049-US-0003-sabotage-scene/EP-0049-US-0003-TK-0008-modal-save/EP-0049-US-0003-TK-0008-modal-save.md) | Ep0049Us0003Tk0002Tests.RestoreFrame |
+| EP-0049-US-0003 | AC-01 | [EP-0049-US-0003-TK-0009-course-speeds](EP-0049-US-0003-sabotage-scene/EP-0049-US-0003-TK-0009-course-speeds/EP-0049-US-0003-TK-0009-course-speeds.md) | Ep0049Us0003Tk0005Tests.FrameIdentity |
 
 ## Публикации
 
@@ -192,3 +193,4 @@ AC-01…03. Владелец проверяет станцию и назначе
 | EP-0049-US-0006-TK-0006 Bind recovery to one evacuation within the campaign | `78b1207624697aa696030663eac2dc25225433dc` |
 | EP-0049-US-0006 Record story checks and review | `b1e610a111fa60f94d79320d77009fa22763d1ed` |
 | EP-0049-US-0003-TK-0007 Stop on the exact quarter clock boundary | `20edbea55d7ec4fd526010f112ad92c099e0ac58` |
+| EP-0049-US-0003-TK-0008 Reject abortable or unowned evacuation frames before adoption | `0ad27b8ab57e7a09c8132685f35f253f09b91a95` |

@@ -237,7 +237,7 @@ public sealed partial class GameSessionScreen : IScreen
     private static readonly string[] ExtendedSpeedLabels = ["II", "1x", "2x", "5x", "10x", "20x", "100x"];
     private static readonly SimulationSpeed[] ExtendedSpeedValues = [SimulationSpeed.Speed0, SimulationSpeed.Speed1,
         SimulationSpeed.SpeedDouble, SimulationSpeed.Speed2, SimulationSpeed.SpeedTen, SimulationSpeed.Speed3, SimulationSpeed.Speed4];
-    private bool HasExtendedPeaceSpeed => _buffer.CurrentSpeed is SimulationSpeed.SpeedDouble or SimulationSpeed.SpeedTen;
+    private bool HasExtendedPeaceSpeed => _buffer.Latest?.Snapshot.DemoCampaign?.Aurora?.Phase == "course" || _buffer.CurrentSpeed is SimulationSpeed.SpeedDouble or SimulationSpeed.SpeedTen;
     private string[] SpeedLabels => HasExtendedPeaceSpeed ? ExtendedSpeedLabels : PeaceSpeedLabels;
     private SimulationSpeed[] SpeedValues => HasExtendedPeaceSpeed ? ExtendedSpeedValues : PeaceSpeedValues;
     internal IReadOnlyList<SimulationSpeed> SpeedOptions => SpeedValues;
