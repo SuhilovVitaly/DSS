@@ -3,7 +3,7 @@ epic: EP-0052-movement-forecast
 story: EP-0052-US-0007-aimed-shot
 ticket: EP-0052-US-0007-TK-0002-aim-math
 title: "Рассчитать плавность манёвра, точность и снижение урона"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: motion
 depends_on: [EP-0052-US-0005-TK-0001-salvo-kernel]
@@ -93,3 +93,7 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Motion.Tests.Tactica
 ## Self-containment check
 
 Зависимости — [EP-0052-US-0005-TK-0001-salvo-kernel](../../EP-0052-US-0005-salvo-outcomes/EP-0052-US-0005-TK-0001-salvo-kernel/EP-0052-US-0005-TK-0001-salvo-kernel.md). Входы, разрешённые изменения, наблюдаемые границы и способ проверки перечислены выше. Новые имена обозначают планируемый контракт.
+
+## Исполнение
+
+Общая функция FireModifiers сравнивает включительные границы и округляет отдельный бросок. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0007.
