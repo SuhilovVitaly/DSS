@@ -3,7 +3,7 @@ epic: EP-0050-scenario-content
 story: EP-0050-US-0001-scenario-scope
 ticket: EP-0050-US-0001-TK-0001-manifest
 title: "Чтение и проверка владельца"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: engine
 depends_on: []
@@ -92,3 +92,9 @@ git diff --check
 ## Self-containment check
 
 Вход — текущие источники таблицы. Результат — чтение и проверка владельца. В таблице перечислены все разрешённые файлы, ожидаемый эффект указан в Tests. Статус относится только к плану.
+
+## Реализация
+
+ScenarioContent читает только явные списки. Проверяются версия, владелец, уникальность, путь каждого файла и отсутствие reparse points. Повреждённые определения дают ContentException. Подключение к фабрикам следует в TK-0002.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0001 по разделу Tests. [Реестр](../../Execution.md).

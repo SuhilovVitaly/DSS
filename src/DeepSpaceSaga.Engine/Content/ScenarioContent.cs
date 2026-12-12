@@ -1,0 +1,105 @@
+using System.Collections.Immutable;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace DeepSpaceSaga.Engine.Content;
+
+internal sealed record ScenarioManifest(int SchemaVersion, string ScenarioId, int StoryVersion,
+    ImmutableArray<string> Dialogues, ImmutableArray<string> Quests, string? Story = null,
+    ImmutableDictionary<string, string>? Locales = null, ImmutableDictionary<string, string>? Assets = null,
+    ImmutableArray<string> Capabilities = default, string? DebugPoints = null);
+
+internal sealed record ScenarioContent(string Root, ScenarioManifest Manifest,
+    ImmutableArray<DialogueDefinition> Dialogues, ImmutableArray<QuestDefinition> Quests)
+{
+    internal static readonly JsonSerializerOptions Options = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow
+    };
+
+    internal static ScenarioContent? Load(string scenarioFile, string owner)
+    {
+        string root = Path.GetDirectoryName(Path.GetFullPath(scenarioFile))!;
+        const string file = "ScenarioContent.json";
+        try
+        {
+            if (!Directory.EnumerateFileSystemEntries(root, file).Any()) return null;
+            string path = Resolve(root, file, "manifest");
+            using var doc = JsonDocument.Parse(File.ReadAllText(path));
+            CheckKeys(doc.RootElement);
+            var m = doc.Deserialize<ScenarioManifest>(Options) ?? throw new ContentException("Null manifest.");
+            if (m.SchemaVersion != 1 || m.StoryVersion < 1)
+                throw new ContentException("Expected schemaVersion 1 and positive storyVersion.");
+            if (string.IsNullOrWhiteSpace(owner) || m.ScenarioId != owner)
+                throw new ContentException($"scenarioId '{m.ScenarioId}' does not match metadata.");
+            if (m.Dialogues.IsDefault || m.Quests.IsDefault)
+                throw new ContentException("dialogues and quests arrays are required.");
+            if (!m.Capabilities.IsDefault && (m.Capabilities.Any(string.IsNullOrWhiteSpace) ||
+                m.Capabilities.Distinct(StringComparer.Ordinal).Count() != m.Capabilities.Length))
+                throw new ContentException("Invalid capabilities.");
+            if (m.Story != null) Resolve(root, m.Story, "story");
+            if (m.DebugPoints != null) Resolve(root, m.DebugPoints, "debugPoints");
+            var dialogues = ReadFiles(root, m.Dialogues, "dialogues", DialogueContentLoader.Load);
+            var quests = ReadFiles(root, m.Quests, "quests", DialogueContentLoader.LoadQuests);
+            return new(root, m, dialogues, quests);
+        }
+        catch (Exception ex) when (ex is ContentException or JsonException or IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            throw new ContentException($"{owner} ({root}/{file}): {ex.Message}", ex);
+        }
+    }
+
+    private static ImmutableArray<T> ReadFiles<T>(string root, ImmutableArray<string> names, string field,
+        Func<string, T[]> read) where T : ITypeDefinition
+    {
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        var result = ImmutableArray.CreateBuilder<T>();
+        foreach (string name in names)
+        {
+            string path = Resolve(root, name, field);
+            try
+            {
+                foreach (var value in read(path))
+                {
+                    if (!ids.Add(value.TypeId)) throw new ContentException($"Duplicate id '{value.TypeId}'.");
+                    result.Add(value);
+                }
+            }
+            catch (ContentException ex) { throw new ContentException($"{field} '{name}': {ex.Message}", ex); }
+        }
+        return result.ToImmutable();
+    }
+
+    internal static void CheckKeys(JsonElement value)
+    {
+        if (value.ValueKind == JsonValueKind.Array)
+            foreach (var item in value.EnumerateArray()) CheckKeys(item);
+        if (value.ValueKind != JsonValueKind.Object) return;
+        var keys = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var property in value.EnumerateObject())
+        {
+            if (!keys.Add(property.Name)) throw new ContentException($"Duplicate key '{property.Name}'.");
+            CheckKeys(property.Value);
+        }
+    }
+
+    internal static string Resolve(string root, string relative, string field)
+    {
+        if (string.IsNullOrWhiteSpace(relative) || relative.Contains(':') || Path.IsPathRooted(relative))
+            throw new ContentException($"{field}: expected local path '{relative}'.");
+        string path = root;
+        if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
+            throw new ContentException($"{field}: linked package '{path}'.");
+        foreach (var part in relative.Replace('\\', '/').Split('/'))
+        {
+            if (string.IsNullOrWhiteSpace(part) || part.EndsWith('.') || part.EndsWith(' '))
+                throw new ContentException($"{field}: invalid path '{relative}'.");
+            path = Path.Combine(path, part);
+            if (!Path.Exists(path) || (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
+                throw new ContentException($"{field}: missing or linked path '{relative}'.");
+        }
+        if (!File.Exists(path)) throw new ContentException($"{field}: expected file '{relative}'.");
+        return path;
+    }
+}
