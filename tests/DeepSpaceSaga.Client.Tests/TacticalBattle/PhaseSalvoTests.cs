@@ -71,7 +71,7 @@ public sealed class PhaseSalvoTests
     {
 
         await using var s = await Ep0019Scenes.Create("3-salvo-flight"); using var locale = Localization.UseLocaleForTests("Russian");
-        using (var b = s.Render()) Assert.Contains(s.Screen.Layout.Texts, t => t.Text == "Выстрел 1 из 5");
+        using (var b = s.Render()) Assert.Contains(s.Screen.Layout.Texts, t => t.Text == "Выстрел 1");
         s.Screen.OnKeyDown(Key.Enter);
         using (var b = s.Render())
             foreach (string text in new[] { "ПРОМАХ", "Броня: 80 → 80", "100%", "5 выстрелов · 3 попадания" }) Assert.Contains(s.Screen.Layout.Texts, t => t.Text == text);

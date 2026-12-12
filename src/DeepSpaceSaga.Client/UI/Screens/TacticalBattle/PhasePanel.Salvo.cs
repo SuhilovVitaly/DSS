@@ -77,7 +77,7 @@ internal sealed partial class PhasePanel
                 Stroke(c, new(1271, 134), new(1271, 280), Track, 2);
                 Stroke(c, new(1271, top), new(1271, top + thumb), Muted, 2);
             }
-            StandardAction(c, U("FlightTitle"), current is null ? U("Waiting") : U("FlightQueueStatus", _frame.Battle.FireSteps.Length + 1, _queueCount), U("FlightAction"));
+            StandardAction(c, U("FlightTitle"), current is null ? U("Waiting") : U("FlightStatus", current.Index + 1), U("FlightAction"));
         }
         else
         {
