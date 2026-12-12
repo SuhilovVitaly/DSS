@@ -3,7 +3,7 @@ epic: EP-0048-aurora-system
 story: EP-0048-US-0003-shuttle-approach
 ticket: EP-0048-US-0003-TK-0004-measure
 title: "Проверка через локальную сессию"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: local-client
 depends_on: [EP-0048-US-0003-TK-0003-flight-clock]
@@ -91,3 +91,9 @@ git diff --check
 ## Self-containment check
 
 Вход — EP-0048-US-0003-TK-0003-flight-clock. Результат — проверка через локальную сессию. В таблице перечислены все разрешённые файлы, ожидаемый эффект указан в Tests. Статус относится только к плану.
+
+## Реализация
+
+Подаётся Approach. Настоящие SimulationClock с управляемым источником и двигатель симуляции проверены в трёх режимах шага с отдельной паузой.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0003 по разделу Tests. [Реестр](../../Execution.md).
