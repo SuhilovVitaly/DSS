@@ -81,3 +81,4 @@ AC-01–04. После повторной загрузки на границе �
 | EP-0047-US-0003-TK-0002 Persist and consume isolated emergency meals on calendar boundaries | `d43a4ca2c795cdeec22ff13630e358161d5735d5` |
 | EP-0047-US-0003-TK-0003 Count emergency meals for passenger readiness | `27161d73c342b120159bb6d1deb451fe723d7361` |
 | EP-0047-US-0003-TK-0004 Display emergency meals and boarding shortage separately | `a1a6f6ad4dc16d617e2eceeab6973d889527e36b` |
+| EP-0047-US-0003 Record story checks and review | `f0108e421b82b8f8b43b7cacb808c0ae2c09f06e` |
