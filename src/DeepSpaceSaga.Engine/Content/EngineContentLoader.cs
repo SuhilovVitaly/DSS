@@ -62,9 +62,10 @@ public static class EngineContentLoader
     /// </summary>
     public static SimulationEngine CreateEngineFromScenarioFile(string settingsPath, string scenarioPath)
     {
-        var registry = LoadRegistryFromSettingsFile(settingsPath, out _, out _);
         var scenario = ScenarioLoader.LoadFromFile(scenarioPath,
             contentRoot: Path.GetDirectoryName(Path.GetFullPath(settingsPath)));
+        var scope = ScenarioContent.Load(scenarioPath, scenario.Metadata.ScenarioId);
+        var registry = LoadRegistryFromSettingsFile(settingsPath, out _, out _, scope);
         var fields = LoadStationResourceFields(settingsPath, registry);
         var engine = new SimulationEngine(registry, LoadCrewPortraits(settingsPath));
         engine.ConfigureStationResourceFields(fields);
@@ -141,29 +142,40 @@ public static class EngineContentLoader
 
     internal static LoadedEngineContent LoadFromSettingsFile(string settingsPath)
     {
-        var registry = LoadRegistryFromSettingsFile(settingsPath, out string basePath, out var settings);
-        // The settings directory is the content root for the optional starter carrier manifest
-        // (EP-0029 US-0011): Data/Ships/... and Scenarios/... are siblings under it.
-        var scenario = ScenarioLoader.LoadFromFile(Resolve(basePath, settings.DefaultScenario),
-            contentRoot: Path.GetDirectoryName(Path.GetFullPath(settingsPath)));
-
+        var settings = ReadSettings(settingsPath, out var basePath);
+        var path = Resolve(basePath, settings.DefaultScenario);
+        var scenario = ScenarioLoader.LoadFromFile(path, contentRoot: basePath);
+        var scope = ScenarioContent.Load(path, scenario.Metadata.ScenarioId);
+        var registry = BuildRegistry(settingsPath, basePath, settings, scope);
         return new LoadedEngineContent(registry, scenario);
     }
 
     internal static GameDataRegistry LoadRegistryFromSettingsFile(
-        string settingsPath, out string basePath, out EngineSettingsFile settings)
+        string settingsPath, out string basePath, out EngineSettingsFile settings, ScenarioContent? scope = null)
+    {
+        settings = ReadSettings(settingsPath, out basePath);
+        return BuildRegistry(settingsPath, basePath, settings, scope);
+    }
+
+    private static EngineSettingsFile ReadSettings(string settingsPath, out string basePath)
     {
         if (!File.Exists(settingsPath))
             throw new ContentException($"Settings file not found: {settingsPath}");
 
         basePath = Path.GetDirectoryName(Path.GetFullPath(settingsPath)) ?? AppContext.BaseDirectory;
-        settings = ReadJson<EngineSettingsFile>(settingsPath, "settings");
+        var settings = ReadJson<EngineSettingsFile>(settingsPath, "settings");
 
         if (settings.TypeData is null)
             throw new ContentException("Settings file is missing typeData.");
         if (string.IsNullOrWhiteSpace(settings.DefaultScenario))
             throw new ContentException("Settings file is missing defaultScenario.");
 
+        return settings;
+    }
+
+    private static GameDataRegistry BuildRegistry(string settingsPath, string basePath, EngineSettingsFile settings,
+        ScenarioContent? scope)
+    {
         var commands = LoadCommandDefinitions(Resolve(basePath, settings.TypeData.CommandDefinitions));
         var moduleCategories = LoadModuleCategories(Resolve(basePath, settings.TypeData.ModuleTypes));
         var moduleImplementations = LoadModuleImplementations(
@@ -203,8 +215,8 @@ public static class EngineContentLoader
                 throw new ContentException($"{settingsPath}: typeData.shipClasses contains an empty content path.");
             shipClasses = LoadShipClasses(Resolve(basePath, declaredShipClassPath));
         }
-        var dialogues = settings.TypeData.Dialogues is null ? null : DialogueContentLoader.Load(Resolve(basePath, settings.TypeData.Dialogues));
-        var quests = settings.TypeData.Quests is null ? null : DialogueContentLoader.LoadQuests(Resolve(basePath, settings.TypeData.Quests));
+        var dialogues = scope?.Dialogues.ToArray() ?? (settings.TypeData.Dialogues is null ? null : DialogueContentLoader.Load(Resolve(basePath, settings.TypeData.Dialogues)));
+        var quests = scope?.Quests.ToArray() ?? (settings.TypeData.Quests is null ? null : DialogueContentLoader.LoadQuests(Resolve(basePath, settings.TypeData.Quests)));
         if (profiles is not null)
         {
             var profileItems = TypeRegistry<ItemTypeDefinition>.Create(catalog.Items, "item types");

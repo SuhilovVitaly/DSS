@@ -53,3 +53,4 @@
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0050 Board | `3bf9876193aafac9a25621cdc9bb22525167bfec` |
+| EP-0050-US-0001-TK-0001 Validate scenario manifests and scoped definitions | `417d068ae5cba31d2eb82e6b8cf9a10f90beda67` |
