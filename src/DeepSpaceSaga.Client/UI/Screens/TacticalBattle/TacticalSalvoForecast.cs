@@ -15,7 +15,7 @@ internal sealed record TacticalSalvoForecast(int Shots, double DisableChance, in
         if (target.State is not (TacticalUnitState.Air or TacticalUnitState.Alive)) return null;
         bool drone = target.Kind == TacticalUnitKind.Drone;
         if (drone && battle.Rules.DisabledHullFraction is null) return null;
-        var shooters = plan.Rows.Where(row => !row.Evade && !row.Hold && !row.Drone.Jammed && !row.Drone.InDust &&
+        var shooters = plan.Rows.Where(row => !row.Track && !row.Evade && !row.Hold && !row.Drone.Jammed && !row.Drone.InDust &&
                 row.Drone.State == TacticalUnitState.Air && row.Drone.AmmoCurrent != 0 &&
                 row.Target?.TargetId == target.Id && row.Drone.Build is not null)
             .ToDictionary(row => row.Drone.Id, StringComparer.Ordinal);

@@ -43,7 +43,7 @@ internal sealed record TacticalBattleResults(TacticalBattleSnapshot Battle, Immu
             state.BattleId != before.BattleId || state.Revision <= before.Revision ||
             before.Phase != TacticalBattlePhase.Fire && !state.FireSkipped) return null;
         var shots = state.Shots.Where(s => s.Turn == before.Turn).ToImmutableArray();
-        if (shots.IsEmpty && state.DecoysLaunched.IsEmpty && !state.FireSteps.Any(s => s.SkipReason == TacticalFireSkipReason.Evading)
+        if (shots.IsEmpty && state.DecoysLaunched.IsEmpty && !state.FireSteps.Any(s => s.SkipReason is TacticalFireSkipReason.Evading or TacticalFireSkipReason.Tracking)
             || state.BeforeSalvoUnits.IsDefaultOrEmpty) return null;
         var damage = ImmutableArray.CreateBuilder<TacticalSalvoDamage>();
         foreach (var unit in state.Units)
@@ -75,7 +75,10 @@ internal sealed record TacticalBattleResults(TacticalBattleSnapshot Battle, Immu
     private TacticalShotSnapshot DisplayShot(TacticalShotSnapshot shot) => shot.Decoyed && !Own(shot.TargetId)
         ? shot with
         {
-            Chance = shot.ChanceWithoutDecoy ?? shot.Chance, ConditionalChance = null, Decoyed = false, ChanceWithoutDecoy = null,
+            Chance = shot.ChanceWithoutDecoy ?? shot.Chance,
+            ConditionalChance = null,
+            Decoyed = false,
+            ChanceWithoutDecoy = null,
             Factors = shot.Factors is { } factors ? factors with { Decoy = 0 } : null
         } : shot;
     private ImmutableArray<TacticalUnitSnapshot> DisplayUnits(ImmutableArray<TacticalUnitSnapshot> units) => units.Select(unit =>

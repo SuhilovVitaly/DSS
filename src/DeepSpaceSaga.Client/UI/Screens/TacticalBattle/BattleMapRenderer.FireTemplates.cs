@@ -332,7 +332,7 @@ internal static partial class TacticalBattleMapRenderer
             paint.Style = SKPaintStyle.Stroke; paint.Color = TTGold; paint.StrokeWidth = 1.6f; paint.PathEffect = dash;
             c.DrawPath(sector, paint);
         }
-        var assigned = plan.Rows.Where(row => row.TargetId is not null && !row.Drone.InDust && !row.Drone.Jammed && !row.Evade).ToArray();
+        var assigned = plan.Rows.Where(row => !row.Track && row.TargetId is not null && !row.Drone.InDust && !row.Drone.Jammed && !row.Evade).ToArray();
         var outgoingPairs = assigned.Select(row => (row.Drone.Id, row.TargetId!)).ToHashSet();
         var incomingPairs = f.Battle.Incoming.Select(shot => (shot.ShooterId, shot.TargetId)).ToHashSet();
         foreach (var incoming in f.Battle.Incoming)

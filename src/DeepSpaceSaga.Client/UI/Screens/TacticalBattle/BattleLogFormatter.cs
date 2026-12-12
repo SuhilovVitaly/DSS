@@ -25,6 +25,7 @@ public static class BattleLogFormatter
             TacticalBattleLogKind.FighterBreak => F("Log.FighterBreak", actor),
             TacticalBattleLogKind.DecoyLaunched => F("Log.DecoyLaunched", actor),
             TacticalBattleLogKind.NoTargets => L("Log.NoTargets"),
+            TacticalBattleLogKind.FireSkipped when entry.SkipReason == TacticalFireSkipReason.Tracking => actor + " · " + L("Command.Track") + " → " + target,
             TacticalBattleLogKind.FireSkipped => F("Log.FireSkipped", actor, SkipText(entry.SkipReason)),
             TacticalBattleLogKind.ShotAbsorbed => F("Log.ShotAbsorbed", actor, target),
             TacticalBattleLogKind.ShotMissed => F("Log.ShotMiss", actor, target, chance),
@@ -51,12 +52,18 @@ public static class BattleLogFormatter
             TacticalBattleLogKind.Exited => L("Log.Exited"),
             _ => L("Log.Unknown")
         };
+        if (entry.Shot?.ResolvedShot is { } resolved)
+        {
+            if (resolved.Aimed) body += " · " + L("Command.Aim");
+            if (resolved.Factors is { CommandBonus: > 0 } factors) body += " · " + F("Command.Bonus", BattleFormat.Number(factors.CommandBonus));
+        }
         if (entry.Shot?.Decoyed == true) body += " · " + L("DecoyChip");
         return body;
     }
 
-    private static string SkipText(TacticalFireSkipReason? reason) => reason switch
+    internal static string SkipText(TacticalFireSkipReason? reason) => reason switch
     {
+        TacticalFireSkipReason.Tracking => L("Command.Track"),
         TacticalFireSkipReason.NoAmmo => L("Skip.NoAmmo"),
         TacticalFireSkipReason.InDust => L("Skip.InDust"),
         TacticalFireSkipReason.Evading => L("Skip.Evading"),

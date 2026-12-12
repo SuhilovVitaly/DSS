@@ -82,7 +82,7 @@ internal sealed class TacticalBattleForecastTab
 
     internal static FireEstimate PredictFire(TacticalBattleSnapshot battle, TacticalFirePlan plan)
     {
-        var outgoing = plan.Rows.Where(r => r.Target is not null && r.Drone.Build is not null)
+        var outgoing = plan.Rows.Where(r => !r.Track && r.Target is not null && r.Drone.Build is not null)
             .Select(row =>
             {
                 var target = row.Target!; var gun = row.Gun(battle)!;

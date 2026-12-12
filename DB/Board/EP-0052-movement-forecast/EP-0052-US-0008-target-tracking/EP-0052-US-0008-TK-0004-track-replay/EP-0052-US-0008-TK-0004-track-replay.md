@@ -3,11 +3,11 @@ epic: EP-0052-movement-forecast
 story: EP-0052-US-0008-target-tracking
 ticket: EP-0052-US-0008-TK-0004-track-replay
 title: "Согласовать сопровождение с лентой выстрелов и результатом"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: client
 depends_on: [EP-0052-US-0008-TK-0003-track-card]
-files_touched: 5
+files_touched: 9
 serves: [AC-01, AC-02, AC-03, AC-04]
 created: 2026-12-12T20:34:17Z
 revision: 1
@@ -42,6 +42,12 @@ revision: 1
 | src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/BattleLogFormatter.cs | src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/BattleLogFormatter.cs:31–36 — Формат результатов и кормового события | Вывести причину Tracking и срыв |
 | src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/PilotCardSalvoBlock.cs | src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/PilotCardSalvoBlock.cs:7–22 — Вывод факторов подтверждённого выстрела | Показать фактический режим и применённый бонус |
 | tests/DeepSpaceSaga.Client.Tests/TacticalBattle/Ep0052Us0008Tk0004Tests.cs | Новый тестовый файл | TrackingIsNotShot, TrackReplay |
+| src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/BattleMapRenderer.Fire.cs | стр. 1 | Отфильтровать Track во всех представлениях и показать подтверждённый пропуск без выстрелов |
+| src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/PilotCardModel.cs | стр. 1 | Отфильтровать Track во всех представлениях и показать подтверждённый пропуск без выстрелов |
+| src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/TacticalBattleForecastTab.cs | стр. 1 | Отфильтровать Track во всех представлениях и показать подтверждённый пропуск без выстрелов |
+| src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/TacticalBattleResults.cs | стр. 1 | Отфильтровать Track во всех представлениях и показать подтверждённый пропуск без выстрелов |
+
+Расширение по §3. Отфильтровать Track во всех представлениях и показать подтверждённый пропуск без выстрелов.
 
 ## Public API after the change
 
@@ -95,3 +101,7 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Client.Tests.Tactica
 ## Self-containment check
 
 Зависимости — [EP-0052-US-0008-TK-0003-track-card](../EP-0052-US-0008-TK-0003-track-card/EP-0052-US-0008-TK-0003-track-card.md). Входы, разрешённые изменения, наблюдаемые границы и способ проверки перечислены выше. Новые имена обозначают планируемый контракт.
+
+## Исполнение
+
+Планы и линия залпа исключают Track. Итог чётко различает подтверждённый пропуск и модифицированный выстрел, включая промах. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0008.

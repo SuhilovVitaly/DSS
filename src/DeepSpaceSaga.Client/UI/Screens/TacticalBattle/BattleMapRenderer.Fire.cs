@@ -37,7 +37,7 @@ internal static partial class TacticalBattleMapRenderer
                 DrawAlternativeTargets(c, f, shooter, occupied);
             foreach (var row in plan.Rows.OrderBy(r => r.Drone.Id == plan.SelectedDroneId ? 1 : 0))
             {
-                var target = f.Battle.Units.FirstOrDefault(u => u.Id == row.TargetId); if (target is null || row.Drone.InDust) continue;
+                var target = f.Battle.Units.FirstOrDefault(u => u.Id == row.TargetId); if (row.Track || target is null || row.Drone.InDust) continue;
                 var a = f.View.Project(row.Drone.Pose); var b = f.View.Project(target.Pose); bool selected = row.Drone.Id == plan.SelectedDroneId;
                 var lineColor = TTReticle.WithAlpha(selected ? (byte)165 : (byte)110);
                 Arrow(c, a, b, lineColor, selected ? 1.8f : 1f, selected ? 9 : 7);

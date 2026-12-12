@@ -77,14 +77,16 @@ internal static class PilotCardModel
                     selected = ActiveShooter(f);
                     bool active = selected == u.Id;
                     int index = Array.FindIndex(f.Battle.FireQueue.ToArray(), q => q.ShooterId == u.Id) + 1;
-                    chip = U(shot is null ? "NoTarget" : active ? "Firing" : "Waiting"); accent = active;
+                    chip = shot is null && f.Battle.FireSteps.FirstOrDefault(s => s.ShooterId == u.Id) is { } skipped ?
+                        BattleLogFormatter.SkipText(skipped.SkipReason) : U(shot is null ? "NoTarget" : active ? "Firing" : "Waiting"); accent = active;
                     Template("SalvoStats", ($"{index}/{f.Battle.FireQueue.Length}", active ? Yellow : Text), (shot?.TargetId ?? "—", active ? Yellow : Muted));
                 }
                 else
                 {
                     selected = ResultShot(f)?.ShooterId;
                     int received = salvo.Damage.FirstOrDefault(d => d.Unit.Id == u.Id) is { } d ? d.Armor + d.Hull : 0;
-                    chip = U(shot is null ? IsFemale(u, portraits) ? "NotFiredFemale" : "NotFiredMale" : shot.Hit ? "HitChip" : "MissChip");
+                    chip = shot is null && f.Battle.FireSteps.FirstOrDefault(s => s.ShooterId == u.Id) is { } skipped ?
+                        BattleLogFormatter.SkipText(skipped.SkipReason) : U(shot is null ? IsFemale(u, portraits) ? "NotFiredFemale" : "NotFiredMale" : shot.Hit ? "HitChip" : "MissChip");
                     if (shot?.Absorbed == true) chip = M("AbsorbedChip");
                     if (salvo.Evading.Contains(u.Id)) chip = BattleFormat.Localize("EvadeChipResult");
                     accent = received > 0;
