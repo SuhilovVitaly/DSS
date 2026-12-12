@@ -73,3 +73,4 @@ AC-01…03. Сверил прямой старт с двумя состояни�
 | EP-0048-US-0001-TK-0003 Select the installed scenario independently of mutable preferences | `588533d3838d186af3491d72203050a6c80d94f7` |
 | EP-0048-US-0001-TK-0004 Offer explicit scenario selection alongside the direct map opening | `cd1016e61af17ca8dfb72259634fbe80086e3b20` |
 | EP-0048-US-0001-TK-0005 Check both scenario registries and slot routing | `4bff6ed91d0c618c2ea491d90a422a2799db953a` |
+| EP-0048-US-0001 Record story checks and review | `99e2a5b4aaf7971adf832432d5bf6df243a445ee` |

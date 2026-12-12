@@ -33,6 +33,10 @@ public sealed partial class SimulationEngine
 
     private void ValidateSavedOpening(DemoCampaignData campaign, GameStateData world)
     {
+        if (_demoDefinitions.OpeningOnly && (campaign.StationJobs != null || campaign.PirateWorld != null ||
+            campaign.WorldEncounter != null || campaign.RadioEvents.Count != 0 || campaign.StoryJobs.Count != 0 ||
+            !campaign.CargoContracts.IsEmpty || !campaign.PassengerContracts.IsEmpty || !campaign.BountyOrders.IsEmpty))
+            throw new ScenarioException("Aurora cannot restore interstation jobs or encounters.");
         var scene = world.DialogueState?.ActiveDialogue;
         var opening = campaign.Opening;
         var target = campaign.Story?.OpeningInvestigation;
@@ -56,7 +60,8 @@ public sealed partial class SimulationEngine
             campaign.LootSession?.Phase != LootPhases.Open || campaign.BattleResults?.BattleId != opening.BattleId))
             throw new ScenarioException("Opening loot must reference open results of its own victory.");
         if (target is not null && (target.Stage != opening.Phase || !double.IsFinite(target.OutpostX) || !double.IsFinite(target.OutpostY) ||
-            target.ObjectiveKey != "Demo.Opening.FindPilots" || target.NextStepKey != "Demo.Opening.RefuelAt" ||
+            target.ObjectiveKey != "Demo.Opening.FindPilots" || target.NextStepKey != (_demoDefinitions.OpeningOnly ? "Aurora.Target" : "Demo.Opening.RefuelAt") ||
+            _demoDefinitions.OpeningOnly && target != (BuildOpeningInvestigation()! with { Stage = target.Stage }) ||
             string.IsNullOrWhiteSpace(target.RecommendedStationName) ||
             !world.SpaceObjects.Any(o => o.ObjectId == target.RecommendedStationId && o.ObjectType == SpaceObjectType.Station)))
             throw new ScenarioException("Invalid opening investigation destination.");
@@ -78,7 +83,7 @@ public sealed partial class SimulationEngine
     {
         if (_demoDefinitions.OpeningOnly)
             return new(10000, -18000, DemoOpeningPhase.FuelBriefingPending, "SPC-0002", "Aurora X",
-                "Demo.Opening.FindPilots", "Demo.Opening.RefuelAt");
+                "Demo.Opening.FindPilots", "Aurora.Target");
         int shipIndex = _objects.FindIndex(o => o.InitialMotion.ObjectId == PlayerShipObjectId && !o.IsDestroyed);
         if (shipIndex < 0 || !_registry.ItemTypes.Contains("item.fuel")) return null;
         var ship = _objects[shipIndex];
