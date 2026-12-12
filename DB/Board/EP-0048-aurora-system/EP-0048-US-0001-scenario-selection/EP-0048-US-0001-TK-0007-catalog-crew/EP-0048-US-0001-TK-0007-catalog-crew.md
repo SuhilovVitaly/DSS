@@ -66,4 +66,4 @@ VerifyCatalog, VerifyMenu, review1b. Лимит 300000 мс. TRX в validation.
 
 Контракт ScenarioInfo расширен необязательным числом членов экипажа. Оба мира сообщают семь. Копия каталога содержит манифест носителя.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0001 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

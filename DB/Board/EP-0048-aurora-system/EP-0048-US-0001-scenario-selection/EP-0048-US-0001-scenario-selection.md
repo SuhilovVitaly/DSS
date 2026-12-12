@@ -80,3 +80,12 @@ AC-01…03. Сверил прямой старт с двумя состояни�
 Исправление добавлено после f46f55ce.
 
 Исправление добавлено после 752d1667.
+
+## Проверка истории
+
+Повтор после ревью. В review1 недоставало файла носителя в тестовой копии. review1b проверил отказ до старта при дубликате, численность обоих экипажей, доступность служб и меню. Поставка public повторно проверяется на итоговой версии.
+
+Проверено на `82c5cc4318cc4dc4588f2d26d34f0789b0f5af46` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- review1b-Engine — 56/56, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0048|FullyQualifiedName~Ep0050|FullyQualifiedName~DemoEp0043|FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\review1b-Engine --logger trx;LogFileName=review1b-Engine.trx`.
+- review1b-Client — 15/15, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0048|FullyQualifiedName~Ep0050Us0001Tk0004|FullyQualifiedName~Ep0050Us0008 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\review1b-Client --logger trx;LogFileName=review1b-Client.trx`.

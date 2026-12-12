@@ -94,6 +94,15 @@ AC-01…03. dev5/pub5 в отдельных каталогах build и publish,
 
 Все AC документационной истории. Проверены зависимости и уникальность ID в рабочем дереве, соответствие каждой карточки опубликованному коммиту, итоговые правила и карта влияния. Проверка навигации и графа прошла с ограничениями в FinalValidation.md. Сверка на `e1331b42f8c862160f8f9c25d9b1fa90fdb3fead`. Только Markdown, программные тесты неприменимы. Окно NOT RUN, оператор.
 
+### EP-0048-US-0001
+
+Повтор после ревью. В review1 недоставало файла носителя в тестовой копии. review1b проверил отказ до старта при дубликате, численность обоих экипажей, доступность служб и меню. Поставка public повторно проверяется на итоговой версии.
+
+Проверено на `82c5cc4318cc4dc4588f2d26d34f0789b0f5af46` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- review1b-Engine — 56/56, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0048|FullyQualifiedName~Ep0050|FullyQualifiedName~DemoEp0043|FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\review1b-Engine --logger trx;LogFileName=review1b-Engine.trx`.
+- review1b-Client — 15/15, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0048|FullyQualifiedName~Ep0050Us0001Tk0004|FullyQualifiedName~Ep0050Us0008 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\review1b-Client --logger trx;LogFileName=review1b-Client.trx`.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0048 Register scope and verification plan on shared branch | `68eb7a78952b484a9d4c2857326972ce9e1c494d` |
@@ -129,3 +138,4 @@ AC-01…03. dev5/pub5 в отдельных каталогах build и publish,
 | EP-0048-US-0006-TK-0002 Synchronize requirements evidence and graph after integration | `e1331b42f8c862160f8f9c25d9b1fa90fdb3fead` |
 | EP-0048-US-0006 Verify documentation and publication coverage | `f46f55ced156934bc68f921003fda6d50f25bd35` |
 | EP-0048-US-0001-TK-0006 Reject ambiguous owners before creating a new slot | `752d1667c2dcbfea94ab3ed04736724204a84517` |
+| EP-0048-US-0001-TK-0007 Show the validated roster size in the working picker | `82c5cc4318cc4dc4588f2d26d34f0789b0f5af46` |

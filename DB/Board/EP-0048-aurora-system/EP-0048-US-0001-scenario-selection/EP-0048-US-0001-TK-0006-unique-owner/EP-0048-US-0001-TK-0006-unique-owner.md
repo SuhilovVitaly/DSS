@@ -71,4 +71,4 @@ VerifyCatalog, VerifyMenu, review1. Лимит 300000 мс. TRX в validation.
 
 Общий поиск по метаданным. Чтение сохранения не зависит от видимости старта. Уточнены ключи цели и рабочего меню.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0001 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).
