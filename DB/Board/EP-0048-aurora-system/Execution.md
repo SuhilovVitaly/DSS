@@ -35,6 +35,7 @@
 | EP-0048-US-0004 | AC-03 | [EP-0048-US-0004-TK-0006-empty-stock](EP-0048-US-0004-single-station/EP-0048-US-0004-TK-0006-empty-stock/EP-0048-US-0004-TK-0006-empty-stock.md) | VerifyOpeningOnly, us4b |
 | EP-0048-US-0004 | AC-03 | [EP-0048-US-0004-TK-0007-transport-scope](EP-0048-US-0004-single-station/EP-0048-US-0004-TK-0007-transport-scope/EP-0048-US-0004-TK-0007-transport-scope.md) | VerifyOpeningOnly, us4c |
 | EP-0048-US-0001 | AC-01 | [EP-0048-US-0001-TK-0005-profile-assumptions](EP-0048-US-0001-scenario-selection/EP-0048-US-0001-TK-0005-profile-assumptions/EP-0048-US-0001-TK-0005-profile-assumptions.md) | VerifySharedImport, VerifyMenu, us1b и public |
+| EP-0048-US-0003 | AC-02 | [EP-0048-US-0003-TK-0005-market-clock](EP-0048-US-0003-shuttle-approach/EP-0048-US-0003-TK-0005-market-clock/EP-0048-US-0003-TK-0005-market-clock.md) | VerifyFlightClock, VerifyMeasure, us3b |
 
 ## Публикации
 
@@ -90,3 +91,4 @@ AC-01…03. Проверены A → B → A, выбор предыдущего 
 | EP-0048-US-0003-TK-0001 Aim the rescue shuttle from its actual release position | `8e7d7a804d9c79f73467a14ee1f0c0a995319a72` |
 | EP-0048-US-0003-TK-0002 Bind Aurora rescue to the installed station and fuel provision | `b87cfdd9b43d491b7f7eb5948a7489978a4f2b1d` |
 | EP-0048-US-0003-TK-0003 Record the first docking range crossing on the physical timeline | `1345337d84f549f0f065554018264cc2f100c8b7` |
+| EP-0048-US-0003-TK-0004 Measure approach through the production clock without a window | `bb3df3d82331f5cc16745903cb8dea4dfb34a1a0` |
