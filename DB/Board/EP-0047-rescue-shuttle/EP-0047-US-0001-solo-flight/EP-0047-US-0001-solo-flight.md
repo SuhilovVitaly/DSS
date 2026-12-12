@@ -2,7 +2,7 @@
 epic: EP-0047-rescue-shuttle
 story: EP-0047-US-0001-solo-flight
 title: "Капитан управляет шаттлом один"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 dependencies: []
 created: 2026-12-12T08:10:55Z
@@ -64,3 +64,12 @@ G-1. Детали рисунка сверх двух кресел и компа�
 ## Review log
 
 2026-12-12T08:41:28Z · «сделай все что считаешь правильным по результатам своего анализа - я хочу чтобы эпики были готовы к работе». Карта тикетов принята автоматически в границах делегированного планирования. Человеческая приёмка и реализация не заявлены.
+
+## Проверка истории
+
+AC-01–03. Сверены паспорт, контрольный полёт к станции, отмена сближения ручным поворотом, отказ от повреждённой сборки и маски поворота с рамкой выбора. Соседние проверки Approach и масштабирования прошли. Нового старта нет. Движение и груз принадлежат движку, вид выбирается по подтверждённым ID.
+
+Проверено на `72120e71883591633a4a08d7da39d03054376a28` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us1-Engine — 21/21, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0047|FullyQualifiedName~Engine.Tests.ApproachCommandTests. --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\us1-Engine --logger trx;LogFileName=us1-Engine.trx`.
+- us1-Client — 19/19, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0047|FullyQualifiedName~LocalMapScalePolicyTests --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\us1-Client --logger trx;LogFileName=us1-Client.trx`.
