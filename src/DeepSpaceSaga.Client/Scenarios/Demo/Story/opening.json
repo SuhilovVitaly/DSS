@@ -1,0 +1,55 @@
+{
+  "entry": "beacon",
+  "nodes": [
+    {
+      "id": "beacon", "when": "start",
+      "actions": [{ "type": "beginOpening", "args": { "dialogueId": "dialogue.demo-opening-ambush" } }],
+      "next": "alarm"
+    },
+    {
+      "id": "alarm", "when": "choice",
+      "guard": { "type": "choice", "args": { "dialogueId": "dialogue.demo-opening-ambush", "choiceId": "enter-battle" } },
+      "actions": [{ "type": "enterAmbush", "args": {} }],
+      "next": "results"
+    },
+    {
+      "id": "results", "when": "resultsClosed",
+      "guard": { "type": "hasCaptive", "args": {} },
+      "actions": [{ "type": "interrogate", "args": { "dialogueId": "dialogue.demo-opening-interrogation" } }],
+      "next": "outpost", "onFailure": "survived"
+    },
+    {
+      "id": "survived", "when": "immediate",
+      "guard": { "type": "flag", "args": { "key": "demo.main.survived-opening-loss" } },
+      "actions": [{ "type": "finish", "args": {} }]
+    },
+    {
+      "id": "outpost", "when": "choice",
+      "guard": { "type": "choice", "args": { "dialogueId": "dialogue.demo-opening-interrogation", "choiceId": "reveal-outpost" } },
+      "actions": [{ "type": "revealOutpost", "args": {} }],
+      "next": "station"
+    },
+    {
+      "id": "station", "when": "tick",
+      "guard": { "type": "openingPhase", "args": { "phase": "FuelBriefingPending" } },
+      "actions": [{ "type": "recommendRefuel", "args": { "dialogueId": "dialogue.demo-opening-refuel" } }],
+      "next": "course"
+    },
+    {
+      "id": "course", "when": "choice",
+      "guard": { "type": "choice", "args": { "dialogueId": "dialogue.demo-opening-refuel", "choiceId": "continue" } },
+      "actions": [{ "type": "guide", "args": {} }]
+    }
+  ],
+  "campaign": {
+    "questId": "demo.main",
+    "sideQuestId": "demo.side",
+    "dialogueId": "dialogue.demo-campaign-intro",
+    "stationVisited": ["afterRefuel", "afterDeparture", "legacyDock", "survivedLoss"],
+    "choices": ["accept", "skip"],
+    "questChanged": ["first-job", "dangerous-job", "captain"],
+    "radio": ["freight", "bounty"],
+    "encounterClosed": "dialogue.demo-finale",
+    "outcome": { "victory": "victory", "defeat": "defeat", "carrier_lost": "carrier_lost" }
+  }
+}

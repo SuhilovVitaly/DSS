@@ -12,5 +12,8 @@
   "quests": [
     "shared:Quests/station-arrival.json",
     "Quests/jobs.json"
-  ]
+  ],
+  "story": "Story/opening.json",
+  "dockRequested": "dialogue.station-docking",
+  "sensorContact": "dialogue.sensor-pirate-contact"
 }
