@@ -1351,6 +1351,16 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                     {
                         _screens.Pop();
                         _modalDepth--;
+                        // New vessel, new map state. Do not carry selection, controls or trails across identities.
+                        if (_session?.Buffer.Latest?.Snapshot.DemoCampaign?.Aurora?.Phase == "rescued" &&
+                        _screens.Current is GameSessionScreen { BoundToRescue: false })
+                        {
+                            _gameSessionScreen = new GameSessionScreen(_session.Buffer, new LinearMotionPredictor(), _session,
+                            showTrajectoryPrediction: GetShowTrajectoryPrediction(), uiScale: (float)GetUiScale(),
+                            mapSettings: TacticalMapSettings.Load(Path.Combine(AppContext.BaseDirectory, "Settings.json")),
+                            tacticalBattleInputs: _tacticalInputs, maneuverInputs: _maneuverInputs);
+                            _screens.Replace(_gameSessionScreen);
+                        }
                         // Completion/abort restored authoritative speed in the engine.
                     }
                     break;

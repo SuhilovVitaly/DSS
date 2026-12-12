@@ -3,7 +3,7 @@ epic: EP-0049-aurora-sabotage
 story: EP-0049-US-0004-captain-survives
 ticket: EP-0049-US-0004-TK-0004-camera-reset
 title: "Передать камеру и ввод шаттлу"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: client
 depends_on: [EP-0049-US-0004-TK-0003-rescue-node]
@@ -97,3 +97,9 @@ git diff --check
 ## Self-containment check
 
 Входы — `EP-0049-US-0004-TK-0003-rescue-node`. Состав работы задан таблицей файлов, проверяемый результат — `Ep0049Us0004Tk0004Tests.FirstOrder`. При расхождении поставленного контракта и плана сначала синхронизировать карточку с фактическим владельцем.
+
+## Реализация
+
+Смена судна разрывает прогноз, очищает старый ввод и заменяет карту при выходе из сцены. Новая карта следует за шаттлом и выбирает станцию.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0004 по разделу Tests. [Реестр](../../Execution.md).

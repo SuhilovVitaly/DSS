@@ -15,7 +15,7 @@ public sealed partial class GameSessionScreen
 {
     private readonly TacticalBattleInputSettings _tacticalBattleInputs;
     private readonly ShortcutButton _tacticalBattleEntry = new("");
-    private bool FlyingShuttle => _buffer.Latest?.Snapshot is { PlayerShipObjectId: { } id } snapshot && IsRescueMarker(snapshot.CarrierOperations, id);
+    private bool FlyingShuttle => BoundToRescue || _buffer.Latest?.Snapshot is { PlayerShipObjectId: { } id } snapshot && IsRescueMarker(snapshot.CarrierOperations, id);
     private bool CanOpenTacticalBattle => !FlyingShuttle && _handle is { Failure: null } && (!PublicDemoProfile.Enabled ||
         _handle.Buffer.Latest?.Snapshot.DemoCampaign?.Opening?.Phase == DeepSpaceSaga.Contracts.DemoOpeningPhase.ReadyForAmbush);
     internal SKRect TacticalBattleEntryBounds => FlyingShuttle ? SKRect.Empty : _tacticalBattleEntry.Bounds;

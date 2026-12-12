@@ -99,16 +99,24 @@ public sealed class SnapshotBuffer
         {
             // A command reply may arrive before an older snapshot already in transport.
             // Retain its events, but never rewind authoritative time or district state.
-            if (_latest is not null && snapshot.SnapshotSequence < _latest.Snapshot.SnapshotSequence)
+            bool changedShip = _latest != null && snapshot.PlayerShipObjectId != _latest.Snapshot.PlayerShipObjectId;
+            if (_latest is not null && (snapshot.SnapshotSequence < _latest.Snapshot.SnapshotSequence ||
+             changedShip && (snapshot.SnapshotSequence == _latest.Snapshot.SnapshotSequence || _latest.Snapshot.DemoCampaign?.Aurora?.Phase == "rescued")))
             {
                 _events.Receive(snapshot);
                 return;
             }
             long previousPredictedGameTimeMs = snapshot.MotionTimeMs;
-            if (_latest is not null)
+            if (changedShip)
+            {
+                _pendingConfirmedSpeed = null;
+                _awaitingFirstSnapshotAfterResume = false;
+                _totalReconciliationForwardJumpMs = 0;
+            }
+            else if (_latest is not null)
             {
                 long previousPredictionDeltaMs = _accumulatedPredictionGameTimeMs
-                    + RealTicksToGameMs(now - _predictionSegmentStartedAtTimestamp, _currentSpeed);
+                                    + RealTicksToGameMs(now - _predictionSegmentStartedAtTimestamp, _currentSpeed);
                 previousPredictedGameTimeMs = _latest.Snapshot.MotionTimeMs + previousPredictionDeltaMs;
             }
 

@@ -154,6 +154,7 @@ public sealed partial class GameSessionScreen : IScreen
 
     // Object interaction state — ТЗ: ActiveObject and SelectedObject
     private string? _activeObjectId;
+    internal bool BoundToRescue { get; }
     private string? _selectedObjectId;
     private string? _selectedFieldId;
     private string? _selectedPoiId;
@@ -323,7 +324,10 @@ public sealed partial class GameSessionScreen : IScreen
         ManeuverInputSettings? maneuverInputs = null)
     {
         _buffer = buffer;
-        _selectedObjectId = buffer.Latest?.Snapshot.SelectedObjectId;
+        var initial = buffer.Latest?.Snapshot;
+        BoundToRescue = initial?.DemoCampaign?.Aurora?.Phase == "rescued";
+        _selectedObjectId = BoundToRescue ? initial!.DemoCampaign!.Aurora!.StationId : initial?.SelectedObjectId;
+        if (BoundToRescue) handle?.UpdateObjectInteractionState(null, _selectedObjectId);
         ManeuverInputs = (maneuverInputs ?? ManeuverInputSettings.Default).Validate();
         _tacticalBattleInputs = tacticalBattleInputs ?? TacticalBattleInputSettings.Default;
         _predictor = predictor;
