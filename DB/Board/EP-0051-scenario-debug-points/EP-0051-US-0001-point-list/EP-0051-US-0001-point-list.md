@@ -2,7 +2,7 @@
 epic: EP-0051-scenario-debug-points
 story: EP-0051-US-0001-point-list
 title: "Список точек текущего сценария"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 dependencies: [EP-0051-US-0006-point-validation, EP-0030-US-0001-global-console, EP-0030-US-0004-console-discovery, EP-0050-US-0001-scenario-scope]
 created: 2026-12-12T08:22:40Z
@@ -80,3 +80,13 @@ revision: 2
 Исправление добавлено после c0df6a5e.
 
 Исправление добавлено после c39fb3bd.
+
+## Проверка истории
+
+AC-01…03. В us1 уточнены две проверки через TK-0005/6. Курсор меняется на последнем выборе. Подписи проверены на обоих языках. Без разрешения адаптер не выдаёт список, чтение сохраняет сериализованный мир. Сквозные фазы и сборка public проверяются в US-0005.
+
+Проверено на `0b9e708801b325fd64809f0c408eff4185134919` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us1b-Engine — 58/58, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0050|FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048Us0003|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us1b-Engine --logger trx;LogFileName=us1b-Engine.trx`.
+- us1b-Client — 39/39, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0049|FullyQualifiedName~DebugCommandCatalog|FullyQualifiedName~DebugConsoleController|FullyQualifiedName~Ep0048Us0001 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us1b-Client --logger trx;LogFileName=us1b-Client.trx`.
+- us1b-Contracts — 4/4, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us1b-Contracts --logger trx;LogFileName=us1b-Contracts.trx`.

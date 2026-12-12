@@ -49,6 +49,16 @@
 
 - us6-Engine — 56/56, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0050|FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048Us0003|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us6-Engine --logger trx;LogFileName=us6-Engine.trx`.
 
+### EP-0051-US-0001
+
+AC-01…03. В us1 уточнены две проверки через TK-0005/6. Курсор меняется на последнем выборе. Подписи проверены на обоих языках. Без разрешения адаптер не выдаёт список, чтение сохраняет сериализованный мир. Сквозные фазы и сборка public проверяются в US-0005.
+
+Проверено на `0b9e708801b325fd64809f0c408eff4185134919` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us1b-Engine — 58/58, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0050|FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048Us0003|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us1b-Engine --logger trx;LogFileName=us1b-Engine.trx`.
+- us1b-Client — 39/39, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0049|FullyQualifiedName~DebugCommandCatalog|FullyQualifiedName~DebugConsoleController|FullyQualifiedName~Ep0048Us0001 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us1b-Client --logger trx;LogFileName=us1b-Client.trx`.
+- us1b-Contracts — 4/4, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us1b-Contracts --logger trx;LogFileName=us1b-Contracts.trx`.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0051 Register scope and verification plan on shared branch | `67a816d636796775fc27bda0241c5be956daa46c` |
@@ -60,3 +70,4 @@
 | EP-0051-US-0001-TK-0003 Gate read requests on immutable session capability and epoch | `63a05518101dddd3a63115c8cc8d3d64df2125e9` |
 | EP-0051-US-0001-TK-0004 List localized scenario points in the working console only | `c0df6a5e2d8b6e8214296e028288402b214d704d` |
 | EP-0051-US-0001-TK-0005 Check point entry at terminal dialogue choice | `c39fb3bd23fa3f362c1921c7b4d0b3a4e28c73e6` |
+| EP-0051-US-0001-TK-0006 Exercise both console locales by installed language name | `0b9e708801b325fd64809f0c408eff4185134919` |

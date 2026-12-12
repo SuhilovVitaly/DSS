@@ -107,4 +107,4 @@ git diff --check HEAD -- src/DeepSpaceSaga.Client/UI/DebugConsole/DebugCommandCa
 
 next list проверяет профиль и актуальность сессии до вывода перевода. Регистрация и разрешение фабрики закрыты в public.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0001 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).
