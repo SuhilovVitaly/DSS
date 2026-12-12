@@ -109,4 +109,4 @@ git diff --check HEAD -- src/DeepSpaceSaga.Engine/Content/EngineContentLoader.cs
 
 Все три способа запуска связывают неизменяемый каталог с экземпляром движка. Для debug требуется отпечаток локальных рецептов, в обычном сохранении его нет.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0006 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

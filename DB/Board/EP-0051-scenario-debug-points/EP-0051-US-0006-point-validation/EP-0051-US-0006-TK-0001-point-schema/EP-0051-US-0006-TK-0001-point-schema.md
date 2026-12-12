@@ -103,4 +103,4 @@ git diff --check HEAD -- src/DeepSpaceSaga.Engine/Content/ScenarioPointCatalog.c
 
 Чтение локального каталога проверяет тип операции и аргументы, индексы, уникальность пары события и узла, обе локали и границы каталога. Рецепты выполняются линейно, произвольные переходы и циклы не представлены.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0006 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

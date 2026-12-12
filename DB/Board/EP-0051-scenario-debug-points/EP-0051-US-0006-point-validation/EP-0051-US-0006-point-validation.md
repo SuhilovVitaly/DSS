@@ -2,7 +2,7 @@
 epic: EP-0051-scenario-debug-points
 story: EP-0051-US-0006-point-validation
 title: "Проверка сценарных точек до запуска"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 dependencies: [EP-0050-US-0006-event-flow]
 created: 2026-12-12T08:43:58Z
@@ -67,3 +67,11 @@ revision: 1
 **A-01.** Формат v1 поддерживает линейную последовательность контрольных рубежей. Возврат по номеру является новой командой, не ребром сценарного графа.
 
 **G-01.** Доказательства выполнения появятся при реализации и проверке задачи. Без редактирования из игры и сохранения произвольного кода в рецептах.
+
+## Проверка истории
+
+Проверены чтение с диска, изоляция двух владельцев, отказ конфликтным ключам, пути и версии, все три точки загрузки. До включения настоящих рецептов используется двухузловая проверка локального диалога и конечного перехода.
+
+Проверено на `743f832d2f1aa280fa2ee41d9b0f865f68536de8` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us6-Engine — 56/56, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0050|FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048Us0003|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us6-Engine --logger trx;LogFileName=us6-Engine.trx`.

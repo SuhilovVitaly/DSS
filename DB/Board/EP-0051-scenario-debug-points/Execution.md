@@ -39,7 +39,16 @@
 
 ## Публикации
 
+### EP-0051-US-0006
+
+Проверены чтение с диска, изоляция двух владельцев, отказ конфликтным ключам, пути и версии, все три точки загрузки. До включения настоящих рецептов используется двухузловая проверка локального диалога и конечного перехода.
+
+Проверено на `743f832d2f1aa280fa2ee41d9b0f865f68536de8` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us6-Engine — 56/56, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0050|FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048Us0003|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us6-Engine --logger trx;LogFileName=us6-Engine.trx`.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0051 Register scope and verification plan on shared branch | `67a816d636796775fc27bda0241c5be956daa46c` |
 | EP-0051-US-0006-TK-0001 Validate typed local point recipes and localization | `e6804c2f907761564f1de00e1b6c864f33b56ad1` |
+| EP-0051-US-0006-TK-0002 Bind checked catalogs to fresh and restored scenarios | `743f832d2f1aa280fa2ee41d9b0f865f68536de8` |
