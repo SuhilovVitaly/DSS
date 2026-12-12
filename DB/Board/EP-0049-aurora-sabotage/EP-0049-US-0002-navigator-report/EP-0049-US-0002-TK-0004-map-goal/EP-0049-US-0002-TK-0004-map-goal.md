@@ -103,4 +103,4 @@ git diff --check
 
 Журнал ставит станцию первой и сохраняет координаты. Использованы штатная должность штурмана и маркер EP-0048. Новые ключи входят в проверку установки.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0002 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

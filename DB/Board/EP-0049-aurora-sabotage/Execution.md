@@ -53,6 +53,16 @@ AC-01…03. Прошли выбор второго кандидата, подт�
 - us1-Engine — 41/41, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043|FullyQualifiedName~Ep0047|FullyQualifiedName~Ep0050Us0006 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us1-Engine --logger trx;LogFileName=us1-Engine.trx`.
 - us1-Client — 37/37, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us1-Client --logger trx;LogFileName=us1-Client.trx`.
 
+### EP-0049-US-0002
+
+AC-01…03. Владелец проверяет станцию и назначение штурмана. Доклад и курс переживают загрузку, при пустом рынке и балансе бак не изменён. Подтверждены подписи RU/EN и совместимость Demo.
+
+Проверено на `41976aad0539d592f9399614ca2bab48823628c7` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us2-Engine — 42/42, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043|FullyQualifiedName~Ep0047|FullyQualifiedName~Ep0050Us0006 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us2-Engine --logger trx;LogFileName=us2-Engine.trx`.
+- us2-Client — 39/39, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us2-Client --logger trx;LogFileName=us2-Client.trx`.
+- us2-Contracts — 3/3, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050|FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us2-Contracts --logger trx;LogFileName=us2-Contracts.trx`.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0049 Register scope and verification plan on shared branch | `89f6d6553faa98ab743dfb464025eeb4d2b4d57f` |
@@ -63,3 +73,4 @@ AC-01…03. Прошли выбор второго кандидата, подт�
 | EP-0049-US-0002-TK-0001 Expose the current Aurora phase without future events | `50bca67a1b2fe0fd1deb358a5aa4604f28673394` |
 | EP-0049-US-0002-TK-0002 Dispatch the navigator report and rescue course through the scenario graph | `e0241d22435161eeaeff97f001472aa60493ac3b` |
 | EP-0049-US-0002-TK-0003 Author the mandatory damage report and held course | `2124fc67509fb99dd9fc2ad0f5d0a0f4f196e85a` |
+| EP-0049-US-0002-TK-0004 Prioritize Aurora and keep outpost intelligence in the journal | `41976aad0539d592f9399614ca2bab48823628c7` |

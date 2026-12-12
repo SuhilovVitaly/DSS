@@ -95,4 +95,4 @@ git diff --check
 
 Добавлено необязательное поле Aurora. Старые перечисления не менялись. Служебный таймер не публикуется.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0002 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

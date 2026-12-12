@@ -106,4 +106,4 @@ git diff --check
 
 Узел отчёта использует подтверждённую обязанность и ID штурмана. Для Aurora адрес берётся из статического мира без обращения к топливному рынку. Проекция выводится из состояния открытия.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0002 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).
