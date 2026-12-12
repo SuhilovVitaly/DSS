@@ -3,12 +3,12 @@ epic: EP-0048-aurora-system
 story: EP-0048-US-0006-documentation
 ticket: EP-0048-US-0006-TK-0001-contracts
 title: "Сверка требований и пользовательских инструкций"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: documentation
 test_project: none
 depends_on: [EP-0048-US-0001-TK-0004-menu, EP-0048-US-0002-TK-0003-alternate, EP-0048-US-0003-TK-0004-measure, EP-0048-US-0004-TK-0005-opening-only, EP-0048-US-0005-TK-0002-matrix]
-files_touched: 5
+files_touched: 7
 serves: [AC-01, AC-02]
 created: 2026-12-12T08:53:27Z
 revision: 1
@@ -37,6 +37,10 @@ A. Перечень основан на известных контрактах.
 | `DB/Documentation/04-Engineering/TradingAndSolarSystem.md` | `DB/Documentation/04-Engineering/TradingAndSolarSystem.md:1` · # Экономика и процедурный мир | Сверить действующий контракт |
 | `DB/Documentation/04-Engineering/ApproachRoutes.md` | `DB/Documentation/04-Engineering/ApproachRoutes.md:1` · # Approach: маршрут сближения | Сверить действующий контракт |
 | `DB/Documentation/06-Tooling/DemoRelease.md` | `DB/Documentation/06-Tooling/DemoRelease.md:1` · # Публичная сборка и проверка демо | Сверить действующий контракт |
+| `DB/Documentation/04-Engineering/DemoCampaign.md` | Существующий файл | Уточнить владельца публичных настроек и полный перечень влияния. |
+| `DB/Board/EP-0048-aurora-system/DocumentationImpact.md` | Новый файл | Уточнить владельца публичных настроек и полный перечень влияния. |
+
+Расширение до реализации. Уточнить владельца публичных настроек и полный перечень влияния..
 
 ## Public API after the change
 
@@ -78,3 +82,9 @@ git status --short -- DB/Board/EP-0048-aurora-system
 ## Self-containment check
 
 Вход — завершённые зависимости из шапки. Известные пути и проверяемые утверждения перечислены выше. Выполняется в рамках финальной синхронизации текущего эпика.
+
+## Реализация
+
+Обновлены профиль, выбор, изоляция экономики, формула полёта и проверка установок.
+
+Сверены ссылки, содержание, JSON-примеры при наличии и git diff --cached --check. Программные проверки к изменениям Markdown неприменимы. Тесты NOT RUN до проверки US-0006 по разделу Tests. [Реестр](../../Execution.md).

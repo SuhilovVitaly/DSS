@@ -1,7 +1,7 @@
 # Непрерывная демо-кампания
 
-Публичный профиль задаётся `gameSettings.campaignProfile: "demo"` в
-[Settings.json](../../../src/DeepSpaceSaga.Client/Settings.json). Новая игра
+Публичная сборка использует
+[Settings.Public.json](../../../src/DeepSpaceSaga.Client/Settings.Public.json). В рабочей сборке этот мир доступен через [выбор сценария](../02-FirstRelease/Screens/ScenarioSelect.md). Новая игра в публичной сборке
 использует [Scenarios/Demo](../../../src/DeepSpaceSaga.Client/Scenarios/Demo/scenario.json):
 один фиксированный район из пяти станций с ролями service, mining, industrial,
 agricultural, far_trade. Геометрия использует существующий TradingMap generator;

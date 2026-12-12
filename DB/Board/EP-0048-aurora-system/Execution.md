@@ -118,3 +118,4 @@ AC-01…03. dev5/pub5 в отдельных каталогах build и publish,
 | EP-0048-US-0005-TK-0001 Exercise isolated preferences and broken sibling content | `922a71140c5677c8f200da8ecedd16ff00d3ab37` |
 | EP-0048-US-0005-TK-0002 Check installed defaults and restore the opening twice per package | `db7a0bf1dda93d264064e88b4132fb6a23e5f26c` |
 | EP-0048-US-0005-TK-0003 Check the packaged owner and isolate missing frame diagnostics | `c5c2b49e2eca0ce4cc15dd65d40428b545f26b70` |
+| EP-0048-US-0005 Record story checks and review | `d0dd9f8e0408c7f9719222a51b8666ea01b576ed` |
