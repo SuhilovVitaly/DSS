@@ -1215,7 +1215,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                         OpenScenarioSelect();
                     break;
                 case ScreenEvent.ContinueCheckpoint:
-                    if (!await LoadSlotCoreAsync(DeepSpaceSaga.Engine.LocalClient.SaveSlotNaming.ContinuationSlotId, "Checkpoint") && _screens.Current is ShipDestroyedScreen terminal)
+                    if (!await LoadSlotCoreAsync(_session?.Slot(Engine.LocalClient.SaveSlotNaming.ContinuationSlotId) ?? Engine.LocalClient.SaveSlotNaming.ContinuationSlotId, "Checkpoint") && _screens.Current is ShipDestroyedScreen terminal)
                         terminal.ShowStatus("Demo.Save.LoadFailed");
                     break;
                 case ScreenEvent.ContinueCampaign:
@@ -2027,9 +2027,9 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             return;
 
         var saveScreen = new SaveScreen(
-            () => SaveSlots.ExcludeReserved(_sessionFactory.ListSaveSlots()),
+            () => SaveSlots.ExcludeReserved(_sessionFactory.WritableSlots(_session?.DebugScenario)),
             slotId => _ = SaveToSlotAsync(slotId),
-            DeleteSaveSlotSafely);
+            id => DeleteSaveSlotSafely(_session?.Slot(id) ?? id));
 
         await PushModalAsync(saveScreen);
     }
@@ -2064,6 +2064,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
 
         try
         {
+            if (Engine.LocalClient.SaveSlotNaming.Service(slotId) || Engine.LocalClient.SaveSlotNaming.Sanitize(slotId).Equals(SaveSlots.Quicksave, StringComparison.OrdinalIgnoreCase)) throw new ArgumentException("Служебное имя слота");
             await _session.SaveAsync(slotId);
             InterfaceLog.Write($"Save: wrote Saves/{slotId}.json");
         }
@@ -2310,14 +2311,14 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         _quickSaveLoadInFlight = true;
         try
         {
-            if (!_sessionFactory.HasQuickSave())
+            if (_session?.DebugScenario != null ? !_sessionFactory.ListSaveSlots().Any(s => s.SlotId == _session.Slot(SaveSlots.Quicksave)) : !_sessionFactory.HasQuickSave())
             {
                 InterfaceLog.Write("QuickLoad: no save file found, ignored.");
                 if (_screens.Current is ShipDestroyedScreen terminal) terminal.ShowStatus("Demo.Save.Empty");
                 return;
             }
 
-            if (await LoadSlotCoreAsync(SaveSlots.Quicksave, "QuickLoad"))
+            if (await LoadSlotCoreAsync(_session?.Slot(SaveSlots.Quicksave) ?? SaveSlots.Quicksave, "QuickLoad"))
                 InterfaceLog.Write("QuickLoad: loaded Saves/quicksave.json");
             else if (_screens.Current is ShipDestroyedScreen terminal) terminal.ShowStatus("Demo.Save.LoadFailed");
         }

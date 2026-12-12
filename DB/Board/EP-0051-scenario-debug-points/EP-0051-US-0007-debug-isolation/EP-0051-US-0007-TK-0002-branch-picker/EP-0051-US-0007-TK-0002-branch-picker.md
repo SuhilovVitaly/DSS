@@ -3,12 +3,12 @@ epic: EP-0051-scenario-debug-points
 story: EP-0051-US-0007-debug-isolation
 ticket: EP-0051-US-0007-TK-0002-branch-picker
 title: "Отдельная загрузка и быстрые действия в отладке"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 current_review: complete
 layer: client
 depends_on: [EP-0051-US-0007-TK-0001-branch-storage]
-files_touched: 5
+files_touched: 6
 serves: [AC-01, AC-02, AC-03]
 created: 2026-12-12T08:43:58Z
 revision: 1
@@ -40,6 +40,9 @@ revision: 1
 | `src/DeepSpaceSaga.Client/UI/SkiaWindow.cs` | `src/DeepSpaceSaga.Client/UI/SkiaWindow.cs:1975` | Привязать Save, Load, F5/F9, перезапись, удаление и повтор спасения к выбранной ветке. В окне сохранения фильтровать только текущую ветку, переключение разрешить только явной загрузкой. |
 | `src/DeepSpaceSaga.Client/GameSessionHandle.cs` | `src/DeepSpaceSaga.Client/GameSessionHandle.cs:56` | Хранить неизменяемую идентичность ветки вместе с соединением. Менять её только при успешной передаче управления. |
 | `tests/DeepSpaceSaga.Client.Tests/Ep0051Us0007Tk0002Tests.cs` | Новый тест в DeepSpaceSaga.Client.Tests | Проверить ChooseDebugWithoutHijack для AC-01, AC-02, AC-03. |
+| `src/DeepSpaceSaga.Client/UI/Screens/Load/LoadScreen.cs` | Существующий файл | Экран загрузки должен защищать quicksave обеих веток от удаления |
+
+Расширение до реализации. Экран загрузки должен защищать quicksave обеих веток от удаления.
 
 ## Public API after the change
 
@@ -103,3 +106,9 @@ git diff --check HEAD -- src/DeepSpaceSaga.Client/IGameSessionFactory.cs src/Dee
 ## Self-containment check
 
 Вход — EP-0051-US-0007-TK-0001-branch-storage и условия выше. Разрешено 5 файлов, один слой `client`. Ожидаемое поведение и способ проверки записаны в Tests. Изменения других слоёв распределены в карте истории.
+
+## Реализация
+
+Список загрузки передаёт непрозрачный ключ отдельно от подписи. Ручная запись, удаление, F9 и checkpoint учитывают сеанс. Continue и проверка наличия обычных слотов сохранены.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0007 по разделу Tests. [Реестр](../../Execution.md).

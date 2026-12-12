@@ -103,6 +103,7 @@ public static class Program
 
         public IGameSessionConnection CreateSessionFromSave(string slotId)
         {
+            if (SlotKey.Read(slotId) is { Scenario: { } id, Id: var slot }) return LocalGameSessionConnection.OpenDebug(SettingsPath, SaveDirectory, id, slot);
             string savePath = Path.Combine(SaveDirectory, SaveSlotNaming.ToFileName(slotId));
             var connection = LocalGameSessionConnection.CreateFromSaveFile(SettingsPath, savePath, SaveDirectory, DebugTuningPath, InterfaceLog.Write, enableScenarioDebug: !PublicDemoProfile.Enabled);
 
@@ -126,7 +127,8 @@ public static class Program
 
         public SaveSlotInfo[] ListSaveSlots()
         {
-            return SaveSlotRepository.ListSlots(SaveDirectory);
+            var normal = SaveSlotRepository.ListSlots(SaveDirectory);
+            return PublicDemoProfile.Enabled ? normal : normal.Concat(SaveSlotRepository.DebugSlots(SaveDirectory).Select(s => SlotKey.Mark(s.Scenario, s.Slot))).OrderByDescending(s => s.SavedAtUtc).ToArray();
         }
 
         public bool HasAnySaveSlot()
@@ -136,6 +138,11 @@ public static class Program
 
         public void DeleteSaveSlot(string slotId)
         {
+            if (SlotKey.Read(slotId) is { Scenario: { } id, Id: var slot })
+            {
+                if (slot != SaveSlots.Quicksave) File.Delete(SaveSlotRepository.DebugPath(SaveDirectory, id, slot));
+                return;
+            }
             SaveSlotRepository.DeleteSlot(SaveDirectory, slotId);
         }
     }

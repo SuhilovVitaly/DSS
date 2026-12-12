@@ -72,3 +72,4 @@ AC-01…03. В us1 уточнены две проверки через TK-0005/6
 | EP-0051-US-0001-TK-0005 Check point entry at terminal dialogue choice | `c39fb3bd23fa3f362c1921c7b4d0b3a4e28c73e6` |
 | EP-0051-US-0001-TK-0006 Exercise both console locales by installed language name | `0b9e708801b325fd64809f0c408eff4185134919` |
 | EP-0051-US-0001 Record story checks and review | `c43ce13049f08d0d521a6929d325c18b860c63f9` |
+| EP-0051-US-0007-TK-0001 Separate debug storage and enforce branch ownership across reloads | `9ac0d11c5599845b7dfca30205ccea60fedaef98` |

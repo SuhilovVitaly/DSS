@@ -72,6 +72,8 @@ public sealed partial class GameSessionHandle : IAsyncDisposable
         _connection.SendDialogueCommandAsync(command, cancellationToken);
 
     internal ValueTask<ScenarioPointList> ListScenarioPointsAsync(CancellationToken token) => _connection.ListScenarioPointsAsync(token);
+    internal string? DebugScenario => (_connection as Engine.LocalClient.LocalGameSessionConnection)?.DebugScenario;
+    internal string Slot(string id) => new SlotKey(DebugScenario, id).Encode();
     public IGameSessionConnection Connection => _connection;
     public SnapshotBuffer Buffer { get; }
 
