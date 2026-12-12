@@ -9,16 +9,19 @@ namespace DeepSpaceSaga.Client;
 /// </summary>
 public static class Localization
 {
-    private static readonly Lazy<Dictionary<string, string>> _startupStrings = new(() => Load(ReadLanguageSetting()));
-    private static Dictionary<string, string>? _selectedStrings;
-    private static readonly AsyncLocal<Dictionary<string, string>?> TestStrings = new();
+    private sealed record Language(string Name, Dictionary<string, string> Strings);
+    private static readonly Lazy<Language> Startup = new(() => Select(ReadLanguageSetting()));
+    private static Language? _selected;
+    private static readonly AsyncLocal<Language?> TestStrings = new();
+    private static Language Select(string name) => new(name, Load(name));
 
-    public static string Get(string key) =>
-        (TestStrings.Value ?? Volatile.Read(ref _selectedStrings) ?? _startupStrings.Value)
-            .TryGetValue(key, out var value) ? value : key;
+    public static string Get(string key)
+    {
+        var language = TestStrings.Value ?? Volatile.Read(ref _selected) ?? Startup.Value;
+        return ScenarioResources.Current?.Text(key, language.Name) ?? language.Strings.GetValueOrDefault(key, key);
+    }
 
-    internal static void ApplyLanguage(string language) =>
-        Volatile.Write(ref _selectedStrings, Load(language));
+    internal static void ApplyLanguage(string language) => Volatile.Write(ref _selected, Select(language));
 
     internal static string WorldManeuverError(string reason)
     {
@@ -52,10 +55,10 @@ public static class Localization
     internal static IDisposable UseLocaleForTests(string language)
     {
         var previous = TestStrings.Value;
-        TestStrings.Value = LoadLocaleFile(language) ?? throw new InvalidOperationException("Missing test locale: " + language);
+        TestStrings.Value = new(language, LoadLocaleFile(language) ?? throw new InvalidOperationException("Missing test locale: " + language));
         return new LocaleScope(previous);
     }
-    private sealed class LocaleScope(Dictionary<string, string>? previous) : IDisposable
+    private sealed class LocaleScope(Language? previous) : IDisposable
     {
         public void Dispose()
         {

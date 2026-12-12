@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Security.Cryptography;
 using System.Text.Json;
 using DeepSpaceSaga.Engine.Content;
@@ -9,6 +10,18 @@ namespace DeepSpaceSaga.Engine;
 
 public sealed partial class SimulationEngine
 {
+    public ScenarioResourcesView? CaptureScenarioResources()
+    {
+        lock (_worldStateLock)
+        {
+            if (_scenarioContext == null || _registry.Scope is not { } scope) return null;
+            return new(_scenarioContext.View, scope.ContentRoot, scope.Root, scope.English, scope.Russian,
+                scope.Manifest.Assets ?? ImmutableDictionary<string, string>.Empty,
+                scope.Dialogues.Where(d => d.Beacon != null).ToImmutableDictionary(d => d.DialogueId, d => d.Beacon!),
+                scope.Graph?.Scene("interrogate"), scope.Manifest.SensorContact);
+        }
+    }
+
     private sealed record StoryPlan(ScenarioContext Context, DialogueProgressState Progress,
         string? Dialogue, bool Pause, DemoCampaignData? Campaign, string? StationName);
 

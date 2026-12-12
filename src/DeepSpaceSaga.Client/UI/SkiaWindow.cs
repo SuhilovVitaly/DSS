@@ -315,6 +315,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
 
         if (_session is { } closingSession)
             _lastSessionDisposal = Task.WhenAll(_lastSessionDisposal, closingSession.DisposeAsync().AsTask());
+        ScenarioResources.Accept(null);
         _session = null;
     }
 
@@ -450,8 +451,12 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             {
                 CapturedEncounterScreen => "encounter",
                 TacticalBattleScreen combat when combat.Flow.State?.Anomalies.Any(a => a.Kind == TacticalAnomalyKindCode.Dust) == true => "battle-clouds",
-                TacticalBattleScreen => "battle", StationScreen => "route", ContractsScreen => "journal",
-                ShipScreen => "ship", GameSessionScreen => "map", _ => null
+                TacticalBattleScreen => "battle",
+                StationScreen => "route",
+                ContractsScreen => "journal",
+                ShipScreen => "ship",
+                GameSessionScreen => "map",
+                _ => null
             };
             if (name != _frameCase)
             {
@@ -1424,6 +1429,9 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                 uiScale: (float)GetUiScale(), mapSettings: TacticalMapSettings.Load(Path.Combine(AppContext.BaseDirectory, "Settings.json")),
                 tacticalBattleInputs: _tacticalInputs, maneuverInputs: _maneuverInputs);
 
+            var resources = await ScenarioResources.PrepareAsync(session);
+            if (_closing || _exitRequested) { resources?.Dispose(); await session.DisposeAsync(); return; }
+            ScenarioResources.Accept(resources);
             _session = session;
             _gameSessionScreen = gameScreen;
             _modalDepth = 0;
@@ -1509,6 +1517,9 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             if (StartsTutorialOnMap(session.Buffer.Latest?.Snapshot.DemoCampaign?.Opening))
             {
                 if (_closing || _exitRequested) { await session.DisposeAsync(); return; }
+                var mapResources = await ScenarioResources.PrepareAsync(session);
+                if (_closing || _exitRequested) { mapResources?.Dispose(); await session.DisposeAsync(); return; }
+                ScenarioResources.Accept(mapResources);
                 _session = session;
                 _gameSessionScreen = gameScreen;
                 _modalDepth = 0;
@@ -1540,6 +1551,9 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                 return;
             }
 
+            var resources = await ScenarioResources.PrepareAsync(session);
+            if (_closing || _exitRequested) { resources?.Dispose(); await session.DisposeAsync(); return; }
+            ScenarioResources.Accept(resources);
             _session = session;
             _gameSessionScreen = gameScreen;
             // The tutorial world starts paused, so leaving the finished battle shows a paused map like a fresh New Game.
@@ -1553,6 +1567,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         catch (Exception ex)
         {
             InterfaceLog.Write($"Tutorial start failed: {ex.Message}");
+            ScenarioResources.Accept(null);
             _session = null;
             _gameSessionScreen = null;
             _modalDepth = 0;
@@ -2325,6 +2340,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         TacticalBattleFlow? recoveredEncounter = null;
         var previousSession = _session;
         GameSessionScreen newScreen;
+        ScenarioResources? candidate;
         try
         {
             // Offloaded for the same reason as StartGameSessionAsync: a synchronous
@@ -2346,6 +2362,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                 tacticalBattleInputs: _tacticalInputs, maneuverInputs: _maneuverInputs);
             await newSession.SetSpeedAsync(SimulationSpeed.Speed0);
             recoveredEncounter = await RecoverBattleFlowAsync(newSession);
+            candidate = await ScenarioResources.PrepareAsync(newSession);
         }
         catch (Exception ex)
         {
@@ -2362,7 +2379,8 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         }
 
         var oldSession = _session;
-        if (_closing) { await newSession.DisposeAsync().ConfigureAwait(false); return false; }
+        if (_closing) { candidate?.Dispose(); await newSession.DisposeAsync().ConfigureAwait(false); return false; }
+        ScenarioResources.Accept(candidate);
         _session = newSession;
         _gameSessionScreen = newScreen;
         _modalDepth = 0;
@@ -2422,6 +2440,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     {
         // End the game session explicitly — no resume needed
         var oldSession = _session;
+        ScenarioResources.Accept(null);
         _session = null;
         _gameSessionScreen = null;
 
@@ -2469,6 +2488,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
 
         if (_session is { } closingSession) closingSession.DisposeAsync().AsTask().GetAwaiter().GetResult();
         _lastSessionDisposal.GetAwaiter().GetResult();
+        ScenarioResources.Accept(null);
         _session = null;
 
         _screens.DeactivateAll();

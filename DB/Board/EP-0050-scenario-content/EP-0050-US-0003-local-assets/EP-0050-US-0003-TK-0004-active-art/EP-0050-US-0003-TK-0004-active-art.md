@@ -3,11 +3,11 @@ epic: EP-0050-scenario-content
 story: EP-0050-US-0003-local-assets
 ticket: EP-0050-US-0003-TK-0004-active-art
 title: "Изоляция текста и кэша кадров"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: client
 depends_on: [EP-0050-US-0003-TK-0003-asset-check]
-files_touched: 5
+files_touched: 8
 serves: [AC-01, AC-02, AC-03]
 created: 2026-12-12T08:52:18Z
 revision: 1
@@ -36,6 +36,11 @@ A. Сначала инвентаризация потребителей. Мос�
 | `src/DeepSpaceSaga.Client/Portraits/Packed/ContentImages.cs` | `src/DeepSpaceSaga.Client/Portraits/Packed/ContentImages.cs:16` · `public static SKBitmap? Decode(string contentRoot, string relativeId)` | Обращение к общему фонду |
 | `src/DeepSpaceSaga.Client/ScenarioResources.cs` | Предлагаемый файл, создать к этому шагу или расширить результат предшественника | Локальный каталог клиента и освобождение |
 | `tests/DeepSpaceSaga.Client.Tests/Ep0050Us0003Tk0004ActiveArtTests.cs` | Новый набор DeepSpaceSaga.Client.Tests | два владельца x.png, смена RU/EN при открытом диалоге, испорченный файл не вытесняет текущий кадр и локаль. |
+| `src/DeepSpaceSaga.Contracts/ScenarioResourcesView.cs` | Новый файл | Передать проверенный неизменяемый набор через контракт локальной сессии до первого снимка, без повторного разбора или ссылки из Client на Engine |
+| `src/DeepSpaceSaga.Engine/SimulationEngine.StoryFlow.cs` | Существующий файл | Передать проверенный неизменяемый набор через контракт локальной сессии до первого снимка, без повторного разбора или ссылки из Client на Engine |
+| `src/DeepSpaceSaga.Engine.LocalClient/LocalGameSessionConnection.cs` | Существующий файл | Передать проверенный неизменяемый набор через контракт локальной сессии до первого снимка, без повторного разбора или ссылки из Client на Engine |
+
+Расширение до реализации. Передать проверенный неизменяемый набор через контракт локальной сессии до первого снимка, без повторного разбора или ссылки из Client на Engine.
 
 ## Public API after the change
 
@@ -94,3 +99,9 @@ git diff --check
 ## Self-containment check
 
 Вход — EP-0050-US-0003-TK-0003-asset-check. Результат — изоляция текста и кэша кадров. В таблице перечислены все разрешённые файлы, ожидаемый эффект указан в Tests. Статус относится только к плану.
+
+## Реализация
+
+Набор локальной сессии передаёт владельца и проверенные ресурсы через Contracts. Клиент до принятия нового мира декодирует собственные изображения и общие W10 через ContentImages. Смена языка выбирает нужный словарь без сброса мира, после замены и выхода буферы освобождаются. Проверены маршруты новой игры, обучения, загрузки и отката при ошибке. Снимки и слоты не несут изображения или абсолютные пути.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0003 по разделу Tests. [Реестр](../../Execution.md).

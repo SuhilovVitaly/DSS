@@ -9,8 +9,9 @@ namespace DeepSpaceSaga.Engine.LocalClient;
 /// Starts the engine loop and forwards snapshots to the client via Channel.
 /// Replaceable by NetworkGameSessionConnection without client changes.
 /// </summary>
-public sealed partial class LocalGameSessionConnection : IGameSessionConnection
+public sealed partial class LocalGameSessionConnection : IGameSessionConnection, IScenarioResourceSource
 {
+    public ScenarioResourcesView? ScenarioResources => _engine.CaptureScenarioResources();
     private readonly SimulationEngine _engine;
     private readonly SnapshotMailbox _snapshots = new();
     private readonly CancellationTokenSource _cts = new();
