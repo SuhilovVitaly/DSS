@@ -99,6 +99,8 @@ public sealed partial class ShipScreen : IScreen
     public ScreenEvent OnKeyDown(Key key) =>
         key == Key.Escape ? ScreenEvent.CloseShip : ScreenEvent.None;
 
+    private bool RescueMode => _world?.Invoke()?.CarrierOperations?.ShipClassId == "ship.rescue-shuttle" || _model.ShipClassId == "ship.rescue-shuttle";
+
     public ScreenEvent OnMouseDown(float x, float y, MouseButton button)
     {
         if (button != MouseButton.Left)
@@ -112,7 +114,7 @@ public sealed partial class ShipScreen : IScreen
         if (!ShipLayout.IsInsidePanel(x, y, _screenWidth, _screenHeight))
             return ScreenEvent.CloseShip;
 
-        if (_model.Unsupported)
+        if (_model.Unsupported || RescueMode)
             return ScreenEvent.None;
 
         float sx = x - ShipLayout.PanelLeft(_screenWidth), sy = y - ShipLayout.PanelTop(_screenHeight);
@@ -195,6 +197,7 @@ public sealed partial class ShipScreen : IScreen
 
     public ScreenEvent OnMouseWheel(float x, float y, float delta)
     {
+        if (RescueMode) return ScreenEvent.None;
         if (_showPrisoners && float.IsFinite(delta) && x >= ShipLayout.PanelLeft(_screenWidth) + 730 && y < ShipLayout.PanelTop(_screenHeight) + 430)
         {
             _prisonerScroll = Math.Clamp(_prisonerScroll - Math.Sign(delta), 0, Math.Max(0, Prisoners.Count - 6));
@@ -385,6 +388,11 @@ public sealed partial class ShipScreen : IScreen
         var rows = RescueRows(_world?.Invoke()).ToArray();
         if (rows.Length > 0)
         {
+            _selectedRow = -1;
+            SelectedPilotId = null;
+            _showPilots = _showPrisoners = false;
+            _showCrew = true;
+            _repairState = null;
             float y = pt + 84;
             foreach (var row in rows)
             {

@@ -15,10 +15,11 @@ public sealed partial class GameSessionScreen
 {
     private readonly TacticalBattleInputSettings _tacticalBattleInputs;
     private readonly ShortcutButton _tacticalBattleEntry = new("");
-    private bool CanOpenTacticalBattle => _handle is { Failure: null } && (!PublicDemoProfile.Enabled ||
+    private bool FlyingShuttle => _buffer.Latest?.Snapshot is { PlayerShipObjectId: { } id } snapshot && IsRescueMarker(snapshot.CarrierOperations, id);
+    private bool CanOpenTacticalBattle => !FlyingShuttle && _handle is { Failure: null } && (!PublicDemoProfile.Enabled ||
         _handle.Buffer.Latest?.Snapshot.DemoCampaign?.Opening?.Phase == DeepSpaceSaga.Contracts.DemoOpeningPhase.ReadyForAmbush);
-    internal SKRect TacticalBattleEntryBounds => _tacticalBattleEntry.Bounds;
-    internal string TacticalBattleHint => !PublicDemoProfile.Enabled && _tacticalBattleInputs.ShortcutAvailable
+    internal SKRect TacticalBattleEntryBounds => FlyingShuttle ? SKRect.Empty : _tacticalBattleEntry.Bounds;
+    internal string TacticalBattleHint => FlyingShuttle ? string.Empty : !PublicDemoProfile.Enabled && _tacticalBattleInputs.ShortcutAvailable
         ? string.Format(CultureInfo.InvariantCulture, BattleFormat.Localize("OpenHint"), _tacticalBattleInputs.TacticalBattle)
         : BattleFormat.Localize("BattleTitle");
     private readonly TacticalMapSettings _mapSettings;

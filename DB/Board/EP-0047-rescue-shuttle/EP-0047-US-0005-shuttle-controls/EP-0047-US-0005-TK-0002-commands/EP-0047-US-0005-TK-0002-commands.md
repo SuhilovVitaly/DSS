@@ -3,7 +3,7 @@ epic: EP-0047-rescue-shuttle
 story: EP-0047-US-0005-shuttle-controls
 ticket: EP-0047-US-0005-TK-0002-commands
 title: "Скрытие команд старого корабля"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: client
 depends_on: [EP-0047-US-0005-TK-0001-guard]
@@ -91,3 +91,9 @@ git diff --check
 ## Self-containment check
 
 Входом служит результат `EP-0047-US-0005-TK-0001-guard`. Граница изменения, ожидаемый результат и способ проверки приведены выше. Статус относится к плану. Реализация и приёмка не проводились.
+
+## Реализация
+
+Клавиша и мышь проверяют активный класс до обработки даже между кадрами. Скрытые вкладки и выбор пилота сброшены. Тест использует только поверхность в памяти и отключённое создание нативного окна.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0005 по разделу Tests. [Реестр](../../Execution.md).
