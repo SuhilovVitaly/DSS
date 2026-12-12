@@ -159,9 +159,10 @@ public sealed partial class SimulationEngine
             var prisoner = _demoCampaign.Prisoners.FirstOrDefault(p => p.Id == active.ParticipantId && p.ShipId == PlayerShipObjectId);
             (name, portrait) = (prisoner?.DisplayName, prisoner?.PortraitAssetId);
         }
-        else if (ship is not null && node.SpeakerRole is "Engineer" or "Scanner")
+        else if (ship is not null && node.SpeakerRole is "Engineer" or "Scanner" or "Navigator")
         {
-            var crew = node.SpeakerRole == "Engineer"
+            var crew = node.SpeakerRole == "Navigator" ? ship.Crew.FirstOrDefault(member => member.DialogueDuty == "Navigator")
+                : node.SpeakerRole == "Engineer"
                 ? ship.Crew.FirstOrDefault(member => IsEngineer(member.Role))
                 : ship.Crew.FirstOrDefault(member => member.Id == BuildSensorOperatorProjection()?.CrewId);
             (name, portrait) = (crew?.DisplayName, crew?.PortraitAssetId);

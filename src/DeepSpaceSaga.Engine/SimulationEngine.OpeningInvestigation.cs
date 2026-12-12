@@ -76,6 +76,9 @@ public sealed partial class SimulationEngine
 
     private OpeningInvestigationSnapshot? BuildOpeningInvestigation()
     {
+        if (_demoDefinitions.OpeningOnly)
+            return new(10000, -18000, DemoOpeningPhase.FuelBriefingPending, "SPC-0002", "Aurora X",
+                "Demo.Opening.FindPilots", "Demo.Opening.RefuelAt");
         int shipIndex = _objects.FindIndex(o => o.InitialMotion.ObjectId == PlayerShipObjectId && !o.IsDestroyed);
         if (shipIndex < 0 || !_registry.ItemTypes.Contains("item.fuel")) return null;
         var ship = _objects[shipIndex];

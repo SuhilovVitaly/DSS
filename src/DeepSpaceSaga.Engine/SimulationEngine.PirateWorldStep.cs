@@ -11,6 +11,7 @@ public sealed partial class SimulationEngine
     private bool PreparePirateWorldStep()
     {
         _piratePauseClock = null;
+        if (_demoDefinitions.OpeningOnly && !CampaignEnded) return false;
         if (!PirateWorldMustRemainPaused)
         {
             CaptureCurrentPirateContact();

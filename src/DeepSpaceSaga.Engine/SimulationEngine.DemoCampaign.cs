@@ -116,6 +116,7 @@ public sealed partial class SimulationEngine
             }
         }
         TickStoryFlow(gameTimeMs);
+        if (_demoDefinitions.OpeningOnly) return;
         if (_demoCampaign.Opening?.Phase is DemoOpeningPhase.Interrogation or DemoOpeningPhase.FuelBriefingPending) return;
         if (_demoCampaign.Opening?.Phase is not (DemoOpeningPhase.Intro or DemoOpeningPhase.ReadyForAmbush or DemoOpeningPhase.Ambush))
         {
@@ -159,6 +160,11 @@ public sealed partial class SimulationEngine
         ref bool handled, ref string? reason, ref Action? commit, bool deferBattleResultsRelease)
     {
         handled = true;
+        if (_demoDefinitions.OpeningOnly && command is not (OpenBattleResultsCommand or AcknowledgeBattleResultsCommand or ILootCampaignCommand or SetLootDebugRequest or SetFogOfWarRequest))
+        {
+            reason = DemoCampaignReasons.Unsupported;
+            return;
+        }
         switch (command)
         {
             case OpenDemoEventCommand radio:
