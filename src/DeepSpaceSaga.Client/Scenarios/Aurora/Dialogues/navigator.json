@@ -1,0 +1,19 @@
+{
+  "dialogues": [
+    {
+      "dialogueId": "dialogue.aurora-navigator",
+      "displayName": "Aurora approach",
+      "entryNodeId": "report",
+      "canAbort": false,
+      "allowManualStart": false,
+      "nodes": [
+        {
+          "nodeId": "report",
+          "speakerRole": "Navigator",
+          "textKey": "Aurora.Approach",
+          "choices": []
+        }
+      ]
+    }
+  ]
+}

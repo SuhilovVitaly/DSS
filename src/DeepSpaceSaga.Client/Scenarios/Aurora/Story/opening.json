@@ -1,0 +1,137 @@
+{
+  "entry": "beacon",
+  "nodes": [
+    {
+      "id": "beacon",
+      "when": "start",
+      "actions": [
+        {
+          "type": "beginOpening",
+          "args": {
+            "dialogueId": "dialogue.demo-opening-ambush"
+          }
+        }
+      ],
+      "next": "alarm"
+    },
+    {
+      "id": "alarm",
+      "when": "choice",
+      "guard": {
+        "type": "choice",
+        "args": {
+          "dialogueId": "dialogue.demo-opening-ambush",
+          "choiceId": "enter-battle"
+        }
+      },
+      "actions": [
+        {
+          "type": "enterAmbush",
+          "args": {}
+        }
+      ],
+      "next": "settlement"
+    },
+    {
+      "id": "settlement",
+      "when": "battleResolved",
+      "actions": [
+        {
+          "type": "pause",
+          "args": {}
+        }
+      ],
+      "next": "results"
+    },
+    {
+      "id": "results",
+      "when": "resultsClosed",
+      "guard": {
+        "type": "hasCaptive",
+        "args": {}
+      },
+      "actions": [
+        {
+          "type": "interrogate",
+          "args": {
+            "dialogueId": "dialogue.demo-opening-interrogation"
+          }
+        }
+      ],
+      "next": "outpost",
+      "onFailure": "survived"
+    },
+    {
+      "id": "survived",
+      "when": "immediate",
+      "actions": [
+        {
+          "type": "pause",
+          "args": {}
+        },
+        {
+          "type": "finish",
+          "args": {}
+        }
+      ]
+    },
+    {
+      "id": "outpost",
+      "when": "choice",
+      "guard": {
+        "type": "choice",
+        "args": {
+          "dialogueId": "dialogue.demo-opening-interrogation",
+          "choiceId": "reveal-outpost"
+        }
+      },
+      "actions": [
+        {
+          "type": "revealOutpost",
+          "args": {}
+        }
+      ],
+      "next": "station"
+    },
+    {
+      "id": "station",
+      "when": "tick",
+      "guard": {
+        "type": "openingPhase",
+        "args": {
+          "phase": "FuelBriefingPending"
+        }
+      },
+      "actions": [
+        {
+          "type": "recommendRefuel",
+          "args": {
+            "dialogueId": "dialogue.aurora-navigator"
+          }
+        }
+      ],
+      "next": "course"
+    },
+    {
+      "id": "course",
+      "when": "choice",
+      "guard": {
+        "type": "choice",
+        "args": {
+          "dialogueId": "dialogue.aurora-navigator",
+          "choiceId": "continue"
+        }
+      },
+      "actions": [
+        {
+          "type": "guide",
+          "args": {}
+        },
+        {
+          "type": "pause",
+          "args": {}
+        }
+      ]
+    }
+  ]
+}

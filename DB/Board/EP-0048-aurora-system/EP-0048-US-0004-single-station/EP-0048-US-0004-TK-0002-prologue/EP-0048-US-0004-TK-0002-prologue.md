@@ -3,7 +3,7 @@ epic: EP-0048-aurora-system
 story: EP-0048-US-0004-single-station
 ticket: EP-0048-US-0004-TK-0002-prologue
 title: "Локальный вход в засаду"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: content-data
 depends_on: [EP-0048-US-0004-TK-0001-world]
@@ -91,3 +91,9 @@ git diff --check
 ## Self-containment check
 
 Вход — EP-0048-US-0004-TK-0001-world. Результат — локальный вход в засаду. В таблице перечислены все разрешённые файлы, ожидаемый эффект указан в Tests. Статус относится только к плану.
+
+## Реализация
+
+Начало и допрос используют локальные определения. Граф подтверждает расчёт, при наличии пленного переходит к навигатору, в ином случае завершается. В роли обработчика доклада используется существующее событие без операции покупки.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0004 по разделу Tests. [Реестр](../../Execution.md).
