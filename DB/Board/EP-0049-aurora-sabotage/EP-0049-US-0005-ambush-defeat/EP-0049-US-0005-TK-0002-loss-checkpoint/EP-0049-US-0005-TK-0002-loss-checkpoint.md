@@ -3,7 +3,7 @@ epic: EP-0049-aurora-sabotage
 story: EP-0049-US-0005-ambush-defeat
 ticket: EP-0049-US-0005-TK-0002-loss-checkpoint
 title: "Оставить предбоевой снимок доступным"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: local-client
 depends_on: [EP-0049-US-0005-TK-0001-terminal-state]
@@ -91,3 +91,9 @@ git diff --check
 ## Self-containment check
 
 Входы — `EP-0049-US-0005-TK-0001-terminal-state`. Состав работы задан таблицей файлов, проверяемый результат — `Ep0049Us0005Tk0002Tests.KeepPrebattle`. При расхождении поставленного контракта и плана сначала синхронизировать карточку с фактическим владельцем.
+
+## Реализация
+
+Под защитой очереди записи проверяется уже захваченный исход. Подтверждение итогов освобождает сессию, поиск Continue пропускает проигрыш при обеих схемах чтения.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0005 по разделу Tests. [Реестр](../../Execution.md).

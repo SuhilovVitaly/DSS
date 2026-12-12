@@ -21,7 +21,7 @@ public static class SaveSlotRepository
                 if (settingsPath is null)
                 {
                     var world = Scenario.ScenarioLoader.LoadFromFile(path, allowNonZeroGameTime: true, isSave: true);
-                    if (world.GameState.SpaceObjects.Any(o => o.ObjectId == world.GameState.PlayerShipObjectId && o.IsDestroyed)) continue;
+                    if (world.GameState.ScenarioContext?.AmbushLoss != null || world.GameState.SpaceObjects.Any(o => o.ObjectId == world.GameState.PlayerShipObjectId && o.IsDestroyed)) continue;
                 }
                 else
                 {
@@ -29,7 +29,7 @@ public static class SaveSlotRepository
                     if (validateResources != null && candidate.CaptureScenarioResources() is { } resources)
                         validateResources(resources);
                     var snapshot = candidate.CaptureSnapshot();
-                    if (snapshot.Objects.Any(o => o.ObjectId == snapshot.PlayerShipObjectId && o.IsDestroyed)) continue;
+                    if (snapshot.DemoCampaign?.Aurora?.Terminal == true || snapshot.Objects.Any(o => o.ObjectId == snapshot.PlayerShipObjectId && o.IsDestroyed)) continue;
                 }
                 return slot;
             }

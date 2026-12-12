@@ -479,6 +479,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
             SaveStageForTests?.Invoke("before_capture");
             var saveState = capture is not null ? capture() : _engine.CaptureSaveState();
             var world = saveState.GameState;
+            if (world.ScenarioContext?.AmbushLoss != null && slotId == SaveSlotNaming.ContinuationSlotId) return;
             if (slotId == SaveSlotNaming.ContinuationSlotId &&
                 world.SpaceObjects.Any(o => o.ObjectId == world.PlayerShipObjectId && o.IsDestroyed) &&
                 world.DemoCampaign?.WorldEncounter?.Phase != WorldEncounterPhases.Finished) return;
