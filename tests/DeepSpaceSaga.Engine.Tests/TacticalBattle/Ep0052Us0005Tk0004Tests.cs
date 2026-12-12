@@ -13,7 +13,7 @@ public sealed class Ep0052Us0005Tk0004Tests
     public void RejectBadTuning()
     {
         string json = File.ReadAllText(Path.Combine(Data(), "TacticalForecast.json"));
-        foreach (var invalid in new[] { "{}", "null", json.Replace("0.75", "75"), json.Replace("1.25", "0"),
+        foreach (var invalid in new[] { "{}", "null", json.Replace("0.75", "75"), json.Replace("1.25", "0"), json.Replace("1.25","0.99"),
             json.Replace("trackStep", "TrackStep"), json.Replace("1.25", "1e400"),
             json.Replace("{", "{\"other\":0,"), json.Replace("{", "{\"trackCap\":15,") })
         {
@@ -31,7 +31,8 @@ public sealed class Ep0052Us0005Tk0004Tests
         var snapshot = TacticalBattleSnapshotBuilder.Rules(rules);
         Assert.Equal(1.6, snapshot.Modifiers!.RearDisableWeight);
         Assert.Equal(30, snapshot.Modifiers.RecoveryRadius);
-        Assert.False(snapshot.RearWeighted);
+        Assert.True(snapshot.RearWeighted);
+        Assert.False(TacticalBattleSnapshotBuilder.Rules(rules with { Modifiers = null }).RearWeighted);
         Assert.Null(TacticalBattleSnapshotBuilder.Rules(rules with { Modifiers = null }).Modifiers);
     }
 }
