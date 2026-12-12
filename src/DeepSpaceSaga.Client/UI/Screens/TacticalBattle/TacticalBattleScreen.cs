@@ -14,6 +14,7 @@ public sealed record TacticalBattleFrame(TacticalBattleSnapshot Battle, Tactical
     bool EnemyForecast = true, bool EnemySectors = false, string? SelectedDroneId = null, TacticalMovementFrame? Movement = null,
     TacticalFirePlan? FirePlan = null, TacticalSalvoFrame? Salvo = null, bool AllFireSectors = true, string? HoverUnitId = null, SKPoint? HoverPoint = null, string? LastSelectedDroneId = null)
 {
+    internal TacticalMovementFrame? SecondTurn { get; init; }
     public bool AimingMovement { get; init; }
     /// <summary>Presentation clock at capture time; drives cosmetic idle animation only.</summary>
     internal long ClockMilliseconds { get; init; }
@@ -38,6 +39,28 @@ public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
     private readonly Toggle _enemySectors = new("", true);
     private readonly Toggle _allFireSectors = new("", true);
     private readonly TacticalBattleOrders _orders = new();
+    private TacticalBattleOrders? _trial;
+    private readonly HashSet<Key> _shift = [];
+
+    private void BeginTrial(TacticalBattleSnapshot state)
+    {
+        if (_trial is not null || _orders.Capture().SelectedOrder is not { } first) return;
+        CancelOrderGesture();
+        var unit = first.Unit with { Pose = first.Path[^1], Speed = first.Order.Speed };
+        _trial = new TacticalBattleOrders();
+        _trial.Observe(state with { Units = [unit], Suggestions = [new(unit.Id, unit.Speed, 0)] });
+    }
+
+    private void EndTrial()
+    {
+        _trial = null;
+        _shift.Clear();
+    }
+
+    public override void OnKeyUp(Key key)
+    {
+        if (_shift.Remove(key) && _shift.Count == 0) EndTrial();
+    }
     private readonly TacticalBattleMovePanel _movePanel;
     private readonly TacticalBattleFireOrders _fireOrders = new();
     private readonly TacticalBattleFirePanel _firePanel;
@@ -149,6 +172,7 @@ public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
             LastSelectedDroneId: _lastSelectedDroneId,
             HoverPoint: _lastPointer is { } pointer && !OverlayHit(pointer) ? pointer : null)
         {
+            SecondTurn = planning && !Flow.Pending && !ConfirmExit && _trial?.Selected == _orders.Selected ? _trial?.Capture() : null,
             AimingMovement = _orderDrag && !_camera.Panning && !ConfirmExit && !Flow.Pending,
             ClockMilliseconds = now,
             CarrierDisplayName = Flow.Session.CarrierOperations is { } carrier &&
@@ -169,6 +193,7 @@ public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
 
     public override void OnDeactivated()
     {
+        EndTrial();
         _lootWindow?.Dispose();
         _interactiveField?.Dispose();
         _interactiveField = null;
@@ -255,20 +280,28 @@ public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
         if (!ConfirmExit && !Flow.Pending && Flow.State is { Phase: TacticalBattlePhase.Move } state)
         {
             ObserveOrders(state);
+            if (key is Key.ShiftLeft or Key.ShiftRight && !repeat)
+            {
+                _shift.Add(key);
+                BeginTrial(state);
+                return ScreenEvent.None;
+            }
             if (key == Key.Tab && !repeat && (modifiers & (KeyModifiers.Control | KeyModifiers.Alt)) == 0)
             {
                 CancelOrderGesture();
+                EndTrial();
                 _orders.Cycle(modifiers.HasFlag(KeyModifiers.Shift));
                 return ScreenEvent.None;
             }
-            if (modifiers == KeyModifiers.None)
+            if (modifiers == KeyModifiers.None || (_trial is not null && modifiers == KeyModifiers.Shift))
             {
+                var active = _trial ?? _orders;
                 switch (key)
                 {
-                    case Key.Left: _orders.Adjust(0, -5); return ScreenEvent.None;
-                    case Key.Right: _orders.Adjust(0, 5); return ScreenEvent.None;
-                    case Key.Up: _orders.Adjust(2, 0); return ScreenEvent.None;
-                    case Key.Down: _orders.Adjust(-2, 0); return ScreenEvent.None;
+                    case Key.Left: active.Adjust(0, -5); return ScreenEvent.None;
+                    case Key.Right: active.Adjust(0, 5); return ScreenEvent.None;
+                    case Key.Up: active.Adjust(2, 0); return ScreenEvent.None;
+                    case Key.Down: active.Adjust(-2, 0); return ScreenEvent.None;
                 }
             }
         }
@@ -293,7 +326,7 @@ public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
             }
 
         }
-        if (key is Key.Escape or Key.Enter or Key.KeypadEnter) CancelOrderGesture();
+        if (key is Key.Escape or Key.Enter or Key.KeypadEnter) { EndTrial(); CancelOrderGesture(); }
         return base.OnKeyDown(key, modifiers, repeat);
     }
 
@@ -346,6 +379,7 @@ public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
     {
         if (ReferenceEquals(_observedOrders, state)) return;
         var before = _observedOrders;
+        if (before?.BattleId != state.BattleId || before.Revision != state.Revision) EndTrial();
         _observedOrders = state;
         var previouslyFiring = _fireOrders.Selected;
         _fireOrders.Observe(state, _orders.Selected);
@@ -389,6 +423,17 @@ public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
         if (Flow.State is { Phase: TacticalBattlePhase.Move } state)
         {
             ObserveOrders(state);
+            if (_trial is not null)
+            {
+                var hit = _orders.Hit(View, p, 12 * View.UnitScale, false);
+                if (hit is not null && hit != _orders.Selected) { EndTrial(); _orders.Select(hit); }
+                else
+                {
+                    var (x2, y2) = View.Unproject(p.X, p.Y);
+                    _trial.AimAt(x2, y2);
+                }
+                return ScreenEvent.None;
+            }
             if (_orders.Hit(View, p, 7, true) is { } handle)
             { _orders.Select(handle); _orderDrag = true; _orderDragEdited = false; _lastAim = p; }
             else if (_orders.Hit(View, p, Math.Max(6, (_skin.Metric("field.style", "tabletop", 0) == 1 ? 27 : 12) * View.UnitScale), false) is { } id)
@@ -444,6 +489,7 @@ public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
     }
     public override void OnInputReset()
     {
+        EndTrial();
         base.OnInputReset();
         EndOverlayDrag();
         HoverUnitId = null;

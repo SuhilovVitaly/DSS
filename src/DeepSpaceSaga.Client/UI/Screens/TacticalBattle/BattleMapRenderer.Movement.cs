@@ -19,6 +19,22 @@ internal static partial class TacticalBattleMapRenderer
             DrawFireSector(c, outer, Orange.WithAlpha(26), Orange.WithAlpha(175));
             DrawFireSector(c, inner, Yellow.WithAlpha(35), Yellow.WithAlpha(190));
         }
+        if (!f.Pending && f.SecondTurn is { SelectedOrder: { } trial } second)
+        {
+            using var dash = SKPathEffect.CreateDash([4, 3], 0);
+            using var previewPaint = new SKPaint { Style = SKPaintStyle.Stroke, Color = Cyan, IsAntialias = true, StrokeWidth = 1.6f, PathEffect = dash };
+            using var area = new SKPath();
+            area.AddPoly(second.Reachable.Select(f.View.Project).ToArray(), true);
+            c.DrawPath(area, previewPaint);
+            using var path = new SKPath();
+            path.AddPoly(trial.Path.Select(f.View.Project).ToArray(), false);
+            previewPaint.StrokeWidth = 3;
+            c.DrawPath(path, previewPaint);
+            var end = f.View.Project(trial.Path[^1]);
+            Triangle(c, end, 7, trial.Path[^1].Course, Cyan);
+            occupied.Add(Callout(c, Safe(f.View).MidX, 55, M("Forecast.Second", F(trial.Order.Speed), Deg(trial.Order.Turn)), Cyan, Cyan));
+            if (Recording is { } layout) layout.Rects["second-turn"] = area.Bounds;
+        }
         if (ManeuverEnvelope.Hovered(f) is { } enemy) DrawEnemyReach(c, f, enemy, occupied);
         if (TacticalBattleSkinRenderScope.Tabletop) { DrawTemplates(c, f, movement, occupied); return; }
         if (movement.SelectedOrder is { } selectedOrder && !selectedOrder.Path.IsDefaultOrEmpty &&

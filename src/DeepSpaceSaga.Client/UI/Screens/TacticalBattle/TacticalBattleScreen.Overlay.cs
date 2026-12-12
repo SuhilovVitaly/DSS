@@ -105,6 +105,7 @@ public sealed partial class TacticalBattleScreen
         {
             if (!HasSalvoPresentation && _hoverFrame is { Pending: false } && SelectedPlanningDrone == command.UnitId)
             {
+                if (_trial is not null) return ScreenEvent.None;
                 if (!_pilotColumn.BeginSlider(command, p, _orders))
                     ApplyPilotAction(command.Action);
             }
@@ -115,6 +116,7 @@ public sealed partial class TacticalBattleScreen
             if (!HasSalvoPresentation && Flow.State is { Phase: TacticalBattlePhase.Move or TacticalBattlePhase.Fire } state)
             {
                 CancelOrderGesture();
+                EndTrial();
                 if (state.Phase == TacticalBattlePhase.Move) _orders.Select(id);
                 else _fireOrders.Select(id);
             }
