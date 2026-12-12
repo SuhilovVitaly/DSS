@@ -20,7 +20,6 @@
   "Demo.Opening.Bridge": "Bridge",
   "Demo.Opening.ScannerRoom": "Scanner station",
   "Aurora.Station": "Aurora X",
-  "Aurora.Approach": "Captain, I have logged the outpost coordinates. The nearest station is Aurora X.",
   "Aurora.Target": "Reach Aurora X",
   "Aurora.Captive.InterrogateBeacon": "The beacon we flew to. Where did you get it?",
   "Aurora.Captive.BeaconDecoy": "We took it from a ship that was scanning anomalies. We set it up as bait.",
@@ -28,5 +27,7 @@
   "Aurora.Captive.PrisonersAtOutpost": "They're being held at our outpost. I can show you where.",
   "Aurora.Captive.ShowOutpost": "Show on map",
   "Aurora.Captive.Android": "Android",
-  "loot.aurora_capture_limit": "Captive selected"
+  "loot.aurora_capture_limit": "Captive selected",
+  "Aurora.Report.Damage": "Captain, the fuel system took damage in the fight. Aurora X is the nearest station. I recommend we head there.",
+  "Aurora.Goal.Deferred": "Search for the captured pilots postponed. Outpost coordinates"
 }

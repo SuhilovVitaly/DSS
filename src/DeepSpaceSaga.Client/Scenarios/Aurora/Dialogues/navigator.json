@@ -10,7 +10,7 @@
         {
           "nodeId": "report",
           "speakerRole": "Navigator",
-          "textKey": "Aurora.Approach",
+          "textKey": "Aurora.Report.Damage",
           "choices": []
         }
       ]

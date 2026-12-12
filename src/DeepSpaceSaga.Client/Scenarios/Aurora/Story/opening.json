@@ -95,7 +95,7 @@
     },
     {
       "id": "station",
-      "when": "tick",
+      "when": "outpostRevealed",
       "guard": {
         "type": "openingPhase",
         "args": {
@@ -104,17 +104,19 @@
       },
       "actions": [
         {
-          "type": "recommendRefuel",
+          "type": "reportDamage",
           "args": {
-            "dialogueId": "dialogue.aurora-navigator"
+            "dialogueId": "dialogue.aurora-navigator",
+            "speakerId": "CHR-PLAYER-ENGINEER",
+            "stationId": "SPC-0002"
           }
         }
       ],
-      "next": "course"
+      "next": "report"
     },
     {
-      "id": "course",
-      "when": "choice",
+      "id": "report",
+      "when": "reportClosed",
       "guard": {
         "type": "choice",
         "args": {
@@ -124,14 +126,22 @@
       },
       "actions": [
         {
-          "type": "guide",
-          "args": {}
+          "type": "setRescueCourse",
+          "args": {
+            "stationId": "SPC-0002"
+          }
         },
         {
           "type": "pause",
           "args": {}
         }
-      ]
+      ],
+      "next": "course"
+    },
+    {
+      "id": "course",
+      "when": "motionReached",
+      "actions": []
     }
   ]
 }

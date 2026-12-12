@@ -3,11 +3,11 @@ epic: EP-0049-aurora-sabotage
 story: EP-0049-US-0002-navigator-report
 ticket: EP-0049-US-0002-TK-0003-report-text
 title: "Два языка доклада и однозначная цель"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: content-data
 depends_on: [EP-0049-US-0002-TK-0002-report-state]
-files_touched: 5
+files_touched: 6
 serves: [AC-01, AC-02]
 created: 2026-12-12T08:43:25Z
 revision: 1
@@ -36,6 +36,9 @@ A-2 · Имя станции берётся из локализованного 
 | `src/DeepSpaceSaga.Client/Scenarios/Aurora/Locale/Russian.json` | локаль по схеме EP-0050 | Заполнить Aurora.Report.*, Aurora.Goal.* и подпись отложенной записи. |
 | `src/DeepSpaceSaga.Client/Scenarios/Aurora/Locale/English.json` | локаль по схеме EP-0050 | Дать английские эквиваленты, идентичные ключи и переменные. |
 | `tests/DeepSpaceSaga.Client.Tests/Aurora/Ep0049Us0002Tk0003Tests.cs` | Новый тест в DeepSpaceSaga.Client.Tests | `Ep0049Us0002Tk0003Tests.ReportLocale` — В обоих каталогах открыть узел через reveal-outpost, проверить имя и должность, одну кнопку и переход к course. Неверный stationId отвергается до публикации. |
+| `tests/DeepSpaceSaga.Client.Tests/Ep0048Us0004Tk0002PrologueTests.cs` | Существующий файл | Сохранить регрессию проходимости графа при замене временного перехода. |
+
+Расширение до реализации. Сохранить регрессию проходимости графа при замене временного перехода..
 
 ## Public API after the change
 
@@ -94,3 +97,9 @@ git diff --check
 ## Self-containment check
 
 Входы — `EP-0049-US-0002-TK-0002-report-state`. Состав работы задан таблицей файлов, проверяемый результат — `Ep0049Us0002Tk0003Tests.ReportLocale`. При расхождении поставленного контракта и плана сначала синхронизировать карточку с фактическим владельцем.
+
+## Реализация
+
+Назначение и штурман проверяются при чтении графа. Выбор доклада переводит в ожидание движения.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0002 по разделу Tests. [Реестр](../../Execution.md).

@@ -20,7 +20,6 @@
   "Demo.Opening.Bridge": "Мостик",
   "Demo.Opening.ScannerRoom": "Сканерный пост",
   "Aurora.Station": "Аврора Х",
-  "Aurora.Approach": "Капитан, я записала координаты аванпоста. Ближайшая станция — «Аврора Х».",
   "Aurora.Target": "Добраться до станции «Аврора Х»",
   "Aurora.Captive.InterrogateBeacon": "Маяк, к которому мы шли. Откуда он у вас?",
   "Aurora.Captive.BeaconDecoy": "Мы сняли его с корабля, который сканировал аномалии. Выставили как приманку.",
@@ -28,5 +27,7 @@
   "Aurora.Captive.PrisonersAtOutpost": "Их держат на нашем аванпосте. Могу показать, где он.",
   "Aurora.Captive.ShowOutpost": "Показать на карте",
   "Aurora.Captive.Android": "Андроид",
-  "loot.aurora_capture_limit": "Пленник уже выбран"
+  "loot.aurora_capture_limit": "Пленник уже выбран",
+  "Aurora.Report.Damage": "Капитан, в бою повредили топливную систему. Ближайшая станция — «Аврора Х». Предлагаю взять курс на неё.",
+  "Aurora.Goal.Deferred": "Поиск пленных пилотов отложен. Координаты аванпоста"
 }
