@@ -3,7 +3,7 @@ epic: EP-0050-scenario-content
 story: EP-0050-US-0002-script-migration
 ticket: EP-0050-US-0002-TK-0005-old-story
 title: "Прохождение прежнего демо через сессию"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: local-client
 depends_on: [EP-0050-US-0002-TK-0004-demo-graph]
@@ -91,3 +91,9 @@ git diff --check
 ## Self-containment check
 
 Вход — EP-0050-US-0002-TK-0004-demo-graph. Результат — прохождение прежнего демо через сессию. В таблице перечислены все разрешённые файлы, ожидаемый эффект указан в Tests. Статус относится только к плану.
+
+## Реализация
+
+Добавлена проверка реального файлового слота с контекстом и без него, сохранённого участника и реплики, отказа при нулевом балансе, защиты от повтора после загрузки. Маршрут до работы, капсула, оба решения каждого вызова и исходы входят в тематический прогон DemoEp0043 и DemoEp0039. Отдельных изменений соединения не потребовалось.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0002 по разделу Tests. [Реестр](../../Execution.md).

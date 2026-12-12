@@ -148,3 +148,4 @@ AC-01…03, включая отложенное подтверждение US-00
 | EP-0050-US-0002-TK-0001 Bind opening decisions and recovery to story actions | `412154aa3d7a82f14f7faf55d798100c067e6635` |
 | EP-0050-US-0002-TK-0002 Drive campaign briefing objectives and radio from package bindings | `2f77fee2773a0d51ffb143bffa2ef2da230a9b76` |
 | EP-0050-US-0002-TK-0003 Resolve docking contact and finale through validated world events | `f1ea88ab6e4fc030b371b78de3198a8f853c0a2b` |
+| EP-0050-US-0002-TK-0004 Activate Demo opening and campaign graph | `a483437834c5d03e44725320690fe26ca4805a76` |
