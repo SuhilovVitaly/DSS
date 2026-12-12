@@ -43,6 +43,7 @@
 | EP-0049-US-0008 | AC-02, AC-03 | [EP-0049-US-0008-TK-0002-board](EP-0049-US-0008-documentation/EP-0049-US-0008-TK-0002-board/EP-0049-US-0008-TK-0002-board.md) | BoardTrace — открыть все ссылки, разрешить US/TK и проверить отсутствие циклов. Сверить количество карточек с файлами и соответствие публикаций истории Git. В отчёте разделены проверки кода, окна и приёмка владельцем. |
 | EP-0049-US-0003 | AC-01 | [EP-0049-US-0003-TK-0006-clock-rate](EP-0049-US-0003-sabotage-scene/EP-0049-US-0003-TK-0006-clock-rate/EP-0049-US-0003-TK-0006-clock-rate.md) | Ep0049Us0003Tk0001Tests.MotionBoundary |
 | EP-0049-US-0004 | AC-02 | [EP-0049-US-0004-TK-0005-map-order](EP-0049-US-0004-captain-survives/EP-0049-US-0004-TK-0005-map-order/EP-0049-US-0004-TK-0005-map-order.md) | Ep0049Us0004Tk0004Tests.FirstOrder |
+| EP-0049-US-0006 | AC-01, AC-03 | [EP-0049-US-0006-TK-0006-rescue-identity](EP-0049-US-0006-rescue-retry/EP-0049-US-0006-TK-0006-rescue-identity/EP-0049-US-0006-TK-0006-rescue-identity.md) | Ep0049Us0006Tk0003Tests.RescueRoundtrip |
 
 ## Публикации
 
@@ -175,3 +176,4 @@ AC-01…03. Владелец проверяет станцию и назначе
 | EP-0049-US-0008-TK-0002 Synchronize requirements evidence and graph after integration | `f7522dece75a30bd14f5960eb8f4dcb1b39c664e` |
 | EP-0049-US-0008 Verify documentation and publication coverage | `1aaa1bca0d4d4c66f1ddee0a31cd42fecf9bfd5d` |
 | EP-0049-US-0004-TK-0005 Target the installed shuttle engine and guard first input | `ec9d2baffd7265c09d28a108bef0544e8bcc9ba1` |
+| EP-0049-US-0004 Record story checks and review | `28e1790a96a0916f76d43556ba384457fe2a00b1` |

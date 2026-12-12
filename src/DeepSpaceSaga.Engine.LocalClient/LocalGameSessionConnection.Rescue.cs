@@ -9,8 +9,8 @@ public sealed partial class LocalGameSessionConnection
     private ScenarioFile? _pendingRescue;
     public RescueCheckpointStatus RescueStatus => _rescueStatus;
     private string? RescueFile => _saveDirectory != null && _engine.RescueOrigin is { BranchKind: "normal", ScenarioId: "aurora" } owner &&
-    Guid.TryParseExact(owner.CampaignRunId, "N", out var run) && run != Guid.Empty ?
-    Path.Combine(_saveDirectory, "Rescue", run.ToString("N"), SaveSlotNaming.RescueSlot + ".json") : null;
+    Guid.TryParseExact(owner.CampaignRunId, "N", out var run) && run != Guid.Empty && _engine.RescueIdentity is { } identity ?
+    Path.Combine(_saveDirectory, "Rescue", run.ToString("N"), identity, SaveSlotNaming.RescueSlot + ".json") : null;
 
     private void BlockDuringRescue()
     {
@@ -25,7 +25,7 @@ public sealed partial class LocalGameSessionConnection
         var candidate = SimulationEngine.CreateFromSaveFile(settings, path);
         try
         {
-            if (!candidate.MatchesRescueOrigin(owner.ScenarioId, owner.CampaignRunId, owner.BranchKind, owner.StoryVersion))
+            if (candidate.RescueIdentity != _engine.RescueIdentity || !candidate.MatchesRescueOrigin(owner.ScenarioId, owner.CampaignRunId, owner.BranchKind, owner.StoryVersion))
                 throw new InvalidDataException("Incompatible rescue point.");
             return candidate;
         }

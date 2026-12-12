@@ -20,7 +20,7 @@ public sealed class Ep0049Us0006Tk0003Tests
                 using var e = AuroraFlow.Start();
                 await using var local = new LocalGameSessionConnection(e, folder);
 
-                var command = AuroraFlow.Escape(e);
+                var command = AuroraFlow.Escape(e); var prior = e.CaptureSaveState();
                 await local.SaveAsync(SaveSlotNaming.ContinuationSlotId);
                 var previous = Assert.Single(Directory.GetFiles(folder));
                 var bytes = File.ReadAllBytes(previous);
@@ -42,6 +42,16 @@ public sealed class Ep0049Us0006Tk0003Tests
                 await using var stream = candidate.ReadSnapshotsAsync().GetAsyncEnumerator();
                 Assert.True(await stream.MoveNextAsync()); Assert.Equal(125m, stream.Current.RescueShuttle!.FuelKg);
                 Assert.Equal(12, stream.Current.RescueShuttle.EmergencyRations); Assert.Null(stream.Current.ActiveDialogue);
+                using var fork = AuroraFlow.Start();
+                fork.LoadScenario(prior, true);
+                await using var other = new LocalGameSessionConnection(fork, folder);
+                await other.SendDialogueCommandAsync(command with { CommandId = "second-evacuation" });
+                Assert.Equal(RescueCheckpointStatus.Ready, other.RescueStatus);
+                Assert.NotEqual(e.RescueIdentity, fork.RescueIdentity);
+                var paths = Directory.GetFiles(folder, "campaign-rescue.json", SearchOption.AllDirectories);
+                Assert.Equal(2, paths.Length);
+                File.WriteAllBytes(file, File.ReadAllBytes(paths.Single(p => p != file)));
+                await Assert.ThrowsAsync<InvalidDataException>(() => local.OpenRescueAsync().AsTask());
                 File.WriteAllText(file, "{");
                 await Assert.ThrowsAnyAsync<Exception>(() => local.OpenRescueAsync().AsTask());
                 Assert.Equal("rescued", e.CaptureSnapshot().DemoCampaign!.Aurora!.Phase);

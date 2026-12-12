@@ -58,6 +58,7 @@ revision: 1
 | [EP-0049-US-0006-TK-0003-retry-storage](EP-0049-US-0006-TK-0003-retry-storage/EP-0049-US-0006-TK-0003-retry-storage.md) | Отдельная атомарная запись и чтение | local-client | EP-0049-US-0006-TK-0002-run-identity | AC-01, AC-02, AC-03 |
 | [EP-0049-US-0006-TK-0004-retry-labels](EP-0049-US-0006-TK-0004-retry-labels/EP-0049-US-0006-TK-0004-retry-labels.md) | Переводы ручного возврата | content-data | EP-0049-US-0006-TK-0003-retry-storage | AC-02, AC-03 |
 | [EP-0049-US-0006-TK-0005-retry-menu](EP-0049-US-0006-TK-0005-retry-menu/EP-0049-US-0006-TK-0005-retry-menu.md) | Повторить полёт из текущей кампании | client | EP-0049-US-0006-TK-0004-retry-labels | AC-01, AC-02, AC-03 |
+| [EP-0049-US-0006-TK-0006-rescue-identity](EP-0049-US-0006-TK-0006-rescue-identity/EP-0049-US-0006-TK-0006-rescue-identity.md) | Разделить повторные эвакуации одного прохождения | engine | EP-0049-US-0006-TK-0005-retry-menu | AC-01, AC-03 |
 
 ## Gaps and backlog
 
@@ -80,3 +81,5 @@ G-6 · Проверки из Completion evidence ожидают реализац
 - us6-Engine — 50/50, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043|FullyQualifiedName~Ep0047|FullyQualifiedName~Ep0050Us0006 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us6-Engine --logger trx;LogFileName=us6-Engine.trx`.
 - us6-Client — 48/48, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us6-Client --logger trx;LogFileName=us6-Client.trx`.
 - us6-Contracts — 4/4, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050|FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us6-Contracts --logger trx;LogFileName=us6-Contracts.trx`.
+
+Исправление добавлено после 28e1790a.

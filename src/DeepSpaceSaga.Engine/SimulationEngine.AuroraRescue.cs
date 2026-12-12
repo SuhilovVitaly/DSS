@@ -7,6 +7,27 @@ namespace DeepSpaceSaga.Engine;
 
 public sealed partial class SimulationEngine
 {
+    // Loading an earlier slot can fork a second evacuation within the same campaign.
+    public string? RescueIdentity
+    {
+        get
+        {
+            lock (_worldStateLock)
+            {
+                if (_demoCampaign.AuroraRescue is not { } transfer || _scenarioContext is not { } context) return null;
+                var stamp = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(new
+                {
+                    transfer,
+                    context.BranchKind,
+                    context.StoryVersion,
+                    Receipt = context.AppliedEventIds.LastOrDefault(),
+                    Time = _demoCampaign.PilotMemorial.First(m => m.BattleId == "evacuation/" + transfer.BattleId).GameTimeMs
+                });
+                return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(stamp));
+            }
+        }
+    }
+
     public ScenarioContext? RescueOrigin
     {
         get { lock (_worldStateLock) return _demoCampaign.AuroraRescue == null ? null : _scenarioContext; }
