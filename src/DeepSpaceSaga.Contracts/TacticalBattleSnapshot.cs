@@ -67,12 +67,18 @@ public sealed record TacticalUnitSnapshot(string Id, string Side, TacticalUnitKi
     /// <summary>Remaining torpedoes. Null for legacy payloads = unknown, not infinite; 0 is an empty magazine.</summary>
     public int? AmmoCurrent { get; init; }
     public int? AmmoCapacity { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool CanAim { get; init; }
 }
 public sealed record TacticalDroneOrder(string DroneId, double Speed, double Turn);
 public sealed record TacticalMovementPath(int Turn, string DroneId, ImmutableArray<TacticalPoseSnapshot> Points);
 /// <summary>Additive terms are percentage points. Clamp and decoy are signed adjustments; absorption is a probability.</summary>
 public sealed record TacticalHitFactors(double Base, double Accuracy, double Maneuver, double Weapon, double Range,
-    double Angle, double Rear, double Shield, double Evasion, double Clamp, double Decoy, double Absorption);
+    double Angle, double Rear, double Shield, double Evasion, double Clamp, double Decoy, double Absorption)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double CommandBonus { get; init; }
+}
 
 public sealed record TacticalTargetCandidateSnapshot(string TargetId, double Distance, double Angle, bool Rear, double RearKillChance, double Chance)
 {
@@ -109,6 +115,8 @@ public sealed record TacticalShotSnapshot(int Turn, string ShooterId, string Tar
     public double? AbsorptionRoll { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public TacticalHitFactors? Factors { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Aimed { get; init; }
 }
 public sealed record TacticalHitRulesSnapshot(double Base, double MinChance, double MaxChance, double RangeBonus,
     double AnglePenalty, double RearBonus, double RearBonusArc);

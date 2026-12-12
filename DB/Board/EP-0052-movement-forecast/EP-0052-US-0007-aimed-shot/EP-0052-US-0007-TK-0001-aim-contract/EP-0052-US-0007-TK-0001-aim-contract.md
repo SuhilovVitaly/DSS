@@ -3,7 +3,7 @@ epic: EP-0052-movement-forecast
 story: EP-0052-US-0007-aimed-shot
 ticket: EP-0052-US-0007-TK-0001-aim-contract
 title: "Передать выбор прицела и применённый бонус"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: contracts
 depends_on: [EP-0052-US-0006-TK-0003-compare-defense]
@@ -93,3 +93,7 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Contracts.Tests.Tact
 ## Self-containment check
 
 Зависимости — [EP-0052-US-0006-TK-0003-compare-defense](../../EP-0052-US-0006-defense-comparison/EP-0052-US-0006-TK-0003-compare-defense/EP-0052-US-0006-TK-0003-compare-defense.md). Входы, разрешённые изменения, наблюдаемые границы и способ проверки перечислены выше. Новые имена обозначают планируемый контракт.
+
+## Исполнение
+
+Дополнительные init-поля не меняют прежнюю сериализацию. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0007.

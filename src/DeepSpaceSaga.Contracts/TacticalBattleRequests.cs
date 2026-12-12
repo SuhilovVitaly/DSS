@@ -18,7 +18,11 @@ public sealed record StartTacticalBattleRequest(string CommandId, long Seed, str
 }
 public sealed record MoveTacticalBattleRequest(string CommandId, string BattleId, ulong ExpectedRevision,
     [property: JsonConverter(typeof(TacticalArrayJsonConverter<TacticalDroneOrder>))] ImmutableArray<TacticalDroneOrder> Orders = default);
-public sealed record TacticalFireTarget(string DroneId, string? TargetId, bool Evade = false, bool Decoy = false);
+public sealed record TacticalFireTarget(string DroneId, string? TargetId, bool Evade = false, bool Decoy = false)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Aimed { get; init; }
+}
 public sealed record FireTacticalBattleRequest(string CommandId, string BattleId, ulong ExpectedRevision,
     [property: JsonConverter(typeof(TacticalArrayJsonConverter<TacticalFireTarget>))] ImmutableArray<TacticalFireTarget> Targets = default);
 public sealed record ExitTacticalBattleRequest(string CommandId, string BattleId);
