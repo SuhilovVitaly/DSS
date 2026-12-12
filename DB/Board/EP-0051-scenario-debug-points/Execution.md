@@ -101,6 +101,16 @@ AC-01…03. Эталон 399 HP и 11/11/5/5, один незахваченны�
 - us4-Client — 43/43, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0049|FullyQualifiedName~DebugCommandCatalog|FullyQualifiedName~DebugConsoleController|FullyQualifiedName~Ep0048Us0001 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us4-Client --logger trx;LogFileName=us4-Client.trx`.
 - us4-Contracts — 5/5, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us4-Contracts --logger trx;LogFileName=us4-Contracts.trx`.
 
+### EP-0051-US-0007
+
+AC-01…03 повторно после исправления ручного отката. В us5b тест читал старый путь вместо опубликованного поколения, TK3 использует явный селектор без ослабления проверок.
+
+Проверено на `a31ebc5b6780d7b07431cf33d8d1eb64fcd6b619` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us7b-Engine — 68/68, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0050|FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048Us0003|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us7b-Engine --logger trx;LogFileName=us7b-Engine.trx`.
+- us7b-Client — 45/45, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0049|FullyQualifiedName~DebugCommandCatalog|FullyQualifiedName~DebugConsoleController|FullyQualifiedName~Ep0048Us0001 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us7b-Client --logger trx;LogFileName=us7b-Client.trx`.
+- us7b-Contracts — 5/5, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us7b-Contracts --logger trx;LogFileName=us7b-Contracts.trx`.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0051 Register scope and verification plan on shared branch | `67a816d636796775fc27bda0241c5be956daa46c` |
@@ -135,3 +145,4 @@ AC-01…03. Эталон 399 HP и 11/11/5/5, один незахваченны�
 | EP-0051-US-0005-TK-0004 Commit rescue and continuation together and verify all seven reloads | `79d4c5ad16f9499d60986cbb6f4f160b55680f29` |
 | EP-0051-US-0005-TK-0005 Exercise console adoption across map, results and dialogue without a native window | `892fe08f2fb7a7e1b80544deefa1b81066c8007f` |
 | EP-0051-US-0005-TK-0006 Fork manual debug saves safely across evacuation and rollback | `e101066f057d462f7bb0c952dbb7954d628db44f` |
+| EP-0051-US-0007-TK-0003 Verify the current continuation path after manual slot forks | `a31ebc5b6780d7b07431cf33d8d1eb64fcd6b619` |

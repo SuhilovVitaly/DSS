@@ -63,4 +63,4 @@ TwoIndependentRoots. Лимит 300000 мс. TRX в validation.
 
 Получить путь через тот же указатель, что и селектор загрузки, сохранить проверки mtime и подмены.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0007 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).
