@@ -10,6 +10,7 @@ internal static partial class TacticalBattleMapRenderer
     static partial void DrawMovement(SKCanvas c, TacticalBattleFrame f, List<SKRect> occupied)
     {
         if (f.Movement is not { } movement) return;
+        if (ManeuverEnvelope.Hovered(f) is { } enemy) DrawEnemyReach(c, f, enemy, occupied);
         if (TacticalBattleSkinRenderScope.Tabletop) { DrawTemplates(c, f, movement, occupied); return; }
         if (movement.SelectedOrder is { } selectedOrder && !selectedOrder.Path.IsDefaultOrEmpty &&
             selectedOrder.Unit.Build is { Range: > 0, ArcDegrees: > 0 } build)
@@ -41,6 +42,32 @@ internal static partial class TacticalBattleMapRenderer
                 if (Recording is { } l) l.Rects["callout:endpoint"] = box;
             }
         }
+    }
+
+    private static void DrawEnemyReach(SKCanvas canvas, TacticalBattleFrame frame, ManeuverEnvelope enemy, List<SKRect> occupied)
+    {
+        var points = enemy.Outline().Select(p => frame.View.Project(p.Pose.X, p.Pose.Y)).ToArray();
+        bool area = enemy.Low < enemy.High && enemy.Limit(enemy.Low) > 0;
+        using var path = new SKPath();
+        path.AddPoly(points, area);
+        using var paint = new SKPaint { IsAntialias = true, Color = Orange.WithAlpha(42) };
+        if (area) canvas.DrawPath(path, paint);
+        paint.Style = SKPaintStyle.Stroke;
+        paint.Color = Orange;
+        paint.StrokeWidth = 1.6f;
+        canvas.DrawPath(path, paint);
+
+        var end = enemy.Straight.Pose;
+        var marker = frame.View.Project(end.X, end.Y);
+        Diamond(canvas, marker, 6, Panel, Orange, 2);
+        occupied.Add(SKRect.Create(marker.X - 7, marker.Y - 7, 14, 14));
+        var safe = Safe(frame.View);
+        string legend = M("Forecast.Reference");
+        float half = Measure(legend, 12) / 2 + 8;
+        if (safe.Width > 2 * half && safe.Contains(marker))
+            occupied.Add(Callout(canvas, Math.Clamp(marker.X, safe.Left + half, safe.Right - half),
+                marker.Y < safe.Top + 34 ? marker.Y + 30 : marker.Y - 12, legend, Orange, Orange));
+        if (Recording is { } layout) layout.Rects["enemy-reach"] = path.Bounds;
     }
 
     private static void DrawReachableArea(SKCanvas canvas, TacticalBattleView view, TacticalMovementFrame movement)

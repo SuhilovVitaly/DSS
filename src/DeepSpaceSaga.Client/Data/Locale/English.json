@@ -222,6 +222,7 @@
   "TacticalBattle.Skip.TargetUnavailable": "target unavailable",
   "TacticalBattle.Skip.BattleEnded": "battle ended",
   "TacticalBattle.Tab.Forecast": "Forecast",
+  "TacticalBattle.Forecast.Reference": "Reference · straight",
   "TacticalBattle.Forecast.MoveNotice": "Movement estimate. Enemy drones are assumed to fly straight at their current speed.",
   "TacticalBattle.Forecast.FireNotice": "Firing plan. Enemy targets and probabilities are supplied by the session.",
   "TacticalBattle.Forecast.InSector": "In firing arc",
