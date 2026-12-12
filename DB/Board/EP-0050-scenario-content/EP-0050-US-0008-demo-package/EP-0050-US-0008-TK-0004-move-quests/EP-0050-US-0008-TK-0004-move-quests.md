@@ -98,4 +98,4 @@ git diff --check
 
 Сведены определения main, side-jobs в Quests/jobs.json. Нормализованный JSON каждого определения совпал с 9a5fba89. Манифест обновлён синхронно.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0008 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

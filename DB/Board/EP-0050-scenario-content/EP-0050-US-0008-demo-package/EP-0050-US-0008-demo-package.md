@@ -2,7 +2,7 @@
 epic: EP-0050-scenario-content
 story: EP-0050-US-0008-demo-package
 title: "Полный каталог истории прежнего демо"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 dependencies: [EP-0050-US-0007-common-events]
 created: 2026-12-12T08:22:40Z
@@ -62,3 +62,13 @@ D. «Все диалоги и сценарные скрипты нужно пе�
 ## Gaps and backlog
 
 A. Допустима группировка определений в массивы прежней формы. Перенос файлов и подключение манифеста проверяются вместе в конце истории. Временные ссылки в ходе переноса не являются готовой поставкой. Реализация и доказательства проверок запланированы. Приёмка в реальном окне остаётся владельцу.
+
+## Проверка истории
+
+AC-01…03, включая отложенное подтверждение US-0009 AC-03 и копирование из US-0001. Сравнение с 9a5fba89 до удаления исходников сохранило девять приватных диалогов и две цепочки. В совокупности 11 и 3 с общими импортами, включая ссылку encounters. Прогон clean8 без глобальных каталогов, затем повтор в выходе тестов с одними Demo и _Shared. Самопроверка от 1d49873e — переходное чтение удалено, сохранены прежние ID, порядок, условия и действия.
+
+Проверено на `7cd4ffeb2823681ec70c6093e36ff900ba7e240c` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us8-Engine — 35/35, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/build/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0050Us0009|FullyQualifiedName~Engine.Tests.DialogueTests.|FullyQualifiedName~Ep0050Us0007|FullyQualifiedName~DemoEp0035Us0010Tk0003Tests|FullyQualifiedName~Ep0050Us0005|FullyQualifiedName~SaveMigration20Tests.MigratedSave19WithStationDialogue|FullyQualifiedName~Ep0050Us0001|FullyQualifiedName~SaveFixturesTests.HistoricalWriterFixtures|FullyQualifiedName~Ep0050Us0006 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\us8-Engine --logger trx;LogFileName=us8-Engine.trx`.
+- us8-Client — 22/22, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0050Us0009|FullyQualifiedName~DemoEp0043Us0002Tk0002Tests|FullyQualifiedName~DemoEp0043Us0004Tk0001Tests|FullyQualifiedName~DemoEp0043Us0004Tk0003Tests.InterrogationUsesBothLocales|FullyQualifiedName~DemoEp0043Us0005Tk0002Tests|FullyQualifiedName~DemoEp0039Us0001Tk0002Tests|FullyQualifiedName~DemoEp0039Us0002Tk0002Tests|FullyQualifiedName~DemoEp0039Us0003Tk0002Tests|FullyQualifiedName~DemoEp0039Us0004Tk0002Tests|FullyQualifiedName~DemoEp0039Us0005Tk0002Tests|FullyQualifiedName~Ep0050Us0007|FullyQualifiedName~Ep0050Us0001|FullyQualifiedName~Ep0050Us0008 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\us8-Client --logger trx;LogFileName=us8-Client.trx`.
+- us8-alone — 5/5, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0050Us0008 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\us8-alone --logger trx;LogFileName=us8-alone.trx`.

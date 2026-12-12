@@ -100,4 +100,4 @@ git diff --check
 
 Манифест Demo подключает все перенесённые данные. Settings больше не указывает глобальные пути. Старые поля принимаются для совместимости с профилями, обращения к ним удалены. Клиент собран в отдельный чистый выход clean8.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0008 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).
