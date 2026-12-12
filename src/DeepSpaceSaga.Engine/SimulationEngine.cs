@@ -528,7 +528,7 @@ public sealed partial class SimulationEngine : IDisposable
         ValidateStoryJobsForLoad(restoredDemoCampaign, gs);
         ValidateStoryEnding(restoredDemoCampaign, gs);
         ValidateOptionalRadio(restoredDemoCampaign, gs);
-        if (restoredDemoCampaign.GrossMarketSales is null && (restoredDemoCampaign.CatalogFingerprint is not null || gs.DemoCampaign is not null))
+        if (restoredDemoCampaign.GrossMarketSales is null && (restoredDemoCampaign.CatalogFingerprint is not null || scenario.Metadata.ScenarioId == "demo"))
             restoredDemoCampaign = restoredDemoCampaign with { GrossMarketSales = SumStoryIncome(gs.VoyageLedgers?.Select(l => l.Finance.GrossSalesCredits) ?? []) };
         ValidatePilotAwards(restoredDemoCampaign, gs);
         restoredDemoCampaign = RestorePilotRanks(restoredDemoCampaign, runtimeObjects, gs);

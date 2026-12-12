@@ -59,8 +59,9 @@ D. «Все диалоги и сценарные скрипты нужно пе�
 | [EP-0050-US-0005-TK-0004-continue-owner](EP-0050-US-0005-TK-0004-continue-owner/EP-0050-US-0005-TK-0004-continue-owner.md) | Проверка чередования слотов A и B | local-client | EP-0050-US-0005-TK-0003-resolve-save | AC-01, AC-02, AC-03 |
 | [EP-0050-US-0005-TK-0005-legacy-market](EP-0050-US-0005-TK-0005-legacy-market/EP-0050-US-0005-TK-0005-legacy-market.md) | Восстановление старых рынков | engine | EP-0050-US-0005-TK-0004-continue-owner | AC-02 |
 | [EP-0050-US-0005-TK-0006-legacy-observations](EP-0050-US-0005-TK-0006-legacy-observations/EP-0050-US-0005-TK-0006-legacy-observations.md) | Наблюдения рынка | engine | EP-0050-US-0005-TK-0005-legacy-market | AC-02 |
+| [EP-0050-US-0005-TK-0007-legacy-income](EP-0050-US-0005-TK-0007-legacy-income/EP-0050-US-0005-TK-0007-legacy-income.md) | Стабильность сохранения | engine | EP-0050-US-0005-TK-0006-legacy-observations | AC-02 |
 
-Дополнительное исправление после 89ff7b05. Исправление добавлено после воспроизведения на 07049104.
+Исправление по d8167d79. Дополнительное исправление после 89ff7b05. Исправление добавлено после воспроизведения на 07049104.
 
 ## Gaps and backlog
 

@@ -16,6 +16,8 @@ public sealed class Ep0050Us0005Tk0005LegacyMarketTests
         foreach (var station in stations)
             Assert.Equal(0, station.Inventory!.Single(i => i.ItemTypeId == LootCatalogCompatibility.ServiceStock).Quantity);
         engine.LoadScenario(save, true);
+        Assert.Null(save.GameState.DemoCampaign!.GrossMarketSales);
+        Assert.Null(engine.CaptureSaveState().GameState.DemoCampaign!.GrossMarketSales);
         var observations = legacy.GameState.MarketKnowledge!;
         foreach (var old in observations)
         {
