@@ -15,7 +15,7 @@ public sealed class DemoEp0039Us0003Tk0004Tests
     [InlineData("English", false)]
     public void ScaledTerminalScreenReportsOutcomeAndExitsToMenu(string language, bool victory)
     {
-        using var locale = Localization.UseLocaleForTests(language);
+        using var locale = DemoContentProbe.UseLanguage(language);
         string outcome = victory ? CaptainFinaleOutcomes.Victory : CaptainFinaleOutcomes.CarrierLost;
         var report = new DemoFinaleSnapshot(outcome, "battle", 100000, 1234, ["a"], ["b"], victory ? 3 : 2,
             victory ? "receipt" : null, CaptainFinalePresentation.OutcomeKey(outcome), victory ? 1000 : 0);

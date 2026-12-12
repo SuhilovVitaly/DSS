@@ -73,8 +73,11 @@ public class DialogueScreenTests
         Assert.True(screen.IsPending);
         // An unrelated snapshot does not count as an acknowledgement.
         handle.Buffer.Update(Snapshot(state, 2)); screen.Poll(); Assert.True(screen.IsPending);
-        handle.Buffer.Update(Snapshot(state, 3) with { DialogueEvents = [new("event", state.InstanceId,
-            "dialogue_condition_not_met", 0, state.Parameters, sent.CommandId)] });
+        handle.Buffer.Update(Snapshot(state, 3) with
+        {
+            DialogueEvents = [new("event", state.InstanceId,
+            "dialogue_condition_not_met", 0, state.Parameters, sent.CommandId)]
+        });
         screen.Poll(); Assert.False(screen.IsPending);
         Assert.Equal("dialogue_condition_not_met", screen.Error);
         screen.OnDeactivated();
@@ -147,8 +150,12 @@ public class DialogueScreenTests
     [Fact]
     public void Final_line_remains_visible_until_acknowledged()
     {
-        var buffer = new SnapshotBuffer(); var state = State() with { CurrentNodeId = "pirate_warning", TextKey = "Dialogue.Docking.PirateWarning",
-            Choices = [new("continue", "Dialogue.Continue", true)] };
+        var buffer = new SnapshotBuffer(); var state = State() with
+        {
+            CurrentNodeId = "pirate_warning",
+            TextKey = "Dialogue.Docking.PirateWarning",
+            Choices = [new("continue", "Dialogue.Continue", true)]
+        };
         buffer.Update(Snapshot(state)); var screen = new DialogueScreen(buffer, null, state);
         Render(screen);
         Assert.Equal(ScreenEvent.None, screen.Poll());
@@ -158,14 +165,21 @@ public class DialogueScreenTests
     [Fact]
     public void Renders_operator_and_captain_with_the_fee_offer()
     {
-        var state = State() with { SpeakerDisplayName = "Mari Lefeber",
+        var state = State() with
+        {
+            SpeakerDisplayName = "Mari Lefeber",
             SpeakerPortraitImage = CharacterPortraits.DefaultFemale,
-            TextKey = "Dialogue.Docking.OfferPortFee", CurrentNodeId = "offer_port_fee",
+            TextKey = "Dialogue.Docking.OfferPortFee",
+            CurrentNodeId = "offer_port_fee",
             Parameters = ImmutableDictionary<string, string>.Empty.Add("portFeeCreditsPerDay", "100"),
-            Choices = [new("accept_fee", "Dialogue.Docking.AcceptFee", true), new("refuse_fee", "Dialogue.Docking.RefuseFee", true)] };
+            Choices = [new("accept_fee", "Dialogue.Docking.AcceptFee", true), new("refuse_fee", "Dialogue.Docking.RefuseFee", true)]
+        };
         var buffer = new SnapshotBuffer();
-        buffer.Update(Snapshot(state) with { Objects = [new("player", 0, 0, 0, 0,
-            CaptainDisplayName: "Captain", CaptainPortraitImage: CustomCaptainPortrait)] });
+        buffer.Update(Snapshot(state) with
+        {
+            Objects = [new("player", 0, 0, 0, 0,
+            CaptainDisplayName: "Captain", CaptainPortraitImage: CustomCaptainPortrait)]
+        });
         var screen = new DialogueScreen(buffer, null, state);
         using var bitmap = new SKBitmap(1600, 900); using var canvas = new SKCanvas(bitmap);
         canvas.Clear(SKColors.Black); screen.Render(canvas, 1600, 900);
@@ -194,7 +208,9 @@ public class DialogueScreenTests
     [InlineData("captain")]
     public void Beacon_bubble_expands_away_from_the_speaker_for_a_longer_line(string node)
     {
-        using var storyboard = new BeaconStoryboard();
+        using var owner = DemoContentProbe.Resources();
+        using var selected = owner.UseForTests();
+        using var storyboard = new BeaconStoryboard(owner.View.Storyboards.Keys.Single());
         using var bitmap = new SKBitmap(1400, 800);
         using var canvas = new SKCanvas(bitmap);
         var state = State() with { CurrentNodeId = node, SpeakerRole = node == "captain" ? "Captain" : node };
@@ -234,6 +250,8 @@ public class DialogueScreenTests
         string root = AppContext.BaseDirectory;
         using var engine = EngineContentLoader.CreateEngineFromScenarioFile(Path.Combine(root, "Settings.json"),
             Path.Combine(root, "Scenarios/Demo/scenario.json"));
+        using var owner = new ScenarioResources(engine.CaptureScenarioResources()!);
+        using var selected = owner.UseForTests();
         var first = engine.CaptureSnapshot();
         var connection = new RecordingConnection();
         await using var handle = new GameSessionHandle(connection);
@@ -357,24 +375,24 @@ public class DialogueScreenTests
             int checkedPixels = 0;
             // Sample above the captain's nameplate in the shorter, three-choice shot.
             for (int y = 195; y < (who == "Marek_Havel" ? 400 : 508); y += 17)
-            for (int x = 194; x < 410; x += 19)
-            {
-                int portraitX = (right ? 820 : -16) + x;
-                if (split is { } top)
+                for (int x = 194; x < 410; x += 19)
                 {
-                    float divider = top - 93f * (82 + y - 22) / 655;
-                    if (right ? portraitX < divider + 16 : portraitX > divider - 3) continue;
+                    int portraitX = (right ? 820 : -16) + x;
+                    if (split is { } top)
+                    {
+                        float divider = top - 93f * (82 + y - 22) / 655;
+                        if (right ? portraitX < divider + 16 : portraitX > divider - 3) continue;
+                    }
+                    var pixel = scaled.GetPixel(right ? 623 - x : x, y);
+                    // W10 exports include near-opaque pixels (Vera's fear frame has alpha 253).
+                    if (pixel.Alpha < 253) continue;
+                    var actual = bitmap.GetPixel(100 + portraitX, 50 + 82 + y);
+                    int tolerance = 255 - pixel.Alpha + 1;
+                    Assert.InRange(Math.Abs(actual.Red - pixel.Red), 0, tolerance);
+                    Assert.InRange(Math.Abs(actual.Green - pixel.Green), 0, tolerance);
+                    Assert.InRange(Math.Abs(actual.Blue - pixel.Blue), 0, tolerance);
+                    checkedPixels++;
                 }
-                var pixel = scaled.GetPixel(right ? 623 - x : x, y);
-                // W10 exports include near-opaque pixels (Vera's fear frame has alpha 253).
-                if (pixel.Alpha < 253) continue;
-                var actual = bitmap.GetPixel(100 + portraitX, 50 + 82 + y);
-                int tolerance = 255 - pixel.Alpha + 1;
-                Assert.InRange(Math.Abs(actual.Red - pixel.Red), 0, tolerance);
-                Assert.InRange(Math.Abs(actual.Green - pixel.Green), 0, tolerance);
-                Assert.InRange(Math.Abs(actual.Blue - pixel.Blue), 0, tolerance);
-                checkedPixels++;
-            }
             Assert.True(checkedPixels > 50);
         }
 
@@ -401,8 +419,11 @@ public class DialogueScreenTests
     {
         var buffer = new SnapshotBuffer();
         var initial = State() with { SpeakerPortraitImage = CharacterPortraits.DefaultFemale };
-        var snapshot = Snapshot(initial) with { Objects = [new("player", 0, 0, 0, 0,
-            CaptainDisplayName: "Captain", CaptainPortraitImage: CustomCaptainPortrait)] };
+        var snapshot = Snapshot(initial) with
+        {
+            Objects = [new("player", 0, 0, 0, 0,
+            CaptainDisplayName: "Captain", CaptainPortraitImage: CustomCaptainPortrait)]
+        };
         buffer.Update(snapshot);
         var screen = new DialogueScreen(buffer, null, initial);
         using var bitmap = new SKBitmap(1600, 900); using var canvas = new SKCanvas(bitmap);
@@ -410,8 +431,13 @@ public class DialogueScreenTests
         bitmap.Erase(SKColors.Black);
         screen.Render(canvas, 1600, 900);
         var before = bitmap.GetPixel((int)left.Left + 150, (int)left.Top + 150);
-        var speakingCaptain = initial with { Revision = 1, SpeakerRole = "Captain", SpeakerPortraitImage = CustomCaptainPortrait,
-            PortraitBackground = "station-flight-docking-control-cente.png" };
+        var speakingCaptain = initial with
+        {
+            Revision = 1,
+            SpeakerRole = "Captain",
+            SpeakerPortraitImage = CustomCaptainPortrait,
+            PortraitBackground = "station-flight-docking-control-cente.png"
+        };
         buffer.Update(snapshot with { SnapshotSequence = 2, ActiveDialogue = speakingCaptain });
         screen.Render(canvas, 1600, 900);
         using var station = BackgroundTile(speakingCaptain.PortraitBackground);
@@ -419,8 +445,8 @@ public class DialogueScreenTests
         Assert.NotEqual(before, bitmap.GetPixel((int)left.Left + 150, (int)left.Top + 150));
         // The captain's opaque uniform mirrors while the room behind him keeps its orientation.
         for (int y = 230; y < 270; y++)
-        for (int x = 130; x < 170; x++)
-            Assert.Equal(bitmap.GetPixel((int)left.Left + x, (int)left.Top + y), bitmap.GetPixel((int)right.Right - 1 - x, (int)right.Top + y));
+            for (int x = 130; x < 170; x++)
+                Assert.Equal(bitmap.GetPixel((int)left.Left + x, (int)left.Top + y), bitmap.GetPixel((int)right.Right - 1 - x, (int)right.Top + y));
         var rendered = bitmap.Bytes;
         screen.OnDeactivated(); screen.OnActivated();
         bitmap.Erase(SKColors.Black); screen.Render(canvas, 1600, 900);
@@ -433,8 +459,11 @@ public class DialogueScreenTests
     {
         // A parameterized line far longer than the ~9 lines the speech field holds.
         string longText = string.Join(' ', Enumerable.Range(1, 160).Select(i => $"word{i:D3}")) + " FINALWORD";
-        var state = State() with { TextKey = "{speech}",
-            Parameters = ImmutableDictionary<string, string>.Empty.Add("speech", longText) };
+        var state = State() with
+        {
+            TextKey = "{speech}",
+            Parameters = ImmutableDictionary<string, string>.Empty.Add("speech", longText)
+        };
         var buffer = new SnapshotBuffer(); buffer.Update(Snapshot(state));
         var screen = new DialogueScreen(buffer, null, state);
         using var bitmap = new SKBitmap(1600, 900); using var canvas = new SKCanvas(bitmap);

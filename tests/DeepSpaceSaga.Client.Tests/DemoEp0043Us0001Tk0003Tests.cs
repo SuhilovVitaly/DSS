@@ -46,7 +46,7 @@ public class DemoEp0043Us0001Tk0003Tests
     [Fact]
     public void LongLocalizedUtterancesRemainReadable()
     {
-        using var locale = Localization.UseLocaleForTests("English");
+        using var locale = DemoContentProbe.UseLanguage("English");
         var state = State();
         var earlier = state.PreviousUtterance!;
         var words = string.Join(" ", Enumerable.Repeat("длинная реплика", 100));

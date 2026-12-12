@@ -494,7 +494,7 @@ public sealed partial class GameSessionScreen
             foreach (var state in _renderStates)
                 if (state.Pose.ObjectId == target.RecommendedStationId)
                     Draw(state.Pose.ObjectId, state.Pose.X, state.Pose.Y,
-                        Localization.Get("Demo.Opening.RefuelAt").Replace("{stationName}", target.RecommendedStationName), storyLayer: 2);
+                        Localization.StationHint(target), storyLayer: 2);
         }
         if (player is { } own)
             Draw(own.Pose.ObjectId, own.Pose.X, own.Pose.Y, "World.Panel.PlayerShip", showDistance: false);

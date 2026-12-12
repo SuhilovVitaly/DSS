@@ -23,6 +23,9 @@ public static class Localization
 
     internal static void ApplyLanguage(string language) => Volatile.Write(ref _selected, Select(language));
 
+    internal static string StationHint(DeepSpaceSaga.Contracts.OpeningInvestigationSnapshot target) =>
+        Get(target.NextStepKey).Replace("{stationName}", target.RecommendedStationName, StringComparison.Ordinal);
+
     internal static string WorldManeuverError(string reason)
     {
         string key = "World.Panel.Reason." + reason;
@@ -52,10 +55,11 @@ public static class Localization
     };
 
     /// <summary>Async-flow-local test seam using the actual locale files.</summary>
-    internal static IDisposable UseLocaleForTests(string language)
+    internal static IDisposable UseLocaleForTests(string language, IReadOnlyDictionary<string, string>? local = null)
     {
         var previous = TestStrings.Value;
         TestStrings.Value = new(language, LoadLocaleFile(language) ?? throw new InvalidOperationException("Missing test locale: " + language));
+        if (local != null) foreach (var pair in local) TestStrings.Value.Strings[pair.Key] = pair.Value;
         return new LocaleScope(previous);
     }
     private sealed class LocaleScope(Language? previous) : IDisposable

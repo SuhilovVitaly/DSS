@@ -4,6 +4,21 @@ namespace DeepSpaceSaga.Client.Tests;
 
 internal static class DemoContentProbe
 {
+    internal static IDisposable UseLanguage(string language)
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "Scenarios/Demo/scenario.json");
+        var package = Engine.Content.ScenarioContent.Load(path, "demo")!;
+        return Localization.UseLocaleForTests(language, language == "Russian" ? package.Russian : package.English);
+    }
+
+    internal static ScenarioResources Resources()
+    {
+        string root = AppContext.BaseDirectory;
+        using var engine = Engine.SimulationEngine.CreateFromScenarioFile(Path.Combine(root, "Settings.json"),
+            Path.Combine(root, "Scenarios/Demo/scenario.json"));
+        return new(engine.CaptureScenarioResources()!);
+    }
+
     internal static JsonElement Read(string path)
     {
         using var document = JsonDocument.Parse(File.ReadAllText(path));

@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using DeepSpaceSaga.Client.Portraits.Packed;
 using DeepSpaceSaga.Client.UI.Controls;
 using DeepSpaceSaga.Contracts;
 using SkiaSharp;
@@ -12,21 +11,25 @@ internal sealed class BeaconStoryboard : IDisposable
     private const float DialogueTextSize = 32;
     private static readonly SKColor Ink = new(11, 23, 33), Steel = new(29, 49, 63),
         Paper = new(244, 229, 204), Gold = new(239, 185, 93), Edge = new(145, 161, 169);
-    private readonly SKBitmap _bridge = Load("Background/Tetrarch-Comic/bridge.png");
-    private readonly SKBitmap _scanner = Load("Background/Tetrarch-Comic/scanner.png");
-    private readonly SKBitmap _astrid = Load("W10/Whole/Astrid_Lind/IVORYFLIGHT/portrait/indifference.png");
-    private readonly SKBitmap _vera = Load("W10/Whole/Vera_Lisova/IVORYFLIGHT/portrait/fear.png");
+    private readonly SKBitmap _bridge, _scanner, _astrid, _vera;
+
+    public BeaconStoryboard(string dialogueId)
+    {
+        var resources = ScenarioResources.Current ?? throw new InvalidOperationException("No storyboard owner.");
+        var roles = resources.View.Storyboards[dialogueId];
+        SKBitmap Load(string role) => resources.Copy(roles[role]) ?? throw new InvalidDataException($"Missing {dialogueId} frame '{role}'.");
+        _bridge = Load("bridge");
+        _scanner = Load("scanner");
+        _astrid = Load("astrid");
+        _vera = Load("vera");
+    }
 
     public static bool IsProbeConversation(string node) => node is "probe-greeting" or "probe-reply" or "probe-question";
 
     public static bool AppliesTo(DialogueState state) =>
-        state.DialogueDefinitionId == "dialogue.demo-opening-ambush" &&
+        ScenarioResources.Current?.View.Storyboards.ContainsKey(state.DialogueDefinitionId) == true &&
         (state.CurrentNodeId == "captain" ? state.Choices.Length is 1 or 2 :
             (state.CurrentNodeId is "engineer" or "scanner" || IsProbeConversation(state.CurrentNodeId)) && state.Choices.Length == 1);
-
-    private static SKBitmap Load(string asset) =>
-        ContentImages.Decode(AppContext.BaseDirectory, "Images/Persons/" + asset)
-        ?? throw new InvalidDataException($"Missing beacon storyboard asset: {asset}");
 
     private static float Scale(int width, int height) =>
         Math.Min(1, Math.Min(width / DialogueLayout.PanelWidth, height / DialogueLayout.PanelHeight));
@@ -76,14 +79,14 @@ internal sealed class BeaconStoryboard : IDisposable
         float sceneBottom = announcement ? 533 : 677;
         float split = probes ? (rightSpeaking ? 460 : 996) : 602;
         left.AddPoly(pair
-            ? [new(23,55), new(56,22), new(split,22), new(split-93,677), new(23,677)]
-            : [new(23,55), new(56,22), new(1376,22), new(1376,sceneBottom-34), new(1342,sceneBottom), new(23,sceneBottom)]);
+            ? [new(23, 55), new(56, 22), new(split, 22), new(split - 93, 677), new(23, 677)]
+            : [new(23, 55), new(56, 22), new(1376, 22), new(1376, sceneBottom - 34), new(1342, sceneBottom), new(23, sceneBottom)]);
         DrawPanel(canvas, left, _bridge, announcement ? captainPortrait : _astrid, announcement, paint);
         Caption(canvas, paint, new(Localization.Get("Demo.Opening.Bridge")), 65, 43, 21, false, false);
         if (pair)
         {
             using var right = new SKPath();
-            right.AddPoly([new(split+13,22), new(1376,22), new(1376,643), new(1342,677), new(split-80,677)]);
+            right.AddPoly([new(split + 13, 22), new(1376, 22), new(1376, 643), new(1342, 677), new(split - 80, 677)]);
             DrawPanel(canvas, right, scanner ? _scanner : _bridge, scanner ? _vera : captainPortrait, true, paint);
             if (scanner)
                 Caption(canvas, paint, new(Localization.Get("Demo.Opening.ScannerRoom")), 640, 43, 21, false, false);
@@ -100,7 +103,7 @@ internal sealed class BeaconStoryboard : IDisposable
         float speechRight = rightSpeaking ? 985 : probes ? split - 105 : 1308;
         Bubble(canvas, paint, speech, rightSpeaking, scanner, speechLeft, speechRight);
         if (scanner && error is null)
-            CenterText(canvas, paint, Localization.Get("Demo.Opening.YourOrder"), new(23,678,1376,718), 24, Paper);
+            CenterText(canvas, paint, Localization.Get("Demo.Opening.YourOrder"), new(23, 678, 1376, 718), 24, Paper);
 
         DrawButton(canvas, paint, LocalButton(node), action, buttonState, scanner || announcement);
         if (announcement)
@@ -112,7 +115,7 @@ internal sealed class BeaconStoryboard : IDisposable
         if (error is not null)
         {
             float y = sceneBottom;
-            CenterText(canvas, paint, error, new(23,y,1376,LocalButton(node).Top), 19, Gold);
+            CenterText(canvas, paint, error, new(23, y, 1376, LocalButton(node).Top), 19, Gold);
         }
     }
 

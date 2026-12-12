@@ -1,5 +1,7 @@
 {
   "Dialogue.Error.opening_refuel_unavailable": "В пределах досягаемости нет станции с нужным запасом топлива.",
+  "Dialogue.Name.Astrid": "Астрид Линд",
+  "Dialogue.Name.Vera": "Вера Лисова",
   "Dialogue.Name.Dunkan": "Дункан Су",
   "Dialogue.Duty.Navigator": "штурман",
   "Dialogue.Duty.Scanner": "оператор сканера",

@@ -50,6 +50,8 @@ public class DemoEp0043Us0004Tk0003Tests
         Assert.True(engine.ExecuteDemoCampaign(new ArrestPilotCommand("arrest", campaign.Revision, battle.BattleId, source.ObjectId)).Applied);
         campaign = engine.CaptureSnapshot().DemoCampaign!;
         Assert.True(engine.ExecuteDemoCampaign(new AcknowledgeBattleResultsCommand("leave", campaign.Revision, battle.BattleId, true)).Applied);
+        using var owner = new ScenarioResources(engine.CaptureScenarioResources()!);
+        using var selected = owner.UseForTests();
         var first = engine.CaptureSnapshot();
         var buffer = new SnapshotBuffer();
         buffer.Update(first);

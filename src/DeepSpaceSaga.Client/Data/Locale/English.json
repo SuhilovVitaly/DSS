@@ -1,5 +1,7 @@
 {
   "Dialogue.Error.opening_refuel_unavailable": "No reachable station can supply the required fuel.",
+  "Dialogue.Name.Astrid": "Astrid Lind",
+  "Dialogue.Name.Vera": "Vera Lisova",
   "Dialogue.Name.Dunkan": "Dunkan Su",
   "Dialogue.Duty.Navigator": "Navigator",
   "Dialogue.Duty.Scanner": "Scanner operator",

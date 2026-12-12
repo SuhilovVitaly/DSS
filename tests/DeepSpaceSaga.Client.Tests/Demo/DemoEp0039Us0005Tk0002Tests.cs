@@ -10,7 +10,7 @@ public sealed class DemoEp0039Us0005Tk0002Tests
     [InlineData("English")]
     public void BriefingAndSkipHaveLocalizedTextAndTheQuestOwnsOneChain(string language)
     {
-        using var locale = Localization.UseLocaleForTests(language);
+        using var locale = DemoContentProbe.UseLanguage(language);
         var dialogue = DemoContentProbe.Dialogue("dialogue.demo-campaign-intro");
         Assert.False(dialogue.GetProperty("allowManualStart").GetBoolean());
         var lines = dialogue.GetProperty("nodes").EnumerateArray().ToArray();

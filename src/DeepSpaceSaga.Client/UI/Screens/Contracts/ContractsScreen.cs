@@ -150,7 +150,7 @@ public sealed class ContractsScreen : IScreen
     };
     internal string? CurrentStoryObjective => CampaignIntroPresentation.Objective(Campaign?.Story);
     internal (string Goal, string NextStep)? OpeningJournal => Campaign?.Story?.OpeningInvestigation is { } target
-        ? (Localization.Get(target.ObjectiveKey), Localization.Get(target.NextStepKey).Replace("{stationName}", target.RecommendedStationName))
+        ? (Localization.Get(target.ObjectiveKey), Localization.StationHint(target))
         : null;
 
     private DemoCampaignSnapshot? Campaign => _campaign?.Invoke() ?? _buffer?.Latest?.Snapshot.DemoCampaign;
@@ -426,10 +426,20 @@ public sealed class ContractsScreen : IScreen
         if (key == Key.Escape) return ScreenEvent.CloseContracts;
         if (key is Key.PageDown or Key.PageUp or Key.Home or Key.End)
         {
-            float next = key switch { Key.PageDown => _journalOffset + 260, Key.PageUp => _journalOffset - 260,
-                Key.End => _journalMaxOffset, _ => 0 };
-            if (_showReport) _reportScroll = key switch { Key.PageDown => _reportScroll + 260, Key.PageUp => Math.Max(0, _reportScroll - 260),
-                Key.End => float.MaxValue, _ => 0 };
+            float next = key switch
+            {
+                Key.PageDown => _journalOffset + 260,
+                Key.PageUp => _journalOffset - 260,
+                Key.End => _journalMaxOffset,
+                _ => 0
+            };
+            if (_showReport) _reportScroll = key switch
+            {
+                Key.PageDown => _reportScroll + 260,
+                Key.PageUp => Math.Max(0, _reportScroll - 260),
+                Key.End => float.MaxValue,
+                _ => 0
+            };
             else if (!_showBounties) _journalOffset = Math.Clamp(next, 0, _journalMaxOffset);
         }
         else if (!_showReport && !_showBounties && key is Key.Up or Key.Down)

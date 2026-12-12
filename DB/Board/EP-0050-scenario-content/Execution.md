@@ -167,3 +167,4 @@ AC-01 — данные двух миров, смена next и отключен�
 | EP-0050-US-0003-TK-0001 Separate private Demo translations from common UI | `87d8ae0b1f23edac4aac52854865fb8b3f90be64` |
 | EP-0050-US-0003-TK-0002 Declare Demo languages and reusable storyboard frames | `1e61e9c7d2bec835196794381d8351b64e838b87` |
 | EP-0050-US-0003-TK-0003 Validate locale pairs dialogue keys and packed image references | `c22374f159fd3e0e790ef4d25d38d202f3f9ce07` |
+| EP-0050-US-0003-TK-0004 Stage scenario artwork and translations before session adoption | `b49219a92e26c4b98d98a5d05be3ea2f8ea13571` |

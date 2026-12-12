@@ -42,7 +42,7 @@ public class DemoEp0043Us0005Tk0004Tests
     [InlineData("Russian", "пленных пилотов", "Заправиться")]
     public void JournalShowsRescueAndRefuelMilestone(string language, string rescue, string fuel)
     {
-        using var locale = Localization.UseLocaleForTests(language);
+        using var locale = DemoContentProbe.UseLanguage(language);
         Assert.Null(new ContractsScreen().OpeningJournal);
         var journal = new ContractsScreen(campaign: () => Campaign).OpeningJournal!.Value;
         Assert.Contains(rescue, journal.Goal);
@@ -58,10 +58,16 @@ public class DemoEp0043Us0005Tk0004Tests
         await using var handle = new GameSessionHandle(connection);
         var world = LocalClusterMapTests.Snapshot(12);
         var story = Campaign.Story!;
-        var snapshot = world with { DemoCampaign = Campaign with { Story = story with
-            { OpeningInvestigation = story.OpeningInvestigation! with { RecommendedStationId = "s8" } } },
+        var snapshot = world with
+        {
+            DemoCampaign = Campaign with
+            {
+                Story = story with
+                { OpeningInvestigation = story.OpeningInvestigation! with { RecommendedStationId = "s8" } }
+            },
             SolarSystemMap = new(2, 42, 1000000, [new("belt", 650000, 750000, 42)], [], []),
-            ClusterMap = world.ClusterMap! with { RulesVersion = 2, Geography = new(4, 1, 1, 3) } };
+            ClusterMap = world.ClusterMap! with { RulesVersion = 2, Geography = new(4, 1, 1, 3) }
+        };
         handle.Buffer.Update(snapshot);
         var map = new GameSessionScreen(handle.Buffer, new LinearMotionPredictor(), handle);
         using var bitmap = new SKBitmap(1920, 1080);

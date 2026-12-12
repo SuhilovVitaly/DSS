@@ -14,7 +14,7 @@ public sealed class DemoEp0039Us0002Tk0004Tests
     [InlineData("Russian")]
     public async Task SealedShipmentAndBothCoursesUsePublishedTermsOnReopen(string language)
     {
-        using var locale = Localization.UseLocaleForTests(language);
+        using var locale = DemoContentProbe.UseLanguage(language);
         using var engine = StartDemo();
         AtDock(engine, Start);
         var save = engine.CaptureSaveState();
