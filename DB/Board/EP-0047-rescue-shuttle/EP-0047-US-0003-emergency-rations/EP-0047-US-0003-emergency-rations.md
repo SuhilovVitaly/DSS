@@ -2,7 +2,7 @@
 epic: EP-0047-rescue-shuttle
 story: EP-0047-US-0003-emergency-rations
 title: "Аварийное питание без потери грузового места"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 dependencies: [EP-0047-US-0002-shuttle-capacity]
 created: 2026-12-12T08:41:28Z
@@ -66,3 +66,13 @@ G-3. Снабжение после стыковки отложено.
 ## Review log
 
 2026-12-12T08:41:28Z · «сделай все что считаешь правильным по результатам своего анализа - я хочу чтобы эпики были готовы к работе». Карта тикетов принята автоматически в границах делегированного планирования. Человеческая приёмка и реализация не заявлены.
+
+## Проверка истории
+
+AC-01–04. После повторной загрузки на границе списывается одна порция на человека. Контрольные суммы запасов 4+0 и 3+1 разрешают посадку, 3+0 даёт отказ при свободном кресле. Автономный расчёт и StationJobBlocker совпадают. Старый снимок не выдаёт укладку, UI проверяет владельца и не включает запас в массу.
+
+Проверено на `a1a6f6ad4dc16d617e2eceeab6973d889527e36b` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us3-Engine — 27/27, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0047|FullyQualifiedName~Engine.Tests.ApproachCommandTests.|FullyQualifiedName~DemoEp0034Us0001 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\us3-Engine --logger trx;LogFileName=us3-Engine.trx`.
+- us3-Client — 29/29, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0047|FullyQualifiedName~LocalMapScalePolicyTests|FullyQualifiedName~Client.Tests.ShipScreenTests. --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\us3-Client --logger trx;LogFileName=us3-Client.trx`.
+- us3-Contracts — 1/1, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\us3-Contracts --logger trx;LogFileName=us3-Contracts.trx`.

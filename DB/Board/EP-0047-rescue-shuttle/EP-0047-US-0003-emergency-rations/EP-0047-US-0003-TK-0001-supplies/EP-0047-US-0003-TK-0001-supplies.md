@@ -92,4 +92,4 @@ git diff --check
 
 Добавлено необязательное свойство без изменения позиционного конструктора. Тест покрывает отсутствие раздела и точные десятичные значения.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0003 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

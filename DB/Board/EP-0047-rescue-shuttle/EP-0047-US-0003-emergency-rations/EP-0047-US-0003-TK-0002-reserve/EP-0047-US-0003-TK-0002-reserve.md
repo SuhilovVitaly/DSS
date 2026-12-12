@@ -98,4 +98,4 @@ git diff --check
 
 Запас хранится в объекте корабля и расходуется на общей границе питания до товарных пайков. В торговом балансе и вместимости не участвует. До US-0004 топливо в проекции целое.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0003 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

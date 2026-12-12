@@ -54,6 +54,16 @@ AC-01–04. Проверены ограничения загрузки, адре
 - us2b-Engine — 25/25, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0047|FullyQualifiedName~Engine.Tests.ApproachCommandTests.|FullyQualifiedName~DemoEp0034Us0001 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\us2b-Engine --logger trx;LogFileName=us2b-Engine.trx`.
 - us2b-Client — 28/28, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0047|FullyQualifiedName~LocalMapScalePolicyTests|FullyQualifiedName~Client.Tests.ShipScreenTests. --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\us2b-Client --logger trx;LogFileName=us2b-Client.trx`.
 
+### EP-0047-US-0003
+
+AC-01–04. После повторной загрузки на границе списывается одна порция на человека. Контрольные суммы запасов 4+0 и 3+1 разрешают посадку, 3+0 даёт отказ при свободном кресле. Автономный расчёт и StationJobBlocker совпадают. Старый снимок не выдаёт укладку, UI проверяет владельца и не включает запас в массу.
+
+Проверено на `a1a6f6ad4dc16d617e2eceeab6973d889527e36b` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us3-Engine — 27/27, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0047|FullyQualifiedName~Engine.Tests.ApproachCommandTests.|FullyQualifiedName~DemoEp0034Us0001 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\us3-Engine --logger trx;LogFileName=us3-Engine.trx`.
+- us3-Client — 29/29, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0047|FullyQualifiedName~LocalMapScalePolicyTests|FullyQualifiedName~Client.Tests.ShipScreenTests. --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\us3-Client --logger trx;LogFileName=us3-Client.trx`.
+- us3-Contracts — 1/1, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\us3-Contracts --logger trx;LogFileName=us3-Contracts.trx`.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0047 Register scope and verification plan on shared branch | `15b2d9452e15421ea03ec4ecd1888e5bf51b91af` |
@@ -70,3 +80,4 @@ AC-01–04. Проверены ограничения загрузки, адре
 | EP-0047-US-0003-TK-0001 Expose optional rescue supplies in authoritative snapshots | `14014169b52945cb1401259ad21357250d8ab299` |
 | EP-0047-US-0003-TK-0002 Persist and consume isolated emergency meals on calendar boundaries | `d43a4ca2c795cdeec22ff13630e358161d5735d5` |
 | EP-0047-US-0003-TK-0003 Count emergency meals for passenger readiness | `27161d73c342b120159bb6d1deb451fe723d7361` |
+| EP-0047-US-0003-TK-0004 Display emergency meals and boarding shortage separately | `a1a6f6ad4dc16d617e2eceeab6973d889527e36b` |

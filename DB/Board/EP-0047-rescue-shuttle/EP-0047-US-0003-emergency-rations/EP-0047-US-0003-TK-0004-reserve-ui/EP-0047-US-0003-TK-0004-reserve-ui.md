@@ -92,4 +92,4 @@ git diff --check
 
 Панель сверяет владельца укладки и показывает причину отказа в посадке из расчёта движка. Смена снимка не меняет показания контейнеров.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0003 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

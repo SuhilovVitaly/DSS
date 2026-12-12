@@ -96,4 +96,4 @@ git diff --check
 
 Штатный StationJobBlocker использует ту же проекцию, что и автономный шаттл. Для проверки реального предложения доступен внутри сборки. Запрос не списывает запас, физические места считаются отдельно.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0003 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).
