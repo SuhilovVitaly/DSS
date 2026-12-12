@@ -66,6 +66,17 @@ AC-01–04. После повторной загрузки на границе �
 - us3-Client — 29/29, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0047|FullyQualifiedName~LocalMapScalePolicyTests|FullyQualifiedName~Client.Tests.ShipScreenTests. --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\us3-Client --logger trx;LogFileName=us3-Client.trx`.
 - us3-Contracts — 1/1, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\us3-Contracts --logger trx;LogFileName=us3-Contracts.trx`.
 
+### EP-0047-US-0004
+
+AC-01–04. Интеграл по участкам, дробь в файле, дуга, дрейф при разбиении 9+1+2, отсутствие повторного события и вывод малых значений проверены. В us4-Engine 16 ошибок VoyageFuelAccountingTests. Порядок записей менял цель проверки эффективности, а независимый рынок наследовал контекст из сохранения Demo. TK-0005 и TK-0006 исправили обе причины. Дополнительно повторены все проверки QuotedTradeExecutionTests. Команды применяются после списания за прошедший интервал. Обычное резервирование не менялось.
+
+Проверено на `3156bac8c5a376c67912b3fe0044ad403df234fb` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us4b-Engine — 116/116, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0047|FullyQualifiedName~Engine.Tests.ApproachCommandTests.|FullyQualifiedName~DemoEp0034Us0001|FullyQualifiedName~VoyageFuelAccountingTests|FullyQualifiedName~SpeedHoldEngineTests|FullyQualifiedName~QuotedTradeExecutionTests --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\us4b-Engine --logger trx;LogFileName=us4b-Engine.trx`.
+- us4b-Client — 30/30, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0047|FullyQualifiedName~LocalMapScalePolicyTests|FullyQualifiedName~Client.Tests.ShipScreenTests. --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\us4b-Client --logger trx;LogFileName=us4b-Client.trx`.
+- us4b-Contracts — 1/1, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\us4b-Contracts --logger trx;LogFileName=us4b-Contracts.trx`.
+- us4b-Motion — 11/11, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Motion.Tests/debug/DeepSpaceSaga.Motion.Tests.dll --filter FullyQualifiedName~Ep0047|FullyQualifiedName~HoldMotion --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\us4b-Motion --logger trx;LogFileName=us4b-Motion.trx`.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0047 Register scope and verification plan on shared branch | `15b2d9452e15421ea03ec4ecd1888e5bf51b91af` |
@@ -89,3 +100,4 @@ AC-01–04. После повторной загрузки на границе �
 | EP-0047-US-0004-TK-0003 Cut rescue thrust at the first exhausted motion millisecond | `72d9835a81c2c49e356bcb601729dcae6334dbc3` |
 | EP-0047-US-0004-TK-0004 Show precise fuel range and persistent drift notice | `c4ee78702eac798014bf15b09fe19a8f0c939048` |
 | EP-0047-US-0004-TK-0005 Append the new engine without shifting existing definitions | `725a8c64a6b02e95c1ff36d4607254db69c095de` |
+| EP-0047-US-0004-TK-0006 Drop inherited package ownership when constructing a new market fixture | `3156bac8c5a376c67912b3fe0044ad403df234fb` |

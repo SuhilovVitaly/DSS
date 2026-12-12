@@ -2,7 +2,7 @@
 epic: EP-0047-rescue-shuttle
 story: EP-0047-US-0004-flight-fuel
 title: "Расход топлива в свободном полёте и потеря тяги"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 dependencies: [EP-0047-US-0003-emergency-rations]
 created: 2026-12-12T08:41:28Z
@@ -72,3 +72,14 @@ G-4. Баланс оценивается на реальной геометри�
 Исправление добавлено после c4ee7870.
 
 Исправление добавлено после 725a8c64.
+
+## Проверка истории
+
+AC-01–04. Интеграл по участкам, дробь в файле, дуга, дрейф при разбиении 9+1+2, отсутствие повторного события и вывод малых значений проверены. В us4-Engine 16 ошибок VoyageFuelAccountingTests. Порядок записей менял цель проверки эффективности, а независимый рынок наследовал контекст из сохранения Demo. TK-0005 и TK-0006 исправили обе причины. Дополнительно повторены все проверки QuotedTradeExecutionTests. Команды применяются после списания за прошедший интервал. Обычное резервирование не менялось.
+
+Проверено на `3156bac8c5a376c67912b3fe0044ad403df234fb` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us4b-Engine — 116/116, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0047|FullyQualifiedName~Engine.Tests.ApproachCommandTests.|FullyQualifiedName~DemoEp0034Us0001|FullyQualifiedName~VoyageFuelAccountingTests|FullyQualifiedName~SpeedHoldEngineTests|FullyQualifiedName~QuotedTradeExecutionTests --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\us4b-Engine --logger trx;LogFileName=us4b-Engine.trx`.
+- us4b-Client — 30/30, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0047|FullyQualifiedName~LocalMapScalePolicyTests|FullyQualifiedName~Client.Tests.ShipScreenTests. --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\us4b-Client --logger trx;LogFileName=us4b-Client.trx`.
+- us4b-Contracts — 1/1, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\us4b-Contracts --logger trx;LogFileName=us4b-Contracts.trx`.
+- us4b-Motion — 11/11, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Motion.Tests/debug/DeepSpaceSaga.Motion.Tests.dll --filter FullyQualifiedName~Ep0047|FullyQualifiedName~HoldMotion --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\us4b-Motion --logger trx;LogFileName=us4b-Motion.trx`.

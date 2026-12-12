@@ -63,4 +63,4 @@ VoyageFuelAccountingTests и Ep0047. Лимит 300000 мс. TRX в validation.
 
 Сверены JSON, порядок исходных записей и параметры шаттла. Остальные ошибки шаблона проверяются отдельно.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0004 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

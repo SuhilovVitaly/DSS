@@ -63,4 +63,4 @@ QuotedTradeExecutionTests, VoyageFuelAccountingTests и Ep0047. Лимит 30000
 
 Сборка и проверка формата. Снята привязка шаблона к исходному пакету в момент создания нового мира. Производственная валидация прежняя.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0004 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).
