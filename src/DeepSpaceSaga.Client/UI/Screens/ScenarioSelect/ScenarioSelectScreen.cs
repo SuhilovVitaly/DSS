@@ -155,16 +155,13 @@ public sealed class ScenarioSelectScreen : IScreen
     };
 
     /// <summary>
-    /// Stub scenario stats shown on the action panel — ScenarioInfo has no
-    /// Difficulty/Environment/Crew fields yet, so these are fixed placeholder values
-    /// (same spirit as the "not available yet" placeholders on Station/Trade/Finance)
-    /// until the Engine exposes real per-scenario metadata.
+    /// Campaigns report the actual starting roster. Difficulty and environment remain descriptive.
     /// </summary>
-    private static (string Label, string Value)[] InfoRows => new (string, string)[]
+    private (string Label, string Value)[] InfoRows => new (string, string)[]
     {
         (Localization.Get("ScenarioSelect.Difficulty"), Localization.Get("ScenarioSelect.DifficultyNormal")),
         (Localization.Get("ScenarioSelect.Environment"), Localization.Get("ScenarioSelect.EnvironmentOpenSpace")),
-        (Localization.Get("ScenarioSelect.Crew"), Localization.Get("ScenarioSelect.CrewOnePerson")),
+        (Localization.Get("ScenarioSelect.Crew"), _scenarios[_selectedIndex].CrewCount?.ToString() ?? "—"),
     };
 
     /// <summary>One currently-visible scenario row, with its description already word-wrapped and its height resolved.</summary>
@@ -302,11 +299,12 @@ public sealed class ScenarioSelectScreen : IScreen
             canvas.DrawText(_scenarios[_selectedIndex].Name, actionCenterX,
                 actionTop + ScenarioSelectLayout.InfoNameBaselineY, _scenarioNamePaint);
 
-            for (int i = 0; i < InfoRows.Length; i++)
+            var rows = InfoRows;
+            for (int i = 0; i < rows.Length; i++)
             {
                 float baseline = actionTop + ScenarioSelectLayout.InfoRowsTopY + i * ScenarioSelectLayout.InfoRowSpacing;
                 DrawInfoRow(canvas, actionLeft, actionLeft + ScenarioSelectLayout.ActionPanelWidth, actionCenterX,
-                    baseline, InfoRows[i].Label, InfoRows[i].Value);
+                    baseline, rows[i].Label, rows[i].Value);
             }
         }
 

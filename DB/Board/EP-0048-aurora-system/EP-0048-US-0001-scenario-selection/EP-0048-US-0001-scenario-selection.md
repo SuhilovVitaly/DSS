@@ -59,6 +59,7 @@ D. «Сделать отдельный одностанционный сцена
 | [EP-0048-US-0001-TK-0004-menu](EP-0048-US-0001-TK-0004-menu/EP-0048-US-0001-TK-0004-menu.md) | Явный выбор в меню рабочей сборки | client | EP-0048-US-0001-TK-0003-public-default | AC-01, AC-02, AC-03 |
 | [EP-0048-US-0001-TK-0005-profile-assumptions](EP-0048-US-0001-TK-0005-profile-assumptions/EP-0048-US-0001-TK-0005-profile-assumptions.md) | Проверить обе политики запуска и явные импорты | engine | EP-0048-US-0001-TK-0004-menu | AC-01 |
 | [EP-0048-US-0001-TK-0006-unique-owner](EP-0048-US-0001-TK-0006-unique-owner/EP-0048-US-0001-TK-0006-unique-owner.md) | Проверить единственного владельца до запуска | client | EP-0048-US-0001-TK-0005-profile-assumptions | AC-02 |
+| [EP-0048-US-0001-TK-0007-catalog-crew](EP-0048-US-0001-TK-0007-catalog-crew/EP-0048-US-0001-TK-0007-catalog-crew.md) | Показать численность экипажа из проверенного мира | engine | EP-0048-US-0001-TK-0006-unique-owner | AC-01 |
 
 ## Gaps and backlog
 
@@ -77,3 +78,5 @@ AC-01…03. Сверил прямой старт с двумя состояни�
 - us1b-Public — 4/4, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/pub1/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0048Us0001|FullyQualifiedName~Ep0050Us0001Tk0004|FullyQualifiedName~Ep0048Us0005 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\us1b-Public --logger trx;LogFileName=us1b-Public.trx`.
 
 Исправление добавлено после f46f55ce.
+
+Исправление добавлено после 752d1667.

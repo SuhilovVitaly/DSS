@@ -13,4 +13,7 @@ public sealed record ScenarioInfo(
     string ScenarioPath,
     string ScenarioId,
     string Name,
-    string Description);
+    string Description)
+{
+    public int? CrewCount { get; init; }
+}

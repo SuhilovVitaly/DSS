@@ -35,6 +35,7 @@ public static class ScenarioRepository
                 if (working && scenario.Metadata.ScenarioId is not ("aurora" or "demo")) continue;
                 if (scenario.Metadata.Hidden == true || demoProfile && scenario.Metadata.ScenarioId != "demo")
                     continue;
+                int? crew = null;
                 if (working)
                 {
                     if (!String.Equals(Path.GetFullPath(path),
@@ -42,12 +43,14 @@ public static class ScenarioRepository
                             StringComparison.OrdinalIgnoreCase)) continue;
                     using var probe = Content.EngineContentLoader.CreateEngineFromScenarioFile(
                         Path.Combine(scenariosDirectory, "..", "Settings.json"), path);
+                    crew = probe.CaptureSnapshot().CarrierOperations?.Crew.Length;
                 }
                 result.Add(new ScenarioInfo(
                     ScenarioPath: path,
                     ScenarioId: scenario.Metadata.ScenarioId,
                     Name: scenario.Metadata.Name,
-                    Description: scenario.Metadata.Description ?? string.Empty));
+                    Description: scenario.Metadata.Description ?? string.Empty)
+                { CrewCount = crew });
             }
             catch (Exception error) when (error is Content.ContentException or ScenarioException or IOException or UnauthorizedAccessException or InvalidDataException or System.Text.Json.JsonException)
             {
