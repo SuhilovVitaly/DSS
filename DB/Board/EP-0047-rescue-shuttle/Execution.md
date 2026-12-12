@@ -51,3 +51,4 @@ AC-01–03. Сверены паспорт, контрольный полёт к 
 | EP-0047-US-0001-TK-0002 Construct and validate a solo rescue shuttle | `a9744de05cf5521bfc93b592636d190dfd1b28f5` |
 | EP-0047-US-0001-TK-0003 Render a directional rescue shuttle marker | `72120e71883591633a4a08d7da39d03054376a28` |
 | EP-0047-US-0001 Record story checks and review | `d2008a17b0c3313b1e9a6a2b4f08e6242ca50b5d` |
+| EP-0047-US-0002-TK-0001 Define a half-tonne rescue hold | `463b9fbe2a722984754d1258d45b136f7b9cee44` |

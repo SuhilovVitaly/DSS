@@ -514,6 +514,12 @@ public sealed partial class SimulationEngine : IDisposable
         ValidateDialogueState(gs.DialogueState, runtimeObjects);
         ValidateCarrierStateForLoad(gs, runtimeObjects);
         var restoredDemoCampaign = DemoCampaignData.Validate(gs.DemoCampaign, gs.GameTimeMs);
+        foreach (var rescue in runtimeObjects.Where(o => o.ShipClassId == RescueClass))
+        {
+            var seats = BuildCabinReservationProjection(rescue, restoredDemoCampaign, gs.PlayerShipObjectId);
+            if (seats.OccupiedCabins + seats.ReservedCabins > seats.TotalCabins)
+                throw new ScenarioException("Rescue seats exceeded.");
+        }
         if (restoredDemoCampaign.Prisoners.Any(p => p.ShipId != gs.PlayerShipObjectId))
             throw new ScenarioException("Prisoner custody must belong to the player carrier.");
         if (scenario.Metadata.ScenarioId != "demo" && restoredDemoCampaign.CatalogFingerprint is null &&
@@ -1513,6 +1519,8 @@ public sealed partial class SimulationEngine : IDisposable
             // from scratch on every BuildRuntimeModules run is correct and never desyncs) and kept
             // up to date afterward by trade.buy/trade.sell (TryStartTradeCommand).
             long? availableCapacityKg = ComputeAvailableCapacityKg(moduleType, cargo);
+            if (obj.ShipClassId == RescueClass && (availableCapacityKg is < 0 || (availableCapacityKg == null && !cargo.IsDefaultOrEmpty)))
+                throw new ScenarioException("Rescue cargo outside hold capacity.");
 
             modules.Add(new InstalledModuleRuntime(
                 module.ModuleId,

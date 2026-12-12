@@ -11,12 +11,14 @@ public sealed partial class SimulationEngine
 {
     private const string FoodRationsItemTypeId = "item.food-rations";
 
-    /// <summary>Persisted transport state plus the derived capacity; only demo sessions get the capacity.</summary>
+    /// <summary>Persisted transport state plus the derived capacity; demo sessions and independent rescue ships get the capacity.</summary>
     private DemoTransportSnapshot? BuildDemoTransportProjection()
     {
         var persisted = _demoCampaign.Transport;
         if (_demoCampaign.CatalogFingerprint is null)
-            return persisted;
+            return _objects.Any(o => o.InitialMotion.ObjectId == PlayerShipObjectId && o.ShipClassId == RescueClass)
+                ? (persisted ?? new DemoTransportSnapshot()) with { PassengerCapacity = BuildPassengerCapacityProjection() }
+                : persisted;
         var capacity = BuildPassengerCapacityProjection();
         var jobs = BuildStationJobsProjection(); // EP-0034 US-0006
         return capacity is null && jobs is null ? persisted

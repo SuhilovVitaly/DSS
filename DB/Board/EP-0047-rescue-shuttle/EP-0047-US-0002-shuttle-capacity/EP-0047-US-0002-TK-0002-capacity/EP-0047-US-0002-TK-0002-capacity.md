@@ -3,7 +3,7 @@ epic: EP-0047-rescue-shuttle
 story: EP-0047-US-0002-shuttle-capacity
 ticket: EP-0047-US-0002-TK-0002-capacity
 title: "Раздельный учёт массы и двух кресел"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: engine
 depends_on: [EP-0047-US-0002-TK-0001-holds]
@@ -93,3 +93,9 @@ git diff --check
 ## Self-containment check
 
 Входом служит результат `EP-0047-US-0002-TK-0001-holds`. Граница изменения, ожидаемый результат и способ проверки приведены выше. Статус относится к плану. Реализация и приёмка не проводились.
+
+## Реализация
+
+Добавлены контейнеры и ограничения при восстановлении. Общая проекция мест учитывает кандидата загрузки до замены мира. Штатный адресный Buy уже проверяет и модуль, и общий остаток, что проверяется в тестовом порту.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0002 по разделу Tests. [Реестр](../../Execution.md).

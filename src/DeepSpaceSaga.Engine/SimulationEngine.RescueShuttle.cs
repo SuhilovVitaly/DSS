@@ -22,13 +22,15 @@ public sealed partial class SimulationEngine
         if (!_registry.ShipClasses.Contains(RescueClass) ||
            _registry.ShipClasses.GetDefinition(_registry.ShipClasses.GetIndex(RescueClass)) is not { HullMax: 60, TacticalManeuver: null, AppearanceId: "rescue-shuttle" } ||
            motor is not { MaxSpeedMps: 1000, LinearInertiaMps2: 250, AngularInertiaDegPerSec: 12, FuelCapacityKg: 150, FuelEfficiencyKmPerKg: 10 } ||
-           RescueModule("living.quarters.mk1").CabinesCount != 2)
+           RescueModule("module.container.rescue").CargoCapacityKg != 500 || RescueModule("living.quarters.mk1").CabinesCount != 2)
             throw new ScenarioException("Invalid rescue profile.");
         ShipModuleData Module(string id, string type, int col, int row, long? fuel = null) =>
             new(id, type, [new(col, row)], RescueModule(type).StructurePointsMax, "On", "Ready", null, [], fuel);
         return new(shipId, "PlayerShip", "Permanent", "Rescue", x, y, 1000, courseDegrees, "Linear", null, null, [
             Module("rescue-bridge","module.bridge.navigation.computer.basic",0,0),
             Module("rescue-seats","living.quarters.mk1",1,0),
+            Module("rescue-a","module.container.rescue",0,1),
+            Module("rescue-b","module.container.rescue",1,1),
             Module("rescue-engine",RescueEngine,0,2,fuelKg)
         ], IsKnown: true, HullLayout: new(2, 3, [new(0, 0), new(1, 0), new(0, 1), new(1, 1), new(0, 2), new(1, 2)]),
         Crew: [captain], CaptainDisplayName: captain.DisplayName, CaptainPortraitImage: captain.PortraitAssetId, ShipClassId: RescueClass);
@@ -42,7 +44,7 @@ public sealed partial class SimulationEngine
                 ship.Crew is not [{ Role: "Captain" } captain] || ship.Modules == null)
                 throw new ScenarioException("Invalid rescue owner.");
             var expected = CreateRescueShuttle(ship.ObjectId, captain, ship.PositionX, ship.PositionY, ship.DirectionDegrees, 0);
-            if (ship.Modules.Count != expected.Modules!.Count || expected.Modules.Any(m => ship.Modules.Count(o => o.ModuleId == m.ModuleId && o.ModuleTypeId == m.ModuleTypeId &&
+            if (!ship.Modules.Any(m => m.ModuleId == "rescue-engine" && m.FuelAmountKg != null) || ship.Modules.Count != expected.Modules!.Count || expected.Modules.Any(m => ship.Modules.Count(o => o.ModuleId == m.ModuleId && o.ModuleTypeId == m.ModuleTypeId &&
                 o.OccupiedCells.SequenceEqual(m.OccupiedCells) && o.OperatorCrewId == null) != 1))
                 throw new ScenarioException("Invalid rescue equipment.");
         }
