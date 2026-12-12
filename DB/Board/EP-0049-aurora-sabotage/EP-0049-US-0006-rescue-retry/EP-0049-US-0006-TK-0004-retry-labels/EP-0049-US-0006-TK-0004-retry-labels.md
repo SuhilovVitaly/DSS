@@ -3,7 +3,7 @@ epic: EP-0049-aurora-sabotage
 story: EP-0049-US-0006-rescue-retry
 ticket: EP-0049-US-0006-TK-0004-retry-labels
 title: "Переводы ручного возврата"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: content-data
 depends_on: [EP-0049-US-0006-TK-0003-retry-storage]
@@ -90,3 +90,9 @@ git diff --check
 ## Self-containment check
 
 Входы — `EP-0049-US-0006-TK-0003-retry-storage`. Состав работы задан таблицей файлов, проверяемый результат — `Ep0049Us0006Tk0004Tests.RetryLocale`. При расхождении поставленного контракта и плана сначала синхронизировать карточку с фактическим владельцем.
+
+## Реализация
+
+Отдельные действия повтора записи и полёта, предупреждения о потере прогресса и отсутствии тяги, недоступность и ошибка чтения доступны в обеих локалях.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0006 по разделу Tests. [Реестр](../../Execution.md).

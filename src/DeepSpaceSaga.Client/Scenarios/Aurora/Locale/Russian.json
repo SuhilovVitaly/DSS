@@ -34,5 +34,15 @@
   "Aurora.Sabotage.Explosion": "Взрыв внутри корпуса! Всем в спасательный отсек!",
   "Aurora.Sabotage.Escape": "Ушёл только один шаттл. Я один. Весь остальной экипаж погиб.",
   "Aurora.Defeat": "Засада проиграна",
-  "Aurora.Defeat.Reason": "Кампания завершена. Загрузите сохранение или начните новую игру."
+  "Aurora.Defeat.Reason": "Кампания завершена. Загрузите сохранение или начните новую игру.",
+  "Aurora.Retry.Title": "После спасения",
+  "Aurora.Retry.Confirm": "Начать полёт заново",
+  "Aurora.Retry.Cancel": "Отмена",
+  "Aurora.Retry.Failed": "Ошибка записи. Нажмите Esc для повтора.",
+  "Aurora.Retry.WriteAgain": "Повторить запись",
+  "Aurora.Retry.NoThrust": "Нет тяги. В меню доступна точка «После спасения».",
+  "Aurora.Retry.Warning": "Текущий полёт будет потерян",
+  "Aurora.Retry.Pending": "Идёт запись…",
+  "Aurora.Retry.Unavailable": "Точка недоступна",
+  "Aurora.Retry.Error": "Не удалось открыть точку"
 }

@@ -34,5 +34,15 @@
   "Aurora.Sabotage.Explosion": "An explosion inside the hull! Everyone to the escape bay!",
   "Aurora.Sabotage.Escape": "Only one shuttle got clear. I’m alone. The rest of the crew are dead.",
   "Aurora.Defeat": "Ambush lost",
-  "Aurora.Defeat.Reason": "The campaign has ended. Load a save or start a new game."
+  "Aurora.Defeat.Reason": "The campaign has ended. Load a save or start a new game.",
+  "Aurora.Retry.Title": "After rescue",
+  "Aurora.Retry.Confirm": "Restart flight",
+  "Aurora.Retry.Cancel": "Cancel",
+  "Aurora.Retry.Failed": "Save failed. Press Esc to retry.",
+  "Aurora.Retry.WriteAgain": "Retry save",
+  "Aurora.Retry.NoThrust": "No thrust. Select After rescue in the menu.",
+  "Aurora.Retry.Warning": "Current flight will be lost",
+  "Aurora.Retry.Pending": "Saving…",
+  "Aurora.Retry.Unavailable": "Point unavailable",
+  "Aurora.Retry.Error": "Cannot load checkpoint"
 }
