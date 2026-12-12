@@ -45,6 +45,7 @@ public enum ScreenEvent
     ContinueCampaign,
     ContinueCheckpoint,
     ScenarioSelected,
+    OpenScenarioSelect,
     Exit,
     OpenGameMenu,
     Resume,

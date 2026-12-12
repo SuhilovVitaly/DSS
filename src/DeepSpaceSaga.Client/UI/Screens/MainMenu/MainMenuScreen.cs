@@ -8,6 +8,19 @@ namespace DeepSpaceSaga.Client.UI.Screens.MainMenu;
 public sealed class MainMenuScreen : IScreen
 {
     private readonly bool _demoProfile;
+    private bool Working => _demoProfile && !PublicDemoProfile.Enabled;
+    private static readonly MenuButton[] WorkingRows =
+        [MenuButton.NewGame, MenuButton.Scenarios, MenuButton.Continue, MenuButton.Load, MenuButton.Settings, MenuButton.Exit];
+
+    private MenuButton Hit(float x, float y)
+    {
+        if (!Working) return MenuLayout.HitTest(x, y, _screenWidth, _screenHeight);
+        if (Math.Abs(x - _screenWidth / 2f) > MenuLayout.ButtonWidth / 2) return MenuButton.None;
+        for (int i = 0; i < WorkingRows.Length; i++)
+            if (y - MenuLayout.PanelTop(_screenHeight) - RowY(i) is >= 0 and <= MenuLayout.ButtonHeight) return WorkingRows[i];
+        return MenuButton.None;
+    }
+    private static float RowY(int index) => 106 + 61 * index;
     private string _status = "";
     internal void ShowStatus(string key) => _status = Localization.Get(key);
     internal string NewGameLabel => Localization.Get(_demoProfile ? "Demo.Start.NewGame" : "MainMenu.NewGame");
@@ -44,22 +57,36 @@ public sealed class MainMenuScreen : IScreen
 
     public void OnDeactivated() { }
 
-    public ScreenEvent OnKeyDown(Key key) => ScreenEvent.None;
+    public ScreenEvent OnKeyDown(Key key)
+    {
+        if (!Working) return ScreenEvent.None;
+        int i = Array.IndexOf(WorkingRows, _hoveredButton);
+        if (key == Key.Enter) return Activate(i < 0 ? MenuButton.NewGame : _hoveredButton);
+        if (key is Key.Up or Key.Down)
+            _hoveredButton = WorkingRows[(Math.Max(i, 0) + WorkingRows.Length + (key == Key.Up ? -1 : 1)) % WorkingRows.Length];
+        return ScreenEvent.None;
+    }
 
     public ScreenEvent OnMouseDown(float x, float y, MouseButton button)
     {
         if (button != MouseButton.Left)
             return ScreenEvent.None;
 
-        var hit = MenuLayout.HitTest(x, y, _screenWidth, _screenHeight);
+        var hit = Hit(x, y);
 
         if (!IsEnabled(hit))
             return ScreenEvent.None;
 
         _pressedButton = hit;
 
+        return Activate(hit);
+    }
+
+    private static ScreenEvent Activate(MenuButton hit)
+    {
         return hit switch
         {
+            MenuButton.Scenarios => ScreenEvent.OpenScenarioSelect,
             MenuButton.NewGame => ScreenEvent.NewGame,
             MenuButton.Continue => ScreenEvent.ContinueCampaign,
             MenuButton.Load => ScreenEvent.OpenLoadWindow,
@@ -74,7 +101,7 @@ public sealed class MainMenuScreen : IScreen
 
     public bool OnMouseMove(float x, float y)
     {
-        var hit = MenuLayout.HitTest(x, y, _screenWidth, _screenHeight);
+        var hit = Hit(x, y);
         _hoveredButton = IsEnabled(hit) ? hit : MenuButton.None;
         return IsEnabled(hit);
     }
@@ -97,6 +124,7 @@ public sealed class MainMenuScreen : IScreen
         GenericWindowTypeA.DrawTitle(canvas, panelRect, GameInfo.Title, _titleTextPaint);
         GenericWindowTypeA.DrawVersion(canvas, panelRect, GameInfo.Version);
 
+        if (Working) DrawButton(canvas, pl, pt, RowY(1), Localization.Get("ScenarioSelect.Title"), MenuButton.Scenarios);
         DrawButton(canvas, pl, pt, MenuLayout.NewGameY, NewGameLabel, MenuButton.NewGame);
         DrawButton(canvas, pl, pt, MenuLayout.LoadY, Localization.Get("MainMenu.Load"), MenuButton.Load);
         DrawButton(canvas, pl, pt, MenuLayout.SettingsY, Localization.Get("MainMenu.Settings"), MenuButton.Settings);
@@ -109,7 +137,7 @@ public sealed class MainMenuScreen : IScreen
         GenericWindowTypeA.Draw(canvas, bounds);
 
     private bool IsEnabled(MenuButton button) =>
-        button is MenuButton.NewGame or MenuButton.Load or MenuButton.Settings or MenuButton.Exit || _demoProfile && button == MenuButton.Continue;
+        Working && button == MenuButton.Scenarios || button is MenuButton.NewGame or MenuButton.Load or MenuButton.Settings or MenuButton.Exit || _demoProfile && button == MenuButton.Continue;
 
     private ButtonState GetState(MenuButton id, bool active)
     {
@@ -123,7 +151,7 @@ public sealed class MainMenuScreen : IScreen
         float buttonLocalY, string text, MenuButton id)
     {
         float bx = panelLeft + (MenuLayout.PanelWidth - MenuLayout.ButtonWidth) / 2f;
-        float by = panelTop + buttonLocalY;
+        float by = panelTop + (Working ? RowY(Array.IndexOf(WorkingRows, id)) : buttonLocalY);
         var rect = new SKRect(bx, by, bx + MenuLayout.ButtonWidth, by + MenuLayout.ButtonHeight);
 
         GenericButtonTypeA.Draw(canvas, rect, text, GetState(id, IsEnabled(id)), primary: id == MenuButton.NewGame);

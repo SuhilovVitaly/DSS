@@ -59,3 +59,4 @@ AC-01…03. Проверены изоляция графа и статическ
 | EP-0048-US-0004 Record story checks and review | `f06ba5ffc7ae6c3b125963f9d6cf818dca3e15f4` |
 | EP-0048-US-0001-TK-0001 Resolve the working catalog and default independently | `1b326dee92129657dc26fbbec8909cc9720aa4e0` |
 | EP-0048-US-0001-TK-0002 Split working and public scenario defaults | `b0060bb66b34ce1eaacbf517d2fd0736d10321a4` |
+| EP-0048-US-0001-TK-0003 Select the installed scenario independently of mutable preferences | `588533d3838d186af3491d72203050a6c80d94f7` |

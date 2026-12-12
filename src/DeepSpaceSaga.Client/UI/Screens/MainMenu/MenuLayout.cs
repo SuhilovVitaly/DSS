@@ -9,6 +9,7 @@ public enum MenuButton
     Load,
     Settings,
     Credits,
+    Scenarios,
     Continue,
     Exit
 }

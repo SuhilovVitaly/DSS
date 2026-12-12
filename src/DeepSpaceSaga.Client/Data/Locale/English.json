@@ -627,6 +627,7 @@
   "Tutorial.Line.OverVictory": "Victory, Commander! Open “Battle results”, then rearm on the ship screen. There are 42 torpedoes in the hold.",
   "Tutorial.Line.OverDefeat": "The battle is lost, Commander. Open “Battle results” to see what happened.",
   "Tutorial.Line.OverOther": "No winner this time. Open “Battle results” before we pull back.",
+  "ScenarioSelect.Unavailable": "Scenario unavailable. Choose another.",
   "ScenarioSelect.Title": "SELECT SCENARIO",
   "ScenarioSelect.Back": "BACK",
   "ScenarioSelect.Play": "PLAY",

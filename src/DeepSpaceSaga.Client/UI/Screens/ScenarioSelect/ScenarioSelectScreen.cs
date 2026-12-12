@@ -191,8 +191,16 @@ public sealed class ScenarioSelectScreen : IScreen
 
     public void OnDeactivated() { }
 
-    public ScreenEvent OnKeyDown(Key key) =>
-        key == Key.Escape ? ScreenEvent.MainMenu : ScreenEvent.None;
+    public ScreenEvent OnKeyDown(Key key)
+    {
+        if (key == Key.Escape) return ScreenEvent.MainMenu;
+        if (_scenarios.Count == 0) return ScreenEvent.None;
+        if (key is Key.Down or Key.Up)
+            _selectedIndex = Math.Clamp(_selectedIndex + (key == Key.Down ? 1 : -1), 0, _scenarios.Count - 1);
+        if (key != Key.Enter || _selectedIndex < 0) return ScreenEvent.None;
+        LastSelectedScenarioPath = _scenarios[_selectedIndex].ScenarioPath;
+        return ScreenEvent.ScenarioSelected;
+    }
 
     public ScreenEvent OnMouseDown(float x, float y, MouseButton button)
     {
@@ -207,13 +215,13 @@ public sealed class ScenarioSelectScreen : IScreen
                 return ScreenEvent.MainMenu;
 
             case ScenarioSelectZone.Play:
-            {
-                if (_selectedIndex < 0 || _selectedIndex >= _scenarios.Count)
-                    return ScreenEvent.None;
+                {
+                    if (_selectedIndex < 0 || _selectedIndex >= _scenarios.Count)
+                        return ScreenEvent.None;
 
-                LastSelectedScenarioPath = _scenarios[_selectedIndex].ScenarioPath;
-                return ScreenEvent.ScenarioSelected;
-            }
+                    LastSelectedScenarioPath = _scenarios[_selectedIndex].ScenarioPath;
+                    return ScreenEvent.ScenarioSelected;
+                }
 
             case ScenarioSelectZone.Row:
                 _selectedIndex = hit.RowIndex;

@@ -1060,6 +1060,8 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
 
         // The screen that produced this event, captured at dispatch time (before waiting for the lock).
         var origin = _screens.Current;
+        if (evt == ScreenEvent.ScenarioSelected && origin is ScenarioSelectScreen picker)
+            payload ??= picker.LastSelectedScenarioPath;
         if (evt == ScreenEvent.Exit && origin is MainMenuScreen && !_closing)
         {
             // Main-menu Exit never waits behind an in-flight transition (e.g. a tutorial start holding the lock
@@ -1201,6 +1203,10 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                         EnsureShipDestroyedScreen();
                     }
                     break;
+                case ScreenEvent.OpenScenarioSelect:
+                    if (_session is null && !PublicDemoProfile.Enabled && _sessionFactory.OffersScenarioChoice)
+                        OpenScenarioSelect();
+                    break;
                 case ScreenEvent.NewGame:
                     if (_session?.IsPlayerShipDestroyed == true || PublicDemoProfile.Enabled && _session is not null) await ReturnToMainMenuAsync();
                     if (_session is null && (_sessionFactory.IsDemoProfile || !HasAnySaveSlotForNewGame()))
@@ -1231,7 +1237,10 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                     break;
                 case ScreenEvent.ScenarioSelected:
                     if (!PublicDemoProfile.Enabled && payload is not null)
-                        await StartGameSessionAsync(payload);
+                    {
+                        if (_sessionFactory.OffersScenarioChoice) await StartTutorialAsync(payload);
+                        else await StartGameSessionAsync(payload);
+                    }
                     break;
                 case ScreenEvent.OpenGameMenu:
                     await OpenGameMenuAsync();
@@ -1474,7 +1483,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     /// <see cref="TacticalBattleRejectionCode.Unavailable"/>) the player falls back to the scenario picker,
     /// so a fresh install without saves can always start a game; any other failure returns to the main menu.
     /// </summary>
-    private async Task StartTutorialAsync()
+    private async Task StartTutorialAsync(string? explicitScenario = null)
     {
         if (_session is not null)
             return;
@@ -1490,7 +1499,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             // the session creation instead of on the window thread.
             var connection = await _connectionLoader.CreateAsync(() =>
             {
-                string? scenarioPath = _sessionFactory.GetTutorialScenarioPath();
+                string? scenarioPath = explicitScenario ?? _sessionFactory.GetTutorialScenarioPath();
                 if (scenarioPath is null)
                 {
                     fallBackToScenarioSelect = true;
@@ -1576,6 +1585,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                 _screens.ReplaceAll(fallBackToScenarioSelect
                     ? new ScenarioSelectScreen(() => _sessionFactory.ListScenarios())
                     : new MainMenuScreen(_sessionFactory.IsDemoProfile));
+            if (_screens.Current is MainMenuScreen menu && _sessionFactory.OffersScenarioChoice) menu.ShowStatus("ScenarioSelect.Unavailable");
             if (session is not null)
             {
                 _lastSessionDisposal = session.DisposeAsync().AsTask();

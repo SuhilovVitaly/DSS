@@ -626,6 +626,7 @@
   "Tutorial.Line.OverVictory": "Победа! Откройте «Результаты боя», затем пополните магазины на экране корабля. В трюме 42 торпеды.",
   "Tutorial.Line.OverDefeat": "Бой проигран, командир. Откройте «Результаты боя», чтобы узнать потери.",
   "Tutorial.Line.OverOther": "Бой окончен без победителя. Откройте «Результаты боя» перед отходом.",
+  "ScenarioSelect.Unavailable": "Сценарий недоступен. Выберите другой.",
   "ScenarioSelect.Title": "ВЫБОР СЦЕНАРИЯ",
   "ScenarioSelect.Back": "НАЗАД",
   "ScenarioSelect.Play": "ИГРАТЬ",
