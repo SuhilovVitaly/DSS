@@ -98,4 +98,4 @@ git diff --check
 
 Для Aurora проверяются координаты разведданных, ключ цели и отсутствие разделов фоновой кампании до замены состояния. Demo сохраняет прежние условия.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0002 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

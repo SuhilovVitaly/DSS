@@ -97,4 +97,4 @@ git diff --check
 
 Указатель аванпоста остаётся в Demo. У Aurora цель станции и запись об аванпосте приходят из снимка. Отдельное состояние журнала не нужно.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0002 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

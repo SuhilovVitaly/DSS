@@ -2,7 +2,7 @@
 epic: EP-0048-aurora-system
 story: EP-0048-US-0002-scenario-continuity
 title: "Свои цели и сохранения для каждого сценария"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 dependencies: [EP-0048-US-0001-scenario-selection]
 created: 2026-12-12T08:10:55Z
@@ -60,3 +60,12 @@ D. «Сделать отдельный одностанционный сцена
 ## Gaps and backlog
 
 A. Продолжить выбирает самый свежий обычный совместимый слот независимо от текущей настройки старта. В отсутствие межстанционной экономики показывать пустые списки. Реализация и доказательства проверок запланированы. Приёмка в реальном окне остаётся владельцу.
+
+## Проверка истории
+
+AC-01…03. Проверены A → B → A, выбор предыдущего исправного слота, Save22 без контекста с принятым заказом, неизменность исходного файла, подмена назначения, снимок после шага, RU/EN журнал и отрисовка указателей на SKBitmap. Новых дефектов нет.
+
+Проверено на `3d2f42a9d07fa311254deb0dff13b63e2b86726a` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us2-Engine — 45/45, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0048|FullyQualifiedName~Ep0050|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\us2-Engine --logger trx;LogFileName=us2-Engine.trx`.
+- us2-Client — 13/13, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0048|FullyQualifiedName~Ep0050Us0001Tk0004|FullyQualifiedName~Ep0050Us0008 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\us2-Client --logger trx;LogFileName=us2-Client.trx`.
