@@ -60,6 +60,7 @@ D. «Все диалоги и сценарные скрипты нужно пе�
 | [EP-0050-US-0005-TK-0005-legacy-market](EP-0050-US-0005-TK-0005-legacy-market/EP-0050-US-0005-TK-0005-legacy-market.md) | Восстановление старых рынков | engine | EP-0050-US-0005-TK-0004-continue-owner | AC-02 |
 | [EP-0050-US-0005-TK-0006-legacy-observations](EP-0050-US-0005-TK-0006-legacy-observations/EP-0050-US-0005-TK-0006-legacy-observations.md) | Наблюдения рынка | engine | EP-0050-US-0005-TK-0005-legacy-market | AC-02 |
 | [EP-0050-US-0005-TK-0007-legacy-income](EP-0050-US-0005-TK-0007-legacy-income/EP-0050-US-0005-TK-0007-legacy-income.md) | Стабильность сохранения | engine | EP-0050-US-0005-TK-0006-legacy-observations | AC-02 |
+| [EP-0050-US-0005-TK-0008-continue-images](EP-0050-US-0005-TK-0008-continue-images/EP-0050-US-0005-TK-0008-continue-images.md) | Проверка доступности изображений при продолжении | engine | EP-0050-US-0005-TK-0007-legacy-income | AC-03 |
 
 Исправление по d8167d79. Дополнительное исправление после 89ff7b05. Исправление добавлено после воспроизведения на 07049104.
 
@@ -75,3 +76,5 @@ AC-01…03. Слот A восстановил исходные run ID, узел,
 
 - us5-final-engine — 13/13, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/build/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0050Us0005|FullyQualifiedName~SaveMigration20Tests.MigratedSave19WithStationDialogue|FullyQualifiedName~Ep0050Us0001|FullyQualifiedName~SaveFixturesTests.HistoricalWriterFixtures --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\us5-final-engine --logger trx;LogFileName=us5-final-engine.trx`.
 - us5-final-contracts — 1/1, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/build/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0050Us0005 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\us5-final-contracts --logger trx;LogFileName=us5-final-contracts.trx`.
+
+Исправление добавлено после fbf4da41.

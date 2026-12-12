@@ -55,7 +55,11 @@ public static class Program
         public DemoDebugSettings ConfigureFogOfWar(bool? enabled = null) =>
             LocalGameSessionConnection.ConfigureFogOfWar(enabled);
         public bool IsDemoProfile => PublicDemoProfile.Enabled || UI.Demo.DemoStartPresentation.IsDemoProfile(SettingsPath);
-        public SaveSlotInfo? GetLatestValidSave() => SaveSlotRepository.GetLatestValidSlot(SaveDirectory, SettingsPath);
+        public SaveSlotInfo? GetLatestValidSave() => SaveSlotRepository.GetLatestValidSlot(SaveDirectory, SettingsPath, ValidateResources);
+        internal static void ValidateResources(ScenarioResourcesView view)
+        {
+            using var candidate = new ScenarioResources(view);
+        }
         // The only place that knows about Saves/ on disk (mirrors Settings.json).
         private static string SettingsPath => PublicDemoProfile.ContentSettings(AppContext.BaseDirectory);
         private static string SaveDirectory => Path.Combine(PublicDemoProfile.Root, "Saves");

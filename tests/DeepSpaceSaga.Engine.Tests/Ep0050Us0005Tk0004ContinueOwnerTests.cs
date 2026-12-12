@@ -52,5 +52,10 @@ public sealed class Ep0050Us0005Tk0004ContinueOwnerTests
         Assert.Equal(current.ActiveDialogue.Revision, snapshots.Current.ActiveDialogue?.Revision);
         File.WriteAllText(pair.Manifest("b"), original);
         Assert.Equal("b", SaveSlotRepository.GetLatestValidSlot(slots, pair.Settings)?.SlotId);
+        Assert.Equal("a", SaveSlotRepository.GetLatestValidSlot(slots, pair.Settings, view =>
+        {
+            if (view.Owner.ScenarioId == "b") throw new InvalidDataException("broken PNG");
+        })?.SlotId);
+        Assert.Equal(original, File.ReadAllText(pair.Manifest("b")));
     }
 }

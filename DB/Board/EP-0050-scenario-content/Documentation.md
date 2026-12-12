@@ -11,7 +11,7 @@ current_review: complete
 
 # Диалоги, скрипты и ресурсы в папках сценариев
 
-**Реализация опубликована, виза открыта.** Историй — 10, тикетов — 45. [Исполнение и проверки](Execution.md) · [Изменения](Tickets.md) · [Итог](FinalValidation.md) · [Влияние](DocumentationImpact.md).
+**Реализация опубликована, виза открыта.** Историй — 10, тикетов — 46. [Исполнение и проверки](Execution.md) · [Изменения](Tickets.md) · [Итог](FinalValidation.md) · [Влияние](DocumentationImpact.md).
 
 По указанию владельца используется одна ветка в порядке EP-0050 → [EP-0047](../EP-0047-rescue-shuttle/Documentation.md) → [EP-0048](../EP-0048-aurora-system/Documentation.md) → [EP-0049](../EP-0049-aurora-sabotage/Documentation.md) → [EP-0051](../EP-0051-scenario-debug-points/Documentation.md).
 
@@ -86,7 +86,7 @@ G2. Редактор, автоматический перевод, перепа�
 | История | Результат | Зависимости | Тикетов |
 |---|---|---|---|
 | [EP-0050-US-0001-scenario-scope](EP-0050-US-0001-scenario-scope/EP-0050-US-0001-scenario-scope.md) | Изолированный каталог сценария | Нет | 4 |
-| [EP-0050-US-0005-scenario-save](EP-0050-US-0005-scenario-save/EP-0050-US-0005-scenario-save.md) | Возврат в исходный сценарий из слота | EP-0050-US-0001-scenario-scope | 7 |
+| [EP-0050-US-0005-scenario-save](EP-0050-US-0005-scenario-save/EP-0050-US-0005-scenario-save.md) | Возврат в исходный сценарий из слота | EP-0050-US-0001-scenario-scope | 8 |
 | [EP-0050-US-0006-event-flow](EP-0050-US-0006-event-flow/EP-0050-US-0006-event-flow.md) | Переходы между сценами из данных | EP-0050-US-0005-scenario-save | 4 |
 | [EP-0050-US-0009-content-regression](EP-0050-US-0009-content-regression/EP-0050-US-0009-content-regression.md) | Проверка прежних сценариев без привязки к расположению файлов | EP-0050-US-0006-event-flow | 5 |
 | [EP-0050-US-0007-common-events](EP-0050-US-0007-common-events/EP-0050-US-0007-common-events.md) | Стыковка и радиоконтакт в подключивших их мирах | EP-0050-US-0009-content-regression | 3 |
@@ -118,6 +118,7 @@ G2. Редактор, автоматический перевод, перепа�
 - [TK-0006 · Наблюдения рынка](EP-0050-US-0005-scenario-save/EP-0050-US-0005-TK-0006-legacy-observations/EP-0050-US-0005-TK-0006-legacy-observations.md) — engine
 
 - [TK-0007 · Стабильность сохранения](EP-0050-US-0005-scenario-save/EP-0050-US-0005-TK-0007-legacy-income/EP-0050-US-0005-TK-0007-legacy-income.md) — engine
+- [TK-0008 · Проверка доступности изображений при продолжении](EP-0050-US-0005-scenario-save/EP-0050-US-0005-TK-0008-continue-images/EP-0050-US-0005-TK-0008-continue-images.md)
 
 **US-0006 · Переходы между сценами из данных**
 

@@ -55,6 +55,8 @@ public sealed class Ep0050Us0003Tk0004ActiveArtTests
             }
             File.WriteAllText(Path.Combine(second.PackageRoot, "x.png"), "broken");
             Assert.Throws<InvalidDataException>(() => new ScenarioResources(second));
+            Assert.Throws<InvalidDataException>(() => Program.LocalGameSessionFactory.ValidateResources(second));
+            Program.LocalGameSessionFactory.ValidateResources(first);
             Assert.Equal("A hello", Localization.Get("line"));
             Assert.Same(a, ScenarioResources.Current);
             a.Dispose();

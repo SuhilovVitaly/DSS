@@ -55,6 +55,7 @@
 | EP-0050-US-0002 | AC-02 | [EP-0050-US-0002-TK-0007-opening-cursor](EP-0050-US-0002-script-migration/EP-0050-US-0002-TK-0007-opening-cursor/EP-0050-US-0002-TK-0007-opening-cursor.md) | Ep0050Us0002Tk0005OldStoryTests плюс все регрессии истории |
 | EP-0050-US-0003 | AC-01 | [EP-0050-US-0003-TK-0006-continue-slot](EP-0050-US-0003-local-assets/EP-0050-US-0003-TK-0006-continue-slot/EP-0050-US-0003-TK-0006-continue-slot.md) | DemoEp0043Us0002Tk0004Tests и полный набор US-0003 |
 | EP-0050-US-0006 | AC-01, AC-03 | [EP-0050-US-0006-TK-0004-battle-event](EP-0050-US-0006-event-flow/EP-0050-US-0006-TK-0004-battle-event/EP-0050-US-0006-TK-0004-battle-event.md) | Ep0050Us0006, Ep0050Us0002, DemoEp0043 |
+| EP-0050-US-0005 | AC-03 | [EP-0050-US-0005-TK-0008-continue-images](EP-0050-US-0005-scenario-save/EP-0050-US-0005-TK-0008-continue-images/EP-0050-US-0005-TK-0008-continue-images.md) | VerifyContinueOwner и VerifyActiveArt |
 
 ## Публикации
 
@@ -213,3 +214,4 @@ AC-01–03. Проверены действующие документы, JSON �
 | EP-0050-US-0010-TK-0002 Synchronize requirements Board and graph evidence | `ce9f211bc1c7cd13eecaccad291db4c40612ffd9` |
 | EP-0050-US-0010 Verify documentation and publication coverage | `fd5f86d0f2c7059ba32ac691143ffb027cb59603` |
 | EP-0050-US-0006-TK-0004 Dispatch battle resolution from actual frozen results | `944e92c0b3387530238d10e96d91df6704764668` |
+| EP-0050-US-0006 Record story checks and review | `fbf4da41ca06c40203afd70b054d55d63f4f9187` |

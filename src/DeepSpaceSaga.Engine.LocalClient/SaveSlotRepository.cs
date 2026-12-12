@@ -10,7 +10,8 @@ namespace DeepSpaceSaga.Engine.LocalClient;
 public static class SaveSlotRepository
 {
     /// <summary>Newest readable compatible world; a corrupt newer slot never hides an older valid slot.</summary>
-    public static SaveSlotInfo? GetLatestValidSlot(string saveDirectory, string? settingsPath = null)
+    public static SaveSlotInfo? GetLatestValidSlot(string saveDirectory, string? settingsPath = null,
+        Action<ScenarioResourcesView>? validateResources = null)
     {
         foreach (var slot in ListSlots(saveDirectory).OrderByDescending(s => s.SavedAtUtc).ThenBy(s => s.SlotId, StringComparer.Ordinal))
         {
@@ -25,6 +26,8 @@ public static class SaveSlotRepository
                 else
                 {
                     using var candidate = Content.EngineContentLoader.CreateEngineFromSaveFile(settingsPath, path);
+                    if (validateResources != null && candidate.CaptureScenarioResources() is { } resources)
+                        validateResources(resources);
                     var snapshot = candidate.CaptureSnapshot();
                     if (snapshot.Objects.Any(o => o.ObjectId == snapshot.PlayerShipObjectId && o.IsDestroyed)) continue;
                 }
