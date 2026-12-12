@@ -15,7 +15,7 @@ public sealed class Ep0051Us0001Tk0001Tests
         Assert.Empty(result.Entries); Assert.Equal(1, Assert.Single(changed.Entries).Number);
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => legacy.ListScenarioPointsAsync(new CancellationToken(true)).AsTask());
     }
-    private sealed class Legacy : IGameSessionConnection
+    internal sealed class Legacy : IGameSessionConnection
     {
         public ValueTask SendDialogueCommandAsync(DialogueCommand command, CancellationToken token = default) => ValueTask.CompletedTask;
         public ValueTask SendCommandAsync(PlayerCommand command, CancellationToken token = default) => ValueTask.CompletedTask;

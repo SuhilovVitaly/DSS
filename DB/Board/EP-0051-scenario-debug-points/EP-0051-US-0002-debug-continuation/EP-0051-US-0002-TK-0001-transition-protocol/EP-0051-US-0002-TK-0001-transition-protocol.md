@@ -3,12 +3,12 @@ epic: EP-0051-scenario-debug-points
 story: EP-0051-US-0002-debug-continuation
 ticket: EP-0051-US-0002-TK-0001-transition-protocol
 title: "Подготовка и фиксация одного перехода"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 current_review: complete
 layer: contracts
 depends_on: [EP-0051-US-0001-TK-0004-console-list, EP-0051-US-0007-TK-0002-branch-picker, EP-0032-US-0005-TK-0003-localized-feedback]
-files_touched: 3
+files_touched: 4
 serves: [AC-01, AC-02, AC-03]
 created: 2026-12-12T08:43:58Z
 revision: 1
@@ -39,6 +39,9 @@ revision: 1
 | `src/DeepSpaceSaga.Contracts/ScenarioPointContracts.cs` | Планируется в EP-0051-US-0001-TK-0001-point-query | Ввести идентификатор запроса, исходную эпоху, ревизию, необязательный номер и типизированные отказы. Отделить подготовку от фиксации. |
 | `src/DeepSpaceSaga.Contracts/IGameSessionConnection.cs` | `src/DeepSpaceSaga.Contracts/IGameSessionConnection.cs:11` | Добавить асинхронную подготовку перехода с безопасным отказом по умолчанию и поддержкой отмены. |
 | `tests/DeepSpaceSaga.Contracts.Tests/Ep0051Us0002Tk0001Tests.cs` | Новый тест в DeepSpaceSaga.Contracts.Tests | Проверить TransitionContract для AC-01, AC-02, AC-03. |
+| `tests/DeepSpaceSaga.Contracts.Tests/Ep0051Us0001Tk0001Tests.cs` | Существующий файл | Повторно использовать минимальный старый транспорт в проекте тестов |
+
+Расширение до реализации. Повторно использовать минимальный старый транспорт в проекте тестов.
 
 ## Public API after the change
 
@@ -100,3 +103,9 @@ git diff --check HEAD -- src/DeepSpaceSaga.Contracts/ScenarioPointContracts.cs s
 ## Self-containment check
 
 Вход — EP-0051-US-0001-TK-0004-console-list, EP-0051-US-0007-TK-0002-branch-picker, EP-0032-US-0005-TK-0003-localized-feedback и условия выше. Разрешено 3 файлов, один слой `contracts`. Ожидаемое поведение и способ проверки записаны в Tests. Изменения других слоёв распределены в карте истории.
+
+## Реализация
+
+Взаимоисключающие результаты, раздельные время подготовки и принятие. Старый транспорт по умолчанию отказывает.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0002 по разделу Tests. [Реестр](../../Execution.md).
