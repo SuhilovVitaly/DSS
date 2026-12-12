@@ -64,4 +64,4 @@ RejectIncompatibleActionsBeforeStarting и ValidAndMalformedCatalog. Лимит 
 
 Проверить профиль победы и принадлежность операций графу. Прибытие следует за входом на том же узле с отдельными подписями.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0006 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).
