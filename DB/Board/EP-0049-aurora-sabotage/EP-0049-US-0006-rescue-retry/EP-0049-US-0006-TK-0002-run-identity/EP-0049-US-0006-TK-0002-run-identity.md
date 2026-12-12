@@ -97,4 +97,4 @@ git diff --check
 
 Старый контекст получает normal. Сверяются владелец, часы, поза и курс, живой капитан, фактические запасы, груз и отсутствие операций. Обычный сейв в полёте не становится точкой.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0006 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

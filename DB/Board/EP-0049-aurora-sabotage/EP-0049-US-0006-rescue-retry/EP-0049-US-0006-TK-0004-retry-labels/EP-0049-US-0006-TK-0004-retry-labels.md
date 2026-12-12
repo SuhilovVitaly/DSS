@@ -95,4 +95,4 @@ git diff --check
 
 Отдельные действия повтора записи и полёта, предупреждения о потере прогресса и отсутствии тяги, недоступность и ошибка чтения доступны в обеих локалях.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0006 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

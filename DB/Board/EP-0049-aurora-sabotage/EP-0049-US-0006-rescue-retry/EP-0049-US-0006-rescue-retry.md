@@ -2,7 +2,7 @@
 epic: EP-0049-aurora-sabotage
 story: EP-0049-US-0006-rescue-retry
 title: "Повтор полёта с точки «После спасения»"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 dependencies: [EP-0049-US-0004-captain-survives]
 created: 2026-12-12T08:43:25Z
@@ -70,3 +70,13 @@ G-6 · Проверки из Completion evidence ожидают реализац
 Поручение от владельца, время записи UTC 2026-12-12T08:43:25Z — «сделай все что считаешь правильным по результатам своего анализа - я хочу чтобы эпики были готовы к работе». Готовность плана определена по делегированному поручению. Отдельного согласования карточек, реализации и приёмки не было.
 
 - D-5 · «При передаче шаттла сохранить отдельную точку «После спасения». По выбору игрока повторить полёт с неё.»
+
+## Проверка истории
+
+Сверены границы обычного подключения, проверки владельца, два места отказа файловой записи, повтор и сохранность предыдущего слота, перезапуск, отмена и подтверждение в UI. Снятие тяги не вызывает автозагрузку.
+
+Проверено на `c5e34754adbc51fca339537057a52457dd9385d3` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us6-Engine — 50/50, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043|FullyQualifiedName~Ep0047|FullyQualifiedName~Ep0050Us0006 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us6-Engine --logger trx;LogFileName=us6-Engine.trx`.
+- us6-Client — 48/48, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us6-Client --logger trx;LogFileName=us6-Client.trx`.
+- us6-Contracts — 4/4, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050|FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us6-Contracts --logger trx;LogFileName=us6-Contracts.trx`.

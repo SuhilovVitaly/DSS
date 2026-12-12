@@ -94,6 +94,16 @@ AC-01…03. Владелец проверяет станцию и назначе
 - us5-Client — 46/46, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us5-Client --logger trx;LogFileName=us5-Client.trx`.
 - us5-Contracts — 3/3, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050|FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us5-Contracts --logger trx;LogFileName=us5-Contracts.trx`.
 
+### EP-0049-US-0006
+
+Сверены границы обычного подключения, проверки владельца, два места отказа файловой записи, повтор и сохранность предыдущего слота, перезапуск, отмена и подтверждение в UI. Снятие тяги не вызывает автозагрузку.
+
+Проверено на `c5e34754adbc51fca339537057a52457dd9385d3` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us6-Engine — 50/50, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043|FullyQualifiedName~Ep0047|FullyQualifiedName~Ep0050Us0006 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us6-Engine --logger trx;LogFileName=us6-Engine.trx`.
+- us6-Client — 48/48, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us6-Client --logger trx;LogFileName=us6-Client.trx`.
+- us6-Contracts — 4/4, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050|FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us6-Contracts --logger trx;LogFileName=us6-Contracts.trx`.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0049 Register scope and verification plan on shared branch | `89f6d6553faa98ab743dfb464025eeb4d2b4d57f` |
@@ -127,3 +137,4 @@ AC-01…03. Владелец проверяет станцию и назначе
 | EP-0049-US-0006-TK-0002 Validate rescue baseline and isolate campaign branch identities | `5f375cb812f92ac953884fa837d7d464d6cc7987` |
 | EP-0049-US-0006-TK-0003 Persist the run-specific rescue point before releasing navigation | `00d00ba266dbd6bc144e8c919bf784eea7b6c228` |
 | EP-0049-US-0006-TK-0004 Localize rescue recovery warnings and retry states | `fa535629ce96c4cc64ef2692f5be3a8a0126ed35` |
+| EP-0049-US-0006-TK-0005 Confirm rescue recovery and surface pending or failed writes | `c5e34754adbc51fca339537057a52457dd9385d3` |
