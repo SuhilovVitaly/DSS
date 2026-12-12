@@ -3,7 +3,7 @@ epic: EP-0049-aurora-sabotage
 story: EP-0049-US-0006-rescue-retry
 ticket: EP-0049-US-0006-TK-0002-run-identity
 title: "Связать точку с конкретным прохождением"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: engine
 depends_on: [EP-0049-US-0006-TK-0001-retry-api]
@@ -92,3 +92,9 @@ git diff --check
 ## Self-containment check
 
 Входы — `EP-0049-US-0006-TK-0001-retry-api`. Состав работы задан таблицей файлов, проверяемый результат — `Ep0049Us0006Tk0002Tests.RunMismatch`. При расхождении поставленного контракта и плана сначала синхронизировать карточку с фактическим владельцем.
+
+## Реализация
+
+Старый контекст получает normal. Сверяются владелец, часы, поза и курс, живой капитан, фактические запасы, груз и отсутствие операций. Обычный сейв в полёте не становится точкой.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0006 по разделу Tests. [Реестр](../../Execution.md).

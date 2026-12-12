@@ -123,3 +123,4 @@ AC-01…03. Владелец проверяет станцию и назначе
 | EP-0049-US-0005-TK-0003 Author the terminal outcome and localized recovery choices | `25f2052c3e1bbb68f01dd32fd561b673581ed127` |
 | EP-0049-US-0005-TK-0004 Show recovery actions after both Aurora defeat outcomes | `cc404eed553efd18aa0d46fce85f297a5e69a859` |
 | EP-0049-US-0005 Record story checks and review | `52bfc7471f76a57dfb5aaaff1d165417087a4464` |
+| EP-0049-US-0006-TK-0001 Expose cancellable rescue recovery on the session boundary | `9f2013f29bd6285a1f47a8d03cdaea6768908f1f` |

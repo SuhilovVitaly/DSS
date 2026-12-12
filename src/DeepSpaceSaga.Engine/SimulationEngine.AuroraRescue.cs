@@ -7,8 +7,31 @@ namespace DeepSpaceSaga.Engine;
 
 public sealed partial class SimulationEngine
 {
+    public ScenarioContext? RescueOrigin
+    {
+        get { lock (_worldStateLock) return _demoCampaign.AuroraRescue == null ? null : _scenarioContext; }
+    }
+
+    public bool MatchesRescueOrigin(string scenarioId, string campaignRunId, string branchKind, int storyVersion)
+    {
+        lock (_worldStateLock)
+        {
+            if (_scenarioContext is not { ScenarioId: "aurora", ArrivalReached: false } scope || scenarioId != scope.ScenarioId ||
+            scope.CampaignRunId != campaignRunId || scope.BranchKind != branchKind || scope.StoryVersion != storyVersion ||
+            _demoCampaign.AuroraRescue is not { } record || _dialogue.Active != null || PlayerCredits != 0 ||
+            _clock.Speed != SimulationSpeed.Speed0 || _processedSimulationTimeMs != record.MotionMs ||
+            !_demoCampaign.PilotMemorial.Any(m => m.BattleId == "evacuation/" + record.BattleId && m.GameTimeMs == _processedWorldTimeMs)) return false;
+            var ship = _objects.Single(o => o.InitialMotion.ObjectId == PlayerShipObjectId);
+            if (ship.IsDestroyed || ship.IsDocked || ship.ShipClassId != RescueClass || ship.Crew.Length != 1 || ship.Crew[0].Id != record.CaptainId ||
+            ship.EmergencyRations != 12 || BuildRescueProjection()?.FuelKg != 125 || ship.Modules.Any(m => m.ActiveCycle != null)) return false;
+            var expected = BuildAuroraRescue(record.NewShipId, BuildSaveCrewMember(ship.Crew[0]), record.X, record.Y);
+            return ship.InitialMotion.X == record.X && ship.InitialMotion.Y == record.Y && ship.InitialMotion.SpeedKmS == 1 &&
+            ship.InitialMotion.Direction == expected.DirectionDegrees && BuildSaveModules(ship).All(m => m.Cargo is not { Count: > 0 } && !m.Destroyed);
+        }
+    }
+
     private RescueRoute AuroraRoute => _registry.Scope?.Manifest.Rescue is { StationId: "SPC-0002", FuelKg: 125 } route && _demoDefinitions.OpeningOnly
-        ? route : throw new ScenarioException("Missing or invalid Aurora rescue route.");
+            ? route : throw new ScenarioException("Missing or invalid Aurora rescue route.");
 
     private double ArrivalKm => _registry.CommandDefinitions.GetDefinition(
         _registry.CommandDefinitions.GetIndex(NavigationComputerCommandTypes.Dock)).RangeKm

@@ -22,6 +22,7 @@ public sealed record ScenarioContext(
     public string? AmbushLoss => ScenarioId == "aurora" && !AppliedEventIds.IsDefaultOrEmpty &&
 AppliedEventIds[^1]?.Id?.StartsWith("ambushLost/", StringComparison.Ordinal) == true ? AppliedEventIds[^1].Id["ambushLost/".Length..] : null;
 
+    [JsonPropertyName("branchKind")] public string BranchKind { get; init; } = "normal";
     [JsonPropertyName("arrivalReached")] public bool ArrivalReached { get; init; }
     [JsonPropertyName("arrivalMotionMs")] public long? ArrivalMotionMs { get; init; }
     [JsonPropertyName("arrivalCalendarMs")] public long? ArrivalCalendarMs { get; init; }
@@ -44,7 +45,7 @@ AppliedEventIds[^1]?.Id?.StartsWith("ambushLost/", StringComparison.Ordinal) == 
         var existing = world.GameState.ScenarioContext;
         if (existing != null)
         {
-            if (!saved || scope == null || existing.ScenarioId != scope.Manifest.ScenarioId ||
+            if (existing.BranchKind is not ("normal" or "debug") || !saved || scope == null || existing.ScenarioId != scope.Manifest.ScenarioId ||
                 existing.StoryVersion != scope.Manifest.StoryVersion ||
                 !Guid.TryParseExact(existing.CampaignRunId, "N", out var run) || run == Guid.Empty ||
                 existing.Revision < 0 || existing.AppliedEventIds.IsDefault ||
