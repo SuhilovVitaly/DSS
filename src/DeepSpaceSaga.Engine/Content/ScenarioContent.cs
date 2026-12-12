@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using DeepSpaceSaga.Engine.Scenario;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -17,6 +18,48 @@ internal sealed record ScenarioContent(string Root, ScenarioManifest Manifest,
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow
     };
+
+    internal static ScenarioContent? ResolveSavedScenario(ScenarioFile save, string scenariosRoot)
+    {
+        var context = save.GameState.ScenarioContext;
+        bool legacyDemo = save.GameState.DemoCampaign?.CatalogFingerprint != null || save.Metadata.ScenarioId == "demo";
+        if (context == null && !legacyDemo) return null;
+        string id = context == null ? "demo" : context.ScenarioId;
+        if (string.IsNullOrWhiteSpace(id)) throw new ContentException("Missing saved scenarioId.");
+        string? match = null;
+        if (Directory.Exists(scenariosRoot))
+        {
+            foreach (var dir in Directory.EnumerateDirectories(scenariosRoot))
+            {
+                if (Path.GetFileName(dir) == "_Shared") continue;
+                string file;
+                try
+                {
+                    file = Resolve(dir, "scenario.json", "metadata");
+                    using var doc = JsonDocument.Parse(File.ReadAllText(file));
+                    if (doc.RootElement.ValueKind != JsonValueKind.Object ||
+                        !doc.RootElement.TryGetProperty("scenarioMetadata", out var metadata) ||
+                        metadata.ValueKind != JsonValueKind.Object || !metadata.TryGetProperty("scenarioId", out var key) ||
+                        key.ValueKind != JsonValueKind.String || key.GetString() != id) continue;
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or ContentException)
+                {
+                    // A broken sibling is not a candidate. The owner must still resolve uniquely.
+                    continue;
+                }
+                if (match != null) throw new ContentException($"Ambiguous saved scenarioId '{id}'.");
+                match = file;
+            }
+        }
+        if (match == null) throw new ContentException($"No installed scenarioId '{id}'.");
+        var package = Load(match, id);
+        if (context == null) return package;
+        if (package == null || package.Manifest.StoryVersion != context.StoryVersion)
+            throw new ContentException($"{id}: missing or incompatible storyVersion.");
+        if (context.NodeId != null && package.Manifest.Story == null)
+            throw new ContentException($"{id}: unknown nodeId '{context.NodeId}'.");
+        return package;
+    }
 
     internal static ScenarioContent? Load(string scenarioFile, string owner)
     {

@@ -42,7 +42,9 @@ public static class EngineContentLoader
     public static SimulationEngine CreateEngineFromSaveFile(string settingsPath, string savePath)
     {
         var saveScenario = ScenarioLoader.LoadFromFile(savePath, allowNonZeroGameTime: true, isSave: true);
-        var registry = LoadRegistryFromSettingsFile(settingsPath, out _, out _);
+        var settings = ReadSettings(settingsPath, out var root);
+        var scope = ScenarioContent.ResolveSavedScenario(saveScenario, Path.Combine(root, "Scenarios"));
+        var registry = BuildRegistry(settingsPath, root, settings, scope);
         var fields = LoadStationResourceFields(settingsPath, registry);
         var engine = new SimulationEngine(registry, LoadCrewPortraits(settingsPath));
         engine.ConfigureStationResourceFields(fields);

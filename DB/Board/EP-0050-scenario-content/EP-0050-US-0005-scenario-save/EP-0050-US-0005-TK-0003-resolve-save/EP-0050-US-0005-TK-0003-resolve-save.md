@@ -3,7 +3,7 @@ epic: EP-0050-scenario-content
 story: EP-0050-US-0005-scenario-save
 ticket: EP-0050-US-0005-TK-0003-resolve-save
 title: "Совместимость сохранения с установленными сценариями"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: engine
 depends_on: [EP-0050-US-0005-TK-0002-save-owner]
@@ -94,3 +94,9 @@ git diff --check
 ## Self-containment check
 
 Вход — EP-0050-US-0005-TK-0002-save-owner. Результат — совместимость сохранения с установленными сценариями. В таблице перечислены все разрешённые файлы, ожидаемый эффект указан в Tests. Статус относится только к плану.
+
+## Реализация
+
+Загрузка ищет единственного владельца по metadata в Scenarios. Несовместимые версия, ссылка на узел без графа и неоднозначный ID отвергаются. Demo без контекста распознаётся по старым данным. До US-0007 прежние каталоги ещё обслуживают общие события. В прогон включена миграция Save19 со стыковкой.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0005 по разделу Tests. [Реестр](../../Execution.md).
