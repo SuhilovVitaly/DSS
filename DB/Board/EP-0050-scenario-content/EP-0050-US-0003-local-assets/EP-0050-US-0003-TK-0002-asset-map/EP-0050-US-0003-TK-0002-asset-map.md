@@ -3,11 +3,11 @@ epic: EP-0050-scenario-content
 story: EP-0050-US-0003-local-assets
 ticket: EP-0050-US-0003-TK-0002-asset-map
 title: "Перечень ссылок на общий фонд и локальные ресурсы"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: content-data
 depends_on: [EP-0050-US-0003-TK-0001-locale]
-files_touched: 3
+files_touched: 4
 serves: [AC-01, AC-02]
 created: 2026-12-12T08:52:18Z
 revision: 1
@@ -34,6 +34,9 @@ A. Сначала инвентаризация потребителей. Мос�
 | `src/DeepSpaceSaga.Client/Scenarios/Demo/ScenarioContent.json` | Предлагаемый файл, создать к этому шагу или расширить результат предшественника | Пары локалей и ссылки на общий фонд |
 | `src/DeepSpaceSaga.Client/Scenarios/Demo/Dialogues/opening.json` | Предлагаемый файл, создать к этому шагу или расширить результат предшественника | Идентификаторы сцен в данных, без абсолютных путей |
 | `tests/DeepSpaceSaga.Client.Tests/Ep0050Us0003Tk0002AssetMapTests.cs` | Новый набор DeepSpaceSaga.Client.Tests | сверить реестр с исходными путями и кадрами вступления, в Demo нет копии общей графики. |
+| `src/DeepSpaceSaga.Engine/Content/DialogueDefinition.cs` | Существующий файл | Строгий загрузчик должен принять поле beacon с картой ролей раскадровки одновременно с его появлением в JSON |
+
+Расширение до реализации. Строгий загрузчик должен принять поле beacon с картой ролей раскадровки одновременно с его появлением в JSON.
 
 ## Public API after the change
 
@@ -89,3 +92,9 @@ git diff --check
 ## Self-containment check
 
 Вход — EP-0050-US-0003-TK-0001-locale. Результат — перечень ссылок на общий фонд и локальные ресурсы. В таблице перечислены все разрешённые файлы, ожидаемый эффект указан в Tests. Статус относится только к плану.
+
+## Реализация
+
+Оба словаря и четыре прежних общих изображения привязаны к пакету. Поле beacon связывает роли рисованного вступления с ключами, фон указан на каждом узле. Проверены фактические имена файлов и прежние пути W10. Копий изображений нет.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0003 по разделу Tests. [Реестр](../../Execution.md).

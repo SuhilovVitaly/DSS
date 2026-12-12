@@ -6,6 +6,12 @@
       "entryNodeId": "engineer",
       "canAbort": false,
       "allowManualStart": false,
+      "beacon": {
+        "bridge": "asset:bridge",
+        "scanner": "asset:scanner",
+        "astrid": "asset:astrid",
+        "vera": "asset:vera"
+      },
       "nodes": [
         {
           "nodeId": "engineer",
@@ -17,7 +23,8 @@
               "textKey": "Demo.Opening.Next",
               "nextNodeId": "scanner"
             }
-          ]
+          ],
+          "portraitBackground": "asset:bridge"
         },
         {
           "nodeId": "scanner",
@@ -29,7 +36,8 @@
               "textKey": "Demo.Opening.ToBattle",
               "nextNodeId": "captain"
             }
-          ]
+          ],
+          "portraitBackground": "asset:scanner"
         },
         {
           "nodeId": "captain",
@@ -45,7 +53,8 @@
               "textKey": "Demo.Probes.Next",
               "nextNodeId": "probe-greeting"
             }
-          ]
+          ],
+          "portraitBackground": "asset:bridge"
         },
         {
           "nodeId": "probe-greeting",
@@ -57,7 +66,8 @@
               "textKey": "Demo.Probes.Reply",
               "nextNodeId": "probe-reply"
             }
-          ]
+          ],
+          "portraitBackground": "asset:bridge"
         },
         {
           "nodeId": "probe-reply",
@@ -69,7 +79,8 @@
               "textKey": "Demo.Probes.Reply",
               "nextNodeId": "probe-question"
             }
-          ]
+          ],
+          "portraitBackground": "asset:bridge"
         },
         {
           "nodeId": "probe-question",
@@ -81,7 +92,8 @@
               "textKey": "Demo.Probes.Return",
               "nextNodeId": "captain"
             }
-          ]
+          ],
+          "portraitBackground": "asset:bridge"
         }
       ]
     },

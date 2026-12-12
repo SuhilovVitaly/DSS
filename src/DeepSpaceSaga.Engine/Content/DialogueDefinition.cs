@@ -5,7 +5,8 @@ namespace DeepSpaceSaga.Engine.Content;
 
 internal sealed record DialogueDefinition(string DialogueId, string DisplayName, string EntryNodeId,
     bool CanAbort, ImmutableArray<DialogueNode> Nodes, bool AllowManualStart = false,
-    ImmutableArray<DialogueCondition> Conditions = default, string? PortraitBackground = null) : ITypeDefinition
+    ImmutableArray<DialogueCondition> Conditions = default, string? PortraitBackground = null,
+    ImmutableDictionary<string, string>? Beacon = null) : ITypeDefinition
 {
     public string TypeId => DialogueId;
     public DialogueNode Node(string id) => Nodes.Single(n => n.NodeId == id);

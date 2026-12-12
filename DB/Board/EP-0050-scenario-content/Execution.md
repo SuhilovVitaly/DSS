@@ -164,3 +164,4 @@ AC-01 — данные двух миров, смена next и отключен�
 | EP-0050-US-0002-TK-0006 Resolve Demo fixture from repository and finish alternate scene | `b2acf4959091794d3aaee0799440bd13c9bc1102` |
 | EP-0050-US-0002-TK-0007 Reject mismatched opening cursor and participant before load | `5d106cf1446dd5dd01135189c07406311e893bf9` |
 | EP-0050-US-0002 Record story checks and review | `4069df142e360a9853ae27de033a90e283b4f553` |
+| EP-0050-US-0003-TK-0001 Separate private Demo translations from common UI | `87d8ae0b1f23edac4aac52854865fb8b3f90be64` |
