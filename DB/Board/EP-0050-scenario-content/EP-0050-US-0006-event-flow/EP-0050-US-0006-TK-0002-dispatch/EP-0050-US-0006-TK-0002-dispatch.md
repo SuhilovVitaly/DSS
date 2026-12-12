@@ -3,7 +3,7 @@ epic: EP-0050-scenario-content
 story: EP-0050-US-0006-event-flow
 ticket: EP-0050-US-0006-TK-0002-dispatch
 title: "Атомарная обработка событий"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: engine
 depends_on: [EP-0050-US-0006-TK-0001-flow-schema]
@@ -93,3 +93,9 @@ git diff --check
 ## Self-containment check
 
 Вход — EP-0050-US-0006-TK-0001-flow-schema. Результат — атомарная обработка событий. В таблице перечислены все разрешённые файлы, ожидаемый эффект указан в Tests. Статус относится только к плану.
+
+## Реализация
+
+Движок подготавливает переход с цепочкой immediate до изменения мира, проверяет доступность участника, условий, задания и единственного диалога. Подтверждённый переход сохраняет ID, SHA256 параметров, ревизию и курсор, повтор сверяется до проверки ревизии. Встроены старт и закрытие сцены.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0006 по разделу Tests. [Реестр](../../Execution.md).

@@ -560,6 +560,16 @@ public sealed partial class SimulationEngine : IDisposable
         var restoredBattleResults = ValidateFrozenBattleResults(restoredDemoCampaign, gs, speed);
         if (restoredDemoCampaign.LootSession?.Phase == LootPhases.Open && gs.DialogueState?.ActiveDialogue is not null)
             throw new ScenarioException("Open loot cannot overlap an active dialogue.");
+        StoryPlan? initialStory = null;
+        if (!loadingSave && _registry.Scope?.Graph is { } graph)
+        {
+            var entry = graph.Node(graph.Entry);
+            if (entry.When is "start" or "immediate" &&
+                PlanStory(context, "start", entry.When, 0, gs.DialogueState?.Progress ?? Dialogue.DialogueProgressState.Empty,
+                    runtimeObjects, gs.PlayerShipObjectId, gs.DialogueState?.ActiveDialogue != null || startOpening,
+                    null, null, out initialStory) != "applied")
+                throw new ScenarioException($"Cannot apply story entry '{entry.Id}'.");
+        }
         ValidateSensorDialogueSave(restoredDemoCampaign, scenario with { GameState = gs });
         if (restoredDemoCampaign.WorldEncounter is { Phase: WorldEncounterPhases.PendingBattle } &&
             (restoredDemoCampaign.PendingSensorReport is not null || gs.DialogueState?.ActiveDialogue is not null ||
@@ -614,6 +624,7 @@ public sealed partial class SimulationEngine : IDisposable
             _processedWorldTimeMs = gs.GameTimeMs;
             _processedSimulationTimeMs = gs.MotionTimeMs;
             LoadDialogueState(gs.DialogueState, gs.MotionTimeMs);
+            CommitStory(initialStory, "start", gs.MotionTimeMs);
             if (startOpening)
                 StartDialogue(OpeningAmbushDialogue, null, gs.PlayerShipObjectId, "opening-intro", gs.MotionTimeMs);
             _economyTime = (gs.EconomyTime ?? new EconomyTimeData()) with

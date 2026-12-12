@@ -1,0 +1,120 @@
+using System.Security.Cryptography;
+using System.Text.Json;
+using DeepSpaceSaga.Engine.Content;
+using DeepSpaceSaga.Engine.Dialogue;
+using DeepSpaceSaga.Engine.Scenario;
+using DeepSpaceSaga.Contracts;
+
+namespace DeepSpaceSaga.Engine;
+
+public sealed partial class SimulationEngine
+{
+    private sealed record StoryPlan(ScenarioContext Context, DialogueProgressState Progress,
+        string? Dialogue, bool Pause);
+
+    internal string DispatchStory(string eventId, string when, long expectedRevision)
+    {
+        lock (_worldStateLock)
+        {
+            var status = PlanStory(_scenarioContext, eventId, when, expectedRevision,
+                _dialogue.Progress, _objects, PlayerShipObjectId, _dialogue.Active != null, null, null, out var plan);
+            if (plan != null) CommitStory(plan, eventId, _processedSimulationTimeMs);
+            return status;
+        }
+    }
+
+    private string PlanStory(ScenarioContext? context, string eventId, string when, long expectedRevision,
+        DialogueProgressState progress, IReadOnlyList<SpaceObjectRuntime> objects, string? player,
+        bool busy, string? dialogue, string? choice, out StoryPlan? plan)
+    {
+        plan = null;
+        if (context == null || _registry.Scope?.Graph is not { } graph) return "waiting";
+        if (string.IsNullOrWhiteSpace(eventId)) return "rejected";
+        string fingerprint = Convert.ToHexString(SHA256.HashData(
+            JsonSerializer.SerializeToUtf8Bytes(new { when, expectedRevision, dialogue, choice })));
+        var prior = context.AppliedEventIds.FirstOrDefault(r => r.Id == eventId);
+        if (prior != null) return prior.Fingerprint == fingerprint ? "duplicate" : "rejected";
+        if (expectedRevision != context.Revision) return "rejected";
+        if (context.NodeId == null) return "waiting";
+        var node = graph.Node(context.NodeId);
+        if (node.When != when) return "waiting";
+
+        bool pause = false;
+        string? open = null, participant = context.ParticipantId, cursor;
+        do
+        {
+            bool allowed = node.Guard switch
+            {
+                null => true,
+                { Type: "flag" } g => progress.Flags.Contains(g.Args["key"]),
+                { Type: "choice" } g => g.Args["dialogueId"] == dialogue && g.Args["choiceId"] == choice,
+                { Type: "questActive" } g => progress.Quests.GetValueOrDefault(g.Args["questId"])?.Status == "active",
+                _ => false
+            };
+            if (!allowed && node.OnFailure == null) return "waiting";
+            if (allowed)
+            {
+                foreach (var op in node.Actions)
+                {
+                    switch (op.Type)
+                    {
+                        case "objective":
+                            string quest = op.Args["questId"];
+                            if (progress.Quests.ContainsKey(quest)) return "rejected";
+                            var definition = _registry.Quests.GetDefinition(_registry.Quests.GetIndex(quest));
+                            progress = progress with { Quests = progress.Quests.Add(quest, QuestStateStore.Start(definition)) };
+                            break;
+                        case "dialogue":
+                            if (busy || open != null) return "rejected";
+                            open = op.Args["dialogueId"];
+                            participant = op.Get("participantId") ?? player;
+                            if (participant == null || !objects.Any(o => o.InitialMotion.ObjectId == participant ||
+                                !o.Crew.IsDefaultOrEmpty && o.Crew.Any(c => c.Id == participant))) return "rejected";
+                            break;
+                        case "pause": pause = true; break;
+                        case "finish": break;
+                        default: return "rejected";
+                    }
+                }
+            }
+            cursor = allowed ? node.Next : node.OnFailure;
+            if (cursor == null) break;
+            node = graph.Node(cursor);
+        } while (node.When == "immediate");
+
+        if (open != null && DialogueChoiceValidator.Validate(
+            _registry.Dialogues.GetDefinition(_registry.Dialogues.GetIndex(open)).Conditions, progress) != null)
+            return "rejected";
+        plan = new(context with
+        {
+            NodeId = cursor,
+            ParticipantId = participant,
+            Revision = context.Revision + 1,
+            AppliedEventIds = context.AppliedEventIds.Add(new(eventId, fingerprint))
+        }, progress, open, pause);
+        return "applied";
+    }
+
+    private void CommitStory(StoryPlan? plan, string id, long time)
+    {
+        if (plan == null) return;
+        _dialogue.Progress = plan.Progress;
+        if (plan.Pause)
+        {
+            StopAllTurnHolds();
+            _clock.Reset(_processedWorldTimeMs, SimulationSpeed.Speed0, time, _clock.Capture().MotionQuarterRemainder);
+        }
+        if (plan.Dialogue != null)
+            StartDialogue(plan.Dialogue, null, plan.Context.ParticipantId!, id, time);
+        _scenarioContext = plan.Context;
+    }
+
+    private bool PlanStoryChoice(DialogueState active, DialogueCommand command, DialogueEffectResult? result, out StoryPlan? plan)
+    {
+        plan = null;
+        if (_scenarioContext == null || _registry.Scope?.Graph == null) return true;
+        return PlanStory(_scenarioContext, "choice/" + command.CommandId, "choice", _scenarioContext.Revision,
+            result?.Progress ?? _dialogue.Progress, result == null ? _objects : result.Objects, PlayerShipObjectId,
+            false, active.DialogueDefinitionId, command.ChoiceId, out plan) is "applied" or "waiting";
+    }
+}

@@ -38,12 +38,14 @@ public sealed record ScenarioContext(
                 if (receipt == null || string.IsNullOrWhiteSpace(receipt.Id) ||
                     string.IsNullOrWhiteSpace(receipt.Fingerprint) || !ids.Add(receipt.Id))
                     throw new ScenarioException("Invalid scenarioContext.appliedEventIds.");
+            if (existing.NodeId != null && scope.Graph?.Nodes.Any(n => n.Id == existing.NodeId) != true)
+                throw new ScenarioException("Unknown scenarioContext.nodeId.");
             return existing;
         }
         if (scope == null) return null;
         if (!saved && world.Metadata.ScenarioId != scope.Manifest.ScenarioId)
             throw new ScenarioException("Wrong registry for scenario.");
         return new(scope.Manifest.ScenarioId, scope.Manifest.StoryVersion, Guid.NewGuid().ToString("N"),
-            null, null, 0, []);
+            scope.Graph?.Entry, null, 0, []);
     }
 }

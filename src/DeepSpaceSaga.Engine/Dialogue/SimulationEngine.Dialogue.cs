@@ -221,6 +221,7 @@ public sealed partial class SimulationEngine
         var currentNode = definitionForChoice.Node(active.CurrentNodeId);
         if (currentNode.Choices.IsEmpty && command.ChoiceId == "continue")
         {
+            if (!PlanStoryChoice(active, command, null, out var terminalPlan)) return "story_rejected";
             if (active.DialogueDefinitionId == OpeningFuelDialogue && _demoCampaign.Opening is { Phase: DemoOpeningPhase.FuelBriefingPending } opening &&
                 _demoCampaign.Story?.OpeningInvestigation is { } investigation)
                 _demoCampaign = _demoCampaign with
@@ -229,6 +230,7 @@ public sealed partial class SimulationEngine
                     Story = _demoCampaign.Story with { OpeningInvestigation = investigation with { Stage = DemoOpeningPhase.Guidance } }
                 };
             EndDialogue(time, command.CommandId, "dialogue_completed");
+            CommitStory(terminalPlan, "choice/" + command.CommandId, time);
             return null;
         }
         var choice = currentNode.Choices.FirstOrDefault(c => c.ChoiceId == command.ChoiceId);
@@ -243,6 +245,9 @@ public sealed partial class SimulationEngine
             foreach (var removed in result.CargoRemovals) finance = PrepareVoyageCargoRemoval(finance, removed.ItemTypeIndex, removed.Quantity, removed.RealizedCost);
         }
         catch (OverflowException) { return "dialogue_value_overflow"; }
+        StoryPlan? choicePlan = null;
+        if ((choice.NextNodeId == null || result!.EndDialogue) && !PlanStoryChoice(active, command, result, out choicePlan))
+            return "story_rejected";
         var previous = ResolveUtterance(active, currentNode);
         _objects.Clear();
         _objects.AddRange(result!.Objects);
@@ -274,6 +279,7 @@ public sealed partial class SimulationEngine
                 _dialogue.ResumeSpeed = SimulationSpeed.Speed0;
             }
             EndDialogue(time, command.CommandId, "dialogue_completed");
+            CommitStory(choicePlan, "choice/" + command.CommandId, time);
             return null;
         }
         var node = definitionForChoice.Node(choice.NextNodeId);
