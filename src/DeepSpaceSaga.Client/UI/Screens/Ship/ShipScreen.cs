@@ -345,6 +345,12 @@ public sealed partial class ShipScreen : IScreen
         yield return Line("Title", ship.HullCurrent, ship.HullMax);
         string captain = ship.Crew.IsDefaultOrEmpty ? "—" : ship.Crew.FirstOrDefault(c => c.Role == CrewRole.Captain)?.DisplayName ?? "—";
         yield return Line("Seat", captain, ship.CabinReservation?.FreeCabins ?? 0);
+        if (world.RescueShuttle is { } supplies && supplies.ShipId == ship.ShipId)
+        {
+            yield return Line("Reserve", supplies.EmergencyRations);
+            if (world.DemoCampaign?.Transport?.PassengerCapacity?.LifeSupportReason == PassengerCapacityReasons.InsufficientFoodRations)
+                yield return Line("FoodShortage");
+        }
         if (world.InstalledModules.IsDefaultOrEmpty) yield break;
         int i = 0;
         foreach (var module in world.InstalledModules.OrderBy(m => m.ModuleId, StringComparer.Ordinal))

@@ -69,3 +69,4 @@ AC-01–04. Проверены ограничения загрузки, адре
 | EP-0047-US-0002 Record story checks and review | `c1de512322354ea9958a68d9236ccf4a4b490b3c` |
 | EP-0047-US-0003-TK-0001 Expose optional rescue supplies in authoritative snapshots | `14014169b52945cb1401259ad21357250d8ab299` |
 | EP-0047-US-0003-TK-0002 Persist and consume isolated emergency meals on calendar boundaries | `d43a4ca2c795cdeec22ff13630e358161d5735d5` |
+| EP-0047-US-0003-TK-0003 Count emergency meals for passenger readiness | `27161d73c342b120159bb6d1deb451fe723d7361` |
