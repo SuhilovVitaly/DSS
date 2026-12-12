@@ -333,7 +333,7 @@ internal sealed class PilotCardColumn
             MovementContacts.Draw(c, _frame, move, x0, x1, top + PilotCardMoveBlock.Height);
         }
         else if (_frame?.FirePlan?.Selected is { } fire)
-            _fireBlock.Draw(c, this, _frame.Battle, fire, x0, x1, top);
+            _fireBlock.Draw(c, this, _frame.Battle, fire, x0, x1, top, _frame.FirePlan.SalvoForecast);
         else if (_frame?.Salvo is not null)
             PilotCardSalvoBlock.Draw(c, _frame, card.UnitId, x0, x1, top);
     }

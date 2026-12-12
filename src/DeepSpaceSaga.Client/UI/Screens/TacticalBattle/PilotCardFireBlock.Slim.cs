@@ -74,9 +74,10 @@ internal sealed partial class PilotCardFireBlock
                 Wrapped(BattleFormat.HitFactors(factors), 6.2f, 8, sub);
             if (forecast is not null)
             {
-                Wrapped(M("Card.SalvoForecast", forecast.Shots, BattleFormat.Probability(forecast.DisableChance, 1)), 7, 9, ink);
+                foreach (string line in forecast.Lines()) Wrapped(line, 7, 9, ink);
                 Wrapped(M("Card.SalvoDamage", forecast.MinDamage, forecast.MaxDamage), 6.6f, 8, damage);
-                Wrapped(M("Card.SalvoAssumption"), 6, 8, sub);
+                Wrapped(M("Outcomes.Conditional"), 6, 8, sub);
+                Wrapped(M("Outcomes.NoHiddenDefense"), 6, 8, sub);
             }
             else if (row.TargetId is null)
                 Wrapped(M("Card.FireHeld"), 6.6f, 9, sub);

@@ -37,7 +37,7 @@ internal sealed class TacticalBattleFireOrders
         if (ReferenceEquals(state, _state)) return;
         var before = _state;
         _state = state;
-        if (before?.BattleId == state.BattleId && before.Turn == state.Turn && before.Phase == state.Phase) return;
+        if (before?.BattleId == state.BattleId && before.Revision == state.Revision && before.Turn == state.Turn && before.Phase == state.Phase) return;
         _rows.Clear();
         _cached = null;
         Selected = null;

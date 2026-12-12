@@ -3,11 +3,11 @@ epic: EP-0052-movement-forecast
 story: EP-0052-US-0005-salvo-outcomes
 ticket: EP-0052-US-0005-TK-0005-outcome-card
 title: "Развести отключение, уничтожение и сохранение боеспособности в карточке"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: client
 depends_on: [EP-0052-US-0005-TK-0001-salvo-kernel, EP-0052-US-0005-TK-0004-load-modifiers]
-files_touched: 5
+files_touched: 8
 serves: [AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07]
 created: 2026-12-12T20:34:17Z
 revision: 1
@@ -44,6 +44,11 @@ revision: 1
 | src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/PilotCardFireBlock.cs | src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/PilotCardFireBlock.cs:18–56 — Выбор и отрисовка блока огня | Поддержать размеры и полный вид |
 | src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/TacticalBattleFireOrders.cs | src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/TacticalBattleFireOrders.cs:10–55,93–119 — Строки, кэш и BuildTargets | Пересчёт при изменениях плана |
 | tests/DeepSpaceSaga.Client.Tests/TacticalBattle/Ep0052Us0005Tk0005Tests.cs | Новый тестовый файл | CardOutcomes, PlanInvalidation |
+| src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/PilotCardColumn.cs | стр. 1 | Передать прогноз в классическую карточку и проверить новую высоту и отдельную гибель |
+| tests/DeepSpaceSaga.Client.Tests/TacticalBattle/FireForecastTests.cs | стр. 1 | Передать прогноз в классическую карточку и проверить новую высоту и отдельную гибель |
+| tests/DeepSpaceSaga.Client.Tests/TacticalBattle/PilotCardFireBlockTests.cs | стр. 1 | Передать прогноз в классическую карточку и проверить новую высоту и отдельную гибель |
+
+Расширение по §3. Передать прогноз в классическую карточку и проверить новую высоту и отдельную гибель.
 
 ## Public API after the change
 
@@ -97,3 +102,7 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Client.Tests.Tactica
 ## Self-containment check
 
 Зависимости — [EP-0052-US-0005-TK-0001-salvo-kernel](../EP-0052-US-0005-TK-0001-salvo-kernel/EP-0052-US-0005-TK-0001-salvo-kernel.md), [EP-0052-US-0005-TK-0004-load-modifiers](../EP-0052-US-0005-TK-0004-load-modifiers/EP-0052-US-0005-TK-0004-load-modifiers.md). Входы, разрешённые изменения, наблюдаемые границы и способ проверки перечислены выше. Новые имена обозначают планируемый контракт.
+
+## Исполнение
+
+Карточки показывают округлённые исходы с остатком по наибольшей дроби. Старый суммарный DisableChance сохранён, до US-0010 применяется прежняя модель кормы. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0005.

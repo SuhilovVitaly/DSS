@@ -30,7 +30,13 @@ public sealed class PilotCardFireBlockTests
             screen.Render(c, 1920, 1080);
             var row = screen.CaptureFrame(1920, 1080)!.FirePlan!.Selected!;
             var panel = screen.Layout.Rects["pilot-panel:" + row.Drone.Id];
-            Assert.Equal(height, panel.Height);
+            if (sceneName == "2-fire")
+            {
+                Assert.InRange(panel.Height, height + 18, 300);
+                Assert.Equal(PilotCardFireBlock.FireHeight(scene.Frame.Battle, row,
+                    screen.CaptureFrame(1920, 1080)!.FirePlan!.SalvoForecast), panel.Height);
+            }
+            else Assert.Equal(height, panel.Height);
             foreach (var rect in screen.Layout.Rects.Where(kv => kv.Key.StartsWith("card-command:", StringComparison.Ordinal)))
                 Assert.True(panel.Contains(rect.Value), rect.Key);
             Assert.Equal(row.CanEvade, !screen.CardCommandBounds("evade").IsEmpty);

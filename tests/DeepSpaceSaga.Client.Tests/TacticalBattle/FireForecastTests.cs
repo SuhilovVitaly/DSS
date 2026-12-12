@@ -12,7 +12,8 @@ public sealed class FireForecastTests
         await using var scene = await Ep0019Scenes.Create("2-fire");
         var frame = scene.Frame;
         var target = frame.Battle.Units.First(u => u.Side != frame.Battle.PlayerSide && u.Kind == TacticalUnitKind.Drone)
-            with { Armor = 10, Hull = 12, MaxHull = 40 };
+            with
+        { Armor = 10, Hull = 12, MaxHull = 40 };
         var drones = frame.FirePlan!.Rows.Take(2).Select(row => row.Drone with { Jammed = false, InDust = false }).ToArray();
         TacticalFirePlanRow Row(int index, int damage, int piercing, double chance, bool rear = false, double rearKill = 0)
         {
@@ -34,7 +35,7 @@ public sealed class FireForecastTests
         Assert.Equal(new TacticalSalvoForecast(2, .25, 0, 20), TacticalSalvoForecast.Calculate(battle, plan));
 
         plan = plan with { Rows = [Row(1, 1, 0, .5, rear: true, rearKill: .5)] };
-        Assert.Equal(new TacticalSalvoForecast(1, .25, 0, 12), TacticalSalvoForecast.Calculate(battle, plan));
+        Assert.Equal(new TacticalSalvoForecast(1, .25, 0, 12, .25), TacticalSalvoForecast.Calculate(battle, plan));
         Assert.Null(TacticalSalvoForecast.Calculate(battle, plan with { Rows = [plan.Rows[0] with { TargetId = null }] }));
     }
 
