@@ -180,3 +180,4 @@ AC-01 — две реплики и указатель меняют язык и �
 | EP-0050-US-0003-TK-0004 Stage scenario artwork and translations before session adoption | `b49219a92e26c4b98d98a5d05be3ea2f8ea13571` |
 | EP-0050-US-0003-TK-0005 Use accepted world for storyboard dialogue and guidance captions | `aba60f838eae2ee2a84a9b16f5269f446feb9d1c` |
 | EP-0050-US-0003-TK-0006 Read continuation checkpoints with strict save validation | `3558377a528206ea3af4110d6e3b68c1393a2e66` |
+| EP-0050-US-0003 Record story checks and review | `cb191817b33cbee921c36b7a2f17fe94ec990d9a` |

@@ -9,6 +9,8 @@ internal static class PublicDemoProfile
 #endif
     internal static string Root => Enabled ? ResolveRoot(Environment.GetEnvironmentVariable("DSS_DEMO_PROFILE_ROOT"),
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)) : AppContext.BaseDirectory;
+    // Only mutable preferences and slots belong to the profile. Content paths are installation-relative.
+    internal static string ContentSettings(string install) => Path.Combine(install, "Settings.json");
     internal static string Settings => Path.Combine(Root, "Settings.json");
     internal static string ResolveRoot(string? requested, string localApplicationData)
     {
@@ -56,7 +58,7 @@ internal static class PublicDemoProfile
         string temp = settings + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
         {
-            File.Copy(Path.Combine(install, "Settings.json"), temp);
+            File.Copy(ContentSettings(install), temp);
             File.SetAttributes(temp, FileAttributes.Normal);
             try { File.Move(temp, settings); }
             catch (IOException) when (File.Exists(settings)) { }

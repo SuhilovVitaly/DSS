@@ -318,7 +318,7 @@
     <None Update="Scenarios\Demo\**\*.json;Scenarios\Demo\**\*.png;Scenarios\Demo\**\*.webp;Scenarios\_Shared\**\*.json;Scenarios\_Shared\**\*.png;Scenarios\_Shared\**\*.webp"
           Condition="'$(DssPublicDemo)' == 'true'"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <None Update="Scenarios\**\DebugPoints\**\*" Condition="'$(DssPublicDemo)' == 'true'"
+    <None Update="Scenarios\**\DebugPoints\**\*;Scenarios\**\DebugPoints.json;Scenarios\**\Tests\**\*;Scenarios\**\Fixtures\**\*;Scenarios\**\*.test.json" Condition="'$(DssPublicDemo)' == 'true'"
           CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" />
     <None Update="Images\UI\GameLoadScreen\*.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>

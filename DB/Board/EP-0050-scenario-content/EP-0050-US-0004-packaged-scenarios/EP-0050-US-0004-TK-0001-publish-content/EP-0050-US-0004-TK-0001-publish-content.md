@@ -3,7 +3,7 @@ epic: EP-0050-scenario-content
 story: EP-0050-US-0004-packaged-scenarios
 ticket: EP-0050-US-0004-TK-0001-publish-content
 title: "Копирование только разрешённого содержимого"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: client
 depends_on: [EP-0050-US-0002-TK-0005-old-story, EP-0050-US-0003-TK-0005-story-views]
@@ -93,3 +93,9 @@ git diff --check
 ## Self-containment check
 
 Вход — EP-0050-US-0002-TK-0005-old-story, EP-0050-US-0003-TK-0005-story-views. Результат — копирование только разрешённого содержимого. В таблице перечислены все разрешённые файлы, ожидаемый эффект указан в Tests. Статус относится только к плану.
+
+## Реализация
+
+Установка задаёт статические настройки отдельно от изменяемого профиля. Добавлены исключения тестовых файлов и точек в public. Проверены чистые Debug build и publish в dev4, pub4 и одноимённых каталогах с суффиксом -publish, в public только Demo и _Shared. Игра не запускалась.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0004 по разделу Tests. [Реестр](../../Execution.md).

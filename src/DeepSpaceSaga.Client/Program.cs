@@ -57,7 +57,7 @@ public static class Program
         public bool IsDemoProfile => PublicDemoProfile.Enabled || UI.Demo.DemoStartPresentation.IsDemoProfile(SettingsPath);
         public SaveSlotInfo? GetLatestValidSave() => SaveSlotRepository.GetLatestValidSlot(SaveDirectory, SettingsPath);
         // The only place that knows about Saves/ on disk (mirrors Settings.json).
-        private static string SettingsPath => Path.Combine(AppContext.BaseDirectory, "Settings.json");
+        private static string SettingsPath => PublicDemoProfile.ContentSettings(AppContext.BaseDirectory);
         private static string SaveDirectory => Path.Combine(PublicDemoProfile.Root, "Saves");
         private static string ScenariosDirectory => Path.Combine(AppContext.BaseDirectory, "Scenarios");
         private static string DebugTuningPath => PublicDemoProfile.Enabled ? "" : Path.Combine(AppContext.BaseDirectory, "DebugTuning", "debug-tuning.json");
