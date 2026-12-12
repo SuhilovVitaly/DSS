@@ -9,13 +9,13 @@ public sealed class Ep0048Us0004Tk0002PrologueTests
     {
         JsonNode Read(string path) => JsonNode.Parse(File.ReadAllText(Path.Combine(TestPaths.ClientOutput, "Scenarios/Aurora", path)))!;
         var nodes = Read("Story/opening.json")["nodes"]!.AsArray().ToDictionary(o => o!["id"]!.ToString(), o => o!);
-        var scenes = new[] { "ambush", "interrogation", "navigator" }.Select(f => Read("Dialogues/" + f + ".json")["dialogues"]![0]!["dialogueId"]!.ToString()).ToArray();
+        var scenes = new[] { "ambush", "interrogation", "navigator", "sabotage" }.Select(f => Read("Dialogues/" + f + ".json")["dialogues"]![0]!["dialogueId"]!.ToString()).ToArray();
         foreach (bool win in new[] { false, true })
         {
             string? cursor = "beacon"; var actions = new List<string>();
             while (cursor != null)
             {
-                Assert.True(actions.Count < 12);
+                Assert.True(actions.Count < 16);
                 var n = nodes[cursor];
                 if (!win && n["guard"]?["type"]?.ToString() == "hasCaptive") { cursor = n["onFailure"]!.ToString(); continue; }
                 foreach (var op in n["actions"]!.AsArray())
@@ -28,7 +28,7 @@ public sealed class Ep0048Us0004Tk0002PrologueTests
             Assert.Contains("enterAmbush", actions);
             Assert.Equal(win, actions.Contains("interrogate"));
             Assert.Equal(win, actions.Contains("setRescueCourse"));
-            Assert.Equal(win ? "pause" : "finish", actions.Last());
+            Assert.Equal(win ? "showSabotage" : "finish", actions.Last());
         }
     }
 }

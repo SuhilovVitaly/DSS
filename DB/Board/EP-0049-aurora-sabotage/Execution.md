@@ -77,3 +77,4 @@ AC-01…03. Владелец проверяет станцию и назначе
 | EP-0049-US-0002 Record story checks and review | `ca0d8d8663bb23e0881f0db0b3a7cdd74ed882b9` |
 | EP-0049-US-0003-TK-0001 Stop the carrier and calendar at the physical motion boundary | `abf8b67bbbcfcabfe8bf89c08536a44c538d81fc` |
 | EP-0049-US-0003-TK-0002 Hold the three evacuation frames on the authoritative dialogue cursor | `8a84050b1597af0076512e2cf62075e1e4e846ec` |
+| EP-0049-US-0003-TK-0003 Ship the original three-panel evacuation storyboard and dialogue | `1385fbb7dc96aeb5139ccc01e8751b0d010916e0` |

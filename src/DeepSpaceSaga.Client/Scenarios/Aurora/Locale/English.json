@@ -29,5 +29,8 @@
   "Aurora.Captive.Android": "Android",
   "loot.aurora_capture_limit": "Captive selected",
   "Aurora.Report.Damage": "Captain, the fuel system took damage in the fight. Aurora X is the nearest station. I recommend we head there.",
-  "Aurora.Goal.Deferred": "Search for the captured pilots postponed. Outpost coordinates"
+  "Aurora.Goal.Deferred": "Search for the captured pilots postponed. Outpost coordinates",
+  "Aurora.Sabotage.Captive": "You should have left me out there, Captain. I was never going back.",
+  "Aurora.Sabotage.Explosion": "An explosion inside the hull! Everyone to the escape bay!",
+  "Aurora.Sabotage.Escape": "Only one shuttle got clear. I’m alone. The rest of the crew are dead."
 }

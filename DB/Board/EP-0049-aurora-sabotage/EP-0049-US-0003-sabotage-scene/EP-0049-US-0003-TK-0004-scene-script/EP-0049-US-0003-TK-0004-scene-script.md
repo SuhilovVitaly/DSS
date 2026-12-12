@@ -3,11 +3,11 @@ epic: EP-0049-aurora-sabotage
 story: EP-0049-US-0003-sabotage-scene
 ticket: EP-0049-US-0003-TK-0004-scene-script
 title: "Переход к диверсии и локализованные реплики"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: content-data
 depends_on: [EP-0049-US-0003-TK-0003-scene-frames]
-files_touched: 4
+files_touched: 5
 serves: [AC-01, AC-02, AC-03]
 created: 2026-12-12T08:43:25Z
 revision: 1
@@ -35,6 +35,9 @@ A-3 · Засчитывать интервалы положительной ли
 | `src/DeepSpaceSaga.Client/Scenarios/Aurora/Locale/Russian.json` | локаль по схеме EP-0050 | Заполнить три реплики, подтверждение гибели всей оставшейся команды и действие продолжения. |
 | `src/DeepSpaceSaga.Client/Scenarios/Aurora/Locale/English.json` | локаль по схеме EP-0050 | Воспроизвести факты, порядок и переменные на английском. |
 | `tests/DeepSpaceSaga.Client.Tests/Aurora/Ep0049Us0003Tk0004Tests.cs` | Новый тест в DeepSpaceSaga.Client.Tests | `Ep0049Us0003Tk0004Tests.SceneGraph` — Из course в обеих локалях выполнить motionReached и пролистать до escape. Недопустимы потеря участника, отсутствие ресурса, автоматический пропуск и возврат к докладу. |
+| `tests/DeepSpaceSaga.Client.Tests/Ep0048Us0004Tk0002PrologueTests.cs` | Существующий файл | Проверка достижимости пролога должна знать продолжение после установки курса. |
+
+Расширение до реализации. Проверка достижимости пролога должна знать продолжение после установки курса..
 
 ## Public API after the change
 
@@ -93,3 +96,9 @@ git diff --check
 ## Self-containment check
 
 Входы — `EP-0049-US-0003-TK-0003-scene-frames`. Состав работы задан таблицей файлов, проверяемый результат — `Ep0049Us0003Tk0004Tests.SceneGraph`. При расхождении поставленного контракта и плана сначала синхронизировать карточку с фактическим владельцем.
+
+## Реализация
+
+Порог движения и прежний участник заданы в course. Последнее ручное подтверждение ожидает передачи мира. Проверка EP-0048 проходит новый хвост графа.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0003 по разделу Tests. [Реестр](../../Execution.md).

@@ -141,6 +141,21 @@
     {
       "id": "course",
       "when": "motionReached",
+      "actions": [
+        {
+          "type": "showSabotage",
+          "args": {
+            "movingMs": "2500",
+            "dialogueId": "dialogue.aurora-sabotage",
+            "participant": "openingPrisoner"
+          }
+        }
+      ],
+      "next": "evacuate"
+    },
+    {
+      "id": "evacuate",
+      "when": "evacuationConfirmed",
       "actions": []
     }
   ]
