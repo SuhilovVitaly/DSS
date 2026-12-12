@@ -141,3 +141,11 @@ ff24788a1852e3992ded32326244423e44ca2426 EP-0052-US-0003-TK-0002 Keep unresolved
 Проверен ff24788a1852e3992ded32326244423e44ca2426 Release, ошибок и пропусков нет. Client RearExposureTests,ForecastTabTests,TabletopMoveTests,PilotCardMoveBlockTests · 10/10 PASS R/review3Client.trx
 
 Ревью AC риска. Фиксированная поза с полным поглощением и непрерывный диапазон с неполным доказательством дают разные подписи. Угол и условия допустимости не менялись.
+
+### US-0008 · повторная проверка после ревью
+
+77026d52408b2dd24c220a438b9018b32c028fce EP-0052-US-0008-TK-0007 Project valid tracking bonus and explain changed tracking target · push подтверждён
+
+Проверен 77026d52408b2dd24c220a438b9018b32c028fce Release, ошибок и пропусков нет. Contracts Ep0052Us0008Tk0001Tests · 2/2 PASS R/review8Contracts.trx · Engine Ep0052Us0008Tk0002Tests,Ep0052Us0007Tk0003Tests,TacticalBattle.DecoyTests,TacticalBattle.SessionTests · 61/61 PASS R/review8Engine.trx · Client Ep0052Us0008Tk0003Tests,Ep0052Us0008Tk0004Tests,PilotCardFireBlockTests,PhaseSalvoTests,PilotCardSalvoBlockTests,FireForecastTests,ForecastTabTests,ForecastTabTests,PilotCardMoveBlockTests,EnemyReachTests,TabletopMoveTests · 41/41 PASS R/review8Client.trx
+
+Проверены AC-03 и прогноз из US-0002. В обоих представлениях шанс 60% меняется до 70/80% с учётом цели, границы 30° и сброса при 30,01°. Ревью исключило двойной учёт в Fire. Подпись смены и новая серия проверены в двух локалях.
