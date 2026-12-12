@@ -116,3 +116,4 @@ AC-01 и AC-02. Стыковка, вступление, допрос, запра
 | EP-0050-US-0009-TK-0004 Verify radio and ending scenes independently of file layout | `7fa6728da1f4187d4652ce54f037cb9b47d69fc0` |
 | EP-0050-US-0009-TK-0005 Normalize the resolved docking fixture path | `b1bb1ba24ae3481a1e81a604e7b44d0a4e39305e` |
 | EP-0050-US-0009 Record story checks and review | `63da1d669506b27c1bbc0541da1876f2cc3bbd46` |
+| EP-0050-US-0007-TK-0001 Constrain explicit shared imports and legacy docking scope | `12624f4048a6ee54623f3a8fa60d3a03abe54842` |
