@@ -38,4 +38,32 @@ public sealed partial class SimulationEngine
         double course = (Math.Atan2(dx, -dy) * 180 / Math.PI + 360) % 360;
         return CreateRescueShuttle(shipId, captain, x, y, course, route.FuelKg);
     }
+
+    // Search in physical milliseconds. A shuttle cannot cover more than one metre/ms,
+    // including during hold turns. Discard unreachable intervals before subdivision.
+    private void ObserveAuroraArrival(int index, long until, Func<long, long> calendar)
+    {
+        if (!_demoDefinitions.OpeningOnly || _scenarioContext is not { ArrivalReached: false } context) return;
+        var ship = _objects[index];
+        var port = _objects.Single(o => o.InitialMotion.ObjectId == AuroraRoute.StationId).InitialMotion;
+        double radius = ArrivalKm;
+        double Gap(long time)
+        {
+            var p = PredictMotion(ship, Math.Max(0, time - ship.StartGameTimeMs));
+            return DistanceKm(p.X - port.X, p.Y - port.Y) - radius;
+        }
+        long? First(long from, long to, double a, double b)
+        {
+            if (a <= 1e-9) return from;
+            if (to <= from || Math.Max(a, b) > (to - from) / 1000.0 + 1e-9) return null;
+            if (to - from == 1) return b <= 1e-9 ? to : null;
+            long middle = from + (to - from) / 2;
+            var gap = Gap(middle);
+            return First(from, middle, a, gap) ?? First(middle, to, gap, b);
+        }
+        long start = _appliedMotionTimeMs;
+        if (First(start, until, Gap(start), Gap(until)) is not long at) return;
+        var remaining = BuildRescueProjection()!.FuelKg - RescueDistance(ship, at) / RescueEfficiency;
+        _scenarioContext = context with { ArrivalReached = true, ArrivalMotionMs = at, ArrivalCalendarMs = calendar(at), ArrivalFuelKg = Math.Max(0, remaining) };
+    }
 }

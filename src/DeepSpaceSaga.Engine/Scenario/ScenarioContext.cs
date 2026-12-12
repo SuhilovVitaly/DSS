@@ -18,6 +18,11 @@ public sealed record ScenarioContext(
     [property: JsonPropertyName("revision")] long Revision,
     [property: JsonPropertyName("appliedEventIds")] ImmutableArray<ScenarioEventReceipt> AppliedEventIds)
 {
+    [JsonPropertyName("arrivalReached")] public bool ArrivalReached { get; init; }
+    [JsonPropertyName("arrivalMotionMs")] public long? ArrivalMotionMs { get; init; }
+    [JsonPropertyName("arrivalCalendarMs")] public long? ArrivalCalendarMs { get; init; }
+    [JsonPropertyName("arrivalFuelKg")] public decimal? ArrivalFuelKg { get; init; }
+
     internal ScenarioView View => new(ScenarioId, StoryVersion, CampaignRunId);
 
     internal static ScenarioContext? Prepare(ScenarioContent? scope, ScenarioFile world, bool saved)
@@ -33,6 +38,13 @@ public sealed record ScenarioContext(
                 existing.NodeId != null && string.IsNullOrWhiteSpace(existing.NodeId) ||
                 existing.ParticipantId != null && string.IsNullOrWhiteSpace(existing.ParticipantId))
                 throw new ScenarioException("Invalid scenarioContext or incompatible package.");
+            if (existing.ArrivalReached ?
+                existing.ScenarioId != "aurora" || existing.ArrivalMotionMs is not >= 0 || existing.ArrivalMotionMs > world.GameState.MotionTimeMs ||
+                existing.ArrivalCalendarMs is not >= 0 || existing.ArrivalCalendarMs > world.GameState.GameTimeMs ||
+                existing.ArrivalFuelKg is not (>= 0 and <= 150) ||
+                !world.GameState.SpaceObjects.Any(o => o.ObjectId == world.GameState.PlayerShipObjectId && o.ShipClassId == SimulationEngine.RescueClass)
+                : existing.ArrivalFuelKg != null || existing.ArrivalMotionMs != null || existing.ArrivalCalendarMs != null)
+                throw new ScenarioException("Invalid Aurora arrival.");
             var ids = new HashSet<string>(StringComparer.Ordinal);
             foreach (var receipt in existing.AppliedEventIds)
                 if (receipt == null || string.IsNullOrWhiteSpace(receipt.Id) ||

@@ -3674,6 +3674,7 @@ public sealed partial class SimulationEngine : IDisposable
             if (shuttle >= 0 && next > _appliedMotionTimeMs) next = LimitRescueStep(shuttle, next);
             var pirateStep = AdvancePirateWorld(next);
             next = pirateStep.Time;
+            if (shuttle >= 0) ObserveAuroraArrival(shuttle, next, surveyCalendarAt);
             if (shuttle >= 0 && next > _appliedMotionTimeMs) DebitRescueFuel(shuttle, next);
             _appliedMotionTimeMs = next;
             ValidateResourceSurveys(next, surveyCalendarAt);
