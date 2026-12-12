@@ -42,4 +42,23 @@ public sealed class Ep0051Us0002Tk0002Tests
         nodes.Add(new JsonObject { ["id"] = "done", ["when"] = "choice", ["actions"] = new JsonArray() });
         File.WriteAllText(graph, story.ToJsonString()); return file;
     }
+
+    [Fact]
+    public void RejectLateSourceChanges()
+    {
+        using var pair = new ScenarioPair(); Install(pair);
+        using var e = SimulationEngine.CreateFromSettingsFile(pair.Settings);
+        e.SetSpeed(SimulationSpeed.Speed0);
+        var request = new ScenarioPointRequest(Guid.NewGuid(), Guid.NewGuid(), e.ListScenarioPoints().Revision);
+        using var lease = e.PreparePoint(request);
+        using var candidate = lease.World;
+        bool wrote = false;
+        e.SetSpeed(SimulationSpeed.Speed2);
+        Assert.Equal(PointFailure.Stale, Assert.Throws<PointException>(() => lease.Publish(() => wrote = true)).Reason);
+        e.SetSpeed(SimulationSpeed.Speed0);
+        e.ReceiveCommand(new("late", 1, "missing", "missing", "missing"));
+        e.CaptureSnapshot();
+        Assert.Equal(PointFailure.Stale, Assert.Throws<PointException>(() => lease.Publish(() => wrote = true)).Reason);
+        Assert.False(wrote);
+    }
 }

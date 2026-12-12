@@ -60,6 +60,7 @@ revision: 2
 | [EP-0051-US-0002-TK-0002-advance-world](EP-0051-US-0002-TK-0002-advance-world/EP-0051-US-0002-TK-0002-advance-world.md) | Следующий рубеж от фактического состояния | engine | EP-0051-US-0002-TK-0001-transition-protocol | AC-01, AC-02, AC-03 |
 | [EP-0051-US-0002-TK-0003-commit-branch](EP-0051-US-0002-TK-0003-commit-branch/EP-0051-US-0002-TK-0003-commit-branch.md) | Атомарная запись отладочного продолжения | local-client | EP-0051-US-0002-TK-0002-advance-world | AC-01, AC-02, AC-03 |
 | [EP-0051-US-0002-TK-0004-next-console](EP-0051-US-0002-TK-0004-next-console/EP-0051-US-0002-TK-0004-next-console.md) | Переключение экрана на подтверждённый этап | client | EP-0051-US-0002-TK-0003-commit-branch | AC-01, AC-02, AC-03 |
+| [EP-0051-US-0002-TK-0005-source-change](EP-0051-US-0002-TK-0005-source-change/EP-0051-US-0002-TK-0005-source-change.md) | Не терять ввод между подготовкой и публикацией | engine | EP-0051-US-0002-TK-0004-next-console | AC-03 |
 
 ## Decisions and review log
 
@@ -84,3 +85,5 @@ AC-01…03. Цепочка 1→2 на реальном Engine, сохранен�
 - us2-Engine — 61/61, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0050|FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048Us0003|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us2-Engine --logger trx;LogFileName=us2-Engine.trx`.
 - us2-Client — 41/41, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0049|FullyQualifiedName~DebugCommandCatalog|FullyQualifiedName~DebugConsoleController|FullyQualifiedName~Ep0048Us0001 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us2-Client --logger trx;LogFileName=us2-Client.trx`.
 - us2-Contracts — 5/5, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us2-Contracts --logger trx;LogFileName=us2-Contracts.trx`.
+
+Исправление добавлено после af691d8b.

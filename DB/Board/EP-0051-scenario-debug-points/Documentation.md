@@ -11,7 +11,7 @@ revision: 2
 
 # Контрольные точки сценария в DebugConsole
 
-**Реализация опубликована, виза открыта.** [Версии](Tickets.md) · [Итог](FinalValidation.md) · [Влияние](DocumentationImpact.md). [Исполнение и проверки](Execution.md). Историй — 8, тикетов — 29. [Первый тикет](EP-0051-US-0006-point-validation/EP-0051-US-0006-TK-0001-point-schema/EP-0051-US-0006-TK-0001-point-schema.md). Исторические оценки ниже относятся к планированию.
+**Реализация опубликована, виза открыта.** [Версии](Tickets.md) · [Итог](FinalValidation.md) · [Влияние](DocumentationImpact.md). [Исполнение и проверки](Execution.md). Историй — 8, тикетов — 30. [Первый тикет](EP-0051-US-0006-point-validation/EP-0051-US-0006-TK-0001-point-schema/EP-0051-US-0006-TK-0001-point-schema.md). Исторические оценки ниже относятся к планированию.
 
 Валидация и список доступны для разработки после графа EP-0050. До переходов нужна изоляция слотов с учётом EP-0049. Эталонный переход сопоставить с обычным прохождением, сохранив доступ к прежней кампании.
 
@@ -91,7 +91,7 @@ revision: 2
 | [EP-0051-US-0006-point-validation](EP-0051-US-0006-point-validation/EP-0051-US-0006-point-validation.md) | Проверка сценарных точек до запуска | EP-0050-US-0006-event-flow | 2 |
 | [EP-0051-US-0001-point-list](EP-0051-US-0001-point-list/EP-0051-US-0001-point-list.md) | Список точек текущего сценария | EP-0051-US-0006-point-validation, EP-0030-US-0001-global-console, EP-0030-US-0004-console-discovery, EP-0050-US-0001-scenario-scope | 6 |
 | [EP-0051-US-0007-debug-isolation](EP-0051-US-0007-debug-isolation/EP-0051-US-0007-debug-isolation.md) | Отдельные слоты отладки и безопасное возвращение в игру | EP-0051-US-0001-point-list, EP-0049-US-0006-rescue-retry, EP-0032-US-0005-autosave-and-continue | 3 |
-| [EP-0051-US-0002-debug-continuation](EP-0051-US-0002-debug-continuation/EP-0051-US-0002-debug-continuation.md) | Переход к следующей точке с отдельным автосохранением | EP-0051-US-0001-point-list, EP-0051-US-0007-debug-isolation, EP-0032-US-0005-autosave-and-continue | 4 |
+| [EP-0051-US-0002-debug-continuation](EP-0051-US-0002-debug-continuation/EP-0051-US-0002-debug-continuation.md) | Переход к следующей точке с отдельным автосохранением | EP-0051-US-0001-point-list, EP-0051-US-0007-debug-isolation, EP-0032-US-0005-autosave-and-continue | 5 |
 | [EP-0051-US-0003-numbered-restore](EP-0051-US-0003-numbered-restore/EP-0051-US-0003-numbered-restore.md) | Прямой переход и возврат по номеру | EP-0051-US-0002-debug-continuation | 2 |
 | [EP-0051-US-0004-skip-ambush](EP-0051-US-0004-skip-ambush/EP-0051-US-0004-skip-ambush.md) | Пропуск боя с одним доступным пленным | EP-0051-US-0003-numbered-restore, EP-0049-US-0001-android-captive, EP-0049-US-0005-ambush-defeat | 3 |
 | [EP-0051-US-0005-aurora-points](EP-0051-US-0005-aurora-points/EP-0051-US-0005-aurora-points.md) | Семь воспроизводимых точек «Авроры Х» | EP-0051-US-0004-skip-ambush, EP-0049-US-0004-captain-survives, EP-0049-US-0007-prologue-run, EP-0050-US-0004-packaged-scenarios, EP-0050-US-0003-local-assets | 7 |
@@ -126,6 +126,7 @@ revision: 2
 - [TK-0002 · Следующий рубеж от фактического состояния](EP-0051-US-0002-debug-continuation/EP-0051-US-0002-TK-0002-advance-world/EP-0051-US-0002-TK-0002-advance-world.md) — engine
 - [TK-0003 · Атомарная запись отладочного продолжения](EP-0051-US-0002-debug-continuation/EP-0051-US-0002-TK-0003-commit-branch/EP-0051-US-0002-TK-0003-commit-branch.md) — local-client
 - [TK-0004 · Переключение экрана на подтверждённый этап](EP-0051-US-0002-debug-continuation/EP-0051-US-0002-TK-0004-next-console/EP-0051-US-0002-TK-0004-next-console.md) — client
+- [TK-0005 · Не терять ввод между подготовкой и публикацией](EP-0051-US-0002-debug-continuation/EP-0051-US-0002-TK-0005-source-change/EP-0051-US-0002-TK-0005-source-change.md)
 
 **US-0003 · Прямой переход и возврат по номеру**
 

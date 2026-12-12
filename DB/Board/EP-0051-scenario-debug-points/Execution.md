@@ -41,6 +41,7 @@
 | EP-0051-US-0005 | AC-02 | [EP-0051-US-0005-TK-0006-manual-rewind](EP-0051-US-0005-aurora-points/EP-0051-US-0005-TK-0006-manual-rewind/EP-0051-US-0005-TK-0006-manual-rewind.md) | ResumeManualAcrossRollback и AllSevenDurable |
 | EP-0051-US-0007 | AC-01 | [EP-0051-US-0007-TK-0003-active-generation](EP-0051-US-0007-debug-isolation/EP-0051-US-0007-TK-0003-active-generation/EP-0051-US-0007-TK-0003-active-generation.md) | TwoIndependentRoots |
 | EP-0051-US-0005 | AC-01 | [EP-0051-US-0005-TK-0007-dialogue-progress](EP-0051-US-0005-aurora-points/EP-0051-US-0005-TK-0007-dialogue-progress/EP-0051-US-0005-TK-0007-dialogue-progress.md) | ChosenPrisonerAndScene и проверка второй реплики |
+| EP-0051-US-0002 | AC-03 | [EP-0051-US-0002-TK-0005-source-change](EP-0051-US-0002-debug-continuation/EP-0051-US-0002-TK-0005-source-change/EP-0051-US-0002-TK-0005-source-change.md) | RejectLateSourceChanges и AtomicPointPublish |
 
 ## Публикации
 
@@ -170,3 +171,4 @@ AC-01…03. На us5 обычный и оба профильных набора 
 | EP-0051-US-0005 Record story checks and review | `ddedf475c876d3b3019a5527341c0c61dde52764` |
 | EP-0051-US-0008-TK-0001 Document point commands, save isolation and profile boundaries | `88dd3dbcc27d2e1a26395b37de591317bb91a59e` |
 | EP-0051-US-0008-TK-0002 Synchronize requirements evidence and graph after integration | `51493320c8662d58987d7d5afe0b0ce1e07fa31b` |
+| EP-0051-US-0008 Verify documentation and publication coverage | `af691d8bb2dbaa6b48e258f6e1e7d44c557dab88` |

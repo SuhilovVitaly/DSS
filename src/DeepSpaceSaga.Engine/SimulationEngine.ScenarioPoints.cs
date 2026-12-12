@@ -38,14 +38,18 @@ public sealed partial class SimulationEngine
             bool advanced = _demoCampaign.AuroraMotionMs is > 0 and < 2500 || rescue != null && _processedSimulationTimeMs > (context.ArrivalMotionMs ?? rescue.MotionMs) || _dialogue.Active?.Revision > 0;
             int? next = last == PointCatalog.Points.Length ? null : (last ?? 0) + 1;
             var position = last == null ? PointPosition.Before : !advanced ? PointPosition.At : next == null ? PointPosition.After : PointPosition.Between;
-            long revision = HashCode.Combine(context.Revision, _demoCampaign.Revision, _dialogue.Active?.Revision, _processedSimulationTimeMs, _processedWorldTimeMs, context.ArrivalReached, PointCatalog.Revision);
+            long revision;
+            lock (_commandGate) revision = HashCode.Combine(HashCode.Combine(_receivedCommandCount, _clock.Speed, context.CampaignRunId, context.Revision), _demoCampaign.Revision, _dialogue.Active?.Revision, _processedSimulationTimeMs, _processedWorldTimeMs, context.ArrivalReached, PointCatalog.Revision);
             return new(context.ScenarioId, context.StoryVersion, Guid.Empty, revision, position, last, next,
             PointCatalog.Points.Select(p => new ScenarioPointEntry(p.Number, p.TitleKey, p.DescriptionKey)).ToImmutableArray());
         }
     }
 
     private bool _pointFrozen;
-    private bool PointBusy => _pendingCommands.Count != 0 || _pendingDialogueCommands.Count != 0 || _lootOperations.Count != 0 || _encounterStoragePending;
+    private bool PointBusy
+    {
+        get { lock (_commandGate) return _pendingCommands.Count != 0 || _pendingDialogueCommands.Count != 0 || _lootOperations.Count != 0 || _encounterStoragePending; }
+    }
     private bool MatchesBattle(ScenarioPointRequest request) => _tacticalBattleSession == null ?
  request.BattleId == null && request.BattleRevision == null :
  _demoDefinitions.OpeningOnly && _demoCampaign.Opening is { Phase: DemoOpeningPhase.Ambush } a && a.BattleId == _tacticalBattleSession.Id &&
@@ -66,7 +70,12 @@ public sealed partial class SimulationEngine
             SimulationEngine? candidate = null;
             try
             {
-                var save = request.Number == null && !IsTacticalBattleActive ? CaptureSaveStateCore(_clock.Capture()) : null;
+                ScenarioFile? save = null;
+                lock (_commandGate)
+                {
+                    if (!Matches(request)) throw new PointException(PointFailure.Stale);
+                    if (request.Number == null && !IsTacticalBattleActive) save = CaptureSaveStateCore(_clock.Capture());
+                }
                 candidate = EngineContentLoader.CreateEngineFromScenarioFile(_pointSettings, Path.Combine(_registry.Scope!.Root, "scenario.json"), (ulong)PointCatalog.Seed);
                 if (candidate.PointCatalog.Revision != PointCatalog.Revision) throw new PointException(PointFailure.Incompatible);
                 if (save != null) candidate.LoadScenario(save, true);
@@ -75,10 +84,11 @@ public sealed partial class SimulationEngine
                 return new(candidate, number, Finish, commit =>
                 {
                     lock (_worldStateLock)
-                    {
-                        if (!_pointFrozen || !Matches(request)) throw new PointException(PointFailure.Stale);
-                        commit();
-                    }
+                        lock (_commandGate)
+                        {
+                            if (!_pointFrozen || !Matches(request)) throw new PointException(PointFailure.Stale);
+                            commit();
+                        }
                 });
             }
             catch { candidate?.Dispose(); Finish(); throw; }
