@@ -35,7 +35,7 @@ public sealed partial class SimulationEngine
                 _ => true
             });
             int? last = reached?.Number;
-            bool advanced = _demoCampaign.AuroraMotionMs is > 0 and < 2500 || rescue != null && _processedSimulationTimeMs > (context.ArrivalMotionMs ?? rescue.MotionMs) || _dialogue.Active?.Revision > 1;
+            bool advanced = _demoCampaign.AuroraMotionMs is > 0 and < 2500 || rescue != null && _processedSimulationTimeMs > (context.ArrivalMotionMs ?? rescue.MotionMs) || _dialogue.Active?.Revision > 0;
             int? next = last == PointCatalog.Points.Length ? null : (last ?? 0) + 1;
             var position = last == null ? PointPosition.Before : !advanced ? PointPosition.At : next == null ? PointPosition.After : PointPosition.Between;
             long revision = HashCode.Combine(context.Revision, _demoCampaign.Revision, _dialogue.Active?.Revision, _processedSimulationTimeMs, _processedWorldTimeMs, context.ArrivalReached, PointCatalog.Revision);

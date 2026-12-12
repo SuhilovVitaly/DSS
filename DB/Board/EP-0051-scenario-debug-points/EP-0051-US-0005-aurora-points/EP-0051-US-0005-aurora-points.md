@@ -65,6 +65,7 @@ revision: 2
 | [EP-0051-US-0005-TK-0004-branch-roundtrip](EP-0051-US-0005-TK-0004-branch-roundtrip/EP-0051-US-0005-TK-0004-branch-roundtrip.md) | Интеграционная проверка семи этапов и повторов | local-client | EP-0051-US-0005-TK-0003-arrival-replay | AC-01, AC-02, AC-03 |
 | [EP-0051-US-0005-TK-0005-console-acceptance](EP-0051-US-0005-TK-0005-console-acceptance/EP-0051-US-0005-TK-0005-console-acceptance.md) | Проверка команд в рабочей сборке и изоляции публичной | client | EP-0051-US-0005-TK-0004-branch-roundtrip | AC-01, AC-02, AC-03 |
 | [EP-0051-US-0005-TK-0006-manual-rewind](EP-0051-US-0005-TK-0006-manual-rewind/EP-0051-US-0005-TK-0006-manual-rewind.md) | Продолжать старые ручные слоты после отката | engine | EP-0051-US-0005-TK-0005-console-acceptance | AC-02 |
+| [EP-0051-US-0005-TK-0007-dialogue-progress](EP-0051-US-0005-TK-0007-dialogue-progress/EP-0051-US-0005-TK-0007-dialogue-progress.md) | Отражать вторую реплику как продвижение | engine | EP-0051-US-0005-TK-0006-manual-rewind | AC-01 |
 
 ## Decisions and review log
 
@@ -83,3 +84,5 @@ revision: 2
 **G-01.** Доказательства выполнения появятся при реализации и проверке задачи. Без новых заданий, автоматической стыковки и отладочного контента в публичной сборке.
 
 Исправление добавлено после 892fe08f.
+
+Исправление добавлено после 625b0896.

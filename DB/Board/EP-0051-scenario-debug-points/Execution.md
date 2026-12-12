@@ -40,6 +40,7 @@
 | EP-0051-US-0001 | AC-02 | [EP-0051-US-0001-TK-0006-console-languages](EP-0051-US-0001-point-list/EP-0051-US-0001-TK-0006-console-languages/EP-0051-US-0001-TK-0006-console-languages.md) | ListInConsole |
 | EP-0051-US-0005 | AC-02 | [EP-0051-US-0005-TK-0006-manual-rewind](EP-0051-US-0005-aurora-points/EP-0051-US-0005-TK-0006-manual-rewind/EP-0051-US-0005-TK-0006-manual-rewind.md) | ResumeManualAcrossRollback и AllSevenDurable |
 | EP-0051-US-0007 | AC-01 | [EP-0051-US-0007-TK-0003-active-generation](EP-0051-US-0007-debug-isolation/EP-0051-US-0007-TK-0003-active-generation/EP-0051-US-0007-TK-0003-active-generation.md) | TwoIndependentRoots |
+| EP-0051-US-0005 | AC-01 | [EP-0051-US-0005-TK-0007-dialogue-progress](EP-0051-US-0005-aurora-points/EP-0051-US-0005-TK-0007-dialogue-progress/EP-0051-US-0005-TK-0007-dialogue-progress.md) | ChosenPrisonerAndScene и проверка второй реплики |
 
 ## Публикации
 
@@ -146,3 +147,4 @@ AC-01…03 повторно после исправления ручного о�
 | EP-0051-US-0005-TK-0005 Exercise console adoption across map, results and dialogue without a native window | `892fe08f2fb7a7e1b80544deefa1b81066c8007f` |
 | EP-0051-US-0005-TK-0006 Fork manual debug saves safely across evacuation and rollback | `e101066f057d462f7bb0c952dbb7954d628db44f` |
 | EP-0051-US-0007-TK-0003 Verify the current continuation path after manual slot forks | `a31ebc5b6780d7b07431cf33d8d1eb64fcd6b619` |
+| EP-0051-US-0007 Record story checks and review | `625b089687712809150116b77766bc8714ef6624` |

@@ -24,6 +24,12 @@ public sealed class Ep0051Us0005Tk0002Tests
             var snap = w.CaptureSnapshot();
             Assert.Equal(n is 2 or 3 or 5, snap.ActiveDialogue != null);
             if (snap.ActiveDialogue != null) Assert.Equal(PointFailure.Dialogue, Assert.Throws<PointException>(() => Go(w, 1)).Reason);
+            if (n is 2 or 5)
+            {
+                Assert.Equal(PointPosition.At, w.ListScenarioPoints().Position);
+                DialogueTests.Choose(w, "continue", time: w.CaptureSaveState().GameState.GameTimeMs);
+                var progress = w.ListScenarioPoints(); Assert.Equal(n, progress.LastReached); Assert.Equal(n + 1, progress.Next); Assert.Equal(PointPosition.Between, progress.Position);
+            }
             if (n == 4)
             {
                 w.LoadScenario(w.CaptureSaveStateForTests(300000, SimulationSpeed.Speed0, 1000), true);
