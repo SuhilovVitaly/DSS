@@ -3,7 +3,7 @@ epic: EP-0051-scenario-debug-points
 story: EP-0051-US-0005-aurora-points
 ticket: EP-0051-US-0005-TK-0005-console-acceptance
 title: "Проверка команд в рабочей сборке и изоляции публичной"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 current_review: complete
 layer: client
@@ -98,3 +98,9 @@ git diff --check HEAD -- src/DeepSpaceSaga.Client/DeepSpaceSaga.Client.csproj te
 ## Self-containment check
 
 Вход — EP-0051-US-0005-TK-0004-branch-roundtrip и условия выше. Разрешено 2 файлов, один слой `client`. Ожидаемое поведение и способ проверки записаны в Tests. Изменения других слоёв распределены в карте истории.
+
+## Реализация
+
+Проверяется реальный контроллер и безоконный SkiaWindow, включая принятие результатов, карты и сцены. Действующее рекурсивное правило csproj достаточно. Проверены границы профиля.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0005 по разделу Tests. [Реестр](../../Execution.md).
