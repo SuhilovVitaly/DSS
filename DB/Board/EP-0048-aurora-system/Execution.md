@@ -47,6 +47,16 @@ AC-01…03. Проверены изоляция графа и статическ
 - us4c-Engine — 42/42, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0048|FullyQualifiedName~Ep0050|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\us4c-Engine --logger trx;LogFileName=us4c-Engine.trx`.
 - us4c-Client — 9/9, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0048|FullyQualifiedName~Ep0050Us0001Tk0004|FullyQualifiedName~Ep0050Us0008 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\us4c-Client --logger trx;LogFileName=us4c-Client.trx`.
 
+### EP-0048-US-0001
+
+AC-01…03. Сверил прямой старт с двумя состояниями каталога слотов, обработчики выбора, отказов и отмены и public с прежней настройкой. В us1 обнаружено старое ожидание импорта задания для default. TK-0005 проверяет оба профиля. В us1b-Public использована сборка pub1 с DssPublicDemo=true. Нативная навигация остаётся оператору.
+
+Проверено на `4bff6ed91d0c618c2ea491d90a422a2799db953a` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us1b-Engine — 43/43, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0048|FullyQualifiedName~Ep0050|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\us1b-Engine --logger trx;LogFileName=us1b-Engine.trx`.
+- us1b-Client — 12/12, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0048|FullyQualifiedName~Ep0050Us0001Tk0004|FullyQualifiedName~Ep0050Us0008 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\us1b-Client --logger trx;LogFileName=us1b-Client.trx`.
+- us1b-Public — 4/4, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/pub1/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0048Us0001|FullyQualifiedName~Ep0050Us0001Tk0004|FullyQualifiedName~Ep0048Us0005 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\us1b-Public --logger trx;LogFileName=us1b-Public.trx`.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0048 Register scope and verification plan on shared branch | `68eb7a78952b484a9d4c2857326972ce9e1c494d` |
@@ -62,3 +72,4 @@ AC-01…03. Проверены изоляция графа и статическ
 | EP-0048-US-0001-TK-0002 Split working and public scenario defaults | `b0060bb66b34ce1eaacbf517d2fd0736d10321a4` |
 | EP-0048-US-0001-TK-0003 Select the installed scenario independently of mutable preferences | `588533d3838d186af3491d72203050a6c80d94f7` |
 | EP-0048-US-0001-TK-0004 Offer explicit scenario selection alongside the direct map opening | `cd1016e61af17ca8dfb72259634fbe80086e3b20` |
+| EP-0048-US-0001-TK-0005 Check both scenario registries and slot routing | `4bff6ed91d0c618c2ea491d90a422a2799db953a` |

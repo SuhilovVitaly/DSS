@@ -2,7 +2,7 @@
 epic: EP-0048-aurora-system
 story: EP-0048-US-0001-scenario-selection
 title: "Рабочая новая игра и явный выбор Demo"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 dependencies: [EP-0048-US-0004-single-station]
 created: 2026-12-12T08:10:55Z
@@ -64,3 +64,13 @@ D. «Сделать отдельный одностанционный сцена
 A. Существующий профиль development сохраняет свои служебные возможности. Профиль обычной рабочей сборки выставляет defaultScenario Aurora. Публичный пакет использует отдельную настройку Demo, включая старые пользовательские профили. Реализация и доказательства проверок запланированы. Приёмка в реальном окне остаётся владельцу.
 
 Исправление добавлено после cd1016e6.
+
+## Проверка истории
+
+AC-01…03. Сверил прямой старт с двумя состояниями каталога слотов, обработчики выбора, отказов и отмены и public с прежней настройкой. В us1 обнаружено старое ожидание импорта задания для default. TK-0005 проверяет оба профиля. В us1b-Public использована сборка pub1 с DssPublicDemo=true. Нативная навигация остаётся оператору.
+
+Проверено на `4bff6ed91d0c618c2ea491d90a422a2799db953a` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us1b-Engine — 43/43, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0048|FullyQualifiedName~Ep0050|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\us1b-Engine --logger trx;LogFileName=us1b-Engine.trx`.
+- us1b-Client — 12/12, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0048|FullyQualifiedName~Ep0050Us0001Tk0004|FullyQualifiedName~Ep0050Us0008 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\us1b-Client --logger trx;LogFileName=us1b-Client.trx`.
+- us1b-Public — 4/4, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/pub1/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0048Us0001|FullyQualifiedName~Ep0050Us0001Tk0004|FullyQualifiedName~Ep0048Us0005 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\us1b-Public --logger trx;LogFileName=us1b-Public.trx`.

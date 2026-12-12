@@ -95,4 +95,4 @@ git diff --check
 
 Отдельный режим working проверяет пакет кандидата до выдачи. Старые вызовы каталога и Tutorial доступны инструментам.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0001 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

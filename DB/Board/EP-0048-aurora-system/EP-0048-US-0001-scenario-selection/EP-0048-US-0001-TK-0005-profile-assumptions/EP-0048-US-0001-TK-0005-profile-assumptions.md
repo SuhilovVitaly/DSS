@@ -65,4 +65,4 @@ VerifySharedImport, VerifyMenu, us1b и public. Лимит 300000 мс. TRX в v
 
 Явно проверены оба реестра, общая стыковка, отсутствие задания в Aurora, политика слотов.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0001 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

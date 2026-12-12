@@ -101,4 +101,4 @@ git diff --check
 
 Старт учитывает тип поставки, пользовательский каталог хранит предпочтения. Ошибки контента одного владельца локальны.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0001 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).
