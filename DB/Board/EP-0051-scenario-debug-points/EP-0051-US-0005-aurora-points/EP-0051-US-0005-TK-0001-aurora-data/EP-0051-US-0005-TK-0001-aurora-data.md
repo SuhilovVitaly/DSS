@@ -3,12 +3,12 @@ epic: EP-0051-scenario-debug-points
 story: EP-0051-US-0005-aurora-points
 ticket: EP-0051-US-0005-TK-0001-aurora-data
 title: "Проверяемые рецепты и подписи семи точек"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 current_review: complete
 layer: content-data
 depends_on: [EP-0051-US-0004-TK-0003-battle-console, EP-0049-US-0004-TK-0004-camera-reset, EP-0049-US-0007-TK-0002-view-run, EP-0050-US-0004-TK-0002-check-package, EP-0050-US-0003-TK-0005-story-views]
-files_touched: 5
+files_touched: 6
 serves: [AC-01, AC-02]
 created: 2026-12-12T08:43:58Z
 revision: 1
@@ -43,6 +43,9 @@ revision: 1
 | `src/DeepSpaceSaga.Client/Scenarios/Aurora/Locale/Russian.json` | Целевой ресурс EP-0048/0050, дополнить по месту | Добавить семь заголовков и коротких описаний с действиями после восстановления. Не включать авторские команды в игровой журнал. |
 | `src/DeepSpaceSaga.Client/Scenarios/Aurora/Locale/English.json` | Целевой ресурс EP-0048/0050, дополнить по месту | Дать соответствующие английские строки с теми же ключами, ролями и номерами. |
 | `tests/DeepSpaceSaga.Client.Tests/Ep0051Us0005Tk0001Tests.cs` | Новый тест в DeepSpaceSaga.Client.Tests | Проверить SevenRecipesAndLocales для AC-01, AC-02. |
+| `src/DeepSpaceSaga.Client/Scenarios/Aurora/Story/opening.json` | Существующий файл | Зарегистрировать опциональную метку rescued для состояний 6 и 7 без продолжения истории |
+
+Расширение до реализации. Зарегистрировать опциональную метку rescued для состояний 6 и 7 без продолжения истории.
 
 ## Public API after the change
 
@@ -103,3 +106,9 @@ git diff --check HEAD -- src/DeepSpaceSaga.Client/Scenarios/Aurora/ScenarioConte
 ## Self-containment check
 
 Вход — EP-0051-US-0004-TK-0003-battle-console, EP-0049-US-0004-TK-0004-camera-reset, EP-0049-US-0007-TK-0002-view-run, EP-0050-US-0004-TK-0002-check-package, EP-0050-US-0003-TK-0005-story-views и условия выше. Разрешено 5 файлов, один слой `content-data`. Ожидаемое поведение и способ проверки записаны в Tests. Изменения других слоёв распределены в карте истории.
+
+## Реализация
+
+Aurora содержит семь типизированных приращений и 14 пар строк RU/EN. rescued отмечает состояние переданного шаттла без добавления событий к финалу. Demo остаётся без каталога.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0005 по разделу Tests. [Реестр](../../Execution.md).

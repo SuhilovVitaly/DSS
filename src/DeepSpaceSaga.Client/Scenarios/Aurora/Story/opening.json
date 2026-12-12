@@ -175,6 +175,12 @@
           "args": {}
         }
       ]
+    },
+    {
+      "id": "rescued",
+      "when": "tick",
+      "actions": [],
+      "optional": true
     }
   ]
 }

@@ -44,5 +44,19 @@
   "Aurora.Retry.Warning": "Current flight will be lost",
   "Aurora.Retry.Pending": "Saving…",
   "Aurora.Retry.Unavailable": "Point unavailable",
-  "Aurora.Retry.Error": "Cannot load checkpoint"
+  "Aurora.Retry.Error": "Cannot load checkpoint",
+  "Point.1.Title": "Ambush victory",
+  "Point.1.Text": "Review the results and arrest the android in the escape pod.",
+  "Point.2.Title": "Interrogation",
+  "Point.2.Text": "The prisoner is aboard. Ask for the outpost coordinates.",
+  "Point.3.Title": "Navigator’s report",
+  "Point.3.Text": "Listen to Astrid report on the damaged fuel system.",
+  "Point.4.Title": "Course for base",
+  "Point.4.Text": "Resume time and fly towards Aurora X.",
+  "Point.5.Title": "Sabotage",
+  "Point.5.Text": "Watch the captive android and confirm evacuation.",
+  "Point.6.Title": "Rescue",
+  "Point.6.Text": "The captain is alone in the shuttle. Set a course for the station.",
+  "Point.7.Title": "Arrival",
+  "Point.7.Text": "The shuttle is within docking range and remains undocked."
 }
