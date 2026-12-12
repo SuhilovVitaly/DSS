@@ -29,8 +29,8 @@ public sealed class Ep0051Us0007Tk0001Tests
         {
             await a.SaveAsync(slot); string file = Path.Combine(normal, slot + ".json"); var bytes = File.ReadAllBytes(file); var time = File.GetLastWriteTimeUtc(file);
             await b.SaveAsync(slot); Assert.Equal(bytes, File.ReadAllBytes(file)); Assert.Equal(time, File.GetLastWriteTimeUtc(file));
-            Assert.Throws<InvalidDataException>(() => LocalGameSessionConnection.CreateFromSaveFile(pair.Settings, storage.PathFor(slot), normal));
-            File.Copy(storage.PathFor(slot), file, true);
+            Assert.Throws<InvalidDataException>(() => LocalGameSessionConnection.CreateFromSaveFile(pair.Settings, SaveSlotRepository.DebugPath(normal, "a", slot), normal));
+            File.Copy(SaveSlotRepository.DebugPath(normal, "a", slot), file, true);
         }
         Assert.Equal(3, SaveSlotRepository.DebugSlots(normal).Count());
         Assert.Null(SaveSlotRepository.GetLatestValidSlot(normal, pair.Settings));

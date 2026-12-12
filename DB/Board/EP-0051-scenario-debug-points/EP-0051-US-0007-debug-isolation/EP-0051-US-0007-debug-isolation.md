@@ -56,6 +56,7 @@ revision: 1
 |---|---|---|---|---|
 | [EP-0051-US-0007-TK-0001-branch-storage](EP-0051-US-0007-TK-0001-branch-storage/EP-0051-US-0007-TK-0001-branch-storage.md) | Разделение корней и проверка владельца слота | local-client | EP-0051-US-0001-TK-0004-console-list, EP-0049-US-0006-TK-0005-retry-menu, EP-0032-US-0005-TK-0003-localized-feedback | AC-01, AC-02, AC-03 |
 | [EP-0051-US-0007-TK-0002-branch-picker](EP-0051-US-0007-TK-0002-branch-picker/EP-0051-US-0007-TK-0002-branch-picker.md) | Отдельная загрузка и быстрые действия в отладке | client | EP-0051-US-0007-TK-0001-branch-storage | AC-01, AC-02, AC-03 |
+| [EP-0051-US-0007-TK-0003-active-generation](EP-0051-US-0007-TK-0003-active-generation/EP-0051-US-0007-TK-0003-active-generation.md) | Проверять путь активного поколения | engine | EP-0051-US-0007-TK-0002-branch-picker | AC-01 |
 
 ## Decisions and review log
 
@@ -79,3 +80,5 @@ AC-01…03. Два корня, проверка владельца, отказ �
 - us7-Engine — 59/59, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0050|FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048Us0003|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us7-Engine --logger trx;LogFileName=us7-Engine.trx`.
 - us7-Client — 40/40, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0049|FullyQualifiedName~DebugCommandCatalog|FullyQualifiedName~DebugConsoleController|FullyQualifiedName~Ep0048Us0001 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us7-Client --logger trx;LogFileName=us7-Client.trx`.
 - us7-Contracts — 4/4, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us7-Contracts --logger trx;LogFileName=us7-Contracts.trx`.
+
+Исправление добавлено после e101066f.
