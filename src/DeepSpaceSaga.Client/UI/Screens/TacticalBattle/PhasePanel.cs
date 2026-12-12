@@ -18,17 +18,18 @@ internal sealed partial class PhasePanel
 
     private SKRect R(float x0, float y0, float x1, float y1) => new(x0 + _offset, y0 + _topOffset, x1 + _offset, y1 + _topOffset);
     internal SKRect ButtonBounds(string key) => _buttons.GetValueOrDefault(key);
-    internal string? HitButton(SKPoint point) => _frame is null || _frame.Pending ? null : _buttons.FirstOrDefault(b => b.Value.Contains(point)).Key;
+    internal string? HitButton(SKPoint point) => _frame is null || (_frame.Pending && !_frame.Approaching) ? null : _buttons.FirstOrDefault(b => b.Value.Contains(point)).Key;
     internal void Draw(SKCanvas c, TacticalBattleFrame f, BattleLayout layout)
     {
         _frame = f; _offset = f.Panel.Right - 1274; _topOffset = f.Panel.Top - 6; _buttons.Clear();
         _db = Bottom(f.Battle.Phase, f.Salvo) - 120;
-        Bounds = R(1040, 6, 1274, _db + 120); Action = R(1040, _db + 28, 1274, _db + 120);
+        float bottom = _db + 120 + (Phase == "Move" ? 48 : 0);
+        Bounds = R(1040, 6, 1274, bottom); Action = R(1040, _db + 28, 1274, _db + 120);
         layout.Rects["phase"] = Bounds; layout.Rects["action"] = Action; layout.Rects["details"] = R(1048, 68, 1266, _db + 24);
         c.Save(); c.Translate(_offset, _topOffset);
         try
         {
-            PanelBox(c, new(1040, 6, 1274, _db + 120));
+            PanelBox(c, new(1040, 6, 1274, bottom));
             int turn = f.Salvo is { Turn: > 0 } s ? s.Turn : f.Salvo?.Flights.FirstOrDefault()?.Shot.Turn ?? f.Battle.Turn;
             string heading = U("Turn", turn), phase = U(Phase);
             T(c, heading, 1050, 28, 14, Text, true);
@@ -44,7 +45,14 @@ internal sealed partial class PhasePanel
             {
                 case "Move":
                     StandardAction(c, f.Movement?.LastLanding(f.Battle) == true ? M("Command.LastDrone") : f.Movement is { } move ? U("AiSuggestions", move.Orders.Count(o => o.Order == o.Suggestion)) : "",
-                        U("MoveStatus"), U("MoveAction"));
+                        f.ApproachNotice is { } notice ? M("Approach." + notice) : U("MoveStatus"), U("MoveAction"));
+                    bool blocked = !f.Approaching && (f.ApproachBlock is not null || f.Pending);
+                    string risk = M("Approach." + (f.ApproachBlock ?? "CarrierRisk"));
+                    T(c, risk, 1050, 163, FitSize(risk, 10, 214), Orange);
+                    var approach = new SKRect(1048, 168, 1266, 194);
+                    Button(c, approach, M(f.Approaching ? "Approach.Stop" : "Approach.Start"), pending: blocked);
+                    if (!blocked) layout.Rects["button:approach"] = _buttons["approach"] = R(1048, 168, 1266, 194);
+                    if (f.Approaching) _buttons.Remove("primary");
                     break;
                 case "Fire":
                     StandardAction(c, f.FirePlan is { } fire ? FireSummary(fire) : "", U("FireStatus"), U("FireAction"));
@@ -58,7 +66,7 @@ internal sealed partial class PhasePanel
     private void Head(SKCanvas c, string title, string tag)
     { T(c, title, 1050, 84, FitSize(title, 15, 214, true), Text, true); Tag(c, new(1048, 92, 1266, 110), U(tag)); }
     private void ButtonAt(SKCanvas c, string id, SKRect rect, string text, bool big = false)
-    { _buttons[id] = R(rect.Left, rect.Top, rect.Right, rect.Bottom); if (Recording is { } layout) layout.Rects["button:" + id] = _buttons[id]; Button(c, rect, text, big, _frame.Pending); }
+    { _buttons[id] = R(rect.Left, rect.Top, rect.Right, rect.Bottom); if (Recording is { } layout) layout.Rects["button:" + id] = _buttons[id]; Button(c, rect, text, big, _frame.Pending || _frame.Approaching); }
     private void StandardAction(SKCanvas c, string title, string status, string primary)
     {
         float y = _db + 28;

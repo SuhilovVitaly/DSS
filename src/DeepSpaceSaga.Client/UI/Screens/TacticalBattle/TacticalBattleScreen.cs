@@ -14,6 +14,9 @@ public sealed record TacticalBattleFrame(TacticalBattleSnapshot Battle, Tactical
     bool EnemyForecast = true, bool EnemySectors = false, string? SelectedDroneId = null, TacticalMovementFrame? Movement = null,
     TacticalFirePlan? FirePlan = null, TacticalSalvoFrame? Salvo = null, bool AllFireSectors = true, string? HoverUnitId = null, SKPoint? HoverPoint = null, string? LastSelectedDroneId = null)
 {
+    internal bool Approaching { get; init; }
+    internal string? ApproachNotice { get; init; }
+    internal string? ApproachBlock { get; init; }
     internal TacticalMovementFrame? SecondTurn { get; init; }
     public bool AimingMovement { get; init; }
     /// <summary>Presentation clock at capture time; drives cosmetic idle animation only.</summary>
@@ -38,6 +41,21 @@ public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
     private readonly Toggle _enemyForecast = new("", true);
     private readonly Toggle _enemySectors = new("", true);
     private readonly Toggle _allFireSectors = new("", true);
+    private readonly ApproachController _approach = new();
+    internal bool Approaching => _approach.Active;
+    internal bool ReserveApproach()
+    {
+        if (!Approaching || TurnBusy || _approach.Pending is not null) return false;
+        if (ConfirmExit || HasSalvoPresentation || Flow.State is not { Phase: TacticalBattlePhase.Move } state)
+        { _approach.Stop(); return false; }
+        ObserveOrders(state);
+        return _approach.Reserve(state, _orders.Capture());
+    }
+    internal void CancelUnansweredApproach()
+    {
+        if (_approach.Pending is not null) _approach.Stop();
+    }
+
     private readonly TacticalBattleOrders _orders = new();
     private TacticalBattleOrders? _trial;
     private readonly HashSet<Key> _shift = [];
@@ -125,7 +143,7 @@ public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
         }
     }
 
-    internal bool CanSubmitTurn(ScreenEvent evt) => !TurnBusy && !HasSalvoPresentation && !ConfirmExit &&
+    internal bool CanSubmitTurn(ScreenEvent evt) => (!Approaching || _approach.Pending is not null) && !TurnBusy && !HasSalvoPresentation && !ConfirmExit &&
         Flow.State?.Phase == (evt == ScreenEvent.MoveTacticalBattle ? TacticalBattlePhase.Move : TacticalBattlePhase.Fire);
 
     internal TacticalBattleResults? AudioSalvo => Volatile.Read(ref _presentation)?.Results;
@@ -159,7 +177,7 @@ public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
         }
         var firePlan = planning && state.Phase == TacticalBattlePhase.Fire ? _fireOrders.Capture() : null;
         _panel = new(_viewport.Wd - 240, TacticalBattleMinimap.PhaseTop, _viewport.Wd - 6,
-            PhasePanel.Bottom(state.Phase, salvo) + TacticalBattleMinimap.PhaseTop - 6);
+            PhasePanel.Bottom(state.Phase, salvo) + (state.Phase == TacticalBattlePhase.Move && salvo is null ? 48 : 0) + TacticalBattleMinimap.PhaseTop - 6);
         return new(state, _camera.View, _panel, 1, moving || Flow.Pending || presentation.Accepted.Revision != Flow.State?.Revision,
             BlockedNotice is { Length: > 0 } notice ? notice : moving ? L("AnimatingMovement") : Flow.Error,
             Presentation: salvo is null ? TacticalBattlePresentation.Current :
@@ -172,6 +190,10 @@ public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
             LastSelectedDroneId: _lastSelectedDroneId,
             HoverPoint: _lastPointer is { } pointer && !OverlayHit(pointer) ? pointer : null)
         {
+            Approaching = Approaching,
+            ApproachNotice = Approaching ? _approach.Pending is null ? "Ready" : "Waiting" : _approach.Stopped ? "Stopped" : null,
+            ApproachBlock = planning && state.Phase == TacticalBattlePhase.Move ?
+                (_trial is not null || _orderDrag ? "ManualPlan" : ApproachController.Block(state, _orders.Capture())) : null,
             SecondTurn = planning && !Flow.Pending && !ConfirmExit && _trial?.Selected == _orders.Selected ? _trial?.Capture() : null,
             AimingMovement = _orderDrag && !_camera.Panning && !ConfirmExit && !Flow.Pending,
             ClockMilliseconds = now,
@@ -193,6 +215,7 @@ public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
 
     public override void OnDeactivated()
     {
+        _approach.Stop();
         EndTrial();
         _lootWindow?.Dispose();
         _interactiveField?.Dispose();
@@ -243,6 +266,11 @@ public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
 
     public override ScreenEvent OnKeyDown(Key key, KeyModifiers modifiers, bool repeat)
     {
+        if (Approaching)
+        {
+            if (!repeat && key == Key.Escape) _approach.Stop();
+            return ScreenEvent.None;
+        }
         if (ObserveLoot())
         {
             if (CanUseLootSave && !repeat && modifiers == KeyModifiers.None && key is Key.F5 or Key.F9)
@@ -332,6 +360,7 @@ public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
 
     public override MoveTacticalBattleRequest BuildMoveRequest()
     {
+        if (_approach.Pending is { } step) return step;
         if (Flow.State is not { } state) return base.BuildMoveRequest();
         ObserveOrders(state);
         return new(TacticalBattleFlow.NewIdentity("move"), state.BattleId, state.Revision, _orders.EditedOrders());
@@ -355,6 +384,7 @@ public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
 
     public override void OnBattleUpdated(TacticalBattleSnapshot? before, TacticalBattleResponse response)
     {
+        _approach.Observe(response);
         if (Flow.PresentationState is not { } state) return;
         if (!response.Accepted && before?.Phase == TacticalBattlePhase.Move) _orders.RejectReturn();
         if (response.State is null) return;
@@ -406,6 +436,11 @@ public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
 
     public override ScreenEvent OnMouseDown(float x, float y, MouseButton button)
     {
+        if (Approaching)
+        {
+            if (button == MouseButton.Left && _phasePanel.ButtonBounds("approach").Contains(DesignPoint(x, y))) _approach.Stop();
+            return ScreenEvent.None;
+        }
         if (ObserveLoot()) return LootClick(DesignPoint(x, y), button);
         if (ConfirmExit) return base.OnMouseDown(x, y, button);
         var p = DesignPoint(x, y);
@@ -490,6 +525,7 @@ public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
     }
     public override void OnInputReset()
     {
+        _approach.Stop();
         EndTrial();
         base.OnInputReset();
         EndOverlayDrag();

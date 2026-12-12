@@ -172,7 +172,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         _audioEvents = new(_audio.Play);
         _window.Load += OnLoad;
         _window.Render += OnRender;
-        _window.Update += _ => { _uiContext.Drain(); UpdateAudio(); };
+        _window.Update += deltaTime => { _uiContext.Drain(); UpdateAudio(); _ = AdvanceApproachAsync(); };
         _window.FramebufferResize += OnFramebufferResize;
         _window.FocusChanged += OnFocusChanged;
         _window.Closing += OnClosing;
@@ -450,8 +450,12 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             {
                 CapturedEncounterScreen => "encounter",
                 TacticalBattleScreen combat when combat.Flow.State?.Anomalies.Any(a => a.Kind == TacticalAnomalyKindCode.Dust) == true => "battle-clouds",
-                TacticalBattleScreen => "battle", StationScreen => "route", ContractsScreen => "journal",
-                ShipScreen => "ship", GameSessionScreen => "map", _ => null
+                TacticalBattleScreen => "battle",
+                StationScreen => "route",
+                ContractsScreen => "journal",
+                ShipScreen => "ship",
+                GameSessionScreen => "map",
+                _ => null
             };
             if (name != _frameCase)
             {
@@ -640,6 +644,14 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     /// the moment focus comes back — see
     /// <see cref="KeyboardEdgeTracker.ResyncToCurrentState"/>.
     /// </summary>
+    internal async Task AdvanceApproachAsync()
+    {
+        if (_closing || _transitionLock.CurrentCount == 0 || _screens.Current is not TacticalBattleScreen { Approaching: true } battle ||
+            DebugConsole.IsOpen || !battle.ReserveApproach()) return;
+        try { await HandleScreenEvent(ScreenEvent.MoveTacticalBattle); }
+        finally { battle.CancelUnansweredApproach(); }
+    }
+
     private void OnFocusChanged(bool isFocused)
     {
         bool? printScreenDown = _keyboard?.IsKeyPressed(Key.PrintScreen);

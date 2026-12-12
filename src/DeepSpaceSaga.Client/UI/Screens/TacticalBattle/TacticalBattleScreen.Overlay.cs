@@ -125,6 +125,14 @@ public sealed partial class TacticalBattleScreen
         var action = _phasePanel.HitButton(p);
         switch (action)
         {
+            case "approach":
+                if (_trial is null && !_orderDrag && !HasSalvoPresentation && !TurnBusy && Flow.State is { } state)
+                {
+                    ObserveOrders(state);
+                    CancelOrderGesture();
+                    _approach.Start(state, _orders.Capture());
+                }
+                return ScreenEvent.None;
             case "primary":
                 if (HasSalvoPresentation) { AdvanceSalvo(); return ScreenEvent.None; }
                 return Flow.State?.Phase == TacticalBattlePhase.Over ? ExitAction() : ActionEvent;
