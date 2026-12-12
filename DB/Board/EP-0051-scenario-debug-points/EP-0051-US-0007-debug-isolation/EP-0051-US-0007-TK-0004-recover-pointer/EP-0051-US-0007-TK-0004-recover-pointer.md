@@ -65,4 +65,4 @@ TwoIndependentRoots, ResumeManualAcrossRollback. Лимит 300000 мс. TRX в 
 
 Разделить версию указателя и безопасный ключ поколения. Для явного выбора ручного слота разрешить восстановление по его собственному поколению и проверять неизменность указателя до фиксации.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0007 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

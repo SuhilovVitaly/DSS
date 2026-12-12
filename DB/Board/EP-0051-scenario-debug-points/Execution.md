@@ -153,6 +153,16 @@ AC-02. Проверены параметры победы, условия и с�
 - us6b-Client — 45/45, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0049|FullyQualifiedName~DebugCommandCatalog|FullyQualifiedName~DebugConsoleController|FullyQualifiedName~Ep0048Us0001 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us6b-Client --logger trx;LogFileName=us6b-Client.trx`.
 - us6b-Contracts — 5/5, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us6b-Contracts --logger trx;LogFileName=us6b-Contracts.trx`.
 
+### EP-0051-US-0007
+
+AC-02. Явное восстановление ручного и быстрого слотов разрешено при отсутствии и повреждении current. Подмена между открытием и первой записью блокирует публикацию. us7c без отказов.
+
+Проверено на `bebc3b9ab4aa9f57e5d86827e014f988fcdc7cf3` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us7c-Engine — 70/70, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0050|FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048Us0003|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us7c-Engine --logger trx;LogFileName=us7c-Engine.trx`.
+- us7c-Client — 45/45, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0049|FullyQualifiedName~DebugCommandCatalog|FullyQualifiedName~DebugConsoleController|FullyQualifiedName~Ep0048Us0001 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us7c-Client --logger trx;LogFileName=us7c-Client.trx`.
+- us7c-Contracts — 5/5, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us7c-Contracts --logger trx;LogFileName=us7c-Contracts.trx`.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0051 Register scope and verification plan on shared branch | `67a816d636796775fc27bda0241c5be956daa46c` |
@@ -198,3 +208,4 @@ AC-02. Проверены параметры победы, условия и с�
 | EP-0051-US-0002 Record story checks and review | `dced0344934b0d408c7af1e839b3671373088131` |
 | EP-0051-US-0006-TK-0003 Reject invalid scenario operation boundaries during catalog loading | `a2ea04432cdc84e2e724694ff18c844278910c3e` |
 | EP-0051-US-0006 Record story checks and review | `699bfb9cb9a53ac48d56465eca8cfd04cdad126b` |
+| EP-0051-US-0007-TK-0004 Keep manual and quick saves recoverable without a valid debug pointer | `bebc3b9ab4aa9f57e5d86827e014f988fcdc7cf3` |
