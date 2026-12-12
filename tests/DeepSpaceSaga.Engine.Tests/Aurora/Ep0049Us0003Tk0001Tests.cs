@@ -11,12 +11,18 @@ public sealed class Ep0049Us0003Tk0001Tests
     [Fact]
     public void MotionBoundary()
     {
-        foreach (var (speed, elapsed) in new[] { (SimulationSpeed.Speed1, 10000), (SimulationSpeed.Speed2, 5000), (SimulationSpeed.Speed4, 100) })
+        foreach (var (speed, elapsed) in new[] { (SimulationSpeed.Speed1, 10000), (SimulationSpeed.SpeedDouble, 5000), (SimulationSpeed.Speed4, 100) })
         {
             long now = 0;
             var clock = new SimulationClock(speed, () => now);
             now = elapsed; Assert.Equal(2500, clock.UpdateAndCapture().MotionTimeMs);
         }
+        long ms = 0;
+        var mixed = new SimulationClock(SimulationSpeed.Speed1, () => ms);
+        ms = 4000; mixed.SetSpeed(SimulationSpeed.Speed0);
+        ms = 11000; mixed.SetSpeed(SimulationSpeed.SpeedDouble);
+        ms += 3000;
+        Assert.Equal(2500, mixed.UpdateAndCapture().MotionTimeMs);
         foreach (bool split in new[] { false, true })
         {
             using var e = AuroraFlow.Start();

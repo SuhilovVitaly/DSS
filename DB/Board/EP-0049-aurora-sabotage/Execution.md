@@ -41,6 +41,7 @@
 | EP-0049-US-0007 | AC-01, AC-03 | [EP-0049-US-0007-TK-0002-view-run](EP-0049-US-0007-prologue-run/EP-0049-US-0007-TK-0002-view-run/EP-0049-US-0007-TK-0002-view-run.md) | План для `DeepSpaceSaga.Client.Tests` из корня DSS. Новый тест `Ep0049Us0007Tk0002Tests.ProfileViews` — Сравнить выбор сценариев, число станций, имя и кадры выбранного андроида, одну цель, отсутствие старого маркера заправки и экрана гибели, поведение меню поражения, смену языка и слота. Проверить отдельно сборку публичного профиля по EP-0048. |
 | EP-0049-US-0008 | AC-01, AC-02 | [EP-0049-US-0008-TK-0001-contracts](EP-0049-US-0008-documentation/EP-0049-US-0008-TK-0001-contracts/EP-0049-US-0008-TK-0001-contracts.md) | ImpactReview — сверить команды, поля, единицы и ограничения с реализованными результатами функциональных историй и их проверками. Для каждого найденного документа есть изменение или проверенное объяснение его отсутствия. |
 | EP-0049-US-0008 | AC-02, AC-03 | [EP-0049-US-0008-TK-0002-board](EP-0049-US-0008-documentation/EP-0049-US-0008-TK-0002-board/EP-0049-US-0008-TK-0002-board.md) | BoardTrace — открыть все ссылки, разрешить US/TK и проверить отсутствие циклов. Сверить количество карточек с файлами и соответствие публикаций истории Git. В отчёте разделены проверки кода, окна и приёмка владельцем. |
+| EP-0049-US-0003 | AC-01 | [EP-0049-US-0003-TK-0006-clock-rate](EP-0049-US-0003-sabotage-scene/EP-0049-US-0003-TK-0006-clock-rate/EP-0049-US-0003-TK-0006-clock-rate.md) | Ep0049Us0003Tk0001Tests.MotionBoundary |
 
 ## Публикации
 
@@ -79,3 +80,4 @@ AC-01…03. Владелец проверяет станцию и назначе
 | EP-0049-US-0003-TK-0002 Hold the three evacuation frames on the authoritative dialogue cursor | `8a84050b1597af0076512e2cf62075e1e4e846ec` |
 | EP-0049-US-0003-TK-0003 Ship the original three-panel evacuation storyboard and dialogue | `1385fbb7dc96aeb5139ccc01e8751b0d010916e0` |
 | EP-0049-US-0003-TK-0004 Connect actual motion to the local sabotage dialogue | `5a32ffa2d4c18b7c99a3786be114e92d14e4dc26` |
+| EP-0049-US-0003-TK-0005 Present the accepted evacuation frame and selected captive | `0cfb43106f34a678fc48beec704256eefa461176` |

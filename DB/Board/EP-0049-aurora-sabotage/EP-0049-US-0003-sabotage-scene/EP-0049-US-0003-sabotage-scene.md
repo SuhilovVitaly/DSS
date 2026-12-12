@@ -58,6 +58,7 @@ revision: 2
 | [EP-0049-US-0003-TK-0003-scene-frames](EP-0049-US-0003-TK-0003-scene-frames/EP-0049-US-0003-TK-0003-scene-frames.md) | Уникальные иллюстрации катастрофы | content-data | EP-0049-US-0003-TK-0002-scene-state | AC-03 |
 | [EP-0049-US-0003-TK-0004-scene-script](EP-0049-US-0003-TK-0004-scene-script/EP-0049-US-0003-TK-0004-scene-script.md) | Переход к диверсии и локализованные реплики | content-data | EP-0049-US-0003-TK-0003-scene-frames | AC-01, AC-02, AC-03 |
 | [EP-0049-US-0003-TK-0005-scene-view](EP-0049-US-0003-TK-0005-scene-view/EP-0049-US-0003-TK-0005-scene-view.md) | Пленный узнаваем при любом выборе | client | EP-0049-US-0003-TK-0004-scene-script | AC-02, AC-03 |
+| [EP-0049-US-0003-TK-0006-clock-rate](EP-0049-US-0003-TK-0006-clock-rate/EP-0049-US-0003-TK-0006-clock-rate.md) | Проверить физический множитель 2× | engine | EP-0049-US-0003-TK-0005-scene-view | AC-01 |
 
 ## Gaps and backlog
 
@@ -71,3 +72,5 @@ G-3 · Проверки из Completion evidence ожидают реализац
 
 - D-8 · «10 реальных секунд на 1×, на 2× — 5 секунд и так далее, курс любой.»
 - D-9 · «Короткая сцена из нескольких иллюстраций с репликами. Видим андроида, взрыв изнутри и отделение шаттла.»
+
+Исправление добавлено после 0cfb4310.
