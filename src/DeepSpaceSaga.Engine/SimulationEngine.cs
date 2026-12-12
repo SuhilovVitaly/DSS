@@ -551,8 +551,14 @@ public sealed partial class SimulationEngine : IDisposable
         restoredDemoCampaign = PreparePirateWorldForLoad(restoredDemoCampaign, runtimeObjects, gs, loadingSave, resolvedMasterSeed);
         restoredDemoCampaign = PrepareBountiesForLoad(restoredDemoCampaign);
         ValidateSavedOpening(restoredDemoCampaign, gs);
-        if (loadingSave && gs.ScenarioContext == null && context != null && _registry.Scope?.Graph is { } installed)
-            context = RestoreOpeningCursor(installed, context, restoredDemoCampaign, gs);
+        if (loadingSave && context != null && _registry.Scope?.Graph is { } installed)
+        {
+            var expected = RestoreOpeningCursor(installed, context, restoredDemoCampaign, gs);
+            if (gs.ScenarioContext == null) context = expected;
+            else if (restoredDemoCampaign.Opening is { Phase: not DemoOpeningPhase.Guidance } &&
+                (context.NodeId != expected.NodeId || expected.ParticipantId != null && context.ParticipantId != expected.ParticipantId))
+                throw new ScenarioException("Saved opening cursor or participant does not match the active phase.");
+        }
         ValidateBattleLootForLoad(restoredDemoCampaign);
         var restoredBattleResults = ValidateFrozenBattleResults(restoredDemoCampaign, gs, speed);
         if (restoredDemoCampaign.LootSession?.Phase == LootPhases.Open && gs.DialogueState?.ActiveDialogue is not null)

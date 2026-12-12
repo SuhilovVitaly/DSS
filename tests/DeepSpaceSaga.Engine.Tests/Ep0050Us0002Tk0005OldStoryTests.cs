@@ -24,7 +24,15 @@ public sealed class Ep0050Us0002Tk0005OldStoryTests
             var active = resumed.CaptureSnapshot().ActiveDialogue!;
             Assert.Equal((line.InstanceId, line.CurrentNodeId, line.ParticipantId, line.Revision, line.PreviousUtterance),
                 (active.InstanceId, active.CurrentNodeId, active.ParticipantId, active.Revision, active.PreviousUtterance));
-            Assert.Equal("outpost", resumed.CaptureSaveState().GameState.ScenarioContext!.NodeId);
+            var current = resumed.CaptureSaveState();
+            var context = current.GameState.ScenarioContext!;
+            Assert.Equal("outpost", context.NodeId);
+            foreach (var invalid in new[] { context with { NodeId = "course" }, context with { ParticipantId = "other" } })
+            {
+                Assert.Throws<ScenarioException>(() => resumed.LoadScenario(current with
+                { GameState = current.GameState with { ScenarioContext = invalid } }, true));
+                Assert.Equal(active.InstanceId, resumed.CaptureSnapshot().ActiveDialogue!.InstanceId);
+            }
             DialogueTests.Choose(resumed, "continue");
             var final = DialogueTests.Choose(resumed, "continue").ActiveDialogue!;
             var before = resumed.CaptureSaveState();

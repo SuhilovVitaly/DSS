@@ -52,6 +52,7 @@
 | US-0005 | AC-02 | [TK-0007](EP-0050-US-0005-scenario-save/EP-0050-US-0005-TK-0007-legacy-income/EP-0050-US-0005-TK-0007-legacy-income.md) | MigratedSave19WithStationDialogueAndIncidentLoadsWithoutReferencesToTheRemovedHostile |
 | EP-0050-US-0009 | AC-01, AC-03 | [EP-0050-US-0009-TK-0005-dock-path](EP-0050-US-0009-content-regression/EP-0050-US-0009-TK-0005-dock-path/EP-0050-US-0009-TK-0005-dock-path.md) | VerifyDockFixture и DialogueTests |
 | EP-0050-US-0002 | AC-01, AC-02 | [EP-0050-US-0002-TK-0006-fixture](EP-0050-US-0002-script-migration/EP-0050-US-0002-TK-0006-fixture/EP-0050-US-0002-TK-0006-fixture.md) | Ep0050Us0002, DemoEp0043, DemoEp0039 и связанные регрессии |
+| EP-0050-US-0002 | AC-02 | [EP-0050-US-0002-TK-0007-opening-cursor](EP-0050-US-0002-script-migration/EP-0050-US-0002-TK-0007-opening-cursor/EP-0050-US-0002-TK-0007-opening-cursor.md) | Ep0050Us0002Tk0005OldStoryTests плюс все регрессии истории |
 
 ## Публикации
 
@@ -151,3 +152,4 @@ AC-01…03, включая отложенное подтверждение US-00
 | EP-0050-US-0002-TK-0003 Resolve docking contact and finale through validated world events | `f1ea88ab6e4fc030b371b78de3198a8f853c0a2b` |
 | EP-0050-US-0002-TK-0004 Activate Demo opening and campaign graph | `a483437834c5d03e44725320690fe26ca4805a76` |
 | EP-0050-US-0002-TK-0005 Exercise Demo save recovery rejection and replay | `b21ebb7715b0062908afbcb5ee64f42b38266be2` |
+| EP-0050-US-0002-TK-0006 Resolve Demo fixture from repository and finish alternate scene | `b2acf4959091794d3aaee0799440bd13c9bc1102` |
