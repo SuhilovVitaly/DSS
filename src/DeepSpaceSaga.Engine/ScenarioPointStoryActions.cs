@@ -42,14 +42,20 @@ public sealed partial class SimulationEngine
             throw new PointException(PointFailure.NoFuel);
         ReceiveCommand(new("point/approach", _nextSequence, PlayerShipObjectId!, "rescue-engine", NavigationComputerCommandTypes.Approach, TargetObjectId: station));
         var snapshot = CaptureSnapshot();
-        if (snapshot.Objects.Single(o => o.ObjectId == PlayerShipObjectId).ApproachRoute == null) throw new PointException(PointFailure.Incompatible);
+        if (snapshot.Objects.Single(o => o.ObjectId == PlayerShipObjectId).ApproachRoute is not { SpeedKmS: > 0 } route) throw new PointException(PointFailure.Incompatible);
         // Probe on the private world, then replay only up to the first recorded crossing.
         var departure = CaptureSaveState();
         var start = _processedSimulationTimeMs;
-        for (int i = 0; i < 32 && _scenarioContext!.ArrivalMotionMs == null; i++)
+        double fuelTime = (double)shuttle.RangeKm / route.SpeedKmS * 1000;
+        double remaining = Math.Min(route.DurationMs - route.ElapsedMs, fuelTime);
+        if (!double.IsFinite(remaining) || remaining <= 0 || remaining > (long.MaxValue - _processedWorldTimeMs) / 300)
+            throw new PointException(PointFailure.Incompatible);
+        long limit = checked(start + (long)Math.Ceiling(remaining));
+        while (_processedSimulationTimeMs < limit && _scenarioContext!.ArrivalMotionMs == null)
         {
-            AdvancePointClock(50000);
-            if (BuildRescueProjection() is not { HasThrust: true }) break;
+            var previous = _processedSimulationTimeMs;
+            AdvancePointClock(Math.Min(50000, limit - previous));
+            if (BuildRescueProjection() is not { HasThrust: true } || _processedSimulationTimeMs <= previous) break;
         }
         if (_scenarioContext?.ArrivalMotionMs is not long at) throw new PointException(PointFailure.NoFuel);
         if (at != _processedSimulationTimeMs)

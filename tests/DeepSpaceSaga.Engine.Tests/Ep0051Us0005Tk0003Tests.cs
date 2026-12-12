@@ -32,4 +32,19 @@ public sealed class Ep0051Us0005Tk0003Tests
         Assert.Equal(25m, actual.PointOwner!.ArrivalFuelKg);
         Assert.Equal(300750000, actual.PointOwner.ArrivalCalendarMs);
     }
+
+    [Fact]
+    public void SlowFlightUsesActualRouteDuration()
+    {
+        using var e = AuroraFlow.Start(); AuroraFlow.Ready(e);
+        using var jump = Ep0051Us0005Tk0002Tests.Go(e, 6); using var shuttle = jump.World;
+        var saved = shuttle.CaptureSaveState();
+        var world = saved.GameState;
+        var slow = world.SpaceObjects.Select(o => o.ObjectId == world.PlayerShipObjectId ? o with { SpeedMps = 600 } : o).ToArray();
+        shuttle.LoadScenario(saved with { GameState = world with { SpaceObjects = slow } }, true);
+        using var onward = Ep0051Us0005Tk0002Tests.Go(shuttle, null); using var arrival = onward.World;
+        Assert.True(arrival.PointOwner!.ArrivalReached);
+        Assert.InRange(arrival.PointOwner.ArrivalMotionMs!.Value, 1669166L, 1669168L);
+        Assert.InRange(arrival.PointOwner.ArrivalFuelKg!.Value, 24.999m, 25.001m);
+    }
 }
