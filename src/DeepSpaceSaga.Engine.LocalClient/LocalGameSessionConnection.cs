@@ -40,6 +40,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
     {
         _engine = engine;
         _saveDirectory = saveDirectory;
+        if (RescueFile is { } file && File.Exists(file)) _rescueStatus = RescueCheckpointStatus.Ready;
         _engineLoopTask = Task.Run(() => RunEngineLoopAsync(_cts.Token));
     }
 
@@ -127,6 +128,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
     {
         cancellationToken.ThrowIfCancellationRequested();
         ObjectDisposedException.ThrowIf(_disposed, this);
+        BlockDuringRescue();
         _engine.ReceiveCommand(command);
         return ValueTask.CompletedTask;
     }
@@ -378,12 +380,17 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
                 await FlushDialogueCheckpointAsync(cancellationToken).ConfigureAwait(false);
                 if (pending == command) return;
             }
+            BlockDuringRescue();
+            bool final = command.Action == DialogueAction.Choose && command.ChoiceId == "continue" &&
+            _engine.CaptureSnapshot() is { DemoCampaign.Aurora.FrameId: "escape", ActiveDialogue: { } active } &&
+            active.InstanceId == command.DialogueInstanceId && active.Revision == command.ExpectedRevision;
+            if (final) _rescueStatus = RescueCheckpointStatus.Pending;
             if (_engine.QueueDialogueCommand(command))
             {
                 _pendingDialogueCheckpoint = command;
                 await FlushDialogueCheckpointAsync(cancellationToken).ConfigureAwait(false);
             }
-            else _engine.RequestSnapshot();
+            else { if (final) _rescueStatus = RescueCheckpointStatus.Unavailable; _engine.RequestSnapshot(); }
         }
         finally { _checkpointGate.Release(); }
     }
@@ -391,6 +398,17 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
     private async ValueTask FlushDialogueCheckpointAsync(CancellationToken token)
     {
         if (_pendingDialogueCheckpoint is null) return;
+        if (_rescueStatus is RescueCheckpointStatus.Pending or RescueCheckpointStatus.Failed)
+        {
+            _pendingRescue ??= _engine.CaptureSaveState();
+            if (_pendingRescue.GameState.DemoCampaign?.AuroraRescue != null)
+            {
+                await PersistRescueAsync(token).ConfigureAwait(false);
+                return;
+            }
+            _pendingRescue = null;
+            _rescueStatus = RescueCheckpointStatus.Unavailable;
+        }
         await WriteSaveAsync(SaveSlotNaming.ContinuationSlotId, null, token).ConfigureAwait(false);
         _pendingDialogueCheckpoint = null;
         _engine.RequestSnapshot();
@@ -410,6 +428,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
     {
         cancellationToken.ThrowIfCancellationRequested();
         ObjectDisposedException.ThrowIf(_disposed, this);
+        if (speed != SimulationSpeed.Speed0) BlockDuringRescue();
         _engine.SetSpeed(speed);
         return ValueTask.CompletedTask;
     }
@@ -468,6 +487,8 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
             throw new InvalidOperationException(
                 "This LocalGameSessionConnection has no save directory configured.");
 
+        if (SaveSlotNaming.Reserved(slotId)) throw new ArgumentException("Reserved rescue point.", nameof(slotId));
+        if (capture == null) BlockDuringRescue();
         await _saveGate.WaitAsync(cancellationToken).ConfigureAwait(false);
         string? tempPath = null;
         try
@@ -478,6 +499,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
             // An immutable pre-death capture may still finish its atomic write afterwards.
             SaveStageForTests?.Invoke("before_capture");
             var saveState = capture is not null ? capture() : _engine.CaptureSaveState();
+            if (capture == null) BlockDuringRescue();
             var world = saveState.GameState;
             if (world.ScenarioContext?.AmbushLoss != null && slotId == SaveSlotNaming.ContinuationSlotId) return;
             if (slotId == SaveSlotNaming.ContinuationSlotId &&

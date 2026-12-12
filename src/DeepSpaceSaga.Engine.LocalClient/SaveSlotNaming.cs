@@ -10,6 +10,8 @@ namespace DeepSpaceSaga.Engine.LocalClient;
 /// </summary>
 public static class SaveSlotNaming
 {
+    internal const string RescueSlot = "campaign-rescue";
+    internal static bool Reserved(string slot) => string.Equals(Sanitize(slot), RescueSlot, StringComparison.OrdinalIgnoreCase);
     private const int MaxSanitizedLength = 64;
 
     /// <summary>

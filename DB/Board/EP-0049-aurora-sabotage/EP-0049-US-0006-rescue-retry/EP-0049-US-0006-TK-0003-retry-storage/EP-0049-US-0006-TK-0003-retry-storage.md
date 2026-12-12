@@ -3,7 +3,7 @@ epic: EP-0049-aurora-sabotage
 story: EP-0049-US-0006-rescue-retry
 ticket: EP-0049-US-0006-TK-0003-retry-storage
 title: "Отдельная атомарная запись и чтение"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: local-client
 depends_on: [EP-0049-US-0006-TK-0002-run-identity]
@@ -97,3 +97,9 @@ git diff --check
 ## Self-containment check
 
 Входы — `EP-0049-US-0006-TK-0002-run-identity`. Состав работы задан таблицей файлов, проверяемый результат — `Ep0049Us0006Tk0003Tests.RescueRoundtrip`. При расхождении поставленного контракта и плана сначала синхронизировать карточку с фактическим владельцем.
+
+## Реализация
+
+Под общей очередью один неизменный снимок сначала проверяется через отдельный движок и атомарно публикуется в Rescue/<run>, затем пишется продолжение. Повтор и отказ проверяются до и после первой замены. Вход debug в обычный корень исключён.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0006 по разделу Tests. [Реестр](../../Execution.md).

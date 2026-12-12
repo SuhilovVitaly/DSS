@@ -49,7 +49,7 @@ public static class SaveSlotRepository
         if (!Directory.Exists(saveDirectory))
             return Array.Empty<SaveSlotInfo>();
 
-        return Directory.EnumerateFiles(saveDirectory, "*.json")
+        return Directory.EnumerateFiles(saveDirectory, "*.json").Where(f => !SaveSlotNaming.Reserved(Path.GetFileNameWithoutExtension(f)))
             .Select(path =>
             {
                 string slotId = Path.GetFileNameWithoutExtension(path);
@@ -68,7 +68,7 @@ public static class SaveSlotRepository
     /// File-system errors (IOException, UnauthorizedAccessException) propagate to the caller.
     /// </summary>
     public static bool HasAnySlot(string saveDirectory) =>
-        Directory.Exists(saveDirectory) && Directory.EnumerateFiles(saveDirectory, "*.json").Any();
+        Directory.Exists(saveDirectory) && Directory.EnumerateFiles(saveDirectory, "*.json").Where(f => !SaveSlotNaming.Reserved(Path.GetFileNameWithoutExtension(f))).Any();
 
     /// <summary>
     /// Display name for a slot id: ordinary slots show their id, while the reserved automatic
@@ -94,6 +94,7 @@ public static class SaveSlotRepository
 
     public static void DeleteSlot(string saveDirectory, string slotId)
     {
+        if (SaveSlotNaming.Reserved(slotId)) return;
         string path = Path.Combine(saveDirectory, SaveSlotNaming.ToFileName(slotId));
         if (File.Exists(path))
             File.Delete(path);

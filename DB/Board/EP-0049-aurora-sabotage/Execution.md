@@ -124,3 +124,4 @@ AC-01…03. Владелец проверяет станцию и назначе
 | EP-0049-US-0005-TK-0004 Show recovery actions after both Aurora defeat outcomes | `cc404eed553efd18aa0d46fce85f297a5e69a859` |
 | EP-0049-US-0005 Record story checks and review | `52bfc7471f76a57dfb5aaaff1d165417087a4464` |
 | EP-0049-US-0006-TK-0001 Expose cancellable rescue recovery on the session boundary | `9f2013f29bd6285a1f47a8d03cdaea6768908f1f` |
+| EP-0049-US-0006-TK-0002 Validate rescue baseline and isolate campaign branch identities | `5f375cb812f92ac953884fa837d7d464d6cc7987` |
