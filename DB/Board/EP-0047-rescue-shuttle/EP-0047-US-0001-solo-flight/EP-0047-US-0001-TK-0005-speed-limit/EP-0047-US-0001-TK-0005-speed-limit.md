@@ -64,4 +64,4 @@ Ep0047Us0001Tk0002Tests.SoloCaptainFlies. Лимит 300000 мс. TRX в validat
 
 Скорости 1001 и 1e40, NaN и отрицательная отклоняются до принятия мира. Фабричные 1000 м/с допустимы.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0001 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).
