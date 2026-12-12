@@ -43,3 +43,7 @@
 | `DB/Documentation/README.md` | Добавлен переход к описанию сценария. |
 
 Связанные планы или архивные упоминания в Board по папкам. EP-0015-tactical-carrier-battle, EP-0016-tactical-battle-skins, EP-0017-pilot-initiative, EP-0018-map-geography-and-scale, EP-0019-tactical-battle-ui-redesign, EP-0020-tactical-battle-mechanics, EP-0023-pilot-card-commands, EP-0024-battle-field-redesign, EP-0029-unified-carrier-and-torpedoes, EP-0032-demo-campaign-continuity, EP-0033-demo-company-services, EP-0034-demo-transport-contracts, EP-0035-demo-pirate-encounters, EP-0036-demo-bounties-and-loot, EP-0037-demo-voyage-economy, EP-0038-demo-pilot-progression, EP-0039-demo-cluster-story, EP-0040-demo-campaign-onboarding, EP-0041-demo-validation-and-release, EP-0042-postbattle-results-and-loot, EP-0043-demo-ambush-prologue, EP-0046-w10-portrait-pack, EP-0047-rescue-shuttle, EP-0048-aurora-system, EP-0049-aurora-sabotage, EP-0050-scenario-content, EP-maintenance, README.md
+
+## Сверка после ревью
+
+Уточнены разделение точек одного запуска и четверти физических миллисекунд, проверена доступность 2×. После ревью проверены также блокировка ввода, двигатель шаттла и отказ испорченному кадру. Сверены DB/Documentation/04-Engineering/SaveFormat.md, DB/Documentation/04-Engineering/DemoCampaign.md. Повторно проверены граф, публикации и ссылки.

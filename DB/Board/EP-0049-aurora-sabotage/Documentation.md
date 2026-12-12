@@ -11,7 +11,7 @@ current_review: complete
 
 # Диверсия на пути к «Авроре Х»
 
-**Реализация опубликована, виза открыта.** [Версии](Tickets.md) · [Итог](FinalValidation.md) · [Влияние](DocumentationImpact.md). [Исполнение и проверки](Execution.md). Историй — 8, тикетов — 35. [Первый тикет](EP-0049-US-0001-android-captive/EP-0049-US-0001-TK-0001-one-captive/EP-0049-US-0001-TK-0001-one-captive.md). Исторические оценки ниже относятся к планированию.
+**Реализация опубликована, виза открыта.** [Версии](Tickets.md) · [Итог](FinalValidation.md) · [Влияние](DocumentationImpact.md). [Исполнение и проверки](Execution.md). Историй — 8, тикетов — 36. [Первый тикет](EP-0049-US-0001-android-captive/EP-0049-US-0001-TK-0001-one-captive/EP-0049-US-0001-TK-0001-one-captive.md). Исторические оценки ниже относятся к планированию.
 
 Сначала подключить засады в изолированном рабочем профиле EP-0048. Переход к шаттлу зависит от EP-0047 и маршрута EP-0048. Завершить обычное прохождение без консоли, включая независимую проверку поражения.
 
@@ -71,7 +71,7 @@ current_review: complete
 | [EP-0049-US-0005-ambush-defeat](EP-0049-US-0005-ambush-defeat/EP-0049-US-0005-ambush-defeat.md) | Поражение завершает прохождение даже при уцелевшем носителе | EP-0049-US-0001-android-captive, EP-0049-US-0002-navigator-report | 4 |
 | [EP-0049-US-0006-rescue-retry](EP-0049-US-0006-rescue-retry/EP-0049-US-0006-rescue-retry.md) | Повтор полёта с точки «После спасения» | EP-0049-US-0004-captain-survives | 6 |
 | [EP-0049-US-0007-prologue-run](EP-0049-US-0007-prologue-run/EP-0049-US-0007-prologue-run.md) | Сквозное прохождение до зоны «Авроры Х» | EP-0049-US-0005-ambush-defeat, EP-0049-US-0006-rescue-retry, EP-0048-US-0005-profile-regression | 2 |
-| [EP-0049-US-0008-documentation](EP-0049-US-0008-documentation/EP-0049-US-0008-documentation.md) | Документация и проверка итогов вступления и повторного полёта | EP-0049-US-0001-android-captive, EP-0049-US-0002-navigator-report, EP-0049-US-0003-sabotage-scene, EP-0049-US-0004-captain-survives, EP-0049-US-0005-ambush-defeat, EP-0049-US-0006-rescue-retry, EP-0049-US-0007-prologue-run | 2 |
+| [EP-0049-US-0008-documentation](EP-0049-US-0008-documentation/EP-0049-US-0008-documentation.md) | Документация и проверка итогов вступления и повторного полёта | EP-0049-US-0001-android-captive, EP-0049-US-0002-navigator-report, EP-0049-US-0003-sabotage-scene, EP-0049-US-0004-captain-survives, EP-0049-US-0005-ambush-defeat, EP-0049-US-0006-rescue-retry, EP-0049-US-0007-prologue-run | 3 |
 
 <details>
 <summary>Все тикеты в порядке выполнения</summary>
@@ -134,6 +134,7 @@ current_review: complete
 
 - [TK-0001 · Сверка требований и пользовательских инструкций](EP-0049-US-0008-documentation/EP-0049-US-0008-TK-0001-contracts/EP-0049-US-0008-TK-0001-contracts.md) — documentation
 - [TK-0002 · Карта влияния, доказательства и навигация](EP-0049-US-0008-documentation/EP-0049-US-0008-TK-0002-board/EP-0049-US-0008-TK-0002-board.md) — documentation
+- [TK-0003 · Сверить контракты после ревью](EP-0049-US-0008-documentation/EP-0049-US-0008-TK-0003-review-sync/EP-0049-US-0008-TK-0003-review-sync.md)
 
 </details>
 

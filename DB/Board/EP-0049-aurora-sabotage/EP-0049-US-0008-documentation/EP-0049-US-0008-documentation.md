@@ -55,6 +55,7 @@ revision: 1
 |---|---|---|---|---|
 | [EP-0049-US-0008-TK-0001-contracts](EP-0049-US-0008-TK-0001-contracts/EP-0049-US-0008-TK-0001-contracts.md) | Сверка требований и пользовательских инструкций | documentation | EP-0049-US-0001-TK-0003-captive-view, EP-0049-US-0002-TK-0004-map-goal, EP-0049-US-0003-TK-0005-scene-view, EP-0049-US-0004-TK-0004-camera-reset, EP-0049-US-0005-TK-0004-loss-screen, EP-0049-US-0006-TK-0005-retry-menu, EP-0049-US-0007-TK-0002-view-run | AC-01, AC-02 |
 | [EP-0049-US-0008-TK-0002-board](EP-0049-US-0008-TK-0002-board/EP-0049-US-0008-TK-0002-board.md) | Карта влияния, доказательства и навигация | documentation | EP-0049-US-0008-TK-0001-contracts | AC-02, AC-03 |
+| [EP-0049-US-0008-TK-0003-review-sync](EP-0049-US-0008-TK-0003-review-sync/EP-0049-US-0008-TK-0003-review-sync.md) | Сверить контракты после ревью | docs | EP-0049-US-0008-TK-0002-board | AC-01, AC-02, AC-03 |
 
 ## Gaps and backlog
 
@@ -67,3 +68,5 @@ revision: 1
 ## Проверка истории
 
 Все AC документационной истории. Проверены зависимости и уникальность ID в рабочем дереве, соответствие каждой карточки опубликованному коммиту, итоговые правила и карта влияния. Проверка навигации и графа прошла с ограничениями в FinalValidation.md. Сверка на `f7522dece75a30bd14f5960eb8f4dcb1b39c664e`. Только Markdown, программные тесты неприменимы. Окно NOT RUN, оператор.
+
+Исправление добавлено после 69a01941.

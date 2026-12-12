@@ -42,3 +42,12 @@
 | EP-0049-US-0007 Record story checks and review | `c32b7fc50a41c11675a011bb09784c4f47f1eee2` |
 | EP-0049-US-0008-TK-0001 Document the Aurora loss and recovery paths | `089349b2dbc6064c38233f6f51b9d72f99fbbc5e` |
 | EP-0049-US-0008-TK-0002 Synchronize requirements evidence and graph after integration | `f7522dece75a30bd14f5960eb8f4dcb1b39c664e` |
+| EP-0049-US-0008 Verify documentation and publication coverage | `1aaa1bca0d4d4c66f1ddee0a31cd42fecf9bfd5d` |
+| EP-0049-US-0004-TK-0005 Target the installed shuttle engine and guard first input | `ec9d2baffd7265c09d28a108bef0544e8bcc9ba1` |
+| EP-0049-US-0004 Record story checks and review | `28e1790a96a0916f76d43556ba384457fe2a00b1` |
+| EP-0049-US-0006-TK-0006 Bind recovery to one evacuation within the campaign | `78b1207624697aa696030663eac2dc25225433dc` |
+| EP-0049-US-0006 Record story checks and review | `b1e610a111fa60f94d79320d77009fa22763d1ed` |
+| EP-0049-US-0003-TK-0007 Stop on the exact quarter clock boundary | `20edbea55d7ec4fd526010f112ad92c099e0ac58` |
+| EP-0049-US-0003-TK-0008 Reject abortable or unowned evacuation frames before adoption | `0ad27b8ab57e7a09c8132685f35f253f09b91a95` |
+| EP-0049-US-0003-TK-0009 Expose the double speed control on the paused Aurora course | `6d7305c68f2006de215bd053ed7594e5a6b1f217` |
+| EP-0049-US-0003 Record story checks and review | `69a01941cdf314b4ea6d26f58a8ae68bd369c4dc` |

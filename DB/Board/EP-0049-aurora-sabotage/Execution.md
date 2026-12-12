@@ -47,6 +47,7 @@
 | EP-0049-US-0003 | AC-01, AC-02 | [EP-0049-US-0003-TK-0007-motion-quarter](EP-0049-US-0003-sabotage-scene/EP-0049-US-0003-TK-0007-motion-quarter/EP-0049-US-0003-TK-0007-motion-quarter.md) | Ep0049Us0003Tk0001Tests.MotionBoundary |
 | EP-0049-US-0003 | AC-02, AC-03 | [EP-0049-US-0003-TK-0008-modal-save](EP-0049-US-0003-sabotage-scene/EP-0049-US-0003-TK-0008-modal-save/EP-0049-US-0003-TK-0008-modal-save.md) | Ep0049Us0003Tk0002Tests.RestoreFrame |
 | EP-0049-US-0003 | AC-01 | [EP-0049-US-0003-TK-0009-course-speeds](EP-0049-US-0003-sabotage-scene/EP-0049-US-0003-TK-0009-course-speeds/EP-0049-US-0003-TK-0009-course-speeds.md) | Ep0049Us0003Tk0005Tests.FrameIdentity |
+| EP-0049-US-0008 | AC-01, AC-02, AC-03 | [EP-0049-US-0008-TK-0003-review-sync](EP-0049-US-0008-documentation/EP-0049-US-0008-TK-0003-review-sync/EP-0049-US-0008-TK-0003-review-sync.md) | ImpactReview, BoardTrace |
 
 ## Публикации
 
@@ -205,3 +206,4 @@ AC-01…03. Владелец проверяет станцию и назначе
 | EP-0049-US-0003-TK-0007 Stop on the exact quarter clock boundary | `20edbea55d7ec4fd526010f112ad92c099e0ac58` |
 | EP-0049-US-0003-TK-0008 Reject abortable or unowned evacuation frames before adoption | `0ad27b8ab57e7a09c8132685f35f253f09b91a95` |
 | EP-0049-US-0003-TK-0009 Expose the double speed control on the paused Aurora course | `6d7305c68f2006de215bd053ed7594e5a6b1f217` |
+| EP-0049-US-0003 Record story checks and review | `69a01941cdf314b4ea6d26f58a8ae68bd369c4dc` |
