@@ -3,7 +3,7 @@ epic: EP-0050-scenario-content
 story: EP-0050-US-0007-common-events
 ticket: EP-0050-US-0007-TK-0001-shared-import
 title: "Проверка явных общих импортов"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: engine
 depends_on: [EP-0050-US-0009-TK-0004-ending-fixtures]
@@ -93,3 +93,9 @@ git diff --check
 ## Self-containment check
 
 Вход — EP-0050-US-0009-TK-0004-ending-fixtures. Результат — проверка явных общих импортов. В таблице перечислены все разрешённые файлы, ожидаемый эффект указан в Tests. Статус относится только к плану.
+
+## Реализация
+
+Разрешены только shared:Dialogues и shared:Quests с проверкой корня и конфликтов ID. Явный пустой пакет изолирован. Для прежнего мира стыковка зависит от диспетчера. Временное чтение старых путей будет удалено в US-0008.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0007 по разделу Tests. [Реестр](../../Execution.md).

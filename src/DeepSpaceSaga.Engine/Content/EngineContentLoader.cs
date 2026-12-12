@@ -44,7 +44,7 @@ public static class EngineContentLoader
         var saveScenario = ScenarioLoader.LoadFromFile(savePath, allowNonZeroGameTime: true, isSave: true);
         var settings = ReadSettings(settingsPath, out var root);
         var scope = ScenarioContent.ResolveSavedScenario(saveScenario, Path.Combine(root, "Scenarios"));
-        var registry = BuildRegistry(settingsPath, root, settings, scope);
+        var registry = BuildRegistry(settingsPath, root, settings, scope, saveScenario);
         var fields = LoadStationResourceFields(settingsPath, registry);
         var engine = new SimulationEngine(registry, LoadCrewPortraits(settingsPath));
         engine.ConfigureStationResourceFields(fields);
@@ -67,7 +67,8 @@ public static class EngineContentLoader
         var scenario = ScenarioLoader.LoadFromFile(scenarioPath,
             contentRoot: Path.GetDirectoryName(Path.GetFullPath(settingsPath)));
         var scope = ScenarioContent.Load(scenarioPath, scenario.Metadata.ScenarioId);
-        var registry = LoadRegistryFromSettingsFile(settingsPath, out _, out _, scope);
+        var settings = ReadSettings(settingsPath, out var root);
+        var registry = BuildRegistry(settingsPath, root, settings, scope, scenario);
         var fields = LoadStationResourceFields(settingsPath, registry);
         var engine = new SimulationEngine(registry, LoadCrewPortraits(settingsPath));
         engine.ConfigureStationResourceFields(fields);
@@ -148,15 +149,15 @@ public static class EngineContentLoader
         var path = Resolve(basePath, settings.DefaultScenario);
         var scenario = ScenarioLoader.LoadFromFile(path, contentRoot: basePath);
         var scope = ScenarioContent.Load(path, scenario.Metadata.ScenarioId);
-        var registry = BuildRegistry(settingsPath, basePath, settings, scope);
+        var registry = BuildRegistry(settingsPath, basePath, settings, scope, scenario);
         return new LoadedEngineContent(registry, scenario);
     }
 
     internal static GameDataRegistry LoadRegistryFromSettingsFile(
-        string settingsPath, out string basePath, out EngineSettingsFile settings, ScenarioContent? scope = null)
+        string settingsPath, out string basePath, out EngineSettingsFile settings)
     {
         settings = ReadSettings(settingsPath, out basePath);
-        return BuildRegistry(settingsPath, basePath, settings, scope);
+        return BuildRegistry(settingsPath, basePath, settings, null, null);
     }
 
     private static EngineSettingsFile ReadSettings(string settingsPath, out string basePath)
@@ -176,7 +177,7 @@ public static class EngineContentLoader
     }
 
     private static GameDataRegistry BuildRegistry(string settingsPath, string basePath, EngineSettingsFile settings,
-        ScenarioContent? scope)
+        ScenarioContent? scope, ScenarioFile? world)
     {
         var commands = LoadCommandDefinitions(Resolve(basePath, settings.TypeData.CommandDefinitions));
         var moduleCategories = LoadModuleCategories(Resolve(basePath, settings.TypeData.ModuleTypes));
@@ -217,8 +218,32 @@ public static class EngineContentLoader
                 throw new ContentException($"{settingsPath}: typeData.shipClasses contains an empty content path.");
             shipClasses = LoadShipClasses(Resolve(basePath, declaredShipClassPath));
         }
-        var dialogues = scope?.Dialogues.ToArray() ?? (settings.TypeData.Dialogues is null ? null : DialogueContentLoader.Load(Resolve(basePath, settings.TypeData.Dialogues)));
-        var quests = scope?.Quests.ToArray() ?? (settings.TypeData.Quests is null ? null : DialogueContentLoader.LoadQuests(Resolve(basePath, settings.TypeData.Quests)));
+        var dialogues = scope?.Dialogues.ToList() ?? [];
+        var quests = scope?.Quests.ToList() ?? [];
+        if (scope == null)
+        {
+            string shared = Path.Combine(basePath, "Scenarios", "_Shared");
+            bool docking = world == null || world.GameState.SpaceObjects.Any(o =>
+                o.StationCrew?.Any(c => c.Role == StationCrewRoles.DockOperator) == true);
+            if (docking && Directory.Exists(shared))
+            {
+                dialogues.AddRange(DialogueContentLoader.Load(ScenarioContent.Resolve(shared, "Dialogues/station-docking.json", "legacy docking")));
+                quests.AddRange(DialogueContentLoader.LoadQuests(ScenarioContent.Resolve(shared, "Quests/station-arrival.json", "legacy arrival")));
+            }
+        }
+        // Transitional private Demo definitions, removed when the final package is activated.
+        if (scope == null || scope.Manifest.ScenarioId == "demo")
+        {
+            bool demo = world == null || world.Metadata.ScenarioId == "demo" || world.GameState.DemoCampaign?.CatalogFingerprint != null;
+            bool docking = world == null || world.GameState.SpaceObjects.Any(o =>
+                o.StationCrew?.Any(c => c.Role == StationCrewRoles.DockOperator) == true);
+            if (settings.TypeData.Dialogues != null)
+                dialogues.AddRange(DialogueContentLoader.Load(Resolve(basePath, settings.TypeData.Dialogues))
+                    .Where(d => demo || docking && d.DialogueId == "dialogue.station-docking"));
+            if (settings.TypeData.Quests != null)
+                quests.AddRange(DialogueContentLoader.LoadQuests(Resolve(basePath, settings.TypeData.Quests))
+                    .Where(q => demo || docking && q.QuestId == "quest.station-arrival"));
+        }
         if (profiles is not null)
         {
             var profileItems = TypeRegistry<ItemTypeDefinition>.Create(catalog.Items, "item types");

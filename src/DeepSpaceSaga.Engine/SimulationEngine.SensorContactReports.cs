@@ -57,6 +57,11 @@ public sealed partial class SimulationEngine
         int index = Enumerable.Range(0, world.Groups.Length).Single(i => world.Groups[i].GroupId == groupId);
         var group = world.Groups[index];
         if (group.ReportConsumed) return campaign;
+        if (!_registry.Dialogues.Contains(SensorReportDialogueId))
+            return campaign with
+            {
+                PirateWorld = world with { Groups = world.Groups.SetItem(index, group with { ReportConsumed = true }) }
+            };
         var sensorOperator = BuildSensorOperatorProjection();
         string? operatorId = sensorOperator?.AvailabilityReason is null ? sensorOperator?.CrewId : null;
         bool irina = operatorId == "CHR-PLAYER-DEFENSE";

@@ -105,7 +105,16 @@ internal sealed record ScenarioContent(string Root, ScenarioManifest Manifest,
         var result = ImmutableArray.CreateBuilder<T>();
         foreach (string name in names)
         {
-            string path = Resolve(root, name, field);
+            string path;
+            if (name?.StartsWith("shared:", StringComparison.Ordinal) == true)
+            {
+                string relative = name["shared:".Length..];
+                string folder = field == "dialogues" ? "Dialogues/" : "Quests/";
+                if (!relative.StartsWith(folder, StringComparison.Ordinal) || !relative.EndsWith(".json", StringComparison.Ordinal))
+                    throw new ContentException($"{field}: invalid shared import '{name}'.");
+                path = Resolve(Path.Combine(Path.GetDirectoryName(root)!, "_Shared"), relative, field);
+            }
+            else path = Resolve(root, name!, field);
             try
             {
                 foreach (var value in read(path))

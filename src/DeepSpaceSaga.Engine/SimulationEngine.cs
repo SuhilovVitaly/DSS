@@ -570,6 +570,8 @@ public sealed partial class SimulationEngine : IDisposable
                     null, null, out initialStory) != "applied")
                 throw new ScenarioException($"Cannot apply story entry '{entry.Id}'.");
         }
+        if (restoredDemoCampaign.PendingSensorReport != null && !_registry.Dialogues.Contains(SensorReportDialogueId))
+            throw new ScenarioException("Sensor report not enabled for this scenario.");
         ValidateSensorDialogueSave(restoredDemoCampaign, scenario with { GameState = gs });
         if (restoredDemoCampaign.WorldEncounter is { Phase: WorldEncounterPhases.PendingBattle } &&
             (restoredDemoCampaign.PendingSensorReport is not null || gs.DialogueState?.ActiveDialogue is not null ||
