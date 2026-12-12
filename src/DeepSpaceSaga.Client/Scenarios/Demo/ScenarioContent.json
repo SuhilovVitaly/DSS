@@ -6,7 +6,8 @@
     "shared:Dialogues/station-docking.json",
     "shared:Dialogues/sensor-pirate-contact.json",
     "Dialogues/opening.json",
-    "Dialogues/jobs.json"
+    "Dialogues/jobs.json",
+    "Dialogues/ending.json"
   ],
   "quests": [
     "shared:Quests/station-arrival.json"
