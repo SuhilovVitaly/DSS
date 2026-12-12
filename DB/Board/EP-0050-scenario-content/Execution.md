@@ -59,6 +59,7 @@
 | EP-0050-US-0002 | AC-03 | [EP-0050-US-0002-TK-0008-reserved-scenes](EP-0050-US-0002-script-migration/EP-0050-US-0002-TK-0008-reserved-scenes/EP-0050-US-0002-TK-0008-reserved-scenes.md) | VerifyWorldHooks, стыковка и сенсоры |
 | EP-0050-US-0002 | AC-01, AC-02 | [EP-0050-US-0002-TK-0009-outcome-binding](EP-0050-US-0002-script-migration/EP-0050-US-0002-TK-0009-outcome-binding/EP-0050-US-0002-TK-0009-outcome-binding.md) | VerifyCampaignHooks, DemoEp0039 и VerifyWorldHooks |
 | EP-0050-US-0003 | AC-03 | [EP-0050-US-0003-TK-0007-required-text](EP-0050-US-0003-local-assets/EP-0050-US-0003-TK-0007-required-text/EP-0050-US-0003-TK-0007-required-text.md) | VerifyAssetCheck, VerifyManifest, VerifySharedImport и переключение языков |
+| EP-0050-US-0010 | AC-01, AC-02 | [EP-0050-US-0010-TK-0003-review-sync](EP-0050-US-0010-documentation/EP-0050-US-0010-TK-0003-review-sync/EP-0050-US-0010-TK-0003-review-sync.md) | ImpactReview, BoardTrace |
 
 ## Публикации
 
@@ -252,3 +253,4 @@ AC-01–03. Проверены действующие документы, JSON �
 | EP-0050-US-0002-TK-0009 Honor configured finale nodes in campaign validation | `46281cdb7dd9f37c8016c74b2f66db94ce8b5657` |
 | EP-0050-US-0002 Record story checks and review | `653d085da1c0fc4d60ef82386bb4e609b5700a49` |
 | EP-0050-US-0003-TK-0007 Require complete dialogue and objective translations before adoption | `6e551a6fd2b53af5bd0c9bd23e5ad0dd681ef6c0` |
+| EP-0050-US-0003 Record story checks and review | `c5deb152a7e401e2e8c2c4c360a61ac30e7c8f87` |

@@ -58,3 +58,13 @@
 | EP-0050-US-0004 Record story checks and review | `a7b375e0b9ddff7de710f35328e7290f82749804` |
 | EP-0050-US-0010-TK-0001 Document package authoring recovery and installation checks | `1704d86ee9fec4a02c79bb978b29d2bfdc8df8d8` |
 | EP-0050-US-0010-TK-0002 Synchronize requirements Board and graph evidence | `ce9f211bc1c7cd13eecaccad291db4c40612ffd9` |
+| EP-0050-US-0010 Verify documentation and publication coverage | `fd5f86d0f2c7059ba32ac691143ffb027cb59603` |
+| EP-0050-US-0006-TK-0004 Dispatch battle resolution from actual frozen results | `944e92c0b3387530238d10e96d91df6704764668` |
+| EP-0050-US-0006 Record story checks and review | `fbf4da41ca06c40203afd70b054d55d63f4f9187` |
+| EP-0050-US-0005-TK-0008 Skip undecodable worlds when selecting Continue | `a272cb213f29c8c3025ead958a87342f58007f61` |
+| EP-0050-US-0005 Record story checks and review | `f447aa5d46fd4e944822364ca87c40be43ed7ccd` |
+| EP-0050-US-0002-TK-0008 Reject unowned docking and contact scenes | `38b3493ee14d8b03f20f8453c15c516d20d4b95a` |
+| EP-0050-US-0002-TK-0009 Honor configured finale nodes in campaign validation | `46281cdb7dd9f37c8016c74b2f66db94ce8b5657` |
+| EP-0050-US-0002 Record story checks and review | `653d085da1c0fc4d60ef82386bb4e609b5700a49` |
+| EP-0050-US-0003-TK-0007 Require complete dialogue and objective translations before adoption | `6e551a6fd2b53af5bd0c9bd23e5ad0dd681ef6c0` |
+| EP-0050-US-0003 Record story checks and review | `c5deb152a7e401e2e8c2c4c360a61ac30e7c8f87` |

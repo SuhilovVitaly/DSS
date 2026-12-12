@@ -11,7 +11,7 @@ current_review: complete
 
 # Диалоги, скрипты и ресурсы в папках сценариев
 
-**Реализация опубликована, виза открыта.** Историй — 10, тикетов — 49. [Исполнение и проверки](Execution.md) · [Изменения](Tickets.md) · [Итог](FinalValidation.md) · [Влияние](DocumentationImpact.md).
+**Реализация опубликована, виза открыта.** Историй — 10, тикетов — 50. [Исполнение и проверки](Execution.md) · [Изменения](Tickets.md) · [Итог](FinalValidation.md) · [Влияние](DocumentationImpact.md).
 
 По указанию владельца используется одна ветка в порядке EP-0050 → [EP-0047](../EP-0047-rescue-shuttle/Documentation.md) → [EP-0048](../EP-0048-aurora-system/Documentation.md) → [EP-0049](../EP-0049-aurora-sabotage/Documentation.md) → [EP-0051](../EP-0051-scenario-debug-points/Documentation.md).
 
@@ -94,7 +94,7 @@ G2. Редактор, автоматический перевод, перепа�
 | [EP-0050-US-0002-script-migration](EP-0050-US-0002-script-migration/EP-0050-US-0002-script-migration.md) | Управление прежними сюжетами из каталога сценария | EP-0050-US-0008-demo-package | 9 |
 | [EP-0050-US-0003-local-assets](EP-0050-US-0003-local-assets/EP-0050-US-0003-local-assets.md) | Локальные иллюстрации и переводы без дублирования общего фонда | EP-0050-US-0008-demo-package, EP-0050-US-0002-script-migration | 7 |
 | [EP-0050-US-0004-packaged-scenarios](EP-0050-US-0004-packaged-scenarios/EP-0050-US-0004-packaged-scenarios.md) | Сценарии в чистой установке | EP-0050-US-0002-script-migration, EP-0050-US-0003-local-assets | 2 |
-| [EP-0050-US-0010-documentation](EP-0050-US-0010-documentation/EP-0050-US-0010-documentation.md) | Документация и проверка итогов сценарных пакетов | EP-0050-US-0001-scenario-scope, EP-0050-US-0002-script-migration, EP-0050-US-0003-local-assets, EP-0050-US-0004-packaged-scenarios, EP-0050-US-0005-scenario-save, EP-0050-US-0006-event-flow, EP-0050-US-0007-common-events, EP-0050-US-0008-demo-package, EP-0050-US-0009-content-regression | 2 |
+| [EP-0050-US-0010-documentation](EP-0050-US-0010-documentation/EP-0050-US-0010-documentation.md) | Документация и проверка итогов сценарных пакетов | EP-0050-US-0001-scenario-scope, EP-0050-US-0002-script-migration, EP-0050-US-0003-local-assets, EP-0050-US-0004-packaged-scenarios, EP-0050-US-0005-scenario-save, EP-0050-US-0006-event-flow, EP-0050-US-0007-common-events, EP-0050-US-0008-demo-package, EP-0050-US-0009-content-regression | 3 |
 
 <details>
 <summary>Все тикеты в порядке выполнения</summary>
@@ -180,6 +180,7 @@ G2. Редактор, автоматический перевод, перепа�
 
 - [TK-0001 · Сверка требований и пользовательских инструкций](EP-0050-US-0010-documentation/EP-0050-US-0010-TK-0001-contracts/EP-0050-US-0010-TK-0001-contracts.md) — documentation
 - [TK-0002 · Карта влияния, доказательства и навигация](EP-0050-US-0010-documentation/EP-0050-US-0010-TK-0002-board/EP-0050-US-0010-TK-0002-board.md) — documentation
+- [TK-0003 · Сверить контракты после ревью](EP-0050-US-0010-documentation/EP-0050-US-0010-TK-0003-review-sync/EP-0050-US-0010-TK-0003-review-sync.md)
 
 </details>
 

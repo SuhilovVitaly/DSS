@@ -60,3 +60,7 @@
 | `tests/DeepSpaceSaga.Engine.Tests/Ep0050Us0006Tk0003AuthorCheckTests.cs` | Проверено по diff и связанным наборам из Execution.md |
 | `tests/DeepSpaceSaga.Engine.Tests/Ep0050Us0007Tk0001SharedImportTests.cs` | Проверено по diff и связанным наборам из Execution.md |
 | `tools/DeepSpaceSaga.Performance/ScenarioPackageCheck.cs` | Проверено по diff и связанным наборам из Execution.md |
+
+## Сверка после ревью
+
+Обработку боя и выбор финала сверили с DemoStory, обязательные пары переводов с DemoLocalization, пропуск кандидата при ошибке декодирования с SaveFormat. Во всех трёх документах уточнён действующий контракт. API данных и формат слота сохранились. Ссылки и граф проверены повторно.

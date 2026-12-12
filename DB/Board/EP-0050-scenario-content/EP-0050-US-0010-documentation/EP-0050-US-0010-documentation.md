@@ -57,6 +57,7 @@ revision: 1
 |---|---|---|---|---|
 | [EP-0050-US-0010-TK-0001-contracts](EP-0050-US-0010-TK-0001-contracts/EP-0050-US-0010-TK-0001-contracts.md) | Сверка требований и пользовательских инструкций | documentation | EP-0050-US-0001-TK-0004-output, EP-0050-US-0002-TK-0005-old-story, EP-0050-US-0003-TK-0005-story-views, EP-0050-US-0004-TK-0002-check-package, EP-0050-US-0005-TK-0004-continue-owner, EP-0050-US-0006-TK-0003-author-check, EP-0050-US-0007-TK-0003-contact-dialogue, EP-0050-US-0008-TK-0005-activate-demo, EP-0050-US-0009-TK-0004-ending-fixtures | AC-01, AC-02 |
 | [EP-0050-US-0010-TK-0002-board](EP-0050-US-0010-TK-0002-board/EP-0050-US-0010-TK-0002-board.md) | Карта влияния, доказательства и навигация | documentation | EP-0050-US-0010-TK-0001-contracts | AC-02, AC-03 |
+| [EP-0050-US-0010-TK-0003-review-sync](EP-0050-US-0010-TK-0003-review-sync/EP-0050-US-0010-TK-0003-review-sync.md) | Сверить контракты после ревью | docs | EP-0050-US-0010-TK-0002-board | AC-01, AC-02 |
 
 ## Gaps and backlog
 
@@ -69,3 +70,5 @@ revision: 1
 ## Проверка истории
 
 AC-01–03. Проверены действующие документы, JSON и ссылки, diff, порядок, числа, критические зависимости, хеши и свидетельства Graphify. Десять историй и 44 отдельных коммита тикетов, циклов нет. Сверка на `ce9f211bc1c7cd13eecaccad291db4c40612ffd9`. Только Markdown, программные тесты неприменимы. Окно NOT RUN, оператор.
+
+Исправление добавлено после c5deb152.
