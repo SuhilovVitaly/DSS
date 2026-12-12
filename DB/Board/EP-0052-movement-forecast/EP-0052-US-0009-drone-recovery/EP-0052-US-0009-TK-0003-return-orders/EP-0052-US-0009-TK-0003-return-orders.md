@@ -3,7 +3,7 @@ epic: EP-0052-movement-forecast
 story: EP-0052-US-0009-drone-recovery
 ticket: EP-0052-US-0009-TK-0003-return-orders
 title: "Применить возврат с запретом огня и доступной защитой"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: engine
 depends_on: [EP-0052-US-0009-TK-0002-land-wing]
@@ -100,3 +100,7 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Tactica
 ## Self-containment check
 
 Зависимости — [EP-0052-US-0009-TK-0002-land-wing](../EP-0052-US-0009-TK-0002-land-wing/EP-0052-US-0009-TK-0002-land-wing.md). Входы, разрешённые изменения, наблюдаемые границы и способ проверки перечислены выше. Новые имена обозначают планируемый контракт.
+
+## Исполнение
+
+Намерение хранится до отмены, сбрасывает сопровождение после подтверждения, исключает огонь и сохраняет входящую угрозу. Отдельная запись исхода при посадке последней группы. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0009.

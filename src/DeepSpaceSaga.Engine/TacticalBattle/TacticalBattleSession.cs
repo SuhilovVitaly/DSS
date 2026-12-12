@@ -75,7 +75,7 @@ internal sealed class TacticalBattleSession
     {
         var error = Check(request.BattleId, request.ExpectedRevision, TacticalBattlePhase.Move);
         if (error != TacticalBattleRejectionCode.None) return Reject(request.CommandId, error);
-        var proposed = new List<(TacticalDrone Drone, TacticalOrder Order)>();
+        var proposed = new List<(TacticalDrone Drone, TacticalOrder Order, bool Returning)>();
         if (!request.Orders.IsDefault)
             foreach (var order in request.Orders)
             {
@@ -84,10 +84,20 @@ internal sealed class TacticalBattleSession
                 if (drone is null) return Reject(request.CommandId, TacticalBattleRejectionCode.InvalidDrone);
                 if (proposed.Any(p => ReferenceEquals(p.Drone, drone))) return Reject(request.CommandId, TacticalBattleRejectionCode.DuplicateDrone);
                 if (!double.IsFinite(order.Speed) || !double.IsFinite(order.Turn)) return Reject(request.CommandId, TacticalBattleRejectionCode.InvalidNumber);
-                proposed.Add((drone, new(order.Speed, order.Turn)));
+                bool returning = order.ReturnToCarrier ?? drone.Returning;
+                if (returning && (Battle.Catalog.Rules.Modifiers is null ||
+                    !Battle.ActiveCarriers(PlayerSide).Any(c => c.Id == drone.OriginCarrierId) ||
+                    !(drone.Hull < drone.MaxHull || drone.Armor < drone.MaxArmor || drone.Jammed ||
+                      drone.Engines.Any(engine => engine.Factor < TacticalBattleConstants.IntactEngineFactor))))
+                    return Reject(request.CommandId, TacticalBattleRejectionCode.InvalidRequest);
+                proposed.Add((drone, new(order.Speed, order.Turn), returning));
             }
         int events = _log.Count;
-        foreach (var proposal in proposed) proposal.Drone.Order = proposal.Order;
+        foreach (var proposal in proposed)
+        {
+            proposal.Drone.Order = proposal.Order;
+            proposal.Drone.Returning = proposal.Returning;
+        }
         _shots = [];
         _decoysLaunched = [];
         _fireQueue = [];
@@ -273,6 +283,8 @@ internal sealed class TacticalBattleSession
             previous = step.UnitsAfter;
         }
         _fireSteps = steps.ToImmutable();
+        if (Battle.Result is not null && !_fireSteps.Any(s => s.Outcome is not null))
+            AddOutcome(TacticalBattlePhase.Fire);
         _shots = _fireSteps.Where(s => s.Shot is not null).Select(s => s.Shot!).ToImmutableArray();
         if (Battle.Result is null)
         {

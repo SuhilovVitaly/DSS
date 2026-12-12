@@ -48,6 +48,7 @@ internal static class TacticalBattleSalvo
             d.TrackingBreak = null;
             if (d.TrackingTargetId is not { } target) continue;
             if (!d.IsActive) d.BreakTrack("Removed");
+            else if (d.Returning) d.BreakTrack("Recovery");
             else if (Math.Abs(d.PreviousTurn) > battle.Catalog.Rules.Modifiers!.TrackTurn) d.BreakTrack("Turn");
             else if (!Candidates(battle, d).Any(c => c.Target.Id == target)) d.BreakTrack("Contact");
         }
@@ -55,7 +56,7 @@ internal static class TacticalBattleSalvo
 
     public static ImmutableArray<TacticalCandidate> Candidates(TacticalBattle battle, TacticalDrone shooter, IReadOnlyCollection<string>? evading = null, bool ignoreDust = false, TacticalPose? pose = null, bool aimed = false)
     {
-        if (!shooter.IsActive || shooter.Jammed || shooter.AmmoCurrent <= 0 || (!ignoreDust && InDust(battle, shooter))) return [];
+        if (!shooter.IsActive || shooter.Returning || shooter.Jammed || shooter.AmmoCurrent <= 0 || (!ignoreDust && InDust(battle, shooter))) return [];
         var origin = pose ?? shooter.Pose;
         var result = ImmutableArray.CreateBuilder<TacticalCandidate>();
         string enemy = battle.EnemySide(shooter.Side);

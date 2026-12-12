@@ -93,7 +93,7 @@ internal static class TacticalBattleSnapshotBuilder
                 TrackingTargetId = d.TrackingTargetId,
                 TrackingBonus = d.TrackingBonus,
                 TrackingBreak = d.TrackingBreak,
-                CanAim = d.Side == planningSide && TacticalBattleMovement.CanAim(battle, d),
+                CanAim = !d.Returning && d.Side == planningSide && TacticalBattleMovement.CanAim(battle, d),
                 Slots = Slots(d),
                 InDust = TacticalBattleSalvo.InDust(battle, d),
                 Initiative = d.Initiative,
