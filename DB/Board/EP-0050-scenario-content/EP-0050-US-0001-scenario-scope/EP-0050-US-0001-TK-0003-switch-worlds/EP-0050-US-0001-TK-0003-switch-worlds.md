@@ -3,7 +3,7 @@ epic: EP-0050-scenario-content
 story: EP-0050-US-0001-scenario-scope
 ticket: EP-0050-US-0001-TK-0003-switch-worlds
 title: "Проверка смены через штатную сессию"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: local-client
 depends_on: [EP-0050-US-0001-TK-0002-load-scope]
@@ -91,3 +91,9 @@ git diff --check
 ## Self-containment check
 
 Вход — EP-0050-US-0001-TK-0002-load-scope. Результат — проверка смены через штатную сессию. В таблице перечислены все разрешённые файлы, ожидаемый эффект указан в Tests. Статус относится только к плану.
+
+## Реализация
+
+Фабрика LocalClient уже создаёт соединение только после успешной загрузки. Проверка двух пакетов через входные команды и поток снимков включает порчу и удаление соседа и повторный старт A.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0001 по разделу Tests. [Реестр](../../Execution.md).
