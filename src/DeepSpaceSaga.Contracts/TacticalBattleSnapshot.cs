@@ -86,6 +86,9 @@ public sealed record TacticalIncomingShotSnapshot(string ShooterId, string Targe
     public double Absorption { get; init; }
     public double? ChanceIfEvading { get; init; }
     public double? ChanceIfDecoy { get; init; }
+    /// <summary>Effective chance after absorption if this is the first actual shot against an armed decoy.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double? ChanceAsFirstWithDecoy { get; init; }
 }
 /// <summary>Killed means this shot destroyed the target at its step; Kill is this shot's rear-kill roll.</summary>
 public sealed record TacticalShotSnapshot(int Turn, string ShooterId, string TargetId, TacticalPoseSnapshot From,
