@@ -65,4 +65,4 @@ VerifyCampaignHooks, DemoEp0039 и VerifyWorldHooks. Лимит 300000 мс. TRX
 
 Для пакета проверяются определение и названия исходов из campaign. Для прежнего каталога без графа сохранена проверка обязательных узлов. Добавлены согласованное переименование и отрицательный случай.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0002 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).
