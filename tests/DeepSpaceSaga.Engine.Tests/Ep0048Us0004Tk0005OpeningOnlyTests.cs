@@ -26,7 +26,10 @@ public sealed class Ep0048Us0004Tk0005OpeningOnlyTests
         e.LoadScenario(e.CaptureSaveState(), true);
         var later = e.CaptureSnapshotForTests(3600000).DemoCampaign!;
         Assert.Null(later.WorldEncounter);
-        Assert.Null(later.Transport);
+        Assert.Null(later.Transport?.StationJobs);
+        Assert.Null(later.Transport?.CargoContracts);
+        Assert.Null(later.Transport?.PassengerContracts);
+        Assert.Single(later.Company!.Prisoners!.Prisoners);
         Assert.Null(later.Encounters);
         Assert.Equal(guided.DemoCampaign.Story.OpeningInvestigation, later.Story!.OpeningInvestigation);
     }
