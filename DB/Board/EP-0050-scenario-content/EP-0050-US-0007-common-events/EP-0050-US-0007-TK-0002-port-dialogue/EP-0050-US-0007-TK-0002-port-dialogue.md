@@ -96,4 +96,4 @@ git diff --check
 
 Общий разговор и цель прибытия перенесены в _Shared. SHA256 каждого файла совпал до и после перемещения. Проверены имена узлов и вариантов выбора.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0007 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

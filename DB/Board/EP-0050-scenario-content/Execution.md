@@ -90,6 +90,15 @@ AC-01 и AC-02. Стыковка, вступление, допрос, запра
 - us9-fix-Engine — 13/13, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/build/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0050Us0009|FullyQualifiedName~Engine.Tests.DialogueTests. --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\us9-fix-Engine --logger trx;LogFileName=us9-fix-Engine.trx`.
 - us9-fix-Client — 14/14, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/build/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0050Us0009|FullyQualifiedName~DemoEp0043Us0002Tk0002Tests|FullyQualifiedName~DemoEp0043Us0004Tk0001Tests|FullyQualifiedName~DemoEp0043Us0004Tk0003Tests.InterrogationUsesBothLocales|FullyQualifiedName~DemoEp0043Us0005Tk0002Tests|FullyQualifiedName~DemoEp0039Us0001Tk0002Tests|FullyQualifiedName~DemoEp0039Us0002Tk0002Tests|FullyQualifiedName~DemoEp0039Us0003Tk0002Tests|FullyQualifiedName~DemoEp0039Us0004Tk0002Tests|FullyQualifiedName~DemoEp0039Us0005Tk0002Tests --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\us9-fix-Client --logger trx;LogFileName=us9-fix-Client.trx`.
 
+### EP-0050-US-0007
+
+AC-01…03. Проверены восемь фактических сценариев и наборы явных импортов. Стыковка, оплата и отказы, восстановление радиосводки, очередь диалогов и старые слоты покрыты. Самопроверка от 63da1d66 — общие файлы перемещены без изменения байтов, _Shared не имеет старта. Engine.Tests собран после TK-0001, последующие изменения касаются только данных и Client.Tests. Данные читаются из текущего checkout.
+
+Проверено на `6f29284d24327a09812ae05cbe6dfb8694c4561d` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us7-Engine — 31/31, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/build/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0050Us0009|FullyQualifiedName~Engine.Tests.DialogueTests.|FullyQualifiedName~Ep0050Us0007|FullyQualifiedName~DemoEp0035Us0010Tk0003Tests|FullyQualifiedName~Ep0050Us0005|FullyQualifiedName~SaveMigration20Tests.MigratedSave19WithStationDialogue|FullyQualifiedName~Ep0050Us0001|FullyQualifiedName~SaveFixturesTests.HistoricalWriterFixtures --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\us7-Engine --logger trx;LogFileName=us7-Engine.trx`.
+- us7-Client — 17/17, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/build/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0050Us0009|FullyQualifiedName~DemoEp0043Us0002Tk0002Tests|FullyQualifiedName~DemoEp0043Us0004Tk0001Tests|FullyQualifiedName~DemoEp0043Us0004Tk0003Tests.InterrogationUsesBothLocales|FullyQualifiedName~DemoEp0043Us0005Tk0002Tests|FullyQualifiedName~DemoEp0039Us0001Tk0002Tests|FullyQualifiedName~DemoEp0039Us0002Tk0002Tests|FullyQualifiedName~DemoEp0039Us0003Tk0002Tests|FullyQualifiedName~DemoEp0039Us0004Tk0002Tests|FullyQualifiedName~DemoEp0039Us0005Tk0002Tests|FullyQualifiedName~Ep0050Us0007|FullyQualifiedName~Ep0050Us0001 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\us7-Client --logger trx;LogFileName=us7-Client.trx`.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0050 Board | `3bf9876193aafac9a25621cdc9bb22525167bfec` |
@@ -118,3 +127,4 @@ AC-01 и AC-02. Стыковка, вступление, допрос, запра
 | EP-0050-US-0009 Record story checks and review | `63da1d669506b27c1bbc0541da1876f2cc3bbd46` |
 | EP-0050-US-0007-TK-0001 Constrain explicit shared imports and legacy docking scope | `12624f4048a6ee54623f3a8fa60d3a03abe54842` |
 | EP-0050-US-0007-TK-0002 Move shared docking dialogue and arrival quest intact | `2302e1f1ddd75a55cbd82ae902d1f58e3cb30475` |
+| EP-0050-US-0007-TK-0003 Declare shared content for all eight installed scenarios | `6f29284d24327a09812ae05cbe6dfb8694c4561d` |

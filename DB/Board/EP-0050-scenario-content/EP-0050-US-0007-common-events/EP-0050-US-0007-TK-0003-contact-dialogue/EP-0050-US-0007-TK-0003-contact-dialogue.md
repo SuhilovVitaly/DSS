@@ -106,4 +106,4 @@ git diff --check
 
 Манифесты заданы по фактическим механикам. Demo получает три импорта, PlayerShipOnly оставлен пустым, остальные получают стыковку и цель, включая MarketProfiles со станциями. Радиосводка перенесена побайтно. Тесты до US-0008 используют приватные определения по активности прежних настроек.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0007 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

@@ -2,7 +2,7 @@
 epic: EP-0050-scenario-content
 story: EP-0050-US-0007-common-events
 title: "Стыковка и радиоконтакт в подключивших их мирах"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 dependencies: [EP-0050-US-0009-content-regression]
 created: 2026-12-12T08:22:40Z
@@ -60,3 +60,12 @@ D. «Все диалоги и сценарные скрипты нужно пе�
 ## Gaps and backlog
 
 A. Общие определения лежат в Scenarios/_Shared без scenario.json, только через явный импорт shared:. Для сценария без манифеста сохраняется минимальный профиль стыковки при наличии станции с диспетчером. Для явных пустых списков нет импорта. Реализация и доказательства проверок запланированы. Приёмка в реальном окне остаётся владельцу.
+
+## Проверка истории
+
+AC-01…03. Проверены восемь фактических сценариев и наборы явных импортов. Стыковка, оплата и отказы, восстановление радиосводки, очередь диалогов и старые слоты покрыты. Самопроверка от 63da1d66 — общие файлы перемещены без изменения байтов, _Shared не имеет старта. Engine.Tests собран после TK-0001, последующие изменения касаются только данных и Client.Tests. Данные читаются из текущего checkout.
+
+Проверено на `6f29284d24327a09812ae05cbe6dfb8694c4561d` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us7-Engine — 31/31, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/build/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0050Us0009|FullyQualifiedName~Engine.Tests.DialogueTests.|FullyQualifiedName~Ep0050Us0007|FullyQualifiedName~DemoEp0035Us0010Tk0003Tests|FullyQualifiedName~Ep0050Us0005|FullyQualifiedName~SaveMigration20Tests.MigratedSave19WithStationDialogue|FullyQualifiedName~Ep0050Us0001|FullyQualifiedName~SaveFixturesTests.HistoricalWriterFixtures --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\us7-Engine --logger trx;LogFileName=us7-Engine.trx`.
+- us7-Client — 17/17, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/build/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0050Us0009|FullyQualifiedName~DemoEp0043Us0002Tk0002Tests|FullyQualifiedName~DemoEp0043Us0004Tk0001Tests|FullyQualifiedName~DemoEp0043Us0004Tk0003Tests.InterrogationUsesBothLocales|FullyQualifiedName~DemoEp0043Us0005Tk0002Tests|FullyQualifiedName~DemoEp0039Us0001Tk0002Tests|FullyQualifiedName~DemoEp0039Us0002Tk0002Tests|FullyQualifiedName~DemoEp0039Us0003Tk0002Tests|FullyQualifiedName~DemoEp0039Us0004Tk0002Tests|FullyQualifiedName~DemoEp0039Us0005Tk0002Tests|FullyQualifiedName~Ep0050Us0007|FullyQualifiedName~Ep0050Us0001 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\us7-Client --logger trx;LogFileName=us7-Client.trx`.
