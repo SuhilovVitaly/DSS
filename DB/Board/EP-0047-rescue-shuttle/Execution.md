@@ -88,6 +88,10 @@ AC-01–03. Сверены окончательный diff и границы п�
 - us5-Contracts — 1/1, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\us5-Contracts --logger trx;LogFileName=us5-Contracts.trx`.
 - us5-Motion — 11/11, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Motion.Tests/debug/DeepSpaceSaga.Motion.Tests.dll --filter FullyQualifiedName~Ep0047|FullyQualifiedName~HoldMotion --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\us5-Motion --logger trx;LogFileName=us5-Motion.trx`.
 
+### EP-0047-US-0006
+
+AC-01 и AC-02. Проверены зависимости и уникальность ID в рабочем дереве, соответствие каждой карточки опубликованному коммиту, итоговые правила и карта влияния. Проверка навигации и графа прошла с ограничениями в FinalValidation.md. Сверка на `60013fef6b4f7b008db15df9b085d1807ab15633`. Только Markdown, программные тесты неприменимы. Окно NOT RUN, оператор.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0047 Register scope and verification plan on shared branch | `15b2d9452e15421ea03ec4ecd1888e5bf51b91af` |
@@ -118,3 +122,4 @@ AC-01–03. Сверены окончательный diff и границы п�
 | EP-0047-US-0005-TK-0003 Verify shuttle journey across local snapshots and on-disk continuation | `b184fc46d96aec96d79f5ffa9e01a33229aa108d` |
 | EP-0047-US-0005 Record story checks and review | `2e2872d45b17754e8b7477833b3ff321327cb699` |
 | EP-0047-US-0006-TK-0001 Document rescue flight supplies seats and session controls | `ad7a617efc14f5d834689ecee1a4b3b911e231ae` |
+| EP-0047-US-0006-TK-0002 Synchronize requirements evidence and graph after integration | `60013fef6b4f7b008db15df9b085d1807ab15633` |

@@ -2,7 +2,7 @@
 epic: EP-0047-rescue-shuttle
 story: EP-0047-US-0006-documentation
 title: "Документация и проверка итогов шаттла"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 dependencies: [EP-0047-US-0001-solo-flight, EP-0047-US-0002-shuttle-capacity, EP-0047-US-0003-emergency-rations, EP-0047-US-0004-flight-fuel, EP-0047-US-0005-shuttle-controls]
 created: 2026-12-12T08:53:27Z
@@ -61,3 +61,7 @@ revision: 1
 ## Review log
 
 Запись UTC 2026-12-12T08:53:27Z. «сделай все что считаешь правильным по результатам своего анализа - я хочу чтобы эпики были готовы к работе». Подготовлено по делегированному решению без отдельного личного утверждения.
+
+## Проверка истории
+
+AC-01 и AC-02. Проверены зависимости и уникальность ID в рабочем дереве, соответствие каждой карточки опубликованному коммиту, итоговые правила и карта влияния. Проверка навигации и графа прошла с ограничениями в FinalValidation.md. Сверка на `60013fef6b4f7b008db15df9b085d1807ab15633`. Только Markdown, программные тесты неприменимы. Окно NOT RUN, оператор.

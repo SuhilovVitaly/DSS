@@ -32,3 +32,4 @@
 | EP-0047-US-0005-TK-0003 Verify shuttle journey across local snapshots and on-disk continuation | `b184fc46d96aec96d79f5ffa9e01a33229aa108d` |
 | EP-0047-US-0005 Record story checks and review | `2e2872d45b17754e8b7477833b3ff321327cb699` |
 | EP-0047-US-0006-TK-0001 Document rescue flight supplies seats and session controls | `ad7a617efc14f5d834689ecee1a4b3b911e231ae` |
+| EP-0047-US-0006-TK-0002 Synchronize requirements evidence and graph after integration | `60013fef6b4f7b008db15df9b085d1807ab15633` |
