@@ -277,6 +277,14 @@ public sealed partial class SimulationEngine : IDisposable
             throw new ScenarioException("Save was not migrated to the current format.");
         scenario = ScenarioLoader.ValidateAndNormalize(scenario, allowNonZeroGameTime: true);
         var gs = scenario.GameState;
+        bool aurora = DemoCampaignDefinitions.IsAurora(_catalogRegistry.Scope);
+        if (aurora != _demoDefinitions.OpeningOnly || !aurora && (scenario.Metadata.ScenarioId == "aurora" || gs.ScenarioContext?.ScenarioId == "aurora"))
+            throw new ScenarioException("Aurora requires its installed package.");
+        if (aurora)
+        {
+            DemoCampaignDefinitions.ValidateAuroraWorld(gs);
+            generation = null;
+        }
         ValidateRescueShip(gs);
         var context = ScenarioContext.Prepare(_catalogRegistry.Scope, scenario, isSave || scenario.SaveFormatVersion > 0);
         PlacementValidationResult? aiPlacementValidation = null;
@@ -543,9 +551,9 @@ public sealed partial class SimulationEngine : IDisposable
         ValidateTransportFailuresForLoad(restoredDemoCampaign, gs); // EP-0034 US-0003
         ValidateCargoContractsForLoad(restoredDemoCampaign); // EP-0034 US-0004
         _demoDefinitions.ValidateWorld(scenario with { GameState = gs });
-        if (scenario.Metadata.ScenarioId == "demo" || restoredDemoCampaign.CatalogFingerprint is not null)
+        if (aurora || scenario.Metadata.ScenarioId == "demo" || restoredDemoCampaign.CatalogFingerprint is not null)
         {
-            bool migrate = loadingSave && restoredDemoCampaign.StoryVersion is null && restoredDemoCampaign.Opening is null &&
+            bool migrate = !aurora && loadingSave && restoredDemoCampaign.StoryVersion is null && restoredDemoCampaign.Opening is null &&
                 gs.DialogueState?.Progress.Quests.ContainsKey(CampaignStoryIds.MainQuest) != true;
             restoredDemoCampaign = restoredDemoCampaign with
             {

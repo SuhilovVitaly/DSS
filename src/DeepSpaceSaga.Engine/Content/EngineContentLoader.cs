@@ -21,10 +21,12 @@ public static class EngineContentLoader
     public static SimulationEngine CreateEngineFromSettingsFile(string settingsPath)
     {
         var loaded = LoadFromSettingsFile(settingsPath);
-        var fields = LoadStationResourceFields(settingsPath, loaded.Registry);
+        var fields = DemoCampaignDefinitions.IsAurora(loaded.Registry.Scope) ? null : LoadStationResourceFields(settingsPath, loaded.Registry);
         var engine = new SimulationEngine(loaded.Registry, LoadCrewPortraits(settingsPath));
         engine.ConfigureStationResourceFields(fields);
-        if (loaded.DefaultScenario.Metadata.ScenarioId == "demo" || loaded.DefaultScenario.GameState.DemoCampaign?.CatalogFingerprint is not null)
+        if (DemoCampaignDefinitions.IsAurora(loaded.Registry.Scope))
+            engine.ConfigureDemoCampaign(DemoCampaignDefinitions.LoadOpening(Path.GetDirectoryName(Path.GetFullPath(settingsPath))!));
+        else if (loaded.DefaultScenario.Metadata.ScenarioId == "demo" || loaded.DefaultScenario.GameState.DemoCampaign?.CatalogFingerprint is not null)
             ConfigureCampaignContent(engine, settingsPath);
         else if (loaded.DefaultScenario.Metadata.ScenarioId == "tutorial")
             ConfigureTutorialLoot(engine, settingsPath);
@@ -45,10 +47,12 @@ public static class EngineContentLoader
         var settings = ReadSettings(settingsPath, out var root);
         var scope = ScenarioContent.ResolveSavedScenario(saveScenario, Path.Combine(root, "Scenarios"));
         var registry = BuildRegistry(settingsPath, root, settings, scope, saveScenario);
-        var fields = LoadStationResourceFields(settingsPath, registry);
+        var fields = DemoCampaignDefinitions.IsAurora(registry.Scope) ? null : LoadStationResourceFields(settingsPath, registry);
         var engine = new SimulationEngine(registry, LoadCrewPortraits(settingsPath));
         engine.ConfigureStationResourceFields(fields);
-        if (saveScenario.Metadata.ScenarioId == "demo" || saveScenario.GameState.DemoCampaign?.CatalogFingerprint is not null)
+        if (DemoCampaignDefinitions.IsAurora(registry.Scope))
+            engine.ConfigureDemoCampaign(DemoCampaignDefinitions.LoadOpening(Path.GetDirectoryName(Path.GetFullPath(settingsPath))!));
+        else if (saveScenario.Metadata.ScenarioId == "demo" || saveScenario.GameState.DemoCampaign?.CatalogFingerprint is not null)
             ConfigureCampaignContent(engine, settingsPath);
         else if (saveScenario.Metadata.ScenarioId == "tutorial" || saveScenario.GameState.DemoCampaign?.LootSession?.DebugSortie == true)
             ConfigureTutorialLoot(engine, settingsPath);
@@ -69,10 +73,12 @@ public static class EngineContentLoader
         var scope = ScenarioContent.Load(scenarioPath, scenario.Metadata.ScenarioId);
         var settings = ReadSettings(settingsPath, out var root);
         var registry = BuildRegistry(settingsPath, root, settings, scope, scenario);
-        var fields = LoadStationResourceFields(settingsPath, registry);
+        var fields = DemoCampaignDefinitions.IsAurora(registry.Scope) ? null : LoadStationResourceFields(settingsPath, registry);
         var engine = new SimulationEngine(registry, LoadCrewPortraits(settingsPath));
         engine.ConfigureStationResourceFields(fields);
-        if (scenario.Metadata.ScenarioId == "demo" || scenario.GameState.DemoCampaign?.CatalogFingerprint is not null)
+        if (DemoCampaignDefinitions.IsAurora(registry.Scope))
+            engine.ConfigureDemoCampaign(DemoCampaignDefinitions.LoadOpening(Path.GetDirectoryName(Path.GetFullPath(settingsPath))!));
+        else if (scenario.Metadata.ScenarioId == "demo" || scenario.GameState.DemoCampaign?.CatalogFingerprint is not null)
             ConfigureCampaignContent(engine, settingsPath);
         else if (scenario.Metadata.ScenarioId == "tutorial")
             ConfigureTutorialLoot(engine, settingsPath);

@@ -3,7 +3,7 @@ epic: EP-0048-aurora-system
 story: EP-0048-US-0004-single-station
 ticket: EP-0048-US-0004-TK-0004-static-profile
 title: "Проверка отдельного профиля мира"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: engine
 depends_on: [EP-0048-US-0004-TK-0003-translations]
@@ -93,3 +93,9 @@ git diff --check
 ## Self-containment check
 
 Вход — EP-0048-US-0004-TK-0003-translations. Результат — проверка отдельного профиля мира. В таблице перечислены все разрешённые файлы, ожидаемый эффект указан в Tests. Статус относится только к плану.
+
+## Реализация
+
+Контекст загрузки выбирает отдельные прогрессию и добычу, проверяет манифест и станцию до материализации и после неё. Прежний Demo сохраняет контроль пяти станций. Другие профили не получают генератор Aurora.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0004 по разделу Tests. [Реестр](../../Execution.md).

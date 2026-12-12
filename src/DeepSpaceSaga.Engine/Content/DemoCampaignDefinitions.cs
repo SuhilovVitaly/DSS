@@ -71,6 +71,41 @@ public sealed record DemoCampaignDefinitions(DemoClusterDefinition? Cluster, str
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow
     };
 
+    internal bool OpeningOnly { get; init; }
+
+    internal static DemoCampaignDefinitions LoadOpening(string root)
+    {
+        var progression = JsonSerializer.Deserialize<DemoProgressionDefinition>(
+            File.ReadAllBytes(Path.Combine(root, "Data", "Demo", "progression.json")), Options)
+            ?? throw new ScenarioException("Missing pilot progression.");
+        var loot = LoadLoot(root) ?? throw new ScenarioException("Missing opening loot.");
+        var hash = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new { profile = "aurora", progression, loot.Fingerprint }, Options)));
+        return new(null, hash, Progression: progression) { OpeningOnly = true, Loot = loot };
+    }
+
+    internal static bool IsAurora(ScenarioContent? scope)
+    {
+        if (scope == null) return false;
+        var m = scope.Manifest;
+        bool single = !m.Capabilities.IsDefault && m.Capabilities.Contains("staticSingleStation");
+        if (single != (m.ScenarioId == "aurora") || single && (!m.Capabilities.Contains("opening") || scope.Graph?.Handler("beginOpening") == null || scope.Graph.Campaign != null))
+            throw new ScenarioException("Invalid staticSingleStation capabilities.");
+        return single;
+    }
+
+    internal static void ValidateAuroraWorld(GameStateData state)
+    {
+        var stations = state.SpaceObjects.Where(o => o.ObjectType == "Station").ToArray();
+        if (stations is not [
+            {
+                ObjectId: "SPC-0002", IsKnown: true, Name: "Aurora X", MovementType: "Stationary",
+                SpeedMps: 0, DirectionDegrees: 0, PositionX: 10000, PositionY: 7982.5, MarketProfileId: "market.transit", IsDestroyed: false, Orbit: null
+            }] ||
+            state.TradingMapGeneration != null || state.TradingMap != null || state.ClusterMap != null || state.AiMap != null || state.SolarSystem != null ||
+            state.DemoCampaign?.StationJobs != null || state.DemoCampaign?.PirateWorld != null)
+            throw new ScenarioException("Aurora requires one fixed station and no generated campaign.");
+    }
+
     internal static DemoLootDefinitions? LoadLoot(string contentRoot)
     {
         string path = Path.Combine(contentRoot, "Data", "Demo", "loot.json");
@@ -169,7 +204,7 @@ public sealed record DemoCampaignDefinitions(DemoClusterDefinition? Cluster, str
             ValidateStoryReferences(registry, cluster);
         }
         Encounters?.ValidateReferences(registry);
-        Loot?.ValidateReferences(registry, Encounters);
+        Loot?.ValidateReferences(registry, Encounters, allowStandalone: OpeningOnly);
     }
 
     private void ValidateStoryReferences(GameDataRegistry registry, DemoClusterDefinition cluster)
@@ -272,6 +307,13 @@ public sealed record DemoCampaignDefinitions(DemoClusterDefinition? Cluster, str
 
     internal void ValidateWorld(ScenarioFile scenario)
     {
+        if (OpeningOnly)
+        {
+            ValidateAuroraWorld(scenario.GameState);
+            if (scenario.GameState.DemoCampaign?.CatalogFingerprint is { } owner && owner != Fingerprint)
+                throw new ScenarioException("Incompatible Aurora progression or loot.");
+            return;
+        }
         bool demo = scenario.Metadata.ScenarioId == "demo" || scenario.GameState.DemoCampaign?.CatalogFingerprint is not null;
         if (!demo) return;
         if (Cluster is null) throw new ScenarioException("Demo campaign requires Data/Demo/cluster.json.");
