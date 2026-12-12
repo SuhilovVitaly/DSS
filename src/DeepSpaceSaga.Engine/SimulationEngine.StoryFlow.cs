@@ -141,6 +141,7 @@ public sealed partial class SimulationEngine
                             candidate = _demoCampaign with
                             {
                                 Opening = pending with { Phase = DemoOpeningPhase.Guidance },
+                                AuroraMotionMs = _demoDefinitions.OpeningOnly ? 0 : null,
                                 Story = _demoCampaign.Story with { OpeningInvestigation = destination with { Stage = DemoOpeningPhase.Guidance } }
                             };
                             break;

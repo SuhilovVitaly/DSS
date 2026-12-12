@@ -173,6 +173,7 @@ public sealed partial class SimulationEngine : IDisposable
     {
         lock (_worldStateLock)
         {
+            if (_demoCampaign.AuroraMotionMs == 2500 && speed != SimulationSpeed.Speed0) return "aurora_scene";
             if (CampaignEnded && speed != SimulationSpeed.Speed0) return CampaignEndedReason;
             if (CombatOrLootOpen && speed != SimulationSpeed.Speed0) return TacticalBattleActiveReason;
             if (_encounterStoragePending && speed != SimulationSpeed.Speed0) return "encounter_checkpoint_pending";
@@ -801,7 +802,7 @@ public sealed partial class SimulationEngine : IDisposable
             // loop condition no-ops when no time has passed), so no external speed check is
             // needed here.
             AdvanceWorldTo(clockState.GameTimeMs, gameTimeMs);
-            if (_piratePauseClock is { } pirateStop) { clockState = pirateStop; gameTimeMs = pirateStop.MotionTimeMs; }
+            if ((_auroraStop ?? _piratePauseClock) is { } pirateStop) { clockState = pirateStop; gameTimeMs = pirateStop.MotionTimeMs; }
             if (_stationSecurityStop is { } stopped)
             {
                 clockState = stopped;
@@ -1236,7 +1237,7 @@ public sealed partial class SimulationEngine : IDisposable
         // ticked since) would be captured stale. Idempotent: a cycle already caught up to
         // gameTimeMs is a no-op here (same guard BuildSnapshot relies on).
         AdvanceWorldTo(clockState.GameTimeMs, gameTimeMs);
-        if (_piratePauseClock is { } pirateStop) { clockState = pirateStop; gameTimeMs = pirateStop.MotionTimeMs; }
+        if ((_auroraStop ?? _piratePauseClock) is { } pirateStop) { clockState = pirateStop; gameTimeMs = pirateStop.MotionTimeMs; }
         ThrowIfStoppedByStationSecurity();
 
         // Mirror BuildSnapshot's other half: a command the player sent in the narrow

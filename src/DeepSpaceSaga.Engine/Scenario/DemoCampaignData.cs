@@ -56,6 +56,7 @@ public sealed partial record DemoCampaignData(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public BattleResultsData? BattleResults { get; init; }
     public ImmutableArray<PrisonerSnapshot> Prisoners { get; init; } = [];
+    public long? AuroraMotionMs { get; init; }
     public string? OpeningPrisonerId { get; init; }
     public DebugSortiePrisonerSource? OpeningPrisonerSource { get; init; }
     public ImmutableArray<DebugSortiePrisonerSource> DebugSortiePrisonerSources { get; init; } = [];

@@ -3,11 +3,11 @@ epic: EP-0049-aurora-sabotage
 story: EP-0049-US-0003-sabotage-scene
 ticket: EP-0049-US-0003-TK-0001-motion-cut
 title: "Остановка мира точно на границе движения"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: engine
 depends_on: [EP-0049-US-0002-TK-0004-map-goal]
-files_touched: 5
+files_touched: 6
 serves: [AC-01, AC-02]
 created: 2026-12-12T08:43:25Z
 revision: 1
@@ -36,6 +36,9 @@ A-3 · Засчитывать интервалы положительной ли
 | `src/DeepSpaceSaga.Engine/SimulationEngine.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.cs:551` запуск вступления при создании мира | Учесть быстрый путь AdvanceMotionTo и нормальный цикл. При срабатывании зафиксировать позу, часы Speed0 и событие только один раз. Исключить неподтверждённые клиентские часы. |
 | `src/DeepSpaceSaga.Engine/Scenario/DemoCampaignData.cs` | `src/DeepSpaceSaga.Engine/Scenario/DemoCampaignData.cs:147` проверка личности допрашиваемого | Сохранить прогресс, проверить диапазон и принадлежность фазе. У старых миров поле отсутствует. |
 | `tests/DeepSpaceSaga.Engine.Tests/Aurora/Ep0049Us0003Tk0001Tests.cs` | Новый тест в DeepSpaceSaga.Engine.Tests | `Ep0049Us0003Tk0001Tests.MotionBoundary` — Пройти 4 с на 1×, остановку без движения, загрузку и 3 с на 2×. Отдельно проверить 100× и перескок с 2499 на 3000 мс. Сравнить обе шкалы, позу и одиночное событие с разбитым шагом. |
+| `src/DeepSpaceSaga.Engine/SimulationEngine.StoryFlow.cs` | Существующий файл | Инициализация счётчика входит в подтверждённый переход setRescueCourse. |
+
+Расширение до реализации. Инициализация счётчика входит в подтверждённый переход setRescueCourse..
 
 ## Public API after the change
 
@@ -96,3 +99,9 @@ git diff --check
 ## Self-containment check
 
 Входы — `EP-0049-US-0002-TK-0004-map-goal`. Состав работы задан таблицей файлов, проверяемый результат — `Ep0049Us0003Tk0001Tests.MotionBoundary`. При расхождении поставленного контракта и плана сначала синхронизировать карточку с фактическим владельцем.
+
+## Реализация
+
+Таймер запускается только при закрытии доклада. Часы обрезаются до первого порога перед движением и расчётом экономики, отдельно обрабатываются границы управления и торможение.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0003 по разделу Tests. [Реестр](../../Execution.md).

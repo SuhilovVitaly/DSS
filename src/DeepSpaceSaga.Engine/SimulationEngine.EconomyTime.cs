@@ -10,7 +10,7 @@ public sealed partial class SimulationEngine
     private long _processedSimulationTimeMs;
     private long _appliedMotionTimeMs;
 
-    private void AdvanceWorldTo(long gameTimeMs, long simulationTimeMs)
+    private void AdvanceWorldCore(long gameTimeMs, long simulationTimeMs)
     {
         if (ApplyStationSecurityStop()) return;
         if (PreparePirateWorldStep()) return;
