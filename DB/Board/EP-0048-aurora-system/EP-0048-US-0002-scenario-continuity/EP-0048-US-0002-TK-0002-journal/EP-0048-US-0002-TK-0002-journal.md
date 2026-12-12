@@ -3,7 +3,7 @@ epic: EP-0048-aurora-system
 story: EP-0048-US-0002-scenario-continuity
 ticket: EP-0048-US-0002-TK-0002-journal
 title: "Сценарная цель и указатель"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: client
 depends_on: [EP-0048-US-0002-TK-0001-snapshot]
@@ -92,3 +92,9 @@ git diff --check
 ## Self-containment check
 
 Вход — EP-0048-US-0002-TK-0001-snapshot. Результат — сценарная цель и указатель. В таблице перечислены все разрешённые файлы, ожидаемый эффект указан в Tests. Статус относится только к плану.
+
+## Реализация
+
+Указатель аванпоста остаётся в Demo. У Aurora цель станции и запись об аванпосте приходят из снимка. Отдельное состояние журнала не нужно.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0002 по разделу Tests. [Реестр](../../Execution.md).

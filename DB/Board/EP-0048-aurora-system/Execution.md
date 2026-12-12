@@ -74,3 +74,4 @@ AC-01…03. Сверил прямой старт с двумя состояни�
 | EP-0048-US-0001-TK-0004 Offer explicit scenario selection alongside the direct map opening | `cd1016e61af17ca8dfb72259634fbe80086e3b20` |
 | EP-0048-US-0001-TK-0005 Check both scenario registries and slot routing | `4bff6ed91d0c618c2ea491d90a422a2799db953a` |
 | EP-0048-US-0001 Record story checks and review | `99e2a5b4aaf7971adf832432d5bf6df243a445ee` |
+| EP-0048-US-0002-TK-0001 Validate the destination and reject foreign campaign state on resume | `82dd61446f42cbdd7d6e6871871d5714b21a342b` |

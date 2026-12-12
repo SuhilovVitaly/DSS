@@ -491,7 +491,8 @@ public sealed partial class GameSessionScreen
         var ship = player?.Predicted;
         if (investigation is { } target)
         {
-            Draw("demo-opening-outpost", target.OutpostX, target.OutpostY, Localization.Get("Demo.Opening.Outpost"), storyLayer: 1);
+            if (target.NextStepKey != "Aurora.Target")
+                Draw("demo-opening-outpost", target.OutpostX, target.OutpostY, Localization.Get("Demo.Opening.Outpost"), storyLayer: 1);
             foreach (var state in _renderStates)
                 if (state.Pose.ObjectId == target.RecommendedStationId)
                     Draw(state.Pose.ObjectId, state.Pose.X, state.Pose.Y,
