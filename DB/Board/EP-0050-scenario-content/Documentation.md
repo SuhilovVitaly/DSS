@@ -11,7 +11,7 @@ current_review: complete
 
 # Диалоги, скрипты и ресурсы в папках сценариев
 
-**План готов к реализации.** Историй — 10, тикетов — 37. [Первый тикет](EP-0050-US-0001-scenario-scope/EP-0050-US-0001-TK-0001-manifest/EP-0050-US-0001-TK-0001-manifest.md). Статус карточек относится к планированию.
+**План готов к реализации.** Историй — 10, тикетов — 38. [Первый тикет](EP-0050-US-0001-scenario-scope/EP-0050-US-0001-TK-0001-manifest/EP-0050-US-0001-TK-0001-manifest.md). Статус карточек относится к планированию.
 
 Можно начинать одновременно с EP-0047. Сначала подготовить локальную загрузку, её сохранение и граф событий. Проверки прежних сценариев адаптировать до переноса исходных файлов. Завершить чистой поставкой.
 
@@ -88,7 +88,7 @@ G2. Редактор, автоматический перевод, перепа�
 | История | Результат | Зависимости | Тикетов |
 |---|---|---|---|
 | [EP-0050-US-0001-scenario-scope](EP-0050-US-0001-scenario-scope/EP-0050-US-0001-scenario-scope.md) | Изолированный каталог сценария | Нет | 4 |
-| [EP-0050-US-0005-scenario-save](EP-0050-US-0005-scenario-save/EP-0050-US-0005-scenario-save.md) | Возврат в исходный сценарий из слота | EP-0050-US-0001-scenario-scope | 4 |
+| [EP-0050-US-0005-scenario-save](EP-0050-US-0005-scenario-save/EP-0050-US-0005-scenario-save.md) | Возврат в исходный сценарий из слота | EP-0050-US-0001-scenario-scope | 5 |
 | [EP-0050-US-0006-event-flow](EP-0050-US-0006-event-flow/EP-0050-US-0006-event-flow.md) | Переходы между сценами из данных | EP-0050-US-0005-scenario-save | 3 |
 | [EP-0050-US-0009-content-regression](EP-0050-US-0009-content-regression/EP-0050-US-0009-content-regression.md) | Проверка прежних сценариев без привязки к расположению файлов | EP-0050-US-0006-event-flow | 4 |
 | [EP-0050-US-0007-common-events](EP-0050-US-0007-common-events/EP-0050-US-0007-common-events.md) | Стыковка и радиоконтакт в подключивших их мирах | EP-0050-US-0009-content-regression | 3 |
@@ -114,6 +114,8 @@ G2. Редактор, автоматический перевод, перепа�
 - [TK-0002 · Сохранение кампании и курсора](EP-0050-US-0005-scenario-save/EP-0050-US-0005-TK-0002-save-owner/EP-0050-US-0005-TK-0002-save-owner.md) — engine
 - [TK-0003 · Совместимость сохранения с установленными сценариями](EP-0050-US-0005-scenario-save/EP-0050-US-0005-TK-0003-resolve-save/EP-0050-US-0005-TK-0003-resolve-save.md) — engine
 - [TK-0004 · Проверка чередования слотов A и B](EP-0050-US-0005-scenario-save/EP-0050-US-0005-TK-0004-continue-owner/EP-0050-US-0005-TK-0004-continue-owner.md) — local-client
+
+- [TK-0005 · Совместимость прежних рынков](EP-0050-US-0005-scenario-save/EP-0050-US-0005-TK-0005-legacy-market/EP-0050-US-0005-TK-0005-legacy-market.md) — engine
 
 **US-0006 · Переходы между сценами из данных**
 

@@ -1814,6 +1814,9 @@ public sealed partial class SimulationEngine : IDisposable
             stock => ScaleProfileValue(stock.Quantity, sizeFactor),
             StringComparer.Ordinal);
         quantities.Add("item.fuel", ScaleProfileValue(profile.RefuelStockKg, sizeFactor));
+        if (obj.MarketProfileFingerprint is { } saved && saved != profile.Fingerprint &&
+            LootCatalogCompatibility.IsBeforeServices(profile, saved))
+            quantities[LootCatalogCompatibility.ServiceStock] = 0;
 
         foreach (var entry in obj.Inventory ?? [])
         {
