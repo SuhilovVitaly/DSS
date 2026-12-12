@@ -28,6 +28,25 @@ public class Ep0052Us0009Tk0003Tests
         Assert.False(d.Returning);
     }
     [Fact]
+    public void LandingPreservesFlightEndpoint()
+    {
+        using var engine = SessionTests.CloseFireEngine();
+        var b = engine.TacticalBattleSessionForTests!.Battle;
+        var d = b.Drones[0];
+        d.Hull--;
+        d.Returning = true;
+        var home = b.Carrier("A");
+        home.Pose = d.Pose with { X = d.Pose.X - 30 };
+        var before = engine.GetTacticalBattleState()!;
+        var after = engine.FireTacticalBattle(new("land", before.BattleId, before.Revision, [])).State!;
+        var shot = Assert.Single(after.Shots, s => s.TargetId == d.Id);
+        Assert.Equal(TacticalDroneStatus.Recovered, d.Status);
+        Assert.Equal(home.Pose, d.Pose);
+        Assert.Equal(before.Units.Single(u => u.Id == d.Id).Pose, shot.To);
+        Assert.NotEqual(d.Pose.X, shot.To.X);
+    }
+
+    [Fact]
     public void DefenseOnly()
     {
         using var engine = SessionTests.CloseFireEngine();

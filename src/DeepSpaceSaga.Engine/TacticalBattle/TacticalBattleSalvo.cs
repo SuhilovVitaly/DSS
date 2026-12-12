@@ -16,6 +16,9 @@ internal sealed record TacticalShot(TacticalDrone Shooter, TacticalUnit Target, 
     double Chance, bool Hit, int Damage, bool Rear, bool Kill, int SoloHullLoss, bool LethalImpact = false)
 {
     public double Absorption { get; init; }
+    // Recovery may move the target before the session publishes this shot.
+    public TacticalPose From { get; } = Shooter.Pose;
+    public TacticalPose To { get; } = Target.Pose;
     public bool Aimed { get; init; }
     public bool Absorbed { get; init; }
     public bool TargetEvading { get; init; }

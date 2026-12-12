@@ -144,7 +144,7 @@ internal sealed class TacticalBattleForecastTab
             else foreach (var damage in salvo.Damage)
             {
                 string delta = F("SalvoDamage", BattleFormat.Signed(-damage.Armor), BattleFormat.Signed(-damage.Hull));
-                string state = damage.StateChanged ? " · " + L("UnitState." + damage.Unit.State) : "";
+                string state = damage.StateChanged ? " · " + L(damage.Unit.State == TacticalUnitState.Recovered ? "Command.OnBoard" : "UnitState." + damage.Unit.State) : "";
                 text.AppendLine(F("Forecast.TargetDelta", damage.Unit.Id, delta + state));
             }
         }

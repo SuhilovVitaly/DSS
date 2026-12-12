@@ -33,6 +33,8 @@ public class Ep0052Us0009Tk0005Tests
         b = b with { Units = b.Units.Replace(d, recovered) };
         Assert.DoesNotContain(recovered, TacticalBattleMapRenderer.VisibleUnits(scene.Frame with { Battle = b }));
         Assert.Equal(BattleFormat.Localize("Command.OnBoard"), PilotCardModel.State(recovered));
+        var results = scene.Frame with { Battle = b, Salvo = new(false, false, [], [new(recovered, 0, 0, true)]) };
+        Assert.Contains(BattleFormat.Localize("Command.OnBoard"), TacticalBattleForecastTab.BuildText(results));
         var summary = BattleResultsScreen.Summary.From(b, null, null)!;
         Assert.Contains(d.Id, summary.Recovered);
         Assert.Equal(summary, BattleResultsScreen.Summary.From(b, null, null));
