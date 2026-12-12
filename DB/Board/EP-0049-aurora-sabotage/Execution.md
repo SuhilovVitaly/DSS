@@ -75,3 +75,4 @@ AC-01…03. Владелец проверяет станцию и назначе
 | EP-0049-US-0002-TK-0003 Author the mandatory damage report and held course | `2124fc67509fb99dd9fc2ad0f5d0a0f4f196e85a` |
 | EP-0049-US-0002-TK-0004 Prioritize Aurora and keep outpost intelligence in the journal | `41976aad0539d592f9399614ca2bab48823628c7` |
 | EP-0049-US-0002 Record story checks and review | `ca0d8d8663bb23e0881f0db0b3a7cdd74ed882b9` |
+| EP-0049-US-0003-TK-0001 Stop the carrier and calendar at the physical motion boundary | `abf8b67bbbcfcabfe8bf89c08536a44c538d81fc` |

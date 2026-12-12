@@ -7,7 +7,7 @@ namespace DeepSpaceSaga.Engine;
 public sealed partial class SimulationEngine
 {
     private bool IsOpeningScene(string? id) => id != null && _registry.Scope?.Graph is { } graph &&
-        (id == graph.Scene("beginOpening") || id == graph.Scene("interrogate") || id == graph.Scene("reportDamage") || id == graph.Scene("recommendRefuel"));
+        (id == graph.Scene("showSabotage") || id == graph.Scene("beginOpening") || id == graph.Scene("interrogate") || id == graph.Scene("reportDamage") || id == graph.Scene("recommendRefuel"));
 
     private static ScenarioContext RestoreOpeningCursor(StoryGraph graph, ScenarioContext context, DemoCampaignData campaign, GameStateData world)
     {
@@ -45,6 +45,20 @@ public sealed partial class SimulationEngine
         var opening = campaign.Opening;
         var target = campaign.Story?.OpeningInvestigation;
         bool specialScene = IsOpeningScene(scene?.DialogueDefinitionId);
+        if (campaign.AuroraMotionMs is not null && (!_demoDefinitions.OpeningOnly || opening?.Phase != DemoOpeningPhase.Guidance))
+            throw new ScenarioException("Unexpected carrier timer.");
+        if (_demoDefinitions.OpeningOnly && opening?.Phase == DemoOpeningPhase.Guidance)
+        {
+            var graph = _registry.Scope!.Graph!;
+            var cursor = world.ScenarioContext;
+            bool triggered = campaign.AuroraMotionMs == 2500;
+            if (campaign.AuroraMotionMs is not (>= 0 and <= 2500) || cursor == null ||
+                cursor.ParticipantId != campaign.OpeningPrisonerId ||
+                cursor.NodeId != (triggered ? graph.Handler("showSabotage")?.Next : graph.Handler("setRescueCourse")?.Next) ||
+                triggered && (world.CurrentSpeed != "Speed0" || scene == null || scene.DialogueDefinitionId != graph.Scene("showSabotage") ||
+                    scene.ParticipantId != campaign.OpeningPrisonerId || scene.Revision != (scene.CurrentNodeId switch { "captive" => 0, "explosion" => 1, "escape" => 2, _ => -1 })))
+                throw new ScenarioException("Inconsistent evacuation frame or movement.");
+        }
         if (opening is null)
         {
             if (specialScene || target is not null || campaign.OpeningPrisonerId is not null || campaign.OpeningPrisonerSource is not null)
@@ -82,6 +96,7 @@ public sealed partial class SimulationEngine
             DemoOpeningPhase.Interrogation => scene is null || scene.DialogueDefinitionId == _registry.Scope?.Graph?.Scene("interrogate") && scene.ParticipantId == campaign.OpeningPrisonerId,
             DemoOpeningPhase.FuelBriefingPending => scene is null || scene.DialogueDefinitionId == (_registry.Scope?.Graph?.Scene("reportDamage") ?? _registry.Scope?.Graph?.Scene("recommendRefuel")) &&
                 scene.ParticipantId == world.PlayerShipObjectId && scene.Parameters.GetValueOrDefault("stationName") == target!.RecommendedStationName,
+            DemoOpeningPhase.Guidance when campaign.AuroraMotionMs == 2500 => true,
             _ => !specialScene
         };
         if (!validScene) throw new ScenarioException("Saved opening scene does not match its phase or participant.");

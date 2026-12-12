@@ -119,6 +119,13 @@ public sealed partial class SimulationEngine
                             };
                             pause = true;
                             break;
+                        case "showSabotage":
+                            if (busy || open != null || !_demoDefinitions.OpeningOnly || _demoCampaign.AuroraMotionMs != 2500 ||
+                                _demoCampaign.OpeningPrisonerId is not { } captive) return "rejected";
+                            participant = captive;
+                            open = op.Args["dialogueId"];
+                            pause = true;
+                            break;
                         case "reportDamage":
                             if (!_demoDefinitions.OpeningOnly || !objects.Any(o => o.InitialMotion.ObjectId == player &&
                                 o.Crew.Any(c => c.Id == op.Args["speakerId"] && c.DialogueDuty == "Navigator"))) return "rejected";
@@ -205,7 +212,10 @@ public sealed partial class SimulationEngine
     {
         plan = null;
         if (_scenarioContext == null || _registry.Scope?.Graph == null) return true;
-        var trigger = active.DialogueDefinitionId == _registry.Scope.Graph.Scene("reportDamage") ? "reportClosed" : "choice";
+        if (active.DialogueDefinitionId == _registry.Scope.Graph.Scene("showSabotage") &&
+            (active.CurrentNodeId != "escape" || _registry.Scope.Graph.Handler("transferRescue") == null)) return false;
+        var trigger = active.DialogueDefinitionId == _registry.Scope.Graph.Scene("showSabotage") ? "evacuationConfirmed" :
+            active.DialogueDefinitionId == _registry.Scope.Graph.Scene("reportDamage") ? "reportClosed" : "choice";
         var status = PlanStory(_scenarioContext, "choice/" + command.CommandId, trigger, _scenarioContext.Revision,
             result?.Progress ?? _dialogue.Progress, result == null ? _objects : result.Objects, PlayerShipObjectId,
             false, active.DialogueDefinitionId, command.ChoiceId, out plan);

@@ -54,7 +54,7 @@ public sealed partial class SimulationEngine
         if (request is null) { lock (_worldStateLock) return RejectTactical("", TacticalBattleRejectionCode.InvalidRequest); }
         return ExecuteTactical(request.CommandId, request, () =>
         {
-            if (CampaignEnded) return RejectTactical(request.CommandId, TacticalBattleRejectionCode.WrongPhase);
+            if (CampaignEnded || _demoDefinitions.OpeningOnly && _demoCampaign.Opening?.Phase != DemoOpeningPhase.ReadyForAmbush) return RejectTactical(request.CommandId, TacticalBattleRejectionCode.WrongPhase);
             if (CombatOrLootOpen) return RejectTactical(request.CommandId, TacticalBattleRejectionCode.AlreadyActive);
             if (_demoCampaign.Opening?.Phase == DemoOpeningPhase.Intro ||
                 _demoCampaign.Opening?.Phase == DemoOpeningPhase.ReadyForAmbush &&

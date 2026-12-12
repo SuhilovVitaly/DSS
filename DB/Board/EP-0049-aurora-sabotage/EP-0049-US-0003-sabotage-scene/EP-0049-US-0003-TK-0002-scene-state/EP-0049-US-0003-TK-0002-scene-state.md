@@ -3,11 +3,11 @@ epic: EP-0049-aurora-sabotage
 story: EP-0049-US-0003-sabotage-scene
 ticket: EP-0049-US-0003-TK-0002-scene-state
 title: "Обязательная сцена с сохранением кадра"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: engine
 depends_on: [EP-0049-US-0003-TK-0001-motion-cut]
-files_touched: 5
+files_touched: 7
 serves: [AC-02, AC-03]
 created: 2026-12-12T08:43:25Z
 revision: 1
@@ -36,6 +36,10 @@ A-3 · Засчитывать интервалы положительной ли
 | `src/DeepSpaceSaga.Engine/SimulationEngine.OpeningInvestigation.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.OpeningInvestigation.cs:13` проверка фазы, координат и участника при загрузке | Проверять согласованность фазы, ID кадра, счётчика, победы и пленного перед заменой мира. Отказать при невозможной комбинации. |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.TacticalBattle.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.TacticalBattle.cs:60` вход в подготовленный бой initial | Закрыть повторный запуск боя во время course и sabotage через публичную команду движка. |
 | `tests/DeepSpaceSaga.Engine.Tests/Aurora/Ep0049Us0003Tk0002Tests.cs` | Новый тест в DeepSpaceSaga.Engine.Tests | `Ep0049Us0003Tk0002Tests.RestoreFrame` — Открыть каждый узел, повторить доставку выбора и загрузить. На повторной доставке ревизия не растёт, кадр не перепрыгивает, ускорение и бой недоступны. Подменённый пленник отвергается. |
+| `src/DeepSpaceSaga.Engine/SimulationEngine.StoryFlow.cs` | Существующий файл | Зарегистрировать узел и привязку к выбранному участнику в графе. |
+| `src/DeepSpaceSaga.Engine/Content/StoryGraph.cs` | Существующий файл | Зарегистрировать узел и привязку к выбранному участнику в графе. |
+
+Расширение до реализации. Зарегистрировать узел и привязку к выбранному участнику в графе..
 
 ## Public API after the change
 
@@ -96,3 +100,9 @@ git diff --check
 ## Self-containment check
 
 Входы — `EP-0049-US-0003-TK-0001-motion-cut`. Состав работы задан таблицей файлов, проверяемый результат — `Ep0049Us0003Tk0002Tests.RestoreFrame`. При расхождении поставленного контракта и плана сначала синхронизировать карточку с фактическим владельцем.
+
+## Реализация
+
+Проверяются источник, кадр, ревизия и граница движения. Параллельный бой запрещён. До включения передачи последняя реплика блокирует продолжение.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0003 по разделу Tests. [Реестр](../../Execution.md).
