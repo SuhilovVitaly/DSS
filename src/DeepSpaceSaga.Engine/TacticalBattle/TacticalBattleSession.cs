@@ -125,6 +125,8 @@ internal sealed class TacticalBattleSession
                 var drone = Own(target.DroneId);
                 if (drone is null) return Reject(request.CommandId, TacticalBattleRejectionCode.InvalidDrone);
                 if (targets.Any(t => t.DroneId == drone.Id)) return Reject(request.CommandId, TacticalBattleRejectionCode.DuplicateDrone);
+                if (target.Aimed && (target.TargetId is null || target.Evade || !TacticalBattleMovement.CanAim(Battle, drone)))
+                    return Reject(request.CommandId, TacticalBattleRejectionCode.InvalidRequest);
                 if (target.Decoy && target.Evade) return Reject(request.CommandId, TacticalBattleRejectionCode.InvalidRequest);
                 if (target.Decoy && (drone.Decoy is null || drone.DecoyCharges < 1))
                     return Reject(request.CommandId, TacticalBattleRejectionCode.DecoyUnavailable);
@@ -135,7 +137,7 @@ internal sealed class TacticalBattleSession
                     return Reject(request.CommandId, TacticalBattleRejectionCode.InDust);
                 if (target.TargetId is not null && !TacticalBattleSalvo.Candidates(Battle, drone).Any(c => c.Target.Id == target.TargetId))
                     return Reject(request.CommandId, TacticalBattleRejectionCode.InvalidTarget);
-                targets.Add((drone.Id, new(target.TargetId, target.Evade, target.Decoy)));
+                targets.Add((drone.Id, new(target.TargetId, target.Evade, target.Decoy, target.Aimed)));
             }
         int events = _log.Count;
         ResolveFire(targets);
@@ -326,7 +328,7 @@ internal sealed class TacticalBattleSession
     public TacticalBattleSnapshot Capture() => new(Id, Revision, Phase, Battle.Turn, PlayerSide, Battle.Seed, Battle.ScenarioId,
         Battle.ScenarioDisplayName ?? Battle.Catalog.Scenarios[Battle.ScenarioId].Name,
         TacticalBattleConstants.SideOrder.Select((side, i) => new TacticalSideTactic(side, Battle.Tactics[i])).ToImmutableArray(),
-        TacticalBattleSnapshotBuilder.Units(Battle), Phase == TacticalBattlePhase.Move ? Battle.ActiveDrones(PlayerSide)
+        TacticalBattleSnapshotBuilder.Units(Battle, Phase == TacticalBattlePhase.Fire ? PlayerSide : null), Phase == TacticalBattlePhase.Move ? Battle.ActiveDrones(PlayerSide)
             .Select(d => new TacticalDroneOrder(d.Id, d.Order.Speed, d.Order.Turn)).ToImmutableArray() : [], _paths,
         Phase == TacticalBattlePhase.Fire ? TacticalBattleSnapshotBuilder.Targets(Battle, PlayerSide) : [],
         Phase == TacticalBattlePhase.Fire ? TacticalBattleSnapshotBuilder.Incoming(Battle, PlayerSide) : [],

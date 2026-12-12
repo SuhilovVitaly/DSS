@@ -18,6 +18,7 @@ internal static class TacticalBattleSnapshotBuilder
         Pose(shot.Shooter.Pose), Pose(shot.Target.Pose), shot.Chance, shot.Hit, shot.Damage, shot.Rear, shot.Kill, shot.LethalImpact)
     {
         Absorption = shot.Absorption,
+        Aimed = shot.Aimed,
         Absorbed = shot.Absorbed,
         LethalImpact = shot.LethalImpact,
         TargetEvading = shot.TargetEvading,
@@ -34,7 +35,8 @@ internal static class TacticalBattleSnapshotBuilder
         var terms = candidate.Terms;
         return new(terms.Base, terms.Accuracy, terms.Maneuver, terms.Weapon, terms.Range, terms.Angle, terms.Rear,
             terms.Shield, terms.Evasion, terms.Chance * 100 - terms.Raw, (conditionalChance - terms.Chance) * 100,
-            candidate.Absorption);
+            candidate.Absorption)
+        { CommandBonus = terms.CommandBonus };
     }
 
     private static ImmutableArray<TacticalSlotSnapshot> Slots(TacticalDrone d)
@@ -56,7 +58,7 @@ internal static class TacticalBattleSnapshotBuilder
         return slots.ToImmutable();
     }
 
-    public static ImmutableArray<TacticalUnitSnapshot> Units(TacticalBattle battle)
+    public static ImmutableArray<TacticalUnitSnapshot> Units(TacticalBattle battle, string? planningSide = null)
     {
         var units = ImmutableArray.CreateBuilder<TacticalUnitSnapshot>();
         foreach (var d in battle.Drones)
@@ -86,7 +88,7 @@ internal static class TacticalBattleSnapshotBuilder
                     e.Definition.MassKg, e.Definition.SpeedBonus, e.Definition.SpeedChange, e.Definition.TurnDeg)).ToImmutableArray(),
                 new(limits.Mass, limits.MassFactor, limits.MinSpeed, limits.MaxSpeed, limits.Change, limits.Turn), d.PreviousTurn, build, d.Accuracy, d.Maneuver,
                 battle.Catalog.Ai.Roles[d.Role].Name)
-            { Slots = Slots(d), InDust = TacticalBattleSalvo.InDust(battle, d), Initiative = d.Initiative, Consciousness = d.Consciousness, DecoyCharges = d.DecoyCharges, AmmoCurrent = d.AmmoCurrent, AmmoCapacity = d.AmmoCapacity, OriginCarrierId = d.OriginCarrierId });
+            { CanAim = d.Side == planningSide && TacticalBattleMovement.CanAim(battle, d), Slots = Slots(d), InDust = TacticalBattleSalvo.InDust(battle, d), Initiative = d.Initiative, Consciousness = d.Consciousness, DecoyCharges = d.DecoyCharges, AmmoCurrent = d.AmmoCurrent, AmmoCapacity = d.AmmoCapacity, OriginCarrierId = d.OriginCarrierId });
         }
         foreach (var c in battle.Carriers)
             units.Add(new(c.Id, c.Side, TacticalUnitKind.Carrier, TacticalBattleConstants.CarrierFrame, Pose(c.Pose), 0,
