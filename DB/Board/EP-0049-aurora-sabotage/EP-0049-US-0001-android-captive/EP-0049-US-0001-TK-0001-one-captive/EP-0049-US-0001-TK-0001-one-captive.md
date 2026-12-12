@@ -105,4 +105,4 @@ git diff --check
 
 Лимит задан на авторитетной проверке и в проекции. Существующий валидатор источника сверяет личность. Пройдены ветки отключённых дронов и капсулы в тестовом сценарии.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0001 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

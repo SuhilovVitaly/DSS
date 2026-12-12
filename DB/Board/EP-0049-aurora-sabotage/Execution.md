@@ -44,8 +44,18 @@
 
 ## Публикации
 
+### EP-0049-US-0001
+
+AC-01…03. Прошли выбор второго кандидата, подтверждение и повтор, запрет следующего ареста, капсула, соответствие личности в диалоге и после загрузки, подписи RU/EN. Регрессия Demo оставляет прежние правила. Внешнее сходство оценивает оператор.
+
+Проверено на `d366e33dd79fa3c83da8683014e640ac8c1eaf34` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us1-Engine — 41/41, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043|FullyQualifiedName~Ep0047|FullyQualifiedName~Ep0050Us0006 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us1-Engine --logger trx;LogFileName=us1-Engine.trx`.
+- us1-Client — 37/37, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us1-Client --logger trx;LogFileName=us1-Client.trx`.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0049 Register scope and verification plan on shared branch | `89f6d6553faa98ab743dfb464025eeb4d2b4d57f` |
 | EP-0049-US-0001-TK-0001 Limit the Aurora interrogation to the selected survivor | `20f1f0f48f61f86faf9a0c399f3e094f7b0bb6a6` |
 | EP-0049-US-0001-TK-0002 Localize the interrogation and android capture limit | `dd9dedbc156e53f0eabf19f1ad346500a53c93ac` |
+| EP-0049-US-0001-TK-0003 Show the chosen android and capture limit in battle results | `d366e33dd79fa3c83da8683014e640ac8c1eaf34` |

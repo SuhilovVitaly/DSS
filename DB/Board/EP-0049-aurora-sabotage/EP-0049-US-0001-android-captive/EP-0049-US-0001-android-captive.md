@@ -2,7 +2,7 @@
 epic: EP-0049-aurora-sabotage
 story: EP-0049-US-0001-android-captive
 title: "Пленный андроид выдаёт координаты аванпоста"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 dependencies: [EP-0050-US-0002-script-migration, EP-0050-US-0003-local-assets, EP-0050-US-0004-packaged-scenarios, EP-0048-US-0002-scenario-continuity, EP-0043-US-0003-mandatory-capture, EP-0043-US-0004-prisoner-interrogation]
 created: 2026-12-12T08:10:55Z
@@ -71,3 +71,12 @@ G-1 · Проверки из Completion evidence ожидают реализац
 Поручение от владельца, время записи UTC 2026-12-12T08:43:25Z — «сделай все что считаешь правильным по результатам своего анализа - я хочу чтобы эпики были готовы к работе». Готовность плана определена по делегированному поручению. Отдельного согласования карточек, реализации и приёмки не было.
 
 - D-1 · «Любого одного из выживших. Все пилоты в этой засаде — андроиды, сцена учитывает выбор.»
+
+## Проверка истории
+
+AC-01…03. Прошли выбор второго кандидата, подтверждение и повтор, запрет следующего ареста, капсула, соответствие личности в диалоге и после загрузки, подписи RU/EN. Регрессия Demo оставляет прежние правила. Внешнее сходство оценивает оператор.
+
+Проверено на `d366e33dd79fa3c83da8683014e640ac8c1eaf34` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us1-Engine — 41/41, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043|FullyQualifiedName~Ep0047|FullyQualifiedName~Ep0050Us0006 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us1-Engine --logger trx;LogFileName=us1-Engine.trx`.
+- us1-Client — 37/37, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us1-Client --logger trx;LogFileName=us1-Client.trx`.
