@@ -66,8 +66,8 @@ internal static class MovementContacts
         if (bonus == Access.Possible) return "Bonus";
         var outer = Find(battle.Rules.RearArc);
         if (outer == Access.Possible) return "Rear";
-        if (intercepted) return "Absorbed";
-        return outer == Access.Unknown ? "Uncertain" : null;
+        if (outer == Access.Unknown) return "Uncertain";
+        return intercepted ? "Absorbed" : null;
 
         Access Find(double arc) => envelope.Classify(cell =>
         {

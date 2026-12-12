@@ -38,5 +38,6 @@ public sealed class RearExposureTests
         Assert.Null(Risk(enemy));
         battle = battle with { Anomalies = [cloud with { Kind = TacticalAnomalyKindCode.Heat, Clumps = [new(0, 0, 100, 1000, 1000, 0)] }] };
         Assert.Equal("Absorbed", Risk(enemy));
+        Assert.Equal("Uncertain", Risk(enemy with { Speed = 2, Limits = new(1, 1, 1, 3, 1, 0) }));
     }
 }

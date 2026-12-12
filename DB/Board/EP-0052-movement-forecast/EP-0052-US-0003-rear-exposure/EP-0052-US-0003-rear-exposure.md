@@ -51,3 +51,4 @@ AC1 и следующие соответствуют пунктам Completion e
 | Тикет | Слой | Зависимости | Покрытие |
 |---|---|---|---|
 | [EP-0052-US-0003-TK-0001-rear](EP-0052-US-0003-TK-0001-rear/EP-0052-US-0003-TK-0001-rear.md) | client | EP-0052-US-0001-TK-0001-reach, EP-0052-US-0002-TK-0001-opportunity | AC1, AC2, AC3, AC4, AC5 |
+| [EP-0052-US-0003-TK-0002-partial-absorption](EP-0052-US-0003-TK-0002-partial-absorption/EP-0052-US-0003-TK-0002-partial-absorption.md) | client | EP-0052-US-0003-TK-0001-rear | AC1, AC2, AC3, AC4, AC5 |
