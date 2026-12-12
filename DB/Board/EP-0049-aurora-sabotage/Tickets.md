@@ -51,3 +51,4 @@
 | EP-0049-US-0003-TK-0008 Reject abortable or unowned evacuation frames before adoption | `0ad27b8ab57e7a09c8132685f35f253f09b91a95` |
 | EP-0049-US-0003-TK-0009 Expose the double speed control on the paused Aurora course | `6d7305c68f2006de215bd053ed7594e5a6b1f217` |
 | EP-0049-US-0003 Record story checks and review | `69a01941cdf314b4ea6d26f58a8ae68bd369c4dc` |
+| EP-0049-US-0008-TK-0003 Synchronize requirements evidence and graph after integration | `61fd05a37e65b958b70cef412c4f2f4181bcdbf5` |

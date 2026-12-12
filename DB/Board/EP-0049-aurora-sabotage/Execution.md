@@ -158,6 +158,10 @@ AC-01…03. Владелец проверяет станцию и назначе
 - us3c-Client — 49/49, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us3c-Client --logger trx;LogFileName=us3c-Client.trx`.
 - us3c-Contracts — 4/4, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050|FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us3c-Contracts --logger trx;LogFileName=us3c-Contracts.trx`.
 
+### EP-0049-US-0008
+
+Все AC документационной истории. Проверены зависимости и уникальность ID в рабочем дереве, соответствие каждой карточки опубликованному коммиту, итоговые правила и карта влияния. Проверка навигации и графа прошла с ограничениями в FinalValidation.md. Сверка на `61fd05a37e65b958b70cef412c4f2f4181bcdbf5`. Только Markdown, программные тесты неприменимы. Окно NOT RUN, оператор.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0049 Register scope and verification plan on shared branch | `89f6d6553faa98ab743dfb464025eeb4d2b4d57f` |
@@ -207,3 +211,4 @@ AC-01…03. Владелец проверяет станцию и назначе
 | EP-0049-US-0003-TK-0008 Reject abortable or unowned evacuation frames before adoption | `0ad27b8ab57e7a09c8132685f35f253f09b91a95` |
 | EP-0049-US-0003-TK-0009 Expose the double speed control on the paused Aurora course | `6d7305c68f2006de215bd053ed7594e5a6b1f217` |
 | EP-0049-US-0003 Record story checks and review | `69a01941cdf314b4ea6d26f58a8ae68bd369c4dc` |
+| EP-0049-US-0008-TK-0003 Synchronize requirements evidence and graph after integration | `61fd05a37e65b958b70cef412c4f2f4181bcdbf5` |
