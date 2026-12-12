@@ -60,6 +60,7 @@ revision: 2
 | [EP-0049-US-0003-TK-0005-scene-view](EP-0049-US-0003-TK-0005-scene-view/EP-0049-US-0003-TK-0005-scene-view.md) | Пленный узнаваем при любом выборе | client | EP-0049-US-0003-TK-0004-scene-script | AC-02, AC-03 |
 | [EP-0049-US-0003-TK-0006-clock-rate](EP-0049-US-0003-TK-0006-clock-rate/EP-0049-US-0003-TK-0006-clock-rate.md) | Проверить физический множитель 2× | engine | EP-0049-US-0003-TK-0005-scene-view | AC-01 |
 | [EP-0049-US-0003-TK-0007-motion-quarter](EP-0049-US-0003-TK-0007-motion-quarter/EP-0049-US-0003-TK-0007-motion-quarter.md) | Учитывать остаток физической миллисекунды | engine | EP-0049-US-0003-TK-0006-clock-rate | AC-01, AC-02 |
+| [EP-0049-US-0003-TK-0008-modal-save](EP-0049-US-0003-TK-0008-modal-save/EP-0049-US-0003-TK-0008-modal-save.md) | Проверить целостность обязательного кадра | engine | EP-0049-US-0003-TK-0007-motion-quarter | AC-02, AC-03 |
 
 ## Gaps and backlog
 
@@ -87,3 +88,5 @@ G-3 · Проверки из Completion evidence ожидают реализац
 - us3b-Contracts — 3/3, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050|FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us3b-Contracts --logger trx;LogFileName=us3b-Contracts.trx`.
 
 Исправление добавлено после b1e610a1.
+
+Исправление добавлено после 20edbea5.

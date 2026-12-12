@@ -22,6 +22,12 @@ public sealed class Ep0049Us0003Tk0002Tests
             Assert.Equal(SimulationSpeed.Speed0, now.CurrentSpeed);
             Assert.NotNull(e.TrySetSpeed(SimulationSpeed.Speed4));
             var scene = now.ActiveDialogue!;
+            var save = e.CaptureSaveState(); var world = save.GameState;
+            var dialog = world.DialogueState!;
+            Assert.Throws<ScenarioException>(() => e.LoadScenario(save with { GameState = world with { DialogueState = dialog with { ActiveDialogue = scene with { CanAbort = true } } } }, true));
+            var context = world.ScenarioContext!;
+            Assert.Throws<ScenarioException>(() => e.LoadScenario(save with { GameState = world with { ScenarioContext = context with { AppliedEventIds = context.AppliedEventIds.SetItem(context.AppliedEventIds.Length - 1, new("other", "other")) } } }, true));
+            Assert.Equal(frame, e.CaptureSnapshot().ActiveDialogue!.CurrentNodeId);
             Assert.Equal(now.DemoCampaign.Aurora.CaptiveId, scene.ParticipantId);
             if (frame == "escape") break;
             var next = new DialogueCommand(frame, DialogueAction.Choose, scene.InstanceId, scene.Revision, "continue");

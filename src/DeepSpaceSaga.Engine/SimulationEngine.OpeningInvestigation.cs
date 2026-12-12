@@ -55,7 +55,8 @@ public sealed partial class SimulationEngine
             if (campaign.AuroraMotionMs is not (>= 0 and <= 2500) || cursor == null ||
                 cursor.ParticipantId != campaign.OpeningPrisonerId ||
                 cursor.NodeId != (triggered ? graph.Handler("showSabotage")?.Next : graph.Handler("setRescueCourse")?.Next) ||
-                triggered && (world.CurrentSpeed != "Speed0" || scene == null || scene.DialogueDefinitionId != graph.Scene("showSabotage") ||
+                triggered != cursor.AppliedEventIds.Any(r => r.Id == "motion/" + cursor.CampaignRunId) ||
+triggered && (world.CurrentSpeed != "Speed0" || scene == null || scene.CanAbort || scene.DialogueDefinitionId != graph.Scene("showSabotage") ||
                     scene.ParticipantId != campaign.OpeningPrisonerId || scene.Revision != (scene.CurrentNodeId switch { "captive" => 0, "explosion" => 1, "escape" => 2, _ => -1 })))
                 throw new ScenarioException("Inconsistent evacuation frame or movement.");
         }
