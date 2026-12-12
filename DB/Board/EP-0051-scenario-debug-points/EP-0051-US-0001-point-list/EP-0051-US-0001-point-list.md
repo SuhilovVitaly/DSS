@@ -62,6 +62,7 @@ revision: 2
 | [EP-0051-US-0001-TK-0003-list-transport](EP-0051-US-0001-TK-0003-list-transport/EP-0051-US-0001-TK-0003-list-transport.md) | Доставка списка в локальной сессии | local-client | EP-0051-US-0001-TK-0002-point-progress | AC-01, AC-02, AC-03 |
 | [EP-0051-US-0001-TK-0004-console-list](EP-0051-US-0001-TK-0004-console-list/EP-0051-US-0001-TK-0004-console-list.md) | Обнаружение next и вывод списка | client | EP-0051-US-0001-TK-0003-list-transport | AC-02, AC-03 |
 | [EP-0051-US-0001-TK-0005-confirmed-choice](EP-0051-US-0001-TK-0005-confirmed-choice/EP-0051-US-0001-TK-0005-confirmed-choice.md) | Проверять курсор после закрытия диалога | engine | EP-0051-US-0001-TK-0004-console-list | AC-01 |
+| [EP-0051-US-0001-TK-0006-console-languages](EP-0051-US-0001-TK-0006-console-languages/EP-0051-US-0001-TK-0006-console-languages.md) | Использовать имена языков клиента | client | EP-0051-US-0001-TK-0005-confirmed-choice | AC-02 |
 
 ## Decisions and review log
 
@@ -77,3 +78,5 @@ revision: 2
 **G-01.** Доказательства выполнения появятся при реализации и проверке задачи. Без выполнения переходов, создания слотов и игровых кнопок.
 
 Исправление добавлено после c0df6a5e.
+
+Исправление добавлено после c39fb3bd.

@@ -37,6 +37,7 @@
 | EP-0051-US-0008 | AC-01, AC-02 | [EP-0051-US-0008-TK-0001-contracts](EP-0051-US-0008-documentation/EP-0051-US-0008-TK-0001-contracts/EP-0051-US-0008-TK-0001-contracts.md) | ImpactReview — сверить команды, поля, единицы и ограничения с реализованными результатами функциональных историй и их проверками. Для каждого найденного документа есть изменение или проверенное объяснение его отсутствия. |
 | EP-0051-US-0008 | AC-02, AC-03 | [EP-0051-US-0008-TK-0002-board](EP-0051-US-0008-documentation/EP-0051-US-0008-TK-0002-board/EP-0051-US-0008-TK-0002-board.md) | BoardTrace — открыть все ссылки, разрешить US/TK и проверить отсутствие циклов. Сверить количество карточек с файлами и соответствие публикаций истории Git. В отчёте разделены проверки кода, окна и приёмка владельцем. |
 | EP-0051-US-0001 | AC-01 | [EP-0051-US-0001-TK-0005-confirmed-choice](EP-0051-US-0001-point-list/EP-0051-US-0001-TK-0005-confirmed-choice/EP-0051-US-0001-TK-0005-confirmed-choice.md) | ProgressWithoutMutation |
+| EP-0051-US-0001 | AC-02 | [EP-0051-US-0001-TK-0006-console-languages](EP-0051-US-0001-point-list/EP-0051-US-0001-TK-0006-console-languages/EP-0051-US-0001-TK-0006-console-languages.md) | ListInConsole |
 
 ## Публикации
 
@@ -58,3 +59,4 @@
 | EP-0051-US-0001-TK-0002 Project scenario progress from confirmed state without ticking | `a6d8034f37077aed672bf474c6af6cdbc30c2971` |
 | EP-0051-US-0001-TK-0003 Gate read requests on immutable session capability and epoch | `63a05518101dddd3a63115c8cc8d3d64df2125e9` |
 | EP-0051-US-0001-TK-0004 List localized scenario points in the working console only | `c0df6a5e2d8b6e8214296e028288402b214d704d` |
+| EP-0051-US-0001-TK-0005 Check point entry at terminal dialogue choice | `c39fb3bd23fa3f362c1921c7b4d0b3a4e28c73e6` |

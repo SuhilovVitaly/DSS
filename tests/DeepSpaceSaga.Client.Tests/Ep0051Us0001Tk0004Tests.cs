@@ -15,7 +15,7 @@ public sealed class Ep0051Us0001Tk0004Tests
         Assert.True(response.IsError); Assert.Contains(PublicDemoProfile.Enabled ? "недоступна" : "Сначала", response.Lines[0]);
         foreach (var text in new[] { "Старт", "Start" })
         {
-            using var language = Localization.UseLocaleForTests(text == "Start" ? "en" : "ru", new Dictionary<string, string> { { "k", text }, { "d", "description" } });
+            using var language = Localization.UseLocaleForTests(text == "Start" ? "English" : "Russian", new Dictionary<string, string> { { "k", text }, { "d", "description" } });
             var list = NextDebugCommand.Format(new("a", 1, Guid.NewGuid(), 1, PointPosition.Before, null, 1, [new(1, "k", "d")]));
             Assert.Contains(text, list.Lines[0]); Assert.Contains("description", list.Lines[0]); Assert.Contains("1", list.Lines[1]);
         }
