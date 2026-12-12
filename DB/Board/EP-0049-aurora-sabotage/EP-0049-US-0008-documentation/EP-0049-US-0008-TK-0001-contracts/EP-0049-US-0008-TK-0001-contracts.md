@@ -3,12 +3,12 @@ epic: EP-0049-aurora-sabotage
 story: EP-0049-US-0008-documentation
 ticket: EP-0049-US-0008-TK-0001-contracts
 title: "Сверка требований и пользовательских инструкций"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: documentation
 test_project: none
 depends_on: [EP-0049-US-0001-TK-0003-captive-view, EP-0049-US-0002-TK-0004-map-goal, EP-0049-US-0003-TK-0005-scene-view, EP-0049-US-0004-TK-0004-camera-reset, EP-0049-US-0005-TK-0004-loss-screen, EP-0049-US-0006-TK-0005-retry-menu, EP-0049-US-0007-TK-0002-view-run]
-files_touched: 5
+files_touched: 8
 serves: [AC-01, AC-02]
 created: 2026-12-12T08:53:27Z
 revision: 1
@@ -37,6 +37,11 @@ A. Перечень основан на известных контрактах.
 | `DB/Documentation/02-FirstRelease/Screens/Dialog.md` | `DB/Documentation/02-FirstRelease/Screens/Dialog.md:1` · # Диалог | Сверить действующий контракт |
 | `DB/Documentation/02-FirstRelease/Screens/Load.md` | `DB/Documentation/02-FirstRelease/Screens/Load.md:1` · # Загрузка игры | Сверить действующий контракт |
 | `DB/Documentation/04-Engineering/SaveFormat.md` | `DB/Documentation/04-Engineering/SaveFormat.md:1` · # Сохранения и восстановление | Сверить действующий контракт |
+| `DB/Documentation/02-FirstRelease/Screens/GameMenu.md` | Существующий файл | Требуется актуализировать действия меню, арест и терминальное состояние, сохранить карту влияния. |
+| `DB/Documentation/02-FirstRelease/Screens/BattleResults.md` | Существующий файл | Требуется актуализировать действия меню, арест и терминальное состояние, сохранить карту влияния. |
+| `DB/Board/EP-0049-aurora-sabotage/DocumentationImpact.md` | Новый файл | Требуется актуализировать действия меню, арест и терминальное состояние, сохранить карту влияния. |
+
+Расширение до реализации. Требуется актуализировать действия меню, арест и терминальное состояние, сохранить карту влияния..
 
 ## Public API after the change
 
@@ -78,3 +83,9 @@ git status --short -- DB/Board/EP-0049-aurora-sabotage
 ## Self-containment check
 
 Вход — завершённые зависимости из шапки. Известные пути и проверяемые утверждения перечислены выше. Выполняется в рамках финальной синхронизации текущего эпика.
+
+## Реализация
+
+Инвентаризация по файлам, диалогам и обоим профилям. Разделены действующие правила Aurora и Demo. Обновлены механики, экраны и формат.
+
+Сверены ссылки, содержание, JSON-примеры при наличии и git diff --cached --check. Программные проверки к изменениям Markdown неприменимы. Тесты NOT RUN до проверки US-0008 по разделу Tests. [Реестр](../../Execution.md).
