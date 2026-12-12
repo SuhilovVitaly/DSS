@@ -3,6 +3,10 @@ epic: EP-0052-movement-forecast
 story: EP-0052-US-0003-rear-exposure
 title: "Предупреждение об открытой корме"
 stage: draft
+created: 2026-12-12T20:32:27Z
+revision: 1
+current_review: complete
+source_request: "Выполни эпик 52 по EpicExecutionPrompt.md"
 dependencies: [EP-0052-US-0001-enemy-reach]
 ---
 
@@ -31,3 +35,19 @@ dependencies: [EP-0052-US-0001-enemy-reach]
 ## Ограничения и gaps
 
 Описание последствий берётся из действующих на момент боя правил, включая изменения по US-0010 после их ввода. D4. Угроза означает возможность атаки без оценки частоты манёвра. Общая цветовая карта всех позиций из пункта 3 исключена.
+
+## Acceptance criteria
+
+AC1 и следующие соответствуют пунктам Completion evidence по порядку.
+
+## Non-goals
+
+Границы заданы исключениями эпика. Native и виза остаются оператору.
+
+## Approved ticket map
+
+План исполнения создан автоматически. Подтверждения оператора нет.
+
+| Тикет | Слой | Зависимости | Покрытие |
+|---|---|---|---|
+| [EP-0052-US-0003-TK-0001-rear](EP-0052-US-0003-TK-0001-rear/EP-0052-US-0003-TK-0001-rear.md) | client | EP-0052-US-0001-TK-0001-reach, EP-0052-US-0002-TK-0001-opportunity | AC1, AC2, AC3, AC4, AC5 |

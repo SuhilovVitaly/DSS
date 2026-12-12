@@ -30,11 +30,12 @@ internal sealed class ManeuverEnvelope(TacticalUnitSnapshot unit, TacticalForeca
             Math.Asin(Radius / distance) * TacticalGeometry.DegreesPerRadian;
     }
 
-    internal Access Classify(Func<Cell, Access> classify)
+    internal Access Classify(Func<Cell, Access> classify, bool witnessOnly = false)
     {
         int budget = 2048;
         bool yes = false, no = false, unresolved = false;
         Visit(Low, High, -1, 1, 0);
+        if (yes && witnessOnly) return Access.Possible;
         return (yes, no, unresolved) switch
         {
             (true, true, _) => Access.Possible,
@@ -45,7 +46,7 @@ internal sealed class ManeuverEnvelope(TacticalUnitSnapshot unit, TacticalForeca
 
         void Visit(double lo, double hi, double left, double right, int depth)
         {
-            if (yes && no) return;
+            if (yes && (no || witnessOnly)) return;
             double v = (lo + hi) / 2, u = (left + right) / 2;
             double dv = (hi - lo) / 2;
             double limit = Limit(v);
@@ -62,7 +63,7 @@ internal sealed class ManeuverEnvelope(TacticalUnitSnapshot unit, TacticalForeca
                     var sample = classify(new(At(speed, fraction * Limit(speed)).Pose, 0, 0));
                     yes |= sample == Access.Guaranteed;
                     no |= sample == Access.Impossible;
-                    if (yes && no) return;
+                    if (yes && (no || witnessOnly)) return;
                 }
             if (--budget <= 0 || depth >= 48 || radius == 0) { unresolved = true; return; }
             if (dv >= hi * limit * (right - left) / 2 * TacticalGeometry.RadiansPerDegree)

@@ -51,23 +51,77 @@ internal static class MovementContacts
         }
     }
 
+    // An attack must have a single witness. A favorable bearing at a different
+    // endpoint or with a different final heading cannot authorize the warning.
+    internal static string? Rear(TacticalBattleSnapshot battle, TacticalPose end, TacticalUnitSnapshot enemy)
+    {
+        if (enemy.Kind != TacticalUnitKind.Drone || enemy.State != TacticalUnitState.Air ||
+            enemy.AmmoCurrent == 0 || enemy.Jammed) return null;
+        if (enemy.Limits is null || enemy.AmmoCurrent is null || enemy.Build is not { } gun) return "Uncertain";
+        var envelope = new ManeuverEnvelope(enemy, battle.Rules);
+        var fields = AnomalyFieldLayer.ToMotion(battle.Anomalies);
+        bool intercepted = false;
+        var bonus = Find(battle.Rules.Hit.RearBonusArc);
+        if (bonus == Access.Possible) return "Bonus";
+        var outer = Find(battle.Rules.RearArc);
+        if (outer == Access.Possible) return "Rear";
+        if (intercepted) return "Absorbed";
+        return outer == Access.Unknown ? "Uncertain" : null;
+
+        Access Find(double arc) => envelope.Classify(cell =>
+        {
+            var p = cell.Center;
+            double distance = Dist(p.X, p.Y, end.X, end.Y);
+            double error = cell.BearingError(distance);
+            double rear = TacticalHitChance.RearAngle(p, end);
+            double aim = Math.Abs(Norm(Bearing(p.X, p.Y, end.X, end.Y) - p.Course));
+            if (distance - cell.Radius > gun.Range || rear - error > arc ||
+                aim - error - cell.HeadingError > gun.ArcDegrees) return Access.Impossible;
+            if (cell.Radius != 0 || cell.HeadingError != 0) return Access.Unknown;
+            if (battle.Rules.Anomalies is { } rules)
+            {
+                if (TacticalAnomalyMath.Inside(fields, TacticalAnomalyKind.Dust, p.X, p.Y, rules.Background, rules.ZoneEdge))
+                    return Access.Impossible;
+                if (TacticalAnomalyMath.Absorption(fields, p, end, rules.Background, rules.ZoneEdge, rules.AbsorbSamples) == 1)
+                {
+                    intercepted = true;
+                    return Access.Impossible;
+                }
+            }
+            return Access.Guaranteed;
+        }, witnessOnly: true);
+    }
+
+    private sealed record Line(Contact Contact, string? Warning);
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<TacticalBattleSnapshot,
+        System.Runtime.CompilerServices.ConditionalWeakTable<TacticalOrderPreview, Line[]>> Cache = new();
+
+    private static Line[] Lines(TacticalBattleFrame f, TacticalOrderPreview row) =>
+        Cache.GetOrCreateValue(f.Battle).GetValue(row, key => Targets(f.Battle)
+            .Select(target => new Line(Evaluate(f.Battle, key, target), Rear(f.Battle, Pose(key.Path[^1]), target))).ToArray());
+
     internal static float Height(TacticalBattleFrame f) =>
-        f.Pending || f.Movement?.SelectedOrder is null ? 0 : 13 * (1 + Targets(f.Battle).Count());
+        f.Pending || f.Movement?.SelectedOrder is null ? 0 : 13 + Lines(f, f.Movement.SelectedOrder).Sum(l => l.Warning is null ? 13 : 24);
 
     internal static void Draw(SKCanvas canvas, TacticalBattleFrame f, TacticalOrderPreview row, float left, float right, float top)
     {
         if (Height(f) == 0) return;
         float width = right - left;
         T(canvas, M("Contact.Straight"), left, top + 9, FitSize(M("Contact.Straight"), 8, width), Muted);
-        foreach (var target in Targets(f.Battle))
+        foreach (var (contact, warning) in Lines(f, row))
         {
-            var contact = Evaluate(f.Battle, row, target);
+            var target = contact.Target;
             string chance = contact.Chance is { } p ? BattleFormat.Probability(p) : "—";
             string label = M("Contact." + contact.Access) + " · " + (contact.Blocker is { } b ? M("Contact." + b) : chance);
             string name = BuildCardModel.Ellipsize(f.UnitName(target), width - Measure(label, 8) - 4, 8, false);
             top += 13;
             T(canvas, name, left, top + 9, 8, Text);
             T(canvas, label, right, top + 9, 8, contact.Access == Access.Guaranteed ? Green : Muted, align: SKTextAlign.Right);
+            if (warning is not null)
+            {
+                top += 11;
+                T(canvas, M("Contact." + warning), left, top + 9, 8, warning is "Bonus" or "Rear" ? Orange : Muted, true);
+            }
         }
     }
 }
