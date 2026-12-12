@@ -98,4 +98,4 @@ git diff --check
 
 Контекст загрузки выбирает отдельные прогрессию и добычу, проверяет манифест и станцию до материализации и после неё. Прежний Demo сохраняет контроль пяти станций. Другие профили не получают генератор Aurora.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0004 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

@@ -2,7 +2,7 @@
 epic: EP-0048-aurora-system
 story: EP-0048-US-0004-single-station
 title: "Одностанционный мир с доступной засадой"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 dependencies: [EP-0050-US-0004-packaged-scenarios]
 created: 2026-12-12T08:10:55Z
@@ -68,3 +68,12 @@ A. Отдельный профиль статической стартовой �
 Исправление добавлено после b9de4213.
 
 Исправление добавлено после 616d02ff.
+
+## Проверка истории
+
+AC-01…03. Проверены изоляция графа и статическая станция, состав экипажа, запуск, бой, пленник, допрос, доклад, пауза и загрузка. В us4 и us4b обнаружены ошибки подготовки рынка и предположения о секции вместимости. TK-0006/7 уточняют проверки. us4c без замечаний.
+
+Проверено на `017794190d185d318622ca53a6bdf868ff01d1a8` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us4c-Engine — 42/42, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0048|FullyQualifiedName~Ep0050|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\us4c-Engine --logger trx;LogFileName=us4c-Engine.trx`.
+- us4c-Client — 9/9, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0048|FullyQualifiedName~Ep0050Us0001Tk0004|FullyQualifiedName~Ep0050Us0008 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\us4c-Client --logger trx;LogFileName=us4c-Client.trx`.

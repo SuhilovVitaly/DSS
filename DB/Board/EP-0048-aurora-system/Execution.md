@@ -37,6 +37,15 @@
 
 ## Публикации
 
+### EP-0048-US-0004
+
+AC-01…03. Проверены изоляция графа и статическая станция, состав экипажа, запуск, бой, пленник, допрос, доклад, пауза и загрузка. В us4 и us4b обнаружены ошибки подготовки рынка и предположения о секции вместимости. TK-0006/7 уточняют проверки. us4c без замечаний.
+
+Проверено на `017794190d185d318622ca53a6bdf868ff01d1a8` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us4c-Engine — 42/42, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0048|FullyQualifiedName~Ep0050|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\us4c-Engine --logger trx;LogFileName=us4c-Engine.trx`.
+- us4c-Client — 9/9, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0048|FullyQualifiedName~Ep0050Us0001Tk0004|FullyQualifiedName~Ep0050Us0008 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\us4c-Client --logger trx;LogFileName=us4c-Client.trx`.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0048 Register scope and verification plan on shared branch | `68eb7a78952b484a9d4c2857326972ce9e1c494d` |
@@ -46,3 +55,4 @@
 | EP-0048-US-0004-TK-0004 Load an isolated opening profile without demo cluster services | `337685f1ffdc78e54990bf708e562687225555c6` |
 | EP-0048-US-0004-TK-0005 Route the Aurora interrogation directly to the navigator | `b9de4213272c10d9c02a987354c8395a5da1496b` |
 | EP-0048-US-0004-TK-0006 Exercise a depleted market with the full required assortment | `616d02ff7892f05ccb4a5929accadc083093080d` |
+| EP-0048-US-0004-TK-0007 Distinguish prisoner capacity from interstation contracts | `017794190d185d318622ca53a6bdf868ff01d1a8` |

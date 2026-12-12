@@ -63,4 +63,4 @@ VerifyOpeningOnly, us4c. Лимит 300000 мс. TRX в validation.
 
 Сверка по полям отдельно от вместимости.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0004 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

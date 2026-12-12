@@ -94,4 +94,4 @@ git diff --check
 
 Локальные реплики и цель ведут к Авроре. Парность ключей и параметров проверяется при обходе обоих языков с общей локализацией.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0004 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).
