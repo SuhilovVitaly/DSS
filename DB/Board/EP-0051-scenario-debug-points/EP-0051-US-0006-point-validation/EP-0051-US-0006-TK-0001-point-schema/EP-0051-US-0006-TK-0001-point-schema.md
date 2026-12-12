@@ -3,7 +3,7 @@ epic: EP-0051-scenario-debug-points
 story: EP-0051-US-0006-point-validation
 ticket: EP-0051-US-0006-TK-0001-point-schema
 title: "Чтение и проверка локальных рецептов"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 current_review: complete
 layer: engine
@@ -98,3 +98,9 @@ git diff --check HEAD -- src/DeepSpaceSaga.Engine/Content/ScenarioPointCatalog.c
 ## Self-containment check
 
 Вход — EP-0050-US-0006-TK-0003-author-check и условия выше. Разрешено 3 файлов, один слой `engine`. Ожидаемое поведение и способ проверки записаны в Tests. Изменения других слоёв распределены в карте истории.
+
+## Реализация
+
+Чтение локального каталога проверяет тип операции и аргументы, индексы, уникальность пары события и узла, обе локали и границы каталога. Рецепты выполняются линейно, произвольные переходы и циклы не представлены.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0006 по разделу Tests. [Реестр](../../Execution.md).
