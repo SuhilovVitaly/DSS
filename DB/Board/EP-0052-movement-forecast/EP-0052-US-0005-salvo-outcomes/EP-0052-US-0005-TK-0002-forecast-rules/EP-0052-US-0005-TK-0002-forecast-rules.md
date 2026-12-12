@@ -3,7 +3,7 @@ epic: EP-0052-movement-forecast
 story: EP-0052-US-0005-salvo-outcomes
 ticket: EP-0052-US-0005-TK-0002-forecast-rules
 title: "Передавать версию правил расчёта и параметры прогноза"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: contracts
 depends_on: []
@@ -89,3 +89,7 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Contracts.Tests.Tact
 ## Self-containment check
 
 Зависимости — none. Входы, разрешённые изменения, наблюдаемые границы и способ проверки перечислены выше. Новые имена обозначают планируемый контракт.
+
+## Исполнение
+
+Поля Modifiers и RearWeighted разделяют данные и активацию. Значения по умолчанию опускаются в JSON. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0005.

@@ -115,10 +115,18 @@ public sealed record TacticalAnomalySnapshot(string Id, TacticalAnomalyKindCode 
 public sealed record TacticalAnomalyRulesSnapshot(double ZoneEdge, double Background, int AbsorbSamples);
 public sealed record TacticalDecoyRulesSnapshot(double AiThreatChance);
 public sealed record TacticalEvasionRulesSnapshot(double HitPenalty, int Cost, int MinConsciousness, int RecoveryPerTurn, int MaxConsciousness);
+/// <summary>Weights and fractions are dimensionless, angles in degrees, accuracy in percentage points, radius in map units.</summary>
+public sealed record TacticalModifierRules(double RearKillWeight, double RearDisableWeight, double AimSpeedFraction,
+    double AimTurn, double AimBonus, double AimDamageFactor, double TrackTurn, double TrackStep, double TrackCap, double RecoveryRadius);
+
 public sealed record TacticalForecastRules(TacticalHitRulesSnapshot Hit, double TurnAtMaxSpeedFraction, double RearArc, int Substeps)
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public double? DisabledHullFraction { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public TacticalModifierRules? Modifiers { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool RearWeighted { get; init; }
     public TacticalEvasionRulesSnapshot? Evasion { get; init; }
     public TacticalDecoyRulesSnapshot? Decoy { get; init; }
     public TacticalAnomalyRulesSnapshot? Anomalies { get; init; }
