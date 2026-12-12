@@ -68,3 +68,4 @@
 | EP-0050-US-0002 Record story checks and review | `653d085da1c0fc4d60ef82386bb4e609b5700a49` |
 | EP-0050-US-0003-TK-0007 Require complete dialogue and objective translations before adoption | `6e551a6fd2b53af5bd0c9bd23e5ad0dd681ef6c0` |
 | EP-0050-US-0003 Record story checks and review | `c5deb152a7e401e2e8c2c4c360a61ac30e7c8f87` |
+| EP-0050-US-0010-TK-0003 Resync documentation and graph after review | `d2c999470c26cd22d366eb5295248a9a4a1b7b02` |
