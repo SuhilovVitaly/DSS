@@ -2,7 +2,7 @@
 epic: EP-0050-scenario-content
 story: EP-0050-US-0002-script-migration
 title: "Управление прежними сюжетами из каталога сценария"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 dependencies: [EP-0050-US-0008-demo-package]
 created: 2026-12-12T08:22:40Z
@@ -68,3 +68,12 @@ A. Правила эффектов остаются у Engine. Условия и
 Исправление добавлено после b21ebb77.
 
 Исправление добавлено после b2acf495.
+
+## Проверка истории
+
+AC-01 — данные двух миров, смена next и отключение freight при сохранении bounty. AC-02 — DemoEp0043, DemoEp0039 и VerifyOldStory покрывают капсулу, победу, допрос со слотом обоих форматов, невозможность покупки, реальную заправку, оба заказа и решения двух вызовов, победу и утрату носителя. AC-03 — DockCommandTests, DialogueTests и DemoEp0035 проверяют синхронизацию, оплату и защиту контакта. Сверены имена, изменения 38e6b14e..5d106cf1, границы графа, восстановление без повторных эффектов. На b21ebb77 Debug us2-Engine 83/87 (4 ошибки фикстур), us2-Client 23/23. После TK-0006 b2acf495 us2b-Engine 87/87 и us2b-Client 23/23. Пропусков нет, команды и TRX всех попыток в D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/<имя прогона>/. Ревью выявило подмену позиции в известном графе, TK-0007 добавил отказ и повторную проверку.
+
+Проверено на `5d106cf1446dd5dd01135189c07406311e893bf9` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us2c-Engine — 87/87, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0050Us0009|FullyQualifiedName~Engine.Tests.DialogueTests.|FullyQualifiedName~Ep0050Us0007|FullyQualifiedName~DemoEp0035Us0010Tk0003Tests|FullyQualifiedName~Ep0050Us0005|FullyQualifiedName~SaveMigration20Tests.MigratedSave19WithStationDialogue|FullyQualifiedName~Ep0050Us0001|FullyQualifiedName~SaveFixturesTests.HistoricalWriterFixtures|FullyQualifiedName~Ep0050Us0006|FullyQualifiedName~Ep0050Us0002|FullyQualifiedName~DemoEp0043|FullyQualifiedName~DemoEp0039|FullyQualifiedName~Engine.Tests.DockCommandTests. --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\us2c-Engine --logger trx;LogFileName=us2c-Engine.trx`.
+- us2c-Client — 23/23, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0050Us0009|FullyQualifiedName~DemoEp0043Us0002Tk0002Tests|FullyQualifiedName~DemoEp0043Us0004Tk0001Tests|FullyQualifiedName~DemoEp0043Us0004Tk0003Tests.InterrogationUsesBothLocales|FullyQualifiedName~DemoEp0043Us0005Tk0002Tests|FullyQualifiedName~DemoEp0039Us0001Tk0002Tests|FullyQualifiedName~DemoEp0039Us0002Tk0002Tests|FullyQualifiedName~DemoEp0039Us0003Tk0002Tests|FullyQualifiedName~DemoEp0039Us0004Tk0002Tests|FullyQualifiedName~DemoEp0039Us0005Tk0002Tests|FullyQualifiedName~Ep0050Us0007|FullyQualifiedName~Ep0050Us0001|FullyQualifiedName~Ep0050Us0008|FullyQualifiedName~Ep0050Us0002 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\us2c-Client --logger trx;LogFileName=us2c-Client.trx`.
