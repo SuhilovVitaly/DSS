@@ -3,12 +3,12 @@ epic: EP-0051-scenario-debug-points
 story: EP-0051-US-0008-documentation
 ticket: EP-0051-US-0008-TK-0001-contracts
 title: "Сверка требований и пользовательских инструкций"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: documentation
 test_project: none
 depends_on: [EP-0051-US-0001-TK-0004-console-list, EP-0051-US-0002-TK-0004-next-console, EP-0051-US-0003-TK-0002-number-command, EP-0051-US-0004-TK-0003-battle-console, EP-0051-US-0005-TK-0005-console-acceptance, EP-0051-US-0006-TK-0002-load-points, EP-0051-US-0007-TK-0002-branch-picker]
-files_touched: 5
+files_touched: 8
 serves: [AC-01, AC-02]
 created: 2026-12-12T08:53:27Z
 revision: 1
@@ -37,6 +37,11 @@ A. Перечень основан на известных контрактах.
 | `DB/Documentation/02-FirstRelease/Screens/Load.md` | `DB/Documentation/02-FirstRelease/Screens/Load.md:1` · # Загрузка игры | Сверить действующий контракт |
 | `DB/Documentation/04-Engineering/DemoCampaign.md` | `DB/Documentation/04-Engineering/DemoCampaign.md:1` · # Непрерывная демо-кампания | Сверить действующий контракт |
 | `DB/Documentation/06-Tooling/DemoRelease.md` | `DB/Documentation/06-Tooling/DemoRelease.md:1` · # Публичная сборка и проверка демо | Сверить действующий контракт |
+| `DB/Documentation/02-FirstRelease/Screens/Save.md` | Существующий файл | Уточнить поведение ручной записи, контракт каталога и сохранить проверку области документации |
+| `DB/Documentation/04-Engineering/Modding.md` | Существующий файл | Уточнить поведение ручной записи, контракт каталога и сохранить проверку области документации |
+| `DB/Board/EP-0051-scenario-debug-points/DocumentationImpact.md` | Новый файл | Уточнить поведение ручной записи, контракт каталога и сохранить проверку области документации |
+
+Расширение до реализации. Уточнить поведение ручной записи, контракт каталога и сохранить проверку области документации.
 
 ## Public API after the change
 
@@ -78,3 +83,9 @@ git status --short -- DB/Board/EP-0051-scenario-debug-points
 ## Self-containment check
 
 Вход — завершённые зависимости из шапки. Известные пути и проверяемые утверждения перечислены выше. Выполняется в рамках финальной синхронизации текущего эпика.
+
+## Реализация
+
+Актуализированы команды и моддинг, отладочные поколения, управление слотами, маршрут и профили. Реестр влияния охватывает всю выборку Markdown.
+
+Сверены ссылки, содержание, JSON-примеры при наличии и git diff --cached --check. Программные проверки к изменениям Markdown неприменимы. Тесты NOT RUN до проверки US-0008 по разделу Tests. [Реестр](../../Execution.md).

@@ -163,3 +163,4 @@ AC-01…03. На us5 обычный и оба профильных набора 
 | EP-0051-US-0007-TK-0003 Verify the current continuation path after manual slot forks | `a31ebc5b6780d7b07431cf33d8d1eb64fcd6b619` |
 | EP-0051-US-0007 Record story checks and review | `625b089687712809150116b77766bc8714ef6624` |
 | EP-0051-US-0005-TK-0007 Distinguish point entry from the second line of Aurora dialogue | `51102468ae81a73ccaf81bda6c76228eb938429b` |
+| EP-0051-US-0005 Record story checks and review | `ddedf475c876d3b3019a5527341c0c61dde52764` |
