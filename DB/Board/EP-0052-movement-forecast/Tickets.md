@@ -133,3 +133,11 @@ G6. В базе отсутствуют EP-0049 и EP-0051 из feature/ep-0050-s
 Проверен 212ae058f53df5229ed95bb700d0f29bf4cb5477 Release, ошибок и пропусков нет. Engine Ep0052Us0009Tk0002Tests,Ep0052Us0009Tk0003Tests,Ep0029Us0007Tk0002Tests,Ep0029Us0006Tk0002Tests,TacticalBattle.SessionTests · 64/64 PASS R/review9bEngine.trx
 
 Ревью и повторная сверка AC посадки и итогов. На 869d0f82c R/review9Engine.trx 63/64 (1 ошибка, 0 пропусков, ИИ выбрал носитель). Исправлен выбор цели только в тесте. На той же версии сохранены R/review9Client.trx 27/27 и R/review9Contracts.trx 4/4 PASS, 0 пропусков, фильтры всех трёх проектов совпадают с исходной проверкой US-0009. Точка приёма огня зафиксирована до посадки на границе 30. Проверены обе локали.
+
+### US-0003 · повторная проверка после ревью
+
+ff24788a1852e3992ded32326244423e44ca2426 EP-0052-US-0003-TK-0002 Keep unresolved rear exposure uncertain after an absorbed witness · push подтверждён
+
+Проверен ff24788a1852e3992ded32326244423e44ca2426 Release, ошибок и пропусков нет. Client RearExposureTests,ForecastTabTests,TabletopMoveTests,PilotCardMoveBlockTests · 10/10 PASS R/review3Client.trx
+
+Ревью AC риска. Фиксированная поза с полным поглощением и непрерывный диапазон с неполным доказательством дают разные подписи. Угол и условия допустимости не менялись.
