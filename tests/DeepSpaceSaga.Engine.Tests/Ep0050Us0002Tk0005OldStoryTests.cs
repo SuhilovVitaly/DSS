@@ -20,7 +20,7 @@ public sealed class Ep0050Us0002Tk0005OldStoryTests
         try
         {
             File.WriteAllText(slot, ScenarioLoader.Serialize(save));
-            using var resumed = EngineContentLoader.CreateEngineFromSaveFile(DemoEp0033Us0001Tk0003Tests.Root() + "/Settings.json", slot);
+            using var resumed = EngineContentLoader.CreateEngineFromSaveFile(TestPaths.Repository + "/src/DeepSpaceSaga.Client" + "/Settings.json", slot);
             var active = resumed.CaptureSnapshot().ActiveDialogue!;
             Assert.Equal((line.InstanceId, line.CurrentNodeId, line.ParticipantId, line.Revision, line.PreviousUtterance),
                 (active.InstanceId, active.CurrentNodeId, active.ParticipantId, active.Revision, active.PreviousUtterance));

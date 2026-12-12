@@ -8,7 +8,7 @@ public sealed class Ep0050Us0002Tk0002CampaignHooksTests
     [Fact]
     public void VerifyCampaignHooks()
     {
-        var path = DemoEp0033Us0001Tk0003Tests.Root() + "/Scenarios/Demo/scenario.json";
+        var path = TestPaths.Repository + "/src/DeepSpaceSaga.Client" + "/Scenarios/Demo/scenario.json";
         var package = ScenarioContent.Load(path, "demo")!;
         var original = package.Graph!.Campaign!;
         Assert.True(original.Publishes("freight"));

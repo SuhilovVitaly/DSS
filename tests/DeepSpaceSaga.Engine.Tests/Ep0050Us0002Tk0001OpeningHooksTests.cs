@@ -18,6 +18,7 @@ public sealed class Ep0050Us0002Tk0001OpeningHooksTests
         using var engine = EngineContentLoader.CreateEngineFromSettingsFile(pair.Settings);
         Assert.Equal("alternate", engine.CaptureSaveState().GameState.ScenarioContext!.NodeId);
         Assert.Equal("x", engine.CaptureSnapshot().ActiveDialogue!.DialogueDefinitionId);
+        Assert.Equal("Intro", DialogueTests.Choose(engine, "continue").DemoCampaign!.Opening!.Phase.ToString());
         Assert.Equal("ReadyForAmbush", DialogueTests.Choose(engine, "continue").DemoCampaign!.Opening!.Phase.ToString());
     }
 }
