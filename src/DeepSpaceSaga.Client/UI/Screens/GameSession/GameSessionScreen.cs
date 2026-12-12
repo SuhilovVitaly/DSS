@@ -214,7 +214,10 @@ public sealed partial class GameSessionScreen : IScreen
     private const float MechanicsButtonHeight = 32f;
     private const float MechanicsButtonGap = 6f;
 
-    private const string PlayerEngineModuleId = "MOD-PLAYER-ENGINE-01";
+    internal string PlayerEngineModuleId => _buffer.Latest?.Snapshot is { InstalledModules.IsDefaultOrEmpty: false } world &&
+ world.InstalledModules.FirstOrDefault(m => m.ModuleTypeId.StartsWith("module.engine.", StringComparison.Ordinal)) is { } motor ?
+ motor.ModuleId : "MOD-PLAYER-ENGINE-01";
+    private bool WaitingForRescue => _handle?.Connection.RescueStatus is RescueCheckpointStatus.Pending or RescueCheckpointStatus.Failed;
 
     /// <summary>
     /// Fixed screen-space hit-test radius for ActiveObjectId/SelectedObjectId (ТЗ §54):
@@ -416,6 +419,7 @@ public sealed partial class GameSessionScreen : IScreen
 
     public ScreenEvent OnMouseDown(float x, float y, MouseButton button)
     {
+        if (WaitingForRescue) return ScreenEvent.None;
         if (HandleDebugMouse(x, y, button)) return ScreenEvent.None;
         // UI panels are laid out and hit-tested in logical (unscaled) space — the
         // raw window coordinates must be converted before testing against them.
@@ -650,6 +654,7 @@ public sealed partial class GameSessionScreen : IScreen
 
     public ScreenEvent OnKeyDown(Key key)
     {
+        if (WaitingForRescue) return key == Key.Escape ? ScreenEvent.OpenGameMenu : ScreenEvent.None;
         if (HandleDebugKey(key)) return ScreenEvent.None;
         if (!PublicDemoProfile.Enabled && CanOpenTacticalBattle && _tacticalBattleInputs.ShortcutAvailable && key == _tacticalBattleInputs.TacticalBattle)
             return ScreenEvent.OpenTacticalBattle;
@@ -939,7 +944,7 @@ public sealed partial class GameSessionScreen : IScreen
         // the snapshot carries 0, but the safety check needs the real value.
         int angularInertia = motion.NavigationAngularInertiaDegPerSec > 0
             ? motion.NavigationAngularInertiaDegPerSec
-            : 4;
+            : FlyingShuttle ? 12 : 4;
 
         if (!NavigationWaypointMath.IsTargetSafe(
                 motion.X, motion.Y, motion.Direction, motion.SpeedKmS,

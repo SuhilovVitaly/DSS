@@ -59,6 +59,7 @@ revision: 2
 | [EP-0049-US-0004-TK-0002-rescue-load](EP-0049-US-0004-TK-0002-rescue-load/EP-0049-US-0004-TK-0002-rescue-load.md) | Восстановить состояние без живого пленника | engine | EP-0049-US-0004-TK-0001-swap-ship | AC-01, AC-02, AC-03 |
 | [EP-0049-US-0004-TK-0003-rescue-node](EP-0049-US-0004-TK-0003-rescue-node/EP-0049-US-0004-TK-0003-rescue-node.md) | Активировать штатную передачу после сцены | content-data | EP-0049-US-0004-TK-0002-rescue-load | AC-01, AC-03 |
 | [EP-0049-US-0004-TK-0004-camera-reset](EP-0049-US-0004-TK-0004-camera-reset/EP-0049-US-0004-TK-0004-camera-reset.md) | Передать камеру и ввод шаттлу | client | EP-0049-US-0004-TK-0003-rescue-node | AC-01, AC-02, AC-03 |
+| [EP-0049-US-0004-TK-0005-map-order](EP-0049-US-0004-TK-0005-map-order/EP-0049-US-0004-TK-0005-map-order.md) | Устранить привязку приказов к прежнему двигателю | client | EP-0049-US-0004-TK-0004-camera-reset | AC-02 |
 
 ## Gaps and backlog
 
@@ -82,3 +83,5 @@ G-4 · Проверки из Completion evidence ожидают реализац
 - us4-Engine — 46/46, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043|FullyQualifiedName~Ep0047|FullyQualifiedName~Ep0050Us0006 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us4-Engine --logger trx;LogFileName=us4-Engine.trx`.
 - us4-Client — 44/44, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us4-Client --logger trx;LogFileName=us4-Client.trx`.
 - us4-Contracts — 3/3, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050|FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us4-Contracts --logger trx;LogFileName=us4-Contracts.trx`.
+
+Исправление добавлено после 1aaa1bca.

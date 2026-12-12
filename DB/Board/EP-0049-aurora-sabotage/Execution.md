@@ -42,6 +42,7 @@
 | EP-0049-US-0008 | AC-01, AC-02 | [EP-0049-US-0008-TK-0001-contracts](EP-0049-US-0008-documentation/EP-0049-US-0008-TK-0001-contracts/EP-0049-US-0008-TK-0001-contracts.md) | ImpactReview — сверить команды, поля, единицы и ограничения с реализованными результатами функциональных историй и их проверками. Для каждого найденного документа есть изменение или проверенное объяснение его отсутствия. |
 | EP-0049-US-0008 | AC-02, AC-03 | [EP-0049-US-0008-TK-0002-board](EP-0049-US-0008-documentation/EP-0049-US-0008-TK-0002-board/EP-0049-US-0008-TK-0002-board.md) | BoardTrace — открыть все ссылки, разрешить US/TK и проверить отсутствие циклов. Сверить количество карточек с файлами и соответствие публикаций истории Git. В отчёте разделены проверки кода, окна и приёмка владельцем. |
 | EP-0049-US-0003 | AC-01 | [EP-0049-US-0003-TK-0006-clock-rate](EP-0049-US-0003-sabotage-scene/EP-0049-US-0003-TK-0006-clock-rate/EP-0049-US-0003-TK-0006-clock-rate.md) | Ep0049Us0003Tk0001Tests.MotionBoundary |
+| EP-0049-US-0004 | AC-02 | [EP-0049-US-0004-TK-0005-map-order](EP-0049-US-0004-captain-survives/EP-0049-US-0004-TK-0005-map-order/EP-0049-US-0004-TK-0005-map-order.md) | Ep0049Us0004Tk0004Tests.FirstOrder |
 
 ## Публикации
 
@@ -162,3 +163,4 @@ AC-01…03. Владелец проверяет станцию и назначе
 | EP-0049-US-0007 Record story checks and review | `c32b7fc50a41c11675a011bb09784c4f47f1eee2` |
 | EP-0049-US-0008-TK-0001 Document the Aurora loss and recovery paths | `089349b2dbc6064c38233f6f51b9d72f99fbbc5e` |
 | EP-0049-US-0008-TK-0002 Synchronize requirements evidence and graph after integration | `f7522dece75a30bd14f5960eb8f4dcb1b39c664e` |
+| EP-0049-US-0008 Verify documentation and publication coverage | `1aaa1bca0d4d4c66f1ddee0a31cd42fecf9bfd5d` |
