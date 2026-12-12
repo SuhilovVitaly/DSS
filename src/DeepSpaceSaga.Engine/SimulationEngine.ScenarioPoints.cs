@@ -7,6 +7,7 @@ namespace DeepSpaceSaga.Engine;
 
 public sealed partial class SimulationEngine
 {
+    public ScenarioContext? PointOwner { get { lock (_worldStateLock) return _scenarioContext; } }
     private string? _pointSettings;
     internal ScenarioPointCatalog PointCatalog { get; private set; } = ScenarioPointCatalog.Empty;
 

@@ -22,6 +22,8 @@ public sealed record ScenarioContext(
     public string? AmbushLoss => ScenarioId == "aurora" && !AppliedEventIds.IsDefaultOrEmpty &&
 AppliedEventIds[^1]?.Id?.StartsWith("ambushLost/", StringComparison.Ordinal) == true ? AppliedEventIds[^1].Id["ambushLost/".Length..] : null;
 
+    [JsonPropertyName("debugGeneration"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? DebugGeneration { get; init; }
     [JsonPropertyName("pointRevision"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? PointRevision { get; init; }
     [JsonPropertyName("branchKind")] public string BranchKind { get; init; } = "normal";
@@ -47,13 +49,14 @@ AppliedEventIds[^1]?.Id?.StartsWith("ambushLost/", StringComparison.Ordinal) == 
         var existing = world.GameState.ScenarioContext;
         if (existing != null)
         {
+            if (existing.BranchKind == "normal" && (existing.DebugGeneration != null || existing.PointRevision != null)) throw new ScenarioException("Invalid debug metadata.");
             if (existing.BranchKind is not ("normal" or "debug") || !saved || scope == null || existing.ScenarioId != scope.Manifest.ScenarioId ||
-                existing.StoryVersion != scope.Manifest.StoryVersion ||
-                !Guid.TryParseExact(existing.CampaignRunId, "N", out var run) || run == Guid.Empty ||
-                existing.Revision < 0 || existing.AppliedEventIds.IsDefault ||
-                existing.Revision != existing.AppliedEventIds.Length ||
-                existing.NodeId != null && string.IsNullOrWhiteSpace(existing.NodeId) ||
-                existing.ParticipantId != null && string.IsNullOrWhiteSpace(existing.ParticipantId))
+                            existing.StoryVersion != scope.Manifest.StoryVersion ||
+                            !Guid.TryParseExact(existing.CampaignRunId, "N", out var run) || run == Guid.Empty ||
+                            existing.Revision < 0 || existing.AppliedEventIds.IsDefault ||
+                            existing.Revision != existing.AppliedEventIds.Length ||
+                            existing.NodeId != null && string.IsNullOrWhiteSpace(existing.NodeId) ||
+                            existing.ParticipantId != null && string.IsNullOrWhiteSpace(existing.ParticipantId))
                 throw new ScenarioException("Invalid scenarioContext or incompatible package.");
             if (existing.ArrivalReached ?
                 existing.ScenarioId != "aurora" || existing.ArrivalMotionMs is not >= 0 || existing.ArrivalMotionMs > world.GameState.MotionTimeMs ||

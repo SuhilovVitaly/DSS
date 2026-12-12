@@ -8,7 +8,7 @@ public sealed partial class LocalGameSessionConnection
     private volatile RescueCheckpointStatus _rescueStatus;
     private ScenarioFile? _pendingRescue;
     public RescueCheckpointStatus RescueStatus => _rescueStatus;
-    private string? RescueFile => _saveDirectory != null && _engine.RescueOrigin is { BranchKind: "normal", ScenarioId: "aurora" } owner &&
+    private string? RescueFile => _debugStorage != null ? (_engine.RescueOrigin != null ? _debugStorage.Rescue : null) : _saveDirectory != null && _engine.RescueOrigin is { BranchKind: "normal", ScenarioId: "aurora" } owner &&
     Guid.TryParseExact(owner.CampaignRunId, "N", out var run) && run != Guid.Empty && _engine.RescueIdentity is { } identity ?
     Path.Combine(_saveDirectory, "Rescue", run.ToString("N"), identity, SaveSlotNaming.RescueSlot + ".json") : null;
 
@@ -87,7 +87,7 @@ public sealed partial class LocalGameSessionConnection
         {
             token.ThrowIfCancellationRequested();
             ObjectDisposedException.ThrowIf(_disposed, this);
-            return new LocalGameSessionConnection(candidate, _saveDirectory);
+            return new LocalGameSessionConnection(candidate, _saveDirectory, _scenarioDebug, _debugStorage);
         }
         catch { candidate.Dispose(); throw; }
     }

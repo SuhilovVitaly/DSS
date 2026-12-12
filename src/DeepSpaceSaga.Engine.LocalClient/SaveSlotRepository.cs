@@ -21,11 +21,13 @@ public static class SaveSlotRepository
                 if (settingsPath is null)
                 {
                     var world = Scenario.ScenarioLoader.LoadFromFile(path, allowNonZeroGameTime: true, isSave: true);
+                    if (world.GameState.ScenarioContext?.BranchKind == "debug") continue;
                     if (world.GameState.ScenarioContext?.AmbushLoss != null || world.GameState.SpaceObjects.Any(o => o.ObjectId == world.GameState.PlayerShipObjectId && o.IsDestroyed)) continue;
                 }
                 else
                 {
                     using var candidate = Content.EngineContentLoader.CreateEngineFromSaveFile(settingsPath, path);
+                    if (candidate.PointOwner?.BranchKind == "debug") continue;
                     if (validateResources != null && candidate.CaptureScenarioResources() is { } resources)
                         validateResources(resources);
                     var snapshot = candidate.CaptureSnapshot();
@@ -92,6 +94,27 @@ public static class SaveSlotRepository
         { return null; }
     }
 
+    public static IEnumerable<(string Scenario, SaveSlotInfo Slot)> DebugSlots(string normal)
+    {
+        string parent = DebugBranchStorage.Base(normal);
+        if (!Directory.Exists(parent)) yield break;
+        foreach (string path in Directory.EnumerateDirectories(parent))
+        {
+            string scenario = Path.GetFileName(path);
+            string root; string? generation;
+            try { root = DebugBranchStorage.RootFor(normal, scenario); generation = DebugBranchStorage.Current(root); }
+            catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException) { continue; }
+            foreach (var slot in ListSlots(root).Where(s => !SaveSlotNaming.Service(s.SlotId))) yield return (scenario, slot);
+            if (generation != null) foreach (var slot in ListSlots(Path.Combine(root, generation)).Where(s => s.SlotId == SaveSlotNaming.ContinuationSlotId)) yield return (scenario, slot);
+        }
+    }
+    public static string DebugPath(string normal, string scenario, string slot)
+    {
+        if (slot != SaveSlotNaming.Sanitize(slot) || SaveSlotNaming.Reserved(slot)) throw new InvalidDataException();
+        string root = DebugBranchStorage.RootFor(normal, scenario);
+        if (slot == SaveSlotNaming.ContinuationSlotId) root = Path.Combine(root, DebugBranchStorage.Current(root) ?? throw new FileNotFoundException());
+        return Path.Combine(root, SaveSlotNaming.ToFileName(slot));
+    }
     public static void DeleteSlot(string saveDirectory, string slotId)
     {
         if (SaveSlotNaming.Reserved(slotId)) return;

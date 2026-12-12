@@ -17,6 +17,21 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
     private readonly CancellationTokenSource _cts = new();
     private readonly Task _engineLoopTask;
     private readonly string? _saveDirectory;
+    private readonly DebugBranchStorage? _debugStorage;
+    public string? DebugScenario => _debugStorage?.ScenarioId;
+    public static LocalGameSessionConnection OpenDebug(string settings, string normal, string scenario, string slot)
+    {
+        var path = SaveSlotRepository.DebugPath(normal, scenario, slot);
+        var engine = SimulationEngine.CreateFromSaveFile(settings, path);
+        try
+        {
+            if (engine.PointOwner is not { BranchKind: "debug" } owner || owner.ScenarioId != scenario) throw new InvalidDataException();
+            var storage = new DebugBranchStorage(normal, scenario, DebugBranchStorage.Key(owner.DebugGeneration), owner.CampaignRunId);
+            if (storage.PathFor(slot) != path || !Directory.Exists(storage.DirectoryPath)) throw new InvalidDataException("Invalid generation.");
+            return new(engine, normal, true, storage);
+        }
+        catch { engine.Dispose(); throw; }
+    }
     private readonly SemaphoreSlim _saveGate = new(1, 1);
     internal Action<string>? SaveStageForTests { get; set; }
     internal Func<string, string, CancellationToken, Task>? WriteSaveTempForTests { get; set; }
@@ -36,8 +51,11 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
     /// this class just remembers whatever it's given. Optional so existing
     /// callers/tests that never save keep working unchanged.
     /// </param>
-    public LocalGameSessionConnection(SimulationEngine engine, string? saveDirectory = null, bool enableScenarioDebug = false)
+    public LocalGameSessionConnection(SimulationEngine engine, string? saveDirectory = null, bool enableScenarioDebug = false) : this(engine, saveDirectory, enableScenarioDebug, null) { }
+    internal LocalGameSessionConnection(SimulationEngine engine, string? saveDirectory, bool enableScenarioDebug, DebugBranchStorage? storage)
     {
+        if ((engine.PointOwner?.BranchKind == "debug") != (storage != null)) throw new InvalidDataException("Wrong save branch.");
+        _debugStorage = storage;
         _engine = engine;
         _scenarioDebug = enableScenarioDebug;
         _saveDirectory = saveDirectory;
@@ -64,6 +82,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
         string settingsPath, string savePath, string? saveDirectory = null, string? debugTuningPath = null, Action<string>? startupWarning = null, bool enableScenarioDebug = false)
     {
         var engine = SimulationEngine.CreateFromSaveFile(settingsPath, savePath);
+        if (engine.PointOwner?.BranchKind == "debug") { engine.Dispose(); throw new InvalidDataException("Use the debug slot selector."); }
         engine.ApplyStartupDebugTuningFile(debugTuningPath ?? DefaultDebugTuningPath, startupWarning);
         return new LocalGameSessionConnection(engine, saveDirectory ?? Path.GetDirectoryName(savePath), enableScenarioDebug);
     }
@@ -488,7 +507,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
             throw new InvalidOperationException(
                 "This LocalGameSessionConnection has no save directory configured.");
 
-        if (SaveSlotNaming.Reserved(slotId)) throw new ArgumentException("Reserved rescue point.", nameof(slotId));
+        if (SaveSlotNaming.Service(slotId) && slotId != SaveSlotNaming.ContinuationSlotId) throw new ArgumentException("Reserved rescue point.", nameof(slotId));
         if (capture == null) BlockDuringRescue();
         await _saveGate.WaitAsync(cancellationToken).ConfigureAwait(false);
         string? tempPath = null;
@@ -510,9 +529,11 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
                 _pendingEncounterCheckpoint is { } pending) saveState = pending;
             if (minimumSequence is { } required && (saveState.GameState.DemoCampaign?.CommitSequence ?? 0) < required)
                 throw new InvalidOperationException("Requested campaign commit has not been captured.");
+            if (_debugStorage != null) saveState = _debugStorage.Stamp(saveState);
+            else if (saveState.GameState.ScenarioContext?.BranchKind == "debug") throw new InvalidDataException();
             string json = ScenarioLoader.Serialize(saveState);
-            Directory.CreateDirectory(_saveDirectory);
-            string targetPath = Path.Combine(_saveDirectory, SaveSlotNaming.ToFileName(slotId));
+            string targetPath = _debugStorage?.PathFor(slotId) ?? Path.Combine(_saveDirectory, SaveSlotNaming.ToFileName(slotId));
+            Directory.CreateDirectory(Path.GetDirectoryName(targetPath)!);
             tempPath = $"{targetPath}.{Guid.NewGuid():N}.tmp";
             if (WriteSaveTempForTests is { } write)
                 await write(tempPath, json, cancellationToken).ConfigureAwait(false);
@@ -520,7 +541,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
                 await File.WriteAllTextAsync(tempPath, json, cancellationToken).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
             SaveStageForTests?.Invoke("before_replace");
-            File.Move(tempPath, targetPath, overwrite: true);
+            if (_debugStorage != null) _debugStorage.Replace(tempPath, targetPath); else File.Move(tempPath, targetPath, overwrite: true);
             afterWrite?.Invoke(saveState);
         }
         finally

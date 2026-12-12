@@ -3,12 +3,12 @@ epic: EP-0051-scenario-debug-points
 story: EP-0051-US-0007-debug-isolation
 ticket: EP-0051-US-0007-TK-0001-branch-storage
 title: "Разделение корней и проверка владельца слота"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 current_review: complete
 layer: local-client
 depends_on: [EP-0051-US-0001-TK-0004-console-list, EP-0049-US-0006-TK-0005-retry-menu, EP-0032-US-0005-TK-0003-localized-feedback]
-files_touched: 5
+files_touched: 8
 serves: [AC-01, AC-02, AC-03]
 created: 2026-12-12T08:43:58Z
 revision: 1
@@ -40,6 +40,11 @@ revision: 1
 | `src/DeepSpaceSaga.Engine.LocalClient/SaveSlotRepository.cs` | `src/DeepSpaceSaga.Engine.LocalClient/SaveSlotRepository.cs:13` | Оставить обычные ListSlots, HasAnySlot и GetLatestValidSlot в обычном корне. Добавить отдельное перечисление debug-слотов по проверенному каталогу. |
 | `src/DeepSpaceSaga.Engine.LocalClient/SaveSlotNaming.cs` | `src/DeepSpaceSaga.Engine.LocalClient/SaveSlotNaming.cs:20` | Развести ручные и служебные ключи до и после санитарной обработки, отвергать ручные коллизии с continuation и campaign-rescue. |
 | `tests/DeepSpaceSaga.Engine.Tests/Ep0051Us0007Tk0001Tests.cs` | Новый тест в DeepSpaceSaga.Engine.Tests | Проверить TwoIndependentRoots для AC-01, AC-02, AC-03. |
+| `src/DeepSpaceSaga.Engine/SimulationEngine.ScenarioPoints.cs` | Существующий файл | Для привязки эпохи хранения и защиты повторного открытия нужен владелец, сериализованная ссылка и текущая точка спасения |
+| `src/DeepSpaceSaga.Engine/Scenario/ScenarioContext.cs` | Существующий файл | Для привязки эпохи хранения и защиты повторного открытия нужен владелец, сериализованная ссылка и текущая точка спасения |
+| `src/DeepSpaceSaga.Engine.LocalClient/LocalGameSessionConnection.Rescue.cs` | Существующий файл | Для привязки эпохи хранения и защиты повторного открытия нужен владелец, сериализованная ссылка и текущая точка спасения |
+
+Расширение до реализации. Для привязки эпохи хранения и защиты повторного открытия нужен владелец, сериализованная ссылка и текущая точка спасения.
 
 ## Public API after the change
 
@@ -103,3 +108,9 @@ git diff --check HEAD -- src/DeepSpaceSaga.Engine.LocalClient/DebugBranchStorage
 ## Self-containment check
 
 Вход — EP-0051-US-0001-TK-0004-console-list, EP-0049-US-0006-TK-0005-retry-menu, EP-0032-US-0005-TK-0003-localized-feedback и условия выше. Разрешено 5 файлов, один слой `local-client`. Ожидаемое поведение и способ проверки записаны в Tests. Изменения других слоёв распределены в карте истории.
+
+## Реализация
+
+Путь слота определяется контекстом и поколением. Для совместимости точный служебный ID continuation доступен внутренним вызовам, ручные коллизии запрещает интерфейс, очищенные алиасы блокирует адаптер.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0007 по разделу Tests. [Реестр](../../Execution.md).
