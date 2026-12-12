@@ -33,6 +33,7 @@
 | EP-0047-US-0006 | AC-01, AC-02 | [EP-0047-US-0006-TK-0001-contracts](EP-0047-US-0006-documentation/EP-0047-US-0006-TK-0001-contracts/EP-0047-US-0006-TK-0001-contracts.md) | ImpactReview — сверить команды, поля, единицы и ограничения с реализованными результатами функциональных историй и их проверками. Для каждого найденного документа есть изменение или проверенное объяснение его отсутствия. |
 | EP-0047-US-0006 | AC-02, AC-03 | [EP-0047-US-0006-TK-0002-board](EP-0047-US-0006-documentation/EP-0047-US-0006-TK-0002-board/EP-0047-US-0006-TK-0002-board.md) | BoardTrace — открыть все ссылки, разрешить US/TK и проверить отсутствие циклов. Сверить количество карточек с файлами и соответствие публикаций истории Git. В отчёте разделены проверки кода, окна и приёмка владельцем. |
 | EP-0047-US-0002 | AC-02 | [EP-0047-US-0002-TK-0005-passenger-fixture](EP-0047-US-0002-shuttle-capacity/EP-0047-US-0002-TK-0005-passenger-fixture/EP-0047-US-0002-TK-0005-passenger-fixture.md) | DemoEp0034Us0001Tk0003Tests и Ep0047 |
+| EP-0047-US-0004 | AC-02 | [EP-0047-US-0004-TK-0005-module-order](EP-0047-US-0004-flight-fuel/EP-0047-US-0004-TK-0005-module-order/EP-0047-US-0004-TK-0005-module-order.md) | VoyageFuelAccountingTests и Ep0047 |
 
 ## Публикации
 
@@ -85,3 +86,4 @@ AC-01–04. После повторной загрузки на границе �
 | EP-0047-US-0004-TK-0001 Integrate travelled distance across speed caps and turns | `e237f9322060152ab9d8e7fa710638d939252828` |
 | EP-0047-US-0004-TK-0002 Meter rescue flight with a persistent fractional fuel balance | `689803267d1d6bf7d5e7ebc60e480116c6cbbb89` |
 | EP-0047-US-0004-TK-0003 Cut rescue thrust at the first exhausted motion millisecond | `72d9835a81c2c49e356bcb601729dcae6334dbc3` |
+| EP-0047-US-0004-TK-0004 Show precise fuel range and persistent drift notice | `c4ee78702eac798014bf15b09fe19a8f0c939048` |

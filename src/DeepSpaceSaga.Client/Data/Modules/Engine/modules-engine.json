@@ -1,22 +1,6 @@
 {
   "moduleImplementations": [
     {
-      "typeId": "module.engine.rescue",
-      "displayName": "Rescue Engine",
-      "type": "module.engine",
-      "massKg": 150,
-      "structurePointsMax": 50,
-      "powerConsumptionW": 0,
-      "maxSpeedMps": 1000,
-      "turnStepDegrees": 1,
-      "linearInertiaMps2": 250,
-      "angularInertiaDegPerSec": 12,
-      "baseCycleTimeMs": 1000,
-      "fuelCapacityKg": 150,
-      "fuelEfficiencyKmPerKg": 10,
-      "baseSuccessChancePercent": 100
-    },
-    {
       "typeId": "module.engine.basic",
       "displayName": "Engine",
       "type": "module.engine",
@@ -62,6 +46,22 @@
       "baseCycleTimeMs": 1000,
       "fuelCapacityKg": 1000,
       "fuelEfficiencyKmPerKg": 200,
+      "baseSuccessChancePercent": 100
+    },
+    {
+      "typeId": "module.engine.rescue",
+      "displayName": "Rescue Engine",
+      "type": "module.engine",
+      "massKg": 150,
+      "structurePointsMax": 50,
+      "powerConsumptionW": 0,
+      "maxSpeedMps": 1000,
+      "turnStepDegrees": 1,
+      "linearInertiaMps2": 250,
+      "angularInertiaDegPerSec": 12,
+      "baseCycleTimeMs": 1000,
+      "fuelCapacityKg": 150,
+      "fuelEfficiencyKmPerKg": 10,
       "baseSuccessChancePercent": 100
     }
   ]
