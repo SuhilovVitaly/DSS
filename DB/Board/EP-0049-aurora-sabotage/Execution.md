@@ -109,3 +109,4 @@ AC-01…03. Владелец проверяет станцию и назначе
 | EP-0049-US-0004-TK-0004 Rebind map controls and prediction to the rescue ship | `06da23501f7627ecfa6487c2fadb14e693b3daa0` |
 | EP-0049-US-0004 Record story checks and review | `9e05bb18a8dd810636413ce62fac6fea96173e9c` |
 | EP-0049-US-0005-TK-0001 End a lost Aurora ambush regardless of hull survival | `a5e2c20c905f6a97d4c93b4243a24adff447abd0` |
+| EP-0049-US-0005-TK-0002 Protect the living checkpoint from a terminal continuation write | `9cbcaff7e962f5a4e8842c60eb4d390adce2951d` |

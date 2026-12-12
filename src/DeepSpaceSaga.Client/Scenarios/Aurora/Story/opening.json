@@ -164,6 +164,17 @@
           }
         }
       ]
+    },
+    {
+      "id": "defeat",
+      "when": "ambushLost",
+      "optional": true,
+      "actions": [
+        {
+          "type": "endAmbush",
+          "args": {}
+        }
+      ]
     }
   ]
 }

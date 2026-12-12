@@ -3,7 +3,7 @@ epic: EP-0049-aurora-sabotage
 story: EP-0049-US-0005-ambush-defeat
 ticket: EP-0049-US-0005-TK-0003-loss-node
 title: "Описать завершение сценария"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: content-data
 depends_on: [EP-0049-US-0005-TK-0002-loss-checkpoint]
@@ -91,3 +91,9 @@ git diff --check
 ## Self-containment check
 
 Входы — `EP-0049-US-0005-TK-0002-loss-checkpoint`. Состав работы задан таблицей файлов, проверяемый результат — `Ep0049Us0005Tk0003Tests.LossBranch`. При расхождении поставленного контракта и плана сначала синхронизировать карточку с фактическим владельцем.
+
+## Реализация
+
+Терминальный обработчик внешнего события не имеет выходов. Причина на двух языках применима к обоим состояниям корпуса.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0005 по разделу Tests. [Реестр](../../Execution.md).

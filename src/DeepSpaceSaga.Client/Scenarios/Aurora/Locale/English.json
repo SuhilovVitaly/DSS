@@ -32,5 +32,7 @@
   "Aurora.Goal.Deferred": "Search for the captured pilots postponed. Outpost coordinates",
   "Aurora.Sabotage.Captive": "You should have left me out there, Captain. I was never going back.",
   "Aurora.Sabotage.Explosion": "An explosion inside the hull! Everyone to the escape bay!",
-  "Aurora.Sabotage.Escape": "Only one shuttle got clear. I’m alone. The rest of the crew are dead."
+  "Aurora.Sabotage.Escape": "Only one shuttle got clear. I’m alone. The rest of the crew are dead.",
+  "Aurora.Defeat": "Ambush lost",
+  "Aurora.Defeat.Reason": "The campaign has ended. Load a save or start a new game."
 }
