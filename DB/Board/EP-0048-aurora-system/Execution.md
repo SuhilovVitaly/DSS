@@ -114,6 +114,10 @@ AC-01…03. dev5/pub5 в отдельных каталогах build и publish,
 - review3-Engine — 56/56, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0048|FullyQualifiedName~Ep0050|FullyQualifiedName~DemoEp0043|FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\review3-Engine --logger trx;LogFileName=review3-Engine.trx`.
 - review3-Client — 15/15, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0048|FullyQualifiedName~Ep0050Us0001Tk0004|FullyQualifiedName~Ep0050Us0008 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\review3-Client --logger trx;LogFileName=review3-Client.trx`.
 
+### EP-0048-US-0006
+
+Все AC документационной истории. Проверены зависимости и уникальность ID в рабочем дереве, соответствие каждой карточки опубликованному коммиту, итоговые правила и карта влияния. Проверка навигации и графа прошла с ограничениями в FinalValidation.md. Сверка на `b49b2a01572507589586cb14f6af50b1a6835276`. Только Markdown, программные тесты неприменимы. Окно NOT RUN, оператор.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0048 Register scope and verification plan on shared branch | `68eb7a78952b484a9d4c2857326972ce9e1c494d` |
@@ -153,3 +157,4 @@ AC-01…03. dev5/pub5 в отдельных каталогах build и publish,
 | EP-0048-US-0001 Record story checks and review | `5285e10ad6ee323565353dfa448f14fe2d1332db` |
 | EP-0048-US-0003-TK-0006 Reject impossible crossing receipts and verify approach through the local connection | `5c9c10d128cb0cd1de41a50e0c472c953c5c45f1` |
 | EP-0048-US-0003 Record story checks and review | `a8a3215b78b0fd5c35122fe9ebd8f65f931600cf` |
+| EP-0048-US-0006-TK-0003 Synchronize requirements evidence and graph after integration | `b49b2a01572507589586cb14f6af50b1a6835276` |
