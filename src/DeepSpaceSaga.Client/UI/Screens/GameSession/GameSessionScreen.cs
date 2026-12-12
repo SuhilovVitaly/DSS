@@ -1416,6 +1416,8 @@ public sealed partial class GameSessionScreen : IScreen
         DrawMechanicsPanel(canvas);
         DrawMapToolbar(canvas);
         DrawGameTime(canvas);
+        if (DriftStatus(buffered?.Snapshot) is string drift)
+            canvas.DrawText(drift, _uiViewportW / 2f, 138, MenuStyle.TextStatus);
         DrawTacticalBattleEntry(canvas);
         RadioBounds = SKRect.Empty;
         if (_radioRequest?.IsCompleted == true)
@@ -2214,6 +2216,10 @@ public sealed partial class GameSessionScreen : IScreen
     /// (10 px diameter at default scale): nose = radius, half-width =
     /// radius * 5/7 — the whole glyph fits inside the 10 px marker.
     /// </summary>
+    internal static string? DriftStatus(AuthoritativeSnapshot? world) =>
+        world?.RescueShuttle is { HasThrust: false } fuel && fuel.ShipId == world.PlayerShipObjectId &&
+        IsRescueMarker(world.CarrierOperations, fuel.ShipId) ? Localization.Get("Ship.Rescue.NoThrust") : null;
+
     internal static bool IsRescueMarker(CarrierOperationsSnapshot? ship, string id) =>
         ship is { ShipClassId: "ship.rescue-shuttle" } && ship.ShipId == id;
 

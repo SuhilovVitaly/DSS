@@ -357,7 +357,16 @@ public sealed partial class ShipScreen : IScreen
             if (module.CargoCapacityKg is long max && module.AvailableCapacityKg is long free)
                 yield return Line("Hold", ++i, max - free, max, free);
         if (world.InstalledModules.FirstOrDefault(m => m.FuelCapacityKg != null) is { } engine)
-            yield return Line("Tank", engine.FuelAmountKg ?? 0, engine.FuelCapacityKg ?? 0);
+        {
+            if (world.RescueShuttle is { } fuel && fuel.ShipId == ship.ShipId)
+            {
+                static string Amount(decimal n) => n is > 0 and < 0.01m ? "<" + 0.01m.ToString("0.00") : n.ToString("0.##");
+                yield return Line("Tank", Amount(fuel.FuelKg), engine.FuelCapacityKg ?? 0);
+                yield return Line("Range", Amount(fuel.RangeKm));
+                if (!fuel.HasThrust) yield return Line("NoThrust");
+            }
+            else yield return Line("Tank", engine.FuelAmountKg ?? 0, engine.FuelCapacityKg ?? 0);
+        }
     }
 
     public void Render(SKCanvas canvas, int width, int height)
