@@ -11,7 +11,7 @@ revision: 2
 
 # Контрольные точки сценария в DebugConsole
 
-**Реализация опубликована, виза открыта.** [Версии](Tickets.md) · [Итог](FinalValidation.md) · [Влияние](DocumentationImpact.md). [Исполнение и проверки](Execution.md). Историй — 8, тикетов — 34. [Первый тикет](EP-0051-US-0006-point-validation/EP-0051-US-0006-TK-0001-point-schema/EP-0051-US-0006-TK-0001-point-schema.md). Исторические оценки ниже относятся к планированию.
+**Реализация опубликована, виза открыта.** [Версии](Tickets.md) · [Итог](FinalValidation.md) · [Влияние](DocumentationImpact.md). [Исполнение и проверки](Execution.md). Историй — 8, тикетов — 35. [Первый тикет](EP-0051-US-0006-point-validation/EP-0051-US-0006-TK-0001-point-schema/EP-0051-US-0006-TK-0001-point-schema.md). Исторические оценки ниже относятся к планированию.
 
 Валидация и список доступны для разработки после графа EP-0050. До переходов нужна изоляция слотов с учётом EP-0049. Эталонный переход сопоставить с обычным прохождением, сохранив доступ к прежней кампании.
 
@@ -95,7 +95,7 @@ revision: 2
 | [EP-0051-US-0003-numbered-restore](EP-0051-US-0003-numbered-restore/EP-0051-US-0003-numbered-restore.md) | Прямой переход и возврат по номеру | EP-0051-US-0002-debug-continuation | 2 |
 | [EP-0051-US-0004-skip-ambush](EP-0051-US-0004-skip-ambush/EP-0051-US-0004-skip-ambush.md) | Пропуск боя с одним доступным пленным | EP-0051-US-0003-numbered-restore, EP-0049-US-0001-android-captive, EP-0049-US-0005-ambush-defeat | 3 |
 | [EP-0051-US-0005-aurora-points](EP-0051-US-0005-aurora-points/EP-0051-US-0005-aurora-points.md) | Семь воспроизводимых точек «Авроры Х» | EP-0051-US-0004-skip-ambush, EP-0049-US-0004-captain-survives, EP-0049-US-0007-prologue-run, EP-0050-US-0004-packaged-scenarios, EP-0050-US-0003-local-assets | 9 |
-| [EP-0051-US-0008-documentation](EP-0051-US-0008-documentation/EP-0051-US-0008-documentation.md) | Документация и проверка итогов сценарных команд DebugConsole | EP-0051-US-0001-point-list, EP-0051-US-0002-debug-continuation, EP-0051-US-0003-numbered-restore, EP-0051-US-0004-skip-ambush, EP-0051-US-0005-aurora-points, EP-0051-US-0006-point-validation, EP-0051-US-0007-debug-isolation | 2 |
+| [EP-0051-US-0008-documentation](EP-0051-US-0008-documentation/EP-0051-US-0008-documentation.md) | Документация и проверка итогов сценарных команд DebugConsole | EP-0051-US-0001-point-list, EP-0051-US-0002-debug-continuation, EP-0051-US-0003-numbered-restore, EP-0051-US-0004-skip-ambush, EP-0051-US-0005-aurora-points, EP-0051-US-0006-point-validation, EP-0051-US-0007-debug-isolation | 3 |
 
 <details>
 <summary>Все тикеты в порядке выполнения</summary>
@@ -157,6 +157,7 @@ revision: 2
 
 - [TK-0001 · Сверка требований и пользовательских инструкций](EP-0051-US-0008-documentation/EP-0051-US-0008-TK-0001-contracts/EP-0051-US-0008-TK-0001-contracts.md) — documentation
 - [TK-0002 · Карта влияния, доказательства и навигация](EP-0051-US-0008-documentation/EP-0051-US-0008-TK-0002-board/EP-0051-US-0008-TK-0002-board.md) — documentation
+- [TK-0003 · Сверить контракты после ревью](EP-0051-US-0008-documentation/EP-0051-US-0008-TK-0003-review-sync/EP-0051-US-0008-TK-0003-review-sync.md)
 
 </details>
 

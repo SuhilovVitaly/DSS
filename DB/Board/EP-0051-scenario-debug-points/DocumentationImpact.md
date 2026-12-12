@@ -31,3 +31,7 @@
 | `DB/Documentation/README.md` | Сверено. Упоминание смежной функции, правила этой области не меняются. |
 
 Связанные планы или архивные упоминания в Board по папкам. EP-0015-tactical-carrier-battle, EP-0017-pilot-initiative, EP-0018-map-geography-and-scale, EP-0020-tactical-battle-mechanics, EP-0022-tactical-battle-xenon-star, EP-0023-pilot-card-commands, EP-0024-battle-field-redesign, EP-0027-tutorial-start, EP-0029-unified-carrier-and-torpedoes, EP-0030-debug-console, EP-0031-board-and-demo-scope, EP-0032-demo-campaign-continuity, EP-0034-demo-transport-contracts, EP-0035-demo-pirate-encounters, EP-0036-demo-bounties-and-loot, EP-0041-demo-validation-and-release, EP-0042-postbattle-results-and-loot, EP-0047-rescue-shuttle, EP-0048-aurora-system, EP-0049-aurora-sabotage, EP-0050-scenario-content, EP-0051-scenario-debug-points, EP-maintenance
+
+## Сверка после ревью
+
+После независимого ревью проверены границы рецепта боя, защита перехода при вводе, восстановление при повреждении указателя и длительность медленного подлёта. Сверены DB/Documentation/04-Engineering/DebugConsole.md, DB/Documentation/04-Engineering/SaveFormat.md, DB/Documentation/04-Engineering/DemoCampaign.md, DB/Documentation/04-Engineering/Modding.md. Повторно проверены граф, публикации и ссылки.

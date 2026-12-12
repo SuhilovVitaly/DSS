@@ -42,3 +42,13 @@
 | EP-0051-US-0005 Record story checks and review | `ddedf475c876d3b3019a5527341c0c61dde52764` |
 | EP-0051-US-0008-TK-0001 Document point commands, save isolation and profile boundaries | `88dd3dbcc27d2e1a26395b37de591317bb91a59e` |
 | EP-0051-US-0008-TK-0002 Synchronize requirements evidence and graph after integration | `51493320c8662d58987d7d5afe0b0ce1e07fa31b` |
+| EP-0051-US-0008 Verify documentation and publication coverage | `af691d8bb2dbaa6b48e258f6e1e7d44c557dab88` |
+| EP-0051-US-0002-TK-0005 Invalidate staged jumps on source speed and command changes | `438d5a1d389c460d2e47f8fa25c30007702d797c` |
+| EP-0051-US-0002 Record story checks and review | `dced0344934b0d408c7af1e839b3671373088131` |
+| EP-0051-US-0006-TK-0003 Reject invalid scenario operation boundaries during catalog loading | `a2ea04432cdc84e2e724694ff18c844278910c3e` |
+| EP-0051-US-0006 Record story checks and review | `699bfb9cb9a53ac48d56465eca8cfd04cdad126b` |
+| EP-0051-US-0007-TK-0004 Keep manual and quick saves recoverable without a valid debug pointer | `bebc3b9ab4aa9f57e5d86827e014f988fcdc7cf3` |
+| EP-0051-US-0007 Record story checks and review | `b753a31fa8221b7744cbe0553295e666828495ae` |
+| EP-0051-US-0005-TK-0008 Bound arrival search by planned duration and remaining range | `1d26990e671aa34c3d3790ef131d393f03a135a1` |
+| EP-0051-US-0005-TK-0009 Cover interrupted rescue writes and invalid victory parameters | `fe0bfe166e211ba1af495131a967d716b629802b` |
+| EP-0051-US-0005 Record story checks and review | `507e051091490a556c7716d6008b3e764e1e9eaf` |

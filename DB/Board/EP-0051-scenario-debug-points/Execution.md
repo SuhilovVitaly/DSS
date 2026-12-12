@@ -46,6 +46,7 @@
 | EP-0051-US-0007 | AC-02 | [EP-0051-US-0007-TK-0004-recover-pointer](EP-0051-US-0007-debug-isolation/EP-0051-US-0007-TK-0004-recover-pointer/EP-0051-US-0007-TK-0004-recover-pointer.md) | TwoIndependentRoots, ResumeManualAcrossRollback |
 | EP-0051-US-0005 | AC-03 | [EP-0051-US-0005-TK-0008-slow-approach](EP-0051-US-0005-aurora-points/EP-0051-US-0005-TK-0008-slow-approach/EP-0051-US-0005-TK-0008-slow-approach.md) | SlowFlightUsesActualRouteDuration и FuelFoodAndArrival |
 | EP-0051-US-0005 | AC-01, AC-02 | [EP-0051-US-0005-TK-0009-failure-coverage](EP-0051-US-0005-aurora-points/EP-0051-US-0005-TK-0009-failure-coverage/EP-0051-US-0005-TK-0009-failure-coverage.md) | AllSevenDurable и InvalidVictoryRecipe |
+| EP-0051-US-0008 | AC-01, AC-02, AC-03 | [EP-0051-US-0008-TK-0003-review-sync](EP-0051-US-0008-documentation/EP-0051-US-0008-TK-0003-review-sync/EP-0051-US-0008-TK-0003-review-sync.md) | ImpactReview, BoardTrace |
 
 ## Публикации
 
@@ -228,3 +229,4 @@ AC-01…03 после ревью. Проверены штатный полёт �
 | EP-0051-US-0007 Record story checks and review | `b753a31fa8221b7744cbe0553295e666828495ae` |
 | EP-0051-US-0005-TK-0008 Bound arrival search by planned duration and remaining range | `1d26990e671aa34c3d3790ef131d393f03a135a1` |
 | EP-0051-US-0005-TK-0009 Cover interrupted rescue writes and invalid victory parameters | `fe0bfe166e211ba1af495131a967d716b629802b` |
+| EP-0051-US-0005 Record story checks and review | `507e051091490a556c7716d6008b3e764e1e9eaf` |
