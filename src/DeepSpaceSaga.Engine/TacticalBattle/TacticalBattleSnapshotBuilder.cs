@@ -83,12 +83,13 @@ internal static class TacticalBattleSnapshotBuilder
             };
             var limits = d.Limits;
             units.Add(new(d.Id, d.Side, TacticalUnitKind.Drone, d.Frame.Id, Pose(d.Pose), d.Speed, d.Hull, d.MaxHull, d.Armor, d.MaxArmor,
-                d.Status switch { TacticalDroneStatus.Air => TacticalUnitState.Air, TacticalDroneStatus.Disabled => TacticalUnitState.Disabled, _ => TacticalUnitState.Destroyed },
+                d.Status switch { TacticalDroneStatus.Air => TacticalUnitState.Air, TacticalDroneStatus.Disabled => TacticalUnitState.Disabled, TacticalDroneStatus.Recovered => TacticalUnitState.Recovered, _ => TacticalUnitState.Destroyed },
                 d.Role, d.Jammed, d.Engines.Select(e => new TacticalEngineSnapshot(e.Definition.Id, e.Definition.Name, e.Factor,
                     e.Definition.MassKg, e.Definition.SpeedBonus, e.Definition.SpeedChange, e.Definition.TurnDeg)).ToImmutableArray(),
                 new(limits.Mass, limits.MassFactor, limits.MinSpeed, limits.MaxSpeed, limits.Change, limits.Turn), d.PreviousTurn, build, d.Accuracy, d.Maneuver,
                 battle.Catalog.Ai.Roles[d.Role].Name)
             {
+                Returning = d.IsActive && d.Returning,
                 TrackingTargetId = d.TrackingTargetId,
                 TrackingBonus = d.TrackingBonus,
                 TrackingBreak = d.TrackingBreak,
@@ -150,7 +151,7 @@ internal static class TacticalBattleSnapshotBuilder
             .Single(c => c.Target.Id == targetId).Chance;
 
     public static ImmutableArray<TacticalLossCount> Losses(TacticalBattle battle) => TacticalBattleConstants.SideOrder
-        .Select(side => new TacticalLossCount(side, battle.Drones.Count(d => d.Side == side && !d.IsActive))).ToImmutableArray();
+        .Select(side => new TacticalLossCount(side, battle.Drones.Count(d => d.Side == side && d.IsLoss))).ToImmutableArray();
     public static TacticalForecastRules Rules(TacticalRules r) => new(
         new(r.Hit.Base, r.Hit.MinChance, r.Hit.MaxChance, r.Hit.RangeBonus, r.Hit.AnglePenalty, r.Hit.RearBonus, r.Hit.RearBonusArcDeg),
         r.TurnAtMaxSpeedFraction, r.Rear.ArcHalfDeg, r.Substeps)

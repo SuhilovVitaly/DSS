@@ -3,11 +3,11 @@ epic: EP-0052-movement-forecast
 story: EP-0052-US-0009-drone-recovery
 ticket: EP-0052-US-0009-TK-0002-land-wing
 title: "Зафиксировать посадку, потери и приоритет исхода"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: engine
 depends_on: [EP-0052-US-0009-TK-0001-return-contract, EP-0052-US-0008-TK-0002-track-lifecycle]
-files_touched: 5
+files_touched: 6
 serves: [AC-01, AC-04, AC-05, AC-06, AC-07]
 created: 2026-12-12T20:34:17Z
 revision: 1
@@ -44,6 +44,9 @@ revision: 1
 | src/DeepSpaceSaga.Engine/TacticalBattle/TacticalBattleSnapshotBuilder.cs | src/DeepSpaceSaga.Engine/TacticalBattle/TacticalBattleSnapshotBuilder.cs:15–39,59–145 — Снимки единиц, список целей, угроз и правил | Проекция принятых и корректный счётчик потерь |
 | src/DeepSpaceSaga.Engine/SimulationEngine.SortieSettlement.cs | src/DeepSpaceSaga.Engine/SimulationEngine.SortieSettlement.cs:17–72 — Перенос повреждений и пилотов в постоянное крыло | Сохранение состояния вылета и персональных потерь |
 | tests/DeepSpaceSaga.Engine.Tests/TacticalBattle/Ep0052Us0009Tk0002Tests.cs | Новый тестовый файл | LandingBoundary, PersistentWing |
+| tests/DeepSpaceSaga.Engine.Tests/Carrier/Ep0029Us0007Tk0002Tests.cs | стр. 1 | Переиспользовать штатную сборку крыла и загрузку сохранения для проверки расчёта вылета |
+
+Расширение по §3. Переиспользовать штатную сборку крыла и загрузку сохранения для проверки расчёта вылета.
 
 ## Public API after the change
 
@@ -97,3 +100,7 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Tactica
 ## Self-containment check
 
 Зависимости — [EP-0052-US-0009-TK-0001-return-contract](../EP-0052-US-0009-TK-0001-return-contract/EP-0052-US-0009-TK-0001-return-contract.md), [EP-0052-US-0008-TK-0002-track-lifecycle](../../EP-0052-US-0008-target-tracking/EP-0052-US-0008-TK-0002-track-lifecycle/EP-0052-US-0008-TK-0002-track-lifecycle.md). Входы, разрешённые изменения, наблюдаемые границы и способ проверки перечислены выше. Новые имена обозначают планируемый контракт.
+
+## Исполнение
+
+Приём группы после бесспорного завершения очереди, только без зафиксированного исхода. Отдельный признак потери для обоих счётчиков. Смерть на борту до расчёта опыта. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0009.
