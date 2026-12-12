@@ -93,4 +93,4 @@ git diff --check
 
 Фикстура находит диалог стыковки по ID и проверяет обе ветки, паузу и отказ при удалении. До переноса каталог определяется по наличию _Shared.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0009 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

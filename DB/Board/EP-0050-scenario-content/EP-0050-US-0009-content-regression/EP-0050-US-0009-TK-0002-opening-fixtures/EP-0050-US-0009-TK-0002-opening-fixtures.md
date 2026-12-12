@@ -99,4 +99,4 @@ git diff --check
 
 DemoContentProbe выбирает определение по ID, читает пакет при наличии манифеста и разрешает локальный перевод. Включены исходные проверки сцены, ролей, обеих локалей и потерянного ID.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0009 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

@@ -81,6 +81,15 @@ AC-01…03. Две цепочки, изменение next без пересбо
 
 - us6-engine — 17/17, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/build/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0050Us0006|FullyQualifiedName~Ep0050Us0005|FullyQualifiedName~SaveMigration20Tests.MigratedSave19WithStationDialogue|FullyQualifiedName~Ep0050Us0001|FullyQualifiedName~SaveFixturesTests.HistoricalWriterFixtures --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\us6-engine --logger trx;LogFileName=us6-engine.trx`.
 
+### EP-0050-US-0009
+
+AC-01 и AC-02. Стыковка, вступление, допрос, заправка, два заказа, радио и финал проверены с исходными ограничениями. AC-03 — отрицательные случаи отсутствия обязательного ID прошли. Повтор на поставке без Data/Dialogues и Data/Quests зависит от US-0008 и входит в её проверку. Самопроверка от 1eb2729a. Первый прогон на 7fa6728d (D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/us9-Engine, us9-Client) дал 12/13 и 14/14. Исправлен разделитель пути через TK-0005. Изменение касается только Engine.Tests, сборка Client.Tests идентична.
+
+Проверено на `b1bb1ba24ae3481a1e81a604e7b44d0a4e39305e` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us9-fix-Engine — 13/13, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/build/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0050Us0009|FullyQualifiedName~Engine.Tests.DialogueTests. --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\us9-fix-Engine --logger trx;LogFileName=us9-fix-Engine.trx`.
+- us9-fix-Client — 14/14, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/build/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0050Us0009|FullyQualifiedName~DemoEp0043Us0002Tk0002Tests|FullyQualifiedName~DemoEp0043Us0004Tk0001Tests|FullyQualifiedName~DemoEp0043Us0004Tk0003Tests.InterrogationUsesBothLocales|FullyQualifiedName~DemoEp0043Us0005Tk0002Tests|FullyQualifiedName~DemoEp0039Us0001Tk0002Tests|FullyQualifiedName~DemoEp0039Us0002Tk0002Tests|FullyQualifiedName~DemoEp0039Us0003Tk0002Tests|FullyQualifiedName~DemoEp0039Us0004Tk0002Tests|FullyQualifiedName~DemoEp0039Us0005Tk0002Tests --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\us9-fix-Client --logger trx;LogFileName=us9-fix-Client.trx`.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0050 Board | `3bf9876193aafac9a25621cdc9bb22525167bfec` |
@@ -105,3 +114,4 @@ AC-01…03. Две цепочки, изменение next без пересбо
 | EP-0050-US-0009-TK-0002 Select prologue fixtures by owner and stable ID | `5045ca21ba0b7ad3489300071bd5cad155890aaf` |
 | EP-0050-US-0009-TK-0003 Bind campaign job tests to dialogue and quest identities | `fbad53c9ded0b82ae20f5aca588436933dc60cba` |
 | EP-0050-US-0009-TK-0004 Verify radio and ending scenes independently of file layout | `7fa6728da1f4187d4652ce54f037cb9b47d69fc0` |
+| EP-0050-US-0009-TK-0005 Normalize the resolved docking fixture path | `b1bb1ba24ae3481a1e81a604e7b44d0a4e39305e` |

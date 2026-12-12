@@ -2,7 +2,7 @@
 epic: EP-0050-scenario-content
 story: EP-0050-US-0009-content-regression
 title: "Проверка прежних сценариев без привязки к расположению файлов"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 dependencies: [EP-0050-US-0006-event-flow]
 created: 2026-12-12T08:22:40Z
@@ -64,3 +64,12 @@ D. «Все диалоги и сценарные скрипты нужно пе�
 A. До активации пакетов тесты используют объявленные источники текущих настроек. Когда локальный каталог активен, отсутствие файла вызывает отказ. Выбор определения по ID заменяет индекс ноль. Повторять эти проверки после US-0007, US-0008 и US-0003. Реализация и доказательства проверок запланированы. Приёмка в реальном окне остаётся владельцу.
 
 Исправление добавлено после 7fa6728d.
+
+## Проверка истории
+
+AC-01 и AC-02. Стыковка, вступление, допрос, заправка, два заказа, радио и финал проверены с исходными ограничениями. AC-03 — отрицательные случаи отсутствия обязательного ID прошли. Повтор на поставке без Data/Dialogues и Data/Quests зависит от US-0008 и входит в её проверку. Самопроверка от 1eb2729a. Первый прогон на 7fa6728d (D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/us9-Engine, us9-Client) дал 12/13 и 14/14. Исправлен разделитель пути через TK-0005. Изменение касается только Engine.Tests, сборка Client.Tests идентична.
+
+Проверено на `b1bb1ba24ae3481a1e81a604e7b44d0a4e39305e` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us9-fix-Engine — 13/13, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/build/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0050Us0009|FullyQualifiedName~Engine.Tests.DialogueTests. --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\us9-fix-Engine --logger trx;LogFileName=us9-fix-Engine.trx`.
+- us9-fix-Client — 14/14, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/build/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0050Us0009|FullyQualifiedName~DemoEp0043Us0002Tk0002Tests|FullyQualifiedName~DemoEp0043Us0004Tk0001Tests|FullyQualifiedName~DemoEp0043Us0004Tk0003Tests.InterrogationUsesBothLocales|FullyQualifiedName~DemoEp0043Us0005Tk0002Tests|FullyQualifiedName~DemoEp0039Us0001Tk0002Tests|FullyQualifiedName~DemoEp0039Us0002Tk0002Tests|FullyQualifiedName~DemoEp0039Us0003Tk0002Tests|FullyQualifiedName~DemoEp0039Us0004Tk0002Tests|FullyQualifiedName~DemoEp0039Us0005Tk0002Tests --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\us9-fix-Client --logger trx;LogFileName=us9-fix-Client.trx`.
