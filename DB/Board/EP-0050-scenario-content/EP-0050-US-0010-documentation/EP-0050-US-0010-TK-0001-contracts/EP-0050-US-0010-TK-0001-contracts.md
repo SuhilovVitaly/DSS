@@ -3,12 +3,12 @@ epic: EP-0050-scenario-content
 story: EP-0050-US-0010-documentation
 ticket: EP-0050-US-0010-TK-0001-contracts
 title: "Сверка требований и пользовательских инструкций"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: documentation
 test_project: none
 depends_on: [EP-0050-US-0001-TK-0004-output, EP-0050-US-0002-TK-0005-old-story, EP-0050-US-0003-TK-0005-story-views, EP-0050-US-0004-TK-0002-check-package, EP-0050-US-0005-TK-0004-continue-owner, EP-0050-US-0006-TK-0003-author-check, EP-0050-US-0007-TK-0003-contact-dialogue, EP-0050-US-0008-TK-0005-activate-demo, EP-0050-US-0009-TK-0004-ending-fixtures]
-files_touched: 5
+files_touched: 8
 serves: [AC-01, AC-02]
 created: 2026-12-12T08:53:27Z
 revision: 1
@@ -37,6 +37,11 @@ A. Перечень основан на известных контрактах.
 | `DB/Documentation/04-Engineering/SaveFormat.md` | `DB/Documentation/04-Engineering/SaveFormat.md:1` · # Сохранения и восстановление | Сверить действующий контракт |
 | `DB/Documentation/04-Engineering/DemoStory.md` | `DB/Documentation/04-Engineering/DemoStory.md:1` · # Контракт сюжета кластера | Сверить действующий контракт |
 | `DB/Documentation/06-Tooling/DemoRelease.md` | `DB/Documentation/06-Tooling/DemoRelease.md:1` · # Публичная сборка и проверка демо | Сверить действующий контракт |
+| `DB/Documentation/02-FirstRelease/Mechanics/DemoStory.md` | Существующий файл | Обновить ссылку на квест и правила отображения диалогов в двух игровых справочниках. Зафиксировать проверку остальных источников в Board |
+| `DB/Documentation/02-FirstRelease/Screens/Dialog.md` | Существующий файл | Обновить ссылку на квест и правила отображения диалогов в двух игровых справочниках. Зафиксировать проверку остальных источников в Board |
+| `DB/Board/EP-0050-scenario-content/DocumentationImpact.md` | Новый файл | Обновить ссылку на квест и правила отображения диалогов в двух игровых справочниках. Зафиксировать проверку остальных источников в Board |
+
+Расширение до реализации. Обновить ссылку на квест и правила отображения диалогов в двух игровых справочниках. Зафиксировать проверку остальных источников в Board.
 
 ## Public API after the change
 
@@ -78,3 +83,9 @@ git status --short -- DB/Board/EP-0050-scenario-content
 ## Self-containment check
 
 Вход — завершённые зависимости из шапки. Известные пути и проверяемые утверждения перечислены выше. Выполняется в рамках финальной синхронизации текущего эпика.
+
+## Реализация
+
+Описаны манифест, локальные и общие файлы, обработчики, совместимость Save22, передача ресурсов и проверка двух профилей. Исправлена ссылка на удалённый квест. Карта влияния в DocumentationImpact.md.
+
+Сверены ссылки, содержание, JSON-примеры при наличии и git diff --cached --check. Программные проверки к изменениям Markdown неприменимы. Тесты NOT RUN до проверки US-0010 по разделу Tests. [Реестр](../../Execution.md).
