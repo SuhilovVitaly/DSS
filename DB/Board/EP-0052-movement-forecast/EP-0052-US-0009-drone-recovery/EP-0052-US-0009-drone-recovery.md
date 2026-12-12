@@ -81,3 +81,4 @@ G6 из [реестра](../Tickets.md). Проверки Aurora X завися�
 - 2026-12-12T20:18:40Z · D11 · «Только игроку дать прицел, сопровождение и возврат. Тактику ИИ сохранить, новое правило кормы действует для обеих сторон. Рекомендую для первого выпуска.»
 - 2026-12-12T20:18:40Z · D12 · «Сохранить уже зафиксированный исход. Посадка приводит к поражению, только если бой ещё продолжается. Рекомендую.»
 | [EP-0052-US-0009-TK-0006-landing-impact](EP-0052-US-0009-TK-0006-landing-impact/EP-0052-US-0009-TK-0006-landing-impact.md) | engine, client | EP-0052-US-0009-TK-0001-return-contract | AC1, AC2, AC3, AC4, AC5 |
+| [EP-0052-US-0009-TK-0007-explicit-landing-target](EP-0052-US-0009-TK-0007-explicit-landing-target/EP-0052-US-0009-TK-0007-explicit-landing-target.md) | engine | EP-0052-US-0009-TK-0001-return-contract | AC1, AC2, AC3, AC4, AC5 |

@@ -38,8 +38,9 @@ public class Ep0052Us0009Tk0003Tests
         var home = b.Carrier("A");
         home.Pose = d.Pose with { X = d.Pose.X - 30 };
         var before = engine.GetTacticalBattleState()!;
-        var after = engine.FireTacticalBattle(new("land", before.BattleId, before.Revision, [])).State!;
-        var shot = Assert.Single(after.Shots, s => s.TargetId == d.Id);
+        b.Firing((shooter, _) => new(shooter.Side == d.Side ? null : d.Id, false));
+        var actual = Assert.Single(b.LastSalvo!.Shots, s => s.Target.Id == d.Id);
+        var shot = TacticalBattleSnapshotBuilder.Shot(actual, before.Turn);
         Assert.Equal(TacticalDroneStatus.Recovered, d.Status);
         Assert.Equal(home.Pose, d.Pose);
         Assert.Equal(before.Units.Single(u => u.Id == d.Id).Pose, shot.To);
