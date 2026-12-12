@@ -33,3 +33,12 @@ G6. В базе отсутствуют EP-0049 и EP-0051 из feature/ep-0050-s
 - 3f3d3ef46d7f92fdbc7aacb18fe9a1bdedbc2f0a EP-0052-US-0003-TK-0001 Show rear arcs and feasible incoming attacks · push подтверждён
 
 Проверен 3f3d3ef46d7f92fdbc7aacb18fe9a1bdedbc2f0a. Client Release · RearExposureTests,ForecastTabTests,TabletopMoveTests,PilotCardMoveBlockTests · 10/10 PASS, 0 ошибок и пропусков. R/us3.trx. Самопроверка по совокупному diff. AC1–4 RearRequiresOneFeasibleArmedShooterPose и ForecastTabTests. AC5 список строится для каждой активной цели, отрисовка и ввод проверены TabletopMoveTests и PilotCardMoveBlockTests. В игре сверить двух стрелков и исчезновение меток при развороте. На этапе Move будущие выстрелы неизвестны. Виза и нативный запуск остаются оператору.
+
+### US-0004 · проверка истории
+
+- c07ff0648b1eaa7e8be977866e34ed2f28671af7 EP-0052-US-0003 Record story verification and review · push подтверждён
+- 4c1e431cc0c7aabeaf1f413b8898774b256e6425 EP-0052-US-0004-TK-0001 Preview a second turn while Shift is held · push подтверждён
+- df757cd2338657bd4ec9036c4698c4f78e4d786c EP-0052-US-0004 Separate concurrent Board planning from the second-turn delivery · push подтверждён
+- 34e01acbda2a0fc6f94fd2661b00151b19c2588f EP-0052-US-0004-TK-0002 Check exact seed-one order restoration and Russian rounding · push подтверждён
+
+Проверен 34e01acbda2a0fc6f94fd2661b00151b19c2588f. Client Release · SecondTurnTests,TabletopMoveTests,MovementOrdersTests,PilotCardMoveBlockTests,PhaseMoveInputTests · 12/12 PASS, 0 ошибок и пропусков. R/us4fix.trx. Самопроверка по совокупному diff. AC1–4 TrialUsesEndPoseAndNeverEntersMoveRequest и проверки ввода. Исходное падение 11/12 в R/us4.trx из-за устаревшего числа скорости, исходный снимок main и новое точное сравнение разобраны в TK-0002. Изменения соседних карточек, попавшие в 4c1e431cc при параллельном планировании, отделены в df757cd23, локальные оригиналы сохранены. Проверить Shift со стрелками, щелчок, потерю фокуса и Shift+Tab в игре. Виза и нативный запуск остаются оператору.

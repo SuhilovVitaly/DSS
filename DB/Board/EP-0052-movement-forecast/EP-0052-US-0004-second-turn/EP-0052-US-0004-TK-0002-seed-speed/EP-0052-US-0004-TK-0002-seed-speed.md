@@ -70,3 +70,5 @@ Client · PhaseMoveInputTests, SecondTurnTests, TabletopMoveTests, MovementOrder
 ## Исполнение
 
 Сверка с исходным снимком, ожидаемой строкой и полным приказом вместо диапазона скорости. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0004.
+
+Статус после публикации см. [реестр](../../Tickets.md). us4fix.trx, PASS. Виза открыта.

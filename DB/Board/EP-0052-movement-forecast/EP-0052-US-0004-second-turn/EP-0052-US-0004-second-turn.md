@@ -2,7 +2,7 @@
 epic: EP-0052-movement-forecast
 story: EP-0052-US-0004-second-turn
 title: "Манёвр своего дрона на два хода"
-stage: draft
+stage: implemented
 created: 2026-12-12T20:34:48Z
 revision: 1
 current_review: complete
