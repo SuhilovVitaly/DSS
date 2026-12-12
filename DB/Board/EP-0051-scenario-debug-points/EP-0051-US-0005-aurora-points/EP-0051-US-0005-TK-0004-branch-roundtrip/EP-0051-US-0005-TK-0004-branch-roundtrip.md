@@ -3,7 +3,7 @@ epic: EP-0051-scenario-debug-points
 story: EP-0051-US-0005-aurora-points
 ticket: EP-0051-US-0005-TK-0004-branch-roundtrip
 title: "Интеграционная проверка семи этапов и повторов"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 current_review: complete
 layer: local-client
@@ -102,3 +102,9 @@ git diff --check HEAD -- src/DeepSpaceSaga.Engine.LocalClient/LocalGameSessionCo
 ## Self-containment check
 
 Вход — EP-0051-US-0005-TK-0003-arrival-replay и условия выше. Разрешено 3 файлов, один слой `local-client`. Ожидаемое поведение и способ проверки записаны в Tests. Изменения других слоёв распределены в карте истории.
+
+## Реализация
+
+Перед сменой указателя проверяется принадлежность повтора миру и запуску. Для полёта по фактической ветке используется исходное спасение. Все номера загружаются через явный debug-слот.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0005 по разделу Tests. [Реестр](../../Execution.md).

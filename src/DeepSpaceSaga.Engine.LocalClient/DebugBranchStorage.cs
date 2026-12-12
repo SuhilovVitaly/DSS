@@ -44,6 +44,14 @@ internal sealed class DebugBranchStorage(string normal, string scenario, string 
         }
     }
 
+    internal void WriteRescue(ScenarioFile file, string settings, SimulationEngine target, CancellationToken token)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(Rescue)!);
+        token.ThrowIfCancellationRequested();
+        File.WriteAllText(Rescue, ScenarioLoader.Serialize(Stamp(file)));
+        using var check = SimulationEngine.CreateFromSaveFile(settings, Rescue);
+        if (check.RescueIdentity != target.RescueIdentity || !check.MatchesRescueOrigin(scenario, run, "debug", target.PointOwner!.StoryVersion)) throw new InvalidDataException("Invalid checkpoint.");
+    }
     internal sealed record Receipt(ScenarioPointRequest Request, int Number);
     internal static ScenarioPointResult? Retry(string root, string? current, ScenarioPointRequest request)
     {

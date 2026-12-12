@@ -44,6 +44,19 @@ public sealed partial class LocalGameSessionConnection
             string settings = Path.Combine(ScenarioResources!.ContentRoot, "Settings.json");
             var saved = storage.Stamp(lease.World.CaptureSaveState());
             await File.WriteAllTextAsync(continuation, Scenario.ScenarioLoader.Serialize(saved), token).ConfigureAwait(false);
+            if (lease.World.RescueOrigin is { } origin)
+            {
+                var rescue = lease.World.PointRescue;
+                if (rescue == null)
+                {
+                    using var original = VerifyPoint(RescueFile ?? throw new InvalidDataException());
+                    var entry = original.CaptureSaveState();
+                    var context = entry.GameState.ScenarioContext!;
+                    rescue = entry with { GameState = entry.GameState with { ScenarioContext = context with { BranchKind = "debug", PointRevision = origin.PointRevision } } };
+                }
+                SaveStageForTests?.Invoke("before_point_rescue");
+                storage.WriteRescue(rescue, settings, lease.World, token);
+            }
             await File.WriteAllTextAsync(Path.Combine(storage.DirectoryPath, "receipt"), System.Text.Json.JsonSerializer.Serialize(new DebugBranchStorage.Receipt(request, lease.Number)), token).ConfigureAwait(false);
             verified = SimulationEngine.CreateFromSaveFile(settings, continuation);
             if (verified.ListScenarioPoints().LastReached != lease.Number || verified.PointOwner?.CampaignRunId != owner.CampaignRunId || verified.PointOwner?.DebugGeneration != storage.Generation) throw new InvalidDataException();
