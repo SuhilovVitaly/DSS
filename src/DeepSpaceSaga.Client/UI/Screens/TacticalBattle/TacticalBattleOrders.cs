@@ -45,7 +45,7 @@ internal sealed class TacticalBattleOrders
         if (ReferenceEquals(_state, state)) return;
         var previous = _state;
         _state = state;
-        if (previous?.BattleId == state.BattleId && previous.Turn == state.Turn && previous.Phase == state.Phase)
+        if (previous?.BattleId == state.BattleId && previous.Revision == state.Revision && previous.Turn == state.Turn && previous.Phase == state.Phase)
             return; // e.g. stale-order refusal with a fresh copy of the same phase
         var previousSelected = Selected;
         _entries.Clear();

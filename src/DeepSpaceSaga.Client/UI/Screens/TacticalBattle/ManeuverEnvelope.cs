@@ -22,6 +22,62 @@ internal sealed class ManeuverEnvelope(TacticalUnitSnapshot unit, TacticalForeca
     internal ManeuverEnd At(double speed, double turn) =>
         new(speed, turn, TacticalGeometry.Integrate(_start, speed, turn, rules.Substeps));
 
+    // A cell covers a speed interval and a fraction of the allowed turn at each speed.
+    // Each substep varies by at most dv/n + vmax/n * dTurnRadians (chord <= arc).
+    internal readonly record struct Cell(TacticalPose Center, double Radius, double HeadingError)
+    {
+        internal double BearingError(double distance) => Radius == 0 ? 0 : distance <= Radius ? 180 :
+            Math.Asin(Radius / distance) * TacticalGeometry.DegreesPerRadian;
+    }
+
+    internal Access Classify(Func<Cell, Access> classify)
+    {
+        int budget = 2048;
+        bool yes = false, no = false, unresolved = false;
+        Visit(Low, High, -1, 1, 0);
+        return (yes, no, unresolved) switch
+        {
+            (true, true, _) => Access.Possible,
+            (_, _, true) => Access.Unknown,
+            (true, _, _) => Access.Guaranteed,
+            _ => Access.Impossible
+        };
+
+        void Visit(double lo, double hi, double left, double right, int depth)
+        {
+            if (yes && no) return;
+            double v = (lo + hi) / 2, u = (left + right) / 2;
+            double dv = (hi - lo) / 2;
+            double limit = Limit(v);
+            double dt = Math.Max(Limit(lo), Limit(hi)) * (right - left) / 2
+                + Math.Abs(Limit(lo) - Limit(hi)) / 2;
+            double radius = dv + hi * dt * TacticalGeometry.RadiansPerDegree;
+            var center = At(v, u * limit).Pose;
+            var result = classify(new(center, radius, dt));
+            if (result == Access.Guaranteed) { yes = true; return; }
+            if (result == Access.Impossible) { no = true; return; }
+            foreach (var speed in new[] { lo, v, hi })
+                foreach (var fraction in new[] { left, u, right })
+                {
+                    var sample = classify(new(At(speed, fraction * Limit(speed)).Pose, 0, 0));
+                    yes |= sample == Access.Guaranteed;
+                    no |= sample == Access.Impossible;
+                    if (yes && no) return;
+                }
+            if (--budget <= 0 || depth >= 48 || radius == 0) { unresolved = true; return; }
+            if (dv >= hi * limit * (right - left) / 2 * TacticalGeometry.RadiansPerDegree)
+            {
+                Visit(lo, v, left, right, depth + 1);
+                Visit(v, hi, left, right, depth + 1);
+            }
+            else
+            {
+                Visit(lo, hi, left, u, depth + 1);
+                Visit(lo, hi, u, right, depth + 1);
+            }
+        }
+    }
+
     internal IEnumerable<ManeuverEnd> Outline()
     {
         const int arc = 64, side = 24;

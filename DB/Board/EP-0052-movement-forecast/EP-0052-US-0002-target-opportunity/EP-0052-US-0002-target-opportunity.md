@@ -3,6 +3,10 @@ epic: EP-0052-movement-forecast
 story: EP-0052-US-0002-target-opportunity
 title: "Доступность цели после манёвра"
 stage: draft
+created: 2026-12-12T20:28:55Z
+revision: 1
+current_review: complete
+source_request: "Выполни эпик 52 по EpicExecutionPrompt.md"
 dependencies: [EP-0052-US-0001-enemy-reach]
 ---
 
@@ -31,3 +35,19 @@ dependencies: [EP-0052-US-0001-enemy-reach]
 ## Ограничения и gaps
 
 D4. Проценты перехвата и веса манёвров исключены. Гарантия доступности не гарантирует выстрел в очереди или попадание. Если отсутствуют необходимые данные, явно показать отсутствие оценки.
+
+## Acceptance criteria
+
+AC1 и следующие соответствуют пунктам Completion evidence по порядку.
+
+## Non-goals
+
+Границы заданы исключениями эпика. Native и виза остаются оператору.
+
+## Approved ticket map
+
+План исполнения создан автоматически. Подтверждения оператора нет.
+
+| Тикет | Слой | Зависимости | Покрытие |
+|---|---|---|---|
+| [EP-0052-US-0002-TK-0001-opportunity](EP-0052-US-0002-TK-0001-opportunity/EP-0052-US-0002-TK-0001-opportunity.md) | client | EP-0052-US-0001-TK-0001-reach | AC1, AC2, AC3, AC4, AC5 |

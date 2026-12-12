@@ -68,6 +68,42 @@ public sealed class ForecastTabTests
 
 
 
+    [Fact]
+    public async Task ContinuousAccessSeparatesTouchFromRangeAndAbsorption()
+    {
+        await using var fixture = await BattleNavigationTests.Fixture.Create();
+        var frame = (await Start(fixture)).CaptureFrame(1280, 720)!;
+        var row = frame.Movement!.SelectedOrder!;
+        var gun = row.Unit.Build! with { Range = 100, ArcDegrees = 30 };
+        row = row with { Path = [new(0, 0, 0)], Unit = row.Unit with { Build = gun, AmmoCurrent = 1 } };
+        var battle = frame.Battle with { Anomalies = [] };
+        var enemy = battle.Units.First(u => u.Side != battle.PlayerSide && u.Kind == TacticalUnitKind.Drone)
+            with
+        { Pose = new(90, 0, 0), Speed = 20, Limits = new(1, 1, 10, 30, 10, 0) };
+        var touch = MovementContacts.Evaluate(battle, row, enemy);
+        Assert.Equal(Access.Possible, touch.Access);
+        Assert.Null(touch.Chance);
+        Assert.Equal(Access.Impossible, MovementContacts.Evaluate(battle, row, enemy with { Pose = new(90.001, 0, 0) }).Access);
+        enemy = enemy with { Pose = new(40, 0, 0) };
+        Assert.Equal(Access.Guaranteed, MovementContacts.Evaluate(battle, row, enemy).Access);
+        Assert.Equal("Empty", MovementContacts.Evaluate(battle, row with { Unit = row.Unit with { AmmoCurrent = 0 } }, enemy).Blocker);
+        Assert.Equal("Jam", MovementContacts.Evaluate(battle, row with { Unit = row.Unit with { Jammed = true } }, enemy).Blocker);
+        var carrier = battle.Units.First(u => u.Side != battle.PlayerSide && u.Kind == TacticalUnitKind.Carrier);
+        foreach (var angle in new[] { 30.0, 30.001 })
+        {
+            var p = TacticalGeometry.Vec(angle, 50);
+            var estimate = MovementContacts.Evaluate(battle, row, carrier with { Pose = new(p.X, p.Y, 0) });
+            Assert.Equal(angle == 30 ? Access.Guaranteed : Access.Impossible, estimate.Access);
+        }
+        var cloud = new TacticalAnomalySnapshot("cloud", TacticalAnomalyKindCode.Heat, [new(0, 0, 100, 1000, 1000, 0)]);
+        battle = battle with { Anomalies = [cloud], Rules = battle.Rules with { Anomalies = new(170, 100, 200) } };
+        var absorbed = MovementContacts.Evaluate(battle, row, enemy);
+        Assert.Equal(Access.Guaranteed, absorbed.Access);
+        Assert.Equal(0d, absorbed.Chance);
+        battle = battle with { Anomalies = [cloud with { Kind = TacticalAnomalyKindCode.Dust }] };
+        Assert.Equal("Dust", MovementContacts.Evaluate(battle, row, enemy).Blocker);
+    }
+
     private static async Task<TacticalBattleScreen> Start(BattleNavigationTests.Fixture fixture)
     {
         await fixture.Route(ScreenEvent.OpenTacticalBattle);
