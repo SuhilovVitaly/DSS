@@ -3,7 +3,7 @@ epic: EP-0047-rescue-shuttle
 story: EP-0047-US-0003-emergency-rations
 ticket: EP-0047-US-0003-TK-0001-supplies
 title: "Показатели автономного полёта в снимке"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: contracts
 depends_on: [EP-0047-US-0002-TK-0004-summary]
@@ -87,3 +87,9 @@ git diff --check
 ## Self-containment check
 
 Входом служит результат `EP-0047-US-0002-TK-0004-summary`. Граница изменения, ожидаемый результат и способ проверки приведены выше. Статус относится к плану. Реализация и приёмка не проводились.
+
+## Реализация
+
+Добавлено необязательное свойство без изменения позиционного конструктора. Тест покрывает отсутствие раздела и точные десятичные значения.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0003 по разделу Tests. [Реестр](../../Execution.md).

@@ -66,3 +66,4 @@ AC-01–04. Проверены ограничения загрузки, адре
 | EP-0047-US-0002-TK-0003 Localize rescue ship capacity and supply labels | `7f12018ed3e4f039b07347546e4a9ac098b32ea4` |
 | EP-0047-US-0002-TK-0004 Show live seats holds and tank on the rescue ship | `837f74c6dea42e2346f971e892c1db5fc2864aa5` |
 | EP-0047-US-0002-TK-0005 Load passenger fixtures with the installed scenario package | `a20591bcbd8bc5af60b5044d809faf2383c484d6` |
+| EP-0047-US-0002 Record story checks and review | `c1de512322354ea9958a68d9236ccf4a4b490b3c` |
