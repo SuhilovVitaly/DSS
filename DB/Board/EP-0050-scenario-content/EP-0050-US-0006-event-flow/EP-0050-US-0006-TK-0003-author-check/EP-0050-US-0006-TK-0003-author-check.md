@@ -3,11 +3,11 @@ epic: EP-0050-scenario-content
 story: EP-0050-US-0006-event-flow
 ticket: EP-0050-US-0006-TK-0003-author-check
 title: "Контроль переходов на реальной регистрации событий"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: engine
 depends_on: [EP-0050-US-0006-TK-0002-dispatch]
-files_touched: 3
+files_touched: 4
 serves: [AC-01, AC-02, AC-03]
 created: 2026-12-12T08:43:42Z
 revision: 1
@@ -34,6 +34,9 @@ A. Граф реагирует на подтверждённые события.
 | `src/DeepSpaceSaga.Engine/SimulationEngine.DemoCampaign.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.DemoCampaign.cs:104` · `private void TickDemoCampaign(long gameTimeMs)` | Передача подтверждённых событий без повторного тика |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.StoryFlow.cs` | Предлагаемый файл, создать к этому шагу или расширить результат предшественника | Диспетчер ожиданий и диагностик |
 | `tests/DeepSpaceSaga.Engine.Tests/Ep0050Us0006Tk0003AuthorCheckTests.cs` | Новый набор DeepSpaceSaga.Engine.Tests | две локальные цепочки, переключение next, повтор события, Save/Load в ожидании, недействительный цикл и повтор с устаревшей ревизией. |
+| `src/DeepSpaceSaga.Engine/SimulationEngine.cs` | Существующий файл | Отразить подтверждённую паузу tick в том же снимке и сохранении |
+
+Расширение до реализации. Отразить подтверждённую паузу tick в том же снимке и сохранении.
 
 ## Public API after the change
 
@@ -92,3 +95,9 @@ git diff --check
 ## Self-containment check
 
 Вход — EP-0050-US-0006-TK-0002-dispatch. Результат — контроль переходов на реальной регистрации событий. В таблице перечислены все разрешённые файлы, ожидаемый эффект указан в Tests. Статус относится только к плану.
+
+## Реализация
+
+Обработка tick использует календарное время и журнал. Повторное чтение на паузе не применяет ещё один переход. Снимок и сохранение используют актуальную скорость после смены ревизии. Добавлены сессионные проверки A/B и ветвления.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0006 по разделу Tests. [Реестр](../../Execution.md).

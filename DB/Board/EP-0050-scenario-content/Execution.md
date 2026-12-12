@@ -89,3 +89,4 @@ AC-01…03. Слот A восстановил исходные run ID, узел,
 | EP-0050-US-0005-TK-0007 Keep non-campaign income absent across reloads | `27f0f657653d374713f347fd4e1509aedc64b53b` |
 | EP-0050-US-0005 Record story checks and review | `ae361c298a58fda25cc3fb3042c1145f7d90961a` |
 | EP-0050-US-0006-TK-0001 Validate declared story graph and automatic transitions | `d796da7e1460467a8f19c17275d418a7d21a19e4` |
+| EP-0050-US-0006-TK-0002 Stage story effects before committing the cursor | `d65e93b626d94721c45975870f651eb2747733f6` |

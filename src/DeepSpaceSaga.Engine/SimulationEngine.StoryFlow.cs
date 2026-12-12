@@ -12,6 +12,15 @@ public sealed partial class SimulationEngine
     private sealed record StoryPlan(ScenarioContext Context, DialogueProgressState Progress,
         string? Dialogue, bool Pause);
 
+    private void TickStoryFlow(long gameTimeMs)
+    {
+        if (_scenarioContext is not { NodeId: { } cursor } context || _dialogue.Active != null ||
+            _encounterStoragePending || _registry.Scope?.Graph?.Node(cursor).When != "tick") return;
+        string id = FormattableString.Invariant($"tick/{gameTimeMs}");
+        if (context.AppliedEventIds.Any(r => r.Id == id)) return;
+        DispatchStory(id, "tick", context.Revision);
+    }
+
     internal string DispatchStory(string eventId, string when, long expectedRevision)
     {
         lock (_worldStateLock)

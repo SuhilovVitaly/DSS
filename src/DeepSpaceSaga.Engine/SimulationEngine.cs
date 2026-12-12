@@ -765,6 +765,7 @@ public sealed partial class SimulationEngine : IDisposable
         lock (_worldStateLock)
         {
             long gameTimeMs = clockState.MotionTimeMs;
+            long? storyRevision = _scenarioContext?.Revision;
             bool dialogueWasActive = _dialogue.Active is not null;
 
             // Gating this on the CURRENT speed (rather than always calling it) is wrong: the
@@ -914,7 +915,7 @@ public sealed partial class SimulationEngine : IDisposable
             var snapshot = new AuthoritativeSnapshot(
                 SnapshotSequence: _nextSequence++,
                 GameTimeMs: clockState.GameTimeMs,
-                CurrentSpeed: _dialogue.Active is not null ? SimulationSpeed.Speed0 : dialogueWasActive ? _clock.Speed : clockState.Speed,
+                CurrentSpeed: _dialogue.Active is not null ? SimulationSpeed.Speed0 : dialogueWasActive || storyRevision != _scenarioContext?.Revision ? _clock.Speed : clockState.Speed,
                 Objects: objects.ToImmutable(),
                 PlayerShipObjectId: PlayerShipObjectId,
                 CommandResults: commandResults,
@@ -1206,6 +1207,7 @@ public sealed partial class SimulationEngine : IDisposable
         ThrowIfLootOperationsActive();
         ThrowIfStoppedByStationSecurity();
         long gameTimeMs = clockState.MotionTimeMs;
+        long? storyRevision = _scenarioContext?.Revision;
         bool dialogueWasActive = _dialogue.Active is not null;
 
         // Bring ActiveCycle/position/direction fully up to date for gameTimeMs before
@@ -1304,7 +1306,7 @@ public sealed partial class SimulationEngine : IDisposable
 
         var gameState = new GameStateData(
             GameTimeMs: clockState.GameTimeMs,
-            CurrentSpeed: (_dialogue.Active is not null ? SimulationSpeed.Speed0 : dialogueWasActive ? _clock.Speed : clockState.Speed).ToString(),
+            CurrentSpeed: (_dialogue.Active is not null ? SimulationSpeed.Speed0 : dialogueWasActive || storyRevision != _scenarioContext?.Revision ? _clock.Speed : clockState.Speed).ToString(),
             PlayerShipObjectId: PlayerShipObjectId ?? string.Empty,
             Focus: null, // camera/focus is client-side only — never saved (decision G.20)
             SpaceObjects: spaceObjects,

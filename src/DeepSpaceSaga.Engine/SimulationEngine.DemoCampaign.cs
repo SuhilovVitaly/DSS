@@ -104,6 +104,7 @@ public sealed partial class SimulationEngine
     private void TickDemoCampaign(long gameTimeMs)
     {
         if (CampaignEnded || LootOpen || BattleResultsPending) return;
+        TickStoryFlow(gameTimeMs);
         if (_demoCampaign.Opening?.Phase == DemoOpeningPhase.Interrogation)
         {
             if (!_encounterStoragePending && _dialogue.Active is null && _demoCampaign.OpeningPrisonerId is { } prisonerId)
