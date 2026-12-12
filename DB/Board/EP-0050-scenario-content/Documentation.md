@@ -11,7 +11,7 @@ current_review: complete
 
 # Диалоги, скрипты и ресурсы в папках сценариев
 
-**План готов к реализации.** Историй — 10, тикетов — 40. [Первый тикет](EP-0050-US-0001-scenario-scope/EP-0050-US-0001-TK-0001-manifest/EP-0050-US-0001-TK-0001-manifest.md). Статус карточек относится к планированию.
+**План готов к реализации.** Историй — 10, тикетов — 41. [Первый тикет](EP-0050-US-0001-scenario-scope/EP-0050-US-0001-TK-0001-manifest/EP-0050-US-0001-TK-0001-manifest.md). Статус карточек относится к планированию.
 
 Можно начинать одновременно с EP-0047. Сначала подготовить локальную загрузку, её сохранение и граф событий. Проверки прежних сценариев адаптировать до переноса исходных файлов. Завершить чистой поставкой.
 
@@ -90,7 +90,7 @@ G2. Редактор, автоматический перевод, перепа�
 | [EP-0050-US-0001-scenario-scope](EP-0050-US-0001-scenario-scope/EP-0050-US-0001-scenario-scope.md) | Изолированный каталог сценария | Нет | 4 |
 | [EP-0050-US-0005-scenario-save](EP-0050-US-0005-scenario-save/EP-0050-US-0005-scenario-save.md) | Возврат в исходный сценарий из слота | EP-0050-US-0001-scenario-scope | 7 |
 | [EP-0050-US-0006-event-flow](EP-0050-US-0006-event-flow/EP-0050-US-0006-event-flow.md) | Переходы между сценами из данных | EP-0050-US-0005-scenario-save | 3 |
-| [EP-0050-US-0009-content-regression](EP-0050-US-0009-content-regression/EP-0050-US-0009-content-regression.md) | Проверка прежних сценариев без привязки к расположению файлов | EP-0050-US-0006-event-flow | 4 |
+| [EP-0050-US-0009-content-regression](EP-0050-US-0009-content-regression/EP-0050-US-0009-content-regression.md) | Проверка прежних сценариев без привязки к расположению файлов | EP-0050-US-0006-event-flow | 5 |
 | [EP-0050-US-0007-common-events](EP-0050-US-0007-common-events/EP-0050-US-0007-common-events.md) | Стыковка и радиоконтакт в подключивших их мирах | EP-0050-US-0009-content-regression | 3 |
 | [EP-0050-US-0008-demo-package](EP-0050-US-0008-demo-package/EP-0050-US-0008-demo-package.md) | Полный каталог истории прежнего демо | EP-0050-US-0007-common-events | 5 |
 | [EP-0050-US-0002-script-migration](EP-0050-US-0002-script-migration/EP-0050-US-0002-script-migration.md) | Управление прежними сюжетами из каталога сценария | EP-0050-US-0008-demo-package | 5 |
@@ -133,6 +133,7 @@ G2. Редактор, автоматический перевод, перепа�
 - [TK-0002 · Регрессия вступления по ID](EP-0050-US-0009-content-regression/EP-0050-US-0009-TK-0002-opening-fixtures/EP-0050-US-0009-TK-0002-opening-fixtures.md) — client
 - [TK-0003 · Регрессия двух заказов и брифинга](EP-0050-US-0009-content-regression/EP-0050-US-0009-TK-0003-job-fixtures/EP-0050-US-0009-TK-0003-job-fixtures.md) — client
 - [TK-0004 · Регрессия радио и финала](EP-0050-US-0009-content-regression/EP-0050-US-0009-TK-0004-ending-fixtures/EP-0050-US-0009-TK-0004-ending-fixtures.md) — client
+- [TK-0005 · Канонический путь диалога стыковки](EP-0050-US-0009-content-regression/EP-0050-US-0009-TK-0005-dock-path/EP-0050-US-0009-TK-0005-dock-path.md)
 
 **US-0007 · Стыковка и радиоконтакт в подключивших их мирах**
 

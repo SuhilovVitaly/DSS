@@ -50,6 +50,7 @@
 | US-0005 | AC-02 | [TK-0005](EP-0050-US-0005-scenario-save/EP-0050-US-0005-TK-0005-legacy-market/EP-0050-US-0005-TK-0005-legacy-market.md) | Ep0050Us0005Tk0005LegacyMarketTests, SaveFixturesTests |
 | US-0005 | AC-02 | [TK-0006](EP-0050-US-0005-scenario-save/EP-0050-US-0005-TK-0006-legacy-observations/EP-0050-US-0005-TK-0006-legacy-observations.md) | VerifyLegacyMarket |
 | US-0005 | AC-02 | [TK-0007](EP-0050-US-0005-scenario-save/EP-0050-US-0005-TK-0007-legacy-income/EP-0050-US-0005-TK-0007-legacy-income.md) | MigratedSave19WithStationDialogueAndIncidentLoadsWithoutReferencesToTheRemovedHostile |
+| EP-0050-US-0009 | AC-01, AC-03 | [EP-0050-US-0009-TK-0005-dock-path](EP-0050-US-0009-content-regression/EP-0050-US-0009-TK-0005-dock-path/EP-0050-US-0009-TK-0005-dock-path.md) | VerifyDockFixture и DialogueTests |
 
 ## Публикации
 
@@ -103,3 +104,4 @@ AC-01…03. Две цепочки, изменение next без пересбо
 | EP-0050-US-0009-TK-0001 Resolve docking fixture by dialogue ID | `a885eec428c9820d2bd573598ef2d587bd76c129` |
 | EP-0050-US-0009-TK-0002 Select prologue fixtures by owner and stable ID | `5045ca21ba0b7ad3489300071bd5cad155890aaf` |
 | EP-0050-US-0009-TK-0003 Bind campaign job tests to dialogue and quest identities | `fbad53c9ded0b82ae20f5aca588436933dc60cba` |
+| EP-0050-US-0009-TK-0004 Verify radio and ending scenes independently of file layout | `7fa6728da1f4187d4652ce54f037cb9b47d69fc0` |
