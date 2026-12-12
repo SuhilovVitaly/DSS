@@ -96,4 +96,4 @@ git diff --check
 
 Терминальный обработчик внешнего события не имеет выходов. Причина на двух языках применима к обоим состояниям корпуса.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0005 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

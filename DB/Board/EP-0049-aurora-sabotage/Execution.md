@@ -84,6 +84,16 @@ AC-01…03. Владелец проверяет станцию и назначе
 - us4-Client — 44/44, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us4-Client --logger trx;LogFileName=us4-Client.trx`.
 - us4-Contracts — 3/3, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050|FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us4-Contracts --logger trx;LogFileName=us4-Contracts.trx`.
 
+### EP-0049-US-0005
+
+Проверены оба исхода корпуса, запрет продолжения, идемпотентность подтверждения, байты предбоевой точки, выбор продолжения и соседняя кампания Demo. Для RU/EN проверены действия терминального экрана без окна.
+
+Проверено на `cc404eed553efd18aa0d46fce85f297a5e69a859` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us5-Engine — 48/48, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043|FullyQualifiedName~Ep0047|FullyQualifiedName~Ep0050Us0006 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us5-Engine --logger trx;LogFileName=us5-Engine.trx`.
+- us5-Client — 46/46, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us5-Client --logger trx;LogFileName=us5-Client.trx`.
+- us5-Contracts — 3/3, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050|FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us5-Contracts --logger trx;LogFileName=us5-Contracts.trx`.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0049 Register scope and verification plan on shared branch | `89f6d6553faa98ab743dfb464025eeb4d2b4d57f` |
@@ -111,3 +121,4 @@ AC-01…03. Владелец проверяет станцию и назначе
 | EP-0049-US-0005-TK-0001 End a lost Aurora ambush regardless of hull survival | `a5e2c20c905f6a97d4c93b4243a24adff447abd0` |
 | EP-0049-US-0005-TK-0002 Protect the living checkpoint from a terminal continuation write | `9cbcaff7e962f5a4e8842c60eb4d390adce2951d` |
 | EP-0049-US-0005-TK-0003 Author the terminal outcome and localized recovery choices | `25f2052c3e1bbb68f01dd32fd561b673581ed127` |
+| EP-0049-US-0005-TK-0004 Show recovery actions after both Aurora defeat outcomes | `cc404eed553efd18aa0d46fce85f297a5e69a859` |

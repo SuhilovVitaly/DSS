@@ -2,7 +2,7 @@
 epic: EP-0049-aurora-sabotage
 story: EP-0049-US-0005-ambush-defeat
 title: "Поражение завершает прохождение даже при уцелевшем носителе"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 dependencies: [EP-0049-US-0001-android-captive, EP-0049-US-0002-navigator-report]
 created: 2026-12-12T08:43:25Z
@@ -68,3 +68,13 @@ G-5 · Проверки из Completion evidence ожидают реализац
 Поручение от владельца, время записи UTC 2026-12-12T08:43:25Z — «сделай все что считаешь правильным по результатам своего анализа - я хочу чтобы эпики были готовы к работе». Готовность плана определена по делегированному поручению. Отдельного согласования карточек, реализации и приёмки не было.
 
 - D-6 · «Закончить прохождение с возможностью загрузки или новой игры.»
+
+## Проверка истории
+
+Проверены оба исхода корпуса, запрет продолжения, идемпотентность подтверждения, байты предбоевой точки, выбор продолжения и соседняя кампания Demo. Для RU/EN проверены действия терминального экрана без окна.
+
+Проверено на `cc404eed553efd18aa0d46fce85f297a5e69a859` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us5-Engine — 48/48, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043|FullyQualifiedName~Ep0047|FullyQualifiedName~Ep0050Us0006 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us5-Engine --logger trx;LogFileName=us5-Engine.trx`.
+- us5-Client — 46/46, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us5-Client --logger trx;LogFileName=us5-Client.trx`.
+- us5-Contracts — 3/3, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050|FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us5-Contracts --logger trx;LogFileName=us5-Contracts.trx`.

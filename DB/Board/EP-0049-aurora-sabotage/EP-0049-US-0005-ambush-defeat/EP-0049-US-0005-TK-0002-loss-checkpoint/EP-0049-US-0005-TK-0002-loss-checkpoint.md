@@ -96,4 +96,4 @@ git diff --check
 
 Под защитой очереди записи проверяется уже захваченный исход. Подтверждение итогов освобождает сессию, поиск Continue пропускает проигрыш при обеих схемах чтения.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0005 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).
