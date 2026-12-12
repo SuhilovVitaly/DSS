@@ -32,6 +32,7 @@
 | EP-0047-US-0005 | AC-03 | [EP-0047-US-0005-TK-0003-shuttle-check](EP-0047-US-0005-shuttle-controls/EP-0047-US-0005-TK-0003-shuttle-check/EP-0047-US-0005-TK-0003-shuttle-check.md) | План · `DeepSpaceSaga.Engine.Tests` · `Ep0047Us0005Tk0003Tests.RoundTripsShuttleJourney`. Через настоящую локальную сессию и файлы слотов сравнить непрерывный полёт и паузу с перезагрузкой через 502 500 физических мс. Остаток на границе 74,75 кг. Использовать управляемое время и точку на 1200 км строго впереди, контроль на расстоянии 200 км. При касании порога нет стыковки и платы. Отрезки продвигать детерминированно в Engine, в точках проверки передавать поставленный на паузу Engine в LocalGameSessionConnection, сверять реальные файлы и снимки, не измерять время через Sleep. |
 | EP-0047-US-0006 | AC-01, AC-02 | [EP-0047-US-0006-TK-0001-contracts](EP-0047-US-0006-documentation/EP-0047-US-0006-TK-0001-contracts/EP-0047-US-0006-TK-0001-contracts.md) | ImpactReview — сверить команды, поля, единицы и ограничения с реализованными результатами функциональных историй и их проверками. Для каждого найденного документа есть изменение или проверенное объяснение его отсутствия. |
 | EP-0047-US-0006 | AC-02, AC-03 | [EP-0047-US-0006-TK-0002-board](EP-0047-US-0006-documentation/EP-0047-US-0006-TK-0002-board/EP-0047-US-0006-TK-0002-board.md) | BoardTrace — открыть все ссылки, разрешить US/TK и проверить отсутствие циклов. Сверить количество карточек с файлами и соответствие публикаций истории Git. В отчёте разделены проверки кода, окна и приёмка владельцем. |
+| EP-0047-US-0002 | AC-02 | [EP-0047-US-0002-TK-0005-passenger-fixture](EP-0047-US-0002-shuttle-capacity/EP-0047-US-0002-TK-0005-passenger-fixture/EP-0047-US-0002-TK-0005-passenger-fixture.md) | DemoEp0034Us0001Tk0003Tests и Ep0047 |
 
 ## Публикации
 
@@ -54,3 +55,4 @@ AC-01–03. Сверены паспорт, контрольный полёт к 
 | EP-0047-US-0002-TK-0001 Define a half-tonne rescue hold | `463b9fbe2a722984754d1258d45b136f7b9cee44` |
 | EP-0047-US-0002-TK-0002 Enforce independent holds and passenger capacity during load and trade | `9d547d33d72c7e0a3e9a77d9f881c37174ba0c51` |
 | EP-0047-US-0002-TK-0003 Localize rescue ship capacity and supply labels | `7f12018ed3e4f039b07347546e4a9ac098b32ea4` |
+| EP-0047-US-0002-TK-0004 Show live seats holds and tank on the rescue ship | `837f74c6dea42e2346f971e892c1db5fc2864aa5` |

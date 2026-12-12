@@ -35,21 +35,17 @@ public sealed class DemoEp0034Us0001Tk0003Tests
     private static long RationsAboard(AuthoritativeSnapshot snapshot) =>
         snapshot.InstalledModules.SelectMany(m => m.Cargo).Where(c => c.ItemTypeId == Rations).Sum(c => c.Quantity);
 
-    /// <summary>New demo game with people already aboard (the demo scenario file plus an inline manifest).</summary>
+    // Start the real package so shared dialogues and the starter manifest belong to this run.
     private static SimulationEngine DemoWithPassengers(string directory, int passengers)
     {
-        var scenario = JsonNode.Parse(File.ReadAllText(DemoScenario))!;
-        var ship = scenario["gameState"]!["spaceObjects"]!.AsArray().Single(o => (string?)o!["objectId"] == Ship)!;
-        var list = new JsonArray();
-        for (int i = 1; i <= passengers; i++)
-            list.Add(new JsonObject { ["passengerId"] = $"PAX-{i:00}", ["displayName"] = $"Passenger {i}" });
-        ship["passengers"] = list;
-        // Folder name stays "Demo" so the production generation rules match the shipped scenario.
-        string folder = Path.Combine(directory, "Demo");
-        Directory.CreateDirectory(folder);
-        string path = Path.Combine(folder, "scenario.json");
-        File.WriteAllText(path, scenario.ToJsonString());
-        return EngineContentLoader.CreateEngineFromScenarioFile(Settings, path);
+        using var engine = EngineContentLoader.CreateEngineFromScenarioFile(Settings, DemoScenario);
+        return Reload(engine, directory, save =>
+        {
+            var list = new JsonArray();
+            for (int i = 1; i <= passengers; i++)
+                list.Add(new JsonObject { ["passengerId"] = $"PAX-{i:00}", ["displayName"] = $"Passenger {i}" });
+            PlayerShip(save)["passengers"] = list;
+        });
     }
 
     /// <summary>Write the engine's real save, optionally edit it, and load it through the production save path.</summary>
