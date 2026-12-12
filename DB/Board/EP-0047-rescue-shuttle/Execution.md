@@ -77,6 +77,17 @@ AC-01–04. Интеграл по участкам, дробь в файле, д
 - us4b-Contracts — 1/1, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\us4b-Contracts --logger trx;LogFileName=us4b-Contracts.trx`.
 - us4b-Motion — 11/11, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Motion.Tests/debug/DeepSpaceSaga.Motion.Tests.dll --filter FullyQualifiedName~Ep0047|FullyQualifiedName~HoldMotion --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\us4b-Motion --logger trx;LogFileName=us4b-Motion.trx`.
 
+### EP-0047-US-0005
+
+AC-01–03. Сверены окончательный diff и границы подключения. Кнопка и F8 не открывают вылет, прямой запрос отклонён. Соседние вылеты и клавиши проверены в памяти. Через остановленную локальную сессию и файл обе траектории до первого входа в радиус 200 км дали 25 кг, 6 пайков и 1000 кг свободно. В середине 74,75 кг, автоплаты нет.
+
+Проверено на `b184fc46d96aec96d79f5ffa9e01a33229aa108d` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us5-Engine — 125/125, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0047|FullyQualifiedName~Engine.Tests.ApproachCommandTests.|FullyQualifiedName~DemoEp0034Us0001|FullyQualifiedName~VoyageFuelAccountingTests|FullyQualifiedName~SpeedHoldEngineTests|FullyQualifiedName~QuotedTradeExecutionTests|FullyQualifiedName~Ep0029Us0005Tk0003Tests --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\us5-Engine --logger trx;LogFileName=us5-Engine.trx`.
+- us5-Client — 38/38, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0047|FullyQualifiedName~LocalMapScalePolicyTests|FullyQualifiedName~Client.Tests.ShipScreenTests.|FullyQualifiedName~TacticalBattle.BattleKeyTests. --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\us5-Client --logger trx;LogFileName=us5-Client.trx`.
+- us5-Contracts — 1/1, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\us5-Contracts --logger trx;LogFileName=us5-Contracts.trx`.
+- us5-Motion — 11/11, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Motion.Tests/debug/DeepSpaceSaga.Motion.Tests.dll --filter FullyQualifiedName~Ep0047|FullyQualifiedName~HoldMotion --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\us5-Motion --logger trx;LogFileName=us5-Motion.trx`.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0047 Register scope and verification plan on shared branch | `15b2d9452e15421ea03ec4ecd1888e5bf51b91af` |
@@ -104,3 +115,4 @@ AC-01–04. Интеграл по участкам, дробь в файле, д
 | EP-0047-US-0004 Record story checks and review | `75d3bea3a5f70e79b46d3db86cab71b80d13bc39` |
 | EP-0047-US-0005-TK-0001 Reject owned sortie requests from a rescue shuttle | `ed15f25ed4f866d285536069300e7aa581021c2a` |
 | EP-0047-US-0005-TK-0002 Hide carrier-only controls and reject stale input on ship change | `f146865bdc2103d44e80b527e770a6114e8a1d14` |
+| EP-0047-US-0005-TK-0003 Verify shuttle journey across local snapshots and on-disk continuation | `b184fc46d96aec96d79f5ffa9e01a33229aa108d` |
