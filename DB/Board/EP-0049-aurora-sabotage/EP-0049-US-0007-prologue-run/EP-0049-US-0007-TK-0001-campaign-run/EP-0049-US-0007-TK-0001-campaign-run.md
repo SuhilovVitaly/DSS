@@ -3,7 +3,7 @@ epic: EP-0049-aurora-sabotage
 story: EP-0049-US-0007-prologue-run
 ticket: EP-0049-US-0007-TK-0001-campaign-run
 title: "Штатная сессия от боя до зоны"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: local-client
 depends_on: [EP-0049-US-0005-TK-0004-loss-screen, EP-0049-US-0006-TK-0005-retry-menu, EP-0048-US-0005-TK-0002-matrix]
@@ -89,3 +89,9 @@ git diff --check
 ## Self-containment check
 
 Входы — EP-0049-US-0005-TK-0004-loss-screen, EP-0049-US-0006-TK-0005-retry-menu, EP-0048-US-0005-TK-0002-matrix. Состав работы задан таблицей файлов, проверяемый результат — `Ep0049Us0007Tk0001Tests.CampaignPath`. При расхождении поставленного контракта и плана сначала синхронизировать карточку с фактическим владельцем.
+
+## Реализация
+
+Сквозной путь использует LocalClient и публичные команды движения и выбора целей без отладочных действий. На границе времени задаём физические часы в тесте, сохраняем через реальные слоты и проверяем возврат к тому же кораблю.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0007 по разделу Tests. [Реестр](../../Execution.md).

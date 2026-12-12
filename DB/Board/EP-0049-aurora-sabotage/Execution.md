@@ -138,3 +138,4 @@ AC-01…03. Владелец проверяет станцию и назначе
 | EP-0049-US-0006-TK-0003 Persist the run-specific rescue point before releasing navigation | `00d00ba266dbd6bc144e8c919bf784eea7b6c228` |
 | EP-0049-US-0006-TK-0004 Localize rescue recovery warnings and retry states | `fa535629ce96c4cc64ef2692f5be3a8a0126ed35` |
 | EP-0049-US-0006-TK-0005 Confirm rescue recovery and surface pending or failed writes | `c5e34754adbc51fca339537057a52457dd9385d3` |
+| EP-0049-US-0006 Record story checks and review | `91c6cb5d73e24e73803ecdcdfb47b2c7c4f1479d` |
