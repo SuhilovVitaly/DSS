@@ -3,7 +3,7 @@ epic: EP-0052-movement-forecast
 story: EP-0052-US-0010-rear-outcomes
 ticket: EP-0052-US-0010-TK-0001-rear-distribution
 title: "Взвесить исходы кормового попадания с сохранением значений урона"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: motion
 depends_on: [EP-0052-US-0005-TK-0001-salvo-kernel]
@@ -98,3 +98,7 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Motion.Tests.Tactica
 ## Self-containment check
 
 Зависимости — [EP-0052-US-0005-TK-0001-salvo-kernel](../../EP-0052-US-0005-salvo-outcomes/EP-0052-US-0005-TK-0001-salvo-kernel/EP-0052-US-0005-TK-0001-salvo-kernel.md). Входы, разрешённые изменения, наблюдаемые границы и способ проверки перечислены выше. Новые имена обозначают планируемый контракт.
+
+## Исполнение
+
+Группировка одинаковых целых значений, классы по текущему корпусу, выбор в возрастающем порядке. Для повтора используется OnHit с новым остатком. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0010.
