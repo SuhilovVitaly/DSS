@@ -3,7 +3,7 @@ epic: EP-0051-scenario-debug-points
 story: EP-0051-US-0005-aurora-points
 ticket: EP-0051-US-0005-TK-0002-story-replay
 title: "Допрос, доклад и диверсия с выбранным пленным"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 current_review: complete
 layer: engine
@@ -103,3 +103,9 @@ git diff --check HEAD -- src/DeepSpaceSaga.Engine/ScenarioPointReplay.cs src/Dee
 ## Self-containment check
 
 Вход — EP-0051-US-0005-TK-0001-aurora-data и условия выше. Разрешено 4 файлов, один слой `engine`. Ожидаемое поведение и способ проверки записаны в Tests. Изменения других слоёв распределены в карте истории.
+
+## Реализация
+
+При одном кандидате штатный арест, при нескольких — ручной выбор. Закрытие результатов, реплики и остаток движения используют действующие правила сценария.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0005 по разделу Tests. [Реестр](../../Execution.md).

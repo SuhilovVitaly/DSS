@@ -127,3 +127,4 @@ AC-01…03. Эталон 399 HP и 11/11/5/5, один незахваченны�
 | EP-0051-US-0004-TK-0002 Reject stale battle transitions before preparing any files | `70dcc0e85c4a2165a0a1718bd014662e1ec3ea4c` |
 | EP-0051-US-0004-TK-0003 Gate point commands on stable opening combat presentation | `2df3e1a99d88f1ecc6435f72eef87a6d42e6c556` |
 | EP-0051-US-0004 Record story checks and review | `8eff370843aab973ccae8fe2d3f7462bbb137472` |
+| EP-0051-US-0005-TK-0001 Ship seven localized Aurora point recipes with the scenario | `83dd89f0190544f0110e5e7e70f4b2f0b38c314b` |

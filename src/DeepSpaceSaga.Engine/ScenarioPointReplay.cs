@@ -33,6 +33,8 @@ public sealed partial class SimulationEngine
             string key = $"point/{number}/{step++}";
             switch (action.Op)
             {
+                case "capture": CapturePointPilot(); break;
+                case "advanceMotion": AdvanceToSabotage(action.Args.MovingMs!.Value); break;
                 case "victory": MaterializePointVictory(action.Args); break;
                 case "dialogue":
                     var args = action.Args;
