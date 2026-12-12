@@ -163,3 +163,4 @@ AC-01 — данные двух миров, смена next и отключен�
 | EP-0050-US-0002-TK-0005 Exercise Demo save recovery rejection and replay | `b21ebb7715b0062908afbcb5ee64f42b38266be2` |
 | EP-0050-US-0002-TK-0006 Resolve Demo fixture from repository and finish alternate scene | `b2acf4959091794d3aaee0799440bd13c9bc1102` |
 | EP-0050-US-0002-TK-0007 Reject mismatched opening cursor and participant before load | `5d106cf1446dd5dd01135189c07406311e893bf9` |
+| EP-0050-US-0002 Record story checks and review | `4069df142e360a9853ae27de033a90e283b4f553` |
