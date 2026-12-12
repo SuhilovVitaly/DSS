@@ -1322,7 +1322,9 @@ public sealed partial class GameSessionScreen : IScreen
                         {
                             _depthRenderer.DrawEngineFlame(canvas, sx, sy, state.Pose.Direction, r, uiTimeMs);
                         }
-                        DrawPlayerShipGlyph(canvas, sx, sy, state.Pose.Direction, r);
+                        if (IsRescueMarker(buffered?.Snapshot.CarrierOperations, state.Pose.ObjectId))
+                            DrawRescueGlyph(canvas, sx, sy, state.Pose.Direction, r);
+                        else DrawPlayerShipGlyph(canvas, sx, sy, state.Pose.Direction, r);
                     }
                     else
                     {
@@ -2212,6 +2214,35 @@ public sealed partial class GameSessionScreen : IScreen
     /// (10 px diameter at default scale): nose = radius, half-width =
     /// radius * 5/7 — the whole glyph fits inside the 10 px marker.
     /// </summary>
+    internal static bool IsRescueMarker(CarrierOperationsSnapshot? ship, string id) =>
+        ship is { ShipClassId: "ship.rescue-shuttle" } && ship.ShipId == id;
+
+    internal static void DrawRescueGlyph(SKCanvas canvas, float x, float y, double direction, float radius)
+    {
+        using var restore = new SKAutoCanvasRestore(canvas, true);
+        canvas.Translate(x, y);
+        canvas.RotateDegrees((float)direction);
+        canvas.Scale(radius / 10);
+        using var paint = new SKPaint { IsAntialias = true, Color = SpaceMapColorResolver.PlayerShipColor };
+        using var hull = new SKPath();
+        hull.MoveTo(0, -10);
+        hull.LineTo(5, -6);
+        hull.LineTo(7, 5);
+        hull.LineTo(3, 6);
+        hull.LineTo(2, 9);
+        hull.LineTo(-2, 9);
+        hull.LineTo(-3, 6);
+        hull.LineTo(-7, 5);
+        hull.LineTo(-5, -6);
+        hull.Close();
+        canvas.DrawPath(hull, paint);
+        if (radius < 6) return;
+        paint.Color = new SKColor(11, 35, 54);
+        foreach (float dx in new[] { -4f, 0.5f }) canvas.DrawRoundRect(dx, -5, 3.5f, 5, 1, 1, paint);
+        paint.Color = new SKColor(255, 176, 80);
+        canvas.DrawRect(-2, 6, 4, 2, paint);
+    }
+
     private void DrawPlayerShipGlyph(SKCanvas canvas, float sx, float sy, double directionDegrees, float radius)
     {
         double radians = directionDegrees * Math.PI / 180.0;

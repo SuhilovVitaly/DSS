@@ -39,3 +39,4 @@
 |---|---|
 | EP-0047 Register scope and verification plan on shared branch | `15b2d9452e15421ea03ec4ecd1888e5bf51b91af` |
 | EP-0047-US-0001-TK-0001 Define rescue hull and propulsion profile | `d00eefd3457e041f3b8f065ac6709d9cf947dd95` |
+| EP-0047-US-0001-TK-0002 Construct and validate a solo rescue shuttle | `a9744de05cf5521bfc93b592636d190dfd1b28f5` |
