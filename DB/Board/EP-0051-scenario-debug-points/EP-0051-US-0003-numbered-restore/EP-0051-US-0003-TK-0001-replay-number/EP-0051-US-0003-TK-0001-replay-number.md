@@ -109,4 +109,4 @@ git diff --check HEAD -- src/DeepSpaceSaga.Engine/ScenarioPointReplay.cs src/Dee
 
 Номер строится с начала и фиксированного seed. Повтор той же точки проверен сравнением полного сериализованного состояния при сохранении идентичности запуска.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0003 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

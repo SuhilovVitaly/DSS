@@ -79,6 +79,16 @@ AC-01…03. Цепочка 1→2 на реальном Engine, сохранен�
 - us2-Client — 41/41, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0049|FullyQualifiedName~DebugCommandCatalog|FullyQualifiedName~DebugConsoleController|FullyQualifiedName~Ep0048Us0001 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us2-Client --logger trx;LogFileName=us2-Client.trx`.
 - us2-Contracts — 5/5, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us2-Contracts --logger trx;LogFileName=us2-Contracts.trx`.
 
+### EP-0051-US-0003
+
+AC-01…03. Проверены 1→2→1→1, полная сериализация одинаковых точек и отказ для неизвестного номера. Только ASCII без ведущих нулей, переполнения, знаков и лишних слов. Более длинный префикс проверяется на Aurora.
+
+Проверено на `beb3c737a86f64ac487ad281d5942718776ba512` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us3-Engine — 62/62, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0050|FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048Us0003|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us3-Engine --logger trx;LogFileName=us3-Engine.trx`.
+- us3-Client — 42/42, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0049|FullyQualifiedName~DebugCommandCatalog|FullyQualifiedName~DebugConsoleController|FullyQualifiedName~Ep0048Us0001 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us3-Client --logger trx;LogFileName=us3-Client.trx`.
+- us3-Contracts — 5/5, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us3-Contracts --logger trx;LogFileName=us3-Contracts.trx`.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0051 Register scope and verification plan on shared branch | `67a816d636796775fc27bda0241c5be956daa46c` |
@@ -101,3 +111,4 @@ AC-01…03. Цепочка 1→2 на реальном Engine, сохранен�
 | EP-0051-US-0002-TK-0004 Adopt a prepared session through the exclusive console transition | `ddf7ca7a69ab2f302b7b114d7f81a05fd0b356cd` |
 | EP-0051-US-0002 Record story checks and review | `3f2f65f5f60580e46520e7bea211fc2129817ec9` |
 | EP-0051-US-0003-TK-0001 Replay numbered points from a seeded scenario prefix | `b70a084e94eb92c992dcfbaad670eaece0906807` |
+| EP-0051-US-0003-TK-0002 Parse strict numbered jumps and reset prior world input | `beb3c737a86f64ac487ad281d5942718776ba512` |
