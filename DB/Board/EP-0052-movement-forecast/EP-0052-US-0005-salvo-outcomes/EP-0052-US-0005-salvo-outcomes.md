@@ -83,3 +83,4 @@ none
 | [EP-0052-US-0005-TK-0008-three-targets](EP-0052-US-0005-TK-0008-three-targets/EP-0052-US-0005-TK-0008-three-targets.md) | client | EP-0052-US-0005-TK-0001-salvo-kernel | AC1, AC2, AC3, AC4, AC5 |
 | [EP-0052-US-0005-TK-0009-playback-visibility](EP-0052-US-0005-TK-0009-playback-visibility/EP-0052-US-0005-TK-0009-playback-visibility.md) | client | EP-0052-US-0005-TK-0001-salvo-kernel | AC1, AC2, AC3, AC4, AC5 |
 | [EP-0052-US-0005-TK-0010-visible-launch-count](EP-0052-US-0005-TK-0010-visible-launch-count/EP-0052-US-0005-TK-0010-visible-launch-count.md) | client | EP-0052-US-0005-TK-0001-salvo-kernel | AC1, AC2, AC3, AC4, AC5 |
+| [EP-0052-US-0005-TK-0011-scene-contract](EP-0052-US-0005-TK-0011-scene-contract/EP-0052-US-0005-TK-0011-scene-contract.md) | client | EP-0052-US-0005-TK-0001-salvo-kernel | AC1, AC2, AC3, AC4, AC5 |
