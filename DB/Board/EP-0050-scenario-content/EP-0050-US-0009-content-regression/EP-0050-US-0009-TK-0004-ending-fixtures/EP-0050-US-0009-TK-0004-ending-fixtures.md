@@ -3,7 +3,7 @@ epic: EP-0050-scenario-content
 story: EP-0050-US-0009-content-regression
 ticket: EP-0050-US-0009-TK-0004-ending-fixtures
 title: "Регрессия радио и финала"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: client
 depends_on: [EP-0050-US-0009-TK-0003-job-fixtures]
@@ -89,3 +89,9 @@ git diff --check
 ## Self-containment check
 
 Вход — EP-0050-US-0009-TK-0003-job-fixtures. Результат — регрессия радио и финала. В таблице перечислены все разрешённые файлы, ожидаемый эффект указан в Tests. Статус относится только к плану.
+
+## Реализация
+
+Два радиовызова разрешаются через привязки задания. Финал выделен по ID, сохранены проверки вариантов, эффекта оплаты и ролей. Проверяются обе локали и отсутствие каждого определения.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0009 по разделу Tests. [Реестр](../../Execution.md).

@@ -15,6 +15,6 @@ public sealed class DemoEp0039Us0003Tk0002Tests
         var ordinary = encounter.Profiles.Single(p => p.SignatureTypeId == captain.SignatureTypeId);
         Assert.NotEqual(ordinary.CarrierLayoutId, captain.LayoutId);
         Assert.Equal(10, ordinary.DroneCount);
-        Assert.DoesNotContain("AddCredits", File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data/Dialogues/demo-finale.json")));
+        Assert.DoesNotContain("AddCredits", DemoContentProbe.Dialogue("dialogue.demo-finale").GetRawText());
     }
 }
