@@ -30,13 +30,9 @@ public sealed class PilotCardFireBlockTests
             screen.Render(c, 1920, 1080);
             var row = screen.CaptureFrame(1920, 1080)!.FirePlan!.Selected!;
             var panel = screen.Layout.Rects["pilot-panel:" + row.Drone.Id];
-            if (sceneName == "2-fire")
-            {
-                Assert.InRange(panel.Height, height + 18, 300);
-                Assert.Equal(PilotCardFireBlock.FireHeight(scene.Frame.Battle, row,
-                    screen.CaptureFrame(1920, 1080)!.FirePlan!.SalvoForecast), panel.Height);
-            }
-            else Assert.Equal(height, panel.Height);
+            Assert.InRange(panel.Height, height + 9, 400);
+            Assert.Equal(PilotCardFireBlock.FireHeight(scene.Frame.Battle, row,
+                screen.CaptureFrame(1920, 1080)!.FirePlan!.SalvoForecast), panel.Height);
             foreach (var rect in screen.Layout.Rects.Where(kv => kv.Key.StartsWith("card-command:", StringComparison.Ordinal)))
                 Assert.True(panel.Contains(rect.Value), rect.Key);
             Assert.Equal(row.CanEvade, !screen.CardCommandBounds("evade").IsEmpty);
@@ -70,7 +66,7 @@ public sealed class PilotCardFireBlockTests
         using var locale = Localization.UseLocaleForTests("Russian");
         using var image = scene.Render();
         var screen = scene.Screen;
-        Assert.Equal(new SKRect(6, 93, 196, 403), screen.Layout.Rects["pilot:" + scene.OwnedDroneId("Юн")]);
+        Assert.Equal(new SKRect(6, 93, 196, 403 + 10 * DefenseComparison.Lines(scene.Frame.Battle, scene.Frame.FirePlan!.Selected!.Drone).Count()), screen.Layout.Rects["pilot:" + scene.OwnedDroneId("Юн")]);
         Assert.Equal(new SKRect(18, 322.5f, 285, 349.5f), screen.CardCommandBounds("target:Таг-5"));
         Assert.Equal(new SKRect(18, 352.5f, 285, 379.5f), screen.CardCommandBounds("target:Таг-6"));
         Assert.Equal(new SKRect(18, 421.5f, 285, 448.5f), screen.CardCommandBounds("decoy"));

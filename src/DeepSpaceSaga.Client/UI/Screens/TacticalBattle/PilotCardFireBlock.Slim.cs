@@ -126,6 +126,7 @@ internal sealed partial class PilotCardFireBlock
             y += 9;
         }
         if (incoming.Length == 0) y += 2;
+        foreach (string line in DefenseComparison.Lines(battle, row.Drone)) Wrapped(line, 6.6f, 9, sub);
         if (c is not null) Stroke(c, new(left, y), new(right, y), SKColor.Parse("#5A4E3E"), .6f);
         y += 4;
         string decoyRole = row.DecoyState == DecoyRowState.Unavailable ? "ui.box.decoy.unavailable" : row.Decoy ? "ui.box.decoy.selected" : "ui.box.decoy";

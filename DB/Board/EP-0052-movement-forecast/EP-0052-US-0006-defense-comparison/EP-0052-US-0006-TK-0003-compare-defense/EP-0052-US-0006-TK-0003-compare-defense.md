@@ -3,11 +3,11 @@ epic: EP-0052-movement-forecast
 story: EP-0052-US-0006-defense-comparison
 ticket: EP-0052-US-0006-TK-0003-compare-defense
 title: "Сравнить риски для пилота без переключения приказов"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: client
 depends_on: [EP-0052-US-0005-TK-0005-outcome-card, EP-0052-US-0006-TK-0002-incoming-values]
-files_touched: 5
+files_touched: 7
 serves: [AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07]
 created: 2026-12-12T20:34:17Z
 revision: 1
@@ -44,6 +44,10 @@ revision: 1
 | src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/PilotCardFireBlock.Slim.cs | src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/PilotCardFireBlock.Slim.cs:11–23,65–82 — Высота и вывод прогноза компактной карточки | Строки риска, доступности и цены |
 | src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/PilotCardFireBlock.cs | src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/PilotCardFireBlock.cs:18–56 — Выбор и отрисовка блока огня | Размеры, полная и компактная карточки |
 | tests/DeepSpaceSaga.Client.Tests/TacticalBattle/Ep0052Us0006Tk0003Tests.cs | Новый тестовый файл | FirstActual, DefenseCost |
+| src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/PilotCardColumn.cs | стр. 1 | Измерять расширенную панель по строкам защиты и проверить прежние границы кнопок |
+| tests/DeepSpaceSaga.Client.Tests/TacticalBattle/PilotCardFireBlockTests.cs | стр. 1 | Измерять расширенную панель по строкам защиты и проверить прежние границы кнопок |
+
+Расширение по §3. Измерять расширенную панель по строкам защиты и проверить прежние границы кнопок.
 
 ## Public API after the change
 
@@ -97,3 +101,7 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Client.Tests.Tactica
 ## Self-containment check
 
 Зависимости — [EP-0052-US-0005-TK-0005-outcome-card](../../EP-0052-US-0005-salvo-outcomes/EP-0052-US-0005-TK-0005-outcome-card/EP-0052-US-0005-TK-0005-outcome-card.md), [EP-0052-US-0006-TK-0002-incoming-values](../EP-0052-US-0006-TK-0002-incoming-values/EP-0052-US-0006-TK-0002-incoming-values.md). Входы, разрешённые изменения, наблюдаемые границы и способ проверки перечислены выше. Новые имена обозначают планируемый контракт.
+
+## Исполнение
+
+Условные строки Incoming идут по инициативе. Пропуск отдельно от промаха. Расчёт по состояниям брони и корпуса не меняет BuildTargets. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0006.

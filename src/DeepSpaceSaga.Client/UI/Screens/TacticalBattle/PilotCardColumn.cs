@@ -129,7 +129,7 @@ internal sealed class PilotCardColumn
                 : frame.Salvo is not null ? PilotCardSalvoBlock.SalvoHeight(frame) : PilotCardMoveBlock.MoveHeight + MovementContacts.Height(frame);
         if (frame.Movement?.Selected == card.UnitId) return 10 + PilotCardMoveBlock.Height + MovementContacts.Height(frame);
         if (frame.FirePlan?.Selected is { } fire && fire.Drone.Id == card.UnitId)
-            return 10 + PilotCardFireBlock.Height(fire);
+            return 10 + PilotCardFireBlock.Height(fire, frame.Battle);
         if (frame.Salvo is { } salvo) return 10 + PilotCardSalvoBlock.Height(salvo);
         return 0;
     }

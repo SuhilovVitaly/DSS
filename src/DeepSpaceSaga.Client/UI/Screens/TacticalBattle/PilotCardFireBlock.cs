@@ -39,7 +39,9 @@ internal sealed partial class PilotCardFireBlock
     private static float BodyHeight(TacticalFirePlanRow row) =>
         HasTargets(row) ? Math.Min(VisibleRows, row.Group.List.Length) * RowHeight : 36;
 
-    public static float Height(TacticalFirePlanRow row) => ListTop + BodyHeight(row) + 78 + (row.Target is null ? 0 : 66);
+    public static float Height(TacticalFirePlanRow row, TacticalBattleSnapshot? battle = null) =>
+        ListTop + BodyHeight(row) + 78 + (row.Target is null ? 0 : 66) +
+        (battle is null ? 0 : 10 * DefenseComparison.Lines(battle, row.Drone).Count());
 
     public void Draw(SKCanvas canvas, PilotCardColumn column, TacticalBattleSnapshot battle,
         TacticalFirePlanRow row, float left, float right, float top, TacticalSalvoForecast? forecast = null)
@@ -128,6 +130,10 @@ internal sealed partial class PilotCardFireBlock
                 M("Outcomes.Conditional"), M("Outcomes.NoHiddenDefense") }))
                 FittedText(canvas, line, left, baseline += 10, 8, width, Text);
         }
+
+        float riskTop = after + 76 + (row.Target is null ? 0 : 66);
+        foreach (var line in DefenseComparison.Lines(battle, row.Drone))
+            FittedText(canvas, line, left, riskTop += 10, 8, width, Muted);
 
         void State(string title, string detail, SKColor fill, SKColor border, SKColor titleTone, SKColor detailTone, string role)
         {
