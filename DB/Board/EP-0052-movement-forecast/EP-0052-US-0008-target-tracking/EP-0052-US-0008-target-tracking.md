@@ -2,7 +2,7 @@
 epic: EP-0052-movement-forecast
 story: EP-0052-US-0008-target-tracking
 title: "Сопровождение цели вместо выстрела"
-stage: draft
+stage: implemented
 dependencies: [EP-0052-US-0007-aimed-shot]
 created: 2026-12-12T20:08:39Z
 source_request: "Пункт 12 — сопровождение цели вместо выстрела."

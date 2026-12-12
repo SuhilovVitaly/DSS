@@ -106,3 +106,5 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Client.Tests.Tactica
 ## Исполнение
 
 В Move отдельно отмечены поворот, риск и потеря цели. В Fire выбор Track исключает прицел, разрешает ловушку и сохраняет ID до отправки. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0008.
+
+Статус после публикации см. [реестр](../../Tickets.md). us8fixClient.trx, PASS. Виза открыта.

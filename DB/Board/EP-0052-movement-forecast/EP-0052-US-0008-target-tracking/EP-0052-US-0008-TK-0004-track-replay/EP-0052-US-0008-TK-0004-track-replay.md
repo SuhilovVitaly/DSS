@@ -105,3 +105,5 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Client.Tests.Tactica
 ## Исполнение
 
 Планы и линия залпа исключают Track. Итог чётко различает подтверждённый пропуск и модифицированный выстрел, включая промах. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0008.
+
+Статус после публикации см. [реестр](../../Tickets.md). us8fixClient.trx, PASS. Виза открыта.

@@ -71,3 +71,5 @@ PilotCardSalvoBlockTests,PhaseSalvoTests. Команды, лимит и пути
 ## Исполнение
 
 Проверка реальных слотов, третей строки факторов, пяти выстрелов и трёх попаданий. Ревизия до и после replay должна совпадать. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0008.
+
+Статус после публикации см. [реестр](../../Tickets.md). us8fixClient.trx, PASS. Виза открыта.

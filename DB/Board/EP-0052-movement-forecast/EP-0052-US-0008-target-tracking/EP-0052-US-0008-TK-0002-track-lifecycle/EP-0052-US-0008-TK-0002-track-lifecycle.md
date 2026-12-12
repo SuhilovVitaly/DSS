@@ -99,3 +99,5 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Tactica
 ## Исполнение
 
 Проверка после движения и всего залпа. Смена пары обнуляет накопление, выстрел расходует серию, явный Track не привлекает ловушку ИИ. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0008.
+
+Статус после публикации см. [реестр](../../Tickets.md). us8fixClient.trx, PASS. Виза открыта.
