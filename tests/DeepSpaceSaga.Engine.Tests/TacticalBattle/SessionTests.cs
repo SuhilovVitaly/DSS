@@ -564,6 +564,7 @@ public sealed class SessionTests
             frame = response.State!;
         }
         var direct = DeepSpaceSaga.Engine.TacticalBattle.TacticalBattle.Create(Catalog.Value, "initial", 1);
+        direct.SelfDestructEnemySide = direct.EnemySide("A");
         while (direct.Result is null && direct.Turn < Catalog.Value.Rules.SeriesTurnCap)
         {
             direct.Planning(DeepSpaceSaga.Engine.TacticalBattle.Ai.TacticalBattleAi.Plan);
