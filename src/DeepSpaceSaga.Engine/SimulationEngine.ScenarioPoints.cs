@@ -18,4 +18,28 @@ public sealed partial class SimulationEngine
         _pointSettings = Path.GetFullPath(settings);
         PointCatalog = catalog;
     }
+
+    public ScenarioPointList ListScenarioPoints()
+    {
+        lock (_worldStateLock)
+        {
+            if (_scenarioContext is not { } context || PointCatalog.Points.IsEmpty) return ScenarioPointList.Unavailable("empty");
+            if (CampaignEnded || context.AmbushLoss != null) return ScenarioPointList.Unavailable("ended");
+            var rescue = _demoCampaign.AuroraRescue;
+            string? node = rescue == null ? context.NodeId : PointCatalog.Points.LastOrDefault(p => p.When == "arrivalReached")?.NodeId;
+            var reached = PointCatalog.Points.LastOrDefault(p => p.NodeId == node && p.When switch
+            {
+                "resultsOpen" => LootOpen,
+                "arrivalReached" => context.ArrivalReached,
+                _ => true
+            });
+            int? last = reached?.Number;
+            bool advanced = _demoCampaign.AuroraMotionMs > 0 || rescue != null && _processedSimulationTimeMs > (context.ArrivalMotionMs ?? rescue.MotionMs) || _dialogue.Active?.Revision > 1;
+            int? next = last == PointCatalog.Points.Length ? null : (last ?? 0) + 1;
+            var position = last == null ? PointPosition.Before : !advanced ? PointPosition.At : next == null ? PointPosition.After : PointPosition.Between;
+            long revision = HashCode.Combine(context.Revision, _demoCampaign.Revision, _dialogue.Active?.Revision, _processedSimulationTimeMs, _processedWorldTimeMs, context.ArrivalReached, PointCatalog.Revision);
+            return new(context.ScenarioId, context.StoryVersion, Guid.Empty, revision, position, last, next,
+            PointCatalog.Points.Select(p => new ScenarioPointEntry(p.Number, p.TitleKey, p.DescriptionKey)).ToImmutableArray());
+        }
+    }
 }
