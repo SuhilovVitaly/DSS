@@ -93,3 +93,13 @@ G-3 · Проверки из Completion evidence ожидают реализац
 Исправление добавлено после 20edbea5.
 
 Исправление добавлено после 0ad27b8a.
+
+## Проверка истории
+
+После ревью закрыты дробный остаток, целостность обязательной сцены и выбор 2× кнопкой на отрисованной панели и клавиатурой. Загрузка подозрительного кадра сохраняет предыдущий мир.
+
+Проверено на `6d7305c68f2006de215bd053ed7594e5a6b1f217` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us3c-Engine — 51/51, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043|FullyQualifiedName~Ep0047|FullyQualifiedName~Ep0050Us0006 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us3c-Engine --logger trx;LogFileName=us3c-Engine.trx`.
+- us3c-Client — 49/49, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us3c-Client --logger trx;LogFileName=us3c-Client.trx`.
+- us3c-Contracts — 4/4, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050|FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us3c-Contracts --logger trx;LogFileName=us3c-Contracts.trx`.

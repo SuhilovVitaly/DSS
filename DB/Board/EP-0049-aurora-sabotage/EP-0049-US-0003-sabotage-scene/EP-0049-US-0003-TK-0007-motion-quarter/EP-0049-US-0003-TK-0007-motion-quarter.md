@@ -65,4 +65,4 @@ Ep0049Us0003Tk0001Tests.MotionBoundary. Лимит 300000 мс. TRX в validatio
 
 Избыток отбрасывается до продвижения календаря. Проверены границы 9999, 10001, 10003 и 10007 мс.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0003 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

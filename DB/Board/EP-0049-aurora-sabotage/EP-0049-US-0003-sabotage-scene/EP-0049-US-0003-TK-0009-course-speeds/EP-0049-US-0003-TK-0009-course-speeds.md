@@ -64,4 +64,4 @@ Ep0049Us0003Tk0005Tests.FrameIdentity. Лимит 300000 мс. TRX в validation
 
 Показывать расширенную шкалу в фазе course и проверять выбор 2× мышью и клавиатурой с паузы.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0003 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

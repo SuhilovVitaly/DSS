@@ -147,6 +147,16 @@ AC-01…03. Владелец проверяет станцию и назначе
 - us6b-Client — 49/49, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us6b-Client --logger trx;LogFileName=us6b-Client.trx`.
 - us6b-Contracts — 4/4, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050|FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us6b-Contracts --logger trx;LogFileName=us6b-Contracts.trx`.
 
+### EP-0049-US-0003
+
+После ревью закрыты дробный остаток, целостность обязательной сцены и выбор 2× кнопкой на отрисованной панели и клавиатурой. Загрузка подозрительного кадра сохраняет предыдущий мир.
+
+Проверено на `6d7305c68f2006de215bd053ed7594e5a6b1f217` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us3c-Engine — 51/51, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043|FullyQualifiedName~Ep0047|FullyQualifiedName~Ep0050Us0006 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us3c-Engine --logger trx;LogFileName=us3c-Engine.trx`.
+- us3c-Client — 49/49, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us3c-Client --logger trx;LogFileName=us3c-Client.trx`.
+- us3c-Contracts — 4/4, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050|FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us3c-Contracts --logger trx;LogFileName=us3c-Contracts.trx`.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0049 Register scope and verification plan on shared branch | `89f6d6553faa98ab743dfb464025eeb4d2b4d57f` |
@@ -194,3 +204,4 @@ AC-01…03. Владелец проверяет станцию и назначе
 | EP-0049-US-0006 Record story checks and review | `b1e610a111fa60f94d79320d77009fa22763d1ed` |
 | EP-0049-US-0003-TK-0007 Stop on the exact quarter clock boundary | `20edbea55d7ec4fd526010f112ad92c099e0ac58` |
 | EP-0049-US-0003-TK-0008 Reject abortable or unowned evacuation frames before adoption | `0ad27b8ab57e7a09c8132685f35f253f09b91a95` |
+| EP-0049-US-0003-TK-0009 Expose the double speed control on the paused Aurora course | `6d7305c68f2006de215bd053ed7594e5a6b1f217` |
