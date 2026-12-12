@@ -3,7 +3,7 @@ epic: EP-0050-scenario-content
 story: EP-0050-US-0005-scenario-save
 ticket: EP-0050-US-0005-TK-0004-continue-owner
 title: "Проверка чередования слотов A и B"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: local-client
 depends_on: [EP-0050-US-0005-TK-0003-resolve-save]
@@ -92,3 +92,9 @@ git diff --check
 ## Self-containment check
 
 Вход — EP-0050-US-0005-TK-0003-resolve-save. Результат — проверка чередования слотов a и b. В таблице перечислены все разрешённые файлы, ожидаемый эффект указан в Tests. Статус относится только к плану.
+
+## Реализация
+
+GetLatestValidSlot с путём Settings уже вызывает проверяющую фабрику. Проверка файловых слотов A/B сохраняет разные прохождения, меняет версию B, проверяет выбор A и восстановление B, узел, участника, цели и повтор команды.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0005 по разделу Tests. [Реестр](../../Execution.md).

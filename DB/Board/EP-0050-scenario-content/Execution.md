@@ -70,3 +70,4 @@ AC-01…03 подтверждены. A и B переключают реплик�
 | EP-0050-US-0001 Record story checks and review | `3c2b2f0a06c90c3fb1c3cc0fa1827e43235d963f` |
 | EP-0050-US-0005-TK-0001 Expose accepted scenario identity without private paths | `f8c32c5a77b0ee5ebba303bd1c99cd2b4583f441` |
 | EP-0050-US-0005-TK-0002 Persist package identity and validated event receipts | `8da7ba16a674c6ae999fabd674d790d712fe021a` |
+| EP-0050-US-0005-TK-0003 Resolve saved owner before constructing the world | `e72eaa22978a511e72594a041e8af7eafb9a5046` |
