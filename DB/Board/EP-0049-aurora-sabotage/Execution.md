@@ -212,3 +212,4 @@ AC-01…03. Владелец проверяет станцию и назначе
 | EP-0049-US-0003-TK-0009 Expose the double speed control on the paused Aurora course | `6d7305c68f2006de215bd053ed7594e5a6b1f217` |
 | EP-0049-US-0003 Record story checks and review | `69a01941cdf314b4ea6d26f58a8ae68bd369c4dc` |
 | EP-0049-US-0008-TK-0003 Synchronize requirements evidence and graph after integration | `61fd05a37e65b958b70cef412c4f2f4181bcdbf5` |
+| EP-0049-US-0008 Verify documentation and publication coverage | `bb9a70f65d37fcb1ea79b90db53e5f763136e02e` |
