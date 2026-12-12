@@ -2,7 +2,7 @@
 epic: EP-0052-movement-forecast
 story: EP-0052-US-0009-drone-recovery
 title: "Возвращение повреждённого дрона на носитель"
-stage: draft
+stage: implemented
 dependencies: [EP-0052-US-0008-target-tracking]
 created: 2026-12-12T20:08:39Z
 source_request: "Пункт 15 — возвращение повреждённого дрона на носитель."

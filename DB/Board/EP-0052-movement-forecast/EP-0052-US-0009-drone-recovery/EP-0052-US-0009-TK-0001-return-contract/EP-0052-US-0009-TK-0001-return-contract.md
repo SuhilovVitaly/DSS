@@ -99,3 +99,5 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Contracts.Tests.Tact
 ## Исполнение
 
 Nullable-флаг сохраняет отмену в JSON. Возвращающийся в полёте и принятый сохраняют идентичность и исходный носитель. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0009.
+
+Статус после публикации см. [реестр](../../Tickets.md). us9Client.trx, PASS. Виза открыта.

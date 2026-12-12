@@ -104,3 +104,5 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Tactica
 ## Исполнение
 
 Намерение хранится до отмены, сбрасывает сопровождение после подтверждения, исключает огонь и сохраняет входящую угрозу. Отдельная запись исхода при посадке последней группы. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0009.
+
+Статус после публикации см. [реестр](../../Tickets.md). us9Client.trx, PASS. Виза открыта.

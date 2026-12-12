@@ -109,3 +109,5 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Client.Tests.Tactica
 ## Исполнение
 
 Подсказка использует конечную точку у родного носителя. При одновременной посадке всех предупреждение над подтверждением сохраняется даже без выделенного дрона. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0009.
+
+Статус после публикации см. [реестр](../../Tickets.md). us9Client.trx, PASS. Виза открыта.

@@ -117,3 +117,5 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Client.Tests.Tactica
 ## Исполнение
 
 Зона посадки только для своего носителя. Принятые остаются в итоговой карточке и сводке. Защитная строка сохраняет ловушку и уклонение. Сводка огня исключает сопровождение. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0009.
+
+Статус после публикации см. [реестр](../../Tickets.md). us9Client.trx, PASS. Виза открыта.

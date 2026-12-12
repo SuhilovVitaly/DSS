@@ -104,3 +104,5 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Tactica
 ## Исполнение
 
 Приём группы после бесспорного завершения очереди, только без зафиксированного исхода. Отдельный признак потери для обоих счётчиков. Смерть на борту до расчёта опыта. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0009.
+
+Статус после публикации см. [реестр](../../Tickets.md). us9Client.trx, PASS. Виза открыта.
