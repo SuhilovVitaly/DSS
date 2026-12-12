@@ -22,7 +22,8 @@ internal sealed record TacticalSalvoForecast(int Shots, double DisableChance, in
         var queue = battle.FireQueue.Where(entry => shooters.ContainsKey(entry.ShooterId))
             .OrderBy(entry => entry.Index).Select(entry => shooters[entry.ShooterId]).ToArray();
         if (queue.Length == 0) return null;
-        var attacks = queue.Select(row => Attack(row.Drone.Build!, row.Target!.Chance, row.Target.Rear, row.Target.RearKillChance));
+        var attacks = queue.Select(row => Attack(row.Drone.Build!, row.Target!.Chance, row.Target.Rear, row.Target.RearKillChance,
+            row.Aimed ? battle.Rules.Modifiers!.AimDamageFactor : 1));
         var result = SalvoDistribution.Evaluate(target.Hull, target.MaxHull, target.Armor, drone,
             battle.Rules.DisabledHullFraction ?? 0, attacks);
         return new(queue.Length, Math.Clamp(result.Disabled + result.Destroyed, 0, 1), result.MinLoss,

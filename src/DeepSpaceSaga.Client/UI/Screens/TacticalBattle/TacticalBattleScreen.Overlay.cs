@@ -150,6 +150,7 @@ public sealed partial class TacticalBattleScreen
             case "straight": _orders.Straight(); break;
             case "ai": _orders.Suggest(); break;
             case "decoy": if (_fireOrders.Selected is { } decoy) _fireOrders.ToggleDecoy(decoy); break;
+            case "aim": _fireOrders.ToggleAim(); break;
             case "hold": _fireOrders.Choose(null); break;
             case "evade": if (_fireOrders.Selected is { } evader) _fireOrders.ToggleEvade(evader); break;
             default: return false;

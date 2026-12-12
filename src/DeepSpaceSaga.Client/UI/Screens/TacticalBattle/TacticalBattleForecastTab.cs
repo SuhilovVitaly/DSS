@@ -85,7 +85,7 @@ internal sealed class TacticalBattleForecastTab
         var outgoing = plan.Rows.Where(r => r.Target is not null && r.Drone.Build is not null)
             .Select(row =>
             {
-                var target = row.Target!; var gun = row.Drone.Build!;
+                var target = row.Target!; var gun = row.Gun(battle)!;
                 return new Estimate(row.Drone.Id, target.TargetId, target.Chance, target.Rear, gun.DamageMin, gun.DamageMax);
             }).ToImmutableArray();
         var incoming = battle.Incoming.Select(shot =>

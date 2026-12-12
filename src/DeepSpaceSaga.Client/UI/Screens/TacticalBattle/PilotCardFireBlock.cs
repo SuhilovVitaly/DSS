@@ -40,8 +40,16 @@ internal sealed partial class PilotCardFireBlock
         HasTargets(row) ? Math.Min(VisibleRows, row.Group.List.Length) * RowHeight : 36;
 
     public static float Height(TacticalFirePlanRow row, TacticalBattleSnapshot? battle = null) =>
-        ListTop + BodyHeight(row) + 78 + (row.Target is null ? 0 : 66) +
+        ListTop + BodyHeight(row) + 78 + (row.CanAim ? 21 : 0) + (row.Target is null ? 0 : 66) +
         (battle is null ? 0 : 10 * DefenseComparison.Lines(battle, row.Drone).Count());
+
+    private static string AimButton(TacticalBattleSnapshot battle, TacticalFirePlanRow row)
+    {
+        var normal = battle.Targets.First(g => g.DroneId == row.Drone.Id).List.First(t => t.TargetId == row.TargetId);
+        var option = row.Aimed ? normal : TacticalSalvoForecast.Aim(normal, battle.Rules);
+        var gun = (row with { Aimed = !row.Aimed }).Gun(battle)!;
+        return M(row.Aimed ? "Command.Normal" : "Command.Aim") + " · " + Pct(option.Chance) + $" · {gun.DamageMin}–{gun.DamageMax}";
+    }
 
     public void Draw(SKCanvas canvas, PilotCardColumn column, TacticalBattleSnapshot battle,
         TacticalFirePlanRow row, float left, float right, float top, TacticalSalvoForecast? forecast = null)
@@ -55,7 +63,7 @@ internal sealed partial class PilotCardFireBlock
         float width = right - left;
         float listTop = top + ListTop;
         float after = listTop + BodyHeight(row);
-        var build = row.Drone.Build;
+        var build = row.Gun(battle);
         var rules = battle.Rules.Evasion;
         int mind = row.Drone.Consciousness ?? rules?.MaxConsciousness ?? 100;
         float weaponWidth = width;
@@ -123,6 +131,13 @@ internal sealed partial class PilotCardFireBlock
             ? M("EvadeHint", rules.HitPenalty, rules.Cost) : M("EvadeLowMind", mind, rules?.MinConsciousness ?? 10);
         FittedText(canvas, hint, left, after + 75, 7.5f, width, row.CanEvade ? Muted : Red);
 
+        if (row.CanAim)
+        {
+            var aim = SKRect.Create(left, after + 78, width, 18);
+            CommandButton(canvas, aim, AimButton(battle, row));
+            column.RegisterCommand(id, "aim", aim);
+            after += 21;
+        }
         if (forecast is not null)
         {
             float baseline = after + 76;

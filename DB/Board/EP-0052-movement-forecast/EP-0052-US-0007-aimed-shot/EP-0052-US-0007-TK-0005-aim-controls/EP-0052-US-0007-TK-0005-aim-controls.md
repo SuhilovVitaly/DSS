@@ -3,11 +3,11 @@ epic: EP-0052-movement-forecast
 story: EP-0052-US-0007-aimed-shot
 ticket: EP-0052-US-0007-TK-0005-aim-controls
 title: "Дать выбор режима в карточке и пересчитать прогноз"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: client
 depends_on: [EP-0052-US-0007-TK-0004-aim-preview]
-files_touched: 5
+files_touched: 8
 serves: [AC-01, AC-02, AC-03, AC-04]
 created: 2026-12-12T20:34:17Z
 revision: 1
@@ -43,6 +43,11 @@ revision: 1
 | src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/PilotCardFireBlock.Slim.cs | src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/PilotCardFireBlock.Slim.cs:11–23,65–82 — Высота и вывод прогноза компактной карточки | Выбор режима, причина и подтверждённый бонус |
 | src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/TacticalSalvoForecast.cs | src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/TacticalSalvoForecast.cs:8–66 — Условная очередь попаданий и состояния брони | Связать выбранный Aimed с готовой оценкой без повторного бонуса |
 | tests/DeepSpaceSaga.Client.Tests/TacticalBattle/Ep0052Us0007Tk0005Tests.cs | Новый тестовый файл | AimToggle, AimForecast |
+| src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/PilotCardFireBlock.cs | стр. 1 | Согласовать выбранный урон с вкладкой и геометрией classic |
+| src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/TacticalBattleForecastTab.cs | стр. 1 | Согласовать выбранный урон с вкладкой и геометрией classic |
+| tests/DeepSpaceSaga.Client.Tests/TacticalBattle/PilotCardFireBlockTests.cs | стр. 1 | Согласовать выбранный урон с вкладкой и геометрией classic |
+
+Расширение по §3. Согласовать выбранный урон с вкладкой и геометрией classic.
 
 ## Public API after the change
 
@@ -96,3 +101,7 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Client.Tests.Tactica
 ## Self-containment check
 
 Зависимости — [EP-0052-US-0007-TK-0004-aim-preview](../EP-0052-US-0007-TK-0004-aim-preview/EP-0052-US-0007-TK-0004-aim-preview.md). Входы, разрешённые изменения, наблюдаемые границы и способ проверки перечислены выше. Новые имена обозначают планируемый контракт.
+
+## Исполнение
+
+У каждой строки собственный режим. Карта, вкладка и карточка получают единую оценку. Переключение всегда от исходных факторов. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0007.

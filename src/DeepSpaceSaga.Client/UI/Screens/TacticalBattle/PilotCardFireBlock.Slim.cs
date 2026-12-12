@@ -18,7 +18,7 @@ internal sealed partial class PilotCardFireBlock
         var ink = SKColor.Parse("#E4ECF4"); var sub = SKColor.Parse("#9AAABB");
         var damage = SKColor.Parse("#FFA060"); var threat = SKColor.Parse("#FF8A6A");
         float width = right - left, y = top;
-        var build = row.Drone.Build;
+        var build = row.Gun(battle);
         string weapon = U("WeaponDamage", build?.WeaponName, build?.DamageMin, build?.DamageMax);
         string name = build?.WeaponName ?? "";
         string amount = $"{build?.DamageMin}–{build?.DamageMax}";
@@ -114,6 +114,14 @@ internal sealed partial class PilotCardFireBlock
                 Wrapped(M("Card.ClearDust"), 6.6f, 9, sub);
         }
 
+        if (row.CanAim)
+        {
+            var aim = SKRect.Create(left, y, width, 15);
+            BoxAt(aim, "ui.button");
+            TextAt(AimButton(battle, row), aim.MidX, y + 10, 7, ink, true, align: SKTextAlign.Center);
+            column?.RegisterCommand(row.Drone.Id, "aim", aim);
+            y += 18;
+        }
         var incoming = battle.Incoming.Where(i => i.TargetId == row.Drone.Id).ToArray();
         foreach (var shot in incoming)
         {
