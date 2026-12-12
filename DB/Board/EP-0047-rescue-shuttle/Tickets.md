@@ -40,3 +40,4 @@
 | EP-0047-US-0004 Record story checks and review | `fa20e7172c6e4ac3360ca5de313f1b4097b1ea58` |
 | EP-0047-US-0001-TK-0005 Reject invalid rescue speed before adopting a save | `977037b9fe52d29c0acf12e205bebd26279a4691` |
 | EP-0047-US-0001 Record story checks and review | `a4b5872d8bddcfdc44d03e7f457a35314dfab582` |
+| EP-0047-US-0006-TK-0003 Synchronize requirements evidence and graph after integration | `c3ac2eaa6e1dacbe4a56db39384b8a78e7ac65f6` |
