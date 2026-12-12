@@ -2,7 +2,7 @@
 epic: EP-0051-scenario-debug-points
 story: EP-0051-US-0002-debug-continuation
 title: "Переход к следующей точке с отдельным автосохранением"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 dependencies: [EP-0051-US-0001-point-list, EP-0051-US-0007-debug-isolation, EP-0032-US-0005-autosave-and-continue]
 created: 2026-12-12T08:22:40Z
@@ -74,3 +74,13 @@ revision: 2
 **A-01.** Успех публикуется только после подготовки экрана и атомарной фиксации новой версии слотов. В этом срезе используется тестовый сценарий без боя.
 
 **G-01.** Доказательства выполнения появятся при реализации и проверке задачи. Без синтетического исхода боя, прямого выбора номера и навигации по меню.
+
+## Проверка истории
+
+AC-01…03. Цепочка 1→2 на реальном Engine, сохранение фактов и отказ по ревизии, сбой перед pointer, повтор и конфликт ID после открытия. Восстановление подтверждено через адаптер. Экран проверен статически, нативный прогон оператором.
+
+Проверено на `ddf7ca7a69ab2f302b7b114d7f81a05fd0b356cd` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us2-Engine — 61/61, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0050|FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048Us0003|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us2-Engine --logger trx;LogFileName=us2-Engine.trx`.
+- us2-Client — 41/41, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0049|FullyQualifiedName~DebugCommandCatalog|FullyQualifiedName~DebugConsoleController|FullyQualifiedName~Ep0048Us0001 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us2-Client --logger trx;LogFileName=us2-Client.trx`.
+- us2-Contracts — 5/5, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us2-Contracts --logger trx;LogFileName=us2-Contracts.trx`.

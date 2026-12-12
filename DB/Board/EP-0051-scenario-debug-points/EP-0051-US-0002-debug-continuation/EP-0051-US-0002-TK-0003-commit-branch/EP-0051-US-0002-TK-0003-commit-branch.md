@@ -109,4 +109,4 @@ git diff --check HEAD -- src/DeepSpaceSaga.Engine.LocalClient/LocalGameSessionCo
 
 Подготовка пишет в отдельный каталог поколения, повторно загружает мир и принимает его атомарной заменой current. Отмена и ошибка до публикации освобождают кандидат. Повтор доставки проверяет полный запрос.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0002 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

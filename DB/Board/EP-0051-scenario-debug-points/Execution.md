@@ -69,6 +69,16 @@ AC-01…03. Два корня, проверка владельца, отказ �
 - us7-Client — 40/40, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0049|FullyQualifiedName~DebugCommandCatalog|FullyQualifiedName~DebugConsoleController|FullyQualifiedName~Ep0048Us0001 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us7-Client --logger trx;LogFileName=us7-Client.trx`.
 - us7-Contracts — 4/4, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us7-Contracts --logger trx;LogFileName=us7-Contracts.trx`.
 
+### EP-0051-US-0002
+
+AC-01…03. Цепочка 1→2 на реальном Engine, сохранение фактов и отказ по ревизии, сбой перед pointer, повтор и конфликт ID после открытия. Восстановление подтверждено через адаптер. Экран проверен статически, нативный прогон оператором.
+
+Проверено на `ddf7ca7a69ab2f302b7b114d7f81a05fd0b356cd` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us2-Engine — 61/61, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0050|FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048Us0003|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us2-Engine --logger trx;LogFileName=us2-Engine.trx`.
+- us2-Client — 41/41, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0049|FullyQualifiedName~DebugCommandCatalog|FullyQualifiedName~DebugConsoleController|FullyQualifiedName~Ep0048Us0001 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us2-Client --logger trx;LogFileName=us2-Client.trx`.
+- us2-Contracts — 5/5, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us2-Contracts --logger trx;LogFileName=us2-Contracts.trx`.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0051 Register scope and verification plan on shared branch | `67a816d636796775fc27bda0241c5be956daa46c` |
@@ -88,3 +98,4 @@ AC-01…03. Два корня, проверка владельца, отказ �
 | EP-0051-US-0002-TK-0001 Define two-phase transition results and legacy rejection | `d6d182a13458fa24d9bf555c359fc673671193fe` |
 | EP-0051-US-0002-TK-0002 Stage the next confirmed point on an isolated engine clock | `b0473e1764d3f442da33818cf891059ee4795ece` |
 | EP-0051-US-0002-TK-0003 Publish verified continuation and delivery receipt with one pointer swap | `77b8065b0904b0496c549c4aa6438197be373869` |
+| EP-0051-US-0002-TK-0004 Adopt a prepared session through the exclusive console transition | `ddf7ca7a69ab2f302b7b114d7f81a05fd0b356cd` |

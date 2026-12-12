@@ -107,4 +107,4 @@ git diff --check HEAD -- src/DeepSpaceSaga.Engine/SimulationEngine.ScenarioPoint
 
 Исходные часы не продвигаются во время подготовки. Кандидат загружается из фактического состояния, результат и исходная ревизия перепроверяются до публикации.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0002 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

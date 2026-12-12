@@ -109,4 +109,4 @@ git diff --check HEAD -- src/DeepSpaceSaga.Client/UI/DebugConsole/NextDebugComma
 
 Старые автозаписи приостановлены до подготовки, ресурсы, первый снимок и модальный экран готовы до commit. Контекст консоли признаёт только своего преемника.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0002 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).
