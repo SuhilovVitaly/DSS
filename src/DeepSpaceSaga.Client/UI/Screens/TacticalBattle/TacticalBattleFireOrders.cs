@@ -9,8 +9,11 @@ public enum DecoyRowState { Unavailable = 0, Available = 1, Selected = 2 }
 
 public sealed record TacticalFirePlanRow(TacticalUnitSnapshot Drone, TacticalTargetGroupSnapshot Group, string? TargetId)
 {
+    public bool Track { get; init; }
+    public bool CanTrack { get; init; }
+    public bool ShowTrack => CanTrack && Target is not null && !Evade;
     public bool Aimed { get; init; }
-    public bool CanAim => Drone.CanAim && !Evade && Target?.Factors is not null && Drone.Build is not null;
+    public bool CanAim => Drone.CanAim && !Track && !Evade && Target?.Factors is not null && Drone.Build is not null;
     internal TacticalBuildSnapshot? Gun(TacticalBattleSnapshot battle)
     {
         var gun = Drone.Build;
@@ -60,7 +63,7 @@ internal sealed class TacticalBattleFireOrders
             var group = state.Targets.FirstOrDefault(g => g.DroneId == unit.Id) ?? new(unit.Id, [], null);
             if (unit.Jammed || unit.InDust) group = group with { List = [], DefaultTargetId = null };
             _rows.Add(new(unit, group, group.DefaultTargetId)
-            { CanEvade = state.Rules.Evasion is { } rules && (unit.Consciousness ?? rules.MaxConsciousness) >= rules.MinConsciousness });
+            { CanTrack = state.Rules.Modifiers is not null, CanEvade = state.Rules.Evasion is { } rules && (unit.Consciousness ?? rules.MaxConsciousness) >= rules.MinConsciousness });
         }
         Selected = _rows.FirstOrDefault(r => r.TargetId is not null)?.Drone.Id ?? _rows.FirstOrDefault()?.Drone.Id;
     }
@@ -90,7 +93,7 @@ internal sealed class TacticalBattleFireOrders
         bool hold = actual is null;
         if (row.TargetId != actual || row.Evade || row.Hold != hold)
         {
-            _rows[index] = row with { TargetId = actual, Evade = false, Hold = hold, Aimed = !hold && row.Aimed };
+            _rows[index] = row with { TargetId = actual, Evade = false, Hold = hold, Track = false, Aimed = !hold && row.Aimed };
             _cached = null;
         }
         return true;
@@ -98,7 +101,7 @@ internal sealed class TacticalBattleFireOrders
 
     public void ClearAll()
     {
-        for (int i = 0; i < _rows.Count; i++) _rows[i] = _rows[i] with { TargetId = null, Evade = false, Decoy = false, Hold = false, Aimed = false };
+        for (int i = 0; i < _rows.Count; i++) _rows[i] = _rows[i] with { TargetId = null, Evade = false, Decoy = false, Hold = false, Track = false, Aimed = false };
         _cached = null;
     }
 
@@ -106,7 +109,16 @@ internal sealed class TacticalBattleFireOrders
     {
         int index = _rows.FindIndex(r => r.Drone.Id == droneId);
         if (index < 0 || !_rows[index].CanEvade) return false;
-        _rows[index] = _rows[index] with { TargetId = null, Evade = !_rows[index].Evade, Decoy = false, Hold = false, Aimed = false };
+        _rows[index] = _rows[index] with { TargetId = null, Evade = !_rows[index].Evade, Decoy = false, Hold = false, Track = false, Aimed = false };
+        _cached = null;
+        return true;
+    }
+
+    public bool ToggleTrack()
+    {
+        int index = _rows.FindIndex(r => r.Drone.Id == Selected);
+        if (index < 0 || !_rows[index].ShowTrack) return false;
+        _rows[index] = _rows[index] with { Track = !_rows[index].Track, Aimed = false };
         _cached = null;
         return true;
     }
@@ -144,7 +156,7 @@ internal sealed class TacticalBattleFireOrders
             ? plan with { SalvoForecast = TacticalSalvoForecast.Calculate(_state, plan) }
             : plan;
     }
-    public ImmutableArray<TacticalFireTarget> BuildTargets() => _rows.Select(r => new TacticalFireTarget(r.Drone.Id, r.TargetId, r.Evade, r.Decoy) { Aimed = r.Aimed }).ToImmutableArray();
+    public ImmutableArray<TacticalFireTarget> BuildTargets() => _rows.Select(r => new TacticalFireTarget(r.Drone.Id, r.TargetId, r.Evade, r.Decoy) { Track = r.Track, Aimed = r.Aimed }).ToImmutableArray();
 
     public bool ChooseAt(TacticalBattleView view, SKPoint pointer, float uiScale)
     {

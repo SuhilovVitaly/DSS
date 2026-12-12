@@ -3,11 +3,11 @@ epic: EP-0052-movement-forecast
 story: EP-0052-US-0008-target-tracking
 ticket: EP-0052-US-0008-TK-0003-track-card
 title: "Управлять сопровождением и видеть срыв до подтверждения"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: client
 depends_on: [EP-0052-US-0008-TK-0002-track-lifecycle, EP-0052-US-0007-TK-0005-aim-controls]
-files_touched: 5
+files_touched: 10
 serves: [AC-01, AC-02, AC-03, AC-04]
 created: 2026-12-12T20:34:17Z
 revision: 1
@@ -42,6 +42,13 @@ revision: 1
 | src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/PilotCardFireBlock.Slim.cs | src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/PilotCardFireBlock.Slim.cs:11–23,65–82 — Высота и вывод прогноза компактной карточки | Накопленный бонус, причины и режим |
 | src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/MovementContacts.cs | src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/MovementContacts.cs:9–32 — Проверки запретов, конечная поза, доступность | Предупреждение о срыве при правке манёвра |
 | tests/DeepSpaceSaga.Client.Tests/TacticalBattle/Ep0052Us0008Tk0003Tests.cs | Новый тестовый файл | TrackDraft, MaxBonus |
+| src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/PilotCardFireBlock.cs | стр. 1 | Показать состояние и причины в обеих темах и локалях |
+| src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/PilotCardModel.cs | стр. 1 | Показать состояние и причины в обеих темах и локалях |
+| tests/DeepSpaceSaga.Client.Tests/TacticalBattle/PilotCardFireBlockTests.cs | стр. 1 | Показать состояние и причины в обеих темах и локалях |
+| src/DeepSpaceSaga.Client/Data/Locale/Russian.json | стр. 1 | Показать состояние и причины в обеих темах и локалях |
+| src/DeepSpaceSaga.Client/Data/Locale/English.json | стр. 1 | Показать состояние и причины в обеих темах и локалях |
+
+Расширение по §3. Показать состояние и причины в обеих темах и локалях.
 
 ## Public API after the change
 
@@ -95,3 +102,7 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Client.Tests.Tactica
 ## Self-containment check
 
 Зависимости — [EP-0052-US-0008-TK-0002-track-lifecycle](../EP-0052-US-0008-TK-0002-track-lifecycle/EP-0052-US-0008-TK-0002-track-lifecycle.md), [EP-0052-US-0007-TK-0005-aim-controls](../../EP-0052-US-0007-aimed-shot/EP-0052-US-0007-TK-0005-aim-controls/EP-0052-US-0007-TK-0005-aim-controls.md). Входы, разрешённые изменения, наблюдаемые границы и способ проверки перечислены выше. Новые имена обозначают планируемый контракт.
+
+## Исполнение
+
+В Move отдельно отмечены поворот, риск и потеря цели. В Fire выбор Track исключает прицел, разрешает ловушку и сохраняет ID до отправки. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0008.

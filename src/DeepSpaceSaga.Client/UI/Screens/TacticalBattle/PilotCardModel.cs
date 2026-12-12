@@ -109,7 +109,7 @@ internal static class PilotCardModel
                 bool has = row?.Target is not null;
                 int targetCount = availableTargets ?? 0;
                 chip = row?.Evade == true ? BattleFormat.Localize("EvadeChip")
-                    : u.InDust ? M("InDust") : has ? row!.TargetId + " " + Pct(row.Target!.Chance)
+                    : row?.Track == true ? M("Command.Track") : u.InDust ? M("InDust") : has ? row!.TargetId + " " + Pct(row.Target!.Chance)
                     : U(targetCount > 0 ? "HoldFire" : "NoTargets");
                 accent = has && !u.InDust || row?.Evade == true;
                 Template("FireStats", (targetCount.ToString(), targetCount > 0 ? Yellow : Muted),

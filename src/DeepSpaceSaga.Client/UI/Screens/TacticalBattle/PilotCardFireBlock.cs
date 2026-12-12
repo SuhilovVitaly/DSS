@@ -40,7 +40,7 @@ internal sealed partial class PilotCardFireBlock
         HasTargets(row) ? Math.Min(VisibleRows, row.Group.List.Length) * RowHeight : 36;
 
     public static float Height(TacticalFirePlanRow row, TacticalBattleSnapshot? battle = null) =>
-        ListTop + BodyHeight(row) + 78 + (row.CanAim ? 21 : 0) + (row.Target is null ? 0 : 66) +
+        ListTop + BodyHeight(row) + 78 + (row.ShowTrack ? 21 : 0) + (battle is not null && MovementContacts.Tracking(battle, row.Drone) is not null ? 12 : 0) + (row.CanAim ? 21 : 0) + (row.Target is null ? 0 : 66) +
         (battle is null ? 0 : 10 * DefenseComparison.Lines(battle, row.Drone).Count());
 
     private static string AimButton(TacticalBattleSnapshot battle, TacticalFirePlanRow row)
@@ -131,6 +131,18 @@ internal sealed partial class PilotCardFireBlock
             ? M("EvadeHint", rules.HitPenalty, rules.Cost) : M("EvadeLowMind", mind, rules?.MinConsciousness ?? 10);
         FittedText(canvas, hint, left, after + 75, 7.5f, width, row.CanEvade ? Muted : Red);
 
+        if (MovementContacts.Tracking(battle, row.Drone) is { } status)
+        {
+            FittedText(canvas, status, left, after + 86, 8, width, Yellow);
+            after += 12;
+        }
+        if (row.ShowTrack)
+        {
+            var track = SKRect.Create(left, after + 78, width, 18);
+            CommandButton(canvas, track, M(row.Track ? "Command.Normal" : "Command.Track"));
+            column.RegisterCommand(id, "track", track);
+            after += 21;
+        }
         if (row.CanAim)
         {
             var aim = SKRect.Create(left, after + 78, width, 18);

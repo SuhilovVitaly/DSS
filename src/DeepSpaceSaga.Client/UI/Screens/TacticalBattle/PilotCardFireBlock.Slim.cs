@@ -114,6 +114,15 @@ internal sealed partial class PilotCardFireBlock
                 Wrapped(M("Card.ClearDust"), 6.6f, 9, sub);
         }
 
+        if (MovementContacts.Tracking(battle, row.Drone) is { } status) Wrapped(status, 7, 9, ink);
+        if (row.ShowTrack)
+        {
+            var track = SKRect.Create(left, y, width, 15);
+            BoxAt(track, "ui.button");
+            TextAt(M(row.Track ? "Command.Normal" : "Command.Track"), track.MidX, y + 10, 7, ink, true, align: SKTextAlign.Center);
+            column?.RegisterCommand(row.Drone.Id, "track", track);
+            y += 18;
+        }
         if (row.CanAim)
         {
             var aim = SKRect.Create(left, y, width, 15);

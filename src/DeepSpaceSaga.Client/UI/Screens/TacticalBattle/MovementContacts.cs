@@ -109,8 +109,19 @@ internal static class MovementContacts
             M("Command.TurnLimit", BattleFormat.Number(rules.AimTurn));
     }
 
+    internal static string? Tracking(TacticalBattleSnapshot battle, TacticalUnitSnapshot unit)
+    {
+        if (unit.TrackingTargetId is { } id)
+        {
+            var target = battle.Units.FirstOrDefault(u => u.Id == id);
+            return M("Command.Tracking", target is null ? id : PilotCardModel.Name(target), BattleFormat.Number(unit.TrackingBonus));
+        }
+        return unit.TrackingBreak is { } reason ? reason == "Fired" ? M("Command.Fired") :
+            M("Command.Lost", M("Command." + reason)) : null;
+    }
+
     internal static float Height(TacticalBattleFrame f) =>
-        f.Pending || f.Movement?.SelectedOrder is null ? 0 : (f.Battle.Rules.Modifiers is null ? 13 : 26) + Lines(f, f.Movement.SelectedOrder).Sum(l => l.Warning is null ? 13 : 24);
+        f.Pending || f.Movement?.SelectedOrder is null ? 0 : (f.Battle.Rules.Modifiers is null ? 13 : 26) + (Tracking(f.Battle, f.Movement.SelectedOrder.Unit) is null ? 0 : 24) + Lines(f, f.Movement.SelectedOrder).Sum(l => l.Warning is null ? 13 : 24);
 
     internal static void Draw(SKCanvas canvas, TacticalBattleFrame f, TacticalOrderPreview row, float left, float right, float top)
     {
@@ -121,6 +132,20 @@ internal static class MovementContacts
             string hint = M("Command.Aim") + " · " + AimHint(limits, row.Order, rules);
             T(canvas, hint, left, top + 9, FitSize(hint, 8, width), Text);
             top += 13;
+        }
+        if (Tracking(f.Battle, row.Unit) is { } track)
+        {
+            T(canvas, track, left, top + 9, FitSize(track, 8, width), Yellow);
+            top += 12;
+            if (row.Unit.TrackingTargetId is { } id && f.Battle.Rules.Modifiers is { } m)
+            {
+                var state = Lines(f, row).FirstOrDefault(l => l.Contact.Target.Id == id)?.Contact.Access;
+                string risk = Math.Abs(row.Order.Turn) > m.TrackTurn ? M("Command.Lost", M("Command.Turn")) :
+                    state == Access.Impossible ? M("Command.Lost", M("Command.Contact")) :
+                    state == Access.Guaranteed ? M("Command.BreakTurn", m.TrackTurn) : M("Command.Risk");
+                T(canvas, risk, left, top + 9, FitSize(risk, 8, width), Orange);
+            }
+            top += 12;
         }
         T(canvas, M("Contact.Straight"), left, top + 9, FitSize(M("Contact.Straight"), 8, width), Muted);
         foreach (var (contact, warning) in Lines(f, row))
