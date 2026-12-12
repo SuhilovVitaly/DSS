@@ -933,6 +933,67 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         if (_screens.Current is GameSessionScreen activeGame) activeGame.OnActivated();
     }
 
+    Task<DebugCommandResult> IDebugConsoleHost.GoToPointAsync(DebugCommandContext context, int? number, CancellationToken token) =>
+((IDebugConsoleHost)this).RunExclusiveAsync(ct => GoToPointAsync(context, number, ct), token);
+
+    private async Task<DebugCommandResult> GoToPointAsync(DebugCommandContext context, int? number, CancellationToken token)
+    {
+        if (PublicDemoProfile.Enabled || !context.IsCurrent || context.Session is not { } source || _quickSaveLoadInFlight) return DebugCommandResult.Busy();
+        GameSessionHandle? next = null;
+        ScenarioResources? resources = null;
+        IPreparedScenarioPoint? prepared = null;
+        bool adopted = false;
+        try
+        {
+            await source.SuspendAutosaveAsync();
+            await source.DeactivateDebugTuningWritesAsync();
+            var result = await source.PrepareScenarioPointAsync(number, token);
+            if (result.Prepared is not { } point) return NextDebugCommand.Rejection(result.Failure);
+            prepared = point;
+            next = new GameSessionHandle(point.Candidate, deferDebugTuningWrites: true);
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
+            timeout.CancelAfter(TimeSpan.FromSeconds(8));
+            while (next.Buffer.Latest == null) await Task.Delay(10, timeout.Token);
+            var flow = await RecoverBattleFlowAsync(next);
+            resources = await ScenarioResources.PrepareAsync(next);
+            var map = new GameSessionScreen(next.Buffer, new LinearMotionPredictor(), next,
+            showTrajectoryPrediction: GetShowTrajectoryPrediction(), uiScale: (float)GetUiScale(),
+            mapSettings: TacticalMapSettings.Load(Path.Combine(AppContext.BaseDirectory, "Settings.json")),
+            tacticalBattleInputs: _tacticalInputs, maneuverInputs: _maneuverInputs);
+            IScreen? modal = flow != null ? new BattleResultsScreen(flow, map.UiScale, CampaignHintsEnabled()) :
+            next.Buffer.Latest?.Snapshot.ActiveDialogue is { } active ? new DialogueScreen(next.Buffer, next, active) : null;
+            if (_closing || !context.IsCurrent) return NextDebugCommand.Rejection(PointFailure.Stale);
+            await point.CommitAsync(token);
+            adopted = true;
+            ScenarioResources.Accept(resources);
+            _session = next;
+            context.Accept(next);
+            _gameSessionScreen = map;
+            _modalDepth = modal == null ? 0 : 1;
+            _savedSpeed = SimulationSpeed.Speed0;
+            _screens.ReplaceAll(map);
+            if (modal != null) _screens.Push(modal);
+            next.DebugTuningFiles.Activate();
+            next.ActivateAutosave(false);
+            _lastSessionDisposal = source.DisposeAsync().AsTask();
+            return new([$"Открыта точка {point.Number}"], CloseConsole: true);
+        }
+        catch (Exception ex) when (!adopted && ex is not (OperationCanceledException or OutOfMemoryException))
+        {
+            InterfaceLog.Write($"Point preparation failed: {ex.Message}");
+            return NextDebugCommand.Rejection(ex is Engine.PointException failure ? failure.Reason : PointFailure.StorageFailed);
+        }
+        finally
+        {
+            if (!adopted)
+            {
+                resources?.Dispose();
+                if (next != null) await next.DisposeAsync();
+                if (!_closing && context.IsCurrent) { source.DebugTuningFiles.Activate(); source.ActivateAutosave(false); }
+            }
+            if (prepared != null) await prepared.DisposeAsync();
+        }
+    }
     GameSessionHandle? IDebugConsoleHost.Session => _session;
 
     Task<DebugCommandResult> IDebugConsoleHost.ConfigureFogOfWarAsync(bool? enabled, CancellationToken cancellationToken) =>

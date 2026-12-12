@@ -3,17 +3,33 @@ namespace DeepSpaceSaga.Client.UI.DebugConsole;
 
 internal sealed class NextDebugCommand : IDebugCommand
 {
-    public DebugCommandDescriptor Descriptor { get; } = new("next", "next list", "Контрольные точки", "Загруженный сценарий");
+    public DebugCommandDescriptor Descriptor { get; } = new("next", "next | next list", "Контрольные точки", "Загруженный сценарий");
     public async Task<DebugCommandResult> ExecuteAsync(DebugCommandContext context, string arguments, CancellationToken cancellationToken)
     {
         if (PublicDemoProfile.Enabled) return DebugCommandResult.Error("Отладка недоступна");
         if (context.Session is not { } session) return DebugCommandResult.Error("Сначала откройте сценарий");
+        if (string.IsNullOrWhiteSpace(arguments)) return await context.Host.GoToPointAsync(context, null, cancellationToken);
         if (arguments.Trim() != "list") return DebugCommandResult.Error(Descriptor.Syntax);
         var result = await session.ListScenarioPointsAsync(cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         if (!context.IsCurrent) return DebugCommandResult.Error("Сценарий изменился");
         return Format(result);
     }
+    internal static DebugCommandResult Rejection(PointFailure? reason) => DebugCommandResult.Error(reason switch
+    {
+        PointFailure.NoPoints => "У сценария нет контрольных точек",
+        PointFailure.Busy => DebugCommandResult.BusyText,
+        PointFailure.Dialogue => "Сначала завершите диалог",
+        PointFailure.End => "Следующей точки нет",
+        PointFailure.Stale => "Состояние изменилось. Повторите команду",
+        PointFailure.InvalidNumber => "Нет точки с таким номером",
+        PointFailure.Terminal => "Сценарий завершён",
+        PointFailure.StorageFailed => "Не удалось записать отладочное сохранение",
+        PointFailure.ChooseCaptive => "Сначала выберите и арестуйте пленника",
+        PointFailure.NoFuel => "Недостаточно топлива для подлёта",
+        PointFailure.Unsupported => "Отладка недоступна",
+        _ => "Событие недоступно в текущем состоянии"
+    });
     internal static DebugCommandResult Format(ScenarioPointList result)
     {
         if (result.Error != null) return DebugCommandResult.Error(result.Error switch { "empty" => "У сценария нет контрольных точек", "ended" => "Сценарий завершён", _ => "Отладка недоступна" });

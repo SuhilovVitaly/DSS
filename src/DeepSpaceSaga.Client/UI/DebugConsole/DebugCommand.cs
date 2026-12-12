@@ -29,6 +29,7 @@ internal interface IDebugConsoleHost
         Task.FromResult(DebugCommandResult.Error("Настройка демо недоступна"));
     Task<DebugCommandResult> ConfigurePirateSquadChanceAsync(int? percent, CancellationToken cancellationToken) =>
         Task.FromResult(DebugCommandResult.Error("Настройка демо недоступна"));
+    Task<DebugCommandResult> GoToPointAsync(DebugCommandContext context, int? number, CancellationToken token) => Task.FromResult(DebugCommandResult.Busy());
     GameSessionHandle? Session { get; }
     /// <summary>True while a screen transition holds the window transition lock.</summary>
     bool IsTransitionBusy { get; }
@@ -48,5 +49,7 @@ internal sealed class DebugCommandContext(DebugCommandRegistry registry, IDebugC
     public DebugCommandRegistry Registry { get; } = registry;
     public IDebugConsoleHost Host { get; } = host;
     public GameSessionHandle? Session { get; } = host.Session;
-    public bool IsCurrent => ReferenceEquals(Session, Host.Session);
+    private GameSessionHandle? _accepted;
+    internal void Accept(GameSessionHandle next) => _accepted = next;
+    public bool IsCurrent => ReferenceEquals(_accepted ?? Session, Host.Session);
 }

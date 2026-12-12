@@ -87,3 +87,4 @@ AC-01…03. Два корня, проверка владельца, отказ �
 | EP-0051-US-0007 Record story checks and review | `90e9d04223dc62f7cca41de3502c807ca0006e71` |
 | EP-0051-US-0002-TK-0001 Define two-phase transition results and legacy rejection | `d6d182a13458fa24d9bf555c359fc673671193fe` |
 | EP-0051-US-0002-TK-0002 Stage the next confirmed point on an isolated engine clock | `b0473e1764d3f442da33818cf891059ee4795ece` |
+| EP-0051-US-0002-TK-0003 Publish verified continuation and delivery receipt with one pointer swap | `77b8065b0904b0496c549c4aa6438197be373869` |
