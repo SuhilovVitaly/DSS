@@ -91,7 +91,7 @@ public sealed partial class SimulationEngine
             return RejectTactical(request.CommandId, TacticalBattleRejectionCode.StaleCarrierState);
         // Ship must be alive.
         var ship = _objects.FirstOrDefault(o => o.InitialMotion.ObjectId == sourceShipId);
-        if (ship is null || ship.IsDestroyed)
+        if (ship is null || ship.IsDestroyed || ship.ShipClassId == RescueClass)
             return RejectTactical(request.CommandId, TacticalBattleRejectionCode.CarrierNotReady);
         // An owned sortie never accepts a public equipment override.
         if (!request.Loadout.IsDefaultOrEmpty)

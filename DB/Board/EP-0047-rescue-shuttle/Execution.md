@@ -101,3 +101,4 @@ AC-01–04. Интеграл по участкам, дробь в файле, д
 | EP-0047-US-0004-TK-0004 Show precise fuel range and persistent drift notice | `c4ee78702eac798014bf15b09fe19a8f0c939048` |
 | EP-0047-US-0004-TK-0005 Append the new engine without shifting existing definitions | `725a8c64a6b02e95c1ff36d4607254db69c095de` |
 | EP-0047-US-0004-TK-0006 Drop inherited package ownership when constructing a new market fixture | `3156bac8c5a376c67912b3fe0044ad403df234fb` |
+| EP-0047-US-0004 Record story checks and review | `75d3bea3a5f70e79b46d3db86cab71b80d13bc39` |
