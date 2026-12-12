@@ -195,3 +195,4 @@ AC-01/02/03 — для каждого режима проверены содер
 | EP-0050-US-0004-TK-0001 Separate installation settings and public scenario content | `dd25403a82d2486e2064a0ed75e98141470aaf0c` |
 | EP-0050-US-0004-TK-0002 Check installed package dependencies and replay through local sessions | `91796b203d9dbe994df907794557118a130e67d8` |
 | EP-0050-US-0004 Record story checks and review | `a7b375e0b9ddff7de710f35328e7290f82749804` |
+| EP-0050-US-0010-TK-0001 Document package authoring recovery and installation checks | `1704d86ee9fec4a02c79bb978b29d2bfdc8df8d8` |

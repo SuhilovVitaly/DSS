@@ -1,7 +1,7 @@
 ---
 epic: EP-0050-scenario-content
 title: Диалоги, скрипты и ресурсы в папках сценариев
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 revision: 2
 created: 2026-12-12T08:22:40Z
@@ -11,11 +11,9 @@ current_review: complete
 
 # Диалоги, скрипты и ресурсы в папках сценариев
 
-**План готов к реализации.** Историй — 10, тикетов — 44. [Первый тикет](EP-0050-US-0001-scenario-scope/EP-0050-US-0001-TK-0001-manifest/EP-0050-US-0001-TK-0001-manifest.md). Статус карточек относится к планированию.
+**Реализация опубликована, виза открыта.** Историй — 10, тикетов — 44. [Исполнение и проверки](Execution.md) · [Изменения](Tickets.md) · [Итог](FinalValidation.md) · [Влияние](DocumentationImpact.md).
 
-Можно начинать одновременно с EP-0047. Сначала подготовить локальную загрузку, её сохранение и граф событий. Проверки прежних сценариев адаптировать до переноса исходных файлов. Завершить чистой поставкой.
-
-Порядок работы по эпикам целиком — **EP-0050** и [EP-0047](../EP-0047-rescue-shuttle/Documentation.md) параллельно, затем [EP-0048](../EP-0048-aurora-system/Documentation.md) → [EP-0049](../EP-0049-aurora-sabotage/Documentation.md) → [EP-0051](../EP-0051-scenario-debug-points/Documentation.md). Внутри эпика следовать таблице зависимостей.
+По указанию владельца используется одна ветка в порядке EP-0050 → [EP-0047](../EP-0047-rescue-shuttle/Documentation.md) → [EP-0048](../EP-0048-aurora-system/Documentation.md) → [EP-0049](../EP-0049-aurora-sabotage/Documentation.md) → [EP-0051](../EP-0051-scenario-debug-points/Documentation.md).
 
 ## Исходное техническое задание
 
