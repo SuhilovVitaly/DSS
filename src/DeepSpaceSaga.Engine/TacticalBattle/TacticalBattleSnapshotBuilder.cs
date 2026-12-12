@@ -114,13 +114,15 @@ internal static class TacticalBattleSnapshotBuilder
             if (candidate is not null)
             {
                 var adjusted = CandidatesIfEvading(battle, d, candidate.Target.Id);
+                double? firstChance = candidate.Target is TacticalDrone { Decoy: { } decoy, DecoyCharges: > 0 }
+                    ? TacticalHitChance.WithDecoy(candidate.Terms.Chance, decoy.MissFactor, battle.Catalog.Rules.Hit.MinChance / 100.0) * (1 - candidate.Absorption) : null;
                 rows.Add(new(d.Id, candidate.Target.Id, candidate.Chance, candidate.Distance,
                     candidate.Angle, candidate.Terms.IsRear, d.Weapon.RearKillChance)
                 {
                     Absorption = candidate.Absorption,
                     ChanceIfEvading = adjusted,
-                    ChanceIfDecoy = candidate.Target is TacticalDrone { Decoy: { } decoy } && !first.Contains(candidate.Target.Id, StringComparer.Ordinal)
-                        ? TacticalHitChance.WithDecoy(candidate.Terms.Chance, decoy.MissFactor, battle.Catalog.Rules.Hit.MinChance / 100.0) * (1 - candidate.Absorption) : null
+                    ChanceAsFirstWithDecoy = firstChance,
+                    ChanceIfDecoy = first.Contains(candidate.Target.Id, StringComparer.Ordinal) ? null : firstChance
                 });
                 if (candidate.Target is TacticalDrone { Decoy: not null }) first.Add(candidate.Target.Id);
             }

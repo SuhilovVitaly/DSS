@@ -3,7 +3,7 @@ epic: EP-0052-movement-forecast
 story: EP-0052-US-0006-defense-comparison
 ticket: EP-0052-US-0006-TK-0002-incoming-values
 title: "Рассчитать условные шансы для каждой входящей угрозы"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: engine
 depends_on: [EP-0052-US-0006-TK-0001-decoy-alternatives, EP-0052-US-0005-TK-0004-load-modifiers]
@@ -93,3 +93,7 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Tactica
 ## Self-containment check
 
 Зависимости — [EP-0052-US-0006-TK-0001-decoy-alternatives](../EP-0052-US-0006-TK-0001-decoy-alternatives/EP-0052-US-0006-TK-0001-decoy-alternatives.md), [EP-0052-US-0005-TK-0004-load-modifiers](../../EP-0052-US-0005-salvo-outcomes/EP-0052-US-0005-TK-0004-load-modifiers/EP-0052-US-0005-TK-0004-load-modifiers.md). Входы, разрешённые изменения, наблюдаемые границы и способ проверки перечислены выше. Новые имена обозначают планируемый контракт.
+
+## Исполнение
+
+Входящие варианты вычисляются для одного и того же кандидата без фиксации приказов или расхода зарядов. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0006.
