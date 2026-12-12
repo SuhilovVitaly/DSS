@@ -54,3 +54,4 @@
 | EP-0051-US-0006-TK-0002 Bind checked catalogs to fresh and restored scenarios | `743f832d2f1aa280fa2ee41d9b0f865f68536de8` |
 | EP-0051-US-0006 Record story checks and review | `96d194fcfd233549b5bfb90657d83ae99cc721f6` |
 | EP-0051-US-0001-TK-0001 Expose immutable point summaries with a read-only fallback | `994c90147534bf450f1a2cbc1987e6523e7dd1f5` |
+| EP-0051-US-0001-TK-0002 Project scenario progress from confirmed state without ticking | `a6d8034f37077aed672bf474c6af6cdbc30c2971` |

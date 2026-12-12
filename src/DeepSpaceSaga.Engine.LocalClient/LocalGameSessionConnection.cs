@@ -36,20 +36,21 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
     /// this class just remembers whatever it's given. Optional so existing
     /// callers/tests that never save keep working unchanged.
     /// </param>
-    public LocalGameSessionConnection(SimulationEngine engine, string? saveDirectory = null)
+    public LocalGameSessionConnection(SimulationEngine engine, string? saveDirectory = null, bool enableScenarioDebug = false)
     {
         _engine = engine;
+        _scenarioDebug = enableScenarioDebug;
         _saveDirectory = saveDirectory;
         if (RescueFile is { } file && File.Exists(file)) _rescueStatus = RescueCheckpointStatus.Ready;
         _engineLoopTask = Task.Run(() => RunEngineLoopAsync(_cts.Token));
     }
 
     public static LocalGameSessionConnection CreateFromSettingsFile(string settingsPath, string? saveDirectory = null,
-        string? debugTuningPath = null, Action<string>? startupWarning = null)
+        string? debugTuningPath = null, Action<string>? startupWarning = null, bool enableScenarioDebug = false)
     {
         var engine = SimulationEngine.CreateFromSettingsFile(settingsPath);
         engine.ApplyStartupDebugTuningFile(debugTuningPath ?? DefaultDebugTuningPath, startupWarning);
-        return new LocalGameSessionConnection(engine, saveDirectory);
+        return new LocalGameSessionConnection(engine, saveDirectory, enableScenarioDebug);
     }
 
     /// <summary>
@@ -60,11 +61,11 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
     /// to the file it just loaded from.
     /// </summary>
     public static LocalGameSessionConnection CreateFromSaveFile(
-        string settingsPath, string savePath, string? saveDirectory = null, string? debugTuningPath = null, Action<string>? startupWarning = null)
+        string settingsPath, string savePath, string? saveDirectory = null, string? debugTuningPath = null, Action<string>? startupWarning = null, bool enableScenarioDebug = false)
     {
         var engine = SimulationEngine.CreateFromSaveFile(settingsPath, savePath);
         engine.ApplyStartupDebugTuningFile(debugTuningPath ?? DefaultDebugTuningPath, startupWarning);
-        return new LocalGameSessionConnection(engine, saveDirectory ?? Path.GetDirectoryName(savePath));
+        return new LocalGameSessionConnection(engine, saveDirectory ?? Path.GetDirectoryName(savePath), enableScenarioDebug);
     }
 
     /// <summary>
@@ -76,11 +77,11 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
     /// CreateFromSettingsFile's callers do.
     /// </summary>
     public static LocalGameSessionConnection CreateFromScenarioFile(
-        string settingsPath, string scenarioPath, string? saveDirectory = null, string? debugTuningPath = null, Action<string>? startupWarning = null)
+        string settingsPath, string scenarioPath, string? saveDirectory = null, string? debugTuningPath = null, Action<string>? startupWarning = null, bool enableScenarioDebug = false)
     {
         var engine = SimulationEngine.CreateFromScenarioFile(settingsPath, scenarioPath);
         engine.ApplyStartupDebugTuningFile(debugTuningPath ?? DefaultDebugTuningPath, startupWarning);
-        return new LocalGameSessionConnection(engine, saveDirectory);
+        return new LocalGameSessionConnection(engine, saveDirectory, enableScenarioDebug);
     }
 
     /// <summary>
