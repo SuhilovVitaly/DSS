@@ -3,11 +3,11 @@ epic: EP-0048-aurora-system
 story: EP-0048-US-0003-shuttle-approach
 ticket: EP-0048-US-0003-TK-0001-rescue-pose
 title: "Расчёт старта и доступности базы"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: engine
 depends_on: [EP-0048-US-0004-TK-0005-opening-only, EP-0047-US-0005-TK-0003-shuttle-check]
-files_touched: 4
+files_touched: 5
 serves: [AC-01, AC-03]
 created: 2026-12-12T08:48:32Z
 revision: 1
@@ -35,6 +35,9 @@ A. На 0° за 2500 мс при 0,7 км/с носитель смещаетс�
 | `src/DeepSpaceSaga.Engine/Content/ScenarioContent.cs` | Предлагаемый файл, создать к этому шагу или расширить результат предшественника | Параметры спасения |
 | `src/DeepSpaceSaga.Engine/Content/EngineContentLoader.cs` | `src/DeepSpaceSaga.Engine/Content/EngineContentLoader.cs:63` · `public static SimulationEngine CreateEngineFromScenarioFile(string settingsPath, string scenari` | Предварительная проверка |
 | `tests/DeepSpaceSaga.Engine.Tests/Ep0048Us0003Tk0001RescuePoseTests.cs` | Новый набор DeepSpaceSaga.Engine.Tests | курс 0°, боковое и обратное смещение. Расстояние до центра минус радиус ≤ 1250 км даже на максимальной скорости носителя. |
+| `src/DeepSpaceSaga.Engine/SimulationEngine.cs` | Существующий файл | Проверить маршрут до принятия мира в общем LoadScenarioCore. |
+
+Расширение до реализации. Проверить маршрут до принятия мира в общем LoadScenarioCore..
 
 ## Public API after the change
 
@@ -92,3 +95,9 @@ git diff --check
 ## Self-containment check
 
 Вход — EP-0048-US-0004-TK-0005-opening-only, EP-0047-US-0005-TK-0003-shuttle-check. Результат — расчёт старта и доступности базы. В таблице перечислены все разрешённые файлы, ожидаемый эффект указан в Tests. Статус относится только к плану.
+
+## Реализация
+
+Проверяется худший путь за 2,5 с с учётом Vmax и затем реальная позиция. Шаттл создаётся фабрикой EP-0047. Значения манифеста поставляет следующий тикет.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0003 по разделу Tests. [Реестр](../../Execution.md).

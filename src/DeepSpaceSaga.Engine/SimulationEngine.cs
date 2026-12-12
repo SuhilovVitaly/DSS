@@ -283,6 +283,7 @@ public sealed partial class SimulationEngine : IDisposable
         if (aurora)
         {
             DemoCampaignDefinitions.ValidateAuroraWorld(gs);
+            ValidateAuroraRoute(gs, !isSave && scenario.SaveFormatVersion == 0);
             generation = null;
         }
         ValidateRescueShip(gs);

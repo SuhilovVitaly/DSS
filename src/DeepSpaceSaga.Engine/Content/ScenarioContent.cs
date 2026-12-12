@@ -5,11 +5,13 @@ using System.Text.Json.Serialization;
 
 namespace DeepSpaceSaga.Engine.Content;
 
+internal sealed record RescueRoute(string StationId, long FuelKg);
+
 internal sealed record ScenarioManifest(int SchemaVersion, string ScenarioId, int StoryVersion,
     ImmutableArray<string> Dialogues, ImmutableArray<string> Quests, string? Story = null,
     ImmutableDictionary<string, string>? Locales = null, ImmutableDictionary<string, string>? Assets = null,
     ImmutableArray<string> Capabilities = default, string? DebugPoints = null,
-    string? DockRequested = null, string? SensorContact = null);
+    string? DockRequested = null, string? SensorContact = null, RescueRoute? Rescue = null);
 
 internal sealed partial record ScenarioContent(string Root, ScenarioManifest Manifest,
     ImmutableArray<DialogueDefinition> Dialogues, ImmutableArray<QuestDefinition> Quests)
