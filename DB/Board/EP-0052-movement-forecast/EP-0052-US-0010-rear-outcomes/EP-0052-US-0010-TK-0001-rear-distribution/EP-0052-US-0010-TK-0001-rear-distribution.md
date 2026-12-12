@@ -102,3 +102,5 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Motion.Tests.Tactica
 ## Исполнение
 
 Группировка одинаковых целых значений, классы по текущему корпусу, выбор в возрастающем порядке. Для повтора используется OnHit с новым остатком. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0010.
+
+Статус после публикации см. [реестр](../../Tickets.md). us10fixClient.trx, PASS. Виза открыта.

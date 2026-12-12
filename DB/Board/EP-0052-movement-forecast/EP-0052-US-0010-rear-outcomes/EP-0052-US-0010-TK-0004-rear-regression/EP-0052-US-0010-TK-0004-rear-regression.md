@@ -106,3 +106,5 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Tactica
 ## Исполнение
 
 Два исполнения новой версии и V4 для каждого seed, отдельный контроль равенства без кормовых попаданий. Длительность и расход суммарно, состояния на конец боя. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0010.
+
+Статус после публикации см. [реестр](../../Tickets.md). us10fixClient.trx, PASS. Виза открыта.

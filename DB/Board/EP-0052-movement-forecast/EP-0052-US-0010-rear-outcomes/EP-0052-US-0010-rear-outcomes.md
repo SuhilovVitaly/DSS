@@ -2,7 +2,7 @@
 epic: EP-0052-movement-forecast
 story: EP-0052-US-0010-rear-outcomes
 title: "Распределение исходов попадания в корму"
-stage: draft
+stage: implemented
 dependencies: [EP-0052-US-0005-salvo-outcomes, EP-0052-US-0009-drone-recovery]
 created: 2026-12-12T20:08:39Z
 source_request: "Пункт 16 — множители вероятностей уничтожения и отключения при попадании в корму."
