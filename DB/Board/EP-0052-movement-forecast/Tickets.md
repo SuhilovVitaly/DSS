@@ -123,3 +123,13 @@ G6. В базе отсутствуют EP-0049 и EP-0051 из feature/ep-0050-s
 - b216a1cfd7d0e6786d86c17e5f8029372b3225c3 EP-0052-US-0012-TK-0004 Compare full manual and accelerated combat traces and campaign receipts · push подтверждён
 
 Проверен b216a1cfd7d0e6786d86c17e5f8029372b3225c3. Engine Release · DemoEp0036Us0007Tk0002Tests,DemoEp0043Us0003Tk0003Tests,TacticalBattle.SessionTests · 48/48 PASS, 0 ошибок и пропусков. R/us12Engine.trx. Самопроверка по совокупному diff. AC-01–05. Сравнение снимков, очередей, RNG, наград и повтора захвата, штатное движение, ввод и запрет повторной отправки. Проверка без окна через createNativeWindow=false. Дополнительно G6 проверен на временном дереве b2c3f31c96532058ad2f25ab1e76bd1020f5ab2e, commit 5a08adec8282781aff678c733898076533b0ba17, git merge-tree этой версии с 235b373b1b6293df733f1e5bd9c012733c73333e. Release Client в R/combined, DSS_EP0052_SCENARIO=Aurora, FullyQualifiedName~Ep0052Us0012Tk0004Tests, 3/3 PASS, 0 пропусков R/aurora12.trx. Ветка EP-0050 не включена в поставку. Оператору проверить кнопку во время показа и предупреждение до старта. Client Ep0052Us0012Tk0001Tests,Ep0052Us0012Tk0002Tests,Ep0052Us0012Tk0003Tests,Ep0052Us0012Tk0004Tests,BattleNavigationTests,PhaseSalvoTests 33 PASS R/us12Client.trx · Engine DemoEp0036Us0007Tk0002Tests,DemoEp0043Us0003Tk0003Tests,TacticalBattle.SessionTests 48 PASS R/us12Engine.trx Виза и нативный запуск остаются оператору.
+
+### US-0009 · повторная проверка после ревью
+
+212ae058f53df5229ed95bb700d0f29bf4cb5477 EP-0052-US-0009-TK-0007 Direct the incoming shot at the recovering drone · push подтверждён
+
+869d0f82c9808b654ed11a84b4930e54ea7f421f EP-0052-US-0009-TK-0006 Freeze shot endpoints before recovery and label recovered targets · push подтверждён
+
+Проверен 212ae058f53df5229ed95bb700d0f29bf4cb5477 Release, ошибок и пропусков нет. Engine Ep0052Us0009Tk0002Tests,Ep0052Us0009Tk0003Tests,Ep0029Us0007Tk0002Tests,Ep0029Us0006Tk0002Tests,TacticalBattle.SessionTests · 64/64 PASS R/review9bEngine.trx
+
+Ревью и повторная сверка AC посадки и итогов. На 869d0f82c R/review9Engine.trx 63/64 (1 ошибка, 0 пропусков, ИИ выбрал носитель). Исправлен выбор цели только в тесте. На той же версии сохранены R/review9Client.trx 27/27 и R/review9Contracts.trx 4/4 PASS, 0 пропусков, фильтры всех трёх проектов совпадают с исходной проверкой US-0009. Точка приёма огня зафиксирована до посадки на границе 30. Проверены обе локали.
