@@ -42,4 +42,52 @@ public sealed class Ep0051Us0005Tk0004Tests
             Assert.Equal("keep", File.ReadAllText(normal)); Assert.Equal(time, File.GetLastWriteTimeUtc(normal));
         }
     }
+
+    [Fact]
+    public async Task ResumeManualAcrossRollback()
+    {
+        using var pair = new ScenarioPair();
+        string normal = Path.Combine(pair.Folder("a"), "Saves");
+        var e = AuroraFlow.Start(); AuroraFlow.Ready(e);
+        await using var source = new LocalGameSessionConnection(e, normal, true);
+        static async Task<LocalGameSessionConnection> Jump(LocalGameSessionConnection src, int? n)
+        {
+            var list = await src.ListScenarioPointsAsync();
+            var result = await src.PrepareScenarioPointAsync(new(Guid.NewGuid(), list.SessionEpoch, list.Revision, Number: n));
+            Assert.True(result.Prepared != null, result.Failure?.ToString());
+            await using var lease = result.Prepared;
+            await lease.CommitAsync();
+            return (LocalGameSessionConnection)lease.Candidate;
+        }
+        await using var map = await Jump(source, 4);
+        await using var scene = await Jump(map, null);
+        await scene.SaveAsync("scene");
+        static async Task Escape(LocalGameSessionConnection session)
+        {
+            await using var stream = session.ReadSnapshotsAsync().GetAsyncEnumerator();
+            foreach (string frame in new[] { "captive", "explosion", "escape" })
+            {
+                do { Assert.True(await stream.MoveNextAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5))); } while (stream.Current.ActiveDialogue?.CurrentNodeId != frame);
+                var d = stream.Current.ActiveDialogue!;
+                await session.SendDialogueCommandAsync(new(Guid.NewGuid().ToString("N"), DialogueAction.Choose, d.InstanceId, d.Revision, "continue"));
+            }
+            Assert.Equal(RescueCheckpointStatus.Ready, session.RescueStatus);
+        }
+        await Escape(scene);
+        await scene.SaveAsync("old");
+        await using var reset = await Jump(scene, 1);
+        Assert.NotEqual(RescueCheckpointStatus.Ready, reset.RescueStatus);
+        await using var old = LocalGameSessionConnection.OpenDebug(AuroraFlow.Settings, normal, "aurora", "old");
+        await old.SaveAsync("quicksave");
+        await old.SaveAsync(SaveSlotNaming.ContinuationSlotId);
+        await using var arrival = await Jump(old, null);
+        await using var retry = await arrival.OpenRescueAsync();
+        Assert.Equal(6, (await retry.ListScenarioPointsAsync()).LastReached);
+        await using var earlier = LocalGameSessionConnection.OpenDebug(AuroraFlow.Settings, normal, "aurora", "scene");
+        await Escape(earlier);
+        await using var restored = LocalGameSessionConnection.OpenDebug(AuroraFlow.Settings, normal, "aurora", "quicksave");
+        await using var original = await restored.OpenRescueAsync();
+        Assert.Equal(6, (await original.ListScenarioPointsAsync()).LastReached);
+        Assert.False(Directory.Exists(normal));
+    }
 }

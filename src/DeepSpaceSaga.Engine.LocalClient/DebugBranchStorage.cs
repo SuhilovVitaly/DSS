@@ -28,19 +28,49 @@ internal sealed class DebugBranchStorage(string normal, string scenario, string 
     internal string Generation => Key(generation);
     internal string Root => RootFor(normal, scenario);
     internal string DirectoryPath => Path.Combine(Root, Generation);
-    internal string Rescue => Path.Combine(DirectoryPath, "Checkpoints", Key(run), SaveSlotNaming.RescueSlot + ".json");
+    private string? _forkFrom;
+    private string? _inheritedRescue;
+    internal DebugBranchStorage Fork(bool rescued) => new(normal, scenario, Guid.NewGuid().ToString("N"), run)
+    {
+        _forkFrom = Current(Root) ?? throw new InvalidDataException(),
+        _inheritedRescue = rescued ? Rescue : null
+    };
+    internal bool Writable => Current(Root) == (_forkFrom ?? Generation);
+    internal string Rescue => _inheritedRescue ?? OwnRescue;
+    private string OwnRescue => Path.Combine(DirectoryPath, "Checkpoints", Key(run), SaveSlotNaming.RescueSlot + ".json");
     internal string PathFor(string slot) => Path.Combine(slot == SaveSlotNaming.ContinuationSlotId ? DirectoryPath : Root, SaveSlotNaming.ToFileName(slot));
     internal ScenarioFile Stamp(ScenarioFile file)
     {
         if (file.GameState.ScenarioContext is not { BranchKind: "debug" } c || c.ScenarioId != scenario || c.CampaignRunId != run) throw new InvalidDataException("Foreign debug save.");
         return file with { GameState = file.GameState with { ScenarioContext = c with { DebugGeneration = Generation } } };
     }
+    internal void PrepareWrite()
+    {
+        lock (PublishGate)
+        {
+            if (!Writable) throw new IOException("Stale debug generation.");
+            if (_forkFrom == null) return;
+            Directory.CreateDirectory(DirectoryPath);
+            if (_inheritedRescue != null)
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(OwnRescue)!);
+                var file = ScenarioLoader.LoadFromFile(_inheritedRescue, allowNonZeroGameTime: true, isSave: true);
+                File.WriteAllText(OwnRescue, ScenarioLoader.Serialize(Stamp(file)));
+                _inheritedRescue = null;
+            }
+        }
+    }
     internal void Replace(string temp, string target)
     {
         lock (PublishGate)
         {
-            if (Current(Root) != Generation) throw new IOException("Stale debug generation.");
+            if (!Writable) throw new IOException("Stale debug generation.");
             File.Move(temp, target, true);
+            if (_forkFrom != null && target == PathFor(SaveSlotNaming.ContinuationSlotId))
+            {
+                Publish(_forkFrom, default);
+                _forkFrom = null;
+            }
         }
     }
 

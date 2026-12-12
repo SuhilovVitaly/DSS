@@ -29,7 +29,7 @@ public sealed partial class LocalGameSessionConnection
             string root = DebugBranchStorage.RootFor(_saveDirectory, owner.ScenarioId);
             var previous = DebugBranchStorage.Current(root);
             if (DebugBranchStorage.Retry(root, previous, request) is { } repeat) return repeat;
-            if (_disposed || _retired || request.SessionEpoch != _epoch || request.CommandId == Guid.Empty) return ScenarioPointResult.Reject(PointFailure.Stale);
+            if (_disposed || _retired || _debugStorage is { Writable: false } || request.SessionEpoch != _epoch || request.CommandId == Guid.Empty) return ScenarioPointResult.Reject(PointFailure.Stale);
             if (_engine.IsTacticalBattleActive)
             {
                 var battle = _engine.GetTacticalBattleState();

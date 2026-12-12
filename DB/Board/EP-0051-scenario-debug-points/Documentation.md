@@ -11,7 +11,7 @@ revision: 2
 
 # Контрольные точки сценария в DebugConsole
 
-**В работе.** [Исполнение и проверки](Execution.md). Историй — 8, тикетов — 26. [Первый тикет](EP-0051-US-0006-point-validation/EP-0051-US-0006-TK-0001-point-schema/EP-0051-US-0006-TK-0001-point-schema.md). Статус карточек относится к планированию.
+**В работе.** [Исполнение и проверки](Execution.md). Историй — 8, тикетов — 27. [Первый тикет](EP-0051-US-0006-point-validation/EP-0051-US-0006-TK-0001-point-schema/EP-0051-US-0006-TK-0001-point-schema.md). Статус карточек относится к планированию.
 
 Валидация и список доступны для разработки после графа EP-0050. До переходов нужна изоляция слотов с учётом EP-0049. Эталонный переход сопоставить с обычным прохождением, сохранив доступ к прежней кампании.
 
@@ -94,7 +94,7 @@ revision: 2
 | [EP-0051-US-0002-debug-continuation](EP-0051-US-0002-debug-continuation/EP-0051-US-0002-debug-continuation.md) | Переход к следующей точке с отдельным автосохранением | EP-0051-US-0001-point-list, EP-0051-US-0007-debug-isolation, EP-0032-US-0005-autosave-and-continue | 4 |
 | [EP-0051-US-0003-numbered-restore](EP-0051-US-0003-numbered-restore/EP-0051-US-0003-numbered-restore.md) | Прямой переход и возврат по номеру | EP-0051-US-0002-debug-continuation | 2 |
 | [EP-0051-US-0004-skip-ambush](EP-0051-US-0004-skip-ambush/EP-0051-US-0004-skip-ambush.md) | Пропуск боя с одним доступным пленным | EP-0051-US-0003-numbered-restore, EP-0049-US-0001-android-captive, EP-0049-US-0005-ambush-defeat | 3 |
-| [EP-0051-US-0005-aurora-points](EP-0051-US-0005-aurora-points/EP-0051-US-0005-aurora-points.md) | Семь воспроизводимых точек «Авроры Х» | EP-0051-US-0004-skip-ambush, EP-0049-US-0004-captain-survives, EP-0049-US-0007-prologue-run, EP-0050-US-0004-packaged-scenarios, EP-0050-US-0003-local-assets | 5 |
+| [EP-0051-US-0005-aurora-points](EP-0051-US-0005-aurora-points/EP-0051-US-0005-aurora-points.md) | Семь воспроизводимых точек «Авроры Х» | EP-0051-US-0004-skip-ambush, EP-0049-US-0004-captain-survives, EP-0049-US-0007-prologue-run, EP-0050-US-0004-packaged-scenarios, EP-0050-US-0003-local-assets | 6 |
 | [EP-0051-US-0008-documentation](EP-0051-US-0008-documentation/EP-0051-US-0008-documentation.md) | Документация и проверка итогов сценарных команд DebugConsole | EP-0051-US-0001-point-list, EP-0051-US-0002-debug-continuation, EP-0051-US-0003-numbered-restore, EP-0051-US-0004-skip-ambush, EP-0051-US-0005-aurora-points, EP-0051-US-0006-point-validation, EP-0051-US-0007-debug-isolation | 2 |
 
 <details>
@@ -144,6 +144,7 @@ revision: 2
 - [TK-0003 · Вход в зону по фактическому пути](EP-0051-US-0005-aurora-points/EP-0051-US-0005-TK-0003-arrival-replay/EP-0051-US-0005-TK-0003-arrival-replay.md) — engine
 - [TK-0004 · Интеграционная проверка семи этапов и повторов](EP-0051-US-0005-aurora-points/EP-0051-US-0005-TK-0004-branch-roundtrip/EP-0051-US-0005-TK-0004-branch-roundtrip.md) — local-client
 - [TK-0005 · Проверка команд в рабочей сборке и изоляции публичной](EP-0051-US-0005-aurora-points/EP-0051-US-0005-TK-0005-console-acceptance/EP-0051-US-0005-TK-0005-console-acceptance.md) — client
+- [TK-0006 · Продолжать старые ручные слоты после отката](EP-0051-US-0005-aurora-points/EP-0051-US-0005-TK-0006-manual-rewind/EP-0051-US-0005-TK-0006-manual-rewind.md)
 
 **US-0008 · Документация и проверка итогов сценарных команд DebugConsole**
 

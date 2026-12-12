@@ -38,6 +38,7 @@
 | EP-0051-US-0008 | AC-02, AC-03 | [EP-0051-US-0008-TK-0002-board](EP-0051-US-0008-documentation/EP-0051-US-0008-TK-0002-board/EP-0051-US-0008-TK-0002-board.md) | BoardTrace — открыть все ссылки, разрешить US/TK и проверить отсутствие циклов. Сверить количество карточек с файлами и соответствие публикаций истории Git. В отчёте разделены проверки кода, окна и приёмка владельцем. |
 | EP-0051-US-0001 | AC-01 | [EP-0051-US-0001-TK-0005-confirmed-choice](EP-0051-US-0001-point-list/EP-0051-US-0001-TK-0005-confirmed-choice/EP-0051-US-0001-TK-0005-confirmed-choice.md) | ProgressWithoutMutation |
 | EP-0051-US-0001 | AC-02 | [EP-0051-US-0001-TK-0006-console-languages](EP-0051-US-0001-point-list/EP-0051-US-0001-TK-0006-console-languages/EP-0051-US-0001-TK-0006-console-languages.md) | ListInConsole |
+| EP-0051-US-0005 | AC-02 | [EP-0051-US-0005-TK-0006-manual-rewind](EP-0051-US-0005-aurora-points/EP-0051-US-0005-TK-0006-manual-rewind/EP-0051-US-0005-TK-0006-manual-rewind.md) | ResumeManualAcrossRollback и AllSevenDurable |
 
 ## Публикации
 
@@ -131,3 +132,4 @@ AC-01…03. Эталон 399 HP и 11/11/5/5, один незахваченны�
 | EP-0051-US-0005-TK-0002 Advance Aurora through capture, report and remaining motion | `aeac2b528d21cf9e6dc275126daed21579ae5f87` |
 | EP-0051-US-0005-TK-0003 Stop shuttle replay at the first physical docking-radius crossing | `26d7620b75003bab519cc8d327cc9eba6dbed1bf` |
 | EP-0051-US-0005-TK-0004 Commit rescue and continuation together and verify all seven reloads | `79d4c5ad16f9499d60986cbb6f4f160b55680f29` |
+| EP-0051-US-0005-TK-0005 Exercise console adoption across map, results and dialogue without a native window | `892fe08f2fb7a7e1b80544deefa1b81066c8007f` |

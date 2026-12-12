@@ -39,6 +39,7 @@ public sealed partial class LocalGameSessionConnection
         try
         {
             var saved = _pendingRescue!;
+            _debugStorage?.PrepareWrite();
             var path = RescueFile ?? throw new InvalidDataException();
             if (!File.Exists(path))
             {
@@ -47,7 +48,7 @@ public sealed partial class LocalGameSessionConnection
                 try
                 {
                     SaveStageForTests?.Invoke("before_rescue");
-                    await File.WriteAllTextAsync(temp, ScenarioLoader.Serialize(saved), token).ConfigureAwait(false);
+                    await File.WriteAllTextAsync(temp, ScenarioLoader.Serialize(_debugStorage?.Stamp(saved) ?? saved), token).ConfigureAwait(false);
                     using (var candidate = VerifyPoint(temp)) { }
                     token.ThrowIfCancellationRequested();
                     File.Move(temp, path, false);

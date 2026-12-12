@@ -28,6 +28,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
             if (engine.PointOwner is not { BranchKind: "debug" } owner || owner.ScenarioId != scenario) throw new InvalidDataException();
             var storage = new DebugBranchStorage(normal, scenario, DebugBranchStorage.Key(owner.DebugGeneration), owner.CampaignRunId);
             if (storage.PathFor(slot) != path || !Directory.Exists(storage.DirectoryPath)) throw new InvalidDataException("Invalid generation.");
+            if (slot != SaveSlotNaming.ContinuationSlotId) storage = storage.Fork(engine.RescueOrigin != null);
             return new(engine, normal, true, storage);
         }
         catch { engine.Dispose(); throw; }
@@ -530,6 +531,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
                 _pendingEncounterCheckpoint is { } pending) saveState = pending;
             if (minimumSequence is { } required && (saveState.GameState.DemoCampaign?.CommitSequence ?? 0) < required)
                 throw new InvalidOperationException("Requested campaign commit has not been captured.");
+            _debugStorage?.PrepareWrite();
             if (_debugStorage != null) saveState = _debugStorage.Stamp(saveState);
             else if (saveState.GameState.ScenarioContext?.BranchKind == "debug") throw new InvalidDataException();
             string json = ScenarioLoader.Serialize(saveState);
