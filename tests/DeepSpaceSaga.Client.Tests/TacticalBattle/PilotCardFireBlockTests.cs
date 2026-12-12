@@ -12,7 +12,7 @@ public sealed class PilotCardFireBlockTests
     [Theory]
     [InlineData("2-fire", 186)]
     [InlineData("2-no-target", 108)]
-    [InlineData("2-evasion-plan", 106)]
+    [InlineData("2-evasion-plan", 110)]
     [InlineData("2-anomaly-dust", 112)]
     public async Task Slim_fire_panel_sizes_content_and_preserves_command_eligibility(string sceneName, float height)
     {
@@ -70,7 +70,7 @@ public sealed class PilotCardFireBlockTests
         using var locale = Localization.UseLocaleForTests("Russian");
         using var image = scene.Render();
         var screen = scene.Screen;
-        Assert.Equal(new SKRect(6, 93, 196, 317), screen.Layout.Rects["pilot:Юн"]);
+        Assert.Equal(new SKRect(6, 93, 196, 383), screen.Layout.Rects["pilot:" + scene.OwnedDroneId("Юн")]);
         Assert.Equal(new SKRect(18, 292.5f, 285, 319.5f), screen.CardCommandBounds("target:Таг-5"));
         Assert.Equal(new SKRect(18, 322.5f, 285, 349.5f), screen.CardCommandBounds("target:Таг-6"));
         Assert.Equal(new SKRect(18, 391.5f, 285, 418.5f), screen.CardCommandBounds("decoy"));
@@ -97,7 +97,8 @@ public sealed class PilotCardFireBlockTests
     {
         await using var scene = await Ep0019Scenes.Create("2-anomaly-absorption");
         using var image = scene.Render();
-        Assert.Contains(scene.Screen.Layout.Texts, item => item.Text == BattleDesign.M("Card.Absorption", 36) && item.Color == BattleDesign.Heat);
+        Assert.Equal(.35, scene.Frame.FirePlan!.Selected!.Target!.Absorption, 8);
+        Assert.Contains(scene.Screen.Layout.Texts, item => item.Text == BattleDesign.M("Card.Absorption", 35) && item.Color == BattleDesign.Heat);
     }
 
     [Theory]

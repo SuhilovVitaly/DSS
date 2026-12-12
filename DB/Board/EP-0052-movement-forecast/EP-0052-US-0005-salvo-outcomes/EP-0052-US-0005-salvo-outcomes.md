@@ -79,3 +79,4 @@ none
 - 2026-12-12T20:34:17Z · «сделай тикеты». Время записи UTC. План принят автоматически по epic-writer. Согласование истории и результаты реализации не заявлены.
 - 2026-12-12T20:18:40Z · D10 · «Оставить все прежние диапазоны и исключить US-0011.»
 | [EP-0052-US-0005-TK-0006-catalog-reference](EP-0052-US-0005-TK-0006-catalog-reference/EP-0052-US-0005-TK-0006-catalog-reference.md) | engine | EP-0052-US-0005-TK-0001-salvo-kernel | AC1, AC2, AC3, AC4, AC5 |
+| [EP-0052-US-0005-TK-0007-pilot-reference](EP-0052-US-0005-TK-0007-pilot-reference/EP-0052-US-0005-TK-0007-pilot-reference.md) | client | EP-0052-US-0005-TK-0001-salvo-kernel | AC1, AC2, AC3, AC4, AC5 |
