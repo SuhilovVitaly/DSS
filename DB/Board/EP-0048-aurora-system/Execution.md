@@ -102,3 +102,4 @@ AC-01…03. Начальная ошибка us3 в ручном переносе
 | EP-0048-US-0003-TK-0003 Record the first docking range crossing on the physical timeline | `1345337d84f549f0f065554018264cc2f100c8b7` |
 | EP-0048-US-0003-TK-0004 Measure approach through the production clock without a window | `bb3df3d82331f5cc16745903cb8dea4dfb34a1a0` |
 | EP-0048-US-0003-TK-0005 Advance the whole economy to the anchor before measuring flight | `d67f8f5c07f9010f4d07bfe42c8b20230d12fef0` |
+| EP-0048-US-0003 Record story checks and review | `fdd466ae76ae26c5a1996befaae5217342b0b2e2` |

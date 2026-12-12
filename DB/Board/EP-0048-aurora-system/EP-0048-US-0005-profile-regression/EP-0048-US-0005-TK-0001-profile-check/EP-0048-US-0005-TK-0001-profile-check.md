@@ -3,7 +3,7 @@ epic: EP-0048-aurora-system
 story: EP-0048-US-0005-profile-regression
 ticket: EP-0048-US-0005-TK-0001-profile-check
 title: "Сквозная проверка профиля старта"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: client
 depends_on: [EP-0048-US-0002-TK-0003-alternate, EP-0048-US-0003-TK-0004-measure]
@@ -92,3 +92,9 @@ git diff --check
 ## Self-containment check
 
 Вход — EP-0048-US-0002-TK-0003-alternate, EP-0048-US-0003-TK-0004-measure. Результат — сквозная проверка профиля старта. В таблице перечислены все разрешённые файлы, ожидаемый эффект указан в Tests. Статус относится только к плану.
+
+## Реализация
+
+Отдельный каталог настроек и повреждённая копия сцены. Проверка текущей реплики в двух языках без окна.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0005 по разделу Tests. [Реестр](../../Execution.md).
