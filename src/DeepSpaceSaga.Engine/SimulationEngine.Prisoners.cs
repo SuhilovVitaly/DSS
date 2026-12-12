@@ -17,6 +17,8 @@ public sealed partial class SimulationEngine
         if (loot.Phase != LootPhases.Open) return BattleLootReasons.LootClosed;
         if (source is not { Kind: "DisabledDrone" or LootSourceKinds.EscapePod, Pilot: { Alive: true } pilot }) return PrisonerCustodyReasons.NotCapturable;
         if (state.Prisoners.Any(p => p.SourceBattleId == loot.BattleId && p.SourceDroneId == source.ObjectId)) return PrisonerCustodyReasons.AlreadyCaptured;
+        if (_demoDefinitions.OpeningOnly && state.Opening?.BattleId == loot.BattleId &&
+            state.Prisoners.Any(p => p.SourceBattleId == loot.BattleId)) return "aurora_capture_limit";
         if (shipAvailable is { } available)
             return !available ? DemoCampaignReasons.CarrierDestroyed : freeCabins < 1 ? PrisonerCustodyReasons.NoCabin : null;
         var ship = _objects.FirstOrDefault(s => s.InitialMotion.ObjectId == PlayerShipObjectId && !s.IsDestroyed);

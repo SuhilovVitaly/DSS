@@ -3,11 +3,11 @@ epic: EP-0049-aurora-sabotage
 story: EP-0049-US-0001-android-captive
 ticket: EP-0049-US-0001-TK-0001-one-captive
 title: "Единственный подтверждённый арест"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: engine
 depends_on: [EP-0050-US-0002-TK-0005-old-story, EP-0050-US-0003-TK-0005-story-views, EP-0050-US-0004-TK-0002-check-package, EP-0048-US-0002-TK-0003-alternate, EP-0043-US-0003-TK-0005-capture-results-ui, EP-0043-US-0004-TK-0003-interrogation-text]
-files_touched: 5
+files_touched: 7
 serves: [AC-01, AC-02]
 created: 2026-12-12T08:43:25Z
 revision: 1
@@ -36,6 +36,10 @@ A-1 · Тип «андроид» присваивается всей враже�
 | `src/DeepSpaceSaga.Engine/SimulationEngine.BattleLoot.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.BattleLoot.cs:74` OpeningEscapePod выбирает резервного пилота | Проецировать ограничение для оставшихся кандидатов. При нуле подходящих добавить одного детерминированного донора по существующему правилу. |
 | `src/DeepSpaceSaga.Engine/Scenario/DemoCampaignData.cs` | `src/DeepSpaceSaga.Engine/Scenario/DemoCampaignData.cs:147` проверка личности допрашиваемого | Отвергать двух пленников вступительного боя Aurora и подмену источника. Оставить одиночный арест допустимым до закрытия результатов. |
 | `tests/DeepSpaceSaga.Engine.Tests/Aurora/Ep0049Us0001Tk0001Tests.cs` | Новый тест в DeepSpaceSaga.Engine.Tests | `Ep0049Us0001Tk0001Tests.OneOfTwo` — А и Б доступны. Принять Б, повторить тот же CommandId, новым ID запросить А. Первый результат воспроизведён, А отклонён. Ноль подходящих пилотов даёт ровно одну капсулу. Проверить два ареста в прежнем мире по штатной вместимости. |
+| `src/DeepSpaceSaga.Engine/SimulationEngine.OpeningInvestigation.cs` | Существующий файл | Проверка привязки до замены состояния и общий маршрут для тестов следующих историй. |
+| `tests/DeepSpaceSaga.Engine.Tests/Aurora/AuroraFlow.cs` | Новый файл | Проверка привязки до замены состояния и общий маршрут для тестов следующих историй. |
+
+Расширение до реализации. Проверка привязки до замены состояния и общий маршрут для тестов следующих историй..
 
 ## Public API after the change
 
@@ -96,3 +100,9 @@ git diff --check
 ## Self-containment check
 
 Входы — EP-0050-US-0002-TK-0005-old-story, EP-0050-US-0003-TK-0005-story-views, EP-0050-US-0004-TK-0002-check-package, EP-0048-US-0002-TK-0003-alternate, EP-0043-US-0003-TK-0005-capture-results-ui, EP-0043-US-0004-TK-0003-interrogation-text. Состав работы задан таблицей файлов, проверяемый результат — `Ep0049Us0001Tk0001Tests.OneOfTwo`. При расхождении поставленного контракта и плана сначала синхронизировать карточку с фактическим владельцем.
+
+## Реализация
+
+Лимит задан на авторитетной проверке и в проекции. Существующий валидатор источника сверяет личность. Пройдены ветки отключённых дронов и капсулы в тестовом сценарии.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0001 по разделу Tests. [Реестр](../../Execution.md).

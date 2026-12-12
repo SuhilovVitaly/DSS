@@ -48,6 +48,10 @@ public sealed partial class SimulationEngine
             return;
         }
 
+        if (_demoDefinitions.OpeningOnly && (campaign.Prisoners.Length > 1 ||
+            campaign.Prisoners.Any(p => p.SourceBattleId != opening.BattleId || p.ShipId != world.PlayerShipObjectId ||
+                campaign.OpeningPrisonerId != null && campaign.OpeningPrisonerId != p.Id)))
+            throw new ScenarioException("Aurora requires one captive from the opening battle.");
         bool prebattle = opening.Phase is DemoOpeningPhase.Intro or DemoOpeningPhase.ReadyForAmbush;
         bool needsPrisoner = opening.Phase is DemoOpeningPhase.Interrogation or DemoOpeningPhase.FuelBriefingPending or DemoOpeningPhase.Guidance;
         bool revealed = opening.Phase is DemoOpeningPhase.FuelBriefingPending or DemoOpeningPhase.Guidance;
