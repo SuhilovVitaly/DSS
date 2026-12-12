@@ -7,9 +7,7 @@ public class DemoEp0043Us0004Tk0001Tests
     [Fact]
     public void InterrogationAlternatesCaptainAndPrisoner()
     {
-        string path = Path.Combine(TestPaths.Repository, "src/DeepSpaceSaga.Client/Data/Dialogues/demo-opening-interrogation.json");
-        using var document = JsonDocument.Parse(File.ReadAllText(path));
-        var scene = document.RootElement.GetProperty("dialogues")[0];
+        var scene = DemoContentProbe.Dialogue("dialogue.demo-opening-interrogation", Path.Combine(TestPaths.Repository, "src/DeepSpaceSaga.Client"));
         Assert.False(scene.GetProperty("canAbort").GetBoolean());
         Assert.False(scene.GetProperty("allowManualStart").GetBoolean());
         var nodes = scene.GetProperty("nodes").EnumerateArray().ToArray();

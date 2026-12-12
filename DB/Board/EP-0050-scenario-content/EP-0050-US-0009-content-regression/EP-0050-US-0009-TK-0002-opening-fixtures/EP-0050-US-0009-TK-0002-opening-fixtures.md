@@ -3,11 +3,11 @@ epic: EP-0050-scenario-content
 story: EP-0050-US-0009-content-regression
 ticket: EP-0050-US-0009-TK-0002-opening-fixtures
 title: "Регрессия вступления по ID"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: client
 depends_on: [EP-0050-US-0009-TK-0001-dock-fixture]
-files_touched: 5
+files_touched: 6
 serves: [AC-01, AC-03]
 created: 2026-12-12T08:52:17Z
 revision: 1
@@ -36,6 +36,9 @@ A. До активации пакетов тесты используют объ
 | `tests/DeepSpaceSaga.Client.Tests/DemoEp0043Us0004Tk0001Tests.cs` | `tests/DeepSpaceSaga.Client.Tests/DemoEp0043Us0004Tk0001Tests.cs:10` · `string path = Path.Combine(TestPaths.Repository, "src/DeepSpaceSaga.Client/Data/Dialogues/demo-` | Допрос |
 | `tests/DeepSpaceSaga.Client.Tests/DemoEp0043Us0005Tk0002Tests.cs` | `tests/DeepSpaceSaga.Client.Tests/DemoEp0043Us0005Tk0002Tests.cs:10` · `string path = Path.Combine(TestPaths.Repository, "src/DeepSpaceSaga.Client/Data/Dialogues/demo-` | Заправка |
 | `tests/DeepSpaceSaga.Client.Tests/Ep0050Us0009Tk0002OpeningFixturesTests.cs` | Новый набор DeepSpaceSaga.Client.Tests | вступление, допрос и заправка проверены при изменённом порядке массива. Отсутствующий ID отвергается. |
+| `tests/DeepSpaceSaga.Client.Tests/DemoEp0043Us0004Tk0003Tests.cs` | Существующий файл | Устранить дополнительную прямую привязку проверки двух локалей допроса к имени файла |
+
+Расширение до реализации. Устранить дополнительную прямую привязку проверки двух локалей допроса к имени файла.
 
 ## Public API after the change
 
@@ -91,3 +94,9 @@ git diff --check
 ## Self-containment check
 
 Вход — EP-0050-US-0009-TK-0001-dock-fixture. Результат — регрессия вступления по id. В таблице перечислены все разрешённые файлы, ожидаемый эффект указан в Tests. Статус относится только к плану.
+
+## Реализация
+
+DemoContentProbe выбирает определение по ID, читает пакет при наличии манифеста и разрешает локальный перевод. Включены исходные проверки сцены, ролей, обеих локалей и потерянного ID.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0009 по разделу Tests. [Реестр](../../Execution.md).

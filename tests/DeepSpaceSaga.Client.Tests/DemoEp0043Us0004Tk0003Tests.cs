@@ -71,13 +71,13 @@ public class DemoEp0043Us0004Tk0003Tests
     [InlineData("English", "Show on map")]
     public void InterrogationUsesBothLocalesAndRealSpeaker(string language, string action)
     {
-        string root = Path.Combine(TestPaths.Repository, "src/DeepSpaceSaga.Client/Data");
-        using var locale = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "Locale", language + ".json")));
-        using var scene = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "Dialogues/demo-opening-interrogation.json")));
-        var nodes = scene.RootElement.GetProperty("dialogues")[0].GetProperty("nodes");
+        string root = Path.Combine(TestPaths.Repository, "src/DeepSpaceSaga.Client");
+        var nodes = DemoContentProbe.Dialogue("dialogue.demo-opening-interrogation", root).GetProperty("nodes");
         foreach (var node in nodes.EnumerateArray())
-            Assert.False(string.IsNullOrWhiteSpace(locale.RootElement.GetProperty(node.GetProperty("textKey").GetString()!).GetString()));
-        Assert.Equal("Prisoner", nodes[3].GetProperty("speakerRole").GetString());
-        Assert.Equal(action, locale.RootElement.GetProperty(nodes[3].GetProperty("choices")[0].GetProperty("textKey").GetString()!).GetString());
+            Assert.False(string.IsNullOrWhiteSpace(DemoContentProbe.Text(language, node.GetProperty("textKey").GetString()!, root)));
+        var outpost = DemoContentProbe.Find(nodes.EnumerateArray(), "nodeId", "outpost");
+        Assert.Equal("Prisoner", outpost.GetProperty("speakerRole").GetString());
+        var reveal = Assert.Single(outpost.GetProperty("choices").EnumerateArray());
+        Assert.Equal(action, DemoContentProbe.Text(language, reveal.GetProperty("textKey").GetString()!, root));
     }
 }

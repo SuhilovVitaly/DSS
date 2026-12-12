@@ -8,8 +8,7 @@ public class DemoEp0043Us0002Tk0002Tests
     public void OpeningDialogueHasExactSequenceAndRoles()
     {
         string client = Path.Combine(TestPaths.Repository, "src", "DeepSpaceSaga.Client");
-        using var file = JsonDocument.Parse(File.ReadAllText(Path.Combine(client, "Data/Dialogues/demo-opening-ambush.json")));
-        var scene = Assert.Single(file.RootElement.GetProperty("dialogues").EnumerateArray());
+        var scene = DemoContentProbe.Dialogue("dialogue.demo-opening-ambush", client);
         Assert.Equal("engineer", scene.GetProperty("entryNodeId").GetString());
         Assert.False(scene.GetProperty("allowManualStart").GetBoolean());
         Assert.False(scene.GetProperty("canAbort").GetBoolean());

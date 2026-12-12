@@ -7,9 +7,7 @@ public class DemoEp0043Us0005Tk0002Tests
     [Fact]
     public void EngineerBriefingUsesStationParameterAndOneAction()
     {
-        string path = Path.Combine(TestPaths.Repository, "src/DeepSpaceSaga.Client/Data/Dialogues/demo-opening-refuel.json");
-        using var document = JsonDocument.Parse(File.ReadAllText(path));
-        var scene = document.RootElement.GetProperty("dialogues")[0];
+        var scene = DemoContentProbe.Dialogue("dialogue.demo-opening-refuel", Path.Combine(TestPaths.Repository, "src/DeepSpaceSaga.Client"));
         Assert.False(scene.GetProperty("allowManualStart").GetBoolean());
         Assert.False(scene.GetProperty("canAbort").GetBoolean());
         var node = Assert.Single(scene.GetProperty("nodes").EnumerateArray());
