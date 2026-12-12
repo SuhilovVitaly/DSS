@@ -30,6 +30,12 @@ public sealed partial class LocalGameSessionConnection
             var previous = DebugBranchStorage.Current(root);
             if (DebugBranchStorage.Retry(root, previous, request) is { } repeat) return repeat;
             if (_disposed || _retired || request.SessionEpoch != _epoch || request.CommandId == Guid.Empty) return ScenarioPointResult.Reject(PointFailure.Stale);
+            if (_engine.IsTacticalBattleActive)
+            {
+                var battle = _engine.GetTacticalBattleState();
+                if (battle == null || battle.BattleId != request.BattleId || battle.Revision != request.BattleRevision) return ScenarioPointResult.Reject(PointFailure.Stale);
+                if (battle.Phase == TacticalBattlePhase.Over) return ScenarioPointResult.Reject(PointFailure.Busy);
+            }
             if (PointBlocked) return ScenarioPointResult.Reject(PointFailure.Busy);
             lease = await Task.Run(() => _engine.PreparePoint(request), token).ConfigureAwait(false);
             storage = new(_saveDirectory, owner.ScenarioId, Guid.NewGuid().ToString("N"), owner.CampaignRunId);
@@ -40,7 +46,7 @@ public sealed partial class LocalGameSessionConnection
             await File.WriteAllTextAsync(continuation, Scenario.ScenarioLoader.Serialize(saved), token).ConfigureAwait(false);
             await File.WriteAllTextAsync(Path.Combine(storage.DirectoryPath, "receipt"), System.Text.Json.JsonSerializer.Serialize(new DebugBranchStorage.Receipt(request, lease.Number)), token).ConfigureAwait(false);
             verified = SimulationEngine.CreateFromSaveFile(settings, continuation);
-            if (verified.ListScenarioPoints().LastReached != lease.Number || verified.PointOwner != saved.GameState.ScenarioContext && verified.PointOwner?.DebugGeneration != storage.Generation) throw new InvalidDataException();
+            if (verified.ListScenarioPoints().LastReached != lease.Number || verified.PointOwner?.CampaignRunId != owner.CampaignRunId || verified.PointOwner?.DebugGeneration != storage.Generation) throw new InvalidDataException();
             token.ThrowIfCancellationRequested();
             var connection = new LocalGameSessionConnection(verified, _saveDirectory, true, storage) { _staging = true };
             verified = null;

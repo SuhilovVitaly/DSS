@@ -147,7 +147,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        ObjectDisposedException.ThrowIf(_disposed, this);
+        ObjectDisposedException.ThrowIf(_disposed || _retired, this);
         BlockDuringRescue();
         _engine.ReceiveCommand(command);
         return ValueTask.CompletedTask;
@@ -178,7 +178,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
         await _checkpointGate.WaitAsync(token).ConfigureAwait(false);
         try
         {
-            ObjectDisposedException.ThrowIf(_disposed, this);
+            ObjectDisposedException.ThrowIf(_disposed || _retired, this);
             if (_pendingLootCheckpoint is { } pending) await WriteContinuationCheckpointAsync(pending, token).ConfigureAwait(false);
             await FlushDialogueCheckpointAsync(token).ConfigureAwait(false);
             if (checkpointBeforeOwnedStart && !string.IsNullOrWhiteSpace(_saveDirectory) && _engine.GetTacticalBattleState() is null)
@@ -208,7 +208,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
     public async ValueTask<TacticalBattleResponse> ExitTacticalBattleAsync(ExitTacticalBattleRequest request, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        ObjectDisposedException.ThrowIf(_disposed, this);
+        ObjectDisposedException.ThrowIf(_disposed || _retired, this);
         if (request is null)
             return _engine.ExitTacticalBattle(request!);
         if (string.IsNullOrEmpty(request.BattleId))
@@ -217,7 +217,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
         await _checkpointGate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            ObjectDisposedException.ThrowIf(_disposed, this);
+            ObjectDisposedException.ThrowIf(_disposed || _retired, this);
             if (_pendingLootCheckpoint is { } pending) await WriteContinuationCheckpointAsync(pending, cancellationToken).ConfigureAwait(false);
             if (_settledExits.TryGetValue(request.BattleId, out var accepted))
             {
@@ -295,13 +295,13 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        ObjectDisposedException.ThrowIf(_disposed, this);
+        ObjectDisposedException.ThrowIf(_disposed || _retired, this);
         if (command is ILootCampaignCommand or OpenBattleResultsCommand or AcknowledgeBattleResultsCommand)
         {
             await _checkpointGate.WaitAsync(cancellationToken).ConfigureAwait(false);
             try
             {
-                ObjectDisposedException.ThrowIf(_disposed, this);
+                ObjectDisposedException.ThrowIf(_disposed || _retired, this);
                 if (_pendingLootCheckpoint is { } pending) await WriteContinuationCheckpointAsync(pending, cancellationToken).ConfigureAwait(false);
                 string? checkpointBattleId = command switch
                 {
@@ -342,7 +342,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
         return await Task.Run(() =>
         {
             cancellationToken.ThrowIfCancellationRequested();
-            ObjectDisposedException.ThrowIf(_disposed, this);
+            ObjectDisposedException.ThrowIf(_disposed || _retired, this);
             var response = _engine.ExecuteDemoCampaign(command);
             if (command is ChooseDemoEventCommand && response.Applied) _engine.RequestSnapshot();
             return response;
@@ -360,7 +360,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
         if (token.IsCancellationRequested) return ValueTask.FromCanceled<T>(token);
         try
         {
-            ObjectDisposedException.ThrowIf(_disposed, this);
+            ObjectDisposedException.ThrowIf(_disposed || _retired, this);
             return ValueTask.FromResult(action());
         }
         catch (Exception error) { return ValueTask.FromException<T>(error); }
@@ -375,14 +375,14 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        ObjectDisposedException.ThrowIf(_disposed, this);
+        ObjectDisposedException.ThrowIf(_disposed || _retired, this);
         return ValueTask.FromResult(_engine.GetTradeQuote(request));
     }
 
     public async ValueTask SendDialogueCommandAsync(DialogueCommand command, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        ObjectDisposedException.ThrowIf(_disposed, this);
+        ObjectDisposedException.ThrowIf(_disposed || _retired, this);
         if (string.IsNullOrWhiteSpace(_saveDirectory))
         {
             _engine.ReceiveDialogueCommand(command);
@@ -438,7 +438,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        ObjectDisposedException.ThrowIf(_disposed, this);
+        ObjectDisposedException.ThrowIf(_disposed || _retired, this);
         return ValueTask.FromResult(_engine.TravelStation(command));
     }
 
@@ -447,7 +447,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        ObjectDisposedException.ThrowIf(_disposed, this);
+        ObjectDisposedException.ThrowIf(_disposed || _retired, this);
         if (speed != SimulationSpeed.Speed0) BlockDuringRescue();
         _engine.SetSpeed(speed);
         return ValueTask.CompletedTask;
@@ -459,7 +459,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        ObjectDisposedException.ThrowIf(_disposed, this);
+        ObjectDisposedException.ThrowIf(_disposed || _retired, this);
         _engine.SetObjectInteractionState(activeObjectId, selectedObjectId);
         return ValueTask.CompletedTask;
     }
@@ -467,7 +467,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
     public async IAsyncEnumerable<AuthoritativeSnapshot> ReadSnapshotsAsync(
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
-        ObjectDisposedException.ThrowIf(_disposed, this);
+        ObjectDisposedException.ThrowIf(_disposed || _retired, this);
         _snapshotReaderStarted.TrySetResult();
         await foreach (var snapshot in _snapshots.ReadAllAsync(cancellationToken))
         {
@@ -513,7 +513,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
         string? tempPath = null;
         try
         {
-            ObjectDisposedException.ThrowIf(_disposed, this);
+            ObjectDisposedException.ThrowIf(_disposed || _retired, this);
             // Capture stays inside the gate: Engine rejects a terminal world before any
             // directory/temp-file write, including saves queued while the player was alive.
             // An immutable pre-death capture may still finish its atomic write afterwards.
