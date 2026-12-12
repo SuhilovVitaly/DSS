@@ -59,3 +59,4 @@ AC-01…03. Прошли выбор второго кандидата, подт�
 | EP-0049-US-0001-TK-0001 Limit the Aurora interrogation to the selected survivor | `20f1f0f48f61f86faf9a0c399f3e094f7b0bb6a6` |
 | EP-0049-US-0001-TK-0002 Localize the interrogation and android capture limit | `dd9dedbc156e53f0eabf19f1ad346500a53c93ac` |
 | EP-0049-US-0001-TK-0003 Show the chosen android and capture limit in battle results | `d366e33dd79fa3c83da8683014e640ac8c1eaf34` |
+| EP-0049-US-0001 Record story checks and review | `d0132a749fb43aaa39f70e2b2d42cf8bcaef4b12` |

@@ -3,7 +3,7 @@ epic: EP-0049-aurora-sabotage
 story: EP-0049-US-0002-navigator-report
 ticket: EP-0049-US-0002-TK-0001-opening-view
 title: "Отдельная проекция состояния вступления"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: contracts
 depends_on: [EP-0049-US-0001-TK-0003-captive-view]
@@ -90,3 +90,9 @@ git diff --check
 ## Self-containment check
 
 Входы — `EP-0049-US-0001-TK-0003-captive-view`. Состав работы задан таблицей файлов, проверяемый результат — `Ep0049Us0002Tk0001Tests.OpeningRoundtrip`. При расхождении поставленного контракта и плана сначала синхронизировать карточку с фактическим владельцем.
+
+## Реализация
+
+Добавлено необязательное поле Aurora. Старые перечисления не менялись. Служебный таймер не публикуется.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0002 по разделу Tests. [Реестр](../../Execution.md).
