@@ -33,19 +33,24 @@ internal static class ScenarioPointReader
                     if (step?.Args is not { } args) throw new ContentException($"points[{i}].recipe[{j}].args");
                     Check(step.Op switch
                     {
-                        "victory" => args == new PointArguments(Hull: args.Hull, Ammo: args.Ammo) && args.Hull is > 0 and <= 400 && !args.Ammo.IsDefault && args.Ammo.Length == 4 && args.Ammo.All(a => a >= 0),
-                        "capture" => args == new PointArguments(),
+                        "victory" => args == new PointArguments(Hull: args.Hull, Ammo: args.Ammo) && args.Hull == 399 && !args.Ammo.IsDefault && args.Ammo.SequenceEqual(new[] { 11, 11, 5, 5 }) &&
+ i == 0 && scope.Graph?.Handler("enterAmbush") != null && scope.Graph.Node(p.NodeId).When == "resultsClosed",
+                        "capture" => args == new PointArguments() && i > 0 && data.Points[i - 1].When == "resultsOpen" && scope.Graph?.Handler("interrogate") != null,
                         "dialogue" => args == new PointArguments(args.DialogueId, args.ChoiceId) && !string.IsNullOrWhiteSpace(args.ChoiceId) && scope.Dialogues.Any(d => d.DialogueId == args.DialogueId &&
                         d.Nodes.Any(n => n.Choices.Any(c => c.ChoiceId == args.ChoiceId) || n.Choices.IsEmpty && args.ChoiceId == "continue")),
-                        "advanceMotion" => args == new PointArguments(MovingMs: 2500),
+                        "advanceMotion" => args == new PointArguments(MovingMs: 2500) && scope.Graph?.Handler("showSabotage") != null,
                         "approach" => !string.IsNullOrWhiteSpace(args.StationId) && args == new PointArguments(StationId: scope.Manifest.Rescue?.StationId),
                         _ => false
                     }, $"recipe[{j}].op/args");
                 }
+                if (p.When == "arrivalReached")
+                {
+                    Check(i > 0 && i == data.Points.Length - 1 && data.Points[i - 1] is { When: "nodeEntry" } origin &&
+                    origin.NodeId == p.NodeId && origin.TitleKey != p.TitleKey && origin.DescriptionKey != p.DescriptionKey, "arrivalReached");
+                }
                 Check(p.When switch { "resultsOpen" => p.Recipe[^1].Op == "victory", "arrivalReached" => p.Recipe[^1].Op == "approach", _ => p.Recipe[^1].Op is not ("victory" or "approach") }, "when/recipe");
             }
-            if (data.Points.SelectMany(p => p.Recipe).Any(s => s.Op == "victory") &&
-scope.Graph?.Handler("enterAmbush") == null) throw new ContentException("recipe.victory requires an opening ambush.");
+
             return data with { Revision = Convert.ToHexString(SHA256.HashData(bytes)) };
         }
         catch (Exception ex) when (ex is ContentException or JsonException or IOException or ArgumentException)

@@ -11,7 +11,7 @@ revision: 2
 
 # Контрольные точки сценария в DebugConsole
 
-**Реализация опубликована, виза открыта.** [Версии](Tickets.md) · [Итог](FinalValidation.md) · [Влияние](DocumentationImpact.md). [Исполнение и проверки](Execution.md). Историй — 8, тикетов — 30. [Первый тикет](EP-0051-US-0006-point-validation/EP-0051-US-0006-TK-0001-point-schema/EP-0051-US-0006-TK-0001-point-schema.md). Исторические оценки ниже относятся к планированию.
+**Реализация опубликована, виза открыта.** [Версии](Tickets.md) · [Итог](FinalValidation.md) · [Влияние](DocumentationImpact.md). [Исполнение и проверки](Execution.md). Историй — 8, тикетов — 31. [Первый тикет](EP-0051-US-0006-point-validation/EP-0051-US-0006-TK-0001-point-schema/EP-0051-US-0006-TK-0001-point-schema.md). Исторические оценки ниже относятся к планированию.
 
 Валидация и список доступны для разработки после графа EP-0050. До переходов нужна изоляция слотов с учётом EP-0049. Эталонный переход сопоставить с обычным прохождением, сохранив доступ к прежней кампании.
 
@@ -88,7 +88,7 @@ revision: 2
 
 | История | Результат | Зависимости | Тикетов |
 |---|---|---|---:|
-| [EP-0051-US-0006-point-validation](EP-0051-US-0006-point-validation/EP-0051-US-0006-point-validation.md) | Проверка сценарных точек до запуска | EP-0050-US-0006-event-flow | 2 |
+| [EP-0051-US-0006-point-validation](EP-0051-US-0006-point-validation/EP-0051-US-0006-point-validation.md) | Проверка сценарных точек до запуска | EP-0050-US-0006-event-flow | 3 |
 | [EP-0051-US-0001-point-list](EP-0051-US-0001-point-list/EP-0051-US-0001-point-list.md) | Список точек текущего сценария | EP-0051-US-0006-point-validation, EP-0030-US-0001-global-console, EP-0030-US-0004-console-discovery, EP-0050-US-0001-scenario-scope | 6 |
 | [EP-0051-US-0007-debug-isolation](EP-0051-US-0007-debug-isolation/EP-0051-US-0007-debug-isolation.md) | Отдельные слоты отладки и безопасное возвращение в игру | EP-0051-US-0001-point-list, EP-0049-US-0006-rescue-retry, EP-0032-US-0005-autosave-and-continue | 3 |
 | [EP-0051-US-0002-debug-continuation](EP-0051-US-0002-debug-continuation/EP-0051-US-0002-debug-continuation.md) | Переход к следующей точке с отдельным автосохранением | EP-0051-US-0001-point-list, EP-0051-US-0007-debug-isolation, EP-0032-US-0005-autosave-and-continue | 5 |
@@ -104,6 +104,7 @@ revision: 2
 
 - [TK-0001 · Чтение и проверка локальных рецептов](EP-0051-US-0006-point-validation/EP-0051-US-0006-TK-0001-point-schema/EP-0051-US-0006-TK-0001-point-schema.md) — engine
 - [TK-0002 · Загрузка каталога вместе с миром](EP-0051-US-0006-point-validation/EP-0051-US-0006-TK-0002-load-points/EP-0051-US-0006-TK-0002-load-points.md) — engine
+- [TK-0003 · Отклонять невыполнимые рецепты до открытия мира](EP-0051-US-0006-point-validation/EP-0051-US-0006-TK-0003-action-boundaries/EP-0051-US-0006-TK-0003-action-boundaries.md)
 
 **US-0001 · Список точек текущего сценария**
 

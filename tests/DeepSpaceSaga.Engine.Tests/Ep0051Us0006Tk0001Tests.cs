@@ -54,4 +54,20 @@ recipe=new[]{new{op="dialogue",args=new{dialogueId="x",choiceId="continue"}}}}}
         });
 
     }
+
+    [Fact]
+    public void RejectIncompatibleActionsBeforeStarting()
+    {
+        using var pair = new ScenarioPair();
+        string file = Install(pair);
+        var content = ScenarioContent.Load(pair.FileFor("a"), "a")!;
+        var points = JsonNode.Parse(File.ReadAllText(file))!;
+        var recipe = points["points"]![0]!["recipe"]!.AsArray();
+        foreach (string op in new[] { "capture", "advanceMotion" })
+        {
+            recipe[0] = new JsonObject { ["op"] = op, ["args"] = op == "capture" ? new JsonObject() : new JsonObject { ["movingMs"] = 2500 } };
+            File.WriteAllText(file, points.ToJsonString());
+            Assert.Contains("recipe[0]", Assert.Throws<ContentException>(() => ScenarioPointReader.Read(content)).Message);
+        }
+    }
 }

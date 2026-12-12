@@ -54,6 +54,7 @@ revision: 1
 |---|---|---|---|---|
 | [EP-0051-US-0006-TK-0001-point-schema](EP-0051-US-0006-TK-0001-point-schema/EP-0051-US-0006-TK-0001-point-schema.md) | Чтение и проверка локальных рецептов | engine | EP-0050-US-0006-TK-0003-author-check | AC-01, AC-02 |
 | [EP-0051-US-0006-TK-0002-load-points](EP-0051-US-0006-TK-0002-load-points/EP-0051-US-0006-TK-0002-load-points.md) | Загрузка каталога вместе с миром | engine | EP-0051-US-0006-TK-0001-point-schema | AC-01, AC-02, AC-03 |
+| [EP-0051-US-0006-TK-0003-action-boundaries](EP-0051-US-0006-TK-0003-action-boundaries/EP-0051-US-0006-TK-0003-action-boundaries.md) | Отклонять невыполнимые рецепты до открытия мира | engine | EP-0051-US-0006-TK-0002-load-points | AC-02 |
 
 ## Decisions and review log
 
@@ -75,3 +76,5 @@ revision: 1
 Проверено на `743f832d2f1aa280fa2ee41d9b0f865f68536de8` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
 
 - us6-Engine — 56/56, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0050|FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048Us0003|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us6-Engine --logger trx;LogFileName=us6-Engine.trx`.
+
+Исправление добавлено после dced0344.
