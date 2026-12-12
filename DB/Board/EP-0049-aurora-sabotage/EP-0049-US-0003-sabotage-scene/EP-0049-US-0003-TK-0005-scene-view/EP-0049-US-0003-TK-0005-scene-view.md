@@ -3,7 +3,7 @@ epic: EP-0049-aurora-sabotage
 story: EP-0049-US-0003-sabotage-scene
 ticket: EP-0049-US-0003-TK-0005-scene-view
 title: "Пленный узнаваем при любом выборе"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: client
 depends_on: [EP-0049-US-0003-TK-0004-scene-script]
@@ -92,3 +92,9 @@ git diff --check
 ## Self-containment check
 
 Входы — `EP-0049-US-0003-TK-0004-scene-script`. Состав работы задан таблицей файлов, проверяемый результат — `Ep0049Us0003Tk0005Tests.FrameIdentity`. При расхождении поставленного контракта и плана сначала синхронизировать карточку с фактическим владельцем.
+
+## Реализация
+
+Атлас и портрет принадлежат экрану. Область нажатия повторяет геометрию кнопки, повторные клики блокирует действующий механизм ожидания ответа. Сравниваем кадры на двух разрешениях.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0003 по разделу Tests. [Реестр](../../Execution.md).
