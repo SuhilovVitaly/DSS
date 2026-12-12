@@ -3,11 +3,11 @@ epic: EP-0050-scenario-content
 story: EP-0050-US-0008-demo-package
 ticket: EP-0050-US-0008-TK-0002-move-jobs
 title: "Первая и опасная работа"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: content-data
 depends_on: [EP-0050-US-0008-TK-0001-move-intro]
-files_touched: 5
+files_touched: 6
 serves: [AC-01, AC-02]
 created: 2026-12-12T08:43:43Z
 revision: 1
@@ -36,6 +36,9 @@ A. Допустима группировка определений в масс�
 | `src/DeepSpaceSaga.Client/Data/Dialogues/demo-dangerous-job.json` | `src/DeepSpaceSaga.Client/Data/Dialogues/demo-dangerous-job.json:2` · `"dialogues": [` | Удалить после эквивалентного переноса |
 | `src/DeepSpaceSaga.Client/Scenarios/Demo/Dialogues/jobs.json` | Предлагаемый файл, создать к этому шагу или расширить результат предшественника | Объединённый набор Dialogues |
 | `tests/DeepSpaceSaga.Client.Tests/Ep0050Us0008Tk0002MoveJobsTests.cs` | Новый набор DeepSpaceSaga.Client.Tests | сохраняются варианты согласия и отказа, станции и условия выполнения. Сравнить нормализованные определения по ID, повтор и потеря записи запрещены. |
+| `src/DeepSpaceSaga.Client/Scenarios/Demo/ScenarioContent.json` | Существующий файл | Подключить перемещённые определения в том же коммите и сохранить запуск Demo при поэтапном переносе |
+
+Расширение до реализации. Подключить перемещённые определения в том же коммите и сохранить запуск Demo при поэтапном переносе.
 
 ## Public API after the change
 
@@ -91,3 +94,9 @@ git diff --check
 ## Self-containment check
 
 Вход — EP-0050-US-0008-TK-0001-move-intro. Результат — первая и опасная работа. В таблице перечислены все разрешённые файлы, ожидаемый эффект указан в Tests. Статус относится только к плану.
+
+## Реализация
+
+Сведены определения intro, first-job, dangerous-job в Dialogues/jobs.json. Нормализованный JSON каждого определения совпал с 9a5fba89. Манифест обновлён синхронно.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0008 по разделу Tests. [Реестр](../../Execution.md).

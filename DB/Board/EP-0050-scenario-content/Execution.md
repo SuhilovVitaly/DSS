@@ -129,3 +129,4 @@ AC-01…03. Проверены восемь фактических сценар�
 | EP-0050-US-0007-TK-0002 Move shared docking dialogue and arrival quest intact | `2302e1f1ddd75a55cbd82ae902d1f58e3cb30475` |
 | EP-0050-US-0007-TK-0003 Declare shared content for all eight installed scenarios | `6f29284d24327a09812ae05cbe6dfb8694c4561d` |
 | EP-0050-US-0007 Record story checks and review | `1d49873eb64ca9a9543862470ec20f83dbb805c1` |
+| EP-0050-US-0008-TK-0001 Move Demo Intro definitions into the package | `b5830fddd9ebfaf6001b3939f63aa30935fb30b1` |
