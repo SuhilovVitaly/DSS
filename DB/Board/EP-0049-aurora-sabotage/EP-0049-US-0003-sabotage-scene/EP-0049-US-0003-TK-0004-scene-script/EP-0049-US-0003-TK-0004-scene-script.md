@@ -101,4 +101,4 @@ git diff --check
 
 Порог движения и прежний участник заданы в course. Последнее ручное подтверждение ожидает передачи мира. Проверка EP-0048 проходит новый хвост графа.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0003 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

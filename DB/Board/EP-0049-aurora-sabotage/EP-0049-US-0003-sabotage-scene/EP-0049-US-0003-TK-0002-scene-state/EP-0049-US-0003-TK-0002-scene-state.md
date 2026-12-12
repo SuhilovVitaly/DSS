@@ -105,4 +105,4 @@ git diff --check
 
 Проверяются источник, кадр, ревизия и граница движения. Параллельный бой запрещён. До включения передачи последняя реплика блокирует продолжение.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0003 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

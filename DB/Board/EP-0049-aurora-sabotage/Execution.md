@@ -64,6 +64,16 @@ AC-01…03. Владелец проверяет станцию и назначе
 - us2-Client — 39/39, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us2-Client --logger trx;LogFileName=us2-Client.trx`.
 - us2-Contracts — 3/3, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050|FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us2-Contracts --logger trx;LogFileName=us2-Contracts.trx`.
 
+### EP-0049-US-0003
+
+Проверены часы на трёх скоростях, пауза, перескок порога и загрузка каждого узла. Первый прогон выявил неверный множитель в тесте, TK-0006 исправил его. Два портрета и три панели проверены на холсте Skia в RU/EN, оценка читаемости оператором остаётся ручной.
+
+Проверено на `2a76e1d5557c553effcfbe85e96c9b4e1d344f68` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us3b-Engine — 44/44, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043|FullyQualifiedName~Ep0047|FullyQualifiedName~Ep0050Us0006 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us3b-Engine --logger trx;LogFileName=us3b-Engine.trx`.
+- us3b-Client — 42/42, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us3b-Client --logger trx;LogFileName=us3b-Client.trx`.
+- us3b-Contracts — 3/3, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050|FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us3b-Contracts --logger trx;LogFileName=us3b-Contracts.trx`.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0049 Register scope and verification plan on shared branch | `89f6d6553faa98ab743dfb464025eeb4d2b4d57f` |
@@ -81,3 +91,4 @@ AC-01…03. Владелец проверяет станцию и назначе
 | EP-0049-US-0003-TK-0003 Ship the original three-panel evacuation storyboard and dialogue | `1385fbb7dc96aeb5139ccc01e8751b0d010916e0` |
 | EP-0049-US-0003-TK-0004 Connect actual motion to the local sabotage dialogue | `5a32ffa2d4c18b7c99a3786be114e92d14e4dc26` |
 | EP-0049-US-0003-TK-0005 Present the accepted evacuation frame and selected captive | `0cfb43106f34a678fc48beec704256eefa461176` |
+| EP-0049-US-0003-TK-0006 Verify the double-speed clock and pause | `2a76e1d5557c553effcfbe85e96c9b4e1d344f68` |
