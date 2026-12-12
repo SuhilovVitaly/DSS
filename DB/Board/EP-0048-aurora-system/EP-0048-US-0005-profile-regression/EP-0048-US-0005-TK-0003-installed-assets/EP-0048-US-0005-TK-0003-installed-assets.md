@@ -64,4 +64,4 @@ VerifyPublishContent и VerifyMatrix, us5b. Лимит 300000 мс. TRX в valid
 
 Ожидания привязаны к профилю, отрицательная копия содержит все зависимости из проверенного списка.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0005 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

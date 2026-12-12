@@ -2,7 +2,7 @@
 epic: EP-0048-aurora-system
 story: EP-0048-US-0005-profile-regression
 title: "Проверка двух вариантов поставки"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 dependencies: [EP-0048-US-0002-scenario-continuity, EP-0048-US-0003-shuttle-approach]
 created: 2026-12-12T08:10:55Z
@@ -63,3 +63,14 @@ D. «Сделать отдельный одностанционный сцена
 A. Эта проверка охватывает готовность профиля до финальной постановки. Полное прохождение с катастрофой повторяет EP-0049. Реализация и доказательства проверок запланированы. Приёмка в реальном окне остаётся владельцу.
 
 Исправление добавлено после db7a0bf1.
+
+## Проверка истории
+
+AC-01…03. dev5/pub5 в отдельных каталогах build и publish, DssPublicDemo=false/true. Для Performance DSS_CLIENT_OUTPUT указывает на bin/DeepSpaceSaga.Client/debug соответствующего корня, DSS_PACKAGE_PUBLISH на dev5-publish или pub5-publish, DSS_PACKAGE_PUBLIC=0/1. В us5-dev старый тест ожидал Demo и отрицательный пример терял общие кадры. TK-0003 устраняет обе причины. us5b подтвердил владельцев, оба языка, сохранение и переход после восстановления, отдельный отказ контента, отсутствие Aurora в public.
+
+Проверено на `c5c2b49e2eca0ce4cc15dd65d40428b545f26b70` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us5b-dev-Client — 15/15, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/dev5/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0048Us0001|FullyQualifiedName~Ep0048Us0005|FullyQualifiedName~Ep0050Us0004|FullyQualifiedName~Ep0050Us0001Tk0004|FullyQualifiedName~Ep0050Us0003|FullyQualifiedName~Ep0050Us0008 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\us5b-dev-Client --logger trx;LogFileName=us5b-dev-Client.trx`.
+- us5b-dev-Performance — 4/4, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Performance.Tests/debug/DeepSpaceSaga.Performance.Tests.dll --filter FullyQualifiedName~Ep0048Us0005|FullyQualifiedName~Ep0050Us0004|FullyQualifiedName~DemoEp0041Us0003Tk0002Tests --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\us5b-dev-Performance --logger trx;LogFileName=us5b-dev-Performance.trx`.
+- us5b-pub-Client — 15/15, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/pub5/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0048Us0001|FullyQualifiedName~Ep0048Us0005|FullyQualifiedName~Ep0050Us0004|FullyQualifiedName~Ep0050Us0001Tk0004|FullyQualifiedName~Ep0050Us0003|FullyQualifiedName~Ep0050Us0008 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\us5b-pub-Client --logger trx;LogFileName=us5b-pub-Client.trx`.
+- us5b-pub-Performance — 4/4, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Performance.Tests/debug/DeepSpaceSaga.Performance.Tests.dll --filter FullyQualifiedName~Ep0048Us0005|FullyQualifiedName~Ep0050Us0004|FullyQualifiedName~DemoEp0041Us0003Tk0002Tests --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\us5b-pub-Performance --logger trx;LogFileName=us5b-pub-Performance.trx`.

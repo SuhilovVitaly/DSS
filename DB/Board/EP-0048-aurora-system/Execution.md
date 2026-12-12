@@ -77,6 +77,17 @@ AC-01…03. Начальная ошибка us3 в ручном переносе
 - us3b-Engine — 56/56, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0048|FullyQualifiedName~Ep0050|FullyQualifiedName~DemoEp0043|FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\us3b-Engine --logger trx;LogFileName=us3b-Engine.trx`.
 - us3b-Client — 14/14, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0048|FullyQualifiedName~Ep0050Us0001Tk0004|FullyQualifiedName~Ep0050Us0008 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\us3b-Client --logger trx;LogFileName=us3b-Client.trx`.
 
+### EP-0048-US-0005
+
+AC-01…03. dev5/pub5 в отдельных каталогах build и publish, DssPublicDemo=false/true. Для Performance DSS_CLIENT_OUTPUT указывает на bin/DeepSpaceSaga.Client/debug соответствующего корня, DSS_PACKAGE_PUBLISH на dev5-publish или pub5-publish, DSS_PACKAGE_PUBLIC=0/1. В us5-dev старый тест ожидал Demo и отрицательный пример терял общие кадры. TK-0003 устраняет обе причины. us5b подтвердил владельцев, оба языка, сохранение и переход после восстановления, отдельный отказ контента, отсутствие Aurora в public.
+
+Проверено на `c5c2b49e2eca0ce4cc15dd65d40428b545f26b70` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us5b-dev-Client — 15/15, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/dev5/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0048Us0001|FullyQualifiedName~Ep0048Us0005|FullyQualifiedName~Ep0050Us0004|FullyQualifiedName~Ep0050Us0001Tk0004|FullyQualifiedName~Ep0050Us0003|FullyQualifiedName~Ep0050Us0008 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\us5b-dev-Client --logger trx;LogFileName=us5b-dev-Client.trx`.
+- us5b-dev-Performance — 4/4, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Performance.Tests/debug/DeepSpaceSaga.Performance.Tests.dll --filter FullyQualifiedName~Ep0048Us0005|FullyQualifiedName~Ep0050Us0004|FullyQualifiedName~DemoEp0041Us0003Tk0002Tests --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\us5b-dev-Performance --logger trx;LogFileName=us5b-dev-Performance.trx`.
+- us5b-pub-Client — 15/15, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/pub5/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0048Us0001|FullyQualifiedName~Ep0048Us0005|FullyQualifiedName~Ep0050Us0004|FullyQualifiedName~Ep0050Us0001Tk0004|FullyQualifiedName~Ep0050Us0003|FullyQualifiedName~Ep0050Us0008 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\us5b-pub-Client --logger trx;LogFileName=us5b-pub-Client.trx`.
+- us5b-pub-Performance — 4/4, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Performance.Tests/debug/DeepSpaceSaga.Performance.Tests.dll --filter FullyQualifiedName~Ep0048Us0005|FullyQualifiedName~Ep0050Us0004|FullyQualifiedName~DemoEp0041Us0003Tk0002Tests --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\us5b-pub-Performance --logger trx;LogFileName=us5b-pub-Performance.trx`.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0048 Register scope and verification plan on shared branch | `68eb7a78952b484a9d4c2857326972ce9e1c494d` |
@@ -106,3 +117,4 @@ AC-01…03. Начальная ошибка us3 в ручном переносе
 | EP-0048-US-0003 Record story checks and review | `fdd466ae76ae26c5a1996befaae5217342b0b2e2` |
 | EP-0048-US-0005-TK-0001 Exercise isolated preferences and broken sibling content | `922a71140c5677c8f200da8ecedd16ff00d3ab37` |
 | EP-0048-US-0005-TK-0002 Check installed defaults and restore the opening twice per package | `db7a0bf1dda93d264064e88b4132fb6a23e5f26c` |
+| EP-0048-US-0005-TK-0003 Check the packaged owner and isolate missing frame diagnostics | `c5c2b49e2eca0ce4cc15dd65d40428b545f26b70` |
