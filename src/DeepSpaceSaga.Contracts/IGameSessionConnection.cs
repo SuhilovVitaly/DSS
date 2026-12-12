@@ -1,5 +1,7 @@
 namespace DeepSpaceSaga.Contracts;
 
+public enum RescueCheckpointStatus { Unavailable, Pending, Ready, Failed }
+
 /// <summary>
 /// Async/message-oriented contract between client and authoritative game session.
 /// Same shape for in-process and remote (network) implementations.
@@ -9,6 +11,12 @@ namespace DeepSpaceSaga.Contracts;
 /// </summary>
 public interface IGameSessionConnection : IAsyncDisposable
 {
+    RescueCheckpointStatus RescueStatus => RescueCheckpointStatus.Unavailable;
+    ValueTask RetryRescueWriteAsync(CancellationToken token = default) => token.IsCancellationRequested ?
+     ValueTask.FromCanceled(token) : ValueTask.FromException(new NotSupportedException());
+    ValueTask<IGameSessionConnection> OpenRescueAsync(CancellationToken token = default) => token.IsCancellationRequested ?
+     ValueTask.FromCanceled<IGameSessionConnection>(token) : ValueTask.FromException<IGameSessionConnection>(new NotSupportedException());
+
     ValueTask<DemoCampaignResponse> ExecuteDemoCampaignAsync(DemoCampaignCommand command,
         CancellationToken cancellationToken = default) =>
         cancellationToken.IsCancellationRequested

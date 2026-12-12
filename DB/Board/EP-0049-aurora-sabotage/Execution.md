@@ -122,3 +122,4 @@ AC-01…03. Владелец проверяет станцию и назначе
 | EP-0049-US-0005-TK-0002 Protect the living checkpoint from a terminal continuation write | `9cbcaff7e962f5a4e8842c60eb4d390adce2951d` |
 | EP-0049-US-0005-TK-0003 Author the terminal outcome and localized recovery choices | `25f2052c3e1bbb68f01dd32fd561b673581ed127` |
 | EP-0049-US-0005-TK-0004 Show recovery actions after both Aurora defeat outcomes | `cc404eed553efd18aa0d46fce85f297a5e69a859` |
+| EP-0049-US-0005 Record story checks and review | `52bfc7471f76a57dfb5aaaff1d165417087a4464` |

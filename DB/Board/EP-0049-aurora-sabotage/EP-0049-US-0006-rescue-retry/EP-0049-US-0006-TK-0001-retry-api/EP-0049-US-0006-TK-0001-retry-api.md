@@ -3,7 +3,7 @@ epic: EP-0049-aurora-sabotage
 story: EP-0049-US-0006-rescue-retry
 ticket: EP-0049-US-0006-TK-0001-retry-api
 title: "Контракт безопасного повтора"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: contracts
 depends_on: [EP-0049-US-0004-TK-0004-camera-reset]
@@ -91,3 +91,9 @@ git diff --check
 ## Self-containment check
 
 Входы — `EP-0049-US-0004-TK-0004-camera-reset`. Состав работы задан таблицей файлов, проверяемый результат — `Ep0049Us0006Tk0001Tests.RetryContract`. При расхождении поставленного контракта и плана сначала синхронизировать карточку с фактическим владельцем.
+
+## Реализация
+
+Контракт передаёт только состояние и новое соединение. Старая реализация явно отказывает или обрабатывает отмену, текущее соединение остаётся рабочим.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0006 по разделу Tests. [Реестр](../../Execution.md).
