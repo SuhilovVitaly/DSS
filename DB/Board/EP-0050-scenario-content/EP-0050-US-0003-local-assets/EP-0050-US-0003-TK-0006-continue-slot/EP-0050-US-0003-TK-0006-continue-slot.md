@@ -63,4 +63,4 @@ DemoEp0043Us0002Tk0004Tests и полный набор US-0003. Лимит 30000
 
 Три места чтения продолжения переведены на тот же режим проверки версии, что и штатный загрузчик. Дополнительно сверяется владелец. Проверены вызовы в EngineContentLoader и SaveSlotRepository, изменения там не требуются.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0003 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).
