@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "scenarioId": "aurora",
   "storyVersion": 1,
+  "rescue": { "stationId": "SPC-0002", "fuelKg": 125 },
   "dialogues": [
     "shared:Dialogues/station-docking.json",
     "Dialogues/ambush.json",

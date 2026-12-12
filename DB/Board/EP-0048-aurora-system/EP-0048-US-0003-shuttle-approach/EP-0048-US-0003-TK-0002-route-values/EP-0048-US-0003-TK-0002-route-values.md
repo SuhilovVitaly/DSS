@@ -3,7 +3,7 @@ epic: EP-0048-aurora-system
 story: EP-0048-US-0003-shuttle-approach
 ticket: EP-0048-US-0003-TK-0002-route-values
 title: "Калибровка штатного маршрута"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: content-data
 depends_on: [EP-0048-US-0003-TK-0001-rescue-pose]
@@ -89,3 +89,9 @@ git diff --check
 ## Self-containment check
 
 Вход — EP-0048-US-0003-TK-0001-rescue-pose. Результат — калибровка штатного маршрута. В таблице перечислены все разрешённые файлы, ожидаемый эффект указан в Tests. Статус относится только к плану.
+
+## Реализация
+
+Манифест задаёт станцию и запас. Радиус и эффективность остаются в общих определениях.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0003 по разделу Tests. [Реестр](../../Execution.md).

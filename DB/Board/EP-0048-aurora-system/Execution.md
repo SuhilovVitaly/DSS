@@ -87,3 +87,4 @@ AC-01…03. Проверены A → B → A, выбор предыдущего 
 | EP-0048-US-0002-TK-0002 Keep the outpost in the journal and point the map to Aurora | `2599dd853ef2c326d12f69edc8d10ed90fa0e9cc` |
 | EP-0048-US-0002-TK-0003 Round trip across Aurora and a legacy passenger contract | `3d2f42a9d07fa311254deb0dff13b63e2b86726a` |
 | EP-0048-US-0002 Record story checks and review | `1691a67bfe9e8902109b680de032bc93048ff4db` |
+| EP-0048-US-0003-TK-0001 Aim the rescue shuttle from its actual release position | `8e7d7a804d9c79f73467a14ee1f0c0a995319a72` |
