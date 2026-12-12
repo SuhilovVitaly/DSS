@@ -9,7 +9,6 @@ namespace DeepSpaceSaga.Engine;
 
 public sealed partial class SimulationEngine
 {
-    private const string OpeningInterrogationDialogue = "dialogue.demo-opening-interrogation";
     private readonly DialogueRuntime _dialogue = new();
     private readonly Queue<DialogueCommand> _pendingDialogueCommands = new();
 
@@ -24,7 +23,7 @@ public sealed partial class SimulationEngine
             if (CombatOrLootOpen) RejectDialogueCommandDuringTacticalBattle(command);
             else _pendingDialogueCommands.Enqueue(command);
             return _dialogue.Active?.InstanceId == command.DialogueInstanceId &&
-                _dialogue.Active.DialogueDefinitionId is OpeningAmbushDialogue or OpeningInterrogationDialogue or OpeningFuelDialogue or CampaignBriefingDialogue;
+                (IsOpeningScene(_dialogue.Active.DialogueDefinitionId) || _dialogue.Active.DialogueDefinitionId == CampaignBriefingDialogue);
         }
     }
 
@@ -112,7 +111,8 @@ public sealed partial class SimulationEngine
     private string? PrepareChoice(DialogueState active, DialogueChoice choice, long time, out DialogueEffectResult? result)
     {
         result = null;
-        if (active.DialogueDefinitionId == OpeningInterrogationDialogue && choice.ChoiceId == "reveal-outpost" &&
+        if (_registry.Scope?.Graph?.Handler("revealOutpost")?.Guard is { } reveal &&
+            active.DialogueDefinitionId == reveal.Get("dialogueId") && choice.ChoiceId == reveal.Get("choiceId") &&
             BuildOpeningInvestigation() is null) return "opening_refuel_unavailable";
         var error = DialogueChoiceValidator.Validate(choice.Conditions, _dialogue.Progress);
         return error ?? DialogueEffectTransaction.Prepare(_registry, _objects.ToImmutableArray(), PlayerShipObjectId!,
@@ -222,13 +222,6 @@ public sealed partial class SimulationEngine
         if (currentNode.Choices.IsEmpty && command.ChoiceId == "continue")
         {
             if (!PlanStoryChoice(active, command, null, out var terminalPlan)) return "story_rejected";
-            if (active.DialogueDefinitionId == OpeningFuelDialogue && _demoCampaign.Opening is { Phase: DemoOpeningPhase.FuelBriefingPending } opening &&
-                _demoCampaign.Story?.OpeningInvestigation is { } investigation)
-                _demoCampaign = _demoCampaign with
-                {
-                    Opening = opening with { Phase = DemoOpeningPhase.Guidance },
-                    Story = _demoCampaign.Story with { OpeningInvestigation = investigation with { Stage = DemoOpeningPhase.Guidance } }
-                };
             EndDialogue(time, command.CommandId, "dialogue_completed");
             CommitStory(terminalPlan, "choice/" + command.CommandId, time);
             return null;
@@ -260,23 +253,6 @@ public sealed partial class SimulationEngine
             {
                 CompleteCampaignIntro();
                 CommitStoryChange(_demoCampaign);
-            }
-            if (active.DialogueDefinitionId == OpeningAmbushDialogue && choice.ChoiceId == "enter-battle" &&
-                _demoCampaign.Opening?.Phase == DemoOpeningPhase.Intro)
-            {
-                _demoCampaign = _demoCampaign with { Opening = new(DemoOpeningPhase.ReadyForAmbush) };
-                _dialogue.ResumeSpeed = SimulationSpeed.Speed0;
-            }
-            if (active.DialogueDefinitionId == OpeningInterrogationDialogue && choice.ChoiceId == "reveal-outpost" &&
-                _demoCampaign.Opening is { Phase: DemoOpeningPhase.Interrogation } opening)
-            {
-                var investigation = BuildOpeningInvestigation()!;
-                _demoCampaign = _demoCampaign with
-                {
-                    Opening = opening with { Phase = DemoOpeningPhase.FuelBriefingPending },
-                    Story = (_demoCampaign.Story ?? new()) with { OpeningInvestigation = investigation }
-                };
-                _dialogue.ResumeSpeed = SimulationSpeed.Speed0;
             }
             EndDialogue(time, command.CommandId, "dialogue_completed");
             CommitStory(choicePlan, "choice/" + command.CommandId, time);

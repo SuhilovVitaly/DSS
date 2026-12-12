@@ -550,12 +550,9 @@ public sealed partial class SimulationEngine : IDisposable
         DemoCampaignData.Validate(restoredDemoCampaign, gs.GameTimeMs);
         restoredDemoCampaign = PreparePirateWorldForLoad(restoredDemoCampaign, runtimeObjects, gs, loadingSave, resolvedMasterSeed);
         restoredDemoCampaign = PrepareBountiesForLoad(restoredDemoCampaign);
-        bool startOpening = !loadingSave && scenario.Metadata.ScenarioId == "demo";
-        if (startOpening && (!_registry.Dialogues.Contains(OpeningAmbushDialogue) || gs.DialogueState?.ActiveDialogue is not null))
-            throw new ScenarioException("The demo requires its opening dialogue.");
-        if (startOpening)
-            restoredDemoCampaign = restoredDemoCampaign with { Opening = new(DemoOpeningPhase.Intro) };
-        if (!startOpening) ValidateSavedOpening(restoredDemoCampaign, gs);
+        ValidateSavedOpening(restoredDemoCampaign, gs);
+        if (loadingSave && gs.ScenarioContext == null && context != null && _registry.Scope?.Graph is { } installed)
+            context = RestoreOpeningCursor(installed, context, restoredDemoCampaign, gs);
         ValidateBattleLootForLoad(restoredDemoCampaign);
         var restoredBattleResults = ValidateFrozenBattleResults(restoredDemoCampaign, gs, speed);
         if (restoredDemoCampaign.LootSession?.Phase == LootPhases.Open && gs.DialogueState?.ActiveDialogue is not null)
@@ -566,7 +563,7 @@ public sealed partial class SimulationEngine : IDisposable
             var entry = graph.Node(graph.Entry);
             if (entry.When is "start" or "immediate" &&
                 PlanStory(context, "start", entry.When, 0, gs.DialogueState?.Progress ?? Dialogue.DialogueProgressState.Empty,
-                    runtimeObjects, gs.PlayerShipObjectId, gs.DialogueState?.ActiveDialogue != null || startOpening,
+                    runtimeObjects, gs.PlayerShipObjectId, gs.DialogueState?.ActiveDialogue != null,
                     null, null, out initialStory) != "applied")
                 throw new ScenarioException($"Cannot apply story entry '{entry.Id}'.");
         }
@@ -627,8 +624,7 @@ public sealed partial class SimulationEngine : IDisposable
             _processedSimulationTimeMs = gs.MotionTimeMs;
             LoadDialogueState(gs.DialogueState, gs.MotionTimeMs);
             CommitStory(initialStory, "start", gs.MotionTimeMs);
-            if (startOpening)
-                StartDialogue(OpeningAmbushDialogue, null, gs.PlayerShipObjectId, "opening-intro", gs.MotionTimeMs);
+
             _economyTime = (gs.EconomyTime ?? new EconomyTimeData()) with
             {
                 ActiveContracts = (gs.EconomyTime?.ActiveContracts ?? []).ToImmutableArray()

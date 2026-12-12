@@ -144,3 +144,4 @@ AC-01…03, включая отложенное подтверждение US-00
 | EP-0050-US-0008-TK-0003 Move Demo Radio definitions into the package | `f85b0d16dbcf9974dd6588540b8b6adb896fb3ce` |
 | EP-0050-US-0008-TK-0004 Move Demo Quests definitions into the package | `6c7d2b6b7f560e774ab36ea0939c3e6d55fde905` |
 | EP-0050-US-0008-TK-0005 Activate complete Demo package without global story directories | `7cd4ffeb2823681ec70c6093e36ff900ba7e240c` |
+| EP-0050-US-0008 Record story checks and review | `38e6b14e929409c3b748ed729f78d32202bba4e8` |

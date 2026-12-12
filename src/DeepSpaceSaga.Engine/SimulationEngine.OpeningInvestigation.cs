@@ -1,21 +1,40 @@
 using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Engine.Content;
 using DeepSpaceSaga.Engine.Scenario;
 
 namespace DeepSpaceSaga.Engine;
 
 public sealed partial class SimulationEngine
 {
-    private const string OpeningFuelDialogue = "dialogue.demo-opening-refuel";
+    private bool IsOpeningScene(string? id) => id != null && _registry.Scope?.Graph is { } graph &&
+        (id == graph.Scene("beginOpening") || id == graph.Scene("interrogate") || id == graph.Scene("recommendRefuel"));
+
+    private static ScenarioContext RestoreOpeningCursor(StoryGraph graph, ScenarioContext context, DemoCampaignData campaign, GameStateData world)
+    {
+        if (graph.Handler("beginOpening") == null) return context;
+        var active = world.DialogueState?.ActiveDialogue;
+        string? action = campaign.Opening?.Phase switch
+        {
+            DemoOpeningPhase.Intro => "enterAmbush",
+            DemoOpeningPhase.ReadyForAmbush or DemoOpeningPhase.Loot => "interrogate",
+            DemoOpeningPhase.Interrogation => active == null ? "interrogate" : "revealOutpost",
+            DemoOpeningPhase.FuelBriefingPending => active == null ? "recommendRefuel" : "guide",
+            _ => null
+        };
+        var cursor = action == null ? null : graph.Handler(action)?.Id ??
+            throw new ScenarioException($"No installed opening transition for {action}.");
+        return context with { NodeId = cursor, ParticipantId = active?.ParticipantId };
+    }
 
     internal static IOrderedEnumerable<(string Id, double Distance)> OrderOpeningStations(IEnumerable<(string Id, double Distance)> stations) =>
         stations.OrderBy(station => station.Distance).ThenBy(station => station.Id, StringComparer.Ordinal);
 
-    private static void ValidateSavedOpening(DemoCampaignData campaign, GameStateData world)
+    private void ValidateSavedOpening(DemoCampaignData campaign, GameStateData world)
     {
         var scene = world.DialogueState?.ActiveDialogue;
         var opening = campaign.Opening;
         var target = campaign.Story?.OpeningInvestigation;
-        bool specialScene = scene?.DialogueDefinitionId is OpeningAmbushDialogue or OpeningInterrogationDialogue or OpeningFuelDialogue;
+        bool specialScene = IsOpeningScene(scene?.DialogueDefinitionId);
         if (opening is null)
         {
             if (specialScene || target is not null || campaign.OpeningPrisonerId is not null || campaign.OpeningPrisonerSource is not null)
@@ -42,11 +61,11 @@ public sealed partial class SimulationEngine
 
         bool validScene = opening.Phase switch
         {
-            DemoOpeningPhase.Intro => scene?.DialogueDefinitionId == OpeningAmbushDialogue && scene.ParticipantId == world.PlayerShipObjectId,
+            DemoOpeningPhase.Intro => scene != null && scene.DialogueDefinitionId == _registry.Scope?.Graph?.Scene("beginOpening") && scene.ParticipantId == world.PlayerShipObjectId,
             DemoOpeningPhase.ReadyForAmbush => scene is null && world.CurrentSpeed == "Speed0",
             DemoOpeningPhase.Loot => scene is null,
-            DemoOpeningPhase.Interrogation => scene is null || scene.DialogueDefinitionId == OpeningInterrogationDialogue && scene.ParticipantId == campaign.OpeningPrisonerId,
-            DemoOpeningPhase.FuelBriefingPending => scene is null || scene.DialogueDefinitionId == OpeningFuelDialogue &&
+            DemoOpeningPhase.Interrogation => scene is null || scene.DialogueDefinitionId == _registry.Scope?.Graph?.Scene("interrogate") && scene.ParticipantId == campaign.OpeningPrisonerId,
+            DemoOpeningPhase.FuelBriefingPending => scene is null || scene.DialogueDefinitionId == _registry.Scope?.Graph?.Scene("recommendRefuel") &&
                 scene.ParticipantId == world.PlayerShipObjectId && scene.Parameters.GetValueOrDefault("stationName") == target!.RecommendedStationName,
             _ => !specialScene
         };

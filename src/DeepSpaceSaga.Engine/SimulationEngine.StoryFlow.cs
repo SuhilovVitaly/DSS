@@ -10,7 +10,7 @@ namespace DeepSpaceSaga.Engine;
 public sealed partial class SimulationEngine
 {
     private sealed record StoryPlan(ScenarioContext Context, DialogueProgressState Progress,
-        string? Dialogue, bool Pause);
+        string? Dialogue, bool Pause, DemoCampaignData? Campaign, string? StationName);
 
     private void TickStoryFlow(long gameTimeMs)
     {
@@ -48,6 +48,8 @@ public sealed partial class SimulationEngine
         var node = graph.Node(context.NodeId);
         if (node.When != when) return "waiting";
 
+        DemoCampaignData? candidate = null;
+        string? stationName = null;
         bool pause = false;
         string? open = null, participant = context.ParticipantId, cursor;
         do
@@ -55,6 +57,8 @@ public sealed partial class SimulationEngine
             bool allowed = node.Guard switch
             {
                 null => true,
+                { Type: "openingPhase" } g => _demoCampaign.Opening?.Phase.ToString() == g.Args["phase"],
+                { Type: "hasCaptive" } => _demoCampaign.OpeningPrisonerId != null,
                 { Type: "flag" } g => progress.Flags.Contains(g.Args["key"]),
                 { Type: "choice" } g => g.Args["dialogueId"] == dialogue && g.Args["choiceId"] == choice,
                 { Type: "questActive" } g => progress.Quests.GetValueOrDefault(g.Args["questId"])?.Status == "active",
@@ -67,6 +71,49 @@ public sealed partial class SimulationEngine
                 {
                     switch (op.Type)
                     {
+                        case "beginOpening":
+                            if (busy || open != null || player == null || when != "start") return "rejected";
+                            participant = player;
+                            open = op.Args["dialogueId"];
+                            break;
+                        case "enterAmbush":
+                            if (_demoCampaign.Opening?.Phase != DemoOpeningPhase.Intro) return "rejected";
+                            candidate = _demoCampaign with { Opening = new(DemoOpeningPhase.ReadyForAmbush) };
+                            pause = true;
+                            break;
+                        case "interrogate":
+                            if (busy || open != null || _demoCampaign.Opening?.Phase != DemoOpeningPhase.Interrogation ||
+                                _demoCampaign.OpeningPrisonerId is not { } prisoner) return "rejected";
+                            participant = prisoner;
+                            open = op.Args["dialogueId"];
+                            break;
+                        case "revealOutpost":
+                            if (_demoCampaign.Opening is not { Phase: DemoOpeningPhase.Interrogation } opening ||
+                                BuildOpeningInvestigation() is not { } investigation) return "rejected";
+                            candidate = _demoCampaign with
+                            {
+                                Opening = opening with { Phase = DemoOpeningPhase.FuelBriefingPending },
+                                Story = (_demoCampaign.Story ?? new()) with { OpeningInvestigation = investigation }
+                            };
+                            pause = true;
+                            break;
+                        case "recommendRefuel":
+                            if (busy || open != null || player == null ||
+                                _demoCampaign.Opening?.Phase != DemoOpeningPhase.FuelBriefingPending ||
+                                _demoCampaign.Story?.OpeningInvestigation is not { } target) return "rejected";
+                            stationName = target.RecommendedStationName;
+                            participant = player;
+                            open = op.Args["dialogueId"];
+                            break;
+                        case "guide":
+                            if (_demoCampaign.Opening is not { Phase: DemoOpeningPhase.FuelBriefingPending } pending ||
+                                _demoCampaign.Story?.OpeningInvestigation is not { } destination) return "rejected";
+                            candidate = _demoCampaign with
+                            {
+                                Opening = pending with { Phase = DemoOpeningPhase.Guidance },
+                                Story = _demoCampaign.Story with { OpeningInvestigation = destination with { Stage = DemoOpeningPhase.Guidance } }
+                            };
+                            break;
                         case "objective":
                             string quest = op.Args["questId"];
                             if (progress.Quests.ContainsKey(quest)) return "rejected";
@@ -100,13 +147,16 @@ public sealed partial class SimulationEngine
             ParticipantId = participant,
             Revision = context.Revision + 1,
             AppliedEventIds = context.AppliedEventIds.Add(new(eventId, fingerprint))
-        }, progress, open, pause);
+        }, progress, open, pause, candidate, stationName);
         return "applied";
     }
 
     private void CommitStory(StoryPlan? plan, string id, long time)
     {
         if (plan == null) return;
+        if (plan.Campaign != null) _demoCampaign = plan.Campaign;
+        if (id == "start" && plan.Dialogue != null && plan.Dialogue == _registry.Scope?.Graph?.Scene("beginOpening"))
+            _demoCampaign = _demoCampaign with { Opening = new(DemoOpeningPhase.Intro) };
         _dialogue.Progress = plan.Progress;
         if (plan.Pause)
         {
@@ -115,6 +165,8 @@ public sealed partial class SimulationEngine
         }
         if (plan.Dialogue != null)
             StartDialogue(plan.Dialogue, null, plan.Context.ParticipantId!, id, time);
+        if (plan.StationName != null)
+            _dialogue.Active = _dialogue.Active! with { Parameters = _dialogue.Active.Parameters.SetItem("stationName", plan.StationName) };
         _scenarioContext = plan.Context;
     }
 
@@ -122,8 +174,9 @@ public sealed partial class SimulationEngine
     {
         plan = null;
         if (_scenarioContext == null || _registry.Scope?.Graph == null) return true;
-        return PlanStory(_scenarioContext, "choice/" + command.CommandId, "choice", _scenarioContext.Revision,
+        var status = PlanStory(_scenarioContext, "choice/" + command.CommandId, "choice", _scenarioContext.Revision,
             result?.Progress ?? _dialogue.Progress, result == null ? _objects : result.Objects, PlayerShipObjectId,
-            false, active.DialogueDefinitionId, command.ChoiceId, out plan) is "applied" or "waiting";
+            false, active.DialogueDefinitionId, command.ChoiceId, out plan);
+        return status == "applied" || status == "waiting" && !IsOpeningScene(active.DialogueDefinitionId);
     }
 }

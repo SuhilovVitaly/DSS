@@ -13,6 +13,9 @@ internal sealed record StoryNode(string Id, string When, ImmutableArray<StoryOpe
 
 internal sealed record StoryGraph(string Entry, ImmutableArray<StoryNode> Nodes)
 {
+    internal StoryNode? Handler(string type) => Nodes.SingleOrDefault(n => n.Actions.Any(a => a.Type == type));
+    internal string? Scene(string type) => Handler(type)?.Actions.Single(a => a.Type == type).Get("dialogueId");
+
     internal StoryNode Node(string id) => Nodes.Single(n => n.Id == id);
 
     internal static StoryGraph Load(string path, ScenarioContent scope)
@@ -48,6 +51,9 @@ internal sealed record StoryGraph(string Entry, ImmutableArray<StoryNode> Nodes)
             if (node.Actions.Any(a => a.Type == "finish") && (node.Next != null || node.Actions[^1].Type != "finish"))
                 throw new ContentException($"{node.Id}: finish must terminate the path.");
         }
+        foreach (string type in new[] { "beginOpening", "enterAmbush", "interrogate", "revealOutpost", "recommendRefuel", "guide" })
+            if (Nodes.SelectMany(n => n.Actions).Count(a => a.Type == type) > 1)
+                throw new ContentException($"Duplicate opening action {type}.");
         if (string.IsNullOrWhiteSpace(Entry) || !byId.ContainsKey(Entry))
             throw new ContentException($"Missing entry '{Entry}'.");
         foreach (var node in Nodes)
@@ -87,6 +93,12 @@ internal sealed record StoryGraph(string Entry, ImmutableArray<StoryNode> Nodes)
             throw new ContentException($"{node.Id}: invalid args.");
         bool valid = (guard, op.Type) switch
         {
+            (true, "openingPhase") => op.Args.Count == 1 && op.Get("phase") is "Intro" or "Interrogation" or "FuelBriefingPending" or "Guidance",
+            (true, "hasCaptive") => op.Args.Count == 0,
+            (false, "beginOpening" or "interrogate" or "recommendRefuel") => op.Args.Count == 1 &&
+                scope.Dialogues.Any(d => d.DialogueId == op.Get("dialogueId")) &&
+                node.When == (op.Type switch { "beginOpening" => "start", "interrogate" => "resultsClosed", _ => "tick" }),
+            (false, "enterAmbush" or "revealOutpost" or "guide") => node.When == "choice" && node.Guard?.Type == "choice" && op.Args.Count == 0,
             (true, "flag") => op.Args.Count == 1 && op.Get("key") != null,
             (true, "choice") => op.Args.Count == 2 && scope.Dialogues.Any(d => d.DialogueId == op.Get("dialogueId") &&
                 d.Nodes.Any(n => n.Choices.Any(c => c.ChoiceId == op.Get("choiceId")) ||

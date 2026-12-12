@@ -3,11 +3,11 @@ epic: EP-0050-scenario-content
 story: EP-0050-US-0002-script-migration
 ticket: EP-0050-US-0002-TK-0001-opening-hooks
 title: "События вступления и связи с допросом"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: engine
 depends_on: [EP-0050-US-0008-TK-0005-activate-demo]
-files_touched: 5
+files_touched: 7
 serves: [AC-01, AC-02]
 created: 2026-12-12T08:43:44Z
 revision: 1
@@ -36,6 +36,10 @@ A. Правила эффектов остаются у Engine. Условия и
 | `src/DeepSpaceSaga.Engine/SimulationEngine.OpeningInvestigation.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.OpeningInvestigation.cs:13` · `private static void ValidateSavedOpening(DemoCampaignData campaign, GameStateData world)` | Проверки по привязанному пакету |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.StoryFlow.cs` | Предлагаемый файл, создать к этому шагу или расширить результат предшественника | Типы обработчиков |
 | `tests/DeepSpaceSaga.Engine.Tests/Ep0050Us0002Tk0001OpeningHooksTests.cs` | Новый набор DeepSpaceSaga.Engine.Tests | альтернативный next и другой ID диалога проходят без изменения кода. Старый слот на допросе возвращает того же участника и доклад. |
+| `src/DeepSpaceSaga.Engine/Content/StoryGraph.cs` | Существующий файл | Привязки вступления требуют валидации схемы и выбора позиции при создании и загрузке мира |
+| `src/DeepSpaceSaga.Engine/SimulationEngine.cs` | Существующий файл | Привязки вступления требуют валидации схемы и выбора позиции при создании и загрузке мира |
+
+Расширение до реализации. Привязки вступления требуют валидации схемы и выбора позиции при создании и загрузке мира.
 
 ## Public API after the change
 
@@ -93,3 +97,9 @@ git diff --check
 ## Self-containment check
 
 Вход — EP-0050-US-0008-TK-0005-activate-demo. Результат — события вступления и связи с допросом. В таблице перечислены все разрешённые файлы, ожидаемый эффект указан в Tests. Статус относится только к плану.
+
+## Реализация
+
+Граф задаёт начальный разговор, выбор, пленного после закрытия результатов и рекомендацию станции. План до применения проверяет фазу и доступность заправки. Для слота до введения контекста позиция определяется по фазе и активной реплике. Проверены границы команды, idempotency и diff. Подключение Demo и проверка старого допроса в TK-0004/0005.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0002 по разделу Tests. [Реестр](../../Execution.md).

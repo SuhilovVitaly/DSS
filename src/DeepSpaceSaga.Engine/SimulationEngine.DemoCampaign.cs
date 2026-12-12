@@ -10,7 +10,6 @@ namespace DeepSpaceSaga.Engine;
 
 public sealed partial class SimulationEngine
 {
-    internal const string OpeningAmbushDialogue = "dialogue.demo-opening-ambush";
     private DemoCampaignData _demoCampaign = new();
     private DemoCampaignDefinitions _demoDefinitions = new(null, null);
 
@@ -104,21 +103,12 @@ public sealed partial class SimulationEngine
     private void TickDemoCampaign(long gameTimeMs)
     {
         if (CampaignEnded || LootOpen || BattleResultsPending) return;
+        if (!_encounterStoragePending && _dialogue.Active == null &&
+            (_demoCampaign.Opening?.Phase == DemoOpeningPhase.Interrogation || _dialogue.Progress.Flags.Contains(SurvivedOpeningLoss)) &&
+            _scenarioContext is { NodeId: { } node } ctx && _registry.Scope?.Graph?.Node(node).When == "resultsClosed")
+            DispatchStory("results/" + (_demoCampaign.Opening?.BattleId ?? "loss"), "resultsClosed", ctx.Revision);
         TickStoryFlow(gameTimeMs);
-        if (_demoCampaign.Opening?.Phase == DemoOpeningPhase.Interrogation)
-        {
-            if (!_encounterStoragePending && _dialogue.Active is null && _demoCampaign.OpeningPrisonerId is { } prisonerId)
-                StartDialogue(OpeningInterrogationDialogue, null, prisonerId, "opening-interrogation", _processedSimulationTimeMs);
-            return;
-        }
-        if (_demoCampaign.Opening?.Phase == DemoOpeningPhase.FuelBriefingPending &&
-            _demoCampaign.Story?.OpeningInvestigation is { } target)
-        {
-            if (_dialogue.Active is null && !_encounterStoragePending &&
-                StartDialogue(OpeningFuelDialogue, null, PlayerShipObjectId!, "opening-fuel", _processedSimulationTimeMs) is null)
-                _dialogue.Active = _dialogue.Active! with { Parameters = _dialogue.Active.Parameters.SetItem("stationName", target.RecommendedStationName) };
-            return;
-        }
+        if (_demoCampaign.Opening?.Phase is DemoOpeningPhase.Interrogation or DemoOpeningPhase.FuelBriefingPending) return;
         if (_demoCampaign.Opening?.Phase is not (DemoOpeningPhase.Intro or DemoOpeningPhase.ReadyForAmbush or DemoOpeningPhase.Ambush))
         {
             ObservePirateGroups(gameTimeMs);
