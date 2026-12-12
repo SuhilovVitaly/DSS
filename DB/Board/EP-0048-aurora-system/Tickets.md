@@ -42,3 +42,4 @@
 | EP-0048-US-0003-TK-0006 Reject impossible crossing receipts and verify approach through the local connection | `5c9c10d128cb0cd1de41a50e0c472c953c5c45f1` |
 | EP-0048-US-0003 Record story checks and review | `a8a3215b78b0fd5c35122fe9ebd8f65f931600cf` |
 | EP-0048-US-0006-TK-0003 Synchronize requirements evidence and graph after integration | `b49b2a01572507589586cb14f6af50b1a6835276` |
+| EP-0048-US-0006 Verify documentation and publication coverage | `8b4462cad7bd9249069cb4ca2c0dd869d8453206` |
