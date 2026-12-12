@@ -64,4 +64,4 @@ Ep0047Us0001Tk0003Tests.GlyphTracksCourse и масштаб карты. Лими
 
 Размер берётся из TacticalMapMarkerPolicy. Координаты окон и сопла попадают в пиксели штатного маркера, контур и область выбора не меняются.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0001 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).
