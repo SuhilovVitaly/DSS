@@ -3,7 +3,7 @@ epic: EP-0049-aurora-sabotage
 story: EP-0049-US-0007-prologue-run
 ticket: EP-0049-US-0007-TK-0002-view-run
 title: "Проверка экрана и поставки двух профилей"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: client
 depends_on: [EP-0049-US-0007-TK-0001-campaign-run]
@@ -88,3 +88,9 @@ git diff --check
 ## Self-containment check
 
 Входы — `EP-0049-US-0007-TK-0001-campaign-run`. Состав работы задан таблицей файлов, проверяемый результат — `Ep0049Us0007Tk0002Tests.ProfileViews`. При расхождении поставленного контракта и плана сначала синхронизировать карточку с фактическим владельцем.
+
+## Реализация
+
+Штатная фабрика открывает доступные профилю миры. На первом снимке проверены состав станций, владелец листа и обе локали. Проверки кадров, портрета и меню вынесены в соответствующие истории.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0007 по разделу Tests. [Реестр](../../Execution.md).
