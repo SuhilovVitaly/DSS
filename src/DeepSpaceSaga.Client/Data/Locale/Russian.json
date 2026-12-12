@@ -1,4 +1,12 @@
 {
+  "Ship.Rescue.Title": "Спасательный шаттл  ·  Корпус {0}/{1}",
+  "Ship.Rescue.Seat": "Капитан  {0}  ·  Свободных мест {1}",
+  "Ship.Rescue.Hold": "Трюм {0}   {1}/{2} кг   ·   свободно {3} кг",
+  "Ship.Rescue.Tank": "Топливо   {0}/{1} кг",
+  "Ship.Rescue.Reserve": "Аварийные пайки   {0}",
+  "Ship.Rescue.Range": "Дальность   {0} км",
+  "Ship.Rescue.NoThrust": "Тяги нет. Дрейф",
+  "Ship.Rescue.FoodShortage": "Недостаточно пайков для посадки",
   "Dialogue.Error.opening_refuel_unavailable": "В пределах досягаемости нет станции с нужным запасом топлива.",
   "Dialogue.Name.Astrid": "Астрид Линд",
   "Dialogue.Name.Vera": "Вера Лисова",

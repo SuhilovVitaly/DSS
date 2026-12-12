@@ -1,4 +1,12 @@
 {
+  "Ship.Rescue.Title": "Rescue shuttle  ·  Hull {0}/{1}",
+  "Ship.Rescue.Seat": "Captain  {0}  ·  Free seats {1}",
+  "Ship.Rescue.Hold": "Hold {0}   {1}/{2} kg   ·   free {3} kg",
+  "Ship.Rescue.Tank": "Fuel   {0}/{1} kg",
+  "Ship.Rescue.Reserve": "Emergency rations   {0}",
+  "Ship.Rescue.Range": "Range   {0} km",
+  "Ship.Rescue.NoThrust": "No thrust. Drifting",
+  "Ship.Rescue.FoodShortage": "Insufficient food for boarding",
   "Dialogue.Error.opening_refuel_unavailable": "No reachable station can supply the required fuel.",
   "Dialogue.Name.Astrid": "Astrid Lind",
   "Dialogue.Name.Vera": "Vera Lisova",
