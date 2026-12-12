@@ -3,11 +3,11 @@ epic: EP-0052-movement-forecast
 story: EP-0052-US-0009-drone-recovery
 ticket: EP-0052-US-0009-TK-0004-return-control
 title: "Управлять возвратом в карточке и предупредить о поражении"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: client
 depends_on: [EP-0052-US-0009-TK-0003-return-orders, EP-0052-US-0008-TK-0004-track-replay]
-files_touched: 5
+files_touched: 11
 serves: [AC-01, AC-02, AC-03, AC-04, AC-06]
 created: 2026-12-12T20:34:17Z
 revision: 1
@@ -44,6 +44,14 @@ revision: 1
 | src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/TacticalBattleScreen.Overlay.cs | src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/TacticalBattleScreen.Overlay.cs:91–158 — Обработка команд карточки и перетаскивания | Выбор и отмена для своего дрона |
 | src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/MovementContacts.cs | src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/MovementContacts.cs:9–32 — Проверки запретов, конечная поза, доступность | Отключить прогноз собственного огня на пути назад |
 | tests/DeepSpaceSaga.Client.Tests/TacticalBattle/Ep0052Us0009Tk0004Tests.cs | Новый тестовый файл | ReturnDraft, LastWingWarning |
+| src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/PilotCardColumn.cs | стр. 1 | Общая панель предупреждения, обработка отказа и снятие атаки во вкладке |
+| src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/PhasePanel.cs | стр. 1 | Общая панель предупреждения, обработка отказа и снятие атаки во вкладке |
+| src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/TacticalBattleForecastTab.cs | стр. 1 | Общая панель предупреждения, обработка отказа и снятие атаки во вкладке |
+| src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/TacticalBattleScreen.cs | стр. 1 | Общая панель предупреждения, обработка отказа и снятие атаки во вкладке |
+| src/DeepSpaceSaga.Client/Data/Locale/Russian.json | стр. 1 | Общая панель предупреждения, обработка отказа и снятие атаки во вкладке |
+| src/DeepSpaceSaga.Client/Data/Locale/English.json | стр. 1 | Общая панель предупреждения, обработка отказа и снятие атаки во вкладке |
+
+Расширение по §3. Общая панель предупреждения, обработка отказа и снятие атаки во вкладке.
 
 ## Public API after the change
 
@@ -97,3 +105,7 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Client.Tests.Tactica
 ## Self-containment check
 
 Зависимости — [EP-0052-US-0009-TK-0003-return-orders](../EP-0052-US-0009-TK-0003-return-orders/EP-0052-US-0009-TK-0003-return-orders.md), [EP-0052-US-0008-TK-0004-track-replay](../../EP-0052-US-0008-target-tracking/EP-0052-US-0008-TK-0004-track-replay/EP-0052-US-0008-TK-0004-track-replay.md). Входы, разрешённые изменения, наблюдаемые границы и способ проверки перечислены выше. Новые имена обозначают планируемый контракт.
+
+## Исполнение
+
+Подсказка использует конечную точку у родного носителя. При одновременной посадке всех предупреждение над подтверждением сохраняется даже без выделенного дрона. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0009.

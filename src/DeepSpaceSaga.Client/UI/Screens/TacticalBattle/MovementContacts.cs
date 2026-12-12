@@ -25,6 +25,7 @@ internal static class MovementContacts
 
     internal static Contact Evaluate(TacticalBattleSnapshot battle, TacticalOrderPreview row, TacticalUnitSnapshot target)
     {
+        if (row.Returning) return new(target, Access.Impossible, null, null);
         var own = row.Unit;
         var start = Pose(row.Path[^1]);
         if (Blocked(battle, own, start) is { } reason) return new(target, Access.Impossible, null, reason);
@@ -121,19 +122,34 @@ internal static class MovementContacts
     }
 
     internal static float Height(TacticalBattleFrame f) =>
-        f.Pending || f.Movement?.SelectedOrder is null ? 0 : (f.Battle.Rules.Modifiers is null ? 13 : 26) + (Tracking(f.Battle, f.Movement.SelectedOrder.Unit) is null ? 0 : 24) + Lines(f, f.Movement.SelectedOrder).Sum(l => l.Warning is null ? 13 : 24);
+        f.Pending || f.Movement?.SelectedOrder is null ? 0 : (f.Battle.Rules.Modifiers is null ? 13 : 58) + (Tracking(f.Battle, f.Movement.SelectedOrder.Unit) is null ? 0 : 24) + Lines(f, f.Movement.SelectedOrder).Sum(l => l.Warning is null ? 13 : 24);
 
-    internal static void Draw(SKCanvas canvas, TacticalBattleFrame f, TacticalOrderPreview row, float left, float right, float top)
+    internal static void Draw(SKCanvas canvas, PilotCardColumn column, TacticalBattleFrame f, TacticalOrderPreview row, float left, float right, float top)
     {
         if (Height(f) == 0) return;
         float width = right - left;
         if (f.Battle.Rules.Modifiers is { } rules && row.Unit.Limits is { } limits)
         {
-            string hint = M("Command.Aim") + " · " + AimHint(limits, row.Order, rules);
+            string? blocked = TacticalBattleOrders.ReturnBlock(f.Battle, row.Unit);
+            if (blocked is null || row.Returning)
+            {
+                var bounds = SKRect.Create(left, top, width, 16);
+                PilotCardColumn.CommandButton(canvas, bounds, M(row.Returning ? "Command.CancelReturn" : "Command.Return"), row.Returning, 8);
+                column.RegisterCommand(row.Unit.Id, "return", bounds);
+            }
+            else T(canvas, M("Command." + blocked), left, top + 10, FitSize(M("Command." + blocked), 8, width), Muted);
+            top += 18;
+            if (row.Returning)
+            {
+                string landing = row.Arriving(f.Battle) ? M("Command.Arriving", row.Unit.OriginCarrierId) : M("Command.TooFar", rules.RecoveryRadius);
+                T(canvas, landing, left, top + 10, FitSize(landing, 8, width), Orange);
+            }
+            top += 14;
+            string hint = row.Returning ? M("Command.DefenseOnly") : M("Command.Aim") + " · " + AimHint(limits, row.Order, rules);
             T(canvas, hint, left, top + 9, FitSize(hint, 8, width), Text);
             top += 13;
         }
-        if (Tracking(f.Battle, row.Unit) is { } track)
+        if (!row.Returning && Tracking(f.Battle, row.Unit) is { } track)
         {
             T(canvas, track, left, top + 9, FitSize(track, 8, width), Yellow);
             top += 12;
@@ -152,7 +168,7 @@ internal static class MovementContacts
         {
             var target = contact.Target;
             string chance = contact.Chance is { } p ? BattleFormat.Probability(p) : "—";
-            string label = M("Contact." + contact.Access) + " · " + (contact.Blocker is { } b ? M("Contact." + b) : chance);
+            string label = row.Returning ? "—" : M("Contact." + contact.Access) + " · " + (contact.Blocker is { } b ? M("Contact." + b) : chance);
             string name = BuildCardModel.Ellipsize(f.UnitName(target), width - Measure(label, 8) - 4, 8, false);
             top += 13;
             T(canvas, name, left, top + 9, 8, Text);

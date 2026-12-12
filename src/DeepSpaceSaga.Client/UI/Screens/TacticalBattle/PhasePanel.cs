@@ -43,7 +43,7 @@ internal sealed partial class PhasePanel
             switch (Phase)
             {
                 case "Move":
-                    StandardAction(c, f.Movement is { } move ? U("AiSuggestions", move.Orders.Count(o => o.Order == o.Suggestion)) : "",
+                    StandardAction(c, f.Movement?.LastLanding(f.Battle) == true ? M("Command.LastDrone") : f.Movement is { } move ? U("AiSuggestions", move.Orders.Count(o => o.Order == o.Suggestion)) : "",
                         U("MoveStatus"), U("MoveAction"));
                     break;
                 case "Fire":

@@ -279,6 +279,7 @@
   "TacticalBattle.Command.Recovery": "Возврат",
   "TacticalBattle.Command.Evade": "Уклонение",
   "TacticalBattle.Command.Turn": "Поворот",
+  "TacticalBattle.Command.Intact": "Возврат только при повреждении",
   "TacticalBattle.Forecast.MoveNotice": "Оценка движения. Считаем, что дроны противника летят прямо с текущей скоростью.",
   "TacticalBattle.Forecast.FireNotice": "План стрельбы. Цели и шансы противника получены из сессии.",
   "TacticalBattle.Forecast.InSector": "В секторе",

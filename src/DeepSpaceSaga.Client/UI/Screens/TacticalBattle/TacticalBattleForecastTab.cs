@@ -54,7 +54,7 @@ internal sealed class TacticalBattleForecastTab
             var incoming = new List<Estimate>();
             foreach (var other in enemy)
             {
-                if (Predict(battle, order.Unit, destination, other.Unit, other.Pose) is { } shot) outgoing.Add(shot);
+                if (!order.Returning && Predict(battle, order.Unit, destination, other.Unit, other.Pose) is { } shot) outgoing.Add(shot);
                 if (Predict(battle, other.Unit, other.Pose, order.Unit, destination) is { } risk) incoming.Add(risk);
             }
             result.Add(new(order.Unit.Id, outgoing.OrderByDescending(s => s.Chance).ToImmutableArray(),

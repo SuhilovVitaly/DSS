@@ -148,6 +148,7 @@ public sealed partial class TacticalBattleScreen
             case "turn-": _orders.Adjust(0, -5); break;
             case "turn+": _orders.Adjust(0, 5); break;
             case "straight": _orders.Straight(); break;
+            case "return": _orders.ToggleReturn(); break;
             case "ai": _orders.Suggest(); break;
             case "decoy": if (_fireOrders.Selected is { } decoy) _fireOrders.ToggleDecoy(decoy); break;
             case "track": _fireOrders.ToggleTrack(); break;

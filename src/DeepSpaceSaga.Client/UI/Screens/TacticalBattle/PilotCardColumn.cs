@@ -330,7 +330,7 @@ internal sealed class PilotCardColumn
         if (_frame?.Movement?.SelectedOrder is { } move)
         {
             PilotCardMoveBlock.Draw(c, this, card.UnitId, move, x0, x1, top);
-            MovementContacts.Draw(c, _frame, move, x0, x1, top + PilotCardMoveBlock.Height);
+            MovementContacts.Draw(c, this, _frame, move, x0, x1, top + PilotCardMoveBlock.Height);
         }
         else if (_frame?.FirePlan?.Selected is { } fire)
             _fireBlock.Draw(c, this, _frame.Battle, fire, x0, x1, top, _frame.FirePlan.SalvoForecast);
@@ -364,7 +364,7 @@ internal sealed class PilotCardColumn
             if (_frame?.Movement?.SelectedOrder is { } move)
             {
                 PilotCardMoveBlock.Draw(c, this, card.UnitId, move, left, right, top);
-                MovementContacts.Draw(c, _frame, move, left, right, top + PilotCardMoveBlock.MoveHeight);
+                MovementContacts.Draw(c, this, _frame, move, left, right, top + PilotCardMoveBlock.MoveHeight);
             }
             else if (_frame?.FirePlan?.Selected is { } fire)
                 _fireBlock.Draw(c, this, _frame.Battle, fire, left, right, top, _frame.FirePlan.SalvoForecast);

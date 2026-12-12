@@ -356,6 +356,7 @@ public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
     public override void OnBattleUpdated(TacticalBattleSnapshot? before, TacticalBattleResponse response)
     {
         if (Flow.PresentationState is not { } state) return;
+        if (!response.Accepted && before?.Phase == TacticalBattlePhase.Move) _orders.RejectReturn();
         if (response.State is null) return;
         var current = Volatile.Read(ref _presentation);
         if (current?.Accepted.BattleId == state.BattleId && current.Accepted.Revision >= state.Revision) return;
