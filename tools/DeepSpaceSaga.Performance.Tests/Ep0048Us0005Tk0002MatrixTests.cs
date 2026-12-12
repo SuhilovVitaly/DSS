@@ -23,7 +23,7 @@ public sealed class Ep0048Us0005Tk0002MatrixTests
             var scenarios = Path.Combine(profile.FullName, "Scenarios");
             if (!pub)
             {
-                foreach (var key in first.Keys.Where(k => k.StartsWith("Scenarios/")))
+                foreach (var key in first.Keys)
                 {
                     var dest = Path.Combine(profile.FullName, key); Directory.CreateDirectory(Path.GetDirectoryName(dest)!); File.Copy(Path.Combine(build, key), dest);
                 }

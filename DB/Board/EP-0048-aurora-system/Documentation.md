@@ -11,7 +11,7 @@ current_review: complete
 
 # «Аврора Х» — единственная станция новой игры
 
-**В работе.** [Исполнение и проверки](Execution.md). Историй — 6, тикетов — 24. [Первый тикет](EP-0048-US-0004-single-station/EP-0048-US-0004-TK-0001-world/EP-0048-US-0004-TK-0001-world.md). Статус карточек относится к планированию.
+**В работе.** [Исполнение и проверки](Execution.md). Историй — 6, тикетов — 25. [Первый тикет](EP-0048-US-0004-single-station/EP-0048-US-0004-TK-0001-world/EP-0048-US-0004-TK-0001-world.md). Статус карточек относится к планированию.
 
 Начать с US-0004 после поставки локальных пакетов EP-0050. US-0003 также требует готового шаттла EP-0047. Перед передачей в сюжет проверить оба профиля запуска и загрузку старого слота.
 
@@ -79,7 +79,7 @@ G2. Последующий заработок, стыковка, портовы�
 | [EP-0048-US-0001-scenario-selection](EP-0048-US-0001-scenario-selection/EP-0048-US-0001-scenario-selection.md) | Рабочая новая игра и явный выбор Demo | EP-0048-US-0004-single-station | 5 |
 | [EP-0048-US-0002-scenario-continuity](EP-0048-US-0002-scenario-continuity/EP-0048-US-0002-scenario-continuity.md) | Свои цели и сохранения для каждого сценария | EP-0048-US-0001-scenario-selection | 3 |
 | [EP-0048-US-0003-shuttle-approach](EP-0048-US-0003-shuttle-approach/EP-0048-US-0003-shuttle-approach.md) | Сорок секунд до границы зоны Авроры | EP-0048-US-0004-single-station, EP-0047-US-0005-shuttle-controls | 5 |
-| [EP-0048-US-0005-profile-regression](EP-0048-US-0005-profile-regression/EP-0048-US-0005-profile-regression.md) | Проверка двух вариантов поставки | EP-0048-US-0002-scenario-continuity, EP-0048-US-0003-shuttle-approach | 2 |
+| [EP-0048-US-0005-profile-regression](EP-0048-US-0005-profile-regression/EP-0048-US-0005-profile-regression.md) | Проверка двух вариантов поставки | EP-0048-US-0002-scenario-continuity, EP-0048-US-0003-shuttle-approach | 3 |
 | [EP-0048-US-0006-documentation](EP-0048-US-0006-documentation/EP-0048-US-0006-documentation.md) | Документация и проверка итогов сценария «Аврора Х» | EP-0048-US-0001-scenario-selection, EP-0048-US-0002-scenario-continuity, EP-0048-US-0003-shuttle-approach, EP-0048-US-0004-single-station, EP-0048-US-0005-profile-regression | 2 |
 
 <details>
@@ -121,6 +121,7 @@ G2. Последующий заработок, стыковка, портовы�
 
 - [TK-0001 · Сквозная проверка профиля старта](EP-0048-US-0005-profile-regression/EP-0048-US-0005-TK-0001-profile-check/EP-0048-US-0005-TK-0001-profile-check.md) — client
 - [TK-0002 · Проверка изолированных комплектов](EP-0048-US-0005-profile-regression/EP-0048-US-0005-TK-0002-matrix/EP-0048-US-0005-TK-0002-matrix.md) — tooling
+- [TK-0003 · Проверить установленные профили с полным набором ресурсов](EP-0048-US-0005-profile-regression/EP-0048-US-0005-TK-0003-installed-assets/EP-0048-US-0005-TK-0003-installed-assets.md)
 
 **US-0006 · Документация и проверка итогов сценария «Аврора Х»**
 

@@ -31,7 +31,7 @@ public sealed class Ep0050Us0004Tk0001PublishContentTests
             Assert.Equal("Russian", Localization.ReadLanguageSetting(settings));
             string content = PublicDemoProfile.ContentSettings(install);
             await using var game = LocalGameSessionConnection.CreateFromSettingsFile(content, dir.FullName);
-            Assert.Equal("demo", game.ScenarioResources!.Owner.ScenarioId);
+            Assert.Equal(PublicDemoProfile.Enabled ? "demo" : "aurora", game.ScenarioResources!.Owner.ScenarioId);
             using var art = new ScenarioResources(game.ScenarioResources);
             using var scope = art.UseForTests();
             using var ru = Localization.UseLocaleForTests(Localization.ReadLanguageSetting(settings));

@@ -36,6 +36,7 @@
 | EP-0048-US-0004 | AC-03 | [EP-0048-US-0004-TK-0007-transport-scope](EP-0048-US-0004-single-station/EP-0048-US-0004-TK-0007-transport-scope/EP-0048-US-0004-TK-0007-transport-scope.md) | VerifyOpeningOnly, us4c |
 | EP-0048-US-0001 | AC-01 | [EP-0048-US-0001-TK-0005-profile-assumptions](EP-0048-US-0001-scenario-selection/EP-0048-US-0001-TK-0005-profile-assumptions/EP-0048-US-0001-TK-0005-profile-assumptions.md) | VerifySharedImport, VerifyMenu, us1b и public |
 | EP-0048-US-0003 | AC-02 | [EP-0048-US-0003-TK-0005-market-clock](EP-0048-US-0003-shuttle-approach/EP-0048-US-0003-TK-0005-market-clock/EP-0048-US-0003-TK-0005-market-clock.md) | VerifyFlightClock, VerifyMeasure, us3b |
+| EP-0048-US-0005 | AC-01 | [EP-0048-US-0005-TK-0003-installed-assets](EP-0048-US-0005-profile-regression/EP-0048-US-0005-TK-0003-installed-assets/EP-0048-US-0005-TK-0003-installed-assets.md) | VerifyPublishContent и VerifyMatrix, us5b |
 
 ## Публикации
 
@@ -104,3 +105,4 @@ AC-01…03. Начальная ошибка us3 в ручном переносе
 | EP-0048-US-0003-TK-0005 Advance the whole economy to the anchor before measuring flight | `d67f8f5c07f9010f4d07bfe42c8b20230d12fef0` |
 | EP-0048-US-0003 Record story checks and review | `fdd466ae76ae26c5a1996befaae5217342b0b2e2` |
 | EP-0048-US-0005-TK-0001 Exercise isolated preferences and broken sibling content | `922a71140c5677c8f200da8ecedd16ff00d3ab37` |
+| EP-0048-US-0005-TK-0002 Check installed defaults and restore the opening twice per package | `db7a0bf1dda93d264064e88b4132fb6a23e5f26c` |
