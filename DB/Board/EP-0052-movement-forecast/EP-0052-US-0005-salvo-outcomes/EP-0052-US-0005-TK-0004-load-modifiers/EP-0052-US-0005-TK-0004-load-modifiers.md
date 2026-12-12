@@ -3,7 +3,7 @@ epic: EP-0052-movement-forecast
 story: EP-0052-US-0005-salvo-outcomes
 ticket: EP-0052-US-0005-TK-0004-load-modifiers
 title: "Проверить параметры при загрузке и передать их в снимок"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: engine
 depends_on: [EP-0052-US-0005-TK-0003-forecast-content]
@@ -92,3 +92,7 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Tactica
 ## Self-containment check
 
 Зависимости — [EP-0052-US-0005-TK-0003-forecast-content](../EP-0052-US-0005-TK-0003-forecast-content/EP-0052-US-0005-TK-0003-forecast-content.md). Входы, разрешённые изменения, наблюдаемые границы и способ проверки перечислены выше. Новые имена обозначают планируемый контракт.
+
+## Исполнение
+
+Загрузка из соседнего файла, строгие ключи, диапазоны и публикация неизменяемого набора. Старые изолированные каталоги допускают отсутствие файла. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0005.

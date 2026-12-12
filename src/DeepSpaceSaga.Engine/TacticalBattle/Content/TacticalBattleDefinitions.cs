@@ -4,7 +4,11 @@ namespace DeepSpaceSaga.Engine.TacticalBattle.Content;
 
 internal sealed record TacticalRules(string Version, string Description, int Substeps,
     double TurnAtMaxSpeedFraction, DeployScatter DeployScatter, HitRules Hit, RearRules Rear,
-    DisabledRules Disabled, SystemRules Systems, ConsciousnessRules Consciousness, EvasionRules Evasion, DecoyRules Decoy, AnomalyRules Anomalies, int SeriesTurnCap);
+    DisabledRules Disabled, SystemRules Systems, ConsciousnessRules Consciousness, EvasionRules Evasion, DecoyRules Decoy, AnomalyRules Anomalies, int SeriesTurnCap)
+{
+    [System.Text.Json.Serialization.JsonIgnore]
+    public DeepSpaceSaga.Contracts.TacticalModifierRules? Modifiers { get; init; }
+}
 internal sealed record ConsciousnessRules(int Start, int Max, int RecoveryPerTurn);
 internal sealed record EvasionRules(double HitPenalty, int Cost, int MinConsciousness, double AiHullFraction);
 internal sealed record DecoyRules(double AiThreatChance);
