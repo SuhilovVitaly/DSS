@@ -465,7 +465,7 @@ public sealed partial class SimulationEngine : IDisposable
                 MarketBudgetCredits: ResolveMarketBudget(
                     obj, isStation ? marketProfile : null, stationSize, credits, loadingSave, scenario.SaveFormatVersion),
                 RelationToPlayer: obj.RelationToPlayer,
-                ShipClassId: obj.ShipClassId));
+                ShipClassId: obj.ShipClassId, EmergencyRations: obj.EmergencyRations));
         }
 
         StationClusterSaveValidation.Validate(gs, _registry);
@@ -955,7 +955,7 @@ public sealed partial class SimulationEngine : IDisposable
                 StationMarketKnowledge: BuildStationMarketKnowledgeProjection(clockState.GameTimeMs), ClusterMap: _clusterMap, AiMap: _aiMap,
                 DebugTuning: CaptureDebugTuning(),
                 IsTacticalBattleActive: _tacticalBattleSession is not null)
-            { Scenario = _scenarioContext?.View };
+            { Scenario = _scenarioContext?.View, RescueShuttle = BuildRescueProjection() };
             return snapshot;
         }
     }
@@ -1310,6 +1310,7 @@ public sealed partial class SimulationEngine : IDisposable
                 MarketRevision: isStation && obj.MarketProfileId is not null ? obj.MarketRevision : null,
                 RelationToPlayer: obj.RelationToPlayer,
                 ShipClassId: obj.ShipClassId,
+                EmergencyRations: obj.EmergencyRations,
                 CarrierState: isPlayerShip ? BuildCarrierStateData(obj) : null,
                 Orbit: obj.IsDocked ? null : obj.InitialMotion.Orbit,
                 WorldOffsetX: obj.IsDocked ? 0 : obj.InitialMotion.WorldOffsetX, WorldOffsetY: obj.IsDocked ? 0 : obj.InitialMotion.WorldOffsetY));
@@ -4222,7 +4223,7 @@ internal sealed record SpaceObjectRuntime(
     /// </summary>
     long MarketRevision = 0,
     string? RelationToPlayer = null,
-    string? ShipClassId = null);
+    string? ShipClassId = null, int? EmergencyRations = null);
 
 /// <summary>One crew member aboard a ship (see <see cref="ShipCrewMemberData"/>).</summary>
 internal sealed record CrewMemberRuntime(string Id, string DisplayName,

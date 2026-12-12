@@ -33,11 +33,22 @@ public sealed partial class SimulationEngine
             Module("rescue-b","module.container.rescue",1,1),
             Module("rescue-engine",RescueEngine,0,2,fuelKg)
         ], IsKnown: true, HullLayout: new(2, 3, [new(0, 0), new(1, 0), new(0, 1), new(1, 1), new(0, 2), new(1, 2)]),
-        Crew: [captain], CaptainDisplayName: captain.DisplayName, CaptainPortraitImage: captain.PortraitAssetId, ShipClassId: RescueClass);
+        Crew: [captain], CaptainDisplayName: captain.DisplayName, CaptainPortraitImage: captain.PortraitAssetId, ShipClassId: RescueClass, EmergencyRations: 12);
+    }
+
+    private RescueShuttleSnapshot? BuildRescueProjection()
+    {
+        var ship = _objects.FirstOrDefault(o => o.InitialMotion.ObjectId == PlayerShipObjectId && o.ShipClassId == RescueClass);
+        if (ship?.EmergencyRations is not int meals) return null;
+        var motor = ship.Modules.Single(m => m.ModuleId == "rescue-engine");
+        decimal kg = motor.FuelAmountKg;
+        return new(ship.InitialMotion.ObjectId, meals, kg, kg * 10, kg > 0);
     }
 
     private void ValidateRescueShip(GameStateData gs)
     {
+        if (gs.SpaceObjects.Any(o => o.ShipClassId == RescueClass ? o.EmergencyRations is null or < 0 or > 12 : o.EmergencyRations != null))
+            throw new ScenarioException("Invalid emergency ration supply.");
         foreach (var ship in gs.SpaceObjects.Where(o => o.ShipClassId == RescueClass))
         {
             if (ship.ObjectId != gs.PlayerShipObjectId || ship.ObjectType != "PlayerShip" || gs.SpaceObjects.Count(o => o.ObjectType == "PlayerShip") != 1 ||

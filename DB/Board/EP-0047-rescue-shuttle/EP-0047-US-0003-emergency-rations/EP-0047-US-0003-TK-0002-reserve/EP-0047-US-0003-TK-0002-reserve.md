@@ -3,7 +3,7 @@ epic: EP-0047-rescue-shuttle
 story: EP-0047-US-0003-emergency-rations
 ticket: EP-0047-US-0003-TK-0002-reserve
 title: "Питание из аварийной укладки"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: engine
 depends_on: [EP-0047-US-0003-TK-0001-supplies]
@@ -93,3 +93,9 @@ git diff --check
 ## Self-containment check
 
 Входом служит результат `EP-0047-US-0003-TK-0001-supplies`. Граница изменения, ожидаемый результат и способ проверки приведены выше. Статус относится к плану. Реализация и приёмка не проводились.
+
+## Реализация
+
+Запас хранится в объекте корабля и расходуется на общей границе питания до товарных пайков. В торговом балансе и вместимости не участвует. До US-0004 топливо в проекции целое.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0003 по разделу Tests. [Реестр](../../Execution.md).
