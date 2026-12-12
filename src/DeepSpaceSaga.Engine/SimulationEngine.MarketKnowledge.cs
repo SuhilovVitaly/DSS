@@ -71,7 +71,17 @@ public sealed partial class SimulationEngine
                 bands.Add(new(band.ItemTypeId, band.StockState));
             }
             if (!items.SetEquals(economy.StockTargets.Select(t => t.ItemTypeId)))
-                throw new ScenarioException($"Incomplete market stock bands for '{observed.StationObjectId}'.");
+            {
+                var source = state.SpaceObjects.Single(o => o.ObjectId == observed.StationObjectId);
+                foreach (var target in economy.StockTargets.Where(t => !items.Contains(t.ItemTypeId)))
+                {
+                    if (!LootCatalogCompatibility.CanAddMissingStock(profile, source.MarketProfileFingerprint, target.ItemTypeId) ||
+                        source.Inventory?.Any(row => row.ItemTypeId == target.ItemTypeId) == true)
+                        throw new ScenarioException($"Incomplete market stock bands for '{observed.StationObjectId}'.");
+                    // New rows start empty. Do not expose any present-day remote inventory.
+                    bands.Add(new(target.ItemTypeId, MarketBand(0, target.TargetStock, economy)));
+                }
+            }
             result.Add(new(observed.StationObjectId, observed.StationRole, observed.IsAvailable,
                 observed.ObservedAtGameTimeMs, observed.ObservedMarketRevision, false,
                 bands.OrderBy(b => b.ItemTypeId, StringComparer.Ordinal).ToImmutableArray()));

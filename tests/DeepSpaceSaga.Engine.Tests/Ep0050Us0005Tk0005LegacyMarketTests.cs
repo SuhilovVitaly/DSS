@@ -16,6 +16,16 @@ public sealed class Ep0050Us0005Tk0005LegacyMarketTests
         foreach (var station in stations)
             Assert.Equal(0, station.Inventory!.Single(i => i.ItemTypeId == LootCatalogCompatibility.ServiceStock).Quantity);
         engine.LoadScenario(save, true);
+        var observations = legacy.GameState.MarketKnowledge!;
+        foreach (var old in observations)
+        {
+            var current = save.GameState.MarketKnowledge!.Single(m => m.StationObjectId == old.StationObjectId);
+            Assert.Equal(old.ObservedAtGameTimeMs, current.ObservedAtGameTimeMs);
+            Assert.All(old.StockBands, band => Assert.Contains(band, current.StockBands));
+        }
+        var missing = observations.Select(o => o with { StockBands = o.StockBands.Skip(1).ToArray() }).ToArray();
+        Assert.Throws<ScenarioException>(() => engine.LoadScenario(legacy with
+        { GameState = legacy.GameState with { MarketKnowledge = missing } }, true));
         var damaged = legacy.GameState.SpaceObjects.Select(o => o.MarketProfileId == "market.transit"
             ? o with { MarketProfileFingerprint = new string('A', 64) } : o).ToArray();
         Assert.Throws<ScenarioException>(() => engine.LoadScenario(legacy with

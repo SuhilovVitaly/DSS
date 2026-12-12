@@ -47,8 +47,9 @@
 | [US-0004](EP-0050-US-0004-packaged-scenarios/EP-0050-US-0004-packaged-scenarios.md) | [AC-01, AC-02, AC-03] | [TK-0002](EP-0050-US-0004-packaged-scenarios/EP-0050-US-0004-TK-0002-check-package/EP-0050-US-0004-TK-0002-check-package.md) | Ep0050Us0004Tk0002CheckPackageTests.VerifyCheckPackage |
 | [US-0010](EP-0050-US-0010-documentation/EP-0050-US-0010-documentation.md) | [AC-01, AC-02] | [TK-0001](EP-0050-US-0010-documentation/EP-0050-US-0010-TK-0001-contracts/EP-0050-US-0010-TK-0001-contracts.md) | Сверка по карточке |
 | [US-0010](EP-0050-US-0010-documentation/EP-0050-US-0010-documentation.md) | [AC-02, AC-03] | [TK-0002](EP-0050-US-0010-documentation/EP-0050-US-0010-TK-0002-board/EP-0050-US-0010-TK-0002-board.md) | Сверка по карточке |
-
 | US-0005 | AC-02 | [TK-0005](EP-0050-US-0005-scenario-save/EP-0050-US-0005-TK-0005-legacy-market/EP-0050-US-0005-TK-0005-legacy-market.md) | Ep0050Us0005Tk0005LegacyMarketTests, SaveFixturesTests |
+
+| US-0005 | AC-02 | [TK-0006](EP-0050-US-0005-scenario-save/EP-0050-US-0005-TK-0006-legacy-observations/EP-0050-US-0005-TK-0006-legacy-observations.md) | VerifyLegacyMarket |
 
 ## Публикации
 
@@ -74,3 +75,4 @@ AC-01…03 подтверждены. A и B переключают реплик�
 | EP-0050-US-0005-TK-0002 Persist package identity and validated event receipts | `8da7ba16a674c6ae999fabd674d790d712fe021a` |
 | EP-0050-US-0005-TK-0003 Resolve saved owner before constructing the world | `e72eaa22978a511e72594a041e8af7eafb9a5046` |
 | EP-0050-US-0005-TK-0004 Check Continue against incompatible package versions | `070491046c5b0b56568b6fd10b9de754c5785cb2` |
+| EP-0050-US-0005-TK-0005 Restore exact pre-service market profiles without free stock | `89ff7b050881f443f7d3f7f7f986ba2c599afbdd` |
