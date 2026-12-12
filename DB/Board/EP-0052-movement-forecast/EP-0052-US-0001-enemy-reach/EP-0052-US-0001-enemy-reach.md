@@ -2,7 +2,7 @@
 epic: EP-0052-movement-forecast
 story: EP-0052-US-0001-enemy-reach
 title: "Область возможного движения противника"
-stage: draft
+stage: implemented
 created: 2026-12-12T20:25:01Z
 revision: 1
 current_review: complete
