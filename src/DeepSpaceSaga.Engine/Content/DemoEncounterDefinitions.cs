@@ -46,13 +46,13 @@ public sealed record DemoEncountersDefinition(int SchemaVersion, int GroupCount,
                 catalog.Layouts[profile.CarrierLayoutId].Class != "carrier" ||
                 !registry.ModuleTypes.Contains(profile.SensorModuleTypeId) ||
                 registry.ModuleTypes.GetDefinition(registry.ModuleTypes.GetIndex(profile.SensorModuleTypeId)) is not
-                    { CategoryTypeId: "module.sensor", SensorRadiusWorldUnits: > 0 })
+                { CategoryTypeId: "module.sensor", SensorRadiusWorldUnits: > 0 })
                 throw new ScenarioException("Invalid pirate carrier or sensor reference.");
         }
         if (Captain is { } captain && (catalog is null || !catalog.Layouts.Contains(captain.LayoutId) ||
             catalog.Layouts[captain.LayoutId].Class != "carrier" || catalog.Armor[catalog.Layouts[captain.LayoutId].Armor].Armor <=
             catalog.Armor[catalog.Layouts[Profiles.Single(p => p.SignatureTypeId == captain.SignatureTypeId).CarrierLayoutId].Armor].Armor ||
-            !registry.Dialogues.Contains(captain.DialogueId)))
+            !registry.Dialogues.Contains(registry.Scope?.Graph?.Campaign?.EncounterClosed ?? captain.DialogueId)))
             throw new ScenarioException("Captain requires an armored carrier and a registered dialogue.");
         foreach (string layout in DroneLayouts)
             if (catalog is null || !catalog.Layouts.Contains(layout))

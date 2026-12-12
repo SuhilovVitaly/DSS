@@ -57,6 +57,7 @@
 | EP-0050-US-0006 | AC-01, AC-03 | [EP-0050-US-0006-TK-0004-battle-event](EP-0050-US-0006-event-flow/EP-0050-US-0006-TK-0004-battle-event/EP-0050-US-0006-TK-0004-battle-event.md) | Ep0050Us0006, Ep0050Us0002, DemoEp0043 |
 | EP-0050-US-0005 | AC-03 | [EP-0050-US-0005-TK-0008-continue-images](EP-0050-US-0005-scenario-save/EP-0050-US-0005-TK-0008-continue-images/EP-0050-US-0005-TK-0008-continue-images.md) | VerifyContinueOwner и VerifyActiveArt |
 | EP-0050-US-0002 | AC-03 | [EP-0050-US-0002-TK-0008-reserved-scenes](EP-0050-US-0002-script-migration/EP-0050-US-0002-TK-0008-reserved-scenes/EP-0050-US-0002-TK-0008-reserved-scenes.md) | VerifyWorldHooks, стыковка и сенсоры |
+| EP-0050-US-0002 | AC-01, AC-02 | [EP-0050-US-0002-TK-0009-outcome-binding](EP-0050-US-0002-script-migration/EP-0050-US-0002-TK-0009-outcome-binding/EP-0050-US-0002-TK-0009-outcome-binding.md) | VerifyCampaignHooks, DemoEp0039 и VerifyWorldHooks |
 
 ## Публикации
 
@@ -228,3 +229,4 @@ AC-01–03. Проверены действующие документы, JSON �
 | EP-0050-US-0006 Record story checks and review | `fbf4da41ca06c40203afd70b054d55d63f4f9187` |
 | EP-0050-US-0005-TK-0008 Skip undecodable worlds when selecting Continue | `a272cb213f29c8c3025ead958a87342f58007f61` |
 | EP-0050-US-0005 Record story checks and review | `f447aa5d46fd4e944822364ca87c40be43ed7ccd` |
+| EP-0050-US-0002-TK-0008 Reject unowned docking and contact scenes | `38b3493ee14d8b03f20f8453c15c516d20d4b95a` |

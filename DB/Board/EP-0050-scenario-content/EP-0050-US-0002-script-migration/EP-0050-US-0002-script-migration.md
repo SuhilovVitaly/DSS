@@ -61,6 +61,7 @@ D. «Все диалоги и сценарные скрипты нужно пе�
 | [EP-0050-US-0002-TK-0006-fixture](EP-0050-US-0002-TK-0006-fixture/EP-0050-US-0002-TK-0006-fixture.md) | Пути пакета и терминальная реплика контрольной сцены | engine | EP-0050-US-0002-TK-0005-old-story | AC-01, AC-02 |
 | [EP-0050-US-0002-TK-0007-opening-cursor](EP-0050-US-0002-TK-0007-opening-cursor/EP-0050-US-0002-TK-0007-opening-cursor.md) | Проверять участника и позицию сохранённой сцены | engine | EP-0050-US-0002-TK-0006-fixture | AC-02 |
 | [EP-0050-US-0002-TK-0008-reserved-scenes](EP-0050-US-0002-TK-0008-reserved-scenes/EP-0050-US-0002-TK-0008-reserved-scenes.md) | Изолировать служебные роли от произвольных вызовов | engine | EP-0050-US-0002-TK-0007-opening-cursor | AC-03 |
+| [EP-0050-US-0002-TK-0009-outcome-binding](EP-0050-US-0002-TK-0009-outcome-binding/EP-0050-US-0002-TK-0009-outcome-binding.md) | Согласовать проверку исхода с привязкой пакета | engine | EP-0050-US-0002-TK-0008-reserved-scenes | AC-01, AC-02 |
 
 ## Gaps and backlog
 
@@ -80,3 +81,5 @@ AC-01 — данные двух миров, смена next и отключен�
 - us2c-Client — 23/23, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0050Us0009|FullyQualifiedName~DemoEp0043Us0002Tk0002Tests|FullyQualifiedName~DemoEp0043Us0004Tk0001Tests|FullyQualifiedName~DemoEp0043Us0004Tk0003Tests.InterrogationUsesBothLocales|FullyQualifiedName~DemoEp0043Us0005Tk0002Tests|FullyQualifiedName~DemoEp0039Us0001Tk0002Tests|FullyQualifiedName~DemoEp0039Us0002Tk0002Tests|FullyQualifiedName~DemoEp0039Us0003Tk0002Tests|FullyQualifiedName~DemoEp0039Us0004Tk0002Tests|FullyQualifiedName~DemoEp0039Us0005Tk0002Tests|FullyQualifiedName~Ep0050Us0007|FullyQualifiedName~Ep0050Us0001|FullyQualifiedName~Ep0050Us0008|FullyQualifiedName~Ep0050Us0002 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\us2c-Client --logger trx;LogFileName=us2c-Client.trx`.
 
 Исправление добавлено после f447aa5d.
+
+Исправление добавлено после 38b3493e.

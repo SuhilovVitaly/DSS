@@ -193,12 +193,16 @@ public sealed record DemoCampaignDefinitions(DemoClusterDefinition? Cluster, str
                     throw new ScenarioException("Radio dialogue requires accept and decline choices.");
             }
         }
-        if (Encounters?.Captain is { } boss && registry.Dialogues.Contains(boss.DialogueId))
-        {
-            var finale = registry.Dialogues.GetDefinition(registry.Dialogues.GetIndex(boss.DialogueId));
-            if (new[] { "victory", "carrier_lost", "defeat" }.Any(id => !finale.Nodes.Any(n => n.NodeId == id)))
-                throw new ScenarioException("Captain dialogue is missing an outcome.");
-        }
+        var hooks = registry.Scope?.Graph?.Campaign;
+        if (Encounters?.Captain is { } boss && registry.Dialogues.Contains(hooks?.EncounterClosed ?? boss.DialogueId))
+            ValidateOutcomeNodes(registry.Dialogues.GetDefinition(registry.Dialogues.GetIndex(hooks?.EncounterClosed ?? boss.DialogueId)), hooks);
+    }
+
+    internal static void ValidateOutcomeNodes(DialogueDefinition finale, CampaignHooks? hooks)
+    {
+        IEnumerable<string> expected = hooks?.Outcome.Values ?? new[] { "victory", "carrier_lost", "defeat" };
+        if (expected.Any(id => !finale.Nodes.Any(n => n.NodeId == id)))
+            throw new ScenarioException("Captain dialogue is missing an outcome.");
     }
 
     private void Validate()
