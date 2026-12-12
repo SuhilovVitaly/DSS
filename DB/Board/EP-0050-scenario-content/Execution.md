@@ -50,9 +50,20 @@
 
 ## Публикации
 
+### EP-0050-US-0001
+
+AC-01…03 подтверждены. A и B переключают реплики и переходы через фабрики и поток LocalClient. Невалидный B не влияет на A. Самопроверка diff от 3bf98761 — данные локальны, изменяемого глобального реестра нет. Раздельные сборки DssPublicDemo=false и true проверены по спискам и байтам. В исходниках пока восемь scenario.json. Повторить проверку вложенных реплик после US-0007 и US-0008.
+
+Проверено на `8864bf2e730c2f98672b4254593230866b6e4baf` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us1-Engine — 3/3, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/build/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0050Us0001 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\us1-Engine --logger trx;LogFileName=us1-Engine.trx`.
+- us1-Client — 1/1, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/build/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0050Us0001 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\us1-Client --logger trx;LogFileName=us1-Client.trx`.
+- us1-public — 1/1, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/public/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0050Us0001 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\us1-public --logger trx;LogFileName=us1-public.trx`.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0050 Board | `3bf9876193aafac9a25621cdc9bb22525167bfec` |
 | EP-0050-US-0001-TK-0001 Validate scenario manifests and scoped definitions | `417d068ae5cba31d2eb82e6b8cf9a10f90beda67` |
 | EP-0050-US-0001-TK-0002 Resolve selected package before creating the registry | `11f58a43379fa00142cf488482a38a7b47e0cbf2` |
 | EP-0050-US-0001-TK-0003 Exercise isolated transitions through local sessions | `6565d23f6f9a4054bedc46021861ffe41852899a` |
+| EP-0050-US-0001-TK-0004 Copy package resources by build profile | `8864bf2e730c2f98672b4254593230866b6e4baf` |

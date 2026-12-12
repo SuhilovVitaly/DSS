@@ -96,4 +96,4 @@ git diff --check
 
 Фабрика LocalClient уже создаёт соединение только после успешной загрузки. Проверка двух пакетов через входные команды и поток снимков включает порчу и удаление соседа и повторный старт A.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0001 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

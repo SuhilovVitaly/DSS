@@ -2,7 +2,7 @@
 epic: EP-0050-scenario-content
 story: EP-0050-US-0001-scenario-scope
 title: "Изолированный каталог сценария"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 dependencies: []
 created: 2026-12-12T08:22:40Z
@@ -61,3 +61,13 @@ D. «Все диалоги и сценарные скрипты нужно пе�
 ## Gaps and backlog
 
 A. Использовать ScenarioContent.json рядом с scenario.json. До переключения поставки отсутствие манифеста в прежних сценариях допускает старый загрузчик. Существующий, но битый манифест всегда отклонять. Реализация и доказательства проверок запланированы. Приёмка в реальном окне остаётся владельцу.
+
+## Проверка истории
+
+AC-01…03 подтверждены. A и B переключают реплики и переходы через фабрики и поток LocalClient. Невалидный B не влияет на A. Самопроверка diff от 3bf98761 — данные локальны, изменяемого глобального реестра нет. Раздельные сборки DssPublicDemo=false и true проверены по спискам и байтам. В исходниках пока восемь scenario.json. Повторить проверку вложенных реплик после US-0007 и US-0008.
+
+Проверено на `8864bf2e730c2f98672b4254593230866b6e4baf` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us1-Engine — 3/3, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/build/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0050Us0001 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\us1-Engine --logger trx;LogFileName=us1-Engine.trx`.
+- us1-Client — 1/1, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/build/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0050Us0001 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\us1-Client --logger trx;LogFileName=us1-Client.trx`.
+- us1-public — 1/1, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/public/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0050Us0001 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\us1-public --logger trx;LogFileName=us1-public.trx`.

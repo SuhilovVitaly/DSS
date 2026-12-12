@@ -97,4 +97,4 @@ git diff --check
 
 ScenarioContent читает только явные списки. Проверяются версия, владелец, уникальность, путь каждого файла и отсутствие reparse points. Повреждённые определения дают ContentException. Подключение к фабрикам следует в TK-0002.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0001 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).
