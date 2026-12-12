@@ -19,11 +19,15 @@ internal sealed class DebugBranchStorage(string normal, string scenario, string 
         return path;
     }
     internal static string Key(string? value) => Guid.TryParseExact(value, "N", out var key) && key != Guid.Empty ? key.ToString("N") : throw new InvalidDataException("Invalid branch key.");
-    internal static string? Current(string root)
+    // A malformed pointer cannot be used as a path. Keep its exact text for
+    // compare-and-swap when an independent manual save recovers the branch.
+    internal static string PointerVersion(string root)
     {
         string path = Path.Combine(root, "current");
-        return File.Exists(path) ? Key(File.ReadAllText(path)) : null;
+        return File.Exists(path) ? "+" + File.ReadAllText(path) : "-";
     }
+    internal static string? PublishedKey(string version) => version.Length == 33 && Guid.TryParseExact(version[1..], "N", out var key) && key != Guid.Empty ? key.ToString("N") : null;
+    internal static string? Current(string root) => PublishedKey(PointerVersion(root));
     internal string ScenarioId => scenario;
     internal string Generation => Key(generation);
     internal string Root => RootFor(normal, scenario);
@@ -32,10 +36,10 @@ internal sealed class DebugBranchStorage(string normal, string scenario, string 
     private string? _inheritedRescue;
     internal DebugBranchStorage Fork(bool rescued) => new(normal, scenario, Guid.NewGuid().ToString("N"), run)
     {
-        _forkFrom = Current(Root) ?? throw new InvalidDataException(),
+        _forkFrom = PointerVersion(Root),
         _inheritedRescue = rescued ? Rescue : null
     };
-    internal bool Writable => Current(Root) == (_forkFrom ?? Generation);
+    internal bool Writable => PointerVersion(Root) == (_forkFrom ?? "+" + Generation);
     internal string Rescue => _inheritedRescue ?? OwnRescue;
     private string OwnRescue => Path.Combine(DirectoryPath, "Checkpoints", Key(run), SaveSlotNaming.RescueSlot + ".json");
     internal string PathFor(string slot) => Path.Combine(slot == SaveSlotNaming.ContinuationSlotId ? DirectoryPath : Root, SaveSlotNaming.ToFileName(slot));
@@ -96,7 +100,7 @@ internal sealed class DebugBranchStorage(string normal, string scenario, string 
     {
         lock (PublishGate)
         {
-            if (Current(Root) != expected) throw new PointException(PointFailure.Stale);
+            if (PointerVersion(Root) != expected) throw new PointException(PointFailure.Stale);
             string temp = Path.Combine(DirectoryPath, "pointer");
             File.WriteAllText(temp, Generation);
             token.ThrowIfCancellationRequested();

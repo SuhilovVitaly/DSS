@@ -33,6 +33,21 @@ public sealed class Ep0051Us0007Tk0001Tests
             File.Copy(SaveSlotRepository.DebugPath(normal, "a", slot), file, true);
         }
         Assert.Equal(3, SaveSlotRepository.DebugSlots(normal).Count());
+        string pointer = Path.Combine(storage.Root, "current");
+        foreach (bool missing in new[] { true, false })
+        {
+            if (missing) File.Delete(pointer); else File.WriteAllText(pointer, "broken");
+            Assert.Equal(2, SaveSlotRepository.DebugSlots(normal).Count());
+            await using var old = LocalGameSessionConnection.OpenDebug(pair.Settings, normal, "a", "quicksave");
+            File.WriteAllText(pointer, "changed");
+            await Assert.ThrowsAsync<IOException>(() => old.SaveAsync(SaveSlotNaming.ContinuationSlotId).AsTask());
+            Assert.Equal("changed", File.ReadAllText(pointer));
+            if (missing) File.Delete(pointer);
+            await using var recovered = LocalGameSessionConnection.OpenDebug(pair.Settings, normal, "a", "manual");
+            await recovered.SaveAsync(SaveSlotNaming.ContinuationSlotId);
+            Assert.NotNull(DebugBranchStorage.Current(storage.Root));
+            Assert.Equal(3, SaveSlotRepository.DebugSlots(normal).Count());
+        }
         Assert.Null(SaveSlotRepository.GetLatestValidSlot(normal, pair.Settings));
         Assert.Throws<InvalidDataException>(() => SaveSlotRepository.DebugPath(normal, "..", "manual"));
         await Assert.ThrowsAsync<ArgumentException>(() => b.SaveAsync("campaign.-continuation").AsTask());

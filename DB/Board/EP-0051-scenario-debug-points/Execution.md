@@ -43,6 +43,7 @@
 | EP-0051-US-0005 | AC-01 | [EP-0051-US-0005-TK-0007-dialogue-progress](EP-0051-US-0005-aurora-points/EP-0051-US-0005-TK-0007-dialogue-progress/EP-0051-US-0005-TK-0007-dialogue-progress.md) | ChosenPrisonerAndScene и проверка второй реплики |
 | EP-0051-US-0002 | AC-03 | [EP-0051-US-0002-TK-0005-source-change](EP-0051-US-0002-debug-continuation/EP-0051-US-0002-TK-0005-source-change/EP-0051-US-0002-TK-0005-source-change.md) | RejectLateSourceChanges и AtomicPointPublish |
 | EP-0051-US-0006 | AC-02 | [EP-0051-US-0006-TK-0003-action-boundaries](EP-0051-US-0006-point-validation/EP-0051-US-0006-TK-0003-action-boundaries/EP-0051-US-0006-TK-0003-action-boundaries.md) | RejectIncompatibleActionsBeforeStarting и ValidAndMalformedCatalog |
+| EP-0051-US-0007 | AC-02 | [EP-0051-US-0007-TK-0004-recover-pointer](EP-0051-US-0007-debug-isolation/EP-0051-US-0007-TK-0004-recover-pointer/EP-0051-US-0007-TK-0004-recover-pointer.md) | TwoIndependentRoots, ResumeManualAcrossRollback |
 
 ## Публикации
 
@@ -196,3 +197,4 @@ AC-02. Проверены параметры победы, условия и с�
 | EP-0051-US-0002-TK-0005 Invalidate staged jumps on source speed and command changes | `438d5a1d389c460d2e47f8fa25c30007702d797c` |
 | EP-0051-US-0002 Record story checks and review | `dced0344934b0d408c7af1e839b3671373088131` |
 | EP-0051-US-0006-TK-0003 Reject invalid scenario operation boundaries during catalog loading | `a2ea04432cdc84e2e724694ff18c844278910c3e` |
+| EP-0051-US-0006 Record story checks and review | `699bfb9cb9a53ac48d56465eca8cfd04cdad126b` |
