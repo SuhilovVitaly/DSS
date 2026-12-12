@@ -1586,7 +1586,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             if (!_closing)
                 _screens.ReplaceAll(fallBackToScenarioSelect
                     ? new ScenarioSelectScreen(() => _sessionFactory.ListScenarios())
-                    : new MainMenuScreen(_sessionFactory.IsDemoProfile));
+                    : new MainMenuScreen(_sessionFactory.IsDemoProfile, _sessionFactory.OffersScenarioChoice));
             if (_screens.Current is MainMenuScreen menu && _sessionFactory.OffersScenarioChoice) menu.ShowStatus("ScenarioSelect.Unavailable");
             if (session is not null)
             {
@@ -2459,7 +2459,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         _modalDepth = 0;
         _savedSpeed = SimulationSpeed.Speed1;
 
-        var mainMenu = new MainMenuScreen(_sessionFactory.IsDemoProfile);
+        var mainMenu = new MainMenuScreen(_sessionFactory.IsDemoProfile, _sessionFactory.OffersScenarioChoice);
         _screens.ReplaceAll(mainMenu);
         if (oldSession is not null)
         {

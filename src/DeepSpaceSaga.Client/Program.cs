@@ -39,7 +39,7 @@ public static class Program
         }
 
         var factory = new LocalGameSessionFactory();
-        var mainMenu = new MainMenuScreen(factory.IsDemoProfile);
+        var mainMenu = new MainMenuScreen(factory.IsDemoProfile, factory.OffersScenarioChoice);
 
         using var window = new SkiaWindow(mainMenu, factory, startupStopwatch);
         window.Run();
@@ -80,6 +80,13 @@ public static class Program
             if (PublicDemoProfile.Enabled && !string.Equals(Path.GetFullPath(scenarioPath),
                 Path.GetFullPath(Path.Combine(ScenariosDirectory, "Demo", "scenario.json")), StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("This scenario is unavailable in the public demo.");
+            if (IsDemoProfile)
+            {
+                string id = string.Equals(Path.GetFullPath(scenarioPath), PublicDemoProfile.StartPath(AppContext.BaseDirectory, true), StringComparison.OrdinalIgnoreCase) ? "demo" : "aurora";
+                var owner = Engine.Content.EngineContentLoader.ResolvePlayableScenario(ScenariosDirectory, id);
+                if (!string.Equals(owner, Path.GetFullPath(scenarioPath), StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException("Scenario owner mismatch.");
+            }
             return LocalGameSessionConnection.CreateFromScenarioFile(SettingsPath, scenarioPath, SaveDirectory, DebugTuningPath, InterfaceLog.Write);
         }
 

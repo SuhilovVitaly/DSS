@@ -29,6 +29,7 @@ internal sealed partial record ScenarioContent
             keys.UnionWith(["Demo.Opening.LeaveToMenu", "Demo.Opening.YourOrder", "Demo.Opening.Bridge", "Demo.Opening.ScannerRoom"]);
         if (Graph?.Handler("recommendRefuel") != null)
             keys.UnionWith(["Demo.Opening.FindPilots", "Demo.Opening.RefuelAt", "Demo.Opening.Outpost"]);
+        if (Manifest.ScenarioId == "aurora") keys.UnionWith(["Aurora.Target", "Aurora.Station"]);
         if (Graph?.Campaign is { } campaign)
         {
             keys.UnionWith(campaign.QuestChanged.Prepend("intro").Select(id => "Demo.CampaignStory." + id));

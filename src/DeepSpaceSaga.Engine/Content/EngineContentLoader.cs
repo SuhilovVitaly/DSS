@@ -18,6 +18,15 @@ public static class EngineContentLoader
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
     };
 
+    public static string ResolvePlayableScenario(string directory, string id)
+    {
+        string file = ScenarioContent.ResolveUniquePath(directory, id);
+        if (ScenarioLoader.LoadFromFile(file).Metadata.Hidden == true ||
+            !File.Exists(Path.Combine(Path.GetDirectoryName(file)!, "ScenarioContent.json")))
+            throw new ContentException("Scenario unavailable: " + id);
+        return Path.GetFullPath(file);
+    }
+
     public static SimulationEngine CreateEngineFromSettingsFile(string settingsPath)
     {
         var loaded = LoadFromSettingsFile(settingsPath);

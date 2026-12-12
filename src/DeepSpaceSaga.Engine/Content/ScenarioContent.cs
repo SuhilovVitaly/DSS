@@ -24,13 +24,8 @@ internal sealed partial record ScenarioContent(string Root, ScenarioManifest Man
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow
     };
 
-    internal static ScenarioContent? ResolveSavedScenario(ScenarioFile save, string scenariosRoot)
+    internal static string ResolveUniquePath(string scenariosRoot, string id)
     {
-        var context = save.GameState.ScenarioContext;
-        bool legacyDemo = save.GameState.DemoCampaign?.CatalogFingerprint != null || save.Metadata.ScenarioId == "demo";
-        if (context == null && !legacyDemo) return null;
-        string id = context == null ? "demo" : context.ScenarioId;
-        if (string.IsNullOrWhiteSpace(id)) throw new ContentException("Missing saved scenarioId.");
         string? match = null;
         if (Directory.Exists(scenariosRoot))
         {
@@ -57,6 +52,17 @@ internal sealed partial record ScenarioContent(string Root, ScenarioManifest Man
             }
         }
         if (match == null) throw new ContentException($"No installed scenarioId '{id}'.");
+        return match;
+    }
+
+    internal static ScenarioContent? ResolveSavedScenario(ScenarioFile save, string scenariosRoot)
+    {
+        var context = save.GameState.ScenarioContext;
+        bool legacyDemo = save.GameState.DemoCampaign?.CatalogFingerprint != null || save.Metadata.ScenarioId == "demo";
+        if (context == null && !legacyDemo) return null;
+        string id = context == null ? "demo" : context.ScenarioId;
+        if (string.IsNullOrWhiteSpace(id)) throw new ContentException("Missing saved scenarioId.");
+        var match = ResolveUniquePath(scenariosRoot, id);
         var package = Load(match, id);
         if (context == null) return package;
         if (package == null || package.Manifest.StoryVersion != context.StoryVersion)

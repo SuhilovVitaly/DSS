@@ -37,6 +37,7 @@
 | EP-0048-US-0001 | AC-01 | [EP-0048-US-0001-TK-0005-profile-assumptions](EP-0048-US-0001-scenario-selection/EP-0048-US-0001-TK-0005-profile-assumptions/EP-0048-US-0001-TK-0005-profile-assumptions.md) | VerifySharedImport, VerifyMenu, us1b и public |
 | EP-0048-US-0003 | AC-02 | [EP-0048-US-0003-TK-0005-market-clock](EP-0048-US-0003-shuttle-approach/EP-0048-US-0003-TK-0005-market-clock/EP-0048-US-0003-TK-0005-market-clock.md) | VerifyFlightClock, VerifyMeasure, us3b |
 | EP-0048-US-0005 | AC-01 | [EP-0048-US-0005-TK-0003-installed-assets](EP-0048-US-0005-profile-regression/EP-0048-US-0005-TK-0003-installed-assets/EP-0048-US-0005-TK-0003-installed-assets.md) | VerifyPublishContent и VerifyMatrix, us5b |
+| EP-0048-US-0001 | AC-02 | [EP-0048-US-0001-TK-0006-unique-owner](EP-0048-US-0001-scenario-selection/EP-0048-US-0001-TK-0006-unique-owner/EP-0048-US-0001-TK-0006-unique-owner.md) | VerifyCatalog, VerifyMenu, review1 |
 
 ## Публикации
 
@@ -125,3 +126,4 @@ AC-01…03. dev5/pub5 в отдельных каталогах build и publish,
 | EP-0048-US-0005 Record story checks and review | `d0dd9f8e0408c7f9719222a51b8666ea01b576ed` |
 | EP-0048-US-0006-TK-0001 Align Aurora selection and approach documentation with the installed profiles | `a4aaf20aae40ea4cf79a3aa39230f7050a715ec3` |
 | EP-0048-US-0006-TK-0002 Synchronize requirements evidence and graph after integration | `e1331b42f8c862160f8f9c25d9b1fa90fdb3fead` |
+| EP-0048-US-0006 Verify documentation and publication coverage | `f46f55ced156934bc68f921003fda6d50f25bd35` |

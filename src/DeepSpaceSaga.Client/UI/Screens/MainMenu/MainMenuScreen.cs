@@ -8,7 +8,7 @@ namespace DeepSpaceSaga.Client.UI.Screens.MainMenu;
 public sealed class MainMenuScreen : IScreen
 {
     private readonly bool _demoProfile;
-    private bool Working => _demoProfile && !PublicDemoProfile.Enabled;
+    private bool Working { get; }
     private static readonly MenuButton[] WorkingRows =
         [MenuButton.NewGame, MenuButton.Scenarios, MenuButton.Continue, MenuButton.Load, MenuButton.Settings, MenuButton.Exit];
 
@@ -23,7 +23,7 @@ public sealed class MainMenuScreen : IScreen
     private static float RowY(int index) => 106 + 61 * index;
     private string _status = "";
     internal void ShowStatus(string key) => _status = Localization.Get(key);
-    internal string NewGameLabel => Localization.Get(_demoProfile ? "Demo.Start.NewGame" : "MainMenu.NewGame");
+    internal string NewGameLabel => Localization.Get(_demoProfile && !Working ? "Demo.Start.NewGame" : "MainMenu.NewGame");
     private int _screenWidth;
     private int _screenHeight;
 
@@ -42,9 +42,10 @@ public sealed class MainMenuScreen : IScreen
         Typeface = MenuStyle.TypefaceHumaroid
     };
 
-    public MainMenuScreen(bool demoProfile = false)
+    public MainMenuScreen(bool demoProfile = false, bool offersScenarioChoice = false)
     {
         _demoProfile = PublicDemoProfile.Enabled || demoProfile;
+        Working = offersScenarioChoice && _demoProfile && !PublicDemoProfile.Enabled;
         GenericWindowTypeA.Preload();
         GenericButtonTypeA.Preload();
     }

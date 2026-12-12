@@ -37,8 +37,9 @@ public static class ScenarioRepository
                     continue;
                 if (working)
                 {
-                    var root = Path.GetDirectoryName(path)!;
-                    if (!File.Exists(Path.Combine(root, "ScenarioContent.json"))) continue;
+                    if (!String.Equals(Path.GetFullPath(path),
+                            Content.EngineContentLoader.ResolvePlayableScenario(scenariosDirectory, scenario.Metadata.ScenarioId),
+                            StringComparison.OrdinalIgnoreCase)) continue;
                     using var probe = Content.EngineContentLoader.CreateEngineFromScenarioFile(
                         Path.Combine(scenariosDirectory, "..", "Settings.json"), path);
                 }

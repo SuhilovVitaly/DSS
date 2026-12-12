@@ -11,7 +11,9 @@ public sealed class Ep0048Us0001Tk0004MenuTests
     [Fact]
     public void VerifyMenu()
     {
-        var menu = new MainMenuScreen(true);
+        using var english = Localization.UseLocaleForTests("English");
+        var menu = new MainMenuScreen(true, true);
+        Assert.Equal(PublicDemoProfile.Enabled ? "New demo campaign" : "NEW GAME", menu.NewGameLabel);
         var factory = new Program.LocalGameSessionFactory();
         if (PublicDemoProfile.Enabled) { Assert.True(UI.SkiaWindow.DirectStart(factory.IsDemoProfile, () => true)); Assert.Empty(factory.ListScenarios()); Assert.Equal(ScreenEvent.None, menu.OnKeyDown(Key.Down)); return; }
         foreach (int slots in new[] { 0, 1 })
