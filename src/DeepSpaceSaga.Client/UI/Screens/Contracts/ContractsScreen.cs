@@ -149,7 +149,9 @@ public sealed class ContractsScreen : IScreen
         _ => null
     };
     internal string? CurrentStoryObjective => CampaignIntroPresentation.Objective(Campaign?.Story);
-    internal (string Goal, string NextStep)? OpeningJournal => Campaign?.Story?.OpeningInvestigation is { } target
+    internal (string Goal, string NextStep)? OpeningJournal => Campaign?.Aurora is { StationId: not null, OutpostX: double x, OutpostY: double y }
+        ? (Localization.Get("Aurora.Target"), $"{Localization.Get("Aurora.Goal.Deferred")} ({x:0.##}, {y:0.##})")
+        : Campaign?.Story?.OpeningInvestigation is { } target
         ? (Localization.Get(target.ObjectiveKey), Localization.StationHint(target))
         : null;
 

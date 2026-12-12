@@ -3,11 +3,11 @@ epic: EP-0049-aurora-sabotage
 story: EP-0049-US-0002-navigator-report
 ticket: EP-0049-US-0002-TK-0004-map-goal
 title: "Карта и журнал согласованы со штурманом"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: client
 depends_on: [EP-0049-US-0002-TK-0003-report-text]
-files_touched: 4
+files_touched: 5
 serves: [AC-01, AC-02, AC-03]
 created: 2026-12-12T08:43:25Z
 revision: 1
@@ -35,6 +35,9 @@ A-2 · Имя станции берётся из локализованного 
 | `src/DeepSpaceSaga.Client/UI/Screens/Contracts/ContractsScreen.cs` | `src/DeepSpaceSaga.Client/UI/Screens/Contracts/ContractsScreen.cs:152` вывод цели через OpeningJournal | Показать курс к станции главным, поиски пилотов отложенными, координаты доступными как сведения. Смена слота сбрасывает вид. |
 | `src/DeepSpaceSaga.Client/UI/Screens/Dialogue/DialogueScreen.cs` | `src/DeepSpaceSaga.Client/UI/Screens/Dialogue/DialogueScreen.cs:205` AddressedPrisoner связан с прежним ID допроса | Показывать полученные имя и локальную сюжетную должность без изменения роли члена экипажа. |
 | `tests/DeepSpaceSaga.Client.Tests/Aurora/Ep0049Us0002Tk0004Tests.cs` | Новый тест в DeepSpaceSaga.Client.Tests | `Ep0049Us0002Tk0004Tests.PausedMap` — Сверить экран доклада и карту вне/внутри границ видимости станции, журнал после загрузки, переключение на Demo. В обеих локалях нет прежней заправки в Aurora. |
+| `src/DeepSpaceSaga.Engine/Content/ScenarioResources.cs` | Существующий файл | Сверить ключи дополнительных подписей при загрузке. |
+
+Расширение до реализации. Сверить ключи дополнительных подписей при загрузке..
 
 ## Public API after the change
 
@@ -95,3 +98,9 @@ git diff --check
 ## Self-containment check
 
 Входы — `EP-0049-US-0002-TK-0003-report-text`. Состав работы задан таблицей файлов, проверяемый результат — `Ep0049Us0002Tk0004Tests.PausedMap`. При расхождении поставленного контракта и плана сначала синхронизировать карточку с фактическим владельцем.
+
+## Реализация
+
+Журнал ставит станцию первой и сохраняет координаты. Использованы штатная должность штурмана и маркер EP-0048. Новые ключи входят в проверку установки.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0002 по разделу Tests. [Реестр](../../Execution.md).

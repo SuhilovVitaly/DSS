@@ -30,6 +30,7 @@ internal sealed partial record ScenarioContent
         if (Graph?.Handler("recommendRefuel") != null)
             keys.UnionWith(["Demo.Opening.FindPilots", "Demo.Opening.RefuelAt", "Demo.Opening.Outpost"]);
         if (Manifest.ScenarioId == "aurora") keys.UnionWith(["Aurora.Target", "Aurora.Station"]);
+        if (Graph?.Handler("reportDamage") != null) keys.UnionWith(["Aurora.Goal.Deferred", "Aurora.Captive.Android", "loot.aurora_capture_limit"]);
         if (Graph?.Campaign is { } campaign)
         {
             keys.UnionWith(campaign.QuestChanged.Prepend("intro").Select(id => "Demo.CampaignStory." + id));

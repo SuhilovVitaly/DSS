@@ -62,3 +62,4 @@ AC-01…03. Прошли выбор второго кандидата, подт�
 | EP-0049-US-0001 Record story checks and review | `d0132a749fb43aaa39f70e2b2d42cf8bcaef4b12` |
 | EP-0049-US-0002-TK-0001 Expose the current Aurora phase without future events | `50bca67a1b2fe0fd1deb358a5aa4604f28673394` |
 | EP-0049-US-0002-TK-0002 Dispatch the navigator report and rescue course through the scenario graph | `e0241d22435161eeaeff97f001472aa60493ac3b` |
+| EP-0049-US-0002-TK-0003 Author the mandatory damage report and held course | `2124fc67509fb99dd9fc2ad0f5d0a0f4f196e85a` |
