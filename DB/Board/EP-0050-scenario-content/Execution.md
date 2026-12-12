@@ -181,3 +181,4 @@ AC-01 — две реплики и указатель меняют язык и �
 | EP-0050-US-0003-TK-0005 Use accepted world for storyboard dialogue and guidance captions | `aba60f838eae2ee2a84a9b16f5269f446feb9d1c` |
 | EP-0050-US-0003-TK-0006 Read continuation checkpoints with strict save validation | `3558377a528206ea3af4110d6e3b68c1393a2e66` |
 | EP-0050-US-0003 Record story checks and review | `cb191817b33cbee921c36b7a2f17fe94ec990d9a` |
+| EP-0050-US-0004-TK-0001 Separate installation settings and public scenario content | `dd25403a82d2486e2064a0ed75e98141470aaf0c` |

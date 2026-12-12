@@ -3,7 +3,7 @@ epic: EP-0050-scenario-content
 story: EP-0050-US-0004-packaged-scenarios
 ticket: EP-0050-US-0004-TK-0002-check-package
 title: "Проверка комплекта без запуска окна"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: tooling
 depends_on: [EP-0050-US-0004-TK-0001-publish-content]
@@ -92,3 +92,9 @@ git diff --check
 ## Self-containment check
 
 Вход — EP-0050-US-0004-TK-0001-publish-content. Результат — проверка комплекта без запуска окна. В таблице перечислены все разрешённые файлы, ожидаемый эффект указан в Tests. Статус относится только к плану.
+
+## Реализация
+
+Добавлена отдельная проверка без окон. Сравнивает хеши build и publish, проверяет транзитивные ссылки, реальную смену мира и двукратное продолжение с переходом к капитану. Повреждение моделируется на временных данных установки. Проверен diff, вызов внешнего executable не входит в тестовый путь.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0004 по разделу Tests. [Реестр](../../Execution.md).

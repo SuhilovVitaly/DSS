@@ -64,8 +64,13 @@ internal static partial class DemoReleaseAcceptance
             ?? new Gate(kv.Key, "OPEN", commit, null))).ToArray();
         string result = Assess(commit, gates.Concat(criteria.Select(c => c.Row)).ToArray());
         Directory.CreateDirectory(output);
-        await File.WriteAllTextAsync(Path.Combine(output, "release-matrix.json"), JsonSerializer.Serialize(new { commit, result, gates,
-            criteria = criteria.Select(c => new { id = c.Row.Id, criterion = c.Criterion, status = c.Row.Status, evidence = c.Row.Evidence, criticalDefect = c.Row.CriticalDefect }) },
+        await File.WriteAllTextAsync(Path.Combine(output, "release-matrix.json"), JsonSerializer.Serialize(new
+        {
+            commit,
+            result,
+            gates,
+            criteria = criteria.Select(c => new { id = c.Row.Id, criterion = c.Criterion, status = c.Row.Status, evidence = c.Row.Evidence, criticalDefect = c.Row.CriticalDefect })
+        },
             new JsonSerializerOptions { WriteIndented = true }));
     }
 
@@ -141,6 +146,7 @@ internal static partial class DemoReleaseAcceptance
         if (output.Equals(package, StringComparison.OrdinalIgnoreCase) ||
             output.StartsWith(package + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) throw new ArgumentException("Evidence must be outside the installation.");
         ValidateRequired(package);
+        ScenarioPackageCheck.Inspect(package, publicDemo: true);
         string? version = FileVersionInfo.GetVersionInfo(Path.Combine(package, "DeepSpaceSaga.Client.dll")).ProductVersion;
         if (version?.EndsWith(commit, StringComparison.OrdinalIgnoreCase) != true) throw new InvalidDataException("Package does not match requested source SHA: " + version);
         foreach (string assembly in new[] { "DeepSpaceSaga.Client", "DeepSpaceSaga.Contracts", "DeepSpaceSaga.Engine", "DeepSpaceSaga.Engine.LocalClient", "DeepSpaceSaga.Motion" })
@@ -166,8 +172,17 @@ internal static partial class DemoReleaseAcceptance
         catch (OperationCanceledException) { child.Kill(entireProcessTree: true); throw; }
         if (child.ExitCode != 0 || !File.Exists(Path.Combine(profile, "Saves", "verified.json")))
             throw new InvalidDataException("Packaged client failed save / fallback verification.");
-        await File.WriteAllTextAsync(Path.Combine(output, "package-manifest.json"), JsonSerializer.Serialize(new { schemaVersion = 1,
-            commit, version, automated = "PASS", native = "OPEN", audio = "OPEN", product = "OPEN", files }, new JsonSerializerOptions { WriteIndented = true }));
+        await File.WriteAllTextAsync(Path.Combine(output, "package-manifest.json"), JsonSerializer.Serialize(new
+        {
+            schemaVersion = 1,
+            commit,
+            version,
+            automated = "PASS",
+            native = "OPEN",
+            audio = "OPEN",
+            product = "OPEN",
+            files
+        }, new JsonSerializerOptions { WriteIndented = true }));
     }
 
     internal static async Task CheckSaveFallback(string package, string profile)
