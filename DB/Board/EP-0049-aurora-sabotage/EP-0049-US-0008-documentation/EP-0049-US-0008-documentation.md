@@ -2,7 +2,7 @@
 epic: EP-0049-aurora-sabotage
 story: EP-0049-US-0008-documentation
 title: "Документация и проверка итогов вступления и повторного полёта"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 dependencies: [EP-0049-US-0001-android-captive, EP-0049-US-0002-navigator-report, EP-0049-US-0003-sabotage-scene, EP-0049-US-0004-captain-survives, EP-0049-US-0005-ambush-defeat, EP-0049-US-0006-rescue-retry, EP-0049-US-0007-prologue-run]
 created: 2026-12-12T08:53:27Z
@@ -63,3 +63,7 @@ revision: 1
 ## Review log
 
 Запись UTC 2026-12-12T08:53:27Z. «сделай все что считаешь правильным по результатам своего анализа - я хочу чтобы эпики были готовы к работе». Подготовлено по делегированному решению без отдельного личного утверждения.
+
+## Проверка истории
+
+Все AC документационной истории. Проверены зависимости и уникальность ID в рабочем дереве, соответствие каждой карточки опубликованному коммиту, итоговые правила и карта влияния. Проверка навигации и графа прошла с ограничениями в FinalValidation.md. Сверка на `f7522dece75a30bd14f5960eb8f4dcb1b39c664e`. Только Markdown, программные тесты неприменимы. Окно NOT RUN, оператор.

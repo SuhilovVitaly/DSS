@@ -41,3 +41,4 @@
 | EP-0049-US-0007-TK-0002 Verify scenario ownership and localized views in both profiles | `b026fed3b7566cc264af161e6f51f09ae5c39d83` |
 | EP-0049-US-0007 Record story checks and review | `c32b7fc50a41c11675a011bb09784c4f47f1eee2` |
 | EP-0049-US-0008-TK-0001 Document the Aurora loss and recovery paths | `089349b2dbc6064c38233f6f51b9d72f99fbbc5e` |
+| EP-0049-US-0008-TK-0002 Synchronize requirements evidence and graph after integration | `f7522dece75a30bd14f5960eb8f4dcb1b39c664e` |

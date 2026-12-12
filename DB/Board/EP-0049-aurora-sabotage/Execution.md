@@ -118,6 +118,10 @@ AC-01…03. Владелец проверяет станцию и назначе
 - us7-pub-Client — 16/16, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/pub5/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0049Us0007|FullyQualifiedName~Ep0048Us0001|FullyQualifiedName~Ep0048Us0005|FullyQualifiedName~Ep0050Us0004|FullyQualifiedName~Ep0050Us0001Tk0004|FullyQualifiedName~Ep0050Us0003|FullyQualifiedName~Ep0050Us0008 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us7-pub-Client --logger trx;LogFileName=us7-pub-Client.trx`.
 - us7-pub-Performance — 4/4, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Performance.Tests/debug/DeepSpaceSaga.Performance.Tests.dll --filter FullyQualifiedName~Ep0048Us0005|FullyQualifiedName~Ep0050Us0004|FullyQualifiedName~DemoEp0041Us0003Tk0002Tests --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us7-pub-Performance --logger trx;LogFileName=us7-pub-Performance.trx`.
 
+### EP-0049-US-0008
+
+Все AC документационной истории. Проверены зависимости и уникальность ID в рабочем дереве, соответствие каждой карточки опубликованному коммиту, итоговые правила и карта влияния. Проверка навигации и графа прошла с ограничениями в FinalValidation.md. Сверка на `f7522dece75a30bd14f5960eb8f4dcb1b39c664e`. Только Markdown, программные тесты неприменимы. Окно NOT RUN, оператор.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0049 Register scope and verification plan on shared branch | `89f6d6553faa98ab743dfb464025eeb4d2b4d57f` |
@@ -157,3 +161,4 @@ AC-01…03. Владелец проверяет станцию и назначе
 | EP-0049-US-0007-TK-0002 Verify scenario ownership and localized views in both profiles | `b026fed3b7566cc264af161e6f51f09ae5c39d83` |
 | EP-0049-US-0007 Record story checks and review | `c32b7fc50a41c11675a011bb09784c4f47f1eee2` |
 | EP-0049-US-0008-TK-0001 Document the Aurora loss and recovery paths | `089349b2dbc6064c38233f6f51b9d72f99fbbc5e` |
+| EP-0049-US-0008-TK-0002 Synchronize requirements evidence and graph after integration | `f7522dece75a30bd14f5960eb8f4dcb1b39c664e` |
