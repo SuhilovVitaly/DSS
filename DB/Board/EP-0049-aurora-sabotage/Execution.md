@@ -123,6 +123,16 @@ AC-01…03. Владелец проверяет станцию и назначе
 
 Все AC документационной истории. Проверены зависимости и уникальность ID в рабочем дереве, соответствие каждой карточки опубликованному коммиту, итоговые правила и карта влияния. Проверка навигации и графа прошла с ограничениями в FinalValidation.md. Сверка на `f7522dece75a30bd14f5960eb8f4dcb1b39c664e`. Только Markdown, программные тесты неприменимы. Окно NOT RUN, оператор.
 
+### EP-0049-US-0004
+
+Повтор после ревью. Проверены первый приказ реальному двигателю шаттла, поздний снимок носителя и оба направления к станции. При незавершённой записи новые приказы недоступны, Esc оставляет путь к повтору.
+
+Проверено на `ec9d2baffd7265c09d28a108bef0544e8bcc9ba1` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us4b-Engine — 51/51, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043|FullyQualifiedName~Ep0047|FullyQualifiedName~Ep0050Us0006 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us4b-Engine --logger trx;LogFileName=us4b-Engine.trx`.
+- us4b-Client — 49/49, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us4b-Client --logger trx;LogFileName=us4b-Client.trx`.
+- us4b-Contracts — 4/4, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050|FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us4b-Contracts --logger trx;LogFileName=us4b-Contracts.trx`.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0049 Register scope and verification plan on shared branch | `89f6d6553faa98ab743dfb464025eeb4d2b4d57f` |
@@ -164,3 +174,4 @@ AC-01…03. Владелец проверяет станцию и назначе
 | EP-0049-US-0008-TK-0001 Document the Aurora loss and recovery paths | `089349b2dbc6064c38233f6f51b9d72f99fbbc5e` |
 | EP-0049-US-0008-TK-0002 Synchronize requirements evidence and graph after integration | `f7522dece75a30bd14f5960eb8f4dcb1b39c664e` |
 | EP-0049-US-0008 Verify documentation and publication coverage | `1aaa1bca0d4d4c66f1ddee0a31cd42fecf9bfd5d` |
+| EP-0049-US-0004-TK-0005 Target the installed shuttle engine and guard first input | `ec9d2baffd7265c09d28a108bef0544e8bcc9ba1` |

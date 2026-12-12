@@ -64,4 +64,4 @@ Ep0049Us0004Tk0004Tests.FirstOrder. Лимит 300000 мс. TRX в validation.
 
 Для Ctrl+щелчка и приказов выбран реальный двигатель. Пока запись не завершена, карта принимает Esc для восстановления.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0004 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).
