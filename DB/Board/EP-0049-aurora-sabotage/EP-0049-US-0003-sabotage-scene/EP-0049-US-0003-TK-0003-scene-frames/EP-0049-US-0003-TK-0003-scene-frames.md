@@ -3,7 +3,7 @@ epic: EP-0049-aurora-sabotage
 story: EP-0049-US-0003-sabotage-scene
 ticket: EP-0049-US-0003-TK-0003-scene-frames
 title: "Уникальные иллюстрации катастрофы"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: content-data
 depends_on: [EP-0049-US-0003-TK-0002-scene-state]
@@ -91,3 +91,9 @@ git diff --check
 ## Self-containment check
 
 Входы — `EP-0049-US-0003-TK-0002-scene-state`. Состав работы задан таблицей файлов, проверяемый результат — `Ep0049Us0003Tk0003Tests.SceneBundle`. При расхождении поставленного контракта и плана сначала синхронизировать карточку с фактическим владельцем.
+
+## Реализация
+
+Оригинальные три иллюстрации imagegen упакованы в полосу без надписей. Область слева зарезервирована под фактического пленника. Переходы обязательны, последний узел закрывает штатное подтверждение.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0003 по разделу Tests. [Реестр](../../Execution.md).
