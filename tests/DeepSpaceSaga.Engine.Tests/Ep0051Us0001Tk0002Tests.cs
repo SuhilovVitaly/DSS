@@ -23,6 +23,8 @@ public sealed class Ep0051Us0001Tk0002Tests
         Assert.Equal(list.Revision, e.ListScenarioPoints().Revision);
         Assert.Equal(before, ScenarioLoader.Serialize(e.CaptureSaveState()));
         DialogueTests.Choose(e, "continue");
+        Assert.Null(e.ListScenarioPoints().LastReached);
+        DialogueTests.Choose(e, "continue");
         Assert.Equal(1, e.ListScenarioPoints().LastReached); Assert.Null(e.ListScenarioPoints().Next);
         Assert.Single(e.ListScenarioPoints().Entries);
     }

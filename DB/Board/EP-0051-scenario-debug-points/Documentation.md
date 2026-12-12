@@ -11,7 +11,7 @@ revision: 2
 
 # Контрольные точки сценария в DebugConsole
 
-**В работе.** [Исполнение и проверки](Execution.md). Историй — 8, тикетов — 24. [Первый тикет](EP-0051-US-0006-point-validation/EP-0051-US-0006-TK-0001-point-schema/EP-0051-US-0006-TK-0001-point-schema.md). Статус карточек относится к планированию.
+**В работе.** [Исполнение и проверки](Execution.md). Историй — 8, тикетов — 25. [Первый тикет](EP-0051-US-0006-point-validation/EP-0051-US-0006-TK-0001-point-schema/EP-0051-US-0006-TK-0001-point-schema.md). Статус карточек относится к планированию.
 
 Валидация и список доступны для разработки после графа EP-0050. До переходов нужна изоляция слотов с учётом EP-0049. Эталонный переход сопоставить с обычным прохождением, сохранив доступ к прежней кампании.
 
@@ -89,7 +89,7 @@ revision: 2
 | История | Результат | Зависимости | Тикетов |
 |---|---|---|---:|
 | [EP-0051-US-0006-point-validation](EP-0051-US-0006-point-validation/EP-0051-US-0006-point-validation.md) | Проверка сценарных точек до запуска | EP-0050-US-0006-event-flow | 2 |
-| [EP-0051-US-0001-point-list](EP-0051-US-0001-point-list/EP-0051-US-0001-point-list.md) | Список точек текущего сценария | EP-0051-US-0006-point-validation, EP-0030-US-0001-global-console, EP-0030-US-0004-console-discovery, EP-0050-US-0001-scenario-scope | 4 |
+| [EP-0051-US-0001-point-list](EP-0051-US-0001-point-list/EP-0051-US-0001-point-list.md) | Список точек текущего сценария | EP-0051-US-0006-point-validation, EP-0030-US-0001-global-console, EP-0030-US-0004-console-discovery, EP-0050-US-0001-scenario-scope | 5 |
 | [EP-0051-US-0007-debug-isolation](EP-0051-US-0007-debug-isolation/EP-0051-US-0007-debug-isolation.md) | Отдельные слоты отладки и безопасное возвращение в игру | EP-0051-US-0001-point-list, EP-0049-US-0006-rescue-retry, EP-0032-US-0005-autosave-and-continue | 2 |
 | [EP-0051-US-0002-debug-continuation](EP-0051-US-0002-debug-continuation/EP-0051-US-0002-debug-continuation.md) | Переход к следующей точке с отдельным автосохранением | EP-0051-US-0001-point-list, EP-0051-US-0007-debug-isolation, EP-0032-US-0005-autosave-and-continue | 4 |
 | [EP-0051-US-0003-numbered-restore](EP-0051-US-0003-numbered-restore/EP-0051-US-0003-numbered-restore.md) | Прямой переход и возврат по номеру | EP-0051-US-0002-debug-continuation | 2 |
@@ -111,6 +111,7 @@ revision: 2
 - [TK-0002 · Определение рубежа при обычной игре](EP-0051-US-0001-point-list/EP-0051-US-0001-TK-0002-point-progress/EP-0051-US-0001-TK-0002-point-progress.md) — engine
 - [TK-0003 · Доставка списка в локальной сессии](EP-0051-US-0001-point-list/EP-0051-US-0001-TK-0003-list-transport/EP-0051-US-0001-TK-0003-list-transport.md) — local-client
 - [TK-0004 · Обнаружение next и вывод списка](EP-0051-US-0001-point-list/EP-0051-US-0001-TK-0004-console-list/EP-0051-US-0001-TK-0004-console-list.md) — client
+- [TK-0005 · Проверять курсор после закрытия диалога](EP-0051-US-0001-point-list/EP-0051-US-0001-TK-0005-confirmed-choice/EP-0051-US-0001-TK-0005-confirmed-choice.md)
 
 **US-0007 · Отдельные слоты отладки и безопасное возвращение в игру**
 

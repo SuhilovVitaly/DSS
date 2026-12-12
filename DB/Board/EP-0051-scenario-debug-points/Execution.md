@@ -36,6 +36,7 @@
 | EP-0051-US-0007 | AC-01, AC-02, AC-03 | [EP-0051-US-0007-TK-0002-branch-picker](EP-0051-US-0007-debug-isolation/EP-0051-US-0007-TK-0002-branch-picker/EP-0051-US-0007-TK-0002-branch-picker.md) | Проект `DeepSpaceSaga.Client.Tests`. Именованная проверка `Ep0051Us0007Tk0002Tests.ChooseDebugWithoutHijack`. Проверить одноимённые записи в списках, явную загрузку debug после перезапуска, F5/F9, удаление и отказ от подмены ветки. Пустое обычное продолжение остаётся пустым, публичный профиль отвергает debug. |
 | EP-0051-US-0008 | AC-01, AC-02 | [EP-0051-US-0008-TK-0001-contracts](EP-0051-US-0008-documentation/EP-0051-US-0008-TK-0001-contracts/EP-0051-US-0008-TK-0001-contracts.md) | ImpactReview — сверить команды, поля, единицы и ограничения с реализованными результатами функциональных историй и их проверками. Для каждого найденного документа есть изменение или проверенное объяснение его отсутствия. |
 | EP-0051-US-0008 | AC-02, AC-03 | [EP-0051-US-0008-TK-0002-board](EP-0051-US-0008-documentation/EP-0051-US-0008-TK-0002-board/EP-0051-US-0008-TK-0002-board.md) | BoardTrace — открыть все ссылки, разрешить US/TK и проверить отсутствие циклов. Сверить количество карточек с файлами и соответствие публикаций истории Git. В отчёте разделены проверки кода, окна и приёмка владельцем. |
+| EP-0051-US-0001 | AC-01 | [EP-0051-US-0001-TK-0005-confirmed-choice](EP-0051-US-0001-point-list/EP-0051-US-0001-TK-0005-confirmed-choice/EP-0051-US-0001-TK-0005-confirmed-choice.md) | ProgressWithoutMutation |
 
 ## Публикации
 
@@ -56,3 +57,4 @@
 | EP-0051-US-0001-TK-0001 Expose immutable point summaries with a read-only fallback | `994c90147534bf450f1a2cbc1987e6523e7dd1f5` |
 | EP-0051-US-0001-TK-0002 Project scenario progress from confirmed state without ticking | `a6d8034f37077aed672bf474c6af6cdbc30c2971` |
 | EP-0051-US-0001-TK-0003 Gate read requests on immutable session capability and epoch | `63a05518101dddd3a63115c8cc8d3d64df2125e9` |
+| EP-0051-US-0001-TK-0004 List localized scenario points in the working console only | `c0df6a5e2d8b6e8214296e028288402b214d704d` |
