@@ -29,7 +29,16 @@ internal sealed record TacticalSalvoForecast(int Shots, double DisableChance, in
             result.MaxLoss, result.Destroyed, drone);
     }
 
-    internal static SalvoAttack Attack(TacticalBuildSnapshot gun, double chance, bool rear, double legacyKill)
+    internal static TacticalTargetCandidateSnapshot Aim(TacticalTargetCandidateSnapshot candidate, TacticalForecastRules rules)
+    {
+        if (candidate.Factors is not { } f || rules.Modifiers is not { } m) return candidate;
+        double bonus = FireModifiers.Bonus(m.AimBonus, f.CommandBonus);
+        double raw = f.Accuracy + f.Maneuver + f.Base + f.Weapon + f.Range + f.Angle + f.Rear + f.Shield + f.Evasion + bonus;
+        double hit = Math.Clamp(raw, rules.Hit.MinChance, rules.Hit.MaxChance);
+        return candidate with { Chance = hit / 100 * (1 - f.Absorption), Factors = f with { CommandBonus = bonus, Clamp = hit - raw } };
+    }
+
+    internal static SalvoAttack Attack(TacticalBuildSnapshot gun, double chance, bool rear, double legacyKill, double damageFactor = 1)
     {
         return new(chance, gun.Piercing, rear, Rolls);
         IEnumerable<DamageRoll> Rolls(int hull)
@@ -38,7 +47,7 @@ internal sealed record TacticalSalvoForecast(int Shots, double DisableChance, in
             if (kill > 0) yield return new(hull, kill);
             double weight = (1 - kill) / (gun.DamageMax - gun.DamageMin + 1);
             for (int damage = gun.DamageMin; damage <= gun.DamageMax; damage++)
-                yield return new(damage, weight);
+                yield return new(FireModifiers.Damage(damage, damageFactor), weight);
         }
     }
 

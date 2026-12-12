@@ -3,7 +3,7 @@ epic: EP-0052-movement-forecast
 story: EP-0052-US-0007-aimed-shot
 ticket: EP-0052-US-0007-TK-0004-aim-preview
 title: "Показать доступность прицела и оценить преобразованный урон"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: client
 depends_on: [EP-0052-US-0007-TK-0003-execute-aim]
@@ -95,3 +95,7 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Client.Tests.Tactica
 ## Self-containment check
 
 Зависимости — [EP-0052-US-0007-TK-0003-execute-aim](../EP-0052-US-0007-TK-0003-execute-aim/EP-0052-US-0007-TK-0003-execute-aim.md). Входы, разрешённые изменения, наблюдаемые границы и способ проверки перечислены выше. Новые имена обозначают планируемый контракт.
+
+## Исполнение
+
+Пределы по двигателю, применённый приказ, единый clamp до поглощения. Равные результаты сохраняют исходные веса, бонус и режим показаны после прилёта. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0007.

@@ -34,9 +34,10 @@ public static class BattleFormat
             ("Base", factors.Base), ("Accuracy", factors.Accuracy), ("Maneuver", factors.Maneuver),
             ("Weapon", factors.Weapon), ("Range", factors.Range), ("Angle", factors.Angle),
             ("Rear", factors.Rear), ("Shield", factors.Shield), ("Evasion", factors.Evasion),
-            ("Clamp", factors.Clamp), ("Decoy", factors.Decoy)
+            ("Command.Bonus", factors.CommandBonus), ("Clamp", factors.Clamp), ("Decoy", factors.Decoy)
         ];
         var labels = terms.Where(term => term.Value != 0).Select(term =>
+            term.Key == "Command.Bonus" ? string.Format(Localize(term.Key), Number(term.Value, 1)) :
             Localize("Factors." + term.Key) + " " + Signed(term.Value, 1)).ToList();
         if (factors.Absorption > 0)
             labels.Add(Localize("Factors.Absorption") + " " + Probability(factors.Absorption, 1));

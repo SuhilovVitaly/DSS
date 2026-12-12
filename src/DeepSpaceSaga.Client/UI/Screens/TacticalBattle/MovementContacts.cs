@@ -100,13 +100,28 @@ internal static class MovementContacts
         Cache.GetOrCreateValue(f.Battle).GetValue(row, key => Targets(f.Battle)
             .Select(target => new Line(Evaluate(f.Battle, key, target), Rear(f.Battle, Pose(key.Path[^1]), target))).ToArray());
 
+    internal static string AimHint(TacticalMovementLimits limits, TacticalDroneOrder order, TacticalModifierRules rules)
+    {
+        if (FireModifiers.CanAim(limits.MinSpeed, limits.MaxSpeed, order.Speed, order.Turn, rules.AimSpeedFraction, rules.AimTurn))
+            return M("Command.Bonus", BattleFormat.Number(rules.AimBonus));
+        double cap = limits.MinSpeed + rules.AimSpeedFraction * (limits.MaxSpeed - limits.MinSpeed);
+        return order.Speed > cap ? M("Command.SpeedLimit", BattleFormat.Number(cap, 1)) :
+            M("Command.TurnLimit", BattleFormat.Number(rules.AimTurn));
+    }
+
     internal static float Height(TacticalBattleFrame f) =>
-        f.Pending || f.Movement?.SelectedOrder is null ? 0 : 13 + Lines(f, f.Movement.SelectedOrder).Sum(l => l.Warning is null ? 13 : 24);
+        f.Pending || f.Movement?.SelectedOrder is null ? 0 : (f.Battle.Rules.Modifiers is null ? 13 : 26) + Lines(f, f.Movement.SelectedOrder).Sum(l => l.Warning is null ? 13 : 24);
 
     internal static void Draw(SKCanvas canvas, TacticalBattleFrame f, TacticalOrderPreview row, float left, float right, float top)
     {
         if (Height(f) == 0) return;
         float width = right - left;
+        if (f.Battle.Rules.Modifiers is { } rules && row.Unit.Limits is { } limits)
+        {
+            string hint = M("Command.Aim") + " · " + AimHint(limits, row.Order, rules);
+            T(canvas, hint, left, top + 9, FitSize(hint, 8, width), Text);
+            top += 13;
+        }
         T(canvas, M("Contact.Straight"), left, top + 9, FitSize(M("Contact.Straight"), 8, width), Muted);
         foreach (var (contact, warning) in Lines(f, row))
         {

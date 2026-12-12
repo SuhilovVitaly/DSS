@@ -39,7 +39,8 @@ internal static class PilotCardSalvoBlock
 
         var target = frame.Battle.Units.FirstOrDefault(unit => unit.Id == shot.TargetId);
         string name = target is null ? shot.TargetId : PilotCardModel.Name(target);
-        string aim = "→ " + name + " · " + Pct(shot.Chance);
+        string aim = (!salvo.InFlight && shot.Aimed ? M("Command.Aim") + " " : "") +
+            (!salvo.InFlight && shot.Factors is { CommandBonus: > 0 } f ? BattleFormat.Signed(f.CommandBonus) + " " : "") + "→ " + name + " · " + Pct(shot.Chance);
         var (caption, tone) = salvo.InFlight ? (U("Firing"), Yellow) :
             shot.Absorbed ? (M("AbsorbedChip"), Heat) :
             shot.TargetEvading ? (M("EvadeChipResult"), Purple) :
@@ -92,7 +93,7 @@ internal static class PilotCardSalvoBlock
         TextAt(M("Panel.ResultLine", name, chance, dealt), 12, 7, ink);
         string caption = shot.Absorbed ? M("AbsorbedChip").ToUpperInvariant() : shot.TargetEvading ? M("EvadeChipResult").ToUpperInvariant() : U(shot.Hit ? "Hit" : "Miss");
         var tone = shot.Absorbed || shot.TargetEvading ? sub : shot.Hit ? SKColor.Parse("#FF9A6A") : SKColor.Parse("#C8D4EC");
-        TextAt(caption, 29, 11, tone, true);
+        TextAt((shot.Aimed ? M("Command.Aim") + " · " : "") + caption, 29, 11, tone, true);
         Stroke(c, new(left, top + 37), new(right, top + 37), SKColor.Parse("#5A4E3E"), .6f);
         var targetAfterShot = result is null ? target : frame.Battle.FireSteps
             .FirstOrDefault(step => step.Shot?.ShooterId == drone)?.UnitsAfter
