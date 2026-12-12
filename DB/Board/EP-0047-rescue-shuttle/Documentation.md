@@ -11,7 +11,7 @@ current_review: complete
 
 # Двухместный спасательный шаттл
 
-**В работе.** [Исполнение и проверки](Execution.md). Историй — 6, тикетов — 22. [Первый тикет](EP-0047-US-0001-solo-flight/EP-0047-US-0001-TK-0001-hull/EP-0047-US-0001-TK-0001-hull.md). Статус карточек относится к планированию.
+**В работе.** [Исполнение и проверки](Execution.md). Историй — 6, тикетов — 23. [Первый тикет](EP-0047-US-0001-solo-flight/EP-0047-US-0001-TK-0001-hull/EP-0047-US-0001-TK-0001-hull.md). Статус карточек относится к планированию.
 
 Можно начинать независимо от сценарных пакетов. Проверять шаттл в контрольном состоянии. Фактическое место спасения задаёт EP-0048, передачу управления и запись для повтора делает EP-0049.
 
@@ -68,7 +68,7 @@ current_review: complete
 | [EP-0047-US-0001-solo-flight](EP-0047-US-0001-solo-flight/EP-0047-US-0001-solo-flight.md) | Капитан управляет шаттлом один | Нет | 3 |
 | [EP-0047-US-0002-shuttle-capacity](EP-0047-US-0002-shuttle-capacity/EP-0047-US-0002-shuttle-capacity.md) | Одно пассажирское место и два контейнера по 500 кг | EP-0047-US-0001-solo-flight | 5 |
 | [EP-0047-US-0003-emergency-rations](EP-0047-US-0003-emergency-rations/EP-0047-US-0003-emergency-rations.md) | Аварийное питание без потери грузового места | EP-0047-US-0002-shuttle-capacity | 4 |
-| [EP-0047-US-0004-flight-fuel](EP-0047-US-0004-flight-fuel/EP-0047-US-0004-flight-fuel.md) | Расход топлива в свободном полёте и потеря тяги | EP-0047-US-0003-emergency-rations | 5 |
+| [EP-0047-US-0004-flight-fuel](EP-0047-US-0004-flight-fuel/EP-0047-US-0004-flight-fuel.md) | Расход топлива в свободном полёте и потеря тяги | EP-0047-US-0003-emergency-rations | 6 |
 | [EP-0047-US-0005-shuttle-controls](EP-0047-US-0005-shuttle-controls/EP-0047-US-0005-shuttle-controls.md) | Управление без команд носителя и проверка полного полёта | EP-0047-US-0004-flight-fuel | 3 |
 | [EP-0047-US-0006-documentation](EP-0047-US-0006-documentation/EP-0047-US-0006-documentation.md) | Документация и проверка итогов шаттла | EP-0047-US-0001-solo-flight, EP-0047-US-0002-shuttle-capacity, EP-0047-US-0003-emergency-rations, EP-0047-US-0004-flight-fuel, EP-0047-US-0005-shuttle-controls | 2 |
 
@@ -103,6 +103,7 @@ current_review: complete
 - [TK-0003 · Остановка тяги на границе расхода](EP-0047-US-0004-flight-fuel/EP-0047-US-0004-TK-0003-cutoff/EP-0047-US-0004-TK-0003-cutoff.md) — engine
 - [TK-0004 · Остаток и дальность на экране корабля](EP-0047-US-0004-flight-fuel/EP-0047-US-0004-TK-0004-fuel-ui/EP-0047-US-0004-TK-0004-fuel-ui.md) — client
 - [TK-0005 · Сохранить порядок каталога двигателей](EP-0047-US-0004-flight-fuel/EP-0047-US-0004-TK-0005-module-order/EP-0047-US-0004-TK-0005-module-order.md)
+- [TK-0006 · Восстановить создание независимого рынка](EP-0047-US-0004-flight-fuel/EP-0047-US-0004-TK-0006-fresh-market/EP-0047-US-0004-TK-0006-fresh-market.md)
 
 **US-0005 · Управление без команд носителя и проверка полного полёта**
 
