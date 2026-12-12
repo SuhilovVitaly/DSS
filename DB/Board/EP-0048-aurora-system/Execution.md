@@ -104,6 +104,15 @@ AC-01…03. dev5/pub5 в отдельных каталогах build и publish,
 - review1b-Engine — 56/56, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0048|FullyQualifiedName~Ep0050|FullyQualifiedName~DemoEp0043|FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\review1b-Engine --logger trx;LogFileName=review1b-Engine.trx`.
 - review1b-Client — 15/15, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0048|FullyQualifiedName~Ep0050Us0001Tk0004|FullyQualifiedName~Ep0050Us0008 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\review1b-Client --logger trx;LogFileName=review1b-Client.trx`.
 
+### EP-0048-US-0003
+
+Ревью подтвердило недостаточность проверки по курсу. Проверены отправка через LocalGameSessionConnection, авторитетный маршрут, время, ресурс и отказ поддельным отметкам в сериализованных данных.
+
+Проверено на `5c9c10d128cb0cd1de41a50e0c472c953c5c45f1` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- review3-Engine — 56/56, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0048|FullyQualifiedName~Ep0050|FullyQualifiedName~DemoEp0043|FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\review3-Engine --logger trx;LogFileName=review3-Engine.trx`.
+- review3-Client — 15/15, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0048|FullyQualifiedName~Ep0050Us0001Tk0004|FullyQualifiedName~Ep0050Us0008 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\review3-Client --logger trx;LogFileName=review3-Client.trx`.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0048 Register scope and verification plan on shared branch | `68eb7a78952b484a9d4c2857326972ce9e1c494d` |
@@ -141,3 +150,4 @@ AC-01…03. dev5/pub5 в отдельных каталогах build и publish,
 | EP-0048-US-0001-TK-0006 Reject ambiguous owners before creating a new slot | `752d1667c2dcbfea94ab3ed04736724204a84517` |
 | EP-0048-US-0001-TK-0007 Show the validated roster size in the working picker | `82c5cc4318cc4dc4588f2d26d34f0789b0f5af46` |
 | EP-0048-US-0001 Record story checks and review | `5285e10ad6ee323565353dfa448f14fe2d1332db` |
+| EP-0048-US-0003-TK-0006 Reject impossible crossing receipts and verify approach through the local connection | `5c9c10d128cb0cd1de41a50e0c472c953c5c45f1` |

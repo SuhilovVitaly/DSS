@@ -65,4 +65,4 @@ VerifyFlightClock, VerifyMeasure, review3. Лимит 300000 мс. TRX в valida
 
 Физический предел расхода учитывает 15 км перемещения носителя и радиус входа. Тест проверяет установленный маршрут после отправки через локальную сессию.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0003 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).
