@@ -4,6 +4,8 @@
 
 ## Начать здесь
 
+- [Шаттл и расход топлива](02-FirstRelease/Mechanics/Fuel.md) · [Панель корабля](02-FirstRelease/Screens/Ship.md).
+
 - [Требования движка](01-Requirements/EngineRequirements.md).
 - [Текущая игра и граница первой демо-версии](01-Requirements/FirstReleaseRequirements.md).
 - [Реестр эпиков и дорожная карта демо](../Board/README.md).
