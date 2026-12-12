@@ -3,12 +3,12 @@ epic: EP-0047-rescue-shuttle
 story: EP-0047-US-0006-documentation
 ticket: EP-0047-US-0006-TK-0001-contracts
 title: "Сверка требований и пользовательских инструкций"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: documentation
 test_project: none
 depends_on: [EP-0047-US-0001-TK-0003-silhouette, EP-0047-US-0002-TK-0004-summary, EP-0047-US-0003-TK-0004-reserve-ui, EP-0047-US-0004-TK-0004-fuel-ui, EP-0047-US-0005-TK-0003-shuttle-check]
-files_touched: 5
+files_touched: 10
 serves: [AC-01, AC-02]
 created: 2026-12-12T08:53:27Z
 revision: 1
@@ -37,6 +37,13 @@ A. Перечень основан на известных контрактах.
 | `DB/Documentation/02-FirstRelease/Mechanics/CargoHold.md` | `DB/Documentation/02-FirstRelease/Mechanics/CargoHold.md:1` · # Грузовой отсек | Сверить действующий контракт |
 | `DB/Documentation/02-FirstRelease/Screens/Ship.md` | `DB/Documentation/02-FirstRelease/Screens/Ship.md:1` · # Обзор корабля | Сверить действующий контракт |
 | `DB/Documentation/04-Engineering/SaveFormat.md` | `DB/Documentation/04-Engineering/SaveFormat.md:1` · # Сохранения и восстановление | Сверить действующий контракт |
+| `DB/Documentation/02-FirstRelease/Screens/GameSession.md` | Существующий файл | Сверить общие точки управления, готовности к посадке и запуска боя, зарегистрировать результаты инвентаризации |
+| `DB/Documentation/04-Engineering/ManualManeuver.md` | Существующий файл | Сверить общие точки управления, готовности к посадке и запуска боя, зарегистрировать результаты инвентаризации |
+| `DB/Documentation/04-Engineering/TacticalBattle.md` | Существующий файл | Сверить общие точки управления, готовности к посадке и запуска боя, зарегистрировать результаты инвентаризации |
+| `DB/Documentation/04-Engineering/DemoTransportContracts.md` | Существующий файл | Сверить общие точки управления, готовности к посадке и запуска боя, зарегистрировать результаты инвентаризации |
+| `DB/Board/EP-0047-rescue-shuttle/DocumentationImpact.md` | Новый файл | Сверить общие точки управления, готовности к посадке и запуска боя, зарегистрировать результаты инвентаризации |
+
+Расширение до реализации. Сверить общие точки управления, готовности к посадке и запуска боя, зарегистрировать результаты инвентаризации.
 
 ## Public API after the change
 
@@ -78,3 +85,9 @@ git status --short -- DB/Board/EP-0047-rescue-shuttle
 ## Self-containment check
 
 Вход — завершённые зависимости из шапки. Известные пути и проверяемые утверждения перечислены выше. Выполняется в рамках финальной синхронизации текущего эпика.
+
+## Реализация
+
+Инвентаризация в DocumentationImpact.md, действующие правила в требованиях механик, экранов и технических контрактах. Сверены поля, единицы и граничные случаи.
+
+Сверены ссылки, содержание, JSON-примеры при наличии и git diff --cached --check. Программные проверки к изменениям Markdown неприменимы. Тесты NOT RUN до проверки US-0006 по разделу Tests. [Реестр](../../Execution.md).

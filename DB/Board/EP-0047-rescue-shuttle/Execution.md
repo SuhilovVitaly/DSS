@@ -116,3 +116,4 @@ AC-01–03. Сверены окончательный diff и границы п�
 | EP-0047-US-0005-TK-0001 Reject owned sortie requests from a rescue shuttle | `ed15f25ed4f866d285536069300e7aa581021c2a` |
 | EP-0047-US-0005-TK-0002 Hide carrier-only controls and reject stale input on ship change | `f146865bdc2103d44e80b527e770a6114e8a1d14` |
 | EP-0047-US-0005-TK-0003 Verify shuttle journey across local snapshots and on-disk continuation | `b184fc46d96aec96d79f5ffa9e01a33229aa108d` |
+| EP-0047-US-0005 Record story checks and review | `2e2872d45b17754e8b7477833b3ff321327cb699` |

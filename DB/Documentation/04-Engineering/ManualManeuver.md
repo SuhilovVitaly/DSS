@@ -9,3 +9,7 @@
 Назначения читаются при старте из [maneuver-input.json](../../../src/DeepSpaceSaga.Client/Data/UI/maneuver-input.json); коллизии и недопустимые поля обрабатывает [ManeuverInputSettings](../../../src/DeepSpaceSaga.Client/ManeuverInputSettings.cs). В [тактическом бою](../02-FirstRelease/Screens/TacticalBattle.md) стрелки редактируют приказ дрона и не управляют кораблём мира.
 
 Источники: [ShipEngineCommandTypes](../../../src/DeepSpaceSaga.Contracts/ShipEngineCommandTypes.cs), [HoldMotion](../../../src/DeepSpaceSaga.Motion/HoldMotion.cs), [SimulationEngine.SpeedHold](../../../src/DeepSpaceSaga.Engine/SimulationEngine.SpeedHold.cs), [GameSessionScreen.Maneuver](../../../src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.Maneuver.cs).
+
+## Спасательный шаттл
+
+При нулевом запасе шаттла команда отпускания остаётся доступной. Удержания и повторение команд прекращаются на границе [исчерпания топлива](../02-FirstRelease/Mechanics/Fuel.md).
