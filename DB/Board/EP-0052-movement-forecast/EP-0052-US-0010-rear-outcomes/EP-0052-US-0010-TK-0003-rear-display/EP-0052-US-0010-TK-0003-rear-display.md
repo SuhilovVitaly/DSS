@@ -3,11 +3,11 @@ epic: EP-0052-movement-forecast
 story: EP-0052-US-0010-rear-outcomes
 ticket: EP-0052-US-0010-TK-0003-rear-display
 title: "Синхронизировать оценку кормы, карточку и повтор"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: client
 depends_on: [EP-0052-US-0010-TK-0002-resolve-rear, EP-0052-US-0009-TK-0005-on-board]
-files_touched: 5
+files_touched: 7
 serves: [AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07]
 created: 2026-12-12T20:34:17Z
 revision: 1
@@ -48,6 +48,10 @@ revision: 1
 | src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/BattleLogFormatter.cs | src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/BattleLogFormatter.cs:31–36 — Формат результатов и кормового события | Различать старые записи и реальные уничтожения |
 | src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/TacticalBattleResults.cs | src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/TacticalBattleResults.cs:94–120 — Проекция результатов во времени | Воспроизводить принятые шаги без повторного розыгрыша |
 | tests/DeepSpaceSaga.Client.Tests/TacticalBattle/Ep0052Us0010Tk0003Tests.cs | Новый тестовый файл | SpearCard, ReplayAndLegacy |
+| src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/DefenseComparison.cs | стр. 1 | Одна модель для входящего и исходящего риска. Для журнала брать применённую потерю с учётом остатка |
+| src/DeepSpaceSaga.Engine/TacticalBattle/TacticalBattleSession.cs | стр. 1 | Одна модель для входящего и исходящего риска. Для журнала брать применённую потерю с учётом остатка |
+
+Расширение по §3. Одна модель для входящего и исходящего риска. Для журнала брать применённую потерю с учётом остатка.
 
 ## Public API after the change
 
@@ -101,3 +105,7 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Client.Tests.Tactica
 ## Self-containment check
 
 Зависимости — [EP-0052-US-0010-TK-0002-resolve-rear](../EP-0052-US-0010-TK-0002-resolve-rear/EP-0052-US-0010-TK-0002-resolve-rear.md), [EP-0052-US-0009-TK-0005-on-board](../../EP-0052-US-0009-drone-recovery/EP-0052-US-0009-TK-0005-on-board/EP-0052-US-0009-TK-0005-on-board.md). Входы, разрешённые изменения, наблюдаемые границы и способ проверки перечислены выше. Новые имена обозначают планируемый контракт.
+
+## Исполнение
+
+Новая ветвь сверяется с 40…60 по 55 корпуса, 60% попадания, включая входящие угрозы. Старая подпись только без RearWeighted. Журнал получает реальную потерю. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0010.

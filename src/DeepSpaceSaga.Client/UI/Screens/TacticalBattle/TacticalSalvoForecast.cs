@@ -23,7 +23,7 @@ internal sealed record TacticalSalvoForecast(int Shots, double DisableChance, in
             .OrderBy(entry => entry.Index).Select(entry => shooters[entry.ShooterId]).ToArray();
         if (queue.Length == 0) return null;
         var attacks = queue.Select(row => Attack(row.Drone.Build!, row.Target!.Chance, row.Target.Rear, row.Target.RearKillChance,
-            row.Aimed ? battle.Rules.Modifiers!.AimDamageFactor : 1));
+            row.Aimed ? battle.Rules.Modifiers!.AimDamageFactor : 1, battle.Rules, target));
         var result = SalvoDistribution.Evaluate(target.Hull, target.MaxHull, target.Armor, drone,
             battle.Rules.DisabledHullFraction ?? 0, attacks);
         return new(queue.Length, Math.Clamp(result.Disabled + result.Destroyed, 0, 1), result.MinLoss,
@@ -39,8 +39,16 @@ internal sealed record TacticalSalvoForecast(int Shots, double DisableChance, in
         return candidate with { Chance = hit / 100 * (1 - f.Absorption), Factors = f with { CommandBonus = bonus, Clamp = hit - raw } };
     }
 
-    internal static SalvoAttack Attack(TacticalBuildSnapshot gun, double chance, bool rear, double legacyKill, double damageFactor = 1)
+    internal static SalvoAttack Attack(TacticalBuildSnapshot gun, double chance, bool rear, double legacyKill, double damageFactor = 1,
+        TacticalForecastRules? rules = null, TacticalUnitSnapshot? target = null)
     {
+        if (target?.Kind == TacticalUnitKind.Carrier) rear = false;
+        if (rear && rules is { RearWeighted: true, Modifiers: { } m, DisabledHullFraction: { } fraction } && target is not null)
+        {
+            int threshold = TacticalDamageMath.DisabledHull(target.MaxHull, fraction);
+            return new(chance, gun.Piercing, true, hull => RearDistribution.Weapon(hull, threshold, gun.DamageMin, gun.DamageMax,
+                damageFactor, m.RearKillWeight, m.RearDisableWeight).Rolls);
+        }
         return new(chance, gun.Piercing, rear, Rolls);
         IEnumerable<DamageRoll> Rolls(int hull)
         {

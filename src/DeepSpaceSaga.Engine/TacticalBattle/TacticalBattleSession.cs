@@ -247,7 +247,7 @@ internal sealed class TacticalBattleSession
             TacticalShotSnapshot? shot = step.Shot is { } actual ? TacticalBattleSnapshotBuilder.Shot(actual, turn) : null;
             if (shot is not null)
                 Add(shot.Absorbed ? TacticalBattleLogKind.ShotAbsorbed : shot.Kill ? TacticalBattleLogKind.RearKill : shot.Hit ? TacticalBattleLogKind.ShotHit : TacticalBattleLogKind.ShotMissed,
-                    TacticalBattlePhase.Fire, shot.ShooterId, shot.TargetId, amount: shot.Damage,
+                    TacticalBattlePhase.Fire, shot.ShooterId, shot.TargetId, amount: shot.Rear && Battle.Catalog.Rules.Modifiers is not null ? step.Damage?.Hull ?? 0 : shot.Damage,
                     shot: new TacticalLogShot(shot.Chance, shot.Rear) { Decoyed = shot.Decoyed, ResolvedShot = shot }, fireStepIndex: step.Index);
             else
                 Add(TacticalBattleLogKind.FireSkipped, TacticalBattlePhase.Fire, step.ShooterId, step.TargetId,

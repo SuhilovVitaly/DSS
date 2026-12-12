@@ -173,7 +173,9 @@ internal sealed class TacticalBattleFirePanel
         var unit = snapshot.Units.FirstOrDefault(u => u.Id == candidate.TargetId);
         var marks = new List<string>();
         if (unit?.Kind == TacticalUnitKind.Carrier) marks.Add(L("FireCarrier"));
-        if (candidate.Rear) marks.Add(Format("FireRearMark", BattleFormat.Probability(candidate.RearKillChance)));
+        else if (candidate.Rear) marks.Add(snapshot.Rules is { RearWeighted: true, Modifiers: { } m }
+            ? Format("Outcomes.RearWeighted", m.RearKillWeight, m.RearDisableWeight)
+            : Format("FireRearMark", BattleFormat.Probability(candidate.RearKillChance)));
         return Format("FireTargetCaption", candidate.TargetId, BattleFormat.Number(candidate.Distance, 1),
             BattleFormat.Degrees(candidate.Angle, 1), BattleFormat.Probability(candidate.Chance))
             + (marks.Count == 0 ? "" : " · " + string.Join(" · ", marks));

@@ -26,7 +26,7 @@ internal static class DefenseComparison
                 _ => shot.Chance
             };
             if (chance is null || shooter.Build is not { } gun) return null;
-            attacks.Add(TacticalSalvoForecast.Attack(gun, chance.Value, shot.Rear, shot.RearKillChance));
+            attacks.Add(TacticalSalvoForecast.Attack(gun, chance.Value, shot.Rear, shot.RearKillChance, rules: battle.Rules, target: target));
         }
         return SalvoDistribution.Evaluate(target.Hull, target.MaxHull, target.Armor, true, threshold, attacks);
     }
