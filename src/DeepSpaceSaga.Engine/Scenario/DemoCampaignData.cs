@@ -4,6 +4,9 @@ using DeepSpaceSaga.Contracts;
 
 namespace DeepSpaceSaga.Engine.Scenario;
 
+public sealed record AuroraRescueData(string BattleId, string OldShipId, string NewShipId, string CaptainId,
+ ImmutableArray<string> LostCrewIds, long MotionMs, double X, double Y, string RunId, long Revision);
+
 public sealed record PilotRankData(int Rank, PilotSkillSnapshot Before, PilotSkillSnapshot After, string? Specialization = null, bool AwaitingLegacyBase = false);
 
 public sealed record OptionalRadioData(string EventId, string BindingId, JobOffer? Offer = null, string? Choice = null, string? ReceiptId = null);
@@ -56,6 +59,8 @@ public sealed partial record DemoCampaignData(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public BattleResultsData? BattleResults { get; init; }
     public ImmutableArray<PrisonerSnapshot> Prisoners { get; init; } = [];
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public AuroraRescueData? AuroraRescue { get; init; }
     public long? AuroraMotionMs { get; init; }
     public string? OpeningPrisonerId { get; init; }
     public DebugSortiePrisonerSource? OpeningPrisonerSource { get; init; }

@@ -221,8 +221,7 @@ public partial class SimulationEngine
     /// </summary>
     private void ValidateCarrierStateForLoad(GameStateData gs, IReadOnlyList<SpaceObjectRuntime> runtimeObjects)
     {
-        var data = gs.SpaceObjects.FirstOrDefault(o =>
-            string.Equals(o.ObjectId, gs.PlayerShipObjectId, StringComparison.OrdinalIgnoreCase));
+        var data = gs.SpaceObjects.FirstOrDefault(o => string.Equals(o.ObjectId, gs.PlayerShipObjectId, StringComparison.OrdinalIgnoreCase));
         if (data?.CarrierState is not { } carrier)
             return;
 
@@ -247,7 +246,7 @@ public partial class SimulationEngine
     }
 
     /// <summary>Restore the carrier surface from the loaded save; call with the world lock held.</summary>
-    private void RestoreCarrierState(GameStateData gs)
+    private void ClearCarrierState()
     {
         _carrierHull.Clear();
         _ownedWing.Clear();
@@ -255,8 +254,11 @@ public partial class SimulationEngine
         _rearmReceipts.Clear();
         _lastRearm = null;
 
-        var data = gs.SpaceObjects.FirstOrDefault(o =>
-            string.Equals(o.ObjectId, gs.PlayerShipObjectId, StringComparison.OrdinalIgnoreCase));
+    }
+    private void RestoreCarrierState(GameStateData gs)
+    {
+        ClearCarrierState();
+        var data = gs.SpaceObjects.FirstOrDefault(o => string.Equals(o.ObjectId, gs.PlayerShipObjectId, StringComparison.OrdinalIgnoreCase));
         if (data?.CarrierState is not { } carrier)
             return;
 

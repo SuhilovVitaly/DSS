@@ -3,11 +3,11 @@ epic: EP-0049-aurora-sabotage
 story: EP-0049-US-0004-captain-survives
 ticket: EP-0049-US-0004-TK-0001-swap-ship
 title: "Подготовить смену корабля и потери"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: engine
 depends_on: [EP-0049-US-0003-TK-0005-scene-view, EP-0047-US-0002-TK-0004-summary, EP-0047-US-0005-TK-0003-shuttle-check, EP-0048-US-0003-TK-0004-measure]
-files_touched: 5
+files_touched: 6
 serves: [AC-01, AC-02]
 created: 2026-12-12T08:43:25Z
 revision: 1
@@ -36,6 +36,9 @@ A-4 · Движок собирает кандидат целиком до еди
 | `src/DeepSpaceSaga.Engine/Scenario/DemoCampaignData.cs` | `src/DeepSpaceSaga.Engine/Scenario/DemoCampaignData.cs:147` проверка личности допрашиваемого | Добавить сохраняемый факт эвакуации с идентификаторами боя, судов и выжившего, списком впервые потерянных CrewId, временем и позой. Сохранять журнал и координаты независимо от ссылки на пленника. |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.cs:551` запуск вступления при создании мира | В одной транзакции сменить PlayerShipObjectId, объекты, фокус, цель, активный выбор и очередь. Отбрасывать запросы к старому судну. Сохранить обе шкалы времени и RNG, Speed0. |
 | `tests/DeepSpaceSaga.Engine.Tests/Aurora/Ep0049Us0004Tk0001Tests.cs` | Новый тест в DeepSpaceSaga.Engine.Tests | `Ep0049Us0004Tk0001Tests.AtomicSwap` — Потерять одного пилота до спасения и перенести только живого капитана. Сверить уникальные потери, состав судна, журнал, ноль токенов. Сбой построения сохраняет escape, повтор не удваивает потери. |
+| `tests/DeepSpaceSaga.Engine.Tests/Aurora/AuroraFlow.cs` | Существующий файл | Общий путь до ручного escape нужен для проверки обмена и загрузки. |
+
+Расширение до реализации. Общий путь до ручного escape нужен для проверки обмена и загрузки..
 
 ## Public API after the change
 
@@ -96,3 +99,9 @@ git diff --check
 ## Self-containment check
 
 Входы — EP-0049-US-0003-TK-0005-scene-view, EP-0047-US-0002-TK-0004-summary, EP-0047-US-0005-TK-0003-shuttle-check, EP-0048-US-0003-TK-0004-measure. Состав работы задан таблицей файлов, проверяемый результат — `Ep0049Us0004Tk0001Tests.AtomicSwap`. При расхождении поставленного контракта и плана сначала синхронизировать карточку с фактическим владельцем.
+
+## Реализация
+
+Подготовка проверяет капитана, место, модули и запас хода перед единой заменой под блокировкой мира. Отдельный ID потери сохраняет ранние боевые награды и исключает повторные записи.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0004 по разделу Tests. [Реестр](../../Execution.md).

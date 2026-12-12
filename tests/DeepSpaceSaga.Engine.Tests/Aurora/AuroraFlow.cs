@@ -54,6 +54,22 @@ internal static class AuroraFlow
         for (int i = 0; i < 3; i++) DialogueTests.Choose(e, "continue");
         return DialogueTests.Choose(e, "reveal-outpost");
     }
+    internal static DialogueCommand Escape(SimulationEngine e)
+    {
+        Course(e);
+        var snap = e.CaptureSnapshotForTests(750000, SimulationSpeed.Speed0, 2500);
+        foreach (string id in new[] { "captive", "explosion", "escape" })
+        {
+            var scene = snap.ActiveDialogue!;
+            Assert.Equal(id, scene.CurrentNodeId);
+            var next = new DialogueCommand("scene-" + id, DialogueAction.Choose, scene.InstanceId, scene.Revision, "continue");
+            if (id == "escape") return next;
+            e.ReceiveDialogueCommand(next);
+            snap = e.CaptureSnapshot();
+        }
+        throw new InvalidOperationException();
+    }
+
     internal static AuthoritativeSnapshot Course(SimulationEngine e)
     {
         Report(e);

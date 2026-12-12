@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using DeepSpaceSaga.Contracts;
 using DeepSpaceSaga.Engine.Content;
 using DeepSpaceSaga.Engine.Scenario;
@@ -37,6 +38,57 @@ public sealed partial class SimulationEngine
             throw new ScenarioException("Aurora is outside the emergency fuel range.");
         double course = (Math.Atan2(dx, -dy) * 180 / Math.PI + 360) % 360;
         return CreateRescueShuttle(shipId, captain, x, y, course, route.FuelKg);
+    }
+
+    // Prepare all fallible content lookups before closing the modal. Commit under the world lock.
+    private sealed record RescueTransfer(int Index, SpaceObjectRuntime Ship, DemoCampaignData Campaign);
+
+    private RescueTransfer? PrepareRescue()
+    {
+        if (!_demoDefinitions.OpeningOnly || _demoCampaign.AuroraRescue != null || _demoCampaign.AuroraMotionMs != 2500 ||
+        _dialogue.Active is not { CurrentNodeId: "escape" } frame || frame.ParticipantId != _demoCampaign.OpeningPrisonerId ||
+        _demoCampaign.LootSession is not { Phase: LootPhases.Closed } victory || victory.BattleId != _demoCampaign.Opening?.BattleId ||
+        _scenarioContext is not { } context || PlayerShipObjectId is not { } oldId) return null;
+        int index = _objects.FindIndex(o => o.InitialMotion.ObjectId == oldId && !o.IsDestroyed);
+        string id = oldId + "-RESCUE";
+        if (index < 0 || _objects.Any(o => o.InitialMotion.ObjectId == id)) return null;
+        var old = _objects[index];
+        var leader = old.Crew.SingleOrDefault(c => c.Role == "Captain");
+        if (leader == null) return null;
+        long at = _processedSimulationTimeMs;
+        var position = PredictMotion(old, at - old.StartGameTimeMs);
+        var shuttle = BuildAuroraRescue(id, BuildSaveCrewMember(leader), position.X, position.Y);
+        var ship = new SpaceObjectRuntime(new(id, position.X, position.Y, shuttle.SpeedMps / 1000.0, shuttle.DirectionDegrees),
+        shuttle.ObjectType, at, BuildRuntimeModules(shuttle, SaveFormat.CurrentSaveFormatVersion), Name: shuttle.Name, IsKnown: true,
+        HullLayout: shuttle.HullLayout, Crew: [leader], StationCrew: [], Inventory: [], Passengers: [], CaptainDisplayName: shuttle.CaptainDisplayName,
+        CaptainPortraitImage: shuttle.CaptainPortraitImage, ShipClassId: RescueClass, EmergencyRations: shuttle.EmergencyRations, RescueFuelUsedFraction: 0);
+        var lost = BuildCrewProjection(old).Where(p => p.Id != leader.Id).ToArray();
+        var record = new AuroraRescueData(victory.BattleId, oldId, id, leader.Id, lost.Select(p => p.Id).ToImmutableArray(), at, position.X, position.Y, context.CampaignRunId, context.Revision + 1);
+        var campaign = _demoCampaign with
+        {
+            AuroraRescue = record,
+            AuroraMotionMs = null,
+            Opening = null,
+            OpeningPrisonerId = null,
+            OpeningPrisonerSource = null,
+            Prisoners = [],
+            Employment = [],
+            PilotMemorial = _demoCampaign.PilotMemorial.AddRange(lost.Select(p => new PilotMemorialEntry(p, "evacuation/" + victory.BattleId, _processedWorldTimeMs))),
+            Revision = checked(_demoCampaign.Revision + 1),
+            CommitSequence = checked(_demoCampaign.CommitSequence + 1)
+        };
+        return new(index, ship, campaign);
+    }
+
+    private void CommitRescue(RescueTransfer replacement)
+    {
+        ClearCarrierState();
+        _objects[replacement.Index] = replacement.Ship;
+        PlayerShipObjectId = replacement.Ship.InitialMotion.ObjectId;
+        PlayerCredits = 0;
+        _demoCampaign = replacement.Campaign;
+        _frozenBattleResults = null;
+        lock (_commandGate) _pendingCommands.RemoveAll(c => c.ObjectId == replacement.Campaign.AuroraRescue!.OldShipId);
     }
 
     // Search in physical milliseconds. A shuttle cannot cover more than one metre/ms,
