@@ -149,3 +149,15 @@ ff24788a1852e3992ded32326244423e44ca2426 EP-0052-US-0003-TK-0002 Keep unresolved
 Проверен 77026d52408b2dd24c220a438b9018b32c028fce Release, ошибок и пропусков нет. Contracts Ep0052Us0008Tk0001Tests · 2/2 PASS R/review8Contracts.trx · Engine Ep0052Us0008Tk0002Tests,Ep0052Us0007Tk0003Tests,TacticalBattle.DecoyTests,TacticalBattle.SessionTests · 61/61 PASS R/review8Engine.trx · Client Ep0052Us0008Tk0003Tests,Ep0052Us0008Tk0004Tests,PilotCardFireBlockTests,PhaseSalvoTests,PilotCardSalvoBlockTests,FireForecastTests,ForecastTabTests,ForecastTabTests,PilotCardMoveBlockTests,EnemyReachTests,TabletopMoveTests · 41/41 PASS R/review8Client.trx
 
 Проверены AC-03 и прогноз из US-0002. В обоих представлениях шанс 60% меняется до 70/80% с учётом цели, границы 30° и сброса при 30,01°. Ревью исключило двойной учёт в Fire. Подпись смены и новая серия проверены в двух локалях.
+
+### US-0005 · повторная проверка после ревью
+
+da1eac7e200f37410c98e70168848569507babc1 EP-0052-US-0005-TK-0011 Assert forecast panel bounds and visible decisions in tactical scenes · push подтверждён
+
+6025c3e17ba617d36a2163c06f8d58862e77660d EP-0052-US-0005-TK-0010 Keep shot counter stable and assert percentages at the launch boundary · push подтверждён
+
+ff8d34f5d1ba9c0c7a1874b2030161b875abd371 EP-0052-US-0005-TK-0009 Reveal queue decisions only when playback reaches each slot · push подтверждён
+
+Проверен da1eac7e200f37410c98e70168848569507babc1 Release, ошибок и пропусков нет. Client Ep0019ViewTests.Scene_layout_matches_design_spec,Ep0019ViewTests.Scene_texts_match_design_spec · 14/14 PASS R/review5cClient.trx
+
+Ревью AC прогноза и воспроизведения. На ff8d34f5d R/review5{Contracts,Motion,Engine,Client}.trx с фильтрами US-0005 плюс ResultsPhaseTests,ForecastTabTests,PhaseSalvoTests,PilotCardSalvoBlockTests,TabletopSalvoTests в Client. 2/2, 14/14, 157/157 и 66/72, пропусков нет. Три различия области действий и три старых ожидания будущих выстрелов. На 6025c3e17 R/review5bClient.trx с добавлением Ep0019ViewTests.Scene_layout_matches_design_spec 75/79, 0 пропусков, все прежние 72 прошли, четыре старых размера в Move и Fire. TK11 изменяет только проверку сцен. Повторено всё затронутое. Проверены очередь, окно до 300 мс, до и на 1275 мс, запуск следующего выстрела и повтор. Скрытые решения до запуска не перечисляются. Учитывается расширение панели на 48, карточек на 149 и 157. В seed 1 новый итог D5 на ходу 24.
