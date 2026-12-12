@@ -70,12 +70,13 @@ public sealed class PilotCardFireBlockTests
         using var locale = Localization.UseLocaleForTests("Russian");
         using var image = scene.Render();
         var screen = scene.Screen;
-        Assert.Equal(new SKRect(6, 93, 196, 383), screen.Layout.Rects["pilot:" + scene.OwnedDroneId("Юн")]);
-        Assert.Equal(new SKRect(18, 292.5f, 285, 319.5f), screen.CardCommandBounds("target:Таг-5"));
-        Assert.Equal(new SKRect(18, 322.5f, 285, 349.5f), screen.CardCommandBounds("target:Таг-6"));
-        Assert.Equal(new SKRect(18, 391.5f, 285, 418.5f), screen.CardCommandBounds("decoy"));
-        Assert.Equal(new SKRect(154.5f, 424.5f, 285, 450), screen.CardCommandBounds("evade"));
-        Assert.Equal(5, screen.Layout.Rects.Keys.Count(key => key.StartsWith("card-command:", StringComparison.Ordinal)));
+        Assert.Equal(new SKRect(6, 93, 196, 403), screen.Layout.Rects["pilot:" + scene.OwnedDroneId("Юн")]);
+        Assert.Equal(new SKRect(18, 322.5f, 285, 349.5f), screen.CardCommandBounds("target:Таг-5"));
+        Assert.Equal(new SKRect(18, 352.5f, 285, 379.5f), screen.CardCommandBounds("target:Таг-6"));
+        Assert.Equal(new SKRect(18, 421.5f, 285, 448.5f), screen.CardCommandBounds("decoy"));
+        Assert.Equal(new SKRect(154.5f, 454.5f, 285, 480), screen.CardCommandBounds("evade"));
+        Assert.Equal(new SKRect(18, 292.5f, 285, 319.5f), screen.CardCommandBounds("target:Таг-3"));
+        Assert.Equal(6, screen.Layout.Rects.Keys.Count(key => key.StartsWith("card-command:", StringComparison.Ordinal)));
         Assert.Contains(screen.Layout.Texts, item => item.Text == "Таг-6: броня 20/20, затем корпус 40/40");
     }
 
