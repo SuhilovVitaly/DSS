@@ -63,4 +63,4 @@ AllSevenDurable и InvalidVictoryRecipe. Лимит 300000 мс. TRX в validati
 
 Воспроизвести отказ второй записи для прямого перехода из боя к 7, проверить повторное открытие 6 и отклонение противоречащих рецептов A4.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0005 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).
