@@ -3,7 +3,7 @@ epic: EP-0050-scenario-content
 story: EP-0050-US-0009-content-regression
 ticket: EP-0050-US-0009-TK-0003-job-fixtures
 title: "Регрессия двух заказов и брифинга"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: client
 depends_on: [EP-0050-US-0009-TK-0002-opening-fixtures]
@@ -90,3 +90,9 @@ git diff --check
 ## Self-containment check
 
 Вход — EP-0050-US-0009-TK-0002-opening-fixtures. Результат — регрессия двух заказов и брифинга. В таблице перечислены все разрешённые файлы, ожидаемый эффект указан в Tests. Статус относится только к плану.
+
+## Реализация
+
+Проверки двух заказов и вступления используют ID основной цепочки и отдельных реплик. Проверка прямых выплат ограничена нужной сценой. Включены отрицательные случаи подмены станции и награды.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0009 по разделу Tests. [Реестр](../../Execution.md).

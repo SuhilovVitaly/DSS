@@ -101,3 +101,4 @@ AC-01…03. Две цепочки, изменение next без пересбо
 | EP-0050-US-0006-TK-0003 Drive registered story events through sessions and paused ticks | `e83335e9dbce963e3843267ce377774ca243b551` |
 | EP-0050-US-0006 Record story checks and review | `1eb2729a2e9e2cc64610f9054acfafcf5847c062` |
 | EP-0050-US-0009-TK-0001 Resolve docking fixture by dialogue ID | `a885eec428c9820d2bd573598ef2d587bd76c129` |
+| EP-0050-US-0009-TK-0002 Select prologue fixtures by owner and stable ID | `5045ca21ba0b7ad3489300071bd5cad155890aaf` |
