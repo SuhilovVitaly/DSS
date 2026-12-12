@@ -7,6 +7,23 @@ using DeepSpaceSaga.Engine.LocalClient;
 /// <summary>Checks installed assets and sessions without starting a window or the client executable.</summary>
 internal static class ScenarioPackageCheck
 {
+    internal static void CheckRoots(string scenarios, bool publicDemo)
+    {
+        if (publicDemo)
+        {
+            foreach (string folder in Directory.EnumerateDirectories(scenarios))
+                if (Path.GetFileName(folder) is not ("Demo" or "_Shared"))
+                    throw new InvalidDataException("Unexpected directory: " + folder);
+        }
+        else if (!File.Exists(Path.Combine(scenarios, "Aurora", "scenario.json")))
+            throw new InvalidDataException("Missing Aurora/scenario.json");
+    }
+
+    internal static void CheckAurora(string scenario)
+    {
+        if (ScenarioContent.Load(scenario, "aurora")?.Manifest.Rescue == null) throw new InvalidDataException("Missing Aurora route.");
+    }
+
     internal static void CheckDemo(string install)
     {
         var package = ScenarioContent.Load(Path.Combine(install, "Scenarios/Demo/scenario.json"), "demo");
@@ -25,6 +42,12 @@ internal static class ScenarioPackageCheck
             files.Add(relative, Convert.ToHexString(SHA256.HashData(stream)));
         }
         string scenarios = Path.Combine(install, "Scenarios");
+        CheckRoots(scenarios, publicDemo);
+        if (!publicDemo) CheckAurora(Path.Combine(scenarios, "Aurora", "scenario.json"));
+        using var settings = JsonDocument.Parse(File.ReadAllText(Path.Combine(install, "Settings.json")));
+        if (settings.RootElement.GetProperty("defaultScenario").GetString() != (publicDemo ? "Scenarios/Demo/scenario.json" : "Scenarios/Aurora/scenario.json") ||
+           File.Exists(Path.Combine(install, "Settings.Public.json")))
+            throw new InvalidDataException("Incorrect Settings.json in " + install);
         foreach (string path in Directory.EnumerateFiles(scenarios, "*", SearchOption.AllDirectories))
         {
             string relative = Path.GetRelativePath(scenarios, path).Replace('\\', '/');
@@ -64,19 +87,21 @@ internal static class ScenarioPackageCheck
         return files;
     }
 
-    internal static async Task RestoreTwice(string package, string profile, bool publicDemo, CancellationToken token)
+    internal static async Task RestoreTwice(string package, string profile, bool publicDemo, CancellationToken token, bool useDefault = false)
     {
         string settings = Path.Combine(package, "Settings.json");
         string slot = Path.Combine(profile, "opening.json");
         ScenarioView owner;
         DialogueState scene;
-        await using (var session = LocalGameSessionConnection.CreateFromScenarioFile(settings,
+        await using (var session = useDefault ? LocalGameSessionConnection.CreateFromSettingsFile(settings, profile) : LocalGameSessionConnection.CreateFromScenarioFile(settings,
             Path.Combine(package, "Scenarios/Demo/scenario.json"), profile))
         {
             await using var stream = session.ReadSnapshotsAsync(token).GetAsyncEnumerator();
             if (!await stream.MoveNextAsync() || stream.Current.ActiveDialogue is not { } intro)
                 throw new InvalidDataException("Missing opening.");
             owner = stream.Current.Scenario!;
+            if (owner.ScenarioId != (useDefault && !publicDemo ? "aurora" : "demo"))
+                throw new InvalidDataException("Unexpected opening owner.");
             await session.SendDialogueCommandAsync(new("advance", DialogueAction.Choose, intro.InstanceId, intro.Revision, "continue"), token);
             while (await stream.MoveNextAsync() && stream.Current.ActiveDialogue?.Revision == intro.Revision) { }
             scene = stream.Current.ActiveDialogue ?? throw new InvalidDataException("Lost dialogue.");
