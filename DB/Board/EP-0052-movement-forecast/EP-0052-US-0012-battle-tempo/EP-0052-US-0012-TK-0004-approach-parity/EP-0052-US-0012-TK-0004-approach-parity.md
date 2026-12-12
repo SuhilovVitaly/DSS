@@ -3,7 +3,7 @@ epic: EP-0052-movement-forecast
 story: EP-0052-US-0012-battle-tempo
 ticket: EP-0052-US-0012-TK-0004-approach-parity
 title: "Сопоставить ручное и ускоренное прохождение через локальную сессию"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: client
 depends_on: [EP-0052-US-0012-TK-0003-approach-input]
@@ -92,3 +92,7 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Client.Tests.Tactica
 ## Self-containment check
 
 Зависимости — [EP-0052-US-0012-TK-0003-approach-input](../EP-0052-US-0012-TK-0003-approach-input/EP-0052-US-0012-TK-0003-approach-input.md). Входы, разрешённые изменения, наблюдаемые границы и способ проверки перечислены выше. Новые имена обозначают планируемый контракт.
+
+## Исполнение
+
+Контрольная дуэль, группа двух носителей, сюжетная засада Demo и параметр DSS_EP0052_SCENARIO=Aurora для интеграции. Сравнение состояния каждого шага, ресурсов, выбора пленного и повтора команд без отладочных обходов. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0012.
