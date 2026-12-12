@@ -100,3 +100,4 @@ AC-01…03. Цепочка 1→2 на реальном Engine, сохранен�
 | EP-0051-US-0002-TK-0003 Publish verified continuation and delivery receipt with one pointer swap | `77b8065b0904b0496c549c4aa6438197be373869` |
 | EP-0051-US-0002-TK-0004 Adopt a prepared session through the exclusive console transition | `ddf7ca7a69ab2f302b7b114d7f81a05fd0b356cd` |
 | EP-0051-US-0002 Record story checks and review | `3f2f65f5f60580e46520e7bea211fc2129817ec9` |
+| EP-0051-US-0003-TK-0001 Replay numbered points from a seeded scenario prefix | `b70a084e94eb92c992dcfbaad670eaece0906807` |

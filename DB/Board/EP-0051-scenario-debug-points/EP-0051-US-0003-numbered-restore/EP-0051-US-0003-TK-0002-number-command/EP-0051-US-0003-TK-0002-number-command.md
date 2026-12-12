@@ -3,7 +3,7 @@ epic: EP-0051-scenario-debug-points
 story: EP-0051-US-0003-numbered-restore
 ticket: EP-0051-US-0003-TK-0002-number-command
 title: "Строгий разбор номера и повторное открытие этапа"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 current_review: complete
 layer: client
@@ -99,3 +99,9 @@ git diff --check HEAD -- src/DeepSpaceSaga.Client/UI/DebugConsole/NextDebugComma
 ## Self-containment check
 
 Вход — EP-0051-US-0003-TK-0001-replay-number и условия выше. Разрешено 3 файлов, один слой `client`. Ожидаемое поведение и способ проверки записаны в Tests. Изменения других слоёв распределены в карте истории.
+
+## Реализация
+
+Только целые ASCII без знака и начального нуля. Контекст подтверждённой смены сбрасывает ввод и отложенные действия.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0003 по разделу Tests. [Реестр](../../Execution.md).

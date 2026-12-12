@@ -968,6 +968,9 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             ScenarioResources.Accept(resources);
             _session = next;
             context.Accept(next);
+            _pendingUndockCommandId = null;
+            _openingAttemptSession = null;
+            _screens.Current.OnInputReset();
             _gameSessionScreen = map;
             _modalDepth = modal == null ? 0 : 1;
             _savedSpeed = SimulationSpeed.Speed0;

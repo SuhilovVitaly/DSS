@@ -3,17 +3,23 @@ namespace DeepSpaceSaga.Client.UI.DebugConsole;
 
 internal sealed class NextDebugCommand : IDebugCommand
 {
-    public DebugCommandDescriptor Descriptor { get; } = new("next", "next | next list", "Контрольные точки", "Загруженный сценарий");
+    public DebugCommandDescriptor Descriptor { get; } = new("next", "next | next N | next list", "Контрольные точки", "Загруженный сценарий");
     public async Task<DebugCommandResult> ExecuteAsync(DebugCommandContext context, string arguments, CancellationToken cancellationToken)
     {
         if (PublicDemoProfile.Enabled) return DebugCommandResult.Error("Отладка недоступна");
         if (context.Session is not { } session) return DebugCommandResult.Error("Сначала откройте сценарий");
         if (string.IsNullOrWhiteSpace(arguments)) return await context.Host.GoToPointAsync(context, null, cancellationToken);
-        if (arguments.Trim() != "list") return DebugCommandResult.Error(Descriptor.Syntax);
+        if (arguments.Trim() != "list") return TryNumber(arguments, out int n) ? await context.Host.GoToPointAsync(context, n, cancellationToken) : DebugCommandResult.Error(Descriptor.Syntax);
         var result = await session.ListScenarioPointsAsync(cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         if (!context.IsCurrent) return DebugCommandResult.Error("Сценарий изменился");
         return Format(result);
+    }
+    internal static bool TryNumber(string arguments, out int n)
+    {
+        n = 0;
+        var value = arguments.Trim();
+        return value.Length > 0 && value[0] != '0' && value.All(char.IsAsciiDigit) && int.TryParse(value, out n);
     }
     internal static DebugCommandResult Rejection(PointFailure? reason) => DebugCommandResult.Error(reason switch
     {
