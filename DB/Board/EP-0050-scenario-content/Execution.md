@@ -55,3 +55,4 @@
 | EP-0050 Board | `3bf9876193aafac9a25621cdc9bb22525167bfec` |
 | EP-0050-US-0001-TK-0001 Validate scenario manifests and scoped definitions | `417d068ae5cba31d2eb82e6b8cf9a10f90beda67` |
 | EP-0050-US-0001-TK-0002 Resolve selected package before creating the registry | `11f58a43379fa00142cf488482a38a7b47e0cbf2` |
+| EP-0050-US-0001-TK-0003 Exercise isolated transitions through local sessions | `6565d23f6f9a4054bedc46021861ffe41852899a` |

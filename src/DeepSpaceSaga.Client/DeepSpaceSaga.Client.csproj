@@ -311,12 +311,15 @@
     <None Update="Data\**\*.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <!-- Recursive rule (same reasoning as Data\**\*.json above): a new scenario folder must
-         never silently disappear from the shipped output merely because it postdates a
-         hand-enumerated list of per-scenario entries. -->
-    <None Update="Scenarios\**\scenario.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
+    <!-- Update the SDK items once. Public installations never carry development packages. -->
+    <None Update="Scenarios\**\*.json;Scenarios\**\*.png;Scenarios\**\*.webp"
+          Condition="'$(DssPublicDemo)' != 'true'"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="Scenarios\Demo\**\*.json;Scenarios\Demo\**\*.png;Scenarios\Demo\**\*.webp;Scenarios\_Shared\**\*.json;Scenarios\_Shared\**\*.png;Scenarios\_Shared\**\*.webp"
+          Condition="'$(DssPublicDemo)' == 'true'"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="Scenarios\**\DebugPoints\**\*" Condition="'$(DssPublicDemo)' == 'true'"
+          CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" />
     <None Update="Images\UI\GameLoadScreen\*.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
