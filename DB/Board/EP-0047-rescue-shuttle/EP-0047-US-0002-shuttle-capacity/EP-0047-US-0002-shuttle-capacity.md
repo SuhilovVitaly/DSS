@@ -2,7 +2,7 @@
 epic: EP-0047-rescue-shuttle
 story: EP-0047-US-0002-shuttle-capacity
 title: "Одно пассажирское место и два контейнера по 500 кг"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 dependencies: [EP-0047-US-0001-solo-flight]
 created: 2026-12-12T08:10:55Z
@@ -69,3 +69,12 @@ G-2. Сами заказы и доход от перевозок отложен�
 2026-12-12T08:41:28Z · «сделай все что считаешь правильным по результатам своего анализа - я хочу чтобы эпики были готовы к работе». Карта тикетов принята автоматически в границах делегированного планирования. Человеческая приёмка и реализация не заявлены.
 
 Исправление добавлено после 837f74c6.
+
+## Проверка истории
+
+AC-01–04. Проверены ограничения загрузки, адресные покупки и продажа 100 кг с сохранением 400 и 500, отдельные вместимости, места и строки RU/EN. В us2-Engine 2/25 отказов в EP-0034 из-за создания копии мира без манифеста. После TK-0005 повторены оба набора с настоящим Demo. Пределы трюмов проверяются до записи и на загрузке. Резерв питания добавляется далее.
+
+Проверено на `a20591bcbd8bc5af60b5044d809faf2383c484d6` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us2b-Engine — 25/25, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0047|FullyQualifiedName~Engine.Tests.ApproachCommandTests.|FullyQualifiedName~DemoEp0034Us0001 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\us2b-Engine --logger trx;LogFileName=us2b-Engine.trx`.
+- us2b-Client — 28/28, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0047|FullyQualifiedName~LocalMapScalePolicyTests|FullyQualifiedName~Client.Tests.ShipScreenTests. --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\us2b-Client --logger trx;LogFileName=us2b-Client.trx`.

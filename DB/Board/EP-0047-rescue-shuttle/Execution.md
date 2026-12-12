@@ -45,6 +45,15 @@ AC-01–03. Сверены паспорт, контрольный полёт к 
 - us1-Engine — 21/21, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0047|FullyQualifiedName~Engine.Tests.ApproachCommandTests. --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\us1-Engine --logger trx;LogFileName=us1-Engine.trx`.
 - us1-Client — 19/19, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0047|FullyQualifiedName~LocalMapScalePolicyTests --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\us1-Client --logger trx;LogFileName=us1-Client.trx`.
 
+### EP-0047-US-0002
+
+AC-01–04. Проверены ограничения загрузки, адресные покупки и продажа 100 кг с сохранением 400 и 500, отдельные вместимости, места и строки RU/EN. В us2-Engine 2/25 отказов в EP-0034 из-за создания копии мира без манифеста. После TK-0005 повторены оба набора с настоящим Demo. Пределы трюмов проверяются до записи и на загрузке. Резерв питания добавляется далее.
+
+Проверено на `a20591bcbd8bc5af60b5044d809faf2383c484d6` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us2b-Engine — 25/25, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0047|FullyQualifiedName~Engine.Tests.ApproachCommandTests.|FullyQualifiedName~DemoEp0034Us0001 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\us2b-Engine --logger trx;LogFileName=us2b-Engine.trx`.
+- us2b-Client — 28/28, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0047|FullyQualifiedName~LocalMapScalePolicyTests|FullyQualifiedName~Client.Tests.ShipScreenTests. --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\us2b-Client --logger trx;LogFileName=us2b-Client.trx`.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0047 Register scope and verification plan on shared branch | `15b2d9452e15421ea03ec4ecd1888e5bf51b91af` |
@@ -56,3 +65,4 @@ AC-01–03. Сверены паспорт, контрольный полёт к 
 | EP-0047-US-0002-TK-0002 Enforce independent holds and passenger capacity during load and trade | `9d547d33d72c7e0a3e9a77d9f881c37174ba0c51` |
 | EP-0047-US-0002-TK-0003 Localize rescue ship capacity and supply labels | `7f12018ed3e4f039b07347546e4a9ac098b32ea4` |
 | EP-0047-US-0002-TK-0004 Show live seats holds and tank on the rescue ship | `837f74c6dea42e2346f971e892c1db5fc2864aa5` |
+| EP-0047-US-0002-TK-0005 Load passenger fixtures with the installed scenario package | `a20591bcbd8bc5af60b5044d809faf2383c484d6` |

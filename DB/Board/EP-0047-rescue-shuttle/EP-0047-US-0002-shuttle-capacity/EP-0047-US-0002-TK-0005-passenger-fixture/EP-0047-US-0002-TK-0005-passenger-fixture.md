@@ -63,4 +63,4 @@ DemoEp0034Us0001Tk0003Tests и Ep0047. Лимит 300000 мс. TRX в validation
 
 Контрольный порт и трюмы прошли первую проверку. Исправлен источник данных соседнего теста без изменения его утверждений. Использован штатный файловый путь.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0002 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).
