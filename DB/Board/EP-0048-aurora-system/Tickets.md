@@ -34,3 +34,4 @@
 | EP-0048-US-0005-TK-0003 Check the packaged owner and isolate missing frame diagnostics | `c5c2b49e2eca0ce4cc15dd65d40428b545f26b70` |
 | EP-0048-US-0005 Record story checks and review | `d0dd9f8e0408c7f9719222a51b8666ea01b576ed` |
 | EP-0048-US-0006-TK-0001 Align Aurora selection and approach documentation with the installed profiles | `a4aaf20aae40ea4cf79a3aa39230f7050a715ec3` |
+| EP-0048-US-0006-TK-0002 Synchronize requirements evidence and graph after integration | `e1331b42f8c862160f8f9c25d9b1fa90fdb3fead` |
