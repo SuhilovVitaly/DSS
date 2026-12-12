@@ -95,6 +95,7 @@ internal sealed class TacticalBattleSession
         _beforeSalvo = [];
         _fireSkipped = false;
         Battle.Movement(); // current Motion limits clamp all orders, including untouched AI suggestions
+        TacticalBattleSalvo.CheckContact(Battle);
         _paths = Battle.LastMovement.Select(m => new TacticalMovementPath(Battle.Turn, m.DroneId,
             m.Path.Select(TacticalBattleSnapshotBuilder.Pose).ToImmutableArray())).ToImmutableArray();
         foreach (var path in _paths)
@@ -125,6 +126,8 @@ internal sealed class TacticalBattleSession
                 var drone = Own(target.DroneId);
                 if (drone is null) return Reject(request.CommandId, TacticalBattleRejectionCode.InvalidDrone);
                 if (targets.Any(t => t.DroneId == drone.Id)) return Reject(request.CommandId, TacticalBattleRejectionCode.DuplicateDrone);
+                if (target.Track && (target.TargetId is null || target.Evade || target.Aimed || Battle.Catalog.Rules.Modifiers is null))
+                    return Reject(request.CommandId, TacticalBattleRejectionCode.InvalidRequest);
                 if (target.Aimed && (target.TargetId is null || target.Evade || !TacticalBattleMovement.CanAim(Battle, drone)))
                     return Reject(request.CommandId, TacticalBattleRejectionCode.InvalidRequest);
                 if (target.Decoy && target.Evade) return Reject(request.CommandId, TacticalBattleRejectionCode.InvalidRequest);
@@ -137,7 +140,7 @@ internal sealed class TacticalBattleSession
                     return Reject(request.CommandId, TacticalBattleRejectionCode.InDust);
                 if (target.TargetId is not null && !TacticalBattleSalvo.Candidates(Battle, drone).Any(c => c.Target.Id == target.TargetId))
                     return Reject(request.CommandId, TacticalBattleRejectionCode.InvalidTarget);
-                targets.Add((drone.Id, new(target.TargetId, target.Evade, target.Decoy, target.Aimed)));
+                targets.Add((drone.Id, new(target.TargetId, target.Evade, target.Decoy, target.Aimed, target.Track)));
             }
         int events = _log.Count;
         ResolveFire(targets);

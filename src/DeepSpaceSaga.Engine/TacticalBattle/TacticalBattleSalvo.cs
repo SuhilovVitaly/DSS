@@ -10,7 +10,7 @@ internal sealed record TacticalCandidate(TacticalUnit Target, double Distance, d
     public double Absorption { get; init; }
     public double Chance => Terms.Chance * (1 - Absorption);
 }
-internal sealed record TacticalFirePlan(string? TargetId, bool Evade, bool Decoy = false, bool Aimed = false);
+internal sealed record TacticalFirePlan(string? TargetId, bool Evade, bool Decoy = false, bool Aimed = false, bool Track = false);
 /// <summary>SoloHullLoss is the actual hull loss credited at this sequential shot; LethalImpact belongs to this shot only.</summary>
 internal sealed record TacticalShot(TacticalDrone Shooter, TacticalUnit Target, double Distance, double Angle,
     double Chance, bool Hit, int Damage, bool Rear, bool Kill, int SoloHullLoss, bool LethalImpact = false)
@@ -41,6 +41,18 @@ internal sealed record TacticalSalvoStep(int Index, string ShooterId, string? Ta
 
 internal static class TacticalBattleSalvo
 {
+    public static void CheckContact(TacticalBattle battle)
+    {
+        foreach (var d in battle.Drones)
+        {
+            d.TrackingBreak = null;
+            if (d.TrackingTargetId is not { } target) continue;
+            if (!d.IsActive) d.BreakTrack("Removed");
+            else if (Math.Abs(d.PreviousTurn) > battle.Catalog.Rules.Modifiers!.TrackTurn) d.BreakTrack("Turn");
+            else if (!Candidates(battle, d).Any(c => c.Target.Id == target)) d.BreakTrack("Contact");
+        }
+    }
+
     public static ImmutableArray<TacticalCandidate> Candidates(TacticalBattle battle, TacticalDrone shooter, IReadOnlyCollection<string>? evading = null, bool ignoreDust = false, TacticalPose? pose = null, bool aimed = false)
     {
         if (!shooter.IsActive || shooter.Jammed || shooter.AmmoCurrent <= 0 || (!ignoreDust && InDust(battle, shooter))) return [];
@@ -60,7 +72,8 @@ internal static class TacticalBattleSalvo
             var input = new TacticalShotInput(shooter.Accuracy, target.Maneuver, shooter.Weapon.HitBonus,
                 shooter.Weapon.Range, shooter.Weapon.ArcDeg, distance, angle, TacticalHitChance.RearAngle(origin, target.Pose),
                 drone is not null, drone?.Shield?.Defense ?? 0, drone?.ShieldCount ?? 0, tuning.Rear.ArcHalfDeg, shooter.Weapon.RangeBonus,
-                evading?.Contains(target.Id) == true, aimed ? tuning.Modifiers!.AimBonus : 0);
+                evading?.Contains(target.Id) == true, FireModifiers.Bonus(aimed ? tuning.Modifiers!.AimBonus : 0,
+                    shooter.TrackingTargetId == target.Id ? shooter.TrackingBonus : 0));
             result.Add(new(target, distance, angle, TacticalHitChance.Terms(rules, input))
             {
                 HasAnomalies = !battle.Anomalies.IsDefaultOrEmpty,
@@ -95,7 +108,7 @@ internal static class TacticalBattleSalvo
             if (!aiFor(drone) || !frozen.TryGetValue(drone.Id, out var own) || own.Evade
                 || drone.Decoy is null || drone.DecoyCharges < 1) continue;
             bool threat = battle.CaptureFireOrder().Any(shooter => shooter.Side != drone.Side
-                && frozen.TryGetValue(shooter.Id, out var enemy) && !enemy.Evade && enemy.TargetId == drone.Id
+                && frozen.TryGetValue(shooter.Id, out var enemy) && !enemy.Evade && !enemy.Track && enemy.TargetId == drone.Id
                 && Candidates(battle, shooter, evading, aimed: enemy.Aimed).Any(c => c.Target.Id == drone.Id
                     && c.Chance >= battle.Catalog.Rules.Decoy.AiThreatChance));
             if (threat) result[drone.Id] = own with { Decoy = true };
@@ -114,6 +127,8 @@ internal static class TacticalBattleSalvo
             var plan = targetsFor is null ? DefaultPlan(battle, shooter, candidates) : targetsFor(shooter, candidates);
             if (plan is null) throw new ArgumentException("Fire plan must not be null.", nameof(targetsFor));
             string? id = plan.TargetId;
+            if (plan.Track && (id is null || plan.Aimed || plan.Evade || battle.Catalog.Rules.Modifiers is null))
+                throw new ArgumentException("Invalid tracking order.", nameof(targetsFor));
             if (plan.Aimed && (id is null || !TacticalBattleMovement.CanAim(battle, shooter)))
                 throw new ArgumentException("Invalid aimed shot.", nameof(targetsFor));
             if (plan.Evade && (id is not null || shooter.Consciousness < battle.Catalog.Rules.Evasion.MinConsciousness))
@@ -122,12 +137,12 @@ internal static class TacticalBattleSalvo
                 throw new ArgumentException("Decoy requires a charged module and no evasion.", nameof(targetsFor));
             if (id is not null && !candidates.Any(c => c.Target.Id == id))
                 throw new ArgumentException("Selected target is not an admissible candidate: " + id, nameof(targetsFor));
-            return (Shooter: shooter, TargetId: id, plan.Evade, plan.Decoy, plan.Aimed, InDust: InDust(battle, shooter), NoCandidates: candidates.IsEmpty);
+            return (Shooter: shooter, TargetId: id, plan.Evade, plan.Decoy, plan.Aimed, plan.Track, InDust: InDust(battle, shooter), NoCandidates: candidates.IsEmpty);
         }).ToArray();
         if (targetsFor is null || aiDecoysFor is not null)
         {
             var selected = AiDecoys(battle, plans.ToDictionary(p => p.Shooter.Id,
-                p => new TacticalFirePlan(p.TargetId, p.Evade, p.Decoy, p.Aimed), StringComparer.Ordinal), aiDecoysFor ?? (_ => true));
+                p => new TacticalFirePlan(p.TargetId, p.Evade, p.Decoy, p.Aimed, p.Track), StringComparer.Ordinal), aiDecoysFor ?? (_ => true));
             for (int i = 0; i < plans.Length; i++) plans[i].Decoy = selected[plans[i].Shooter.Id].Decoy;
         }
         var launched = plans.Where(p => p.Decoy).Select(p => p.Shooter.Id).ToImmutableArray();
@@ -165,6 +180,11 @@ internal static class TacticalBattleSalvo
             {
                 candidate = Candidates(battle, shooter, evading, aimed: plan.Aimed).FirstOrDefault(c => c.Target.Id == plan.TargetId);
                 if (candidate is null) reason = TacticalFireSkipReason.TargetUnavailable;
+            }
+            if (candidate is not null && plan.Track)
+            {
+                candidate = null;
+                reason = TacticalFireSkipReason.Tracking;
             }
             TacticalShot? shot = null;
             TacticalDamage? application = null;
@@ -273,6 +293,25 @@ internal static class TacticalBattleSalvo
             allChanges.AddRange(changes);
             steps.Add(new(steps.Count, shooter.Id, plan.TargetId, reason, shot, application, changes.ToImmutable(),
                 TacticalBattleSnapshotBuilder.Units(battle), outcome));
+        }
+        // Resolve contact after every initiative slot, including later hits on the tracker.
+        foreach (var step in steps)
+        {
+            var d = plans[step.Index].Shooter;
+            bool tracking = step.SkipReason == TacticalFireSkipReason.Tracking;
+            if (d.TrackingTargetId is null && !tracking) continue;
+            if (!d.IsActive) d.BreakTrack("Removed");
+            else if (tracking && Candidates(battle, d).Any(c => c.Target.Id == step.TargetId))
+            {
+                var m = battle.Catalog.Rules.Modifiers!;
+                bool changed = d.TrackingTargetId is not null && d.TrackingTargetId != step.TargetId;
+                d.TrackingBreak = changed ? "Changed" : null;
+                d.TrackingBonus = Math.Min(m.TrackCap, (changed ? 0 : d.TrackingBonus) + m.TrackStep);
+                d.TrackingTargetId = step.TargetId;
+            }
+            else d.BreakTrack(step.Shot is not null ? (step.TargetId == d.TrackingTargetId ? "Fired" : "Changed") :
+                step.SkipReason == TacticalFireSkipReason.Evading ? "Evade" :
+                step.SkipReason == TacticalFireSkipReason.Withheld ? "Hold" : "Contact");
         }
         return new(shots.ToImmutable(), applications.ToImmutable(), allChanges.ToImmutable()) { Steps = steps.MoveToImmutable(), DecoysLaunched = launched };
     }
