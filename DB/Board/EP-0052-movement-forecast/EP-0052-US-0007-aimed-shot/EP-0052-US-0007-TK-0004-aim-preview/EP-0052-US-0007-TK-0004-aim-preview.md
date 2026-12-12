@@ -99,3 +99,5 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Client.Tests.Tactica
 ## Исполнение
 
 Пределы по двигателю, применённый приказ, единый clamp до поглощения. Равные результаты сохраняют исходные веса, бонус и режим показаны после прилёта. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0007.
+
+Статус после публикации см. [реестр](../../Tickets.md). us7Client.trx, PASS. Виза открыта.

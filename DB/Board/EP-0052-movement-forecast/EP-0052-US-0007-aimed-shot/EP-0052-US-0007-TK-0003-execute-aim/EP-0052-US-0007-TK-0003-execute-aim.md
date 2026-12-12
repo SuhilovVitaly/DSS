@@ -100,3 +100,5 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Tactica
 ## Исполнение
 
 Проверка до списания. Доступность только для своей стороны Fire, ограниченный манёвр и фактический режим в результате. Сохранены инициатива, расход и обработка повторов. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0007.
+
+Статус после публикации см. [реестр](../../Tickets.md). us7Client.trx, PASS. Виза открыта.

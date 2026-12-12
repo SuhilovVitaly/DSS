@@ -97,3 +97,5 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Contracts.Tests.Tact
 ## Исполнение
 
 Дополнительные init-поля не меняют прежнюю сериализацию. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0007.
+
+Статус после публикации см. [реестр](../../Tickets.md). us7Client.trx, PASS. Виза открыта.

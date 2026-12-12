@@ -2,7 +2,7 @@
 epic: EP-0052-movement-forecast
 story: EP-0052-US-0007-aimed-shot
 title: "Прицельный выстрел после плавного манёвра"
-stage: draft
+stage: implemented
 dependencies: [EP-0052-US-0006-defense-comparison, EP-0052-US-0005-salvo-outcomes]
 created: 2026-12-12T20:08:39Z
 source_request: "Пункт 11 — прицельный выстрел после плавного манёвра."

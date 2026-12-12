@@ -66,3 +66,14 @@ G6. В базе отсутствуют EP-0049 и EP-0051 из feature/ep-0050-s
 - 60fbe3f537364f97fcd2486ddf525cfd53a70f48 EP-0052-US-0006-TK-0003 Compare ordinary, evasion and first-shot decoy risks · push подтверждён
 
 Проверен 60fbe3f537364f97fcd2486ddf525cfd53a70f48. Client Release · Ep0052Us0006Tk0003Tests,Ep0052Us0005Tk0005Tests,PilotCardFireBlockTests · 17/17 PASS, 0 ошибок и пропусков. R/us6Client.trx. Самопроверка по совокупному diff. AC-01–07 TwoRows, OldRow, EachPotentialFirst, NoChargesOrCarrier, FirstActual, DefenseCost. Проверены условный порядок, эффект после пропуска и затраты, границы сознания и неизменность команд. В игре сравнить условные варианты и отдельно первый пропуск. Contracts Ep0052Us0006Tk0001Tests 2 PASS R/us6Contracts.trx · Engine Ep0052Us0006Tk0002Tests,TacticalBattle.DecoyTests,AnomalySalvoTests 22 PASS R/us6Engine.trx · Client Ep0052Us0006Tk0003Tests,Ep0052Us0005Tk0005Tests,PilotCardFireBlockTests 17 PASS R/us6Client.trx Виза и нативный запуск остаются оператору.
+
+### US-0007 · проверка истории
+
+- ce5a276037d01b99dc8b6b959a4513342caefd7c EP-0052-US-0006 Record story verification and review · push подтверждён
+- 408c873c485eccb347b7d9a5c8afe33d8cfcdd86 EP-0052-US-0007-TK-0001 Expose aimed mode and applied accuracy on tactical records · push подтверждён
+- f9ecf33f2c3d0357d3e763be0abddd542b531b2a EP-0052-US-0007-TK-0002 Apply the larger command bonus before clamping and round aimed damage · push подтверждён
+- ef6ae3393f1637b5daccb87d534e3ef30ace11ff EP-0052-US-0007-TK-0003 Validate and resolve aimed fire in initiative order · push подтверждён
+- 1121250e5f1957c8219b68c651c47ab003b71539 EP-0052-US-0007-TK-0004 Preview aimed chances and preserve individual damage weights · push подтверждён
+- a32640ff1f03961383ce8f012056b39a94408817 EP-0052-US-0007-TK-0005 Toggle aimed fire and compare modes in both pilot layouts · push подтверждён
+
+Проверен a32640ff1f03961383ce8f012056b39a94408817. Client Release · Ep0052Us0007Tk0004Tests,Ep0052Us0007Tk0005Tests,PilotCardFireBlockTests,FireForecastTests,ForecastTabTests · 23/23 PASS, 0 ошибок и пропусков. R/us7Client.trx. Самопроверка по совокупному diff. AC-01 и последующие. Проверены границы направления и скорости, смена режима, атомарность запроса, поглощение и веса округлений. Ревью цепочки от применённого манёвра до результата не выявило расхождений. Оператору сравнить обе карточки при изменении режима и после прилёта. Motion Ep0052Us0007Tk0002Tests,LimitsAndChanceTests 14 PASS R/us7Motion.trx · Contracts Ep0052Us0007Tk0001Tests 2 PASS R/us7Contracts.trx · Engine Ep0052Us0007Tk0003Tests,TacticalBattle.DecoyTests,AnomalySalvoTests 22 PASS R/us7Engine.trx · Client Ep0052Us0007Tk0004Tests,Ep0052Us0007Tk0005Tests,PilotCardFireBlockTests,FireForecastTests,ForecastTabTests 23 PASS R/us7Client.trx Виза и нативный запуск остаются оператору.

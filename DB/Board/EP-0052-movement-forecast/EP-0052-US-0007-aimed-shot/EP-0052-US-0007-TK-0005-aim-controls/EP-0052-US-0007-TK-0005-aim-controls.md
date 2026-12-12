@@ -105,3 +105,5 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Client.Tests.Tactica
 ## Исполнение
 
 У каждой строки собственный режим. Карта, вкладка и карточка получают единую оценку. Переключение всегда от исходных факторов. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0007.
+
+Статус после публикации см. [реестр](../../Tickets.md). us7Client.trx, PASS. Виза открыта.
