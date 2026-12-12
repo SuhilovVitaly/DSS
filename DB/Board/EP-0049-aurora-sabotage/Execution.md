@@ -60,3 +60,4 @@ AC-01…03. Прошли выбор второго кандидата, подт�
 | EP-0049-US-0001-TK-0002 Localize the interrogation and android capture limit | `dd9dedbc156e53f0eabf19f1ad346500a53c93ac` |
 | EP-0049-US-0001-TK-0003 Show the chosen android and capture limit in battle results | `d366e33dd79fa3c83da8683014e640ac8c1eaf34` |
 | EP-0049-US-0001 Record story checks and review | `d0132a749fb43aaa39f70e2b2d42cf8bcaef4b12` |
+| EP-0049-US-0002-TK-0001 Expose the current Aurora phase without future events | `50bca67a1b2fe0fd1deb358a5aa4604f28673394` |

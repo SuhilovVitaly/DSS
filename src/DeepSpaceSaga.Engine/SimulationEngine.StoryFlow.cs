@@ -36,10 +36,11 @@ public sealed partial class SimulationEngine
     private void TickStoryFlow(long gameTimeMs)
     {
         if (_scenarioContext is not { NodeId: { } cursor } context || _dialogue.Active != null ||
-            _encounterStoragePending || _registry.Scope?.Graph?.Node(cursor).When != "tick") return;
-        string id = FormattableString.Invariant($"tick/{gameTimeMs}");
+            _encounterStoragePending || _registry.Scope?.Graph?.Node(cursor).When is not ("tick" or "outpostRevealed")) return;
+        string trigger = _registry.Scope.Graph.Node(cursor).When;
+        string id = FormattableString.Invariant($"{trigger}/{gameTimeMs}");
         if (context.AppliedEventIds.Any(r => r.Id == id)) return;
-        DispatchStory(id, "tick", context.Revision);
+        DispatchStory(id, trigger, context.Revision);
     }
 
     internal string DispatchStory(string eventId, string when, long expectedRevision)
@@ -118,6 +119,10 @@ public sealed partial class SimulationEngine
                             };
                             pause = true;
                             break;
+                        case "reportDamage":
+                            if (!_demoDefinitions.OpeningOnly || !objects.Any(o => o.InitialMotion.ObjectId == player &&
+                                o.Crew.Any(c => c.Id == op.Args["speakerId"] && c.DialogueDuty == "Navigator"))) return "rejected";
+                            goto case "recommendRefuel";
                         case "recommendRefuel":
                             if (busy || open != null || player == null ||
                                 _demoCampaign.Opening?.Phase != DemoOpeningPhase.FuelBriefingPending ||
@@ -126,6 +131,10 @@ public sealed partial class SimulationEngine
                             participant = player;
                             open = op.Args["dialogueId"];
                             break;
+                        case "setRescueCourse":
+                            if (!_demoDefinitions.OpeningOnly) return "rejected";
+                            participant = _demoCampaign.OpeningPrisonerId;
+                            goto case "guide";
                         case "guide":
                             if (_demoCampaign.Opening is not { Phase: DemoOpeningPhase.FuelBriefingPending } pending ||
                                 _demoCampaign.Story?.OpeningInvestigation is not { } destination) return "rejected";
@@ -195,7 +204,8 @@ public sealed partial class SimulationEngine
     {
         plan = null;
         if (_scenarioContext == null || _registry.Scope?.Graph == null) return true;
-        var status = PlanStory(_scenarioContext, "choice/" + command.CommandId, "choice", _scenarioContext.Revision,
+        var trigger = active.DialogueDefinitionId == _registry.Scope.Graph.Scene("reportDamage") ? "reportClosed" : "choice";
+        var status = PlanStory(_scenarioContext, "choice/" + command.CommandId, trigger, _scenarioContext.Revision,
             result?.Progress ?? _dialogue.Progress, result == null ? _objects : result.Objects, PlayerShipObjectId,
             false, active.DialogueDefinitionId, command.ChoiceId, out plan);
         return status == "applied" || status == "waiting" && !IsOpeningScene(active.DialogueDefinitionId);

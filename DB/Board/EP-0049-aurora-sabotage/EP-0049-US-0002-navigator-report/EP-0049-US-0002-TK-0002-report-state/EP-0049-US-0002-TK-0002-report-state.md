@@ -3,11 +3,11 @@ epic: EP-0049-aurora-sabotage
 story: EP-0049-US-0002-navigator-report
 ticket: EP-0049-US-0002-TK-0002-report-state
 title: "Доклад без проверки доступности заправки"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: engine
 depends_on: [EP-0049-US-0002-TK-0001-opening-view]
-files_touched: 5
+files_touched: 7
 serves: [AC-01, AC-02, AC-03]
 created: 2026-12-12T08:43:25Z
 revision: 1
@@ -36,6 +36,10 @@ A-2 · Имя станции берётся из локализованного 
 | `src/DeepSpaceSaga.Engine/SimulationEngine.DemoCampaign.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.DemoCampaign.cs:107` TickDemoCampaign открывает диалоги | Проецировать Aurora, исполнить сценарную привязку доклада к CHR-PLAYER-ENGINEER, поставить цель и открыть фазу course ровно один раз. |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.AuroraOpening.cs` | Планируемый файл или результат предшествующего тикета | Зарегистрировать типы переходов EP-0050 при загрузке сценария и применять их в транзакции движка. Валидировать узел и revision до действий. |
 | `tests/DeepSpaceSaga.Engine.Tests/Aurora/Ep0049Us0002Tk0002Tests.cs` | Новый тест в DeepSpaceSaga.Engine.Tests | `Ep0049Us0002Tk0002Tests.ReportWithoutRefuel` — С пустым запасом станции завершить допрос, повторить последнюю команду, закрыть реплику и загрузить оба состояния. Проекция course одна, бак неизменен, время остановлено. У Demo сохраняется прежняя ошибка. |
+| `src/DeepSpaceSaga.Engine/Content/StoryGraph.cs` | Существующий файл | Зарегистрировать переходы в общем валидаторе и планировщике EP-0050. |
+| `src/DeepSpaceSaga.Engine/SimulationEngine.StoryFlow.cs` | Существующий файл | Зарегистрировать переходы в общем валидаторе и планировщике EP-0050. |
+
+Расширение до реализации. Зарегистрировать переходы в общем валидаторе и планировщике EP-0050..
 
 ## Public API after the change
 
@@ -97,3 +101,9 @@ git diff --check
 ## Self-containment check
 
 Входы — `EP-0049-US-0002-TK-0001-opening-view`. Состав работы задан таблицей файлов, проверяемый результат — `Ep0049Us0002Tk0002Tests.ReportWithoutRefuel`. При расхождении поставленного контракта и плана сначала синхронизировать карточку с фактическим владельцем.
+
+## Реализация
+
+Узел отчёта использует подтверждённую обязанность и ID штурмана. Для Aurora адрес берётся из статического мира без обращения к топливному рынку. Проекция выводится из состояния открытия.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0002 по разделу Tests. [Реестр](../../Execution.md).

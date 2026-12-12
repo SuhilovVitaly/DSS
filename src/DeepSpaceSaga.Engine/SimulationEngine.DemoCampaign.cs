@@ -145,7 +145,7 @@ public sealed partial class SimulationEngine
         BuildDemoTransportProjection(), BuildPirateGroupsProjection(), BuildDemoRewardsProjection(),
         BuildPilotProgression(), BuildStoryProjection(), BuildDemoStartProjection(), BuildPlayerSensorProjection(),
         BuildSensorOperatorProjection(), new(DemoDebugSettings.FogOfWar), _demoCampaign.PendingSensorReport, BuildWorldEncounterProjection(), BuildThreatRoutes(), DemoDebugSettings)
-    { BattleResults = BuildBattleResultsProjection(), Opening = _demoCampaign.Opening, VoyageReadiness = BuildVoyageReadiness() };
+    { Aurora = BuildAuroraOpening(), BattleResults = BuildBattleResultsProjection(), Opening = _demoCampaign.Opening, VoyageReadiness = BuildVoyageReadiness() };
 
     private DemoCampaignData CaptureDemoCampaignState() => _demoCampaign with
     {

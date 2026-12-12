@@ -113,7 +113,7 @@ public sealed partial class SimulationEngine
     private string? PrepareChoice(DialogueState active, DialogueChoice choice, long time, out DialogueEffectResult? result)
     {
         result = null;
-        if (_registry.Scope?.Graph?.Handler("revealOutpost")?.Guard is { } reveal &&
+        if (!_demoDefinitions.OpeningOnly && _registry.Scope?.Graph?.Handler("revealOutpost")?.Guard is { } reveal &&
             active.DialogueDefinitionId == reveal.Get("dialogueId") && choice.ChoiceId == reveal.Get("choiceId") &&
             BuildOpeningInvestigation() is null) return "opening_refuel_unavailable";
         var error = DialogueChoiceValidator.Validate(choice.Conditions, _dialogue.Progress);
@@ -161,7 +161,7 @@ public sealed partial class SimulationEngine
         }
         else if (ship is not null && node.SpeakerRole is "Engineer" or "Scanner" or "Navigator")
         {
-            var crew = node.SpeakerRole == "Navigator" ? ship.Crew.FirstOrDefault(member => member.DialogueDuty == "Navigator")
+            var crew = node.SpeakerRole == "Navigator" ? ship.Crew.FirstOrDefault(member => member.DialogueDuty == "Navigator" && (!_demoDefinitions.OpeningOnly || member.Id == "CHR-PLAYER-ENGINEER"))
                 : node.SpeakerRole == "Engineer"
                 ? ship.Crew.FirstOrDefault(member => IsEngineer(member.Role))
                 : ship.Crew.FirstOrDefault(member => member.Id == BuildSensorOperatorProjection()?.CrewId);

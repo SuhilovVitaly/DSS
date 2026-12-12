@@ -44,7 +44,7 @@ internal sealed record StoryGraph(string Entry, ImmutableArray<StoryNode> Nodes,
         {
             if (node == null || string.IsNullOrWhiteSpace(node.Id) || !byId.TryAdd(node.Id, node))
                 throw new ContentException($"Missing or duplicate node '{node?.Id}'.");
-            if (node.When is not ("start" or "choice" or "battleResolved" or "resultsClosed" or "tick" or "immediate") ||
+            if (node.When is not ("start" or "choice" or "battleResolved" or "resultsClosed" or "tick" or "immediate" or "outpostRevealed" or "reportClosed" or "motionReached") ||
                 node.Actions.IsDefault || node.OnFailure != null && node.Guard == null)
                 throw new ContentException($"{node.Id}: invalid when, actions or onFailure.");
             if (node.Guard != null) ValidateOperation(node, node.Guard, true, scope);
@@ -52,7 +52,7 @@ internal sealed record StoryGraph(string Entry, ImmutableArray<StoryNode> Nodes,
             if (node.Actions.Any(a => a.Type == "finish") && (node.Next != null || node.Actions[^1].Type != "finish"))
                 throw new ContentException($"{node.Id}: finish must terminate the path.");
         }
-        foreach (string type in new[] { "beginOpening", "enterAmbush", "interrogate", "revealOutpost", "recommendRefuel", "guide" })
+        foreach (string type in new[] { "beginOpening", "enterAmbush", "interrogate", "revealOutpost", "recommendRefuel", "guide", "reportDamage", "setRescueCourse" })
             if (Nodes.SelectMany(n => n.Actions).Count(a => a.Type == type) > 1)
                 throw new ContentException($"Duplicate opening action {type}.");
         if (string.IsNullOrWhiteSpace(Entry) || !byId.ContainsKey(Entry))
@@ -99,6 +99,11 @@ internal sealed record StoryGraph(string Entry, ImmutableArray<StoryNode> Nodes,
         {
             (true, "openingPhase") => op.Args.Count == 1 && op.Get("phase") is "Intro" or "Interrogation" or "FuelBriefingPending" or "Guidance",
             (true, "hasCaptive") => op.Args.Count == 0,
+            (false, "reportDamage") => scope.Manifest.ScenarioId == "aurora" && node.When == "outpostRevealed" &&
+                op.Args.Count == 3 && op.Get("speakerId") == "CHR-PLAYER-ENGINEER" && op.Get("stationId") == "SPC-0002" &&
+                scope.Dialogues.Any(d => d.DialogueId == op.Get("dialogueId") && d.Nodes.Length == 1 && d.Nodes[0].SpeakerRole == "Navigator"),
+            (false, "setRescueCourse") => scope.Manifest.ScenarioId == "aurora" && node.When == "reportClosed" &&
+                op.Args.Count == 1 && op.Get("stationId") == "SPC-0002" && node.Guard?.Type == "choice",
             (false, "beginOpening" or "interrogate" or "recommendRefuel") => op.Args.Count == 1 &&
                 scope.Dialogues.Any(d => d.DialogueId == op.Get("dialogueId")) &&
                 node.When == (op.Type switch { "beginOpening" => "start", "interrogate" => "resultsClosed", _ => "tick" }),

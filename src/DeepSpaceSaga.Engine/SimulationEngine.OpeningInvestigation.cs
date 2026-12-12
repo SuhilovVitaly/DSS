@@ -7,7 +7,7 @@ namespace DeepSpaceSaga.Engine;
 public sealed partial class SimulationEngine
 {
     private bool IsOpeningScene(string? id) => id != null && _registry.Scope?.Graph is { } graph &&
-        (id == graph.Scene("beginOpening") || id == graph.Scene("interrogate") || id == graph.Scene("recommendRefuel"));
+        (id == graph.Scene("beginOpening") || id == graph.Scene("interrogate") || id == graph.Scene("reportDamage") || id == graph.Scene("recommendRefuel"));
 
     private static ScenarioContext RestoreOpeningCursor(StoryGraph graph, ScenarioContext context, DemoCampaignData campaign, GameStateData world)
     {
@@ -18,6 +18,7 @@ public sealed partial class SimulationEngine
             DemoOpeningPhase.Intro => "enterAmbush",
             DemoOpeningPhase.ReadyForAmbush or DemoOpeningPhase.Loot => "interrogate",
             DemoOpeningPhase.Interrogation => active == null ? "interrogate" : "revealOutpost",
+            DemoOpeningPhase.FuelBriefingPending when graph.Handler("reportDamage") != null => active == null ? "reportDamage" : "setRescueCourse",
             DemoOpeningPhase.FuelBriefingPending => active == null ? "recommendRefuel" : "guide",
             _ => null
         };
@@ -33,6 +34,9 @@ public sealed partial class SimulationEngine
 
     private void ValidateSavedOpening(DemoCampaignData campaign, GameStateData world)
     {
+        if (_demoDefinitions.OpeningOnly && world.SpaceObjects.Single(o => o.ObjectId == world.PlayerShipObjectId) is { ShipClassId: not RescueClass } carrier &&
+            carrier.Crew?.Count(c => c.CrewId == "CHR-PLAYER-ENGINEER" && c.DialogueDuty == "Navigator") != 1)
+            throw new ScenarioException("Missing assigned Aurora navigator.");
         if (_demoDefinitions.OpeningOnly && (campaign.StationJobs != null || campaign.PirateWorld != null ||
             campaign.WorldEncounter != null || campaign.RadioEvents.Count != 0 || campaign.StoryJobs.Count != 0 ||
             !campaign.CargoContracts.IsEmpty || !campaign.PassengerContracts.IsEmpty || !campaign.BountyOrders.IsEmpty))
@@ -76,7 +80,7 @@ public sealed partial class SimulationEngine
             DemoOpeningPhase.ReadyForAmbush => scene is null && world.CurrentSpeed == "Speed0",
             DemoOpeningPhase.Loot => scene is null,
             DemoOpeningPhase.Interrogation => scene is null || scene.DialogueDefinitionId == _registry.Scope?.Graph?.Scene("interrogate") && scene.ParticipantId == campaign.OpeningPrisonerId,
-            DemoOpeningPhase.FuelBriefingPending => scene is null || scene.DialogueDefinitionId == _registry.Scope?.Graph?.Scene("recommendRefuel") &&
+            DemoOpeningPhase.FuelBriefingPending => scene is null || scene.DialogueDefinitionId == (_registry.Scope?.Graph?.Scene("reportDamage") ?? _registry.Scope?.Graph?.Scene("recommendRefuel")) &&
                 scene.ParticipantId == world.PlayerShipObjectId && scene.Parameters.GetValueOrDefault("stationName") == target!.RecommendedStationName,
             _ => !specialScene
         };
