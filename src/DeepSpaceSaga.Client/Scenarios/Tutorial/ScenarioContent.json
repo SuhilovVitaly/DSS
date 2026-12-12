@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "scenarioId": "tutorial",
+  "storyVersion": 1,
+  "dialogues": [
+    "shared:Dialogues/station-docking.json"
+  ],
+  "quests": [
+    "shared:Quests/station-arrival.json"
+  ]
+}

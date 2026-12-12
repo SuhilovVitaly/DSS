@@ -3,11 +3,11 @@ epic: EP-0050-scenario-content
 story: EP-0050-US-0007-common-events
 ticket: EP-0050-US-0007-TK-0003-contact-dialogue
 title: "Радиодоклад без утечек сюжета"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: content-data
 depends_on: [EP-0050-US-0007-TK-0002-port-dialogue]
-files_touched: 4
+files_touched: 12
 serves: [AC-01, AC-02, AC-03]
 created: 2026-12-12T08:52:17Z
 revision: 1
@@ -35,6 +35,16 @@ A. Общие определения лежат в Scenarios/_Shared без scen
 | `src/DeepSpaceSaga.Client/Scenarios/_Shared/Dialogues/sensor-pirate-contact.json` | Предлагаемый файл, создать к этому шагу или расширить результат предшественника | Определение контакта |
 | `src/DeepSpaceSaga.Client/Scenarios/Demo/ScenarioContent.json` | Предлагаемый файл, создать к этому шагу или расширить результат предшественника | Список общих импортов |
 | `tests/DeepSpaceSaga.Client.Tests/Ep0050Us0007Tk0003ContactDialogueTests.cs` | Новый набор DeepSpaceSaga.Client.Tests | общие ID уникальны, Demo получает три импорта, мир без событий не получает сюжет, библиотека не имеет scenario.json. |
+| `src/DeepSpaceSaga.Client/Scenarios/Default/ScenarioContent.json` | Новый файл | Зафиксировать явные импорты всех восьми пакетов и сохранить проверку приватных определений до отключения старых настроек |
+| `src/DeepSpaceSaga.Client/Scenarios/Default_500/ScenarioContent.json` | Новый файл | Зафиксировать явные импорты всех восьми пакетов и сохранить проверку приватных определений до отключения старых настроек |
+| `src/DeepSpaceSaga.Client/Scenarios/Docked/ScenarioContent.json` | Новый файл | Зафиксировать явные импорты всех восьми пакетов и сохранить проверку приватных определений до отключения старых настроек |
+| `src/DeepSpaceSaga.Client/Scenarios/Undocked/ScenarioContent.json` | Новый файл | Зафиксировать явные импорты всех восьми пакетов и сохранить проверку приватных определений до отключения старых настроек |
+| `src/DeepSpaceSaga.Client/Scenarios/MarketProfiles/ScenarioContent.json` | Новый файл | Зафиксировать явные импорты всех восьми пакетов и сохранить проверку приватных определений до отключения старых настроек |
+| `src/DeepSpaceSaga.Client/Scenarios/PlayerShipOnly/ScenarioContent.json` | Новый файл | Зафиксировать явные импорты всех восьми пакетов и сохранить проверку приватных определений до отключения старых настроек |
+| `src/DeepSpaceSaga.Client/Scenarios/Tutorial/ScenarioContent.json` | Новый файл | Зафиксировать явные импорты всех восьми пакетов и сохранить проверку приватных определений до отключения старых настроек |
+| `tests/DeepSpaceSaga.Client.Tests/DemoContentProbe.cs` | Существующий файл | Зафиксировать явные импорты всех восьми пакетов и сохранить проверку приватных определений до отключения старых настроек |
+
+Расширение до реализации. Зафиксировать явные импорты всех восьми пакетов и сохранить проверку приватных определений до отключения старых настроек.
 
 ## Public API after the change
 
@@ -91,3 +101,9 @@ git diff --check
 ## Self-containment check
 
 Вход — EP-0050-US-0007-TK-0002-port-dialogue. Результат — радиодоклад без утечек сюжета. В таблице перечислены все разрешённые файлы, ожидаемый эффект указан в Tests. Статус относится только к плану.
+
+## Реализация
+
+Манифесты заданы по фактическим механикам. Demo получает три импорта, PlayerShipOnly оставлен пустым, остальные получают стыковку и цель, включая MarketProfiles со станциями. Радиосводка перенесена побайтно. Тесты до US-0008 используют приватные определения по активности прежних настроек.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0007 по разделу Tests. [Реестр](../../Execution.md).
