@@ -2,7 +2,7 @@
 
 База origin/main 9a5fba890eb295eb9673fb8f47b2a6861edab8f9. Ветка origin/feature/ep-0052-movement-forecast. В исходном Board было 11 функциональных историй без TK. US-0011 снята. Виза открыта.
 
-G6. В базе отсутствуют EP-0049 и EP-0051 из feature/ep-0050-scenario-content. Связанные с Aurora X проверки требуют интеграции. Не переносим несвязанные изменения из той ветки.
+G6. В базе отсутствуют EP-0049 и EP-0051 из feature/ep-0050-scenario-content. Проверка G6 выполнена на совместном дереве, см. итоговый прогон. Не переносим несвязанные изменения из той ветки.
 
 ## Порядок и покрытие
 
@@ -122,7 +122,7 @@ G6. В базе отсутствуют EP-0049 и EP-0051 из feature/ep-0050-s
 - e0c7862b253dc30b82ec0ab6fef6b4884497482e EP-0052-US-0012-TK-0003 Dispatch approach from window updates and keep stop available during movement · push подтверждён
 - b216a1cfd7d0e6786d86c17e5f8029372b3225c3 EP-0052-US-0012-TK-0004 Compare full manual and accelerated combat traces and campaign receipts · push подтверждён
 
-Проверен b216a1cfd7d0e6786d86c17e5f8029372b3225c3. Engine Release · DemoEp0036Us0007Tk0002Tests,DemoEp0043Us0003Tk0003Tests,TacticalBattle.SessionTests · 48/48 PASS, 0 ошибок и пропусков. R/us12Engine.trx. Самопроверка по совокупному diff. AC-01–05. Сравнение снимков, очередей, RNG, наград и повтора захвата, штатное движение, ввод и запрет повторной отправки. Проверка без окна через createNativeWindow=false. Дополнительно G6 проверен на временном дереве b2c3f31c96532058ad2f25ab1e76bd1020f5ab2e, commit 5a08adec8282781aff678c733898076533b0ba17, git merge-tree этой версии с 235b373b1b6293df733f1e5bd9c012733c73333e. Release Client в R/combined, DSS_EP0052_SCENARIO=Aurora, FullyQualifiedName~Ep0052Us0012Tk0004Tests, 3/3 PASS, 0 пропусков R/aurora12.trx. Ветка EP-0050 не включена в поставку. Оператору проверить кнопку во время показа и предупреждение до старта. Client Ep0052Us0012Tk0001Tests,Ep0052Us0012Tk0002Tests,Ep0052Us0012Tk0003Tests,Ep0052Us0012Tk0004Tests,BattleNavigationTests,PhaseSalvoTests 33 PASS R/us12Client.trx · Engine DemoEp0036Us0007Tk0002Tests,DemoEp0043Us0003Tk0003Tests,TacticalBattle.SessionTests 48 PASS R/us12Engine.trx Виза и нативный запуск остаются оператору.
+Проверен b216a1cfd7d0e6786d86c17e5f8029372b3225c3. Engine Release · DemoEp0036Us0007Tk0002Tests,DemoEp0043Us0003Tk0003Tests,TacticalBattle.SessionTests · 48/48 PASS, 0 ошибок и пропусков. R/us12Engine.trx. Самопроверка по совокупному diff. AC-01–05. Сравнение снимков, очередей, RNG, наград и повтора захвата, штатное движение, ввод и запрет повторной отправки. Проверка без окна через createNativeWindow=false. Дополнительно G6 проверен на временном дереве b2c3f31c96532058ad2f25ab1e76bd1020f5ab2e, commit 5a08adec8282781aff678c733898076533b0ba17, git merge-tree этой версии с 235b373b1b6293df733f1e5bd9c012733c73333e. Release Client в R/combined, DSS_EP0052_SCENARIO=Aurora, FullyQualifiedName~Ep0052Us0012Tk0004Tests, 3/3 PASS, 0 пропусков R/aurora12.trx, состав R/aurora12-version.log. Ветка EP-0050 не включена в поставку. Оператору проверить кнопку во время показа и предупреждение до старта. Client Ep0052Us0012Tk0001Tests,Ep0052Us0012Tk0002Tests,Ep0052Us0012Tk0003Tests,Ep0052Us0012Tk0004Tests,BattleNavigationTests,PhaseSalvoTests 33 PASS R/us12Client.trx · Engine DemoEp0036Us0007Tk0002Tests,DemoEp0043Us0003Tk0003Tests,TacticalBattle.SessionTests 48 PASS R/us12Engine.trx Виза и нативный запуск остаются оператору.
 
 ### US-0009 · повторная проверка после ревью
 
@@ -189,7 +189,7 @@ ff8d34f5d1ba9c0c7a1874b2030161b875abd371 EP-0052-US-0005-TK-0009 Reveal queue de
 
 Поиск вне этих файлов охватил корневые руководства, stories, src, tests, tools и данные. Ссылки на переход с карты, настройку боя, паузу, доступность сохранений и debug не задают новых правил прогнозирования. Подготовка графики, формат ресурсов, тактики ИИ, базовый урон, мировое время, миграции и правила выбора пленных не менялись. Старые V4 и эталоны одновременного залпа остаются историческими. Сценарный стык G6 проверяется отдельно на составе веток.
 
-## План итоговой проверки
+## Набор итоговой проверки
 
 Проекты и фильтры для общей Release-сборки после US-0013. Команды и R приведены выше, дополнительно MSBuild получает -p:NuGetAudit=false -p:UseSharedCompilation=false -p:IncludeSourceRevisionInInformationalVersion=false. Каждый набор использует отдельный TRX и лимит 300000 мс. Выбор объединяет проверки историй без повторов, соседние ввод, локализацию, воспроизведение, построение макетов, вылет, сохранение и награды.
 
@@ -207,3 +207,137 @@ ff8d34f5d1ba9c0c7a1874b2030161b875abd371 EP-0052-US-0005-TK-0009 Reveal queue de
 На этой версии AC1–6 PASS. Изменены только Markdown, программные тесты и форматирование C# неприменимы. Сверены описания по файлам выше, все 99 путей src и tests указаны в Code context. 80 документов, 832 относительные ссылки с проверкой локальных заголовков, 12 историй, 50 отдельных TK с коммитами. Нет потерянных ID или путей. git diff --check для тикета и от базы чист. В ходе ревью сопоставлены D2–D12 с активными параметрами JSON, порядок пропусков, хранение результата и совместимость V4.
 
 Graphify запускался из DSS через ../.graphify-venv/Scripts/python.exe -X utf8 tools/graphify/rebuild.py с PYTHONHASHSEED=0, DSS_GRAPH_SEMANTICS=R/semantics и DSS_GRAPH_OUTPUT=R/graph. Исходный HEAD 78b40aa56 с документами TK1 в рабочем дереве. После публикации сверены SHA-256 всех 2837 входов, 25 источников R/semantics/graph-semantic-ep52.json и 18 производных файлов из R/graph/verification.json. Полный R/graph/graph.json содержит 38 987 узлов, 96 887 рёбер, без несуществующих концов и петель. R/graph/graph.html объединяет 1164 сообщества. Структурный охват — 1501 файл кода и 1336 Markdown по списку утилиты. 11 связей историй EP-0052 с реализацией внесены отдельным фрагментом, выводы о назначении отмечены INFERRED. Служебные статусы эпика не входят в граф. 1970 неразрешённых связей и 1503 петли исключены, 4994 ссылочных символа без расположения. Предупреждение AST относится к ModulePanelLocalizationTests.cs, строка 25. Сохранён весь комплект проверки R/graph с отчётом GRAPH_REPORT.md. Граф служит для навигации.
+
+## Итоговый прогон
+
+**Готово к визированию оператором.** Проверена версия dd775afcdbd0cb3658613f39c37ac464ec6740c7 на origin/feature/ep-0052-movement-forecast. Это отдельный подтверждённый push отчёта US-0013. От базы origin/main 9a5fba890eb295eb9673fb8f47b2a6861edab8f9 до неё 69 коммитов, из них 50 отдельных тикетов, 35 плановых и 15 исправлений. Финальная публикация меняет только этот отчёт и статус эпика. Виза открыта.
+
+Четыре сборки Release завершились без ошибок, R/final-{Contracts,Motion,Engine,Client}-build.log. Основной набор 572/572, отдельно 5/5 серий и 3/3 совместной сборки. Итого 580 выполнений в двух составах. Фильтры проверены по TestDefinitions каждого TRX. Все новые тестовые методы Ep0052 найдены. Нет пропущенных случаев, падений или превышения лимита. Нативный осмотр и оценка игрового баланса остаются оператору.
+
+| Доказательство | Версия | Запущено | PASS | FAIL | Пропуск |
+|---|---|---:|---:|---:|---:|
+| R/auroraFinal.trx | 5a3780099 | 3 | 3 | 0 | 0 |
+| R/finalBalancedEngine.trx | dd775afcd | 1 | 1 | 0 | 0 |
+| R/finalClient.trx | dd775afcd | 152 | 152 | 0 | 0 |
+| R/finalCommanderEngine.trx | dd775afcd | 1 | 1 | 0 | 0 |
+| R/finalContracts.trx | dd775afcd | 12 | 12 | 0 | 0 |
+| R/finalDefenceEngine.trx | dd775afcd | 1 | 1 | 0 | 0 |
+| R/finalDogfightEngine.trx | dd775afcd | 1 | 1 | 0 | 0 |
+| R/finalEngine.trx | dd775afcd | 390 | 390 | 0 | 0 |
+| R/finalMotion.trx | dd775afcd | 18 | 18 | 0 | 0 |
+| R/finalRaidEngine.trx | dd775afcd | 1 | 1 | 0 | 0 |
+
+### Карта критериев
+
+В каждой строке указаны проверки историй и их итоговая перепроверка. Сокращения C, K, M и E означают соответственно finalClient, finalContracts, finalMotion, finalEngine. Для run истории приведён префикс файла из таблицы ниже. Номера критериев сгруппированы там, где они проверяются совместно. В таблице первичных запусков сохраняются и неуспешные попытки до коррекции. PASS относится к автоматизируемой части. Физический ввод и вид на экране проверяются отдельно.
+
+| История | Критерии и ключевые проверки | Прогоны истории | Общая версия PASS | Осмотр |
+|---|---|---|---|---|
+| [US-0001](EP-0052-US-0001-enemy-reach/EP-0052-US-0001-enemy-reach.md) | 1–4 EveryEdgeUsesCurrentThrustAndSpeedSpecificTurn, 5–6 OnlyCurrentEnemyHoverPaintsWithoutChangingOrders | us1 | C | А |
+| [US-0002](EP-0052-US-0002-target-opportunity/EP-0052-US-0002-target-opportunity.md) | 1–4 ContinuousAccessSeparatesTouchFromRangeAndAbsorption, 5 PilotCardMoveBlockTests и TabletopMoveTests | us2, review8 | C | А |
+| [US-0003](EP-0052-US-0003-rear-exposure/EP-0052-US-0003-rear-exposure.md) | 1–5 RearRequiresOneFeasibleArmedShooterPose, в том числе неопределённость поглощения | us3, review3 | C | А |
+| [US-0004](EP-0052-US-0004-second-turn/EP-0052-US-0004-second-turn.md) | 1–4 TrialUsesEndPoseAndNeverEntersMoveRequest, PhaseMoveInputTests | us4fix | C | А |
+| [US-0005](EP-0052-US-0005-salvo-outcomes/EP-0052-US-0005-salvo-outcomes.md) | 01–03 ThreeStates и QueueOracle, 04 PlanInvalidation, 05 QueueOracle, 06 CardOutcomes и OnlyLaunchesAndReachedStepsArePresented, 07 QueueOracle | us5all, review5b, review5c | M K E C | Б |
+| [US-0006](EP-0052-US-0006-defense-comparison/EP-0052-US-0006-defense-comparison.md) | 01–02 FirstActual и EachPotentialFirst, 03 DefenseCost и DecoyTests, 04–05 AnomalySalvoTests и FirstActual, 06–07 DefenseCost | us6 | K E C | Б |
+| [US-0007](EP-0052-US-0007-aimed-shot/EP-0052-US-0007-aimed-shot.md) | 01 InclusiveLimits и AimMovement, 02 AimToggle, 03 BonusAndDamage и AimForecast, 04 AtomicAim и AimResolution | us7 | M K E C | В |
+| [US-0008](EP-0052-US-0008-target-tracking/EP-0052-US-0008-target-tracking.md) | 01 TrackDraft и TrackingIsNotShot, 02 TrackTurns, 03 BreakMatrix и ChangedTargetStartsNewSeriesAndTurnControlsBothPredictions, 04 MaxBonus и TrackReplay | us8fix, review8 | K E C | В |
+| [US-0009](EP-0052-US-0009-drone-recovery/EP-0052-US-0009-drone-recovery.md) | 01 ReturnAtomic, 02 RecoveryScene и ReturnDraft, 03 DefenseOnly, 04 LandingBoundary и LandingPreservesFlightEndpoint, 05 RecoveredResults, 06 LastWingWarning и ReturnCampaign, 07 PersistentWing | us9, review9, review9b | K E C | Г |
+| [US-0010](EP-0052-US-0010-rear-outcomes/EP-0052-US-0010-rear-outcomes.md) | 01–03 Normalize, 04 SpearOracle и SpearCard, 05 RearDrawOrder, 06 RearAccounting и ReplayAndLegacy, 07 SameSeedReplay, VersionDelta и SeriesParityTests | us10fix, us10 по тактикам | M E C и серии | Б |
+| [US-0012](EP-0052-US-0012-battle-tempo/EP-0052-US-0012-battle-tempo.md) | 01 ApproachControls, 02 StopMatrix, 03 CarrierAttackStops, 04 LateResponse, 05 ManualParity и CampaignParity | us12, aurora12 | E C и auroraFinal | Д |
+| [US-0013](EP-0052-US-0013-documentation/EP-0052-US-0013-documentation.md) | 1–4 сверка контрактов, 5 номера, публикации и матрица, 6 локальные ссылки и Graphify | fc8a952a6 | повторная сверка | А–Д |
+
+### Воспроизводимость и сценарии
+
+Сравнение повторено для каждой тактики на seed 1…1000, всего 5000 троек боёв. Прямой запуск и явные приказы дали одинаковые подписи. Третий запуск использует прежнее правило кормы. Сводные показатели версий см. US-0010. Побайтовые SHA-256 пяти списков исходов, ходов, потерь, вызовов RNG и подписей совпали с R/series-original.sha256, записанным до повтора по результатам 43c1338d4. Суммы вызовов относятся к текущей версии.
+
+| Файл в R | Вызовы RNG | SHA-256 |
+|---|---:|---|
+| series-balanced.signatures.txt | 387379 | 3F42270AE21CA54475732ECD0660A57EF75BC79BD9FDB4E2940D5DD28FC4096F |
+| series-commander.signatures.txt | 331066 | F103C81BEDB81918B52896BA3FFDF779DF0FFFA824D808D5491C1A29040D84ED |
+| series-defence.signatures.txt | 393687 | C286B5F0E61AAF4456602544AA2386B2526A33E577759E5FF42C078D42F6FA34 |
+| series-dogfight.signatures.txt | 351952 | FDDE24CBF6AFAC4FFF5834AB8CFF7EF63C5AE8F971C693E15245C5432CE0E478 |
+| series-raid.signatures.txt | 234691 | 0DDC38457ADF10AEABF7FFD558E71D3E11395476BC30EF3D66A09C29501D3F96 |
+
+Повтор G6 по git merge-tree --write-tree без конфликтов, одноразовый локальный commit-tree, R/auroraFinal-version.log и R/auroraFinal-build.log. EP-0052 dd775afcdbd0cb3658613f39c37ac464ec6740c7 + Aurora 235b373b1b6293df733f1e5bd9c012733c73333e = 5a378009901a050c32d0c99b3d275cb03920e2c0 tree e1d4b6030c1d05a32bbd1f92f4a5ac15fc8b56cb. Та же команда для Client с выходом R/combined и DSS_EP0052_SCENARIO=Aurora. Сопоставлены ручное и ускоренное выполнение, одиночный сценарий и группа, открытие итогов, обязательный пленный и идемпотентные команды. EP-0050 не включён в опубликованную ветку. Исходный рабочий каталог и пользовательская правка промта восстановлены и сверены.
+
+### Итоговое ревью
+
+Самопроверка и независимое ревью по diff от базы, критериям и документации завершены. Ревьюер повторно проверил dd775afcd. Шесть замечаний закрыты. US-0005 TK9–11 скрывают будущие шаги, US-0009 TK6–7 сохраняют точку попадания и используют корректную локализацию принятого дрона, US-0008 TK7 учитывает прежний бонус и поясняет смену цели, US-0003 TK2 различает неопределённость и полное поглощение. Нерешённых подтверждённых дефектов по этому ревью нет. Вероятностные оценки не расходуют RNG. Ревизии и повторная доставка проверены через штатный путь. Изменений формата активной сессии и мирового времени нет. Ветка не объединена с main. После записи отчёта проверены 846 относительных ссылок, 12 историй и 50 карточек. Контрольные суммы 18 артефактов графа и его источников совпали и после возврата из интеграционной сборки.
+
+## Осмотр оператором
+
+NOT RUN — оператор. Агент не запускал игру. Для осмотра взять опубликованную ветку, изолированный профиль, заранее проверенный меньший монитор с явным индексом и DSS_VALIDATION_SMALL_MONITOR=1. Не запускать на крупнейшем мониторе. При отсутствии проверенного меньшего экрана ограничиться headless. Начать с карты, F8, сценарий initial, seed 1. Проверить 1280×720 и больший масштаб, RU/EN, обычную и узкую колонку Tabletop. Для границ и посадки нужны подходящие манёвры или повтор боя.
+
+- **А. Движение.** Навести на разные вражеские дроны, поменять масштаб, выбрать пилота, поправить путь мышью и стрелками. Проверить границу тяги и ромб прямого хода, доступность и отдельный шанс в карточке, предупреждение на 30° и 45°. Удерживая Shift, изменить второй путь и отпустить. Первый путь должен сохраниться. Признаки ошибки — остался чужой контур, скрылись команды или второй путь попал в приказ.
+- **Б. Залп.** Назначить двух стрелков на один дрон, сменить цель на носитель, сравнить защиту без затрат. Сумма исходов 100%, у носителя нет отключения. Проверить очередность, D и E, поглощение, кормовое повреждение корпуса при целой броне. До запуска не должно быть будущей цели или причины пропуска. Пропустить и повторить показ. Повторный расход и расхождение с журналом означают ошибку. Оценка игрового баланса остаётся оператору.
+- **В. Приказы.** При скорости до середины диапазона и повороте до 15° проверить +15 п.п. и цену прицела. Сопровождать одну цель два хода, проверить +10 и +20, изменить цель, повторить с поворотом более 30°. Проверить подпись причины. Сложение бонусов, выстрел при сопровождении или потеря бонуса на самой границе ошибочны.
+- **Г. Возврат.** В вылете повреждённой машины выбрать возврат, проверить отмену, войти в круг своего носителя и пережить залп. Ожидаются только защита в Fire, исчезновение с поля после посадки и ID в итогах. Проверить предупреждение о последнем дроне, продолжение сохранённого вылета и отдельный случай гибели носителя. Повторный запуск и исчезновение живого принятого дрона из постоянного крыла ошибочны.
+- **Д. Сближение.** На нетронутых предложениях начать сближение, прервать кнопкой и Escape в движении, повторить до ручного выбора либо автоогня по носителю. Новый ход после остановки, пропущенный выбор или удвоенный результат ошибочны. Повторить на двух носителях. Для сюжетной проверки Aurora X использовать совместимую сборку с EP-0050, после победы проверить обязательный выбор одного пленного. В чистой ветке EP-0052 этого сценария нет.
+
+## Доказательства по историям
+
+Запуски Release в R. Команда указана в начале реестра. Для одинаковых префиксов фильтры совпадают с описанием соответствующей истории или её повторной проверки. Прежние ошибки сохранены для воспроизведения, их причины и последующие проверки приведены выше. Сокращённые SHA разрешаются по спискам публикаций и логам интеграции.
+
+| Доказательство | Версия | Запущено | PASS | FAIL | Пропуск |
+|---|---|---:|---:|---:|---:|
+| R/aurora12.trx | 5a08adec8 | 3 | 3 | 0 | 0 |
+| R/review3Client.trx | ff24788a1 | 10 | 10 | 0 | 0 |
+| R/review5bClient.trx | 6025c3e17 | 79 | 75 | 4 | 0 |
+| R/review5cClient.trx | da1eac7e2 | 14 | 14 | 0 | 0 |
+| R/review5Client.trx | ff8d34f5d | 72 | 66 | 6 | 0 |
+| R/review5Contracts.trx | ff8d34f5d | 2 | 2 | 0 | 0 |
+| R/review5Engine.trx | ff8d34f5d | 157 | 157 | 0 | 0 |
+| R/review5Motion.trx | ff8d34f5d | 14 | 14 | 0 | 0 |
+| R/review8Client.trx | 77026d524 | 41 | 41 | 0 | 0 |
+| R/review8Contracts.trx | 77026d524 | 2 | 2 | 0 | 0 |
+| R/review8Engine.trx | 77026d524 | 61 | 61 | 0 | 0 |
+| R/review9bEngine.trx | 212ae058f | 64 | 64 | 0 | 0 |
+| R/review9Client.trx | 869d0f82c | 27 | 27 | 0 | 0 |
+| R/review9Contracts.trx | 869d0f82c | 4 | 4 | 0 | 0 |
+| R/review9Engine.trx | 869d0f82c | 64 | 63 | 1 | 0 |
+| R/us1.trx | 10e8c1e36 | 12 | 12 | 0 | 0 |
+| R/us10BalancedEngine.trx | 43c1338d4 | 1 | 1 | 0 | 0 |
+| R/us10Client.trx | 43c1338d4 | 16 | 15 | 1 | 0 |
+| R/us10CommanderEngine.trx | 43c1338d4 | 1 | 1 | 0 | 0 |
+| R/us10DefenceEngine.trx | 43c1338d4 | 1 | 1 | 0 | 0 |
+| R/us10DogfightEngine.trx | 43c1338d4 | 1 | 1 | 0 | 0 |
+| R/us10Engine.trx | 43c1338d4 | 146 | 145 | 1 | 0 |
+| R/us10fixClient.trx | 6588a5c45 | 16 | 16 | 0 | 0 |
+| R/us10fixEngine.trx | 6588a5c45 | 146 | 146 | 0 | 0 |
+| R/us10fixMotion.trx | 6588a5c45 | 6 | 6 | 0 | 0 |
+| R/us10Motion.trx | 43c1338d4 | 6 | 6 | 0 | 0 |
+| R/us10RaidEngine.trx | 43c1338d4 | 1 | 1 | 0 | 0 |
+| R/us12Client.trx | b216a1cfd | 33 | 33 | 0 | 0 |
+| R/us12Engine.trx | b216a1cfd | 48 | 48 | 0 | 0 |
+| R/us2.trx | 520bffac2 | 11 | 11 | 0 | 0 |
+| R/us3.trx | 3f3d3ef46 | 10 | 10 | 0 | 0 |
+| R/us4.trx | 4c1e431cc | 12 | 11 | 1 | 0 |
+| R/us4fix.trx | 34e01acbd | 12 | 12 | 0 | 0 |
+| R/us5allClient.trx | e9c680c82 | 21 | 21 | 0 | 0 |
+| R/us5allContracts.trx | e9c680c82 | 2 | 2 | 0 | 0 |
+| R/us5allEngine.trx | e9c680c82 | 157 | 157 | 0 | 0 |
+| R/us5allMotion.trx | e9c680c82 | 14 | 14 | 0 | 0 |
+| R/us5Client.trx | fc6131e2c | 21 | 18 | 3 | 0 |
+| R/us5Contracts.trx | fc6131e2c | 2 | 2 | 0 | 0 |
+| R/us5Engine.trx | fc6131e2c | 157 | 156 | 1 | 0 |
+| R/us5fixClient.trx | d33b15b82 | 21 | 20 | 1 | 0 |
+| R/us5fixContracts.trx | d33b15b82 | 2 | 2 | 0 | 0 |
+| R/us5fixEngine.trx | d33b15b82 | 157 | 157 | 0 | 0 |
+| R/us5fixMotion.trx | d33b15b82 | 14 | 14 | 0 | 0 |
+| R/us5Motion.trx | fc6131e2c | 14 | 14 | 0 | 0 |
+| R/us6Client.trx | 60fbe3f53 | 17 | 17 | 0 | 0 |
+| R/us6Contracts.trx | 60fbe3f53 | 2 | 2 | 0 | 0 |
+| R/us6Engine.trx | 60fbe3f53 | 22 | 22 | 0 | 0 |
+| R/us7Client.trx | a32640ff1 | 23 | 23 | 0 | 0 |
+| R/us7Contracts.trx | a32640ff1 | 2 | 2 | 0 | 0 |
+| R/us7Engine.trx | a32640ff1 | 22 | 22 | 0 | 0 |
+| R/us7Motion.trx | a32640ff1 | 14 | 14 | 0 | 0 |
+| R/us8Client.trx | 9e138f42e | 31 | 28 | 3 | 0 |
+| R/us8Contracts.trx | 9e138f42e | 2 | 2 | 0 | 0 |
+| R/us8Engine.trx | 9e138f42e | 61 | 59 | 2 | 0 |
+| R/us8fixClient.trx | dd0bad092 | 31 | 31 | 0 | 0 |
+| R/us8fixContracts.trx | dd0bad092 | 2 | 2 | 0 | 0 |
+| R/us8fixEngine.trx | dd0bad092 | 61 | 61 | 0 | 0 |
+| R/us9Client.trx | 481b7fd49 | 27 | 27 | 0 | 0 |
+| R/us9Contracts.trx | 481b7fd49 | 4 | 4 | 0 | 0 |
+| R/us9Engine.trx | 481b7fd49 | 63 | 63 | 0 | 0 |
