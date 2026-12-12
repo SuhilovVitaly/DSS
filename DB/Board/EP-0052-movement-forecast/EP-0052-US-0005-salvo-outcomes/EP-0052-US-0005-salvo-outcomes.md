@@ -2,7 +2,7 @@
 epic: EP-0052-movement-forecast
 story: EP-0052-US-0005-salvo-outcomes
 title: "Три исхода залпа по дрону"
-stage: draft
+stage: implemented
 dependencies: []
 created: 2026-12-12T20:08:39Z
 source_request: "Пункт 7 — три исхода залпа по дрону."

@@ -96,3 +96,5 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Tactica
 ## Исполнение
 
 Загрузка из соседнего файла, строгие ключи, диапазоны и публикация неизменяемого набора. Старые изолированные каталоги допускают отсутствие файла. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0005.
+
+Статус после публикации см. [реестр](../../Tickets.md). us5allClient.trx, PASS. Виза открыта.

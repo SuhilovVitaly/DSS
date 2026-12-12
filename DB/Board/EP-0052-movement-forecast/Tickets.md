@@ -42,3 +42,18 @@ G6. В базе отсутствуют EP-0049 и EP-0051 из feature/ep-0050-s
 - 34e01acbda2a0fc6f94fd2661b00151b19c2588f EP-0052-US-0004-TK-0002 Check exact seed-one order restoration and Russian rounding · push подтверждён
 
 Проверен 34e01acbda2a0fc6f94fd2661b00151b19c2588f. Client Release · SecondTurnTests,TabletopMoveTests,MovementOrdersTests,PilotCardMoveBlockTests,PhaseMoveInputTests · 12/12 PASS, 0 ошибок и пропусков. R/us4fix.trx. Самопроверка по совокупному diff. AC1–4 TrialUsesEndPoseAndNeverEntersMoveRequest и проверки ввода. Исходное падение 11/12 в R/us4.trx из-за устаревшего числа скорости, исходный снимок main и новое точное сравнение разобраны в TK-0002. Изменения соседних карточек, попавшие в 4c1e431cc при параллельном планировании, отделены в df757cd23, локальные оригиналы сохранены. Проверить Shift со стрелками, щелчок, потерю фокуса и Shift+Tab в игре. Виза и нативный запуск остаются оператору.
+
+### US-0005 · проверка истории
+
+- 4259148abc4f94b4273d29a4ae9c6f6cce291f38 EP-0052-US-0004 Record story verification and review · push подтверждён
+- 7763ef9fe5b6305ae83495ab5b0bc19bb45f586f EP-0052 Register supplied implementation tickets and dependencies for stories 5 through 12 · push подтверждён
+- 2206d706007ba34834e744e43e12383cd008f94f EP-0052-US-0005-TK-0001 Propagate ordered salvo outcomes over hull and armor · push подтверждён
+- fc04ddbf9b16e5abe99c45f1bbe3146e8aa1fa44 EP-0052-US-0005-TK-0002 Transmit optional forecast modifiers and activation flag · push подтверждён
+- 0139ff61bf36e929b3f3e9e36dcbf40f62eff456 EP-0052-US-0005-TK-0003 Ship forecast tuning and localized commands · push подтверждён
+- ddc0de24b524aac0c6a7cf93cb7e2db7a0424703 EP-0052-US-0005-TK-0004 Load strictly validated forecast parameters from the catalog sibling · push подтверждён
+- fc6131e2c06e71a1f86a4ae1746af8edd6185548 EP-0052-US-0005-TK-0005 Distinguish disabled and destroyed targets in both pilot cards · push подтверждён
+- 640a951c00017757ab89166fc963b1d16908dd25 EP-0052-US-0005-TK-0006 Verify all ten shipped tactical layouts · push подтверждён
+- d33b15b825422b7c0a44b8b4d9c70e7795b2d871 EP-0052-US-0005-TK-0007 Pin owned pilot layout and measured absorption · push подтверждён
+- e9c680c829b1acc7cc278566b4a54cb4d8f4b5dc EP-0052-US-0005-TK-0008 Cover the third seed-one target and resulting button positions · push подтверждён
+
+Проверен e9c680c829b1acc7cc278566b4a54cb4d8f4b5dc. Client Release · Ep0052Us0005Tk0003Tests,Ep0052Us0005Tk0005Tests,FireForecastTests,PilotCardFireBlockTests · 21/21 PASS, 0 ошибок и пропусков. R/us5allClient.trx. Самопроверка по совокупному diff. AC-01–07 проверены через ThreeStates, QueueOracle, CardOutcomes и PlanInvalidation, обе карточки и загрузчик. В игре изменить стрелков, сверить суммы и отсутствие отключения у носителя. На fc6131e2c R/us5Engine.trx и R/us5Client.trx выявили четыре расхождения с каталогом и снимком main, на d33b15b82 R/us5fixClient.trx осталось одно по высоте. Разбор в TK-0006–0008. Перепроверены все проекты. Motion Ep0052Us0005Tk0001Tests,LimitsAndChanceTests 14 PASS R/us5allMotion.trx · Contracts Ep0052Us0005Tk0002Tests 2 PASS R/us5allContracts.trx · Engine Ep0052Us0005Tk0004Tests,TacticalBattle.ContentLoaderTests 157 PASS R/us5allEngine.trx · Client Ep0052Us0005Tk0003Tests,Ep0052Us0005Tk0005Tests,FireForecastTests,PilotCardFireBlockTests 21 PASS R/us5allClient.trx Виза и нативный запуск остаются оператору.
