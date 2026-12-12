@@ -3,7 +3,7 @@ epic: EP-0051-scenario-debug-points
 story: EP-0051-US-0001-point-list
 ticket: EP-0051-US-0001-TK-0004-console-list
 title: "Обнаружение next и вывод списка"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 current_review: complete
 layer: client
@@ -102,3 +102,9 @@ git diff --check HEAD -- src/DeepSpaceSaga.Client/UI/DebugConsole/DebugCommandCa
 ## Self-containment check
 
 Вход — EP-0051-US-0001-TK-0003-list-transport и условия выше. Разрешено 5 файлов, один слой `client`. Ожидаемое поведение и способ проверки записаны в Tests. Изменения других слоёв распределены в карте истории.
+
+## Реализация
+
+next list проверяет профиль и актуальность сессии до вывода перевода. Регистрация и разрешение фабрики закрыты в public.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0001 по разделу Tests. [Реестр](../../Execution.md).

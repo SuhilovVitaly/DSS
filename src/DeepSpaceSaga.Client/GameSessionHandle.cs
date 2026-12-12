@@ -71,6 +71,7 @@ public sealed partial class GameSessionHandle : IAsyncDisposable
     public ValueTask SendDialogueCommandAsync(DialogueCommand command, CancellationToken cancellationToken = default) =>
         _connection.SendDialogueCommandAsync(command, cancellationToken);
 
+    internal ValueTask<ScenarioPointList> ListScenarioPointsAsync(CancellationToken token) => _connection.ListScenarioPointsAsync(token);
     public IGameSessionConnection Connection => _connection;
     public SnapshotBuffer Buffer { get; }
 

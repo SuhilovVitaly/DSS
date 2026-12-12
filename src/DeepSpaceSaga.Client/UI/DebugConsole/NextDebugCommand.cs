@@ -1,0 +1,31 @@
+using DeepSpaceSaga.Contracts;
+namespace DeepSpaceSaga.Client.UI.DebugConsole;
+
+internal sealed class NextDebugCommand : IDebugCommand
+{
+    public DebugCommandDescriptor Descriptor { get; } = new("next", "next list", "Контрольные точки", "Загруженный сценарий");
+    public async Task<DebugCommandResult> ExecuteAsync(DebugCommandContext context, string arguments, CancellationToken cancellationToken)
+    {
+        if (PublicDemoProfile.Enabled) return DebugCommandResult.Error("Отладка недоступна");
+        if (context.Session is not { } session) return DebugCommandResult.Error("Сначала откройте сценарий");
+        if (arguments.Trim() != "list") return DebugCommandResult.Error(Descriptor.Syntax);
+        var result = await session.ListScenarioPointsAsync(cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!context.IsCurrent) return DebugCommandResult.Error("Сценарий изменился");
+        return Format(result);
+    }
+    internal static DebugCommandResult Format(ScenarioPointList result)
+    {
+        if (result.Error != null) return DebugCommandResult.Error(result.Error switch { "empty" => "У сценария нет контрольных точек", "ended" => "Сценарий завершён", _ => "Отладка недоступна" });
+        var lines = new List<string>();
+        foreach (var p in result.Entries)
+        {
+            string name = Localization.Get(p.TitleKey), description = Localization.Get(p.DescriptionKey);
+            if (name == p.TitleKey || description == p.DescriptionKey) return DebugCommandResult.Error("Нет перевода контрольной точки");
+            lines.Add($"{p.Number}. {name} — {description}");
+        }
+        string where = result.Position switch { PointPosition.At => $"На точке {result.LastReached}", PointPosition.Between => $"После {result.LastReached}", PointPosition.After => "После последней точки", _ => "До первой точки" };
+        lines.Add(where + (result.Next is int n ? $". Следующая {n}" : ". Следующей точки нет"));
+        return new(lines);
+    }
+}

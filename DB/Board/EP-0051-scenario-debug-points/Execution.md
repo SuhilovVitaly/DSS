@@ -55,3 +55,4 @@
 | EP-0051-US-0006 Record story checks and review | `96d194fcfd233549b5bfb90657d83ae99cc721f6` |
 | EP-0051-US-0001-TK-0001 Expose immutable point summaries with a read-only fallback | `994c90147534bf450f1a2cbc1987e6523e7dd1f5` |
 | EP-0051-US-0001-TK-0002 Project scenario progress from confirmed state without ticking | `a6d8034f37077aed672bf474c6af6cdbc30c2971` |
+| EP-0051-US-0001-TK-0003 Gate read requests on immutable session capability and epoch | `63a05518101dddd3a63115c8cc8d3d64df2125e9` |

@@ -72,7 +72,7 @@ public static class Program
         public IGameSessionConnection CreateSession()
         {
             if (IsDemoProfile) return CreateSessionFromScenario(PublicDemoProfile.StartPath(AppContext.BaseDirectory, PublicDemoProfile.Enabled));
-            return LocalGameSessionConnection.CreateFromSettingsFile(SettingsPath, SaveDirectory, DebugTuningPath, InterfaceLog.Write);
+            return LocalGameSessionConnection.CreateFromSettingsFile(SettingsPath, SaveDirectory, DebugTuningPath, InterfaceLog.Write, enableScenarioDebug: !PublicDemoProfile.Enabled);
         }
 
         public IGameSessionConnection CreateSessionFromScenario(string scenarioPath)
@@ -87,7 +87,7 @@ public static class Program
                 if (!string.Equals(owner, Path.GetFullPath(scenarioPath), StringComparison.OrdinalIgnoreCase))
                     throw new InvalidOperationException("Scenario owner mismatch.");
             }
-            return LocalGameSessionConnection.CreateFromScenarioFile(SettingsPath, scenarioPath, SaveDirectory, DebugTuningPath, InterfaceLog.Write);
+            return LocalGameSessionConnection.CreateFromScenarioFile(SettingsPath, scenarioPath, SaveDirectory, DebugTuningPath, InterfaceLog.Write, enableScenarioDebug: !PublicDemoProfile.Enabled);
         }
 
         public ScenarioInfo[] ListScenarios()
@@ -104,7 +104,7 @@ public static class Program
         public IGameSessionConnection CreateSessionFromSave(string slotId)
         {
             string savePath = Path.Combine(SaveDirectory, SaveSlotNaming.ToFileName(slotId));
-            var connection = LocalGameSessionConnection.CreateFromSaveFile(SettingsPath, savePath, SaveDirectory, DebugTuningPath, InterfaceLog.Write);
+            var connection = LocalGameSessionConnection.CreateFromSaveFile(SettingsPath, savePath, SaveDirectory, DebugTuningPath, InterfaceLog.Write, enableScenarioDebug: !PublicDemoProfile.Enabled);
 
             // A missing masterSeed here means a legacy save predating it — the engine
             // already generated and is using a fresh one; this is only about surfacing the
