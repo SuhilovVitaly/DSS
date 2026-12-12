@@ -109,4 +109,4 @@ git diff --check HEAD -- src/DeepSpaceSaga.Client/UI/SkiaWindow.cs src/DeepSpace
 
 Клиент передаёт ID и ревизию показанного боя. Setup, другая битва, ход, залп и исход исключены. Переход не вызывает обычный выход.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0004 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

@@ -89,6 +89,16 @@ AC-01…03. Проверены 1→2→1→1, полная сериализац�
 - us3-Client — 42/42, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0049|FullyQualifiedName~DebugCommandCatalog|FullyQualifiedName~DebugConsoleController|FullyQualifiedName~Ep0048Us0001 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us3-Client --logger trx;LogFileName=us3-Client.trx`.
 - us3-Contracts — 5/5, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us3-Contracts --logger trx;LogFileName=us3-Contracts.trx`.
 
+### EP-0051-US-0004
+
+AC-01…03. Эталон 399 HP и 11/11/5/5, один незахваченный пилот из капсулы после загрузки. Неверная ревизия не записывает активный бой, проверены 16 комбинаций допуска. Переход из боя до позднего номера покрывается каталогом US5.
+
+Проверено на `2df3e1a99d88f1ecc6435f72eef87a6d42e6c556` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us4-Engine — 64/64, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0050|FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048Us0003|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us4-Engine --logger trx;LogFileName=us4-Engine.trx`.
+- us4-Client — 43/43, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0049|FullyQualifiedName~DebugCommandCatalog|FullyQualifiedName~DebugConsoleController|FullyQualifiedName~Ep0048Us0001 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us4-Client --logger trx;LogFileName=us4-Client.trx`.
+- us4-Contracts — 5/5, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us4-Contracts --logger trx;LogFileName=us4-Contracts.trx`.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0051 Register scope and verification plan on shared branch | `67a816d636796775fc27bda0241c5be956daa46c` |
@@ -115,3 +125,4 @@ AC-01…03. Проверены 1→2→1→1, полная сериализац�
 | EP-0051-US-0003 Record story checks and review | `56e0d4cca1221f0d95fb72d2508fc103334b37e6` |
 | EP-0051-US-0004-TK-0001 Resolve the opening ambush through deterministic owned settlement | `0edb8c1e5283639c4cbd4c44b8cf00158adfe91f` |
 | EP-0051-US-0004-TK-0002 Reject stale battle transitions before preparing any files | `70dcc0e85c4a2165a0a1718bd014662e1ec3ea4c` |
+| EP-0051-US-0004-TK-0003 Gate point commands on stable opening combat presentation | `2df3e1a99d88f1ecc6435f72eef87a6d42e6c556` |

@@ -2,7 +2,7 @@
 epic: EP-0051-scenario-debug-points
 story: EP-0051-US-0004-skip-ambush
 title: "Пропуск боя с одним доступным пленным"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 dependencies: [EP-0051-US-0003-numbered-restore, EP-0049-US-0001-android-captive, EP-0049-US-0005-ambush-defeat]
 created: 2026-12-12T08:22:40Z
@@ -73,3 +73,13 @@ revision: 2
 **A-01.** Сценарий задаёт урон и расход относительно стартового состава. При изменении состава валидация рецепта требует обновления эталона.
 
 **G-01.** Доказательства выполнения появятся при реализации и проверке задачи. Без изменения kill all, обычной победы, наград и правил других сражений.
+
+## Проверка истории
+
+AC-01…03. Эталон 399 HP и 11/11/5/5, один незахваченный пилот из капсулы после загрузки. Неверная ревизия не записывает активный бой, проверены 16 комбинаций допуска. Переход из боя до позднего номера покрывается каталогом US5.
+
+Проверено на `2df3e1a99d88f1ecc6435f72eef87a6d42e6c556` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us4-Engine — 64/64, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0050|FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048Us0003|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us4-Engine --logger trx;LogFileName=us4-Engine.trx`.
+- us4-Client — 43/43, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0049|FullyQualifiedName~DebugCommandCatalog|FullyQualifiedName~DebugConsoleController|FullyQualifiedName~Ep0048Us0001 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us4-Client --logger trx;LogFileName=us4-Client.trx`.
+- us4-Contracts — 5/5, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us4-Contracts --logger trx;LogFileName=us4-Contracts.trx`.

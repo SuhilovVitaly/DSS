@@ -106,4 +106,4 @@ git diff --check HEAD -- src/DeepSpaceSaga.Engine.LocalClient/LocalGameSessionCo
 
 Ревизия активной засады сверяется под барьером до подготовки. Завершённое соединение блокирует поздние действия. Исходный бой не сохраняется.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0004 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).
