@@ -3,7 +3,7 @@ epic: EP-0049-aurora-sabotage
 story: EP-0049-US-0006-rescue-retry
 ticket: EP-0049-US-0006-TK-0005-retry-menu
 title: "Повторить полёт из текущей кампании"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: client
 depends_on: [EP-0049-US-0006-TK-0004-retry-labels]
@@ -97,3 +97,9 @@ git diff --check
 ## Self-containment check
 
 Входы — `EP-0049-US-0006-TK-0004-retry-labels`. Состав работы задан таблицей файлов, проверяемый результат — `Ep0049Us0006Tk0005Tests.RetryChoice`. При расхождении поставленного контракта и плана сначала синхронизировать карточку с фактическим владельцем.
+
+## Реализация
+
+Слот неактивных настроек в полёте Aurora отдан восстановлению. Выбор требует подтверждения, отмена не заменяет сессию. Сбой записи допускает повтор, при ошибке чтения остаётся текущий экран.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0006 по разделу Tests. [Реестр](../../Execution.md).

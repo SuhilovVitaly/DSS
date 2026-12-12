@@ -49,6 +49,8 @@ public enum ScreenEvent
     Exit,
     OpenGameMenu,
     Resume,
+    RetryRescueWrite,
+    ConfirmRescueLoad,
     MainMenu,
     QuickSave,
     QuickLoad,

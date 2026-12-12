@@ -1242,6 +1242,22 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                         else await StartGameSessionAsync(payload);
                     }
                     break;
+                case ScreenEvent.ConfirmRescueLoad:
+                case ScreenEvent.RetryRescueWrite:
+                    if (_screens.Current is GameMenuScreen rescueMenu && ReferenceEquals(origin, rescueMenu) && _session != null)
+                    {
+                        try
+                        {
+                            if (evt == ScreenEvent.RetryRescueWrite)
+                            {
+                                await _session.Connection.RetryRescueWriteAsync();
+                                rescueMenu.CompleteRescue(false);
+                            }
+                            else if (!await LoadSlotCoreAsync("", "Rescue", true)) rescueMenu.CompleteRescue(true);
+                        }
+                        catch (Exception ex) { rescueMenu.CompleteRescue(true); InterfaceLog.Write(ex.Message); }
+                    }
+                    break;
                 case ScreenEvent.OpenGameMenu:
                     await OpenGameMenuAsync();
                     break;
@@ -1761,7 +1777,8 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         if (_screens.Current is GameMenuScreen)
             return;
 
-        await PushModalAsync(new GameMenuScreen());
+        var owner = _session;
+        await PushModalAsync(new GameMenuScreen(owner?.DemoCampaign?.Aurora?.Phase == "rescued" ? () => owner.Connection.RescueStatus : null));
     }
 
     /// <summary>
@@ -2355,7 +2372,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     /// unaffected by sharing it here.
     /// Callers are responsible for the <see cref="_quickSaveLoadInFlight"/> guard.
     /// </summary>
-    private async Task<bool> LoadSlotCoreAsync(string slotId, string logPrefix)
+    private async Task<bool> LoadSlotCoreAsync(string slotId, string logPrefix, bool rescue = false)
     {
         if (_screens.Current is BattleResultsScreen { SaveLoadInProgress: false }) return false;
         if (_screens.Current is LoadScreen loading) loading.ClearError();
@@ -2375,8 +2392,10 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                 await previousSession.SuspendAutosaveAsync();
                 await previousSession.DeactivateDebugTuningWritesAsync();
             }
-            var connection = await _connectionLoader.CreateAsync(() => _sessionFactory.CreateSessionFromSave(slotId));
-            if (!_connectionLoader.TryAdopt(connection)) return false;
+            var connection = rescue ? await previousSession!.Connection.OpenRescueAsync() :
+await _connectionLoader.CreateAsync(() => _sessionFactory.CreateSessionFromSave(slotId));
+            if (rescue && (_closing || !ReferenceEquals(_session, previousSession))) { await connection.DisposeAsync(); return false; }
+            if (!rescue && !_connectionLoader.TryAdopt(connection)) return false;
             newSession = new GameSessionHandle(connection, deferDebugTuningWrites: true);
             var predictor = new LinearMotionPredictor();
             newScreen = new GameSessionScreen(newSession.Buffer, predictor, newSession,
@@ -2393,7 +2412,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             if (newSession is not null) await newSession.DisposeAsync();
             previousSession?.DebugTuningFiles.Activate();
             previousSession?.ActivateAutosave();
-            if (!_closing && _screens.Current is not BattleResultsScreen && logPrefix is not ("Continue" or "Checkpoint"))
+            if (!_closing && _screens.Current is not BattleResultsScreen && !rescue && logPrefix is not ("Continue" or "Checkpoint"))
             {
                 await OpenLoadWindowAsync();
                 if (_screens.Current is LoadScreen load) load.ShowError(SessionConnectionLoader.LoadErrorKey(ex));
