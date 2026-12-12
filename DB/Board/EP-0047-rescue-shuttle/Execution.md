@@ -105,6 +105,17 @@ AC-01 и AC-02. Проверены зависимости и уникально�
 - review1-Contracts — 1/1, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\review1-Contracts --logger trx;LogFileName=review1-Contracts.trx`.
 - review1-Motion — 11/11, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Motion.Tests/debug/DeepSpaceSaga.Motion.Tests.dll --filter FullyQualifiedName~Ep0047|FullyQualifiedName~HoldMotion --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\review1-Motion --logger trx;LogFileName=review1-Motion.trx`.
 
+### EP-0047-US-0004
+
+После ревью повторены AC-01–04. Воспроизведение для дроби 0,9 и стоимости 41 даёт остаток 21 кредит при обоих вариантах шага. Полёт, сохранение и обычные рейсы повторены.
+
+Проверено на `5041e36b40827320e6279ea17e16c05d8cf20232` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- review4-Engine — 125/125, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0047|FullyQualifiedName~Engine.Tests.ApproachCommandTests.|FullyQualifiedName~DemoEp0034Us0001|FullyQualifiedName~VoyageFuelAccountingTests|FullyQualifiedName~SpeedHoldEngineTests|FullyQualifiedName~QuotedTradeExecutionTests|FullyQualifiedName~Ep0029Us0005Tk0003Tests --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\review4-Engine --logger trx;LogFileName=review4-Engine.trx`.
+- review4-Client — 38/38, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0047|FullyQualifiedName~LocalMapScalePolicyTests|FullyQualifiedName~Client.Tests.ShipScreenTests.|FullyQualifiedName~TacticalBattle.BattleKeyTests. --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\review4-Client --logger trx;LogFileName=review4-Client.trx`.
+- review4-Contracts — 1/1, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\review4-Contracts --logger trx;LogFileName=review4-Contracts.trx`.
+- review4-Motion — 11/11, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Motion.Tests/debug/DeepSpaceSaga.Motion.Tests.dll --filter FullyQualifiedName~Ep0047|FullyQualifiedName~HoldMotion --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\review4-Motion --logger trx;LogFileName=review4-Motion.trx`.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0047 Register scope and verification plan on shared branch | `15b2d9452e15421ea03ec4ecd1888e5bf51b91af` |
@@ -139,3 +150,4 @@ AC-01 и AC-02. Проверены зависимости и уникально�
 | EP-0047-US-0006 Verify documentation and publication coverage | `d92a648dddd0d4e854c2ceab1e12f8076daa94d6` |
 | EP-0047-US-0001-TK-0004 Render cockpit and engine at the actual player marker radius | `0e56b904595997f3b86ec0d192b3ecd03be4a198` |
 | EP-0047-US-0001 Record story checks and review | `08bbb28375865b0e3e2f3fc7b1bb3cb136b4f8f2` |
+| EP-0047-US-0004-TK-0007 Allocate fuel cost at each consumed kilogram boundary | `5041e36b40827320e6279ea17e16c05d8cf20232` |

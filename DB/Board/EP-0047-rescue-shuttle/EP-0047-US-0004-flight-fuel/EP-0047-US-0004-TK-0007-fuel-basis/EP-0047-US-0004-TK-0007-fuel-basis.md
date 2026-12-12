@@ -64,4 +64,4 @@ Ep0047Us0004Tk0002Tests.PreservesSubKilogramFuel. Лимит 300000 мс. TRX в
 
 Стоимость остатка теперь округляется по каждому пройденному килограмму с ограничением на ёмкость бака. Добавлен тест обоих разбиений.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0004 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).
