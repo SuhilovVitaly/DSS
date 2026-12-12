@@ -3,11 +3,11 @@ epic: EP-0049-aurora-sabotage
 story: EP-0049-US-0004-captain-survives
 ticket: EP-0049-US-0004-TK-0003-rescue-node
 title: "Активировать штатную передачу после сцены"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: content-data
 depends_on: [EP-0049-US-0004-TK-0002-rescue-load]
-files_touched: 2
+files_touched: 3
 serves: [AC-01, AC-03]
 created: 2026-12-12T08:43:25Z
 revision: 1
@@ -33,6 +33,9 @@ A-4 · Движок собирает кандидат целиком до еди
 |---|---|---|
 | `src/DeepSpaceSaga.Client/Scenarios/Aurora/Story/opening.json` | план EP-0048 для начала истории | Связать evacuationConfirmed с handOverShuttle. Узел rescued оставляет цель полёта и ручное управление, без повторного запуска сцены или начислений. |
 | `tests/DeepSpaceSaga.Client.Tests/Aurora/Ep0049Us0004Tk0003Tests.cs` | Новый тест в DeepSpaceSaga.Client.Tests | `Ep0049Us0004Tk0003Tests.OneExit` — Валидировать один выход после escape в rescued. Повторное событие не создаёт новый узел, из поражения переход отсутствует. |
+| `tests/DeepSpaceSaga.Client.Tests/Ep0048Us0004Tk0002PrologueTests.cs` | Существующий файл | Актуализирован конец ветви победы в проверке достижимости. |
+
+Расширение до реализации. Актуализирован конец ветви победы в проверке достижимости..
 
 ## Public API after the change
 
@@ -88,3 +91,9 @@ git diff --check
 ## Self-containment check
 
 Входы — `EP-0049-US-0004-TK-0002-rescue-load`. Состав работы задан таблицей файлов, проверяемый результат — `Ep0049Us0004Tk0003Tests.OneExit`. При расхождении поставленного контракта и плана сначала синхронизировать карточку с фактическим владельцем.
+
+## Реализация
+
+Из узла сцены доступен единственный терминальный переход в свободный полёт. Ветвь поражения до него не доходит.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0004 по разделу Tests. [Реестр](../../Execution.md).

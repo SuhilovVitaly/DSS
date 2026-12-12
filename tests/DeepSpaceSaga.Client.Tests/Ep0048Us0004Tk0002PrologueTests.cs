@@ -28,7 +28,7 @@ public sealed class Ep0048Us0004Tk0002PrologueTests
             Assert.Contains("enterAmbush", actions);
             Assert.Equal(win, actions.Contains("interrogate"));
             Assert.Equal(win, actions.Contains("setRescueCourse"));
-            Assert.Equal(win ? "showSabotage" : "finish", actions.Last());
+            Assert.Equal(win ? "handOverShuttle" : "finish", actions.Last());
         }
     }
 }

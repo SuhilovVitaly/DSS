@@ -156,7 +156,14 @@
     {
       "id": "evacuate",
       "when": "evacuationConfirmed",
-      "actions": []
+      "actions": [
+        {
+          "type": "handOverShuttle",
+          "args": {
+            "stationId": "SPC-0002"
+          }
+        }
+      ]
     }
   ]
 }
