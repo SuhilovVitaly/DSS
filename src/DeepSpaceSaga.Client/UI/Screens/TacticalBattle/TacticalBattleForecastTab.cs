@@ -54,7 +54,7 @@ internal sealed class TacticalBattleForecastTab
             var incoming = new List<Estimate>();
             foreach (var other in enemy)
             {
-                if (!order.Returning && Predict(battle, order.Unit, destination, other.Unit, other.Pose) is { } shot) outgoing.Add(shot);
+                if (!order.Returning && Predict(battle, order.Unit, destination, other.Unit, other.Pose, order.Order.Turn) is { } shot) outgoing.Add(shot);
                 if (Predict(battle, other.Unit, other.Pose, order.Unit, destination) is { } risk) incoming.Add(risk);
             }
             result.Add(new(order.Unit.Id, outgoing.OrderByDescending(s => s.Chance).ToImmutableArray(),
@@ -64,7 +64,7 @@ internal sealed class TacticalBattleForecastTab
 
     }
 
-    internal static Estimate? Predict(TacticalBattleSnapshot battle, TacticalUnitSnapshot shooter, TacticalPose start, TacticalUnitSnapshot target, TacticalPose end)
+    internal static Estimate? Predict(TacticalBattleSnapshot battle, TacticalUnitSnapshot shooter, TacticalPose start, TacticalUnitSnapshot target, TacticalPose end, double turn = 0)
     {
         var h = battle.Rules.Hit;
         var rules = new TacticalHitRules(h.Base, h.MinChance, h.MaxChance, h.RangeBonus, h.AnglePenalty, h.RearBonus, h.RearBonusArc);
@@ -74,9 +74,11 @@ internal sealed class TacticalBattleForecastTab
         double distance = TacticalGeometry.Dist(start.X, start.Y, end.X, end.Y);
         double angle = TacticalGeometry.Norm(TacticalGeometry.Bearing(start.X, start.Y, end.X, end.Y) - start.Course);
         if (distance > gun.Range || Math.Abs(angle) > gun.ArcDegrees) return null;
+        double bonus = shooter.TrackingTargetId == target.Id && battle.Rules.Modifiers is { } m &&
+            Math.Abs(turn) <= m.TrackTurn ? shooter.TrackingBonus : 0;
         var terms = TacticalHitChance.Terms(rules, new(shooter.Accuracy, target.Maneuver, gun.HitBonus, gun.Range, gun.ArcDegrees,
             distance, angle, TacticalHitChance.RearAngle(start, end), target.Kind == TacticalUnitKind.Drone,
-            target.Build?.ShieldDefense ?? 0, target.Build?.ShieldCount ?? 0, battle.Rules.RearArc, gun.RangeBonus));
+            target.Build?.ShieldDefense ?? 0, target.Build?.ShieldCount ?? 0, battle.Rules.RearArc, gun.RangeBonus, CommandBonus: bonus));
         return new(shooter.Id, target.Id, terms.Chance * (1 - MovementContacts.Absorption(battle, start, end)), terms.IsRear, gun.DamageMin, gun.DamageMax);
     }
 

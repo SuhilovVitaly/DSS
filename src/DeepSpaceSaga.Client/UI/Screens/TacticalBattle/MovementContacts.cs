@@ -37,7 +37,7 @@ internal static class MovementContacts
         var straight = Classify(new(end, 0, 0));
         var access = domain?.Classify(Classify) ?? straight;
         double? chance = straight == Access.Guaranteed ?
-            TacticalBattleForecastTab.Predict(battle, own, start, target, end)?.Chance : null;
+            TacticalBattleForecastTab.Predict(battle, own, start, target, end, row.Order.Turn)?.Chance : null;
         return new(target, access, chance, null);
 
         Access Classify(ManeuverEnvelope.Cell cell)
@@ -115,7 +115,8 @@ internal static class MovementContacts
         if (unit.TrackingTargetId is { } id)
         {
             var target = battle.Units.FirstOrDefault(u => u.Id == id);
-            return M("Command.Tracking", target is null ? id : PilotCardModel.Name(target), BattleFormat.Number(unit.TrackingBonus));
+            string change = unit.TrackingBreak == "Changed" ? M("Command.Changed") + " · " : "";
+            return change + M("Command.Tracking", target is null ? id : PilotCardModel.Name(target), BattleFormat.Number(unit.TrackingBonus));
         }
         return unit.TrackingBreak is { } reason ? reason == "Fired" ? M("Command.Fired") :
             M("Command.Lost", M("Command." + reason)) : null;

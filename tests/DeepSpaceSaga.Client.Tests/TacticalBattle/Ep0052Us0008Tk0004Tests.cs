@@ -37,4 +37,44 @@ public class Ep0052Us0008Tk0004Tests
         Assert.Contains("+20", BattleLogFormatter.Body(last));
         Assert.DoesNotContain("+20", BattleLogFormatter.Body(step));
     }
+
+    [Theory]
+    [InlineData("Russian", 10)]
+    [InlineData("English", 20)]
+    public async Task ChangedTargetStartsNewSeriesAndTurnControlsBothPredictions(string locale, int bonus)
+    {
+        using var scope = Localization.UseLocaleForTests(locale);
+        await using var scene = await Ep0019Scenes.Create("1-move-no-hover");
+        var battle = scene.Frame.Battle with { Anomalies = [] };
+        var orders = new TacticalBattleOrders();
+        orders.Observe(battle);
+        var movement = orders.Capture();
+        var row = movement.SelectedOrder!;
+        var target = battle.Units.First(u => u.Side != battle.PlayerSide && u.Kind == TacticalUnitKind.Carrier)
+            with
+        { Pose = new(50, 0, 0), Maneuver = 0 };
+        var drone = row.Unit with
+        {
+            TrackingTargetId = target.Id,
+            TrackingBreak = "Changed",
+            TrackingBonus = bonus,
+            Accuracy = 10,
+            Build = row.Unit.Build! with { HitBonus = 0, RangeBonus = 0, Range = 100 }
+        };
+        battle = battle with { Units = [drone, target] };
+        string? text = MovementContacts.Tracking(battle, drone);
+        Assert.Contains(BattleFormat.Localize("Command.Changed"), text);
+        Assert.Contains(bonus.ToString(), text);
+        Check(30, target.Id, .60 + bonus / 100d);
+        Check(-30.01, target.Id, .60);
+        Check(0, "other", .60);
+
+        void Check(double turn, string id, double expected)
+        {
+            var test = row with { Unit = drone with { TrackingTargetId = id }, Order = row.Order with { Turn = turn }, Path = [new(0, 0, 0)] };
+            Assert.Equal(expected, MovementContacts.Evaluate(battle, test, target).Chance!.Value, 10);
+            var prediction = TacticalBattleForecastTab.PredictMovement(battle, movement with { Orders = [test] });
+            Assert.Equal(expected, Assert.Single(Assert.Single(prediction).Outgoing).Chance, 10);
+        }
+    }
 }

@@ -78,3 +78,4 @@ A4. Хранить серию конкретной пары «стрелок —
 - 2026-12-12T20:18:40Z · D11 · «Только игроку дать прицел, сопровождение и возврат. Тактику ИИ сохранить, новое правило кормы действует для обеих сторон. Рекомендую для первого выпуска.»
 | [EP-0052-US-0008-TK-0005-session-victory](EP-0052-US-0008-TK-0005-session-victory/EP-0052-US-0008-TK-0005-session-victory.md) | engine | EP-0052-US-0008-TK-0001-track-contract | AC1, AC2, AC3, AC4 |
 | [EP-0052-US-0008-TK-0006-replay-fixture](EP-0052-US-0008-TK-0006-replay-fixture/EP-0052-US-0008-TK-0006-replay-fixture.md) | client | EP-0052-US-0008-TK-0001-track-contract | AC1, AC2, AC3, AC4 |
+| [EP-0052-US-0008-TK-0007-tracking-preview](EP-0052-US-0008-TK-0007-tracking-preview/EP-0052-US-0008-TK-0007-tracking-preview.md) | client | EP-0052-US-0008-TK-0001-track-contract | AC1, AC2, AC3, AC4 |
