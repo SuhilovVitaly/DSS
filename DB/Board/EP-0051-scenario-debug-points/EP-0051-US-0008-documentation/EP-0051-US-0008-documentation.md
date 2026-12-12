@@ -2,7 +2,7 @@
 epic: EP-0051-scenario-debug-points
 story: EP-0051-US-0008-documentation
 title: "Документация и проверка итогов сценарных команд DebugConsole"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 dependencies: [EP-0051-US-0001-point-list, EP-0051-US-0002-debug-continuation, EP-0051-US-0003-numbered-restore, EP-0051-US-0004-skip-ambush, EP-0051-US-0005-aurora-points, EP-0051-US-0006-point-validation, EP-0051-US-0007-debug-isolation]
 created: 2026-12-12T08:53:27Z
@@ -63,3 +63,7 @@ revision: 1
 ## Review log
 
 Запись UTC 2026-12-12T08:53:27Z. «сделай все что считаешь правильным по результатам своего анализа - я хочу чтобы эпики были готовы к работе». Подготовлено по делегированному решению без отдельного личного утверждения.
+
+## Проверка истории
+
+Все AC документационной истории. Проверены зависимости и уникальность ID в рабочем дереве, соответствие каждой карточки опубликованному коммиту, итоговые правила и карта влияния. Проверка навигации и графа прошла с ограничениями в FinalValidation.md. Сверка на `51493320c8662d58987d7d5afe0b0ce1e07fa31b`. Только Markdown, программные тесты неприменимы. Окно NOT RUN, оператор.

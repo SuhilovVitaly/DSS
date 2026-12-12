@@ -126,6 +126,10 @@ AC-01…03. На us5 обычный и оба профильных набора 
 - us5c-pub-Client — 20/20, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/pub5/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0051Us0005Tk0005|FullyQualifiedName~Ep0051Us0005Tk0001|FullyQualifiedName~Ep0051Us0001Tk0004|FullyQualifiedName~Ep0051Us0007Tk0002|FullyQualifiedName~Ep0049Us0007|FullyQualifiedName~Ep0048Us0001|FullyQualifiedName~Ep0048Us0005|FullyQualifiedName~Ep0050Us0004|FullyQualifiedName~Ep0050Us0001Tk0004|FullyQualifiedName~Ep0050Us0003|FullyQualifiedName~Ep0050Us0008 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us5c-pub-Client --logger trx;LogFileName=us5c-pub-Client.trx`.
 - us5c-pub-Performance — 4/4, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Performance.Tests/debug/DeepSpaceSaga.Performance.Tests.dll --filter FullyQualifiedName~Ep0048Us0005|FullyQualifiedName~Ep0050Us0004|FullyQualifiedName~DemoEp0041Us0003Tk0002Tests --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us5c-pub-Performance --logger trx;LogFileName=us5c-pub-Performance.trx`.
 
+### EP-0051-US-0008
+
+Все AC документационной истории. Проверены зависимости и уникальность ID в рабочем дереве, соответствие каждой карточки опубликованному коммиту, итоговые правила и карта влияния. Проверка навигации и графа прошла с ограничениями в FinalValidation.md. Сверка на `51493320c8662d58987d7d5afe0b0ce1e07fa31b`. Только Markdown, программные тесты неприменимы. Окно NOT RUN, оператор.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0051 Register scope and verification plan on shared branch | `67a816d636796775fc27bda0241c5be956daa46c` |
@@ -165,3 +169,4 @@ AC-01…03. На us5 обычный и оба профильных набора 
 | EP-0051-US-0005-TK-0007 Distinguish point entry from the second line of Aurora dialogue | `51102468ae81a73ccaf81bda6c76228eb938429b` |
 | EP-0051-US-0005 Record story checks and review | `ddedf475c876d3b3019a5527341c0c61dde52764` |
 | EP-0051-US-0008-TK-0001 Document point commands, save isolation and profile boundaries | `88dd3dbcc27d2e1a26395b37de591317bb91a59e` |
+| EP-0051-US-0008-TK-0002 Synchronize requirements evidence and graph after integration | `51493320c8662d58987d7d5afe0b0ce1e07fa31b` |

@@ -41,3 +41,4 @@
 | EP-0051-US-0005-TK-0007 Distinguish point entry from the second line of Aurora dialogue | `51102468ae81a73ccaf81bda6c76228eb938429b` |
 | EP-0051-US-0005 Record story checks and review | `ddedf475c876d3b3019a5527341c0c61dde52764` |
 | EP-0051-US-0008-TK-0001 Document point commands, save isolation and profile boundaries | `88dd3dbcc27d2e1a26395b37de591317bb91a59e` |
+| EP-0051-US-0008-TK-0002 Synchronize requirements evidence and graph after integration | `51493320c8662d58987d7d5afe0b0ce1e07fa31b` |
