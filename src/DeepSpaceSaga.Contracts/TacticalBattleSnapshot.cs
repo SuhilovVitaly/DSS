@@ -5,7 +5,7 @@ namespace DeepSpaceSaga.Contracts;
 
 public enum TacticalBattlePhase { Move = 0, Fire = 1, Over = 2 }
 public enum TacticalUnitKind { Drone = 0, Carrier = 1 }
-public enum TacticalUnitState { Air = 0, Disabled = 1, Destroyed = 2, Alive = 3 }
+public enum TacticalUnitState { Air = 0, Disabled = 1, Destroyed = 2, Alive = 3, Recovered = 4 }
 public enum TacticalBattleOutcomeCode { A = 0, B = 1, Draw = 2, Timeout = 3 }
 public enum TacticalOutcomeReasonCode { CarrierDestroyed = 0, NoDrones = 1, Timeout = 2, NoCombatCapability = 3 }
 public enum TacticalBattleLogKind
@@ -77,8 +77,14 @@ public sealed record TacticalUnitSnapshot(string Id, string Side, TacticalUnitKi
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     // Turn, Contact, Changed, Evade, Hold, Recovery, Removed or Fired.
     public string? TrackingBreak { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Returning { get; init; }
 }
-public sealed record TacticalDroneOrder(string DroneId, double Speed, double Turn);
+public sealed record TacticalDroneOrder(string DroneId, double Speed, double Turn)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool? ReturnToCarrier { get; init; }
+}
 public sealed record TacticalMovementPath(int Turn, string DroneId, ImmutableArray<TacticalPoseSnapshot> Points);
 /// <summary>Additive terms are percentage points. Clamp and decoy are signed adjustments; absorption is a probability.</summary>
 public sealed record TacticalHitFactors(double Base, double Accuracy, double Maneuver, double Weapon, double Range,

@@ -3,7 +3,7 @@ epic: EP-0052-movement-forecast
 story: EP-0052-US-0009-drone-recovery
 ticket: EP-0052-US-0009-TK-0001-return-contract
 title: "Отличить приказ возврата от подтверждённой посадки"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: contracts
 depends_on: [EP-0052-US-0008-TK-0001-track-contract, EP-0052-US-0008-TK-0004-track-replay]
@@ -95,3 +95,7 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Contracts.Tests.Tact
 ## Self-containment check
 
 Зависимости — [EP-0052-US-0008-TK-0001-track-contract](../../EP-0052-US-0008-target-tracking/EP-0052-US-0008-TK-0001-track-contract/EP-0052-US-0008-TK-0001-track-contract.md), [EP-0052-US-0008-TK-0004-track-replay](../../EP-0052-US-0008-target-tracking/EP-0052-US-0008-TK-0004-track-replay/EP-0052-US-0008-TK-0004-track-replay.md). Входы, разрешённые изменения, наблюдаемые границы и способ проверки перечислены выше. Новые имена обозначают планируемый контракт.
+
+## Исполнение
+
+Nullable-флаг сохраняет отмену в JSON. Возвращающийся в полёте и принятый сохраняют идентичность и исходный носитель. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0009.
