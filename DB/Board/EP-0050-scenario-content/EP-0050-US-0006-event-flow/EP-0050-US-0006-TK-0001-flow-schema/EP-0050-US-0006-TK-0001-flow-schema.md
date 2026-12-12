@@ -3,7 +3,7 @@ epic: EP-0050-scenario-content
 story: EP-0050-US-0006-event-flow
 ticket: EP-0050-US-0006-TK-0001-flow-schema
 title: "Схема узлов и статические проверки"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: engine
 depends_on: [EP-0050-US-0005-TK-0004-continue-owner]
@@ -92,3 +92,9 @@ git diff --check
 ## Self-containment check
 
 Вход — EP-0050-US-0005-TK-0004-continue-owner. Результат — схема узлов и статические проверки. В таблице перечислены все разрешённые файлы, ожидаемый эффект указан в Tests. Статус относится только к плану.
+
+## Реализация
+
+Загрузчик валидирует Story до создания сессии. Типы и аргументы закрыты, ссылки проверяются по пакету. Обход проверяет достижимость, топологическая сортировка запрещает автоматические циклы. Ограничение размера графа принято в 4096 узлов.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0006 по разделу Tests. [Реестр](../../Execution.md).

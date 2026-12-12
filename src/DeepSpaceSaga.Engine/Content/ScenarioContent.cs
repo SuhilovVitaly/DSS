@@ -13,6 +13,8 @@ internal sealed record ScenarioManifest(int SchemaVersion, string ScenarioId, in
 internal sealed record ScenarioContent(string Root, ScenarioManifest Manifest,
     ImmutableArray<DialogueDefinition> Dialogues, ImmutableArray<QuestDefinition> Quests)
 {
+    internal StoryGraph? Graph { get; init; }
+
     internal static readonly JsonSerializerOptions Options = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
@@ -56,7 +58,7 @@ internal sealed record ScenarioContent(string Root, ScenarioManifest Manifest,
         if (context == null) return package;
         if (package == null || package.Manifest.StoryVersion != context.StoryVersion)
             throw new ContentException($"{id}: missing or incompatible storyVersion.");
-        if (context.NodeId != null && package.Manifest.Story == null)
+        if (context.NodeId != null && package.Graph?.Nodes.Any(n => n.Id == context.NodeId) != true)
             throw new ContentException($"{id}: unknown nodeId '{context.NodeId}'.");
         return package;
     }
@@ -81,11 +83,14 @@ internal sealed record ScenarioContent(string Root, ScenarioManifest Manifest,
             if (!m.Capabilities.IsDefault && (m.Capabilities.Any(string.IsNullOrWhiteSpace) ||
                 m.Capabilities.Distinct(StringComparer.Ordinal).Count() != m.Capabilities.Length))
                 throw new ContentException("Invalid capabilities.");
-            if (m.Story != null) Resolve(root, m.Story, "story");
             if (m.DebugPoints != null) Resolve(root, m.DebugPoints, "debugPoints");
             var dialogues = ReadFiles(root, m.Dialogues, "dialogues", DialogueContentLoader.Load);
             var quests = ReadFiles(root, m.Quests, "quests", DialogueContentLoader.LoadQuests);
-            return new(root, m, dialogues, quests);
+            var package = new ScenarioContent(root, m, dialogues, quests);
+            return m.Story == null ? package : package with
+            {
+                Graph = StoryGraph.Load(Resolve(root, m.Story, "story"), package)
+            };
         }
         catch (Exception ex) when (ex is ContentException or JsonException or IOException or UnauthorizedAccessException or ArgumentException)
         {

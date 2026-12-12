@@ -1,0 +1,103 @@
+using System.Collections.Immutable;
+using System.Text.Json;
+
+namespace DeepSpaceSaga.Engine.Content;
+
+internal sealed record StoryOperation(string Type, ImmutableDictionary<string, string> Args)
+{
+    internal string? Get(string key) => Args.GetValueOrDefault(key);
+}
+
+internal sealed record StoryNode(string Id, string When, ImmutableArray<StoryOperation> Actions,
+    StoryOperation? Guard = null, string? Next = null, string? OnFailure = null, bool Optional = false);
+
+internal sealed record StoryGraph(string Entry, ImmutableArray<StoryNode> Nodes)
+{
+    internal StoryNode Node(string id) => Nodes.Single(n => n.Id == id);
+
+    internal static StoryGraph Load(string path, ScenarioContent scope)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(File.ReadAllText(path));
+            ScenarioContent.CheckKeys(doc.RootElement);
+            var graph = doc.Deserialize<StoryGraph>(ScenarioContent.Options)
+                ?? throw new ContentException("Missing graph.");
+            graph.Validate(scope);
+            return graph;
+        }
+        catch (Exception ex) when (ex is JsonException or IOException or ContentException)
+        {
+            throw new ContentException($"{path}: {ex.Message}", ex);
+        }
+    }
+
+    private void Validate(ScenarioContent scope)
+    {
+        if (Nodes.IsDefaultOrEmpty || Nodes.Length > 4096) throw new ContentException("Invalid nodes count.");
+        var byId = new Dictionary<string, StoryNode>(StringComparer.Ordinal);
+        foreach (var node in Nodes)
+        {
+            if (node == null || string.IsNullOrWhiteSpace(node.Id) || !byId.TryAdd(node.Id, node))
+                throw new ContentException($"Missing or duplicate node '{node?.Id}'.");
+            if (node.When is not ("start" or "choice" or "battleResolved" or "resultsClosed" or "tick" or "immediate") ||
+                node.Actions.IsDefault || node.OnFailure != null && node.Guard == null)
+                throw new ContentException($"{node.Id}: invalid when, actions or onFailure.");
+            if (node.Guard != null) ValidateOperation(node, node.Guard, true, scope);
+            foreach (var action in node.Actions) ValidateOperation(node, action, false, scope);
+            if (node.Actions.Any(a => a.Type == "finish") && (node.Next != null || node.Actions[^1].Type != "finish"))
+                throw new ContentException($"{node.Id}: finish must terminate the path.");
+        }
+        if (string.IsNullOrWhiteSpace(Entry) || !byId.ContainsKey(Entry))
+            throw new ContentException($"Missing entry '{Entry}'.");
+        foreach (var node in Nodes)
+            foreach (var target in new[] { node.Next, node.OnFailure })
+                if (target != null && !byId.ContainsKey(target))
+                    throw new ContentException($"{node.Id}: unknown target '{target}'.");
+
+        var reached = new HashSet<string>(StringComparer.Ordinal);
+        var pending = new Stack<string>();
+        pending.Push(Entry);
+        while (pending.TryPop(out var id))
+        {
+            if (!reached.Add(id)) continue;
+            if (byId[id].Next is { } next) pending.Push(next);
+            if (byId[id].OnFailure is { } other) pending.Push(other);
+        }
+        foreach (var node in Nodes)
+            if (!node.Optional && !reached.Contains(node.Id)) throw new ContentException($"{node.Id}: unreachable node.");
+
+        // Topological elimination operates only on automatic edges. A choice breaks a cycle.
+        var incoming = Nodes.Where(n => n.When == "immediate").ToDictionary(n => n.Id, _ => 0);
+        IEnumerable<string> AutomaticEdges(string id) =>
+            new[] { byId[id].Next, byId[id].OnFailure }.OfType<string>().Where(incoming.ContainsKey);
+        foreach (string id in incoming.Keys.ToArray())
+            foreach (string target in AutomaticEdges(id)) incoming[target]++;
+        var ready = new Queue<string>(incoming.Keys.Where(id => incoming[id] == 0));
+        while (ready.TryDequeue(out var id))
+            foreach (string target in AutomaticEdges(id))
+                if (--incoming[target] == 0) ready.Enqueue(target);
+        if (incoming.FirstOrDefault(kv => kv.Value > 0).Key is { } cycle)
+            throw new ContentException($"{cycle}: immediate cycle.");
+    }
+
+    private static void ValidateOperation(StoryNode node, StoryOperation op, bool guard, ScenarioContent scope)
+    {
+        if (op?.Args == null || op.Args.Values.Any(string.IsNullOrWhiteSpace))
+            throw new ContentException($"{node.Id}: invalid args.");
+        bool valid = (guard, op.Type) switch
+        {
+            (true, "flag") => op.Args.Count == 1 && op.Get("key") != null,
+            (true, "choice") => op.Args.Count == 2 && scope.Dialogues.Any(d => d.DialogueId == op.Get("dialogueId") &&
+                d.Nodes.Any(n => n.Choices.Any(c => c.ChoiceId == op.Get("choiceId")) ||
+                    n.Choices.IsEmpty && op.Get("choiceId") == "continue")),
+            (true, "questActive") or (false, "objective") => op.Args.Count == 1 &&
+                scope.Quests.Any(q => q.QuestId == op.Get("questId")),
+            (false, "dialogue") => op.Args.Keys.All(k => k is "dialogueId" or "participantId") &&
+                scope.Dialogues.Any(d => d.DialogueId == op.Get("dialogueId")),
+            (false, "pause" or "finish") => op.Args.Count == 0,
+            _ => false
+        };
+        if (!valid) throw new ContentException($"{node.Id}: invalid {op.Type} operation or reference.");
+    }
+}
