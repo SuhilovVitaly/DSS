@@ -52,3 +52,4 @@
 | EP-0051 Register scope and verification plan on shared branch | `67a816d636796775fc27bda0241c5be956daa46c` |
 | EP-0051-US-0006-TK-0001 Validate typed local point recipes and localization | `e6804c2f907761564f1de00e1b6c864f33b56ad1` |
 | EP-0051-US-0006-TK-0002 Bind checked catalogs to fresh and restored scenarios | `743f832d2f1aa280fa2ee41d9b0f865f68536de8` |
+| EP-0051-US-0006 Record story checks and review | `96d194fcfd233549b5bfb90657d83ae99cc721f6` |

@@ -11,6 +11,9 @@ public enum RescueCheckpointStatus { Unavailable, Pending, Ready, Failed }
 /// </summary>
 public interface IGameSessionConnection : IAsyncDisposable
 {
+    ValueTask<ScenarioPointList> ListScenarioPointsAsync(CancellationToken token = default) => token.IsCancellationRequested ?
+ValueTask.FromCanceled<ScenarioPointList>(token) : ValueTask.FromResult(ScenarioPointList.Unavailable());
+
     RescueCheckpointStatus RescueStatus => RescueCheckpointStatus.Unavailable;
     ValueTask RetryRescueWriteAsync(CancellationToken token = default) => token.IsCancellationRequested ?
      ValueTask.FromCanceled(token) : ValueTask.FromException(new NotSupportedException());

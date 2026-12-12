@@ -3,7 +3,7 @@ epic: EP-0051-scenario-debug-points
 story: EP-0051-US-0001-point-list
 ticket: EP-0051-US-0001-TK-0001-point-query
 title: "Неизменяемый запрос списка и текущего положения"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 current_review: complete
 layer: contracts
@@ -99,3 +99,9 @@ git diff --check HEAD -- src/DeepSpaceSaga.Contracts/ScenarioPointContracts.cs s
 ## Self-containment check
 
 Вход — EP-0051-US-0006-TK-0002-load-points, EP-0030-US-0001-TK-0003-overlay-integration, EP-0030-US-0004-TK-0002-list-units, EP-0050-US-0001-TK-0004-output и условия выше. Разрешено 3 файлов, один слой `contracts`. Ожидаемое поведение и способ проверки записаны в Tests. Изменения других слоёв распределены в карте истории.
+
+## Реализация
+
+Выдача содержит только ключи локализации и позицию, идентификатор сессии и ревизию. Неизменяемая коллекция не передаёт рецепты.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0001 по разделу Tests. [Реестр](../../Execution.md).
