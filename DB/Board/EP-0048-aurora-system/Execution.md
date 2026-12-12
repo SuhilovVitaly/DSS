@@ -39,6 +39,7 @@
 | EP-0048-US-0005 | AC-01 | [EP-0048-US-0005-TK-0003-installed-assets](EP-0048-US-0005-profile-regression/EP-0048-US-0005-TK-0003-installed-assets/EP-0048-US-0005-TK-0003-installed-assets.md) | VerifyPublishContent и VerifyMatrix, us5b |
 | EP-0048-US-0001 | AC-02 | [EP-0048-US-0001-TK-0006-unique-owner](EP-0048-US-0001-scenario-selection/EP-0048-US-0001-TK-0006-unique-owner/EP-0048-US-0001-TK-0006-unique-owner.md) | VerifyCatalog, VerifyMenu, review1 |
 | EP-0048-US-0001 | AC-01 | [EP-0048-US-0001-TK-0007-catalog-crew](EP-0048-US-0001-scenario-selection/EP-0048-US-0001-TK-0007-catalog-crew/EP-0048-US-0001-TK-0007-catalog-crew.md) | VerifyCatalog, VerifyMenu, review1b |
+| EP-0048-US-0003 | AC-03 | [EP-0048-US-0003-TK-0006-arrival-integrity](EP-0048-US-0003-shuttle-approach/EP-0048-US-0003-TK-0006-arrival-integrity/EP-0048-US-0003-TK-0006-arrival-integrity.md) | VerifyFlightClock, VerifyMeasure, review3 |
 
 ## Публикации
 
@@ -139,3 +140,4 @@ AC-01…03. dev5/pub5 в отдельных каталогах build и publish,
 | EP-0048-US-0006 Verify documentation and publication coverage | `f46f55ced156934bc68f921003fda6d50f25bd35` |
 | EP-0048-US-0001-TK-0006 Reject ambiguous owners before creating a new slot | `752d1667c2dcbfea94ab3ed04736724204a84517` |
 | EP-0048-US-0001-TK-0007 Show the validated roster size in the working picker | `82c5cc4318cc4dc4588f2d26d34f0789b0f5af46` |
+| EP-0048-US-0001 Record story checks and review | `5285e10ad6ee323565353dfa448f14fe2d1332db` |

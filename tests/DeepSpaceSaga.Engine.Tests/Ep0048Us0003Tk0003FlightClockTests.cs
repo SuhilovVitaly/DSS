@@ -20,6 +20,12 @@ public sealed class Ep0048Us0003Tk0003FlightClockTests
         e.LoadScenario(state with { GameState = setup }, true);
         ScenarioFile At(long t) => e.CaptureSaveStateForTests(750000 + t * 300, SimulationSpeed.Speed0, 2500 + t);
         var half = At(500000);
+        foreach (var (time, kg) in new[] { (0L, 150m), (0L, 25m), (502500L, 25m), (502500L, 125m) })
+        {
+            var forged = half.GameState.ScenarioContext! with { ArrivalReached = true, ArrivalMotionMs = time, ArrivalCalendarMs = time * 300, ArrivalFuelKg = kg };
+            var broken = half with { GameState = half.GameState with { ScenarioContext = forged } };
+            Assert.Throws<ScenarioException>(() => e.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(broken), true, true), true));
+        }
         e.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(half), true, true), true);
         Assert.False(At(999999).GameState.ScenarioContext!.ArrivalReached);
         var exact = At(1000000);

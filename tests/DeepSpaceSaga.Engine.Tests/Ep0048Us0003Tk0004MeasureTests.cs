@@ -6,7 +6,7 @@ namespace DeepSpaceSaga.Engine.Tests;
 public sealed class Ep0048Us0003Tk0004MeasureTests
 {
     [Fact]
-    public void VerifyMeasure()
+    public async Task VerifyMeasure()
     {
         foreach (int step in new[] { 200, 777, 40000 })
         {
@@ -23,8 +23,11 @@ public sealed class Ep0048Us0003Tk0004MeasureTests
             long now = 0;
             var clock = new SimulationClock(SimulationSpeed.Speed4, () => now);
             clock.Reset(750000, SimulationSpeed.Speed4, 2500);
-            e.ReceiveCommand(new("north", 1, old.ObjectId, "rescue-engine", NavigationComputerCommandTypes.Approach, TargetObjectId: "SPC-0002"));
-            e.CaptureSnapshotForTests(750000, SimulationSpeed.Speed0, 2500);
+            await using var local = new DeepSpaceSaga.Engine.LocalClient.LocalGameSessionConnection(e);
+            await local.SendCommandAsync(new("north", 1, old.ObjectId, "rescue-engine", NavigationComputerCommandTypes.Approach, TargetObjectId: "SPC-0002"));
+            var accepted = e.CaptureSnapshotForTests(750000, SimulationSpeed.Speed0, 2500);
+            Assert.DoesNotContain(accepted.CommandResults, c => c.Status == CommandResultStatus.Rejected);
+            Assert.NotNull(accepted.Objects.Single(o => o.ObjectId == old.ObjectId).ApproachRoute);
             int active = 0;
             while (active < 40000)
             {

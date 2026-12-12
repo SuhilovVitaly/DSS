@@ -59,6 +59,7 @@ D. «Сделать отдельный одностанционный сцена
 | [EP-0048-US-0003-TK-0003-flight-clock](EP-0048-US-0003-TK-0003-flight-clock/EP-0048-US-0003-TK-0003-flight-clock.md) | Первое пересечение без стыковки | engine | EP-0048-US-0003-TK-0002-route-values | AC-01, AC-02, AC-03 |
 | [EP-0048-US-0003-TK-0004-measure](EP-0048-US-0003-TK-0004-measure/EP-0048-US-0003-TK-0004-measure.md) | Проверка через локальную сессию | local-client | EP-0048-US-0003-TK-0003-flight-clock | AC-01, AC-02, AC-03 |
 | [EP-0048-US-0003-TK-0005-market-clock](EP-0048-US-0003-TK-0005-market-clock/EP-0048-US-0003-TK-0005-market-clock.md) | Согласовать момент эвакуации с рынком | engine | EP-0048-US-0003-TK-0004-measure | AC-02 |
+| [EP-0048-US-0003-TK-0006-arrival-integrity](EP-0048-US-0003-TK-0006-arrival-integrity/EP-0048-US-0003-TK-0006-arrival-integrity.md) | Отвергнуть недостижимое прибытие и подтвердить Approach | engine | EP-0048-US-0003-TK-0005-market-clock | AC-03 |
 
 ## Gaps and backlog
 
@@ -74,3 +75,5 @@ AC-01…03. Начальная ошибка us3 в ручном переносе
 
 - us3b-Engine — 56/56, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0048|FullyQualifiedName~Ep0050|FullyQualifiedName~DemoEp0043|FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\us3b-Engine --logger trx;LogFileName=us3b-Engine.trx`.
 - us3b-Client — 14/14, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0048|FullyQualifiedName~Ep0050Us0001Tk0004|FullyQualifiedName~Ep0050Us0008 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\us3b-Client --logger trx;LogFileName=us3b-Client.trx`.
+
+Исправление добавлено после 5285e10a.

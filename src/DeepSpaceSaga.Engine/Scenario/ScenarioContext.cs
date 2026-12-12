@@ -23,6 +23,16 @@ public sealed record ScenarioContext(
     [JsonPropertyName("arrivalCalendarMs")] public long? ArrivalCalendarMs { get; init; }
     [JsonPropertyName("arrivalFuelKg")] public decimal? ArrivalFuelKg { get; init; }
 
+    // Initial separation is 1201.75 km. At most 15 km can be covered before
+    // evacuation, and the shuttle cannot exceed 1 km/s or start with over 125 kg.
+    private static bool ReachableArrival(ScenarioContext saved)
+    {
+        if (saved is not { ArrivalMotionMs: long motion, ArrivalCalendarMs: long calendar, ArrivalFuelKg: decimal fuel } ||
+            fuel is < 0 or > 125 || motion < 2500 || calendar < 750000) return false;
+        decimal metres = (125 - fuel) * 10000;
+        return metres >= 986750 - 0.001m && metres <= motion - 2500 + 0.001m && calendar >= 750000 + metres * 300 - 300;
+    }
+
     internal ScenarioView View => new(ScenarioId, StoryVersion, CampaignRunId);
 
     internal static ScenarioContext? Prepare(ScenarioContent? scope, ScenarioFile world, bool saved)
@@ -41,7 +51,7 @@ public sealed record ScenarioContext(
             if (existing.ArrivalReached ?
                 existing.ScenarioId != "aurora" || existing.ArrivalMotionMs is not >= 0 || existing.ArrivalMotionMs > world.GameState.MotionTimeMs ||
                 existing.ArrivalCalendarMs is not >= 0 || existing.ArrivalCalendarMs > world.GameState.GameTimeMs ||
-                existing.ArrivalFuelKg is not (>= 0 and <= 150) ||
+                !ReachableArrival(existing) ||
                 !world.GameState.SpaceObjects.Any(o => o.ObjectId == world.GameState.PlayerShipObjectId && o.ShipClassId == SimulationEngine.RescueClass)
                 : existing.ArrivalFuelKg != null || existing.ArrivalMotionMs != null || existing.ArrivalCalendarMs != null)
                 throw new ScenarioException("Invalid Aurora arrival.");

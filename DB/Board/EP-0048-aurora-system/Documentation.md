@@ -11,7 +11,7 @@ current_review: complete
 
 # «Аврора Х» — единственная станция новой игры
 
-**Реализация опубликована, виза открыта.** [Версии](Tickets.md) · [Итог](FinalValidation.md) · [Влияние](DocumentationImpact.md). [Исполнение и проверки](Execution.md). Историй — 6, тикетов — 27. [Первый тикет](EP-0048-US-0004-single-station/EP-0048-US-0004-TK-0001-world/EP-0048-US-0004-TK-0001-world.md). Исторические оценки ниже относятся к планированию.
+**Реализация опубликована, виза открыта.** [Версии](Tickets.md) · [Итог](FinalValidation.md) · [Влияние](DocumentationImpact.md). [Исполнение и проверки](Execution.md). Историй — 6, тикетов — 28. [Первый тикет](EP-0048-US-0004-single-station/EP-0048-US-0004-TK-0001-world/EP-0048-US-0004-TK-0001-world.md). Исторические оценки ниже относятся к планированию.
 
 Начать с US-0004 после поставки локальных пакетов EP-0050. US-0003 также требует готового шаттла EP-0047. Перед передачей в сюжет проверить оба профиля запуска и загрузку старого слота.
 
@@ -78,7 +78,7 @@ G2. Последующий заработок, стыковка, портовы�
 | [EP-0048-US-0004-single-station](EP-0048-US-0004-single-station/EP-0048-US-0004-single-station.md) | Одностанционный мир с доступной засадой | EP-0050-US-0004-packaged-scenarios | 7 |
 | [EP-0048-US-0001-scenario-selection](EP-0048-US-0001-scenario-selection/EP-0048-US-0001-scenario-selection.md) | Рабочая новая игра и явный выбор Demo | EP-0048-US-0004-single-station | 7 |
 | [EP-0048-US-0002-scenario-continuity](EP-0048-US-0002-scenario-continuity/EP-0048-US-0002-scenario-continuity.md) | Свои цели и сохранения для каждого сценария | EP-0048-US-0001-scenario-selection | 3 |
-| [EP-0048-US-0003-shuttle-approach](EP-0048-US-0003-shuttle-approach/EP-0048-US-0003-shuttle-approach.md) | Сорок секунд до границы зоны Авроры | EP-0048-US-0004-single-station, EP-0047-US-0005-shuttle-controls | 5 |
+| [EP-0048-US-0003-shuttle-approach](EP-0048-US-0003-shuttle-approach/EP-0048-US-0003-shuttle-approach.md) | Сорок секунд до границы зоны Авроры | EP-0048-US-0004-single-station, EP-0047-US-0005-shuttle-controls | 6 |
 | [EP-0048-US-0005-profile-regression](EP-0048-US-0005-profile-regression/EP-0048-US-0005-profile-regression.md) | Проверка двух вариантов поставки | EP-0048-US-0002-scenario-continuity, EP-0048-US-0003-shuttle-approach | 3 |
 | [EP-0048-US-0006-documentation](EP-0048-US-0006-documentation/EP-0048-US-0006-documentation.md) | Документация и проверка итогов сценария «Аврора Х» | EP-0048-US-0001-scenario-selection, EP-0048-US-0002-scenario-continuity, EP-0048-US-0003-shuttle-approach, EP-0048-US-0004-single-station, EP-0048-US-0005-profile-regression | 2 |
 
@@ -118,6 +118,7 @@ G2. Последующий заработок, стыковка, портовы�
 - [TK-0003 · Первое пересечение без стыковки](EP-0048-US-0003-shuttle-approach/EP-0048-US-0003-TK-0003-flight-clock/EP-0048-US-0003-TK-0003-flight-clock.md) — engine
 - [TK-0004 · Проверка через локальную сессию](EP-0048-US-0003-shuttle-approach/EP-0048-US-0003-TK-0004-measure/EP-0048-US-0003-TK-0004-measure.md) — local-client
 - [TK-0005 · Согласовать момент эвакуации с рынком](EP-0048-US-0003-shuttle-approach/EP-0048-US-0003-TK-0005-market-clock/EP-0048-US-0003-TK-0005-market-clock.md)
+- [TK-0006 · Отвергнуть недостижимое прибытие и подтвердить Approach](EP-0048-US-0003-shuttle-approach/EP-0048-US-0003-TK-0006-arrival-integrity/EP-0048-US-0003-TK-0006-arrival-integrity.md)
 
 **US-0005 · Проверка двух вариантов поставки**
 
