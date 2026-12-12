@@ -16,7 +16,7 @@ public sealed class Ep0048Us0004Tk0005OpeningOnlyTests
         using var e = EngineContentLoader.CreateEngineFromScenarioFile(settings, path);
 
         var save = e.CaptureSaveStateForTests(0, SimulationSpeed.Speed0);
-        var objects = save.GameState.SpaceObjects.Select(o => o.ObjectType == "Station" ? o with { Inventory = [] } : o).ToArray();
+        var objects = save.GameState.SpaceObjects.Select(o => o.ObjectType == "Station" ? o with { Inventory = o.Inventory!.Select(row => row with { Quantity = 0 }).ToArray() } : o).ToArray();
         e.LoadScenario(save with { GameState = save.GameState with { PlayerTokens = 0, SpaceObjects = objects } }, true);
         DialogueTests.Choose(e, "continue"); DialogueTests.Choose(e, "sound-alarm"); DialogueTests.Choose(e, "enter-battle");
         var start = e.StartTacticalBattle(DemoEp0043Us0002Tk0003Tests.Request(e, "opening")); Assert.True(start.Accepted); var session = e.TacticalBattleSessionForTests!; var enemies = session.Battle.Drones.Where(d => d.Side != session.PlayerSide).ToArray(); foreach (var drone in enemies.Skip(1)) drone.Status = TacticalDroneStatus.Destroyed; Assert.True(e.DebugDestroyTacticalUnit(new("last", session.Id, session.Revision, enemies[0].Id)).Accepted);

@@ -58,7 +58,10 @@ D. «Сделать отдельный одностанционный сцена
 | [EP-0048-US-0004-TK-0003-translations](EP-0048-US-0004-TK-0003-translations/EP-0048-US-0004-TK-0003-translations.md) | Собственные реплики вступления | content-data | EP-0048-US-0004-TK-0002-prologue | AC-02, AC-03 |
 | [EP-0048-US-0004-TK-0004-static-profile](EP-0048-US-0004-TK-0004-static-profile/EP-0048-US-0004-TK-0004-static-profile.md) | Проверка отдельного профиля мира | engine | EP-0048-US-0004-TK-0003-translations | AC-01, AC-03 |
 | [EP-0048-US-0004-TK-0005-opening-only](EP-0048-US-0004-TK-0005-opening-only/EP-0048-US-0004-TK-0005-opening-only.md) | Вступление без фоновых заданий | engine | EP-0048-US-0004-TK-0004-static-profile | AC-02, AC-03 |
+| [EP-0048-US-0004-TK-0006-empty-stock](EP-0048-US-0004-TK-0006-empty-stock/EP-0048-US-0004-TK-0006-empty-stock.md) | Сохранить нулевые строки рынка | engine | EP-0048-US-0004-TK-0005-opening-only | AC-03 |
 
 ## Gaps and backlog
 
 A. Отдельный профиль статической стартовой сцены без tradingMapGeneration и процедурной дорисовки. Для независимого прогона после победы оставить исходный захват и допрос, затем нейтральную реплику штурмана на паузе. Финальные правила подменяет EP-0049. Реализация и доказательства проверок запланированы. Приёмка в реальном окне остаётся владельцу.
+
+Исправление добавлено после b9de4213.

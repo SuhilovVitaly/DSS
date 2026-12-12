@@ -32,6 +32,7 @@
 | EP-0048-US-0005 | AC-01, AC-02, AC-03 | [EP-0048-US-0005-TK-0002-matrix](EP-0048-US-0005-profile-regression/EP-0048-US-0005-TK-0002-matrix/EP-0048-US-0005-TK-0002-matrix.md) | Проект `DeepSpaceSaga.Performance.Tests`, новый набор `Ep0048Us0005Tk0002MatrixTests`. Проверка `Ep0048Us0005Tk0002MatrixTests.VerifyMatrix` — изолированные build и publish. Лишняя папка Aurora в public и недостающий кадр в рабочем мире дают точное имя проблемы. |
 | EP-0048-US-0006 | AC-01, AC-02 | [EP-0048-US-0006-TK-0001-contracts](EP-0048-US-0006-documentation/EP-0048-US-0006-TK-0001-contracts/EP-0048-US-0006-TK-0001-contracts.md) | ImpactReview — сверить команды, поля, единицы и ограничения с реализованными результатами функциональных историй и их проверками. Для каждого найденного документа есть изменение или проверенное объяснение его отсутствия. |
 | EP-0048-US-0006 | AC-02, AC-03 | [EP-0048-US-0006-TK-0002-board](EP-0048-US-0006-documentation/EP-0048-US-0006-TK-0002-board/EP-0048-US-0006-TK-0002-board.md) | BoardTrace — открыть все ссылки, разрешить US/TK и проверить отсутствие циклов. Сверить количество карточек с файлами и соответствие публикаций истории Git. В отчёте разделены проверки кода, окна и приёмка владельцем. |
+| EP-0048-US-0004 | AC-03 | [EP-0048-US-0004-TK-0006-empty-stock](EP-0048-US-0004-single-station/EP-0048-US-0004-TK-0006-empty-stock/EP-0048-US-0004-TK-0006-empty-stock.md) | VerifyOpeningOnly, us4b |
 
 ## Публикации
 
@@ -42,3 +43,4 @@
 | EP-0048-US-0004-TK-0002 Bind Aurora ambush interrogation and navigator to the local graph | `7f22802dbefc10783337baa0b4d8a055fd6e871a` |
 | EP-0048-US-0004-TK-0003 Provide paired Aurora dialogue and objective translations | `26f45c2fb9dca4829903e2cdecc84392c3dbebc7` |
 | EP-0048-US-0004-TK-0004 Load an isolated opening profile without demo cluster services | `337685f1ffdc78e54990bf708e562687225555c6` |
+| EP-0048-US-0004-TK-0005 Route the Aurora interrogation directly to the navigator | `b9de4213272c10d9c02a987354c8395a5da1496b` |

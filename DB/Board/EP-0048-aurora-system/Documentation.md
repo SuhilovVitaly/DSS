@@ -11,7 +11,7 @@ current_review: complete
 
 # «Аврора Х» — единственная станция новой игры
 
-**В работе.** [Исполнение и проверки](Execution.md). Историй — 6, тикетов — 20. [Первый тикет](EP-0048-US-0004-single-station/EP-0048-US-0004-TK-0001-world/EP-0048-US-0004-TK-0001-world.md). Статус карточек относится к планированию.
+**В работе.** [Исполнение и проверки](Execution.md). Историй — 6, тикетов — 21. [Первый тикет](EP-0048-US-0004-single-station/EP-0048-US-0004-TK-0001-world/EP-0048-US-0004-TK-0001-world.md). Статус карточек относится к планированию.
 
 Начать с US-0004 после поставки локальных пакетов EP-0050. US-0003 также требует готового шаттла EP-0047. Перед передачей в сюжет проверить оба профиля запуска и загрузку старого слота.
 
@@ -75,7 +75,7 @@ G2. Последующий заработок, стыковка, портовы�
 
 | История | Результат | Зависимости | Тикетов |
 |---|---|---|---|
-| [EP-0048-US-0004-single-station](EP-0048-US-0004-single-station/EP-0048-US-0004-single-station.md) | Одностанционный мир с доступной засадой | EP-0050-US-0004-packaged-scenarios | 5 |
+| [EP-0048-US-0004-single-station](EP-0048-US-0004-single-station/EP-0048-US-0004-single-station.md) | Одностанционный мир с доступной засадой | EP-0050-US-0004-packaged-scenarios | 6 |
 | [EP-0048-US-0001-scenario-selection](EP-0048-US-0001-scenario-selection/EP-0048-US-0001-scenario-selection.md) | Рабочая новая игра и явный выбор Demo | EP-0048-US-0004-single-station | 4 |
 | [EP-0048-US-0002-scenario-continuity](EP-0048-US-0002-scenario-continuity/EP-0048-US-0002-scenario-continuity.md) | Свои цели и сохранения для каждого сценария | EP-0048-US-0001-scenario-selection | 3 |
 | [EP-0048-US-0003-shuttle-approach](EP-0048-US-0003-shuttle-approach/EP-0048-US-0003-shuttle-approach.md) | Сорок секунд до границы зоны Авроры | EP-0048-US-0004-single-station, EP-0047-US-0005-shuttle-controls | 4 |
@@ -92,6 +92,7 @@ G2. Последующий заработок, стыковка, портовы�
 - [TK-0003 · Собственные реплики вступления](EP-0048-US-0004-single-station/EP-0048-US-0004-TK-0003-translations/EP-0048-US-0004-TK-0003-translations.md) — content-data
 - [TK-0004 · Проверка отдельного профиля мира](EP-0048-US-0004-single-station/EP-0048-US-0004-TK-0004-static-profile/EP-0048-US-0004-TK-0004-static-profile.md) — engine
 - [TK-0005 · Вступление без фоновых заданий](EP-0048-US-0004-single-station/EP-0048-US-0004-TK-0005-opening-only/EP-0048-US-0004-TK-0005-opening-only.md) — engine
+- [TK-0006 · Сохранить нулевые строки рынка](EP-0048-US-0004-single-station/EP-0048-US-0004-TK-0006-empty-stock/EP-0048-US-0004-TK-0006-empty-stock.md)
 
 **US-0001 · Рабочая новая игра и явный выбор Demo**
 
