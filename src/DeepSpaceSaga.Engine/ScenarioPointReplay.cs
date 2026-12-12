@@ -20,9 +20,14 @@ public sealed class PointCandidate(SimulationEngine world, int number, Action re
 
 public sealed partial class SimulationEngine
 {
+    public ScenarioFile? PointRescue { get; private set; }
     private void ReplayPrefix(int number, bool fresh)
     {
-        for (int i = fresh ? 1 : number; i <= number; i++) ReplayPoint(i);
+        for (int i = fresh ? 1 : number; i <= number; i++)
+        {
+            ReplayPoint(i);
+            if (RescueOrigin is { ArrivalReached: false }) PointRescue = CaptureSaveState();
+        }
     }
     private void ReplayPoint(int number)
     {
@@ -33,6 +38,7 @@ public sealed partial class SimulationEngine
             string key = $"point/{number}/{step++}";
             switch (action.Op)
             {
+                case "approach": ApproachPoint(action.Args.StationId!); break;
                 case "capture": CapturePointPilot(); break;
                 case "advanceMotion": AdvanceToSabotage(action.Args.MovingMs!.Value); break;
                 case "victory": MaterializePointVictory(action.Args); break;

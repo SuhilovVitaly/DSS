@@ -3,7 +3,7 @@ epic: EP-0051-scenario-debug-points
 story: EP-0051-US-0005-aurora-points
 ticket: EP-0051-US-0005-TK-0003-arrival-replay
 title: "Вход в зону по фактическому пути"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 current_review: complete
 layer: engine
@@ -101,3 +101,9 @@ git diff --check HEAD -- src/DeepSpaceSaga.Engine/ScenarioPointStoryActions.cs s
 ## Self-containment check
 
 Вход — EP-0051-US-0005-TK-0002-story-replay и условия выше. Разрешено 3 файлов, один слой `engine`. Ожидаемое поведение и способ проверки записаны в Tests. Изменения других слоёв распределены в карте истории.
+
+## Реализация
+
+Точка 6 снимается на передаче управления. Подлёт использует штатную команду, поиск первого входа на частном мире и пересчёт до него от фактического вылета. При нехватке топлива исходная ветка не меняется.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0005 по разделу Tests. [Реестр](../../Execution.md).
