@@ -35,7 +35,9 @@ public sealed class FireForecastTests
         Assert.Equal(new TacticalSalvoForecast(2, .25, 0, 20), TacticalSalvoForecast.Calculate(battle, plan));
 
         plan = plan with { Rows = [Row(1, 1, 0, .5, rear: true, rearKill: .5)] };
-        Assert.Equal(new TacticalSalvoForecast(1, .25, 0, 12, .25), TacticalSalvoForecast.Calculate(battle, plan));
+        Assert.Equal(new TacticalSalvoForecast(1, 0, 0, 1), TacticalSalvoForecast.Calculate(battle, plan));
+        var legacy = battle with { Rules = battle.Rules with { RearWeighted = false, Modifiers = null } };
+        Assert.Equal(new TacticalSalvoForecast(1, .25, 0, 12, .25), TacticalSalvoForecast.Calculate(legacy, plan));
         Assert.Null(TacticalSalvoForecast.Calculate(battle, plan with { Rows = [plan.Rows[0] with { TargetId = null }] }));
     }
 

@@ -85,3 +85,4 @@ A6. Внутри каждого класса сохранить относите
 - 2026-12-12T20:18:40Z · D10 · «Оставить все прежние диапазоны и исключить US-0011.»
 - 2026-12-12T20:18:40Z · D11 · «Только игроку дать прицел, сопровождение и возврат. Тактику ИИ сохранить, новое правило кормы действует для обеих сторон. Рекомендую для первого выпуска.»
 | [EP-0052-US-0010-TK-0005-rear-config-oracle](EP-0052-US-0010-TK-0005-rear-config-oracle/EP-0052-US-0010-TK-0005-rear-config-oracle.md) | engine | EP-0052-US-0010-TK-0001-rear-distribution | AC1, AC2, AC3, AC4 |
+| [EP-0052-US-0010-TK-0006-rear-forecast-oracle](EP-0052-US-0010-TK-0006-rear-forecast-oracle/EP-0052-US-0010-TK-0006-rear-forecast-oracle.md) | client | EP-0052-US-0010-TK-0001-rear-distribution | AC1, AC2, AC3, AC4 |
