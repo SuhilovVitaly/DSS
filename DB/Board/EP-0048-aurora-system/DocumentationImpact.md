@@ -30,3 +30,7 @@
 | `stories/story-20261115-205202-ep-0029-us0011-0013.md` | Сверено. Упоминание смежной функции, правила этой области не меняются. |
 
 Связанные планы или архивные упоминания в Board по папкам. EP-0001-trading-system, EP-0008-player-defense-and-hostile-combat, EP-0009-battle, EP-0012-combat-rebuild, EP-0015-tactical-carrier-battle, EP-0018-map-geography-and-scale, EP-0021-drone-combat-economy, EP-0026-tabletop-client-ui, EP-0027-tutorial-start, EP-0028-battle-tutorial, EP-0029-unified-carrier-and-torpedoes, EP-0030-debug-console, EP-0031-board-and-demo-scope, EP-0032-demo-campaign-continuity, EP-0034-demo-transport-contracts, EP-0035-demo-pirate-encounters, EP-0041-demo-validation-and-release, EP-0043-demo-ambush-prologue, EP-0046-w10-portrait-pack, EP-0047-rescue-shuttle, EP-0048-aurora-system, EP-0050-scenario-content, EP-maintenance, README.md
+
+## Сверка после ревью
+
+Исправлены выбор уникального владельца, подпись кнопки и численность экипажа, проверка сохранённого входа и подтверждение маршрута. Сверены DB/Documentation/02-FirstRelease/Screens/ScenarioSelect.md, DB/Documentation/04-Engineering/ApproachRoutes.md. Повторно проверены граф, публикации и ссылки.

@@ -40,6 +40,7 @@
 | EP-0048-US-0001 | AC-02 | [EP-0048-US-0001-TK-0006-unique-owner](EP-0048-US-0001-scenario-selection/EP-0048-US-0001-TK-0006-unique-owner/EP-0048-US-0001-TK-0006-unique-owner.md) | VerifyCatalog, VerifyMenu, review1 |
 | EP-0048-US-0001 | AC-01 | [EP-0048-US-0001-TK-0007-catalog-crew](EP-0048-US-0001-scenario-selection/EP-0048-US-0001-TK-0007-catalog-crew/EP-0048-US-0001-TK-0007-catalog-crew.md) | VerifyCatalog, VerifyMenu, review1b |
 | EP-0048-US-0003 | AC-03 | [EP-0048-US-0003-TK-0006-arrival-integrity](EP-0048-US-0003-shuttle-approach/EP-0048-US-0003-TK-0006-arrival-integrity/EP-0048-US-0003-TK-0006-arrival-integrity.md) | VerifyFlightClock, VerifyMeasure, review3 |
+| EP-0048-US-0006 | AC-01, AC-02, AC-03 | [EP-0048-US-0006-TK-0003-review-sync](EP-0048-US-0006-documentation/EP-0048-US-0006-TK-0003-review-sync/EP-0048-US-0006-TK-0003-review-sync.md) | ImpactReview, BoardTrace |
 
 ## Публикации
 
@@ -151,3 +152,4 @@ AC-01…03. dev5/pub5 в отдельных каталогах build и publish,
 | EP-0048-US-0001-TK-0007 Show the validated roster size in the working picker | `82c5cc4318cc4dc4588f2d26d34f0789b0f5af46` |
 | EP-0048-US-0001 Record story checks and review | `5285e10ad6ee323565353dfa448f14fe2d1332db` |
 | EP-0048-US-0003-TK-0006 Reject impossible crossing receipts and verify approach through the local connection | `5c9c10d128cb0cd1de41a50e0c472c953c5c45f1` |
+| EP-0048-US-0003 Record story checks and review | `a8a3215b78b0fd5c35122fe9ebd8f65f931600cf` |

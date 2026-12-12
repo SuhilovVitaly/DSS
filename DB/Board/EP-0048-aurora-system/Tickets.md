@@ -35,3 +35,9 @@
 | EP-0048-US-0005 Record story checks and review | `d0dd9f8e0408c7f9719222a51b8666ea01b576ed` |
 | EP-0048-US-0006-TK-0001 Align Aurora selection and approach documentation with the installed profiles | `a4aaf20aae40ea4cf79a3aa39230f7050a715ec3` |
 | EP-0048-US-0006-TK-0002 Synchronize requirements evidence and graph after integration | `e1331b42f8c862160f8f9c25d9b1fa90fdb3fead` |
+| EP-0048-US-0006 Verify documentation and publication coverage | `f46f55ced156934bc68f921003fda6d50f25bd35` |
+| EP-0048-US-0001-TK-0006 Reject ambiguous owners before creating a new slot | `752d1667c2dcbfea94ab3ed04736724204a84517` |
+| EP-0048-US-0001-TK-0007 Show the validated roster size in the working picker | `82c5cc4318cc4dc4588f2d26d34f0789b0f5af46` |
+| EP-0048-US-0001 Record story checks and review | `5285e10ad6ee323565353dfa448f14fe2d1332db` |
+| EP-0048-US-0003-TK-0006 Reject impossible crossing receipts and verify approach through the local connection | `5c9c10d128cb0cd1de41a50e0c472c953c5c45f1` |
+| EP-0048-US-0003 Record story checks and review | `a8a3215b78b0fd5c35122fe9ebd8f65f931600cf` |

@@ -9,3 +9,5 @@
 См. [каталог экранов](ScreenCatalog.md) и [основные требования](../../01-Requirements/EngineRequirements.md).
 
 Источники: [ScenarioSelectScreen.cs](../../../../src/DeepSpaceSaga.Client/UI/Screens/ScenarioSelect/ScenarioSelectScreen.cs), [ScenarioRepository.cs](../../../../src/DeepSpaceSaga.Engine.LocalClient/ScenarioRepository.cs).
+
+Число членов экипажа передаётся полем `ScenarioInfo.CrewCount` из проверенного снимка. Прямой запуск и явный выбор проверяют единственность владельца тем же поиском, что загрузка слота. Даже скрытый дубль ID делает владельца неоднозначным.

@@ -11,7 +11,7 @@ current_review: complete
 
 # «Аврора Х» — единственная станция новой игры
 
-**Реализация опубликована, виза открыта.** [Версии](Tickets.md) · [Итог](FinalValidation.md) · [Влияние](DocumentationImpact.md). [Исполнение и проверки](Execution.md). Историй — 6, тикетов — 28. [Первый тикет](EP-0048-US-0004-single-station/EP-0048-US-0004-TK-0001-world/EP-0048-US-0004-TK-0001-world.md). Исторические оценки ниже относятся к планированию.
+**Реализация опубликована, виза открыта.** [Версии](Tickets.md) · [Итог](FinalValidation.md) · [Влияние](DocumentationImpact.md). [Исполнение и проверки](Execution.md). Историй — 6, тикетов — 29. [Первый тикет](EP-0048-US-0004-single-station/EP-0048-US-0004-TK-0001-world/EP-0048-US-0004-TK-0001-world.md). Исторические оценки ниже относятся к планированию.
 
 Начать с US-0004 после поставки локальных пакетов EP-0050. US-0003 также требует готового шаттла EP-0047. Перед передачей в сюжет проверить оба профиля запуска и загрузку старого слота.
 
@@ -80,7 +80,7 @@ G2. Последующий заработок, стыковка, портовы�
 | [EP-0048-US-0002-scenario-continuity](EP-0048-US-0002-scenario-continuity/EP-0048-US-0002-scenario-continuity.md) | Свои цели и сохранения для каждого сценария | EP-0048-US-0001-scenario-selection | 3 |
 | [EP-0048-US-0003-shuttle-approach](EP-0048-US-0003-shuttle-approach/EP-0048-US-0003-shuttle-approach.md) | Сорок секунд до границы зоны Авроры | EP-0048-US-0004-single-station, EP-0047-US-0005-shuttle-controls | 6 |
 | [EP-0048-US-0005-profile-regression](EP-0048-US-0005-profile-regression/EP-0048-US-0005-profile-regression.md) | Проверка двух вариантов поставки | EP-0048-US-0002-scenario-continuity, EP-0048-US-0003-shuttle-approach | 3 |
-| [EP-0048-US-0006-documentation](EP-0048-US-0006-documentation/EP-0048-US-0006-documentation.md) | Документация и проверка итогов сценария «Аврора Х» | EP-0048-US-0001-scenario-selection, EP-0048-US-0002-scenario-continuity, EP-0048-US-0003-shuttle-approach, EP-0048-US-0004-single-station, EP-0048-US-0005-profile-regression | 2 |
+| [EP-0048-US-0006-documentation](EP-0048-US-0006-documentation/EP-0048-US-0006-documentation.md) | Документация и проверка итогов сценария «Аврора Х» | EP-0048-US-0001-scenario-selection, EP-0048-US-0002-scenario-continuity, EP-0048-US-0003-shuttle-approach, EP-0048-US-0004-single-station, EP-0048-US-0005-profile-regression | 3 |
 
 <details>
 <summary>Все тикеты в порядке выполнения</summary>
@@ -130,6 +130,7 @@ G2. Последующий заработок, стыковка, портовы�
 
 - [TK-0001 · Сверка требований и пользовательских инструкций](EP-0048-US-0006-documentation/EP-0048-US-0006-TK-0001-contracts/EP-0048-US-0006-TK-0001-contracts.md) — documentation
 - [TK-0002 · Карта влияния, доказательства и навигация](EP-0048-US-0006-documentation/EP-0048-US-0006-TK-0002-board/EP-0048-US-0006-TK-0002-board.md) — documentation
+- [TK-0003 · Сверить контракты после ревью](EP-0048-US-0006-documentation/EP-0048-US-0006-TK-0003-review-sync/EP-0048-US-0006-TK-0003-review-sync.md)
 
 </details>
 
