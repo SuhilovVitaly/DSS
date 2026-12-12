@@ -56,3 +56,4 @@ AC-01…03. Проверены изоляция графа и статическ
 | EP-0048-US-0004-TK-0005 Route the Aurora interrogation directly to the navigator | `b9de4213272c10d9c02a987354c8395a5da1496b` |
 | EP-0048-US-0004-TK-0006 Exercise a depleted market with the full required assortment | `616d02ff7892f05ccb4a5929accadc083093080d` |
 | EP-0048-US-0004-TK-0007 Distinguish prisoner capacity from interstation contracts | `017794190d185d318622ca53a6bdf868ff01d1a8` |
+| EP-0048-US-0004 Record story checks and review | `f06ba5ffc7ae6c3b125963f9d6cf818dca3e15f4` |
