@@ -3,11 +3,11 @@ epic: EP-0050-scenario-content
 story: EP-0050-US-0002-script-migration
 ticket: EP-0050-US-0002-TK-0002-campaign-hooks
 title: "Задания, вызовы и завершение кампании"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: engine
 depends_on: [EP-0050-US-0002-TK-0001-opening-hooks]
-files_touched: 5
+files_touched: 8
 serves: [AC-01, AC-02, AC-03]
 created: 2026-12-12T08:43:44Z
 revision: 1
@@ -36,6 +36,11 @@ A. Правила эффектов остаются у Engine. Условия и
 | `src/DeepSpaceSaga.Engine/SimulationEngine.FirstStoryJob.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.FirstStoryJob.cs:8` · `public sealed partial class SimulationEngine` | Первый заказ |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.DangerousStoryJob.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.DangerousStoryJob.cs:6` · `public sealed partial class SimulationEngine` | Продолжение и исход |
 | `tests/DeepSpaceSaga.Engine.Tests/Ep0050Us0002Tk0002CampaignHooksTests.cs` | Новый набор DeepSpaceSaga.Engine.Tests | отключённый вызов отсутствует, принятый и отклонённый выбор сохраняется. Изменение перехода не затрагивает проверку доставки и исхода. |
+| `src/DeepSpaceSaga.Engine/Content/StoryGraph.cs` | Существующий файл | Для запуска кампании и выбора по данным нужны строгие типы привязок и проверка ответа диалога |
+| `src/DeepSpaceSaga.Engine/Content/CampaignHooks.cs` | Новый файл | Для запуска кампании и выбора по данным нужны строгие типы привязок и проверка ответа диалога |
+| `src/DeepSpaceSaga.Engine/Dialogue/SimulationEngine.Dialogue.cs` | Существующий файл | Для запуска кампании и выбора по данным нужны строгие типы привязок и проверка ответа диалога |
+
+Расширение до реализации. Для запуска кампании и выбора по данным нужны строгие типы привязок и проверка ответа диалога.
 
 ## Public API after the change
 
@@ -94,3 +99,9 @@ git diff --check
 ## Self-containment check
 
 Вход — EP-0050-US-0002-TK-0001-opening-hooks. Результат — задания, вызовы и завершение кампании. В таблице перечислены все разрешённые файлы, ожидаемый эффект указан в Tests. Статус относится только к плану.
+
+## Реализация
+
+Привязки кампании определяют триггеры брифинга, терминальные ответы, очерёдность заказов и разрешённые вызовы. Механика доставки, проверка продажи и оплата остались в Engine. Проверены diff и сохранение предпосылок при перестановке маршрутов. Фиксированный набор механик Demo сохраняет совместимость снимков.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0002 по разделу Tests. [Реестр](../../Execution.md).

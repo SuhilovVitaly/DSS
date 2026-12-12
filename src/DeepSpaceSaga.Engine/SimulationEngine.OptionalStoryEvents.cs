@@ -7,8 +7,8 @@ namespace DeepSpaceSaga.Engine;
 
 public sealed partial class SimulationEngine
 {
-    private QuestDefinition? SideJobs => _registry.Quests.Contains("demo.side") ?
-        _registry.Quests.GetDefinition(_registry.Quests.GetIndex("demo.side")) : null;
+    private QuestDefinition? SideJobs => CampaignEvents is { } hooks && _registry.Quests.Contains(hooks.SideQuestId) ?
+        _registry.Quests.GetDefinition(_registry.Quests.GetIndex(hooks.SideQuestId)) : null;
     private static string RadioFlag(string id, string choice) => "demo.radio." + id + "." + choice;
     private string? ActiveRadioEvent(string dialogueId) => SideJobs?.RadioCalls?.FirstOrDefault(r => r.Value.DialogueId == dialogueId).Key;
 
@@ -20,7 +20,7 @@ public sealed partial class SimulationEngine
             _demoCampaign.StationJobs is not { } jobs) return;
         foreach (var (id, rule) in calls)
         {
-            if (rule.DuringObjective != objective || _demoCampaign.RadioEvents.ContainsKey(id)) continue;
+            if (CampaignEvents?.Publishes(id) != true || rule.DuringObjective != objective || _demoCampaign.RadioEvents.ContainsKey(id)) continue;
             OptionalRadioData row;
             if (rule.Kind == "bounty")
             {

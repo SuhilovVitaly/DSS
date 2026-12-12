@@ -249,7 +249,7 @@ public sealed partial class SimulationEngine
         _voyageLedgers = finance;
         if (choice.NextNodeId is null || result.EndDialogue)
         {
-            if (active.DialogueDefinitionId == CampaignBriefingDialogue && choice.ChoiceId is "accept" or "skip")
+            if (active.DialogueDefinitionId == CampaignBriefingDialogue && CampaignEvents?.Choices.Contains(choice.ChoiceId) == true)
             {
                 CompleteCampaignIntro();
                 CommitStoryChange(_demoCampaign);

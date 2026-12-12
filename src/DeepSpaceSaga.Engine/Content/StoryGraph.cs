@@ -11,7 +11,7 @@ internal sealed record StoryOperation(string Type, ImmutableDictionary<string, s
 internal sealed record StoryNode(string Id, string When, ImmutableArray<StoryOperation> Actions,
     StoryOperation? Guard = null, string? Next = null, string? OnFailure = null, bool Optional = false);
 
-internal sealed record StoryGraph(string Entry, ImmutableArray<StoryNode> Nodes)
+internal sealed record StoryGraph(string Entry, ImmutableArray<StoryNode> Nodes, CampaignHooks? Campaign = null)
 {
     internal StoryNode? Handler(string type) => Nodes.SingleOrDefault(n => n.Actions.Any(a => a.Type == type));
     internal string? Scene(string type) => Handler(type)?.Actions.Single(a => a.Type == type).Get("dialogueId");
@@ -37,6 +37,7 @@ internal sealed record StoryGraph(string Entry, ImmutableArray<StoryNode> Nodes)
 
     private void Validate(ScenarioContent scope)
     {
+        Campaign?.Validate(scope);
         if (Nodes.IsDefaultOrEmpty || Nodes.Length > 4096) throw new ContentException("Invalid nodes count.");
         var byId = new Dictionary<string, StoryNode>(StringComparer.Ordinal);
         foreach (var node in Nodes)

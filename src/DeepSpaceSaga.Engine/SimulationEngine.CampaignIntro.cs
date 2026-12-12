@@ -6,13 +6,14 @@ namespace DeepSpaceSaga.Engine;
 
 public sealed partial class SimulationEngine
 {
-    private const string CampaignBriefingDialogue = "dialogue.demo-campaign-intro";
+    private Content.CampaignHooks? CampaignEvents => _registry.Scope?.Graph?.Campaign;
+    private string CampaignBriefingDialogue => CampaignEvents?.DialogueId ?? string.Empty;
     private const string SurvivedOpeningLoss = "demo.main.survived-opening-loss";
     private QuestState? MainQuest => _dialogue.Progress.Quests.GetValueOrDefault(CampaignStoryIds.MainQuest);
 
     private void TryStartCampaignBriefing()
     {
-        if (_demoCampaign.CatalogFingerprint is null || MainQuest is not null || _dialogue.Active is not null ||
+        if (CampaignEvents is not { } hooks || _demoCampaign.CatalogFingerprint is null || MainQuest is not null || _dialogue.Active is not null ||
             CombatOrLootOpen || HasCapturedEncounter || _encounterStoragePending ||
             !_registry.Dialogues.Contains(CampaignBriefingDialogue) || !_registry.Quests.Contains(CampaignStoryIds.MainQuest)) return;
         var ship = _objects.FirstOrDefault(o => o.InitialMotion.ObjectId == PlayerShipObjectId);
@@ -22,9 +23,10 @@ public sealed partial class SimulationEngine
         if (guidance && ship.IsDocked && !_dialogue.Progress.Flags.Contains(visitedPort))
             _dialogue.Progress = _dialogue.Progress with { Flags = _dialogue.Progress.Flags.Add(visitedPort) };
         bool finishedPortVisit = guidance && _dialogue.Progress.Flags.Contains(visitedPort) &&
-            (!ship.IsDocked || CaptureCommandReceipts().Any(r => r.CommandType == TradeCommandTypes.Refuel &&
+            (!ship.IsDocked && hooks.StationVisited.Contains("afterDeparture") || hooks.StationVisited.Contains("afterRefuel") && CaptureCommandReceipts().Any(r => r.CommandType == TradeCommandTypes.Refuel &&
                 r.Status == CommandResultStatus.Executed && r.TradeReceipt?.StationObjectId == ship.DockedStationObjectId));
-        if (!finishedPortVisit && !(_demoCampaign.LegacyBriefingPending && ship.IsDocked) && !_dialogue.Progress.Flags.Contains(SurvivedOpeningLoss)) return;
+        if (!finishedPortVisit && !(_demoCampaign.LegacyBriefingPending && ship.IsDocked && hooks.StationVisited.Contains("legacyDock")) &&
+            !(hooks.StationVisited.Contains("survivedLoss") && _dialogue.Progress.Flags.Contains(SurvivedOpeningLoss))) return;
         var station = _objects.FirstOrDefault(o => o.InitialMotion.ObjectId == _demoDefinitions.Cluster?.StartStationId);
         var dispatcher = station?.StationCrew.FirstOrDefault(c => c.Role == "Dock Operator");
         if (station is not null && dispatcher is not null)
@@ -42,7 +44,9 @@ public sealed partial class SimulationEngine
     private void PrepareIntroAcknowledgement(AcknowledgeIntroCommand command, ref string? reason, ref Action? commit)
     {
         if (MainQuest is not null) { reason = CampaignStoryReasons.AlreadySeen; return; }
-        if (_dialogue.Active is not { DialogueDefinitionId: CampaignBriefingDialogue } active || !command.Skip && active.CurrentNodeId != "captain")
+        if (_dialogue.Active is not { } active || active.DialogueDefinitionId != CampaignBriefingDialogue ||
+            !_registry.Dialogues.GetDefinition(_registry.Dialogues.GetIndex(active.DialogueDefinitionId)).Node(active.CurrentNodeId)
+                .Choices.Any(c => c.ChoiceId == (command.Skip ? "skip" : "accept") && c.NextNodeId == null))
         { reason = CampaignStoryReasons.WrongStage; return; }
         commit = () =>
         {
@@ -77,7 +81,7 @@ public sealed partial class SimulationEngine
             (quest is not null || !_registry.Quests.Contains(CampaignStoryIds.MainQuest)))
             throw new ScenarioException("Campaign briefing conflicts with saved quest.");
         if (quest is null) return;
-        if (!_registry.Quests.Contains(CampaignStoryIds.MainQuest) || quest.QuestId != CampaignStoryIds.MainQuest ||
+        if (CampaignEvents == null || !_registry.Quests.Contains(CampaignStoryIds.MainQuest) || quest.QuestId != CampaignStoryIds.MainQuest ||
             quest.ObjectiveStates is null || quest.ObjectiveStates.GetValueOrDefault(CampaignStoryIds.Intro) != "completed" ||
             !_registry.Quests.GetDefinition(_registry.Quests.GetIndex(CampaignStoryIds.MainQuest)).Objectives.ToHashSet().SetEquals(quest.ObjectiveStates.Keys) ||
             quest.ObjectiveStates.Values.Any(v => v is not ("active" or "completed" or "failed")))
