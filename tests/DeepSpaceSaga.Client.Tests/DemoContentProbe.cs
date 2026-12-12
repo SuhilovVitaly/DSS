@@ -26,9 +26,6 @@ internal static class DemoContentProbe
         string field = kind.ToLowerInvariant();
         var files = Read(manifest).GetProperty(field).EnumerateArray().Select(x => x.GetString()!)
             .Where(name => !name.StartsWith("shared:", StringComparison.Ordinal)).Select(name => Path.Combine(demo, name));
-        string old = Path.Combine(root, "Data", kind);
-        if (Directory.Exists(old) && Read(Path.Combine(root, "Settings.json")).GetProperty("typeData").TryGetProperty(field, out _))
-            files = files.Concat(Directory.EnumerateFiles(old, "demo-*.json"));
         return files.SelectMany(file => Read(file).GetProperty(field).EnumerateArray());
     }
 

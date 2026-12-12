@@ -6,8 +6,6 @@
     "commandDefinitions": "Data/Commands",
     "factoryTypes": "Data/factory-types.json",
     "recipes": "Data/recipes.json",
-    "dialogues": "Data/Dialogues",
-    "quests": "Data/Quests",
     "stationMarketProfiles": "Data/Markets/station-market-profiles.json",
     "stationMarketEvents": "Data/Markets/station-market-events.json",
     "stationResourceFields": "Data/World/station-resource-fields.json",

@@ -3,11 +3,11 @@ epic: EP-0050-scenario-content
 story: EP-0050-US-0008-demo-package
 ticket: EP-0050-US-0008-TK-0005-activate-demo
 title: "Активация локальных определений"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: content-data
 depends_on: [EP-0050-US-0008-TK-0004-move-quests]
-files_touched: 3
+files_touched: 6
 serves: [AC-01, AC-02, AC-03]
 created: 2026-12-12T08:43:43Z
 revision: 1
@@ -34,6 +34,11 @@ A. Допустима группировка определений в масс�
 | `src/DeepSpaceSaga.Client/Scenarios/Demo/ScenarioContent.json` | Предлагаемый файл, создать к этому шагу или расширить результат предшественника | Полный список |
 | `src/DeepSpaceSaga.Client/Settings.json` | `src/DeepSpaceSaga.Client/Settings.json:9` · `"dialogues": "Data/Dialogues",` | Удалить старые пути |
 | `tests/DeepSpaceSaga.Client.Tests/Ep0050Us0008Tk0005ActivateDemoTests.cs` | Новый набор DeepSpaceSaga.Client.Tests | 11 диалогов и три задания разрешаются из Demo и _Shared. Установка без прежних каталогов сохраняет все ссылки. |
+| `src/DeepSpaceSaga.Engine/Content/EngineContentLoader.cs` | Существующий файл | Удалить переходное чтение приватных файлов из загрузчика и обеих тестовых фикстур |
+| `tests/DeepSpaceSaga.Client.Tests/DemoContentProbe.cs` | Существующий файл | Удалить переходное чтение приватных файлов из загрузчика и обеих тестовых фикстур |
+| `tests/DeepSpaceSaga.Engine.Tests/DialogueTests.cs` | Существующий файл | Удалить переходное чтение приватных файлов из загрузчика и обеих тестовых фикстур |
+
+Расширение до реализации. Удалить переходное чтение приватных файлов из загрузчика и обеих тестовых фикстур.
 
 ## Public API after the change
 
@@ -90,3 +95,9 @@ git diff --check
 ## Self-containment check
 
 Вход — EP-0050-US-0008-TK-0004-move-quests. Результат — активация локальных определений. В таблице перечислены все разрешённые файлы, ожидаемый эффект указан в Tests. Статус относится только к плану.
+
+## Реализация
+
+Манифест Demo подключает все перенесённые данные. Settings больше не указывает глобальные пути. Старые поля принимаются для совместимости с профилями, обращения к ним удалены. Клиент собран в отдельный чистый выход clean8.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0008 по разделу Tests. [Реестр](../../Execution.md).

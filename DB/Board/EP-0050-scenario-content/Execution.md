@@ -132,3 +132,4 @@ AC-01…03. Проверены восемь фактических сценар�
 | EP-0050-US-0008-TK-0001 Move Demo Intro definitions into the package | `b5830fddd9ebfaf6001b3939f63aa30935fb30b1` |
 | EP-0050-US-0008-TK-0002 Move Demo Jobs definitions into the package | `aa84bd123000747df884264b349d36f0c298ce64` |
 | EP-0050-US-0008-TK-0003 Move Demo Radio definitions into the package | `f85b0d16dbcf9974dd6588540b8b6adb896fb3ce` |
+| EP-0050-US-0008-TK-0004 Move Demo Quests definitions into the package | `6c7d2b6b7f560e774ab36ea0939c3e6d55fde905` |

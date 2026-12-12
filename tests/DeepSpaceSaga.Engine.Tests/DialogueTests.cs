@@ -13,8 +13,7 @@ public class DialogueTests
     internal static string ResolveDocking(string repository)
     {
         string root = Path.Combine(repository, "src/DeepSpaceSaga.Client");
-        string shared = Path.Combine(root, "Scenarios/_Shared/Dialogues");
-        string folder = Directory.Exists(shared) ? shared : Path.Combine(root, "Data/Dialogues");
+        string folder = Path.Combine(root, "Scenarios/_Shared/Dialogues");
         return Directory.EnumerateFiles(Path.GetFullPath(folder), "*.json")
             .Single(file => DialogueContentLoader.Load(file).Any(d => d.DialogueId == "dialogue.station-docking"));
     }
