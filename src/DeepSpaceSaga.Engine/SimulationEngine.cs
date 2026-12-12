@@ -465,7 +465,7 @@ public sealed partial class SimulationEngine : IDisposable
                 MarketBudgetCredits: ResolveMarketBudget(
                     obj, isStation ? marketProfile : null, stationSize, credits, loadingSave, scenario.SaveFormatVersion),
                 RelationToPlayer: obj.RelationToPlayer,
-                ShipClassId: obj.ShipClassId, EmergencyRations: obj.EmergencyRations));
+                ShipClassId: obj.ShipClassId, RescueFuelUsedFraction: obj.RescueFuelUsedFraction, EmergencyRations: obj.EmergencyRations));
         }
 
         StationClusterSaveValidation.Validate(gs, _registry);
@@ -1310,7 +1310,7 @@ public sealed partial class SimulationEngine : IDisposable
                 MarketRevision: isStation && obj.MarketProfileId is not null ? obj.MarketRevision : null,
                 RelationToPlayer: obj.RelationToPlayer,
                 ShipClassId: obj.ShipClassId,
-                EmergencyRations: obj.EmergencyRations,
+                RescueFuelUsedFraction: obj.RescueFuelUsedFraction, EmergencyRations: obj.EmergencyRations,
                 CarrierState: isPlayerShip ? BuildCarrierStateData(obj) : null,
                 Orbit: obj.IsDocked ? null : obj.InitialMotion.Orbit,
                 WorldOffsetX: obj.IsDocked ? 0 : obj.InitialMotion.WorldOffsetX, WorldOffsetY: obj.IsDocked ? 0 : obj.InitialMotion.WorldOffsetY));
@@ -3634,7 +3634,8 @@ public sealed partial class SimulationEngine : IDisposable
     private void AdvanceMotionTo(long gameTimeMs, Func<long, long> surveyCalendarAt)
     {
         if (IsStoppedByStationSecurity) return;
-        if (_demoCampaign.PirateWorld is null && !HasResourceSurveys && !_dialogue.Progress.SecurityIncidents.Any(i => !i.Completed))
+        int shuttle = FreeFlyingRescue();
+        if (shuttle < 0 && _demoCampaign.PirateWorld is null && !HasResourceSurveys && !_dialogue.Progress.SecurityIncidents.Any(i => !i.Completed))
         {
             CompleteActiveEngineCycles(gameTimeMs);
             _appliedMotionTimeMs = gameTimeMs;
@@ -3660,6 +3661,7 @@ public sealed partial class SimulationEngine : IDisposable
                     next = Math.Min(next, incident.DeadlineGameTimeMs);
             var pirateStep = AdvancePirateWorld(next);
             next = pirateStep.Time;
+            if (shuttle >= 0 && next > _appliedMotionTimeMs) DebitRescueFuel(shuttle, next);
             _appliedMotionTimeMs = next;
             ValidateResourceSurveys(next, surveyCalendarAt);
             UpdateStationSecurity(next);
@@ -4223,7 +4225,7 @@ internal sealed record SpaceObjectRuntime(
     /// </summary>
     long MarketRevision = 0,
     string? RelationToPlayer = null,
-    string? ShipClassId = null, int? EmergencyRations = null);
+    string? ShipClassId = null, int? EmergencyRations = null, decimal? RescueFuelUsedFraction = null);
 
 /// <summary>One crew member aboard a ship (see <see cref="ShipCrewMemberData"/>).</summary>
 internal sealed record CrewMemberRuntime(string Id, string DisplayName,

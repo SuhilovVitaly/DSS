@@ -3,7 +3,7 @@ epic: EP-0047-rescue-shuttle
 story: EP-0047-US-0004-flight-fuel
 ticket: EP-0047-US-0004-TK-0002-fuel-ledger
 title: "Точный остаток горючего после загрузки"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: engine
 depends_on: [EP-0047-US-0004-TK-0001-distance]
@@ -91,3 +91,9 @@ git diff --check
 ## Self-containment check
 
 Входом служит результат `EP-0047-US-0004-TK-0001-distance`. Граница изменения, ожидаемый результат и способ проверки приведены выше. Статус относится к плану. Реализация и приёмка не проводились.
+
+## Реализация
+
+Длина считается разностью интегралов от опорной позы, до применения следующего цикла. Учтены повторная отметка времени, дробная часть и исключение уже резервируемого рейса. Автоматическое отключение тяги добавляется отдельно.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0004 по разделу Tests. [Реестр](../../Execution.md).
