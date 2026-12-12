@@ -3,7 +3,7 @@ epic: EP-0050-scenario-content
 story: EP-0050-US-0005-scenario-save
 ticket: EP-0050-US-0005-TK-0001-scope-view
 title: "Привязка снимка к принятой сессии"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: contracts
 depends_on: [EP-0050-US-0001-TK-0004-output]
@@ -90,3 +90,9 @@ git diff --check
 ## Self-containment check
 
 Вход — EP-0050-US-0001-TK-0004-output. Результат — привязка снимка к принятой сессии. В таблице перечислены все разрешённые файлы, ожидаемый эффект указан в Tests. Статус относится только к плану.
+
+## Реализация
+
+Необязательный ScenarioView содержит только scenarioId, storyVersion и campaignRunId. Снимок без значения сохраняет прежнюю форму JSON.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0005 по разделу Tests. [Реестр](../../Execution.md).

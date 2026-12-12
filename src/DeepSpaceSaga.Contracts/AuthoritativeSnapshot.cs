@@ -77,6 +77,9 @@ public sealed record AuthoritativeSnapshot(
     CarrierOperationsSnapshot? CarrierOperations = null,
     DemoCampaignSnapshot? DemoCampaign = null)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ScenarioView? Scenario { get; init; }
+
     /// <summary>Motion/cycle timestamp; legacy snapshots use GameTimeMs for both domains.</summary>
     [JsonIgnore]
     public long MotionTimeMs => SimulationTimeMs ?? GameTimeMs;

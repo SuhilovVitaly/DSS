@@ -67,3 +67,4 @@ AC-01…03 подтверждены. A и B переключают реплик�
 | EP-0050-US-0001-TK-0002 Resolve selected package before creating the registry | `11f58a43379fa00142cf488482a38a7b47e0cbf2` |
 | EP-0050-US-0001-TK-0003 Exercise isolated transitions through local sessions | `6565d23f6f9a4054bedc46021861ffe41852899a` |
 | EP-0050-US-0001-TK-0004 Copy package resources by build profile | `8864bf2e730c2f98672b4254593230866b6e4baf` |
+| EP-0050-US-0001 Record story checks and review | `3c2b2f0a06c90c3fb1c3cc0fa1827e43235d963f` |
