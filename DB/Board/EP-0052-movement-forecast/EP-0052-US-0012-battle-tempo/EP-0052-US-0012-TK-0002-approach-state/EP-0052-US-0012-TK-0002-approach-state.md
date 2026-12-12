@@ -99,3 +99,5 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Client.Tests.Tactica
 ## Исполнение
 
 Переход разрешён только после принятого Move с пустым автоматическим залпом. Нулевая потеря при попадании, поглощении или промахе не даёт права продолжать. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0012.
+
+Статус после публикации см. [реестр](../../Tickets.md). us12Engine.trx, PASS. Виза открыта.

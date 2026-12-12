@@ -96,3 +96,5 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Client.Tests.Tactica
 ## Исполнение
 
 Контрольная дуэль, группа двух носителей, сюжетная засада Demo и параметр DSS_EP0052_SCENARIO=Aurora для интеграции. Сравнение состояния каждого шага, ресурсов, выбора пленного и повтора команд без отладочных обходов. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0012.
+
+Статус после публикации см. [реестр](../../Tickets.md). us12Engine.trx, PASS. Виза открыта.

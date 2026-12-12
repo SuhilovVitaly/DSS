@@ -2,7 +2,7 @@
 epic: EP-0052-movement-forecast
 story: EP-0052-US-0012-battle-tempo
 title: "Ускоренное сближение"
-stage: draft
+stage: implemented
 dependencies: [EP-0052-US-0005-salvo-outcomes, EP-0052-US-0010-rear-outcomes]
 created: 2026-12-12T20:08:39Z
 source_request: "Пункт 20 в редакции D8–D9 — только ускоренное сближение."

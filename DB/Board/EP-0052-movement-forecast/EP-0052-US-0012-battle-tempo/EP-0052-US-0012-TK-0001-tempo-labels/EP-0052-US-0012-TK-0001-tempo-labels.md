@@ -95,3 +95,5 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Client.Tests.Tactica
 ## Исполнение
 
 Оба языка различают риск до остановки, ожидание ответа, готовность и запреты особых приказов. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0012.
+
+Статус после публикации см. [реестр](../../Tickets.md). us12Engine.trx, PASS. Виза открыта.
