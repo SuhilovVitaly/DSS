@@ -3,7 +3,7 @@ epic: EP-0047-rescue-shuttle
 story: EP-0047-US-0001-solo-flight
 ticket: EP-0047-US-0001-TK-0002-factory
 title: "Сборка управляемого шаттла"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: engine
 depends_on: [EP-0047-US-0001-TK-0001-hull]
@@ -89,3 +89,9 @@ git diff --check
 ## Self-containment check
 
 Входом служит результат `EP-0047-US-0001-TK-0001-hull`. Граница изменения, ожидаемый результат и способ проверки приведены выше. Статус относится к плану. Реализация и приёмка не проводились.
+
+## Реализация
+
+Создание корабля отделено от публикации. Роль капитана, профиль и расстановка проверяются до смены мира. Пара контейнеров добавляется в US-0002. Управление проходит через штатные команды.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0001 по разделу Tests. [Реестр](../../Execution.md).

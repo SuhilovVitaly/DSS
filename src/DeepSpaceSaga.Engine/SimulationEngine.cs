@@ -277,6 +277,7 @@ public sealed partial class SimulationEngine : IDisposable
             throw new ScenarioException("Save was not migrated to the current format.");
         scenario = ScenarioLoader.ValidateAndNormalize(scenario, allowNonZeroGameTime: true);
         var gs = scenario.GameState;
+        ValidateRescueShip(gs);
         var context = ScenarioContext.Prepare(_catalogRegistry.Scope, scenario, isSave || scenario.SaveFormatVersion > 0);
         PlacementValidationResult? aiPlacementValidation = null;
         if ((isSave || scenario.SaveFormatVersion > 0) && gs.MarketEventCatalogFingerprint is { } eventFingerprint && eventFingerprint != _registry.StationMarketEventCatalogFingerprint)
@@ -385,7 +386,7 @@ public sealed partial class SimulationEngine : IDisposable
             bool isShip = isPlayerShip || obj.ObjectType == SpaceObjectType.NpcShip;
             bool isAsteroid = obj.ObjectType == SpaceObjectType.Asteroid;
             marketProfiles.TryGetValue(obj.ObjectId, out var marketProfile);
-            string? image = ResolveObjectImage(obj, isShip, isAsteroid, resolvedMasterSeed);
+            string? image = obj.ShipClassId == RescueClass ? null : ResolveObjectImage(obj, isShip, isAsteroid, resolvedMasterSeed);
             var stationSize = isStation ? ResolveStationSize(obj) : StationSize.Medium;
             long credits = isStation
                 ? marketProfile is null
