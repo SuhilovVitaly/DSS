@@ -2,7 +2,7 @@
 epic: EP-0050-scenario-content
 story: EP-0050-US-0010-documentation
 title: "Документация и проверка итогов сценарных пакетов"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 dependencies: [EP-0050-US-0001-scenario-scope, EP-0050-US-0002-script-migration, EP-0050-US-0003-local-assets, EP-0050-US-0004-packaged-scenarios, EP-0050-US-0005-scenario-save, EP-0050-US-0006-event-flow, EP-0050-US-0007-common-events, EP-0050-US-0008-demo-package, EP-0050-US-0009-content-regression]
 created: 2026-12-12T08:53:27Z
@@ -65,3 +65,7 @@ revision: 1
 ## Review log
 
 Запись UTC 2026-12-12T08:53:27Z. «сделай все что считаешь правильным по результатам своего анализа - я хочу чтобы эпики были готовы к работе». Подготовлено по делегированному решению без отдельного личного утверждения.
+
+## Проверка истории
+
+AC-01–03. Проверены действующие документы, JSON и ссылки, diff, порядок, числа, критические зависимости, хеши и свидетельства Graphify. Десять историй и 44 отдельных коммита тикетов, циклов нет. Сверка на `ce9f211bc1c7cd13eecaccad291db4c40612ffd9`. Только Markdown, программные тесты неприменимы. Окно NOT RUN, оператор.

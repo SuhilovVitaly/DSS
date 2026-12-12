@@ -141,6 +141,10 @@ AC-01/02/03 — для каждого режима проверены содер
 - us4-public-Client — 11/11, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/pub4/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0050Us0004|FullyQualifiedName~Ep0050Us0001Tk0004|FullyQualifiedName~Ep0050Us0003|FullyQualifiedName~Ep0050Us0008 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\us4-public-Client --logger trx;LogFileName=us4-public-Client.trx`.
 - us4-public-Performance — 3/3, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Performance.Tests/debug/DeepSpaceSaga.Performance.Tests.dll --filter FullyQualifiedName~Ep0050Us0004|FullyQualifiedName~DemoEp0041Us0003Tk0002Tests --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\us4-public-Performance --logger trx;LogFileName=us4-public-Performance.trx`.
 
+### EP-0050-US-0010
+
+AC-01–03. Проверены действующие документы, JSON и ссылки, diff, порядок, числа, критические зависимости, хеши и свидетельства Graphify. Десять историй и 44 отдельных коммита тикетов, циклов нет. Сверка на `ce9f211bc1c7cd13eecaccad291db4c40612ffd9`. Только Markdown, программные тесты неприменимы. Окно NOT RUN, оператор.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0050 Board | `3bf9876193aafac9a25621cdc9bb22525167bfec` |
@@ -196,3 +200,4 @@ AC-01/02/03 — для каждого режима проверены содер
 | EP-0050-US-0004-TK-0002 Check installed package dependencies and replay through local sessions | `91796b203d9dbe994df907794557118a130e67d8` |
 | EP-0050-US-0004 Record story checks and review | `a7b375e0b9ddff7de710f35328e7290f82749804` |
 | EP-0050-US-0010-TK-0001 Document package authoring recovery and installation checks | `1704d86ee9fec4a02c79bb978b29d2bfdc8df8d8` |
+| EP-0050-US-0010-TK-0002 Synchronize requirements Board and graph evidence | `ce9f211bc1c7cd13eecaccad291db4c40612ffd9` |
