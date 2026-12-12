@@ -77,10 +77,11 @@ public sealed partial class SimulationEngine
 
     private long RationsAboard(SpaceObjectRuntime ship)
     {
+        long reserve = ship.EmergencyRations ?? 0;
         if (!_registry.ItemTypes.Contains(FoodRationsItemTypeId))
-            return 0;
+            return reserve;
         int ration = _registry.ItemTypes.GetIndex(FoodRationsItemTypeId);
-        long total = 0;
+        long total = reserve;
         foreach (var module in ship.Modules)
             foreach (var stack in module.Cargo.IsDefault ? [] : module.Cargo)
                 if (stack.ItemTypeIndex == ration)

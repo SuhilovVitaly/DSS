@@ -3,7 +3,7 @@ epic: EP-0047-rescue-shuttle
 story: EP-0047-US-0003-emergency-rations
 ticket: EP-0047-US-0003-TK-0003-readiness
 title: "Готовность кресла по запасу провизии"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: engine
 depends_on: [EP-0047-US-0003-TK-0002-reserve]
@@ -91,3 +91,9 @@ git diff --check
 ## Self-containment check
 
 Входом служит результат `EP-0047-US-0003-TK-0002-reserve`. Граница изменения, ожидаемый результат и способ проверки приведены выше. Статус относится к плану. Реализация и приёмка не проводились.
+
+## Реализация
+
+Штатный StationJobBlocker использует ту же проекцию, что и автономный шаттл. Для проверки реального предложения доступен внутри сборки. Запрос не списывает запас, физические места считаются отдельно.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0003 по разделу Tests. [Реестр](../../Execution.md).
