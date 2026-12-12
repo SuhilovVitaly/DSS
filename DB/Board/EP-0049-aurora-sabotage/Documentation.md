@@ -1,7 +1,7 @@
 ---
 epic: EP-0049-aurora-sabotage
 title: Диверсия на пути к «Авроре Х»
-stage: in-progress
+stage: implemented
 approval_kind: delegated-planning
 revision: 2
 created: 2026-12-12T08:10:55Z
@@ -11,7 +11,7 @@ current_review: complete
 
 # Диверсия на пути к «Авроре Х»
 
-**В работе.** [Исполнение и проверки](Execution.md). Историй — 8, тикетов — 30. [Первый тикет](EP-0049-US-0001-android-captive/EP-0049-US-0001-TK-0001-one-captive/EP-0049-US-0001-TK-0001-one-captive.md). Статус карточек относится к планированию.
+**Реализация опубликована, виза открыта.** [Версии](Tickets.md) · [Итог](FinalValidation.md) · [Влияние](DocumentationImpact.md). [Исполнение и проверки](Execution.md). Историй — 8, тикетов — 30. [Первый тикет](EP-0049-US-0001-android-captive/EP-0049-US-0001-TK-0001-one-captive/EP-0049-US-0001-TK-0001-one-captive.md). Исторические оценки ниже относятся к планированию.
 
 Сначала подключить засады в изолированном рабочем профиле EP-0048. Переход к шаттлу зависит от EP-0047 и маршрута EP-0048. Завершить обычное прохождение без консоли, включая независимую проверку поражения.
 

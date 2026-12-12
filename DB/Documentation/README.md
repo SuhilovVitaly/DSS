@@ -4,6 +4,8 @@
 
 ## Начать здесь
 
+- [Засада, диверсия и спасение в Aurora](04-Engineering/DemoCampaign.md)
+
 - [Стартовый сценарий и профили поставки](02-FirstRelease/Screens/ScenarioSelect.md)
 
 - [Шаттл и расход топлива](02-FirstRelease/Mechanics/Fuel.md) · [Панель корабля](02-FirstRelease/Screens/Ship.md).
