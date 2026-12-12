@@ -11,7 +11,7 @@ current_review: complete
 
 # Диалоги, скрипты и ресурсы в папках сценариев
 
-**План готов к реализации.** Историй — 10, тикетов — 43. [Первый тикет](EP-0050-US-0001-scenario-scope/EP-0050-US-0001-TK-0001-manifest/EP-0050-US-0001-TK-0001-manifest.md). Статус карточек относится к планированию.
+**План готов к реализации.** Историй — 10, тикетов — 44. [Первый тикет](EP-0050-US-0001-scenario-scope/EP-0050-US-0001-TK-0001-manifest/EP-0050-US-0001-TK-0001-manifest.md). Статус карточек относится к планированию.
 
 Можно начинать одновременно с EP-0047. Сначала подготовить локальную загрузку, её сохранение и граф событий. Проверки прежних сценариев адаптировать до переноса исходных файлов. Завершить чистой поставкой.
 
@@ -94,7 +94,7 @@ G2. Редактор, автоматический перевод, перепа�
 | [EP-0050-US-0007-common-events](EP-0050-US-0007-common-events/EP-0050-US-0007-common-events.md) | Стыковка и радиоконтакт в подключивших их мирах | EP-0050-US-0009-content-regression | 3 |
 | [EP-0050-US-0008-demo-package](EP-0050-US-0008-demo-package/EP-0050-US-0008-demo-package.md) | Полный каталог истории прежнего демо | EP-0050-US-0007-common-events | 5 |
 | [EP-0050-US-0002-script-migration](EP-0050-US-0002-script-migration/EP-0050-US-0002-script-migration.md) | Управление прежними сюжетами из каталога сценария | EP-0050-US-0008-demo-package | 7 |
-| [EP-0050-US-0003-local-assets](EP-0050-US-0003-local-assets/EP-0050-US-0003-local-assets.md) | Локальные иллюстрации и переводы без дублирования общего фонда | EP-0050-US-0008-demo-package, EP-0050-US-0002-script-migration | 5 |
+| [EP-0050-US-0003-local-assets](EP-0050-US-0003-local-assets/EP-0050-US-0003-local-assets.md) | Локальные иллюстрации и переводы без дублирования общего фонда | EP-0050-US-0008-demo-package, EP-0050-US-0002-script-migration | 6 |
 | [EP-0050-US-0004-packaged-scenarios](EP-0050-US-0004-packaged-scenarios/EP-0050-US-0004-packaged-scenarios.md) | Сценарии в чистой установке | EP-0050-US-0002-script-migration, EP-0050-US-0003-local-assets | 2 |
 | [EP-0050-US-0010-documentation](EP-0050-US-0010-documentation/EP-0050-US-0010-documentation.md) | Документация и проверка итогов сценарных пакетов | EP-0050-US-0001-scenario-scope, EP-0050-US-0002-script-migration, EP-0050-US-0003-local-assets, EP-0050-US-0004-packaged-scenarios, EP-0050-US-0005-scenario-save, EP-0050-US-0006-event-flow, EP-0050-US-0007-common-events, EP-0050-US-0008-demo-package, EP-0050-US-0009-content-regression | 2 |
 
@@ -166,6 +166,7 @@ G2. Редактор, автоматический перевод, перепа�
 - [TK-0003 · Проверка локалей и изображений перед активацией](EP-0050-US-0003-local-assets/EP-0050-US-0003-TK-0003-asset-check/EP-0050-US-0003-TK-0003-asset-check.md) — engine
 - [TK-0004 · Изоляция текста и кэша кадров](EP-0050-US-0003-local-assets/EP-0050-US-0003-TK-0004-active-art/EP-0050-US-0003-TK-0004-active-art.md) — client
 - [TK-0005 · Карта и диалоги по привязкам владельца](EP-0050-US-0003-local-assets/EP-0050-US-0003-TK-0005-story-views/EP-0050-US-0003-TK-0005-story-views.md) — client
+- [TK-0006 · Чтение контрольной точки как сохранения](EP-0050-US-0003-local-assets/EP-0050-US-0003-TK-0006-continue-slot/EP-0050-US-0003-TK-0006-continue-slot.md)
 
 **US-0004 · Сценарии в чистой установке**
 

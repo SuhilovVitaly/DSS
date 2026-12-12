@@ -53,6 +53,7 @@
 | EP-0050-US-0009 | AC-01, AC-03 | [EP-0050-US-0009-TK-0005-dock-path](EP-0050-US-0009-content-regression/EP-0050-US-0009-TK-0005-dock-path/EP-0050-US-0009-TK-0005-dock-path.md) | VerifyDockFixture и DialogueTests |
 | EP-0050-US-0002 | AC-01, AC-02 | [EP-0050-US-0002-TK-0006-fixture](EP-0050-US-0002-script-migration/EP-0050-US-0002-TK-0006-fixture/EP-0050-US-0002-TK-0006-fixture.md) | Ep0050Us0002, DemoEp0043, DemoEp0039 и связанные регрессии |
 | EP-0050-US-0002 | AC-02 | [EP-0050-US-0002-TK-0007-opening-cursor](EP-0050-US-0002-script-migration/EP-0050-US-0002-TK-0007-opening-cursor/EP-0050-US-0002-TK-0007-opening-cursor.md) | Ep0050Us0002Tk0005OldStoryTests плюс все регрессии истории |
+| EP-0050-US-0003 | AC-01 | [EP-0050-US-0003-TK-0006-continue-slot](EP-0050-US-0003-local-assets/EP-0050-US-0003-TK-0006-continue-slot/EP-0050-US-0003-TK-0006-continue-slot.md) | DemoEp0043Us0002Tk0004Tests и полный набор US-0003 |
 
 ## Публикации
 
@@ -168,3 +169,4 @@ AC-01 — данные двух миров, смена next и отключен�
 | EP-0050-US-0003-TK-0002 Declare Demo languages and reusable storyboard frames | `1e61e9c7d2bec835196794381d8351b64e838b87` |
 | EP-0050-US-0003-TK-0003 Validate locale pairs dialogue keys and packed image references | `c22374f159fd3e0e790ef4d25d38d202f3f9ce07` |
 | EP-0050-US-0003-TK-0004 Stage scenario artwork and translations before session adoption | `b49219a92e26c4b98d98a5d05be3ea2f8ea13571` |
+| EP-0050-US-0003-TK-0005 Use accepted world for storyboard dialogue and guidance captions | `aba60f838eae2ee2a84a9b16f5269f446feb9d1c` |
