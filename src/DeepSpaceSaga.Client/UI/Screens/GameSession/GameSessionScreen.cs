@@ -2242,9 +2242,10 @@ public sealed partial class GameSessionScreen : IScreen
         hull.LineTo(-5, -6);
         hull.Close();
         canvas.DrawPath(hull, paint);
-        if (radius < 6) return;
+        if (radius < TacticalMapMarkerPolicy.RegularMarkerSizePx / 2) return;
         paint.Color = new SKColor(11, 35, 54);
-        foreach (float dx in new[] { -4f, 0.5f }) canvas.DrawRoundRect(dx, -5, 3.5f, 5, 1, 1, paint);
+        canvas.DrawRect(-4, -4, 3, 4, paint);
+        canvas.DrawRect(1, -4, 3, 4, paint);
         paint.Color = new SKColor(255, 176, 80);
         canvas.DrawRect(-2, 6, 4, 2, paint);
     }

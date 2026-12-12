@@ -12,7 +12,8 @@ public sealed class Ep0047Us0001Tk0003Tests
         Assert.True(GameSessionScreen.IsRescueMarker(shuttle, "player"));
         Assert.False(GameSessionScreen.IsRescueMarker(shuttle, "other"));
         Assert.False(GameSessionScreen.IsRescueMarker(shuttle with { ShipClassId = "ship.tetrarch" }, "player"));
-        foreach (int r in new[] { 5, 20 })
+        int normal = (int)TacticalMapMarkerPolicy.GetMarkerRadiusPx(SpaceObjectType.PlayerShip);
+        foreach (int r in new[] { normal, 20 })
         {
             SKColor[] Frame(int angle)
             {
@@ -26,6 +27,13 @@ public sealed class Ep0047Us0001Tk0003Tests
                 return bitmap.Pixels;
             }
             var north = Frame(0); var east = Frame(90);
+            if (r == normal)
+            {
+                Assert.Equal(new SKColor(11, 35, 54), north[30 * 64 + 30]);
+                Assert.Equal(new SKColor(11, 35, 54), north[30 * 64 + 33]);
+                Assert.NotEqual(north[30 * 64 + 30], north[30 * 64 + 31]);
+                Assert.Equal(new SKColor(255, 176, 80), north[35 * 64 + 32]);
+            }
             Assert.Equal(north, Frame(0));
             Assert.NotEqual(north, east);
             Assert.True(north[(32 - r) * 64 + 32].Alpha > east[(32 - r) * 64 + 32].Alpha);

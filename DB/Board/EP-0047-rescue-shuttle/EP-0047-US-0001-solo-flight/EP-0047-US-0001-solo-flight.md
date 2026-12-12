@@ -54,6 +54,7 @@ revision: 2
 | [EP-0047-US-0001-TK-0001-hull](EP-0047-US-0001-TK-0001-hull/EP-0047-US-0001-TK-0001-hull.md) | Паспорт корпуса и двигателя | content-data | Нет | AC-01 |
 | [EP-0047-US-0001-TK-0002-factory](EP-0047-US-0001-TK-0002-factory/EP-0047-US-0001-TK-0002-factory.md) | Сборка управляемого шаттла | engine | EP-0047-US-0001-TK-0001-hull | AC-02 |
 | [EP-0047-US-0001-TK-0003-silhouette](EP-0047-US-0001-TK-0003-silhouette/EP-0047-US-0001-TK-0003-silhouette.md) | Силуэт шаттла на карте | client | EP-0047-US-0001-TK-0002-factory | AC-03 |
+| [EP-0047-US-0001-TK-0004-marker-size](EP-0047-US-0001-TK-0004-marker-size/EP-0047-US-0001-TK-0004-marker-size.md) | Показать остекление на штатном маркере | client | EP-0047-US-0001-TK-0003-silhouette | AC-03 |
 
 ## Gaps and backlog
 
@@ -73,3 +74,5 @@ AC-01–03. Сверены паспорт, контрольный полёт к 
 
 - us1-Engine — 21/21, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0047|FullyQualifiedName~Engine.Tests.ApproachCommandTests. --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\us1-Engine --logger trx;LogFileName=us1-Engine.trx`.
 - us1-Client — 19/19, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0047|FullyQualifiedName~LocalMapScalePolicyTests --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\us1-Client --logger trx;LogFileName=us1-Client.trx`.
+
+Исправление добавлено после d92a648d.

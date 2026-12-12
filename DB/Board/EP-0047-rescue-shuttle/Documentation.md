@@ -11,7 +11,7 @@ current_review: complete
 
 # Двухместный спасательный шаттл
 
-**Реализация опубликована, виза открыта.** [Версии](Tickets.md) · [Итог](FinalValidation.md) · [Влияние](DocumentationImpact.md). [Исполнение и проверки](Execution.md). Историй — 6, тикетов — 23. [Первый тикет](EP-0047-US-0001-solo-flight/EP-0047-US-0001-TK-0001-hull/EP-0047-US-0001-TK-0001-hull.md). Исторические оценки ниже относятся к планированию.
+**Реализация опубликована, виза открыта.** [Версии](Tickets.md) · [Итог](FinalValidation.md) · [Влияние](DocumentationImpact.md). [Исполнение и проверки](Execution.md). Историй — 6, тикетов — 24. [Первый тикет](EP-0047-US-0001-solo-flight/EP-0047-US-0001-TK-0001-hull/EP-0047-US-0001-TK-0001-hull.md). Исторические оценки ниже относятся к планированию.
 
 Можно начинать независимо от сценарных пакетов. Проверять шаттл в контрольном состоянии. Фактическое место спасения задаёт EP-0048, передачу управления и запись для повтора делает EP-0049.
 
@@ -65,7 +65,7 @@ current_review: complete
 
 | История | Результат | Зависимости | Тикетов |
 |---|---|---|---|
-| [EP-0047-US-0001-solo-flight](EP-0047-US-0001-solo-flight/EP-0047-US-0001-solo-flight.md) | Капитан управляет шаттлом один | Нет | 3 |
+| [EP-0047-US-0001-solo-flight](EP-0047-US-0001-solo-flight/EP-0047-US-0001-solo-flight.md) | Капитан управляет шаттлом один | Нет | 4 |
 | [EP-0047-US-0002-shuttle-capacity](EP-0047-US-0002-shuttle-capacity/EP-0047-US-0002-shuttle-capacity.md) | Одно пассажирское место и два контейнера по 500 кг | EP-0047-US-0001-solo-flight | 5 |
 | [EP-0047-US-0003-emergency-rations](EP-0047-US-0003-emergency-rations/EP-0047-US-0003-emergency-rations.md) | Аварийное питание без потери грузового места | EP-0047-US-0002-shuttle-capacity | 4 |
 | [EP-0047-US-0004-flight-fuel](EP-0047-US-0004-flight-fuel/EP-0047-US-0004-flight-fuel.md) | Расход топлива в свободном полёте и потеря тяги | EP-0047-US-0003-emergency-rations | 6 |
@@ -80,6 +80,7 @@ current_review: complete
 - [TK-0001 · Паспорт корпуса и двигателя](EP-0047-US-0001-solo-flight/EP-0047-US-0001-TK-0001-hull/EP-0047-US-0001-TK-0001-hull.md) — content-data
 - [TK-0002 · Сборка управляемого шаттла](EP-0047-US-0001-solo-flight/EP-0047-US-0001-TK-0002-factory/EP-0047-US-0001-TK-0002-factory.md) — engine
 - [TK-0003 · Силуэт шаттла на карте](EP-0047-US-0001-solo-flight/EP-0047-US-0001-TK-0003-silhouette/EP-0047-US-0001-TK-0003-silhouette.md) — client
+- [TK-0004 · Показать остекление на штатном маркере](EP-0047-US-0001-solo-flight/EP-0047-US-0001-TK-0004-marker-size/EP-0047-US-0001-TK-0004-marker-size.md)
 
 **US-0002 · Одно пассажирское место и два контейнера по 500 кг**
 

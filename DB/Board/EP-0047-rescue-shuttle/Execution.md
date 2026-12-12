@@ -35,6 +35,7 @@
 | EP-0047-US-0002 | AC-02 | [EP-0047-US-0002-TK-0005-passenger-fixture](EP-0047-US-0002-shuttle-capacity/EP-0047-US-0002-TK-0005-passenger-fixture/EP-0047-US-0002-TK-0005-passenger-fixture.md) | DemoEp0034Us0001Tk0003Tests и Ep0047 |
 | EP-0047-US-0004 | AC-02 | [EP-0047-US-0004-TK-0005-module-order](EP-0047-US-0004-flight-fuel/EP-0047-US-0004-TK-0005-module-order/EP-0047-US-0004-TK-0005-module-order.md) | VoyageFuelAccountingTests и Ep0047 |
 | EP-0047-US-0004 | AC-02 | [EP-0047-US-0004-TK-0006-fresh-market](EP-0047-US-0004-flight-fuel/EP-0047-US-0004-TK-0006-fresh-market/EP-0047-US-0004-TK-0006-fresh-market.md) | QuotedTradeExecutionTests, VoyageFuelAccountingTests и Ep0047 |
+| EP-0047-US-0001 | AC-03 | [EP-0047-US-0001-TK-0004-marker-size](EP-0047-US-0001-solo-flight/EP-0047-US-0001-TK-0004-marker-size/EP-0047-US-0001-TK-0004-marker-size.md) | Ep0047Us0001Tk0003Tests.GlyphTracksCourse и масштаб карты |
 
 ## Публикации
 
@@ -123,3 +124,4 @@ AC-01 и AC-02. Проверены зависимости и уникально�
 | EP-0047-US-0005 Record story checks and review | `2e2872d45b17754e8b7477833b3ff321327cb699` |
 | EP-0047-US-0006-TK-0001 Document rescue flight supplies seats and session controls | `ad7a617efc14f5d834689ecee1a4b3b911e231ae` |
 | EP-0047-US-0006-TK-0002 Synchronize requirements evidence and graph after integration | `60013fef6b4f7b008db15df9b085d1807ab15633` |
+| EP-0047-US-0006 Verify documentation and publication coverage | `d92a648dddd0d4e854c2ceab1e12f8076daa94d6` |
