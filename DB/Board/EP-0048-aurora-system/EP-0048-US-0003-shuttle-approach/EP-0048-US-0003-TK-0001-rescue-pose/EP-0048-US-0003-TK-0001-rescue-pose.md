@@ -100,4 +100,4 @@ git diff --check
 
 Проверяется худший путь за 2,5 с с учётом Vmax и затем реальная позиция. Шаттл создаётся фабрикой EP-0047. Значения манифеста поставляет следующий тикет.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0003 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

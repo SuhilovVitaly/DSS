@@ -2,7 +2,7 @@
 epic: EP-0048-aurora-system
 story: EP-0048-US-0003-shuttle-approach
 title: "Сорок секунд до границы зоны Авроры"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 dependencies: [EP-0048-US-0004-single-station, EP-0047-US-0005-shuttle-controls]
 created: 2026-12-12T08:10:55Z
@@ -65,3 +65,12 @@ D. «Сделать отдельный одностанционный сцена
 A. На 0° за 2500 мс при 0,7 км/с носитель смещается на 17,5 единицы вверх. Шаттл при передаче ориентирован на центр базы, приказ задаёт игрок. Реализация и доказательства проверок запланированы. Приёмка в реальном окне остаётся владельцу.
 
 Исправление добавлено после bb3df3d8.
+
+## Проверка истории
+
+AC-01…03. Начальная ошибка us3 в ручном переносе календаря устранена в TK-0005. В us3b реальный SimulationClock с управляемым временем, Approach и 200/777/40000 мс за шаг дали 40000 активных мс, движение 1000000, календарь 300000000, остаток 25 кг и 6 пайков. Первое пересечение без стыковки переживает сохранение. Проверены боковые и обратные смещения.
+
+Проверено на `d67f8f5c07f9010f4d07bfe42c8b20230d12fef0` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us3b-Engine — 56/56, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0048|FullyQualifiedName~Ep0050|FullyQualifiedName~DemoEp0043|FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\us3b-Engine --logger trx;LogFileName=us3b-Engine.trx`.
+- us3b-Client — 14/14, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0048|FullyQualifiedName~Ep0050Us0001Tk0004|FullyQualifiedName~Ep0050Us0008 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\us3b-Client --logger trx;LogFileName=us3b-Client.trx`.

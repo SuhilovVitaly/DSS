@@ -64,4 +64,4 @@ VerifyFlightClock, VerifyMeasure, us3b. Лимит 300000 мс. TRX в validatio
 
 Время задаётся движку до захвата мира. Проверки штатной загрузки не менялись.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0003 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

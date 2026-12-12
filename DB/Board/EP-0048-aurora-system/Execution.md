@@ -67,6 +67,15 @@ AC-01…03. Проверены A → B → A, выбор предыдущего 
 - us2-Engine — 45/45, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0048|FullyQualifiedName~Ep0050|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\us2-Engine --logger trx;LogFileName=us2-Engine.trx`.
 - us2-Client — 13/13, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0048|FullyQualifiedName~Ep0050Us0001Tk0004|FullyQualifiedName~Ep0050Us0008 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\us2-Client --logger trx;LogFileName=us2-Client.trx`.
 
+### EP-0048-US-0003
+
+AC-01…03. Начальная ошибка us3 в ручном переносе календаря устранена в TK-0005. В us3b реальный SimulationClock с управляемым временем, Approach и 200/777/40000 мс за шаг дали 40000 активных мс, движение 1000000, календарь 300000000, остаток 25 кг и 6 пайков. Первое пересечение без стыковки переживает сохранение. Проверены боковые и обратные смещения.
+
+Проверено на `d67f8f5c07f9010f4d07bfe42c8b20230d12fef0` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us3b-Engine — 56/56, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0048|FullyQualifiedName~Ep0050|FullyQualifiedName~DemoEp0043|FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\us3b-Engine --logger trx;LogFileName=us3b-Engine.trx`.
+- us3b-Client — 14/14, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0048/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0048|FullyQualifiedName~Ep0050Us0001Tk0004|FullyQualifiedName~Ep0050Us0008 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0048\20261212-01a2697f\us3b-Client --logger trx;LogFileName=us3b-Client.trx`.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0048 Register scope and verification plan on shared branch | `68eb7a78952b484a9d4c2857326972ce9e1c494d` |
@@ -92,3 +101,4 @@ AC-01…03. Проверены A → B → A, выбор предыдущего 
 | EP-0048-US-0003-TK-0002 Bind Aurora rescue to the installed station and fuel provision | `b87cfdd9b43d491b7f7eb5948a7489978a4f2b1d` |
 | EP-0048-US-0003-TK-0003 Record the first docking range crossing on the physical timeline | `1345337d84f549f0f065554018264cc2f100c8b7` |
 | EP-0048-US-0003-TK-0004 Measure approach through the production clock without a window | `bb3df3d82331f5cc16745903cb8dea4dfb34a1a0` |
+| EP-0048-US-0003-TK-0005 Advance the whole economy to the anchor before measuring flight | `d67f8f5c07f9010f4d07bfe42c8b20230d12fef0` |
