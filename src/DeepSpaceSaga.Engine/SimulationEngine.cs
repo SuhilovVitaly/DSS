@@ -778,7 +778,7 @@ public sealed partial class SimulationEngine : IDisposable
         // Clock capture and world advancement share the same session lock. A pause
         // or explicit time command cannot overtake a previously captured clock value.
         lock (_worldStateLock)
-            return BuildSnapshot(advanceClock ? _clock.UpdateAndCapture() : _clock.Capture());
+            return BuildSnapshot(advanceClock && !_pointFrozen ? _clock.UpdateAndCapture() : _clock.Capture());
     }
 
     private AuthoritativeSnapshot BuildSnapshot(SimulationClockState clockState)

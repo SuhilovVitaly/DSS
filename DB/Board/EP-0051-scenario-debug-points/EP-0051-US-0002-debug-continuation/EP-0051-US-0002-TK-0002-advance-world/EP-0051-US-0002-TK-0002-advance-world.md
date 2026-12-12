@@ -3,7 +3,7 @@ epic: EP-0051-scenario-debug-points
 story: EP-0051-US-0002-debug-continuation
 ticket: EP-0051-US-0002-TK-0002-advance-world
 title: "Следующий рубеж от фактического состояния"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 current_review: complete
 layer: engine
@@ -102,3 +102,9 @@ git diff --check HEAD -- src/DeepSpaceSaga.Engine/SimulationEngine.ScenarioPoint
 ## Self-containment check
 
 Вход — EP-0051-US-0002-TK-0001-transition-protocol и условия выше. Разрешено 4 файлов, один слой `engine`. Ожидаемое поведение и способ проверки записаны в Tests. Изменения других слоёв распределены в карте истории.
+
+## Реализация
+
+Исходные часы не продвигаются во время подготовки. Кандидат загружается из фактического состояния, результат и исходная ревизия перепроверяются до публикации.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0002 по разделу Tests. [Реестр](../../Execution.md).

@@ -43,4 +43,42 @@ public sealed partial class SimulationEngine
             PointCatalog.Points.Select(p => new ScenarioPointEntry(p.Number, p.TitleKey, p.DescriptionKey)).ToImmutableArray());
         }
     }
+
+    private bool _pointFrozen;
+    private bool PointBusy => _pendingCommands.Count != 0 || _pendingDialogueCommands.Count != 0 || _lootOperations.Count != 0 || _encounterStoragePending;
+    private bool Matches(ScenarioPointRequest request) => !_disposed && !PointBusy && ListScenarioPoints().Revision == request.ExpectedRevision;
+    public PointCandidate PreparePoint(ScenarioPointRequest request)
+    {
+        lock (_worldStateLock)
+        {
+            if (PointCatalog.Points.IsEmpty || _pointSettings == null || _scenarioContext == null) throw new PointException(PointFailure.NoPoints);
+            if (CampaignEnded || _scenarioContext.AmbushLoss != null) throw new PointException(PointFailure.Terminal);
+            if (_dialogue.Active != null) throw new PointException(PointFailure.Dialogue);
+            if (_pointFrozen || PointBusy || IsTacticalBattleActive) throw new PointException(PointFailure.Busy);
+            if (!Matches(request)) throw new PointException(PointFailure.Stale);
+            if (request.Number != null) throw new PointException(PointFailure.InvalidNumber);
+            int number = ListScenarioPoints().Next ?? throw new PointException(PointFailure.End);
+            _pointFrozen = true;
+            SimulationEngine? candidate = null;
+            try
+            {
+                var save = CaptureSaveStateCore(_clock.Capture());
+                candidate = EngineContentLoader.CreateEngineFromScenarioFile(_pointSettings, Path.Combine(_registry.Scope!.Root, "scenario.json"));
+                if (candidate.PointCatalog.Revision != PointCatalog.Revision) throw new PointException(PointFailure.Incompatible);
+                candidate.LoadScenario(save, true);
+                candidate._scenarioContext = candidate._scenarioContext! with { BranchKind = "debug", PointRevision = PointCatalog.Revision, DebugGeneration = null };
+                candidate.ReplayPoint(number);
+                return new(candidate, number, Finish, commit =>
+                {
+                    lock (_worldStateLock)
+                    {
+                        if (!_pointFrozen || !Matches(request)) throw new PointException(PointFailure.Stale);
+                        commit();
+                    }
+                });
+            }
+            catch { candidate?.Dispose(); Finish(); throw; }
+        }
+        void Finish() { lock (_worldStateLock) { _clock.ResetRealBaseline(); _pointFrozen = false; } }
+    }
 }
