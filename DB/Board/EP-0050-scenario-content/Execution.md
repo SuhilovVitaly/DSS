@@ -146,6 +146,15 @@ AC-01/02/03 — для каждого режима проверены содер
 
 AC-01–03. Проверены действующие документы, JSON и ссылки, diff, порядок, числа, критические зависимости, хеши и свидетельства Graphify. Десять историй и 44 отдельных коммита тикетов, циклов нет. Сверка на `ce9f211bc1c7cd13eecaccad291db4c40612ffd9`. Только Markdown, программные тесты неприменимы. Окно NOT RUN, оператор.
 
+### EP-0050-US-0006
+
+После независимого ревью проверен реальный переход settlement → results в Demo. Квитанция battleResolved одна, восстановление её не дублирует. Проверены все прежние случаи графа, Save/Load и экрана.
+
+Проверено на `944e92c0b3387530238d10e96d91df6704764668` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- review6-Client — 106/106, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0050Us0009|FullyQualifiedName~DemoEp0043Us0002Tk0002Tests|FullyQualifiedName~DemoEp0043Us0004Tk0001Tests|FullyQualifiedName~DemoEp0043Us0004Tk0003Tests.InterrogationUsesBothLocales|FullyQualifiedName~DemoEp0043Us0005Tk0002Tests|FullyQualifiedName~DemoEp0039Us0001Tk0002Tests|FullyQualifiedName~DemoEp0039Us0002Tk0002Tests|FullyQualifiedName~DemoEp0039Us0003Tk0002Tests|FullyQualifiedName~DemoEp0039Us0004Tk0002Tests|FullyQualifiedName~DemoEp0039Us0005Tk0002Tests|FullyQualifiedName~Ep0050Us0007|FullyQualifiedName~Ep0050Us0001|FullyQualifiedName~Ep0050Us0008|FullyQualifiedName~Ep0050Us0002|FullyQualifiedName~Ep0050Us0003|FullyQualifiedName~DemoEp0043|FullyQualifiedName~DemoEp0039|FullyQualifiedName~DemoEp0040Us0003Tk0001Tests|FullyQualifiedName~Client.Tests.DialogueScreenTests.|FullyQualifiedName~Client.Tests.LocalizationTests. --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\review6-Client --logger trx;LogFileName=review6-Client.trx`.
+- review6-Engine — 89/89, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0050Us0009|FullyQualifiedName~Engine.Tests.DialogueTests.|FullyQualifiedName~Ep0050Us0007|FullyQualifiedName~DemoEp0035Us0010Tk0003Tests|FullyQualifiedName~Ep0050Us0005|FullyQualifiedName~SaveMigration20Tests.MigratedSave19WithStationDialogue|FullyQualifiedName~Ep0050Us0001|FullyQualifiedName~SaveFixturesTests.HistoricalWriterFixtures|FullyQualifiedName~Ep0050Us0006|FullyQualifiedName~Ep0050Us0002|FullyQualifiedName~DemoEp0043|FullyQualifiedName~DemoEp0039|FullyQualifiedName~Engine.Tests.DockCommandTests.|FullyQualifiedName~Ep0050Us0003 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\review6-Engine --logger trx;LogFileName=review6-Engine.trx`.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0050 Board | `3bf9876193aafac9a25621cdc9bb22525167bfec` |
@@ -203,3 +212,4 @@ AC-01–03. Проверены действующие документы, JSON �
 | EP-0050-US-0010-TK-0001 Document package authoring recovery and installation checks | `1704d86ee9fec4a02c79bb978b29d2bfdc8df8d8` |
 | EP-0050-US-0010-TK-0002 Synchronize requirements Board and graph evidence | `ce9f211bc1c7cd13eecaccad291db4c40612ffd9` |
 | EP-0050-US-0010 Verify documentation and publication coverage | `fd5f86d0f2c7059ba32ac691143ffb027cb59603` |
+| EP-0050-US-0006-TK-0004 Dispatch battle resolution from actual frozen results | `944e92c0b3387530238d10e96d91df6704764668` |

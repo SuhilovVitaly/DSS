@@ -69,4 +69,4 @@ Ep0050Us0006, Ep0050Us0002, DemoEp0043. Лимит 300000 мс. TRX в validatio
 
 Передан ID завершённого боя из FreezeBattleResults. Demo выполняет подтверждённую паузу, сохраняет курсор и квитанцию до открытия добычи. Диалог не перекрывает результаты. На этапе подтверждения результатов проверено соответствие фазе при повторной загрузке.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0006 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).
