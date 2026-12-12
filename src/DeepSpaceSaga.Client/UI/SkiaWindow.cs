@@ -1783,7 +1783,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         await PushModalAsync(new ShipScreen(ShipViewModel.From(carrier), stock, rearm,
             campaign: session is null ? null : () => session.DemoCampaign,
             service: session is null ? null : (command, token) => session.ExecuteDemoCampaignAsync(command, token),
-            carrier: session is null ? null : () => session.CarrierOperations));
+            carrier: session is null ? null : () => session.CarrierOperations, world: session is null ? null : () => session.Buffer.Latest?.Snapshot));
     }
 
     /// <summary>

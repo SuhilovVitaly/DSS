@@ -3,7 +3,7 @@ epic: EP-0047-rescue-shuttle
 story: EP-0047-US-0002-shuttle-capacity
 ticket: EP-0047-US-0002-TK-0004-summary
 title: "Показ кресел и заполнения трюмов"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: client
 depends_on: [EP-0047-US-0002-TK-0003-labels]
@@ -89,3 +89,9 @@ git diff --check
 ## Self-containment check
 
 Входом служит результат `EP-0047-US-0002-TK-0003-labels`. Граница изменения, ожидаемый результат и способ проверки приведены выше. Статус относится к плану. Реализация и приёмка не проводились.
+
+## Реализация
+
+Панель получает последний снимок буфера, проверяет владельца и выводит оба трюма, места и бак. При смене корабля данные не кэшируются. Обработчики невидимых кнопок будут ограничены в US-0005.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0002 по разделу Tests. [Реестр](../../Execution.md).

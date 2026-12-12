@@ -64,10 +64,11 @@ public sealed partial class ShipScreen : IScreen
         Func<RearmDroneRequest, CancellationToken, ValueTask<CarrierCommandResponse>>? rearm, Func<string>? commandId = null,
         Func<DemoCampaignSnapshot?>? campaign = null,
         Func<DemoCampaignCommand, CancellationToken, ValueTask<DemoCampaignResponse>>? service = null,
-        Func<CarrierOperationsSnapshot?>? carrier = null)
+        Func<CarrierOperationsSnapshot?>? carrier = null, Func<AuthoritativeSnapshot?>? world = null)
     {
         _model = model;
         _carrier = carrier;
+        _world = world;
         _campaign = campaign;
         _service = service;
         _torpedoStock = Math.Max(0, torpedoStock);
@@ -336,6 +337,23 @@ public sealed partial class ShipScreen : IScreen
         if (index >= 0) _quantity = ShipWingPanel.ClampQuantity(_quantity, MaxQuantity(index));
     }
 
+    private readonly Func<AuthoritativeSnapshot?>? _world;
+    internal static IEnumerable<string> RescueRows(AuthoritativeSnapshot? world)
+    {
+        if (world?.CarrierOperations is not { ShipClassId: "ship.rescue-shuttle" } ship || ship.ShipId != world.PlayerShipObjectId) yield break;
+        static string Line(string key, params object[] args) => string.Format(Localization.Get("Ship.Rescue." + key), args);
+        yield return Line("Title", ship.HullCurrent, ship.HullMax);
+        string captain = ship.Crew.IsDefaultOrEmpty ? "—" : ship.Crew.FirstOrDefault(c => c.Role == CrewRole.Captain)?.DisplayName ?? "—";
+        yield return Line("Seat", captain, ship.CabinReservation?.FreeCabins ?? 0);
+        if (world.InstalledModules.IsDefaultOrEmpty) yield break;
+        int i = 0;
+        foreach (var module in world.InstalledModules.OrderBy(m => m.ModuleId, StringComparer.Ordinal))
+            if (module.CargoCapacityKg is long max && module.AvailableCapacityKg is long free)
+                yield return Line("Hold", ++i, max - free, max, free);
+        if (world.InstalledModules.FirstOrDefault(m => m.FuelCapacityKg != null) is { } engine)
+            yield return Line("Tank", engine.FuelAmountKg ?? 0, engine.FuelCapacityKg ?? 0);
+    }
+
     public void Render(SKCanvas canvas, int width, int height)
     {
         // A loaded snapshot may reuse a revision; assignment changes must not retain the old operator.
@@ -349,6 +367,18 @@ public sealed partial class ShipScreen : IScreen
         TabletopStyle.Panel(canvas, panelRect);
 
         float cx = pl + ShipLayout.PanelWidth / 2f;
+        var rows = RescueRows(_world?.Invoke()).ToArray();
+        if (rows.Length > 0)
+        {
+            float y = pt + 84;
+            foreach (var row in rows)
+            {
+                foreach (var part in WrapToWidth(row, ShipLayout.PanelWidth - 96, MenuStyle.TextStatus))
+                    canvas.DrawText(part, cx, y += 36, MenuStyle.TextStatus);
+            }
+            DrawCloseButton(canvas, pl, pt);
+            return;
+        }
         canvas.DrawText("SHIP", cx, pt + ShipLayout.TitleY, MenuStyle.TextTitle);
 
         float textY = pt + ShipLayout.BodyStartY;
