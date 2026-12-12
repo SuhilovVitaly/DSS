@@ -107,3 +107,4 @@ AC-01…03. Владелец проверяет станцию и назначе
 | EP-0049-US-0004-TK-0002 Commit the transfer from escape and validate saved provenance | `50b48fb7da1508a3fa242a04600be2bea4cbe0a2` |
 | EP-0049-US-0004-TK-0003 Wire the single confirmed evacuation exit | `e754eb5ab24ec69a920271deef22d076b39e1aef` |
 | EP-0049-US-0004-TK-0004 Rebind map controls and prediction to the rescue ship | `06da23501f7627ecfa6487c2fadb14e693b3daa0` |
+| EP-0049-US-0004 Record story checks and review | `9e05bb18a8dd810636413ce62fac6fea96173e9c` |

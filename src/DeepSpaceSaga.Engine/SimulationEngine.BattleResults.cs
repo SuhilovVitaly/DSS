@@ -81,7 +81,12 @@ public sealed partial class SimulationEngine
         {
             var result = session.Battle.Result!;
             settlement = CommitSortieOutcome(session, MapSortieExitKind(result.Kind, result.Reasons));
-            if (_demoCampaign.Opening?.BattleId == session.Id)
+            if (_demoDefinitions.OpeningOnly && _demoCampaign.Opening?.BattleId == session.Id)
+            {
+                if (DispatchStory("ambushLost/" + session.Id, "ambushLost", _scenarioContext!.Revision) != "applied")
+                    throw new InvalidOperationException("Missing terminal outcome in Aurora.");
+            }
+            else if (_demoCampaign.Opening?.BattleId == session.Id)
             {
                 _demoCampaign = _demoCampaign with { Opening = null };
                 if (settlement?.ShipDestroyed == false)

@@ -3,11 +3,11 @@ epic: EP-0049-aurora-sabotage
 story: EP-0049-US-0005-ambush-defeat
 ticket: EP-0049-US-0005-TK-0001-terminal-state
 title: "Зафиксировать терминальный исход Aurora"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: engine
 depends_on: [EP-0049-US-0001-TK-0003-captive-view, EP-0049-US-0002-TK-0004-map-goal]
-files_touched: 5
+files_touched: 10
 serves: [AC-01, AC-02]
 created: 2026-12-12T08:43:25Z
 revision: 1
@@ -36,6 +36,13 @@ A-5 · Неуспешная команда входа в бой, закрыти�
 | `src/DeepSpaceSaga.Engine/SimulationEngine.AuroraOpening.cs` | Планируемый файл или результат предшествующего тикета | Зарегистрировать endAmbush, сохранить фазу в контексте сценария, проецировать Terminal=true без цели, проверять идентичность боя при загрузке. |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.CampaignIntro.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.CampaignIntro.cs:27` последствия SurvivedOpeningLoss | Исключить путь диспетчера старого демо из терминального состояния Aurora. |
 | `tests/DeepSpaceSaga.Engine.Tests/Aurora/Ep0049Us0005Tk0001Tests.cs` | Новый тест в DeepSpaceSaga.Engine.Tests | `Ep0049Us0005Tk0001Tests.TerminalLoss` — Применить непобеду с целым и разрушенным носителем дважды, проверить отсутствие новых выдач и отказ ускорения. Повторить прежний проход Demo с уцелевшим кораблём. |
+| `src/DeepSpaceSaga.Engine/Content/StoryGraph.cs` | Существующий файл | Общий граф, проверка терминальной квитанции и тестовое завершение боя обеспечивают восстановление обоих исходов. |
+| `src/DeepSpaceSaga.Engine/SimulationEngine.StoryFlow.cs` | Существующий файл | Общий граф, проверка терминальной квитанции и тестовое завершение боя обеспечивают восстановление обоих исходов. |
+| `src/DeepSpaceSaga.Engine/Scenario/ScenarioContext.cs` | Существующий файл | Общий граф, проверка терминальной квитанции и тестовое завершение боя обеспечивают восстановление обоих исходов. |
+| `src/DeepSpaceSaga.Engine/SimulationEngine.OpeningInvestigation.cs` | Существующий файл | Общий граф, проверка терминальной квитанции и тестовое завершение боя обеспечивают восстановление обоих исходов. |
+| `tests/DeepSpaceSaga.Engine.Tests/Aurora/AuroraFlow.cs` | Существующий файл | Общий граф, проверка терминальной квитанции и тестовое завершение боя обеспечивают восстановление обоих исходов. |
+
+Расширение до реализации. Общий граф, проверка терминальной квитанции и тестовое завершение боя обеспечивают восстановление обоих исходов..
 
 ## Public API after the change
 
@@ -96,3 +103,9 @@ git diff --check
 ## Self-containment check
 
 Входы — `EP-0049-US-0001-TK-0003-captive-view`, `EP-0049-US-0002-TK-0004-map-goal`. Состав работы задан таблицей файлов, проверяемый результат — `Ep0049Us0005Tk0001Tests.TerminalLoss`. При расхождении поставленного контракта и плана сначала синхронизировать карточку с фактическим владельцем.
+
+## Реализация
+
+Терминальная квитанция ambushLost фиксирует конкретную засаду в контексте Aurora. Открытие и подтверждение итогов сохраняются. Demo использует прежнюю ветвь.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0005 по разделу Tests. [Реестр](../../Execution.md).

@@ -18,6 +18,10 @@ public sealed record ScenarioContext(
     [property: JsonPropertyName("revision")] long Revision,
     [property: JsonPropertyName("appliedEventIds")] ImmutableArray<ScenarioEventReceipt> AppliedEventIds)
 {
+    [JsonIgnore]
+    public string? AmbushLoss => ScenarioId == "aurora" && !AppliedEventIds.IsDefaultOrEmpty &&
+AppliedEventIds[^1]?.Id?.StartsWith("ambushLost/", StringComparison.Ordinal) == true ? AppliedEventIds[^1].Id["ambushLost/".Length..] : null;
+
     [JsonPropertyName("arrivalReached")] public bool ArrivalReached { get; init; }
     [JsonPropertyName("arrivalMotionMs")] public long? ArrivalMotionMs { get; init; }
     [JsonPropertyName("arrivalCalendarMs")] public long? ArrivalCalendarMs { get; init; }

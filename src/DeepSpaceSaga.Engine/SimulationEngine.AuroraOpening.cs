@@ -6,6 +6,7 @@ public sealed partial class SimulationEngine
     private AuroraOpeningSnapshot? BuildAuroraOpening()
     {
         if (!_demoDefinitions.OpeningOnly || _scenarioContext is not { } context) return null;
+        if (context.AmbushLoss != null) return new("defeated", Terminal: true);
         var target = _demoCampaign.Story?.OpeningInvestigation;
         if (_demoCampaign.AuroraRescue != null) return new("rescued", target!.RecommendedStationId, null, target.OutpostX, target.OutpostY);
         if (_demoCampaign.AuroraMotionMs == 2500 && _dialogue.Active is { } scene)

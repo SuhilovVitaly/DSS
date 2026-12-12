@@ -9,7 +9,7 @@ namespace DeepSpaceSaga.Engine;
 public sealed partial class SimulationEngine
 {
     private const string CampaignEndedReason = "campaign_ended";
-    private bool CampaignEnded => _demoCampaign.FinaleResult is not null;
+    private bool CampaignEnded => _scenarioContext?.AmbushLoss != null || _demoCampaign.FinaleResult is not null;
 
     private bool CaptainWaiting(string groupId, bool docked) =>
         _demoDefinitions.Encounters?.Captain?.GroupId == groupId && (!_demoCampaign.CaptainSignalSent || docked);

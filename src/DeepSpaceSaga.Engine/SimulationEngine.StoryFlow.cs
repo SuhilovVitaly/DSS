@@ -67,7 +67,8 @@ public sealed partial class SimulationEngine
         if (prior != null) return prior.Fingerprint == fingerprint ? "duplicate" : "rejected";
         if (expectedRevision != context.Revision) return "rejected";
         if (context.NodeId == null) return "waiting";
-        var node = graph.Node(context.NodeId);
+        var node = when == "ambushLost" && _demoDefinitions.OpeningOnly && _demoCampaign.Opening is { Phase: DemoOpeningPhase.Ambush } ambush &&
+eventId == "ambushLost/" + ambush.BattleId && graph.Handler("endAmbush") is { } loss ? loss : graph.Node(context.NodeId);
         if (node.When != when) return "waiting";
 
         RescueTransfer? transfer = null;
@@ -119,6 +120,12 @@ public sealed partial class SimulationEngine
                                 Story = (_demoCampaign.Story ?? new()) with { OpeningInvestigation = investigation }
                             };
                             pause = true;
+                            break;
+                        case "endAmbush":
+                            if (_demoCampaign.Opening?.Phase != DemoOpeningPhase.Ambush || _tacticalBattleSession?.Battle.Result is not { } outcome ||
+                             outcome.Kind.ToString() == _tacticalBattleSession.PlayerSide) return "rejected";
+                            participant = null; pause = true;
+                            candidate = _demoCampaign with { Opening = null };
                             break;
                         case "handOverShuttle":
                             if (dialogue != graph.Scene("showSabotage") || choice != "continue" || busy) return "rejected";

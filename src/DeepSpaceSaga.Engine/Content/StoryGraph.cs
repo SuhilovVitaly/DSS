@@ -44,7 +44,7 @@ internal sealed record StoryGraph(string Entry, ImmutableArray<StoryNode> Nodes,
         {
             if (node == null || string.IsNullOrWhiteSpace(node.Id) || !byId.TryAdd(node.Id, node))
                 throw new ContentException($"Missing or duplicate node '{node?.Id}'.");
-            if (node.When is not ("start" or "choice" or "battleResolved" or "resultsClosed" or "tick" or "immediate" or "outpostRevealed" or "reportClosed" or "motionReached" or "evacuationConfirmed") ||
+            if (node.When is not ("start" or "choice" or "battleResolved" or "resultsClosed" or "tick" or "immediate" or "outpostRevealed" or "reportClosed" or "motionReached" or "evacuationConfirmed" or "ambushLost") ||
                 node.Actions.IsDefault || node.OnFailure != null && node.Guard == null)
                 throw new ContentException($"{node.Id}: invalid when, actions or onFailure.");
             if (node.Guard != null) ValidateOperation(node, node.Guard, true, scope);
@@ -52,7 +52,7 @@ internal sealed record StoryGraph(string Entry, ImmutableArray<StoryNode> Nodes,
             if (node.Actions.Any(a => a.Type == "finish") && (node.Next != null || node.Actions[^1].Type != "finish"))
                 throw new ContentException($"{node.Id}: finish must terminate the path.");
         }
-        foreach (string type in new[] { "beginOpening", "enterAmbush", "interrogate", "revealOutpost", "recommendRefuel", "guide", "reportDamage", "setRescueCourse", "showSabotage", "handOverShuttle" })
+        foreach (string type in new[] { "beginOpening", "enterAmbush", "interrogate", "revealOutpost", "recommendRefuel", "guide", "reportDamage", "setRescueCourse", "showSabotage", "handOverShuttle", "endAmbush" })
             if (Nodes.SelectMany(n => n.Actions).Count(a => a.Type == type) > 1)
                 throw new ContentException($"Duplicate opening action {type}.");
         if (string.IsNullOrWhiteSpace(Entry) || !byId.ContainsKey(Entry))
@@ -99,8 +99,10 @@ internal sealed record StoryGraph(string Entry, ImmutableArray<StoryNode> Nodes,
         {
             (true, "openingPhase") => op.Args.Count == 1 && op.Get("phase") is "Intro" or "Interrogation" or "FuelBriefingPending" or "Guidance",
             (true, "hasCaptive") => op.Args.Count == 0,
+            (false, "endAmbush") => scope.Manifest.ScenarioId == "aurora" && node.When == "ambushLost" && node.Actions.Length == 1 &&
+ node.Guard == null && node.Next == null && op.Args.Count == 0,
             (false, "handOverShuttle") => scope.Manifest.ScenarioId == "aurora" && node.When == "evacuationConfirmed" &&
- node.Actions.Length == 1 && node.Next == null && node.Guard == null && op.Args.Count == 1 && op.Get("stationId") == "SPC-0002",
+             node.Actions.Length == 1 && node.Next == null && node.Guard == null && op.Args.Count == 1 && op.Get("stationId") == "SPC-0002",
             (false, "showSabotage") => scope.Manifest.ScenarioId == "aurora" && node.When == "motionReached" &&
                             op.Args.Count == 3 && op.Get("movingMs") == "2500" && op.Get("participant") == "openingPrisoner" &&
                             scope.Dialogues.Any(d => d.DialogueId == op.Get("dialogueId") && !d.CanAbort && !d.AllowManualStart &&

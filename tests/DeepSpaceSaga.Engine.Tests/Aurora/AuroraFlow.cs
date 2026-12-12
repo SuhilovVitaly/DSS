@@ -54,6 +54,18 @@ internal static class AuroraFlow
         for (int i = 0; i < 3; i++) DialogueTests.Choose(e, "continue");
         return DialogueTests.Choose(e, "reveal-outpost");
     }
+    internal static DemoCampaignSnapshot Lose(SimulationEngine e, bool destroyed)
+    {
+        var battle = e.StartTacticalBattle(DemoEp0043Us0002Tk0003Tests.Request(e, "lose")).State!;
+        if (destroyed) e.TacticalBattleSessionForTests!.Battle.Carriers.Single(c => c.Side == battle.PlayerSide).Hull = 0;
+        foreach (var drone in battle.Units.Where(u => u.Kind == TacticalUnitKind.Drone && u.Side == battle.PlayerSide))
+        {
+            var current = e.GetTacticalBattleState()!;
+            if (current.Phase == TacticalBattlePhase.Over) break;
+            Assert.True(e.DebugDestroyTacticalUnit(new("loss/" + drone.Id, battle.BattleId, current.Revision, drone.Id)).Accepted);
+        }
+        return DemoEp0043Us0003Tk0003Tests.Open(e);
+    }
     internal static DialogueCommand Escape(SimulationEngine e)
     {
         Course(e);

@@ -60,6 +60,15 @@ public sealed partial class SimulationEngine
                 throw new ScenarioException("Inconsistent evacuation frame or movement.");
         }
         var ship = world.SpaceObjects.SingleOrDefault(o => o.ObjectId == world.PlayerShipObjectId);
+        if (world.ScenarioContext?.AmbushLoss is { } lost)
+        {
+            if (!_demoDefinitions.OpeningOnly || world.CurrentSpeed != "Speed0" || scene != null || opening != null || campaign.AuroraRescue != null ||
+            campaign.LootSession != null || campaign.Prisoners.Length != 0 || world.ScenarioContext.NodeId != null ||
+            ship?.CarrierState?.LastSettlement?.BattleId != lost || campaign.BattleResults is { } results && results.BattleId != lost)
+                throw new ScenarioException("Inconsistent Aurora defeat.");
+        }
+        else if (_demoDefinitions.OpeningOnly && world.ScenarioContext != null && opening == null && campaign.AuroraRescue == null &&
+        ship?.CarrierState?.LastSettlement != null) throw new ScenarioException("Missing Aurora outcome.");
         if (campaign.AuroraRescue is { } rescue)
         {
             if (!_demoDefinitions.OpeningOnly || opening != null || specialScene || campaign.BattleResults != null ||
