@@ -8,11 +8,6 @@
   "Demo.Opening.FindPilots": "Найти пленных пилотов на пиратском аванпосте",
   "Demo.Opening.RefuelAt": "Добраться до станции «Аврора Х»",
   "Demo.Opening.Outpost": "Пиратский аванпост",
-  "Demo.Opening.InterrogateBeacon": "Маяк, к которому мы шли. Откуда он у вас?",
-  "Demo.Opening.BeaconDecoy": "Мы сняли его с корабля, который сканировал аномалии. Выставили как приманку.",
-  "Demo.Opening.AskPilots": "Что стало с пилотами того корабля?",
-  "Demo.Opening.PrisonersAtOutpost": "Их держат на нашем аванпосте. Могу показать, где он.",
-  "Demo.Opening.ShowOutpost": "Показать на карте",
   "Demo.Opening.BeaconLost": "Капитан, маяк по нашему курсу замолчал. Сигнал пропал.",
   "Demo.Opening.ScannerAmbush": "На сканере сигнатуры корабельных двигателей. Это засада!",
   "Demo.Opening.Next": "Слушать дальше",
@@ -26,5 +21,12 @@
   "Demo.Opening.ScannerRoom": "Сканерный пост",
   "Aurora.Station": "Аврора Х",
   "Aurora.Approach": "Капитан, я записала координаты аванпоста. Ближайшая станция — «Аврора Х».",
-  "Aurora.Target": "Добраться до станции «Аврора Х»"
+  "Aurora.Target": "Добраться до станции «Аврора Х»",
+  "Aurora.Captive.InterrogateBeacon": "Маяк, к которому мы шли. Откуда он у вас?",
+  "Aurora.Captive.BeaconDecoy": "Мы сняли его с корабля, который сканировал аномалии. Выставили как приманку.",
+  "Aurora.Captive.AskPilots": "Что стало с пилотами того корабля?",
+  "Aurora.Captive.PrisonersAtOutpost": "Их держат на нашем аванпосте. Могу показать, где он.",
+  "Aurora.Captive.ShowOutpost": "Показать на карте",
+  "Aurora.Captive.Android": "Андроид",
+  "loot.aurora_capture_limit": "Пленник уже выбран"
 }

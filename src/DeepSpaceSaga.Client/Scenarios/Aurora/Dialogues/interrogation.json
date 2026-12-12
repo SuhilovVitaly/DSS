@@ -10,7 +10,7 @@
         {
           "nodeId": "beacon",
           "speakerRole": "Captain",
-          "textKey": "Demo.Opening.InterrogateBeacon",
+          "textKey": "Aurora.Captive.InterrogateBeacon",
           "choices": [
             {
               "choiceId": "continue",
@@ -22,7 +22,7 @@
         {
           "nodeId": "decoy",
           "speakerRole": "Prisoner",
-          "textKey": "Demo.Opening.BeaconDecoy",
+          "textKey": "Aurora.Captive.BeaconDecoy",
           "choices": [
             {
               "choiceId": "continue",
@@ -34,7 +34,7 @@
         {
           "nodeId": "pilots",
           "speakerRole": "Captain",
-          "textKey": "Demo.Opening.AskPilots",
+          "textKey": "Aurora.Captive.AskPilots",
           "choices": [
             {
               "choiceId": "continue",
@@ -46,11 +46,11 @@
         {
           "nodeId": "outpost",
           "speakerRole": "Prisoner",
-          "textKey": "Demo.Opening.PrisonersAtOutpost",
+          "textKey": "Aurora.Captive.PrisonersAtOutpost",
           "choices": [
             {
               "choiceId": "reveal-outpost",
-              "textKey": "Demo.Opening.ShowOutpost"
+              "textKey": "Aurora.Captive.ShowOutpost"
             }
           ]
         }

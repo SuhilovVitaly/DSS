@@ -3,7 +3,7 @@ epic: EP-0049-aurora-sabotage
 story: EP-0049-US-0001-android-captive
 ticket: EP-0049-US-0001-TK-0002-interrogation
 title: "Сценарный допрос выбранного андроида"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: content-data
 depends_on: [EP-0049-US-0001-TK-0001-one-captive]
@@ -94,3 +94,9 @@ git diff --check
 ## Self-containment check
 
 Входы — `EP-0049-US-0001-TK-0001-one-captive`. Состав работы задан таблицей файлов, проверяемый результат — `Ep0049Us0001Tk0002Tests.InterrogationContent`. При расхождении поставленного контракта и плана сначала синхронизировать карточку с фактическим владельцем.
+
+## Реализация
+
+Сохранены исходные четыре шага и участник из графа EP-0048. Все тексты допроса и ограничения принадлежат Aurora.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0001 по разделу Tests. [Реестр](../../Execution.md).

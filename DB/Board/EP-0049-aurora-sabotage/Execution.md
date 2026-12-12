@@ -47,3 +47,4 @@
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0049 Register scope and verification plan on shared branch | `89f6d6553faa98ab743dfb464025eeb4d2b4d57f` |
+| EP-0049-US-0001-TK-0001 Limit the Aurora interrogation to the selected survivor | `20f1f0f48f61f86faf9a0c399f3e094f7b0bb6a6` |
