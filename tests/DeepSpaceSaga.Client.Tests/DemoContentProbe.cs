@@ -24,10 +24,11 @@ internal static class DemoContentProbe
         string demo = Path.Combine(root, "Scenarios", "Demo");
         string manifest = Path.Combine(demo, "ScenarioContent.json");
         string field = kind.ToLowerInvariant();
-        var files = File.Exists(manifest) && !Read(Path.Combine(root, "Settings.json")).GetProperty("typeData").TryGetProperty(field, out _)
-            ? Read(manifest).GetProperty(field).EnumerateArray().Select(x => x.GetString()!)
-                .Where(name => !name.StartsWith("shared:", StringComparison.Ordinal)).Select(name => Path.Combine(demo, name))
-            : Directory.EnumerateFiles(Path.Combine(root, "Data", kind), "*.json");
+        var files = Read(manifest).GetProperty(field).EnumerateArray().Select(x => x.GetString()!)
+            .Where(name => !name.StartsWith("shared:", StringComparison.Ordinal)).Select(name => Path.Combine(demo, name));
+        string old = Path.Combine(root, "Data", kind);
+        if (Directory.Exists(old) && Read(Path.Combine(root, "Settings.json")).GetProperty("typeData").TryGetProperty(field, out _))
+            files = files.Concat(Directory.EnumerateFiles(old, "demo-*.json"));
         return files.SelectMany(file => Read(file).GetProperty(field).EnumerateArray());
     }
 

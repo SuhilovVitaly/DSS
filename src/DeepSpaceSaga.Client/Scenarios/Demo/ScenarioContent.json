@@ -4,7 +4,8 @@
   "storyVersion": 1,
   "dialogues": [
     "shared:Dialogues/station-docking.json",
-    "shared:Dialogues/sensor-pirate-contact.json"
+    "shared:Dialogues/sensor-pirate-contact.json",
+    "Dialogues/opening.json"
   ],
   "quests": [
     "shared:Quests/station-arrival.json"

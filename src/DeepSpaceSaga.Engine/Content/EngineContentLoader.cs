@@ -231,18 +231,15 @@ public static class EngineContentLoader
                 quests.AddRange(DialogueContentLoader.LoadQuests(ScenarioContent.Resolve(shared, "Quests/station-arrival.json", "legacy arrival")));
             }
         }
-        // Transitional private Demo definitions, removed when the final package is activated.
-        if (scope == null || scope.Manifest.ScenarioId == "demo")
+        // Temporary migration of the remaining private Demo files while the manifest is populated.
+        if (scope?.Manifest.ScenarioId == "demo")
         {
-            bool demo = world == null || world.Metadata.ScenarioId == "demo" || world.GameState.DemoCampaign?.CatalogFingerprint != null;
-            bool docking = world == null || world.GameState.SpaceObjects.Any(o =>
-                o.StationCrew?.Any(c => c.Role == StationCrewRoles.DockOperator) == true);
-            if (settings.TypeData.Dialogues != null)
-                dialogues.AddRange(DialogueContentLoader.Load(Resolve(basePath, settings.TypeData.Dialogues))
-                    .Where(d => demo || docking && d.DialogueId == "dialogue.station-docking"));
-            if (settings.TypeData.Quests != null)
-                quests.AddRange(DialogueContentLoader.LoadQuests(Resolve(basePath, settings.TypeData.Quests))
-                    .Where(q => demo || docking && q.QuestId == "quest.station-arrival"));
+            if (settings.TypeData.Dialogues is { } oldDialogues && Directory.Exists(Resolve(basePath, oldDialogues)))
+                foreach (var file in Directory.EnumerateFiles(Resolve(basePath, oldDialogues), "demo-*.json").Order(StringComparer.Ordinal))
+                    dialogues.AddRange(DialogueContentLoader.Load(file));
+            if (settings.TypeData.Quests is { } oldQuests && Directory.Exists(Resolve(basePath, oldQuests)))
+                foreach (var file in Directory.EnumerateFiles(Resolve(basePath, oldQuests), "demo-*.json").Order(StringComparer.Ordinal))
+                    quests.AddRange(DialogueContentLoader.LoadQuests(file));
         }
         if (profiles is not null)
         {
