@@ -11,7 +11,7 @@ current_review: complete
 
 # Диверсия на пути к «Авроре Х»
 
-**Реализация опубликована, виза открыта.** [Версии](Tickets.md) · [Итог](FinalValidation.md) · [Влияние](DocumentationImpact.md). [Исполнение и проверки](Execution.md). Историй — 8, тикетов — 32. [Первый тикет](EP-0049-US-0001-android-captive/EP-0049-US-0001-TK-0001-one-captive/EP-0049-US-0001-TK-0001-one-captive.md). Исторические оценки ниже относятся к планированию.
+**Реализация опубликована, виза открыта.** [Версии](Tickets.md) · [Итог](FinalValidation.md) · [Влияние](DocumentationImpact.md). [Исполнение и проверки](Execution.md). Историй — 8, тикетов — 33. [Первый тикет](EP-0049-US-0001-android-captive/EP-0049-US-0001-TK-0001-one-captive/EP-0049-US-0001-TK-0001-one-captive.md). Исторические оценки ниже относятся к планированию.
 
 Сначала подключить засады в изолированном рабочем профиле EP-0048. Переход к шаттлу зависит от EP-0047 и маршрута EP-0048. Завершить обычное прохождение без консоли, включая независимую проверку поражения.
 
@@ -66,7 +66,7 @@ current_review: complete
 |---|---|---|---:|
 | [EP-0049-US-0001-android-captive](EP-0049-US-0001-android-captive/EP-0049-US-0001-android-captive.md) | Пленный андроид выдаёт координаты аванпоста | EP-0050-US-0002-script-migration, EP-0050-US-0003-local-assets, EP-0050-US-0004-packaged-scenarios, EP-0048-US-0002-scenario-continuity, EP-0043-US-0003-mandatory-capture, EP-0043-US-0004-prisoner-interrogation | 3 |
 | [EP-0049-US-0002-navigator-report](EP-0049-US-0002-navigator-report/EP-0049-US-0002-navigator-report.md) | Штурман направляет капитана к «Авроре Х» | EP-0049-US-0001-android-captive | 4 |
-| [EP-0049-US-0003-sabotage-scene](EP-0049-US-0003-sabotage-scene/EP-0049-US-0003-sabotage-scene.md) | Десять секунд движения и диверсия | EP-0049-US-0002-navigator-report | 6 |
+| [EP-0049-US-0003-sabotage-scene](EP-0049-US-0003-sabotage-scene/EP-0049-US-0003-sabotage-scene.md) | Десять секунд движения и диверсия | EP-0049-US-0002-navigator-report | 7 |
 | [EP-0049-US-0004-captain-survives](EP-0049-US-0004-captain-survives/EP-0049-US-0004-captain-survives.md) | Капитан остаётся один на шаттле | EP-0049-US-0003-sabotage-scene, EP-0047-US-0002-shuttle-capacity, EP-0047-US-0005-shuttle-controls, EP-0048-US-0003-shuttle-approach | 5 |
 | [EP-0049-US-0005-ambush-defeat](EP-0049-US-0005-ambush-defeat/EP-0049-US-0005-ambush-defeat.md) | Поражение завершает прохождение даже при уцелевшем носителе | EP-0049-US-0001-android-captive, EP-0049-US-0002-navigator-report | 4 |
 | [EP-0049-US-0006-rescue-retry](EP-0049-US-0006-rescue-retry/EP-0049-US-0006-rescue-retry.md) | Повтор полёта с точки «После спасения» | EP-0049-US-0004-captain-survives | 6 |
@@ -97,6 +97,7 @@ current_review: complete
 - [TK-0004 · Переход к диверсии и локализованные реплики](EP-0049-US-0003-sabotage-scene/EP-0049-US-0003-TK-0004-scene-script/EP-0049-US-0003-TK-0004-scene-script.md) — content-data
 - [TK-0005 · Пленный узнаваем при любом выборе](EP-0049-US-0003-sabotage-scene/EP-0049-US-0003-TK-0005-scene-view/EP-0049-US-0003-TK-0005-scene-view.md) — client
 - [TK-0006 · Проверить физический множитель 2×](EP-0049-US-0003-sabotage-scene/EP-0049-US-0003-TK-0006-clock-rate/EP-0049-US-0003-TK-0006-clock-rate.md)
+- [TK-0007 · Учитывать остаток физической миллисекунды](EP-0049-US-0003-sabotage-scene/EP-0049-US-0003-TK-0007-motion-quarter/EP-0049-US-0003-TK-0007-motion-quarter.md)
 
 **US-0004 · Капитан остаётся один на шаттле**
 

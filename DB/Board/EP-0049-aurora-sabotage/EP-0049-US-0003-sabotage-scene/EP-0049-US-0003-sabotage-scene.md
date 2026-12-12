@@ -59,6 +59,7 @@ revision: 2
 | [EP-0049-US-0003-TK-0004-scene-script](EP-0049-US-0003-TK-0004-scene-script/EP-0049-US-0003-TK-0004-scene-script.md) | Переход к диверсии и локализованные реплики | content-data | EP-0049-US-0003-TK-0003-scene-frames | AC-01, AC-02, AC-03 |
 | [EP-0049-US-0003-TK-0005-scene-view](EP-0049-US-0003-TK-0005-scene-view/EP-0049-US-0003-TK-0005-scene-view.md) | Пленный узнаваем при любом выборе | client | EP-0049-US-0003-TK-0004-scene-script | AC-02, AC-03 |
 | [EP-0049-US-0003-TK-0006-clock-rate](EP-0049-US-0003-TK-0006-clock-rate/EP-0049-US-0003-TK-0006-clock-rate.md) | Проверить физический множитель 2× | engine | EP-0049-US-0003-TK-0005-scene-view | AC-01 |
+| [EP-0049-US-0003-TK-0007-motion-quarter](EP-0049-US-0003-TK-0007-motion-quarter/EP-0049-US-0003-TK-0007-motion-quarter.md) | Учитывать остаток физической миллисекунды | engine | EP-0049-US-0003-TK-0006-clock-rate | AC-01, AC-02 |
 
 ## Gaps and backlog
 
@@ -84,3 +85,5 @@ G-3 · Проверки из Completion evidence ожидают реализац
 - us3b-Engine — 44/44, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043|FullyQualifiedName~Ep0047|FullyQualifiedName~Ep0050Us0006 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us3b-Engine --logger trx;LogFileName=us3b-Engine.trx`.
 - us3b-Client — 42/42, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us3b-Client --logger trx;LogFileName=us3b-Client.trx`.
 - us3b-Contracts — 3/3, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050|FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us3b-Contracts --logger trx;LogFileName=us3b-Contracts.trx`.
+
+Исправление добавлено после b1e610a1.

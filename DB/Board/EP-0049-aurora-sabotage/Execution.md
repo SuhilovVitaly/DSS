@@ -44,6 +44,7 @@
 | EP-0049-US-0003 | AC-01 | [EP-0049-US-0003-TK-0006-clock-rate](EP-0049-US-0003-sabotage-scene/EP-0049-US-0003-TK-0006-clock-rate/EP-0049-US-0003-TK-0006-clock-rate.md) | Ep0049Us0003Tk0001Tests.MotionBoundary |
 | EP-0049-US-0004 | AC-02 | [EP-0049-US-0004-TK-0005-map-order](EP-0049-US-0004-captain-survives/EP-0049-US-0004-TK-0005-map-order/EP-0049-US-0004-TK-0005-map-order.md) | Ep0049Us0004Tk0004Tests.FirstOrder |
 | EP-0049-US-0006 | AC-01, AC-03 | [EP-0049-US-0006-TK-0006-rescue-identity](EP-0049-US-0006-rescue-retry/EP-0049-US-0006-TK-0006-rescue-identity/EP-0049-US-0006-TK-0006-rescue-identity.md) | Ep0049Us0006Tk0003Tests.RescueRoundtrip |
+| EP-0049-US-0003 | AC-01, AC-02 | [EP-0049-US-0003-TK-0007-motion-quarter](EP-0049-US-0003-sabotage-scene/EP-0049-US-0003-TK-0007-motion-quarter/EP-0049-US-0003-TK-0007-motion-quarter.md) | Ep0049Us0003Tk0001Tests.MotionBoundary |
 
 ## Публикации
 
@@ -188,3 +189,4 @@ AC-01…03. Владелец проверяет станцию и назначе
 | EP-0049-US-0004-TK-0005 Target the installed shuttle engine and guard first input | `ec9d2baffd7265c09d28a108bef0544e8bcc9ba1` |
 | EP-0049-US-0004 Record story checks and review | `28e1790a96a0916f76d43556ba384457fe2a00b1` |
 | EP-0049-US-0006-TK-0006 Bind recovery to one evacuation within the campaign | `78b1207624697aa696030663eac2dc25225433dc` |
+| EP-0049-US-0006 Record story checks and review | `b1e610a111fa60f94d79320d77009fa22763d1ed` |

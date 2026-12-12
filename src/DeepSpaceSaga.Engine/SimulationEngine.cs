@@ -801,7 +801,7 @@ public sealed partial class SimulationEngine : IDisposable
             // snap. Completion is itself correctly gated on gameTimeMs progression already (its
             // loop condition no-ops when no time has passed), so no external speed check is
             // needed here.
-            AdvanceWorldTo(clockState.GameTimeMs, gameTimeMs);
+            AdvanceWorldTo(clockState.GameTimeMs, gameTimeMs, clockState.MotionQuarterRemainder);
             if ((_auroraStop ?? _piratePauseClock) is { } pirateStop) { clockState = pirateStop; gameTimeMs = pirateStop.MotionTimeMs; }
             if (_stationSecurityStop is { } stopped)
             {
@@ -1214,11 +1214,11 @@ public sealed partial class SimulationEngine : IDisposable
     }
 
     /// <summary>Test seam: capture save state at an explicit (gameTimeMs, speed) instead of the real clock — mirrors CaptureSnapshotForTests.</summary>
-    internal ScenarioFile CaptureSaveStateForTests(long gameTimeMs, SimulationSpeed speed, long? simulationTimeMs = null)
+    internal ScenarioFile CaptureSaveStateForTests(long gameTimeMs, SimulationSpeed speed, long? simulationTimeMs = null, int quarters = 0)
     {
         lock (_worldStateLock)
         {
-            return CaptureSaveStateCore(new SimulationClockState(gameTimeMs, speed, simulationTimeMs));
+            return CaptureSaveStateCore(new SimulationClockState(gameTimeMs, speed, simulationTimeMs, quarters));
         }
     }
 
@@ -1236,7 +1236,7 @@ public sealed partial class SimulationEngine : IDisposable
         // completion hasn't been applied yet because the 1 Hz BuildSnapshot loop hasn't
         // ticked since) would be captured stale. Idempotent: a cycle already caught up to
         // gameTimeMs is a no-op here (same guard BuildSnapshot relies on).
-        AdvanceWorldTo(clockState.GameTimeMs, gameTimeMs);
+        AdvanceWorldTo(clockState.GameTimeMs, gameTimeMs, clockState.MotionQuarterRemainder);
         if ((_auroraStop ?? _piratePauseClock) is { } pirateStop) { clockState = pirateStop; gameTimeMs = pirateStop.MotionTimeMs; }
         ThrowIfStoppedByStationSecurity();
 

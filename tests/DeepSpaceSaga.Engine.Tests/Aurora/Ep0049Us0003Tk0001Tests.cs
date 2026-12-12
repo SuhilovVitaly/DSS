@@ -23,6 +23,14 @@ public sealed class Ep0049Us0003Tk0001Tests
         ms = 11000; mixed.SetSpeed(SimulationSpeed.SpeedDouble);
         ms += 3000;
         Assert.Equal(2500, mixed.UpdateAndCapture().MotionTimeMs);
+        foreach (int elapsed in new[] { 10001, 10003, 10007 })
+        {
+            using var engine = AuroraFlow.Start();
+            AuroraFlow.Course(engine);
+            if (elapsed == 10003) engine.CaptureSaveStateForTests(9999 * 75, SimulationSpeed.Speed1, 2499, 3);
+            var eventWorld = engine.CaptureSaveStateForTests(elapsed * 75, SimulationSpeed.Speed1, elapsed / 4, elapsed % 4).GameState;
+            Assert.Equal(750000, eventWorld.GameTimeMs); Assert.Equal(2500, eventWorld.MotionTimeMs); Assert.Equal(0, eventWorld.MotionQuarterRemainder);
+        }
         foreach (bool split in new[] { false, true })
         {
             using var e = AuroraFlow.Start();

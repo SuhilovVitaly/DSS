@@ -6,7 +6,7 @@ namespace DeepSpaceSaga.Engine;
 public sealed partial class SimulationEngine
 {
     private SimulationClockState? _auroraStop;
-    private void AdvanceWorldTo(long calendar, long motion)
+    private void AdvanceWorldTo(long calendar, long motion, int quarters = 0)
     {
         _auroraStop = null;
         if (_demoCampaign.AuroraMotionMs is not long moved || _scenarioContext is not { } context)
@@ -34,6 +34,10 @@ public sealed partial class SimulationEngine
             if (moving && pose.SpeedHoldAccelerationKmS2 is double brake && brake < 0 && pose.SpeedKmS > 0)
                 end = Math.Min(end, at + Math.Max(1, (long)Math.Ceiling(-1000 * pose.SpeedKmS / brake - 1e-9)));
             long next = end == motion ? calendar : startCalendar + (long)((decimal)(end - from) * (calendar - startCalendar) / (motion - from));
+            // At a physical boundary subtract the overshoot, including quarters discarded by the stop.
+            if ((end < motion || moving && moved + end - at == threshold) &&
+            Math.Abs((decimal)calendar - startCalendar - (motion - from) * 300m) <= 225)
+                next = calendar - (motion - end) * 300 - quarters * 75;
             AdvanceWorldCore(next, end);
             if (_processedSimulationTimeMs != end) return;
             if (moving) moved += end - at;
