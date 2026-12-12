@@ -38,6 +38,7 @@
 | EP-0047-US-0001 | AC-03 | [EP-0047-US-0001-TK-0004-marker-size](EP-0047-US-0001-solo-flight/EP-0047-US-0001-TK-0004-marker-size/EP-0047-US-0001-TK-0004-marker-size.md) | Ep0047Us0001Tk0003Tests.GlyphTracksCourse и масштаб карты |
 | EP-0047-US-0004 | AC-02 | [EP-0047-US-0004-TK-0007-fuel-basis](EP-0047-US-0004-flight-fuel/EP-0047-US-0004-TK-0007-fuel-basis/EP-0047-US-0004-TK-0007-fuel-basis.md) | Ep0047Us0004Tk0002Tests.PreservesSubKilogramFuel |
 | EP-0047-US-0001 | AC-02 | [EP-0047-US-0001-TK-0005-speed-limit](EP-0047-US-0001-solo-flight/EP-0047-US-0001-TK-0005-speed-limit/EP-0047-US-0001-TK-0005-speed-limit.md) | Ep0047Us0001Tk0002Tests.SoloCaptainFlies |
+| EP-0047-US-0006 | AC-01, AC-02, AC-03 | [EP-0047-US-0006-TK-0003-review-sync](EP-0047-US-0006-documentation/EP-0047-US-0006-TK-0003-review-sync/EP-0047-US-0006-TK-0003-review-sync.md) | ImpactReview, BoardTrace |
 
 ## Публикации
 
@@ -165,3 +166,4 @@ AC-01 и AC-02. Проверены зависимости и уникально�
 | EP-0047-US-0004-TK-0007 Allocate fuel cost at each consumed kilogram boundary | `5041e36b40827320e6279ea17e16c05d8cf20232` |
 | EP-0047-US-0004 Record story checks and review | `fa20e7172c6e4ac3360ca5de313f1b4097b1ea58` |
 | EP-0047-US-0001-TK-0005 Reject invalid rescue speed before adopting a save | `977037b9fe52d29c0acf12e205bebd26279a4691` |
+| EP-0047-US-0001 Record story checks and review | `a4b5872d8bddcfdc44d03e7f457a35314dfab582` |

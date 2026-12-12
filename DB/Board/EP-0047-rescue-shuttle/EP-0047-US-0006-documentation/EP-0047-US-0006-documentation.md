@@ -53,6 +53,7 @@ revision: 1
 |---|---|---|---|---|
 | [EP-0047-US-0006-TK-0001-contracts](EP-0047-US-0006-TK-0001-contracts/EP-0047-US-0006-TK-0001-contracts.md) | Сверка требований и пользовательских инструкций | documentation | EP-0047-US-0001-TK-0003-silhouette, EP-0047-US-0002-TK-0004-summary, EP-0047-US-0003-TK-0004-reserve-ui, EP-0047-US-0004-TK-0004-fuel-ui, EP-0047-US-0005-TK-0003-shuttle-check | AC-01, AC-02 |
 | [EP-0047-US-0006-TK-0002-board](EP-0047-US-0006-TK-0002-board/EP-0047-US-0006-TK-0002-board.md) | Карта влияния, доказательства и навигация | documentation | EP-0047-US-0006-TK-0001-contracts | AC-02, AC-03 |
+| [EP-0047-US-0006-TK-0003-review-sync](EP-0047-US-0006-TK-0003-review-sync/EP-0047-US-0006-TK-0003-review-sync.md) | Сверить контракты после ревью | docs | EP-0047-US-0006-TK-0002-board | AC-01, AC-02, AC-03 |
 
 ## Gaps and backlog
 
@@ -65,3 +66,5 @@ revision: 1
 ## Проверка истории
 
 AC-01 и AC-02. Проверены зависимости и уникальность ID в рабочем дереве, соответствие каждой карточки опубликованному коммиту, итоговые правила и карта влияния. Проверка навигации и графа прошла с ограничениями в FinalValidation.md. Сверка на `60013fef6b4f7b008db15df9b085d1807ab15633`. Только Markdown, программные тесты неприменимы. Окно NOT RUN, оператор.
+
+Исправление добавлено после a4b5872d.

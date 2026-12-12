@@ -33,3 +33,10 @@
 | EP-0047-US-0005 Record story checks and review | `2e2872d45b17754e8b7477833b3ff321327cb699` |
 | EP-0047-US-0006-TK-0001 Document rescue flight supplies seats and session controls | `ad7a617efc14f5d834689ecee1a4b3b911e231ae` |
 | EP-0047-US-0006-TK-0002 Synchronize requirements evidence and graph after integration | `60013fef6b4f7b008db15df9b085d1807ab15633` |
+| EP-0047-US-0006 Verify documentation and publication coverage | `d92a648dddd0d4e854c2ceab1e12f8076daa94d6` |
+| EP-0047-US-0001-TK-0004 Render cockpit and engine at the actual player marker radius | `0e56b904595997f3b86ec0d192b3ecd03be4a198` |
+| EP-0047-US-0001 Record story checks and review | `08bbb28375865b0e3e2f3fc7b1bb3cb136b4f8f2` |
+| EP-0047-US-0004-TK-0007 Allocate fuel cost at each consumed kilogram boundary | `5041e36b40827320e6279ea17e16c05d8cf20232` |
+| EP-0047-US-0004 Record story checks and review | `fa20e7172c6e4ac3360ca5de313f1b4097b1ea58` |
+| EP-0047-US-0001-TK-0005 Reject invalid rescue speed before adopting a save | `977037b9fe52d29c0acf12e205bebd26279a4691` |
+| EP-0047-US-0001 Record story checks and review | `a4b5872d8bddcfdc44d03e7f457a35314dfab582` |
