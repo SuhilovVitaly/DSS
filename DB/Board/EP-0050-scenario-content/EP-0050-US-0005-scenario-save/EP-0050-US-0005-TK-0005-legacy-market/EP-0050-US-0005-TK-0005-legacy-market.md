@@ -66,4 +66,4 @@ Engine.Tests, фильтры Ep0050Us0005, SaveFixturesTests.HistoricalWriterFix
 
 Сравнение реконструирует структуру профиля до добавления сервисного товара и добычи. Только при совпадении отпечатка отсутствующий новый товар получает нулевой остаток. Собственные данные слота имеют приоритет. Архив не менялся.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0005 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

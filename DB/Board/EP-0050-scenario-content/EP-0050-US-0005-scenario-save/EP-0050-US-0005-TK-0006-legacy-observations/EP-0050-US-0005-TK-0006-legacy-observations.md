@@ -65,4 +65,4 @@ Engine.Tests, Ep0050Us0005, SaveFixturesTests.HistoricalWriterFixtures, SaveMigr
 
 Для старых профилей восстановлены только отсутствовавшие в каталоге позиции с оценкой нулевого запаса. Время, ревизия и наблюдения не пересчитываются. Потеря исторической позиции остаётся ошибкой.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0005 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

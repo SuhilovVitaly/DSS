@@ -97,4 +97,4 @@ git diff --check
 
 GetLatestValidSlot с путём Settings уже вызывает проверяющую фабрику. Проверка файловых слотов A/B сохраняет разные прохождения, меняет версию B, проверяет выбор A и восстановление B, узел, участника, цели и повтор команды.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0005 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

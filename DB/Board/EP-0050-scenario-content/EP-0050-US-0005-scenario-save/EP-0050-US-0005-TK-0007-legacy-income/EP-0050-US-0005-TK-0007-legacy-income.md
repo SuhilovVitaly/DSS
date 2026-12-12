@@ -64,4 +64,4 @@ Engine.Tests, Ep0050Us0005, SaveFixturesTests.HistoricalWriterFixtures, SaveMigr
 
 Восстановление дохода ограничено Demo по владельцу или отпечатку. Несюжетный мир после второго сохранения сохраняет отсутствие показателя.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0005 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

@@ -63,6 +63,15 @@ AC-01…03 подтверждены. A и B переключают реплик�
 - us1-Client — 1/1, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/build/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0050Us0001 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\us1-Client --logger trx;LogFileName=us1-Client.trx`.
 - us1-public — 1/1, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/public/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0050Us0001 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\us1-public --logger trx;LogFileName=us1-public.trx`.
 
+### EP-0050-US-0005
+
+AC-01…03. Слот A восстановил исходные run ID, узел, участника и ревизию при выбранном B, повтор не сдвинул диалог. Проверены старое Demo, архивы Save18/19, преобразования 20/21, Save22 и отказ несовместимому B. На тестовой паре нет активных заданий, содержимое реального журнала дополнительно проверяется в US-0002. Самопроверка от 3c2b2f0a выявила три последовательные причины отказа архивной стыковки. В D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f сохранены прогоны us5-Engine (07049104, 7/8, отпечаток), us5-fix-engine (89ff7b05, 7/13, наблюдения), us5-obs-engine (d8167d79, 12/13, нестабильный GrossMarketSales). На каждой версии Contracts 1/1. После TK-0005…0007 сохранены старые проверки, включая равенство JSON. Исправления не выдают товар или скрытые данные, отрицательные проверки проходят.
+
+Проверено на `27f0f657653d374713f347fd4e1509aedc64b53b` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us5-final-engine — 13/13, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/build/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0050Us0005|FullyQualifiedName~SaveMigration20Tests.MigratedSave19WithStationDialogue|FullyQualifiedName~Ep0050Us0001|FullyQualifiedName~SaveFixturesTests.HistoricalWriterFixtures --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\us5-final-engine --logger trx;LogFileName=us5-final-engine.trx`.
+- us5-final-contracts — 1/1, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/build/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0050Us0005 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\us5-final-contracts --logger trx;LogFileName=us5-final-contracts.trx`.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0050 Board | `3bf9876193aafac9a25621cdc9bb22525167bfec` |
@@ -77,3 +86,4 @@ AC-01…03 подтверждены. A и B переключают реплик�
 | EP-0050-US-0005-TK-0004 Check Continue against incompatible package versions | `070491046c5b0b56568b6fd10b9de754c5785cb2` |
 | EP-0050-US-0005-TK-0005 Restore exact pre-service market profiles without free stock | `89ff7b050881f443f7d3f7f7f986ba2c599afbdd` |
 | EP-0050-US-0005-TK-0006 Migrate historical stock observations without revealing current inventory | `d8167d7910165e9a3f9450872d639c1d509ee55f` |
+| EP-0050-US-0005-TK-0007 Keep non-campaign income absent across reloads | `27f0f657653d374713f347fd4e1509aedc64b53b` |
