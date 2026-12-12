@@ -2,7 +2,7 @@
 epic: EP-0050-scenario-content
 story: EP-0050-US-0006-event-flow
 title: "Переходы между сценами из данных"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 dependencies: [EP-0050-US-0005-scenario-save]
 created: 2026-12-12T08:22:40Z
@@ -60,3 +60,11 @@ D. «Все диалоги и сценарные скрипты нужно пе�
 ## Gaps and backlog
 
 A. Граф реагирует на подтверждённые события. Узел с ожиданием допустим в цикле, автоматическая цепочка без ожидания обязана завершаться. Действия выбираются из закрытого реестра. Реализация и доказательства проверок запланированы. Приёмка в реальном окне остаётся владельцу.
+
+## Проверка истории
+
+AC-01…03. Две цепочки, изменение next без пересборки, отрицательный guard, отказ второго действия, проверка повторного события и конфликта после загрузки. Сессионные тесты дополнены проверками схемы и смены скорости. Самопроверка от ae361c29 — проверка перехода идёт до изменения состояния, immediate не требует дополнительного кадра. Привязка событий боя и кампании следует в US-0002.
+
+Проверено на `e83335e9dbce963e3843267ce377774ca243b551` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us6-engine — 17/17, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/build/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0050Us0006|FullyQualifiedName~Ep0050Us0005|FullyQualifiedName~SaveMigration20Tests.MigratedSave19WithStationDialogue|FullyQualifiedName~Ep0050Us0001|FullyQualifiedName~SaveFixturesTests.HistoricalWriterFixtures --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\us6-engine --logger trx;LogFileName=us6-engine.trx`.

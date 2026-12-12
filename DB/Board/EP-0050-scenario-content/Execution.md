@@ -72,6 +72,14 @@ AC-01…03. Слот A восстановил исходные run ID, узел,
 - us5-final-engine — 13/13, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/build/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0050Us0005|FullyQualifiedName~SaveMigration20Tests.MigratedSave19WithStationDialogue|FullyQualifiedName~Ep0050Us0001|FullyQualifiedName~SaveFixturesTests.HistoricalWriterFixtures --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\us5-final-engine --logger trx;LogFileName=us5-final-engine.trx`.
 - us5-final-contracts — 1/1, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/build/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0050Us0005 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\us5-final-contracts --logger trx;LogFileName=us5-final-contracts.trx`.
 
+### EP-0050-US-0006
+
+AC-01…03. Две цепочки, изменение next без пересборки, отрицательный guard, отказ второго действия, проверка повторного события и конфликта после загрузки. Сессионные тесты дополнены проверками схемы и смены скорости. Самопроверка от ae361c29 — проверка перехода идёт до изменения состояния, immediate не требует дополнительного кадра. Привязка событий боя и кампании следует в US-0002.
+
+Проверено на `e83335e9dbce963e3843267ce377774ca243b551` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us6-engine — 17/17, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/build/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0050Us0006|FullyQualifiedName~Ep0050Us0005|FullyQualifiedName~SaveMigration20Tests.MigratedSave19WithStationDialogue|FullyQualifiedName~Ep0050Us0001|FullyQualifiedName~SaveFixturesTests.HistoricalWriterFixtures --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\us6-engine --logger trx;LogFileName=us6-engine.trx`.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0050 Board | `3bf9876193aafac9a25621cdc9bb22525167bfec` |
@@ -90,3 +98,4 @@ AC-01…03. Слот A восстановил исходные run ID, узел,
 | EP-0050-US-0005 Record story checks and review | `ae361c298a58fda25cc3fb3042c1145f7d90961a` |
 | EP-0050-US-0006-TK-0001 Validate declared story graph and automatic transitions | `d796da7e1460467a8f19c17275d418a7d21a19e4` |
 | EP-0050-US-0006-TK-0002 Stage story effects before committing the cursor | `d65e93b626d94721c45975870f651eb2747733f6` |
+| EP-0050-US-0006-TK-0003 Drive registered story events through sessions and paused ticks | `e83335e9dbce963e3843267ce377774ca243b551` |
