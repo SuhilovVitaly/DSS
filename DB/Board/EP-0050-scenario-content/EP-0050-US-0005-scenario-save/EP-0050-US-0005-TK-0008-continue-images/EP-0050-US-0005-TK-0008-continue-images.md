@@ -66,4 +66,4 @@ VerifyContinueOwner и VerifyActiveArt. Лимит 300000 мс. TRX в validatio
 
 Клиент проверяет кадры до выбора продолжения. LocalClient пропускает неудачного кандидата без публикации мира. Проверены изоляция графического кода и освобождение данных пробы.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0005 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).
