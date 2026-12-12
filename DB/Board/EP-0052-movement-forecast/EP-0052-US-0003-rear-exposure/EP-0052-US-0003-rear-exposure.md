@@ -2,7 +2,7 @@
 epic: EP-0052-movement-forecast
 story: EP-0052-US-0003-rear-exposure
 title: "Предупреждение об открытой корме"
-stage: draft
+stage: implemented
 created: 2026-12-12T20:32:27Z
 revision: 1
 current_review: complete
