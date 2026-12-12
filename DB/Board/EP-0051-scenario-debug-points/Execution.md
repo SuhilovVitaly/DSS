@@ -45,6 +45,7 @@
 | EP-0051-US-0006 | AC-02 | [EP-0051-US-0006-TK-0003-action-boundaries](EP-0051-US-0006-point-validation/EP-0051-US-0006-TK-0003-action-boundaries/EP-0051-US-0006-TK-0003-action-boundaries.md) | RejectIncompatibleActionsBeforeStarting и ValidAndMalformedCatalog |
 | EP-0051-US-0007 | AC-02 | [EP-0051-US-0007-TK-0004-recover-pointer](EP-0051-US-0007-debug-isolation/EP-0051-US-0007-TK-0004-recover-pointer/EP-0051-US-0007-TK-0004-recover-pointer.md) | TwoIndependentRoots, ResumeManualAcrossRollback |
 | EP-0051-US-0005 | AC-03 | [EP-0051-US-0005-TK-0008-slow-approach](EP-0051-US-0005-aurora-points/EP-0051-US-0005-TK-0008-slow-approach/EP-0051-US-0005-TK-0008-slow-approach.md) | SlowFlightUsesActualRouteDuration и FuelFoodAndArrival |
+| EP-0051-US-0005 | AC-01, AC-02 | [EP-0051-US-0005-TK-0009-failure-coverage](EP-0051-US-0005-aurora-points/EP-0051-US-0005-TK-0009-failure-coverage/EP-0051-US-0005-TK-0009-failure-coverage.md) | AllSevenDurable и InvalidVictoryRecipe |
 
 ## Публикации
 
@@ -211,3 +212,4 @@ AC-02. Явное восстановление ручного и быстрог�
 | EP-0051-US-0006 Record story checks and review | `699bfb9cb9a53ac48d56465eca8cfd04cdad126b` |
 | EP-0051-US-0007-TK-0004 Keep manual and quick saves recoverable without a valid debug pointer | `bebc3b9ab4aa9f57e5d86827e014f988fcdc7cf3` |
 | EP-0051-US-0007 Record story checks and review | `b753a31fa8221b7744cbe0553295e666828495ae` |
+| EP-0051-US-0005-TK-0008 Bound arrival search by planned duration and remaining range | `1d26990e671aa34c3d3790ef131d393f03a135a1` |

@@ -26,6 +26,22 @@ public sealed class Ep0051Us0005Tk0004Tests
             await using var local = new LocalGameSessionConnection(engine, dir, true);
             var list = await local.ListScenarioPointsAsync();
             var request = new ScenarioPointRequest(Guid.NewGuid(), list.SessionEpoch, list.Revision, battle.BattleId, battle.Revision, n);
+            if (n == 7)
+            {
+                string path = SaveSlotRepository.DebugPath(dir, "aurora", SaveSlotNaming.ContinuationSlotId);
+                string pointer = Path.Combine(DebugBranchStorage.RootFor(dir, "aurora"), "current");
+                var generation = File.ReadAllText(pointer);
+                byte[] bytes = File.ReadAllBytes(path);
+                local.SaveStageForTests = phase => { if (phase == "before_point_rescue") throw new IOException("rescue"); };
+                Assert.Equal(PointFailure.StorageFailed, (await local.PrepareScenarioPointAsync(request)).Failure);
+                Assert.Equal(generation, File.ReadAllText(pointer));
+                Assert.Equal(bytes, File.ReadAllBytes(path));
+                Assert.True(engine.IsTacticalBattleActive);
+                await using var prior = LocalGameSessionConnection.OpenDebug(AuroraFlow.Settings, dir, "aurora", SaveSlotNaming.ContinuationSlotId);
+                await using var retryPrior = await prior.OpenRescueAsync();
+                Assert.Equal(6, (await retryPrior.ListScenarioPointsAsync()).LastReached);
+                local.SaveStageForTests = null;
+            }
             var result = await local.PrepareScenarioPointAsync(request);
             Assert.True(result.Prepared != null, $"{n} {result.Failure}");
             await using var lease = result.Prepared;
@@ -89,5 +105,25 @@ public sealed class Ep0051Us0005Tk0004Tests
         await using var original = await restored.OpenRescueAsync();
         Assert.Equal(6, (await original.ListScenarioPointsAsync()).LastReached);
         Assert.False(Directory.Exists(normal));
+    }
+
+    [Theory]
+    [InlineData(400, 11)]
+    [InlineData(399, 0)]
+    public void InvalidVictoryRecipe(int hp, int shots)
+    {
+        using var pair = new ScenarioPair();
+        var aurora = ScenarioContent.Load(Path.Combine(AuroraFlow.Root, "Scenarios/Aurora/scenario.json"), "aurora")!;
+        var fixture = aurora with { Root = pair.Folder("a"), Manifest = aurora.Manifest with { DebugPoints = "points.json" } };
+        File.WriteAllText(Path.Combine(fixture.Root, "points.json"), JsonSerializer.Serialize(new
+        {
+            version = 1,
+            scenarioId = "aurora",
+            storyVersion = 1,
+            seed = 320032,
+            points = new[]{new{number=1,nodeId="results",when="resultsOpen",titleKey="Point.1.Title",descriptionKey="Point.1.Text",
+ recipe=new[]{new{op="victory",args=new{hull=hp,ammo=new[]{shots,shots,5,5}}}}}}
+        }));
+        Assert.Contains("points[0].recipe[0]", Assert.Throws<ContentException>(() => ScenarioPointReader.Read(fixture)).Message);
     }
 }

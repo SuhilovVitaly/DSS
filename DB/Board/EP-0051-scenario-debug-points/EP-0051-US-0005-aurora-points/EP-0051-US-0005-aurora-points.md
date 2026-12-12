@@ -67,6 +67,7 @@ revision: 2
 | [EP-0051-US-0005-TK-0006-manual-rewind](EP-0051-US-0005-TK-0006-manual-rewind/EP-0051-US-0005-TK-0006-manual-rewind.md) | Продолжать старые ручные слоты после отката | engine | EP-0051-US-0005-TK-0005-console-acceptance | AC-02 |
 | [EP-0051-US-0005-TK-0007-dialogue-progress](EP-0051-US-0005-TK-0007-dialogue-progress/EP-0051-US-0005-TK-0007-dialogue-progress.md) | Отражать вторую реплику как продвижение | engine | EP-0051-US-0005-TK-0006-manual-rewind | AC-01 |
 | [EP-0051-US-0005-TK-0008-slow-approach](EP-0051-US-0005-TK-0008-slow-approach/EP-0051-US-0005-TK-0008-slow-approach.md) | Рассчитывать время подлёта по текущей скорости | engine | EP-0051-US-0005-TK-0007-dialogue-progress | AC-03 |
+| [EP-0051-US-0005-TK-0009-failure-coverage](EP-0051-US-0005-TK-0009-failure-coverage/EP-0051-US-0005-TK-0009-failure-coverage.md) | Проверить сбой второй записи и недопустимый итог | engine | EP-0051-US-0005-TK-0008-slow-approach | AC-01, AC-02 |
 
 ## Decisions and review log
 
@@ -103,3 +104,5 @@ AC-01…03. На us5 обычный и оба профильных набора 
 - us5c-pub-Performance — 4/4, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Performance.Tests/debug/DeepSpaceSaga.Performance.Tests.dll --filter FullyQualifiedName~Ep0048Us0005|FullyQualifiedName~Ep0050Us0004|FullyQualifiedName~DemoEp0041Us0003Tk0002Tests --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us5c-pub-Performance --logger trx;LogFileName=us5c-pub-Performance.trx`.
 
 Исправление добавлено после b753a31f.
+
+Исправление добавлено после 1d26990e.
