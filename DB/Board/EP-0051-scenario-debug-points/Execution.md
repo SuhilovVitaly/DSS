@@ -59,6 +59,16 @@ AC-01…03. В us1 уточнены две проверки через TK-0005/6
 - us1b-Client — 39/39, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0049|FullyQualifiedName~DebugCommandCatalog|FullyQualifiedName~DebugConsoleController|FullyQualifiedName~Ep0048Us0001 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us1b-Client --logger trx;LogFileName=us1b-Client.trx`.
 - us1b-Contracts — 4/4, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us1b-Contracts --logger trx;LogFileName=us1b-Contracts.trx`.
 
+### EP-0051-US-0007
+
+AC-01…03. Два корня, проверка владельца, отказ от перенесённого debug-слота, отдельный селектор и защита служебных имён. Проверены адаптер и ключ UI. Нативная проверка действий F5/F9 оставлена оператору. Публикация поколений проверяется с US2 и US5.
+
+Проверено на `660bd1894027897b90ec8b28bed8f4b06d78ea21` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us7-Engine — 59/59, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0050|FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048Us0003|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us7-Engine --logger trx;LogFileName=us7-Engine.trx`.
+- us7-Client — 40/40, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0049|FullyQualifiedName~DebugCommandCatalog|FullyQualifiedName~DebugConsoleController|FullyQualifiedName~Ep0048Us0001 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us7-Client --logger trx;LogFileName=us7-Client.trx`.
+- us7-Contracts — 4/4, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us7-Contracts --logger trx;LogFileName=us7-Contracts.trx`.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0051 Register scope and verification plan on shared branch | `67a816d636796775fc27bda0241c5be956daa46c` |
@@ -73,3 +83,4 @@ AC-01…03. В us1 уточнены две проверки через TK-0005/6
 | EP-0051-US-0001-TK-0006 Exercise both console locales by installed language name | `0b9e708801b325fd64809f0c408eff4185134919` |
 | EP-0051-US-0001 Record story checks and review | `c43ce13049f08d0d521a6929d325c18b860c63f9` |
 | EP-0051-US-0007-TK-0001 Separate debug storage and enforce branch ownership across reloads | `9ac0d11c5599845b7dfca30205ccea60fedaef98` |
+| EP-0051-US-0007-TK-0002 Route explicit load and quickload by branch without changing Continue | `660bd1894027897b90ec8b28bed8f4b06d78ea21` |

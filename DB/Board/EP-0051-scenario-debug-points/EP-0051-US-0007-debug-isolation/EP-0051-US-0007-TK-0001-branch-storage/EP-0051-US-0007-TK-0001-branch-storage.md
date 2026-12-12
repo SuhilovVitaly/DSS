@@ -113,4 +113,4 @@ git diff --check HEAD -- src/DeepSpaceSaga.Engine.LocalClient/DebugBranchStorage
 
 Путь слота определяется контекстом и поколением. Для совместимости точный служебный ID continuation доступен внутренним вызовам, ручные коллизии запрещает интерфейс, очищенные алиасы блокирует адаптер.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0007 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).
