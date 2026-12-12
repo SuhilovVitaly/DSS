@@ -18,7 +18,13 @@ public sealed class ShipDestroyedScreen : IScreen
     internal ShipDestroyedLayout Layout => _layout;
     internal ScreenEvent Focused => _focused;
 
-    public ShipDestroyedScreen(float uiScale = 1) => _uiScale = float.IsFinite(uiScale) && uiScale > 0 ? uiScale : 1;
+    private readonly bool _ambushLost;
+    internal string Title => Localization.Get(_ambushLost ? "Aurora.Defeat" : "ShipDestroyed.Title");
+    public ShipDestroyedScreen(float uiScale = 1, bool ambushLost = false)
+    {
+        _ambushLost = ambushLost;
+        _uiScale = float.IsFinite(uiScale) && uiScale > 0 ? uiScale : 1;
+    }
 
     public bool IsOpaque => true;
     public void OnActivated() { _hovered = ScreenEvent.None; _focused = ScreenEvent.OpenLoadWindow; }
@@ -58,7 +64,7 @@ public sealed class ShipDestroyedScreen : IScreen
             TextAlign = SKTextAlign.Center,
             Typeface = MenuStyle.TextTitle.Typeface
         };
-        string text = Localization.Get("ShipDestroyed.Title");
+        string text = Title;
         float measured = title.MeasureText(text), available = _layout.Panel.Width - 48 * _layout.Scale;
         if (measured > available) title.TextSize *= available / measured;
         canvas.DrawText(text, _layout.Panel.MidX, _layout.Panel.Top + 70 * _layout.Scale, title);
@@ -70,7 +76,7 @@ public sealed class ShipDestroyedScreen : IScreen
             TextAlign = SKTextAlign.Center,
             Typeface = MenuStyle.TextStatus.Typeface
         };
-        string defeatText = Localization.Get(_status ?? "ShipDestroyed.Defeat");
+        string defeatText = Localization.Get(_status ?? (_ambushLost ? "Aurora.Defeat.Reason" : "ShipDestroyed.Defeat"));
         float defeatMeasured = defeat.MeasureText(defeatText);
         if (defeatMeasured > available) defeat.TextSize *= available / defeatMeasured;
         canvas.DrawText(defeatText, _layout.Panel.MidX, _layout.Panel.Bottom - 12 * _layout.Scale, defeat);

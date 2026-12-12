@@ -548,7 +548,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     /// </summary>
     private void PollGameSessionAutoTransition()
     {
-        if (_session?.IsPlayerShipDestroyed == true || _session?.DemoCampaign?.Story?.Finale is not null)
+        if (_session?.DemoCampaign?.Aurora?.Terminal == true || _session?.IsPlayerShipDestroyed == true || _session?.DemoCampaign?.Story?.Finale is not null)
         {
             // The battle modal owns the screen until its authoritative exit/settlement/checkpoint
             // completes; replacing it here would hide a pending retry and lose the result.
@@ -1208,7 +1208,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                         OpenScenarioSelect();
                     break;
                 case ScreenEvent.NewGame:
-                    if (_session?.IsPlayerShipDestroyed == true || PublicDemoProfile.Enabled && _session is not null) await ReturnToMainMenuAsync();
+                    if (_session?.DemoCampaign?.Aurora?.Terminal == true || _session?.IsPlayerShipDestroyed == true || PublicDemoProfile.Enabled && _session is not null) await ReturnToMainMenuAsync();
                     if (_session is null && DirectStart(_sessionFactory.IsDemoProfile, HasAnySaveSlotForNewGame))
                         await StartTutorialAsync();
                     else
@@ -1662,7 +1662,8 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     private bool EnsureShipDestroyedScreen()
     {
         var finale = _session?.DemoCampaign?.Story?.Finale;
-        if (finale is null && _session?.IsPlayerShipDestroyed != true) return false;
+        bool defeated = _session?.DemoCampaign?.Aurora?.Terminal == true;
+        if (!defeated && finale is null && _session?.IsPlayerShipDestroyed != true) return false;
         // The battle screen is authoritative until its exit/settlement/checkpoint (and any retry)
         // succeeds. Only after the battle screen is gone may the terminal screen replace the world.
         if (_screens.Current is TacticalBattleModalScreen { IsSetup: false }) return false;
@@ -1671,7 +1672,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         _modalDepth = 0;
         _savedSpeed = SimulationSpeed.Speed0;
         _pendingUndockCommandId = null;
-        _screens.ReplaceAll(finale is null ? new ShipDestroyedScreen((float)GetUiScale()) : new CampaignFinaleScreen(finale));
+        _screens.ReplaceAll(finale is null ? new ShipDestroyedScreen((float)GetUiScale(), defeated) : new CampaignFinaleScreen(finale));
         return true;
     }
 

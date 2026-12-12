@@ -3,7 +3,7 @@ epic: EP-0049-aurora-sabotage
 story: EP-0049-US-0005-ambush-defeat
 ticket: EP-0049-US-0005-TK-0004-loss-screen
 title: "Загрузить слот или начать заново"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: client
 depends_on: [EP-0049-US-0005-TK-0003-loss-node]
@@ -92,3 +92,9 @@ git diff --check
 ## Self-containment check
 
 Входы — `EP-0049-US-0005-TK-0003-loss-node`. Состав работы задан таблицей файлов, проверяемый результат — `Ep0049Us0005Tk0004Tests.LossActions`. При расхождении поставленного контракта и плана сначала синхронизировать карточку с фактическим владельцем.
+
+## Реализация
+
+Терминальный экран следует за обязательными итогами. Ветка с уцелевшим корпусом получает нейтральный заголовок и прежние действия восстановления. Ошибка загрузки отображается на том же экране.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0005 по разделу Tests. [Реестр](../../Execution.md).
