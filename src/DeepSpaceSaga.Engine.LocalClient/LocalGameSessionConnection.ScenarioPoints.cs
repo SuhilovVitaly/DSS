@@ -11,4 +11,90 @@ public sealed partial class LocalGameSessionConnection
         ObjectDisposedException.ThrowIf(_disposed, this);
         return ValueTask.FromResult(_scenarioDebug ? _engine.ListScenarioPoints() with { SessionEpoch = _epoch } : ScenarioPointList.Unavailable());
     }
+
+    private volatile bool _retired, _staging;
+    private bool PointBlocked => _pendingLootCheckpoint != null || _pendingDialogueCheckpoint != null || _pendingEncounterCheckpoint != null || _rescueStatus is RescueCheckpointStatus.Failed or RescueCheckpointStatus.Pending;
+    public async ValueTask<ScenarioPointResult> PrepareScenarioPointAsync(ScenarioPointRequest request, CancellationToken token = default)
+    {
+        token.ThrowIfCancellationRequested();
+        if (!_scenarioDebug || _staging) return ScenarioPointResult.Reject(PointFailure.Unsupported);
+        if (_saveDirectory == null) return ScenarioPointResult.Reject(PointFailure.StorageFailed);
+        if (_engine.PointOwner is not { } owner) return ScenarioPointResult.Reject(PointFailure.NoPoints);
+        if (!await _checkpointGate.WaitAsync(0, token).ConfigureAwait(false)) return ScenarioPointResult.Reject(PointFailure.Busy);
+        PointCandidate? lease = null;
+        DebugBranchStorage? storage = null;
+        SimulationEngine? verified = null;
+        try
+        {
+            string root = DebugBranchStorage.RootFor(_saveDirectory, owner.ScenarioId);
+            var previous = DebugBranchStorage.Current(root);
+            if (DebugBranchStorage.Retry(root, previous, request) is { } repeat) return repeat;
+            if (_disposed || _retired || request.SessionEpoch != _epoch || request.CommandId == Guid.Empty) return ScenarioPointResult.Reject(PointFailure.Stale);
+            if (PointBlocked) return ScenarioPointResult.Reject(PointFailure.Busy);
+            lease = await Task.Run(() => _engine.PreparePoint(request), token).ConfigureAwait(false);
+            storage = new(_saveDirectory, owner.ScenarioId, Guid.NewGuid().ToString("N"), owner.CampaignRunId);
+            Directory.CreateDirectory(storage.DirectoryPath);
+            string continuation = storage.PathFor(SaveSlotNaming.ContinuationSlotId);
+            string settings = Path.Combine(ScenarioResources!.ContentRoot, "Settings.json");
+            var saved = storage.Stamp(lease.World.CaptureSaveState());
+            await File.WriteAllTextAsync(continuation, Scenario.ScenarioLoader.Serialize(saved), token).ConfigureAwait(false);
+            await File.WriteAllTextAsync(Path.Combine(storage.DirectoryPath, "receipt"), System.Text.Json.JsonSerializer.Serialize(new DebugBranchStorage.Receipt(request, lease.Number)), token).ConfigureAwait(false);
+            verified = SimulationEngine.CreateFromSaveFile(settings, continuation);
+            if (verified.ListScenarioPoints().LastReached != lease.Number || verified.PointOwner != saved.GameState.ScenarioContext && verified.PointOwner?.DebugGeneration != storage.Generation) throw new InvalidDataException();
+            token.ThrowIfCancellationRequested();
+            var connection = new LocalGameSessionConnection(verified, _saveDirectory, true, storage) { _staging = true };
+            verified = null;
+            var result = new PreparedPoint(this, lease, connection, previous);
+            lease.World.Dispose(); lease = null; storage = null;
+            return ScenarioPointResult.Ready(result);
+        }
+        catch (PointException ex) { return ScenarioPointResult.Reject(ex.Reason); }
+        catch (Exception ex) when (ex is not (OperationCanceledException or OutOfMemoryException))
+        {
+            return ScenarioPointResult.Reject(ex is IOException or UnauthorizedAccessException ? PointFailure.StorageFailed : PointFailure.Incompatible);
+        }
+        finally
+        {
+            _checkpointGate.Release(); lease?.World.Dispose(); lease?.Dispose(); verified?.Dispose(); storage?.Discard();
+        }
+    }
+    private sealed class PreparedPoint(LocalGameSessionConnection source, PointCandidate lease, LocalGameSessionConnection next, string? previous) : IPreparedScenarioPoint
+    {
+        private bool _committed, _disposed;
+        public IGameSessionConnection Candidate => next;
+        public int Number => lease.Number;
+        public async ValueTask CommitAsync(CancellationToken token = default)
+        {
+            await source._checkpointGate.WaitAsync(token).ConfigureAwait(false);
+            try
+            {
+                lock (this)
+                {
+                    if (_committed) return;
+                    if (_disposed || source._disposed || source._retired || source.PointBlocked || next._disposed) throw new PointException(PointFailure.Stale);
+                    lease.Publish(() =>
+                    {
+                        source.SaveStageForTests?.Invoke("before_pointer");
+                        next._debugStorage!.Publish(previous, token);
+                        source._retired = true;
+                        next._staging = false;
+                        _committed = true;
+                    });
+                }
+            }
+            finally { source._checkpointGate.Release(); }
+        }
+        public async ValueTask DisposeAsync()
+        {
+            lock (this)
+            {
+                if (_disposed) return;
+                _disposed = true;
+                lease.Dispose();
+                if (_committed) return;
+            }
+            await next.DisposeAsync().ConfigureAwait(false);
+            next._debugStorage!.Discard();
+        }
+    }
 }

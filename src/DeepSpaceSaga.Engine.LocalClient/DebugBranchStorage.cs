@@ -1,4 +1,5 @@
 using DeepSpaceSaga.Engine.Scenario;
+using DeepSpaceSaga.Contracts;
 namespace DeepSpaceSaga.Engine.LocalClient;
 
 internal sealed class DebugBranchStorage(string normal, string scenario, string generation, string run)
@@ -40,6 +41,35 @@ internal sealed class DebugBranchStorage(string normal, string scenario, string 
         {
             if (Current(Root) != Generation) throw new IOException("Stale debug generation.");
             File.Move(temp, target, true);
+        }
+    }
+
+    internal sealed record Receipt(ScenarioPointRequest Request, int Number);
+    internal static ScenarioPointResult? Retry(string root, string? current, ScenarioPointRequest request)
+    {
+        if (current == null) return null;
+        var file = Path.Combine(root, current, "receipt");
+        if (!File.Exists(file)) return null;
+        var saved = System.Text.Json.JsonSerializer.Deserialize<Receipt>(File.ReadAllText(file)) ?? throw new InvalidDataException();
+        if (saved.Request.CommandId != request.CommandId) return null;
+        return saved.Request == request ? ScenarioPointResult.Committed(saved.Number) : ScenarioPointResult.Reject(PointFailure.Stale);
+    }
+    internal void Publish(string? expected, CancellationToken token)
+    {
+        lock (PublishGate)
+        {
+            if (Current(Root) != expected) throw new PointException(PointFailure.Stale);
+            string temp = Path.Combine(DirectoryPath, "pointer");
+            File.WriteAllText(temp, Generation);
+            token.ThrowIfCancellationRequested();
+            File.Move(temp, Path.Combine(Root, "current"), true);
+        }
+    }
+    internal void Discard()
+    {
+        lock (PublishGate)
+        {
+            if (Directory.Exists(DirectoryPath) && Current(Root) != Generation) Directory.Delete(DirectoryPath, true);
         }
     }
 }

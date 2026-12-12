@@ -3,7 +3,7 @@ epic: EP-0051-scenario-debug-points
 story: EP-0051-US-0002-debug-continuation
 ticket: EP-0051-US-0002-TK-0003-commit-branch
 title: "Атомарная запись отладочного продолжения"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 current_review: complete
 layer: local-client
@@ -104,3 +104,9 @@ git diff --check HEAD -- src/DeepSpaceSaga.Engine.LocalClient/LocalGameSessionCo
 ## Self-containment check
 
 Вход — EP-0051-US-0002-TK-0002-advance-world и условия выше. Разрешено 5 файлов, один слой `local-client`. Ожидаемое поведение и способ проверки записаны в Tests. Изменения других слоёв распределены в карте истории.
+
+## Реализация
+
+Подготовка пишет в отдельный каталог поколения, повторно загружает мир и принимает его атомарной заменой current. Отмена и ошибка до публикации освобождают кандидат. Повтор доставки проверяет полный запрос.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0002 по разделу Tests. [Реестр](../../Execution.md).

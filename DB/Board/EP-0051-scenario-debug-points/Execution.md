@@ -86,3 +86,4 @@ AC-01…03. Два корня, проверка владельца, отказ �
 | EP-0051-US-0007-TK-0002 Route explicit load and quickload by branch without changing Continue | `660bd1894027897b90ec8b28bed8f4b06d78ea21` |
 | EP-0051-US-0007 Record story checks and review | `90e9d04223dc62f7cca41de3502c807ca0006e71` |
 | EP-0051-US-0002-TK-0001 Define two-phase transition results and legacy rejection | `d6d182a13458fa24d9bf555c359fc673671193fe` |
+| EP-0051-US-0002-TK-0002 Stage the next confirmed point on an isolated engine clock | `b0473e1764d3f442da33818cf891059ee4795ece` |

@@ -517,6 +517,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
             // Capture stays inside the gate: Engine rejects a terminal world before any
             // directory/temp-file write, including saves queued while the player was alive.
             // An immutable pre-death capture may still finish its atomic write afterwards.
+            if (_retired || _staging) throw new IOException("Inactive session.");
             SaveStageForTests?.Invoke("before_capture");
             var saveState = capture is not null ? capture() : _engine.CaptureSaveState();
             if (capture == null) BlockDuringRescue();
