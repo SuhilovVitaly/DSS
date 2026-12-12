@@ -20,6 +20,10 @@ public sealed class PointCandidate(SimulationEngine world, int number, Action re
 
 public sealed partial class SimulationEngine
 {
+    private void ReplayPrefix(int number, bool fresh)
+    {
+        for (int i = fresh ? 1 : number; i <= number; i++) ReplayPoint(i);
+    }
     private void ReplayPoint(int number)
     {
         var point = PointCatalog.Points[number - 1];

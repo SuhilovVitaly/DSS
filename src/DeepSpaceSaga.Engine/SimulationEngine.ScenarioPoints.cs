@@ -56,18 +56,18 @@ public sealed partial class SimulationEngine
             if (_dialogue.Active != null) throw new PointException(PointFailure.Dialogue);
             if (_pointFrozen || PointBusy || IsTacticalBattleActive) throw new PointException(PointFailure.Busy);
             if (!Matches(request)) throw new PointException(PointFailure.Stale);
-            if (request.Number != null) throw new PointException(PointFailure.InvalidNumber);
-            int number = ListScenarioPoints().Next ?? throw new PointException(PointFailure.End);
+            if (request.Number is { } requested && (requested < 1 || requested > PointCatalog.Points.Length)) throw new PointException(PointFailure.InvalidNumber);
+            int number = request.Number ?? ListScenarioPoints().Next ?? throw new PointException(PointFailure.End);
             _pointFrozen = true;
             SimulationEngine? candidate = null;
             try
             {
-                var save = CaptureSaveStateCore(_clock.Capture());
-                candidate = EngineContentLoader.CreateEngineFromScenarioFile(_pointSettings, Path.Combine(_registry.Scope!.Root, "scenario.json"));
+                var save = request.Number == null ? CaptureSaveStateCore(_clock.Capture()) : null;
+                candidate = EngineContentLoader.CreateEngineFromScenarioFile(_pointSettings, Path.Combine(_registry.Scope!.Root, "scenario.json"), (ulong)PointCatalog.Seed);
                 if (candidate.PointCatalog.Revision != PointCatalog.Revision) throw new PointException(PointFailure.Incompatible);
-                candidate.LoadScenario(save, true);
-                candidate._scenarioContext = candidate._scenarioContext! with { BranchKind = "debug", PointRevision = PointCatalog.Revision, DebugGeneration = null };
-                candidate.ReplayPoint(number);
+                if (save != null) candidate.LoadScenario(save, true);
+                candidate._scenarioContext = candidate._scenarioContext! with { CampaignRunId = _scenarioContext.CampaignRunId, BranchKind = "debug", PointRevision = PointCatalog.Revision, DebugGeneration = null };
+                candidate.ReplayPrefix(number, save == null);
                 return new(candidate, number, Finish, commit =>
                 {
                     lock (_worldStateLock)

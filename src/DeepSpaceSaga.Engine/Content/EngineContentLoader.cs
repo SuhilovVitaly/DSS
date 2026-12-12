@@ -77,10 +77,11 @@ public static class EngineContentLoader
     /// gameTimeMs must be 0, same as CreateEngineFromSettingsFile — unlike
     /// CreateEngineFromSaveFile's allowNonZeroGameTime: true.
     /// </summary>
-    public static SimulationEngine CreateEngineFromScenarioFile(string settingsPath, string scenarioPath)
+    public static SimulationEngine CreateEngineFromScenarioFile(string settingsPath, string scenarioPath, ulong? pointSeed = null)
     {
         var scenario = ScenarioLoader.LoadFromFile(scenarioPath,
             contentRoot: Path.GetDirectoryName(Path.GetFullPath(settingsPath)));
+        if (pointSeed != null) scenario = scenario with { GameState = scenario.GameState with { MasterSeed = pointSeed } };
         var scope = ScenarioContent.Load(scenarioPath, scenario.Metadata.ScenarioId);
         var settings = ReadSettings(settingsPath, out var root);
         var registry = BuildRegistry(settingsPath, root, settings, scope, scenario);

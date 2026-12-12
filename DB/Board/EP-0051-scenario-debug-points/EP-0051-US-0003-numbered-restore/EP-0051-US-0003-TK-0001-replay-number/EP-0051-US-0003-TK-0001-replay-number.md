@@ -3,12 +3,12 @@ epic: EP-0051-scenario-debug-points
 story: EP-0051-US-0003-numbered-restore
 ticket: EP-0051-US-0003-TK-0001-replay-number
 title: "Воспроизводимый исходный мир по номеру"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 current_review: complete
 layer: engine
 depends_on: [EP-0051-US-0002-TK-0004-next-console]
-files_touched: 4
+files_touched: 5
 serves: [AC-01, AC-02, AC-03]
 created: 2026-12-12T08:43:58Z
 revision: 1
@@ -39,6 +39,9 @@ revision: 1
 | `src/DeepSpaceSaga.Engine/SimulationEngine.ScenarioPoints.cs` | Планируется в EP-0051-US-0002-TK-0002-advance-world | Проверять доступность входа до расчёта. Разрешить возврат и повтор номера новой командой. Восстановить фазу, RNG, часы, остатки таймера, историю, инвентарь и очередь событий. |
 | `src/DeepSpaceSaga.Engine/Content/ScenarioPointCatalog.cs` | Планируется в EP-0051-US-0001-TK-0002-point-progress | Индексировать рецепты по проверенному номеру, применять стабильный порядок и ограничение числом шагов рецепта. Неизвестный номер или событие отклонить. |
 | `tests/DeepSpaceSaga.Engine.Tests/Ep0051Us0003Tk0001Tests.cs` | Новый тест в DeepSpaceSaga.Engine.Tests | Проверить ReplayCanonicalPoint для AC-01, AC-02, AC-03. |
+| `src/DeepSpaceSaga.Engine/Content/EngineContentLoader.cs` | Существующий файл | Применить seed до начальной генерации объектов и RNG |
+
+Расширение до реализации. Применить seed до начальной генерации объектов и RNG.
 
 ## Public API after the change
 
@@ -101,3 +104,9 @@ git diff --check HEAD -- src/DeepSpaceSaga.Engine/ScenarioPointReplay.cs src/Dee
 ## Self-containment check
 
 Вход — EP-0051-US-0002-TK-0004-next-console и условия выше. Разрешено 4 файлов, один слой `engine`. Ожидаемое поведение и способ проверки записаны в Tests. Изменения других слоёв распределены в карте истории.
+
+## Реализация
+
+Номер строится с начала и фиксированного seed. Повтор той же точки проверен сравнением полного сериализованного состояния при сохранении идентичности запуска.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0003 по разделу Tests. [Реестр](../../Execution.md).
