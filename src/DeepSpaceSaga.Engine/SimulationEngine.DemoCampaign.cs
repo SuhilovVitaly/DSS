@@ -103,10 +103,18 @@ public sealed partial class SimulationEngine
     private void TickDemoCampaign(long gameTimeMs)
     {
         if (CampaignEnded || LootOpen || BattleResultsPending) return;
-        if (!_encounterStoragePending && _dialogue.Active == null &&
-            (_demoCampaign.Opening?.Phase == DemoOpeningPhase.Interrogation || _dialogue.Progress.Flags.Contains(SurvivedOpeningLoss)) &&
-            _scenarioContext is { NodeId: { } node } ctx && _registry.Scope?.Graph?.Node(node).When == "resultsClosed")
-            DispatchStory("results/" + (_demoCampaign.Opening?.BattleId ?? "loss"), "resultsClosed", ctx.Revision);
+        if (!_encounterStoragePending && _dialogue.Active == null)
+        {
+            // A dialogue action waits until the results overlay and the durable checkpoint have released the world.
+            string? closed = _frozenBattleResults?.Results is { Stage: BattleResultsStage.Acknowledged } results
+                ? results.BattleId : _demoCampaign.Opening is { Phase: DemoOpeningPhase.Interrogation } opening
+                    ? opening.BattleId : _dialogue.Progress.Flags.Contains(SurvivedOpeningLoss) ? "loss" : null;
+            if (closed != null)
+            {
+                DispatchBattleEvent(closed, "battleResolved");
+                if (_dialogue.Active == null) DispatchBattleEvent(closed, "resultsClosed");
+            }
+        }
         TickStoryFlow(gameTimeMs);
         if (_demoCampaign.Opening?.Phase is DemoOpeningPhase.Interrogation or DemoOpeningPhase.FuelBriefingPending) return;
         if (_demoCampaign.Opening?.Phase is not (DemoOpeningPhase.Intro or DemoOpeningPhase.ReadyForAmbush or DemoOpeningPhase.Ambush))

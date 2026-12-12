@@ -54,6 +54,7 @@
 | EP-0050-US-0002 | AC-01, AC-02 | [EP-0050-US-0002-TK-0006-fixture](EP-0050-US-0002-script-migration/EP-0050-US-0002-TK-0006-fixture/EP-0050-US-0002-TK-0006-fixture.md) | Ep0050Us0002, DemoEp0043, DemoEp0039 и связанные регрессии |
 | EP-0050-US-0002 | AC-02 | [EP-0050-US-0002-TK-0007-opening-cursor](EP-0050-US-0002-script-migration/EP-0050-US-0002-TK-0007-opening-cursor/EP-0050-US-0002-TK-0007-opening-cursor.md) | Ep0050Us0002Tk0005OldStoryTests плюс все регрессии истории |
 | EP-0050-US-0003 | AC-01 | [EP-0050-US-0003-TK-0006-continue-slot](EP-0050-US-0003-local-assets/EP-0050-US-0003-TK-0006-continue-slot/EP-0050-US-0003-TK-0006-continue-slot.md) | DemoEp0043Us0002Tk0004Tests и полный набор US-0003 |
+| EP-0050-US-0006 | AC-01, AC-03 | [EP-0050-US-0006-TK-0004-battle-event](EP-0050-US-0006-event-flow/EP-0050-US-0006-TK-0004-battle-event/EP-0050-US-0006-TK-0004-battle-event.md) | Ep0050Us0006, Ep0050Us0002, DemoEp0043 |
 
 ## Публикации
 
@@ -201,3 +202,4 @@ AC-01–03. Проверены действующие документы, JSON �
 | EP-0050-US-0004 Record story checks and review | `a7b375e0b9ddff7de710f35328e7290f82749804` |
 | EP-0050-US-0010-TK-0001 Document package authoring recovery and installation checks | `1704d86ee9fec4a02c79bb978b29d2bfdc8df8d8` |
 | EP-0050-US-0010-TK-0002 Synchronize requirements Board and graph evidence | `ce9f211bc1c7cd13eecaccad291db4c40612ffd9` |
+| EP-0050-US-0010 Verify documentation and publication coverage | `fd5f86d0f2c7059ba32ac691143ffb027cb59603` |

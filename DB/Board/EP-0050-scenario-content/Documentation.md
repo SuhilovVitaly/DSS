@@ -11,7 +11,7 @@ current_review: complete
 
 # Диалоги, скрипты и ресурсы в папках сценариев
 
-**Реализация опубликована, виза открыта.** Историй — 10, тикетов — 44. [Исполнение и проверки](Execution.md) · [Изменения](Tickets.md) · [Итог](FinalValidation.md) · [Влияние](DocumentationImpact.md).
+**Реализация опубликована, виза открыта.** Историй — 10, тикетов — 45. [Исполнение и проверки](Execution.md) · [Изменения](Tickets.md) · [Итог](FinalValidation.md) · [Влияние](DocumentationImpact.md).
 
 По указанию владельца используется одна ветка в порядке EP-0050 → [EP-0047](../EP-0047-rescue-shuttle/Documentation.md) → [EP-0048](../EP-0048-aurora-system/Documentation.md) → [EP-0049](../EP-0049-aurora-sabotage/Documentation.md) → [EP-0051](../EP-0051-scenario-debug-points/Documentation.md).
 
@@ -87,7 +87,7 @@ G2. Редактор, автоматический перевод, перепа�
 |---|---|---|---|
 | [EP-0050-US-0001-scenario-scope](EP-0050-US-0001-scenario-scope/EP-0050-US-0001-scenario-scope.md) | Изолированный каталог сценария | Нет | 4 |
 | [EP-0050-US-0005-scenario-save](EP-0050-US-0005-scenario-save/EP-0050-US-0005-scenario-save.md) | Возврат в исходный сценарий из слота | EP-0050-US-0001-scenario-scope | 7 |
-| [EP-0050-US-0006-event-flow](EP-0050-US-0006-event-flow/EP-0050-US-0006-event-flow.md) | Переходы между сценами из данных | EP-0050-US-0005-scenario-save | 3 |
+| [EP-0050-US-0006-event-flow](EP-0050-US-0006-event-flow/EP-0050-US-0006-event-flow.md) | Переходы между сценами из данных | EP-0050-US-0005-scenario-save | 4 |
 | [EP-0050-US-0009-content-regression](EP-0050-US-0009-content-regression/EP-0050-US-0009-content-regression.md) | Проверка прежних сценариев без привязки к расположению файлов | EP-0050-US-0006-event-flow | 5 |
 | [EP-0050-US-0007-common-events](EP-0050-US-0007-common-events/EP-0050-US-0007-common-events.md) | Стыковка и радиоконтакт в подключивших их мирах | EP-0050-US-0009-content-regression | 3 |
 | [EP-0050-US-0008-demo-package](EP-0050-US-0008-demo-package/EP-0050-US-0008-demo-package.md) | Полный каталог истории прежнего демо | EP-0050-US-0007-common-events | 5 |
@@ -124,6 +124,7 @@ G2. Редактор, автоматический перевод, перепа�
 - [TK-0001 · Схема узлов и статические проверки](EP-0050-US-0006-event-flow/EP-0050-US-0006-TK-0001-flow-schema/EP-0050-US-0006-TK-0001-flow-schema.md) — engine
 - [TK-0002 · Атомарная обработка событий](EP-0050-US-0006-event-flow/EP-0050-US-0006-TK-0002-dispatch/EP-0050-US-0006-TK-0002-dispatch.md) — engine
 - [TK-0003 · Контроль переходов на реальной регистрации событий](EP-0050-US-0006-event-flow/EP-0050-US-0006-TK-0003-author-check/EP-0050-US-0006-TK-0003-author-check.md) — engine
+- [TK-0004 · Связать событие завершения боя с результатом движка](EP-0050-US-0006-event-flow/EP-0050-US-0006-TK-0004-battle-event/EP-0050-US-0006-TK-0004-battle-event.md)
 
 **US-0009 · Проверка прежних сценариев без привязки к расположению файлов**
 

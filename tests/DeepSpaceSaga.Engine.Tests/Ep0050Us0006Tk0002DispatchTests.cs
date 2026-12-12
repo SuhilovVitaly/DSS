@@ -7,6 +7,20 @@ namespace DeepSpaceSaga.Engine.Tests;
 public sealed class Ep0050Us0006Tk0002DispatchTests
 {
     [Fact]
+    public void VerifyBattleEvent()
+    {
+        using var engine = DemoEp0043Us0003Tk0002Tests.Won();
+        var save = engine.CaptureSaveState();
+        var context = save.GameState.ScenarioContext!;
+        Assert.Equal("results", context.NodeId);
+        var id = "battleResolved/" + save.GameState.DemoCampaign!.Opening!.BattleId;
+        Assert.Single(context.AppliedEventIds, eventData => eventData.Id == id);
+        engine.LoadScenario(save, true);
+        Assert.Null(engine.CaptureSnapshot().ActiveDialogue);
+        Assert.Equal(context.Revision, engine.CaptureSaveState().GameState.ScenarioContext!.Revision);
+    }
+
+    [Fact]
     public void VerifyDispatch()
     {
         using var pair = new ScenarioPair();

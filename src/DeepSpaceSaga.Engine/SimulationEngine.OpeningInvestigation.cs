@@ -21,6 +21,8 @@ public sealed partial class SimulationEngine
             DemoOpeningPhase.FuelBriefingPending => active == null ? "recommendRefuel" : "guide",
             _ => null
         };
+        if (campaign.Opening?.Phase == DemoOpeningPhase.ReadyForAmbush)
+            return context with { NodeId = graph.Handler("enterAmbush")?.Next, ParticipantId = null };
         var cursor = action == null ? null : graph.Handler(action)?.Id ??
             throw new ScenarioException($"No installed opening transition for {action}.");
         return context with { NodeId = cursor, ParticipantId = active?.ParticipantId };

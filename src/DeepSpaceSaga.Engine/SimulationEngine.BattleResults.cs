@@ -93,6 +93,7 @@ public sealed partial class SimulationEngine
         _tacticalBattleSession = null;
         _tacticalBattleSourceShipId = null;
         _requireBattleResults = false;
+        DispatchBattleEvent(map.BattleId, "battleResolved");
         return settlement;
     }
 

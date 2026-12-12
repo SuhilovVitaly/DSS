@@ -25,6 +25,14 @@ public sealed partial class SimulationEngine
     private sealed record StoryPlan(ScenarioContext Context, DialogueProgressState Progress,
         string? Dialogue, bool Pause, DemoCampaignData? Campaign, string? StationName);
 
+    private void DispatchBattleEvent(string battleId, string when)
+    {
+        if (_scenarioContext is not { NodeId: { } cursor } context ||
+            _registry.Scope?.Graph?.Node(cursor).When != when) return;
+        var id = when + "/" + battleId;
+        if (!context.AppliedEventIds.Any(e => e.Id == id)) DispatchStory(id, when, context.Revision);
+    }
+
     private void TickStoryFlow(long gameTimeMs)
     {
         if (_scenarioContext is not { NodeId: { } cursor } context || _dialogue.Active != null ||
@@ -39,7 +47,7 @@ public sealed partial class SimulationEngine
         lock (_worldStateLock)
         {
             var status = PlanStory(_scenarioContext, eventId, when, expectedRevision,
-                _dialogue.Progress, _objects, PlayerShipObjectId, _dialogue.Active != null, null, null, out var plan);
+                _dialogue.Progress, _objects, PlayerShipObjectId, _dialogue.Active != null || BattleResultsPending || LootOpen, null, null, out var plan);
             if (plan != null) CommitStory(plan, eventId, _processedSimulationTimeMs);
             return status;
         }

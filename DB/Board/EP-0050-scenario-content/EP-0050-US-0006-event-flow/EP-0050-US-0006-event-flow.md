@@ -56,6 +56,7 @@ D. «Все диалоги и сценарные скрипты нужно пе�
 | [EP-0050-US-0006-TK-0001-flow-schema](EP-0050-US-0006-TK-0001-flow-schema/EP-0050-US-0006-TK-0001-flow-schema.md) | Схема узлов и статические проверки | engine | EP-0050-US-0005-TK-0004-continue-owner | AC-01, AC-02 |
 | [EP-0050-US-0006-TK-0002-dispatch](EP-0050-US-0006-TK-0002-dispatch/EP-0050-US-0006-TK-0002-dispatch.md) | Атомарная обработка событий | engine | EP-0050-US-0006-TK-0001-flow-schema | AC-01, AC-03 |
 | [EP-0050-US-0006-TK-0003-author-check](EP-0050-US-0006-TK-0003-author-check/EP-0050-US-0006-TK-0003-author-check.md) | Контроль переходов на реальной регистрации событий | engine | EP-0050-US-0006-TK-0002-dispatch | AC-01, AC-02, AC-03 |
+| [EP-0050-US-0006-TK-0004-battle-event](EP-0050-US-0006-TK-0004-battle-event/EP-0050-US-0006-TK-0004-battle-event.md) | Связать событие завершения боя с результатом движка | engine | EP-0050-US-0006-TK-0003-author-check | AC-01, AC-03 |
 
 ## Gaps and backlog
 
@@ -68,3 +69,5 @@ AC-01…03. Две цепочки, изменение next без пересбо
 Проверено на `e83335e9dbce963e3843267ce377774ca243b551` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
 
 - us6-engine — 17/17, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0050/20261212-01a2697f/build/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0050Us0006|FullyQualifiedName~Ep0050Us0005|FullyQualifiedName~SaveMigration20Tests.MigratedSave19WithStationDialogue|FullyQualifiedName~Ep0050Us0001|FullyQualifiedName~SaveFixturesTests.HistoricalWriterFixtures --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0050\20261212-01a2697f\us6-engine --logger trx;LogFileName=us6-engine.trx`.
+
+Исправление добавлено после fd5f86d0.

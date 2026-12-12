@@ -10,6 +10,11 @@
       "id": "alarm", "when": "choice",
       "guard": { "type": "choice", "args": { "dialogueId": "dialogue.demo-opening-ambush", "choiceId": "enter-battle" } },
       "actions": [{ "type": "enterAmbush", "args": {} }],
+      "next": "settlement"
+    },
+    {
+      "id": "settlement", "when": "battleResolved",
+      "actions": [{ "type": "pause", "args": {} }],
       "next": "results"
     },
     {

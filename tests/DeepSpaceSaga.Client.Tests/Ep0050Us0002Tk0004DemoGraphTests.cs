@@ -13,7 +13,7 @@ public sealed class Ep0050Us0002Tk0004DemoGraphTests
         Assert.Equal("dialogue.sensor-pirate-contact", package.Manifest.SensorContact);
         var graph = package.Graph!;
         string? id = graph.Entry;
-        foreach (var action in new[] { "beginOpening", "enterAmbush", "interrogate", "revealOutpost", "recommendRefuel", "guide" })
+        foreach (var action in new[] { "beginOpening", "enterAmbush", "pause", "interrogate", "revealOutpost", "recommendRefuel", "guide" })
         {
             var node = graph.Node(id!);
             Assert.Equal(action, Assert.Single(node.Actions).Type);
