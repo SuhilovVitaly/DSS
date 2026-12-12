@@ -131,6 +131,16 @@ AC-01…03. На us5 обычный и оба профильных набора 
 
 Все AC документационной истории. Проверены зависимости и уникальность ID в рабочем дереве, соответствие каждой карточки опубликованному коммиту, итоговые правила и карта влияния. Проверка навигации и графа прошла с ограничениями в FinalValidation.md. Сверка на `51493320c8662d58987d7d5afe0b0ce1e07fa31b`. Только Markdown, программные тесты неприменимы. Окно NOT RUN, оператор.
 
+### EP-0051-US-0002
+
+AC-03. Повторная проверка источника учитывает число поступивших команд и скорость. В us2b сборка изменённого Engine выполнена заново. Клиентский код и контракт не изменялись. Общая пересборка включена в финал.
+
+Проверено на `438d5a1d389c460d2e47f8fa25c30007702d797c` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us2b-Engine — 69/69, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0050|FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048Us0003|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us2b-Engine --logger trx;LogFileName=us2b-Engine.trx`.
+- us2b-Client — 45/45, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0049|FullyQualifiedName~DebugCommandCatalog|FullyQualifiedName~DebugConsoleController|FullyQualifiedName~Ep0048Us0001 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us2b-Client --logger trx;LogFileName=us2b-Client.trx`.
+- us2b-Contracts — 5/5, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us2b-Contracts --logger trx;LogFileName=us2b-Contracts.trx`.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0051 Register scope and verification plan on shared branch | `67a816d636796775fc27bda0241c5be956daa46c` |
@@ -172,3 +182,4 @@ AC-01…03. На us5 обычный и оба профильных набора 
 | EP-0051-US-0008-TK-0001 Document point commands, save isolation and profile boundaries | `88dd3dbcc27d2e1a26395b37de591317bb91a59e` |
 | EP-0051-US-0008-TK-0002 Synchronize requirements evidence and graph after integration | `51493320c8662d58987d7d5afe0b0ce1e07fa31b` |
 | EP-0051-US-0008 Verify documentation and publication coverage | `af691d8bb2dbaa6b48e258f6e1e7d44c557dab88` |
+| EP-0051-US-0002-TK-0005 Invalidate staged jumps on source speed and command changes | `438d5a1d389c460d2e47f8fa25c30007702d797c` |

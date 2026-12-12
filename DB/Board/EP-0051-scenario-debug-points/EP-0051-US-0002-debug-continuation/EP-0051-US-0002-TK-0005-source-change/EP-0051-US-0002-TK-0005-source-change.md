@@ -64,4 +64,4 @@ RejectLateSourceChanges и AtomicPointPublish. Лимит 300000 мс. TRX в va
 
 Сверять скорость, идентичность запуска и число полученных команд. Объединить проверку и фиксацию под блокировками мира и ввода.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0002 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).
