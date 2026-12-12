@@ -2,7 +2,7 @@
 epic: EP-0051-scenario-debug-points
 story: EP-0051-US-0005-aurora-points
 title: "Семь воспроизводимых точек «Авроры Х»"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 dependencies: [EP-0051-US-0004-skip-ambush, EP-0049-US-0004-captain-survives, EP-0049-US-0007-prologue-run, EP-0050-US-0004-packaged-scenarios, EP-0050-US-0003-local-assets]
 created: 2026-12-12T08:22:40Z
@@ -86,3 +86,17 @@ revision: 2
 Исправление добавлено после 892fe08f.
 
 Исправление добавлено после 625b0896.
+
+## Проверка истории
+
+AC-01…03. На us5 обычный и оба профильных набора прошли. Дополнительно исправлены продолжение после возврата к ручной записи и фаза второй реплики. На us5b устарел путь теста US7, исправлен и проверен на us7b. Перезапуск 1…7, откат и повтор спасения, смена экранов без окна, рабочий и публичный пакеты проверены заново. Полная клавиатурная и визуальная приёмка остаётся оператору.
+
+Проверено на `51102468ae81a73ccaf81bda6c76228eb938429b` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us5c-Engine — 68/68, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0050|FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048Us0003|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us5c-Engine --logger trx;LogFileName=us5c-Engine.trx`.
+- us5c-Client — 45/45, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0049|FullyQualifiedName~DebugCommandCatalog|FullyQualifiedName~DebugConsoleController|FullyQualifiedName~Ep0048Us0001 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us5c-Client --logger trx;LogFileName=us5c-Client.trx`.
+- us5c-Contracts — 5/5, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0051|FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us5c-Contracts --logger trx;LogFileName=us5c-Contracts.trx`.
+- us5c-dev-Client — 20/20, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/dev5/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0051Us0005Tk0005|FullyQualifiedName~Ep0051Us0005Tk0001|FullyQualifiedName~Ep0051Us0001Tk0004|FullyQualifiedName~Ep0051Us0007Tk0002|FullyQualifiedName~Ep0049Us0007|FullyQualifiedName~Ep0048Us0001|FullyQualifiedName~Ep0048Us0005|FullyQualifiedName~Ep0050Us0004|FullyQualifiedName~Ep0050Us0001Tk0004|FullyQualifiedName~Ep0050Us0003|FullyQualifiedName~Ep0050Us0008 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us5c-dev-Client --logger trx;LogFileName=us5c-dev-Client.trx`.
+- us5c-dev-Performance — 4/4, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Performance.Tests/debug/DeepSpaceSaga.Performance.Tests.dll --filter FullyQualifiedName~Ep0048Us0005|FullyQualifiedName~Ep0050Us0004|FullyQualifiedName~DemoEp0041Us0003Tk0002Tests --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us5c-dev-Performance --logger trx;LogFileName=us5c-dev-Performance.trx`.
+- us5c-pub-Client — 20/20, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/pub5/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0051Us0005Tk0005|FullyQualifiedName~Ep0051Us0005Tk0001|FullyQualifiedName~Ep0051Us0001Tk0004|FullyQualifiedName~Ep0051Us0007Tk0002|FullyQualifiedName~Ep0049Us0007|FullyQualifiedName~Ep0048Us0001|FullyQualifiedName~Ep0048Us0005|FullyQualifiedName~Ep0050Us0004|FullyQualifiedName~Ep0050Us0001Tk0004|FullyQualifiedName~Ep0050Us0003|FullyQualifiedName~Ep0050Us0008 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us5c-pub-Client --logger trx;LogFileName=us5c-pub-Client.trx`.
+- us5c-pub-Performance — 4/4, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Performance.Tests/debug/DeepSpaceSaga.Performance.Tests.dll --filter FullyQualifiedName~Ep0048Us0005|FullyQualifiedName~Ep0050Us0004|FullyQualifiedName~DemoEp0041Us0003Tk0002Tests --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us5c-pub-Performance --logger trx;LogFileName=us5c-pub-Performance.trx`.

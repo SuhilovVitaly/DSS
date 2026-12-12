@@ -107,4 +107,4 @@ git diff --check HEAD -- src/DeepSpaceSaga.Engine.LocalClient/LocalGameSessionCo
 
 Перед сменой указателя проверяется принадлежность повтора миру и запуску. Для полёта по фактической ветке используется исходное спасение. Все номера загружаются через явный debug-слот.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0005 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

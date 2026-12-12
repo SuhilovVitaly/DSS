@@ -111,4 +111,4 @@ git diff --check HEAD -- src/DeepSpaceSaga.Client/Scenarios/Aurora/ScenarioConte
 
 Aurora содержит семь типизированных приращений и 14 пар строк RU/EN. rescued отмечает состояние переданного шаттла без добавления событий к финалу. Demo остаётся без каталога.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0005 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

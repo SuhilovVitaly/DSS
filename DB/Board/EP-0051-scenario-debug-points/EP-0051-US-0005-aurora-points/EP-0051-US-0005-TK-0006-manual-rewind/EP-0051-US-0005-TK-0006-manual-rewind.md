@@ -67,4 +67,4 @@ ResumeManualAcrossRollback и AllSevenDurable. Лимит 300000 мс. TRX в va
 
 Развести поколения при первой записи из явного ручного слота с защитой от старых сессий и независимой копией спасения.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0005 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

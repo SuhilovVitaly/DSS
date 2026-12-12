@@ -106,4 +106,4 @@ git diff --check HEAD -- src/DeepSpaceSaga.Engine/ScenarioPointStoryActions.cs s
 
 Точка 6 снимается на передаче управления. Подлёт использует штатную команду, поиск первого входа на частном мире и пересчёт до него от фактического вылета. При нехватке топлива исходная ветка не меняется.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0005 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

@@ -103,4 +103,4 @@ git diff --check HEAD -- src/DeepSpaceSaga.Client/DeepSpaceSaga.Client.csproj te
 
 Проверяется реальный контроллер и безоконный SkiaWindow, включая принятие результатов, карты и сцены. Действующее рекурсивное правило csproj достаточно. Проверены границы профиля.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0005 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

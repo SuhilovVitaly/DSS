@@ -108,4 +108,4 @@ git diff --check HEAD -- src/DeepSpaceSaga.Engine/ScenarioPointReplay.cs src/Dee
 
 При одном кандидате штатный арест, при нескольких — ручной выбор. Закрытие результатов, реплики и остаток движения используют действующие правила сценария.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0005 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).
