@@ -146,3 +146,4 @@ AC-01…03, включая отложенное подтверждение US-00
 | EP-0050-US-0008-TK-0005 Activate complete Demo package without global story directories | `7cd4ffeb2823681ec70c6093e36ff900ba7e240c` |
 | EP-0050-US-0008 Record story checks and review | `38e6b14e929409c3b748ed729f78d32202bba4e8` |
 | EP-0050-US-0002-TK-0001 Bind opening decisions and recovery to story actions | `412154aa3d7a82f14f7faf55d798100c067e6635` |
+| EP-0050-US-0002-TK-0002 Drive campaign briefing objectives and radio from package bindings | `2f77fee2773a0d51ffb143bffa2ef2da230a9b76` |

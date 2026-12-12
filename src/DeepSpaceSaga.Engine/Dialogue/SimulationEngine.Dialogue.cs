@@ -9,6 +9,7 @@ namespace DeepSpaceSaga.Engine;
 
 public sealed partial class SimulationEngine
 {
+    private string? DockDialogueId => _registry.Scope == null ? "dialogue.station-docking" : _registry.Scope.Manifest.DockRequested;
     private readonly DialogueRuntime _dialogue = new();
     private readonly Queue<DialogueCommand> _pendingDialogueCommands = new();
 
@@ -99,6 +100,7 @@ public sealed partial class SimulationEngine
 
     private string? ValidateDialogueDock(DialogueState active, long time)
     {
+        if (active.DialogueDefinitionId != DockDialogueId) return "dialogue_start_not_allowed";
         var ship = _objects.FirstOrDefault(o => o.InitialMotion.ObjectId == PlayerShipObjectId);
         var nav = ship?.Modules.FirstOrDefault(m => IsNavigationCommandType(
             _registry.ModuleTypes.GetDefinition(m.ModuleTypeIndex), NavigationComputerCommandTypes.Dock));
@@ -192,7 +194,7 @@ public sealed partial class SimulationEngine
             if (command.DialogueDefinitionId is not { } id || !_registry.Dialogues.Contains(id)) return "unknown_dialogue";
             var definition = _registry.Dialogues.GetDefinition(_registry.Dialogues.GetIndex(id));
             // Docking can only start through the fully validated navigation command.
-            if (!definition.AllowManualStart || id == "dialogue.station-docking") return "dialogue_start_not_allowed";
+            if (!definition.AllowManualStart || id == DockDialogueId || id == SensorReportDialogueId) return "dialogue_start_not_allowed";
             if (string.IsNullOrWhiteSpace(command.ParticipantId) || !_objects.Any(o =>
                 o.InitialMotion.ObjectId == command.ParticipantId ||
                 !o.StationCrew.IsDefaultOrEmpty && o.StationCrew.Any(c => c.Id == command.ParticipantId) ||

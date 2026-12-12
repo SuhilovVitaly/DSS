@@ -8,7 +8,8 @@ namespace DeepSpaceSaga.Engine.Content;
 internal sealed record ScenarioManifest(int SchemaVersion, string ScenarioId, int StoryVersion,
     ImmutableArray<string> Dialogues, ImmutableArray<string> Quests, string? Story = null,
     ImmutableDictionary<string, string>? Locales = null, ImmutableDictionary<string, string>? Assets = null,
-    ImmutableArray<string> Capabilities = default, string? DebugPoints = null);
+    ImmutableArray<string> Capabilities = default, string? DebugPoints = null,
+    string? DockRequested = null, string? SensorContact = null);
 
 internal sealed record ScenarioContent(string Root, ScenarioManifest Manifest,
     ImmutableArray<DialogueDefinition> Dialogues, ImmutableArray<QuestDefinition> Quests)
@@ -86,6 +87,19 @@ internal sealed record ScenarioContent(string Root, ScenarioManifest Manifest,
             if (m.DebugPoints != null) Resolve(root, m.DebugPoints, "debugPoints");
             var dialogues = ReadFiles(root, m.Dialogues, "dialogues", DialogueContentLoader.Load);
             var quests = ReadFiles(root, m.Quests, "quests", DialogueContentLoader.LoadQuests);
+            foreach (var id in new[] { m.DockRequested, m.SensorContact }.OfType<string>())
+                if (!dialogues.Any(d => d.DialogueId == id && !d.AllowManualStart))
+                    throw new ContentException($"Invalid world dialogue binding '{id}'.");
+            if (m.DockRequested != null && m.DockRequested == m.SensorContact)
+                throw new ContentException("Ambiguous docking and sensor bindings.");
+            foreach (var d in dialogues)
+                foreach (var choice in d.Nodes.SelectMany(n => n.Choices))
+                {
+                    if (choice.Effects.IsDefaultOrEmpty || !choice.Effects.Any(a => a.Type == "DockPlayerToStation")) continue;
+                    bool Fee(string type) => choice.Effects.Count(a => a.Type == type && a.AmountSource == "station.portFeeCreditsPerDay") == 1;
+                    if (d.DialogueId != m.DockRequested || !Fee("RemoveCredits") || !Fee("AddStationCredits"))
+                        throw new ContentException($"Unbound docking or missing fee in '{d.DialogueId}'.");
+                }
             var package = new ScenarioContent(root, m, dialogues, quests);
             return m.Story == null ? package : package with
             {

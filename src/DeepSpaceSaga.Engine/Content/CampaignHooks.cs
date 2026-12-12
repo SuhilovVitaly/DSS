@@ -5,7 +5,7 @@ namespace DeepSpaceSaga.Engine.Content;
 
 internal sealed record CampaignHooks(string QuestId, string SideQuestId, string DialogueId,
     ImmutableArray<string> StationVisited, ImmutableArray<string> Choices, ImmutableArray<string> QuestChanged,
-    ImmutableArray<string> Radio)
+    ImmutableArray<string> Radio, string EncounterClosed, ImmutableDictionary<string, string> Outcome)
 {
     internal bool Publishes(string eventId) => Radio.Contains(eventId);
 
@@ -14,6 +14,11 @@ internal sealed record CampaignHooks(string QuestId, string SideQuestId, string 
         var quest = scope.Quests.SingleOrDefault(q => q.QuestId == QuestId);
         var side = scope.Quests.SingleOrDefault(q => q.QuestId == SideQuestId);
         var briefing = scope.Dialogues.SingleOrDefault(d => d.DialogueId == DialogueId);
+        var finale = scope.Dialogues.SingleOrDefault(d => d.DialogueId == EncounterClosed);
+        if (finale == null || Outcome == null || !Outcome.Keys.ToHashSet().SetEquals(
+            new[] { CaptainFinaleOutcomes.Victory, CaptainFinaleOutcomes.Defeat, CaptainFinaleOutcomes.CarrierLost }) ||
+            Outcome.Values.Any(id => !finale.Nodes.Any(n => n.NodeId == id)))
+            throw new ContentException("Invalid encounter outcome binding.");
         if (quest == null || QuestId != CampaignStoryIds.MainQuest || side == null || briefing == null ||
             StationVisited.IsDefaultOrEmpty || StationVisited.Any(s => s is not ("afterRefuel" or "afterDeparture" or "legacyDock" or "survivedLoss")) ||
             Choices.IsDefaultOrEmpty || !Choices.ToHashSet().SetEquals(briefing.Nodes.SelectMany(n => n.Choices)

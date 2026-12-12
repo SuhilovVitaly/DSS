@@ -75,7 +75,7 @@ public sealed partial class SimulationEngine
             throw new ScenarioException("Active voyageState captured risk profile is unknown.");
         if (saved.Phase == VoyagePhases.Docking &&
             (state.DialogueState?.ActiveDialogue is not { } dialogue ||
-             dialogue.DialogueDefinitionId != "dialogue.station-docking" ||
+             dialogue.DialogueDefinitionId != DockDialogueId ||
              dialogue.StationObjectId != saved.DestinationStationObjectId))
             throw new ScenarioException("Docking voyageState requires the destination docking dialogue.");
         return saved with { ActiveEventIds = saved.ActiveEventIds?.ToImmutableArray(), FuelReservationParts = saved.FuelReservationParts?.ToImmutableArray() };

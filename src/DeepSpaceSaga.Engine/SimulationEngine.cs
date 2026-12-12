@@ -2755,7 +2755,8 @@ public sealed partial class SimulationEngine : IDisposable
             RecordCommandResult(command, CommandResultStatus.Executed, gameTimeMs);
             return CommandStartOutcome.Started;
         }
-        var error = StartDialogue("dialogue.station-docking", target.InitialMotion.ObjectId,
+        if (DockDialogueId == null) return CommandStartOutcome.Rejected("unknown_dialogue");
+        var error = StartDialogue(DockDialogueId, target.InitialMotion.ObjectId,
             target.StationCrew.FirstOrDefault(c => c.Role == StationCrewRoles.DockOperator)?.Id ?? target.InitialMotion.ObjectId,
             command.CommandId, gameTimeMs);
         if (error is not null) return CommandStartOutcome.Rejected(error);

@@ -216,7 +216,7 @@ public sealed partial class SimulationEngine
                 break;
             case DismissSensorContactReportRequest dismiss:
                 if (candidate.PendingSensorReport?.BatchId != dismiss.BatchId) reason = "sensor_batch_mismatch";
-                else if (_dialogue.Active is { DialogueDefinitionId: not SensorReportDialogueId }) reason = "dialogue_active";
+                else if (_dialogue.Active is { } current && current.DialogueDefinitionId != SensorReportDialogueId) reason = "dialogue_active";
                 else
                 {
                     candidate = candidate with { PendingSensorReport = null };

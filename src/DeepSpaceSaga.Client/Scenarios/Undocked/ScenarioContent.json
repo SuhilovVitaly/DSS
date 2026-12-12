@@ -7,5 +7,6 @@
   ],
   "quests": [
     "shared:Quests/station-arrival.json"
-  ]
+  ],
+  "dockRequested": "dialogue.station-docking"
 }

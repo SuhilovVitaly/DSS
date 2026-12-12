@@ -3,11 +3,11 @@ epic: EP-0050-scenario-content
 story: EP-0050-US-0002-script-migration
 ticket: EP-0050-US-0002-TK-0003-world-hooks
 title: "Вызов общих сцен из событий мира"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: engine
 depends_on: [EP-0050-US-0002-TK-0002-campaign-hooks]
-files_touched: 5
+files_touched: 15
 serves: [AC-02, AC-03]
 created: 2026-12-12T08:43:44Z
 revision: 1
@@ -36,6 +36,20 @@ A. Правила эффектов остаются у Engine. Условия и
 | `src/DeepSpaceSaga.Engine/SimulationEngine.CaptainFinale.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.CaptainFinale.cs:9` · `public sealed partial class SimulationEngine` | Выбор развязки |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.Voyage.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.Voyage.cs:78` · `dialogue.DialogueDefinitionId != "dialogue.station-docking" &#124;&#124;` | Валидация сохранённого разговора |
 | `tests/DeepSpaceSaga.Engine.Tests/Ep0050Us0002Tk0003WorldHooksTests.cs` | Новый набор DeepSpaceSaga.Engine.Tests | два мира с разными привязками, попытка обхода стыковки и повтор контакта. Права не расширены. |
+| `src/DeepSpaceSaga.Engine/Content/ScenarioContent.cs` | Существующий файл | Привязки общей стыковки нужны также мирам без графа, выбор исходов и запрет ручного запуска проверяются при загрузке и обработке команды |
+| `src/DeepSpaceSaga.Engine/Content/CampaignHooks.cs` | Существующий файл | Привязки общей стыковки нужны также мирам без графа, выбор исходов и запрет ручного запуска проверяются при загрузке и обработке команды |
+| `src/DeepSpaceSaga.Engine/Dialogue/SimulationEngine.Dialogue.cs` | Существующий файл | Привязки общей стыковки нужны также мирам без графа, выбор исходов и запрет ручного запуска проверяются при загрузке и обработке команды |
+| `src/DeepSpaceSaga.Client/Scenarios/Default/ScenarioContent.json` | Существующий файл | Привязки общей стыковки нужны также мирам без графа, выбор исходов и запрет ручного запуска проверяются при загрузке и обработке команды |
+| `src/DeepSpaceSaga.Client/Scenarios/Default_500/ScenarioContent.json` | Существующий файл | Привязки общей стыковки нужны также мирам без графа, выбор исходов и запрет ручного запуска проверяются при загрузке и обработке команды |
+| `src/DeepSpaceSaga.Client/Scenarios/Docked/ScenarioContent.json` | Существующий файл | Привязки общей стыковки нужны также мирам без графа, выбор исходов и запрет ручного запуска проверяются при загрузке и обработке команды |
+| `src/DeepSpaceSaga.Client/Scenarios/MarketProfiles/ScenarioContent.json` | Существующий файл | Привязки общей стыковки нужны также мирам без графа, выбор исходов и запрет ручного запуска проверяются при загрузке и обработке команды |
+| `src/DeepSpaceSaga.Client/Scenarios/Tutorial/ScenarioContent.json` | Существующий файл | Привязки общей стыковки нужны также мирам без графа, выбор исходов и запрет ручного запуска проверяются при загрузке и обработке команды |
+| `src/DeepSpaceSaga.Client/Scenarios/Undocked/ScenarioContent.json` | Существующий файл | Привязки общей стыковки нужны также мирам без графа, выбор исходов и запрет ручного запуска проверяются при загрузке и обработке команды |
+
+Расширение до реализации. Привязки общей стыковки нужны также мирам без графа, выбор исходов и запрет ручного запуска проверяются при загрузке и обработке команды.
+| `src/DeepSpaceSaga.Engine/SimulationEngine.DemoCampaign.cs` | Существующий файл | Команда подтверждения доклада также сравнивает переменный ID сенсора, обнаружено при сборке CS9135 |
+
+Расширение до реализации. Команда подтверждения доклада также сравнивает переменный ID сенсора, обнаружено при сборке CS9135.
 
 ## Public API after the change
 
@@ -93,3 +107,9 @@ git diff --check
 ## Self-containment check
 
 Вход — EP-0050-US-0002-TK-0002-campaign-hooks. Результат — вызов общих сцен из событий мира. В таблице перечислены все разрешённые файлы, ожидаемый эффект указан в Tests. Статус относится только к плану.
+
+## Реализация
+
+Стыковка и контакт используют явные роли манифеста. Явно проверены источник команды, обязательная комиссия и повторная проверка синхронизации. Профилям без манифеста оставлен прежний диспетчер. Подпись развязки выбирает граф по подтверждённому результату, при загрузке сверяется тем же правилом. Оба проекта собраны.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0002 по разделу Tests. [Реестр](../../Execution.md).

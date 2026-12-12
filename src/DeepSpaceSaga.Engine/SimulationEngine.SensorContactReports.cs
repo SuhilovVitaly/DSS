@@ -6,7 +6,7 @@ namespace DeepSpaceSaga.Engine;
 
 public sealed partial class SimulationEngine
 {
-    private const string SensorReportDialogueId = "dialogue.sensor-pirate-contact";
+    private string SensorReportDialogueId => _registry.Scope?.Manifest.SensorContact ?? string.Empty;
 
     private void OpenPendingSensorReport(long time)
     {
@@ -37,9 +37,9 @@ public sealed partial class SimulationEngine
         };
     }
 
-    private static void ValidateSensorDialogueSave(DemoCampaignData campaign, ScenarioFile scenario)
+    private void ValidateSensorDialogueSave(DemoCampaignData campaign, ScenarioFile scenario)
     {
-        if (scenario.GameState.DialogueState?.ActiveDialogue is not { DialogueDefinitionId: SensorReportDialogueId } active) return;
+        if (scenario.GameState.DialogueState?.ActiveDialogue is not { } active || active.DialogueDefinitionId != SensorReportDialogueId) return;
         if (campaign.PendingSensorReport is not { } batch || active.Parameters is null ||
             !active.Parameters.TryGetValue("sensorBatchId", out var id) || id != batch.BatchId || active.StationObjectId is not null ||
             active.ParticipantId != (batch.Reports[0].OperatorCrewId ?? "sensor-script"))
