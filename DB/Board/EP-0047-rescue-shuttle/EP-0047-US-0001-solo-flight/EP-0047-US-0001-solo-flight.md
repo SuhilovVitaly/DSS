@@ -55,6 +55,7 @@ revision: 2
 | [EP-0047-US-0001-TK-0002-factory](EP-0047-US-0001-TK-0002-factory/EP-0047-US-0001-TK-0002-factory.md) | Сборка управляемого шаттла | engine | EP-0047-US-0001-TK-0001-hull | AC-02 |
 | [EP-0047-US-0001-TK-0003-silhouette](EP-0047-US-0001-TK-0003-silhouette/EP-0047-US-0001-TK-0003-silhouette.md) | Силуэт шаттла на карте | client | EP-0047-US-0001-TK-0002-factory | AC-03 |
 | [EP-0047-US-0001-TK-0004-marker-size](EP-0047-US-0001-TK-0004-marker-size/EP-0047-US-0001-TK-0004-marker-size.md) | Показать остекление на штатном маркере | client | EP-0047-US-0001-TK-0003-silhouette | AC-03 |
+| [EP-0047-US-0001-TK-0005-speed-limit](EP-0047-US-0001-TK-0005-speed-limit/EP-0047-US-0001-TK-0005-speed-limit.md) | Ограничить скорость при загрузке | engine | EP-0047-US-0001-TK-0004-marker-size | AC-02 |
 
 ## Gaps and backlog
 
@@ -87,3 +88,5 @@ AC-01–03. Сверены паспорт, контрольный полёт к 
 - review1-Client — 38/38, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0047|FullyQualifiedName~LocalMapScalePolicyTests|FullyQualifiedName~Client.Tests.ShipScreenTests.|FullyQualifiedName~TacticalBattle.BattleKeyTests. --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\review1-Client --logger trx;LogFileName=review1-Client.trx`.
 - review1-Contracts — 1/1, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\review1-Contracts --logger trx;LogFileName=review1-Contracts.trx`.
 - review1-Motion — 11/11, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Motion.Tests/debug/DeepSpaceSaga.Motion.Tests.dll --filter FullyQualifiedName~Ep0047|FullyQualifiedName~HoldMotion --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\review1-Motion --logger trx;LogFileName=review1-Motion.trx`.
+
+Исправление добавлено после fa20e717.

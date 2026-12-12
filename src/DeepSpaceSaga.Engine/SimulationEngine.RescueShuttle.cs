@@ -128,6 +128,8 @@ public sealed partial class SimulationEngine
                 ship.Modules.Any(m => m.ActiveCycle != null) && gs.VoyageState?.FuelReservationParts is not { Count: > 0 })
                 throw new ScenarioException("Empty rescue ship cannot have active thrust.");
             var expected = CreateRescueShuttle(ship.ObjectId, captain, ship.PositionX, ship.PositionY, ship.DirectionDegrees, 0);
+            if (!double.IsFinite(ship.SpeedMps) || ship.SpeedMps < 0 || ship.SpeedMps > RescueModule(RescueEngine).MaxSpeedMps!.Value)
+                throw new ScenarioException("Speed outside rescue propulsion profile.");
             if (!ship.Modules.Any(m => m.ModuleId == "rescue-engine" && m.FuelAmountKg != null) || ship.Modules.Count != expected.Modules!.Count || expected.Modules.Any(m => ship.Modules.Count(o => o.ModuleId == m.ModuleId && o.ModuleTypeId == m.ModuleTypeId &&
                 o.OccupiedCells.SequenceEqual(m.OccupiedCells) && o.OperatorCrewId == null) != 1))
                 throw new ScenarioException("Invalid rescue equipment.");

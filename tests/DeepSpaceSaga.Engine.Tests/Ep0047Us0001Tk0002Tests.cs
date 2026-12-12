@@ -19,6 +19,8 @@ public sealed class Ep0047Us0001Tk0002Tests
     {
         using var engine = RescueFixture.Create();
         var ship = RescueFixture.Ship(engine);
+        foreach (double speed in new[] { 1001d, 1e40, double.NaN, -1 })
+            Assert.Throws<ScenarioException>(() => engine.LoadScenario(RescueFixture.World(ship with { SpeedMps = speed })));
         engine.LoadScenario(RescueFixture.World(ship));
         engine.ReceiveCommand(new PlayerCommand("go", 1, ship.ObjectId, "rescue-engine", NavigationComputerCommandTypes.Approach, TargetObjectId: "port"));
         var start = engine.CaptureSnapshotForTests();
