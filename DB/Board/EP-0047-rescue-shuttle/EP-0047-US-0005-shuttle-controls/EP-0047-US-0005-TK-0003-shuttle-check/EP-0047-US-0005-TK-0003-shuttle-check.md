@@ -3,7 +3,7 @@ epic: EP-0047-rescue-shuttle
 story: EP-0047-US-0005-shuttle-controls
 ticket: EP-0047-US-0005-TK-0003-shuttle-check
 title: "Контрольный перелёт через локальную сессию"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: local-client
 depends_on: [EP-0047-US-0005-TK-0002-commands]
@@ -89,3 +89,9 @@ git diff --check
 ## Self-containment check
 
 Входом служит результат `EP-0047-US-0005-TK-0002-commands`. Граница изменения, ожидаемый результат и способ проверки приведены выше. Статус относится к плану. Реализация и приёмка не проводились.
+
+## Реализация
+
+Проверены чтение снимка через mailbox, файловый слот и восстановление управляемого времени. В обеих точках передаётся остановленный мир. Отсутствие потери полей проверяется без изменения транспорта. Станция в контрольном мире, стыковка не запрашивается.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0005 по разделу Tests. [Реестр](../../Execution.md).

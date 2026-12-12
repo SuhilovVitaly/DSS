@@ -103,3 +103,4 @@ AC-01–04. Интеграл по участкам, дробь в файле, д
 | EP-0047-US-0004-TK-0006 Drop inherited package ownership when constructing a new market fixture | `3156bac8c5a376c67912b3fe0044ad403df234fb` |
 | EP-0047-US-0004 Record story checks and review | `75d3bea3a5f70e79b46d3db86cab71b80d13bc39` |
 | EP-0047-US-0005-TK-0001 Reject owned sortie requests from a rescue shuttle | `ed15f25ed4f866d285536069300e7aa581021c2a` |
+| EP-0047-US-0005-TK-0002 Hide carrier-only controls and reject stale input on ship change | `f146865bdc2103d44e80b527e770a6114e8a1d14` |
