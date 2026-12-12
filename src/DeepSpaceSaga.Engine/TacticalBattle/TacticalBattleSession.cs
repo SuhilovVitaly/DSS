@@ -173,6 +173,22 @@ internal sealed class TacticalBattleSession
         return Accepted(request.CommandId, events);
     }
 
+    internal void FinishPointVictory(int hull, ImmutableArray<int> ammo)
+    {
+        var carrier = Battle.Carriers.Single(c => c.Side == PlayerSide);
+        var wing = Battle.Drones.Where(d => d.Side == PlayerSide).OrderBy(d => d.Id, StringComparer.Ordinal).ToArray();
+        if (Revision != 1 || carrier.Hull != 400 || hull != 399 || wing.Length != 4 ||
+        !wing.Select(d => d.AmmoCurrent).Order().SequenceEqual(new[] { 6, 6, 12, 12 }) ||
+        !ammo.Order().SequenceEqual(new[] { 5, 5, 11, 11 })) throw new PointException(PointFailure.Incompatible);
+        carrier.Hull = hull;
+        foreach (var drone in wing) drone.AmmoCurrent--;
+        var phase = Phase;
+        foreach (var enemy in Battle.Drones.Where(d => d.Side != PlayerSide)) DebugDestroyDrone(enemy, phase);
+        if (Battle.CheckVictory() == null) throw new PointException(PointFailure.Incompatible);
+        AddOutcome(phase);
+        AddSelfDestructs(phase);
+        Revision++;
+    }
     private void DebugDestroyDrone(TacticalDrone drone, TacticalBattlePhase phase)
     {
         if (drone.IsActive) Battle.Statistics.FirstLoss ??= drone.Side;

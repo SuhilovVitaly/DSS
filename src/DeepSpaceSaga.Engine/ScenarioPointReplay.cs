@@ -33,6 +33,7 @@ public sealed partial class SimulationEngine
             string key = $"point/{number}/{step++}";
             switch (action.Op)
             {
+                case "victory": MaterializePointVictory(action.Args); break;
                 case "dialogue":
                     var args = action.Args;
                     if (_dialogue.Active == null)

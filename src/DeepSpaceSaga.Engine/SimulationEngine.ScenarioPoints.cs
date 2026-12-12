@@ -46,7 +46,11 @@ public sealed partial class SimulationEngine
 
     private bool _pointFrozen;
     private bool PointBusy => _pendingCommands.Count != 0 || _pendingDialogueCommands.Count != 0 || _lootOperations.Count != 0 || _encounterStoragePending;
-    private bool Matches(ScenarioPointRequest request) => !_disposed && !PointBusy && ListScenarioPoints().Revision == request.ExpectedRevision;
+    private bool MatchesBattle(ScenarioPointRequest request) => _tacticalBattleSession == null ?
+ request.BattleId == null && request.BattleRevision == null :
+ _demoDefinitions.OpeningOnly && _demoCampaign.Opening is { Phase: DemoOpeningPhase.Ambush } a && a.BattleId == _tacticalBattleSession.Id &&
+ request.BattleId == a.BattleId && request.BattleRevision == _tacticalBattleSession.Revision;
+    private bool Matches(ScenarioPointRequest request) => MatchesBattle(request) && !_disposed && !PointBusy && ListScenarioPoints().Revision == request.ExpectedRevision;
     public PointCandidate PreparePoint(ScenarioPointRequest request)
     {
         lock (_worldStateLock)
@@ -54,7 +58,7 @@ public sealed partial class SimulationEngine
             if (PointCatalog.Points.IsEmpty || _pointSettings == null || _scenarioContext == null) throw new PointException(PointFailure.NoPoints);
             if (CampaignEnded || _scenarioContext.AmbushLoss != null) throw new PointException(PointFailure.Terminal);
             if (_dialogue.Active != null) throw new PointException(PointFailure.Dialogue);
-            if (_pointFrozen || PointBusy || IsTacticalBattleActive) throw new PointException(PointFailure.Busy);
+            if (_pointFrozen || PointBusy) throw new PointException(PointFailure.Busy);
             if (!Matches(request)) throw new PointException(PointFailure.Stale);
             if (request.Number is { } requested && (requested < 1 || requested > PointCatalog.Points.Length)) throw new PointException(PointFailure.InvalidNumber);
             int number = request.Number ?? ListScenarioPoints().Next ?? throw new PointException(PointFailure.End);
@@ -62,7 +66,7 @@ public sealed partial class SimulationEngine
             SimulationEngine? candidate = null;
             try
             {
-                var save = request.Number == null ? CaptureSaveStateCore(_clock.Capture()) : null;
+                var save = request.Number == null && !IsTacticalBattleActive ? CaptureSaveStateCore(_clock.Capture()) : null;
                 candidate = EngineContentLoader.CreateEngineFromScenarioFile(_pointSettings, Path.Combine(_registry.Scope!.Root, "scenario.json"), (ulong)PointCatalog.Seed);
                 if (candidate.PointCatalog.Revision != PointCatalog.Revision) throw new PointException(PointFailure.Incompatible);
                 if (save != null) candidate.LoadScenario(save, true);
@@ -80,5 +84,26 @@ public sealed partial class SimulationEngine
             catch { candidate?.Dispose(); Finish(); throw; }
         }
         void Finish() { lock (_worldStateLock) { _clock.ResetRealBaseline(); _pointFrozen = false; } }
+    }
+
+    internal void MaterializePointVictory(PointArguments args)
+    {
+        if (!_demoDefinitions.OpeningOnly) throw new PointException(PointFailure.Incompatible);
+        if (_demoCampaign.Opening?.Phase == DemoOpeningPhase.Intro)
+            foreach (string choice in new[] { "continue", "sound-alarm", "enter-battle" })
+            {
+                var dialogue = _dialogue.Active ?? throw new PointException(PointFailure.Incompatible);
+                ReceiveDialogueCommand(new("ambush/" + choice, DialogueAction.Choose, dialogue.InstanceId, dialogue.Revision, choice));
+                CaptureSnapshot();
+            }
+        var ship = CaptureSnapshot().CarrierOperations!;
+        string id = $"{_scenarioContext!.ScenarioId}-{_scenarioContext.StoryVersion}-{PointCatalog.Seed}-1";
+        if (!StartTacticalBattle(new(id, 1, "initial") { SourceShipId = ship.ShipId, ExpectedCarrierRevision = ship.Revision, RequireBattleResults = true }).Accepted)
+            throw new PointException(PointFailure.Incompatible);
+        _tacticalBattleSession!.FinishPointVictory(args.Hull!.Value, args.Ammo);
+        FreezeBattleResults();
+        if (!ExecuteDemoCampaign(new OpenBattleResultsCommand("point/open", _demoCampaign.Revision, id)).Applied ||
+        _demoCampaign.LootSession is not { } loot || OpeningEscapePod(loot.Map) == null)
+            throw new PointException(PointFailure.Incompatible);
     }
 }

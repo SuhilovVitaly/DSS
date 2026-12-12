@@ -112,3 +112,4 @@ AC-01…03. Проверены 1→2→1→1, полная сериализац�
 | EP-0051-US-0002 Record story checks and review | `3f2f65f5f60580e46520e7bea211fc2129817ec9` |
 | EP-0051-US-0003-TK-0001 Replay numbered points from a seeded scenario prefix | `b70a084e94eb92c992dcfbaad670eaece0906807` |
 | EP-0051-US-0003-TK-0002 Parse strict numbered jumps and reset prior world input | `beb3c737a86f64ac487ad281d5942718776ba512` |
+| EP-0051-US-0003 Record story checks and review | `56e0d4cca1221f0d95fb72d2508fc103334b37e6` |

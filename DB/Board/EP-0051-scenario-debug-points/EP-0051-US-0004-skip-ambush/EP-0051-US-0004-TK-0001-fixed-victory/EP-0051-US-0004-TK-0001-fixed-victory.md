@@ -3,12 +3,12 @@ epic: EP-0051-scenario-debug-points
 story: EP-0051-US-0004-skip-ambush
 ticket: EP-0051-US-0004-TK-0001-fixed-victory
 title: "Фиксированная победа в изолированной засаде"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 current_review: complete
 layer: engine
 depends_on: [EP-0051-US-0003-TK-0002-number-command, EP-0049-US-0001-TK-0003-captive-view, EP-0049-US-0005-TK-0004-loss-screen]
-files_touched: 5
+files_touched: 6
 serves: [AC-01, AC-02]
 created: 2026-12-12T08:43:58Z
 revision: 1
@@ -42,6 +42,9 @@ revision: 1
 | `src/DeepSpaceSaga.Engine/SimulationEngine.BattleResults.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.BattleResults.cs:73` | Вызвать штатную фиксацию исхода в кандидате, открыть результаты с этапом Open и ровно одним settlement. |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.BattleLoot.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.BattleLoot.cs:74` | Проверить детерминированное происхождение капсулы и единственного кандидата через штатное правило. Не менять выпадение добычи в обычной игре. |
 | `tests/DeepSpaceSaga.Engine.Tests/Ep0051Us0004Tk0001Tests.cs` | Новый тест в DeepSpaceSaga.Engine.Tests | Проверить VictoryWithOnePod для AC-01, AC-02. |
+| `src/DeepSpaceSaga.Engine/ScenarioPointReplay.cs` | Существующий файл | Подключить типизированное действие victory к общему циклу рецептов |
+
+Расширение до реализации. Подключить типизированное действие victory к общему циклу рецептов.
 
 ## Public API after the change
 
@@ -104,3 +107,9 @@ git diff --check HEAD -- src/DeepSpaceSaga.Engine/TacticalBattle/TacticalBattleS
 ## Self-containment check
 
 Вход — EP-0051-US-0003-TK-0002-number-command, EP-0049-US-0001-TK-0003-captive-view, EP-0049-US-0005-TK-0004-loss-screen и условия выше. Разрешено 5 файлов, один слой `engine`. Ожидаемое поведение и способ проверки записаны в Tests. Изменения других слоёв распределены в карте истории.
+
+## Реализация
+
+Отдельный исход только для чистой начальной засады. Штатное завершение, результат, капсула и загрузка. Активный исходный бой не сохраняется.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0004 по разделу Tests. [Реестр](../../Execution.md).
