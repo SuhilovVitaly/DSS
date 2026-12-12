@@ -2,7 +2,7 @@
 epic: EP-0052-movement-forecast
 story: EP-0052-US-0006-defense-comparison
 title: "Сравнение риска при выборе защиты"
-stage: draft
+stage: implemented
 dependencies: [EP-0052-US-0005-salvo-outcomes]
 created: 2026-12-12T20:08:39Z
 source_request: "Пункт 10 — сравнение риска при выборе защиты."

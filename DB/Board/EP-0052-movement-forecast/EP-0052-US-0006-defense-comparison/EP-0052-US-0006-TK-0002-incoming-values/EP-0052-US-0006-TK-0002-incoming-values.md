@@ -97,3 +97,5 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Tactica
 ## Исполнение
 
 Входящие варианты вычисляются для одного и того же кандидата без фиксации приказов или расхода зарядов. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0006.
+
+Статус после публикации см. [реестр](../../Tickets.md). us6Client.trx, PASS. Виза открыта.
