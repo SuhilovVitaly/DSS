@@ -5,9 +5,9 @@ ticket: EP-0052-US-0008-TK-0007-tracking-preview
 title: "Учитывать серию при движении и показывать смену цели"
 stage: implemented
 layer: client
-depends_on: [EP-0052-US-0008-TK-0001-track-contract]
+depends_on: [EP-0052-US-0008-TK-0004-track-replay]
 files_touched: 3
-serves: [AC1, AC2, AC3, AC4]
+serves: [AC-01, AC-02, AC-03, AC-04]
 created: 2026-12-12T21:36:42Z
 revision: 1
 ---
@@ -71,6 +71,6 @@ Ep0052Us0008Tk0004Tests. Команды, лимит и пути в [реестр
 
 ## Исполнение
 
-Проверяется точное совпадение ID и предел поворота по модулю. Во входящем прямом варианте поворот нулевой. Бонус входит в общую формулу до clamp и поглощения. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0008.
+Проверяется точное совпадение ID и предел поворота по модулю. Во входящем прямом варианте поворот нулевой. Бонус входит в общую формулу до clamp и поглощения. Release build, scoped format и diff проверены. На момент публикации тесты NOT RUN до проверки US-0008.
 
 Проверка истории PASS на 77026d52408b2dd24c220a438b9018b32c028fce · [реестр](../../Tickets.md).

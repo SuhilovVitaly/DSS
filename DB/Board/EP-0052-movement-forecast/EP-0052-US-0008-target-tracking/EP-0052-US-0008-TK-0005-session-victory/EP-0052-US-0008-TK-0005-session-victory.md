@@ -5,9 +5,9 @@ ticket: EP-0052-US-0008-TK-0005-session-victory
 title: "Сравнить исход с тем же правилом самоликвидации противника"
 stage: implemented
 layer: engine
-depends_on: [EP-0052-US-0008-TK-0001-track-contract]
+depends_on: [EP-0052-US-0008-TK-0002-track-lifecycle]
 files_touched: 1
-serves: [AC1, AC2, AC3, AC4]
+serves: [AC-01, AC-02, AC-03, AC-04]
 created: 2026-12-12T21:05:31Z
 revision: 1
 ---
@@ -69,6 +69,6 @@ R/us8Engine.trx, 9e138f42e, 59/61. Обе ветки seed 1. В базе Tactica
 
 ## Исполнение
 
-Обе ветки ввода сверяются со всей сериализованной проекцией при одинаковом действующем правиле потери крыла. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0008.
+Обе ветки ввода сверяются со всей сериализованной проекцией при одинаковом действующем правиле потери крыла. Release build, scoped format и diff проверены. На момент публикации тесты NOT RUN до проверки US-0008.
 
-Статус после публикации см. [реестр](../../Tickets.md). us8fixClient.trx, PASS. Виза открыта.
+Проверка US-0008 завершена. [Результаты по проектам, исправления и TRX](../../Tickets.md). Виза открыта.

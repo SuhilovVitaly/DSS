@@ -5,9 +5,9 @@ ticket: EP-0052-US-0009-TK-0006-landing-impact
 title: "Сохранить точку попадания до посадки и подпись состояния после неё"
 stage: implemented
 layer: engine, client
-depends_on: [EP-0052-US-0009-TK-0001-return-contract]
+depends_on: [EP-0052-US-0009-TK-0002-land-wing]
 files_touched: 5
-serves: [AC1, AC2, AC3, AC4, AC5]
+serves: [AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07]
 created: 2026-12-12T21:32:54Z
 revision: 1
 ---
@@ -74,6 +74,6 @@ Ep0052Us0009Tk0003Tests, Ep0052Us0009Tk0005Tests. Команды, лимит и 
 
 ## Исполнение
 
-Позиции фиксируются при выстреле до перемещения в центр носителя. Для принятого дрона выводится штатная подпись Command.OnBoard в RU/EN. Регрессия проверяет расстояние ровно 30. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0009.
+Позиции фиксируются при выстреле до перемещения в центр носителя. Для принятого дрона выводится штатная подпись Command.OnBoard в RU/EN. Регрессия проверяет расстояние ровно 30. Release build, scoped format и diff проверены. На момент публикации тесты NOT RUN до проверки US-0009.
 
 Проверка истории PASS на 212ae058f53df5229ed95bb700d0f29bf4cb5477 · [реестр](../../Tickets.md).

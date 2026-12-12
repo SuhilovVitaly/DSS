@@ -60,13 +60,19 @@ none
 
 ## Approved ticket map
 
-| ID | Title | Layer | Dependencies | Served criteria |
+| ID | Название | Слой | Зависимости | Критерии истории |
 |---|---|---|---|---|
 | [EP-0052-US-0005-TK-0001-salvo-kernel](EP-0052-US-0005-TK-0001-salvo-kernel/EP-0052-US-0005-TK-0001-salvo-kernel.md) | Рассчитать три исхода последовательного залпа | motion | — | AC-01, AC-02, AC-03, AC-04, AC-05, AC-07 |
 | [EP-0052-US-0005-TK-0002-forecast-rules](EP-0052-US-0005-TK-0002-forecast-rules/EP-0052-US-0005-TK-0002-forecast-rules.md) | Передавать версию правил расчёта и параметры прогноза | contracts | — | AC-01, AC-06, AC-07 |
 | [EP-0052-US-0005-TK-0003-forecast-content](EP-0052-US-0005-TK-0003-forecast-content/EP-0052-US-0005-TK-0003-forecast-content.md) | Задать параметры прогнозов и подписи исходов и команд | content-data | EP-0052-US-0005-TK-0002-forecast-rules | AC-01, AC-02, AC-04, AC-06, AC-07 |
 | [EP-0052-US-0005-TK-0004-load-modifiers](EP-0052-US-0005-TK-0004-load-modifiers/EP-0052-US-0005-TK-0004-load-modifiers.md) | Проверить параметры при загрузке и передать их в снимок | engine | EP-0052-US-0005-TK-0003-forecast-content | AC-01, AC-06, AC-07 |
 | [EP-0052-US-0005-TK-0005-outcome-card](EP-0052-US-0005-TK-0005-outcome-card/EP-0052-US-0005-TK-0005-outcome-card.md) | Развести отключение, уничтожение и сохранение боеспособности в карточке | client | EP-0052-US-0005-TK-0001-salvo-kernel, EP-0052-US-0005-TK-0004-load-modifiers | AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07 |
+| [EP-0052-US-0005-TK-0006-catalog-reference](EP-0052-US-0005-TK-0006-catalog-reference/EP-0052-US-0005-TK-0006-catalog-reference.md) | Сверить состав комплектов с базой | engine | EP-0052-US-0005-TK-0004-load-modifiers | AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07 |
+| [EP-0052-US-0005-TK-0007-pilot-reference](EP-0052-US-0005-TK-0007-pilot-reference/EP-0052-US-0005-TK-0007-pilot-reference.md) | Сверить отображение с ID собственного крыла и снимком | client | EP-0052-US-0005-TK-0005-outcome-card | AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07 |
+| [EP-0052-US-0005-TK-0008-three-targets](EP-0052-US-0005-TK-0008-three-targets/EP-0052-US-0005-TK-0008-three-targets.md) | Сверить три строки целей из seed1 | client | EP-0052-US-0005-TK-0005-outcome-card | AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07 |
+| [EP-0052-US-0005-TK-0009-playback-visibility](EP-0052-US-0005-TK-0009-playback-visibility/EP-0052-US-0005-TK-0009-playback-visibility.md) | Открывать цели при запуске, причины пропуска и результаты по достижении шага | client | EP-0052-US-0005-TK-0005-outcome-card | AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07 |
+| [EP-0052-US-0005-TK-0010-visible-launch-count](EP-0052-US-0005-TK-0010-visible-launch-count/EP-0052-US-0005-TK-0010-visible-launch-count.md) | Сохранить стабильный статус и проверить проценты каждого запуска | client | EP-0052-US-0005-TK-0009-playback-visibility | AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07 |
+| [EP-0052-US-0005-TK-0011-scene-contract](EP-0052-US-0005-TK-0011-scene-contract/EP-0052-US-0005-TK-0011-scene-contract.md) | Зафиксировать размеры прогноза, ожидание и итог D5 в проверке сцен | client | EP-0052-US-0005-TK-0010-visible-launch-count | AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07 |
 
 ## Gaps and backlog
 
@@ -78,9 +84,5 @@ none
 
 - 2026-12-12T20:34:17Z · «сделай тикеты». Время записи UTC. План принят автоматически по epic-writer. Согласование истории и результаты реализации не заявлены.
 - 2026-12-12T20:18:40Z · D10 · «Оставить все прежние диапазоны и исключить US-0011.»
-| [EP-0052-US-0005-TK-0006-catalog-reference](EP-0052-US-0005-TK-0006-catalog-reference/EP-0052-US-0005-TK-0006-catalog-reference.md) | engine | EP-0052-US-0005-TK-0001-salvo-kernel | AC1, AC2, AC3, AC4, AC5 |
-| [EP-0052-US-0005-TK-0007-pilot-reference](EP-0052-US-0005-TK-0007-pilot-reference/EP-0052-US-0005-TK-0007-pilot-reference.md) | client | EP-0052-US-0005-TK-0001-salvo-kernel | AC1, AC2, AC3, AC4, AC5 |
-| [EP-0052-US-0005-TK-0008-three-targets](EP-0052-US-0005-TK-0008-three-targets/EP-0052-US-0005-TK-0008-three-targets.md) | client | EP-0052-US-0005-TK-0001-salvo-kernel | AC1, AC2, AC3, AC4, AC5 |
-| [EP-0052-US-0005-TK-0009-playback-visibility](EP-0052-US-0005-TK-0009-playback-visibility/EP-0052-US-0005-TK-0009-playback-visibility.md) | client | EP-0052-US-0005-TK-0001-salvo-kernel | AC1, AC2, AC3, AC4, AC5 |
-| [EP-0052-US-0005-TK-0010-visible-launch-count](EP-0052-US-0005-TK-0010-visible-launch-count/EP-0052-US-0005-TK-0010-visible-launch-count.md) | client | EP-0052-US-0005-TK-0001-salvo-kernel | AC1, AC2, AC3, AC4, AC5 |
-| [EP-0052-US-0005-TK-0011-scene-contract](EP-0052-US-0005-TK-0011-scene-contract/EP-0052-US-0005-TK-0011-scene-contract.md) | client | EP-0052-US-0005-TK-0001-salvo-kernel | AC1, AC2, AC3, AC4, AC5 |
+
+[Проверка истории, замечания и итоговые доказательства](../Tickets.md). Виза оператора открыта.

@@ -98,6 +98,6 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Client.Tests.Tactica
 
 ## Исполнение
 
-Штатный обработчик Move через Update. CaptureFrame и рисование не отправляют приказов. Escape, сброс ввода, потеря фокуса, деактивация и ошибка гасят продолжение. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0012.
+Штатный обработчик Move через Update. CaptureFrame и рисование не отправляют приказов. Escape, сброс ввода, потеря фокуса, деактивация и ошибка гасят продолжение. Release build, scoped format и diff проверены. На момент публикации тесты NOT RUN до проверки US-0012.
 
-Статус после публикации см. [реестр](../../Tickets.md). us12Engine.trx, PASS. Виза открыта.
+Проверка US-0012 завершена. [Результаты по проектам, исправления и TRX](../../Tickets.md). Виза открыта.

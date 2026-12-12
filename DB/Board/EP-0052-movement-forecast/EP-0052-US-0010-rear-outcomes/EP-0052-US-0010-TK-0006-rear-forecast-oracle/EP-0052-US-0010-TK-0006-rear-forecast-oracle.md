@@ -5,9 +5,9 @@ ticket: EP-0052-US-0010-TK-0006-rear-forecast-oracle
 title: "Разделить проверку кормовой ветви на новый и прежний расчёт"
 stage: implemented
 layer: client
-depends_on: [EP-0052-US-0010-TK-0001-rear-distribution]
+depends_on: [EP-0052-US-0010-TK-0003-rear-display]
 files_touched: 1
-serves: [AC1, AC2, AC3, AC4]
+serves: [AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07]
 created: 2026-12-12T21:22:36Z
 revision: 1
 ---
@@ -69,6 +69,6 @@ FireForecastTests. Команды, лимит и пути в [реестре](..
 
 ## Исполнение
 
-Для неизменённой V4 оставлены 25% и предел 12. Для D5 проверяется 0% и предел 1. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0010.
+Для неизменённой V4 оставлены 25% и предел 12. Для D5 проверяется 0% и предел 1. Release build, scoped format и diff проверены. На момент публикации тесты NOT RUN до проверки US-0010.
 
-Статус после публикации см. [реестр](../../Tickets.md). us10fixClient.trx, PASS. Виза открыта.
+Проверка US-0010 завершена. [Результаты по проектам, исправления и TRX](../../Tickets.md). Виза открыта.

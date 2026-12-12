@@ -96,6 +96,6 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Motion.Tests.Tactica
 
 ## Исполнение
 
-Общая функция FireModifiers сравнивает включительные границы и округляет отдельный бросок. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0007.
+Общая функция FireModifiers сравнивает включительные границы и округляет отдельный бросок. Release build, scoped format и diff проверены. На момент публикации тесты NOT RUN до проверки US-0007.
 
-Статус после публикации см. [реестр](../../Tickets.md). us7Client.trx, PASS. Виза открыта.
+Проверка US-0007 завершена. [Результаты по проектам, исправления и TRX](../../Tickets.md). Виза открыта.

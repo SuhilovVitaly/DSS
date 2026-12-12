@@ -5,9 +5,9 @@ ticket: EP-0052-US-0005-TK-0007-pilot-reference
 title: "Сверить отображение с ID собственного крыла и снимком"
 stage: implemented
 layer: client
-depends_on: [EP-0052-US-0005-TK-0001-salvo-kernel]
+depends_on: [EP-0052-US-0005-TK-0005-outcome-card]
 files_touched: 1
-serves: [AC1, AC2, AC3, AC4, AC5]
+serves: [AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07]
 created: 2026-12-12T20:47:15Z
 revision: 1
 ---
@@ -70,6 +70,6 @@ R/us5Client.trx · fc6131e2c · 18/21. Эталон main содержит ID DRN
 
 ## Исполнение
 
-Сохранён контроль всех координат и цвета, добавлено точное значение из снимка. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0005.
+Сохранён контроль всех координат и цвета, добавлено точное значение из снимка. Release build, scoped format и diff проверены. На момент публикации тесты NOT RUN до проверки US-0005.
 
-Статус после публикации см. [реестр](../../Tickets.md). us5allClient.trx, PASS. Виза открыта.
+Проверка US-0005 завершена. [Результаты по проектам, исправления и TRX](../../Tickets.md). Виза открыта.

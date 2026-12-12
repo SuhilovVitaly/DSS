@@ -49,6 +49,8 @@ AC1 и следующие соответствуют пунктам Completion e
 
 План исполнения создан автоматически. Подтверждения оператора нет.
 
-| Тикет | Слой | Зависимости | Покрытие |
-|---|---|---|---|
-| [EP-0052-US-0013-TK-0001-contracts](EP-0052-US-0013-TK-0001-contracts/EP-0052-US-0013-TK-0001-contracts.md) | tooling | EP-0052-US-0001-enemy-reach, EP-0052-US-0002-target-opportunity, EP-0052-US-0003-rear-exposure, EP-0052-US-0004-second-turn, EP-0052-US-0005-salvo-outcomes, EP-0052-US-0006-defense-comparison, EP-0052-US-0007-aimed-shot, EP-0052-US-0008-target-tracking, EP-0052-US-0009-drone-recovery, EP-0052-US-0010-rear-outcomes, EP-0052-US-0012-battle-tempo | AC1, AC2, AC3, AC4, AC5, AC6 |
+| ID | Название | Слой | Зависимости | Критерии истории |
+|---|---|---|---|---|
+| [EP-0052-US-0013-TK-0001-contracts](EP-0052-US-0013-TK-0001-contracts/EP-0052-US-0013-TK-0001-contracts.md) | Синхронизировать правила и доказательства поставки | tooling | EP-0052-US-0001-enemy-reach, EP-0052-US-0002-target-opportunity, EP-0052-US-0003-rear-exposure, EP-0052-US-0004-second-turn, EP-0052-US-0005-salvo-outcomes, EP-0052-US-0006-defense-comparison, EP-0052-US-0007-aimed-shot, EP-0052-US-0008-target-tracking, EP-0052-US-0009-drone-recovery, EP-0052-US-0010-rear-outcomes, EP-0052-US-0012-battle-tempo | AC1, AC2, AC3, AC4, AC5, AC6 |
+
+[Проверка истории, замечания и итоговые доказательства](../Tickets.md). Виза оператора открыта.

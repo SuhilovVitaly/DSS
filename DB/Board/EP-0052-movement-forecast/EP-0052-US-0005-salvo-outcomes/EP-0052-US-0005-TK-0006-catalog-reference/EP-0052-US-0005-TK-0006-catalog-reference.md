@@ -5,9 +5,9 @@ ticket: EP-0052-US-0005-TK-0006-catalog-reference
 title: "Сверить состав комплектов с базой"
 stage: implemented
 layer: engine
-depends_on: [EP-0052-US-0005-TK-0001-salvo-kernel]
+depends_on: [EP-0052-US-0005-TK-0004-load-modifiers]
 files_touched: 1
-serves: [AC1, AC2, AC3, AC4, AC5]
+serves: [AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07]
 created: 2026-12-12T20:46:39Z
 revision: 1
 ---
@@ -70,6 +70,6 @@ R/us5Engine.trx · fc6131e2c · 156/157. В origin/main уже десять ко
 
 ## Исполнение
 
-Точное количество и обе дополнительные рамы подтверждены в исходном каталоге. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0005.
+Точное количество и обе дополнительные рамы подтверждены в исходном каталоге. Release build, scoped format и diff проверены. На момент публикации тесты NOT RUN до проверки US-0005.
 
-Статус после публикации см. [реестр](../../Tickets.md). us5allClient.trx, PASS. Виза открыта.
+Проверка US-0005 завершена. [Результаты по проектам, исправления и TRX](../../Tickets.md). Виза открыта.

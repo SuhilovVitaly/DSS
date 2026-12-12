@@ -60,13 +60,15 @@ src/DeepSpaceSaga.Engine/TacticalBattle/TacticalBattle.cs:47–98,135–138 пр
 
 ## Approved ticket map
 
-| ID | Title | Layer | Dependencies | Served criteria |
+| ID | Название | Слой | Зависимости | Критерии истории |
 |---|---|---|---|---|
 | [EP-0052-US-0009-TK-0001-return-contract](EP-0052-US-0009-TK-0001-return-contract/EP-0052-US-0009-TK-0001-return-contract.md) | Отличить приказ возврата от подтверждённой посадки | contracts | EP-0052-US-0008-TK-0001-track-contract, EP-0052-US-0008-TK-0004-track-replay | AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07 |
 | [EP-0052-US-0009-TK-0002-land-wing](EP-0052-US-0009-TK-0002-land-wing/EP-0052-US-0009-TK-0002-land-wing.md) | Зафиксировать посадку, потери и приоритет исхода | engine | EP-0052-US-0009-TK-0001-return-contract, EP-0052-US-0008-TK-0002-track-lifecycle | AC-01, AC-04, AC-05, AC-06, AC-07 |
 | [EP-0052-US-0009-TK-0003-return-orders](EP-0052-US-0009-TK-0003-return-orders/EP-0052-US-0009-TK-0003-return-orders.md) | Применить возврат с запретом огня и доступной защитой | engine | EP-0052-US-0009-TK-0002-land-wing | AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07 |
 | [EP-0052-US-0009-TK-0004-return-control](EP-0052-US-0009-TK-0004-return-control/EP-0052-US-0009-TK-0004-return-control.md) | Управлять возвратом в карточке и предупредить о поражении | client | EP-0052-US-0009-TK-0003-return-orders, EP-0052-US-0008-TK-0004-track-replay | AC-01, AC-02, AC-03, AC-04, AC-06 |
 | [EP-0052-US-0009-TK-0005-on-board](EP-0052-US-0009-TK-0005-on-board/EP-0052-US-0009-TK-0005-on-board.md) | Различить возвращающихся, принятых и потерянных на экране | client | EP-0052-US-0009-TK-0004-return-control | AC-02, AC-03, AC-04, AC-05, AC-06, AC-07 |
+| [EP-0052-US-0009-TK-0006-landing-impact](EP-0052-US-0009-TK-0006-landing-impact/EP-0052-US-0009-TK-0006-landing-impact.md) | Сохранить точку попадания до посадки и подпись состояния после неё | engine, client | EP-0052-US-0009-TK-0002-land-wing | AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07 |
+| [EP-0052-US-0009-TK-0007-explicit-landing-target](EP-0052-US-0009-TK-0007-explicit-landing-target/EP-0052-US-0009-TK-0007-explicit-landing-target.md) | Воспроизвести выстрел в дрон явным приказом | engine | EP-0052-US-0009-TK-0006-landing-impact | AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07 |
 
 ## Gaps and backlog
 
@@ -80,5 +82,5 @@ G6 из [реестра](../Tickets.md). Проверки Aurora X завися�
 - 2026-12-12T20:18:40Z · D7 · По условиям возврата выше — «После залпа, до посадки доступны только защитные действия. Остальное как предложено.»
 - 2026-12-12T20:18:40Z · D11 · «Только игроку дать прицел, сопровождение и возврат. Тактику ИИ сохранить, новое правило кормы действует для обеих сторон. Рекомендую для первого выпуска.»
 - 2026-12-12T20:18:40Z · D12 · «Сохранить уже зафиксированный исход. Посадка приводит к поражению, только если бой ещё продолжается. Рекомендую.»
-| [EP-0052-US-0009-TK-0006-landing-impact](EP-0052-US-0009-TK-0006-landing-impact/EP-0052-US-0009-TK-0006-landing-impact.md) | engine, client | EP-0052-US-0009-TK-0001-return-contract | AC1, AC2, AC3, AC4, AC5 |
-| [EP-0052-US-0009-TK-0007-explicit-landing-target](EP-0052-US-0009-TK-0007-explicit-landing-target/EP-0052-US-0009-TK-0007-explicit-landing-target.md) | engine | EP-0052-US-0009-TK-0001-return-contract | AC1, AC2, AC3, AC4, AC5 |
+
+[Проверка истории, замечания и итоговые доказательства](../Tickets.md). Виза оператора открыта.

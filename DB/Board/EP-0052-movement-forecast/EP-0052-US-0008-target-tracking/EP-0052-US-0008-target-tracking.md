@@ -56,12 +56,15 @@ src/DeepSpaceSaga.Contracts/TacticalBattleRequests.cs:19–23 описывает
 
 ## Approved ticket map
 
-| ID | Title | Layer | Dependencies | Served criteria |
+| ID | Название | Слой | Зависимости | Критерии истории |
 |---|---|---|---|---|
 | [EP-0052-US-0008-TK-0001-track-contract](EP-0052-US-0008-TK-0001-track-contract/EP-0052-US-0008-TK-0001-track-contract.md) | Различить сопровождение, пропуск и обычный огонь | contracts | EP-0052-US-0007-TK-0001-aim-contract, EP-0052-US-0007-TK-0005-aim-controls | AC-01, AC-02, AC-03, AC-04 |
 | [EP-0052-US-0008-TK-0002-track-lifecycle](EP-0052-US-0008-TK-0002-track-lifecycle/EP-0052-US-0008-TK-0002-track-lifecycle.md) | Начислять сопровождение только за удержанную цель | engine | EP-0052-US-0008-TK-0001-track-contract, EP-0052-US-0007-TK-0003-execute-aim | AC-01, AC-02, AC-03, AC-04 |
 | [EP-0052-US-0008-TK-0003-track-card](EP-0052-US-0008-TK-0003-track-card/EP-0052-US-0008-TK-0003-track-card.md) | Управлять сопровождением и видеть срыв до подтверждения | client | EP-0052-US-0008-TK-0002-track-lifecycle, EP-0052-US-0007-TK-0005-aim-controls | AC-01, AC-02, AC-03, AC-04 |
 | [EP-0052-US-0008-TK-0004-track-replay](EP-0052-US-0008-TK-0004-track-replay/EP-0052-US-0008-TK-0004-track-replay.md) | Согласовать сопровождение с лентой выстрелов и результатом | client | EP-0052-US-0008-TK-0003-track-card | AC-01, AC-02, AC-03, AC-04 |
+| [EP-0052-US-0008-TK-0005-session-victory](EP-0052-US-0008-TK-0005-session-victory/EP-0052-US-0008-TK-0005-session-victory.md) | Сравнить исход с тем же правилом самоликвидации противника | engine | EP-0052-US-0008-TK-0002-track-lifecycle | AC-01, AC-02, AC-03, AC-04 |
+| [EP-0052-US-0008-TK-0006-replay-fixture](EP-0052-US-0008-TK-0006-replay-fixture/EP-0052-US-0008-TK-0006-replay-fixture.md) | Сверить повтор залпа с текущей сценой Ep0019 | client | EP-0052-US-0008-TK-0004-track-replay | AC-01, AC-02, AC-03, AC-04 |
+| [EP-0052-US-0008-TK-0007-tracking-preview](EP-0052-US-0008-TK-0007-tracking-preview/EP-0052-US-0008-TK-0007-tracking-preview.md) | Учитывать серию при движении и показывать смену цели | client | EP-0052-US-0008-TK-0004-track-replay | AC-01, AC-02, AC-03, AC-04 |
 
 ## Gaps and backlog
 
@@ -76,6 +79,5 @@ A4. Хранить серию конкретной пары «стрелок —
 - 2026-12-12T20:34:17Z · «сделай тикеты». Время записи UTC. План принят автоматически по epic-writer. Согласование истории и результаты реализации не заявлены.
 - 2026-12-12T20:18:40Z · D6 · По условиям прицела и сопровождения выше — «Принять, но применять только больший бонус, до +20 п.п.»
 - 2026-12-12T20:18:40Z · D11 · «Только игроку дать прицел, сопровождение и возврат. Тактику ИИ сохранить, новое правило кормы действует для обеих сторон. Рекомендую для первого выпуска.»
-| [EP-0052-US-0008-TK-0005-session-victory](EP-0052-US-0008-TK-0005-session-victory/EP-0052-US-0008-TK-0005-session-victory.md) | engine | EP-0052-US-0008-TK-0001-track-contract | AC1, AC2, AC3, AC4 |
-| [EP-0052-US-0008-TK-0006-replay-fixture](EP-0052-US-0008-TK-0006-replay-fixture/EP-0052-US-0008-TK-0006-replay-fixture.md) | client | EP-0052-US-0008-TK-0001-track-contract | AC1, AC2, AC3, AC4 |
-| [EP-0052-US-0008-TK-0007-tracking-preview](EP-0052-US-0008-TK-0007-tracking-preview/EP-0052-US-0008-TK-0007-tracking-preview.md) | client | EP-0052-US-0008-TK-0001-track-contract | AC1, AC2, AC3, AC4 |
+
+[Проверка истории, замечания и итоговые доказательства](../Tickets.md). Виза оператора открыта.

@@ -14,6 +14,8 @@ ticket_count: 81
 
 # EP-0015 — Тактический бой V4
 
+> Исторический объём. В [EP-0052](../EP-0052-movement-forecast/Documentation.md) уточнены правила (кормовой урон и приказы). Действующий [контракт боя](../../Documentation/04-Engineering/TacticalBattle.md).
+
 [Порядок исполнения](Tickets.md)
 
 ## Статус

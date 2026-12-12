@@ -58,7 +58,7 @@ src/DeepSpaceSaga.Engine/TacticalBattle/TacticalBattleSnapshotBuilder.cs:107–1
 
 ## Approved ticket map
 
-| ID | Title | Layer | Dependencies | Served criteria |
+| ID | Название | Слой | Зависимости | Критерии истории |
 |---|---|---|---|---|
 | [EP-0052-US-0006-TK-0001-decoy-alternatives](EP-0052-US-0006-TK-0001-decoy-alternatives/EP-0052-US-0006-TK-0001-decoy-alternatives.md) | Описать эффект ловушки при пропуске более ранних угроз | contracts | EP-0052-US-0005-TK-0002-forecast-rules, EP-0052-US-0005-TK-0005-outcome-card | AC-01, AC-02, AC-04, AC-05, AC-07 |
 | [EP-0052-US-0006-TK-0002-incoming-values](EP-0052-US-0006-TK-0002-incoming-values/EP-0052-US-0006-TK-0002-incoming-values.md) | Рассчитать условные шансы для каждой входящей угрозы | engine | EP-0052-US-0006-TK-0001-decoy-alternatives, EP-0052-US-0005-TK-0004-load-modifiers | AC-01, AC-02, AC-03, AC-04, AC-05, AC-07 |
@@ -73,3 +73,5 @@ A2. Использовать показанные входящие угрозы 
 ## Decision and review log
 
 - 2026-12-12T20:34:17Z · «сделай тикеты». Время записи UTC. План принят автоматически по epic-writer. Согласование истории и результаты реализации не заявлены.
+
+[Проверка истории, замечания и итоговые доказательства](../Tickets.md). Виза оператора открыта.

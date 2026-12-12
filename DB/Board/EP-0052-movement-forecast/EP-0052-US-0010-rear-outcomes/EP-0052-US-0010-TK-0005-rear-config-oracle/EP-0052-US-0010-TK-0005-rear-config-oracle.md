@@ -5,9 +5,9 @@ ticket: EP-0052-US-0010-TK-0005-rear-config-oracle
 title: "Проверить включение новой формулы только для актуального каталога"
 stage: implemented
 layer: engine
-depends_on: [EP-0052-US-0010-TK-0001-rear-distribution]
+depends_on: [EP-0052-US-0010-TK-0002-resolve-rear]
 files_touched: 1
-serves: [AC1, AC2, AC3, AC4]
+serves: [AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07]
 created: 2026-12-12T21:19:04Z
 revision: 1
 ---
@@ -69,6 +69,6 @@ Ep0052Us0005Tk0004Tests. Команды, лимит и пути в [реестр
 
 ## Исполнение
 
-Сверены обе версии конфигурации, добавлен отказ для множителя меньше 1. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0010.
+Сверены обе версии конфигурации, добавлен отказ для множителя меньше 1. Release build, scoped format и diff проверены. На момент публикации тесты NOT RUN до проверки US-0010.
 
-Статус после публикации см. [реестр](../../Tickets.md). us10fixClient.trx, PASS. Виза открыта.
+Проверка US-0010 завершена. [Результаты по проектам, исправления и TRX](../../Tickets.md). Виза открыта.

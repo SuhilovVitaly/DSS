@@ -59,12 +59,14 @@ src/DeepSpaceSaga.Engine/TacticalBattle/TacticalBattleSalvo.cs:177–241 сод�
 
 ## Approved ticket map
 
-| ID | Title | Layer | Dependencies | Served criteria |
+| ID | Название | Слой | Зависимости | Критерии истории |
 |---|---|---|---|---|
 | [EP-0052-US-0010-TK-0001-rear-distribution](EP-0052-US-0010-TK-0001-rear-distribution/EP-0052-US-0010-TK-0001-rear-distribution.md) | Взвесить исходы кормового попадания с сохранением значений урона | motion | EP-0052-US-0005-TK-0001-salvo-kernel | AC-01, AC-02, AC-03, AC-04, AC-05, AC-07 |
 | [EP-0052-US-0010-TK-0002-resolve-rear](EP-0052-US-0010-TK-0002-resolve-rear/EP-0052-US-0010-TK-0002-resolve-rear.md) | Заменить мгновенное уничтожение единым выбором урона | engine | EP-0052-US-0010-TK-0001-rear-distribution, EP-0052-US-0009-TK-0003-return-orders | AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07 |
 | [EP-0052-US-0010-TK-0003-rear-display](EP-0052-US-0010-TK-0003-rear-display/EP-0052-US-0010-TK-0003-rear-display.md) | Синхронизировать оценку кормы, карточку и повтор | client | EP-0052-US-0010-TK-0002-resolve-rear, EP-0052-US-0009-TK-0005-on-board | AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07 |
 | [EP-0052-US-0010-TK-0004-rear-regression](EP-0052-US-0010-TK-0004-rear-regression/EP-0052-US-0010-TK-0004-rear-regression.md) | Проверить повторяемость серий и отличия от старой модели | engine | EP-0052-US-0010-TK-0002-resolve-rear | AC-03, AC-04, AC-05, AC-06, AC-07 |
+| [EP-0052-US-0010-TK-0005-rear-config-oracle](EP-0052-US-0010-TK-0005-rear-config-oracle/EP-0052-US-0010-TK-0005-rear-config-oracle.md) | Проверить включение новой формулы только для актуального каталога | engine | EP-0052-US-0010-TK-0002-resolve-rear | AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07 |
+| [EP-0052-US-0010-TK-0006-rear-forecast-oracle](EP-0052-US-0010-TK-0006-rear-forecast-oracle/EP-0052-US-0010-TK-0006-rear-forecast-oracle.md) | Разделить проверку кормовой ветви на новый и прежний расчёт | client | EP-0052-US-0010-TK-0003-rear-display | AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07 |
 
 ## Gaps and backlog
 
@@ -84,5 +86,5 @@ A6. Внутри каждого класса сохранить относите
 - 2026-12-12T20:18:40Z · D5 · «Убрать отдельный бросок. Считать от урона прямо по корпусу, сохранить обход брони и щитов. Больше отключённых дронов.»
 - 2026-12-12T20:18:40Z · D10 · «Оставить все прежние диапазоны и исключить US-0011.»
 - 2026-12-12T20:18:40Z · D11 · «Только игроку дать прицел, сопровождение и возврат. Тактику ИИ сохранить, новое правило кормы действует для обеих сторон. Рекомендую для первого выпуска.»
-| [EP-0052-US-0010-TK-0005-rear-config-oracle](EP-0052-US-0010-TK-0005-rear-config-oracle/EP-0052-US-0010-TK-0005-rear-config-oracle.md) | engine | EP-0052-US-0010-TK-0001-rear-distribution | AC1, AC2, AC3, AC4 |
-| [EP-0052-US-0010-TK-0006-rear-forecast-oracle](EP-0052-US-0010-TK-0006-rear-forecast-oracle/EP-0052-US-0010-TK-0006-rear-forecast-oracle.md) | client | EP-0052-US-0010-TK-0001-rear-distribution | AC1, AC2, AC3, AC4 |
+
+[Проверка истории, замечания и итоговые доказательства](../Tickets.md). Виза оператора открыта.

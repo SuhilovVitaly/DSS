@@ -6,7 +6,7 @@ G6. В базе отсутствуют EP-0049 и EP-0051 из feature/ep-0050-s
 
 ## Порядок и покрытие
 
-Номера AC соответствуют порядку Completion evidence каждой истории. Карточки уточняются до изменения кода. Сначала US-0001 → 0002 → 0003 → 0004, затем 0005 → 0006, далее 0007, 0008, 0009, 0010, 0012 и документация. Проверка новых режимов с предыдущими прогнозами повторяется в конце.
+Для US-0001…0004 и US-0013 номера AC соответствуют пунктам Completion evidence. Для остальных применяется нумерация Acceptance criteria в карточке. Карточки уточняются до изменения кода. Сначала US-0001 → 0002 → 0003 → 0004, затем 0005 → 0006, далее 0007, 0008, 0009, 0010, 0012 и документация. Проверка новых режимов с предыдущими прогнозами повторяется в конце.
 
 ## Проверки
 
@@ -161,3 +161,41 @@ ff8d34f5d1ba9c0c7a1874b2030161b875abd371 EP-0052-US-0005-TK-0009 Reveal queue de
 Проверен da1eac7e200f37410c98e70168848569507babc1 Release, ошибок и пропусков нет. Client Ep0019ViewTests.Scene_layout_matches_design_spec,Ep0019ViewTests.Scene_texts_match_design_spec · 14/14 PASS R/review5cClient.trx
 
 Ревью AC прогноза и воспроизведения. На ff8d34f5d R/review5{Contracts,Motion,Engine,Client}.trx с фильтрами US-0005 плюс ResultsPhaseTests,ForecastTabTests,PhaseSalvoTests,PilotCardSalvoBlockTests,TabletopSalvoTests в Client. 2/2, 14/14, 157/157 и 66/72, пропусков нет. Три различия области действий и три старых ожидания будущих выстрелов. На 6025c3e17 R/review5bClient.trx с добавлением Ep0019ViewTests.Scene_layout_matches_design_spec 75/79, 0 пропусков, все прежние 72 прошли, четыре старых размера в Move и Fire. TK11 изменяет только проверку сцен. Повторено всё затронутое. Проверены очередь, окно до 300 мс, до и на 1275 мс, запуск следующего выстрела и повтор. Скрытые решения до запуска не перечисляются. Учитывается расширение панели на 48, карточек на 149 и 157. В seed 1 новый итог D5 на ходу 24.
+
+## Служебные публикации после US-0012
+
+- f3f66b7cd23b28dd648d8499f94c01cf11e67f39 EP-0052-US-0012 Record story verification and review · push подтверждён
+- d72e8acc763082c88b3c83077bcdc081e09a676c EP-0052-US-0009 Record regression checks after independent review · push подтверждён
+- 316d2d155dfacb9f4ff6de3e7321174f6d7f16df EP-0052-US-0003 Record regression checks after independent review · push подтверждён
+- 27abecf90e338b0918c9a01163fb1ee28b698e1f EP-0052-US-0008 Record regression checks after independent review · push подтверждён
+- 78b40aa56e95e50ba122b9be3370d2016395563f EP-0052-US-0005 Record regression checks after independent review · push подтверждён
+
+При работе над US-0004 в 4c1e431cc попали 30 параллельно подготовленных карточек с картами. В df757cd23 они отделены от поставки без удаления локальных файлов, в 7763ef9fe проверены и зарегистрированы отдельно. История публикаций сохранена. Правку оператора в EpicExecutionPrompt.md не включали.
+
+## Документация и охват
+
+Сверены diff от 9a5fba890, типы команд и снимков, JSON, имена режимов и ссылки во всём репозитории. Состояние нормативных текстов проверено по текущим источникам.
+
+| Документ | Что сверено и изменено |
+|---|---|
+| [Требования](../../Documentation/01-Requirements/EngineRequirements.md) | Владение расчётом, выбор приказов, условия исхода и остановка автодвижения |
+| [Механика и архитектура](../../Documentation/04-Engineering/TacticalBattle.md) | Проверены Motion и Engine, порядок clamp, ловушки и аномалий, порог, веса, совместимость каталога, раскрытие слотов, жизненный цикл |
+| [Экран](../../Documentation/02-FirstRelease/Screens/TacticalBattle.md) | Отражены Shift, наведение, сравнение, сближение, оба варианта карточки и ожидание в очереди |
+| [Итоги](../../Documentation/02-FirstRelease/Screens/BattleResults.md) | Проверены идентификаторы принятых дронов и потери |
+| [Сохранения](../../Documentation/04-Engineering/SaveFormat.md) | Разделены временные команды и сохранённые последствия. Формат Save22 не расширен |
+| [Указатель](../../Documentation/README.md) и [Graphify](../../Documentation/06-Tooling/GraphifyRebuild.md) | Обновлены темы и правила описания неполного охвата Board |
+| [Реестр Board](../README.md), [эпик](Documentation.md), 12 историй и 50 TK | Сверены идентификаторы, исправления, статусы, зависимости и карта. Отдельная виза не получена |
+| EP-0015, 0017, 0019, 0020, 0023, 0024, 0029, 0042 | В Documentation.md каждого отмечено уточнение правил. Сохранены исходные критерии и старые замеры |
+
+Поиск вне этих файлов охватил корневые руководства, stories, src, tests, tools и данные. Ссылки на переход с карты, настройку боя, паузу, доступность сохранений и debug не задают новых правил прогнозирования. Подготовка графики, формат ресурсов, тактики ИИ, базовый урон, мировое время, миграции и правила выбора пленных не менялись. Старые V4 и эталоны одновременного залпа остаются историческими. Сценарный стык G6 проверяется отдельно на составе веток.
+
+## План итоговой проверки
+
+Проекты и фильтры для общей Release-сборки после US-0013. Команды и R приведены выше, дополнительно MSBuild получает -p:NuGetAudit=false -p:UseSharedCompilation=false -p:IncludeSourceRevisionInInformationalVersion=false. Каждый набор использует отдельный TRX и лимит 300000 мс. Выбор объединяет проверки историй без повторов, соседние ввод, локализацию, воспроизведение, построение макетов, вылет, сохранение и награды.
+
+- Client · EnemyReachTests,TabletopMoveTests,MovementOrdersTests,ForecastTabTests,PilotCardMoveBlockTests,RearExposureTests,SecondTurnTests,PhaseMoveInputTests,Ep0052Us0005Tk0003Tests,Ep0052Us0005Tk0005Tests,FireForecastTests,PilotCardFireBlockTests,Ep0052Us0006Tk0003Tests,Ep0052Us0007Tk0004Tests,Ep0052Us0007Tk0005Tests,Ep0052Us0008Tk0003Tests,Ep0052Us0008Tk0004Tests,PhaseSalvoTests,PilotCardSalvoBlockTests,Ep0052Us0009Tk0004Tests,Ep0052Us0009Tk0005Tests,Ep0052Us0010Tk0003Tests,Ep0052Us0012Tk0001Tests,Ep0052Us0012Tk0002Tests,Ep0052Us0012Tk0003Tests,Ep0052Us0012Tk0004Tests,BattleNavigationTests,ResultsPhaseTests,TabletopSalvoTests,Ep0019ViewTests.Scene_layout_matches_design_spec,Ep0019ViewTests.Scene_texts_match_design_spec,PilotCardCommandsInputTests
+- Motion · Ep0052Us0005Tk0001Tests,LimitsAndChanceTests,Ep0052Us0007Tk0002Tests,Ep0052Us0010Tk0001Tests
+- Contracts · Ep0052Us0005Tk0002Tests,Ep0052Us0006Tk0001Tests,Ep0052Us0007Tk0001Tests,Ep0052Us0008Tk0001Tests,Ep0052Us0009Tk0001Tests
+- Engine · Ep0052Us0005Tk0004Tests,TacticalBattle.ContentLoaderTests,Ep0052Us0006Tk0002Tests,TacticalBattle.DecoyTests,AnomalySalvoTests,Ep0052Us0007Tk0003Tests,Ep0052Us0008Tk0002Tests,TacticalBattle.SessionTests,Ep0052Us0009Tk0002Tests,Ep0052Us0009Tk0003Tests,Ep0029Us0007Tk0002Tests,Ep0029Us0006Tk0002Tests,Ep0052Us0010Tk0002Tests,Ep0052Us0010Tk0004Tests,TacticalBattle.SalvoTests,TacticalBattle.OutcomeTests,TacticalBattle.GoldenBattleTests,InitiativeFireTests,DemoEp0036Us0007Tk0002Tests,DemoEp0043Us0003Tk0003Tests
+
+Дополнительно Engine по одному SeriesParityTests.Dogfight, Raid, Defence, Balanced, Commander с полным именем класса для каждого метода. Сверить SHA-256 пяти файлов series-*.signatures.txt с первым прогоном, включая число вызовов RNG на каждом seed. Для совместной сборки с Aurora X отдельно повторить Ep0052Us0012Tk0004Tests. За пределами набора остаются несвязанные тесты всей solution, замеры FPS, звук и физический ввод. Игра — NOT RUN, оператор.

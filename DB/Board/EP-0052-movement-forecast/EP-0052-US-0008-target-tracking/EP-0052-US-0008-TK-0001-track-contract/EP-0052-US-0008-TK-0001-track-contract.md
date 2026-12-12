@@ -95,6 +95,6 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Contracts.Tests.Tact
 
 ## Исполнение
 
-Track, пара, накопленный бонус и код срыва опциональны. Прежние номера причин пропуска сохранены. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0008.
+Track, пара, накопленный бонус и код срыва опциональны. Прежние номера причин пропуска сохранены. Release build, scoped format и diff проверены. На момент публикации тесты NOT RUN до проверки US-0008.
 
-Статус после публикации см. [реестр](../../Tickets.md). us8fixClient.trx, PASS. Виза открыта.
+Проверка US-0008 завершена. [Результаты по проектам, исправления и TRX](../../Tickets.md). Виза открыта.

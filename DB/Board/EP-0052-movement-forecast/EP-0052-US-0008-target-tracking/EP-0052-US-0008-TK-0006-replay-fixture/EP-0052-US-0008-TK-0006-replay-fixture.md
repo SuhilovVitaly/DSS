@@ -5,9 +5,9 @@ ticket: EP-0052-US-0008-TK-0006-replay-fixture
 title: "Сверить повтор залпа с текущей сценой Ep0019"
 stage: implemented
 layer: client
-depends_on: [EP-0052-US-0008-TK-0001-track-contract]
+depends_on: [EP-0052-US-0008-TK-0004-track-replay]
 files_touched: 2
-serves: [AC1, AC2, AC3, AC4]
+serves: [AC-01, AC-02, AC-03, AC-04]
 created: 2026-12-12T21:06:07Z
 revision: 1
 ---
@@ -70,6 +70,6 @@ PilotCardSalvoBlockTests,PhaseSalvoTests. Команды, лимит и пути
 
 ## Исполнение
 
-Проверка реальных слотов, третей строки факторов, пяти выстрелов и трёх попаданий. Ревизия до и после replay должна совпадать. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0008.
+Проверка реальных слотов, третей строки факторов, пяти выстрелов и трёх попаданий. Ревизия до и после replay должна совпадать. Release build, scoped format и diff проверены. На момент публикации тесты NOT RUN до проверки US-0008.
 
-Статус после публикации см. [реестр](../../Tickets.md). us8fixClient.trx, PASS. Виза открыта.
+Проверка US-0008 завершена. [Результаты по проектам, исправления и TRX](../../Tickets.md). Виза открыта.

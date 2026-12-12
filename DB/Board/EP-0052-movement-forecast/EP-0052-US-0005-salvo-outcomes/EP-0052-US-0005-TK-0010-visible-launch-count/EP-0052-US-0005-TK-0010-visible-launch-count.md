@@ -5,9 +5,9 @@ ticket: EP-0052-US-0005-TK-0010-visible-launch-count
 title: "Сохранить стабильный статус и проверить проценты каждого запуска"
 stage: implemented
 layer: client
-depends_on: [EP-0052-US-0005-TK-0001-salvo-kernel]
+depends_on: [EP-0052-US-0005-TK-0009-playback-visibility]
 files_touched: 7
-serves: [AC1, AC2, AC3, AC4, AC5]
+serves: [AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07]
 created: 2026-12-12T21:40:31Z
 revision: 1
 ---
@@ -76,6 +76,6 @@ R/review5Client.trx. Новый знаменатель по числу учас�
 
 ## Исполнение
 
-Счётчик показывает только текущий выстрел. Пиксельная проверка области действий не менялась. Добавлены проверки ловушки до и после запуска. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0005.
+Счётчик показывает только текущий выстрел. Пиксельная проверка области действий не менялась. Добавлены проверки ловушки до и после запуска. Release build, scoped format и diff проверены. На момент публикации тесты NOT RUN до проверки US-0005.
 
 Проверка истории PASS на da1eac7e200f37410c98e70168848569507babc1 · [реестр](../../Tickets.md).

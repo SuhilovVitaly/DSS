@@ -104,6 +104,6 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Client.Tests.Tactica
 
 ## Исполнение
 
-Условные строки Incoming идут по инициативе. Пропуск отдельно от промаха. Расчёт по состояниям брони и корпуса не меняет BuildTargets. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0006.
+Условные строки Incoming идут по инициативе. Пропуск отдельно от промаха. Расчёт по состояниям брони и корпуса не меняет BuildTargets. Release build, scoped format и diff проверены. На момент публикации тесты NOT RUN до проверки US-0006.
 
-Статус после публикации см. [реестр](../../Tickets.md). us6Client.trx, PASS. Виза открыта.
+Проверка US-0006 завершена. [Результаты по проектам, исправления и TRX](../../Tickets.md). Виза открыта.

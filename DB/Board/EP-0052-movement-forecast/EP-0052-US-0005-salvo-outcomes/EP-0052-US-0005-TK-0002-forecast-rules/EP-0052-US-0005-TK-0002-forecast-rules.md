@@ -92,6 +92,6 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Contracts.Tests.Tact
 
 ## Исполнение
 
-Поля Modifiers и RearWeighted разделяют данные и активацию. Значения по умолчанию опускаются в JSON. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0005.
+Поля Modifiers и RearWeighted разделяют данные и активацию. Значения по умолчанию опускаются в JSON. Release build, scoped format и diff проверены. На момент публикации тесты NOT RUN до проверки US-0005.
 
-Статус после публикации см. [реестр](../../Tickets.md). us5allClient.trx, PASS. Виза открыта.
+Проверка US-0005 завершена. [Результаты по проектам, исправления и TRX](../../Tickets.md). Виза открыта.

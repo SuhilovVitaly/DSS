@@ -5,9 +5,9 @@ ticket: EP-0052-US-0009-TK-0007-explicit-landing-target
 title: "Воспроизвести выстрел в дрон явным приказом"
 stage: implemented
 layer: engine
-depends_on: [EP-0052-US-0009-TK-0001-return-contract]
+depends_on: [EP-0052-US-0009-TK-0006-landing-impact]
 files_touched: 1
-serves: [AC1, AC2, AC3, AC4, AC5]
+serves: [AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07]
 created: 2026-12-12T21:34:40Z
 revision: 1
 ---
@@ -70,6 +70,6 @@ Ep0052Us0009Tk0003Tests. Команды, лимит и пути в [реестр
 
 ## Исполнение
 
-Явная цель через штатный Battle.Firing, условия выживания и точка до посадки не менялись. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0009.
+Явная цель через штатный Battle.Firing, условия выживания и точка до посадки не менялись. Release build, scoped format и diff проверены. На момент публикации тесты NOT RUN до проверки US-0009.
 
 Проверка истории PASS на 212ae058f53df5229ed95bb700d0f29bf4cb5477 · [реестр](../../Tickets.md).
