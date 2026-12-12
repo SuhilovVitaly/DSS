@@ -1,0 +1,102 @@
+---
+epic: EP-0051-scenario-debug-points
+story: EP-0051-US-0002-debug-continuation
+ticket: EP-0051-US-0002-TK-0001-transition-protocol
+title: "Подготовка и фиксация одного перехода"
+stage: approved
+approval_kind: delegated-planning
+current_review: complete
+layer: contracts
+depends_on: [EP-0051-US-0001-TK-0004-console-list, EP-0051-US-0007-TK-0002-branch-picker, EP-0032-US-0005-TK-0003-localized-feedback]
+files_touched: 3
+serves: [AC-01, AC-02, AC-03]
+created: 2026-12-12T08:43:58Z
+revision: 1
+---
+
+# Подготовка и фиксация одного перехода
+
+## Why
+
+Перейти к следующему достижимому рубежу и гарантированно продолжить новую ветку после перезапуска. Результат тикета — подготовка и фиксация одного перехода. [История](../EP-0051-US-0002-debug-continuation.md) · [Правила и таблица состояний](../../Documentation.md).
+
+## Decisions
+
+- «бой да диалог нет»
+- «первый бой. я не хочу каждый раз его проходить. в сценарии должна быть команда некст для консоли которая доводит сценарий до новой точки. в нашем случае первый некст - все дроны врага уничтожены доступен 1 пленный. Эти точки сценария нужно продумать и хранить в сценарии»
+- «При передаче шаттла сохранить отдельную точку «После спасения». По выбору игрока повторить полёт с неё.»
+
+Время записи в Board — 2026-12-12T08:43:58Z, UTC. Исходные решения и контекст ответов сохранены в журнале эпика.
+
+## Assumptions
+
+Успех публикуется только после подготовки экрана и атомарной фиксации новой версии слотов. В этом срезе используется тестовый сценарий без боя. Все имена новых типов и методов ниже предложены для реализации. Предшествующие задачи — EP-0051-US-0001-TK-0004-console-list, EP-0051-US-0007-TK-0002-branch-picker, EP-0032-US-0005-TK-0003-localized-feedback.
+
+## Code context
+
+| File | Current state | Allowed change |
+|---|---|---|
+| `src/DeepSpaceSaga.Contracts/ScenarioPointContracts.cs` | Планируется в EP-0051-US-0001-TK-0001-point-query | Ввести идентификатор запроса, исходную эпоху, ревизию, необязательный номер и типизированные отказы. Отделить подготовку от фиксации. |
+| `src/DeepSpaceSaga.Contracts/IGameSessionConnection.cs` | `src/DeepSpaceSaga.Contracts/IGameSessionConnection.cs:11` | Добавить асинхронную подготовку перехода с безопасным отказом по умолчанию и поддержкой отмены. |
+| `tests/DeepSpaceSaga.Contracts.Tests/Ep0051Us0002Tk0001Tests.cs` | Новый тест в DeepSpaceSaga.Contracts.Tests | Проверить TransitionContract для AC-01, AC-02, AC-03. |
+
+## Public API after the change
+
+`ValueTask<ScenarioPointResult> PrepareScenarioPointAsync(ScenarioPointRequest request, CancellationToken token = default)`. Запрос `(CommandId, SessionEpoch, ExpectedRevision, BattleId?, BattleRevision?, int? Number)`, null означает next. Результат подготовки содержит `IPreparedScenarioPoint : IAsyncDisposable` с `Candidate: IGameSessionConnection`, `Number` и `CommitAsync(token)`. До commit отмена уничтожает только кандидата. Причины Unsupported, NoPoints, End, Dialogue, Busy, Stale, InvalidNumber, Incompatible, StorageFailed, Terminal. Порядок ответа различает Prepared, AlreadyCommitted и Rejected. Только у Prepared есть кандидат. У AlreadyCommitted передаётся номер ранее подтверждённой точки. Ни повторное принятие соединения, ни новая публикация не требуются.
+
+## Implementation steps
+
+1. **ScenarioPointContracts.cs** — Ввести идентификатор запроса, исходную эпоху, ревизию, необязательный номер и типизированные отказы. Отделить подготовку от фиксации.
+2. **IGameSessionConnection.cs** — Добавить асинхронную подготовку перехода с безопасным отказом по умолчанию и поддержкой отмены.
+3. Добавить `Ep0051Us0002Tk0001Tests.TransitionContract` в `tests/DeepSpaceSaga.Contracts.Tests/Ep0051Us0002Tk0001Tests.cs` и проверить границу этого слоя согласно сценарию ниже.
+
+## Out of scope
+
+Без синтетического исхода боя, прямого выбора номера и навигации по меню. Не расширять изменения на другие слои и не менять штатное поведение прежнего Demo.
+
+## Invariants
+
+Ни одна неуспешная подготовка не меняет опубликованный мир или сохранения. Обычные и отладочные записи не смешиваются. Правила владения и повторов — `DB/Documentation/01-Requirements/EngineRequirements.md:13–19,44–51`. Условия сохранения — `DB/Documentation/01-Requirements/EngineRequirements.md:148–152`.
+
+## Tests
+
+Проект `DeepSpaceSaga.Contracts.Tests`. Именованная проверка `Ep0051Us0002Tk0001Tests.TransitionContract`. Проверить отсутствие кандидата при отказе, отмену и старую реализацию транспорта. Успех не допускает одновременную ошибку.
+
+Связанные критерии истории проверяются в части результата этого слоя. Полная проверка выполняется на собранной истории.
+
+- **AC-01** В контрольном сценарии next до первого рубежа, на нём и между этапами переходит на ближайший строго следующий номер. Учитываются факты исходного мира, без молчаливой подмены несовместимого состояния эталоном.
+- **AC-02** Во время любого диалога, включая диверсию, при занятой сессии, после поражения, без точек либо за последней точкой нет перехода и записи. Повтор commandId не продвигает дважды. Загрузка после успеха возвращает точную фазу и ветку.
+- **AC-03** При сбое построения, записи, проверки, отмене до фиксации или смене исходной сессии сохраняются старый мир и предыдущие слоты. Первый успех создаёт debug-продолжение. Поздняя автоматическая запись, завершение сцены и перезапуск сохраняют изоляцию.
+
+План запуска из корня DSS после реализации истории. Изолировать профиль и данные теста в каталоге запуска. Лимит дерева процесса 300000 мс. Окно игры не запускать.
+
+```powershell
+$run = 'D:/DeepSpaceSaga/artifacts/validation/ep-0051/0002-0001-' + [guid]::NewGuid().ToString('N')
+New-Item -ItemType Directory -Path $run -ErrorAction Stop | Out-Null
+dotnet build src/DeepSpaceSaga.Contracts/DeepSpaceSaga.Contracts.csproj -c Release -m:1 -nr:false
+if ($LASTEXITCODE) { throw 'Build failed' }
+dotnet format tests/DeepSpaceSaga.Contracts.Tests/DeepSpaceSaga.Contracts.Tests.csproj --verify-no-changes --include tests/DeepSpaceSaga.Contracts.Tests/Ep0051Us0002Tk0001Tests.cs
+if ($LASTEXITCODE) { throw 'Test format failed' }
+dotnet format src/DeepSpaceSaga.Contracts/DeepSpaceSaga.Contracts.csproj --verify-no-changes --include src/DeepSpaceSaga.Contracts/ScenarioPointContracts.cs src/DeepSpaceSaga.Contracts/IGameSessionConnection.cs
+if ($LASTEXITCODE) { throw 'Format failed' }
+foreach ($profile in @('false')) {
+    $dir = Join-Path $run $profile
+    New-Item -ItemType Directory -Path $dir -ErrorAction Stop | Out-Null
+    $test = Start-Process -FilePath dotnet -WindowStyle Hidden -PassThru -ArgumentList @('test','tests/DeepSpaceSaga.Contracts.Tests/DeepSpaceSaga.Contracts.Tests.csproj','-c','Release','-m:1','-nr:false',"-p:DssPublicDemo=$profile",'--filter','FullyQualifiedName~Ep0051Us0002Tk0001Tests.TransitionContract','--results-directory',$dir,'--logger','trx;LogFileName=focused.trx')
+    if (-not $test.WaitForExit(300000)) { $test.Kill($true); throw 'Timeout' }
+    if ($test.ExitCode) { throw 'Tests failed' }
+    [xml]$trx = Get-Content -LiteralPath (Join-Path $dir 'focused.trx') -Raw
+    if ([int]$trx.TestRun.ResultSummary.Counters.passed -lt 1) { throw 'Missing focused evidence' }
+}
+git diff --check HEAD -- src/DeepSpaceSaga.Contracts/ScenarioPointContracts.cs src/DeepSpaceSaga.Contracts/IGameSessionConnection.cs tests/DeepSpaceSaga.Contracts.Tests/Ep0051Us0002Tk0001Tests.cs
+```
+
+## Definition of Done
+
+- Результат шагов воспроизводим в указанных файлах. Все AC-01, AC-02, AC-03 имеют именованную проверку в границах этого слоя.
+- Проходят профильные тесты, сборка, форматирование и проверка diff. Исходные сбои при наличии зафиксированы отдельно с командами и результатами.
+- Соблюдены контракт, зависимости и границы. Нет скрытого объёма или незаписанных допущений. Игровая приёмка владельцем учитывается отдельно.
+
+## Self-containment check
+
+Вход — EP-0051-US-0001-TK-0004-console-list, EP-0051-US-0007-TK-0002-branch-picker, EP-0032-US-0005-TK-0003-localized-feedback и условия выше. Разрешено 3 файлов, один слой `contracts`. Ожидаемое поведение и способ проверки записаны в Tests. Изменения других слоёв распределены в карте истории.
