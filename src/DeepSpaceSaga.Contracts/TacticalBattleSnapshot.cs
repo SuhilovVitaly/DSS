@@ -19,7 +19,8 @@ public enum TacticalFireSkipReason
 {
     None = 0, NoTarget = 1, Withheld = 2, ShooterDestroyed = 3, ShooterDisabled = 4,
     WeaponJammed = 5, TargetUnavailable = 6, BattleEnded = 7, Evading = 8, InDust = 9,
-    NoAmmo = 10
+    NoAmmo = 10,
+    Tracking = 11
 }
 public sealed record TacticalFireQueueEntry(int Index, string ShooterId, int Initiative);
 public sealed record TacticalFireStepSnapshot(int Index, string ShooterId, string? TargetId, TacticalFireSkipReason SkipReason,
@@ -69,6 +70,13 @@ public sealed record TacticalUnitSnapshot(string Id, string Side, TacticalUnitKi
     public int? AmmoCapacity { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool CanAim { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public string? TrackingTargetId { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double TrackingBonus { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    // Turn, Contact, Changed, Evade, Hold, Recovery, Removed or Fired.
+    public string? TrackingBreak { get; init; }
 }
 public sealed record TacticalDroneOrder(string DroneId, double Speed, double Turn);
 public sealed record TacticalMovementPath(int Turn, string DroneId, ImmutableArray<TacticalPoseSnapshot> Points);

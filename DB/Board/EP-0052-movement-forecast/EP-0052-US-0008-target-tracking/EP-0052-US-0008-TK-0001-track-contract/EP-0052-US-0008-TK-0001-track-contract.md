@@ -3,7 +3,7 @@ epic: EP-0052-movement-forecast
 story: EP-0052-US-0008-target-tracking
 ticket: EP-0052-US-0008-TK-0001-track-contract
 title: "Различить сопровождение, пропуск и обычный огонь"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: contracts
 depends_on: [EP-0052-US-0007-TK-0001-aim-contract, EP-0052-US-0007-TK-0005-aim-controls]
@@ -92,3 +92,7 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Contracts.Tests.Tact
 ## Self-containment check
 
 Зависимости — [EP-0052-US-0007-TK-0001-aim-contract](../../EP-0052-US-0007-aimed-shot/EP-0052-US-0007-TK-0001-aim-contract/EP-0052-US-0007-TK-0001-aim-contract.md), [EP-0052-US-0007-TK-0005-aim-controls](../../EP-0052-US-0007-aimed-shot/EP-0052-US-0007-TK-0005-aim-controls/EP-0052-US-0007-TK-0005-aim-controls.md). Входы, разрешённые изменения, наблюдаемые границы и способ проверки перечислены выше. Новые имена обозначают планируемый контракт.
+
+## Исполнение
+
+Track, пара, накопленный бонус и код срыва опциональны. Прежние номера причин пропуска сохранены. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0008.

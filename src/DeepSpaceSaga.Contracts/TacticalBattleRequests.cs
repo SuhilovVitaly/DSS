@@ -22,6 +22,8 @@ public sealed record TacticalFireTarget(string DroneId, string? TargetId, bool E
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool Aimed { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Track { get; init; }
 }
 public sealed record FireTacticalBattleRequest(string CommandId, string BattleId, ulong ExpectedRevision,
     [property: JsonConverter(typeof(TacticalArrayJsonConverter<TacticalFireTarget>))] ImmutableArray<TacticalFireTarget> Targets = default);
