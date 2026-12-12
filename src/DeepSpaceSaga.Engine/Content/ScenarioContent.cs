@@ -11,7 +11,7 @@ internal sealed record ScenarioManifest(int SchemaVersion, string ScenarioId, in
     ImmutableArray<string> Capabilities = default, string? DebugPoints = null,
     string? DockRequested = null, string? SensorContact = null);
 
-internal sealed record ScenarioContent(string Root, ScenarioManifest Manifest,
+internal sealed partial record ScenarioContent(string Root, ScenarioManifest Manifest,
     ImmutableArray<DialogueDefinition> Dialogues, ImmutableArray<QuestDefinition> Quests)
 {
     internal StoryGraph? Graph { get; init; }
@@ -100,13 +100,13 @@ internal sealed record ScenarioContent(string Root, ScenarioManifest Manifest,
                     if (d.DialogueId != m.DockRequested || !Fee("RemoveCredits") || !Fee("AddStationCredits"))
                         throw new ContentException($"Unbound docking or missing fee in '{d.DialogueId}'.");
                 }
-            var package = new ScenarioContent(root, m, dialogues, quests);
+            var package = new ScenarioContent(root, m, dialogues, quests).ValidateResources();
             return m.Story == null ? package : package with
             {
                 Graph = StoryGraph.Load(Resolve(root, m.Story, "story"), package)
             };
         }
-        catch (Exception ex) when (ex is ContentException or JsonException or IOException or UnauthorizedAccessException or ArgumentException)
+        catch (Exception ex) when (ex is ContentException or InvalidDataException or JsonException or IOException or UnauthorizedAccessException or ArgumentException)
         {
             throw new ContentException($"{owner} ({root}/{file}): {ex.Message}", ex);
         }

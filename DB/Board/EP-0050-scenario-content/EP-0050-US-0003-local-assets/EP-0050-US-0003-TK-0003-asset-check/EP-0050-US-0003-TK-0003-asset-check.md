@@ -3,11 +3,11 @@ epic: EP-0050-scenario-content
 story: EP-0050-US-0003-local-assets
 ticket: EP-0050-US-0003-TK-0003-asset-check
 title: "Проверка локалей и изображений перед активацией"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: engine
 depends_on: [EP-0050-US-0003-TK-0002-asset-map]
-files_touched: 4
+files_touched: 5
 serves: [AC-02, AC-03]
 created: 2026-12-12T08:52:18Z
 revision: 1
@@ -35,6 +35,9 @@ A. Сначала инвентаризация потребителей. Мос�
 | `src/DeepSpaceSaga.Engine/Content/DialogueDefinition.cs` | `src/DeepSpaceSaga.Engine/Content/DialogueDefinition.cs:6` · `internal sealed record DialogueDefinition(string DialogueId, string DisplayName, string EntryNo` | Опциональная ссылка на визуальный ресурс |
 | `src/DeepSpaceSaga.Engine/Content/DialogueContentLoader.cs` | `src/DeepSpaceSaga.Engine/Content/DialogueContentLoader.cs:7` · `internal static class DialogueContentLoader` | Проверить типы узлов |
 | `tests/DeepSpaceSaga.Engine.Tests/Ep0050Us0003Tk0003AssetCheckTests.cs` | Новый набор DeepSpaceSaga.Engine.Tests | валидный кадр пакета принимается, пропущенные ключ или кадр и несовместимые подстановки дают путь и ключ. |
+| `src/DeepSpaceSaga.Engine/Content/ScenarioResources.cs` | Новый файл | Разделить проверку языков и разрешение упакованных кадров от чтения графа |
+
+Расширение до реализации. Разделить проверку языков и разрешение упакованных кадров от чтения графа.
 
 ## Public API after the change
 
@@ -92,3 +95,9 @@ git diff --check
 ## Self-containment check
 
 Вход — EP-0050-US-0003-TK-0002-asset-map. Результат — проверка локалей и изображений перед активацией. В таблице перечислены все разрешённые файлы, ожидаемый эффект указан в Tests. Статус относится только к плану.
+
+## Реализация
+
+Перед применением мира проверяются пары переводов и параметры, ссылки реплик, роли и пути локальных PNG, наличие записи и архива упакованного W10. Декодирование остаётся в клиенте. Проверены границы каталогов и отсутствие дубликатов в общих словарях. Пакеты без словарей могут использовать общие ключи.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0003 по разделу Tests. [Реестр](../../Execution.md).
