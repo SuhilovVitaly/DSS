@@ -56,7 +56,7 @@ public sealed partial class SimulationEngine
     {
         if (campaign.LootSession is not { } loot) return;
         BattleLootData.Validate(loot);
-        bool opening = campaign.Opening?.BattleId == loot.BattleId;
+        bool opening = campaign.Opening?.BattleId == loot.BattleId || campaign.AuroraRescue?.BattleId == loot.BattleId;
         bool scenarioSortie = opening || loot.DebugSortie;
         if (opening && (loot.DebugSortie || loot.Map.ScenarioId != "initial" || loot.Map.Seed != 1))
             throw new ScenarioException("Invalid opening battle provenance.");

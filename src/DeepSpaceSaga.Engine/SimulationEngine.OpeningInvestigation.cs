@@ -59,6 +59,23 @@ public sealed partial class SimulationEngine
                     scene.ParticipantId != campaign.OpeningPrisonerId || scene.Revision != (scene.CurrentNodeId switch { "captive" => 0, "explosion" => 1, "escape" => 2, _ => -1 })))
                 throw new ScenarioException("Inconsistent evacuation frame or movement.");
         }
+        var ship = world.SpaceObjects.SingleOrDefault(o => o.ObjectId == world.PlayerShipObjectId);
+        if (campaign.AuroraRescue is { } rescue)
+        {
+            if (!_demoDefinitions.OpeningOnly || opening != null || specialScene || campaign.BattleResults != null ||
+            campaign.OpeningPrisonerId != null || campaign.OpeningPrisonerSource != null || !campaign.Prisoners.IsEmpty ||
+            target != (BuildOpeningInvestigation()! with { Stage = DemoOpeningPhase.Guidance }) ||
+            world.ScenarioContext is not { NodeId: null, ParticipantId: null } completed || completed.CampaignRunId != rescue.RunId ||
+            completed.Revision != rescue.Revision || !completed.AppliedEventIds.Any(r => r.Id == "motion/" + rescue.RunId) ||
+            ship is not { ShipClassId: RescueClass } || ship.ObjectId != rescue.NewShipId || rescue.NewShipId != rescue.OldShipId + "-RESCUE" ||
+            world.SpaceObjects.Any(o => o.ObjectId == rescue.OldShipId) || ship.Crew is not [{ Role: "Captain" } survivor] || survivor.CrewId != rescue.CaptainId ||
+            campaign.LootSession is not { Phase: LootPhases.Closed } loot || loot.Map.SourceShipId != rescue.OldShipId || loot.BattleId != rescue.BattleId ||
+            rescue.MotionMs < 2500 || rescue.MotionMs > world.MotionTimeMs || !double.IsFinite(rescue.X) || !double.IsFinite(rescue.Y) ||
+            rescue.LostCrewIds.IsDefaultOrEmpty || !rescue.LostCrewIds.SequenceEqual(campaign.PilotMemorial.Where(m => m.BattleId == "evacuation/" + rescue.BattleId).Select(m => m.Pilot.Id)))
+                throw new ScenarioException("Invalid Aurora transfer history.");
+            return;
+        }
+        if (_demoDefinitions.OpeningOnly && ship?.ShipClassId == RescueClass) throw new ScenarioException("Missing evacuation record.");
         if (opening is null)
         {
             if (specialScene || target is not null || campaign.OpeningPrisonerId is not null || campaign.OpeningPrisonerSource is not null)

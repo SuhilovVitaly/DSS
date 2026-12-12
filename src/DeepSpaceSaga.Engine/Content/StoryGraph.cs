@@ -52,7 +52,7 @@ internal sealed record StoryGraph(string Entry, ImmutableArray<StoryNode> Nodes,
             if (node.Actions.Any(a => a.Type == "finish") && (node.Next != null || node.Actions[^1].Type != "finish"))
                 throw new ContentException($"{node.Id}: finish must terminate the path.");
         }
-        foreach (string type in new[] { "beginOpening", "enterAmbush", "interrogate", "revealOutpost", "recommendRefuel", "guide", "reportDamage", "setRescueCourse", "showSabotage" })
+        foreach (string type in new[] { "beginOpening", "enterAmbush", "interrogate", "revealOutpost", "recommendRefuel", "guide", "reportDamage", "setRescueCourse", "showSabotage", "handOverShuttle" })
             if (Nodes.SelectMany(n => n.Actions).Count(a => a.Type == type) > 1)
                 throw new ContentException($"Duplicate opening action {type}.");
         if (string.IsNullOrWhiteSpace(Entry) || !byId.ContainsKey(Entry))
@@ -99,10 +99,12 @@ internal sealed record StoryGraph(string Entry, ImmutableArray<StoryNode> Nodes,
         {
             (true, "openingPhase") => op.Args.Count == 1 && op.Get("phase") is "Intro" or "Interrogation" or "FuelBriefingPending" or "Guidance",
             (true, "hasCaptive") => op.Args.Count == 0,
+            (false, "handOverShuttle") => scope.Manifest.ScenarioId == "aurora" && node.When == "evacuationConfirmed" &&
+ node.Actions.Length == 1 && node.Next == null && node.Guard == null && op.Args.Count == 1 && op.Get("stationId") == "SPC-0002",
             (false, "showSabotage") => scope.Manifest.ScenarioId == "aurora" && node.When == "motionReached" &&
-                op.Args.Count == 3 && op.Get("movingMs") == "2500" && op.Get("participant") == "openingPrisoner" &&
-                scope.Dialogues.Any(d => d.DialogueId == op.Get("dialogueId") && !d.CanAbort && !d.AllowManualStart &&
-                    d.Nodes.Select(n => n.NodeId).SequenceEqual(new[] { "captive", "explosion", "escape" })),
+                            op.Args.Count == 3 && op.Get("movingMs") == "2500" && op.Get("participant") == "openingPrisoner" &&
+                            scope.Dialogues.Any(d => d.DialogueId == op.Get("dialogueId") && !d.CanAbort && !d.AllowManualStart &&
+                                d.Nodes.Select(n => n.NodeId).SequenceEqual(new[] { "captive", "explosion", "escape" })),
             (false, "reportDamage") => scope.Manifest.ScenarioId == "aurora" && node.When == "outpostRevealed" &&
                 op.Args.Count == 3 && op.Get("speakerId") == "CHR-PLAYER-ENGINEER" && op.Get("stationId") == "SPC-0002" &&
                 scope.Dialogues.Any(d => d.DialogueId == op.Get("dialogueId") && d.Nodes.Length == 1 && d.Nodes[0].SpeakerRole == "Navigator"),

@@ -23,7 +23,7 @@ public sealed partial class SimulationEngine
     }
 
     private sealed record StoryPlan(ScenarioContext Context, DialogueProgressState Progress,
-        string? Dialogue, bool Pause, DemoCampaignData? Campaign, string? StationName);
+        string? Dialogue, bool Pause, DemoCampaignData? Campaign, string? StationName, RescueTransfer? Transfer = null);
 
     private void DispatchBattleEvent(string battleId, string when)
     {
@@ -70,6 +70,7 @@ public sealed partial class SimulationEngine
         var node = graph.Node(context.NodeId);
         if (node.When != when) return "waiting";
 
+        RescueTransfer? transfer = null;
         DemoCampaignData? candidate = null;
         string? stationName = null;
         bool pause = false;
@@ -117,6 +118,13 @@ public sealed partial class SimulationEngine
                                 Opening = opening with { Phase = DemoOpeningPhase.FuelBriefingPending },
                                 Story = (_demoCampaign.Story ?? new()) with { OpeningInvestigation = investigation }
                             };
+                            pause = true;
+                            break;
+                        case "handOverShuttle":
+                            if (dialogue != graph.Scene("showSabotage") || choice != "continue" || busy) return "rejected";
+                            try { transfer = PrepareRescue(); } catch (ScenarioException) { return "rejected"; }
+                            if (transfer == null) return "rejected";
+                            participant = null;
                             pause = true;
                             break;
                         case "showSabotage":
@@ -185,13 +193,14 @@ public sealed partial class SimulationEngine
             ParticipantId = participant,
             Revision = context.Revision + 1,
             AppliedEventIds = context.AppliedEventIds.Add(new(eventId, fingerprint))
-        }, progress, open, pause, candidate, stationName);
+        }, progress, open, pause, candidate, stationName, transfer);
         return "applied";
     }
 
     private void CommitStory(StoryPlan? plan, string id, long time)
     {
         if (plan == null) return;
+        if (plan.Transfer != null) CommitRescue(plan.Transfer);
         if (plan.Campaign != null) _demoCampaign = plan.Campaign;
         if (id == "start" && plan.Dialogue != null && plan.Dialogue == _registry.Scope?.Graph?.Scene("beginOpening"))
             _demoCampaign = _demoCampaign with { Opening = new(DemoOpeningPhase.Intro) };
@@ -213,7 +222,7 @@ public sealed partial class SimulationEngine
         plan = null;
         if (_scenarioContext == null || _registry.Scope?.Graph == null) return true;
         if (active.DialogueDefinitionId == _registry.Scope.Graph.Scene("showSabotage") &&
-            (active.CurrentNodeId != "escape" || _registry.Scope.Graph.Handler("transferRescue") == null)) return false;
+            (active.CurrentNodeId != "escape" || _registry.Scope.Graph.Handler("handOverShuttle") == null)) return false;
         var trigger = active.DialogueDefinitionId == _registry.Scope.Graph.Scene("showSabotage") ? "evacuationConfirmed" :
             active.DialogueDefinitionId == _registry.Scope.Graph.Scene("reportDamage") ? "reportClosed" : "choice";
         var status = PlanStory(_scenarioContext, "choice/" + command.CommandId, trigger, _scenarioContext.Revision,

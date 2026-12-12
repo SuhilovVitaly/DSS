@@ -3,11 +3,11 @@ epic: EP-0049-aurora-sabotage
 story: EP-0049-US-0004-captain-survives
 ticket: EP-0049-US-0004-TK-0002-rescue-load
 title: "Восстановить состояние без живого пленника"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: engine
 depends_on: [EP-0049-US-0004-TK-0001-swap-ship]
-files_touched: 5
+files_touched: 9
 serves: [AC-01, AC-02, AC-03]
 created: 2026-12-12T08:43:25Z
 revision: 1
@@ -36,6 +36,12 @@ A-4 · Движок собирает кандидат целиком до еди
 | `src/DeepSpaceSaga.Engine/SimulationEngine.AuroraOpening.cs` | Планируемый файл или результат предшествующего тикета | После escape выполнить handOverShuttle ровно один раз по scenarioId, campaignRunId, BattleId, revision. Перенести цель, завершить диалог и выдать rescued. |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.DemoCampaign.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.DemoCampaign.cs:107` TickDemoCampaign открывает диалоги | Не запускать старые задания, выдачи и допрос после спасения. Не проецировать устаревшие активные результаты. |
 | `tests/DeepSpaceSaga.Engine.Tests/Aurora/Ep0049Us0004Tk0002Tests.cs` | Новый тест в DeepSpaceSaga.Engine.Tests | `Ep0049Us0004Tk0002Tests.LoadAfterTransfer` — Загрузить на первом и последнем кадре, сразу после передачи и в полёте с расходом. Повтор команды не перезаполняет бак. Несовместимый объект, второй капитан или незакрытая добыча отклоняются до замены. |
+| `src/DeepSpaceSaga.Engine/Content/StoryGraph.cs` | Существующий файл | Схема и исполнение нового действия принадлежат графу. Измерители EP-0048 должны начинаться с подтверждённой передачи. |
+| `src/DeepSpaceSaga.Engine/SimulationEngine.StoryFlow.cs` | Существующий файл | Схема и исполнение нового действия принадлежат графу. Измерители EP-0048 должны начинаться с подтверждённой передачи. |
+| `tests/DeepSpaceSaga.Engine.Tests/Ep0048Us0003Tk0003FlightClockTests.cs` | Существующий файл | Схема и исполнение нового действия принадлежат графу. Измерители EP-0048 должны начинаться с подтверждённой передачи. |
+| `tests/DeepSpaceSaga.Engine.Tests/Ep0048Us0003Tk0004MeasureTests.cs` | Существующий файл | Схема и исполнение нового действия принадлежат графу. Измерители EP-0048 должны начинаться с подтверждённой передачи. |
+
+Расширение до реализации. Схема и исполнение нового действия принадлежат графу. Измерители EP-0048 должны начинаться с подтверждённой передачи..
 
 ## Public API after the change
 
@@ -97,3 +103,9 @@ git diff --check
 ## Self-containment check
 
 Входы — `EP-0049-US-0004-TK-0001-swap-ship`. Состав работы задан таблицей файлов, проверяемый результат — `Ep0049Us0004Tk0002Tests.LoadAfterTransfer`. При расхождении поставленного контракта и плана сначала синхронизировать карточку с фактическим владельцем.
+
+## Реализация
+
+Действие handOverShuttle замыкает граф. Проверяем происхождение по истории победы, run, ревизии, экипажу и цели. Старые тесты длительности теперь используют штатную передачу.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0004 по разделу Tests. [Реестр](../../Execution.md).

@@ -12,12 +12,12 @@ public sealed class Ep0048Us0003Tk0003FlightClockTests
         string settings = root + "Settings.json", path = root + "Scenarios/Aurora/scenario.json";
         using var e = EngineContentLoader.CreateEngineFromScenarioFile(settings, path);
 
-        var state = e.CaptureSaveStateForTests(750000, SimulationSpeed.Speed0, 2500);
+        e.ReceiveDialogueCommand(AuroraFlow.Escape(e));
+        var state = e.CaptureSaveState();
         var world = state.GameState;
         var old = world.SpaceObjects.Single(o => o.ObjectId == world.PlayerShipObjectId);
-        var shuttle = e.BuildAuroraRescue(old.ObjectId, old.Crew!.Single(c => c.Role == "Captain"), 10000, 19982.5);
-        var setup = world with { SpaceObjects = world.SpaceObjects.Select(o => o == old ? shuttle : o).ToArray(), DialogueState = null, DemoCampaign = world.DemoCampaign! with { Opening = null }, ScenarioContext = world.ScenarioContext! with { NodeId = null, ParticipantId = null } };
-        e.LoadScenario(state with { GameState = setup }, true);
+        Assert.Equal(SimulationEngine.RescueClass, old.ShipClassId);
+        e.LoadScenario(state, true);
         ScenarioFile At(long t) => e.CaptureSaveStateForTests(750000 + t * 300, SimulationSpeed.Speed0, 2500 + t);
         var half = At(500000);
         foreach (var (time, kg) in new[] { (0L, 150m), (0L, 25m), (502500L, 25m), (502500L, 125m) })

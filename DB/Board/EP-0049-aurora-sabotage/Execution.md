@@ -93,3 +93,4 @@ AC-01…03. Владелец проверяет станцию и назначе
 | EP-0049-US-0003-TK-0005 Present the accepted evacuation frame and selected captive | `0cfb43106f34a678fc48beec704256eefa461176` |
 | EP-0049-US-0003-TK-0006 Verify the double-speed clock and pause | `2a76e1d5557c553effcfbe85e96c9b4e1d344f68` |
 | EP-0049-US-0003 Record story checks and review | `de6f0f5b5fe4aab226205d79f34cccd8596e6329` |
+| EP-0049-US-0004-TK-0001 Stage the rescue ship and record the final crew manifest | `76e7c65b8ca28f5ba075d4fac6f2550252def5c7` |

@@ -7,6 +7,7 @@ public sealed partial class SimulationEngine
     {
         if (!_demoDefinitions.OpeningOnly || _scenarioContext is not { } context) return null;
         var target = _demoCampaign.Story?.OpeningInvestigation;
+        if (_demoCampaign.AuroraRescue != null) return new("rescued", target!.RecommendedStationId, null, target.OutpostX, target.OutpostY);
         if (_demoCampaign.AuroraMotionMs == 2500 && _dialogue.Active is { } scene)
             return new("sabotage", target?.RecommendedStationId, scene.ParticipantId, target?.OutpostX, target?.OutpostY, scene.CurrentNodeId);
         string? phase = _demoCampaign.Opening?.Phase switch
