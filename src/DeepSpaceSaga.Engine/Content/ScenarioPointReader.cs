@@ -44,6 +44,8 @@ internal static class ScenarioPointReader
                 }
                 Check(p.When switch { "resultsOpen" => p.Recipe[^1].Op == "victory", "arrivalReached" => p.Recipe[^1].Op == "approach", _ => p.Recipe[^1].Op is not ("victory" or "approach") }, "when/recipe");
             }
+            if (data.Points.SelectMany(p => p.Recipe).Any(s => s.Op == "victory") &&
+scope.Graph?.Handler("enterAmbush") == null) throw new ContentException("recipe.victory requires an opening ambush.");
             return data with { Revision = Convert.ToHexString(SHA256.HashData(bytes)) };
         }
         catch (Exception ex) when (ex is ContentException or JsonException or IOException or ArgumentException)

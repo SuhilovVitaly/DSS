@@ -22,6 +22,8 @@ public sealed record ScenarioContext(
     public string? AmbushLoss => ScenarioId == "aurora" && !AppliedEventIds.IsDefaultOrEmpty &&
 AppliedEventIds[^1]?.Id?.StartsWith("ambushLost/", StringComparison.Ordinal) == true ? AppliedEventIds[^1].Id["ambushLost/".Length..] : null;
 
+    [JsonPropertyName("pointRevision"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? PointRevision { get; init; }
     [JsonPropertyName("branchKind")] public string BranchKind { get; init; } = "normal";
     [JsonPropertyName("arrivalReached")] public bool ArrivalReached { get; init; }
     [JsonPropertyName("arrivalMotionMs")] public long? ArrivalMotionMs { get; init; }

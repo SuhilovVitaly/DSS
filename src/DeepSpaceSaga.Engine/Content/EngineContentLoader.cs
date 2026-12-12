@@ -40,6 +40,7 @@ public static class EngineContentLoader
         else if (loaded.DefaultScenario.Metadata.ScenarioId == "tutorial")
             ConfigureTutorialLoot(engine, settingsPath);
         var settings = ReadJson<EngineSettingsFile>(settingsPath, "settings");
+        engine.BindScenarioPoints(settingsPath);
         engine.LoadScenario(loaded.DefaultScenario, generation: GenerationForScenario(settingsPath, settings.DefaultScenario));
         return engine;
     }
@@ -65,6 +66,7 @@ public static class EngineContentLoader
             ConfigureCampaignContent(engine, settingsPath);
         else if (saveScenario.Metadata.ScenarioId == "tutorial" || saveScenario.GameState.DemoCampaign?.LootSession?.DebugSortie == true)
             ConfigureTutorialLoot(engine, settingsPath);
+        engine.BindScenarioPoints(settingsPath, saveScenario.GameState.ScenarioContext);
         engine.LoadScenario(saveScenario, isSave: true);
         return engine;
     }
@@ -91,6 +93,7 @@ public static class EngineContentLoader
             ConfigureCampaignContent(engine, settingsPath);
         else if (scenario.Metadata.ScenarioId == "tutorial")
             ConfigureTutorialLoot(engine, settingsPath);
+        engine.BindScenarioPoints(settingsPath);
         engine.LoadScenario(scenario, generation: GenerationForScenario(settingsPath, scenarioPath));
         return engine;
     }

@@ -3,12 +3,12 @@ epic: EP-0051-scenario-debug-points
 story: EP-0051-US-0006-point-validation
 ticket: EP-0051-US-0006-TK-0002-load-points
 title: "Загрузка каталога вместе с миром"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 current_review: complete
 layer: engine
 depends_on: [EP-0051-US-0006-TK-0001-point-schema]
-files_touched: 4
+files_touched: 5
 serves: [AC-01, AC-02, AC-03]
 created: 2026-12-12T08:43:58Z
 revision: 1
@@ -39,6 +39,9 @@ revision: 1
 | `src/DeepSpaceSaga.Engine/SimulationEngine.ScenarioPoints.cs` | Новый файл | Хранить каталог на экземпляре Engine. Совместимость проверять по scenarioId и storyVersion, не по имени события. Исключить глобальный кэш. |
 | `src/DeepSpaceSaga.Engine/Content/ScenarioPointReader.cs` | Планируется в EP-0051-US-0006-TK-0001-point-schema | Проверить конечные nodeId и рецепты относительно графа, ссылки на роли и локализацию при загрузке. |
 | `tests/DeepSpaceSaga.Engine.Tests/Ep0051Us0006Tk0002Tests.cs` | Новый тест в DeepSpaceSaga.Engine.Tests | Проверить RoutesAndReload для AC-01, AC-02, AC-03. |
+| `src/DeepSpaceSaga.Engine/Scenario/ScenarioContext.cs` | Существующий файл | Контекст отладочного сохранения хранит версию рецептов для отказа при смене данных. |
+
+Расширение до реализации. Контекст отладочного сохранения хранит версию рецептов для отказа при смене данных..
 
 ## Public API after the change
 
@@ -101,3 +104,9 @@ git diff --check HEAD -- src/DeepSpaceSaga.Engine/Content/EngineContentLoader.cs
 ## Self-containment check
 
 Вход — EP-0051-US-0006-TK-0001-point-schema и условия выше. Разрешено 4 файлов, один слой `engine`. Ожидаемое поведение и способ проверки записаны в Tests. Изменения других слоёв распределены в карте истории.
+
+## Реализация
+
+Все три способа запуска связывают неизменяемый каталог с экземпляром движка. Для debug требуется отпечаток локальных рецептов, в обычном сохранении его нет.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0006 по разделу Tests. [Реестр](../../Execution.md).
