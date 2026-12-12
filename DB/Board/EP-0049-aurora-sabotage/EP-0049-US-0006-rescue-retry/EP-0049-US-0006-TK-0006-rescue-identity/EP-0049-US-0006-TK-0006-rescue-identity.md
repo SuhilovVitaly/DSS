@@ -65,4 +65,4 @@ Ep0049Us0006Tk0003Tests.RescueRoundtrip. Лимит 300000 мс. TRX в validati
 
 Используется SHA-256 сериализации неизменяемых полей передачи и её подтверждения. В двух развилках одного запуска записи раздельны. При подмене отказ до публикации.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0006 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

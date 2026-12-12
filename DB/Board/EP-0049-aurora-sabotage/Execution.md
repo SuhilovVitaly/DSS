@@ -134,6 +134,16 @@ AC-01…03. Владелец проверяет станцию и назначе
 - us4b-Client — 49/49, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us4b-Client --logger trx;LogFileName=us4b-Client.trx`.
 - us4b-Contracts — 4/4, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050|FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us4b-Contracts --logger trx;LogFileName=us4b-Contracts.trx`.
 
+### EP-0049-US-0006
+
+Повтор после ревью. Восстановление из предшествующего слота с повторной эвакуацией создаёт собственную точку. Перестановка файлов между развилками даёт отказ. Ввод при сбое блокируется на карте и в соединении.
+
+Проверено на `78b1207624697aa696030663eac2dc25225433dc` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us6b-Engine — 51/51, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043|FullyQualifiedName~Ep0047|FullyQualifiedName~Ep0050Us0006 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us6b-Engine --logger trx;LogFileName=us6b-Engine.trx`.
+- us6b-Client — 49/49, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us6b-Client --logger trx;LogFileName=us6b-Client.trx`.
+- us6b-Contracts — 4/4, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050|FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us6b-Contracts --logger trx;LogFileName=us6b-Contracts.trx`.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0049 Register scope and verification plan on shared branch | `89f6d6553faa98ab743dfb464025eeb4d2b4d57f` |
@@ -177,3 +187,4 @@ AC-01…03. Владелец проверяет станцию и назначе
 | EP-0049-US-0008 Verify documentation and publication coverage | `1aaa1bca0d4d4c66f1ddee0a31cd42fecf9bfd5d` |
 | EP-0049-US-0004-TK-0005 Target the installed shuttle engine and guard first input | `ec9d2baffd7265c09d28a108bef0544e8bcc9ba1` |
 | EP-0049-US-0004 Record story checks and review | `28e1790a96a0916f76d43556ba384457fe2a00b1` |
+| EP-0049-US-0006-TK-0006 Bind recovery to one evacuation within the campaign | `78b1207624697aa696030663eac2dc25225433dc` |
