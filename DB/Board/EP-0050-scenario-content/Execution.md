@@ -56,6 +56,7 @@
 | EP-0050-US-0003 | AC-01 | [EP-0050-US-0003-TK-0006-continue-slot](EP-0050-US-0003-local-assets/EP-0050-US-0003-TK-0006-continue-slot/EP-0050-US-0003-TK-0006-continue-slot.md) | DemoEp0043Us0002Tk0004Tests и полный набор US-0003 |
 | EP-0050-US-0006 | AC-01, AC-03 | [EP-0050-US-0006-TK-0004-battle-event](EP-0050-US-0006-event-flow/EP-0050-US-0006-TK-0004-battle-event/EP-0050-US-0006-TK-0004-battle-event.md) | Ep0050Us0006, Ep0050Us0002, DemoEp0043 |
 | EP-0050-US-0005 | AC-03 | [EP-0050-US-0005-TK-0008-continue-images](EP-0050-US-0005-scenario-save/EP-0050-US-0005-TK-0008-continue-images/EP-0050-US-0005-TK-0008-continue-images.md) | VerifyContinueOwner и VerifyActiveArt |
+| EP-0050-US-0002 | AC-03 | [EP-0050-US-0002-TK-0008-reserved-scenes](EP-0050-US-0002-script-migration/EP-0050-US-0002-TK-0008-reserved-scenes/EP-0050-US-0002-TK-0008-reserved-scenes.md) | VerifyWorldHooks, стыковка и сенсоры |
 
 ## Публикации
 
@@ -226,3 +227,4 @@ AC-01–03. Проверены действующие документы, JSON �
 | EP-0050-US-0006-TK-0004 Dispatch battle resolution from actual frozen results | `944e92c0b3387530238d10e96d91df6704764668` |
 | EP-0050-US-0006 Record story checks and review | `fbf4da41ca06c40203afd70b054d55d63f4f9187` |
 | EP-0050-US-0005-TK-0008 Skip undecodable worlds when selecting Continue | `a272cb213f29c8c3025ead958a87342f58007f61` |
+| EP-0050-US-0005 Record story checks and review | `f447aa5d46fd4e944822364ca87c40be43ed7ccd` |

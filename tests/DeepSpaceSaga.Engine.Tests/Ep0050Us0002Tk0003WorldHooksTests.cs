@@ -19,6 +19,19 @@ public sealed class Ep0050Us0002Tk0003WorldHooksTests
         File.WriteAllText(path, data.ToJsonString());
         Assert.Equal("x", ScenarioContent.Load(pair.FileFor("a"), "a")!.Manifest.SensorContact);
         Assert.Null(ScenarioContent.Load(pair.FileFor("b"), "b")!.Manifest.SensorContact);
+        foreach (var field in new[] { "sensorContact", "dockRequested" })
+        {
+            var copy = manifest.DeepClone();
+            copy.AsObject().Remove("sensorContact");
+            copy[field] = "x";
+            File.WriteAllText(pair.Manifest("a"), copy.ToJsonString());
+            Ep0050Us0006Tk0001FlowSchemaTests.Story(pair, "a", """
+                {"entry":"bad","nodes":[{"id":"bad","when":"start","actions":[{"type":"dialogue","args":{"dialogueId":"x"}}]}]}
+                """);
+            var error = Assert.Throws<ContentException>(() => ScenarioContent.Load(pair.FileFor("a"), "a"));
+            Assert.Contains("bad", error.Message);
+            Assert.Contains("world event", error.Message);
+        }
         manifest["dockRequested"] = "x";
         File.WriteAllText(pair.Manifest("a"), manifest.ToJsonString());
         Assert.Throws<ContentException>(() => ScenarioContent.Load(pair.FileFor("a"), "a"));

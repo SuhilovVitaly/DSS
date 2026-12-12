@@ -92,6 +92,9 @@ internal sealed record StoryGraph(string Entry, ImmutableArray<StoryNode> Nodes,
     {
         if (op?.Args == null || op.Args.Values.Any(string.IsNullOrWhiteSpace))
             throw new ContentException($"{node.Id}: invalid args.");
+        if (!guard && op.Get("dialogueId") is { } id &&
+            (id == scope.Manifest.SensorContact || id == scope.Manifest.DockRequested))
+            throw new ContentException($"{node.Id}: dialogue '{id}' requires an authoritative world event.");
         bool valid = (guard, op.Type) switch
         {
             (true, "openingPhase") => op.Args.Count == 1 && op.Get("phase") is "Intro" or "Interrogation" or "FuelBriefingPending" or "Guidance",

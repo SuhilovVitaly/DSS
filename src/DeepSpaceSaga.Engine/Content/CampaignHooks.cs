@@ -11,6 +11,9 @@ internal sealed record CampaignHooks(string QuestId, string SideQuestId, string 
 
     internal void Validate(ScenarioContent scope)
     {
+        bool Reserved(string id) => id == scope.Manifest.DockRequested || id == scope.Manifest.SensorContact;
+        if (Reserved(DialogueId) || Reserved(EncounterClosed))
+            throw new ContentException("Campaign cannot claim a world event dialogue.");
         var quest = scope.Quests.SingleOrDefault(q => q.QuestId == QuestId);
         var side = scope.Quests.SingleOrDefault(q => q.QuestId == SideQuestId);
         var briefing = scope.Dialogues.SingleOrDefault(d => d.DialogueId == DialogueId);
@@ -29,7 +32,7 @@ internal sealed record CampaignHooks(string QuestId, string SideQuestId, string 
             !QuestChanged.SkipLast(1).ToHashSet().SetEquals(new[] { CampaignStoryIds.FirstJob, CampaignStoryIds.DangerousJob }) ||
             Radio.IsDefault || Radio.Distinct().Count() != Radio.Length ||
             Radio.Any(id => string.IsNullOrWhiteSpace(id) || side.RadioCalls?.GetValueOrDefault(id) is not { } rule ||
-                !QuestChanged.Contains(rule.DuringObjective) || !scope.Dialogues.Any(d => d.DialogueId == rule.DialogueId)))
+                Reserved(rule.DialogueId) || !QuestChanged.Contains(rule.DuringObjective) || !scope.Dialogues.Any(d => d.DialogueId == rule.DialogueId)))
             throw new ContentException("Invalid campaign event bindings.");
     }
 }

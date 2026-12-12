@@ -11,7 +11,7 @@ current_review: complete
 
 # Диалоги, скрипты и ресурсы в папках сценариев
 
-**Реализация опубликована, виза открыта.** Историй — 10, тикетов — 46. [Исполнение и проверки](Execution.md) · [Изменения](Tickets.md) · [Итог](FinalValidation.md) · [Влияние](DocumentationImpact.md).
+**Реализация опубликована, виза открыта.** Историй — 10, тикетов — 47. [Исполнение и проверки](Execution.md) · [Изменения](Tickets.md) · [Итог](FinalValidation.md) · [Влияние](DocumentationImpact.md).
 
 По указанию владельца используется одна ветка в порядке EP-0050 → [EP-0047](../EP-0047-rescue-shuttle/Documentation.md) → [EP-0048](../EP-0048-aurora-system/Documentation.md) → [EP-0049](../EP-0049-aurora-sabotage/Documentation.md) → [EP-0051](../EP-0051-scenario-debug-points/Documentation.md).
 
@@ -91,7 +91,7 @@ G2. Редактор, автоматический перевод, перепа�
 | [EP-0050-US-0009-content-regression](EP-0050-US-0009-content-regression/EP-0050-US-0009-content-regression.md) | Проверка прежних сценариев без привязки к расположению файлов | EP-0050-US-0006-event-flow | 5 |
 | [EP-0050-US-0007-common-events](EP-0050-US-0007-common-events/EP-0050-US-0007-common-events.md) | Стыковка и радиоконтакт в подключивших их мирах | EP-0050-US-0009-content-regression | 3 |
 | [EP-0050-US-0008-demo-package](EP-0050-US-0008-demo-package/EP-0050-US-0008-demo-package.md) | Полный каталог истории прежнего демо | EP-0050-US-0007-common-events | 5 |
-| [EP-0050-US-0002-script-migration](EP-0050-US-0002-script-migration/EP-0050-US-0002-script-migration.md) | Управление прежними сюжетами из каталога сценария | EP-0050-US-0008-demo-package | 7 |
+| [EP-0050-US-0002-script-migration](EP-0050-US-0002-script-migration/EP-0050-US-0002-script-migration.md) | Управление прежними сюжетами из каталога сценария | EP-0050-US-0008-demo-package | 8 |
 | [EP-0050-US-0003-local-assets](EP-0050-US-0003-local-assets/EP-0050-US-0003-local-assets.md) | Локальные иллюстрации и переводы без дублирования общего фонда | EP-0050-US-0008-demo-package, EP-0050-US-0002-script-migration | 6 |
 | [EP-0050-US-0004-packaged-scenarios](EP-0050-US-0004-packaged-scenarios/EP-0050-US-0004-packaged-scenarios.md) | Сценарии в чистой установке | EP-0050-US-0002-script-migration, EP-0050-US-0003-local-assets | 2 |
 | [EP-0050-US-0010-documentation](EP-0050-US-0010-documentation/EP-0050-US-0010-documentation.md) | Документация и проверка итогов сценарных пакетов | EP-0050-US-0001-scenario-scope, EP-0050-US-0002-script-migration, EP-0050-US-0003-local-assets, EP-0050-US-0004-packaged-scenarios, EP-0050-US-0005-scenario-save, EP-0050-US-0006-event-flow, EP-0050-US-0007-common-events, EP-0050-US-0008-demo-package, EP-0050-US-0009-content-regression | 2 |
@@ -158,6 +158,7 @@ G2. Редактор, автоматический перевод, перепа�
 - [TK-0005 · Прохождение прежнего демо через сессию](EP-0050-US-0002-script-migration/EP-0050-US-0002-TK-0005-old-story/EP-0050-US-0002-TK-0005-old-story.md) — local-client
 - [TK-0006 · Пути пакета и терминальная реплика контрольной сцены](EP-0050-US-0002-script-migration/EP-0050-US-0002-TK-0006-fixture/EP-0050-US-0002-TK-0006-fixture.md)
 - [TK-0007 · Проверять участника и позицию сохранённой сцены](EP-0050-US-0002-script-migration/EP-0050-US-0002-TK-0007-opening-cursor/EP-0050-US-0002-TK-0007-opening-cursor.md)
+- [TK-0008 · Изолировать служебные роли от произвольных вызовов](EP-0050-US-0002-script-migration/EP-0050-US-0002-TK-0008-reserved-scenes/EP-0050-US-0002-TK-0008-reserved-scenes.md)
 
 **US-0003 · Локальные иллюстрации и переводы без дублирования общего фонда**
 
