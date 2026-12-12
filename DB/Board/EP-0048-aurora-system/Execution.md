@@ -39,3 +39,4 @@
 |---|---|
 | EP-0048 Register scope and verification plan on shared branch | `68eb7a78952b484a9d4c2857326972ce9e1c494d` |
 | EP-0048-US-0004-TK-0001 Add the fixed Aurora X world and its isolated manifest | `81a3d66a65af528c603f295ed0c617cae68cc644` |
+| EP-0048-US-0004-TK-0002 Bind Aurora ambush interrogation and navigator to the local graph | `7f22802dbefc10783337baa0b4d8a055fd6e871a` |

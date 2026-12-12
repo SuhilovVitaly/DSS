@@ -3,7 +3,7 @@ epic: EP-0048-aurora-system
 story: EP-0048-US-0004-single-station
 ticket: EP-0048-US-0004-TK-0003-translations
 title: "Собственные реплики вступления"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: content-data
 depends_on: [EP-0048-US-0004-TK-0002-prologue]
@@ -89,3 +89,9 @@ git diff --check
 ## Self-containment check
 
 Вход — EP-0048-US-0004-TK-0002-prologue. Результат — собственные реплики вступления. В таблице перечислены все разрешённые файлы, ожидаемый эффект указан в Tests. Статус относится только к плану.
+
+## Реализация
+
+Локальные реплики и цель ведут к Авроре. Парность ключей и параметров проверяется при обходе обоих языков с общей локализацией.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0004 по разделу Tests. [Реестр](../../Execution.md).
