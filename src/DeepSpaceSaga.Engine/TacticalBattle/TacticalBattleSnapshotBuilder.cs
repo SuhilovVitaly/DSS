@@ -157,6 +157,7 @@ internal static class TacticalBattleSnapshotBuilder
         r.TurnAtMaxSpeedFraction, r.Rear.ArcHalfDeg, r.Substeps)
     {
         Modifiers = r.Modifiers,
+        RearWeighted = r.Modifiers is not null,
         DisabledHullFraction = r.Disabled.HullFraction,
         Evasion = new(r.Evasion.HitPenalty, r.Evasion.Cost, r.Evasion.MinConsciousness, r.Consciousness.RecoveryPerTurn, r.Consciousness.Max),
         Decoy = new(r.Decoy.AiThreatChance),

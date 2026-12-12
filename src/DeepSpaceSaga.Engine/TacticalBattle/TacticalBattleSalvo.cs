@@ -206,10 +206,27 @@ internal static class TacticalBattleSalvo
                 double? hitRoll = absorbed ? null : battle.Random.Random();
                 bool hit = hitRoll < chance;
                 double effectiveChance = chance * (1 - candidate.Absorption);
-                int damage = hit ? battle.Random.RandInt(shooter.Weapon.DamageMin, shooter.Weapon.DamageMax) : 0;
-                if (plan.Aimed) damage = FireModifiers.Damage(damage, battle.Catalog.Rules.Modifiers!.AimDamageFactor);
                 bool rear = candidate.Terms.IsRear;
-                bool kill = hit && rear && battle.Random.Random() < shooter.Weapon.RearKillChance;
+                var tuning = battle.Catalog.Rules;
+                int damage = 0;
+                bool kill = false;
+                if (hit)
+                {
+                    double factor = plan.Aimed ? tuning.Modifiers!.AimDamageFactor : 1;
+                    if (rear && tuning.Modifiers is { } m)
+                    {
+                        var distribution = RearDistribution.Weapon(target.Hull, TacticalDamageMath.DisabledHull(target.MaxHull, tuning.Disabled.HullFraction),
+                            shooter.Weapon.DamageMin, shooter.Weapon.DamageMax, factor, m.RearKillWeight, m.RearDisableWeight);
+                        damage = distribution.Select(battle.Random.Random());
+                        kill = damage >= target.Hull;
+                    }
+                    else
+                    {
+                        damage = FireModifiers.Damage(battle.Random.RandInt(shooter.Weapon.DamageMin, shooter.Weapon.DamageMax), factor);
+                        // Compatibility with isolated V4 catalogs without forecast rules.
+                        kill = rear && battle.Random.Random() < shooter.Weapon.RearKillChance;
+                    }
+                }
                 var split = !hit ? (Hull: 0, Armor: 0) : rear ? (Hull: damage, Armor: 0)
                     : Split(damage, shooter.Weapon.Piercing, target.Armor);
                 int actualHull = kill ? target.Hull : (int)PyMath.Min(split.Hull, target.Hull);

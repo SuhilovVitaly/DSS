@@ -150,6 +150,7 @@ internal static class TacticalBattleContentLoader
             double value = item.Value.GetDouble();
             bool valid = item.Name switch
             {
+                "rearKillWeight" or "rearDisableWeight" => value is >= 1 and <= double.MaxValue / 2,
                 "aimSpeedFraction" or "aimDamageFactor" => value is >= 0 and <= 1,
                 "aimTurn" or "trackTurn" => value is >= 0 and <= 180,
                 "aimBonus" => value is >= 0 and <= 100,

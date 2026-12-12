@@ -3,11 +3,11 @@ epic: EP-0052-movement-forecast
 story: EP-0052-US-0010-rear-outcomes
 ticket: EP-0052-US-0010-TK-0002-resolve-rear
 title: "Заменить мгновенное уничтожение единым выбором урона"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: engine
 depends_on: [EP-0052-US-0010-TK-0001-rear-distribution, EP-0052-US-0009-TK-0003-return-orders]
-files_touched: 5
+files_touched: 6
 serves: [AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07]
 created: 2026-12-12T20:34:17Z
 revision: 1
@@ -48,6 +48,9 @@ revision: 1
 | src/DeepSpaceSaga.Engine/TacticalBattle/TacticalBattleSession.cs | src/DeepSpaceSaga.Engine/TacticalBattle/TacticalBattleSession.cs:74–144,215–283,326–339 — Проверка обеих фаз, разрешение и снимок | Согласовать события журнала и исход |
 | tests/DeepSpaceSaga.Engine.Tests/TacticalBattle/SalvoTests.cs | tests/DeepSpaceSaga.Engine.Tests/TacticalBattle/SalvoTests.cs:120–133 — Ожидание прежнего отдельного броска | Заменить ожидания старого броска на проверку D5 |
 | tests/DeepSpaceSaga.Engine.Tests/TacticalBattle/Ep0052Us0010Tk0002Tests.cs | Новый тестовый файл | RearDrawOrder, RearAccounting |
+| src/DeepSpaceSaga.Engine/TacticalBattle/Content/TacticalBattleContentLoader.cs | стр. 1 | При весе меньше единицы возникала бы масса в отсутствующем активном классе. Проверить усиление при загрузке |
+
+Расширение по §3. При весе меньше единицы возникала бы масса в отсутствующем активном классе. Проверить усиление при загрузке.
 
 ## Public API after the change
 
@@ -101,3 +104,7 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Tactica
 ## Self-containment check
 
 Зависимости — [EP-0052-US-0010-TK-0001-rear-distribution](../EP-0052-US-0010-TK-0001-rear-distribution/EP-0052-US-0010-TK-0001-rear-distribution.md), [EP-0052-US-0009-TK-0003-return-orders](../../EP-0052-US-0009-drone-recovery/EP-0052-US-0009-TK-0003-return-orders/EP-0052-US-0009-TK-0003-return-orders.md). Входы, разрешённые изменения, наблюдаемые границы и способ проверки перечислены выше. Новые имена обозначают планируемый контракт.
+
+## Исполнение
+
+Один выбор урона после попадания, Kill при исчерпании корпуса. V4 проверяется без Modifiers. Допущение для конфигурации усиления — оба множителя от 1, чтобы не создавать активный класс из пустого. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0010.
