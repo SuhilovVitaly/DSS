@@ -53,11 +53,15 @@ internal sealed class ScenarioPair : IDisposable
             var world = JsonNode.Parse(File.ReadAllText(source))!;
             world["scenarioMetadata"]!["scenarioId"] = id;
             File.WriteAllText(FileFor(id), world.ToJsonString());
+            foreach (string lang in new[] { "ru", "en" })
+                File.WriteAllText(Path.Combine(Folder(id), lang + ".json"), JsonSerializer.Serialize(new Dictionary<string, string>
+                { [id] = lang, [id + "2"] = lang + "2", ["continue"] = lang + " next" }));
             File.WriteAllText(Manifest(id), JsonSerializer.Serialize(new
             {
                 schemaVersion = 1,
                 scenarioId = id,
                 storyVersion = 1,
+                locales = new { ru = "ru.json", en = "en.json" },
                 dialogues = new[] { "local.json" },
                 quests = Array.Empty<string>()
             }));

@@ -18,6 +18,7 @@ public sealed class Ep0050Us0007Tk0001SharedImportTests
                 schemaVersion = 1,
                 scenarioId = "a",
                 storyVersion = 1,
+                locales = new { ru = "ru.json", en = "en.json" },
                 dialogues = imports,
                 quests = Array.Empty<string>()
             }));

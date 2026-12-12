@@ -100,11 +100,11 @@ internal sealed partial record ScenarioContent(string Root, ScenarioManifest Man
                     if (d.DialogueId != m.DockRequested || !Fee("RemoveCredits") || !Fee("AddStationCredits"))
                         throw new ContentException($"Unbound docking or missing fee in '{d.DialogueId}'.");
                 }
-            var package = new ScenarioContent(root, m, dialogues, quests).ValidateResources();
-            return m.Story == null ? package : package with
+            var package = new ScenarioContent(root, m, dialogues, quests);
+            return (m.Story == null ? package : package with
             {
                 Graph = StoryGraph.Load(Resolve(root, m.Story, "story"), package)
-            };
+            }).ValidateResources();
         }
         catch (Exception ex) when (ex is ContentException or InvalidDataException or JsonException or IOException or UnauthorizedAccessException or ArgumentException)
         {

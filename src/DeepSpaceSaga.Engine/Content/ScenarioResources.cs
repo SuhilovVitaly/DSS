@@ -22,6 +22,28 @@ internal sealed partial record ScenarioContent
         return items;
     }
 
+    internal void ValidateText(ImmutableDictionary<string, string> ru, ImmutableDictionary<string, string> en)
+    {
+        var keys = Dialogues.SelectMany(d => d.Nodes).SelectMany(n => n.Choices.Select(c => c.TextKey).Append(n.TextKey)).ToHashSet();
+        if (Dialogues.Any(d => d.Beacon != null))
+            keys.UnionWith(["Demo.Opening.LeaveToMenu", "Demo.Opening.YourOrder", "Demo.Opening.Bridge", "Demo.Opening.ScannerRoom"]);
+        if (Graph?.Handler("recommendRefuel") != null)
+            keys.UnionWith(["Demo.Opening.FindPilots", "Demo.Opening.RefuelAt", "Demo.Opening.Outpost"]);
+        if (Graph?.Campaign is { } campaign)
+        {
+            keys.UnionWith(campaign.QuestChanged.Prepend("intro").Select(id => "Demo.CampaignStory." + id));
+            keys.UnionWith(["Demo.FirstJob.SaleDue", "Demo.FirstJob.Sold", "Demo.Captain.Signal",
+                "Demo.Captain.SignalSent", "Demo.Captain.WrongPort", "Demo.Radio.Pickup"]);
+        }
+        keys.RemoveWhere(key => ru.ContainsKey(key) && en.ContainsKey(key));
+        if (keys.Count == 0) return;
+        var commonRu = ReadDictionary(Resolve(ContentRoot, "Data/Locale/Russian.json", "common.ru"));
+        var commonEn = ReadDictionary(Resolve(ContentRoot, "Data/Locale/English.json", "common.en"));
+        foreach (string key in keys)
+            if (!commonRu.ContainsKey(key) || !commonEn.ContainsKey(key))
+                throw new ContentException($"Unknown dialogue or UI text '{key}' for {Manifest.ScenarioId}.");
+    }
+
     private ScenarioContent ValidateResources()
     {
         foreach (var (key, path) in Manifest.Assets ?? ImmutableDictionary<string, string>.Empty)
@@ -62,7 +84,7 @@ internal sealed partial record ScenarioContent
                 throw new ContentException($"Incomplete beacon frames for {d.DialogueId}.");
             foreach (string asset in d.Beacon.Values) CheckReference(asset, d.DialogueId);
         }
-        if (Manifest.Locales is not { } languages) return this;
+        if (Manifest.Locales is not { } languages) { ValidateText(Russian, English); return this; }
         if (!languages.Keys.ToHashSet().SetEquals(new[] { "ru", "en" }) || languages["ru"] == languages["en"])
             throw new ContentException("Expected separate locales.ru and locales.en.");
         var ru = ReadDictionary(Resolve(Root, languages["ru"], "locales.ru"));
@@ -71,16 +93,7 @@ internal sealed partial record ScenarioContent
         foreach (string key in ru.Keys.Union(en.Keys))
             if (!ru.TryGetValue(key, out var a) || !en.TryGetValue(key, out var b) || !Args(a).SequenceEqual(Args(b)))
                 throw new ContentException($"Missing locales.ru/en pair or inconsistent parameters for '{key}'.");
-        var required = Dialogues.SelectMany(d => d.Nodes).SelectMany(n => n.Choices.Select(c => c.TextKey).Append(n.TextKey))
-            .Where(key => !ru.ContainsKey(key)).Distinct().ToArray();
-        if (required.Length > 0)
-        {
-            var commonRu = ReadDictionary(Resolve(ContentRoot, "Data/Locale/Russian.json", "common.ru"));
-            var commonEn = ReadDictionary(Resolve(ContentRoot, "Data/Locale/English.json", "common.en"));
-            foreach (var key in required)
-                if (!commonRu.ContainsKey(key) || !commonEn.ContainsKey(key))
-                    throw new ContentException($"Unknown dialogue text '{key}'.");
-        }
+        ValidateText(ru, en);
         return this with { Russian = ru, English = en };
     }
 }

@@ -14,11 +14,15 @@ public sealed class Ep0050Us0001Tk0001ManifestTests
             ScenarioContent? Read(string id, params string[] files)
             {
                 var dir = root.CreateSubdirectory(id).FullName;
+                foreach (string lang in new[] { "ru", "en" })
+                    File.WriteAllText(Path.Combine(dir, lang + ".json"), JsonSerializer.Serialize(new Dictionary<string, string>
+                    { [id] = lang, [id + "2"] = lang + "2", ["continue"] = lang + " next" }));
                 File.WriteAllText(Path.Combine(dir, "ScenarioContent.json"), JsonSerializer.Serialize(new
                 {
                     schemaVersion = 1,
                     scenarioId = id,
                     storyVersion = 1,
+                    locales = new { ru = "ru.json", en = "en.json" },
                     dialogues = files,
                     quests = Array.Empty<string>()
                 }));
