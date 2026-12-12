@@ -36,6 +36,7 @@
 | EP-0047-US-0004 | AC-02 | [EP-0047-US-0004-TK-0005-module-order](EP-0047-US-0004-flight-fuel/EP-0047-US-0004-TK-0005-module-order/EP-0047-US-0004-TK-0005-module-order.md) | VoyageFuelAccountingTests и Ep0047 |
 | EP-0047-US-0004 | AC-02 | [EP-0047-US-0004-TK-0006-fresh-market](EP-0047-US-0004-flight-fuel/EP-0047-US-0004-TK-0006-fresh-market/EP-0047-US-0004-TK-0006-fresh-market.md) | QuotedTradeExecutionTests, VoyageFuelAccountingTests и Ep0047 |
 | EP-0047-US-0001 | AC-03 | [EP-0047-US-0001-TK-0004-marker-size](EP-0047-US-0001-solo-flight/EP-0047-US-0001-TK-0004-marker-size/EP-0047-US-0001-TK-0004-marker-size.md) | Ep0047Us0001Tk0003Tests.GlyphTracksCourse и масштаб карты |
+| EP-0047-US-0004 | AC-02 | [EP-0047-US-0004-TK-0007-fuel-basis](EP-0047-US-0004-flight-fuel/EP-0047-US-0004-TK-0007-fuel-basis/EP-0047-US-0004-TK-0007-fuel-basis.md) | Ep0047Us0004Tk0002Tests.PreservesSubKilogramFuel |
 
 ## Публикации
 
@@ -137,3 +138,4 @@ AC-01 и AC-02. Проверены зависимости и уникально�
 | EP-0047-US-0006-TK-0002 Synchronize requirements evidence and graph after integration | `60013fef6b4f7b008db15df9b085d1807ab15633` |
 | EP-0047-US-0006 Verify documentation and publication coverage | `d92a648dddd0d4e854c2ceab1e12f8076daa94d6` |
 | EP-0047-US-0001-TK-0004 Render cockpit and engine at the actual player marker radius | `0e56b904595997f3b86ec0d192b3ecd03be4a198` |
+| EP-0047-US-0001 Record story checks and review | `08bbb28375865b0e3e2f3fc7b1bb3cb136b4f8f2` |

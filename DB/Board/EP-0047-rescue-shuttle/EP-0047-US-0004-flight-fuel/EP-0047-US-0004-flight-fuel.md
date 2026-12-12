@@ -58,6 +58,7 @@ revision: 1
 | [EP-0047-US-0004-TK-0004-fuel-ui](EP-0047-US-0004-TK-0004-fuel-ui/EP-0047-US-0004-TK-0004-fuel-ui.md) | Остаток и дальность на экране корабля | client | EP-0047-US-0004-TK-0003-cutoff | AC-04 |
 | [EP-0047-US-0004-TK-0005-module-order](EP-0047-US-0004-TK-0005-module-order/EP-0047-US-0004-TK-0005-module-order.md) | Сохранить порядок каталога двигателей | engine | EP-0047-US-0004-TK-0004-fuel-ui | AC-02 |
 | [EP-0047-US-0004-TK-0006-fresh-market](EP-0047-US-0004-TK-0006-fresh-market/EP-0047-US-0004-TK-0006-fresh-market.md) | Восстановить создание независимого рынка | engine | EP-0047-US-0004-TK-0005-module-order | AC-02 |
+| [EP-0047-US-0004-TK-0007-fuel-basis](EP-0047-US-0004-TK-0007-fuel-basis/EP-0047-US-0004-TK-0007-fuel-basis.md) | Стабилизировать стоимость остатка | engine | EP-0047-US-0004-TK-0006-fresh-market | AC-02 |
 
 ## Gaps and backlog
 
@@ -83,3 +84,5 @@ AC-01–04. Интеграл по участкам, дробь в файле, д
 - us4b-Client — 30/30, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0047|FullyQualifiedName~LocalMapScalePolicyTests|FullyQualifiedName~Client.Tests.ShipScreenTests. --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\us4b-Client --logger trx;LogFileName=us4b-Client.trx`.
 - us4b-Contracts — 1/1, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\us4b-Contracts --logger trx;LogFileName=us4b-Contracts.trx`.
 - us4b-Motion — 11/11, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0047/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Motion.Tests/debug/DeepSpaceSaga.Motion.Tests.dll --filter FullyQualifiedName~Ep0047|FullyQualifiedName~HoldMotion --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0047\20261212-01a2697f\us4b-Motion --logger trx;LogFileName=us4b-Motion.trx`.
+
+Исправление добавлено после 08bbb283.

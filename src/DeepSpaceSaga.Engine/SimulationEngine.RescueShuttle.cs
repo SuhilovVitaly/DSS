@@ -87,11 +87,14 @@ public sealed partial class SimulationEngine
         decimal used = ship.RescueFuelUsedFraction!.Value + RescueDistance(ship, until) / RescueEfficiency;
         long whole = (long)Math.Min(decimal.Floor(used), motor.FuelAmountKg);
         long remaining = motor.FuelAmountKg - whole;
+        // Round at whole kilogram boundaries, independent of snapshot or save frequency.
+        long basis = motor.FuelCostBasisCredits;
+        for (long kg = motor.FuelAmountKg; kg > remaining; kg--)
+            basis -= AllocateFuelCostBasis(kg, basis, 1);
         var changed = motor with
         {
             FuelAmountKg = remaining,
-            FuelCostBasisCredits = motor.FuelCostBasisCredits -
-            AllocateFuelCostBasis(motor.FuelAmountKg, motor.FuelCostBasisCredits, whole)
+            FuelCostBasisCredits = basis
         };
         _objects[index] = ship with { RescueFuelUsedFraction = remaining == 0 ? 0 : used - whole, Modules = ship.Modules.Replace(motor, changed) };
         if (remaining != 0) return;
