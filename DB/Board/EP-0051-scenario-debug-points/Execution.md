@@ -180,6 +180,10 @@ AC-01…03 после ревью. Проверены штатный полёт �
 - us5d-pub-Client — 20/20, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/pub5/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0051Us0005Tk0005|FullyQualifiedName~Ep0051Us0005Tk0001|FullyQualifiedName~Ep0051Us0001Tk0004|FullyQualifiedName~Ep0051Us0007Tk0002|FullyQualifiedName~Ep0049Us0007|FullyQualifiedName~Ep0048Us0001|FullyQualifiedName~Ep0048Us0005|FullyQualifiedName~Ep0050Us0004|FullyQualifiedName~Ep0050Us0001Tk0004|FullyQualifiedName~Ep0050Us0003|FullyQualifiedName~Ep0050Us0008 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us5d-pub-Client --logger trx;LogFileName=us5d-pub-Client.trx`.
 - us5d-pub-Performance — 4/4, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0051/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Performance.Tests/debug/DeepSpaceSaga.Performance.Tests.dll --filter FullyQualifiedName~Ep0048Us0005|FullyQualifiedName~Ep0050Us0004|FullyQualifiedName~DemoEp0041Us0003Tk0002Tests --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0051\20261212-01a2697f\us5d-pub-Performance --logger trx;LogFileName=us5d-pub-Performance.trx`.
 
+### EP-0051-US-0008
+
+Все AC документационной истории. Проверены зависимости и уникальность ID в рабочем дереве, соответствие каждой карточки опубликованному коммиту, итоговые правила и карта влияния. Проверка навигации и графа прошла с ограничениями в FinalValidation.md. Сверка на `262ba4c108c0b2932059efcf00a2a7bb5b2edb30`. Только Markdown, программные тесты неприменимы. Окно NOT RUN, оператор.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0051 Register scope and verification plan on shared branch | `67a816d636796775fc27bda0241c5be956daa46c` |
@@ -230,3 +234,4 @@ AC-01…03 после ревью. Проверены штатный полёт �
 | EP-0051-US-0005-TK-0008 Bound arrival search by planned duration and remaining range | `1d26990e671aa34c3d3790ef131d393f03a135a1` |
 | EP-0051-US-0005-TK-0009 Cover interrupted rescue writes and invalid victory parameters | `fe0bfe166e211ba1af495131a967d716b629802b` |
 | EP-0051-US-0005 Record story checks and review | `507e051091490a556c7716d6008b3e764e1e9eaf` |
+| EP-0051-US-0008-TK-0003 Synchronize requirements evidence and graph after integration | `262ba4c108c0b2932059efcf00a2a7bb5b2edb30` |
