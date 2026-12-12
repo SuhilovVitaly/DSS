@@ -3,7 +3,7 @@ epic: EP-0048-aurora-system
 story: EP-0048-US-0002-scenario-continuity
 ticket: EP-0048-US-0002-TK-0003-alternate
 title: "Последовательная загрузка двух миров"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: local-client
 depends_on: [EP-0048-US-0002-TK-0002-journal]
@@ -92,3 +92,9 @@ git diff --check
 ## Self-containment check
 
 Вход — EP-0048-US-0002-TK-0002-journal. Результат — последовательная загрузка двух миров. В таблице перечислены все разрешённые файлы, ожидаемый эффект указан в Tests. Статус относится только к плану.
+
+## Реализация
+
+Тест создаёт Save22 с пассажиром, обратные настройки старта и повреждённый новый слот. Существующий выбор проверяет кандидата целиком до применения.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0002 по разделу Tests. [Реестр](../../Execution.md).
