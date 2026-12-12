@@ -57,7 +57,10 @@ D. «Сделать отдельный одностанционный сцена
 | [EP-0048-US-0001-TK-0002-settings](EP-0048-US-0001-TK-0002-settings/EP-0048-US-0001-TK-0002-settings.md) | Два профиля настроек запуска | content-data | EP-0048-US-0001-TK-0001-catalog | AC-01, AC-03 |
 | [EP-0048-US-0001-TK-0003-public-default](EP-0048-US-0001-TK-0003-public-default/EP-0048-US-0001-TK-0003-public-default.md) | Загрузка настроек по профилю | client | EP-0048-US-0001-TK-0002-settings | AC-01, AC-03 |
 | [EP-0048-US-0001-TK-0004-menu](EP-0048-US-0001-TK-0004-menu/EP-0048-US-0001-TK-0004-menu.md) | Явный выбор в меню рабочей сборки | client | EP-0048-US-0001-TK-0003-public-default | AC-01, AC-02, AC-03 |
+| [EP-0048-US-0001-TK-0005-profile-assumptions](EP-0048-US-0001-TK-0005-profile-assumptions/EP-0048-US-0001-TK-0005-profile-assumptions.md) | Проверить обе политики запуска и явные импорты | engine | EP-0048-US-0001-TK-0004-menu | AC-01 |
 
 ## Gaps and backlog
 
 A. Существующий профиль development сохраняет свои служебные возможности. Профиль обычной рабочей сборки выставляет defaultScenario Aurora. Публичный пакет использует отдельную настройку Demo, включая старые пользовательские профили. Реализация и доказательства проверок запланированы. Приёмка в реальном окне остаётся владельцу.
+
+Исправление добавлено после cd1016e6.

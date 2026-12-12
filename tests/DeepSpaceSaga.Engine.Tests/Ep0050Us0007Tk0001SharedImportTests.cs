@@ -34,6 +34,9 @@ public sealed class Ep0050Us0007Tk0001SharedImportTests
         string root = SaveFixturesTests.ClientRoot;
         var registry = EngineContentLoader.LoadFromSettingsFile(Path.Combine(root, "Settings.json")).Registry;
         Assert.True(registry.Dialogues.Contains("dialogue.station-docking"));
-        Assert.True(registry.Quests.Contains("quest.station-arrival"));
+        Assert.False(registry.Quests.Contains("quest.station-arrival"));
+        var demo = EngineContentLoader.LoadFromSettingsFile(Path.Combine(root, "Settings.Public.json")).Registry;
+        Assert.True(demo.Dialogues.Contains("dialogue.station-docking"));
+        Assert.True(demo.Quests.Contains("quest.station-arrival"));
     }
 }

@@ -1209,7 +1209,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                     break;
                 case ScreenEvent.NewGame:
                     if (_session?.IsPlayerShipDestroyed == true || PublicDemoProfile.Enabled && _session is not null) await ReturnToMainMenuAsync();
-                    if (_session is null && (_sessionFactory.IsDemoProfile || !HasAnySaveSlotForNewGame()))
+                    if (_session is null && DirectStart(_sessionFactory.IsDemoProfile, HasAnySaveSlotForNewGame))
                         await StartTutorialAsync();
                     else
                         OpenScenarioSelect();
@@ -1460,6 +1460,8 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     /// New Game's «is there any save?» check: asks the factory for the file list only (no slot is parsed). A file-system
     /// error is logged and treated as «no saves», so the button still starts a game instead of doing nothing.
     /// </summary>
+    internal static bool DirectStart(bool campaign, Func<bool> hasSlots) => campaign || !hasSlots();
+
     private bool HasAnySaveSlotForNewGame()
     {
         try

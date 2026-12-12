@@ -11,7 +11,7 @@ current_review: complete
 
 # «Аврора Х» — единственная станция новой игры
 
-**В работе.** [Исполнение и проверки](Execution.md). Историй — 6, тикетов — 22. [Первый тикет](EP-0048-US-0004-single-station/EP-0048-US-0004-TK-0001-world/EP-0048-US-0004-TK-0001-world.md). Статус карточек относится к планированию.
+**В работе.** [Исполнение и проверки](Execution.md). Историй — 6, тикетов — 23. [Первый тикет](EP-0048-US-0004-single-station/EP-0048-US-0004-TK-0001-world/EP-0048-US-0004-TK-0001-world.md). Статус карточек относится к планированию.
 
 Начать с US-0004 после поставки локальных пакетов EP-0050. US-0003 также требует готового шаттла EP-0047. Перед передачей в сюжет проверить оба профиля запуска и загрузку старого слота.
 
@@ -76,7 +76,7 @@ G2. Последующий заработок, стыковка, портовы�
 | История | Результат | Зависимости | Тикетов |
 |---|---|---|---|
 | [EP-0048-US-0004-single-station](EP-0048-US-0004-single-station/EP-0048-US-0004-single-station.md) | Одностанционный мир с доступной засадой | EP-0050-US-0004-packaged-scenarios | 7 |
-| [EP-0048-US-0001-scenario-selection](EP-0048-US-0001-scenario-selection/EP-0048-US-0001-scenario-selection.md) | Рабочая новая игра и явный выбор Demo | EP-0048-US-0004-single-station | 4 |
+| [EP-0048-US-0001-scenario-selection](EP-0048-US-0001-scenario-selection/EP-0048-US-0001-scenario-selection.md) | Рабочая новая игра и явный выбор Demo | EP-0048-US-0004-single-station | 5 |
 | [EP-0048-US-0002-scenario-continuity](EP-0048-US-0002-scenario-continuity/EP-0048-US-0002-scenario-continuity.md) | Свои цели и сохранения для каждого сценария | EP-0048-US-0001-scenario-selection | 3 |
 | [EP-0048-US-0003-shuttle-approach](EP-0048-US-0003-shuttle-approach/EP-0048-US-0003-shuttle-approach.md) | Сорок секунд до границы зоны Авроры | EP-0048-US-0004-single-station, EP-0047-US-0005-shuttle-controls | 4 |
 | [EP-0048-US-0005-profile-regression](EP-0048-US-0005-profile-regression/EP-0048-US-0005-profile-regression.md) | Проверка двух вариантов поставки | EP-0048-US-0002-scenario-continuity, EP-0048-US-0003-shuttle-approach | 2 |
@@ -101,6 +101,7 @@ G2. Последующий заработок, стыковка, портовы�
 - [TK-0002 · Два профиля настроек запуска](EP-0048-US-0001-scenario-selection/EP-0048-US-0001-TK-0002-settings/EP-0048-US-0001-TK-0002-settings.md) — content-data
 - [TK-0003 · Загрузка настроек по профилю](EP-0048-US-0001-scenario-selection/EP-0048-US-0001-TK-0003-public-default/EP-0048-US-0001-TK-0003-public-default.md) — client
 - [TK-0004 · Явный выбор в меню рабочей сборки](EP-0048-US-0001-scenario-selection/EP-0048-US-0001-TK-0004-menu/EP-0048-US-0001-TK-0004-menu.md) — client
+- [TK-0005 · Проверить обе политики запуска и явные импорты](EP-0048-US-0001-scenario-selection/EP-0048-US-0001-TK-0005-profile-assumptions/EP-0048-US-0001-TK-0005-profile-assumptions.md)
 
 **US-0002 · Свои цели и сохранения для каждого сценария**
 

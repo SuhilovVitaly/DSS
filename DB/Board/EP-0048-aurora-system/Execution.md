@@ -34,6 +34,7 @@
 | EP-0048-US-0006 | AC-02, AC-03 | [EP-0048-US-0006-TK-0002-board](EP-0048-US-0006-documentation/EP-0048-US-0006-TK-0002-board/EP-0048-US-0006-TK-0002-board.md) | BoardTrace — открыть все ссылки, разрешить US/TK и проверить отсутствие циклов. Сверить количество карточек с файлами и соответствие публикаций истории Git. В отчёте разделены проверки кода, окна и приёмка владельцем. |
 | EP-0048-US-0004 | AC-03 | [EP-0048-US-0004-TK-0006-empty-stock](EP-0048-US-0004-single-station/EP-0048-US-0004-TK-0006-empty-stock/EP-0048-US-0004-TK-0006-empty-stock.md) | VerifyOpeningOnly, us4b |
 | EP-0048-US-0004 | AC-03 | [EP-0048-US-0004-TK-0007-transport-scope](EP-0048-US-0004-single-station/EP-0048-US-0004-TK-0007-transport-scope/EP-0048-US-0004-TK-0007-transport-scope.md) | VerifyOpeningOnly, us4c |
+| EP-0048-US-0001 | AC-01 | [EP-0048-US-0001-TK-0005-profile-assumptions](EP-0048-US-0001-scenario-selection/EP-0048-US-0001-TK-0005-profile-assumptions/EP-0048-US-0001-TK-0005-profile-assumptions.md) | VerifySharedImport, VerifyMenu, us1b и public |
 
 ## Публикации
 
@@ -60,3 +61,4 @@ AC-01…03. Проверены изоляция графа и статическ
 | EP-0048-US-0001-TK-0001 Resolve the working catalog and default independently | `1b326dee92129657dc26fbbec8909cc9720aa4e0` |
 | EP-0048-US-0001-TK-0002 Split working and public scenario defaults | `b0060bb66b34ce1eaacbf517d2fd0736d10321a4` |
 | EP-0048-US-0001-TK-0003 Select the installed scenario independently of mutable preferences | `588533d3838d186af3491d72203050a6c80d94f7` |
+| EP-0048-US-0001-TK-0004 Offer explicit scenario selection alongside the direct map opening | `cd1016e61af17ca8dfb72259634fbe80086e3b20` |

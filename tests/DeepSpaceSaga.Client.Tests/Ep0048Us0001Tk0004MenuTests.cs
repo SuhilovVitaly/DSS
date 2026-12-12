@@ -13,7 +13,7 @@ public sealed class Ep0048Us0001Tk0004MenuTests
     {
         var menu = new MainMenuScreen(true);
         var factory = new Program.LocalGameSessionFactory();
-        if (PublicDemoProfile.Enabled) { Assert.Empty(factory.ListScenarios()); Assert.Equal(ScreenEvent.None, menu.OnKeyDown(Key.Down)); return; }
+        if (PublicDemoProfile.Enabled) { Assert.True(UI.SkiaWindow.DirectStart(factory.IsDemoProfile, () => true)); Assert.Empty(factory.ListScenarios()); Assert.Equal(ScreenEvent.None, menu.OnKeyDown(Key.Down)); return; }
         foreach (int slots in new[] { 0, 1 })
         {
             menu.OnActivated();
@@ -27,7 +27,8 @@ public sealed class Ep0048Us0001Tk0004MenuTests
             screen.OnKeyDown(Key.Down);
             Assert.Equal(ScreenEvent.ScenarioSelected, screen.OnKeyDown(Key.Enter));
             Assert.Equal("b", screen.LastSelectedScenarioPath);
-            Assert.InRange(slots, 0, 1);
+            Assert.True(UI.SkiaWindow.DirectStart(factory.IsDemoProfile, () => slots > 0));
+            Assert.Equal(slots == 0, UI.SkiaWindow.DirectStart(false, () => slots > 0));
         }
     }
 }
