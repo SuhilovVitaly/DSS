@@ -114,3 +114,4 @@ AC-01…03. Проверены 1→2→1→1, полная сериализац�
 | EP-0051-US-0003-TK-0002 Parse strict numbered jumps and reset prior world input | `beb3c737a86f64ac487ad281d5942718776ba512` |
 | EP-0051-US-0003 Record story checks and review | `56e0d4cca1221f0d95fb72d2508fc103334b37e6` |
 | EP-0051-US-0004-TK-0001 Resolve the opening ambush through deterministic owned settlement | `0edb8c1e5283639c4cbd4c44b8cf00158adfe91f` |
+| EP-0051-US-0004-TK-0002 Reject stale battle transitions before preparing any files | `70dcc0e85c4a2165a0a1718bd014662e1ec3ea4c` |

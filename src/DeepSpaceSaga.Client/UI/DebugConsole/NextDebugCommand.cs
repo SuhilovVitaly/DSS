@@ -15,6 +15,7 @@ internal sealed class NextDebugCommand : IDebugCommand
         if (!context.IsCurrent) return DebugCommandResult.Error("Сценарий изменился");
         return Format(result);
     }
+    internal static bool CanLeaveBattle(bool opening, bool pending, bool presentation, bool over) => opening && !pending && !presentation && !over;
     internal static bool TryNumber(string arguments, out int n)
     {
         n = 0;

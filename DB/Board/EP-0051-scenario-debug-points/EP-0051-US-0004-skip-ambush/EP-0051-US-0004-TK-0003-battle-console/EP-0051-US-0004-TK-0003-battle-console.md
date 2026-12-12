@@ -3,12 +3,12 @@ epic: EP-0051-scenario-debug-points
 story: EP-0051-US-0004-skip-ambush
 ticket: EP-0051-US-0004-TK-0003-battle-console
 title: "Вход в результаты из тактического экрана"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 current_review: complete
 layer: client
 depends_on: [EP-0051-US-0004-TK-0002-battle-transition]
-files_touched: 3
+files_touched: 4
 serves: [AC-01, AC-02, AC-03]
 created: 2026-12-12T08:43:58Z
 revision: 1
@@ -40,6 +40,9 @@ revision: 1
 | `src/DeepSpaceSaga.Client/UI/SkiaWindow.cs` | `src/DeepSpaceSaga.Client/UI/SkiaWindow.cs:953` | Принять запрос только от текущей засады. Во время setup, Pending, занятого хода или анимации залпа вернуть Busy. Заменять старый экран без штатной команды выхода. |
 | `src/DeepSpaceSaga.Client/UI/DebugConsole/NextDebugCommand.cs` | Планируется в EP-0051-US-0003-TK-0002-number-command | Поддержать обе формы из боя. После подтверждения показывать целевой номер. Новый экран должен принять управление без повторной команды открытия результатов. |
 | `tests/DeepSpaceSaga.Client.Tests/Ep0051Us0004Tk0003Tests.cs` | Новый тест в DeepSpaceSaga.Client.Tests | Проверить BattleInputAndRecovery для AC-01, AC-02, AC-03. |
+| `src/DeepSpaceSaga.Client/GameSessionHandle.cs` | Существующий файл | Передать снимок и ревизию показанного боя в запрос |
+
+Расширение до реализации. Передать снимок и ревизию показанного боя в запрос.
 
 ## Public API after the change
 
@@ -101,3 +104,9 @@ git diff --check HEAD -- src/DeepSpaceSaga.Client/UI/SkiaWindow.cs src/DeepSpace
 ## Self-containment check
 
 Вход — EP-0051-US-0004-TK-0002-battle-transition и условия выше. Разрешено 3 файлов, один слой `client`. Ожидаемое поведение и способ проверки записаны в Tests. Изменения других слоёв распределены в карте истории.
+
+## Реализация
+
+Клиент передаёт ID и ревизию показанного боя. Setup, другая битва, ход, залп и исход исключены. Переход не вызывает обычный выход.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0004 по разделу Tests. [Реестр](../../Execution.md).

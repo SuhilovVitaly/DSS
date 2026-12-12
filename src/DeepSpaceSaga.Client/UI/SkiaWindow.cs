@@ -947,7 +947,10 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         {
             await source.SuspendAutosaveAsync();
             await source.DeactivateDebugTuningWritesAsync();
-            var result = await source.PrepareScenarioPointAsync(number, token);
+            if (_screens.Current is TacticalBattleSetupScreen || _screens.Current is BattleResultsScreen { SaveLoadInProgress: true } or BattleResultsScreen { ConfirmDiscard: true }) return DebugCommandResult.Busy();
+            var battle = _screens.Current as TacticalBattleScreen;
+            if (battle != null && !NextDebugCommand.CanLeaveBattle(battle.Flow.IsOpeningAmbush, battle.Flow.Pending, battle.TurnBusy || battle.HasSalvoPresentation, battle.Flow.State?.Outcome != null)) return DebugCommandResult.Busy();
+            var result = await source.PrepareScenarioPointAsync(number, token, battle?.Flow.State);
             if (result.Prepared is not { } point) return NextDebugCommand.Rejection(result.Failure);
             prepared = point;
             next = new GameSessionHandle(point.Candidate, deferDebugTuningWrites: true);
