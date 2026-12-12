@@ -37,7 +37,16 @@ internal static partial class TacticalBattleMapRenderer
     private const double GridBaseStep = 5;
     internal static readonly SKColor Own = Cyan, Enemy = Orange, Background = MapBg, Inactive = Muted.WithAlpha(140), Jammed = Yellow;
     internal static double RulerLength(double pixelsPerUnit, float uiScale) => 100;
-    internal static ImmutableArray<TacticalUnitSnapshot> VisibleUnits(TacticalBattleFrame f) => f.Battle.Units;
+    internal static ImmutableArray<TacticalUnitSnapshot> VisibleUnits(TacticalBattleFrame f) =>
+        f.Battle.Units.Any(u => u.State == TacticalUnitState.Recovered)
+            ? f.Battle.Units.Where(u => u.State != TacticalUnitState.Recovered).ToImmutableArray() : f.Battle.Units;
+
+    internal static (SKPoint Center, float Radius)? LandingZone(TacticalBattleFrame f)
+    {
+        if (f.Movement?.SelectedOrder is not { Returning: true } row || f.Battle.Rules.Modifiers is not { } m ||
+           TacticalBattleOrders.Home(f.Battle, row.Unit) is not { } carrier) return null;
+        return (f.View.Project(carrier.Pose), (float)(m.RecoveryRadius * f.View.PixelsPerUnit));
+    }
     internal static bool IsEvading(TacticalBattleFrame frame, string id) =>
         frame.FirePlan?.Rows.Any(r => r.Drone.Id == id && r.Evade) == true || frame.Salvo?.Evading.Contains(id) == true;
     internal static bool HasDecoy(TacticalBattleFrame frame, TacticalUnitSnapshot unit) =>
@@ -61,7 +70,7 @@ internal static partial class TacticalBattleMapRenderer
     internal static void Draw(SKCanvas c, TacticalBattleFrame f, InteractiveAnomalyField? interactiveField = null, float? pilotColumnBottom = null,
         PaintedCloudLayer? paintedClouds = null, GRContext? context = null, IEnumerable<SKRect>? pilotPanels = null, SKRect? minimap = null)
     {
-        var v = f.View; var units = VisibleUnits(f).Where(u => u.State != TacticalUnitState.Destroyed).ToArray();
+        var v = f.View; var units = VisibleUnits(f).Where(u => u.State is not (TacticalUnitState.Destroyed or TacticalUnitState.Recovered)).ToArray();
         var fieldBounds = SKRect.Create(v.PixelWidth, v.PixelHeight);
         Skin.Box(c, "field.background", fieldBounds, MapBg, null, 1);
         Skin.Image(c, "field.atmosphere", fieldBounds);
@@ -140,6 +149,11 @@ internal static partial class TacticalBattleMapRenderer
             occupied.Add(new(point.X - radius, point.Y - height, point.X + radius, point.Y + height));
         }
         DrawTraversedPaths(c, f);
+        if (LandingZone(f) is { } zone)
+        {
+            using var ring = new SKPaint { Color = Green, IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = 1.5f };
+            c.DrawCircle(zone.Center, zone.Radius, ring);
+        }
         DrawMovement(c, f, occupied); DrawPhaseOverlays(c, f, occupied, interactiveField);
         var inside = Safe(v); inside.Inflate(-34, -34);
         using var hullPaint = new SKPaint { IsAntialias = true, StrokeWidth = .8f };

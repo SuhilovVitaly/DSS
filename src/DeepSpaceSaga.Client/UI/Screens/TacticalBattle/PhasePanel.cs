@@ -34,7 +34,7 @@ internal sealed partial class PhasePanel
             T(c, heading, 1050, 28, 14, Text, true);
             float px = 1050 + Measure(heading, 14, true) + 8;
             Tag(c, new(px, 12, px + Measure(phase, 12.5f, true) + 16, 33), phase, 12.5f, true);
-            int Count(bool own) => f.Battle.Units.Count(u => u.Kind == TacticalUnitKind.Drone && (u.Side == f.Battle.PlayerSide) == own && u.State != TacticalUnitState.Destroyed);
+            int Count(bool own) => f.Battle.Units.Count(u => u.Kind == TacticalUnitKind.Drone && (u.Side == f.Battle.PlayerSide) == own && u.State is not (TacticalUnitState.Destroyed or TacticalUnitState.Recovered));
             int Loss(bool own) => f.Battle.Losses.Where(l => (l.Side == f.Battle.PlayerSide) == own).Sum(l => l.Count);
             string summary = U("Summary", f.Battle.ScenarioName, Count(true), Count(false), Loss(true), Loss(false));
             T(c, summary, 1050, 50, FitSize(summary, 10.5f, 214), Muted);

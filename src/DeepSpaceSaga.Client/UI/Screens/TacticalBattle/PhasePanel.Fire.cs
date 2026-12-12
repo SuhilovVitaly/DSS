@@ -9,7 +9,7 @@ internal sealed partial class PhasePanel
         (M("FireImpossibleTag"), M("DroneInDust"), M("DustForbidsFire"));
     internal static string FireSummary(TacticalFirePlan plan)
     {
-        int count = plan.Rows.Count(r => r.TargetId is not null && !r.Evade && !r.Drone.InDust), evades = plan.Rows.Count(r => r.Evade);
+        int count = plan.Rows.Count(r => !r.Track && r.TargetId is not null && !r.Evade && !r.Drone.InDust), evades = plan.Rows.Count(r => r.Evade);
         int dust = plan.Rows.Count(r => r.Drone.InDust && !r.Evade), none = plan.Rows.Length - count - evades - dust;
         string shoots = M(count == 1 ? "Shoots.One" : "Shoots.Many"), evading = M(evades == 1 ? "Evades.One" : "Evades.Many");
         string summary = dust > 0 ? M("FireSummaryDust", count, shoots + (evades > 0 ? " · " + evades + " " + evading : ""), dust, none)

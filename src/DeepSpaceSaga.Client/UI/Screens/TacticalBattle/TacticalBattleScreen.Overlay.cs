@@ -167,7 +167,7 @@ public sealed partial class TacticalBattleScreen
     {
         if (_hoverFrame is not { } f || OverlayHit(p)) { HoverUnitId = null; return; }
         bool tabletop = _skin.Metric("field.style", "tabletop", 0) == 1;
-        HoverUnitId = f.Battle.Units.Where(u => u.State != TacticalUnitState.Destroyed)
+        HoverUnitId = f.Battle.Units.Where(u => u.State is not (TacticalUnitState.Destroyed or TacticalUnitState.Recovered))
             .Select(u => (Unit: u, Distance: SKPoint.Distance(p, TacticalBattleMapRenderer.HoverPoint(f, u))))
             .Where(pair => pair.Distance <= Math.Max(6, (pair.Unit.Kind == TacticalUnitKind.Carrier
                 ? tabletop ? 36 : 16 : tabletop ? 26 : 12) * f.View.UnitScale))

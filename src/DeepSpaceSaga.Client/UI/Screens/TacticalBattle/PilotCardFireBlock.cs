@@ -95,6 +95,8 @@ internal sealed partial class PilotCardFireBlock
                 PurpleDark, Purple, Purple, Text, "ui.box.evade.selected");
             T(canvas, M("MindRecovery", rules.RecoveryPerTurn), left, after + 9, 8.5f, Muted);
         }
+        else if (row.Drone.Returning)
+            State(M("Command.Return"), M("Command.DefenseOnly"), Box, BoxEdge, Text, Muted, "ui.box");
         else if (row.Drone.InDust)
         {
             var dust = PhasePanel.DustText;

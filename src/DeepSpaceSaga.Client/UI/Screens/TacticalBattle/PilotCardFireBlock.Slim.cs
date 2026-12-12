@@ -82,6 +82,7 @@ internal sealed partial class PilotCardFireBlock
             else if (row.TargetId is null)
                 Wrapped(M("Card.FireHeld"), 6.6f, 9, sub);
         }
+        else if (row.Drone.Returning && !row.Evade) Wrapped(M("Command.DefenseOnly"), 7, 12, ink);
         else if (row.Evade || row.Drone.InDust)
         {
             string role = row.Evade ? "ui.box.evade.selected" : "ui.box.dust";
@@ -103,7 +104,7 @@ internal sealed partial class PilotCardFireBlock
             y += 16;
         }
 
-        if (!row.Evade && !HasTargets(row) && TacticalFireBlocker.Nearest(battle, row.Drone) is { } blocker)
+        if (!row.Drone.Returning && !row.Evade && !HasTargets(row) && TacticalFireBlocker.Nearest(battle, row.Drone) is { } blocker)
         {
             Wrapped(M("Card.NearestTarget", PilotCardModel.Name(blocker.Target)), 7, 9, ink);
             if (blocker.RangeGap > 0)

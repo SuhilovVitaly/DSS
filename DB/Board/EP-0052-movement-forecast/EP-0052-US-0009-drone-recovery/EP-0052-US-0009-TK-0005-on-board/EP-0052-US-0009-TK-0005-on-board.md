@@ -3,11 +3,11 @@ epic: EP-0052-movement-forecast
 story: EP-0052-US-0009-drone-recovery
 ticket: EP-0052-US-0009-TK-0005-on-board
 title: "Различить возвращающихся, принятых и потерянных на экране"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: client
 depends_on: [EP-0052-US-0009-TK-0004-return-control]
-files_touched: 5
+files_touched: 18
 serves: [AC-02, AC-03, AC-04, AC-05, AC-06, AC-07]
 created: 2026-12-12T20:34:17Z
 revision: 1
@@ -45,6 +45,21 @@ revision: 1
 | src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/BattleMapRenderer.cs | src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/BattleMapRenderer.cs:40–64 — Видимые объекты и их доступность | Не рисовать принятых как летящие цели |
 | src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/BattleResultsScreen.cs | src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/BattleResultsScreen.cs:99–125 — Сводка результата и итоговых потерь | Отдельный итог принятых и потерь |
 | tests/DeepSpaceSaga.Client.Tests/TacticalBattle/Ep0052Us0009Tk0005Tests.cs | Новый тестовый файл | RecoveryScene, RecoveredResults |
+| src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/BattleMapRenderer.Fire.cs | стр. 1 | Убрать принятого из карты, миникарты и наведения. Уточнить сводку огня с учётом защиты и сопровождения |
+| src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/BattleMapRenderer.FireTemplates.cs | стр. 1 | Убрать принятого из карты, миникарты и наведения. Уточнить сводку огня с учётом защиты и сопровождения |
+| src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/BattleMapRenderer.Hover.cs | стр. 1 | Убрать принятого из карты, миникарты и наведения. Уточнить сводку огня с учётом защиты и сопровождения |
+| src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/BuildCardModel.cs | стр. 1 | Убрать принятого из карты, миникарты и наведения. Уточнить сводку огня с учётом защиты и сопровождения |
+| src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/PhasePanel.cs | стр. 1 | Убрать принятого из карты, миникарты и наведения. Уточнить сводку огня с учётом защиты и сопровождения |
+| src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/TacticalBattleCamera.cs | стр. 1 | Убрать принятого из карты, миникарты и наведения. Уточнить сводку огня с учётом защиты и сопровождения |
+| src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/TacticalBattleMinimap.cs | стр. 1 | Убрать принятого из карты, миникарты и наведения. Уточнить сводку огня с учётом защиты и сопровождения |
+| src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/TacticalBattleScreen.Overlay.cs | стр. 1 | Убрать принятого из карты, миникарты и наведения. Уточнить сводку огня с учётом защиты и сопровождения |
+| src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/PilotCardFireBlock.cs | стр. 1 | Убрать принятого из карты, миникарты и наведения. Уточнить сводку огня с учётом защиты и сопровождения |
+| src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/PilotCardFireBlock.Slim.cs | стр. 1 | Убрать принятого из карты, миникарты и наведения. Уточнить сводку огня с учётом защиты и сопровождения |
+| src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/PhasePanel.Fire.cs | стр. 1 | Убрать принятого из карты, миникарты и наведения. Уточнить сводку огня с учётом защиты и сопровождения |
+| src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/TacticalBattleFireOrders.cs | стр. 1 | Убрать принятого из карты, миникарты и наведения. Уточнить сводку огня с учётом защиты и сопровождения |
+| src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/TacticalBattleFirePanel.cs | стр. 1 | Убрать принятого из карты, миникарты и наведения. Уточнить сводку огня с учётом защиты и сопровождения |
+
+Расширение по §3. Убрать принятого из карты, миникарты и наведения. Уточнить сводку огня с учётом защиты и сопровождения.
 
 ## Public API after the change
 
@@ -98,3 +113,7 @@ dotnet test $dll --filter 'FullyQualifiedName=DeepSpaceSaga.Client.Tests.Tactica
 ## Self-containment check
 
 Зависимости — [EP-0052-US-0009-TK-0004-return-control](../EP-0052-US-0009-TK-0004-return-control/EP-0052-US-0009-TK-0004-return-control.md). Входы, разрешённые изменения, наблюдаемые границы и способ проверки перечислены выше. Новые имена обозначают планируемый контракт.
+
+## Исполнение
+
+Зона посадки только для своего носителя. Принятые остаются в итоговой карточке и сводке. Защитная строка сохраняет ловушку и уклонение. Сводка огня исключает сопровождение. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0009.

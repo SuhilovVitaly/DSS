@@ -30,7 +30,7 @@ internal sealed record BuildCardModel(TacticalUnitSnapshot Unit, bool Hovered, I
     {
         if (f.Salvo is null && f.Battle.Phase == TacticalBattlePhase.Over) return null;
         if (f.Salvo is { InFlight: false })
-            return f.Battle.Units.Any(u => u.Id == f.HoverUnitId && u.State != TacticalUnitState.Destroyed && Own(f.Battle, u))
+            return f.Battle.Units.Any(u => u.Id == f.HoverUnitId && u.State is not (TacticalUnitState.Destroyed or TacticalUnitState.Recovered) && Own(f.Battle, u))
                 ? From(f.Battle, f.HoverUnitId, null, allowTerminal: true) : null;
         // Foreign units, carriers and anomaly hover retain their dedicated cards.
         if (f.HoverUnitId is null && AnomalyPresentation.HoverKind(f) is not null) return null;

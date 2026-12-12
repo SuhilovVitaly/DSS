@@ -152,7 +152,7 @@ internal static partial class TacticalBattleMapRenderer
     {
         if (frame.HoverUnitId is not { } id) return;
         var shooter = frame.Battle.Units.FirstOrDefault(unit => unit.Id == id &&
-            unit.Kind == TacticalUnitKind.Drone && unit.State != TacticalUnitState.Destroyed);
+            unit.Kind == TacticalUnitKind.Drone && unit.State is not (TacticalUnitState.Destroyed or TacticalUnitState.Recovered));
         if (shooter is null) return;
         var flight = salvo.Flights.FirstOrDefault(flight => flight.Shot.ShooterId == id &&
             (salvo.PlaybackSkipped || flight.Arrived));
