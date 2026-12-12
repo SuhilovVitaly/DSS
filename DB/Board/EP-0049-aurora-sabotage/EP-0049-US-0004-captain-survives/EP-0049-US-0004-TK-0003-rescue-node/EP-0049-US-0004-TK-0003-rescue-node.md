@@ -96,4 +96,4 @@ git diff --check
 
 Из узла сцены доступен единственный терминальный переход в свободный полёт. Ветвь поражения до него не доходит.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0004 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

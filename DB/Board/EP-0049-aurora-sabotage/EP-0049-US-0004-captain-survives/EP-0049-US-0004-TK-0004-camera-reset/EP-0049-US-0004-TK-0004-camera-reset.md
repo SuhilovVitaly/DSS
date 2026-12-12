@@ -102,4 +102,4 @@ git diff --check
 
 Смена судна разрывает прогноз, очищает старый ввод и заменяет карту при выходе из сцены. Новая карта следует за шаттлом и выбирает станцию.
 
-Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0004 по разделу Tests. [Реестр](../../Execution.md).
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Проверка истории завершена, см. реестр. [Реестр](../../Execution.md).

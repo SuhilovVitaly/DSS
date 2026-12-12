@@ -2,7 +2,7 @@
 epic: EP-0049-aurora-sabotage
 story: EP-0049-US-0004-captain-survives
 title: "Капитан остаётся один на шаттле"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 dependencies: [EP-0049-US-0003-sabotage-scene, EP-0047-US-0002-shuttle-capacity, EP-0047-US-0005-shuttle-controls, EP-0048-US-0003-shuttle-approach]
 created: 2026-12-12T08:10:55Z
@@ -72,3 +72,13 @@ G-4 · Проверки из Completion evidence ожидают реализац
 
 - D-3 · «12 пайков в отдельном аварийном запасе. Оба грузовых контейнера полностью свободны, потребуется новое правило хранения.»
 - D-12 · «Сразу после взрыва. Капитан получает управление шаттлом и цель долететь до базы.»
+
+## Проверка истории
+
+Проверены однократная смена корабля и мемориал, расход после передачи и отказ повреждённому сохранению, поздний снимок, доступность первого приказа и достижение радиуса через 40 секунд на 100×. Нативная смена окон остаётся оператору.
+
+Проверено на `06da23501f7627ecfa6487c2fadb14e693b3daa0` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us4-Engine — 46/46, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043|FullyQualifiedName~Ep0047|FullyQualifiedName~Ep0050Us0006 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us4-Engine --logger trx;LogFileName=us4-Engine.trx`.
+- us4-Client — 44/44, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us4-Client --logger trx;LogFileName=us4-Client.trx`.
+- us4-Contracts — 3/3, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050|FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us4-Contracts --logger trx;LogFileName=us4-Contracts.trx`.

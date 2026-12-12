@@ -74,6 +74,16 @@ AC-01…03. Владелец проверяет станцию и назначе
 - us3b-Client — 42/42, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us3b-Client --logger trx;LogFileName=us3b-Client.trx`.
 - us3b-Contracts — 3/3, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050|FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us3b-Contracts --logger trx;LogFileName=us3b-Contracts.trx`.
 
+### EP-0049-US-0004
+
+Проверены однократная смена корабля и мемориал, расход после передачи и отказ повреждённому сохранению, поздний снимок, доступность первого приказа и достижение радиуса через 40 секунд на 100×. Нативная смена окон остаётся оператору.
+
+Проверено на `06da23501f7627ecfa6487c2fadb14e693b3daa0` в Debug. Игра NOT RUN, оператор. Команды и TRX сохранены в каталогах прогонов.
+
+- us4-Engine — 46/46, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Engine.Tests/debug/DeepSpaceSaga.Engine.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043|FullyQualifiedName~Ep0047|FullyQualifiedName~Ep0050Us0006 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us4-Engine --logger trx;LogFileName=us4-Engine.trx`.
+- us4-Client — 44/44, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Client.Tests/debug/DeepSpaceSaga.Client.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0048|FullyQualifiedName~DemoEp0043 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us4-Client --logger trx;LogFileName=us4-Client.trx`.
+- us4-Contracts — 3/3, ошибок и пропусков 0. `dotnet test D:/DeepSpaceSaga/artifacts/validation/ep-0049/20261212-01a2697f/clean8/bin/DeepSpaceSaga.Contracts.Tests/debug/DeepSpaceSaga.Contracts.Tests.dll --filter FullyQualifiedName~Ep0049|FullyQualifiedName~Ep0050|FullyQualifiedName~Ep0047 --results-directory D:\DeepSpaceSaga\artifacts\validation\ep-0049\20261212-01a2697f\us4-Contracts --logger trx;LogFileName=us4-Contracts.trx`.
+
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
 | EP-0049 Register scope and verification plan on shared branch | `89f6d6553faa98ab743dfb464025eeb4d2b4d57f` |
@@ -96,3 +106,4 @@ AC-01…03. Владелец проверяет станцию и назначе
 | EP-0049-US-0004-TK-0001 Stage the rescue ship and record the final crew manifest | `76e7c65b8ca28f5ba075d4fac6f2550252def5c7` |
 | EP-0049-US-0004-TK-0002 Commit the transfer from escape and validate saved provenance | `50b48fb7da1508a3fa242a04600be2bea4cbe0a2` |
 | EP-0049-US-0004-TK-0003 Wire the single confirmed evacuation exit | `e754eb5ab24ec69a920271deef22d076b39e1aef` |
+| EP-0049-US-0004-TK-0004 Rebind map controls and prediction to the rescue ship | `06da23501f7627ecfa6487c2fadb14e693b3daa0` |
