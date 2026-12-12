@@ -7,8 +7,8 @@ namespace DeepSpaceSaga.Client.UI.Screens.TacticalBattle;
 internal static class PilotCardSalvoBlock
 {
     private static string NoShot(TacticalBattleFrame frame, string drone) =>
-        frame.Salvo?.InFlight == false && frame.Battle.FireSteps.FirstOrDefault(s => s.ShooterId == drone) is { } step ?
-            BattleLogFormatter.SkipText(step.SkipReason) : U("NoTarget");
+        frame.Battle.FireSteps.FirstOrDefault(s => s.ShooterId == drone) is { } step ?
+            BattleLogFormatter.SkipText(step.SkipReason) : U(frame.Salvo?.InFlight == true ? "Waiting" : "NoTarget");
 
     public static float Height(TacticalSalvoFrame salvo) => salvo.InFlight ? 16 : 30;
     internal static float SalvoHeight(bool inFlight) => inFlight ? 51 : 71;
@@ -33,7 +33,7 @@ internal static class PilotCardSalvoBlock
         }
         var salvo = frame.Salvo!;
         var shot = salvo.InFlight
-            ? salvo.Flights.FirstOrDefault(flight => flight.Shot.ShooterId == drone)?.Shot
+            ? salvo.Launched.FirstOrDefault(flight => flight.Shot.ShooterId == drone)?.Shot
             : PilotCardModel.ResultShot(frame);
         if (shot is null)
         {
@@ -66,7 +66,7 @@ internal static class PilotCardSalvoBlock
         TacticalShotFlight? result)
     {
         var salvo = frame.Salvo!;
-        var flight = salvo.Flights.FirstOrDefault(f => f.Shot.ShooterId == drone);
+        var flight = salvo.Launched.FirstOrDefault(f => f.Shot.ShooterId == drone);
         bool inFlight = result is null && salvo.InFlight;
         var shot = result?.Shot ?? (inFlight ? flight?.Shot : PilotCardModel.ResultShot(frame));
         var ink = SKColor.Parse("#E4ECF4"); var sub = SKColor.Parse("#9AAABB"); var value = SKColor.Parse("#FFE27A");

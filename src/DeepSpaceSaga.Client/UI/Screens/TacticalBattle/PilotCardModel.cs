@@ -32,8 +32,8 @@ internal static class PilotCardModel
     }
     internal static string State(TacticalUnitSnapshot unit, bool female = false) => unit.State == TacticalUnitState.Recovered ? M("Command.OnBoard") : U(unit.State switch
     { TacticalUnitState.Destroyed => female ? "DestroyedFemale" : "DestroyedMale", TacticalUnitState.Disabled => female ? "DisabledFemale" : "DisabledMale", _ => "Alive" });
-    internal static string? ActiveShooter(TacticalBattleFrame f) => f.Salvo?.Flights.FirstOrDefault(s => s.Flying)?.Shot.ShooterId ?? f.Salvo?.Flights.FirstOrDefault(s => !s.Arrived)?.Shot.ShooterId ?? f.Salvo?.Flights.LastOrDefault()?.Shot.ShooterId;
-    internal static TacticalShotSnapshot? ResultShot(TacticalBattleFrame f) => f.Salvo?.Flights.FirstOrDefault(s => f.Battle.Units.Any(u => u.Id == s.Shot.ShooterId && u.Side == f.Battle.PlayerSide))?.Shot ?? f.Salvo?.Flights.FirstOrDefault()?.Shot;
+    internal static string? ActiveShooter(TacticalBattleFrame f) => f.Salvo?.Launched.FirstOrDefault(s => s.Flying)?.Shot.ShooterId ?? f.Salvo?.Launched.FirstOrDefault(s => !s.Arrived)?.Shot.ShooterId ?? f.Salvo?.Launched.LastOrDefault()?.Shot.ShooterId;
+    internal static TacticalShotSnapshot? ResultShot(TacticalBattleFrame f) => f.Salvo?.Launched.FirstOrDefault(s => f.Battle.Units.Any(u => u.Id == s.Shot.ShooterId && u.Side == f.Battle.PlayerSide))?.Shot ?? f.Salvo?.Launched.FirstOrDefault()?.Shot;
     internal static int Dealt(TacticalBattleSnapshot b, string shooter, int? turn = null)
     {
         int total = 0;
@@ -71,14 +71,14 @@ internal static class PilotCardModel
             }
             if (f.Salvo is { } salvo)
             {
-                var shot = salvo.Flights.FirstOrDefault(s => s.Shot.ShooterId == u.Id)?.Shot;
+                var shot = salvo.Launched.FirstOrDefault(s => s.Shot.ShooterId == u.Id)?.Shot;
                 if (salvo.InFlight)
                 {
                     selected = ActiveShooter(f);
                     bool active = selected == u.Id;
                     int index = Array.FindIndex(f.Battle.FireQueue.ToArray(), q => q.ShooterId == u.Id) + 1;
                     chip = shot is null && f.Battle.FireSteps.FirstOrDefault(s => s.ShooterId == u.Id) is { } skipped ?
-                        BattleLogFormatter.SkipText(skipped.SkipReason) : U(shot is null ? "NoTarget" : active ? "Firing" : "Waiting"); accent = active;
+                        BattleLogFormatter.SkipText(skipped.SkipReason) : U(active ? "Firing" : "Waiting"); accent = active;
                     Template("SalvoStats", ($"{index}/{f.Battle.FireQueue.Length}", active ? Yellow : Text), (shot?.TargetId ?? "—", active ? Yellow : Muted));
                 }
                 else

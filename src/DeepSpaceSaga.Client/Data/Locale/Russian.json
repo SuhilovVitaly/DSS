@@ -289,6 +289,7 @@
   "TacticalBattle.Approach.TrackingActive": "Идёт сопровождение",
   "TacticalBattle.Approach.Stopped": "Сближение остановлено",
   "TacticalBattle.Approach.Ready": "По предложениям ИИ",
+  "TacticalBattle.Ui.FlightQueueStatus": "Очередь {0} из {1}",
   "TacticalBattle.Forecast.MoveNotice": "Оценка движения. Считаем, что дроны противника летят прямо с текущей скоростью.",
   "TacticalBattle.Forecast.FireNotice": "План стрельбы. Цели и шансы противника получены из сессии.",
   "TacticalBattle.Forecast.InSector": "В секторе",

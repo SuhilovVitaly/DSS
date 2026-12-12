@@ -23,6 +23,8 @@ public sealed record TacticalSalvoDamage(TacticalUnitSnapshot Unit, int Armor, i
 public sealed record TacticalSalvoFrame(bool InFlight, bool AutoFire, ImmutableArray<TacticalShotFlight> Flights,
     ImmutableArray<TacticalSalvoDamage> Damage)
 {
+    // The renderer schedules the complete flight list. Text and cards see launches only.
+    internal IEnumerable<TacticalShotFlight> Launched => InFlight ? Flights.Where(f => f.ElapsedMs >= f.LaunchMs) : Flights;
     public int Hits => Flights.Count(f => f.Arrived && f.Shot.Hit);
     public ImmutableHashSet<string> Evading { get; init; } = ImmutableHashSet<string>.Empty;
     public int Turn { get; init; }
@@ -114,9 +116,9 @@ internal sealed record TacticalBattleResults(TacticalBattleSnapshot Battle, Immu
             Turn = Shots.IsEmpty ? Battle.Turn : Shots[0].Turn,
             Phase = TacticalBattlePhase.Fire,
             Units = DisplayUnits(units),
-            Shots = Shots.Select(DisplayShot).ToImmutableArray(),
+            Shots = Battle.FireSteps.Take(reached + 1).Where(s => s.Shot is not null).Select(s => DisplayShot(s.Shot!)).ToImmutableArray(),
             DecoysLaunched = Battle.DecoysLaunched.Where(Own).ToImmutableArray(),
-            FireSteps = Battle.FireSteps.Select(step => step with
+            FireSteps = Battle.FireSteps.Take(reached + 1).Select(step => step with
             {
                 Shot = step.Shot is { } actual ? DisplayShot(actual) : null,
                 UnitsAfter = DisplayUnits(step.UnitsAfter),

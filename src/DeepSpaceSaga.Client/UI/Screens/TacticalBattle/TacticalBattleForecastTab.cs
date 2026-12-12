@@ -24,13 +24,13 @@ internal sealed class TacticalBattleForecastTab
     private TacticalBattleSnapshot? _battle;
     private TacticalMovementFrame? _movement;
     private TacticalFirePlan? _firePlan;
-    private (bool Results, bool Flying, int Arrived) _salvo;
+    private (bool Results, bool Flying, int Launched, int Arrived) _salvo;
     internal string Text => _panel.Text;
 
     internal void Draw(SKCanvas canvas, TacticalBattleFrame frame, SKRect bounds)
     {
         _panel.Layout(bounds, frame.UiScale);
-        var salvo = frame.Salvo is { } f ? (true, f.InFlight, f.Flights.Count(HasArrived)) : default;
+        var salvo = frame.Salvo is { } f ? (true, f.InFlight, f.Launched.Count(), f.Flights.Count(HasArrived)) : default;
         if (!ReferenceEquals(frame.Battle, _battle) || !ReferenceEquals(frame.Movement, _movement) ||
             !ReferenceEquals(frame.FirePlan, _firePlan) || _salvo != salvo)
         {
@@ -133,7 +133,7 @@ internal sealed class TacticalBattleForecastTab
         else if (frame.Salvo is { } salvo)
         {
             text.AppendLine(L("Phase.Results"));
-            foreach (var flight in salvo.Flights)
+            foreach (var flight in salvo.Launched)
             {
                 var shot = flight.Shot;
                 string result = salvo.InFlight && !HasArrived(flight) ? L("Forecast.InFlight") :
