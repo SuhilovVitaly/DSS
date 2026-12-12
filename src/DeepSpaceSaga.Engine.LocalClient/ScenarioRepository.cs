@@ -48,7 +48,7 @@ public static class ScenarioRepository
                     Name: scenario.Metadata.Name,
                     Description: scenario.Metadata.Description ?? string.Empty));
             }
-            catch (Exception error) when (error is ScenarioException or IOException or UnauthorizedAccessException or InvalidDataException or System.Text.Json.JsonException)
+            catch (Exception error) when (error is Content.ContentException or ScenarioException or IOException or UnauthorizedAccessException or InvalidDataException or System.Text.Json.JsonException)
             {
                 // Invalid scenario file — skip it, don't break the whole picker.
             }
@@ -80,7 +80,7 @@ public static class ScenarioRepository
                 if (ScenarioLoader.LoadFromFile(path).Metadata.ScenarioId == (demoProfile ? "demo" : TutorialScenarioId))
                     return path;
             }
-            catch (Exception error) when (error is ScenarioException or IOException or UnauthorizedAccessException or InvalidDataException or System.Text.Json.JsonException)
+            catch (Exception error) when (error is Content.ContentException or ScenarioException or IOException or UnauthorizedAccessException or InvalidDataException or System.Text.Json.JsonException)
             {
                 // Invalid scenario file — not the tutorial.
             }

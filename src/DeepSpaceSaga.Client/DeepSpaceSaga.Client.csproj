@@ -302,7 +302,8 @@
     <None Update="Images\UI\mechanics-window-background-titlebar-1700x1200.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Settings.json">
+    <None Update="Settings.Public.json" Condition="'$(DssPublicDemo)' == 'true'" TargetPath="Settings.json" CopyToOutputDirectory="Always" CopyToPublishDirectory="Always" />
+    <None Update="Settings.json" Condition="'$(DssPublicDemo)' != 'true'">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <!-- Engine content is directory-based and may gain new category folders. Keep one

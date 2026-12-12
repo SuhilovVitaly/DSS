@@ -3,11 +3,11 @@ epic: EP-0048-aurora-system
 story: EP-0048-US-0001-scenario-selection
 ticket: EP-0048-US-0001-TK-0003-public-default
 title: "Загрузка настроек по профилю"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: client
 depends_on: [EP-0048-US-0001-TK-0002-settings]
-files_touched: 5
+files_touched: 6
 serves: [AC-01, AC-03]
 created: 2026-12-12T08:48:30Z
 revision: 1
@@ -36,6 +36,9 @@ A. Существующий профиль development сохраняет сво
 | `src/DeepSpaceSaga.Client/Program.cs` | `src/DeepSpaceSaga.Client/Program.cs:85` · `public string? GetTutorialScenarioPath()` | Выбор профиля для фабрик |
 | `src/DeepSpaceSaga.Client/IGameSessionFactory.cs` | `src/DeepSpaceSaga.Client/IGameSessionFactory.cs:5` · `public interface IGameSessionFactory` | Доступ к явному выбору |
 | `tests/DeepSpaceSaga.Client.Tests/Ep0048Us0001Tk0003PublicDefaultTests.cs` | Новый набор DeepSpaceSaga.Client.Tests | проверка чистой public установки и старого профиля с чужим default, запрещён прямой путь Aurora. Рабочая сборка запускает Aurora. |
+| `src/DeepSpaceSaga.Engine.LocalClient/ScenarioRepository.cs` | Существующий файл | Обработать ContentException проверяемого пакета для отказа по одному кандидату. |
+
+Расширение до реализации. Обработать ContentException проверяемого пакета для отказа по одному кандидату..
 
 ## Public API after the change
 
@@ -93,3 +96,9 @@ git diff --check
 ## Self-containment check
 
 Вход — EP-0048-US-0001-TK-0002-settings. Результат — загрузка настроек по профилю. В таблице перечислены все разрешённые файлы, ожидаемый эффект указан в Tests. Статус относится только к плану.
+
+## Реализация
+
+Старт учитывает тип поставки, пользовательский каталог хранит предпочтения. Ошибки контента одного владельца локальны.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0001 по разделу Tests. [Реестр](../../Execution.md).

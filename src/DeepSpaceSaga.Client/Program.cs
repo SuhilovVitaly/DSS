@@ -54,6 +54,7 @@ public static class Program
             LocalGameSessionConnection.ConfigurePirateSquadChance(percent);
         public DemoDebugSettings ConfigureFogOfWar(bool? enabled = null) =>
             LocalGameSessionConnection.ConfigureFogOfWar(enabled);
+        public bool OffersScenarioChoice => !PublicDemoProfile.Enabled && IsDemoProfile;
         public bool IsDemoProfile => PublicDemoProfile.Enabled || UI.Demo.DemoStartPresentation.IsDemoProfile(SettingsPath);
         public SaveSlotInfo? GetLatestValidSave() => SaveSlotRepository.GetLatestValidSlot(SaveDirectory, SettingsPath, ValidateResources);
         internal static void ValidateResources(ScenarioResourcesView view)
@@ -70,6 +71,7 @@ public static class Program
 
         public IGameSessionConnection CreateSession()
         {
+            if (IsDemoProfile) return CreateSessionFromScenario(PublicDemoProfile.StartPath(AppContext.BaseDirectory, PublicDemoProfile.Enabled));
             return LocalGameSessionConnection.CreateFromSettingsFile(SettingsPath, SaveDirectory, DebugTuningPath, InterfaceLog.Write);
         }
 
@@ -83,12 +85,13 @@ public static class Program
 
         public ScenarioInfo[] ListScenarios()
         {
-            return PublicDemoProfile.Enabled ? [] : ScenarioRepository.ListScenarios(ScenariosDirectory, IsDemoProfile);
+            return PublicDemoProfile.Enabled ? [] : ScenarioRepository.ListScenarios(ScenariosDirectory, working: OffersScenarioChoice);
         }
 
         public string? GetTutorialScenarioPath()
         {
-            return ScenarioRepository.FindTutorialScenarioPath(ScenariosDirectory, IsDemoProfile);
+            if (IsDemoProfile) return PublicDemoProfile.StartPath(AppContext.BaseDirectory, PublicDemoProfile.Enabled);
+            return ScenarioRepository.FindTutorialScenarioPath(ScenariosDirectory);
         }
 
         public IGameSessionConnection CreateSessionFromSave(string slotId)
