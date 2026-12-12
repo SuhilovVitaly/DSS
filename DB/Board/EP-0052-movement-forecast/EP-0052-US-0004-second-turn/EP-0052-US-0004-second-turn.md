@@ -50,3 +50,4 @@ AC1 и следующие соответствуют пунктам Completion e
 | Тикет | Слой | Зависимости | Покрытие |
 |---|---|---|---|
 | [EP-0052-US-0004-TK-0001-second](EP-0052-US-0004-TK-0001-second/EP-0052-US-0004-TK-0001-second.md) | client | — | AC1, AC2, AC3, AC4 |
+| [EP-0052-US-0004-TK-0002-seed-speed](EP-0052-US-0004-TK-0002-seed-speed/EP-0052-US-0004-TK-0002-seed-speed.md) | client | EP-0052-US-0004-TK-0001-second | AC1, AC2, AC3, AC4 |
