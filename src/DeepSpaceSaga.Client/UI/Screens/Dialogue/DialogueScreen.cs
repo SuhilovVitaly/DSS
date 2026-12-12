@@ -215,7 +215,7 @@ internal sealed class DialogueScreen : IScreen
         var captive = ParticipantPrisoner;
         if (captive is null) return null;
         using var portraits = new PrisonerPortraits(AppContext.BaseDirectory);
-        return portraits.Get(new(captive.SourcePilotId, captive.DisplayName, path, true, null,
+        return portraits.Get(new(captive.SourcePilotId, captive.DisplayName, captive.PortraitAssetId, true, null,
             Captured: true, Gender: captive.Gender))?.Copy();
     }
 

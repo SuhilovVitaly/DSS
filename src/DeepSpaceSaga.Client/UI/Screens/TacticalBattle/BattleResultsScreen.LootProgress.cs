@@ -18,6 +18,8 @@ internal sealed partial class BattleResultsScreen
 
     public override void OnDeactivated()
     {
+        foreach (var cache in _captives.Values) cache.Dispose();
+        _captives.Clear();
         _lootTicker?.Cancel();
         _lootTicker?.Dispose();
         _lootTicker = null;

@@ -3,11 +3,11 @@ epic: EP-0049-aurora-sabotage
 story: EP-0049-US-0001-android-captive
 ticket: EP-0049-US-0001-TK-0003-captive-view
 title: "Результаты и допрос показывают один выбор"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 layer: client
 depends_on: [EP-0049-US-0001-TK-0002-interrogation]
-files_touched: 3
+files_touched: 5
 serves: [AC-01, AC-02, AC-03]
 created: 2026-12-12T08:43:25Z
 revision: 1
@@ -34,6 +34,10 @@ A-1 · Тип «андроид» присваивается всей враже�
 | `src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/BattleResultsScreen.cs` | `src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/BattleResultsScreen.cs:17` доступные пилоты в результатах | Для aurora и вступительного BattleId подписать кандидатов как андроидов. Показывать причину лимита, закрывать арест по подтверждению, сохранить доступ к остальной добыче. |
 | `src/DeepSpaceSaga.Client/UI/Screens/Dialogue/DialogueScreen.cs` | `src/DeepSpaceSaga.Client/UI/Screens/Dialogue/DialogueScreen.cs:205` AddressedPrisoner связан с прежним ID допроса | Разрешить адресата по привязке текущего участника EP-0050. Применить один путь портрета для капсулы и отключённого дрона, очистить старую картинку при смене слота. |
 | `tests/DeepSpaceSaga.Client.Tests/Aurora/Ep0049Us0001Tk0003Tests.cs` | Новый тест в DeepSpaceSaga.Client.Tests | `Ep0049Us0001Tk0003Tests.SameCaptive` — Второй пилот выбран вместо первого. Сопоставить показанные имя и asset в обоих окнах до и после загрузки на двух языках, а также случай капсулы. Прежний сценарий сохраняет свои подписи. |
+| `src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/BattleResultsScreen.LootRows.cs` | Существующий файл | Отрисовка строк и освобождение портретов находятся в частях класса. |
+| `src/DeepSpaceSaga.Client/UI/Screens/TacticalBattle/BattleResultsScreen.LootProgress.cs` | Существующий файл | Отрисовка строк и освобождение портретов находятся в частях класса. |
+
+Расширение до реализации. Отрисовка строк и освобождение портретов находятся в частях класса..
 
 ## Public API after the change
 
@@ -93,3 +97,9 @@ git diff --check
 ## Self-containment check
 
 Входы — `EP-0049-US-0001-TK-0002-interrogation`. Состав работы задан таблицей файлов, проверяемый результат — `Ep0049Us0001Tk0003Tests.SameCaptive`. При расхождении поставленного контракта и плана сначала синхронизировать карточку с фактическим владельцем.
+
+## Реализация
+
+Капсула и пилот используют PrisonerPortraits и подтверждённый источник. Кэш очищается при выходе. Причина лимита локализуется у строки.
+
+Сборка Debug, dotnet format whitespace для затронутых C# и git diff --cached --check. Тесты NOT RUN до проверки US-0001 по разделу Tests. [Реестр](../../Execution.md).
