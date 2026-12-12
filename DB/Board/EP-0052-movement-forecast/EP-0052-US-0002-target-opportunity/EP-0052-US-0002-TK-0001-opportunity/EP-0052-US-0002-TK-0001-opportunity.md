@@ -74,3 +74,5 @@ client · ForecastTabTests,PilotCardMoveBlockTests,EnemyReachTests,TabletopMoveT
 ## Исполнение
 
 Ограничиваем смещение подшагов по скорости и дуге. Смешанный ответ подтверждают два свидетеля, при исчерпании бюджета без доказательства выводим отсутствие оценки. Возврат подключается в US-0009. Release build, scoped format и diff проверены. Тесты NOT RUN до проверки US-0002.
+
+Статус после публикации см. [реестр](../../Tickets.md). us2.trx, PASS. Виза открыта.

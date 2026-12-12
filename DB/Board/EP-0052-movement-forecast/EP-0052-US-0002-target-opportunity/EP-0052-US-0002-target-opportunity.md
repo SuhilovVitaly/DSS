@@ -2,7 +2,7 @@
 epic: EP-0052-movement-forecast
 story: EP-0052-US-0002-target-opportunity
 title: "Доступность цели после манёвра"
-stage: draft
+stage: implemented
 created: 2026-12-12T20:28:55Z
 revision: 1
 current_review: complete
