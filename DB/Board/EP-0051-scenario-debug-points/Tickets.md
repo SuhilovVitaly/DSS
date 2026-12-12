@@ -53,3 +53,4 @@
 | EP-0051-US-0005-TK-0009 Cover interrupted rescue writes and invalid victory parameters | `fe0bfe166e211ba1af495131a967d716b629802b` |
 | EP-0051-US-0005 Record story checks and review | `507e051091490a556c7716d6008b3e764e1e9eaf` |
 | EP-0051-US-0008-TK-0003 Synchronize requirements evidence and graph after integration | `262ba4c108c0b2932059efcf00a2a7bb5b2edb30` |
+| EP-0051-US-0008 Verify documentation and publication coverage | `fd0e078f420c43cb3efdaac0539f69b1eba22205` |
