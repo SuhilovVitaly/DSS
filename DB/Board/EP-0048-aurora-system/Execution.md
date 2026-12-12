@@ -57,3 +57,4 @@ AC-01…03. Проверены изоляция графа и статическ
 | EP-0048-US-0004-TK-0006 Exercise a depleted market with the full required assortment | `616d02ff7892f05ccb4a5929accadc083093080d` |
 | EP-0048-US-0004-TK-0007 Distinguish prisoner capacity from interstation contracts | `017794190d185d318622ca53a6bdf868ff01d1a8` |
 | EP-0048-US-0004 Record story checks and review | `f06ba5ffc7ae6c3b125963f9d6cf818dca3e15f4` |
+| EP-0048-US-0001-TK-0001 Resolve the working catalog and default independently | `1b326dee92129657dc26fbbec8909cc9720aa4e0` |

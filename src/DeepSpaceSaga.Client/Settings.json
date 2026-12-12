@@ -18,7 +18,7 @@
     "rulesVersion": 1,
     "legacyCatalogFingerprint": "0E0C8DCBDBB06051AC1D7DBA5321DA8DFD0A2CA29C7980AAA4F56486FA300555"
   },
-  "defaultScenario": "Scenarios/Demo/scenario.json",
+  "defaultScenario": "Scenarios/Aurora/scenario.json",
   "gameSettings": {
     "campaignProfile": "demo",
     "audio": { "master": 0.7, "music": 0.6, "effects": 0.8, "mute": false },
