@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "scenarioId": "aurora",
+  "storyVersion": 1,
+  "dialogues": [
+    "shared:Dialogues/station-docking.json",
+    "Dialogues/ambush.json",
+    "Dialogues/interrogation.json",
+    "Dialogues/navigator.json"
+  ],
+  "quests": [],
+  "story": "Story/opening.json",
+  "dockRequested": "dialogue.station-docking",
+  "locales": {
+    "ru": "Locale/Russian.json",
+    "en": "Locale/English.json"
+  },
+  "assets": {
+    "bridge": "shared:Images/Persons/Background/Tetrarch-Comic/bridge.png",
+    "scanner": "shared:Images/Persons/Background/Tetrarch-Comic/scanner.png",
+    "astrid": "shared:Images/Persons/W10/Whole/Astrid_Lind/IVORYFLIGHT/portrait/indifference.png",
+    "vera": "shared:Images/Persons/W10/Whole/Vera_Lisova/IVORYFLIGHT/portrait/fear.png"
+  },
+  "capabilities": [
+    "opening",
+    "staticSingleStation"
+  ]
+}

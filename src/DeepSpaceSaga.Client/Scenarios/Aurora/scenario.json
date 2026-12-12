@@ -1,0 +1,105 @@
+{
+  "scenarioMetadata": {
+    "scenarioId": "aurora",
+    "name": "Aurora X",
+    "description": "A distress call near Aurora X.",
+    "starterCarrierManifest": "Data/Ships/demo-starter-carrier.json",
+    "hidden": false
+  },
+  "gameState": {
+    "gameTimeMs": 0,
+    "currentSpeed": "Speed0",
+    "playerShipObjectId": "SPC-0001",
+    "playerTokens": 2000,
+    "focus": {
+      "mode": "Attached",
+      "objectId": "SPC-0001"
+    },
+    "spaceObjects": [
+      {
+        "objectId": "SPC-0001",
+        "objectType": "PlayerShip",
+        "shipClassId": "ship.tetrarch",
+        "persistenceType": "Permanent",
+        "name": "Skitalets",
+        "captainDisplayName": "Dunkan Su",
+        "captainPortraitImage": "Images/Persons/W10/Whole/Marek_Havel/IVORYFLIGHT/portrait/indifference.png",
+        "positionX": 10000.0,
+        "positionY": 20000,
+        "speedMps": 700,
+        "directionDegrees": 0,
+        "movementType": "Linear",
+        "isKnown": true
+      },
+      {
+        "objectId": "SPC-0002",
+        "stationCrew": [
+          {
+            "crewId": "CHR-0003",
+            "role": "Dock Operator",
+            "displayName": "Mari Lefeber"
+          }
+        ],
+        "objectType": "Station",
+        "portFeeCreditsPerDay": 100,
+        "securityZoneRadiusKm": 200,
+        "piracyWarningGracePeriodMs": 60000,
+        "persistenceType": "Permanent",
+        "name": "Aurora X",
+        "positionX": 10000,
+        "positionY": 7982.5,
+        "speedMps": 0,
+        "directionDegrees": 0,
+        "movementType": "Stationary",
+        "isKnown": true,
+        "stationSize": "Large",
+        "marketProfileId": "market.transit",
+        "explicitInventoryItemTypeIds": [
+          "item.energy-cells",
+          "item.steel",
+          "item.food-rations",
+          "item.fuel",
+          "item.ice",
+          "item.iron-ore",
+          "item.magnesium-ore",
+          "item.silicon"
+        ],
+        "inventory": [
+          {
+            "itemTypeId": "item.food-rations",
+            "quantity": 500
+          },
+          {
+            "itemTypeId": "item.energy-cells",
+            "quantity": 350
+          },
+          {
+            "itemTypeId": "item.steel",
+            "quantity": 265
+          },
+          {
+            "itemTypeId": "item.fuel",
+            "quantity": 700
+          },
+          {
+            "itemTypeId": "item.ice",
+            "quantity": 320
+          },
+          {
+            "itemTypeId": "item.iron-ore",
+            "quantity": 410
+          },
+          {
+            "itemTypeId": "item.silicon",
+            "quantity": 70
+          },
+          {
+            "itemTypeId": "item.magnesium-ore",
+            "quantity": 120
+          }
+        ]
+      }
+    ],
+    "masterSeed": 320032
+  }
+}

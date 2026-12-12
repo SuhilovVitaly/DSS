@@ -37,3 +37,4 @@
 
 | Изменение | SHA, подтверждённый на origin |
 |---|---|
+| EP-0048 Register scope and verification plan on shared branch | `68eb7a78952b484a9d4c2857326972ce9e1c494d` |
