@@ -10,6 +10,7 @@
     "Dialogues/ending.json"
   ],
   "quests": [
-    "shared:Quests/station-arrival.json"
+    "shared:Quests/station-arrival.json",
+    "Quests/jobs.json"
   ]
 }
