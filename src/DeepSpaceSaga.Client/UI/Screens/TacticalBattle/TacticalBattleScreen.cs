@@ -234,6 +234,7 @@ public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
     private void RenderFrame(SKCanvas canvas, int width, int height, InteractiveAnomalyField? interactiveField, GRContext? context = null)
     {
         using var skin = TacticalBattleSkinRenderScope.Enter(_skin);
+        using var paints = new BattleFramePaints();
         if (CaptureFrame(width, height) is not { } frame) { base.Render(canvas, width, height); return; }
         _minimap = TacticalBattleMinimap.Bounds(frame);
         _pilotColumn.Arrange(frame, PilotCardModel.Project(frame, _portraits));

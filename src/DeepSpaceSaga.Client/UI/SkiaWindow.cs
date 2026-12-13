@@ -42,6 +42,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     private readonly DeepSpaceSaga.Client.Audio.DemoAudioEvents? _audioEvents;
     private GameSessionHandle? _audioSession;
     private readonly WindowThreadContext _uiContext = new();
+    private readonly WindowFrameMonitor _frames = new(InterfaceLog.Write);
     private readonly SessionConnectionLoader _connectionLoader = new();
 
     private GL? _gl;
@@ -172,7 +173,14 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         _audioEvents = new(_audio.Play);
         _window.Load += OnLoad;
         _window.Render += OnRender;
-        _window.Update += deltaTime => { _uiContext.Drain(); UpdateAudio(); _ = AdvanceApproachAsync(); };
+        _window.Update += deltaTime =>
+        {
+            _frames.Mark(WindowFrameStage.Update);
+            _uiContext.Drain();
+            UpdateAudio();
+            _ = AdvanceApproachAsync();
+            _frames.Mark(WindowFrameStage.Events);
+        };
         _window.FramebufferResize += OnFramebufferResize;
         _window.FocusChanged += OnFocusChanged;
         _window.Closing += OnClosing;
@@ -184,11 +192,13 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
 
     public void Run()
     {
+        using var monitor = _frames.Start();
         var previous = SynchronizationContext.Current;
         SynchronizationContext.SetSynchronizationContext(_uiContext);
         try { _window.Run(); }
         finally
         {
+            _frames.Pause();
             _closing = true;
             _ = _connectionLoader.DisposeAsync();
             _uiContext.Drain();
@@ -272,13 +282,8 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             _defaultCursorImage = LoadCursorImage("Images/Cursors/cursor.png");
             _interactiveCursorImage = LoadCursorImage("Images/Cursors/cursor-selected.png");
 
-            if (_defaultCursorImage is not null)
-            {
-                _mouse.Cursor.Type = CursorType.Custom;
-                _mouse.Cursor.Image = _defaultCursorImage.Value;
-                _mouse.Cursor.HotspotX = 0;
-                _mouse.Cursor.HotspotY = 0;
-            }
+            if (_defaultCursorImage is { } image)
+                ApplyCursor(_mouse.Cursor, image);
         }
 
         _keyboard = _input.Keyboards.FirstOrDefault();
@@ -296,6 +301,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         if (_closing)
             return;
 
+        _frames.Pause();
         _closing = true;
         _ = _connectionLoader.DisposeAsync();
 
@@ -370,6 +376,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         if (_grContext is null || _gl is null || _closing)
             return;
 
+        _frames.Mark(WindowFrameStage.Surface);
         long callbackStart = Stopwatch.GetTimestamp();
         double callbackIntervalMs = _previousProfileRenderTimestamp == 0 ? 0
             : Stopwatch.GetElapsedTime(_previousProfileRenderTimestamp, callbackStart).TotalMilliseconds;
@@ -397,11 +404,15 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         var fbSize = _window.FramebufferSize;
 
         if (windowSize.X <= 0 || windowSize.Y <= 0)
+        {
+            _frames.Pause();
             return;
+        }
 
         float scaleX = (float)fbSize.X / windowSize.X;
         float scaleY = (float)fbSize.Y / windowSize.Y;
 
+        _frames.Mark(WindowFrameStage.Draw);
         RequestStationCleanup();
         canvas.Save();
         canvas.Scale(scaleX, scaleY);
@@ -413,6 +424,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             InterfaceLog.Write($"STARTUP DIAG: first-frame screen.Render (recording) done — {diagSw!.ElapsedMilliseconds} ms into OnRender");
 
         canvas.Restore();
+        _frames.Mark(WindowFrameStage.Flush);
         long flushStart = Stopwatch.GetTimestamp();
         canvas.Flush();
         long flushEnd = Stopwatch.GetTimestamp();
@@ -430,6 +442,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                 InterfaceLog.Write($"STARTUP DIAG: first frame flushed — {_startupStopwatch.ElapsedMilliseconds} ms since Main() start");
         }
 
+        _frames.Mark(WindowFrameStage.Keyboard);
         PollKeyboard();
         PollGameSessionAutoTransition();
         if (_mapFrameEvidence is { FrameCount: 119 } && Environment.GetEnvironmentVariable("DSS_MAP_FRAME_IMAGE") is { } imagePath)
@@ -438,9 +451,11 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             using var encoded = image.Encode(SKEncodedImageFormat.Png, 100);
             File.WriteAllBytes(imagePath, encoded.ToArray());
         }
+        _frames.Mark(WindowFrameStage.SwapBuffers);
         long presentStart = Stopwatch.GetTimestamp();
         _window.SwapBuffers();
         double presentWaitMs = Stopwatch.GetElapsedTime(presentStart).TotalMilliseconds;
+        if (!_closing) _frames.Presented(drawnScreen.GetType(), _isFocused);
         NativeFramePresented?.Invoke(_screens.Current, Stopwatch.GetTimestamp(),
             Stopwatch.GetElapsedTime(callbackStart, presentStart).TotalMilliseconds, presentWaitMs,
             Stopwatch.GetElapsedTime(flushStart, flushEnd).TotalMilliseconds);
@@ -498,6 +513,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             _isFocused, _window.VSync, index, fbSize.X, fbSize.Y,
             presentWaitMs, _graphicsRenderer, _graphicsVersion,
             gpuResources, gpuCacheBytes, _grContext.GetResourceCacheLimit()));
+        _frames.Mark(WindowFrameStage.Events);
     }
 
     /// <summary>Draws the visible stack, the connection-lost status and, above everything, the open debug console.</summary>
@@ -632,8 +648,11 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
 
     private void OnFramebufferResize(Silk.NET.Maths.Vector2D<int> newSize)
     {
+        _frames.Mark(WindowFrameStage.Resize);
+        if (newSize.X <= 0 || newSize.Y <= 0) _frames.Pause();
         if (_surface is not null)
             CreateRenderSurface();
+        _frames.Mark(WindowFrameStage.Events);
     }
 
     /// <summary>
@@ -655,6 +674,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
 
     private void OnFocusChanged(bool isFocused)
     {
+        _frames.Mark(WindowFrameStage.Focus);
         bool? printScreenDown = _keyboard?.IsKeyPressed(Key.PrintScreen);
         InterfaceLog.Write(
             $"DIAG FocusChanged isFocused={isFocused} screen={_screens.Current.GetType().Name} " +
@@ -687,6 +707,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             if (isFocused) game.OnActivated();
             else game.OnDeactivated();
         }
+        _frames.Mark(WindowFrameStage.Events);
     }
 
     private void CreateRenderSurface()
@@ -701,7 +722,10 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
 
         var size = _window.FramebufferSize;
         if (size.X <= 0 || size.Y <= 0)
+        {
+            _frames.Pause();
             return;
+        }
 
         var framebufferInfo = new GRGlFramebufferInfo(0, SKColorType.Rgba8888.ToGlSizedFormat());
         _renderTarget = new GRBackendRenderTarget(size.X, size.Y, 0, 8, framebufferInfo);
@@ -762,6 +786,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         RequestStationCleanup();
         if (StationOverlayIsInvalid() || _stationCleanupTask is { IsCompleted: false }) return;
 
+        _frames.Mark(WindowFrameStage.Pointer);
         bool overInteractive;
         if (DebugConsole.IsOpen)
         {
@@ -771,11 +796,24 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         else overInteractive = _screens.Current.OnMouseMove(position.X, position.Y);
 
         var targetImage = overInteractive ? _interactiveCursorImage : _defaultCursorImage;
-        if (targetImage is not null)
+        if (targetImage is { } image)
+            ApplyCursor(mouse.Cursor, image);
+        _frames.Mark(WindowFrameStage.Events);
+    }
+
+    internal static void ApplyCursor(ICursor cursor, RawImage image)
+    {
+        if (cursor.Type == CursorType.Custom)
         {
-            mouse.Cursor.Type = CursorType.Custom;
-            mouse.Cursor.Image = targetImage.Value;
+            if (cursor.Image == image) return;
+            // Silk.NET GLFW 2.21 replaces a custom handle without freeing it on Image changes.
+            // Leaving Custom first releases the previous native cursor.
+            cursor.Type = CursorType.Standard;
         }
+        cursor.HotspotX = 0;
+        cursor.HotspotY = 0;
+        cursor.Image = image;
+        cursor.Type = CursorType.Custom;
     }
 
     private void OnMouseScroll(IMouse mouse, ScrollWheel scroll)

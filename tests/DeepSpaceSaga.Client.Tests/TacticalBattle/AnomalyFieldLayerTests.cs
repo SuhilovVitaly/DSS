@@ -10,6 +10,25 @@ namespace DeepSpaceSaga.Client.Tests.TacticalBattle;
 public sealed class AnomalyFieldLayerTests
 {
     [Fact]
+    public void ImmutableGeometryIsSharedOnlyForTheSameSource()
+    {
+        var first = new TacticalAnomalySnapshot("a", TacticalAnomalyKindCode.Dust,
+            [new(1, 2, 3, 4, 5, 6), new(7, 8, 9, 10, 11, 12)]);
+        ImmutableArray<TacticalAnomalySnapshot> source = [first, first with { Id = "b" }];
+        var initial = AnomalyFieldLayer.ToMotion(source);
+        Assert.True(initial == AnomalyFieldLayer.ToMotion(source));
+        Assert.Equal(["a", "b"], initial.Select(a => a.Id));
+        Assert.Equal([1d, 7d], initial[0].Clumps.Select(c => c.X));
+
+        var changed = source.SetItem(0, first with { Clumps = [first.Clumps[0] with { X = 42 }] });
+        var next = AnomalyFieldLayer.ToMotion(changed);
+        Assert.Equal(42, next[0].Clumps.Single().X);
+        Assert.Equal(1, initial[0].Clumps[0].X);
+        Assert.Empty(AnomalyFieldLayer.ToMotion(default));
+        Assert.Empty(AnomalyFieldLayer.ToMotion([]));
+    }
+
+    [Fact]
     public async Task Cancelled_raster_returns_no_partial_image_or_first_chance_exception()
     {
         await using var scene = await Ep0019Scenes.Create("1-move");

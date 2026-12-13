@@ -30,12 +30,15 @@ internal sealed class ManeuverEnvelope(TacticalUnitSnapshot unit, TacticalForeca
             Math.Asin(Radius / distance) * TacticalGeometry.DegreesPerRadian;
     }
 
+    private enum Split { Initial, Speed, Turn }
+
     internal Access Classify(Func<Cell, Access> classify, bool witnessOnly = false)
     {
         int budget = 2048;
-        bool yes = false, no = false, unresolved = false;
-        Visit(Low, High, -1, 1, 0);
+        bool yes = false, no = false, unresolved = false, exhausted = false;
+        Visit(Low, High, -1, 1, 0, Split.Initial);
         if (yes && witnessOnly) return Access.Possible;
+        if (exhausted) return Access.Unknown;
         return (yes, no, unresolved) switch
         {
             (true, true, _) => Access.Possible,
@@ -44,37 +47,47 @@ internal sealed class ManeuverEnvelope(TacticalUnitSnapshot unit, TacticalForeca
             _ => Access.Impossible
         };
 
-        void Visit(double lo, double hi, double left, double right, int depth)
+        void Visit(double lo, double hi, double left, double right, int depth, Split split)
         {
-            if (yes && (no || witnessOnly)) return;
+            if (exhausted || yes && (no || witnessOnly)) return;
             double v = (lo + hi) / 2, u = (left + right) / 2;
             double dv = (hi - lo) / 2;
-            double limit = Limit(v);
-            double dt = Math.Max(Limit(lo), Limit(hi)) * (right - left) / 2
-                + Math.Abs(Limit(lo) - Limit(hi)) / 2;
+            double limit = Limit(v), lowLimit = Limit(lo), highLimit = Limit(hi);
+            double dt = Math.Max(lowLimit, highLimit) * (right - left) / 2
+                + Math.Abs(lowLimit - highLimit) / 2;
             double radius = dv + hi * dt * TacticalGeometry.RadiansPerDegree;
             var center = At(v, u * limit).Pose;
             var result = classify(new(center, radius, dt));
             if (result == Access.Guaranteed) { yes = true; return; }
             if (result == Access.Impossible) { no = true; return; }
-            foreach (var speed in new[] { lo, v, hi })
-                foreach (var fraction in new[] { left, u, right })
+            // The parent already classified both end rows (or columns) of a child.
+            // Only the midpoint along the split dimension introduces new witnesses.
+            ReadOnlySpan<double> speeds = split == Split.Speed ? [v] : [lo, v, hi];
+            ReadOnlySpan<double> fractions = split == Split.Turn ? [u] : [left, u, right];
+            foreach (double speed in speeds)
+            {
+                double turn = speed == v ? limit : speed == lo ? lowLimit : highLimit;
+                foreach (double fraction in fractions)
                 {
-                    var sample = classify(new(At(speed, fraction * Limit(speed)).Pose, 0, 0));
+                    var sample = classify(new(At(speed, fraction * turn).Pose, 0, 0));
+                    // A region can be refined. An unresolved exact witness has exhausted
+                    // the field budget, so visiting siblings would only repeat the work.
+                    if (witnessOnly && sample == Access.Unknown) { exhausted = true; return; }
                     yes |= sample == Access.Guaranteed;
                     no |= sample == Access.Impossible;
                     if (yes && (no || witnessOnly)) return;
                 }
+            }
             if (--budget <= 0 || depth >= 48 || radius == 0) { unresolved = true; return; }
             if (dv >= hi * limit * (right - left) / 2 * TacticalGeometry.RadiansPerDegree)
             {
-                Visit(lo, v, left, right, depth + 1);
-                Visit(v, hi, left, right, depth + 1);
+                Visit(lo, v, left, right, depth + 1, Split.Speed);
+                Visit(v, hi, left, right, depth + 1, Split.Speed);
             }
             else
             {
-                Visit(lo, hi, left, u, depth + 1);
-                Visit(lo, hi, u, right, depth + 1);
+                Visit(lo, hi, left, u, depth + 1, Split.Turn);
+                Visit(lo, hi, u, right, depth + 1, Split.Turn);
             }
         }
     }

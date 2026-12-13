@@ -52,6 +52,10 @@ internal static class MovementContacts
         }
     }
 
+    // The subdivision limit alone permits thousands of full 200-point field scans
+    // during a single pointer move. Budget actual field samples independently per arc.
+    internal const int FieldSamplesPerArc = 640;
+
     // An attack must have a single witness. A favorable bearing at a different
     // endpoint or with a different final heading cannot authorize the warning.
     internal static string? Rear(TacticalBattleSnapshot battle, TacticalPose end, TacticalUnitSnapshot enemy)
@@ -61,9 +65,12 @@ internal static class MovementContacts
         if (enemy.Limits is null || enemy.AmmoCurrent is null || enemy.Build is not { } gun) return "Uncertain";
         var envelope = new ManeuverEnvelope(enemy, battle.Rules);
         var fields = AnomalyFieldLayer.ToMotion(battle.Anomalies);
+        HashSet<TacticalPose>? blocked = null;
+        int remaining = FieldSamplesPerArc;
         bool intercepted = false;
         var bonus = Find(battle.Rules.Hit.RearBonusArc);
         if (bonus == Access.Possible) return "Bonus";
+        remaining = FieldSamplesPerArc;
         var outer = Find(battle.Rules.RearArc);
         if (outer == Access.Possible) return "Rear";
         if (outer == Access.Unknown) return "Uncertain";
@@ -79,12 +86,22 @@ internal static class MovementContacts
             if (distance - cell.Radius > gun.Range || rear - error > arc ||
                 aim - error - cell.HeadingError > gun.ArcDegrees) return Access.Impossible;
             if (cell.Radius != 0 || cell.HeadingError != 0) return Access.Unknown;
-            if (battle.Rules.Anomalies is { } rules)
+            if (!fields.IsEmpty && battle.Rules.Anomalies is { } rules)
             {
+                if (blocked?.Contains(p) == true) return Access.Impossible;
+                if (remaining == 0) return Access.Unknown;
+                remaining--;
                 if (TacticalAnomalyMath.Inside(fields, TacticalAnomalyKind.Dust, p.X, p.Y, rules.Background, rules.ZoneEdge))
+                {
+                    (blocked ??= []).Add(p);
                     return Access.Impossible;
+                }
+                // Never subsample a ray. Only a complete test can rule this pose out.
+                if (rules.AbsorbSamples > remaining) return Access.Unknown;
+                remaining -= rules.AbsorbSamples;
                 if (TacticalAnomalyMath.Absorption(fields, p, end, rules.Background, rules.ZoneEdge, rules.AbsorbSamples) == 1)
                 {
+                    (blocked ??= []).Add(p);
                     intercepted = true;
                     return Access.Impossible;
                 }
