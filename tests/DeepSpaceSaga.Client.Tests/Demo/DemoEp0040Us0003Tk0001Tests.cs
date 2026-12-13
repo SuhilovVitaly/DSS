@@ -14,7 +14,7 @@ public sealed class DemoEp0040Us0003Tk0001Tests
     [InlineData("Russian")]
     public void HintsOff_JournalRemainsAvailable_AndLoad_ResumesWithoutTutorialReset(string language)
     {
-        using var locale = Localization.UseLocaleForTests(language);
+        using var locale = DemoContentProbe.UseLanguage(language);
         using var engine = StartDemo();
         AtDock(engine, Start);
         var camp = engine.CaptureSnapshot().DemoCampaign!;
@@ -47,7 +47,7 @@ public sealed class DemoEp0040Us0003Tk0001Tests
     [InlineData("Russian")]
     public void FinalGoal_IsReachableFromJournal(string language)
     {
-        using var locale = Localization.UseLocaleForTests(language);
+        using var locale = DemoContentProbe.UseLanguage(language);
         using var engine = StartDemo();
         var campaign = engine.CaptureSnapshot().DemoCampaign! with
         {

@@ -9,6 +9,16 @@
       "powerConsumptionW": 0,
       "cargoCapacityKg": 100000,
       "baseCycleTimeMs": 1000
+    },
+    {
+      "typeId": "module.container.rescue",
+      "displayName": "Rescue Hold",
+      "type": "module.container",
+      "massKg": 30,
+      "structurePointsMax": 30,
+      "powerConsumptionW": 0,
+      "cargoCapacityKg": 500,
+      "baseCycleTimeMs": 1000
     }
   ]
 }

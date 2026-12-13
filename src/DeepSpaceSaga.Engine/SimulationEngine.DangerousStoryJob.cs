@@ -5,9 +5,8 @@ namespace DeepSpaceSaga.Engine;
 
 public sealed partial class SimulationEngine
 {
-    private void TickDangerousStoryJob(long now)
+    private void TickDangerousStoryJob(string objective, long now)
     {
-        const string objective = CampaignStoryIds.DangerousJob;
         if (_demoCampaign.StationJobs is not { } jobs || StoryRule(objective) is not { } rule) return;
         var row = _demoCampaign.StoryJobs.GetValueOrDefault(objective);
         var obligation = jobs.Obligations.FirstOrDefault(o => o.ContractId == row?.ContractId);
@@ -29,7 +28,10 @@ public sealed partial class SimulationEngine
         var terms = normal.Terms with { RiskPermille = risk.Permille };
         var offer = normal with
         {
-            Id = $"story:{objective}:{attempt}", Terms = terms, RiskBand = risk.Band, Payout = StationJobPayout(terms),
+            Id = $"story:{objective}:{attempt}",
+            Terms = terms,
+            RiskBand = risk.Band,
+            Payout = StationJobPayout(terms),
             DeadlineDurationMs = Math.Max(normal.DeadlineDurationMs, checked(detour.EtaGameTimeMs - _processedWorldTimeMs + rule.DetourGraceGameTimeMs))
         };
         CommitStoryChange(_demoCampaign with

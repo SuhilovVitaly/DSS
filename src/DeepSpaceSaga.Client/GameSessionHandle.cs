@@ -71,6 +71,14 @@ public sealed partial class GameSessionHandle : IAsyncDisposable
     public ValueTask SendDialogueCommandAsync(DialogueCommand command, CancellationToken cancellationToken = default) =>
         _connection.SendDialogueCommandAsync(command, cancellationToken);
 
+    internal async ValueTask<ScenarioPointResult> PrepareScenarioPointAsync(int? number, CancellationToken token, TacticalBattleSnapshot? battle = null)
+    {
+        var state = await ListScenarioPointsAsync(token);
+        return await _connection.PrepareScenarioPointAsync(new(Guid.NewGuid(), state.SessionEpoch, state.Revision, battle?.BattleId, battle?.Revision, Number: number), token);
+    }
+    internal ValueTask<ScenarioPointList> ListScenarioPointsAsync(CancellationToken token) => _connection.ListScenarioPointsAsync(token);
+    internal string? DebugScenario => (_connection as Engine.LocalClient.LocalGameSessionConnection)?.DebugScenario;
+    internal string Slot(string id) => new SlotKey(DebugScenario, id).Encode();
     public IGameSessionConnection Connection => _connection;
     public SnapshotBuffer Buffer { get; }
 

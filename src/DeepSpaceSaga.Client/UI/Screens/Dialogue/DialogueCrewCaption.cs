@@ -39,8 +39,8 @@ internal readonly record struct DialogueCrewCaption(string? Name, string? Duty =
         if (title == key) return new(name);
         string displayName = name switch
         {
-            "Astrid Lind" => Localization.Get("Demo.Opening.Astrid"),
-            "Vera Lisova" => Localization.Get("Demo.Opening.Vera"),
+            "Astrid Lind" => Localization.Get("Dialogue.Name.Astrid"),
+            "Vera Lisova" => Localization.Get("Dialogue.Name.Vera"),
             "Dunkan Su" => Localization.Get("Dialogue.Name.Dunkan"),
             _ => name
         };

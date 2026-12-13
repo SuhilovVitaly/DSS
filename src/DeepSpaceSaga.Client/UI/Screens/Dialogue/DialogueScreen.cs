@@ -27,6 +27,8 @@ internal sealed class DialogueScreen : IScreen
     private int _speechScroll, _speechLineCount, _speechVisibleLines = int.MaxValue;
     private ImmutableArray<string> _visibleSpeechLines = [];
     private SKBitmap? _speakerPortrait, _otherPortrait;
+    private SabotageStoryboard? _sabotage;
+    private string? Frame => _buffer.Latest?.Snapshot.DemoCampaign?.Aurora?.FrameId is { } id && id == _state.CurrentNodeId ? id : null;
     private BeaconStoryboard? _beacon;
     private bool _leavingForMenu, _menuHovered;
     private bool HasMenuButton => _state.CurrentNodeId == "captain" && BeaconStoryboard.AppliesTo(_state);
@@ -51,6 +53,7 @@ internal sealed class DialogueScreen : IScreen
     public void OnActivated() { _leavingForMenu = false; _menuHovered = false; }
     public void OnDeactivated()
     {
+        _sabotage?.Dispose(); _sabotage = null;
         _beacon?.Dispose(); _beacon = null;
         _speakerPortrait?.Dispose(); _otherPortrait?.Dispose();
         _background?.Dispose(); _background = null; _backgroundName = null;
@@ -164,10 +167,10 @@ internal sealed class DialogueScreen : IScreen
         _scroll = Math.Clamp(_scroll - Math.Sign(delta), 0, Math.Max(0, _state.Choices.Length - DialogueLayout.VisibleChoices));
         return ScreenEvent.None;
     }
-    private SKRect ChoiceRect(int index) => BeaconStoryboard.AppliesTo(_state)
+    private SKRect ChoiceRect(int index) => Frame != null ? SabotageStoryboard.Button(_width, _height) : BeaconStoryboard.AppliesTo(_state)
         ? BeaconStoryboard.Button(_state.CurrentNodeId, _width, _height, index)
         : DialogueLayout.Choice(index, _width, _height);
-    private string Text(string key, ImmutableDictionary<string, string>? parameters = null)
+    internal string Text(string key, ImmutableDictionary<string, string>? parameters = null)
     {
         parameters ??= _state.Parameters;
         if (key == "Demo.SensorReport.Intro" && parameters.TryGetValue("sensorBatchId", out var id) &&
@@ -202,7 +205,7 @@ internal sealed class DialogueScreen : IScreen
     private ImmutableArray<CrewMemberSnapshot> Crew => _buffer.Latest?.Snapshot.CarrierOperations?.Crew ?? default;
     private DialogueCrewCaption SpeakerCaption(string? name, string role) => DialogueCrewCaption.For(name, role, Crew);
 
-    internal PrisonerSnapshot? AddressedPrisoner => _state.DialogueDefinitionId == "dialogue.demo-opening-interrogation" &&
+    internal PrisonerSnapshot? AddressedPrisoner => _state.DialogueDefinitionId == ScenarioResources.Current?.View.Interrogation &&
         _state.PreviousUtterance is null ? ParticipantPrisoner : null;
 
     private SKBitmap? Portrait(string role, string? path, string person)
@@ -215,7 +218,7 @@ internal sealed class DialogueScreen : IScreen
         var captive = ParticipantPrisoner;
         if (captive is null) return null;
         using var portraits = new PrisonerPortraits(AppContext.BaseDirectory);
-        return portraits.Get(new(captive.SourcePilotId, captive.DisplayName, path, true, null,
+        return portraits.Get(new(captive.SourcePilotId, captive.DisplayName, captive.PortraitAssetId, true, null,
             Captured: true, Gender: captive.Gender))?.Copy();
     }
 
@@ -223,9 +226,19 @@ internal sealed class DialogueScreen : IScreen
     {
         _width = width; _height = height;
         Poll();
+        if (Frame is { } frame && _state.Choices.Length == 1)
+        {
+            _sabotage ??= new(ScenarioResources.Current!.Copy("asset:sabotage") ?? throw new InvalidDataException("Missing evacuation frames"));
+            var captive = ParticipantPrisoner;
+            if (frame == "captive" && captive != null) _speakerPortrait ??= Portrait("Prisoner", captive.PortraitAssetId, captive.Id);
+            var next = _state.Choices[0];
+            _sabotage.Draw(canvas, width, height, frame, _speakerPortrait, frame == "captive" ? captive?.DisplayName : _state.SpeakerDisplayName, Text(_state.TextKey), Text(next.TextKey),
+            IsPending || !next.Enabled ? ButtonState.Disabled : _hover == 0 ? ButtonState.Hovered : ButtonState.Normal, _error == null ? null : ErrorText(_error));
+            return;
+        }
         if (BeaconStoryboard.AppliesTo(_state))
         {
-            _beacon ??= new BeaconStoryboard();
+            _beacon ??= new BeaconStoryboard(_state.DialogueDefinitionId);
             var choice = _state.Choices[0];
             ButtonState ChoiceState(int i) => IsPending || _leavingForMenu || !_state.Choices[i].Enabled
                 ? ButtonState.Disabled : _hover == i ? ButtonState.Hovered : ButtonState.Normal;
@@ -259,8 +272,8 @@ internal sealed class DialogueScreen : IScreen
         TabletopStyle.Panel(canvas, panel);
         canvas.DrawText(Localization.Get("Dialogue.Title"), panel.MidX, panel.Top + 60, MenuStyle.TextTitle);
         var captain = _buffer.Latest?.Snapshot.Objects.FirstOrDefault(o => o.ObjectId == _buffer.Latest.Snapshot.PlayerShipObjectId);
-        bool sensorScript = _state.DialogueDefinitionId == "dialogue.sensor-pirate-contact" && _state.ParticipantId == "sensor-script";
-        string PersonKey(string role) => _state.DialogueDefinitionId == "dialogue.sensor-pirate-contact" ? _state.ParticipantId :
+        bool sensorScript = _state.DialogueDefinitionId == ScenarioResources.Current?.View.SensorReport && _state.ParticipantId == "sensor-script";
+        string PersonKey(string role) => _state.DialogueDefinitionId == ScenarioResources.Current?.View.SensorReport ? _state.ParticipantId :
             role == "Captain" && captain is not null ? captain.ObjectId :
             $"{_state.StationObjectId}/{_state.ParticipantId}/{role}";
         var speakerPerson = PersonKey(_state.SpeakerRole);
@@ -340,6 +353,7 @@ internal sealed class DialogueScreen : IScreen
 
     private static SKBitmap? LoadBackground(string name)
     {
+        if (name.StartsWith("asset:", StringComparison.Ordinal)) return ScenarioResources.Current?.Copy(name);
         if (!name.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ||
             name.IndexOfAny(['/', '\\', ':']) >= 0 || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
             return null;

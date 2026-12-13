@@ -18,17 +18,29 @@ public static class EngineContentLoader
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
     };
 
+    public static string ResolvePlayableScenario(string directory, string id)
+    {
+        string file = ScenarioContent.ResolveUniquePath(directory, id);
+        if (ScenarioLoader.LoadFromFile(file).Metadata.Hidden == true ||
+            !File.Exists(Path.Combine(Path.GetDirectoryName(file)!, "ScenarioContent.json")))
+            throw new ContentException("Scenario unavailable: " + id);
+        return Path.GetFullPath(file);
+    }
+
     public static SimulationEngine CreateEngineFromSettingsFile(string settingsPath)
     {
         var loaded = LoadFromSettingsFile(settingsPath);
-        var fields = LoadStationResourceFields(settingsPath, loaded.Registry);
+        var fields = DemoCampaignDefinitions.IsAurora(loaded.Registry.Scope) ? null : LoadStationResourceFields(settingsPath, loaded.Registry);
         var engine = new SimulationEngine(loaded.Registry, LoadCrewPortraits(settingsPath));
         engine.ConfigureStationResourceFields(fields);
-        if (loaded.DefaultScenario.Metadata.ScenarioId == "demo" || loaded.DefaultScenario.GameState.DemoCampaign?.CatalogFingerprint is not null)
+        if (DemoCampaignDefinitions.IsAurora(loaded.Registry.Scope))
+            engine.ConfigureDemoCampaign(DemoCampaignDefinitions.LoadOpening(Path.GetDirectoryName(Path.GetFullPath(settingsPath))!));
+        else if (loaded.DefaultScenario.Metadata.ScenarioId == "demo" || loaded.DefaultScenario.GameState.DemoCampaign?.CatalogFingerprint is not null)
             ConfigureCampaignContent(engine, settingsPath);
         else if (loaded.DefaultScenario.Metadata.ScenarioId == "tutorial")
             ConfigureTutorialLoot(engine, settingsPath);
         var settings = ReadJson<EngineSettingsFile>(settingsPath, "settings");
+        engine.BindScenarioPoints(settingsPath);
         engine.LoadScenario(loaded.DefaultScenario, generation: GenerationForScenario(settingsPath, settings.DefaultScenario));
         return engine;
     }
@@ -42,14 +54,19 @@ public static class EngineContentLoader
     public static SimulationEngine CreateEngineFromSaveFile(string settingsPath, string savePath)
     {
         var saveScenario = ScenarioLoader.LoadFromFile(savePath, allowNonZeroGameTime: true, isSave: true);
-        var registry = LoadRegistryFromSettingsFile(settingsPath, out _, out _);
-        var fields = LoadStationResourceFields(settingsPath, registry);
+        var settings = ReadSettings(settingsPath, out var root);
+        var scope = ScenarioContent.ResolveSavedScenario(saveScenario, Path.Combine(root, "Scenarios"));
+        var registry = BuildRegistry(settingsPath, root, settings, scope, saveScenario);
+        var fields = DemoCampaignDefinitions.IsAurora(registry.Scope) ? null : LoadStationResourceFields(settingsPath, registry);
         var engine = new SimulationEngine(registry, LoadCrewPortraits(settingsPath));
         engine.ConfigureStationResourceFields(fields);
-        if (saveScenario.Metadata.ScenarioId == "demo" || saveScenario.GameState.DemoCampaign?.CatalogFingerprint is not null)
+        if (DemoCampaignDefinitions.IsAurora(registry.Scope))
+            engine.ConfigureDemoCampaign(DemoCampaignDefinitions.LoadOpening(Path.GetDirectoryName(Path.GetFullPath(settingsPath))!));
+        else if (saveScenario.Metadata.ScenarioId == "demo" || saveScenario.GameState.DemoCampaign?.CatalogFingerprint is not null)
             ConfigureCampaignContent(engine, settingsPath);
         else if (saveScenario.Metadata.ScenarioId == "tutorial" || saveScenario.GameState.DemoCampaign?.LootSession?.DebugSortie == true)
             ConfigureTutorialLoot(engine, settingsPath);
+        engine.BindScenarioPoints(settingsPath, saveScenario.GameState.ScenarioContext);
         engine.LoadScenario(saveScenario, isSave: true);
         return engine;
     }
@@ -60,18 +77,24 @@ public static class EngineContentLoader
     /// gameTimeMs must be 0, same as CreateEngineFromSettingsFile — unlike
     /// CreateEngineFromSaveFile's allowNonZeroGameTime: true.
     /// </summary>
-    public static SimulationEngine CreateEngineFromScenarioFile(string settingsPath, string scenarioPath)
+    public static SimulationEngine CreateEngineFromScenarioFile(string settingsPath, string scenarioPath, ulong? pointSeed = null)
     {
-        var registry = LoadRegistryFromSettingsFile(settingsPath, out _, out _);
         var scenario = ScenarioLoader.LoadFromFile(scenarioPath,
             contentRoot: Path.GetDirectoryName(Path.GetFullPath(settingsPath)));
-        var fields = LoadStationResourceFields(settingsPath, registry);
+        if (pointSeed != null) scenario = scenario with { GameState = scenario.GameState with { MasterSeed = pointSeed } };
+        var scope = ScenarioContent.Load(scenarioPath, scenario.Metadata.ScenarioId);
+        var settings = ReadSettings(settingsPath, out var root);
+        var registry = BuildRegistry(settingsPath, root, settings, scope, scenario);
+        var fields = DemoCampaignDefinitions.IsAurora(registry.Scope) ? null : LoadStationResourceFields(settingsPath, registry);
         var engine = new SimulationEngine(registry, LoadCrewPortraits(settingsPath));
         engine.ConfigureStationResourceFields(fields);
-        if (scenario.Metadata.ScenarioId == "demo" || scenario.GameState.DemoCampaign?.CatalogFingerprint is not null)
+        if (DemoCampaignDefinitions.IsAurora(registry.Scope))
+            engine.ConfigureDemoCampaign(DemoCampaignDefinitions.LoadOpening(Path.GetDirectoryName(Path.GetFullPath(settingsPath))!));
+        else if (scenario.Metadata.ScenarioId == "demo" || scenario.GameState.DemoCampaign?.CatalogFingerprint is not null)
             ConfigureCampaignContent(engine, settingsPath);
         else if (scenario.Metadata.ScenarioId == "tutorial")
             ConfigureTutorialLoot(engine, settingsPath);
+        engine.BindScenarioPoints(settingsPath);
         engine.LoadScenario(scenario, generation: GenerationForScenario(settingsPath, scenarioPath));
         return engine;
     }
@@ -141,29 +164,40 @@ public static class EngineContentLoader
 
     internal static LoadedEngineContent LoadFromSettingsFile(string settingsPath)
     {
-        var registry = LoadRegistryFromSettingsFile(settingsPath, out string basePath, out var settings);
-        // The settings directory is the content root for the optional starter carrier manifest
-        // (EP-0029 US-0011): Data/Ships/... and Scenarios/... are siblings under it.
-        var scenario = ScenarioLoader.LoadFromFile(Resolve(basePath, settings.DefaultScenario),
-            contentRoot: Path.GetDirectoryName(Path.GetFullPath(settingsPath)));
-
+        var settings = ReadSettings(settingsPath, out var basePath);
+        var path = Resolve(basePath, settings.DefaultScenario);
+        var scenario = ScenarioLoader.LoadFromFile(path, contentRoot: basePath);
+        var scope = ScenarioContent.Load(path, scenario.Metadata.ScenarioId);
+        var registry = BuildRegistry(settingsPath, basePath, settings, scope, scenario);
         return new LoadedEngineContent(registry, scenario);
     }
 
     internal static GameDataRegistry LoadRegistryFromSettingsFile(
         string settingsPath, out string basePath, out EngineSettingsFile settings)
     {
+        settings = ReadSettings(settingsPath, out basePath);
+        return BuildRegistry(settingsPath, basePath, settings, null, null);
+    }
+
+    private static EngineSettingsFile ReadSettings(string settingsPath, out string basePath)
+    {
         if (!File.Exists(settingsPath))
             throw new ContentException($"Settings file not found: {settingsPath}");
 
         basePath = Path.GetDirectoryName(Path.GetFullPath(settingsPath)) ?? AppContext.BaseDirectory;
-        settings = ReadJson<EngineSettingsFile>(settingsPath, "settings");
+        var settings = ReadJson<EngineSettingsFile>(settingsPath, "settings");
 
         if (settings.TypeData is null)
             throw new ContentException("Settings file is missing typeData.");
         if (string.IsNullOrWhiteSpace(settings.DefaultScenario))
             throw new ContentException("Settings file is missing defaultScenario.");
 
+        return settings;
+    }
+
+    private static GameDataRegistry BuildRegistry(string settingsPath, string basePath, EngineSettingsFile settings,
+        ScenarioContent? scope, ScenarioFile? world)
+    {
         var commands = LoadCommandDefinitions(Resolve(basePath, settings.TypeData.CommandDefinitions));
         var moduleCategories = LoadModuleCategories(Resolve(basePath, settings.TypeData.ModuleTypes));
         var moduleImplementations = LoadModuleImplementations(
@@ -203,8 +237,19 @@ public static class EngineContentLoader
                 throw new ContentException($"{settingsPath}: typeData.shipClasses contains an empty content path.");
             shipClasses = LoadShipClasses(Resolve(basePath, declaredShipClassPath));
         }
-        var dialogues = settings.TypeData.Dialogues is null ? null : DialogueContentLoader.Load(Resolve(basePath, settings.TypeData.Dialogues));
-        var quests = settings.TypeData.Quests is null ? null : DialogueContentLoader.LoadQuests(Resolve(basePath, settings.TypeData.Quests));
+        var dialogues = scope?.Dialogues.ToList() ?? [];
+        var quests = scope?.Quests.ToList() ?? [];
+        if (scope == null)
+        {
+            string shared = Path.Combine(basePath, "Scenarios", "_Shared");
+            bool docking = world == null || world.GameState.SpaceObjects.Any(o =>
+                o.StationCrew?.Any(c => c.Role == StationCrewRoles.DockOperator) == true);
+            if (docking && Directory.Exists(shared))
+            {
+                dialogues.AddRange(DialogueContentLoader.Load(ScenarioContent.Resolve(shared, "Dialogues/station-docking.json", "legacy docking")));
+                quests.AddRange(DialogueContentLoader.LoadQuests(ScenarioContent.Resolve(shared, "Quests/station-arrival.json", "legacy arrival")));
+            }
+        }
         if (profiles is not null)
         {
             var profileItems = TypeRegistry<ItemTypeDefinition>.Create(catalog.Items, "item types");
@@ -221,7 +266,7 @@ public static class EngineContentLoader
             dialogues, quests, catalogVersion: catalog.Version,
             legacyCatalogFingerprint: settings.Economy?.LegacyCatalogFingerprint, stationMarketProfiles: profiles,
             shipClasses: shipClasses, stationMarketEvents: marketEvents, requireCompleteMarketEventSet: marketEvents is not null,
-            tacticalBattle: TacticalBattleContentLoader.FromSettings(settingsPath, basePath, settings.TypeData.TacticalBattle));
+            scope: scope, tacticalBattle: TacticalBattleContentLoader.FromSettings(settingsPath, basePath, settings.TypeData.TacticalBattle));
     }
 
     internal static IReadOnlyList<StationMarketEventDefinition> LoadStationMarketEvents(string path)

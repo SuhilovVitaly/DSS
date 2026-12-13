@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "scenarioId": "aurora",
+  "storyVersion": 1,
+  "seed": 320032,
+  "points": [
+    {
+      "number": 1,
+      "nodeId": "results",
+      "when": "resultsOpen",
+      "titleKey": "Point.1.Title",
+      "descriptionKey": "Point.1.Text",
+      "recipe": [
+        {
+          "op": "victory",
+          "args": {
+            "hull": 399,
+            "ammo": [
+              11,
+              11,
+              5,
+              5
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "nodeId": "outpost",
+      "when": "nodeEntry",
+      "titleKey": "Point.2.Title",
+      "descriptionKey": "Point.2.Text",
+      "recipe": [
+        {
+          "op": "capture",
+          "args": {}
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "nodeId": "report",
+      "when": "nodeEntry",
+      "titleKey": "Point.3.Title",
+      "descriptionKey": "Point.3.Text",
+      "recipe": [
+        {
+          "op": "dialogue",
+          "args": {
+            "dialogueId": "dialogue.demo-opening-interrogation",
+            "choiceId": "continue"
+          }
+        },
+        {
+          "op": "dialogue",
+          "args": {
+            "dialogueId": "dialogue.demo-opening-interrogation",
+            "choiceId": "continue"
+          }
+        },
+        {
+          "op": "dialogue",
+          "args": {
+            "dialogueId": "dialogue.demo-opening-interrogation",
+            "choiceId": "continue"
+          }
+        },
+        {
+          "op": "dialogue",
+          "args": {
+            "dialogueId": "dialogue.demo-opening-interrogation",
+            "choiceId": "reveal-outpost"
+          }
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "nodeId": "course",
+      "when": "nodeEntry",
+      "titleKey": "Point.4.Title",
+      "descriptionKey": "Point.4.Text",
+      "recipe": [
+        {
+          "op": "dialogue",
+          "args": {
+            "dialogueId": "dialogue.aurora-navigator",
+            "choiceId": "continue"
+          }
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "nodeId": "evacuate",
+      "when": "nodeEntry",
+      "titleKey": "Point.5.Title",
+      "descriptionKey": "Point.5.Text",
+      "recipe": [
+        {
+          "op": "advanceMotion",
+          "args": {
+            "movingMs": 2500
+          }
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "nodeId": "rescued",
+      "when": "nodeEntry",
+      "titleKey": "Point.6.Title",
+      "descriptionKey": "Point.6.Text",
+      "recipe": [
+        {
+          "op": "dialogue",
+          "args": {
+            "dialogueId": "dialogue.aurora-sabotage",
+            "choiceId": "continue"
+          }
+        },
+        {
+          "op": "dialogue",
+          "args": {
+            "dialogueId": "dialogue.aurora-sabotage",
+            "choiceId": "continue"
+          }
+        },
+        {
+          "op": "dialogue",
+          "args": {
+            "dialogueId": "dialogue.aurora-sabotage",
+            "choiceId": "continue"
+          }
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "nodeId": "rescued",
+      "when": "arrivalReached",
+      "titleKey": "Point.7.Title",
+      "descriptionKey": "Point.7.Text",
+      "recipe": [
+        {
+          "op": "approach",
+          "args": {
+            "stationId": "SPC-0002"
+          }
+        }
+      ]
+    }
+  ]
+}

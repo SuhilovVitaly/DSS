@@ -13,8 +13,7 @@ public static class HoldMotion
         if (!double.IsFinite(acceleration) || !double.IsFinite(rate) || !double.IsFinite(state.SpeedKmS) || state.SpeedKmS < 0 ||
             acceleration > 0 && (state.MaxSpeedKmS is not > 0 || !double.IsFinite(state.MaxSpeedKmS.Value)))
             throw new ArgumentException("Invalid held motion controls or speed limit.", nameof(state));
-        double capMs = acceleration > 0 ? Math.Max(0, (state.MaxSpeedKmS!.Value - state.SpeedKmS) / acceleration) * 1000 :
-            acceleration < 0 ? -state.SpeedKmS / acceleration * 1000 : double.PositiveInfinity;
+        double capMs = LimitMs(state, acceleration);
         double poweredMs = Math.Min(elapsedMs, capMs);
         var pose = SampleArc(state.X, state.Y, state.SpeedKmS, state.Direction, acceleration, rate, poweredMs);
         bool capped = elapsedMs >= capMs;
@@ -34,6 +33,10 @@ public static class HoldMotion
             SpeedHoldLatched = !releaseLatch && state.SpeedHoldLatched
         };
     }
+
+    internal static double LimitMs(ObjectMotionSnapshot state, double acceleration) =>
+        acceleration > 0 ? Math.Max(0, (state.MaxSpeedKmS!.Value - state.SpeedKmS) / acceleration) * 1000 :
+            acceleration < 0 ? -state.SpeedKmS / acceleration * 1000 : double.PositiveInfinity;
 
     // Exact integral of constant thrust and turn rate. The series keeps the
     // straight-course limit well conditioned for very small steering angles.

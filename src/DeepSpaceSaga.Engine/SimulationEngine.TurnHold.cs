@@ -24,6 +24,7 @@ public sealed partial class SimulationEngine
         }
         else
         {
+            if (RescueDry(owner)) return CommandStartOutcome.Rejected(OutOfRescueFuel);
             if (owner.IsDocked || !CanExecuteEngineCommand(module, type) || type.AngularInertiaDegPerSec is not > 0)
                 return CommandStartOutcome.Rejected(CommandReasonCodes.EngineDisabled);
             var sampled = RuntimeMotion.At(owner, time);

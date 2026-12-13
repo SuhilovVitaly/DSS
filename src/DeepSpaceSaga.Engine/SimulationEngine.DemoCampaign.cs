@@ -10,7 +10,6 @@ namespace DeepSpaceSaga.Engine;
 
 public sealed partial class SimulationEngine
 {
-    internal const string OpeningAmbushDialogue = "dialogue.demo-opening-ambush";
     private DemoCampaignData _demoCampaign = new();
     private DemoCampaignDefinitions _demoDefinitions = new(null, null);
 
@@ -104,20 +103,21 @@ public sealed partial class SimulationEngine
     private void TickDemoCampaign(long gameTimeMs)
     {
         if (CampaignEnded || LootOpen || BattleResultsPending) return;
-        if (_demoCampaign.Opening?.Phase == DemoOpeningPhase.Interrogation)
+        if (!_encounterStoragePending && _dialogue.Active == null)
         {
-            if (!_encounterStoragePending && _dialogue.Active is null && _demoCampaign.OpeningPrisonerId is { } prisonerId)
-                StartDialogue(OpeningInterrogationDialogue, null, prisonerId, "opening-interrogation", _processedSimulationTimeMs);
-            return;
+            // A dialogue action waits until the results overlay and the durable checkpoint have released the world.
+            string? closed = _frozenBattleResults?.Results is { Stage: BattleResultsStage.Acknowledged } results
+                ? results.BattleId : _demoCampaign.Opening is { Phase: DemoOpeningPhase.Interrogation } opening
+                    ? opening.BattleId : _dialogue.Progress.Flags.Contains(SurvivedOpeningLoss) ? "loss" : null;
+            if (closed != null)
+            {
+                DispatchBattleEvent(closed, "battleResolved");
+                if (_dialogue.Active == null) DispatchBattleEvent(closed, "resultsClosed");
+            }
         }
-        if (_demoCampaign.Opening?.Phase == DemoOpeningPhase.FuelBriefingPending &&
-            _demoCampaign.Story?.OpeningInvestigation is { } target)
-        {
-            if (_dialogue.Active is null && !_encounterStoragePending &&
-                StartDialogue(OpeningFuelDialogue, null, PlayerShipObjectId!, "opening-fuel", _processedSimulationTimeMs) is null)
-                _dialogue.Active = _dialogue.Active! with { Parameters = _dialogue.Active.Parameters.SetItem("stationName", target.RecommendedStationName) };
-            return;
-        }
+        TickStoryFlow(gameTimeMs);
+        if (_demoDefinitions.OpeningOnly) return;
+        if (_demoCampaign.Opening?.Phase is DemoOpeningPhase.Interrogation or DemoOpeningPhase.FuelBriefingPending) return;
         if (_demoCampaign.Opening?.Phase is not (DemoOpeningPhase.Intro or DemoOpeningPhase.ReadyForAmbush or DemoOpeningPhase.Ambush))
         {
             ObservePirateGroups(gameTimeMs);
@@ -145,7 +145,7 @@ public sealed partial class SimulationEngine
         BuildDemoTransportProjection(), BuildPirateGroupsProjection(), BuildDemoRewardsProjection(),
         BuildPilotProgression(), BuildStoryProjection(), BuildDemoStartProjection(), BuildPlayerSensorProjection(),
         BuildSensorOperatorProjection(), new(DemoDebugSettings.FogOfWar), _demoCampaign.PendingSensorReport, BuildWorldEncounterProjection(), BuildThreatRoutes(), DemoDebugSettings)
-    { BattleResults = BuildBattleResultsProjection(), Opening = _demoCampaign.Opening, VoyageReadiness = BuildVoyageReadiness() };
+    { Aurora = BuildAuroraOpening(), BattleResults = BuildBattleResultsProjection(), Opening = _demoCampaign.Opening, VoyageReadiness = BuildVoyageReadiness() };
 
     private DemoCampaignData CaptureDemoCampaignState() => _demoCampaign with
     {
@@ -160,6 +160,11 @@ public sealed partial class SimulationEngine
         ref bool handled, ref string? reason, ref Action? commit, bool deferBattleResultsRelease)
     {
         handled = true;
+        if (_demoDefinitions.OpeningOnly && command is not (OpenBattleResultsCommand or AcknowledgeBattleResultsCommand or ILootCampaignCommand or SetLootDebugRequest or SetFogOfWarRequest))
+        {
+            reason = DemoCampaignReasons.Unsupported;
+            return;
+        }
         switch (command)
         {
             case OpenDemoEventCommand radio:
@@ -225,7 +230,7 @@ public sealed partial class SimulationEngine
                 break;
             case DismissSensorContactReportRequest dismiss:
                 if (candidate.PendingSensorReport?.BatchId != dismiss.BatchId) reason = "sensor_batch_mismatch";
-                else if (_dialogue.Active is { DialogueDefinitionId: not SensorReportDialogueId }) reason = "dialogue_active";
+                else if (_dialogue.Active is { } current && current.DialogueDefinitionId != SensorReportDialogueId) reason = "dialogue_active";
                 else
                 {
                     candidate = candidate with { PendingSensorReport = null };

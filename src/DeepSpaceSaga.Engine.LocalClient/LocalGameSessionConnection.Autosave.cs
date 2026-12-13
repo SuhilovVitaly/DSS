@@ -12,6 +12,7 @@ public sealed partial class LocalGameSessionConnection
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentOutOfRangeException.ThrowIfNegative(committedSequence);
         ObjectDisposedException.ThrowIf(_disposed, this);
+        if (_retired || _staging) return ValueTask.CompletedTask;
         lock (_autosaveGate)
         {
             _autosaveGeneration++;

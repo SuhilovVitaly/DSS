@@ -84,6 +84,14 @@ public static class ScenarioLoader
             int version = root.TryGetProperty("saveFormatVersion", out var field) &&
                 field.ValueKind == JsonValueKind.Number && field.TryGetInt32(out int parsed) ? parsed : 0;
             if (isSave) RequireSupportedSaveVersion(version);
+            if (root.TryGetProperty("gameState", out var game) && game.ValueKind == JsonValueKind.Object &&
+                game.TryGetProperty("scenarioContext", out var context))
+            {
+                if (!isSave || version != SaveFormat.CurrentSaveFormatVersion || context.ValueKind != JsonValueKind.Object)
+                    throw new ScenarioException("scenarioContext requires a current save.");
+                try { Content.ScenarioContent.CheckKeys(context); }
+                catch (Content.ContentException ex) { throw new ScenarioException("Duplicate scenarioContext field.", ex); }
+            }
             if (root.TryGetProperty("gameState", out var state) && LegacyCombatSaveReader.HasSections(state))
             {
                 if (version is not (18 or SaveMigration20.PreviousVersion))

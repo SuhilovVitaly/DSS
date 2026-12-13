@@ -18,7 +18,7 @@ public sealed class DemoEp0039Us0004Tk0004Tests
     [InlineData("English", false)]
     public async Task MapRadioOpensDialogueAndCommitsThePlayersChoice(string language, bool accept)
     {
-        using var locale = Localization.UseLocaleForTests(language);
+        using var locale = DemoContentProbe.UseLanguage(language);
         using var engine = StartDemo();
         AtDock(engine, Start);
         var save = engine.CaptureSaveState();

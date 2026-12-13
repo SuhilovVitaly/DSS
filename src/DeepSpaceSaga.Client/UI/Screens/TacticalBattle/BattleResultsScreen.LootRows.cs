@@ -56,6 +56,10 @@ internal sealed partial class BattleResultsScreen
     private static string ResultsText(string key, params object[] args) => string.Format(
         CultureInfo.CurrentCulture, Localization.Get("BattleResults." + key), args);
 
+    private readonly Dictionary<string, UI.Portraits.PrisonerPortraits> _captives = new();
+    internal static string? AndroidCaption(DemoCampaignSnapshot? campaign, string battleId) =>
+        campaign?.Start?.ProfileId == "aurora" && campaign.Opening?.BattleId == battleId ? Localization.Get("Aurora.Captive.Android") : null;
+
     private void DrawLootRow(SKCanvas canvas, string objectId, LootRow row, SKRect rect, LootSessionSnapshot loot)
     {
         Round(canvas, rect, Panel, BoxEdge);
@@ -72,6 +76,14 @@ internal sealed partial class BattleResultsScreen
         float labelWidth = Math.Max(4, (selectQuantity ? one.Left : button.Left) - icon.Right - 24);
         T(canvas, row.Name, icon.Right + 12, rect.Top + 22, FitSize(row.Name, 16, labelWidth), Text, true);
         var details = new List<string>(4);
+        if (row.Kind == RowKind.Pilot && AndroidCaption(Flow.Session.DemoCampaign, loot.BattleId) is string kind &&
+            loot.Objects.FirstOrDefault(o => o.ObjectId == objectId)?.Pilot is { } pilot)
+        {
+            details.Add(kind);
+            if (!_captives.TryGetValue(pilot.SourcePilotId, out var portraits))
+                _captives[pilot.SourcePilotId] = portraits = new(AppContext.BaseDirectory);
+            if (portraits.Get(pilot) is { } bitmap) canvas.DrawBitmap(bitmap, icon);
+        }
         if (row.Quantity is { } quantity) details.Add(ResultsText("Quantity", quantity));
         if (row.Value is { } value) details.Add(ResultsText("Price", value));
         bool extracted = row.State == LootAttemptStates.ExtractedWaiting;
@@ -87,6 +99,7 @@ internal sealed partial class BattleResultsScreen
         string label = operation is not null ? ResultsText("Working") :
             extracted ? ResultsText("Collect") :
             row.State is { } state and not LootAttemptStates.NotAttempted ? ResultsText(state) :
+            row.Reason == "aurora_capture_limit" ? Localization.Get("loot.aurora_capture_limit") :
             row.Kind == RowKind.Pilot && row.Reason == PrisonerCustodyReasons.NoCabin ? ResultsText("NoCabins") :
             row.Kind switch { RowKind.Pilot => ResultsText("Arrest"), RowKind.Consumable => ResultsText("Collect"), _ => ResultsText("Dismantle") };
         bool enabled = row.Enabled && !LootInputBlocked && operation is null;

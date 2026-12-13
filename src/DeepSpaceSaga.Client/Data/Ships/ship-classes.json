@@ -1,6 +1,7 @@
 {
   "shipClasses": [
     { "typeId": "ship.tetrarch", "hullMax": 400, "tacticalManeuver": 35, "appearanceId": "carrier" },
+    { "typeId": "ship.rescue-shuttle", "hullMax": 60, "appearanceId": "rescue-shuttle" },
     { "typeId": "ship.mukha" },
     { "typeId": "ship.shmel" }
   ]

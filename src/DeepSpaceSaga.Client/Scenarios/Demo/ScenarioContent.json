@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "scenarioId": "demo",
+  "storyVersion": 1,
+  "dialogues": [
+    "shared:Dialogues/station-docking.json",
+    "shared:Dialogues/sensor-pirate-contact.json",
+    "Dialogues/opening.json",
+    "Dialogues/jobs.json",
+    "Dialogues/ending.json"
+  ],
+  "quests": [
+    "shared:Quests/station-arrival.json",
+    "Quests/jobs.json"
+  ],
+  "story": "Story/opening.json",
+  "dockRequested": "dialogue.station-docking",
+  "sensorContact": "dialogue.sensor-pirate-contact",
+  "locales": {
+    "ru": "Locale/Russian.json",
+    "en": "Locale/English.json"
+  },
+  "assets": {
+    "bridge": "shared:Images/Persons/Background/Tetrarch-Comic/bridge.png",
+    "scanner": "shared:Images/Persons/Background/Tetrarch-Comic/scanner.png",
+    "astrid": "shared:Images/Persons/W10/Whole/Astrid_Lind/IVORYFLIGHT/portrait/indifference.png",
+    "vera": "shared:Images/Persons/W10/Whole/Vera_Lisova/IVORYFLIGHT/portrait/fear.png"
+  }
+}

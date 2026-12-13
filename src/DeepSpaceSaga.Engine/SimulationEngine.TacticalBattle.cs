@@ -54,7 +54,7 @@ public sealed partial class SimulationEngine
         if (request is null) { lock (_worldStateLock) return RejectTactical("", TacticalBattleRejectionCode.InvalidRequest); }
         return ExecuteTactical(request.CommandId, request, () =>
         {
-            if (CampaignEnded) return RejectTactical(request.CommandId, TacticalBattleRejectionCode.WrongPhase);
+            if (CampaignEnded || _demoDefinitions.OpeningOnly && _demoCampaign.Opening?.Phase != DemoOpeningPhase.ReadyForAmbush) return RejectTactical(request.CommandId, TacticalBattleRejectionCode.WrongPhase);
             if (CombatOrLootOpen) return RejectTactical(request.CommandId, TacticalBattleRejectionCode.AlreadyActive);
             if (_demoCampaign.Opening?.Phase == DemoOpeningPhase.Intro ||
                 _demoCampaign.Opening?.Phase == DemoOpeningPhase.ReadyForAmbush &&
@@ -91,7 +91,7 @@ public sealed partial class SimulationEngine
             return RejectTactical(request.CommandId, TacticalBattleRejectionCode.StaleCarrierState);
         // Ship must be alive.
         var ship = _objects.FirstOrDefault(o => o.InitialMotion.ObjectId == sourceShipId);
-        if (ship is null || ship.IsDestroyed)
+        if (ship is null || ship.IsDestroyed || ship.ShipClassId == RescueClass)
             return RejectTactical(request.CommandId, TacticalBattleRejectionCode.CarrierNotReady);
         // An owned sortie never accepts a public equipment override.
         if (!request.Loadout.IsDefaultOrEmpty)

@@ -67,6 +67,7 @@ internal sealed class GameDataRegistry
         return Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(economicItems)));
     }
 
+    internal ScenarioContent? Scope { get; private init; }
     public TypeRegistry<ModuleCategoryDefinition> ModuleCategories { get; }
     public TypeRegistry<ModuleTypeDefinition> ModuleTypes { get; }
     public TypeRegistry<ItemTypeDefinition> ItemTypes { get; }
@@ -94,7 +95,8 @@ internal sealed class GameDataRegistry
                 throw new ArgumentException("Module overlay must preserve catalog index order.", nameof(definitions));
         return new(ModuleCategories, TypeRegistry<ModuleTypeDefinition>.Create(definitions, "module overlay"),
             ItemTypes, CommandDefinitions, FactoryTypes, Recipes, Dialogues, Quests, CatalogVersion,
-            LegacyCatalogFingerprint, StationMarketProfiles, ShipClasses, StationMarketEvents, TacticalBattle);
+            LegacyCatalogFingerprint, StationMarketProfiles, ShipClasses, StationMarketEvents, TacticalBattle)
+        { Scope = Scope };
     }
 
     public static GameDataRegistry Empty { get; } = new(
@@ -120,6 +122,7 @@ internal sealed class GameDataRegistry
         IEnumerable<ShipClassDefinition>? shipClasses = null,
         IEnumerable<StationMarketEventDefinition>? stationMarketEvents = null,
         bool requireCompleteMarketEventSet = false,
+        ScenarioContent? scope = null,
         TacticalBattleAvailability? tacticalBattle = null)
     {
         if (catalogVersion != 1) throw new ContentException($"Unsupported catalogVersion: {catalogVersion}.");
@@ -193,7 +196,8 @@ internal sealed class GameDataRegistry
         }
         return new GameDataRegistry(categoryRegistry, moduleRegistry, itemRegistry, commandRegistry, factoryRegistry, recipeRegistry,
             dialogueRegistry, questRegistry, catalogVersion, legacyCatalogFingerprint, profileRegistry, shipClassRegistry, eventRegistry,
-            tacticalBattle);
+            tacticalBattle)
+        { Scope = scope };
     }
 
     internal static TypeRegistry<ShipClassDefinition> CreateShipClassRegistry(IEnumerable<ShipClassDefinition> classes)
