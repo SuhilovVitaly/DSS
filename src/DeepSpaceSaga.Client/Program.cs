@@ -39,7 +39,7 @@ public static class Program
         }
 
         var factory = new LocalGameSessionFactory();
-        var mainMenu = new MainMenuScreen(factory.IsDemoProfile);
+        var mainMenu = new MainMenuScreen(factory.IsDemoProfile, factory.OffersScenarioChoice);
 
         using var window = new SkiaWindow(mainMenu, factory, startupStopwatch);
         window.Run();
@@ -54,10 +54,15 @@ public static class Program
             LocalGameSessionConnection.ConfigurePirateSquadChance(percent);
         public DemoDebugSettings ConfigureFogOfWar(bool? enabled = null) =>
             LocalGameSessionConnection.ConfigureFogOfWar(enabled);
+        public bool OffersScenarioChoice => !PublicDemoProfile.Enabled && IsDemoProfile;
         public bool IsDemoProfile => PublicDemoProfile.Enabled || UI.Demo.DemoStartPresentation.IsDemoProfile(SettingsPath);
-        public SaveSlotInfo? GetLatestValidSave() => SaveSlotRepository.GetLatestValidSlot(SaveDirectory, SettingsPath);
+        public SaveSlotInfo? GetLatestValidSave() => SaveSlotRepository.GetLatestValidSlot(SaveDirectory, SettingsPath, ValidateResources);
+        internal static void ValidateResources(ScenarioResourcesView view)
+        {
+            using var candidate = new ScenarioResources(view);
+        }
         // The only place that knows about Saves/ on disk (mirrors Settings.json).
-        private static string SettingsPath => Path.Combine(AppContext.BaseDirectory, "Settings.json");
+        private static string SettingsPath => PublicDemoProfile.ContentSettings(AppContext.BaseDirectory);
         private static string SaveDirectory => Path.Combine(PublicDemoProfile.Root, "Saves");
         private static string ScenariosDirectory => Path.Combine(AppContext.BaseDirectory, "Scenarios");
         private static string DebugTuningPath => PublicDemoProfile.Enabled ? "" : Path.Combine(AppContext.BaseDirectory, "DebugTuning", "debug-tuning.json");
@@ -66,7 +71,8 @@ public static class Program
 
         public IGameSessionConnection CreateSession()
         {
-            return LocalGameSessionConnection.CreateFromSettingsFile(SettingsPath, SaveDirectory, DebugTuningPath, InterfaceLog.Write);
+            if (IsDemoProfile) return CreateSessionFromScenario(PublicDemoProfile.StartPath(AppContext.BaseDirectory, PublicDemoProfile.Enabled));
+            return LocalGameSessionConnection.CreateFromSettingsFile(SettingsPath, SaveDirectory, DebugTuningPath, InterfaceLog.Write, enableScenarioDebug: !PublicDemoProfile.Enabled);
         }
 
         public IGameSessionConnection CreateSessionFromScenario(string scenarioPath)
@@ -74,23 +80,32 @@ public static class Program
             if (PublicDemoProfile.Enabled && !string.Equals(Path.GetFullPath(scenarioPath),
                 Path.GetFullPath(Path.Combine(ScenariosDirectory, "Demo", "scenario.json")), StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("This scenario is unavailable in the public demo.");
-            return LocalGameSessionConnection.CreateFromScenarioFile(SettingsPath, scenarioPath, SaveDirectory, DebugTuningPath, InterfaceLog.Write);
+            if (IsDemoProfile)
+            {
+                string id = string.Equals(Path.GetFullPath(scenarioPath), PublicDemoProfile.StartPath(AppContext.BaseDirectory, true), StringComparison.OrdinalIgnoreCase) ? "demo" : "aurora";
+                var owner = Engine.Content.EngineContentLoader.ResolvePlayableScenario(ScenariosDirectory, id);
+                if (!string.Equals(owner, Path.GetFullPath(scenarioPath), StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException("Scenario owner mismatch.");
+            }
+            return LocalGameSessionConnection.CreateFromScenarioFile(SettingsPath, scenarioPath, SaveDirectory, DebugTuningPath, InterfaceLog.Write, enableScenarioDebug: !PublicDemoProfile.Enabled);
         }
 
         public ScenarioInfo[] ListScenarios()
         {
-            return PublicDemoProfile.Enabled ? [] : ScenarioRepository.ListScenarios(ScenariosDirectory, IsDemoProfile);
+            return PublicDemoProfile.Enabled ? [] : ScenarioRepository.ListScenarios(ScenariosDirectory, working: OffersScenarioChoice);
         }
 
         public string? GetTutorialScenarioPath()
         {
-            return ScenarioRepository.FindTutorialScenarioPath(ScenariosDirectory, IsDemoProfile);
+            if (IsDemoProfile) return PublicDemoProfile.StartPath(AppContext.BaseDirectory, PublicDemoProfile.Enabled);
+            return ScenarioRepository.FindTutorialScenarioPath(ScenariosDirectory);
         }
 
         public IGameSessionConnection CreateSessionFromSave(string slotId)
         {
+            if (SlotKey.Read(slotId) is { Scenario: { } id, Id: var slot }) return LocalGameSessionConnection.OpenDebug(SettingsPath, SaveDirectory, id, slot);
             string savePath = Path.Combine(SaveDirectory, SaveSlotNaming.ToFileName(slotId));
-            var connection = LocalGameSessionConnection.CreateFromSaveFile(SettingsPath, savePath, SaveDirectory, DebugTuningPath, InterfaceLog.Write);
+            var connection = LocalGameSessionConnection.CreateFromSaveFile(SettingsPath, savePath, SaveDirectory, DebugTuningPath, InterfaceLog.Write, enableScenarioDebug: !PublicDemoProfile.Enabled);
 
             // A missing masterSeed here means a legacy save predating it — the engine
             // already generated and is using a fresh one; this is only about surfacing the
@@ -112,7 +127,8 @@ public static class Program
 
         public SaveSlotInfo[] ListSaveSlots()
         {
-            return SaveSlotRepository.ListSlots(SaveDirectory);
+            var normal = SaveSlotRepository.ListSlots(SaveDirectory);
+            return PublicDemoProfile.Enabled ? normal : normal.Concat(SaveSlotRepository.DebugSlots(SaveDirectory).Select(s => SlotKey.Mark(s.Scenario, s.Slot))).OrderByDescending(s => s.SavedAtUtc).ToArray();
         }
 
         public bool HasAnySaveSlot()
@@ -122,6 +138,11 @@ public static class Program
 
         public void DeleteSaveSlot(string slotId)
         {
+            if (SlotKey.Read(slotId) is { Scenario: { } id, Id: var slot })
+            {
+                if (slot != SaveSlots.Quicksave) File.Delete(SaveSlotRepository.DebugPath(SaveDirectory, id, slot));
+                return;
+            }
             SaveSlotRepository.DeleteSlot(SaveDirectory, slotId);
         }
     }

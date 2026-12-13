@@ -16,6 +16,7 @@ internal static class DebugCommandCatalog
         registry.Register(new KillDroneDebugCommand());
         registry.Register(new KillAllDebugCommand());
         registry.Register(new ListUnitsDebugCommand());
+        if (!PublicDemoProfile.Enabled) registry.Register(new NextDebugCommand());
         return registry;
     }
 }

@@ -15,10 +15,11 @@ public sealed partial class GameSessionScreen
 {
     private readonly TacticalBattleInputSettings _tacticalBattleInputs;
     private readonly ShortcutButton _tacticalBattleEntry = new("");
-    private bool CanOpenTacticalBattle => _handle is { Failure: null } && (!PublicDemoProfile.Enabled ||
+    private bool FlyingShuttle => BoundToRescue || _buffer.Latest?.Snapshot is { PlayerShipObjectId: { } id } snapshot && IsRescueMarker(snapshot.CarrierOperations, id);
+    private bool CanOpenTacticalBattle => !FlyingShuttle && _handle is { Failure: null } && (!PublicDemoProfile.Enabled ||
         _handle.Buffer.Latest?.Snapshot.DemoCampaign?.Opening?.Phase == DeepSpaceSaga.Contracts.DemoOpeningPhase.ReadyForAmbush);
-    internal SKRect TacticalBattleEntryBounds => _tacticalBattleEntry.Bounds;
-    internal string TacticalBattleHint => !PublicDemoProfile.Enabled && _tacticalBattleInputs.ShortcutAvailable
+    internal SKRect TacticalBattleEntryBounds => FlyingShuttle ? SKRect.Empty : _tacticalBattleEntry.Bounds;
+    internal string TacticalBattleHint => FlyingShuttle ? string.Empty : !PublicDemoProfile.Enabled && _tacticalBattleInputs.ShortcutAvailable
         ? string.Format(CultureInfo.InvariantCulture, BattleFormat.Localize("OpenHint"), _tacticalBattleInputs.TacticalBattle)
         : BattleFormat.Localize("BattleTitle");
     private readonly TacticalMapSettings _mapSettings;
@@ -490,11 +491,12 @@ public sealed partial class GameSessionScreen
         var ship = player?.Predicted;
         if (investigation is { } target)
         {
-            Draw("demo-opening-outpost", target.OutpostX, target.OutpostY, Localization.Get("Demo.Opening.Outpost"), storyLayer: 1);
+            if (target.NextStepKey != "Aurora.Target")
+                Draw("demo-opening-outpost", target.OutpostX, target.OutpostY, Localization.Get("Demo.Opening.Outpost"), storyLayer: 1);
             foreach (var state in _renderStates)
                 if (state.Pose.ObjectId == target.RecommendedStationId)
                     Draw(state.Pose.ObjectId, state.Pose.X, state.Pose.Y,
-                        Localization.Get("Demo.Opening.RefuelAt").Replace("{stationName}", target.RecommendedStationName), storyLayer: 2);
+                        Localization.StationHint(target), storyLayer: 2);
         }
         if (player is { } own)
             Draw(own.Pose.ObjectId, own.Pose.X, own.Pose.Y, "World.Panel.PlayerShip", showDistance: false);

@@ -9,13 +9,30 @@ namespace DeepSpaceSaga.Engine.LocalClient;
 /// Starts the engine loop and forwards snapshots to the client via Channel.
 /// Replaceable by NetworkGameSessionConnection without client changes.
 /// </summary>
-public sealed partial class LocalGameSessionConnection : IGameSessionConnection
+public sealed partial class LocalGameSessionConnection : IGameSessionConnection, IScenarioResourceSource
 {
+    public ScenarioResourcesView? ScenarioResources => _engine.CaptureScenarioResources();
     private readonly SimulationEngine _engine;
     private readonly SnapshotMailbox _snapshots = new();
     private readonly CancellationTokenSource _cts = new();
     private readonly Task _engineLoopTask;
     private readonly string? _saveDirectory;
+    private readonly DebugBranchStorage? _debugStorage;
+    public string? DebugScenario => _debugStorage?.ScenarioId;
+    public static LocalGameSessionConnection OpenDebug(string settings, string normal, string scenario, string slot)
+    {
+        var path = SaveSlotRepository.DebugPath(normal, scenario, slot);
+        var engine = SimulationEngine.CreateFromSaveFile(settings, path);
+        try
+        {
+            if (engine.PointOwner is not { BranchKind: "debug" } owner || owner.ScenarioId != scenario) throw new InvalidDataException();
+            var storage = new DebugBranchStorage(normal, scenario, DebugBranchStorage.Key(owner.DebugGeneration), owner.CampaignRunId);
+            if (storage.PathFor(slot) != path || !Directory.Exists(storage.DirectoryPath)) throw new InvalidDataException("Invalid generation.");
+            if (slot != SaveSlotNaming.ContinuationSlotId) storage = storage.Fork(engine.RescueOrigin != null);
+            return new(engine, normal, true, storage);
+        }
+        catch { engine.Dispose(); throw; }
+    }
     private readonly SemaphoreSlim _saveGate = new(1, 1);
     internal Action<string>? SaveStageForTests { get; set; }
     internal Func<string, string, CancellationToken, Task>? WriteSaveTempForTests { get; set; }
@@ -35,19 +52,24 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection
     /// this class just remembers whatever it's given. Optional so existing
     /// callers/tests that never save keep working unchanged.
     /// </param>
-    public LocalGameSessionConnection(SimulationEngine engine, string? saveDirectory = null)
+    public LocalGameSessionConnection(SimulationEngine engine, string? saveDirectory = null, bool enableScenarioDebug = false) : this(engine, saveDirectory, enableScenarioDebug, null) { }
+    internal LocalGameSessionConnection(SimulationEngine engine, string? saveDirectory, bool enableScenarioDebug, DebugBranchStorage? storage)
     {
+        if ((engine.PointOwner?.BranchKind == "debug") != (storage != null)) throw new InvalidDataException("Wrong save branch.");
+        _debugStorage = storage;
         _engine = engine;
+        _scenarioDebug = enableScenarioDebug;
         _saveDirectory = saveDirectory;
+        if (RescueFile is { } file && File.Exists(file)) _rescueStatus = RescueCheckpointStatus.Ready;
         _engineLoopTask = Task.Run(() => RunEngineLoopAsync(_cts.Token));
     }
 
     public static LocalGameSessionConnection CreateFromSettingsFile(string settingsPath, string? saveDirectory = null,
-        string? debugTuningPath = null, Action<string>? startupWarning = null)
+        string? debugTuningPath = null, Action<string>? startupWarning = null, bool enableScenarioDebug = false)
     {
         var engine = SimulationEngine.CreateFromSettingsFile(settingsPath);
         engine.ApplyStartupDebugTuningFile(debugTuningPath ?? DefaultDebugTuningPath, startupWarning);
-        return new LocalGameSessionConnection(engine, saveDirectory);
+        return new LocalGameSessionConnection(engine, saveDirectory, enableScenarioDebug);
     }
 
     /// <summary>
@@ -58,11 +80,12 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection
     /// to the file it just loaded from.
     /// </summary>
     public static LocalGameSessionConnection CreateFromSaveFile(
-        string settingsPath, string savePath, string? saveDirectory = null, string? debugTuningPath = null, Action<string>? startupWarning = null)
+        string settingsPath, string savePath, string? saveDirectory = null, string? debugTuningPath = null, Action<string>? startupWarning = null, bool enableScenarioDebug = false)
     {
         var engine = SimulationEngine.CreateFromSaveFile(settingsPath, savePath);
+        if (engine.PointOwner?.BranchKind == "debug") { engine.Dispose(); throw new InvalidDataException("Use the debug slot selector."); }
         engine.ApplyStartupDebugTuningFile(debugTuningPath ?? DefaultDebugTuningPath, startupWarning);
-        return new LocalGameSessionConnection(engine, saveDirectory ?? Path.GetDirectoryName(savePath));
+        return new LocalGameSessionConnection(engine, saveDirectory ?? Path.GetDirectoryName(savePath), enableScenarioDebug);
     }
 
     /// <summary>
@@ -74,11 +97,11 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection
     /// CreateFromSettingsFile's callers do.
     /// </summary>
     public static LocalGameSessionConnection CreateFromScenarioFile(
-        string settingsPath, string scenarioPath, string? saveDirectory = null, string? debugTuningPath = null, Action<string>? startupWarning = null)
+        string settingsPath, string scenarioPath, string? saveDirectory = null, string? debugTuningPath = null, Action<string>? startupWarning = null, bool enableScenarioDebug = false)
     {
         var engine = SimulationEngine.CreateFromScenarioFile(settingsPath, scenarioPath);
         engine.ApplyStartupDebugTuningFile(debugTuningPath ?? DefaultDebugTuningPath, startupWarning);
-        return new LocalGameSessionConnection(engine, saveDirectory);
+        return new LocalGameSessionConnection(engine, saveDirectory, enableScenarioDebug);
     }
 
     /// <summary>
@@ -125,7 +148,8 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        ObjectDisposedException.ThrowIf(_disposed, this);
+        ObjectDisposedException.ThrowIf(_disposed || _retired, this);
+        BlockDuringRescue();
         _engine.ReceiveCommand(command);
         return ValueTask.CompletedTask;
     }
@@ -155,7 +179,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection
         await _checkpointGate.WaitAsync(token).ConfigureAwait(false);
         try
         {
-            ObjectDisposedException.ThrowIf(_disposed, this);
+            ObjectDisposedException.ThrowIf(_disposed || _retired, this);
             if (_pendingLootCheckpoint is { } pending) await WriteContinuationCheckpointAsync(pending, token).ConfigureAwait(false);
             await FlushDialogueCheckpointAsync(token).ConfigureAwait(false);
             if (checkpointBeforeOwnedStart && !string.IsNullOrWhiteSpace(_saveDirectory) && _engine.GetTacticalBattleState() is null)
@@ -185,7 +209,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection
     public async ValueTask<TacticalBattleResponse> ExitTacticalBattleAsync(ExitTacticalBattleRequest request, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        ObjectDisposedException.ThrowIf(_disposed, this);
+        ObjectDisposedException.ThrowIf(_disposed || _retired, this);
         if (request is null)
             return _engine.ExitTacticalBattle(request!);
         if (string.IsNullOrEmpty(request.BattleId))
@@ -194,7 +218,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection
         await _checkpointGate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            ObjectDisposedException.ThrowIf(_disposed, this);
+            ObjectDisposedException.ThrowIf(_disposed || _retired, this);
             if (_pendingLootCheckpoint is { } pending) await WriteContinuationCheckpointAsync(pending, cancellationToken).ConfigureAwait(false);
             if (_settledExits.TryGetValue(request.BattleId, out var accepted))
             {
@@ -272,13 +296,13 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        ObjectDisposedException.ThrowIf(_disposed, this);
+        ObjectDisposedException.ThrowIf(_disposed || _retired, this);
         if (command is ILootCampaignCommand or OpenBattleResultsCommand or AcknowledgeBattleResultsCommand)
         {
             await _checkpointGate.WaitAsync(cancellationToken).ConfigureAwait(false);
             try
             {
-                ObjectDisposedException.ThrowIf(_disposed, this);
+                ObjectDisposedException.ThrowIf(_disposed || _retired, this);
                 if (_pendingLootCheckpoint is { } pending) await WriteContinuationCheckpointAsync(pending, cancellationToken).ConfigureAwait(false);
                 string? checkpointBattleId = command switch
                 {
@@ -319,7 +343,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection
         return await Task.Run(() =>
         {
             cancellationToken.ThrowIfCancellationRequested();
-            ObjectDisposedException.ThrowIf(_disposed, this);
+            ObjectDisposedException.ThrowIf(_disposed || _retired, this);
             var response = _engine.ExecuteDemoCampaign(command);
             if (command is ChooseDemoEventCommand && response.Applied) _engine.RequestSnapshot();
             return response;
@@ -337,7 +361,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection
         if (token.IsCancellationRequested) return ValueTask.FromCanceled<T>(token);
         try
         {
-            ObjectDisposedException.ThrowIf(_disposed, this);
+            ObjectDisposedException.ThrowIf(_disposed || _retired, this);
             return ValueTask.FromResult(action());
         }
         catch (Exception error) { return ValueTask.FromException<T>(error); }
@@ -352,14 +376,14 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        ObjectDisposedException.ThrowIf(_disposed, this);
+        ObjectDisposedException.ThrowIf(_disposed || _retired, this);
         return ValueTask.FromResult(_engine.GetTradeQuote(request));
     }
 
     public async ValueTask SendDialogueCommandAsync(DialogueCommand command, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        ObjectDisposedException.ThrowIf(_disposed, this);
+        ObjectDisposedException.ThrowIf(_disposed || _retired, this);
         if (string.IsNullOrWhiteSpace(_saveDirectory))
         {
             _engine.ReceiveDialogueCommand(command);
@@ -377,12 +401,17 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection
                 await FlushDialogueCheckpointAsync(cancellationToken).ConfigureAwait(false);
                 if (pending == command) return;
             }
+            BlockDuringRescue();
+            bool final = command.Action == DialogueAction.Choose && command.ChoiceId == "continue" &&
+            _engine.CaptureSnapshot() is { DemoCampaign.Aurora.FrameId: "escape", ActiveDialogue: { } active } &&
+            active.InstanceId == command.DialogueInstanceId && active.Revision == command.ExpectedRevision;
+            if (final) _rescueStatus = RescueCheckpointStatus.Pending;
             if (_engine.QueueDialogueCommand(command))
             {
                 _pendingDialogueCheckpoint = command;
                 await FlushDialogueCheckpointAsync(cancellationToken).ConfigureAwait(false);
             }
-            else _engine.RequestSnapshot();
+            else { if (final) _rescueStatus = RescueCheckpointStatus.Unavailable; _engine.RequestSnapshot(); }
         }
         finally { _checkpointGate.Release(); }
     }
@@ -390,6 +419,17 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection
     private async ValueTask FlushDialogueCheckpointAsync(CancellationToken token)
     {
         if (_pendingDialogueCheckpoint is null) return;
+        if (_rescueStatus is RescueCheckpointStatus.Pending or RescueCheckpointStatus.Failed)
+        {
+            _pendingRescue ??= _engine.CaptureSaveState();
+            if (_pendingRescue.GameState.DemoCampaign?.AuroraRescue != null)
+            {
+                await PersistRescueAsync(token).ConfigureAwait(false);
+                return;
+            }
+            _pendingRescue = null;
+            _rescueStatus = RescueCheckpointStatus.Unavailable;
+        }
         await WriteSaveAsync(SaveSlotNaming.ContinuationSlotId, null, token).ConfigureAwait(false);
         _pendingDialogueCheckpoint = null;
         _engine.RequestSnapshot();
@@ -399,7 +439,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        ObjectDisposedException.ThrowIf(_disposed, this);
+        ObjectDisposedException.ThrowIf(_disposed || _retired, this);
         return ValueTask.FromResult(_engine.TravelStation(command));
     }
 
@@ -408,7 +448,8 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        ObjectDisposedException.ThrowIf(_disposed, this);
+        ObjectDisposedException.ThrowIf(_disposed || _retired, this);
+        if (speed != SimulationSpeed.Speed0) BlockDuringRescue();
         _engine.SetSpeed(speed);
         return ValueTask.CompletedTask;
     }
@@ -419,7 +460,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        ObjectDisposedException.ThrowIf(_disposed, this);
+        ObjectDisposedException.ThrowIf(_disposed || _retired, this);
         _engine.SetObjectInteractionState(activeObjectId, selectedObjectId);
         return ValueTask.CompletedTask;
     }
@@ -427,7 +468,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection
     public async IAsyncEnumerable<AuthoritativeSnapshot> ReadSnapshotsAsync(
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
-        ObjectDisposedException.ThrowIf(_disposed, this);
+        ObjectDisposedException.ThrowIf(_disposed || _retired, this);
         _snapshotReaderStarted.TrySetResult();
         await foreach (var snapshot in _snapshots.ReadAllAsync(cancellationToken))
         {
@@ -467,17 +508,22 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection
             throw new InvalidOperationException(
                 "This LocalGameSessionConnection has no save directory configured.");
 
+        if (SaveSlotNaming.Service(slotId) && slotId != SaveSlotNaming.ContinuationSlotId) throw new ArgumentException("Reserved rescue point.", nameof(slotId));
+        if (capture == null) BlockDuringRescue();
         await _saveGate.WaitAsync(cancellationToken).ConfigureAwait(false);
         string? tempPath = null;
         try
         {
-            ObjectDisposedException.ThrowIf(_disposed, this);
+            ObjectDisposedException.ThrowIf(_disposed || _retired, this);
             // Capture stays inside the gate: Engine rejects a terminal world before any
             // directory/temp-file write, including saves queued while the player was alive.
             // An immutable pre-death capture may still finish its atomic write afterwards.
+            if (_retired || _staging) throw new IOException("Inactive session.");
             SaveStageForTests?.Invoke("before_capture");
             var saveState = capture is not null ? capture() : _engine.CaptureSaveState();
+            if (capture == null) BlockDuringRescue();
             var world = saveState.GameState;
+            if (world.ScenarioContext?.AmbushLoss != null && slotId == SaveSlotNaming.ContinuationSlotId) return;
             if (slotId == SaveSlotNaming.ContinuationSlotId &&
                 world.SpaceObjects.Any(o => o.ObjectId == world.PlayerShipObjectId && o.IsDestroyed) &&
                 world.DemoCampaign?.WorldEncounter?.Phase != WorldEncounterPhases.Finished) return;
@@ -485,9 +531,12 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection
                 _pendingEncounterCheckpoint is { } pending) saveState = pending;
             if (minimumSequence is { } required && (saveState.GameState.DemoCampaign?.CommitSequence ?? 0) < required)
                 throw new InvalidOperationException("Requested campaign commit has not been captured.");
+            _debugStorage?.PrepareWrite();
+            if (_debugStorage != null) saveState = _debugStorage.Stamp(saveState);
+            else if (saveState.GameState.ScenarioContext?.BranchKind == "debug") throw new InvalidDataException();
             string json = ScenarioLoader.Serialize(saveState);
-            Directory.CreateDirectory(_saveDirectory);
-            string targetPath = Path.Combine(_saveDirectory, SaveSlotNaming.ToFileName(slotId));
+            string targetPath = _debugStorage?.PathFor(slotId) ?? Path.Combine(_saveDirectory, SaveSlotNaming.ToFileName(slotId));
+            Directory.CreateDirectory(Path.GetDirectoryName(targetPath)!);
             tempPath = $"{targetPath}.{Guid.NewGuid():N}.tmp";
             if (WriteSaveTempForTests is { } write)
                 await write(tempPath, json, cancellationToken).ConfigureAwait(false);
@@ -495,7 +544,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection
                 await File.WriteAllTextAsync(tempPath, json, cancellationToken).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
             SaveStageForTests?.Invoke("before_replace");
-            File.Move(tempPath, targetPath, overwrite: true);
+            if (_debugStorage != null) _debugStorage.Replace(tempPath, targetPath); else File.Move(tempPath, targetPath, overwrite: true);
             afterWrite?.Invoke(saveState);
         }
         finally

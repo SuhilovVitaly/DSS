@@ -42,7 +42,7 @@ null-вердиктом Engine (`StationJobReasons.AcceptBlocker`,
 
 `PassengerCapacitySnapshot` (Total/Crew/Passenger/Reserved/FreeCabins, PrisonerCabins) вычисляется
 на каждом snapshot из исправных Living quarters, живого экипажа, пассажиров и пленных; фиксированный Reserved равен нулю; он не сохраняется. `LifeSupportReason`: `cabins_overcommitted` или
-`insufficient_food_rations` — пайков в трюме меньше, чем нужно на календарные
+`insufficient_food_rations` — доступных пайков меньше, чем нужно на календарные
 сутки всем людям на борту и каждой свободной каюте. Свободных кают не бывает меньше
 нуля. Посаженные пассажиры занимают каюты и в резервировании кают носителя.
 
@@ -186,3 +186,7 @@ Load; принятые до посадки/опечатывания legacy-об�
   проверок — в [Board EP-0034](../../Board/EP-0034-demo-transport-contracts/ExecutionStatus.md).
 
 Источники: [StationJobsContracts](../../../src/DeepSpaceSaga.Contracts/StationJobsContracts.cs), [PassengerCapacityContracts](../../../src/DeepSpaceSaga.Contracts/PassengerCapacityContracts.cs), [PassengerContractsContracts](../../../src/DeepSpaceSaga.Contracts/PassengerContractsContracts.cs), [TransportFailureContracts](../../../src/DeepSpaceSaga.Contracts/TransportFailureContracts.cs), [CargoContractsContracts](../../../src/DeepSpaceSaga.Contracts/CargoContractsContracts.cs), [StationJobs](../../../src/DeepSpaceSaga.Engine/SimulationEngine.StationJobs.cs), [PassengerCapacity](../../../src/DeepSpaceSaga.Engine/SimulationEngine.PassengerCapacity.cs), [PassengerContracts](../../../src/DeepSpaceSaga.Engine/SimulationEngine.PassengerContracts.cs), [CargoContracts](../../../src/DeepSpaceSaga.Engine/SimulationEngine.CargoContracts.cs), [TransportFailure](../../../src/DeepSpaceSaga.Engine/SimulationEngine.TransportFailure.cs), [DemoCampaignData](../../../src/DeepSpaceSaga.Engine/Scenario/DemoCampaignData.cs), [DemoCampaignDefinitions](../../../src/DeepSpaceSaga.Engine/Content/DemoCampaignDefinitions.cs).
+
+## Спасательный шаттл
+
+Для автономного шаттла проекция мест доступна и без доски предложений. Запас на сутки учитывает аварийные и товарные пайки.

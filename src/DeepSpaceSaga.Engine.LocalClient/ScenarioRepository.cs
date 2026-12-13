@@ -21,7 +21,7 @@ public static class ScenarioRepository
     /// operator error in one scenario file must not take down every other one.
     /// Scenarios whose metadata sets hidden=true are excluded.
     /// </summary>
-    public static ScenarioInfo[] ListScenarios(string scenariosDirectory, bool demoProfile = false)
+    public static ScenarioInfo[] ListScenarios(string scenariosDirectory, bool demoProfile = false, bool working = false)
     {
         if (!Directory.Exists(scenariosDirectory))
             return Array.Empty<ScenarioInfo>();
@@ -32,20 +32,35 @@ public static class ScenarioRepository
             try
             {
                 var scenario = ScenarioLoader.LoadFromFile(path);
+                if (working && scenario.Metadata.ScenarioId is not ("aurora" or "demo")) continue;
                 if (scenario.Metadata.Hidden == true || demoProfile && scenario.Metadata.ScenarioId != "demo")
                     continue;
+                int? crew = null;
+                if (working)
+                {
+                    if (!String.Equals(Path.GetFullPath(path),
+                            Content.EngineContentLoader.ResolvePlayableScenario(scenariosDirectory, scenario.Metadata.ScenarioId),
+                            StringComparison.OrdinalIgnoreCase)) continue;
+                    using var probe = Content.EngineContentLoader.CreateEngineFromScenarioFile(
+                        Path.Combine(scenariosDirectory, "..", "Settings.json"), path);
+                    crew = probe.CaptureSnapshot().CarrierOperations?.Crew.Length;
+                }
                 result.Add(new ScenarioInfo(
                     ScenarioPath: path,
                     ScenarioId: scenario.Metadata.ScenarioId,
                     Name: scenario.Metadata.Name,
-                    Description: scenario.Metadata.Description ?? string.Empty));
+                    Description: scenario.Metadata.Description ?? string.Empty)
+                { CrewCount = crew });
             }
-            catch (ScenarioException)
+            catch (Exception error) when (error is Content.ContentException or ScenarioException or IOException or UnauthorizedAccessException or InvalidDataException or System.Text.Json.JsonException)
             {
                 // Invalid scenario file — skip it, don't break the whole picker.
             }
         }
 
+        if (working)
+            return result.GroupBy(item => item.ScenarioId, StringComparer.OrdinalIgnoreCase)
+                .Where(group => group.Count() == 1).Select(group => group.Single()).OrderBy(item => item.ScenarioId).ToArray();
         return result.OrderBy(s => s.ScenarioId, StringComparer.Ordinal).ToArray();
     }
 
@@ -54,8 +69,10 @@ public static class ScenarioRepository
     /// (hidden or not), or null when the directory or such a file is missing. When several match,
     /// the ordinally first path wins so the result is deterministic.
     /// </summary>
-    public static string? FindTutorialScenarioPath(string scenariosDirectory, bool demoProfile = false)
+    public static string? FindTutorialScenarioPath(string scenariosDirectory, bool demoProfile = false, bool working = false)
     {
+        if (working)
+            return ListScenarios(scenariosDirectory, working: true).SingleOrDefault(entry => entry.ScenarioId == "aurora")?.ScenarioPath;
         if (!Directory.Exists(scenariosDirectory))
             return null;
 
@@ -67,7 +84,7 @@ public static class ScenarioRepository
                 if (ScenarioLoader.LoadFromFile(path).Metadata.ScenarioId == (demoProfile ? "demo" : TutorialScenarioId))
                     return path;
             }
-            catch (ScenarioException)
+            catch (Exception error) when (error is Content.ContentException or ScenarioException or IOException or UnauthorizedAccessException or InvalidDataException or System.Text.Json.JsonException)
             {
                 // Invalid scenario file — not the tutorial.
             }

@@ -36,6 +36,7 @@ public sealed partial class SimulationEngine
         }
         else
         {
+            if (RescueDry(owner)) return CommandStartOutcome.Rejected(OutOfRescueFuel);
             if (owner.IsDocked || !CanExecuteEngineCommand(module, type) || type.LinearInertiaMps2 is not > 0 || type.MaxSpeedMps is not > 0)
                 return CommandStartOutcome.Rejected(CommandReasonCodes.EngineDisabled);
             var modules = owner.Modules;

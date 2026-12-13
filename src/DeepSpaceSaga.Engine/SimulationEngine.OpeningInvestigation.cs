@@ -1,21 +1,91 @@
 using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Engine.Content;
 using DeepSpaceSaga.Engine.Scenario;
 
 namespace DeepSpaceSaga.Engine;
 
 public sealed partial class SimulationEngine
 {
-    private const string OpeningFuelDialogue = "dialogue.demo-opening-refuel";
+    private bool IsOpeningScene(string? id) => id != null && _registry.Scope?.Graph is { } graph &&
+        (id == graph.Scene("showSabotage") || id == graph.Scene("beginOpening") || id == graph.Scene("interrogate") || id == graph.Scene("reportDamage") || id == graph.Scene("recommendRefuel"));
+
+    private static ScenarioContext RestoreOpeningCursor(StoryGraph graph, ScenarioContext context, DemoCampaignData campaign, GameStateData world)
+    {
+        if (graph.Handler("beginOpening") == null) return context;
+        var active = world.DialogueState?.ActiveDialogue;
+        string? action = campaign.Opening?.Phase switch
+        {
+            DemoOpeningPhase.Intro => "enterAmbush",
+            DemoOpeningPhase.ReadyForAmbush or DemoOpeningPhase.Loot => "interrogate",
+            DemoOpeningPhase.Interrogation => active == null ? "interrogate" : "revealOutpost",
+            DemoOpeningPhase.FuelBriefingPending when graph.Handler("reportDamage") != null => active == null ? "reportDamage" : "setRescueCourse",
+            DemoOpeningPhase.FuelBriefingPending => active == null ? "recommendRefuel" : "guide",
+            _ => null
+        };
+        if (campaign.Opening?.Phase == DemoOpeningPhase.ReadyForAmbush)
+            return context with { NodeId = graph.Handler("enterAmbush")?.Next, ParticipantId = null };
+        var cursor = action == null ? null : graph.Handler(action)?.Id ??
+            throw new ScenarioException($"No installed opening transition for {action}.");
+        return context with { NodeId = cursor, ParticipantId = active?.ParticipantId };
+    }
 
     internal static IOrderedEnumerable<(string Id, double Distance)> OrderOpeningStations(IEnumerable<(string Id, double Distance)> stations) =>
         stations.OrderBy(station => station.Distance).ThenBy(station => station.Id, StringComparer.Ordinal);
 
-    private static void ValidateSavedOpening(DemoCampaignData campaign, GameStateData world)
+    private void ValidateSavedOpening(DemoCampaignData campaign, GameStateData world)
     {
+        if (_demoDefinitions.OpeningOnly && world.SpaceObjects.Single(o => o.ObjectId == world.PlayerShipObjectId) is { ShipClassId: not RescueClass } carrier &&
+            carrier.Crew?.Count(c => c.CrewId == "CHR-PLAYER-ENGINEER" && c.DialogueDuty == "Navigator") != 1)
+            throw new ScenarioException("Missing assigned Aurora navigator.");
+        if (_demoDefinitions.OpeningOnly && (campaign.StationJobs != null || campaign.PirateWorld != null ||
+            campaign.WorldEncounter != null || campaign.RadioEvents.Count != 0 || campaign.StoryJobs.Count != 0 ||
+            !campaign.CargoContracts.IsEmpty || !campaign.PassengerContracts.IsEmpty || !campaign.BountyOrders.IsEmpty))
+            throw new ScenarioException("Aurora cannot restore interstation jobs or encounters.");
         var scene = world.DialogueState?.ActiveDialogue;
         var opening = campaign.Opening;
         var target = campaign.Story?.OpeningInvestigation;
-        bool specialScene = scene?.DialogueDefinitionId is OpeningAmbushDialogue or OpeningInterrogationDialogue or OpeningFuelDialogue;
+        bool specialScene = IsOpeningScene(scene?.DialogueDefinitionId);
+        if (campaign.AuroraMotionMs is not null && (!_demoDefinitions.OpeningOnly || opening?.Phase != DemoOpeningPhase.Guidance))
+            throw new ScenarioException("Unexpected carrier timer.");
+        if (_demoDefinitions.OpeningOnly && opening?.Phase == DemoOpeningPhase.Guidance)
+        {
+            var graph = _registry.Scope!.Graph!;
+            var cursor = world.ScenarioContext;
+            bool triggered = campaign.AuroraMotionMs == 2500;
+            if (campaign.AuroraMotionMs is not (>= 0 and <= 2500) || cursor == null ||
+                cursor.ParticipantId != campaign.OpeningPrisonerId ||
+                cursor.NodeId != (triggered ? graph.Handler("showSabotage")?.Next : graph.Handler("setRescueCourse")?.Next) ||
+                triggered != cursor.AppliedEventIds.Any(r => r.Id == "motion/" + cursor.CampaignRunId) ||
+triggered && (world.CurrentSpeed != "Speed0" || scene == null || scene.CanAbort || scene.DialogueDefinitionId != graph.Scene("showSabotage") ||
+                    scene.ParticipantId != campaign.OpeningPrisonerId || scene.Revision != (scene.CurrentNodeId switch { "captive" => 0, "explosion" => 1, "escape" => 2, _ => -1 })))
+                throw new ScenarioException("Inconsistent evacuation frame or movement.");
+        }
+        var ship = world.SpaceObjects.SingleOrDefault(o => o.ObjectId == world.PlayerShipObjectId);
+        if (world.ScenarioContext?.AmbushLoss is { } lost)
+        {
+            if (!_demoDefinitions.OpeningOnly || world.CurrentSpeed != "Speed0" || scene != null || opening != null || campaign.AuroraRescue != null ||
+            campaign.LootSession != null || campaign.Prisoners.Length != 0 || world.ScenarioContext.NodeId != null ||
+            ship?.CarrierState?.LastSettlement?.BattleId != lost || campaign.BattleResults is { } results && results.BattleId != lost)
+                throw new ScenarioException("Inconsistent Aurora defeat.");
+        }
+        else if (_demoDefinitions.OpeningOnly && world.ScenarioContext != null && opening == null && campaign.AuroraRescue == null &&
+        ship?.CarrierState?.LastSettlement != null) throw new ScenarioException("Missing Aurora outcome.");
+        if (campaign.AuroraRescue is { } rescue)
+        {
+            if (!_demoDefinitions.OpeningOnly || opening != null || specialScene || campaign.BattleResults != null ||
+            campaign.OpeningPrisonerId != null || campaign.OpeningPrisonerSource != null || !campaign.Prisoners.IsEmpty ||
+            target != (BuildOpeningInvestigation()! with { Stage = DemoOpeningPhase.Guidance }) ||
+            world.ScenarioContext is not { NodeId: null, ParticipantId: null } completed || completed.CampaignRunId != rescue.RunId ||
+            completed.Revision != rescue.Revision || !completed.AppliedEventIds.Any(r => r.Id == "motion/" + rescue.RunId) ||
+            ship is not { ShipClassId: RescueClass } || ship.ObjectId != rescue.NewShipId || rescue.NewShipId != rescue.OldShipId + "-RESCUE" ||
+            world.SpaceObjects.Any(o => o.ObjectId == rescue.OldShipId) || ship.Crew is not [{ Role: "Captain" } survivor] || survivor.CrewId != rescue.CaptainId ||
+            campaign.LootSession is not { Phase: LootPhases.Closed } loot || loot.Map.SourceShipId != rescue.OldShipId || loot.BattleId != rescue.BattleId ||
+            rescue.MotionMs < 2500 || rescue.MotionMs > world.MotionTimeMs || !double.IsFinite(rescue.X) || !double.IsFinite(rescue.Y) ||
+            rescue.LostCrewIds.IsDefaultOrEmpty || !rescue.LostCrewIds.SequenceEqual(campaign.PilotMemorial.Where(m => m.BattleId == "evacuation/" + rescue.BattleId).Select(m => m.Pilot.Id)))
+                throw new ScenarioException("Invalid Aurora transfer history.");
+            return;
+        }
+        if (_demoDefinitions.OpeningOnly && ship?.ShipClassId == RescueClass) throw new ScenarioException("Missing evacuation record.");
         if (opening is null)
         {
             if (specialScene || target is not null || campaign.OpeningPrisonerId is not null || campaign.OpeningPrisonerSource is not null)
@@ -23,6 +93,10 @@ public sealed partial class SimulationEngine
             return;
         }
 
+        if (_demoDefinitions.OpeningOnly && (campaign.Prisoners.Length > 1 ||
+            campaign.Prisoners.Any(p => p.SourceBattleId != opening.BattleId || p.ShipId != world.PlayerShipObjectId ||
+                campaign.OpeningPrisonerId != null && campaign.OpeningPrisonerId != p.Id)))
+            throw new ScenarioException("Aurora requires one captive from the opening battle.");
         bool prebattle = opening.Phase is DemoOpeningPhase.Intro or DemoOpeningPhase.ReadyForAmbush;
         bool needsPrisoner = opening.Phase is DemoOpeningPhase.Interrogation or DemoOpeningPhase.FuelBriefingPending or DemoOpeningPhase.Guidance;
         bool revealed = opening.Phase is DemoOpeningPhase.FuelBriefingPending or DemoOpeningPhase.Guidance;
@@ -35,19 +109,21 @@ public sealed partial class SimulationEngine
             campaign.LootSession?.Phase != LootPhases.Open || campaign.BattleResults?.BattleId != opening.BattleId))
             throw new ScenarioException("Opening loot must reference open results of its own victory.");
         if (target is not null && (target.Stage != opening.Phase || !double.IsFinite(target.OutpostX) || !double.IsFinite(target.OutpostY) ||
-            target.ObjectiveKey != "Demo.Opening.FindPilots" || target.NextStepKey != "Demo.Opening.RefuelAt" ||
+            target.ObjectiveKey != "Demo.Opening.FindPilots" || target.NextStepKey != (_demoDefinitions.OpeningOnly ? "Aurora.Target" : "Demo.Opening.RefuelAt") ||
+            _demoDefinitions.OpeningOnly && target != (BuildOpeningInvestigation()! with { Stage = target.Stage }) ||
             string.IsNullOrWhiteSpace(target.RecommendedStationName) ||
             !world.SpaceObjects.Any(o => o.ObjectId == target.RecommendedStationId && o.ObjectType == SpaceObjectType.Station)))
             throw new ScenarioException("Invalid opening investigation destination.");
 
         bool validScene = opening.Phase switch
         {
-            DemoOpeningPhase.Intro => scene?.DialogueDefinitionId == OpeningAmbushDialogue && scene.ParticipantId == world.PlayerShipObjectId,
+            DemoOpeningPhase.Intro => scene != null && scene.DialogueDefinitionId == _registry.Scope?.Graph?.Scene("beginOpening") && scene.ParticipantId == world.PlayerShipObjectId,
             DemoOpeningPhase.ReadyForAmbush => scene is null && world.CurrentSpeed == "Speed0",
             DemoOpeningPhase.Loot => scene is null,
-            DemoOpeningPhase.Interrogation => scene is null || scene.DialogueDefinitionId == OpeningInterrogationDialogue && scene.ParticipantId == campaign.OpeningPrisonerId,
-            DemoOpeningPhase.FuelBriefingPending => scene is null || scene.DialogueDefinitionId == OpeningFuelDialogue &&
+            DemoOpeningPhase.Interrogation => scene is null || scene.DialogueDefinitionId == _registry.Scope?.Graph?.Scene("interrogate") && scene.ParticipantId == campaign.OpeningPrisonerId,
+            DemoOpeningPhase.FuelBriefingPending => scene is null || scene.DialogueDefinitionId == (_registry.Scope?.Graph?.Scene("reportDamage") ?? _registry.Scope?.Graph?.Scene("recommendRefuel")) &&
                 scene.ParticipantId == world.PlayerShipObjectId && scene.Parameters.GetValueOrDefault("stationName") == target!.RecommendedStationName,
+            DemoOpeningPhase.Guidance when campaign.AuroraMotionMs == 2500 => true,
             _ => !specialScene
         };
         if (!validScene) throw new ScenarioException("Saved opening scene does not match its phase or participant.");
@@ -55,6 +131,9 @@ public sealed partial class SimulationEngine
 
     private OpeningInvestigationSnapshot? BuildOpeningInvestigation()
     {
+        if (_demoDefinitions.OpeningOnly)
+            return new(10000, -18000, DemoOpeningPhase.FuelBriefingPending, "SPC-0002", "Aurora X",
+                "Demo.Opening.FindPilots", "Aurora.Target");
         int shipIndex = _objects.FindIndex(o => o.InitialMotion.ObjectId == PlayerShipObjectId && !o.IsDestroyed);
         if (shipIndex < 0 || !_registry.ItemTypes.Contains("item.fuel")) return null;
         var ship = _objects[shipIndex];

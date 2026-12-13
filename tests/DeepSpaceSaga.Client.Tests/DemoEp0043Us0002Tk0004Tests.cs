@@ -41,7 +41,7 @@ public class DemoEp0043Us0002Tk0004Tests
             Assert.Contains(stream.Current.DialogueEvents, e => e.CommandId == command.CommandId);
             if (saveCheckpoint)
             {
-                var saved = ScenarioLoader.LoadFromFile(Path.Combine(directory.FullName, SaveSlotNaming.ContinuationSlotId + ".json"));
+                var saved = ScenarioLoader.LoadFromFile(Path.Combine(directory.FullName, SaveSlotNaming.ContinuationSlotId + ".json"), allowNonZeroGameTime: true, isSave: true);
                 Assert.Equal(stream.Current.ActiveDialogue.CurrentNodeId, saved.GameState.DialogueState!.ActiveDialogue!.CurrentNodeId);
             }
         }
@@ -58,7 +58,8 @@ public class DemoEp0043Us0002Tk0004Tests
             await using var connection = new LocalGameSessionConnection(engine, directory.FullName);
             string slot = Path.Combine(directory.FullName, SaveSlotNaming.ContinuationSlotId + ".json");
             await Choose(connection, engine, "continue");
-            var scanner = ScenarioLoader.LoadFromFile(slot);
+            var scanner = ScenarioLoader.LoadFromFile(slot, allowNonZeroGameTime: true, isSave: true);
+            Assert.Equal("demo", scanner.GameState.ScenarioContext!.ScenarioId);
             Assert.Equal("scanner", scanner.GameState.DialogueState!.ActiveDialogue!.CurrentNodeId);
             await Choose(connection, engine, "sound-alarm");
             using (var resumed = SimulationEngine.CreateFromSaveFile(Path.Combine(Root, "Settings.json"), slot))
@@ -96,7 +97,7 @@ public class DemoEp0043Us0002Tk0004Tests
             await Assert.ThrowsAsync<IOException>(async () => await connection.SendDialogueCommandAsync(command));
             Assert.Contains(engine.CaptureSnapshot().CommandResults, result => result.CommandId == "keep-world-receipt");
             string slot = Path.Combine(directory.FullName, SaveSlotNaming.ContinuationSlotId + ".json");
-            Assert.Equal("captain", ScenarioLoader.LoadFromFile(slot).GameState.DialogueState!.ActiveDialogue!.CurrentNodeId);
+            Assert.Equal("captain", ScenarioLoader.LoadFromFile(slot, allowNonZeroGameTime: true, isSave: true).GameState.DialogueState!.ActiveDialogue!.CurrentNodeId);
             connection.SaveStageForTests = null;
             await connection.SendDialogueCommandAsync(command);
             using var restored = SimulationEngine.CreateFromSaveFile(Path.Combine(Root, "Settings.json"), slot);
@@ -129,8 +130,14 @@ public class DemoEp0043Us0002Tk0004Tests
             using var restored = SimulationEngine.CreateFromSaveFile(Path.Combine(Root, "Settings.json"), slot);
             Assert.Equal(DemoOpeningPhase.ReadyForAmbush, restored.CaptureSnapshot().DemoCampaign!.Opening!.Phase);
             var checkpoint = restored.CaptureSaveState();
-            var invalid = checkpoint with { GameState = checkpoint.GameState with { DemoCampaign = checkpoint.GameState.DemoCampaign! with
-                { Opening = new(DemoOpeningPhase.Ambush, battleId) } } };
+            var invalid = checkpoint with
+            {
+                GameState = checkpoint.GameState with
+                {
+                    DemoCampaign = checkpoint.GameState.DemoCampaign! with
+                    { Opening = new(DemoOpeningPhase.Ambush, battleId) }
+                }
+            };
             Assert.Throws<ScenarioException>(() => restored.LoadScenario(invalid, true));
             await using var resumedConnection = new LocalGameSessionConnection(restored, directory.FullName);
             var resumed = await resumedConnection.StartTacticalBattleAsync(start);

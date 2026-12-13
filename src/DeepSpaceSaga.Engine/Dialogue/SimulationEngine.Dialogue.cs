@@ -9,7 +9,7 @@ namespace DeepSpaceSaga.Engine;
 
 public sealed partial class SimulationEngine
 {
-    private const string OpeningInterrogationDialogue = "dialogue.demo-opening-interrogation";
+    private string? DockDialogueId => _registry.Scope == null ? "dialogue.station-docking" : _registry.Scope.Manifest.DockRequested;
     private readonly DialogueRuntime _dialogue = new();
     private readonly Queue<DialogueCommand> _pendingDialogueCommands = new();
 
@@ -24,7 +24,7 @@ public sealed partial class SimulationEngine
             if (CombatOrLootOpen) RejectDialogueCommandDuringTacticalBattle(command);
             else _pendingDialogueCommands.Enqueue(command);
             return _dialogue.Active?.InstanceId == command.DialogueInstanceId &&
-                _dialogue.Active.DialogueDefinitionId is OpeningAmbushDialogue or OpeningInterrogationDialogue or OpeningFuelDialogue or CampaignBriefingDialogue;
+                (IsOpeningScene(_dialogue.Active.DialogueDefinitionId) || _dialogue.Active.DialogueDefinitionId == CampaignBriefingDialogue);
         }
     }
 
@@ -100,6 +100,7 @@ public sealed partial class SimulationEngine
 
     private string? ValidateDialogueDock(DialogueState active, long time)
     {
+        if (active.DialogueDefinitionId != DockDialogueId) return "dialogue_start_not_allowed";
         var ship = _objects.FirstOrDefault(o => o.InitialMotion.ObjectId == PlayerShipObjectId);
         var nav = ship?.Modules.FirstOrDefault(m => IsNavigationCommandType(
             _registry.ModuleTypes.GetDefinition(m.ModuleTypeIndex), NavigationComputerCommandTypes.Dock));
@@ -112,7 +113,8 @@ public sealed partial class SimulationEngine
     private string? PrepareChoice(DialogueState active, DialogueChoice choice, long time, out DialogueEffectResult? result)
     {
         result = null;
-        if (active.DialogueDefinitionId == OpeningInterrogationDialogue && choice.ChoiceId == "reveal-outpost" &&
+        if (!_demoDefinitions.OpeningOnly && _registry.Scope?.Graph?.Handler("revealOutpost")?.Guard is { } reveal &&
+            active.DialogueDefinitionId == reveal.Get("dialogueId") && choice.ChoiceId == reveal.Get("choiceId") &&
             BuildOpeningInvestigation() is null) return "opening_refuel_unavailable";
         var error = DialogueChoiceValidator.Validate(choice.Conditions, _dialogue.Progress);
         return error ?? DialogueEffectTransaction.Prepare(_registry, _objects.ToImmutableArray(), PlayerShipObjectId!,
@@ -157,9 +159,10 @@ public sealed partial class SimulationEngine
             var prisoner = _demoCampaign.Prisoners.FirstOrDefault(p => p.Id == active.ParticipantId && p.ShipId == PlayerShipObjectId);
             (name, portrait) = (prisoner?.DisplayName, prisoner?.PortraitAssetId);
         }
-        else if (ship is not null && node.SpeakerRole is "Engineer" or "Scanner")
+        else if (ship is not null && node.SpeakerRole is "Engineer" or "Scanner" or "Navigator")
         {
-            var crew = node.SpeakerRole == "Engineer"
+            var crew = node.SpeakerRole == "Navigator" ? ship.Crew.FirstOrDefault(member => member.DialogueDuty == "Navigator" && (!_demoDefinitions.OpeningOnly || member.Id == "CHR-PLAYER-ENGINEER"))
+                : node.SpeakerRole == "Engineer"
                 ? ship.Crew.FirstOrDefault(member => IsEngineer(member.Role))
                 : ship.Crew.FirstOrDefault(member => member.Id == BuildSensorOperatorProjection()?.CrewId);
             (name, portrait) = (crew?.DisplayName, crew?.PortraitAssetId);
@@ -192,7 +195,7 @@ public sealed partial class SimulationEngine
             if (command.DialogueDefinitionId is not { } id || !_registry.Dialogues.Contains(id)) return "unknown_dialogue";
             var definition = _registry.Dialogues.GetDefinition(_registry.Dialogues.GetIndex(id));
             // Docking can only start through the fully validated navigation command.
-            if (!definition.AllowManualStart || id == "dialogue.station-docking") return "dialogue_start_not_allowed";
+            if (!definition.AllowManualStart || id == DockDialogueId || id == SensorReportDialogueId) return "dialogue_start_not_allowed";
             if (string.IsNullOrWhiteSpace(command.ParticipantId) || !_objects.Any(o =>
                 o.InitialMotion.ObjectId == command.ParticipantId ||
                 !o.StationCrew.IsDefaultOrEmpty && o.StationCrew.Any(c => c.Id == command.ParticipantId) ||
@@ -221,14 +224,9 @@ public sealed partial class SimulationEngine
         var currentNode = definitionForChoice.Node(active.CurrentNodeId);
         if (currentNode.Choices.IsEmpty && command.ChoiceId == "continue")
         {
-            if (active.DialogueDefinitionId == OpeningFuelDialogue && _demoCampaign.Opening is { Phase: DemoOpeningPhase.FuelBriefingPending } opening &&
-                _demoCampaign.Story?.OpeningInvestigation is { } investigation)
-                _demoCampaign = _demoCampaign with
-                {
-                    Opening = opening with { Phase = DemoOpeningPhase.Guidance },
-                    Story = _demoCampaign.Story with { OpeningInvestigation = investigation with { Stage = DemoOpeningPhase.Guidance } }
-                };
+            if (!PlanStoryChoice(active, command, null, out var terminalPlan)) return "story_rejected";
             EndDialogue(time, command.CommandId, "dialogue_completed");
+            CommitStory(terminalPlan, "choice/" + command.CommandId, time);
             return null;
         }
         var choice = currentNode.Choices.FirstOrDefault(c => c.ChoiceId == command.ChoiceId);
@@ -243,6 +241,9 @@ public sealed partial class SimulationEngine
             foreach (var removed in result.CargoRemovals) finance = PrepareVoyageCargoRemoval(finance, removed.ItemTypeIndex, removed.Quantity, removed.RealizedCost);
         }
         catch (OverflowException) { return "dialogue_value_overflow"; }
+        StoryPlan? choicePlan = null;
+        if ((choice.NextNodeId == null || result!.EndDialogue) && !PlanStoryChoice(active, command, result, out choicePlan))
+            return "story_rejected";
         var previous = ResolveUtterance(active, currentNode);
         _objects.Clear();
         _objects.AddRange(result!.Objects);
@@ -251,29 +252,13 @@ public sealed partial class SimulationEngine
         _voyageLedgers = finance;
         if (choice.NextNodeId is null || result.EndDialogue)
         {
-            if (active.DialogueDefinitionId == CampaignBriefingDialogue && choice.ChoiceId is "accept" or "skip")
+            if (active.DialogueDefinitionId == CampaignBriefingDialogue && CampaignEvents?.Choices.Contains(choice.ChoiceId) == true)
             {
                 CompleteCampaignIntro();
                 CommitStoryChange(_demoCampaign);
             }
-            if (active.DialogueDefinitionId == OpeningAmbushDialogue && choice.ChoiceId == "enter-battle" &&
-                _demoCampaign.Opening?.Phase == DemoOpeningPhase.Intro)
-            {
-                _demoCampaign = _demoCampaign with { Opening = new(DemoOpeningPhase.ReadyForAmbush) };
-                _dialogue.ResumeSpeed = SimulationSpeed.Speed0;
-            }
-            if (active.DialogueDefinitionId == OpeningInterrogationDialogue && choice.ChoiceId == "reveal-outpost" &&
-                _demoCampaign.Opening is { Phase: DemoOpeningPhase.Interrogation } opening)
-            {
-                var investigation = BuildOpeningInvestigation()!;
-                _demoCampaign = _demoCampaign with
-                {
-                    Opening = opening with { Phase = DemoOpeningPhase.FuelBriefingPending },
-                    Story = (_demoCampaign.Story ?? new()) with { OpeningInvestigation = investigation }
-                };
-                _dialogue.ResumeSpeed = SimulationSpeed.Speed0;
-            }
             EndDialogue(time, command.CommandId, "dialogue_completed");
+            CommitStory(choicePlan, "choice/" + command.CommandId, time);
             return null;
         }
         var node = definitionForChoice.Node(choice.NextNodeId);

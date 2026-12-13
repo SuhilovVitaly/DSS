@@ -154,6 +154,7 @@ public sealed partial class GameSessionScreen : IScreen
 
     // Object interaction state — ТЗ: ActiveObject and SelectedObject
     private string? _activeObjectId;
+    internal bool BoundToRescue { get; }
     private string? _selectedObjectId;
     private string? _selectedFieldId;
     private string? _selectedPoiId;
@@ -213,7 +214,10 @@ public sealed partial class GameSessionScreen : IScreen
     private const float MechanicsButtonHeight = 32f;
     private const float MechanicsButtonGap = 6f;
 
-    private const string PlayerEngineModuleId = "MOD-PLAYER-ENGINE-01";
+    internal string PlayerEngineModuleId => _buffer.Latest?.Snapshot is { InstalledModules.IsDefaultOrEmpty: false } world &&
+ world.InstalledModules.FirstOrDefault(m => m.ModuleTypeId.StartsWith("module.engine.", StringComparison.Ordinal)) is { } motor ?
+ motor.ModuleId : "MOD-PLAYER-ENGINE-01";
+    private bool WaitingForRescue => _handle?.Connection.RescueStatus is RescueCheckpointStatus.Pending or RescueCheckpointStatus.Failed;
 
     /// <summary>
     /// Fixed screen-space hit-test radius for ActiveObjectId/SelectedObjectId (ТЗ §54):
@@ -233,7 +237,7 @@ public sealed partial class GameSessionScreen : IScreen
     private static readonly string[] ExtendedSpeedLabels = ["II", "1x", "2x", "5x", "10x", "20x", "100x"];
     private static readonly SimulationSpeed[] ExtendedSpeedValues = [SimulationSpeed.Speed0, SimulationSpeed.Speed1,
         SimulationSpeed.SpeedDouble, SimulationSpeed.Speed2, SimulationSpeed.SpeedTen, SimulationSpeed.Speed3, SimulationSpeed.Speed4];
-    private bool HasExtendedPeaceSpeed => _buffer.CurrentSpeed is SimulationSpeed.SpeedDouble or SimulationSpeed.SpeedTen;
+    private bool HasExtendedPeaceSpeed => _buffer.Latest?.Snapshot.DemoCampaign?.Aurora?.Phase == "course" || _buffer.CurrentSpeed is SimulationSpeed.SpeedDouble or SimulationSpeed.SpeedTen;
     private string[] SpeedLabels => HasExtendedPeaceSpeed ? ExtendedSpeedLabels : PeaceSpeedLabels;
     private SimulationSpeed[] SpeedValues => HasExtendedPeaceSpeed ? ExtendedSpeedValues : PeaceSpeedValues;
     internal IReadOnlyList<SimulationSpeed> SpeedOptions => SpeedValues;
@@ -323,7 +327,10 @@ public sealed partial class GameSessionScreen : IScreen
         ManeuverInputSettings? maneuverInputs = null)
     {
         _buffer = buffer;
-        _selectedObjectId = buffer.Latest?.Snapshot.SelectedObjectId;
+        var initial = buffer.Latest?.Snapshot;
+        BoundToRescue = initial?.DemoCampaign?.Aurora?.Phase == "rescued";
+        _selectedObjectId = BoundToRescue ? initial!.DemoCampaign!.Aurora!.StationId : initial?.SelectedObjectId;
+        if (BoundToRescue) handle?.UpdateObjectInteractionState(null, _selectedObjectId);
         ManeuverInputs = (maneuverInputs ?? ManeuverInputSettings.Default).Validate();
         _tacticalBattleInputs = tacticalBattleInputs ?? TacticalBattleInputSettings.Default;
         _predictor = predictor;
@@ -412,6 +419,7 @@ public sealed partial class GameSessionScreen : IScreen
 
     public ScreenEvent OnMouseDown(float x, float y, MouseButton button)
     {
+        if (WaitingForRescue) return ScreenEvent.None;
         if (HandleDebugMouse(x, y, button)) return ScreenEvent.None;
         // UI panels are laid out and hit-tested in logical (unscaled) space — the
         // raw window coordinates must be converted before testing against them.
@@ -646,6 +654,7 @@ public sealed partial class GameSessionScreen : IScreen
 
     public ScreenEvent OnKeyDown(Key key)
     {
+        if (WaitingForRescue) return key == Key.Escape ? ScreenEvent.OpenGameMenu : ScreenEvent.None;
         if (HandleDebugKey(key)) return ScreenEvent.None;
         if (!PublicDemoProfile.Enabled && CanOpenTacticalBattle && _tacticalBattleInputs.ShortcutAvailable && key == _tacticalBattleInputs.TacticalBattle)
             return ScreenEvent.OpenTacticalBattle;
@@ -935,7 +944,7 @@ public sealed partial class GameSessionScreen : IScreen
         // the snapshot carries 0, but the safety check needs the real value.
         int angularInertia = motion.NavigationAngularInertiaDegPerSec > 0
             ? motion.NavigationAngularInertiaDegPerSec
-            : 4;
+            : FlyingShuttle ? 12 : 4;
 
         if (!NavigationWaypointMath.IsTargetSafe(
                 motion.X, motion.Y, motion.Direction, motion.SpeedKmS,
@@ -1322,7 +1331,9 @@ public sealed partial class GameSessionScreen : IScreen
                         {
                             _depthRenderer.DrawEngineFlame(canvas, sx, sy, state.Pose.Direction, r, uiTimeMs);
                         }
-                        DrawPlayerShipGlyph(canvas, sx, sy, state.Pose.Direction, r);
+                        if (IsRescueMarker(buffered?.Snapshot.CarrierOperations, state.Pose.ObjectId))
+                            DrawRescueGlyph(canvas, sx, sy, state.Pose.Direction, r);
+                        else DrawPlayerShipGlyph(canvas, sx, sy, state.Pose.Direction, r);
                     }
                     else
                     {
@@ -1414,6 +1425,14 @@ public sealed partial class GameSessionScreen : IScreen
         DrawMechanicsPanel(canvas);
         DrawMapToolbar(canvas);
         DrawGameTime(canvas);
+        string? checkpoint = _handle?.Connection.RescueStatus switch
+        {
+            RescueCheckpointStatus.Failed => Localization.Get("Aurora.Retry.Failed"),
+            RescueCheckpointStatus.Pending => Localization.Get("Aurora.Retry.Pending"),
+            _ => null
+        };
+        if ((checkpoint ?? DriftStatus(buffered?.Snapshot)) is string drift)
+            canvas.DrawText(drift, _uiViewportW / 2f, 138, MenuStyle.TextStatus);
         DrawTacticalBattleEntry(canvas);
         RadioBounds = SKRect.Empty;
         if (_radioRequest?.IsCompleted == true)
@@ -2212,6 +2231,40 @@ public sealed partial class GameSessionScreen : IScreen
     /// (10 px diameter at default scale): nose = radius, half-width =
     /// radius * 5/7 — the whole glyph fits inside the 10 px marker.
     /// </summary>
+    internal static string? DriftStatus(AuthoritativeSnapshot? world) =>
+        world?.RescueShuttle is { HasThrust: false } fuel && fuel.ShipId == world.PlayerShipObjectId &&
+        IsRescueMarker(world.CarrierOperations, fuel.ShipId) ? Localization.Get(world.DemoCampaign?.Aurora?.Phase == "rescued" ? "Aurora.Retry.NoThrust" : "Ship.Rescue.NoThrust") : null;
+
+    internal static bool IsRescueMarker(CarrierOperationsSnapshot? ship, string id) =>
+        ship is { ShipClassId: "ship.rescue-shuttle" } && ship.ShipId == id;
+
+    internal static void DrawRescueGlyph(SKCanvas canvas, float x, float y, double direction, float radius)
+    {
+        using var restore = new SKAutoCanvasRestore(canvas, true);
+        canvas.Translate(x, y);
+        canvas.RotateDegrees((float)direction);
+        canvas.Scale(radius / 10);
+        using var paint = new SKPaint { IsAntialias = true, Color = SpaceMapColorResolver.PlayerShipColor };
+        using var hull = new SKPath();
+        hull.MoveTo(0, -10);
+        hull.LineTo(5, -6);
+        hull.LineTo(7, 5);
+        hull.LineTo(3, 6);
+        hull.LineTo(2, 9);
+        hull.LineTo(-2, 9);
+        hull.LineTo(-3, 6);
+        hull.LineTo(-7, 5);
+        hull.LineTo(-5, -6);
+        hull.Close();
+        canvas.DrawPath(hull, paint);
+        if (radius < TacticalMapMarkerPolicy.RegularMarkerSizePx / 2) return;
+        paint.Color = new SKColor(11, 35, 54);
+        canvas.DrawRect(-4, -4, 3, 4, paint);
+        canvas.DrawRect(1, -4, 3, 4, paint);
+        paint.Color = new SKColor(255, 176, 80);
+        canvas.DrawRect(-2, 6, 4, 2, paint);
+    }
+
     private void DrawPlayerShipGlyph(SKCanvas canvas, float sx, float sy, double directionDegrees, float radius)
     {
         double radians = directionDegrees * Math.PI / 180.0;
@@ -2257,7 +2310,7 @@ public sealed partial class GameSessionScreen : IScreen
         _lastAutoTransitionCheckedSnapshotSequence = snapshot.SnapshotSequence;
 
         if (snapshot.ActiveDialogue is not null) return ScreenEvent.OpenDialogue;
-        if (snapshot.DemoCampaign?.WorldEncounter is { CanContinue: true } or { Phase: WorldEncounterPhases.PendingBattle }) return ScreenEvent.OpenTacticalBattle;
+        if (!FlyingShuttle && snapshot.DemoCampaign?.WorldEncounter is ({ CanContinue: true } or { Phase: WorldEncounterPhases.PendingBattle })) return ScreenEvent.OpenTacticalBattle;
         bool docked = snapshot.Objects.Any(o => o.ObjectId == snapshot.PlayerShipObjectId && o.IsDocked && !o.IsDestroyed);
         bool justDocked = docked && !_wasDocked;
         _wasDocked = docked;

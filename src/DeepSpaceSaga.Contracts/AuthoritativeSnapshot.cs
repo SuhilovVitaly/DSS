@@ -77,6 +77,10 @@ public sealed record AuthoritativeSnapshot(
     CarrierOperationsSnapshot? CarrierOperations = null,
     DemoCampaignSnapshot? DemoCampaign = null)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ScenarioView? Scenario { get; init; }
+    public RescueShuttleSnapshot? RescueShuttle { get; init; }
+
     /// <summary>Motion/cycle timestamp; legacy snapshots use GameTimeMs for both domains.</summary>
     [JsonIgnore]
     public long MotionTimeMs => SimulationTimeMs ?? GameTimeMs;
@@ -87,3 +91,5 @@ public sealed record AuthoritativeSnapshot(
 }
 
 public sealed record PortFeeSnapshot(long FirstPortFeeGameTimeMs, long NextPortFeeDueGameTimeMs, long Debt);
+
+public sealed record RescueShuttleSnapshot(string ShipId, int EmergencyRations, decimal FuelKg, decimal RangeKm, bool HasThrust);

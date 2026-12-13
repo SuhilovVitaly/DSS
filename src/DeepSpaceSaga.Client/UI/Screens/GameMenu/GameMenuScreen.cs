@@ -1,3 +1,4 @@
+using DeepSpaceSaga.Contracts;
 using DeepSpaceSaga.Client.UI.Controls;
 using DeepSpaceSaga.Client.UI.Screens;
 using DeepSpaceSaga.Client.UI.Screens.MainMenu;
@@ -23,8 +24,12 @@ public sealed class GameMenuScreen : IScreen
     private readonly string _mainMenu;
     private readonly string _escResume;
 
-    public GameMenuScreen()
+    private readonly Func<RescueCheckpointStatus>? _rescue;
+    private bool _confirm, _waiting, _error;
+    internal void CompleteRescue(bool failed) { _waiting = false; _error = failed; _confirm = false; }
+    public GameMenuScreen(Func<RescueCheckpointStatus>? rescue = null)
     {
+        _rescue = rescue;
         XenonStyle.Preload();
         XenonWindowChrome.Preload();
         GenericButtonTypeA.Preload();
@@ -49,6 +54,9 @@ public sealed class GameMenuScreen : IScreen
 
     public ScreenEvent OnKeyDown(Key key)
     {
+        if (_waiting) return ScreenEvent.None;
+        if (_confirm && key == Key.Escape) { _confirm = false; return ScreenEvent.None; }
+        if (_confirm && key == Key.Enter) return RescueAction();
         return key == Key.Escape ? ScreenEvent.Resume : ScreenEvent.None;
     }
 
@@ -59,6 +67,9 @@ public sealed class GameMenuScreen : IScreen
 
         var hit = GameMenuLayout.HitTest(x, y, _screenWidth, _screenHeight);
 
+        if (_waiting) return ScreenEvent.None;
+        if (hit == GameMenuButton.Settings && _rescue != null) return RescueAction();
+        if (_confirm) { if (hit == GameMenuButton.Resume) _confirm = false; return ScreenEvent.None; }
         if (!IsEnabled(hit))
             return ScreenEvent.None;
 
@@ -94,21 +105,41 @@ public sealed class GameMenuScreen : IScreen
             canvas,
             GameMenuLayout.PanelRect(width, height),
             GameMenuLayout.FooterRect(width, height),
-            _title,
+_error ? Localization.Get("Aurora.Retry.Error") : _confirm ? Localization.Get("Aurora.Retry.Warning") : _title,
             _version,
             _escResume);
 
-        DrawButton(canvas, width, height, _resume, GameMenuButton.Resume);
+        DrawButton(canvas, width, height, _confirm ? Localization.Get("Aurora.Retry.Cancel") : _resume, GameMenuButton.Resume);
         DrawButton(canvas, width, height, _save, GameMenuButton.Save);
         DrawButton(canvas, width, height, _load, GameMenuButton.Load);
-        DrawButton(canvas, width, height, _settings, GameMenuButton.Settings);
+        string action = _rescue?.Invoke() switch
+        {
+            RescueCheckpointStatus.Failed => "WriteAgain",
+            RescueCheckpointStatus.Ready => _confirm ? "Confirm" : "Title",
+            RescueCheckpointStatus.Pending => "Pending",
+            _ => "Unavailable"
+        };
+        DrawButton(canvas, width, height, _rescue == null ? _settings : Localization.Get("Aurora.Retry." + action), GameMenuButton.Settings);
         DrawButton(canvas, width, height, _mainMenu, GameMenuButton.MainMenu);
         _pressedButton = GameMenuButton.None;
     }
 
-    private static bool IsEnabled(GameMenuButton button) =>
-        button is GameMenuButton.Resume or GameMenuButton.Save or GameMenuButton.Load
-            or GameMenuButton.MainMenu;
+    private ScreenEvent RescueAction()
+    {
+        _error = false;
+        switch (_rescue?.Invoke())
+        {
+            case RescueCheckpointStatus.Failed: _waiting = true; return ScreenEvent.RetryRescueWrite;
+            case RescueCheckpointStatus.Ready when _confirm: _waiting = true; return ScreenEvent.ConfirmRescueLoad;
+            case RescueCheckpointStatus.Ready: _confirm = true; break;
+        }
+        return ScreenEvent.None;
+    }
+
+    private bool IsEnabled(GameMenuButton button) => !_waiting && (_confirm ? button is GameMenuButton.Resume or GameMenuButton.Settings :
+    button == GameMenuButton.Settings ? _rescue?.Invoke() is RescueCheckpointStatus.Ready or RescueCheckpointStatus.Failed :
+            button is GameMenuButton.Resume or GameMenuButton.Save or GameMenuButton.Load
+                or GameMenuButton.MainMenu);
 
     private ButtonState GetState(GameMenuButton id)
     {

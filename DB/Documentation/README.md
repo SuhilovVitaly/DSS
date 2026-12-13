@@ -4,6 +4,14 @@
 
 ## Начать здесь
 
+- [Контрольные точки сценария и next](04-Engineering/DebugConsole.md#контрольные-точки-сценария)
+
+- [Засада, диверсия и спасение в Aurora](04-Engineering/DemoCampaign.md)
+
+- [Стартовый сценарий и профили поставки](02-FirstRelease/Screens/ScenarioSelect.md)
+
+- [Шаттл и расход топлива](02-FirstRelease/Mechanics/Fuel.md) · [Панель корабля](02-FirstRelease/Screens/Ship.md).
+
 - [Требования движка](01-Requirements/EngineRequirements.md).
 - [Текущая игра и граница первой демо-версии](01-Requirements/FirstReleaseRequirements.md).
 - [Реестр эпиков и дорожная карта демо](../Board/README.md).
@@ -73,7 +81,7 @@
 - [Отладка двигателей](04-Engineering/DebugTuning.md) и [панель F12](04-Engineering/DebugTuningPanel.md).
 - [Ручное управление кораблём](04-Engineering/ManualManeuver.md).
 - [Каталог товаров и совместимость](04-Engineering/ItemCatalogSchema.md).
-- [Принципы моддинга и архивный прототип C#-мода](04-Engineering/Modding.md).
+- [Пакет сценария, граф событий и архивный прототип C#-мода](04-Engineering/Modding.md).
 - [Прогноз движения NPC по наблюдениям](04-Engineering/NpcObservedTrajectories.md).
 - [Тактический бой: инициатива, уклонение, ловушки, аномалии и сборка](04-Engineering/TacticalBattle.md).
 - [Создание и установка скинов боя](04-Engineering/TacticalBattleSkins.md).

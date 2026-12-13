@@ -21,6 +21,7 @@ public sealed partial class SimulationEngine : IDisposable
 
     private readonly SimulationClock _clock;
     private GameDataRegistry _registry;
+    private ScenarioContext? _scenarioContext;
     private readonly GameDataRegistry _catalogRegistry;
     private DebugTuningState _debugTuning;
     private bool _hasLoadedScenario;
@@ -172,6 +173,7 @@ public sealed partial class SimulationEngine : IDisposable
     {
         lock (_worldStateLock)
         {
+            if (_demoCampaign.AuroraMotionMs == 2500 && speed != SimulationSpeed.Speed0) return "aurora_scene";
             if (CampaignEnded && speed != SimulationSpeed.Speed0) return CampaignEndedReason;
             if (CombatOrLootOpen && speed != SimulationSpeed.Speed0) return TacticalBattleActiveReason;
             if (_encounterStoragePending && speed != SimulationSpeed.Speed0) return "encounter_checkpoint_pending";
@@ -276,6 +278,17 @@ public sealed partial class SimulationEngine : IDisposable
             throw new ScenarioException("Save was not migrated to the current format.");
         scenario = ScenarioLoader.ValidateAndNormalize(scenario, allowNonZeroGameTime: true);
         var gs = scenario.GameState;
+        bool aurora = DemoCampaignDefinitions.IsAurora(_catalogRegistry.Scope);
+        if (aurora != _demoDefinitions.OpeningOnly || !aurora && (scenario.Metadata.ScenarioId == "aurora" || gs.ScenarioContext?.ScenarioId == "aurora"))
+            throw new ScenarioException("Aurora requires its installed package.");
+        if (aurora)
+        {
+            DemoCampaignDefinitions.ValidateAuroraWorld(gs);
+            ValidateAuroraRoute(gs, !isSave && scenario.SaveFormatVersion == 0);
+            generation = null;
+        }
+        ValidateRescueShip(gs);
+        var context = ScenarioContext.Prepare(_catalogRegistry.Scope, scenario, isSave || scenario.SaveFormatVersion > 0);
         PlacementValidationResult? aiPlacementValidation = null;
         if ((isSave || scenario.SaveFormatVersion > 0) && gs.MarketEventCatalogFingerprint is { } eventFingerprint && eventFingerprint != _registry.StationMarketEventCatalogFingerprint)
             throw new ScenarioException("Incompatible market event catalog fingerprint. Save was not modified.");
@@ -383,7 +396,7 @@ public sealed partial class SimulationEngine : IDisposable
             bool isShip = isPlayerShip || obj.ObjectType == SpaceObjectType.NpcShip;
             bool isAsteroid = obj.ObjectType == SpaceObjectType.Asteroid;
             marketProfiles.TryGetValue(obj.ObjectId, out var marketProfile);
-            string? image = ResolveObjectImage(obj, isShip, isAsteroid, resolvedMasterSeed);
+            string? image = obj.ShipClassId == RescueClass ? null : ResolveObjectImage(obj, isShip, isAsteroid, resolvedMasterSeed);
             var stationSize = isStation ? ResolveStationSize(obj) : StationSize.Medium;
             long credits = isStation
                 ? marketProfile is null
@@ -462,7 +475,7 @@ public sealed partial class SimulationEngine : IDisposable
                 MarketBudgetCredits: ResolveMarketBudget(
                     obj, isStation ? marketProfile : null, stationSize, credits, loadingSave, scenario.SaveFormatVersion),
                 RelationToPlayer: obj.RelationToPlayer,
-                ShipClassId: obj.ShipClassId));
+                ShipClassId: obj.ShipClassId, RescueFuelUsedFraction: obj.RescueFuelUsedFraction, EmergencyRations: obj.EmergencyRations));
         }
 
         StationClusterSaveValidation.Validate(gs, _registry);
@@ -511,6 +524,12 @@ public sealed partial class SimulationEngine : IDisposable
         ValidateDialogueState(gs.DialogueState, runtimeObjects);
         ValidateCarrierStateForLoad(gs, runtimeObjects);
         var restoredDemoCampaign = DemoCampaignData.Validate(gs.DemoCampaign, gs.GameTimeMs);
+        foreach (var rescue in runtimeObjects.Where(o => o.ShipClassId == RescueClass))
+        {
+            var seats = BuildCabinReservationProjection(rescue, restoredDemoCampaign, gs.PlayerShipObjectId);
+            if (seats.OccupiedCabins + seats.ReservedCabins > seats.TotalCabins)
+                throw new ScenarioException("Rescue seats exceeded.");
+        }
         if (restoredDemoCampaign.Prisoners.Any(p => p.ShipId != gs.PlayerShipObjectId))
             throw new ScenarioException("Prisoner custody must belong to the player carrier.");
         if (scenario.Metadata.ScenarioId != "demo" && restoredDemoCampaign.CatalogFingerprint is null &&
@@ -526,7 +545,7 @@ public sealed partial class SimulationEngine : IDisposable
         ValidateStoryJobsForLoad(restoredDemoCampaign, gs);
         ValidateStoryEnding(restoredDemoCampaign, gs);
         ValidateOptionalRadio(restoredDemoCampaign, gs);
-        if (restoredDemoCampaign.GrossMarketSales is null && (restoredDemoCampaign.CatalogFingerprint is not null || gs.DemoCampaign is not null))
+        if (restoredDemoCampaign.GrossMarketSales is null && (restoredDemoCampaign.CatalogFingerprint is not null || scenario.Metadata.ScenarioId == "demo"))
             restoredDemoCampaign = restoredDemoCampaign with { GrossMarketSales = SumStoryIncome(gs.VoyageLedgers?.Select(l => l.Finance.GrossSalesCredits) ?? []) };
         ValidatePilotAwards(restoredDemoCampaign, gs);
         restoredDemoCampaign = RestorePilotRanks(restoredDemoCampaign, runtimeObjects, gs);
@@ -534,9 +553,9 @@ public sealed partial class SimulationEngine : IDisposable
         ValidateTransportFailuresForLoad(restoredDemoCampaign, gs); // EP-0034 US-0003
         ValidateCargoContractsForLoad(restoredDemoCampaign); // EP-0034 US-0004
         _demoDefinitions.ValidateWorld(scenario with { GameState = gs });
-        if (scenario.Metadata.ScenarioId == "demo" || restoredDemoCampaign.CatalogFingerprint is not null)
+        if (aurora || scenario.Metadata.ScenarioId == "demo" || restoredDemoCampaign.CatalogFingerprint is not null)
         {
-            bool migrate = loadingSave && restoredDemoCampaign.StoryVersion is null && restoredDemoCampaign.Opening is null &&
+            bool migrate = !aurora && loadingSave && restoredDemoCampaign.StoryVersion is null && restoredDemoCampaign.Opening is null &&
                 gs.DialogueState?.Progress.Quests.ContainsKey(CampaignStoryIds.MainQuest) != true;
             restoredDemoCampaign = restoredDemoCampaign with
             {
@@ -548,16 +567,31 @@ public sealed partial class SimulationEngine : IDisposable
         DemoCampaignData.Validate(restoredDemoCampaign, gs.GameTimeMs);
         restoredDemoCampaign = PreparePirateWorldForLoad(restoredDemoCampaign, runtimeObjects, gs, loadingSave, resolvedMasterSeed);
         restoredDemoCampaign = PrepareBountiesForLoad(restoredDemoCampaign);
-        bool startOpening = !loadingSave && scenario.Metadata.ScenarioId == "demo";
-        if (startOpening && (!_registry.Dialogues.Contains(OpeningAmbushDialogue) || gs.DialogueState?.ActiveDialogue is not null))
-            throw new ScenarioException("The demo requires its opening dialogue.");
-        if (startOpening)
-            restoredDemoCampaign = restoredDemoCampaign with { Opening = new(DemoOpeningPhase.Intro) };
-        if (!startOpening) ValidateSavedOpening(restoredDemoCampaign, gs);
+        ValidateSavedOpening(restoredDemoCampaign, gs);
+        if (loadingSave && context != null && _registry.Scope?.Graph is { } installed)
+        {
+            var expected = RestoreOpeningCursor(installed, context, restoredDemoCampaign, gs);
+            if (gs.ScenarioContext == null) context = expected;
+            else if (restoredDemoCampaign.Opening is { Phase: not DemoOpeningPhase.Guidance } &&
+                (context.NodeId != expected.NodeId || expected.ParticipantId != null && context.ParticipantId != expected.ParticipantId))
+                throw new ScenarioException("Saved opening cursor or participant does not match the active phase.");
+        }
         ValidateBattleLootForLoad(restoredDemoCampaign);
         var restoredBattleResults = ValidateFrozenBattleResults(restoredDemoCampaign, gs, speed);
         if (restoredDemoCampaign.LootSession?.Phase == LootPhases.Open && gs.DialogueState?.ActiveDialogue is not null)
             throw new ScenarioException("Open loot cannot overlap an active dialogue.");
+        StoryPlan? initialStory = null;
+        if (!loadingSave && _registry.Scope?.Graph is { } graph)
+        {
+            var entry = graph.Node(graph.Entry);
+            if (entry.When is "start" or "immediate" &&
+                PlanStory(context, "start", entry.When, 0, gs.DialogueState?.Progress ?? Dialogue.DialogueProgressState.Empty,
+                    runtimeObjects, gs.PlayerShipObjectId, gs.DialogueState?.ActiveDialogue != null,
+                    null, null, out initialStory) != "applied")
+                throw new ScenarioException($"Cannot apply story entry '{entry.Id}'.");
+        }
+        if (restoredDemoCampaign.PendingSensorReport != null && !_registry.Dialogues.Contains(SensorReportDialogueId))
+            throw new ScenarioException("Sensor report not enabled for this scenario.");
         ValidateSensorDialogueSave(restoredDemoCampaign, scenario with { GameState = gs });
         if (restoredDemoCampaign.WorldEncounter is { Phase: WorldEncounterPhases.PendingBattle } &&
             (restoredDemoCampaign.PendingSensorReport is not null || gs.DialogueState?.ActiveDialogue is not null ||
@@ -565,6 +599,7 @@ public sealed partial class SimulationEngine : IDisposable
             throw new ScenarioException("Pending encounter requires paused, acknowledged, available battle content.");
         lock (_worldStateLock)
         {
+            _scenarioContext = context;
             PlayerShipObjectId = gs.PlayerShipObjectId;
             _hasLoadedScenario = true;
             // Session-interaction state (§54) — never carried over from the previous
@@ -611,8 +646,8 @@ public sealed partial class SimulationEngine : IDisposable
             _processedWorldTimeMs = gs.GameTimeMs;
             _processedSimulationTimeMs = gs.MotionTimeMs;
             LoadDialogueState(gs.DialogueState, gs.MotionTimeMs);
-            if (startOpening)
-                StartDialogue(OpeningAmbushDialogue, null, gs.PlayerShipObjectId, "opening-intro", gs.MotionTimeMs);
+            CommitStory(initialStory, "start", gs.MotionTimeMs);
+
             _economyTime = (gs.EconomyTime ?? new EconomyTimeData()) with
             {
                 ActiveContracts = (gs.EconomyTime?.ActiveContracts ?? []).ToImmutableArray()
@@ -743,7 +778,7 @@ public sealed partial class SimulationEngine : IDisposable
         // Clock capture and world advancement share the same session lock. A pause
         // or explicit time command cannot overtake a previously captured clock value.
         lock (_worldStateLock)
-            return BuildSnapshot(advanceClock ? _clock.UpdateAndCapture() : _clock.Capture());
+            return BuildSnapshot(advanceClock && !_pointFrozen ? _clock.UpdateAndCapture() : _clock.Capture());
     }
 
     private AuthoritativeSnapshot BuildSnapshot(SimulationClockState clockState)
@@ -751,6 +786,7 @@ public sealed partial class SimulationEngine : IDisposable
         lock (_worldStateLock)
         {
             long gameTimeMs = clockState.MotionTimeMs;
+            long? storyRevision = _scenarioContext?.Revision;
             bool dialogueWasActive = _dialogue.Active is not null;
 
             // Gating this on the CURRENT speed (rather than always calling it) is wrong: the
@@ -765,8 +801,8 @@ public sealed partial class SimulationEngine : IDisposable
             // snap. Completion is itself correctly gated on gameTimeMs progression already (its
             // loop condition no-ops when no time has passed), so no external speed check is
             // needed here.
-            AdvanceWorldTo(clockState.GameTimeMs, gameTimeMs);
-            if (_piratePauseClock is { } pirateStop) { clockState = pirateStop; gameTimeMs = pirateStop.MotionTimeMs; }
+            AdvanceWorldTo(clockState.GameTimeMs, gameTimeMs, clockState.MotionQuarterRemainder);
+            if ((_auroraStop ?? _piratePauseClock) is { } pirateStop) { clockState = pirateStop; gameTimeMs = pirateStop.MotionTimeMs; }
             if (_stationSecurityStop is { } stopped)
             {
                 clockState = stopped;
@@ -900,7 +936,7 @@ public sealed partial class SimulationEngine : IDisposable
             var snapshot = new AuthoritativeSnapshot(
                 SnapshotSequence: _nextSequence++,
                 GameTimeMs: clockState.GameTimeMs,
-                CurrentSpeed: _dialogue.Active is not null ? SimulationSpeed.Speed0 : dialogueWasActive ? _clock.Speed : clockState.Speed,
+                CurrentSpeed: _dialogue.Active is not null ? SimulationSpeed.Speed0 : dialogueWasActive || storyRevision != _scenarioContext?.Revision ? _clock.Speed : clockState.Speed,
                 Objects: objects.ToImmutable(),
                 PlayerShipObjectId: PlayerShipObjectId,
                 CommandResults: commandResults,
@@ -928,7 +964,8 @@ public sealed partial class SimulationEngine : IDisposable
                 VoyageFinances: BuildVoyageFinanceProjection(),
                 StationMarketKnowledge: BuildStationMarketKnowledgeProjection(clockState.GameTimeMs), ClusterMap: _clusterMap, AiMap: _aiMap,
                 DebugTuning: CaptureDebugTuning(),
-                IsTacticalBattleActive: _tacticalBattleSession is not null);
+                IsTacticalBattleActive: _tacticalBattleSession is not null)
+            { Scenario = _scenarioContext?.View, RescueShuttle = BuildRescueProjection() };
             return snapshot;
         }
     }
@@ -1177,11 +1214,11 @@ public sealed partial class SimulationEngine : IDisposable
     }
 
     /// <summary>Test seam: capture save state at an explicit (gameTimeMs, speed) instead of the real clock — mirrors CaptureSnapshotForTests.</summary>
-    internal ScenarioFile CaptureSaveStateForTests(long gameTimeMs, SimulationSpeed speed, long? simulationTimeMs = null)
+    internal ScenarioFile CaptureSaveStateForTests(long gameTimeMs, SimulationSpeed speed, long? simulationTimeMs = null, int quarters = 0)
     {
         lock (_worldStateLock)
         {
-            return CaptureSaveStateCore(new SimulationClockState(gameTimeMs, speed, simulationTimeMs));
+            return CaptureSaveStateCore(new SimulationClockState(gameTimeMs, speed, simulationTimeMs, quarters));
         }
     }
 
@@ -1191,6 +1228,7 @@ public sealed partial class SimulationEngine : IDisposable
         ThrowIfLootOperationsActive();
         ThrowIfStoppedByStationSecurity();
         long gameTimeMs = clockState.MotionTimeMs;
+        long? storyRevision = _scenarioContext?.Revision;
         bool dialogueWasActive = _dialogue.Active is not null;
 
         // Bring ActiveCycle/position/direction fully up to date for gameTimeMs before
@@ -1198,8 +1236,8 @@ public sealed partial class SimulationEngine : IDisposable
         // completion hasn't been applied yet because the 1 Hz BuildSnapshot loop hasn't
         // ticked since) would be captured stale. Idempotent: a cycle already caught up to
         // gameTimeMs is a no-op here (same guard BuildSnapshot relies on).
-        AdvanceWorldTo(clockState.GameTimeMs, gameTimeMs);
-        if (_piratePauseClock is { } pirateStop) { clockState = pirateStop; gameTimeMs = pirateStop.MotionTimeMs; }
+        AdvanceWorldTo(clockState.GameTimeMs, gameTimeMs, clockState.MotionQuarterRemainder);
+        if ((_auroraStop ?? _piratePauseClock) is { } pirateStop) { clockState = pirateStop; gameTimeMs = pirateStop.MotionTimeMs; }
         ThrowIfStoppedByStationSecurity();
 
         // Mirror BuildSnapshot's other half: a command the player sent in the narrow
@@ -1282,6 +1320,7 @@ public sealed partial class SimulationEngine : IDisposable
                 MarketRevision: isStation && obj.MarketProfileId is not null ? obj.MarketRevision : null,
                 RelationToPlayer: obj.RelationToPlayer,
                 ShipClassId: obj.ShipClassId,
+                RescueFuelUsedFraction: obj.RescueFuelUsedFraction, EmergencyRations: obj.EmergencyRations,
                 CarrierState: isPlayerShip ? BuildCarrierStateData(obj) : null,
                 Orbit: obj.IsDocked ? null : obj.InitialMotion.Orbit,
                 WorldOffsetX: obj.IsDocked ? 0 : obj.InitialMotion.WorldOffsetX, WorldOffsetY: obj.IsDocked ? 0 : obj.InitialMotion.WorldOffsetY));
@@ -1289,7 +1328,7 @@ public sealed partial class SimulationEngine : IDisposable
 
         var gameState = new GameStateData(
             GameTimeMs: clockState.GameTimeMs,
-            CurrentSpeed: (_dialogue.Active is not null ? SimulationSpeed.Speed0 : dialogueWasActive ? _clock.Speed : clockState.Speed).ToString(),
+            CurrentSpeed: (_dialogue.Active is not null ? SimulationSpeed.Speed0 : dialogueWasActive || storyRevision != _scenarioContext?.Revision ? _clock.Speed : clockState.Speed).ToString(),
             PlayerShipObjectId: PlayerShipObjectId ?? string.Empty,
             Focus: null, // camera/focus is client-side only — never saved (decision G.20)
             SpaceObjects: spaceObjects,
@@ -1317,6 +1356,7 @@ public sealed partial class SimulationEngine : IDisposable
             Metadata: new ScenarioMetadata(ScenarioId: "quicksave", Name: "Quicksave"),
             GameState: gameState with
             {
+                ScenarioContext = _scenarioContext,
                 TradingEconomyContinuation = CaptureMarketContinuation(TradingEconomySaveMigration.ManifestFromPersistedFacts(gameState))
                 with
                 { DurableTerminalReceiptIds = _durableVoyageTerminalIds.Order(StringComparer.Ordinal).ToArray() }
@@ -1490,6 +1530,8 @@ public sealed partial class SimulationEngine : IDisposable
             // from scratch on every BuildRuntimeModules run is correct and never desyncs) and kept
             // up to date afterward by trade.buy/trade.sell (TryStartTradeCommand).
             long? availableCapacityKg = ComputeAvailableCapacityKg(moduleType, cargo);
+            if (obj.ShipClassId == RescueClass && (availableCapacityKg is < 0 || (availableCapacityKg == null && !cargo.IsDefaultOrEmpty)))
+                throw new ScenarioException("Rescue cargo outside hold capacity.");
 
             modules.Add(new InstalledModuleRuntime(
                 module.ModuleId,
@@ -1809,6 +1851,9 @@ public sealed partial class SimulationEngine : IDisposable
             stock => ScaleProfileValue(stock.Quantity, sizeFactor),
             StringComparer.Ordinal);
         quantities.Add("item.fuel", ScaleProfileValue(profile.RefuelStockKg, sizeFactor));
+        if (obj.MarketProfileFingerprint is { } saved && saved != profile.Fingerprint &&
+            LootCatalogCompatibility.IsBeforeServices(profile, saved))
+            quantities[LootCatalogCompatibility.ServiceStock] = 0;
 
         foreach (var entry in obj.Inventory ?? [])
         {
@@ -2736,7 +2781,8 @@ public sealed partial class SimulationEngine : IDisposable
             RecordCommandResult(command, CommandResultStatus.Executed, gameTimeMs);
             return CommandStartOutcome.Started;
         }
-        var error = StartDialogue("dialogue.station-docking", target.InitialMotion.ObjectId,
+        if (DockDialogueId == null) return CommandStartOutcome.Rejected("unknown_dialogue");
+        var error = StartDialogue(DockDialogueId, target.InitialMotion.ObjectId,
             target.StationCrew.FirstOrDefault(c => c.Role == StationCrewRoles.DockOperator)?.Id ?? target.InitialMotion.ObjectId,
             command.CommandId, gameTimeMs);
         if (error is not null) return CommandStartOutcome.Rejected(error);
@@ -2994,6 +3040,9 @@ public sealed partial class SimulationEngine : IDisposable
         var moduleType = _registry.ModuleTypes.GetDefinition(module.ModuleTypeIndex);
         if (!IsEngineCommandType(moduleType, command.CommandType))
             return CommandStartOutcome.Rejected(CommandReasonCodes.UnknownCommandType);
+
+        if (RescueDry(obj) && command.CommandType != ShipEngineCommandTypes.CancelAll)
+            return CommandStartOutcome.Rejected(OutOfRescueFuel);
 
         // Match commands (engine.speedSynchronization / engine.directionSynchronization, §56.9)
         // carry an explicit, authoritative target. Parameter validation comes right after
@@ -3598,7 +3647,8 @@ public sealed partial class SimulationEngine : IDisposable
     private void AdvanceMotionTo(long gameTimeMs, Func<long, long> surveyCalendarAt)
     {
         if (IsStoppedByStationSecurity) return;
-        if (_demoCampaign.PirateWorld is null && !HasResourceSurveys && !_dialogue.Progress.SecurityIncidents.Any(i => !i.Completed))
+        int shuttle = FreeFlyingRescue();
+        if (shuttle < 0 && _demoCampaign.PirateWorld is null && !HasResourceSurveys && !_dialogue.Progress.SecurityIncidents.Any(i => !i.Completed))
         {
             CompleteActiveEngineCycles(gameTimeMs);
             _appliedMotionTimeMs = gameTimeMs;
@@ -3622,8 +3672,11 @@ public sealed partial class SimulationEngine : IDisposable
                     _objects.Any(o => o.InitialMotion.ObjectId == PlayerShipObjectId && !o.IsDestroyed) &&
                     _objects.Any(o => o.InitialMotion.ObjectId == incident.StationObjectId && o.SecurityZoneRadiusKm is not null))
                     next = Math.Min(next, incident.DeadlineGameTimeMs);
+            if (shuttle >= 0 && next > _appliedMotionTimeMs) next = LimitRescueStep(shuttle, next);
             var pirateStep = AdvancePirateWorld(next);
             next = pirateStep.Time;
+            if (shuttle >= 0) ObserveAuroraArrival(shuttle, next, surveyCalendarAt);
+            if (shuttle >= 0 && next > _appliedMotionTimeMs) DebitRescueFuel(shuttle, next);
             _appliedMotionTimeMs = next;
             ValidateResourceSurveys(next, surveyCalendarAt);
             UpdateStationSecurity(next);
@@ -4187,7 +4240,7 @@ internal sealed record SpaceObjectRuntime(
     /// </summary>
     long MarketRevision = 0,
     string? RelationToPlayer = null,
-    string? ShipClassId = null);
+    string? ShipClassId = null, int? EmergencyRations = null, decimal? RescueFuelUsedFraction = null);
 
 /// <summary>One crew member aboard a ship (see <see cref="ShipCrewMemberData"/>).</summary>
 internal sealed record CrewMemberRuntime(string Id, string DisplayName,

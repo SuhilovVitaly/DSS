@@ -1,0 +1,186 @@
+{
+  "entry": "beacon",
+  "nodes": [
+    {
+      "id": "beacon",
+      "when": "start",
+      "actions": [
+        {
+          "type": "beginOpening",
+          "args": {
+            "dialogueId": "dialogue.demo-opening-ambush"
+          }
+        }
+      ],
+      "next": "alarm"
+    },
+    {
+      "id": "alarm",
+      "when": "choice",
+      "guard": {
+        "type": "choice",
+        "args": {
+          "dialogueId": "dialogue.demo-opening-ambush",
+          "choiceId": "enter-battle"
+        }
+      },
+      "actions": [
+        {
+          "type": "enterAmbush",
+          "args": {}
+        }
+      ],
+      "next": "settlement"
+    },
+    {
+      "id": "settlement",
+      "when": "battleResolved",
+      "actions": [
+        {
+          "type": "pause",
+          "args": {}
+        }
+      ],
+      "next": "results"
+    },
+    {
+      "id": "results",
+      "when": "resultsClosed",
+      "guard": {
+        "type": "hasCaptive",
+        "args": {}
+      },
+      "actions": [
+        {
+          "type": "interrogate",
+          "args": {
+            "dialogueId": "dialogue.demo-opening-interrogation"
+          }
+        }
+      ],
+      "next": "outpost",
+      "onFailure": "survived"
+    },
+    {
+      "id": "survived",
+      "when": "immediate",
+      "actions": [
+        {
+          "type": "pause",
+          "args": {}
+        },
+        {
+          "type": "finish",
+          "args": {}
+        }
+      ]
+    },
+    {
+      "id": "outpost",
+      "when": "choice",
+      "guard": {
+        "type": "choice",
+        "args": {
+          "dialogueId": "dialogue.demo-opening-interrogation",
+          "choiceId": "reveal-outpost"
+        }
+      },
+      "actions": [
+        {
+          "type": "revealOutpost",
+          "args": {}
+        }
+      ],
+      "next": "station"
+    },
+    {
+      "id": "station",
+      "when": "outpostRevealed",
+      "guard": {
+        "type": "openingPhase",
+        "args": {
+          "phase": "FuelBriefingPending"
+        }
+      },
+      "actions": [
+        {
+          "type": "reportDamage",
+          "args": {
+            "dialogueId": "dialogue.aurora-navigator",
+            "speakerId": "CHR-PLAYER-ENGINEER",
+            "stationId": "SPC-0002"
+          }
+        }
+      ],
+      "next": "report"
+    },
+    {
+      "id": "report",
+      "when": "reportClosed",
+      "guard": {
+        "type": "choice",
+        "args": {
+          "dialogueId": "dialogue.aurora-navigator",
+          "choiceId": "continue"
+        }
+      },
+      "actions": [
+        {
+          "type": "setRescueCourse",
+          "args": {
+            "stationId": "SPC-0002"
+          }
+        },
+        {
+          "type": "pause",
+          "args": {}
+        }
+      ],
+      "next": "course"
+    },
+    {
+      "id": "course",
+      "when": "motionReached",
+      "actions": [
+        {
+          "type": "showSabotage",
+          "args": {
+            "movingMs": "2500",
+            "dialogueId": "dialogue.aurora-sabotage",
+            "participant": "openingPrisoner"
+          }
+        }
+      ],
+      "next": "evacuate"
+    },
+    {
+      "id": "evacuate",
+      "when": "evacuationConfirmed",
+      "actions": [
+        {
+          "type": "handOverShuttle",
+          "args": {
+            "stationId": "SPC-0002"
+          }
+        }
+      ]
+    },
+    {
+      "id": "defeat",
+      "when": "ambushLost",
+      "optional": true,
+      "actions": [
+        {
+          "type": "endAmbush",
+          "args": {}
+        }
+      ]
+    },
+    {
+      "id": "rescued",
+      "when": "tick",
+      "actions": [],
+      "optional": true
+    }
+  ]
+}

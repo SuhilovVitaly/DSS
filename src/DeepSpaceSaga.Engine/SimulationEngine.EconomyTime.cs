@@ -10,7 +10,7 @@ public sealed partial class SimulationEngine
     private long _processedSimulationTimeMs;
     private long _appliedMotionTimeMs;
 
-    private void AdvanceWorldTo(long gameTimeMs, long simulationTimeMs)
+    private void AdvanceWorldCore(long gameTimeMs, long simulationTimeMs)
     {
         if (ApplyStationSecurityStop()) return;
         if (PreparePirateWorldStep()) return;
@@ -148,6 +148,12 @@ public sealed partial class SimulationEngine
             long needed = (ship.Crew.IsDefault ? 0 : ship.Crew.Length)
                 + (ship.Passengers.IsDefault ? 0 : ship.Passengers.Length) + GetPrisonerCount(ship.InitialMotion.ObjectId);
             if (needed == 0) continue;
+            if (ship.EmergencyRations is int stored)
+            {
+                int used = (int)Math.Min(needed, stored);
+                ship = ship with { EmergencyRations = stored - used };
+                needed -= used;
+            }
             var modules = ship.Modules.ToBuilder();
             var finance = _voyageLedgers;
             if (_registry.ItemTypes.Contains("item.food-rations"))

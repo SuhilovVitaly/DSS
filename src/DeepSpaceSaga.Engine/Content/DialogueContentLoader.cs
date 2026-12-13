@@ -29,10 +29,15 @@ internal static class DialogueContentLoader
         foreach (var file in files)
         {
             T result;
-            try { result = JsonSerializer.Deserialize<T>(File.ReadAllText(file), Options)
-                    ?? throw new ContentException($"Null content: {file}"); }
+            try
+            {
+                using var doc = JsonDocument.Parse(File.ReadAllText(file));
+                ScenarioContent.CheckKeys(doc.RootElement);
+                result = doc.Deserialize<T>(Options)
+                    ?? throw new ContentException($"Null content: {file}");
+            }
             catch (Exception ex) when (ex is JsonException or IOException)
-            { throw new ContentException($"Invalid content: {file}", ex); }
+            { throw new ContentException($"Invalid content: {file}: {ex.Message}", ex); }
             yield return result;
         }
     }
@@ -50,7 +55,7 @@ internal static class DialogueContentLoader
         if (files.Any(f => f.Quests.IsDefault)) throw new ContentException("Missing quests array.");
         var quests = files.SelectMany(f => f.Quests).ToArray();
         foreach (var quest in quests)
-            if (string.IsNullOrWhiteSpace(quest.QuestId) || quest.Objectives.IsDefaultOrEmpty ||
+            if (quest is null || string.IsNullOrWhiteSpace(quest.QuestId) || quest.Objectives.IsDefaultOrEmpty ||
                 quest.Objectives.Any(string.IsNullOrWhiteSpace) || quest.Objectives.Distinct().Count() != quest.Objectives.Length ||
                 quest.RadioCalls?.Any(r => !quest.Objectives.Contains(r.Key) || r.Value is null ||
                     r.Value.Kind is not ("cargo" or "bounty") || string.IsNullOrWhiteSpace(r.Value.DuringObjective) ||
@@ -60,13 +65,15 @@ internal static class DialogueContentLoader
                     r.Value.OriginStationId == r.Value.DestinationStationId || r.Value.Type is not ("passenger" or "cargo") ||
                     r.Value.DetourGraceGameTimeMs < 0 || r.Value.PublishedCorridorRisk && r.Value.DetourGraceGameTimeMs == 0 ||
                     string.IsNullOrWhiteSpace(r.Value.BriefingDialogueId)) == true)
-                throw new ContentException($"Invalid quest: {quest.QuestId}");
+                throw new ContentException($"Invalid quest: {quest?.QuestId}");
         return quests;
     }
     public static void Validate(DialogueDefinition definition)
     {
         if (definition is null || definition.Nodes.IsDefaultOrEmpty || string.IsNullOrWhiteSpace(definition.DialogueId))
             throw new ContentException("Dialogue requires an id and nodes.");
+        if (definition.Nodes.Any(n => n is null || !n.Choices.IsDefault && n.Choices.Any(c => c is null)))
+            throw new ContentException("Null node or choice.");
         var ids = definition.Nodes.Select(n => n.NodeId).ToHashSet(StringComparer.Ordinal);
         if (ids.Count != definition.Nodes.Length || !ids.Contains(definition.EntryNodeId))
             throw new ContentException($"Invalid dialogue nodes: {definition.DialogueId}");
@@ -83,9 +90,9 @@ internal static class DialogueContentLoader
                     throw new ContentException($"Invalid choice: {choice.ChoiceId}");
                 foreach (var effect in choice.Effects.IsDefault ? [] : choice.Effects)
                 {
-                    if (!Effects.Contains(effect.Type) || effect.AmountSource is not (null or "station.portFeeCreditsPerDay") ||
+                    if (effect is null || !Effects.Contains(effect.Type) || effect.AmountSource is not (null or "station.portFeeCreditsPerDay") ||
                         effect.StationScope is not (null or "current"))
-                        throw new ContentException($"Invalid dialogue effect: {effect.Type}");
+                        throw new ContentException($"Invalid dialogue effect: {effect?.Type}");
                     if ((effect.Type is "AddCargoItem" or "RemoveCargoItem") &&
                         (string.IsNullOrWhiteSpace(effect.ItemTypeId) || effect.Quantity <= 0))
                         throw new ContentException("Cargo effect requires item and positive quantity.");
@@ -96,7 +103,7 @@ internal static class DialogueContentLoader
                         effect.Type == "ArmSecurityIncident" && string.IsNullOrWhiteSpace(effect.IncidentType) ||
                         effect.Type.Contains("Quest", StringComparison.Ordinal) && string.IsNullOrWhiteSpace(effect.QuestId) ||
                         effect.Type.EndsWith("Objective", StringComparison.Ordinal) && string.IsNullOrWhiteSpace(effect.ObjectiveId))
-                        throw new ContentException($"Missing effect argument: {effect.Type}");
+                        throw new ContentException($"Missing effect argument: {effect?.Type}");
                 }
                 ValidateConditions(choice.Conditions);
             }
@@ -106,7 +113,7 @@ internal static class DialogueContentLoader
     private static void ValidateConditions(ImmutableArray<DialogueCondition> conditions)
     {
         foreach (var c in conditions.IsDefault ? [] : conditions)
-            if (c.Type is not ("FlagSet" or "FlagClear" or "AttributeAtLeast" or "QuestActive") || string.IsNullOrWhiteSpace(c.Key))
-                throw new ContentException($"Invalid dialogue condition: {c.Type}");
+            if (c is null || c.Type is not ("FlagSet" or "FlagClear" or "AttributeAtLeast" or "QuestActive") || string.IsNullOrWhiteSpace(c.Key))
+                throw new ContentException($"Invalid dialogue condition: {c?.Type}");
     }
 }

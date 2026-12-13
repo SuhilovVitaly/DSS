@@ -211,7 +211,7 @@ public sealed partial class SimulationEngine
     /// Single acceptance rule used by the command and by the projection, so the screen never guesses.
     /// Active obligations not yet carried out still hold their cabins and hold space.
     /// </summary>
-    private string? StationJobBlocker(JobOffer offer, StationJobsStateData state, long gameTimeMs)
+    internal string? StationJobBlocker(JobOffer offer, StationJobsStateData state, long gameTimeMs)
     {
         if (gameTimeMs >= offer.ExpiresAtGameTimeMs) return StationJobReasons.OfferExpired;
         var ship = _objects.FirstOrDefault(o => o.InitialMotion.ObjectId == PlayerShipObjectId);

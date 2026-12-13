@@ -180,7 +180,7 @@ public sealed class LoadScreen : IScreen
                     if (_selectedIndex < 0 || _selectedIndex >= _slots.Count)
                         return ScreenEvent.None;
 
-                    if (_slots[_selectedIndex].SlotId == SaveSlots.Quicksave)
+                    if (SlotKey.Read(_slots[_selectedIndex].SlotId).Id == SaveSlots.Quicksave)
                         return ScreenEvent.None; // protected slot — never deletable from here
 
                     bool isConfirmedSecondClick =
@@ -294,7 +294,7 @@ public sealed class LoadScreen : IScreen
     private void DrawBottomButtons(SKCanvas canvas, float pl, float pt)
     {
         bool hasSelection = _selectedIndex >= 0 && _selectedIndex < _slots.Count;
-        bool isQuicksaveSelected = hasSelection && _slots[_selectedIndex].SlotId == SaveSlots.Quicksave;
+        bool isQuicksaveSelected = hasSelection && SlotKey.Read(_slots[_selectedIndex].SlotId).Id == SaveSlots.Quicksave;
         bool isConfirming = hasSelection && _deleteConfirmIndex == _selectedIndex
             && _nowMs() - _deleteConfirmStartedAtMs <= DeleteConfirmWindowMs;
 

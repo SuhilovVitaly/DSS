@@ -7,7 +7,7 @@ namespace DeepSpaceSaga.Engine;
 
 public sealed partial class SimulationEngine
 {
-    private static readonly string[] MainObjectives = [CampaignStoryIds.FirstJob, CampaignStoryIds.DangerousJob, CampaignStoryIds.Captain];
+    private System.Collections.Immutable.ImmutableArray<string> MainObjectives => CampaignEvents?.QuestChanged ?? [];
     private string? CurrentStoryObjective() => MainQuest is { Status: "active" } quest ?
         MainObjectives.FirstOrDefault(id => quest.ObjectiveStates.GetValueOrDefault(id) == "active") : null;
 
@@ -16,7 +16,7 @@ public sealed partial class SimulationEngine
 
     private void TickStoryJobs(long now)
     {
-        if (CurrentStoryObjective() == CampaignStoryIds.DangerousJob) { TickDangerousStoryJob(now); return; }
+        if (CurrentStoryObjective() is { } id && StoryRule(id)?.PublishedCorridorRisk == true) { TickDangerousStoryJob(id, now); return; }
         if (CurrentStoryObjective() != CampaignStoryIds.FirstJob || _demoCampaign.StationJobs is not { } jobs ||
             StoryRule(CampaignStoryIds.FirstJob) is not { } rule) return;
         var row = _demoCampaign.StoryJobs.GetValueOrDefault(CampaignStoryIds.FirstJob);
@@ -100,15 +100,16 @@ public sealed partial class SimulationEngine
     {
         if (state.StoryJobs is null) throw new ScenarioException("Missing story job bindings.");
         var quest = world.DialogueState?.Progress.Quests.GetValueOrDefault(CampaignStoryIds.MainQuest);
-        foreach (var id in MainObjectives.Take(2))
+        foreach (var id in MainObjectives.SkipLast(1))
         {
             var row = state.StoryJobs.GetValueOrDefault(id);
             if (quest?.ObjectiveStates.GetValueOrDefault(id) == "completed" &&
                 (row?.ContractId is null || state.StationJobs?.Obligations.Any(o => o.ContractId == row.ContractId &&
                     o.Status == StationJobStatuses.Completed) != true || id == CampaignStoryIds.FirstJob && row.Sale is null))
                 throw new ScenarioException("Completed campaign delivery has no matching settlement.");
-            if (id == CampaignStoryIds.DangerousJob && row is not null && quest?.ObjectiveStates.GetValueOrDefault(CampaignStoryIds.FirstJob) != "completed")
-                throw new ScenarioException("Dangerous shipment precedes the first delivery.");
+            if (row != null && MainObjectives.TakeWhile(previous => previous != id)
+                .Any(previous => quest?.ObjectiveStates.GetValueOrDefault(previous) != "completed"))
+                throw new ScenarioException("Shipment precedes its prerequisite.");
         }
         foreach (var (id, row) in state.StoryJobs)
         {

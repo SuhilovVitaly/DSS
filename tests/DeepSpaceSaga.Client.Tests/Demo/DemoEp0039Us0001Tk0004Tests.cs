@@ -11,7 +11,7 @@ public sealed class DemoEp0039Us0001Tk0004Tests
     [Fact]
     public async Task MarkedPassengerOfferUsesTheRealBoardAndDoesNotResubmitOnReopen()
     {
-        using var locale = Localization.UseLocaleForTests("English");
+        using var locale = DemoContentProbe.UseLanguage("English");
         using var engine = StartDemo();
         AtDock(engine, Start);
         var save = engine.CaptureSaveState();

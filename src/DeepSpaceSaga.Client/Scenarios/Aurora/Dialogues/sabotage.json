@@ -1,0 +1,43 @@
+{
+  "dialogues": [
+    {
+      "dialogueId": "dialogue.aurora-sabotage",
+      "displayName": "Sabotage",
+      "entryNodeId": "captive",
+      "canAbort": false,
+      "allowManualStart": false,
+      "nodes": [
+        {
+          "nodeId": "captive",
+          "speakerRole": "Prisoner",
+          "textKey": "Aurora.Sabotage.Captive",
+          "choices": [
+            {
+              "choiceId": "continue",
+              "textKey": "Dialogue.Continue",
+              "nextNodeId": "explosion"
+            }
+          ]
+        },
+        {
+          "nodeId": "explosion",
+          "speakerRole": "Captain",
+          "textKey": "Aurora.Sabotage.Explosion",
+          "choices": [
+            {
+              "choiceId": "continue",
+              "textKey": "Dialogue.Continue",
+              "nextNodeId": "escape"
+            }
+          ]
+        },
+        {
+          "nodeId": "escape",
+          "speakerRole": "Captain",
+          "textKey": "Aurora.Sabotage.Escape",
+          "choices": []
+        }
+      ]
+    }
+  ]
+}

@@ -6,7 +6,7 @@ namespace DeepSpaceSaga.Engine;
 
 public sealed partial class SimulationEngine
 {
-    private const string SensorReportDialogueId = "dialogue.sensor-pirate-contact";
+    private string SensorReportDialogueId => _registry.Scope?.Manifest.SensorContact ?? string.Empty;
 
     private void OpenPendingSensorReport(long time)
     {
@@ -37,9 +37,9 @@ public sealed partial class SimulationEngine
         };
     }
 
-    private static void ValidateSensorDialogueSave(DemoCampaignData campaign, ScenarioFile scenario)
+    private void ValidateSensorDialogueSave(DemoCampaignData campaign, ScenarioFile scenario)
     {
-        if (scenario.GameState.DialogueState?.ActiveDialogue is not { DialogueDefinitionId: SensorReportDialogueId } active) return;
+        if (scenario.GameState.DialogueState?.ActiveDialogue is not { } active || active.DialogueDefinitionId != SensorReportDialogueId) return;
         if (campaign.PendingSensorReport is not { } batch || active.Parameters is null ||
             !active.Parameters.TryGetValue("sensorBatchId", out var id) || id != batch.BatchId || active.StationObjectId is not null ||
             active.ParticipantId != (batch.Reports[0].OperatorCrewId ?? "sensor-script"))
@@ -57,6 +57,11 @@ public sealed partial class SimulationEngine
         int index = Enumerable.Range(0, world.Groups.Length).Single(i => world.Groups[i].GroupId == groupId);
         var group = world.Groups[index];
         if (group.ReportConsumed) return campaign;
+        if (!_registry.Dialogues.Contains(SensorReportDialogueId))
+            return campaign with
+            {
+                PirateWorld = world with { Groups = world.Groups.SetItem(index, group with { ReportConsumed = true }) }
+            };
         var sensorOperator = BuildSensorOperatorProjection();
         string? operatorId = sensorOperator?.AvailabilityReason is null ? sensorOperator?.CrewId : null;
         bool irina = operatorId == "CHR-PLAYER-DEFENSE";

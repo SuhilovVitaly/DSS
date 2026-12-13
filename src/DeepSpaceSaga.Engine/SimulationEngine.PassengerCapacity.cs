@@ -11,12 +11,14 @@ public sealed partial class SimulationEngine
 {
     private const string FoodRationsItemTypeId = "item.food-rations";
 
-    /// <summary>Persisted transport state plus the derived capacity; only demo sessions get the capacity.</summary>
+    /// <summary>Persisted transport state plus the derived capacity; demo sessions and independent rescue ships get the capacity.</summary>
     private DemoTransportSnapshot? BuildDemoTransportProjection()
     {
         var persisted = _demoCampaign.Transport;
         if (_demoCampaign.CatalogFingerprint is null)
-            return persisted;
+            return _objects.Any(o => o.InitialMotion.ObjectId == PlayerShipObjectId && o.ShipClassId == RescueClass)
+                ? (persisted ?? new DemoTransportSnapshot()) with { PassengerCapacity = BuildPassengerCapacityProjection() }
+                : persisted;
         var capacity = BuildPassengerCapacityProjection();
         var jobs = BuildStationJobsProjection(); // EP-0034 US-0006
         return capacity is null && jobs is null ? persisted
@@ -75,10 +77,11 @@ public sealed partial class SimulationEngine
 
     private long RationsAboard(SpaceObjectRuntime ship)
     {
+        long reserve = ship.EmergencyRations ?? 0;
         if (!_registry.ItemTypes.Contains(FoodRationsItemTypeId))
-            return 0;
+            return reserve;
         int ration = _registry.ItemTypes.GetIndex(FoodRationsItemTypeId);
-        long total = 0;
+        long total = reserve;
         foreach (var module in ship.Modules)
             foreach (var stack in module.Cargo.IsDefault ? [] : module.Cargo)
                 if (stack.ItemTypeIndex == ration)

@@ -130,6 +130,9 @@ public sealed record GameStateData(
     [property: JsonPropertyName("demoCampaign"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     DemoCampaignData? DemoCampaign = null)
 {
+    [JsonPropertyName("scenarioContext"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ScenarioContext? ScenarioContext { get; init; }
+
     /// <summary>Absent in legacy saves, whose motion baselines used GameTimeMs.</summary>
     [JsonIgnore]
     public long MotionTimeMs => SimulationTimeMs ?? GameTimeMs;
@@ -354,7 +357,9 @@ public sealed record SpaceObjectData(
     [property: JsonPropertyName("carrierState")] CarrierStateData? CarrierState = null,
     [property: JsonPropertyName("orbit")] DeepSpaceSaga.Contracts.OrbitalElements? Orbit = null,
     [property: JsonPropertyName("worldOffsetX")] double WorldOffsetX = 0,
-    [property: JsonPropertyName("worldOffsetY")] double WorldOffsetY = 0);
+    [property: JsonPropertyName("worldOffsetY")] double WorldOffsetY = 0,
+    [property: JsonPropertyName("emergencyRations"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? EmergencyRations = null,
+    [property: JsonPropertyName("rescueFuelUsedFraction"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] decimal? RescueFuelUsedFraction = null);
 
 /// <summary>Well-known <see cref="StationCrewMemberData.Role"/> values used by engine logic (not just content).</summary>
 public static class StationCrewRoles

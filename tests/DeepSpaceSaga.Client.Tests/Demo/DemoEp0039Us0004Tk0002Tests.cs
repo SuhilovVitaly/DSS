@@ -9,15 +9,14 @@ public sealed class DemoEp0039Us0004Tk0002Tests
     {
         using var engine = StartDemo();
         var state = engine.CaptureSnapshot().DemoCampaign!;
-        using var file = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data/Quests/demo-side-jobs.json")));
-        var quest = file.RootElement.GetProperty("quests")[0];
+        var quest = DemoContentProbe.Quest("demo.side");
         Assert.Equal(2, quest.GetProperty("radioCalls").EnumerateObject().Count());
         var route = quest.GetProperty("storyRoutes").GetProperty("freight");
         foreach (var key in new[] { "originStationId", "destinationStationId" }) Assert.Contains(state.Start!.Stations,
             s => s.StationId == route.GetProperty(key).GetString());
         Assert.NotEmpty(state.Rewards!.Bounties!.Orders);
-        using var dialogues = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data/Dialogues/demo-events.json")));
-        var items = dialogues.RootElement.GetProperty("dialogues").EnumerateArray().ToArray();
+        var items = quest.GetProperty("radioCalls").EnumerateObject()
+            .Select(call => DemoContentProbe.Dialogue(call.Value.GetProperty("dialogueId").GetString()!)).ToArray();
         Assert.Equal(2, items.Length);
         foreach (var row in items)
         {

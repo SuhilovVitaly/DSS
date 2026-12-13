@@ -119,7 +119,7 @@ public partial class SimulationEngine
         return crew.ToImmutable();
     }
 
-    private CabinReservationSnapshot BuildCabinReservationProjection(SpaceObjectRuntime ship, DemoCampaignData? state = null)
+    private CabinReservationSnapshot BuildCabinReservationProjection(SpaceObjectRuntime ship, DemoCampaignData? state = null, string? playerId = null)
     {
         state ??= _demoCampaign;
         int operationalCabins = 0;
@@ -135,7 +135,7 @@ public partial class SimulationEngine
 
         int prisoners = state.Prisoners.Count(p => p.ShipId == ship.InitialMotion.ObjectId);
         int occupied = (ship.Crew.IsDefaultOrEmpty ? 0 : ship.Crew.Length) + (ship.Passengers.IsDefault ? 0 : ship.Passengers.Length) + prisoners;
-        int reserved = ship.InitialMotion.ObjectId == PlayerShipObjectId ? checked((int)(state.StationJobs?.Obligations
+        int reserved = ship.InitialMotion.ObjectId == (playerId ?? PlayerShipObjectId) ? checked((int)(state.StationJobs?.Obligations
             .Where(o => o.Status == StationJobStatuses.Active && StationJobTypes.CarriesPassengers(o.Type) &&
                 !state.PassengerContracts.Any(c => c.ContractId == o.ContractId && !c.PassengerIds.IsEmpty))
             .Sum(o => (long)o.Count) ?? 0)) : 0;
@@ -221,8 +221,7 @@ public partial class SimulationEngine
     /// </summary>
     private void ValidateCarrierStateForLoad(GameStateData gs, IReadOnlyList<SpaceObjectRuntime> runtimeObjects)
     {
-        var data = gs.SpaceObjects.FirstOrDefault(o =>
-            string.Equals(o.ObjectId, gs.PlayerShipObjectId, StringComparison.OrdinalIgnoreCase));
+        var data = gs.SpaceObjects.FirstOrDefault(o => string.Equals(o.ObjectId, gs.PlayerShipObjectId, StringComparison.OrdinalIgnoreCase));
         if (data?.CarrierState is not { } carrier)
             return;
 
@@ -247,7 +246,7 @@ public partial class SimulationEngine
     }
 
     /// <summary>Restore the carrier surface from the loaded save; call with the world lock held.</summary>
-    private void RestoreCarrierState(GameStateData gs)
+    private void ClearCarrierState()
     {
         _carrierHull.Clear();
         _ownedWing.Clear();
@@ -255,8 +254,11 @@ public partial class SimulationEngine
         _rearmReceipts.Clear();
         _lastRearm = null;
 
-        var data = gs.SpaceObjects.FirstOrDefault(o =>
-            string.Equals(o.ObjectId, gs.PlayerShipObjectId, StringComparison.OrdinalIgnoreCase));
+    }
+    private void RestoreCarrierState(GameStateData gs)
+    {
+        ClearCarrierState();
+        var data = gs.SpaceObjects.FirstOrDefault(o => string.Equals(o.ObjectId, gs.PlayerShipObjectId, StringComparison.OrdinalIgnoreCase));
         if (data?.CarrierState is not { } carrier)
             return;
 

@@ -8,6 +8,9 @@ public sealed record DemoCampaignResponse(string CommandId, bool Applied, string
     RecruitmentSnapshot? Recruitment = null, CrewUpkeepSnapshot? Upkeep = null, DemoRewardsSnapshot? Rewards = null);
 
 /// <summary>Absent sections indicate unavailable features, never implicit resources or entitlements.</summary>
+public sealed record AuroraOpeningSnapshot(string Phase, string? StationId = null, string? CaptiveId = null,
+    double? OutpostX = null, double? OutpostY = null, string? FrameId = null, bool Terminal = false);
+
 public sealed record DemoCampaignSnapshot(
     long Revision,
     long CommitSequence,
@@ -25,6 +28,7 @@ public sealed record DemoCampaignSnapshot(
     WorldEncounterSnapshot? WorldEncounter = null,
     ThreatRoutesSnapshot? ThreatRoutes = null, DemoDebugSettings? DebugSettings = null)
 {
+    public AuroraOpeningSnapshot? Aurora { get; init; }
     public DemoOpeningSnapshot? Opening { get; init; }
     public VoyageReadinessSnapshot? VoyageReadiness { get; init; }
     public BattleResultsSnapshot? BattleResults { get; init; }

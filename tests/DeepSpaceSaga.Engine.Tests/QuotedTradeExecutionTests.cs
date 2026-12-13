@@ -102,6 +102,7 @@ public class QuotedTradeExecutionTests
             SaveFormatVersion = 0,
             GameState = gs with
             {
+                ScenarioContext = null, // This is an independent market, not a continuation of the source package.
                 TradingEconomyContinuation = null, // A fresh scenario has no continuation manifest.
                 // Recreate a fresh scenario rather than importing a current combat continuation.
 

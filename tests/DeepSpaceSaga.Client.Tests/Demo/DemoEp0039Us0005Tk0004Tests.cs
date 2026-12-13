@@ -11,7 +11,7 @@ public sealed class DemoEp0039Us0005Tk0004Tests
     [Fact]
     public void JournalTracksConfirmedObjectiveAfterActualBriefingAndReopen()
     {
-        using var locale = Localization.UseLocaleForTests("English");
+        using var locale = DemoContentProbe.UseLanguage("English");
         using var engine = StartDemo();
         var save = engine.CaptureSaveState();
         var dialogue = save.GameState.DialogueState!;
