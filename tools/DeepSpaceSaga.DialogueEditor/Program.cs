@@ -24,23 +24,7 @@ app.Use(async (ctx, next) =>
 app.MapGet("/packages", () => packages.Select(p => Path.GetFileName(p.Root)));
 app.MapGet("/api/{id:int}", (int id) => packages[id]);
 app.MapPost("/api/{id:int}/create", (int id, string title) => packages[id].Create(title));
-app.MapGet("/", () => Results.Content("""
-    <!doctype html><html lang="ru"><meta charset="utf-8"><title>Редактор диалогов</title>
-    <select id="packs"></select><h2>Сцены</h2><ol></ol><button>＋ Новая сцена</button><h3>Служебные</h3><aside></aside>
-    <script type="module">
-    const packs=document.querySelector('select'), list=document.querySelector('ol')
-    for (const name of await (await fetch('/packages')).json()) packs.add(new Option(name))
-    async function load(){
-      const p=await (await fetch('/api/'+packs.selectedIndex)).json()
-      list.replaceChildren(...p.scenes.map(s=>Object.assign(document.createElement('li'),{textContent:s.displayName})))
-      document.querySelector('aside').textContent=p.services.join(', ')
-    }
-    packs.onchange=load
-    document.querySelector('button').onclick=async()=>{
-      const title=prompt('Название сцены')
-      if(title){await fetch('/api/'+packs.selectedIndex+'/create?title='+encodeURIComponent(title),{method:'POST'});load()}
-    }
-    load()
-    </script></html>
-    """, "text/html"));
+var graphs = packages.Select(p => new DialogueGraph(p)).ToArray();
+app.MapPost("/api/{id:int}/graph", (int id, Edit command) => Results.Json(graphs[id].Apply(command)));
+app.MapGet("/", () => Results.Content(GraphCanvas.Page(), "text/html"));
 app.Run();
