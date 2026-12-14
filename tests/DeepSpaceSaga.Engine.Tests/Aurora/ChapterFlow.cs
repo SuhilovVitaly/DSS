@@ -127,4 +127,32 @@ internal static class ChapterFlow
         Assert.Equal(response, game.ExecuteDemoCampaign(request));
         return Board(game).Obligations.Single(o => o.OfferId == offer.Id);
     }
+
+    internal static void Send(SimulationEngine game, string module, string type, string? target = null)
+    {
+        var id = Guid.NewGuid().ToString("N");
+        game.ReceiveCommand(new(id, 1, game.CaptureSnapshot().PlayerShipObjectId!, module, type,
+            TargetObjectId: target, SpeedDirection: type == ShipEngineCommandTypes.SpeedHold ? SpeedDirection.Accelerate : null,
+            Active: type == ShipEngineCommandTypes.SpeedHold, Latched: type == ShipEngineCommandTypes.SpeedHold));
+        var result = game.CaptureSnapshot().CommandResults.First(r => r.CommandId == id);
+        Assert.NotEqual(CommandResultStatus.Rejected, result.Status);
+    }
+
+    internal static void Advance(SimulationEngine game, long ms)
+    {
+        var before = game.CaptureSnapshot();
+        var saved = game.CaptureSaveStateForTests(before.GameTimeMs + ms * 300, SimulationSpeed.Speed0, before.MotionTimeMs + ms);
+        game.LoadScenario(saved, true);
+    }
+
+    internal static void Pier(SimulationEngine game)
+    {
+        Send(game, "rescue-bridge", NavigationComputerCommandTypes.Undock);
+        Send(game, "rescue-engine", ShipEngineCommandTypes.SpeedHold);
+        Advance(game, 100000);
+    }
+
+    internal static DemoCampaignResponse Deliver(SimulationEngine game, JobObligation job, string? objective = null) =>
+        game.ExecuteDemoCampaign(new HandoffCommand(Guid.NewGuid().ToString("N"), game.CaptureSnapshot().DemoCampaign!.Revision,
+            job.ContractId, objective ?? job.ObjectiveId!));
 }

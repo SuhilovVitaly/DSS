@@ -28,6 +28,7 @@ public sealed record AuroraSeal(string ContractId, string ModuleId, long MassKg)
 public sealed record AuroraLedger
 {
     public ImmutableArray<AuroraSeal> Seals { get; init; } = [];
+    public long Debt { get; init; }
     public int Trips { get; init; }
     public bool PaidThisTrip { get; init; }
     public ImmutableArray<JobObligation> Contracts { get; init; } = [];

@@ -175,6 +175,11 @@ public sealed partial class SimulationEngine
             PrepareLieutenant(profile, ref candidate, ref reason, ref commit);
             return;
         }
+        if (_demoDefinitions.ChapterOne && command is HandoffCommand handoff)
+        {
+            PrepareHandoff(handoff, ref candidate, ref reason, ref commit);
+            return;
+        }
         if (_demoDefinitions.ChapterOne && command is AcceptJobOfferCommand accept)
         {
             AcceptChapterOrder(accept, ref candidate, ref reason, ref commit);

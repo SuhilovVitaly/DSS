@@ -3668,7 +3668,7 @@ public sealed partial class SimulationEngine : IDisposable
     {
         if (IsStoppedByStationSecurity) return;
         int shuttle = FreeFlyingRescue();
-        if (shuttle < 0 && _demoCampaign.PirateWorld is null && !HasResourceSurveys && !_dialogue.Progress.SecurityIncidents.Any(i => !i.Completed))
+        if (shuttle < 0 && !ChapterServices && _demoCampaign.PirateWorld is null && !HasResourceSurveys && !_dialogue.Progress.SecurityIncidents.Any(i => !i.Completed))
         {
             CompleteActiveEngineCycles(gameTimeMs);
             _appliedMotionTimeMs = gameTimeMs;
@@ -3695,6 +3695,7 @@ public sealed partial class SimulationEngine : IDisposable
             if (shuttle >= 0 && next > _appliedMotionTimeMs) next = LimitRescueStep(shuttle, next);
             var pirateStep = AdvancePirateWorld(next);
             next = pirateStep.Time;
+            if (ChapterServices && next > _appliedMotionTimeMs) ObserveDeliveryContacts(next, surveyCalendarAt);
             if (shuttle >= 0) ObserveAuroraArrival(shuttle, next, surveyCalendarAt);
             if (shuttle >= 0 && next > _appliedMotionTimeMs) DebitRescueFuel(shuttle, next);
             _appliedMotionTimeMs = next;

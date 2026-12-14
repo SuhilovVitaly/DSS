@@ -3,11 +3,11 @@ epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0012-delivery
 ticket: EP-0053-US-0012-TK-0003-handoff
 title: "Завершить рейс у адресата"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: engine
 depends_on: [EP-0053-US-0012-TK-0002-mass]
-files_touched: 5
+files_touched: 8
 serves: [AC-3]
 created: 2026-12-14T10:27:42Z
 revision: 2
@@ -37,6 +37,9 @@ D7 · «задания должны быть общие, зависят от о�
 | `src/DeepSpaceSaga.Engine/SimulationEngine.CargoContracts.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.CargoContracts.cs:25` · private static bool CargoOccupiesHold(JobObligation obligation, DemoCampaignData data) | Завершить рейс у адресата |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.DemoCampaign.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.DemoCampaign.cs:143` · Проекция кампании и диспетчер команд | Подключить проекцию и допустимые команды этапа |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.AuroraDelivery.cs` | Новый файл по плану | Завершить рейс у адресата |
+| `src/DeepSpaceSaga.Engine/SimulationEngine.cs` | Существующий файл | Отслеживать момент входа на физических шагах, хранить долг и вызывать реальный вылет в интеграционных проверках. |
+| `tests/DeepSpaceSaga.Engine.Tests/Aurora/ChapterFlow.cs` | Существующий файл | Отслеживать момент входа на физических шагах, хранить долг и вызывать реальный вылет в интеграционных проверках. |
+| `src/DeepSpaceSaga.Engine/Scenario/DemoCampaignData.cs` | Существующий файл | Отслеживать момент входа на физических шагах, хранить долг и вызывать реальный вылет в интеграционных проверках. |
 | `tests/DeepSpaceSaga.Engine.Tests/Aurora/Ep0053Us0012Tk0003Tests.cs` | Новый файл по плану | Проверить AC-3 через HandoffAcceptance |
 
 ## Public API after the change
@@ -77,3 +80,13 @@ Invoke-AuroraCheck tests/DeepSpaceSaga.Engine.Tests/DeepSpaceSaga.Engine.Tests.c
 ## Self-containment check
 
 Условия и контрольные значения — [в эпике](../../Documentation.md#условия-реализации). Порядок указан в [карте истории](../EP-0053-US-0012-delivery.md#approved-ticket-map). Результат проверяется по AC-3.
+
+## Уточнение перед реализацией
+
+Отслеживать момент входа на физических шагах, хранить долг и вызывать реальный вылет в интеграционных проверках.
+
+## Исполнение
+
+Передача проверяет договор, адресата и радиус. При успехе оплачивается и освобождается только соответствующий пассажир или груз, погашается долг.
+
+Сборка Debug прошла. Формат C# проверен. Тесты NOT RUN до проверки истории US-0012. Игра не запускалась.
