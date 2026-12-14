@@ -70,6 +70,7 @@ public sealed partial class SimulationEngine
             if (_demoDefinitions.ChapterOne && _demoCampaign.AuroraRescue != null)
                 ConsumeChapterRations(next);
             else if (next == nextMeal && next % MealIntervalMs == 0) ConsumeScheduledRations(next);
+            if (ChapterServices) ExpireChapterOrders(next);
             RenewPortFees(next);
             ApplyContractDeadlines(next);
             CommitChangedMarketRevisions(next);

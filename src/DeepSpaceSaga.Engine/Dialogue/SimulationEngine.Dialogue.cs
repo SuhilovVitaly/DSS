@@ -338,6 +338,8 @@ public sealed partial class SimulationEngine
             }
             EndDialogue(time, command.CommandId, "dialogue_completed");
             CommitStory(choicePlan, "choice/" + command.CommandId, time);
+            if (ChapterServices && active.DialogueDefinitionId == DockDialogueId && ChapterShip.IsDocked)
+                ReturnChapterLoads();
             return null;
         }
         var node = definitionForChoice.Node(choice.NextNodeId);

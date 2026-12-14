@@ -30,24 +30,14 @@ public sealed partial class SimulationEngine
         foreach (var job in ledger.Contracts)
         {
             if (job.Status != "active" || job.Type is not ("cargo" or "passenger") || job.Target is not { } target) continue;
-            // A live contact only lasts until departure. Find the first millisecond of this visit.
-            long? contact = null;
-            if (InRange(ship, target, until))
+            double Gap(long at)
             {
-                long low = _appliedMotionTimeMs, high = until;
-                if (InRange(ship, target, low)) contact = job.ContactAtMs ?? calendar(low);
-                else
-                {
-                    while (low < high)
-                    {
-                        long mid = low + (high - low) / 2;
-                        if (InRange(ship, target, mid)) high = mid; else low = mid + 1;
-                    }
-                    contact = calendar(low);
-                }
-                if (contact > job.DeadlineGameTimeMs) contact = null;
+                var pose = RuntimeMotion.At(ship, at);
+                return DistanceKm(pose.X - target.X, pose.Y - target.Y) - target.RadiusKm;
             }
-            if (contact != job.ContactAtMs) jobs = jobs.Replace(job, job with { ContactAtMs = contact });
+            var visit = Visit(_appliedMotionTimeMs, until, Gap, calendar, job.DeadlineGameTimeMs, job.ContactAtMs);
+            var updated = job with { FirstContactMs = job.FirstContactMs ?? visit.First, ContactAtMs = visit.Current };
+            if (updated != job) jobs = jobs.Replace(job, updated);
         }
         if (jobs != ledger.Contracts) UpdateLedger(ledger with { Contracts = jobs });
     }
@@ -76,5 +66,93 @@ public sealed partial class SimulationEngine
         ledger = ledger with { Debt = ledger.Debt - paid, Seals = ledger.Seals.RemoveAll(s => s.ContractId == job.ContractId) };
         candidate = candidate with { Ledger = ledger };
         commit = () => { PlayerCredits = balance; _objects[index] = ship; };
+    }
+
+    // Sample along the actual maneuver, discarding intervals whose endpoints cannot reach the
+    // boundary even at 10 km/s. Retain a historical arrival separately from permission to unload.
+    internal static (long? First, long? Current) Visit(long from, long to, Func<long, double> gap,
+        Func<long, long> calendar, long deadline, long? previous)
+    {
+        const double epsilon = 1e-9;
+        long? first = previous, current = previous;
+        void Sample(long time, double distance)
+        {
+            if (distance > epsilon) { current = null; return; }
+            if (current != null) return;
+            long at = calendar(time);
+            first ??= at;
+            if (at <= deadline) current = at;
+        }
+        void Walk(long a, long b, double left, double right)
+        {
+            double reach = (b - a) * .01 + epsilon;
+            if (b - a <= 1 || Math.Max(left, right) > reach || Math.Min(left, right) < -reach)
+            {
+                Sample(b, right);
+                return;
+            }
+            long mid = a + (b - a) / 2;
+            double centre = gap(mid);
+            Walk(a, mid, left, centre);
+            Walk(mid, b, centre, right);
+        }
+        double start = gap(from);
+        Sample(from, start);
+        Walk(from, to, start, gap(to));
+        return (first, current);
+    }
+
+    private static (AuroraLedger Ledger, SpaceObjectRuntime Ship) ReleaseLoad(AuroraLedger ledger, SpaceObjectRuntime ship, JobObligation job)
+    {
+        return (ledger with
+        {
+            Contracts = ledger.Contracts.Replace(job, job with { ReturnRequired = false }),
+            Seals = ledger.Seals.RemoveAll(s => s.ContractId == job.ContractId)
+        }, Disembark(ship, job.ContractId));
+    }
+
+    private (AuroraLedger Ledger, SpaceObjectRuntime Ship, long Money) FailOrder(JobObligation job, string status, long time)
+    {
+        var ship = ChapterShip;
+        var failed = job with
+        {
+            Status = status,
+            ClosedAtGameTimeMs = time,
+            ReturnRequired = job.Type is "cargo" or "passenger",
+            ContactAtMs = null
+        };
+        var penalty = _demoDefinitions.ChapterJobs!.Offers.Single(t => job.OfferId.EndsWith("/" + t.Id, StringComparison.Ordinal)).Penalty;
+        long charge = Math.Min(PlayerCredits, penalty);
+        var ledger = Ledger with
+        {
+            Contracts = Ledger.Contracts.Replace(job, failed),
+            Debt = checked(Ledger.Debt + penalty - charge)
+        };
+        if (ship.IsDocked) (ledger, ship) = ReleaseLoad(ledger, ship, failed);
+        return (ledger, ship, PlayerCredits - charge);
+    }
+
+    private void ExpireChapterOrders(long time)
+    {
+        if (_demoCampaign.Ledger == null) return;
+        foreach (var job in Ledger.Contracts)
+        {
+            if (job.Status != "active" || job.ContactAtMs != null || job.DeadlineGameTimeMs >= time) continue;
+            var (ledger, ship, balance) = FailOrder(job, "failed", job.DeadlineGameTimeMs + 1);
+            PlayerCredits = balance;
+            _objects[_objects.IndexOf(ChapterShip)] = ship;
+            UpdateLedger(ledger);
+        }
+    }
+
+    private void ReturnChapterLoads()
+    {
+        var ledger = Ledger;
+        var ship = ChapterShip;
+        foreach (var job in ledger.Contracts.Where(j => j.ReturnRequired))
+            (ledger, ship) = ReleaseLoad(ledger, ship, job);
+        _objects[_objects.IndexOf(ChapterShip)] = ship;
+        if (ledger.PaidThisTrip) ledger = ledger with { Trips = ledger.Trips + 1, PaidThisTrip = false };
+        UpdateLedger(ledger);
     }
 }

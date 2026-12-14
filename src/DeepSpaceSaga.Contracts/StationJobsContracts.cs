@@ -95,6 +95,7 @@ public sealed record JobObligation(
     public int LoyaltyDelta { get; init; }
     public string? Reason { get; init; }
     public AuroraTarget? Target { get; init; }
+    public long? FirstContactMs { get; init; }
     public long? ContactAtMs { get; init; }
     public bool ReturnRequired { get; init; }
 }
@@ -113,6 +114,7 @@ public sealed record StationJobsSnapshot(
     string? DockedStationId = null,
     [property: JsonConverter(typeof(ImmutableArrayDefaultJsonConverter<JobOfferAvailability>))] ImmutableArray<JobOfferAvailability> Availability = default)
 {
+    public long Debt { get; init; }
     public int Loyalty { get; init; }
     public int CompletedOrders { get; init; }
     public int CompletedTrips { get; init; }

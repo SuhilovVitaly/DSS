@@ -46,6 +46,7 @@ public sealed partial class SimulationEngine
         return new(offers.ToImmutable(), ledger.Contracts, now, ship.DockedStationObjectId,
             [.. offers.Select(o => new JobOfferAvailability(o.Id, o.Reason))])
         {
+            Debt = ledger.Debt,
             CompletedOrders = ledger.Contracts.Count(c => c.Status == "completed"),
             CompletedTrips = ledger.Trips,
             Loyalty = ledger.Contracts.Where(c => c.Status == "completed").Sum(c => c.LoyaltyDelta),
@@ -102,7 +103,7 @@ public sealed partial class SimulationEngine
     {
         if (data.Ledger is not { } ledger) return;
         if (!_demoDefinitions.ChapterOne || world.ScenarioContext?.FreeportSection == null ||
-            _demoDefinitions.ChapterJobs is not { } catalog || ledger.Contracts.IsDefault || ledger.Trips < 0 ||
+            _demoDefinitions.ChapterJobs is not { } catalog || ledger.Contracts.IsDefault || ledger.Trips < 0 || ledger.Debt < 0 ||
             ledger.Contracts.Any(j => j == null) || ledger.Contracts.DistinctBy(j => j.ContractId).Count() != ledger.Contracts.Length)
             throw new ScenarioException("Invalid Aurora ledger.");
         var expected = ledger.Contracts.Where(j => j.Type == "passenger" && (j.Status == "active" || j.ReturnRequired))

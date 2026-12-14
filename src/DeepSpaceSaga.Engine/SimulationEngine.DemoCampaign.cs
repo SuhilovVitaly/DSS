@@ -175,6 +175,15 @@ public sealed partial class SimulationEngine
             PrepareLieutenant(profile, ref candidate, ref reason, ref commit);
             return;
         }
+        if (_demoDefinitions.ChapterOne && command is CancelTransportCommand cancel)
+        {
+            var job = Ledger.Contracts.SingleOrDefault(j => j.ContractId == cancel.ContractId && j.Status == "active");
+            if (job == null || _dialogue.Active != null) { reason = "missing_order"; return; }
+            var (ledger, ship, money) = FailOrder(job, "cancelled", _processedWorldTimeMs);
+            candidate = candidate with { Ledger = ledger };
+            commit = () => { _objects[_objects.IndexOf(ChapterShip)] = ship; PlayerCredits = money; };
+            return;
+        }
         if (_demoDefinitions.ChapterOne && command is HandoffCommand handoff)
         {
             PrepareHandoff(handoff, ref candidate, ref reason, ref commit);
