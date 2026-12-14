@@ -126,7 +126,7 @@
       "objectiveId": "AR-BASE",
       "requirements": "wing",
       "massKg": 0,
-      "deadlineMs": 259200000,
+      "deadlineMs": 172800000,
       "payout": 750,
       "loyalty": 5,
       "penalty": 25

@@ -121,7 +121,7 @@ public sealed class Ep0053Us0020Tk0003Tests(ITestOutputHelper output)
             ChapterFlow.Send(game, "rescue-bridge", NavigationComputerCommandTypes.Undock);
             Turn(9433);
             ChapterFlow.Send(game, "rescue-engine", ShipEngineCommandTypes.SpeedHold);
-            ChapterFlow.Advance(game, 613000);
+            ChapterFlow.Advance(game, 65000);
             Trace("base");
             return;
         }
