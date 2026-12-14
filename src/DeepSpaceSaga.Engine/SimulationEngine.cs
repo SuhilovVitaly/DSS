@@ -283,8 +283,15 @@ public sealed partial class SimulationEngine : IDisposable
             throw new ScenarioException("Aurora requires its installed package.");
         if (aurora)
         {
-            DemoCampaignDefinitions.ValidateAuroraWorld(gs);
-            ValidateAuroraRoute(gs, !isSave && scenario.SaveFormatVersion == 0);
+            _demoDefinitions.ValidateAuroraWorld(gs);
+            bool fresh = !isSave && scenario.SaveFormatVersion == 0;
+            if (_demoDefinitions.ChapterOne)
+            {
+                if (_catalogRegistry.Scope?.Manifest.Rescue is not { StationId: "SPC-0002", FuelKg: 125 } || ArrivalKm != 200 ||
+                    fresh && gs.SpaceObjects.Single(o => o.ObjectId == gs.PlayerShipObjectId) is not { PositionX: 10000, PositionY: 20000 })
+                    throw new ScenarioException("Invalid Aurora chapter route.");
+            }
+            else ValidateAuroraRoute(gs, fresh);
             generation = null;
         }
         ValidateRescueShip(gs);

@@ -3,7 +3,7 @@ epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0001-versions
 ticket: EP-0053-US-0001-TK-0001-profile
 title: "Различить профили по версии истории"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: engine
 depends_on: []
@@ -78,3 +78,9 @@ Invoke-AuroraCheck tests/DeepSpaceSaga.Engine.Tests/DeepSpaceSaga.Engine.Tests.c
 ## Self-containment check
 
 Условия и контрольные значения — [в эпике](../../Documentation.md#условия-реализации). Порядок указан в [карте истории](../EP-0053-US-0001-versions.md#approved-ticket-map). Результат проверяется по AC-1.
+
+## Исполнение
+
+Разрешение владельца учитывает каталог и версию слота. Введён отдельный отпечаток главы, проверка манифеста, маршрута и каталога. Сохранён прежний профиль v1.
+
+Сборка Debug прошла. Формат C# проверен повторно, исходные замечания вне изменённых строк не правились. Тесты NOT RUN до проверки истории US-0001. Игра не запускалась.
