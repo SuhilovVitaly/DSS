@@ -7,12 +7,15 @@ namespace DeepSpaceSaga.Engine.Content;
 
 internal sealed record RescueRoute(string StationId, long FuelKg);
 
+internal sealed record SceneSpeaker(string Id, string Role, string Name, string Portrait, string Source = "cast");
+
 internal sealed record ScenarioManifest(int SchemaVersion, string ScenarioId, int StoryVersion,
     ImmutableArray<string> Dialogues, ImmutableArray<string> Quests, string? Story = null,
     ImmutableDictionary<string, string>? Locales = null, ImmutableDictionary<string, string>? Assets = null,
     ImmutableArray<string> Capabilities = default, string? DebugPoints = null,
     string? DockRequested = null, string? SensorContact = null, RescueRoute? Rescue = null,
-    string? Jobs = null, string? Shop = null, string? LightCarrier = null, string? BaseEncounter = null);
+    string? Jobs = null, string? Shop = null, string? LightCarrier = null, string? BaseEncounter = null,
+    ImmutableArray<SceneSpeaker> Speakers = default);
 
 internal sealed partial record ScenarioContent(string Root, ScenarioManifest Manifest,
     ImmutableArray<DialogueDefinition> Dialogues, ImmutableArray<QuestDefinition> Quests)

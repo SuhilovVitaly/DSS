@@ -144,6 +144,43 @@ public sealed partial class SimulationEngine
         };
     }
 
+    internal static SceneSpeaker ResolveParticipant(string scene, DialogueNode node, SceneSpeaker binding,
+        IEnumerable<SceneSpeaker> available)
+    {
+        if (binding.Source is "cast" or "neutral") return binding;
+        var matches = available.Where(p => p.Source == binding.Source &&
+            (node.SpeakerId != null ? p.Id == node.SpeakerId : p.Role == node.SpeakerRole)).Take(2).ToArray();
+        if (matches.Length != 1 || string.IsNullOrWhiteSpace(matches[0].Name))
+            throw new ContentException($"{scene}/{node.NodeId}: no unique participant for {binding.Role}.");
+        return matches[0];
+    }
+
+    private SceneSpeaker FrameParticipant(DialogueState active, DialogueNode node)
+    {
+        var scope = _registry.Scope!;
+        var binding = scope.Speaker(active.DialogueDefinitionId, node);
+        string portrait = scope.Manifest.Assets![binding.Portrait[6..]];
+        if (portrait.StartsWith("shared:", StringComparison.Ordinal)) portrait = portrait[7..];
+        else portrait = binding.Portrait;
+        IEnumerable<SceneSpeaker> Available()
+        {
+            var ship = _objects.SingleOrDefault(o => o.InitialMotion.ObjectId == PlayerShipObjectId);
+            if (ship != null)
+            {
+                foreach (var c in ship.Crew)
+                    yield return new(c.Id, c.DialogueDuty ?? c.Role ?? "", c.DisplayName, c.PortraitAssetId ?? portrait, "crew");
+                if (ship.CaptainDisplayName is { } name)
+                    yield return new(binding.Id, "Player", name, ship.CaptainPortraitImage ?? portrait, "player");
+            }
+            foreach (var station in _objects.Where(o => o.InitialMotion.ObjectId == active.StationObjectId))
+                foreach (var c in station.StationCrew)
+                    yield return new(c.Id, c.Role, c.DisplayName, c.PortraitImage ?? portrait, "station");
+            foreach (var p in _demoCampaign.Prisoners.Where(p => p.Id == active.ParticipantId && p.ShipId == PlayerShipObjectId))
+                yield return new(p.Id, "Prisoner", p.DisplayName, p.PortraitAssetId ?? portrait, "prisoner");
+        }
+        return ResolveParticipant(active.DialogueDefinitionId, node, binding with { Portrait = portrait }, Available());
+    }
+
     private DialogueUtteranceSnapshot ResolveUtterance(DialogueState active, DialogueNode node)
     {
         var ship = _objects.FirstOrDefault(o => o.InitialMotion.ObjectId == PlayerShipObjectId);

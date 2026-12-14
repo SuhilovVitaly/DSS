@@ -46,17 +46,64 @@ internal sealed partial record ScenarioContent
                 throw new ContentException($"Unknown dialogue or UI text '{key}' for {Manifest.ScenarioId}.");
     }
 
+    internal bool HasFrames => Manifest is { ScenarioId: "aurora", StoryVersion: 2 };
+
+    internal SceneSpeaker Speaker(string scene, DialogueNode node)
+    {
+        var matches = Manifest.Speakers.IsDefault ? [] : Manifest.Speakers.Where(s => s != null &&
+            (node.SpeakerId != null ? s.Id == node.SpeakerId : s.Role == node.SpeakerRole)).ToArray();
+        if (matches.Length != 1 || matches[0].Source is not ("cast" or "crew" or "station" or "prisoner" or "player" or "neutral") ||
+            string.IsNullOrWhiteSpace(matches[0].Id) || string.IsNullOrWhiteSpace(matches[0].Role) ||
+            string.IsNullOrWhiteSpace(matches[0].Name) || string.IsNullOrWhiteSpace(matches[0].Portrait) ||
+            matches[0].Source == "neutral" && (scene != "shuttle" || node.NodeId is not ("wake" or "identity")))
+            throw new ContentException($"{scene}/{node.NodeId}: missing or ambiguous speaker {node.SpeakerId ?? node.SpeakerRole}.");
+        return matches[0];
+    }
+
+    internal void ValidateBindings(ImmutableDictionary<string, string> ru, ImmutableDictionary<string, string> en)
+    {
+        if (!HasFrames) return;
+        foreach (var scene in Dialogues)
+            foreach (var node in scene.Nodes)
+            {
+                var speaker = Speaker(scene.DialogueId, node);
+                string path = $"{scene.DialogueId}/{node.NodeId}";
+                foreach (var key in node.Choices.Select(c => c.TextKey).Append(node.TextKey))
+                    if (!ru.ContainsKey(key) || !en.ContainsKey(key)) throw new ContentException($"{path}: missing RU/EN {key}.");
+                foreach (var asset in new[] { node.PortraitBackground!, speaker.Portrait })
+                    if (!asset.StartsWith("asset:", StringComparison.Ordinal) || Manifest.Assets?.ContainsKey(asset[6..]) != true)
+                        throw new ContentException($"{path}: unknown asset {asset}.");
+            }
+    }
+
+    private void CheckImage(string path, string field)
+    {
+        if (!HasFrames) return;
+        using var stream = File.OpenRead(path);
+        Span<byte> header = stackalloc byte[24];
+        if (stream.Length < 45 || stream.Read(header) != header.Length ||
+            !header[..8].SequenceEqual(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }) ||
+            !header[12..16].SequenceEqual("IHDR"u8) ||
+            System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(header[16..]) <= 0 ||
+            System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(header[20..]) <= 0)
+            throw new ContentException($"Invalid PNG {field}.");
+    }
+
     private ScenarioContent ValidateResources()
     {
         foreach (var (key, path) in Manifest.Assets ?? ImmutableDictionary<string, string>.Empty)
         {
             string field = $"assets.{key}";
+            if (HasFrames)
+                field += " " + string.Join(", ", Dialogues.SelectMany(d => d.Nodes
+                    .Where(n => n.PortraitBackground == "asset:" + key || Speaker(d.DialogueId, n).Portrait == "asset:" + key)
+                    .Select(n => $"{d.DialogueId}/{n.NodeId}")));
             if (string.IsNullOrWhiteSpace(key) || key.IndexOfAny([':', '/', '\\']) >= 0 ||
                 string.IsNullOrWhiteSpace(path) || !path.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
                 throw new ContentException($"Invalid {field} '{path}'.");
             if (!path.StartsWith("shared:Images/", StringComparison.Ordinal))
             {
-                Resolve(Root, path, field);
+                CheckImage(Resolve(Root, path, field), field);
                 continue;
             }
             var id = path[7..];
@@ -69,7 +116,7 @@ internal sealed partial record ScenarioContent
                     throw new ContentException($"Missing {field} '{path}'.");
                 Resolve(ContentRoot, folder + "/" + frame.Pack, field);
             }
-            else Resolve(ContentRoot, id, field);
+            else CheckImage(Resolve(ContentRoot, id, field), field);
         }
 
         void CheckReference(string? value, string id)
@@ -86,11 +133,12 @@ internal sealed partial record ScenarioContent
                 throw new ContentException($"Incomplete beacon frames for {d.DialogueId}.");
             foreach (string asset in d.Beacon.Values) CheckReference(asset, d.DialogueId);
         }
-        if (Manifest.Locales is not { } languages) { ValidateText(Russian, English); return this; }
+        if (Manifest.Locales is not { } languages) { ValidateBindings(Russian, English); ValidateText(Russian, English); return this; }
         if (!languages.Keys.ToHashSet().SetEquals(new[] { "ru", "en" }) || languages["ru"] == languages["en"])
             throw new ContentException("Expected separate locales.ru and locales.en.");
         var ru = ReadDictionary(Resolve(Root, languages["ru"], "locales.ru"));
         var en = ReadDictionary(Resolve(Root, languages["en"], "locales.en"));
+        ValidateBindings(ru, en);
         static IEnumerable<string> Args(string value) => Regex.Matches(value, @"\{[^{}]+\}").Select(m => m.Value).Order(StringComparer.Ordinal);
         foreach (string key in ru.Keys.Union(en.Keys))
             if (!ru.TryGetValue(key, out var a) || !en.TryGetValue(key, out var b) || !Args(a).SequenceEqual(Args(b)))

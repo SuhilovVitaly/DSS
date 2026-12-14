@@ -3,7 +3,7 @@ epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0002-dialogue-flow
 ticket: EP-0053-US-0002-TK-0005-bindings
 title: "Проверить ресурсы сцены и привязки участников"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: engine
 depends_on: [EP-0053-US-0002-TK-0002-validate]
@@ -75,3 +75,9 @@ Invoke-AuroraCheck tests/DeepSpaceSaga.Engine.Tests/DeepSpaceSaga.Engine.Tests.c
 ## Self-containment check
 
 Условия и контрольные значения — [в эпике](../../Documentation.md#условия-реализации). Порядок указан в [карте истории](../EP-0053-US-0002-dialogue-flow.md#approved-ticket-map). Результат проверяется по AC-5.
+
+## Исполнение
+
+Пакет проверяет пары RU и EN, заголовки PNG, каталог упакованных портретов и источники участников. При входе динамическая роль требует одного носителя. Нейтральный портрет разрешён в wake и identity сцены shuttle.
+
+Сборка Debug прошла. Формат C# проверен. Тесты NOT RUN до проверки истории US-0002. Игра не запускалась.
