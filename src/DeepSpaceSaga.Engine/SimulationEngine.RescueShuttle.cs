@@ -37,6 +37,32 @@ public sealed partial class SimulationEngine
         Crew: [captain], CaptainDisplayName: captain.DisplayName, CaptainPortraitImage: captain.PortraitAssetId, ShipClassId: RescueClass, EmergencyRations: 12, RescueFuelUsedFraction: 0);
     }
 
+    internal static (int Days, long Fraction, long Shortage) UsePersonDays(int days, long fraction, int people, long elapsed)
+    {
+        long usage = checked(fraction + people * elapsed);
+        long whole = usage / GameCalendar.DayMs;
+        return ((int)Math.Max(0, days - whole), days > whole ? usage % GameCalendar.DayMs : 0, Math.Max(0, whole - days));
+    }
+
+    private void ConsumeChapterRations(long time)
+    {
+        int index = _objects.FindIndex(o => o.InitialMotion.ObjectId == PlayerShipObjectId && !o.IsDestroyed);
+        if (index < 0) return;
+        var ship = _objects[index];
+        if (ship.EmergencyRations is not int days)
+        {
+            if (time % MealIntervalMs == 0) ConsumeScheduledRations(time);
+            return;
+        }
+        int people = ship.Crew.Length + (ship.Passengers.IsDefault ? 0 : ship.Passengers.Length);
+        var used = UsePersonDays(days, _demoCampaign.RationUsageMs, people, time - _processedWorldTimeMs);
+        if (used.Days == 0 && days > 0)
+            RecordShipEvent(ship.InitialMotion.ObjectId, "", ShipEventTypes.RationsShortage, "insufficient_rations", time);
+        _objects[index] = ship with { EmergencyRations = used.Days };
+        _demoCampaign = _demoCampaign with { RationUsageMs = used.Fraction };
+        _economyTime = _economyTime with { MissingRations = used.Days == 0 ? people : 0 };
+    }
+
     private RescueShuttleSnapshot? BuildRescueProjection()
     {
         var ship = _objects.FirstOrDefault(o => o.InitialMotion.ObjectId == PlayerShipObjectId && o.ShipClassId == RescueClass);
@@ -113,6 +139,9 @@ public sealed partial class SimulationEngine
 
     private void ValidateRescueShip(GameStateData gs)
     {
+        if (gs.DemoCampaign?.RationUsageMs is long usage && (usage < 0 || usage >= GameCalendar.DayMs ||
+            usage > 0 && (!_demoDefinitions.ChapterOne || !gs.SpaceObjects.Any(o => o.EmergencyRations > 0))))
+            throw new ScenarioException("Invalid person-day remainder.");
         if (gs.SpaceObjects.Any(o => o.ShipClassId == RescueClass ?
             o.RescueFuelUsedFraction is null or < 0 or >= 1 || o.RescueFuelUsedFraction > 0 && o.Modules?.Any(m => m.ModuleId == "rescue-engine" && m.FuelAmountKg == 0) == true :
             o.RescueFuelUsedFraction != null))

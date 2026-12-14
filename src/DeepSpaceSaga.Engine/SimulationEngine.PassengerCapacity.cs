@@ -78,6 +78,8 @@ public sealed partial class SimulationEngine
     private long RationsAboard(SpaceObjectRuntime ship)
     {
         long reserve = ship.EmergencyRations ?? 0;
+        if (_demoDefinitions.ChapterOne && ship.EmergencyRations.HasValue)
+            return (reserve * GameCalendar.DayMs - _demoCampaign.RationUsageMs) / MealIntervalMs;
         if (!_registry.ItemTypes.Contains(FoodRationsItemTypeId))
             return reserve;
         int ration = _registry.ItemTypes.GetIndex(FoodRationsItemTypeId);

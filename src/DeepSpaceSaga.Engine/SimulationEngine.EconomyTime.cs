@@ -67,7 +67,9 @@ public sealed partial class SimulationEngine
             if (next != long.MaxValue && next % GameCalendar.HourMs == 0) ApplyMarketEventAndHour(next);
             else ExpireMarketEvents(next);
             FlushPendingOutputs();
-            if (next == nextMeal && next % MealIntervalMs == 0) ConsumeScheduledRations(next);
+            if (_demoDefinitions.ChapterOne && _demoCampaign.AuroraRescue != null)
+                ConsumeChapterRations(next);
+            else if (next == nextMeal && next % MealIntervalMs == 0) ConsumeScheduledRations(next);
             RenewPortFees(next);
             ApplyContractDeadlines(next);
             CommitChangedMarketRevisions(next);

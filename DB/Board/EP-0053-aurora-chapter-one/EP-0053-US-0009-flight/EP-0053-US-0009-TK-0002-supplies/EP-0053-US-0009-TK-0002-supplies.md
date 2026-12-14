@@ -3,11 +3,11 @@ epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0009-flight
 ticket: EP-0053-US-0009-TK-0002-supplies
 title: "Обеспечить двенадцать дней питания"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: engine
 depends_on: [EP-0053-US-0009-TK-0001-route]
-files_touched: 5
+files_touched: 7
 serves: [AC-2]
 created: 2026-12-14T10:27:42Z
 revision: 2
@@ -37,6 +37,8 @@ A1. Скорость времени и тяга двигателя различ�
 | `src/DeepSpaceSaga.Engine/SimulationEngine.MarketTime.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.MarketTime.cs:18` · private readonly record struct MarketItemLimits(long Target, long MaxStock); | Обеспечить двенадцать дней питания |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.VoyageFuel.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.VoyageFuel.cs:13` · private long AvailableFuelTankCapacity(string moduleId, long capacity) | Обеспечить двенадцать дней питания |
 | `src/DeepSpaceSaga.Engine/Scenario/DemoCampaignData.cs` | `src/DeepSpaceSaga.Engine/Scenario/DemoCampaignData.cs:7` · public sealed record AuroraRescueData(string BattleId, string OldShipId, string NewShipId, string CaptainI | Сохранить и проверить факты этапа при загрузке |
+| `src/DeepSpaceSaga.Engine/SimulationEngine.EconomyTime.cs` | Существующий файл | Календарный цикл и расчёт свободной каюты должны учитывать расход в человеко-днях вместо двух порций в сутки. |
+| `src/DeepSpaceSaga.Engine/SimulationEngine.PassengerCapacity.cs` | Существующий файл | Календарный цикл и расчёт свободной каюты должны учитывать расход в человеко-днях вместо двух порций в сутки. |
 | `tests/DeepSpaceSaga.Engine.Tests/Aurora/Ep0053Us0009Tk0002Tests.cs` | Новый файл по плану | Проверить AC-2 через SuppliesAcceptance |
 
 ## Public API after the change
@@ -77,3 +79,13 @@ Invoke-AuroraCheck tests/DeepSpaceSaga.Engine.Tests/DeepSpaceSaga.Engine.Tests.c
 ## Self-containment check
 
 Условия и контрольные значения — [в эпике](../../Documentation.md#условия-реализации). Порядок указан в [карте истории](../EP-0053-US-0009-flight.md#approved-ticket-map). Результат проверяется по AC-2.
+
+## Уточнение перед реализацией
+
+Календарный цикл и расчёт свободной каюты должны учитывать расход в человеко-днях вместо двух порций в сутки.
+
+## Исполнение
+
+Раздельный календарный расход на всех пассажиров шаттла. Остаток доли дня сохраняется, пополнение учитывается с имеющимся остатком. Штатный резерв рейса исключает повторный расход топлива.
+
+Сборка Debug прошла. Формат C# проверен. Тесты NOT RUN до проверки истории US-0009. Игра не запускалась.
