@@ -48,5 +48,7 @@
   "Aurora.Form.Invalid": "Проверьте выделенное поле",
   "Aurora.Form.Retry": "Повторить",
   "Aurora.Form.Submit": "Подтвердить",
-  "Aurora.Form.Rank": "Лейтенант"
+  "Aurora.Form.Rank": "Лейтенант",
+  "Aurora.Map.StationEmission": "Фрипорт",
+  "Aurora.Map.FleetBeacon": "Маяк 17б"
 }

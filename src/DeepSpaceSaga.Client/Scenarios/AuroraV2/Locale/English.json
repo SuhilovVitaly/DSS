@@ -48,5 +48,7 @@
   "Aurora.Form.Invalid": "Check the highlighted field",
   "Aurora.Form.Retry": "Retry",
   "Aurora.Form.Submit": "Confirm",
-  "Aurora.Form.Rank": "Lieutenant"
+  "Aurora.Form.Rank": "Lieutenant",
+  "Aurora.Map.StationEmission": "Freeport",
+  "Aurora.Map.FleetBeacon": "Beacon 17b"
 }

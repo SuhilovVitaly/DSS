@@ -116,6 +116,8 @@ public sealed partial class GameSessionScreen
         // A compact plaque may overlap another object: actual marker hits win.
         if (candidates.Count == 0 && RecommendedStationId is { } recommended && OpeningStationLabel.Contains(x, y))
             return (recommended, 0);
+        if (candidates.Count == 0 && ChapterSurvey is { } survey && BeaconLabel.Contains(x, y))
+            return (survey.LocalBeacon.Id, 0);
         if (candidates.Count == 0) candidates.AddRange(labelCandidates);
         if (MapLayers.HasFlag(MapLayerFlags.PointsOfInterest))
             foreach (var point in _poiGeometry)
@@ -138,10 +140,13 @@ public sealed partial class GameSessionScreen
     }
 
     internal SKRect OpeningStationLabel { get; private set; }
-    private string? RecommendedStationId => _mapPresentationSnapshot?.DemoCampaign?.Story?.OpeningInvestigation?.RecommendedStationId;
-    private bool IsImportantMapObject(string id) => id == RecommendedStationId || id == _selectedObjectId || id == _activeObjectId || id == _navigationTargetId ||
+    internal SKRect BeaconLabel { get; private set; }
+    private AuroraSurvey? ChapterSurvey => _mapPresentationSnapshot?.DemoCampaign?.Survey;
+    private string? RecommendedStationId => ChapterSurvey?.StationSignal.Id ??
+        _mapPresentationSnapshot?.DemoCampaign?.Story?.OpeningInvestigation?.RecommendedStationId;
+    private bool IsImportantMapObject(string id) => id == RecommendedStationId || id == ChapterSurvey?.LocalBeacon.Id || id == _selectedObjectId || id == _activeObjectId || id == _navigationTargetId ||
         id == _mapPresentationSnapshot?.PlayerShipObjectId;
-    private bool IsPrimaryMapLabel(string id) => id == RecommendedStationId || id == _selectedObjectId || id == _navigationTargetId ||
+    private bool IsPrimaryMapLabel(string id) => id == RecommendedStationId || id == ChapterSurvey?.LocalBeacon.Id || id == _selectedObjectId || id == _navigationTargetId ||
         id == _mapPresentationSnapshot?.PlayerShipObjectId;
     private static bool HasSelectableMapLabel(ObjectMotionSnapshot source) => ObjectLabelRenderer.HasSelectableShipLabel(source) ||
         source.RenderObjectType is SpaceObjectType.Station or SpaceObjectType.Asteroid or SpaceObjectType.Planet or SpaceObjectType.Sun;
@@ -310,7 +315,7 @@ public sealed partial class GameSessionScreen
 
     private bool TryExpandMapCluster(float x, float y)
     {
-        if (OpeningStationLabel.Contains(x, y)) return false;
+        if (OpeningStationLabel.Contains(x, y) || BeaconLabel.Contains(x, y)) return false;
         // Visible canonical markers win over aggregates beside their owners.
         if (_renderStates.Any(s => !_clusteredObjectIds.Contains(s.Pose.ObjectId) && MarkerHit(s.Pose.X, s.Pose.Y))) return false;
         if (MapLayers.HasFlag(MapLayerFlags.PointsOfInterest) && _poiGeometry.Any(p => Near(p.X, p.Y))) return false;
@@ -479,16 +484,25 @@ public sealed partial class GameSessionScreen
     }
 
     internal readonly List<string> OffscreenMarkerIds = new();
+    internal static string SignalDistance(double x, double y, double shipX, double shipY) =>
+        TacticalMapSettings.FormatDistance(double.Hypot(x - shipX, y - shipY) * 100);
+
     private void DrawOffscreenTargets(SKCanvas canvas, OpeningInvestigationSnapshot? investigation)
     {
         OffscreenMarkerIds.Clear();
-        OpeningStationLabel = SKRect.Empty;
+        OpeningStationLabel = BeaconLabel = SKRect.Empty;
         var rect = AvailableMapRect(); rect.Inflate(-18, -18);
         if (rect.Width <= 0 || rect.Height <= 0) return;
         var screenBounds = new SKRect(0, 0, _viewportW, _viewportH);
         var emitted = new HashSet<string>(StringComparer.Ordinal);
         var player = FindPlayerShip(_renderStates);
         var ship = player?.Predicted;
+        if (ChapterSurvey is { } survey)
+        {
+            foreach (var signal in new[] { survey.StationSignal, survey.LocalBeacon })
+                Draw(signal.Id, signal.X, signal.Y, Localization.Get("Aurora.Map." + signal.Source),
+                    storyLayer: signal == survey.StationSignal ? 2 : 3);
+        }
         if (investigation is { } target)
         {
             if (target.NextStepKey != "Aurora.Target")
@@ -517,10 +531,15 @@ public sealed partial class GameSessionScreen
                 {
                     using var ring = new SKPaint { Color = TacticalMapPalette.Target, IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = 2 };
                     canvas.DrawCircle(sx, sy, 13, ring);
+                    if (ChapterSurvey != null && storyLayer is 2 or 3 && ship != null)
+                        labelKey += " · " + SignalDistance(worldX, worldY, ship.X, ship.Y);
                     float left = Math.Clamp(sx + 17, rect.Left, Math.Max(rect.Left, rect.Right - _panelTextPaint.MeasureText(labelKey)));
-                    if (storyLayer == 2) OpeningStationLabel = SKRect.Create(left, sy - 8 - _panelTextPaint.TextSize,
+                    float baseline = sy + (storyLayer == 3 ? 24 : -8);
+                    var plaque = SKRect.Create(left, baseline - _panelTextPaint.TextSize,
                         _panelTextPaint.MeasureText(labelKey), _panelTextPaint.TextSize + 4);
-                    canvas.DrawText(labelKey, left, sy - 8, _panelTextPaint);
+                    if (storyLayer == 2) OpeningStationLabel = plaque;
+                    if (storyLayer == 3) BeaconLabel = plaque;
+                    canvas.DrawText(labelKey, left, baseline, _panelTextPaint);
                 }
                 return;
             }
@@ -541,7 +560,14 @@ public sealed partial class GameSessionScreen
             }
             float textX = Math.Clamp(x - _panelTextPaint.MeasureText(text) / 2, rect.Left, Math.Max(rect.Left, rect.Right - _panelTextPaint.MeasureText(text)));
             float labelOffset = storyLayer == 2 ? 18 : 0;
-            canvas.DrawText(text, textX, y < rect.MidY ? y + 22 + labelOffset : y - 12 - labelOffset, _panelTextPaint);
+            float textY = y < rect.MidY ? y + 22 + labelOffset : y - 12 - labelOffset;
+            if (ChapterSurvey != null)
+            {
+                var bounds = SKRect.Create(textX, textY - _panelTextPaint.TextSize, _panelTextPaint.MeasureText(text), _panelTextPaint.TextSize + 4);
+                if (storyLayer == 2) OpeningStationLabel = bounds;
+                if (storyLayer == 3) BeaconLabel = bounds;
+            }
+            canvas.DrawText(text, textX, textY, _panelTextPaint);
         }
     }
 
