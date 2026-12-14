@@ -73,6 +73,7 @@ revision: 2
 | [TK-0004](EP-0053-US-0023-TK-0004-menus/EP-0053-US-0023-TK-0004-menus.md) | Согласовать экраны запуска и восстановления | tooling | US-0023-TK-0002 | AC-4 |
 | [TK-0005](EP-0053-US-0023-TK-0005-world/EP-0053-US-0023-TK-0005-world.md) | Сверить мир, результаты боя и навигацию документации | tooling | US-0023-TK-0004 | AC-5 |
 | [TK-0003](EP-0053-US-0023-TK-0003-evidence/EP-0053-US-0023-TK-0003-evidence.md) | Сверить Board и навигацию | tooling | US-0023-TK-0005 | AC-3 |
+| [TK-0006](EP-0053-US-0023-TK-0006-slot-policy/EP-0053-US-0023-TK-0006-slot-policy.md) | Согласовать поражение и повторное приглашение с кодом | tooling | US-0023-TK-0003 | AC-3 |
 
 ## Completion evidence
 
