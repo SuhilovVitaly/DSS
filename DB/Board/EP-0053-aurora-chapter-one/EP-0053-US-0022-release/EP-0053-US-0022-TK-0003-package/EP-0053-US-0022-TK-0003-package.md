@@ -3,11 +3,11 @@ epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0022-release
 ticket: EP-0053-US-0022-TK-0003-package
 title: "Прочитать правку редактора штатным загрузчиком"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: client
 depends_on: [EP-0053-US-0022-TK-0002-matrix]
-files_touched: 5
+files_touched: 6
 serves: [AC-3]
 created: 2026-12-14T10:27:42Z
 revision: 2
@@ -39,6 +39,7 @@ G2, G3. Автоматические проверки и осмотр владе
 | `src/DeepSpaceSaga.Client/UI/Screens/Dialogue/DialogueScreen.cs` | `src/DeepSpaceSaga.Client/UI/Screens/Dialogue/DialogueScreen.cs:22` · private OptionalEventSnapshot? Radio => _buffer.Latest?.Snapshot.DemoCampaign?.Story?.OptionalEvents | Прочитать правку редактора штатным загрузчиком |
 | `src/DeepSpaceSaga.Client/PublicDemoProfile.cs` | `src/DeepSpaceSaga.Client/PublicDemoProfile.cs:14` · Старт публичного и рабочего профилей | Прочитать правку редактора штатным загрузчиком |
 | `src/DeepSpaceSaga.Client/Program.cs` | `src/DeepSpaceSaga.Client/Program.cs:71` · Выбор и проверка стартового пути | Прочитать правку редактора штатным загрузчиком |
+| `tools/DeepSpaceSaga.DialogueEditor.Tests/Aurora/Ep0053Us0022ExportTests.cs` | Новый файл | Проверить экспорт фактической главы в отдельном проекте редактора без зависимости игрового клиента от инструмента. |
 | `tests/DeepSpaceSaga.Client.Tests/Aurora/Ep0053Us0022Tk0003Tests.cs` | Новый файл по плану | Проверить AC-3 через PackageAcceptance |
 
 ## Public API after the change
@@ -78,3 +79,13 @@ Invoke-AuroraCheck tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.Tests.c
 ## Self-containment check
 
 Условия и контрольные значения — [в эпике](../../Documentation.md#условия-реализации). Порядок указан в [карте истории](../EP-0053-US-0022-release.md#approved-ticket-map). Результат проверяется по AC-3.
+
+## Уточнение перед реализацией
+
+Проверить экспорт фактической главы в отдельном проекте редактора без зависимости игрового клиента от инструмента.
+
+## Исполнение
+
+Добавлена проверка двух каталогов поставки, границ кадра и трёх ответов. Проект редактора отдельно проверяет сохранение возврата на К1 и повторное чтение обеих локалей в копии поставки.
+
+Сборка Debug прошла. Формат C# проверен. Тесты NOT RUN до проверки истории US-0022. Игра не запускалась.

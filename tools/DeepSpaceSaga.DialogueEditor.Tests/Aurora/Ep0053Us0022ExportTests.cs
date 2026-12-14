@@ -1,0 +1,46 @@
+using DialogueEditor;
+
+namespace DeepSpaceSaga.DialogueEditor.Tests;
+
+public sealed class Ep0053Us0022ExportTests
+{
+    [Fact]
+    public void ChapterPreviewSurvivesExport()
+    {
+        var root = Environment.GetEnvironmentVariable("DSS_EP0053_PACKAGES")
+            ?? throw new InvalidOperationException("Set DSS_EP0053_PACKAGES to the release pair.");
+        var source = Path.Combine(root, "working");
+        var temp = Directory.CreateTempSubdirectory();
+        try
+        {
+            foreach (var folder in new[] { "Scenarios/AuroraV2", "Scenarios/_Shared", "Images/Persons/Background/Tetrarch-Comic", "Images/Persons/W10.pack" })
+            {
+                var src = Path.Combine(source, folder);
+                if (!Directory.Exists(src)) continue;
+                foreach (var file in Directory.EnumerateFiles(src, "*", SearchOption.AllDirectories))
+                {
+                    var dest = Path.Combine(temp.FullName, Path.GetRelativePath(source, file));
+                    Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
+                    File.Copy(file, dest);
+                    File.SetAttributes(dest, FileAttributes.Normal);
+                }
+            }
+            var path = Path.Combine(temp.FullName, "Scenarios/AuroraV2");
+            var workspace = new ScenarioWorkspace(path);
+            var index = workspace.Scenes.FindIndex(s => s["dialogueId"]!.ToString() == "interrogation");
+            new DialogueGraph(workspace).Apply(new(index, "reply", "target", 1, "question"));
+            foreach (string lang in new[] { "ru", "en" })
+            {
+                var frame = ScenePreview.At(workspace, index, "reply", lang);
+                Assert.Equal("question", frame.Answers[1].Next);
+                PackageWriter.Save(workspace);
+                workspace = new ScenarioWorkspace(path);
+                var exported = ScenePreview.At(workspace, index, "reply", lang);
+                Assert.Equal((frame.Name, frame.Portrait, frame.Background, frame.Text),
+                    (exported.Name, exported.Portrait, exported.Background, exported.Text));
+                Assert.Equal(frame.Answers, exported.Answers);
+            }
+        }
+        finally { temp.Delete(true); }
+    }
+}
