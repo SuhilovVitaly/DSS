@@ -1,0 +1,69 @@
+{
+  "dialogues": [
+    {
+      "dialogueId": "passage",
+      "displayName": "Проход через червоточину",
+      "entryNodeId": "bridge",
+      "canAbort": false,
+      "nodes": [
+        {
+          "nodeId": "bridge",
+          "textKey": "Aurora.passage.bridge",
+          "portraitBackground": "asset:bridge",
+          "choices": [
+            {
+              "choiceId": "display",
+              "textKey": "Aurora.passage.bridge.display",
+              "nextNodeId": "survey"
+            }
+          ],
+          "speakerRole": "Navigator"
+        },
+        {
+          "nodeId": "survey",
+          "textKey": "Aurora.passage.survey",
+          "portraitBackground": "asset:survey",
+          "choices": [
+            {
+              "choiceId": "protocol",
+              "textKey": "Aurora.passage.survey.protocol",
+              "nextNodeId": "beacon"
+            }
+          ],
+          "speakerRole": "Navigator"
+        },
+        {
+          "nodeId": "beacon",
+          "textKey": "Aurora.passage.beacon",
+          "portraitBackground": "asset:beacon",
+          "choices": [
+            {
+              "choiceId": "check",
+              "textKey": "Aurora.passage.beacon.check",
+              "nextNodeId": "transit"
+            },
+            {
+              "choiceId": "confirm",
+              "textKey": "Aurora.passage.beacon.confirm",
+              "nextNodeId": "transit"
+            }
+          ],
+          "speakerRole": "Navigator"
+        },
+        {
+          "nodeId": "transit",
+          "textKey": "Aurora.passage.transit",
+          "portraitBackground": "asset:transit",
+          "choices": [
+            {
+              "choiceId": "enter",
+              "textKey": "Aurora.passage.transit.enter",
+              "endsScene": true
+            }
+          ],
+          "speakerId": "CHR-0001"
+        }
+      ]
+    }
+  ]
+}

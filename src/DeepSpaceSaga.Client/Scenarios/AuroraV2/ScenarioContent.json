@@ -11,7 +11,9 @@
     "staticSingleStation",
     "chapterOne"
   ],
-  "dialogues": [],
+  "dialogues": [
+    "Dialogues/passage.json"
+  ],
   "quests": [],
   "assets": {
     "bridge": "shared:Images/Persons/Background/Tetrarch-Comic/bridge.png",
@@ -33,5 +35,9 @@
       "portrait": "asset:astrid",
       "source": "crew"
     }
-  ]
+  ],
+  "locales": {
+    "ru": "Locale/Russian.json",
+    "en": "Locale/English.json"
+  }
 }

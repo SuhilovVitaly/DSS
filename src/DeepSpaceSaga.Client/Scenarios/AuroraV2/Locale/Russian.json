@@ -1,0 +1,14 @@
+{
+  "Aurora.Target": "Аврора",
+  "Aurora.Station": "Вольный порт «Аврора»",
+  "Dialogue.Name.Marek": "Марек Гавел",
+  "Aurora.passage.bridge.display": "Вывести на экран",
+  "Aurora.passage.bridge": "На сегодня у нас осталась одна аномалия на границе сектора Республики.",
+  "Aurora.passage.survey.protocol": "Действуем по протоколу 17б",
+  "Aurora.passage.survey": "Червоточина совсем свежая. Обычно они живут десятки часов. За сорок минут успеем пройти, снять данные и вернуться. Риск естественного закрытия ничтожен.",
+  "Aurora.passage.beacon.check": "Проверить сигнал",
+  "Aurora.passage.beacon.confirm": "Подтвердить готовность",
+  "Aurora.passage.beacon": "Первый маяк отделился. Передаёт координаты входа на частоте Республиканского флота.",
+  "Aurora.passage.transit.enter": "Войти",
+  "Aurora.passage.transit": "Сигнал устойчивый. На выходе ставим второй маяк и начинаем сканирование."
+}
