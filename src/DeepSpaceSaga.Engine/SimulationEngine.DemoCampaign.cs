@@ -140,13 +140,14 @@ public sealed partial class SimulationEngine
         _demoCampaign = candidate with { LastTickGameTimeMs = gameTimeMs };
     }
 
-    private DemoCampaignSnapshot BuildDemoCampaignProjection() => new(
+    private DemoCampaignSnapshot BuildDemoCampaignProjection(AuroraSurvey? survey) => new(
         _demoCampaign.Revision, _demoCampaign.CommitSequence, BuildDemoCompanyProjection(),
         BuildDemoTransportProjection(), BuildPirateGroupsProjection(), BuildDemoRewardsProjection(),
         BuildPilotProgression(), BuildStoryProjection(), BuildDemoStartProjection(), BuildPlayerSensorProjection(),
         BuildSensorOperatorProjection(), new(DemoDebugSettings.FogOfWar), _demoCampaign.PendingSensorReport, BuildWorldEncounterProjection(), BuildThreatRoutes(), DemoDebugSettings)
     {
         LieutenantOptions = _demoDefinitions.ChapterOne && _demoCampaign.AuroraRescue != null ? _registry.Scope?.Manifest.Lieutenant : null,
+        Survey = survey,
         Lieutenant = _demoCampaign.Lieutenant,
         Aurora = BuildAuroraOpening(),
         BattleResults = BuildBattleResultsProjection(),

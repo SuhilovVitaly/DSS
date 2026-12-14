@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Motion;
 
 namespace DeepSpaceSaga.Engine.Scenario;
 
@@ -11,6 +12,32 @@ public sealed record AuroraSite(string Id, double X, double Y);
 public sealed record AuroraSystem(ulong Seed, BeltMapData Belt, ImmutableArray<AuroraOrbit> Bodies,
     ImmutableArray<AuroraSatellite> Satellites, AuroraSite Base, AuroraSite Wrecks)
 {
+    internal (SolarSystemMapSnapshot Map, AuroraSurvey Survey) Project(AuroraKnowledge knowledge,
+        ImmutableArray<ObjectMotionSnapshot>.Builder objects, long motionMs)
+    {
+        var visible = knowledge.Bodies.ToHashSet(StringComparer.Ordinal);
+        var bodies = ImmutableArray.CreateBuilder<SurveyBody>();
+        var planets = ImmutableArray.CreateBuilder<PlanetMapData>();
+        var orbits = ImmutableArray.CreateBuilder<OrbitMapData>();
+        foreach (var body in Bodies)
+        {
+            if (!visible.Contains(body.Id)) continue;
+            bool giant = body.Kind == AuroraBodyKind.GasGiant;
+            var pose = OrbitalMotionMath.At(new(body.Id, 0, 0, 0, 0, ObjectType: SpaceObjectType.Planet,
+                RenderObjectType: SpaceObjectType.Planet, DisplayName: body.Id), body.Elements, motionMs);
+            objects.Add(pose);
+            bodies.Add(new(body.Id, body.Kind, pose.X, pose.Y, SurveySource.ShipSurvey));
+            planets.Add(new(body.Id, giant ? "Gas" : "Rocky", giant ? 380 : body.Kind == AuroraBodyKind.Earthlike ? 160 : 40));
+            orbits.Add(new(body.Id, body.Elements));
+        }
+        objects.Add(new("AR-SUN", 0, 0, 0, 0, ObjectType: SpaceObjectType.Sun, RenderObjectType: SpaceObjectType.Sun));
+        var signal = knowledge.Beacon;
+        objects.Add(new(signal.Id, signal.X, signal.Y, 0, 0, ObjectType: "Beacon", RenderObjectType: "Beacon", DisplayName: "17b"));
+        // No world seed or undiscovered orbit references in the client projection.
+        return (new(1, 0, 72000, [Belt], planets.ToImmutable(), orbits.ToImmutable()),
+            new(bodies.ToImmutable(), signal, knowledge.Freeport));
+    }
+
     internal static AuroraSystem Create(ulong seed)
     {
         var random = new SolarSystemGenerator.GeneratorRng(seed, "aurora/chapter-one", 0);

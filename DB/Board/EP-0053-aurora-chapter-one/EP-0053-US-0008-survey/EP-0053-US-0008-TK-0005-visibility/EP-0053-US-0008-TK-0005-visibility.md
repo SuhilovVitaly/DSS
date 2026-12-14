@@ -3,7 +3,7 @@ epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0008-survey
 ticket: EP-0053-US-0008-TK-0005-visibility
 title: "Ограничить все проекции карты результатами съёмки"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: engine
 depends_on: [EP-0053-US-0008-TK-0003-scan]
@@ -73,3 +73,9 @@ Invoke-AuroraCheck tests/DeepSpaceSaga.Engine.Tests/DeepSpaceSaga.Engine.Tests.c
 ## Self-containment check
 
 Условия и контрольные значения — [в эпике](../../Documentation.md#условия-реализации). Порядок указан в [карте истории](../EP-0053-US-0008-survey.md#approved-ticket-map). Результат проверяется по AC-5.
+
+## Исполнение
+
+Карта, орбиты и список объектов строятся одной функцией по ID съёмки. Орбиты спутников и координаты скрытых целей остаются в сохранении.
+
+Сборка Debug прошла. Формат C# проверен. Тесты NOT RUN до проверки истории US-0008. Игра не запускалась.

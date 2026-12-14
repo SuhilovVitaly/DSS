@@ -926,6 +926,11 @@ public sealed partial class SimulationEngine : IDisposable
                 });
             }
 
+            SolarSystemMapSnapshot? map = _solarSystem;
+            AuroraSurvey? survey = null;
+            if (_auroraSystem != null && _demoCampaign.Knowledge is { } knowledge)
+                (map, survey) = _auroraSystem.Project(knowledge, objects, gameTimeMs);
+
             // Drain results of commands processed since the previous snapshot.
             // Results accumulated by ApplyPendingCommands from CaptureSaveStateCore
             // are published by this next BuildSnapshot — correct: the command was
@@ -957,7 +962,7 @@ public sealed partial class SimulationEngine : IDisposable
                 ShipEvents: shipEvents,
                 InstalledModules: installedModules,
                 CarrierOperations: BuildCarrierOperationsProjection(),
-                DemoCampaign: BuildDemoCampaignProjection(),
+                DemoCampaign: BuildDemoCampaignProjection(survey),
                 ActiveObjectId: ActiveObjectId,
                 SelectedObjectId: SelectedObjectId,
                 PlayerCredits: PlayerCredits,
@@ -972,7 +977,7 @@ public sealed partial class SimulationEngine : IDisposable
                 ActiveContracts: (_economyTime.ActiveContracts ?? []).ToImmutableArray(),
                 RouteArrivalGameTimeMs: _economyTime.RouteArrivalGameTimeMs, SimulationTimeMs: gameTimeMs,
                 Voyage: BuildVoyageSnapshot(),
-                SolarSystemMap: _solarSystem,
+                SolarSystemMap: map,
                 TradingRoutes: BuildTradingRouteProjection(clockState.GameTimeMs),
                 LastVoyageFuelSettlement: _lastVoyageFuelSettlement,
                 VoyageFinances: BuildVoyageFinanceProjection(),
