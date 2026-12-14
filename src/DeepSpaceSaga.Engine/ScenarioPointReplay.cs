@@ -26,7 +26,7 @@ public sealed partial class SimulationEngine
         for (int i = fresh ? 1 : number; i <= number; i++)
         {
             ReplayPoint(i);
-            if (RescueOrigin is { ArrivalReached: false }) PointRescue = CaptureSaveState();
+            if (RescueOrigin is { ArrivalReached: false } && (!_demoDefinitions.ChapterOne || i == 4)) PointRescue = CaptureSaveState();
         }
     }
     private void ReplayPoint(int number)
@@ -36,6 +36,11 @@ public sealed partial class SimulationEngine
         foreach (var action in point.Recipe)
         {
             string key = $"point/{number}/{step++}";
+            if (_demoDefinitions.ChapterOne && action.Op is not ("victory" or "dialogue"))
+            {
+                ChapterPointAction(action, key);
+                continue;
+            }
             switch (action.Op)
             {
                 case "approach": ApproachPoint(action.Args.StationId!); break;
