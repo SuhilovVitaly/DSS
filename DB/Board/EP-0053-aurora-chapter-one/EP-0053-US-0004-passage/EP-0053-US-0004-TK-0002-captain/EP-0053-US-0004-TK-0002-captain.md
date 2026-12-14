@@ -3,7 +3,7 @@ epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0004-passage
 ticket: EP-0053-US-0004-TK-0002-captain
 title: "Привязать капитана А"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: content-data
 depends_on: [EP-0053-US-0004-TK-0001-protocol]
@@ -78,3 +78,9 @@ Invoke-AuroraCheck tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.Tests.c
 ## Self-containment check
 
 Условия и контрольные значения — [в эпике](../../Documentation.md#условия-реализации). Порядок указан в [карте истории](../EP-0053-US-0004-passage.md#approved-ticket-map). Результат проверяется по AC-2.
+
+## Исполнение
+
+Создан отдельный исследовательский носитель Horizon. Для капитана А выбраны Marek Havel, существующий портрет W10 и навыки 64, 58 и 61. Крыло взято из исходного манифеста без изменения Demo. Начальные координаты соответствуют A12. Пакет замыкается в TK-0005.
+
+Сборка Debug прошла. Формат C# проверен. Тесты NOT RUN до проверки истории US-0004. Игра не запускалась.

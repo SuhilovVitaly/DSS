@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "scenarioId": "aurora",
+  "storyVersion": 2,
+  "rescue": {
+    "stationId": "SPC-0002",
+    "fuelKg": 125
+  },
+  "capabilities": [
+    "opening",
+    "staticSingleStation",
+    "chapterOne"
+  ],
+  "dialogues": [],
+  "quests": [],
+  "assets": {
+    "bridge": "shared:Images/Persons/Background/Tetrarch-Comic/bridge.png",
+    "captain": "shared:Images/Persons/W10/Whole/Marek_Havel/IVORYFLIGHT/portrait/indifference.png",
+    "astrid": "shared:Images/Persons/W10/Whole/Astrid_Lind/IVORYFLIGHT/portrait/indifference.png"
+  },
+  "speakers": [
+    {
+      "id": "CHR-0001",
+      "name": "Marek Havel",
+      "role": "Captain",
+      "portrait": "asset:captain",
+      "source": "crew"
+    },
+    {
+      "id": "CHR-PLAYER-ENGINEER",
+      "name": "Astrid Lind",
+      "role": "Navigator",
+      "portrait": "asset:astrid",
+      "source": "crew"
+    }
+  ]
+}
