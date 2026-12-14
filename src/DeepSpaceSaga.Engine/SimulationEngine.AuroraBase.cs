@@ -42,4 +42,23 @@ public sealed partial class SimulationEngine
     }
 
     private static string BaseBattleId(JobObligation order) => "base/" + order.ContractId;
+
+    private (DemoCampaignData Data, long Balance) ResolveBaseOrder(DemoCampaignData data,
+        TacticalBattle.TacticalBattleSession session, bool shipDestroyed)
+    {
+        if (BaseOrder() is not { } order || BaseBattleId(order) != session.Id || order.ObjectiveId != _auroraSystem?.Base.Id ||
+            session.Battle.Carriers.SingleOrDefault(c => c.Side != session.PlayerSide && c.Id == order.ObjectiveId) is not { } target)
+            throw new ScenarioException("Unbound base result.");
+        if (shipDestroyed || target.Hull > 0 || session.Battle.Result?.Kind.ToString() != session.PlayerSide)
+        {
+            var (failed, _, balance) = FailOrder(order, "failed", _processedWorldTimeMs);
+            return (data with { Ledger = failed with { LastBaseBattle = session.Id } }, balance);
+        }
+
+        var (ledger, amount) = SettleOrder(Ledger, order.ContractId, _processedWorldTimeMs);
+        if (amount <= 0) throw new ScenarioException("Invalid base payment.");
+        long paid = Math.Min(amount, ledger.Debt);
+        var outcome = ledger with { LastBaseBattle = session.Id, BaseDestroyed = true, Debt = ledger.Debt - paid };
+        return (data with { Ledger = outcome }, checked(PlayerCredits + amount - paid));
+    }
 }

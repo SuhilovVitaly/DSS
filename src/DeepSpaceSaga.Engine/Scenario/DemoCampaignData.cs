@@ -35,6 +35,8 @@ public sealed record AuroraLedger
     public ImmutableDictionary<string, int> Stored { get; init; } = ImmutableDictionary<string, int>.Empty;
     public ImmutableArray<AuroraSlot> Slots { get; init; } = [];
     public long Debt { get; init; }
+    public string? LastBaseBattle { get; init; }
+    public bool BaseDestroyed { get; init; }
     public int Trips { get; init; }
     public bool PaidThisTrip { get; init; }
     public ImmutableArray<JobObligation> Contracts { get; init; } = [];

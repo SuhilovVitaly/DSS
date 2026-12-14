@@ -3,11 +3,11 @@ epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0018-base
 ticket: EP-0053-US-0018-TK-0003-outcome
 title: "Связать уничтожение с оплатой"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: engine
 depends_on: [EP-0053-US-0018-TK-0002-engage]
-files_touched: 5
+files_touched: 8
 serves: [AC-3]
 created: 2026-12-14T10:27:42Z
 revision: 2
@@ -37,6 +37,9 @@ A9. Достаточно одной готовой машины с пилото�
 | `src/DeepSpaceSaga.Engine/SimulationEngine.BountyPayment.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.BountyPayment.cs:9` · private BountyPaymentSnapshot BuildBountyPaymentProjection() => new(_demoCampaign.BountyOrders.Select(orde | Связать уничтожение с оплатой |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.StationJobs.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.StationJobs.cs:25` · Доступность и публикация предложений | Связать уничтожение с оплатой |
 | `src/DeepSpaceSaga.Engine/Scenario/DemoCampaignData.cs` | `src/DeepSpaceSaga.Engine/Scenario/DemoCampaignData.cs:7` · public sealed record AuroraRescueData(string BattleId, string OldShipId, string NewShipId, string CaptainI | Сохранить и проверить факты этапа при загрузке |
+| `src/DeepSpaceSaga.Engine/SimulationEngine.AuroraBase.cs` | Существующий файл | Рассчитать проводку до изменения мира и сохранить сверяемый результат вместе со штатным списанием потерь. Прекратить выдачу после уничтожения. |
+| `src/DeepSpaceSaga.Engine/SimulationEngine.AuroraOrders.cs` | Существующий файл | Рассчитать проводку до изменения мира и сохранить сверяемый результат вместе со штатным списанием потерь. Прекратить выдачу после уничтожения. |
+| `src/DeepSpaceSaga.Engine/SimulationEngine.SortieSettlement.cs` | Существующий файл | Рассчитать проводку до изменения мира и сохранить сверяемый результат вместе со штатным списанием потерь. Прекратить выдачу после уничтожения. |
 | `tests/DeepSpaceSaga.Engine.Tests/Aurora/Ep0053Us0018Tk0003Tests.cs` | Новый файл по плану | Проверить AC-3 через OutcomeAcceptance |
 
 ## Public API after the change
@@ -77,3 +80,13 @@ Invoke-AuroraCheck tests/DeepSpaceSaga.Engine.Tests/DeepSpaceSaga.Engine.Tests.c
 ## Self-containment check
 
 Условия и контрольные значения — [в эпике](../../Documentation.md#условия-реализации). Порядок указан в [карте истории](../EP-0053-US-0018-base.md#approved-ticket-map). Результат проверяется по AC-3.
+
+## Уточнение перед реализацией
+
+Рассчитать проводку до изменения мира и сохранить сверяемый результат вместе со штатным списанием потерь. Прекратить выдачу после уничтожения.
+
+## Исполнение
+
+Заказ закрывается в транзакции вылета. Победа со снесённой базой даёт выплату и лояльность, выжившая база оставляет неудачу. Восстановление сверяет ID встречи.
+
+Сборка Debug прошла. Формат C# проверен. Тесты NOT RUN до проверки истории US-0018. Игра не запускалась.

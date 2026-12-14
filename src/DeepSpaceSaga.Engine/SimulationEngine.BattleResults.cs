@@ -75,7 +75,7 @@ public sealed partial class SimulationEngine
     {
         var session = _tacticalBattleSession!;
         var map = session.Capture() with { SourceShipId = _tacticalBattleSourceShipId };
-        var settlement = BeginPostBattleLoot(debugVictory);
+        var settlement = ChapterServices ? null : BeginPostBattleLoot(debugVictory);
         bool canLoot = settlement is not null;
         if (canLoot && _auroraSystem is { } system && _demoCampaign.Opening?.BattleId == session.Id &&
             _demoCampaign.Passage?.Local is { X: int x, Y: int y } beacon && _demoCampaign.Knowledge == null)

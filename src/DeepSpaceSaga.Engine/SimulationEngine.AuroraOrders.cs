@@ -24,7 +24,7 @@ public sealed partial class SimulationEngine
         {
             string id = $"{bucket}/{terms.Id}";
             int bonus = rng.NextInt(0, 6);
-            if (ledger.Contracts.Any(c => c.OfferId == id)) continue;
+            if (ledger.Contracts.Any(c => c.OfferId == id) || terms.Type == "base" && ledger.BaseDestroyed) continue;
             var target = catalog.Targets.Single(t => t.Id == terms.ObjectiveId);
             double distance = DistanceKm(target.X - 10000, target.Y - 9360);
             int payout = checked(terms.Payout + bonus);
@@ -121,6 +121,12 @@ public sealed partial class SimulationEngine
             throw new ScenarioException("Invalid cargo seals.");
         if (!expected.SequenceEqual((ship.Passengers ?? []).Select(p => p.PassengerId).Order()))
             throw new ScenarioException("Passenger manifest disagrees with orders.");
+        if (ledger.BaseDestroyed != ledger.Contracts.Any(j => j.Type == "base" && j.Status == "completed") ||
+            ledger.LastBaseBattle != null && (ship.CarrierState?.LastSettlement?.BattleId != ledger.LastBaseBattle ||
+                !ledger.Contracts.Any(j => j.Type == "base" && BaseBattleId(j) == ledger.LastBaseBattle &&
+                    j.Status == (ledger.BaseDestroyed ? "completed" : "failed"))) ||
+            ledger.LastBaseBattle == null && ledger.BaseDestroyed)
+            throw new ScenarioException("Invalid base settlement.");
         if (ledger.Contracts.Count(c => c.Type == "base" && c.Status is "active" or "completed") > 1)
             throw new ScenarioException("Duplicate base objective.");
         foreach (var job in ledger.Contracts)
