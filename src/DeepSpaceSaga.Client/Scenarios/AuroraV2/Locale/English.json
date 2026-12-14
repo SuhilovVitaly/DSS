@@ -73,5 +73,8 @@
   "Aurora.security.archive": "We recognized the AI’s signature. Look at this archive. The generation ship took 300 years to get here. The AI seized most of it en route. The Party of Law and the revolutionaries evacuated and sent it into the star. The AI regained control and built a base from the remnants in orbit around the only habitable planet. It killed the first settlers. Humans fled to the asteroid belt. All our factions have fought the AI for two centuries. Now it builds bases in the belt too.",
   "Aurora.security.plan.orders": "View jobs",
   "Aurora.security.plan.shop": "Open shop",
-  "Aurora.security.plan": "To find my way home I’ll have to rebuild the signature scanner. Parts and people may have survived near the second beacon. First I’ll earn enough for a ship and fit a debris scanner to locate the wreckage."
+  "Aurora.security.plan": "To find my way home I’ll have to rebuild the signature scanner. Parts and people may have survived near the second beacon. First I’ll earn enough for a ship and fit a debris scanner to locate the wreckage.",
+  "Aurora.freeport.permit.accept_fee": "Confirm docking",
+  "Aurora.freeport.permit.refuse_fee": "Stay in space",
+  "Aurora.freeport.permit": "Aurora here. The airlock is clear and there is no docking fee. Confirm docking."
 }

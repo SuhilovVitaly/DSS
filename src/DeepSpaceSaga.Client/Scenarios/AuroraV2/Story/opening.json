@@ -113,7 +113,39 @@
           "dialogueId": "shuttle",
           "choiceId": "fly"
         }
-      }
+      },
+      "next": "visit"
+    },
+    {
+      "id": "visit",
+      "when": "docked",
+      "actions": [
+        {
+          "type": "dialogue",
+          "args": {
+            "dialogueId": "security",
+            "participantId": "SPC-0002"
+          }
+        },
+        {
+          "type": "pause",
+          "args": {}
+        }
+      ],
+      "next": "service"
+    },
+    {
+      "id": "service",
+      "when": "choice",
+      "actions": [
+        {
+          "type": "chooseService",
+          "args": {
+            "orders": "orders",
+            "shop": "shop"
+          }
+        }
+      ]
     }
   ]
 }

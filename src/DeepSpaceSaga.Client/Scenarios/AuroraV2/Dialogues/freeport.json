@@ -1,0 +1,43 @@
+{
+  "dialogues": [
+    {
+      "dialogueId": "freeport",
+      "displayName": "Запрос стыковки",
+      "entryNodeId": "permit",
+      "canAbort": false,
+      "nodes": [
+        {
+          "nodeId": "permit",
+          "textKey": "Aurora.freeport.permit",
+          "portraitBackground": "asset:office",
+          "choices": [
+            {
+              "choiceId": "accept_fee",
+              "textKey": "Aurora.freeport.permit.accept_fee",
+              "endsScene": true,
+              "effects": [
+                {
+                  "type": "RemoveCredits",
+                  "amountSource": "station.portFeeCreditsPerDay"
+                },
+                {
+                  "type": "AddStationCredits",
+                  "amountSource": "station.portFeeCreditsPerDay"
+                },
+                {
+                  "type": "DockPlayerToStation"
+                }
+              ]
+            },
+            {
+              "choiceId": "refuse_fee",
+              "textKey": "Aurora.freeport.permit.refuse_fee",
+              "endsScene": true
+            }
+          ],
+          "speakerRole": "Dock Operator"
+        }
+      ]
+    }
+  ]
+}

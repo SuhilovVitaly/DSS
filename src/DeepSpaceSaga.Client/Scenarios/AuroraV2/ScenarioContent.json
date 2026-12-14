@@ -16,7 +16,8 @@
     "Dialogues/ambush.json",
     "Dialogues/interrogation.json",
     "Dialogues/shuttle.json",
-    "Dialogues/security.json"
+    "Dialogues/security.json",
+    "Dialogues/freeport.json"
   ],
   "quests": [],
   "assets": {
@@ -86,6 +87,13 @@
       "role": "Security",
       "portrait": "asset:officer",
       "source": "cast"
+    },
+    {
+      "id": "CHR-0003",
+      "name": "Mari Lefeber",
+      "portrait": "asset:reserve",
+      "role": "Dock Operator",
+      "source": "station"
     }
   ],
   "locales": {
@@ -102,5 +110,6 @@
       "Images/Persons/W10/Whole/Vera_Lisova/IVORYFLIGHT/portrait/indifference.png",
       "Images/Persons/W10/Whole/Ada_Ferrer/IVORYFLIGHT/portrait/indifference.png"
     ]
-  }
+  },
+  "dockRequested": "freeport"
 }

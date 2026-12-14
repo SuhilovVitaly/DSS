@@ -3,11 +3,11 @@ epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0010-freeport
 ticket: EP-0053-US-0010-TK-0005-briefing
 title: "Привязать разговор к первой успешной стыковке"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: content-data
 depends_on: [EP-0053-US-0010-TK-0003-office]
-files_touched: 4
+files_touched: 7
 serves: [AC-5]
 created: 2026-12-14T10:51:03Z
 revision: 1
@@ -38,6 +38,9 @@ A3, G2. Судьба других членов команды остаётся �
 | `src/DeepSpaceSaga.Client/Scenarios/AuroraV2/Story/opening.json` | Вводится в US-0004-TK-0005 | Привязать разговор к первой успешной стыковке |
 | `src/DeepSpaceSaga.Client/Scenarios/AuroraV2/ScenarioContent.json` | Вводится в US-0004-TK-0002 | Объявить только ресурсы и привязки текущего этапа v2 |
 | `src/DeepSpaceSaga.Client/Scenarios/AuroraV2/Dialogues/security.json` | Вводится в US-0010-TK-0002 | Привязать разговор к первой успешной стыковке |
+| `src/DeepSpaceSaga.Client/Scenarios/AuroraV2/Dialogues/freeport.json` | Новый файл | Отдельная повторяемая сцена запроса порта с локализованным подтверждением и отказом. |
+| `src/DeepSpaceSaga.Client/Scenarios/AuroraV2/Locale/Russian.json` | Существующий файл | Отдельная повторяемая сцена запроса порта с локализованным подтверждением и отказом. |
+| `src/DeepSpaceSaga.Client/Scenarios/AuroraV2/Locale/English.json` | Существующий файл | Отдельная повторяемая сцена запроса порта с локализованным подтверждением и отказом. |
 | `tests/DeepSpaceSaga.Client.Tests/Aurora/Ep0053Us0010Tk0005Tests.cs` | Новый файл по плану | Проверить AC-5 через BriefingAcceptance |
 
 ## Public API after the change
@@ -77,3 +80,13 @@ Invoke-AuroraCheck tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.Tests.c
 ## Self-containment check
 
 Условия и контрольные значения — [в эпике](../../Documentation.md#условия-реализации). Порядок указан в [карте истории](../EP-0053-US-0010-freeport.md#approved-ticket-map). Результат проверяется по AC-5.
+
+## Уточнение перед реализацией
+
+Отдельная повторяемая сцена запроса порта с локализованным подтверждением и отказом.
+
+## Исполнение
+
+Диалог порта принимает явный отказ или проводит штатный расчёт и стыковку. Граф задаёт разовую беседу и оба раздела.
+
+Сборка Debug прошла. Формат C# проверен. Тесты NOT RUN до проверки истории US-0010. Игра не запускалась.
