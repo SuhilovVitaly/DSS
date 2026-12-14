@@ -6,7 +6,9 @@
 
 - [Контрольные точки сценария и next](04-Engineering/DebugConsole.md#контрольные-точки-сценария)
 
-- [Засада, диверсия и спасение в Aurora](04-Engineering/DemoCampaign.md)
+- [Первая глава Aurora v2 и прежний пролог](04-Engineering/DemoCampaign.md)
+- [Редактор диалогов и проверка обратного перехода](06-Tooling/DialogueEditor.md)
+- [Заказы фрипорта](02-FirstRelease/Screens/Contracts.md) и [оснащение корабля](02-FirstRelease/Screens/Ship.md)
 
 - [Стартовый сценарий и профили поставки](02-FirstRelease/Screens/ScenarioSelect.md)
 
