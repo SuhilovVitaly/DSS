@@ -73,9 +73,13 @@ public sealed partial record DemoCampaignData(
     [JsonPropertyName("chapterCheckpoint"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ChapterCheckpoint? ChapterCheckpoint { get; init; }
 
-    [JsonPropertyName("passage"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("rationUsageMs"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public long RationUsageMs { get; init; }
+
+    [JsonPropertyName("knowledge"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public AuroraKnowledge? Knowledge { get; init; }
+
+    [JsonPropertyName("passage"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public PassageData? Passage { get; init; }
 
     [JsonPropertyName("confinement"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

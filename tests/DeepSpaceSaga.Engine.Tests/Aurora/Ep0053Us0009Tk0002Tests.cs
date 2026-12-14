@@ -1,4 +1,5 @@
 using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Engine.Scenario;
 
 namespace DeepSpaceSaga.Engine.Tests;
 
@@ -12,7 +13,10 @@ public sealed class Ep0053Us0009Tk0002Tests
         Assert.Equal(12, game.CaptureSnapshot().RescueShuttle!.EmergencyRations);
         var half = game.CaptureSaveStateForTests(43200000, SimulationSpeed.Speed0, 144000);
         Assert.Equal(43200000, half.GameState.DemoCampaign!.RationUsageMs);
-        game.LoadScenario(half, true);
+        var json = ScenarioLoader.Serialize(half);
+        Assert.Contains("rationUsageMs", json);
+        Assert.Contains("knowledge", json);
+        game.LoadScenario(ScenarioLoader.LoadFromJson(json, true, true), true);
         var arrival = game.CaptureSnapshotForTests(259200000, SimulationSpeed.Speed0, 864000);
         Assert.Equal(9, arrival.RescueShuttle!.EmergencyRations);
         Assert.Equal(38.6m, arrival.RescueShuttle.FuelKg);

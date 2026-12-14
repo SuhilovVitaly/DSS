@@ -55,6 +55,7 @@ A1. Скорость времени и тяга двигателя различ�
 | [TK-0003](EP-0053-US-0009-TK-0003-settings/EP-0053-US-0009-TK-0003-settings.md) | Настроить геометрию и расход | content-data | US-0009-TK-0002 | AC-3 |
 | [TK-0004](EP-0053-US-0009-TK-0004-teach/EP-0053-US-0009-TK-0004-teach.md) | Научить ускорять время | client | US-0009-TK-0003 | AC-4 |
 | [TK-0005](EP-0053-US-0009-TK-0005-retry/EP-0053-US-0009-TK-0005-retry.md) | Продолжить с места спасения | local-client | US-0009-TK-0004 | AC-5 |
+| [TK-0006](EP-0053-US-0009-TK-0006-serialization/EP-0053-US-0009-TK-0006-serialization.md) | Разделить поля сохранения съёмки и питания | engine | US-0009-TK-0005 | AC-2 |
 
 ## Completion evidence
 
