@@ -2,7 +2,7 @@
 epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0015-trade-in
 title: "Покупатели шаттла и пересадка"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 dependencies: [EP-0053-US-0012-delivery, EP-0053-US-0013-recon, EP-0053-US-0014-market]
 created: 2026-12-14T10:27:42Z
@@ -76,3 +76,17 @@ A8. Первый контакт при первом возвращении по�
 2026-12-14T10:27:42Z · [Поручение владельца](../Documentation.md#review-log). Карта принята автоматически в рамках планирования. Исполнение и продуктовая приёмка открыты.
 
 2026-12-14T10:51:03Z · Ревизия 2 по поручению о проверке EP-0053. Порядок чтения и исполнения задают строки карты и зависимости. Критерии и проверки уточнены до реализации, приёмка открыта.
+
+## Исполнение US-0015
+
+Проверенная версия 21bf8989ff57c5a391ede5ae7563b4d18ba2acea. Сборка Debug, dotnet format whitespace по изменённым файлам, git diff --check. Запуск dotnet test по соответствующей DLL с фильтрами FullyQualifiedName из карточек, каталогом результатов и лимитом дерева 300000 мс. Фактические имена проверок и длительности в TRX.
+
+- us0015-Client-1122052e · 5/5, ошибок 0, пропусков 0. [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0015-Client-1122052e/results.trx)
+- us0015-Client-d16962d7 · 5/5, ошибок 0, пропусков 0. [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0015-Client-d16962d7/results.trx)
+- us0015-Engine-5f750839 · 1/4, ошибок 3, пропусков 0. [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0015-Engine-5f750839/results.trx)
+- us0015-Engine-9c30da1f · 0/4, ошибок 4, пропусков 0. [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0015-Engine-9c30da1f/results.trx)
+- us0015-Engine-d7b8450e · 4/4, ошибок 0, пропусков 0. [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0015-Engine-d7b8450e/results.trx)
+
+Итог 9/9 с проверками US-0014. После устранения неверного профиля двигателя и ожидания мгновенной квитанции проверены два договора за рейс, отказ и интервал визитов, порог 1199/1200, повтор покупки после сбоя, загрузка и устаревший снимок. Фокус камеры проверен по коду.
+
+Игра не запускалась. Визуальная проверка и приёмка владельцем открыты.
