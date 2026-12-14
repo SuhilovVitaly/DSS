@@ -1,0 +1,31 @@
+let cursor=null,actor='',generation=0,last=''
+$('actions').append(el('button','▷ Предпросмотр',{onclick:()=>{cursor=current().entryNodeId;preview()}}))
+preview=async()=>{
+ const key=[pack,scene,selected].join('/')
+ if(last!==key){cursor=null;actor='';last=key}
+ const epoch=++generation, root=$('preview'), at=cursor??selected
+ const query=new URLSearchParams({scene,node:at,language:lang})
+ if(actor)query.set('actor',actor)
+ let data
+ try{data=await request(api()+'/preview?'+query)}catch(e){if(epoch===generation)root.textContent='Переход недоступен · '+at;return}
+ if(epoch!==generation)return
+ const row=el('div','',{className:'row'})
+ row.append(el('h2','Кадр '+at),el('button','С начала',{onclick:()=>{cursor=current().entryNodeId;preview()}}),
+ el('button','С выбранного',{onclick:()=>{cursor=selected;preview()}}))
+ if(current().nodes.find(n=>n.nodeId===at)?.speakerRole){
+   const sample=el('select','',{onchange:()=>{actor=sample.value;preview()}})
+   sample.add(new Option('По должности',''))
+   pkg.speakers.forEach(s=>sample.add(new Option(s.name,s.id)))
+   sample.value=actor;row.append(sample)
+ }
+ function image(asset,style){return el('img','',{src:api()+'/image/'+encodeURIComponent(asset.slice(6)),style,alt:asset})}
+ const line=el('div','',{className:'row'}),body=el('div')
+ body.append(el('b',data.name),el('div',data.text,{style:'white-space:pre-wrap;overflow-wrap:anywhere'}))
+ line.append(image(data.portrait,'width:96px;height:96px;object-fit:contain'),body)
+ root.replaceChildren(row,image(data.background,'width:100%;height:156px;object-fit:contain;background:#080e16'),line)
+ for(const c of data.answers)root.append(el('button',c.label,{onclick:()=>{
+    if(!c.next){cursor=null;root.replaceChildren(el('h2','Сцена завершена'),el('button','Вернуться', {onclick:preview}))}
+    else{cursor=c.next;preview()}
+ }}))
+}
+// Save

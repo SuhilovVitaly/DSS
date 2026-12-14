@@ -8,5 +8,5 @@ public static class GraphCanvas
         return reader.ReadToEnd();
     }
 
-    public static string Page() => Read("GraphView").Replace("// Extensions", Read("Inspector"));
+    public static string Page() => Read("GraphView").Replace("// Extensions", Read("Inspector")).Replace("// Preview", Read("Preview"));
 }

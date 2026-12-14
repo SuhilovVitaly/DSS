@@ -4,6 +4,9 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/DeepSpaceSaga.Engine/DeepSpaceSaga.Engine.csproj" />
+    <PackageReference Include="SkiaSharp" />
+    <Compile Include="../../src/DeepSpaceSaga.Client/Portraits/Packed/W10PortraitCodec.cs" Link="W10PortraitCodec.cs" />
+    <Compile Include="../../src/DeepSpaceSaga.Client/Portraits/Packed/W10PortraitStore.cs" Link="W10PortraitStore.cs" />
     <EmbeddedResource Include="*.html" />
   </ItemGroup>
 </Project>

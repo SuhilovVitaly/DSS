@@ -3,11 +3,11 @@ epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0003-dialogue-editor
 ticket: EP-0053-US-0003-TK-0004-preview
 title: "Проиграть диалог в редакторе"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: tooling
 depends_on: [EP-0053-US-0003-TK-0003-inspector]
-files_touched: 5
+files_touched: 8
 serves: [AC-4]
 created: 2026-12-14T10:27:42Z
 revision: 2
@@ -35,6 +35,9 @@ A6. Локальное приложение для авторов по прин�
 | `tools/DeepSpaceSaga.DialogueEditor/ScenePreview.cs` | Новый файл по плану | Проиграть диалог в редакторе |
 | `tools/DeepSpaceSaga.DialogueEditor/Preview.html` | Новый файл по плану | Проиграть диалог в редакторе |
 | `tools/DeepSpaceSaga.DialogueEditor/FrameInspector.cs` | Вводится в US-0003-TK-0003 | Проиграть диалог в редакторе |
+| `tools/DeepSpaceSaga.DialogueEditor/GraphCanvas.cs` | Существующий файл | Включить шаблон предпросмотра и штатный кодек W10 для упакованных кадров без запуска клиента. |
+| `tools/DeepSpaceSaga.DialogueEditor/DialogueEditor.csproj` | Существующий файл | Включить шаблон предпросмотра и штатный кодек W10 для упакованных кадров без запуска клиента. |
+| `tools/DeepSpaceSaga.DialogueEditor/Inspector.html` | Существующий файл | Включить шаблон предпросмотра и штатный кодек W10 для упакованных кадров без запуска клиента. |
 | `tools/DeepSpaceSaga.DialogueEditor.Tests/Aurora/Ep0053Us0003Tk0004Tests.cs` | Новый файл по плану | Проверить AC-4 через PreviewAcceptance |
 
 ## Public API after the change
@@ -75,3 +78,13 @@ Invoke-AuroraCheck tools/DeepSpaceSaga.DialogueEditor.Tests/DeepSpaceSaga.Dialog
 ## Self-containment check
 
 Условия и контрольные значения — [в эпике](../../Documentation.md#условия-реализации). Порядок указан в [карте истории](../EP-0053-US-0003-dialogue-editor.md#approved-ticket-map). Результат проверяется по AC-4.
+
+## Уточнение перед реализацией
+
+Включить шаблон предпросмотра и штатный кодек W10 для упакованных кадров без запуска клиента.
+
+## Исполнение
+
+Предпросмотр читает текущий граф, словари и разрешённые изображения. Переход и локальная замена носителя роли не меняют документ и не вызывают игровых эффектов.
+
+Сборка Debug прошла. Формат C# проверен. Тесты NOT RUN до проверки истории US-0003. Игра не запускалась.

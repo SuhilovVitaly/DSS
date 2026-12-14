@@ -26,5 +26,8 @@ app.MapGet("/api/{id:int}", (int id) => packages[id]);
 app.MapPost("/api/{id:int}/create", (int id, string title) => packages[id].Create(title));
 var graphs = packages.Select(p => new DialogueGraph(p)).ToArray();
 app.MapPost("/api/{id:int}/graph", (int id, Edit command) => Results.Json(graphs[id].Apply(command)));
+app.MapGet("/api/{id:int}/image/{key}", (int id, string key) => Results.Bytes(ScenePreview.Image(packages[id], key), "image/png"));
+app.MapGet("/api/{id:int}/preview", (int id, int scene, string node, string language, string? actor) =>
+    ScenePreview.At(packages[id], scene, node, language, actor));
 app.MapGet("/", () => Results.Content(GraphCanvas.Page(), "text/html"));
 app.Run();
