@@ -36,11 +36,13 @@ public static class ScenarioRepository
                 if (scenario.Metadata.Hidden == true || demoProfile && scenario.Metadata.ScenarioId != "demo")
                     continue;
                 int? crew = null;
+                // Versions kept for Continue must never appear as separate New Game choices.
+                if ((working || scenario.Metadata.ScenarioId == "aurora") &&
+                    !String.Equals(Path.GetFullPath(path),
+                        Content.EngineContentLoader.ResolvePlayableScenario(scenariosDirectory, scenario.Metadata.ScenarioId),
+                        StringComparison.OrdinalIgnoreCase)) continue;
                 if (working)
                 {
-                    if (!String.Equals(Path.GetFullPath(path),
-                            Content.EngineContentLoader.ResolvePlayableScenario(scenariosDirectory, scenario.Metadata.ScenarioId),
-                            StringComparison.OrdinalIgnoreCase)) continue;
                     using var probe = Content.EngineContentLoader.CreateEngineFromScenarioFile(
                         Path.Combine(scenariosDirectory, "..", "Settings.json"), path);
                     crew = probe.CaptureSnapshot().CarrierOperations?.Crew.Length;
