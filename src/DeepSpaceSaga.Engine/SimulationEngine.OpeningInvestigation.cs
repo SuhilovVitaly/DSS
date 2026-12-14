@@ -83,7 +83,13 @@ public sealed partial class SimulationEngine
                     player.Crew?.Count(c => c.CrewId == LieutenantId && c.DisplayName == profile.DisplayName &&
                         c.PortraitAssetId == profile.PortraitId && c.Role == "Captain") != 1))
                     throw new ScenarioException("Inconsistent lieutenant.");
-                if (campaign.Confinement?.BattleId != evacuation.BattleId || !evacuation.LostCrewIds.IsEmpty ||
+                if (campaign.LootSession is not { Phase: LootPhases.Closed } victory ||
+                    victory.BattleId != evacuation.BattleId || victory.Map.SourceShipId != evacuation.OldShipId)
+                    throw new ScenarioException("Missing chapter victory.");
+                string sourceId = ChapterSurvivor(victory.Map.Units.Where(u => u.Side != victory.Map.PlayerSide))?.Id ?? ChapterPodId;
+                if (victory.Sources.FirstOrDefault(s => s.ObjectId == sourceId)?.Pilot is not { Alive: true } captive ||
+                    campaign.Confinement?.PrisonerId != "prisoner:" + captive.SourcePilotId ||
+                    campaign.Confinement.BattleId != evacuation.BattleId || !evacuation.LostCrewIds.IsEmpty ||
                     campaign.MissingCrew is not { Length: > 0 } missing || !missing.Contains("CHR-0001") || missing.Contains(LieutenantId) ||
                     campaign.PilotMemorial.Any(m => m.BattleId == "evacuation/" + evacuation.BattleId) ||
                     evacuation.CaptainId != LieutenantId || evacuation.NewShipId != evacuation.OldShipId + "-RESCUE" ||

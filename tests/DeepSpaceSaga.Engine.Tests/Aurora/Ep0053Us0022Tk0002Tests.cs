@@ -50,6 +50,12 @@ public sealed class Ep0053Us0022Tk0002Tests
             using var chapter = ChapterFlow.Start();
             ChapterFlow.Confine(chapter);
             RoundTrip(chapter);
+            var slot = chapter.CaptureSaveState();
+            var world = slot.GameState;
+            var data = world.DemoCampaign!;
+            var forged = data with { Confinement = data.Confinement! with { PrisonerId = "prisoner:another" } };
+            Assert.Throws<ScenarioException>(() => chapter.LoadScenario(slot with { GameState = world with { DemoCampaign = forged } }, true));
+            Assert.Equal(data.Confinement, chapter.CaptureSaveState().GameState.DemoCampaign!.Confinement);
             ChapterFlow.Choose(chapter, "wake");
             RoundTrip(chapter);
             using var port = ChapterFlow.Start();
