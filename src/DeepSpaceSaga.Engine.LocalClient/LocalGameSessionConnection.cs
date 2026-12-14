@@ -60,7 +60,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
         _engine = engine;
         _scenarioDebug = enableScenarioDebug;
         _saveDirectory = saveDirectory;
-        if (RescueFile is { } file && File.Exists(file)) _rescueStatus = RescueCheckpointStatus.Ready;
+        if (_engine.RescueOrigin is { FirstDocked: false } && RescueFile is { } file && File.Exists(file)) _rescueStatus = RescueCheckpointStatus.Ready;
         _engineLoopTask = Task.Run(() => RunEngineLoopAsync(_cts.Token));
     }
 
