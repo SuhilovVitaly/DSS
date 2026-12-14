@@ -30,7 +30,8 @@
     "collapse": "Images/collapse.png",
     "vera": "shared:Images/Persons/W10/Whole/Vera_Lisova/IVORYFLIGHT/portrait/indifference.png",
     "cell": "Images/cell.png",
-    "reserve": "shared:Images/Persons/W10/Whole/Ada_Ferrer/IVORYFLIGHT/portrait/indifference.png"
+    "reserve": "shared:Images/Persons/W10/Whole/Ada_Ferrer/IVORYFLIGHT/portrait/indifference.png",
+    "shuttle": "Images/shuttle.png"
   },
   "speakers": [
     {

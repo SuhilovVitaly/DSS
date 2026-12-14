@@ -9,7 +9,7 @@
         {
           "nodeId": "wake",
           "textKey": "Aurora.shuttle.wake",
-          "portraitBackground": "asset:bridge",
+          "portraitBackground": "asset:shuttle",
           "choices": [
             {
               "choiceId": "wake",
@@ -22,7 +22,7 @@
         {
           "nodeId": "identity",
           "textKey": "Aurora.shuttle.identity",
-          "portraitBackground": "asset:bridge",
+          "portraitBackground": "asset:shuttle",
           "choices": [
             {
               "choiceId": "confirm",
@@ -35,7 +35,7 @@
         {
           "nodeId": "course",
           "textKey": "Aurora.shuttle.course",
-          "portraitBackground": "asset:bridge",
+          "portraitBackground": "asset:shuttle",
           "choices": [
             {
               "choiceId": "course",
@@ -48,7 +48,7 @@
         {
           "nodeId": "speed",
           "textKey": "Aurora.shuttle.speed",
-          "portraitBackground": "asset:bridge",
+          "portraitBackground": "asset:shuttle",
           "choices": [
             {
               "choiceId": "fly",

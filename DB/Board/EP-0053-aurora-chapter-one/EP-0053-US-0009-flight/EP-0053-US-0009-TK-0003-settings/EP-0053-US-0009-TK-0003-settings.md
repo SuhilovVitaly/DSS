@@ -3,11 +3,11 @@ epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0009-flight
 ticket: EP-0053-US-0009-TK-0003-settings
 title: "Настроить геометрию и расход"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: content-data
 depends_on: [EP-0053-US-0009-TK-0002-supplies]
-files_touched: 5
+files_touched: 6
 serves: [AC-3]
 created: 2026-12-14T10:27:42Z
 revision: 2
@@ -37,6 +37,7 @@ A1. Скорость времени и тяга двигателя различ�
 | `src/DeepSpaceSaga.Client/Scenarios/AuroraV2/ScenarioContent.json` | Вводится в US-0004-TK-0002 | Объявить только ресурсы и привязки текущего этапа v2 |
 | `src/DeepSpaceSaga.Client/Scenarios/AuroraV2/Story/opening.json` | Вводится в US-0004-TK-0005 | Настроить геометрию и расход |
 | `src/DeepSpaceSaga.Client/Scenarios/AuroraV2/Images/shuttle.png` | Новый файл по плану | Подготовить кадр и проверить отображение в границах сцены |
+| `src/DeepSpaceSaga.Client/Scenarios/AuroraV2/Dialogues/shuttle.json` | Существующий файл | Привязать фон новой кабины ко всем четырём кадрам. |
 | `tests/DeepSpaceSaga.Client.Tests/Aurora/Ep0053Us0009Tk0003Tests.cs` | Новый файл по плану | Проверить AC-3 через SettingsAcceptance |
 
 ## Public API after the change
@@ -77,3 +78,13 @@ Invoke-AuroraCheck tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.Tests.c
 ## Self-containment check
 
 Условия и контрольные значения — [в эпике](../../Documentation.md#условия-реализации). Порядок указан в [карте истории](../EP-0053-US-0009-flight.md#approved-ticket-map). Результат проверяется по AC-3.
+
+## Уточнение перед реализацией
+
+Привязать фон новой кабины ко всем четырём кадрам.
+
+## Исполнение
+
+Подключена оригинальная кабина для Ш1–Ш4. Проверены координаты, профиль шаттла и нулевой сбор. Сценарий и граф уже задавали старт и выход в полёт.
+
+Сборка Debug прошла. Формат C# проверен. Тесты NOT RUN до проверки истории US-0009. Игра не запускалась.
