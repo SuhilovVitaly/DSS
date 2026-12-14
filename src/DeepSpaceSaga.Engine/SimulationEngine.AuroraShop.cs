@@ -11,6 +11,17 @@ public sealed partial class SimulationEngine
     private bool OnLightCarrier => ChapterShip.ShipClassId == LightCarrierClass;
     private string VisitId => $"{_scenarioContext!.CampaignRunId}/{Ledger.Visits}/{ChapterShip.FirstPortFeeGameTimeMs}/{PlayerShipObjectId}";
 
+    private static bool PlatformReady(SpaceObjectRuntime ship, AuroraSlot slot) =>
+        slot.Kind == AuroraSlotKind.Equipment && slot.ItemId != null && ship.Modules.Any(m =>
+            m.ModuleId == slot.Id && !m.Destroyed && m.StructurePoints > 0 && m.PowerState == "On" && m.OperationalState == "Ready");
+
+    private int ChapterTank(SpaceObjectRuntime ship, AuroraLedger ledger)
+    {
+        var hull = _demoDefinitions.Store!.Hull;
+        return ship.ShipClassId == RescueClass ? (int)RescueModule(RescueEngine).FuelCapacityKg!.Value :
+            hull.TankKg + hull.BonusTankKg * ledger.Slots.Count(s => s.ItemId == "tank" && PlatformReady(ship, s));
+    }
+
     private AuroraShop? ProjectShop()
     {
         if (!ChapterServices || _demoDefinitions.Store is not { } store) return null;
@@ -19,7 +30,7 @@ public sealed partial class SimulationEngine
         bool carrier = OnLightCarrier;
         var motor = ship.Modules.Single(m => m.ModuleId == "rescue-engine");
         decimal fuel = motor.FuelAmountKg - (ship.RescueFuelUsedFraction ?? 0);
-        int tank = (int)RescueModule(_registry.ModuleTypes.GetDefinition(motor.ModuleTypeIndex).TypeId).FuelCapacityKg!.Value;
+        int tank = ChapterTank(ship, ledger);
         int free = BuildPassengerCapacityProjection()?.FreeCabins ?? 0;
         ShopOffer Quote(StoreItem item)
         {
@@ -37,7 +48,9 @@ public sealed partial class SimulationEngine
             return new(item.Id, item.NameKey, item.Category, item.Price, trade, due, stock, stored, compatible, blocker);
         }
         return new(ship.IsDocked ? VisitId : "", _demoCampaign.Revision, PlayerShipObjectId!, carrier,
-            ship.IsDocked ? [.. store.Offers.Select(Quote)] : [], ledger.Slots, fuel, tank, ship.EmergencyRations ?? 0,
+            ship.IsDocked ? [.. store.Offers.Select(Quote)] : [],
+            [.. ledger.Slots.Select(s => s.Kind == AuroraSlotKind.Equipment && s.ItemId != null ?
+                s with { Operational = PlatformReady(ship, s) } : s)], fuel, tank, ship.EmergencyRations ?? 0,
             12, PlayerFreeHoldKg(ship), free, !carrier && ship.IsDocked && ledger.Trips > 0 && ledger.Visits >= ledger.NextBuyerVisit
                 ? new(VisitId + "/buyer", ledger.BuyerNumber % 2 == 0 ? "buyers" : "collector",
                     ledger.BuyerNumber % 2 == 0 ? "AR-BUYER" : "AR-COLLECTOR") : null);
@@ -202,7 +215,7 @@ public sealed partial class SimulationEngine
     private void Outfit(ShopCommand command, AuroraShop shop, ShopOffer offer, ref DemoCampaignData candidate,
         ref string? reason, ref Action? commit)
     {
-        var slot = shop.Slots.SingleOrDefault(s => s.Kind == AuroraSlotKind.Equipment && s.Id == command.SlotId);
+        var slot = Ledger.Slots.SingleOrDefault(s => s.Kind == AuroraSlotKind.Equipment && s.Id == command.SlotId);
         bool remove = command.Action == ShopAction.Remove;
         if (slot == null || !AuroraShopCatalog.IsEquipment(offer.Category) ||
             (command.Action == ShopAction.Install) != (slot.ItemId == null) || remove != (slot.ItemId == offer.Id))
@@ -229,7 +242,7 @@ public sealed partial class SimulationEngine
         ledger = ledger with { Slots = ledger.Slots.Replace(slot, slot with { ItemId = remove ? null : offer.Id }) };
         var drive = modules.Single(m => m.ModuleId == "rescue-engine");
         string type = DriveType(ledger.Slots);
-        if (drive.FuelAmountKg > RescueModule(type).FuelCapacityKg) { reason = "occupied"; return; }
+        if (drive.FuelAmountKg > ChapterTank(ship with { Modules = modules }, ledger)) { reason = "occupied"; return; }
         var result = ship with { Modules = modules.Replace(drive, drive with { ModuleTypeIndex = _registry.ModuleTypes.GetIndex(type) }) };
         var seats = BuildCabinReservationProjection(result);
         if (seats.OccupiedCabins + seats.ReservedCabins > seats.TotalCabins) { reason = "occupied"; return; }

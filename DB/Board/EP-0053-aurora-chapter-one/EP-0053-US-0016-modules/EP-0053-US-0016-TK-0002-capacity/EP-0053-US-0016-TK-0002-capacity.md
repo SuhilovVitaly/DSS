@@ -3,11 +3,11 @@ epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0016-modules
 ticket: EP-0053-US-0016-TK-0002-capacity
 title: "Применить возможности модулей"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: engine
 depends_on: [EP-0053-US-0016-TK-0001-fit]
-files_touched: 5
+files_touched: 7
 serves: [AC-2]
 created: 2026-12-14T10:27:42Z
 revision: 2
@@ -37,6 +37,8 @@ G4. Покупка и установка ловушки входят в глав
 | `src/DeepSpaceSaga.Engine/SimulationEngine.StationJobs.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.StationJobs.cs:25` · Доступность и публикация предложений | Применить возможности модулей |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.VoyageFuel.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.VoyageFuel.cs:13` · private long AvailableFuelTankCapacity(string moduleId, long capacity) | Применить возможности модулей |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.AuroraShop.cs` | Вводится в US-0014-TK-0003 | Применить возможности модулей |
+| `src/DeepSpaceSaga.Engine/SimulationEngine.PassengerContracts.cs` | Существующий файл | Приём пассажиров проверяет фактические места. Снимок слота передаёт исправность установленного модуля. |
+| `src/DeepSpaceSaga.Contracts/AuroraShop.cs` | Существующий файл | Приём пассажиров проверяет фактические места. Снимок слота передаёт исправность установленного модуля. |
 | `tests/DeepSpaceSaga.Engine.Tests/Aurora/Ep0053Us0016Tk0002Tests.cs` | Новый файл по плану | Проверить AC-2 через CapacityAcceptance |
 
 ## Public API after the change
@@ -77,3 +79,13 @@ Invoke-AuroraCheck tests/DeepSpaceSaga.Engine.Tests/DeepSpaceSaga.Engine.Tests.c
 ## Self-containment check
 
 Условия и контрольные значения — [в эпике](../../Documentation.md#условия-реализации). Порядок указан в [карте истории](../EP-0053-US-0016-modules.md#approved-ticket-map). Результат проверяется по AC-2.
+
+## Уточнение перед реализацией
+
+Приём пассажиров проверяет фактические места. Снимок слота передаёт исправность установленного модуля.
+
+## Исполнение
+
+Приём пассажира проверяет свободную каюту и питание всего состава. Снимок разделяет работоспособность, бак, склад и места.
+
+Сборка Debug прошла. Формат C# проверен. Тесты NOT RUN до проверки истории US-0016. Игра не запускалась.

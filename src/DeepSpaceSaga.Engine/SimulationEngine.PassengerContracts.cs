@@ -204,7 +204,7 @@ public sealed partial class SimulationEngine
         int people = ship.Crew.Length + (ship.Passengers.IsDefault ? 0 : ship.Passengers.Length) + 1;
         // Reserve two person-days per occupant for the longest initial return (300 km at 1 km/s
         // plus maneuvering).
-        return people <= 2 && RationsAboard(ship) >= people * 4;
+        return BuildCabinReservationProjection(ship).FreeCabins > 0 && RationsAboard(ship) >= people * 4;
     }
 
     partial void PrepareChapterLoad(JobObligation job, ref DemoCampaignData candidate, ref string? reason, ref Action? commit)
