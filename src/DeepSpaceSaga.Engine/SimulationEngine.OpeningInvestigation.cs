@@ -36,6 +36,16 @@ public sealed partial class SimulationEngine
 
     private void ValidateSavedOpening(DemoCampaignData campaign, GameStateData world)
     {
+        var survey = campaign.Knowledge;
+        bool surveyed = _demoDefinitions.ChapterOne && (campaign.AuroraRescue != null ||
+            campaign.Opening?.Phase is DemoOpeningPhase.Loot or DemoOpeningPhase.Interrogation);
+        if (surveyed != (survey != null) ||
+            survey != null && (survey.BattleId != (campaign.AuroraRescue?.BattleId ?? campaign.Opening?.BattleId) ||
+                survey.Beacon != new SurveySignal("aurora-17b", 10000, 20000, SurveySource.FleetBeacon) ||
+                survey.Freeport != new SurveySignal("SPC-0002", 10000, 9360, SurveySource.StationEmission) ||
+                world.AuroraSystem == null || survey.Bodies.IsDefault ||
+                !survey.Bodies.SequenceEqual(world.AuroraSystem.Bodies.Select(b => b.Id))))
+            throw new ScenarioException("Inconsistent Aurora survey.");
         if (_demoDefinitions.ChapterOne)
         {
             if (world.ScenarioContext is not { } context)
