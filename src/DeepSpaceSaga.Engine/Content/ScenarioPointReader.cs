@@ -14,6 +14,13 @@ internal static class ScenarioPointReader
             using var doc = JsonDocument.Parse(bytes);
             ScenarioContent.CheckKeys(doc.RootElement);
             var data = doc.Deserialize<ScenarioPointCatalog>(ScenarioContent.Options);
+            if (scope.HasFrames)
+            {
+                if (data is not { Version: 2, StoryVersion: 2, ScenarioId: "aurora", Seed: 53, Points.Length: 11 })
+                    throw new ContentException("Invalid chapter point catalog.");
+                ValidateChapterPoints(scope, data);
+                return data with { Revision = Convert.ToHexString(SHA256.HashData(bytes)) };
+            }
             if (data is not { Version: 1 } || data.StoryVersion != scope.Manifest.StoryVersion || data.ScenarioId != scope.Manifest.ScenarioId ||
             data.Points.IsDefaultOrEmpty || !doc.RootElement.TryGetProperty("seed", out _))
                 throw new ContentException("Expected version 1, scenarioId, storyVersion, seed and points.");
@@ -55,5 +62,54 @@ internal static class ScenarioPointReader
         }
         catch (Exception ex) when (ex is ContentException or JsonException or IOException or ArgumentException)
         { throw new ContentException($"{path}: {ex.Message}", ex); }
+    }
+
+    internal static readonly (string Node, string Fact, PointOperation[] Steps)[] ChapterSteps =
+    [
+        ("results", "resultsOpen", [new("victory", new())]),
+        ("confine", "interrogating", [new("closeResults", new())]),
+        ("fly", "rescued", [new("dialogue", new("interrogation", "wait")), new("dialogue", new("interrogation", "orders")),
+            new("dialogue", new("interrogation", "cell"))]),
+        ("visit", "profileReady", [new("dialogue", new("shuttle", "wake")), new("profile", new(ProfileId: "navigator")),
+            new("dialogue", new("shuttle", "course")), new("dialogue", new("shuttle", "fly"))]),
+        ("service", "firstDock", [new("dock", new(StationId: "SPC-0002"))]),
+        ("service", "accepted", [new("dialogue", new("security", "passage")), new("dialogue", new("security", "origin")),
+            new("dialogue", new("security", "home")), new("dialogue", new("security", "orders")),
+            new("accept", new(OfferId: "cargo-pier", TargetId: "pier"))]),
+        ("service", "returned", [new("return", new(TargetId: "pier"))]),
+        ("service", "exchanged", [new("exchange", new(OfferId: "hull"))]),
+        ("service", "equipped", [new("fit", new(OfferId: "wreck", ModuleId: "platform-1"))]),
+        ("service", "atBeacon", [new("fly", new(TargetId: "aurora-17b"))]),
+        ("service", "chapterComplete", [new("scan", new(TargetId: "aurora-17b", ModuleId: "platform-1"))])
+    ];
+
+    private static void ValidateChapterPoints(ScenarioContent scope, ScenarioPointCatalog data)
+    {
+        var jobs = AuroraJobsCatalog.Read(scope);
+        var shop = AuroraShopCatalog.Read(scope);
+        var seen = new HashSet<(string, string)>();
+        for (int i = 0; i < ChapterSteps.Length; i++)
+        {
+            var point = data.Points[i];
+            var expected = ChapterSteps[i];
+            if (point == null || point.Number != i + 1 || point.NodeId != expected.Node || point.When != expected.Fact ||
+                !seen.Add((point.NodeId, point.When)) || scope.Graph?.Nodes.Any(n => n.Id == point.NodeId) != true ||
+                new[] { point.TitleKey, point.DescriptionKey }.Any(k => string.IsNullOrWhiteSpace(k) ||
+                    !scope.English.ContainsKey(k) || !scope.Russian.ContainsKey(k)) ||
+                point.Recipe.IsDefaultOrEmpty || !point.Recipe.SequenceEqual(expected.Steps))
+                throw new ContentException($"Invalid points[{i}] or recipe.");
+            foreach (var step in point.Recipe)
+            {
+                var a = step.Args;
+                if (a.DialogueId != null && !scope.Dialogues.Any(d => d.DialogueId == a.DialogueId &&
+                        d.Nodes.Any(n => n.Choices.Any(c => c.ChoiceId == a.ChoiceId))) ||
+                    a.ModuleId != null && shop?.Hull.EquipmentSlots.Contains(a.ModuleId) != true ||
+                    a.StationId != null && a.StationId != scope.Manifest.Rescue?.StationId ||
+                    a.ProfileId != null && scope.Manifest.Lieutenant == null ||
+                    step.Op == "accept" && jobs?.Offers.Any(o => o.Id == a.OfferId && o.ObjectiveId == a.TargetId) != true ||
+                    step.Op is "fit" or "exchange" && shop?.Offers.Any(o => o.Id == a.OfferId) != true)
+                    throw new ContentException($"Invalid points[{i}].{step.Op} reference.");
+            }
+        }
     }
 }
