@@ -61,10 +61,13 @@
       "when": "resultsClosed",
       "actions": [
         {
-          "type": "pause",
-          "args": {}
+          "type": "interrogate",
+          "args": {
+            "dialogueId": "interrogation"
+          }
         }
-      ]
+      ],
+      "next": "confine"
     },
     {
       "id": "defeat",
@@ -76,6 +79,23 @@
         }
       ],
       "optional": true
+    },
+    {
+      "id": "confine",
+      "when": "choice",
+      "actions": [
+        {
+          "type": "confine",
+          "args": {}
+        }
+      ],
+      "guard": {
+        "type": "choice",
+        "args": {
+          "dialogueId": "interrogation",
+          "choiceId": "cell"
+        }
+      }
     }
   ]
 }

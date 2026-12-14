@@ -3,7 +3,7 @@ epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0006-captive
 ticket: EP-0053-US-0006-TK-0003-silence
 title: "Оформить три кадра допроса"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: content-data
 depends_on: [EP-0053-US-0006-TK-0002-conceal]
@@ -78,3 +78,9 @@ Invoke-AuroraCheck tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.Tests.c
 ## Self-containment check
 
 Условия и контрольные значения — [в эпике](../../Documentation.md#условия-реализации). Порядок указан в [карте истории](../EP-0053-US-0006-captive.md#approved-ticket-map). Результат проверяется по AC-3.
+
+## Исполнение
+
+Добавлены три кадра Д1–Д3, варианты вопросов и локализации. Закрытие итогов открывает сцену для подтверждённой пленной. Фон и резерв регистрируются в TK-0005.
+
+Сборка Debug прошла. Формат C# проверен. Тесты NOT RUN до проверки истории US-0006. Игра не запускалась.

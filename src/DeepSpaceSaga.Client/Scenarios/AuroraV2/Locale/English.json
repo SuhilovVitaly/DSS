@@ -19,5 +19,14 @@
   "Aurora.ambush.trail.report": "Report",
   "Aurora.ambush.trail": "No response, Captain. They just fired a torpedo into the wormhole! A pale green trail…",
   "Aurora.ambush.collapse.launch": "Launch the flight",
-  "Aurora.ambush.collapse": "The passage is gone! Their drones are heading straight for us!"
+  "Aurora.ambush.collapse": "The passage is gone! Their drones are heading straight for us!",
+  "Aurora.interrogation.question.wait": "Wait for an answer",
+  "Aurora.interrogation.question": "Why did you destroy the wormhole?",
+  "Aurora.interrogation.reply.orders": "Who gave the order?",
+  "Aurora.interrogation.reply.waiting": "Were you expecting us?",
+  "Aurora.interrogation.reply": "I have nothing to say to you, Captain.",
+  "Aurora.interrogation.silence.cell": "End questioning",
+  "Aurora.interrogation.silence": "Take her to the brig.",
+  "loot.aurora_capture_limit": "Pilot in custody",
+  "Aurora.Captive.Human": "Pilot in custody"
 }

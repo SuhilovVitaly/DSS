@@ -19,5 +19,14 @@
   "Aurora.ambush.trail.report": "Доложить обстановку",
   "Aurora.ambush.trail": "Они молчат, капитан. Только что выпустили торпеду в червоточину! След светло-зелёный…",
   "Aurora.ambush.collapse.launch": "Поднять группу",
-  "Aurora.ambush.collapse": "Проход закрылся! Их дроны идут на нас!"
+  "Aurora.ambush.collapse": "Проход закрылся! Их дроны идут на нас!",
+  "Aurora.interrogation.question.wait": "Ждать ответа",
+  "Aurora.interrogation.question": "Зачем вы уничтожили червоточину?",
+  "Aurora.interrogation.reply.orders": "Кто отдал приказ?",
+  "Aurora.interrogation.reply.waiting": "Вы ждали нас?",
+  "Aurora.interrogation.reply": "Мне нечего вам сказать, капитан.",
+  "Aurora.interrogation.silence.cell": "Завершить допрос",
+  "Aurora.interrogation.silence": "Отведите её в тюремную камеру.",
+  "loot.aurora_capture_limit": "Пилотка уже под охраной",
+  "Aurora.Captive.Human": "Пилотка уже под охраной"
 }
