@@ -59,6 +59,11 @@ public sealed partial class SimulationEngine
             var player = world.SpaceObjects.Single(o => o.ObjectId == world.PlayerShipObjectId);
             if (campaign.AuroraRescue is { } evacuation)
             {
+                if (campaign.Lieutenant is { } profile && (!ValidLieutenant(profile) ||
+                    player.CaptainDisplayName != profile.DisplayName || player.CaptainPortraitImage != profile.PortraitId ||
+                    player.Crew?.Count(c => c.CrewId == LieutenantId && c.DisplayName == profile.DisplayName &&
+                        c.PortraitAssetId == profile.PortraitId && c.Role == "Captain") != 1))
+                    throw new ScenarioException("Inconsistent lieutenant.");
                 if (campaign.Confinement?.BattleId != evacuation.BattleId || !evacuation.LostCrewIds.IsEmpty ||
                     campaign.MissingCrew is not { Length: > 0 } missing || !missing.Contains("CHR-0001") || missing.Contains(LieutenantId) ||
                     campaign.PilotMemorial.Any(m => m.BattleId == "evacuation/" + evacuation.BattleId) ||

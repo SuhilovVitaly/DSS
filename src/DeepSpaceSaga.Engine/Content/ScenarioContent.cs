@@ -15,7 +15,8 @@ internal sealed record ScenarioManifest(int SchemaVersion, string ScenarioId, in
     ImmutableArray<string> Capabilities = default, string? DebugPoints = null,
     string? DockRequested = null, string? SensorContact = null, RescueRoute? Rescue = null,
     string? Jobs = null, string? Shop = null, string? LightCarrier = null, string? BaseEncounter = null,
-    ImmutableArray<SceneSpeaker> Speakers = default);
+    ImmutableArray<SceneSpeaker> Speakers = default,
+    DeepSpaceSaga.Contracts.LieutenantCatalog? Lieutenant = null);
 
 internal sealed partial record ScenarioContent(string Root, ScenarioManifest Manifest,
     ImmutableArray<DialogueDefinition> Dialogues, ImmutableArray<QuestDefinition> Quests)

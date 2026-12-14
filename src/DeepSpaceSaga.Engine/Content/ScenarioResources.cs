@@ -63,6 +63,11 @@ internal sealed partial record ScenarioContent
     internal void ValidateBindings(ImmutableDictionary<string, string> ru, ImmutableDictionary<string, string> en)
     {
         if (!HasFrames) return;
+        if (Dialogues.Any(d => d.DialogueId == "shuttle") &&
+            (Manifest.Lieutenant is not { MinAge: 18, MaxAge: 60 } options || options.Portraits.IsDefaultOrEmpty ||
+             options.Portraits.Distinct().Count() != options.Portraits.Length ||
+             options.Portraits.Any(p => string.IsNullOrWhiteSpace(p) || Manifest.Assets?.Values.Contains("shared:" + p) != true)))
+            throw new ContentException("shuttle/identity: invalid profile options.");
         foreach (var scene in Dialogues)
             foreach (var node in scene.Nodes)
             {

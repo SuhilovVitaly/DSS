@@ -3,11 +3,11 @@ epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0007-lieutenant
 ticket: EP-0053-US-0007-TK-0003-confirm
 title: "Подтвердить личность героя"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: engine
 depends_on: [EP-0053-US-0007-TK-0002-blast]
-files_touched: 5
+files_touched: 11
 serves: [AC-3]
 created: 2026-12-14T10:27:42Z
 revision: 2
@@ -39,6 +39,12 @@ G2. Специализация меняет биографию без бонус
 | `src/DeepSpaceSaga.Engine/Scenario/DemoCampaignData.cs` | `src/DeepSpaceSaga.Engine/Scenario/DemoCampaignData.cs:7` · public sealed record AuroraRescueData(string BattleId, string OldShipId, string NewShipId, string CaptainI | Сохранить и проверить факты этапа при загрузке |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.RescueShuttle.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.RescueShuttle.cs:17` · Создание и расход запасов шаттла | Подтвердить личность героя |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.AuroraOpening.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.AuroraOpening.cs:6` · private AuroraOpeningSnapshot? BuildAuroraOpening() | Подтвердить личность героя |
+| `src/DeepSpaceSaga.Engine/Content/ScenarioContent.cs` | Существующий файл | Загрузить каталог анкеты из данных, проверить сохранённый профиль, атомарно обновить героя и текущую реплику, дождаться записи продолжения. |
+| `src/DeepSpaceSaga.Engine/Content/ScenarioResources.cs` | Существующий файл | Загрузить каталог анкеты из данных, проверить сохранённый профиль, атомарно обновить героя и текущую реплику, дождаться записи продолжения. |
+| `src/DeepSpaceSaga.Engine/SimulationEngine.OpeningInvestigation.cs` | Существующий файл | Загрузить каталог анкеты из данных, проверить сохранённый профиль, атомарно обновить героя и текущую реплику, дождаться записи продолжения. |
+| `src/DeepSpaceSaga.Engine/SimulationEngine.Lieutenant.cs` | Новый файл | Загрузить каталог анкеты из данных, проверить сохранённый профиль, атомарно обновить героя и текущую реплику, дождаться записи продолжения. |
+| `src/DeepSpaceSaga.Engine.LocalClient/LocalGameSessionConnection.cs` | Существующий файл | Загрузить каталог анкеты из данных, проверить сохранённый профиль, атомарно обновить героя и текущую реплику, дождаться записи продолжения. |
+| `tests/DeepSpaceSaga.Engine.Tests/Aurora/ChapterFlow.cs` | Существующий файл | Загрузить каталог анкеты из данных, проверить сохранённый профиль, атомарно обновить героя и текущую реплику, дождаться записи продолжения. |
 | `tests/DeepSpaceSaga.Engine.Tests/Aurora/Ep0053Us0007Tk0003Tests.cs` | Новый файл по плану | Проверить AC-3 через ConfirmAcceptance |
 
 ## Public API after the change
@@ -79,3 +85,13 @@ Invoke-AuroraCheck tests/DeepSpaceSaga.Engine.Tests/DeepSpaceSaga.Engine.Tests.c
 ## Self-containment check
 
 Условия и контрольные значения — [в эпике](../../Documentation.md#условия-реализации). Порядок указан в [карте истории](../EP-0053-US-0007-lieutenant.md#approved-ticket-map). Результат проверяется по AC-3.
+
+## Уточнение перед реализацией
+
+Загрузить каталог анкеты из данных, проверить сохранённый профиль, атомарно обновить героя и текущую реплику, дождаться записи продолжения.
+
+## Исполнение
+
+Профиль и Ш3 меняются одной командой. Проверяются фаза, обе ревизии, словарь портретов и границы ввода. Повтор не пересоздаёт героя. Локальный адаптер ждёт записи слота. Параметры корабля от профессии не зависят.
+
+Сборка Debug прошла. Формат C# проверен. Тесты NOT RUN до проверки истории US-0007. Игра не запускалась.

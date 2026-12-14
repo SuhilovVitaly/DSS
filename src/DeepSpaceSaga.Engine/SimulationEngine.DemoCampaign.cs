@@ -145,7 +145,14 @@ public sealed partial class SimulationEngine
         BuildDemoTransportProjection(), BuildPirateGroupsProjection(), BuildDemoRewardsProjection(),
         BuildPilotProgression(), BuildStoryProjection(), BuildDemoStartProjection(), BuildPlayerSensorProjection(),
         BuildSensorOperatorProjection(), new(DemoDebugSettings.FogOfWar), _demoCampaign.PendingSensorReport, BuildWorldEncounterProjection(), BuildThreatRoutes(), DemoDebugSettings)
-    { Aurora = BuildAuroraOpening(), BattleResults = BuildBattleResultsProjection(), Opening = _demoCampaign.Opening, VoyageReadiness = BuildVoyageReadiness() };
+    {
+        LieutenantOptions = _demoDefinitions.ChapterOne && _demoCampaign.AuroraRescue != null ? _registry.Scope?.Manifest.Lieutenant : null,
+        Lieutenant = _demoCampaign.Lieutenant,
+        Aurora = BuildAuroraOpening(),
+        BattleResults = BuildBattleResultsProjection(),
+        Opening = _demoCampaign.Opening,
+        VoyageReadiness = BuildVoyageReadiness()
+    };
 
     private DemoCampaignData CaptureDemoCampaignState() => _demoCampaign with
     {
@@ -162,6 +169,11 @@ public sealed partial class SimulationEngine
         ref bool handled, ref string? reason, ref Action? commit, bool deferBattleResultsRelease)
     {
         handled = true;
+        if (_demoDefinitions.ChapterOne && command is ConfirmLieutenantCommand profile)
+        {
+            PrepareLieutenant(profile, ref candidate, ref reason, ref commit);
+            return;
+        }
         if (_demoDefinitions.OpeningOnly && command is not (OpenBattleResultsCommand or AcknowledgeBattleResultsCommand or ILootCampaignCommand or SetLootDebugRequest or SetFogOfWarRequest))
         {
             reason = DemoCampaignReasons.Unsupported;

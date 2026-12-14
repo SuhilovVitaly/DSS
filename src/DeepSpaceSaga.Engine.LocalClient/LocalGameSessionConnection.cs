@@ -321,6 +321,20 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
     {
         cancellationToken.ThrowIfCancellationRequested();
         ObjectDisposedException.ThrowIf(_disposed || _retired, this);
+        if (command is ConfirmLieutenantCommand)
+        {
+            await _checkpointGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+            try
+            {
+                await FlushDialogueCheckpointAsync(cancellationToken).ConfigureAwait(false);
+                var receipt = _engine.ExecuteDemoCampaign(command);
+                if (receipt.Applied && _saveDirectory != null)
+                    await WriteSaveAsync(SaveSlotNaming.ContinuationSlotId, null, cancellationToken).ConfigureAwait(false);
+                _engine.RequestSnapshot();
+                return receipt;
+            }
+            finally { _checkpointGate.Release(); }
+        }
         if (command is ILootCampaignCommand or OpenBattleResultsCommand or AcknowledgeBattleResultsCommand)
         {
             await _checkpointGate.WaitAsync(cancellationToken).ConfigureAwait(false);

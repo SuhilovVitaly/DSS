@@ -32,6 +32,25 @@ internal static class ChapterFlow
         return prisoner;
     }
 
+    internal static ConfirmLieutenantCommand Form(SimulationEngine game, int age = 29)
+    {
+        Confine(game);
+        var snapshot = DialogueTests.Choose(game, "wake");
+        var dialogue = snapshot.ActiveDialogue!;
+        var campaign = snapshot.DemoCampaign!;
+        return new("profile", campaign.Revision, dialogue.InstanceId, dialogue.Revision,
+            new("Ева", "Ли", age, campaign.LieutenantOptions!.Portraits[0], FleetSpecialty.Navigator));
+    }
+
+    internal static void Fly(SimulationEngine game)
+    {
+        var command = Form(game);
+        var receipt = game.ExecuteDemoCampaign(command);
+        Assert.True(receipt.Applied, receipt.Reason);
+        DialogueTests.Choose(game, "course");
+        DialogueTests.Choose(game, "fly");
+    }
+
     internal static void Confine(SimulationEngine engine, string question = "orders")
     {
         Interrogate(engine);
