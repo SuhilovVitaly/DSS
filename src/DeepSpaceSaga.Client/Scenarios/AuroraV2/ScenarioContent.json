@@ -14,7 +14,8 @@
   "dialogues": [
     "Dialogues/passage.json",
     "Dialogues/ambush.json",
-    "Dialogues/interrogation.json"
+    "Dialogues/interrogation.json",
+    "Dialogues/shuttle.json"
   ],
   "quests": [],
   "assets": {
@@ -59,11 +60,35 @@
       "name": "Ada Ferrer",
       "portrait": "asset:reserve",
       "source": "prisoner"
+    },
+    {
+      "id": "pending",
+      "role": "Neutral",
+      "name": "Lieutenant",
+      "portrait": "asset:bridge",
+      "source": "neutral"
+    },
+    {
+      "id": "CHR-AURORA-LIEUTENANT",
+      "role": "Player",
+      "name": "Lieutenant",
+      "portrait": "asset:captain",
+      "source": "player"
     }
   ],
   "locales": {
     "ru": "Locale/Russian.json",
     "en": "Locale/English.json"
   },
-  "story": "Story/opening.json"
+  "story": "Story/opening.json",
+  "lieutenant": {
+    "minAge": 18,
+    "maxAge": 60,
+    "portraits": [
+      "Images/Persons/W10/Whole/Marek_Havel/IVORYFLIGHT/portrait/indifference.png",
+      "Images/Persons/W10/Whole/Astrid_Lind/IVORYFLIGHT/portrait/indifference.png",
+      "Images/Persons/W10/Whole/Vera_Lisova/IVORYFLIGHT/portrait/indifference.png",
+      "Images/Persons/W10/Whole/Ada_Ferrer/IVORYFLIGHT/portrait/indifference.png"
+    ]
+  }
 }

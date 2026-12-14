@@ -95,6 +95,24 @@
           "dialogueId": "interrogation",
           "choiceId": "cell"
         }
+      },
+      "next": "fly"
+    },
+    {
+      "id": "fly",
+      "when": "choice",
+      "actions": [
+        {
+          "type": "flyShuttle",
+          "args": {}
+        }
+      ],
+      "guard": {
+        "type": "choice",
+        "args": {
+          "dialogueId": "shuttle",
+          "choiceId": "fly"
+        }
       }
     }
   ]
