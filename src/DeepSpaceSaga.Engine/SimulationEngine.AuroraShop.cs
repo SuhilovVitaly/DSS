@@ -276,5 +276,32 @@ public sealed partial class SimulationEngine
     }
 
     partial void FitWing(ShopCommand command, AuroraShop shop, ShopOffer offer, ref DemoCampaignData candidate, ref string? reason, ref Action? commit);
-    partial void Refill(ShopCommand command, AuroraShop shop, ShopOffer offer, ref DemoCampaignData candidate, ref string? reason, ref Action? commit);
+    private void Refill(ShopCommand command, AuroraShop shop, ShopOffer offer, ref DemoCampaignData candidate,
+        ref string? reason, ref Action? commit)
+    {
+        if (command.SlotId != null) return;
+        var ship = ChapterShip;
+        var motor = ship.Modules.Single(m => m.ModuleId == "rescue-engine");
+        int quantity = command.Quantity;
+        long price = checked(offer.Price * quantity);
+        if (offer.Category == "fuel")
+        {
+            if (motor.Destroyed || quantity > shop.TankKg - motor.FuelAmountKg) { reason = "full"; return; }
+            var charged = motor with
+            {
+                FuelAmountKg = motor.FuelAmountKg + quantity,
+                FuelCostBasisCredits = checked(motor.FuelCostBasisCredits + price)
+            };
+            ship = ship with { Modules = ship.Modules.Replace(motor, charged) };
+        }
+        else
+        {
+            if (quantity > shop.FoodCapacity - shop.FoodDays) { reason = "full"; return; }
+            ship = ship with { EmergencyRations = shop.FoodDays + quantity };
+        }
+        int index = _objects.IndexOf(ChapterShip);
+        candidate = candidate with { Ledger = Purchase(Ledger, offer, quantity) };
+        reason = null;
+        commit = () => { _objects[index] = ship; PlayerCredits -= price; };
+    }
 }

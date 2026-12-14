@@ -40,7 +40,7 @@ public sealed partial class SimulationEngine
                 LoyaltyDelta = terms.Loyalty,
                 Requirements = terms.Requirements,
                 Reason = reason,
-                Budget = new((decimal)distance, (decimal)distance * 2, (decimal)distance * 2 / RescueEfficiency, null, null, "quote")
+                Budget = EstimateChapterRoute(ship, terms, (decimal)distance, payout)
             });
         }
         return new(offers.ToImmutable(), [.. ledger.Contracts.Select(ProjectOrder)], now, ship.DockedStationObjectId,
@@ -147,5 +147,24 @@ public sealed partial class SimulationEngine
             if (job.Payout != terms.Payout + random.NextInt(0, 6))
                 throw new ScenarioException("Invalid Aurora payout.");
         }
+    }
+
+    private RouteBudget EstimateChapterRoute(SpaceObjectRuntime ship, Content.AuroraTerms offer, decimal outbound, int payout)
+    {
+        // Quote a complete out-and-back route with a turnaround and a docking allowance.
+        // A pair of contracts can share these costs. Only actual purchases debit the balance.
+        var store = _demoDefinitions.Store!;
+        decimal roundTrip = 2 * outbound;
+        decimal kg = roundTrip / RescueEfficiency;
+        var engine = ship.Modules.Single(m => m.ModuleId == "rescue-engine");
+        decimal speed = _registry.ModuleTypes.GetDefinition(engine.ModuleTypeIndex).MaxSpeedMps!.Value / 1000m;
+        decimal duration = (roundTrip / speed + 30) * 300;
+        int people = ship.Crew.Length + (ship.Passengers.IsDefault ? 0 : ship.Passengers.Length);
+        decimal days = (duration * people + (offer.Type == "passenger" ? duration / 2 : 0)) / 86400;
+        long refill = checked((long)decimal.Ceiling(kg) * store.Offers.Single(i => i.Category == "fuel").Price +
+            (long)decimal.Ceiling(days) * store.Offers.Single(i => i.Category == "food").Price);
+        string? risk = engine.FuelAmountKg - ship.RescueFuelUsedFraction < kg ? "fuel" :
+            RationsAboard(ship) < days * 2 ? "food" : null;
+        return new(outbound, roundTrip, kg, refill, payout - refill, risk);
     }
 }
