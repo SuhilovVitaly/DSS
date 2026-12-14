@@ -2,7 +2,7 @@
 epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0019-wrecks
 title: "Возвращение ко второму маяку и финал главы"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 dependencies: [EP-0053-US-0016-modules]
 created: 2026-12-14T10:27:42Z
@@ -70,3 +70,15 @@ D10 · «Установка сканера и путешествия до мая
 2026-12-14T10:27:42Z · [Поручение владельца](../Documentation.md#review-log). Карта принята автоматически в рамках планирования. Исполнение и продуктовая приёмка открыты.
 
 2026-12-14T10:51:03Z · Ревизия 2 по поручению о проверке EP-0053. Порядок чтения и исполнения задают строки карты и зависимости. Критерии и проверки уточнены до реализации, приёмка открыта.
+
+## Исполнение US-0019
+
+Проверенная версия 32239aa9eb57d8301ab3e4939d9e8c5a80d0ac4b. Сборка Debug, dotnet format whitespace по изменённым файлам, git diff --check. Запуск dotnet test по соответствующей DLL с фильтрами FullyQualifiedName из карточек, каталогом результатов и лимитом дерева 300000 мс. Фактические имена проверок и длительности в TRX.
+
+- us0019-Client-c1f91081 · 2/2, ошибок 0, пропусков 0. [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0019-Client-c1f91081/results.trx)
+- us0019-Contracts-9efbc79f · 1/1, ошибок 0, пропусков 0. [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0019-Contracts-9efbc79f/results.trx)
+- us0019-Engine-de6d05b4 · 3/3, ошибок 0, пропусков 0. [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0019-Engine-de6d05b4/results.trx)
+
+Итог 6/6 с регрессией платформ. Проверены 9,9/10/10,1 км, отключение и подмена прибора, другой маяк, отказ записи, повтор, загрузка и отсутствие поля до команды. Семантика ручного чтения карты открыта. Неизменённый SolarSystemLayerRenderer.cs имеет исходные замечания форматирования.
+
+Игра не запускалась. Визуальная проверка и приёмка владельцем открыты.
