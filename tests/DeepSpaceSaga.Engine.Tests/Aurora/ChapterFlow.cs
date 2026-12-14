@@ -61,6 +61,11 @@ internal static class ChapterFlow
     internal static void Dock(SimulationEngine game)
     {
         Fly(game);
+        Arrive(game);
+    }
+
+    internal static void Arrive(SimulationEngine game)
+    {
         var arrival = game.CaptureSaveStateForTests(259200000, SimulationSpeed.Speed0, 864000);
         game.LoadScenario(arrival, true);
         Assert.Null(game.CaptureSnapshot().ActiveDialogue);
