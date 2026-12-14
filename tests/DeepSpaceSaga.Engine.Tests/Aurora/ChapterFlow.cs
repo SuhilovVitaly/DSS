@@ -185,4 +185,19 @@ internal static class ChapterFlow
         Assert.True(Deliver(game, freight).Applied);
         Return(game);
     }
+
+    internal static void Funds(SimulationEngine game, long amount)
+    {
+        var save = game.CaptureSaveState();
+        game.LoadScenario(save with { GameState = save.GameState with { PlayerTokens = amount } }, true);
+    }
+
+    internal static void BuyHull(SimulationEngine game, long amount = 5000)
+    {
+        Freeport(game);
+        Trip(game);
+        Funds(game, amount);
+        var receipt = game.ExecuteDemoCampaign(Order(game, "hull", ShopAction.Exchange));
+        Assert.True(receipt.Applied, receipt.Reason);
+    }
 }

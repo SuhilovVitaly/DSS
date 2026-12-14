@@ -65,17 +65,18 @@ public sealed partial class SimulationEngine
 
     private RescueShuttleSnapshot? BuildRescueProjection()
     {
-        var ship = _objects.FirstOrDefault(o => o.InitialMotion.ObjectId == PlayerShipObjectId && o.ShipClassId == RescueClass);
+        var ship = _objects.FirstOrDefault(o => o.InitialMotion.ObjectId == PlayerShipObjectId && o.ShipClassId is RescueClass or LightCarrierClass);
         if (ship?.EmergencyRations is not int meals) return null;
         var motor = ship.Modules.Single(m => m.ModuleId == "rescue-engine");
         decimal kg = motor.FuelAmountKg - ship.RescueFuelUsedFraction!.Value;
         return new(ship.InitialMotion.ObjectId, meals, kg, kg * RescueEfficiency, kg > 0);
     }
 
-    private long RescueEfficiency => RescueModule(RescueEngine).FuelEfficiencyKmPerKg!.Value;
+    private long RescueEfficiency => _registry.ModuleTypes.GetDefinition(
+        ChapterShip.Modules.Single(m => m.ModuleId == "rescue-engine").ModuleTypeIndex).FuelEfficiencyKmPerKg!.Value;
 
     private int FreeFlyingRescue() => _voyageState?.FuelReservationParts is { Count: > 0 } ? -1 :
-        _objects.FindIndex(o => o.ShipClassId == RescueClass && !o.IsDocked && !o.IsDestroyed);
+        _objects.FindIndex(o => o.ShipClassId is RescueClass or LightCarrierClass && !o.IsDocked && !o.IsDestroyed);
 
     private decimal RescueDistance(SpaceObjectRuntime ship, long until)
     {
@@ -85,7 +86,7 @@ public sealed partial class SimulationEngine
     }
 
     private const string OutOfRescueFuel = "rescue_out_of_fuel";
-    private bool RescueDry(SpaceObjectRuntime ship) => ship.ShipClassId == RescueClass &&
+    private bool RescueDry(SpaceObjectRuntime ship) => ship.ShipClassId is RescueClass or LightCarrierClass &&
         _voyageState?.FuelReservationParts is not { Count: > 0 } &&
         ship.Modules.Any(m => m.ModuleId == "rescue-engine" && m.FuelAmountKg == 0);
 
@@ -142,11 +143,11 @@ public sealed partial class SimulationEngine
         if (gs.DemoCampaign?.RationUsageMs is long usage && (usage < 0 || usage >= GameCalendar.DayMs ||
             usage > 0 && (!_demoDefinitions.ChapterOne || !gs.SpaceObjects.Any(o => o.EmergencyRations > 0))))
             throw new ScenarioException("Invalid person-day remainder.");
-        if (gs.SpaceObjects.Any(o => o.ShipClassId == RescueClass ?
+        if (gs.SpaceObjects.Any(o => o.ShipClassId is RescueClass or LightCarrierClass ?
             o.RescueFuelUsedFraction is null or < 0 or >= 1 || o.RescueFuelUsedFraction > 0 && o.Modules?.Any(m => m.ModuleId == "rescue-engine" && m.FuelAmountKg == 0) == true :
             o.RescueFuelUsedFraction != null))
             throw new ScenarioException("Invalid fractional fuel.");
-        if (gs.SpaceObjects.Any(o => o.ShipClassId == RescueClass ? o.EmergencyRations is null or < 0 or > 12 : o.EmergencyRations != null))
+        if (gs.SpaceObjects.Any(o => o.ShipClassId is RescueClass or LightCarrierClass ? o.EmergencyRations is null or < 0 or > 12 : o.EmergencyRations != null))
             throw new ScenarioException("Invalid emergency ration supply.");
         foreach (var ship in gs.SpaceObjects.Where(o => o.ShipClassId == RescueClass))
         {

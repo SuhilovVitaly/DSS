@@ -37,6 +37,7 @@ public sealed partial class SimulationEngine
     private void ValidateSavedOpening(DemoCampaignData campaign, GameStateData world)
     {
         ValidateChapterOrders(campaign, world);
+        ValidateChapterShop(campaign, world);
         var survey = campaign.Knowledge;
         bool surveyed = _demoDefinitions.ChapterOne && (campaign.AuroraRescue != null ||
             campaign.Opening?.Phase is DemoOpeningPhase.Loot or DemoOpeningPhase.Interrogation);

@@ -409,7 +409,7 @@ public sealed partial class SimulationEngine : IDisposable
             bool isShip = isPlayerShip || obj.ObjectType == SpaceObjectType.NpcShip;
             bool isAsteroid = obj.ObjectType == SpaceObjectType.Asteroid;
             marketProfiles.TryGetValue(obj.ObjectId, out var marketProfile);
-            string? image = obj.ShipClassId == RescueClass ? null : ResolveObjectImage(obj, isShip, isAsteroid, resolvedMasterSeed);
+            string? image = obj.ShipClassId is RescueClass or LightCarrierClass ? null : ResolveObjectImage(obj, isShip, isAsteroid, resolvedMasterSeed);
             var stationSize = isStation ? ResolveStationSize(obj) : StationSize.Medium;
             long credits = isStation
                 ? marketProfile is null
@@ -537,7 +537,7 @@ public sealed partial class SimulationEngine : IDisposable
         ValidateCarrierStateForLoad(gs, runtimeObjects);
         var restoredDemoCampaign = DemoCampaignData.Validate(gs.DemoCampaign, gs.GameTimeMs);
         ValidateDialogueState(gs.DialogueState, runtimeObjects, gs.PlayerShipObjectId, restoredDemoCampaign);
-        foreach (var rescue in runtimeObjects.Where(o => o.ShipClassId == RescueClass))
+        foreach (var rescue in runtimeObjects.Where(o => o.ShipClassId is RescueClass or LightCarrierClass))
         {
             var seats = BuildCabinReservationProjection(rescue, restoredDemoCampaign, gs.PlayerShipObjectId);
             if (seats.OccupiedCabins + seats.ReservedCabins > seats.TotalCabins)
@@ -1550,7 +1550,7 @@ public sealed partial class SimulationEngine : IDisposable
             // from scratch on every BuildRuntimeModules run is correct and never desyncs) and kept
             // up to date afterward by trade.buy/trade.sell (TryStartTradeCommand).
             long? availableCapacityKg = ComputeAvailableCapacityKg(moduleType, cargo);
-            if (obj.ShipClassId == RescueClass && (availableCapacityKg is < 0 || (availableCapacityKg == null && !cargo.IsDefaultOrEmpty)))
+            if (obj.ShipClassId is RescueClass or LightCarrierClass && (availableCapacityKg is < 0 || (availableCapacityKg == null && !cargo.IsDefaultOrEmpty)))
                 throw new ScenarioException("Rescue cargo outside hold capacity.");
 
             modules.Add(new InstalledModuleRuntime(

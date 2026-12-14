@@ -128,6 +128,19 @@ internal sealed class GameDataRegistry
         if (catalogVersion != 1) throw new ContentException($"Unsupported catalogVersion: {catalogVersion}.");
         var commandRegistry = TypeRegistry<CommandDefinition>.Create(commandDefinitions, "command definitions");
         var categoryRegistry = TypeRegistry<ModuleCategoryDefinition>.Create(moduleCategories, "module types");
+        if (scope is { HasFrames: true, Manifest.LightCarrier: not null } && AuroraShopCatalog.Read(scope)?.Hull is { } hull)
+        {
+            var modules = moduleTypes.ToArray();
+            var motor = modules.Single(m => m.TypeId == "module.engine.rescue");
+            moduleTypes = modules.Append(motor with
+            {
+                TypeId = "module.engine.aurora-light",
+                MaxSpeedMps = hull.SpeedMps,
+                FuelEfficiencyKmPerKg = hull.Efficiency,
+                FuelCapacityKg = hull.TankKg
+            });
+            shipClasses = (shipClasses ?? []).Append(new ShipClassDefinition(hull.Id, hull.HullMax, 35, "carrier"));
+        }
         var moduleRegistry = TypeRegistry<ModuleTypeDefinition>.Create(moduleTypes, "module implementations");
         var shipClassRegistry = CreateShipClassRegistry(shipClasses ?? []);
         var itemRegistry = TypeRegistry<ItemTypeDefinition>.Create(itemTypes, "item types");

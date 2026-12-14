@@ -95,7 +95,95 @@ public sealed partial class SimulationEngine
         };
         reason = null;
     }
-    partial void ExchangeHull(ShopCommand command, AuroraShop shop, ShopOffer offer, ref DemoCampaignData candidate, ref string? reason, ref Action? commit);
+    private const string LightEngine = "module.engine.aurora-light";
+
+    private InstalledModuleRuntime LightModule(string id, string type, ImmutableArray<(int X, int Y)> cells)
+    {
+        var definition = RescueModule(type);
+        return new(id, _registry.ModuleTypes.GetIndex(type), cells, "On", "Ready",
+            definition.StructurePointsMax, null, [], AvailableCapacityKg: definition.CargoCapacityKg);
+    }
+
+    private static ImmutableArray<AuroraSlot> LightSlots(LightHull hull) =>
+        [.. hull.EquipmentSlots.Select(id => new AuroraSlot(id, AuroraSlotKind.Equipment)),
+         .. hull.DroneSlots.Select(id => new AuroraSlot(id, AuroraSlotKind.Drone))];
+
+    private void ExchangeHull(ShopCommand command, AuroraShop shop, ShopOffer offer, ref DemoCampaignData candidate,
+        ref string? reason, ref Action? commit)
+    {
+        var ship = ChapterShip;
+        var hull = _demoDefinitions.Store!.Hull;
+        string id = shop.ShipId + "-LIGHT";
+        if (command.SlotId != null || ship.ShipClassId != RescueClass || ship.IsDestroyed ||
+            candidate.AuroraRescue?.NewShipId != shop.ShipId || _objects.Any(o => o.InitialMotion.ObjectId == id) ||
+            ship.Crew.Length + ship.Passengers.Length > hull.Cabins || shop.FuelKg > hull.TankKg ||
+            ship.Modules.Any(m => m.ActiveCycle != null || m.Destroyed || m.AvailableCapacityKg < 0))
+        {
+            reason = "transfer";
+            return;
+        }
+
+        var motor = ship.Modules.Single(m => m.ModuleId == "rescue-engine");
+        var upgraded = motor with { ModuleTypeIndex = _registry.ModuleTypes.GetIndex(LightEngine) };
+        var modules = ship.Modules.Replace(motor, upgraded)
+            .Add(LightModule("rescue-c", "module.container.rescue", [(1, 2)]))
+            .Add(LightModule("rescue-d", "module.container.rescue", [(2, 2)]))
+            .Add(LightModule(hull.DroneSlots[0], "module.drone-bay.small", [(2, 0), (2, 1)]))
+            .Add(LightModule(hull.DroneSlots[1], "module.drone-bay.small", [(3, 0), (3, 1)]));
+        var replacement = ship with
+        {
+            InitialMotion = ship.InitialMotion with { ObjectId = id },
+            ShipClassId = hull.Id,
+            Name = hull.Name,
+            Modules = modules,
+            HullLayout = new(5, 3, Enumerable.Range(0, 15).Select(i => new HullCellCoordinate(i % 5, i / 5)).ToArray())
+        };
+        var seats = BuildCabinReservationProjection(replacement, candidate, id);
+        if (seats.OccupiedCabins + seats.ReservedCabins > seats.TotalCabins ||
+            Ledger.Seals.Any(s => !modules.Any(m => m.ModuleId == s.ModuleId && m.AvailableCapacityKg >= s.MassKg)))
+        {
+            reason = "transfer";
+            return;
+        }
+        int index = _objects.IndexOf(ship);
+        candidate = candidate with { Ledger = Purchase(Ledger, offer) with { Slots = LightSlots(hull) } };
+        reason = null;
+        commit = () =>
+        {
+            ClearCarrierState();
+            _objects[index] = replacement;
+            PlayerShipObjectId = id;
+            PlayerCredits -= offer.Due;
+            lock (_commandGate) _pendingCommands.RemoveAll(c => c.ObjectId == shop.ShipId);
+        };
+    }
+
+    private void ValidateChapterShop(DemoCampaignData data, GameStateData world)
+    {
+        if (!_demoDefinitions.ChapterOne) return;
+        var ship = world.SpaceObjects.Single(o => o.ObjectId == world.PlayerShipObjectId);
+        var ledger = data.Ledger ?? new();
+        var store = _demoDefinitions.Store!;
+        bool light = ship.ShipClassId == LightCarrierClass;
+        if (ledger.Purchased == null || ledger.Stored == null || ledger.Slots.IsDefault ||
+            ledger.Visits <= ledger.Trips || ledger.BuyerNumber < 0 || ledger.NextBuyerVisit < 0 ||
+            ledger.Purchased.Any(p => p.Value < 0 || !store.Offers.Any(o => o.Id == p.Key && p.Value <= o.Stock)) ||
+            ledger.Purchased.GetValueOrDefault("hull") != (light ? 1 : 0) ||
+            world.SpaceObjects.Any(o => o.ShipClassId is LightCarrierClass or RescueClass && o.ObjectId != ship.ObjectId) ||
+            data.AuroraRescue is { } transfer && (ship.ObjectId != transfer.NewShipId + (light ? "-LIGHT" : "") ||
+                !light && ship.ShipClassId != RescueClass) ||
+            !light && !ledger.Slots.IsEmpty)
+            throw new ScenarioException("Invalid Freeport ownership.");
+        if (!light) return;
+        var hull = store.Hull;
+        if (data.AuroraRescue == null || ledger.Trips < 1 || ship.Modules == null || ship.SpeedMps > hull.SpeedMps ||
+            !ship.Modules.Any(m => m.ModuleId == "rescue-engine" && m.ModuleTypeId == LightEngine && m.FuelAmountKg != null) ||
+            !LightSlots(hull).SequenceEqual(ledger.Slots.Select(s => s with { ItemId = null, PilotId = null })) ||
+            hull.DroneSlots.Any(id => !ship.Modules.Any(m => m.ModuleId == id && m.ModuleTypeId == "module.drone-bay.small")) ||
+            ship.Modules.Count(m => m.ModuleTypeId == "module.container.rescue") < 4)
+            throw new ScenarioException("Invalid light carrier.");
+    }
+
     partial void Outfit(ShopCommand command, AuroraShop shop, ShopOffer offer, ref DemoCampaignData candidate, ref string? reason, ref Action? commit);
     partial void FitWing(ShopCommand command, AuroraShop shop, ShopOffer offer, ref DemoCampaignData candidate, ref string? reason, ref Action? commit);
     partial void Refill(ShopCommand command, AuroraShop shop, ShopOffer offer, ref DemoCampaignData candidate, ref string? reason, ref Action? commit);
