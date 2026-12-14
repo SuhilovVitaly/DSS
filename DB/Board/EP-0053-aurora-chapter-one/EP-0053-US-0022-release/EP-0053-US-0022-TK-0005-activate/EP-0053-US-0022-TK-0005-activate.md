@@ -3,11 +3,11 @@ epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0022-release
 ticket: EP-0053-US-0022-TK-0005-activate
 title: "Включить проверенную главу в рабочем профиле"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: content-data
 depends_on: [EP-0053-US-0022-TK-0004-review]
-files_touched: 2
+files_touched: 3
 serves: [AC-5]
 created: 2026-12-14T10:51:03Z
 revision: 1
@@ -36,6 +36,7 @@ G2, G3. Автоматические проверки и осмотр владе
 | File | Current state | Allowed change |
 |---|---|---|
 | `src/DeepSpaceSaga.Client/Settings.json` | `src/DeepSpaceSaga.Client/Settings.json:1` · { | Переключить только defaultScenario рабочего профиля |
+| `tests/DeepSpaceSaga.Client.Tests/Aurora/AuroraPresentationPath.cs` | Существующий файл | Сверять стартовую иллюстрацию с выбранным пакетом. Атлас саботажа принадлежит прежнему прологу. |
 | `tests/DeepSpaceSaga.Client.Tests/Aurora/Ep0053Us0022Tk0005Tests.cs` | Новый файл по плану | Проверить AC-5 через ActivateAcceptance |
 
 ## Public API after the change
@@ -75,3 +76,13 @@ Invoke-AuroraCheck tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.Tests.c
 ## Self-containment check
 
 Условия и контрольные значения — [в эпике](../../Documentation.md#условия-реализации). Порядок указан в [карте истории](../EP-0053-US-0022-release.md#approved-ticket-map). Результат проверяется по AC-5.
+
+## Уточнение перед реализацией
+
+Сверять стартовую иллюстрацию с выбранным пакетом. Атлас саботажа принадлежит прежнему прологу.
+
+## Исполнение
+
+Рабочий профиль открывает П1. Старт публичного профиля остался закреплён за Demo. Добавлена проверка штатного загрузчика на обеих поставках.
+
+Сборка Debug прошла. Формат C# проверен. Тесты NOT RUN до проверки истории US-0022. Игра не запускалась.
