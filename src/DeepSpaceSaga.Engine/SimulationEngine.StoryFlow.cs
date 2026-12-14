@@ -123,7 +123,15 @@ eventId == "ambushLost/" + ambush.BattleId && graph.Handler("endAmbush") is { } 
                             if (!_demoDefinitions.ChapterOne || busy || _demoCampaign.Confinement != null ||
                                 _demoCampaign.Opening is not { Phase: DemoOpeningPhase.Interrogation, BattleId: { } battleId } ||
                                 _demoCampaign.OpeningPrisonerId is not { } pilot || participant != pilot) return "rejected";
-                            candidate = _demoCampaign with { Confinement = new(pilot, battleId, eventId) };
+                            transfer = PrepareRescue(new(pilot, battleId, eventId));
+                            if (transfer == null) return "rejected";
+                            participant = LieutenantId;
+                            open = "shuttle";
+                            pause = true;
+                            break;
+                        case "flyShuttle":
+                            if (!_demoDefinitions.ChapterOne || _demoCampaign.Lieutenant == null ||
+                                _demoCampaign.AuroraRescue == null || _dialogue.Active?.CurrentNodeId != "speed") return "rejected";
                             pause = true;
                             break;
                         case "revealOutpost":

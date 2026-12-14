@@ -7,7 +7,7 @@ namespace DeepSpaceSaga.Engine;
 public sealed partial class SimulationEngine
 {
     private bool IsOpeningScene(string? id) => id != null && _registry.Scope?.Graph is { } graph &&
-        (_demoDefinitions.ChapterOne && id == "ambush" || id == graph.Scene("showSabotage") || id == graph.Scene("beginOpening") || id == graph.Scene("interrogate") || id == graph.Scene("reportDamage") || id == graph.Scene("recommendRefuel"));
+        (_demoDefinitions.ChapterOne && id is "ambush" or "shuttle" || id == graph.Scene("showSabotage") || id == graph.Scene("beginOpening") || id == graph.Scene("interrogate") || id == graph.Scene("reportDamage") || id == graph.Scene("recommendRefuel"));
 
     private static ScenarioContext RestoreOpeningCursor(StoryGraph graph, ScenarioContext context, DemoCampaignData campaign, GameStateData world)
     {
@@ -57,6 +57,20 @@ public sealed partial class SimulationEngine
                 throw new ScenarioException("Inconsistent chapter checkpoint.");
             var active = world.DialogueState?.ActiveDialogue;
             var player = world.SpaceObjects.Single(o => o.ObjectId == world.PlayerShipObjectId);
+            if (campaign.AuroraRescue is { } evacuation)
+            {
+                if (campaign.Confinement?.BattleId != evacuation.BattleId || !evacuation.LostCrewIds.IsEmpty ||
+                    campaign.MissingCrew is not { Length: > 0 } missing || !missing.Contains("CHR-0001") || missing.Contains(LieutenantId) ||
+                    campaign.PilotMemorial.Any(m => m.BattleId == "evacuation/" + evacuation.BattleId) ||
+                    evacuation.CaptainId != LieutenantId || evacuation.NewShipId != evacuation.OldShipId + "-RESCUE" ||
+                    !campaign.Prisoners.IsEmpty || campaign.OpeningPrisonerId != null ||
+                    (campaign.Lieutenant == null) != (active is { DialogueDefinitionId: "shuttle", CurrentNodeId: "wake" or "identity" }) ||
+                    active?.DialogueDefinitionId == "shuttle" && (active.ParticipantId != LieutenantId ||
+                        world.CurrentSpeed != "Speed0" || world.MotionTimeMs != evacuation.MotionMs || world.PlayerTokens != 0))
+                    throw new ScenarioException("Invalid chapter evacuation.");
+            }
+            else if (campaign.Lieutenant != null || campaign.MissingCrew != null || campaign.Confinement != null)
+                throw new ScenarioException("Missing evacuation.");
             if (campaign.Confinement is { } cell &&
                 (!context.AppliedEventIds.Any(e => e.Id == cell.EventId) || !cell.EventId.StartsWith("choice/", StringComparison.Ordinal) ||
                  campaign.AuroraRescue == null && (cell.BattleId != campaign.Opening?.BattleId || cell.PrisonerId != campaign.OpeningPrisonerId)) ||
@@ -74,7 +88,7 @@ public sealed partial class SimulationEngine
                 throw new ScenarioException("Invalid chapter encounter cursor.");
             return;
         }
-        if (campaign.Confinement != null || campaign.ChapterCheckpoint != null || campaign.Passage != null) throw new ScenarioException("Chapter state outside Aurora v2.");
+        if (campaign.Lieutenant != null || campaign.MissingCrew != null || campaign.Confinement != null || campaign.ChapterCheckpoint != null || campaign.Passage != null) throw new ScenarioException("Chapter state outside Aurora v2.");
         if (_demoDefinitions.OpeningOnly && world.SpaceObjects.Single(o => o.ObjectId == world.PlayerShipObjectId) is { ShipClassId: not RescueClass } carrier &&
             carrier.Crew?.Count(c => c.CrewId == "CHR-PLAYER-ENGINEER" && c.DialogueDuty == "Navigator") != 1)
             throw new ScenarioException("Missing assigned Aurora navigator.");

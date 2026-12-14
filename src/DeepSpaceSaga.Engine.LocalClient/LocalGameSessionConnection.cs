@@ -426,9 +426,11 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
                 if (pending == command) return;
             }
             BlockDuringRescue();
-            bool final = command.Action == DialogueAction.Choose && command.ChoiceId == "continue" &&
-            _engine.CaptureSnapshot() is { DemoCampaign.Aurora.FrameId: "escape", ActiveDialogue: { } active } &&
-            active.InstanceId == command.DialogueInstanceId && active.Revision == command.ExpectedRevision;
+            var snapshot = _engine.CaptureSnapshot();
+            bool final = command.Action == DialogueAction.Choose && snapshot.ActiveDialogue is { } active &&
+                active.InstanceId == command.DialogueInstanceId && active.Revision == command.ExpectedRevision &&
+                (command.ChoiceId == "continue" && snapshot.DemoCampaign?.Aurora?.FrameId == "escape" ||
+                 command.ChoiceId == "fly" && active is { DialogueDefinitionId: "shuttle", CurrentNodeId: "speed" });
             if (final) _rescueStatus = RescueCheckpointStatus.Pending;
             if (_engine.QueueDialogueCommand(command))
             {

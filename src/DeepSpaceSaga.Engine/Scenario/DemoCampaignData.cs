@@ -77,6 +77,12 @@ public sealed partial record DemoCampaignData(
     [JsonPropertyName("confinement"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Confinement? Confinement { get; init; }
 
+    [JsonPropertyName("missingCrew"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string[]? MissingCrew { get; init; }
+
+    [JsonPropertyName("lieutenant"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public LieutenantProfile? Lieutenant { get; init; }
+
     [JsonPropertyName("catalogFingerprint")]
     public string? CatalogFingerprint { get; init; }
 

@@ -173,7 +173,7 @@ public sealed partial class SimulationEngine : IDisposable
     {
         lock (_worldStateLock)
         {
-            if (_demoCampaign.AuroraMotionMs == 2500 && speed != SimulationSpeed.Speed0) return "aurora_scene";
+            if ((_demoCampaign.AuroraMotionMs == 2500 || _demoDefinitions.ChapterOne && _dialogue.Active != null) && speed != SimulationSpeed.Speed0) return "aurora_scene";
             if (CampaignEnded && speed != SimulationSpeed.Speed0) return CampaignEndedReason;
             if (CombatOrLootOpen && speed != SimulationSpeed.Speed0) return TacticalBattleActiveReason;
             if (_encounterStoragePending && speed != SimulationSpeed.Speed0) return "encounter_checkpoint_pending";

@@ -273,6 +273,8 @@ public sealed partial class SimulationEngine
         }
         if (_dialogue.Active is not { } active || command.DialogueInstanceId != active.InstanceId) return "dialogue_instance_mismatch";
         if (command.ExpectedRevision != active.Revision) return "dialogue_revision_mismatch";
+        if (_demoDefinitions.ChapterOne && active is { DialogueDefinitionId: "shuttle", CurrentNodeId: "identity" })
+            return "profile_required";
         if (command.Action is DialogueAction.Abort or DialogueAction.Choose && ActiveRadioEvent(active.DialogueDefinitionId) is { } eventId)
         {
             var response = ExecuteDemoCampaign(new ChooseDemoEventCommand(command.CommandId, _demoCampaign.Revision, eventId,
