@@ -209,6 +209,14 @@ public sealed partial class SimulationEngine
 
     partial void PrepareChapterLoad(JobObligation job, ref DemoCampaignData candidate, ref string? reason, ref Action? commit)
     {
+        if (job.Type == "cargo")
+        {
+            var seals = SealChapterCargo(job.ContractId, job.MassKg, ChapterShip, Ledger);
+            if (seals.IsDefault) { reason = "hold"; return; }
+            candidate = candidate with { Ledger = Ledger with { Seals = Ledger.Seals.AddRange(seals) } };
+            reason = null;
+            return;
+        }
         if (job.Type != "passenger") return;
         int index = _objects.IndexOf(ChapterShip);
         var ship = _objects[index];

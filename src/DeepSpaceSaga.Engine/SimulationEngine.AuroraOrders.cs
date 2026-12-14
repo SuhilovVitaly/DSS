@@ -108,6 +108,13 @@ public sealed partial class SimulationEngine
         var expected = ledger.Contracts.Where(j => j.Type == "passenger" && (j.Status == "active" || j.ReturnRequired))
             .Select(j => PassengerIdFor(j.ContractId, 1)).Order();
         var ship = world.SpaceObjects.Single(o => o.ObjectId == world.PlayerShipObjectId);
+        if (ledger.Seals.IsDefault || ledger.Seals.Any(s => s == null || s.MassKg <= 0 ||
+            !ledger.Contracts.Any(j => j.ContractId == s.ContractId && j.Type == "cargo" && (j.Status == "active" || j.ReturnRequired))) ||
+            ledger.Seals.GroupBy(s => s.ModuleId).Any(g => ship.Modules?.SingleOrDefault(m => m.ModuleId == g.Key) is not { } module ||
+                RescueModule(module.ModuleTypeId).CargoCapacityKg is not long capacity || g.Sum(s => s.MassKg) > capacity) ||
+            ledger.Contracts.Any(j => j.Type == "cargo" && (j.Status == "active" || j.ReturnRequired) &&
+                ledger.Seals.Where(s => s.ContractId == j.ContractId).Sum(s => s.MassKg) != j.MassKg))
+            throw new ScenarioException("Invalid cargo seals.");
         if (!expected.SequenceEqual((ship.Passengers ?? []).Select(p => p.PassengerId).Order()))
             throw new ScenarioException("Passenger manifest disagrees with orders.");
         foreach (var job in ledger.Contracts)
