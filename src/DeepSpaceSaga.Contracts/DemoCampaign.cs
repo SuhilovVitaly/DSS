@@ -29,6 +29,7 @@ public sealed record DemoCampaignSnapshot(
     ThreatRoutesSnapshot? ThreatRoutes = null, DemoDebugSettings? DebugSettings = null)
 {
     public LieutenantCatalog? LieutenantOptions { get; init; }
+    public AuroraSurvey? Survey { get; init; }
     public LieutenantProfile? Lieutenant { get; init; }
     public AuroraOpeningSnapshot? Aurora { get; init; }
     public DemoOpeningSnapshot? Opening { get; init; }

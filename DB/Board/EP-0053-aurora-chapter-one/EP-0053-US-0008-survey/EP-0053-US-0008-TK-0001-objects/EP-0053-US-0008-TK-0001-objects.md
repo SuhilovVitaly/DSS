@@ -3,7 +3,7 @@ epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0008-survey
 ticket: EP-0053-US-0008-TK-0001-objects
 title: "Различать открытые объекты и ориентиры"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: contracts
 depends_on: [EP-0053-US-0007-TK-0005-waking]
@@ -72,3 +72,9 @@ Invoke-AuroraCheck tests/DeepSpaceSaga.Contracts.Tests/DeepSpaceSaga.Contracts.T
 ## Self-containment check
 
 Условия и контрольные значения — [в эпике](../../Documentation.md#условия-реализации). Порядок указан в [карте истории](../EP-0053-US-0008-survey.md#approved-ticket-map). Результат проверяется по AC-1.
+
+## Исполнение
+
+Добавлен срез съёмки с координатами доступных тел и двумя раздельными источниками сигнала.
+
+Сборка Debug прошла. Формат C# проверен. Тесты NOT RUN до проверки истории US-0008. Игра не запускалась.
