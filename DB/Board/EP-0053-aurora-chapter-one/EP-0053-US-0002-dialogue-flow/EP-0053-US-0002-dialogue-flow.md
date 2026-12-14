@@ -2,7 +2,7 @@
 epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0002-dialogue-flow
 title: "Разговор с выбранным героем и возврат к реплике"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 dependencies: [EP-0053-US-0001-versions]
 created: 2026-12-14T10:27:42Z
@@ -70,3 +70,15 @@ revision: 2
 2026-12-14T10:27:42Z · [Поручение владельца](../Documentation.md#review-log). Карта принята автоматически в рамках планирования. Исполнение и продуктовая приёмка открыты.
 
 2026-12-14T10:51:03Z · Ревизия 2 по поручению о проверке EP-0053. Порядок чтения и исполнения задают строки карты и зависимости. Критерии и проверки уточнены до реализации, приёмка открыта.
+
+## Исполнение US-0002
+
+Проверенная версия 20a1213ac6342c81b5f0a684a877bbe87fdf37d3. Сборка Debug, dotnet format whitespace по изменённым файлам, git diff --check. Запуск dotnet test по соответствующей DLL с фильтрами FullyQualifiedName из карточек, каталогом результатов и лимитом дерева 300000 мс. Фактические имена проверок и длительности в TRX.
+
+- us0002-Client-7255d122 · 28/28, ошибок 0, пропусков 0. [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0002-Client-7255d122/results.trx)
+- us0002-Contracts-272292fc · 1/1, ошибок 0, пропусков 0. [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0002-Contracts-272292fc/results.trx)
+- us0002-Engine-278fc6b4 · 15/15, ошибок 0, пропусков 0. [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0002-Engine-278fc6b4/results.trx)
+
+Все 44 проверки прошли. Включены регрессии DialogueTests, DialogueScreenTests и DialoguePortraitComposerTests. Проверены переходы через сохранение и однократный эффект, отказ при неверной привязке, сериализация старого состояния и ввод на растровом холсте при обоих размерах и языках. Для проверки полного маршрута с привязкой в настоящем пакете нужен US-0004. Остались исходные замечания форматирования в QuestStateStore.
+
+Игра не запускалась. Визуальная проверка и приёмка владельцем открыты.
