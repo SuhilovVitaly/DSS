@@ -215,6 +215,21 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
         long due = remove ? 0 : item.Due;
         Info(209, $"{S("price")} {item.Price} ₮   ·   {S("trade")} {item.TradeIn} ₮   ·   {S("due")} {due} ₮");
         if (item.Category == "hull") Info(258, S("kitInfo"));
+        else if (item.Category is "hire" or "drone" && shop.LightCarrier)
+        {
+            var crew = session.Buffer.Latest?.Snapshot.CarrierOperations?.Crew ?? [];
+            string Describe(AuroraSlot bay)
+            {
+                var name = crew.FirstOrDefault(p => p.Id == bay.PilotId)?.DisplayName;
+                return S(bay.Id) + " · " + S(bay.ItemId ?? "free") + (bay.ItemId == null ? "" :
+                    " · " + (name ?? S("noPilot")) + (bay.PilotId != null && !bay.Operational ? " !" : ""));
+            }
+            Info(250, string.Join("     ", shop.Slots.Where(s => s.Kind == AuroraSlotKind.Drone).Select(Describe)));
+            Info(294, item.Category == "hire" ? $"Alma Castaneda   ·   {S("wage")} {shop.DailyWage} ₮" : S("pilotHint"));
+            if (item.Category == "drone" && NeedsPilot(shop))
+                Button(canvas, SKRect.Create(x + 660, y + 339, 300, 50), S("hire"),
+                    () => { _item = "pilot"; _quote = null; }, _pending == null);
+        }
         else if (mounts.Length == 2)
         {
             for (int i = 0; i < 2; i++)
@@ -269,4 +284,7 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
     internal static string Route(AuroraShop shop) =>
         shop.Slots.Any(s => s is { Kind: AuroraSlotKind.Equipment, ItemId: "wreck", Operational: true })
             ? "Store.route" : "Store.needed";
+
+    internal static bool NeedsPilot(AuroraShop shop) =>
+        shop.Slots.Any(s => s is { Kind: AuroraSlotKind.Drone, ItemId: not null, PilotId: null });
 }

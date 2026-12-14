@@ -186,5 +186,11 @@
   "Aurora.Store.route": "Wreck scanner installed. Return to the beacon.",
   "Aurora.Store.occupied": "Free the occupied capacity first.",
   "Aurora.Store.fault": "Offline",
-  "Aurora.Store.needed": "Fit a wreck scanner on an equipment platform."
+  "Aurora.Store.needed": "Fit a wreck scanner on an equipment platform.",
+  "Aurora.Store.noCabin": "A pilot needs a free cabin.",
+  "Aurora.Store.noFood": "Restock provisions for the expanded crew.",
+  "Aurora.Store.noBay": "No serviceable bay is free.",
+  "Aurora.Store.noPilot": "Pilot needed",
+  "Aurora.Store.wage": "Daily wage",
+  "Aurora.Store.pilotHint": "The lieutenant controls one drone. Hire a pilot for the second."
 }
