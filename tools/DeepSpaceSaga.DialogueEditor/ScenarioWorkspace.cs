@@ -5,6 +5,7 @@ namespace DialogueEditor;
 
 public sealed class ScenarioWorkspace
 {
+    internal Dictionary<string, byte[]> Originals { get; } = new(StringComparer.OrdinalIgnoreCase);
     internal string Root { get; }
     internal ScenarioContent Scope { get; }
     internal JsonObject Manifest { get; }
@@ -20,6 +21,7 @@ public sealed class ScenarioWorkspace
     public ScenarioWorkspace(string directory)
     {
         Root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(directory));
+        PackageWriter.Recover(Root);
         string file = ScenarioContent.Resolve(Root, "scenario.json", "scenario");
         var id = JsonNode.Parse(File.ReadAllText(file))!["scenarioMetadata"]!["scenarioId"]!.GetValue<string>();
         Scope = ScenarioContent.Load(file, id) ?? throw new InvalidDataException("Нет пакета сценария.");
@@ -27,11 +29,14 @@ public sealed class ScenarioWorkspace
             throw new InvalidDataException("Нужен пакет с кадрами и участниками Aurora v2.");
         JsonObject Read(string name)
         {
-            var obj = JsonNode.Parse(File.ReadAllText(ScenarioContent.Resolve(Root, name, name)))!.AsObject();
+            byte[] bytes = File.ReadAllBytes(ScenarioContent.Resolve(Root, name, name));
+            Originals.Add(name, bytes);
+            var obj = JsonNode.Parse(System.Text.Encoding.UTF8.GetString(bytes).TrimStart('\uFEFF'))!.AsObject();
             Files.Add(name, obj);
             return obj;
         }
         Manifest = Read("ScenarioContent.json");
+        Originals.Add(Scope.Manifest.Story!, File.ReadAllBytes(ScenarioContent.Resolve(Root, Scope.Manifest.Story!, "story")));
         Locales = Scope.Manifest.Locales!.ToDictionary(p => p.Key, p => Read(p.Value));
         foreach (var name in Scope.Manifest.Dialogues)
         {

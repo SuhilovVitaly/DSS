@@ -35,7 +35,8 @@ async function request(url,body){
   return r.json()
 }
 function queue(fn){pending=pending.then(fn).catch(e=>{$('status').textContent=e.message});return pending}
-function changed(){dirty=true;$('status').textContent='Не сохранено'}
+const unsaved=new Set()
+function changed(){unsaved.add(pack);dirty=true;$('status').textContent='Не сохранено'}
 async function load(){pkg=await request(api()); selected??=current().entryNodeId;draw()}
 function edit(op,index=0,value=''){
   const cmd={scene,node:selected,op,index,value,language:lang}

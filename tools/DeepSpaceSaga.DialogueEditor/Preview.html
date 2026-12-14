@@ -28,4 +28,6 @@ preview=async()=>{
     else{cursor=c.next;preview()}
  }}))
 }
-// Save
+$('actions').append(el('button','Сохранить',{className:'primary',onclick:()=>queue(async()=>{
+  await request(api()+'/save',{});unsaved.delete(pack);dirty=unsaved.size>0;$('status').textContent='Сохранено'
+})}))
