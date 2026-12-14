@@ -2,7 +2,7 @@
 epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0001-versions
 title: "Новая игра и продолжение прежней «Авроры»"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 dependencies: []
 created: 2026-12-14T10:27:42Z
@@ -73,3 +73,16 @@ A5, G3. Развивать старый сюжет дальше его исхо�
 2026-12-14T10:27:42Z · [Поручение владельца](../Documentation.md#review-log). Карта принята автоматически в рамках планирования. Исполнение и продуктовая приёмка открыты.
 
 2026-12-14T10:51:03Z · Ревизия 2 по поручению о проверке EP-0053. Порядок чтения и исполнения задают строки карты и зависимости. Критерии и проверки уточнены до реализации, приёмка открыта.
+
+## Исполнение US-0001
+
+Проверенная версия 956f0abe08ab4d8018f1a1b3b5e42d4488ed00a5. Сборка Debug, dotnet format whitespace по изменённым файлам, git diff --check. Запуск dotnet test по соответствующей DLL с фильтрами FullyQualifiedName из карточек, каталогом результатов и лимитом дерева 300000 мс. Фактические имена проверок и длительности в TRX.
+
+- us0001-Client-9f184c9a · 3/3, ошибок 0, пропусков 0. [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0001-Client-9f184c9a/results.trx)
+- us0001-Client-f0b7b10c · 2/3, ошибок 1, пропусков 0. [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0001-Client-f0b7b10c/results.trx)
+- us0001-Engine-0c62cdf8 · 25/25, ошибок 0, пропусков 0. [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0001-Engine-0c62cdf8/results.trx)
+- us0001-Engine-b9027a9f · 25/25, ошибок 0, пропусков 0. [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0001-Engine-b9027a9f/results.trx)
+
+Самопроверка загрузки и выбора версии. На ddc6fb8fa Engine 25/25, Client 2/3, расхождение разделителей исправлено TK-0005. Повтор на 956f0abe0 прошёл 28/28. Регрессия включает каталоги EP-0048, Continue EP-0050, SaveFixturesTests и SaveMigration20Tests. Итоговый пакет v2 проверяется в US-0022.
+
+Игра не запускалась. Визуальная проверка и приёмка владельцем открыты.
