@@ -21,6 +21,22 @@ public sealed record ChapterCheckpoint(string RunId, long Revision, string? Node
     }
 }
 
+public sealed record PassageSignal(string Id, int? X = null, int? Y = null);
+
+public sealed record PassageData(string RunId, string EventId, PassageSignal Fleet, PassageSignal Local)
+{
+    internal static PassageData Cross(string runId, string eventId) =>
+        new(runId, eventId, new("fleet-17b"), new("aurora-17b", 10000, 20000));
+
+    internal static bool Matches(ScenarioContext context, PassageData? passage)
+    {
+        if (context.AppliedEventIds.IsDefaultOrEmpty || context.AppliedEventIds[0].Id != "start") return false;
+        if (context.Revision == 1) return passage == null;
+        var id = context.AppliedEventIds[1].Id;
+        return id.StartsWith("choice/", StringComparison.Ordinal) && passage == Cross(context.CampaignRunId, id);
+    }
+}
+
 public sealed record PilotRankData(int Rank, PilotSkillSnapshot Before, PilotSkillSnapshot After, string? Specialization = null, bool AwaitingLegacyBase = false);
 
 public sealed record OptionalRadioData(string EventId, string BindingId, JobOffer? Offer = null, string? Choice = null, string? ReceiptId = null);
@@ -52,6 +68,9 @@ public sealed partial record DemoCampaignData(
 {
     [JsonPropertyName("chapterCheckpoint"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ChapterCheckpoint? ChapterCheckpoint { get; init; }
+
+    [JsonPropertyName("passage"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PassageData? Passage { get; init; }
 
     [JsonPropertyName("catalogFingerprint")]
     public string? CatalogFingerprint { get; init; }

@@ -100,6 +100,12 @@ eventId == "ambushLost/" + ambush.BattleId && graph.Handler("endAmbush") is { } 
                             participant = player;
                             open = op.Args["dialogueId"];
                             break;
+                        case "crossPassage":
+                            if (!_demoDefinitions.ChapterOne || _demoCampaign.Passage != null || context.Revision != 1 ||
+                                _demoCampaign.Opening?.Phase != DemoOpeningPhase.Intro || busy) return "rejected";
+                            candidate = _demoCampaign with { Passage = PassageData.Cross(context.CampaignRunId, eventId) };
+                            pause = true;
+                            break;
                         case "enterAmbush":
                             if (_demoCampaign.Opening?.Phase != DemoOpeningPhase.Intro) return "rejected";
                             candidate = _demoCampaign with { Opening = new(DemoOpeningPhase.ReadyForAmbush) };

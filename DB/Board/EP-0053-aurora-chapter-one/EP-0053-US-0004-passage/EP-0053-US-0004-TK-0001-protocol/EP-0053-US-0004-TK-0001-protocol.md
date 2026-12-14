@@ -3,11 +3,11 @@ epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0004-passage
 ticket: EP-0053-US-0004-TK-0001-protocol
 title: "Ввести событие прохода"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: engine
 depends_on: [EP-0053-US-0002-TK-0004-render]
-files_touched: 5
+files_touched: 6
 serves: [AC-1]
 created: 2026-12-14T10:27:42Z
 revision: 2
@@ -39,6 +39,7 @@ D11 · «Редактор диалогов включи отдельной юз�
 | `src/DeepSpaceSaga.Engine/SimulationEngine.StoryFlow.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.StoryFlow.cs:13` · public ScenarioResourcesView? CaptureScenarioResources() | Ввести событие прохода |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.DemoStart.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.DemoStart.cs:8` · private DemoStartSnapshot? BuildDemoStartProjection() | Ввести событие прохода |
 | `src/DeepSpaceSaga.Engine/Scenario/DemoCampaignData.cs` | `src/DeepSpaceSaga.Engine/Scenario/DemoCampaignData.cs:7` · public sealed record AuroraRescueData(string BattleId, string OldShipId, string NewShipId, string CaptainI | Сохранить и проверить факты этапа при загрузке |
+| `src/DeepSpaceSaga.Engine/SimulationEngine.OpeningInvestigation.cs` | Существующий файл | Сверять факт прохода и два маяка с журналом при восстановлении главы, отклонять состояние вне v2. |
 | `tests/DeepSpaceSaga.Engine.Tests/Aurora/Ep0053Us0004Tk0001Tests.cs` | Новый файл по плану | Проверить AC-1 через ProtocolAcceptance |
 
 ## Public API after the change
@@ -79,3 +80,13 @@ Invoke-AuroraCheck tests/DeepSpaceSaga.Engine.Tests/DeepSpaceSaga.Engine.Tests.c
 ## Self-containment check
 
 Условия и контрольные значения — [в эпике](../../Documentation.md#условия-реализации). Порядок указан в [карте истории](../EP-0053-US-0004-passage.md#approved-ticket-map). Результат проверяется по AC-1.
+
+## Уточнение перед реализацией
+
+Сверять факт прохода и два маяка с журналом при восстановлении главы, отклонять состояние вне v2.
+
+## Исполнение
+
+Факт прохода привязан ко второму событию запуска и содержит сигналы флота без маршрута и местного маяка у выхода. Добавлены проверки продолжения и путь исследовательского манифеста. Проверка реальных команд П3 и П4 выполняется на собранном пакете в TK-0005.
+
+Сборка Debug прошла. Формат C# проверен. Тесты NOT RUN до проверки истории US-0004. Игра не запускалась.
