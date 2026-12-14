@@ -3,11 +3,11 @@ epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0020-balance
 ticket: EP-0053-US-0020-TK-0004-provisions
 title: "Дать игроку пополнить запасы перед следующим рейсом"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: client
 depends_on: [EP-0053-US-0020-TK-0002-tune]
-files_touched: 5
+files_touched: 7
 serves: [AC-4]
 created: 2026-12-14T10:51:03Z
 revision: 1
@@ -41,6 +41,8 @@ G1. Диапазон — ориентир для нормального прох
 | `src/DeepSpaceSaga.Client/UI/Screens/Station/StationScreen.cs` | `src/DeepSpaceSaga.Client/UI/Screens/Station/StationScreen.cs:33` · public sealed class StationScreen : IScreen | Дать игроку пополнить запасы перед следующим рейсом |
 | `src/DeepSpaceSaga.Client/GameSessionHandle.DemoCampaign.cs` | `src/DeepSpaceSaga.Client/GameSessionHandle.DemoCampaign.cs:6` · public sealed partial class GameSessionHandle | Дать игроку пополнить запасы перед следующим рейсом |
 | `src/DeepSpaceSaga.Client/UI/Screens/Contracts/ContractsScreen.cs` | `src/DeepSpaceSaga.Client/UI/Screens/Contracts/ContractsScreen.cs:25` · public sealed class ContractsScreen : IScreen | Дать игроку пополнить запасы перед следующим рейсом |
+| `src/DeepSpaceSaga.Client/Scenarios/AuroraV2/Locale/Russian.json` | Существующий файл | Подписать стоимость пополнения, прогноз и риск в двух языках. |
+| `src/DeepSpaceSaga.Client/Scenarios/AuroraV2/Locale/English.json` | Существующий файл | Подписать стоимость пополнения, прогноз и риск в двух языках. |
 | `tests/DeepSpaceSaga.Client.Tests/Aurora/Ep0053Us0020Tk0004Tests.cs` | Новый файл по плану | Проверить AC-4 через ProvisionsAcceptance |
 
 ## Public API after the change
@@ -80,3 +82,13 @@ Invoke-AuroraCheck tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.Tests.c
 ## Self-containment check
 
 Условия и контрольные значения — [в эпике](../../Documentation.md#условия-реализации). Порядок указан в [карте истории](../EP-0053-US-0020-balance.md#approved-ticket-map). Результат проверяется по AC-4.
+
+## Уточнение перед реализацией
+
+Подписать стоимость пополнения, прогноз и риск в двух языках.
+
+## Исполнение
+
+Строка заказа показывает оценку полного рейса, чистый доход и риски. Магазин рассчитывает максимум целых единиц и сумму после подтверждения.
+
+Сборка Debug прошла. Формат C# проверен. Тесты NOT RUN до проверки истории US-0020. Игра не запускалась.

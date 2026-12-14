@@ -142,13 +142,18 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
         TabletopStyle.Label(canvas, SKRect.Create(x + 25, y + 122, 960, 30),
             $"{L("Job.free")} {board.FreeHoldKg} {L("Job.kg")} · {snapshot.DemoCampaign.Transport?.PassengerCapacity?.FreeCabins} {L("Job.seats")}" +
             $" · {L("Job.debt")} {board.Debt} ₮ · {L("Job.loyalty")} {board.Loyalty}  ·  {_scroll + 1}–{Math.Min(_scroll + 7, count)} / {count}", MenuStyle.TextStatus);
-        void Row(string text, string action, Action click, bool enabled, JobObligation? active = null)
+        void Row(string text, string action, Action click, bool enabled, JobObligation? active = null, string? budget = null)
         {
             int index = row++ - _scroll;
             if (index is < 0 or >= 7) return;
             float top = y + 160 + index * 52;
-            TabletopStyle.Label(canvas, SKRect.Create(x + 20, top, 700, 42),
+            TabletopStyle.Label(canvas, SKRect.Create(x + 20, top, 700, budget == null ? 42 : 23),
                 ControlText.Ellipsize(text, 684, MenuStyle.TextStatus), MenuStyle.TextStatus);
+            if (budget != null)
+            {
+                using var caption = new SKPaint { TextSize = 15, Typeface = MenuStyle.TypefaceRegular, Color = MenuStyle.ColorText, IsAntialias = true };
+                canvas.DrawText(ControlText.Ellipsize(budget, 684, caption), x + 26, top + 43, caption);
+            }
             Button(canvas, SKRect.Create(x + 725, top, active == null ? 260 : 138, 42), action, click, enabled && _pending == null);
             if (active != null)
                 Button(canvas, SKRect.Create(x + 868, top, 117, 42), L("Job.cancel"),
@@ -173,8 +178,12 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
         foreach (var offer in board.Offers)
         {
             string line = Detail(offer.Type, offer.Target!, offer.Payout, offer.LoyaltyDelta, offer.DeadlineDurationMs);
+            string? budget = offer.Budget is { } cost ?
+                (cost.UnavailableReason is { } risk ? L("Job." + risk) + " · " : "") +
+                $"{L("Job.round")} {cost.RoundTripKm:0.#} {L("Job.km")} · {cost.FuelKg:0.#} {L("Job.kg")} · " +
+                $"{L("Job.cost")} {cost.RefillTokens} ₮ · {L("Job.net")} {cost.NetTokens} ₮" : null;
             Row($"{line} · {offer.RouteDistanceKm} {L("Job.km")}", L("Job." + (offer.Reason ?? "accept")),
-                () => Submit(new AcceptJobOfferCommand(Id(), revision, offer.Id)), Acceptable(offer, board));
+                () => Submit(new AcceptJobOfferCommand(Id(), revision, offer.Id)), Acceptable(offer, board), budget: budget);
         }
         foreach (var job in board.Obligations.Reverse().Where(j => j.Status != "active"))
             Row(Localization.Get(job.Target!.NameKey) + " · " + L("Job." + job.Type) +
@@ -184,6 +193,7 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
 
     private string? _item;
     private int _platform;
+    private int _quantity = 1;
     private ShopCommand? _quote;
 
     private void Switch(string section)
@@ -216,7 +226,7 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
                 var offer = shop.Offers[i];
                 string text = $"{Localization.Get(offer.NameKey)} · {offer.Price} ₮";
                 Button(canvas, SKRect.Create(x + 24 + i % 2 * 486, y + 166 + i / 2 * 51, 476, 44), text,
-                    () => { _item = offer.Id; _message = null; _quote = null; });
+                    () => { _item = offer.Id; _quantity = 1; _message = null; _quote = null; });
             }
             return;
         }
@@ -230,9 +240,21 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
         var selected = mounts.ElementAtOrDefault(_platform);
         var action = ActionFor(item, selected);
         bool remove = action == ShopAction.Remove;
-        long due = remove ? 0 : item.Due;
+        long money = session.Buffer.Latest?.Snapshot.PlayerCredits ?? 0;
+        int limit = action == ShopAction.Refill ? RefillLimit(shop, item, money) : 1;
+        _quantity = Math.Clamp(_quantity, 1, Math.Max(limit, 1));
+        long due = remove ? 0 : item.Due * _quantity;
         Info(209, $"{S("price")} {item.Price} ₮   ·   {S("trade")} {item.TradeIn} ₮   ·   {S("due")} {due} ₮");
-        if (item.Category == "hull") Info(258, S("kitInfo"));
+        if (action == ShopAction.Refill)
+        {
+            Info(258, $"{S("quantity")} {_quantity} / {limit}   ·   {S("net")} {money - due} ₮");
+            int index = 0;
+            foreach (int change in new[] { -10, -1, 1, 10 })
+                Button(canvas, SKRect.Create(x + 44 + 235 * index++, y + 307, 210, 44), change.ToString("+0;-0"),
+                    () => { _quantity = Math.Clamp(_quantity + change, 1, limit); _quote = null; },
+                    limit > 0 && (change > 0 ? _quantity < limit : _quantity > 1) && _pending == null);
+        }
+        else if (item.Category == "hull") Info(258, S("kitInfo"));
         else if (item.Category is "hire" or "drone" && shop.LightCarrier)
         {
             var crew = session.Buffer.Latest?.Snapshot.CarrierOperations?.Crew ?? [];
@@ -275,9 +297,9 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
             {
                 if (_quote == null)
                     _quote = new(Id(), shop.Revision, shop.VisitId, item.Id, action,
-                        action is ShopAction.Install or ShopAction.Remove or ShopAction.Replace ? selected?.Id : null);
+                        action is ShopAction.Install or ShopAction.Remove or ShopAction.Replace ? selected?.Id : null, _quantity);
                 else { Submit(_quote); _quote = null; _item = null; }
-            }, blocker == null && _pending == null);
+            }, blocker == null && limit > 0 && _pending == null);
     }
 
     private void DrawBuyer(SKCanvas canvas, AuroraShop shop, BuyerInvitation buyer, float x, float y)
@@ -312,4 +334,10 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
     internal static ScanWrecksCommand? ScanCommand(WreckScan state, long revision) =>
         state is { ChapterComplete: false, Blocker: null, ModuleId: { } module }
             ? new(Id(), revision, state.BeaconId, module) : null;
+
+    internal static int RefillLimit(AuroraShop shop, ShopOffer offer, long money)
+    {
+        int room = offer.Category == "fuel" ? shop.TankKg - (int)decimal.Ceiling(shop.FuelKg) : shop.FoodCapacity - shop.FoodDays;
+        return (int)Math.Max(0, Math.Min(Math.Min(room, offer.Stock), money / offer.Price));
+    }
 }

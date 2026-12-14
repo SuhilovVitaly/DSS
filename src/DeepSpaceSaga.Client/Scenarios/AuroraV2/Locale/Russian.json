@@ -202,5 +202,11 @@
   "Aurora.Map.Wreck": "Поле обломков · Конец главы 1",
   "Aurora.Map.Scan": "Сканировать маяк · Ctrl+J",
   "Aurora.Wreck.retry": "Повторить сохранение",
-  "Aurora.Wreck.radius": "Радиус сканирования"
+  "Aurora.Wreck.radius": "Радиус сканирования",
+  "Aurora.Store.net": "После покупки",
+  "Aurora.Job.cost": "Пополнение",
+  "Aurora.Job.round": "Туда и обратно",
+  "Aurora.Job.fuel": "Мало топлива",
+  "Aurora.Job.food": "Мало питания",
+  "Aurora.Job.net": "Чистыми"
 }

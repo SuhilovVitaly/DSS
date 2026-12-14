@@ -202,5 +202,11 @@
   "Aurora.Map.Wreck": "Wreck field · End of chapter 1",
   "Aurora.Map.Scan": "Scan beacon · Ctrl+J",
   "Aurora.Wreck.retry": "Retry save",
-  "Aurora.Wreck.radius": "Scan radius"
+  "Aurora.Wreck.radius": "Scan radius",
+  "Aurora.Store.net": "After purchase",
+  "Aurora.Job.cost": "Refill",
+  "Aurora.Job.round": "Round trip",
+  "Aurora.Job.fuel": "Low fuel",
+  "Aurora.Job.food": "Low food",
+  "Aurora.Job.net": "Net"
 }
