@@ -24,7 +24,8 @@ public sealed class Ep0053Us0022Tk0002Tests
                 Assert.Equal(before.PlayerShipObjectId, after.PlayerShipObjectId);
                 Assert.Equal(before.DemoCampaign?.Opening, after.DemoCampaign?.Opening);
                 Assert.Equal(before.ActiveDialogue?.CurrentNodeId, after.ActiveDialogue?.CurrentNodeId);
-                Assert.Equal(before.ActiveDialogue?.Frame, after.ActiveDialogue?.Frame);
+                Assert.Equal(System.Text.Json.JsonSerializer.Serialize(before.ActiveDialogue?.Frame),
+                    System.Text.Json.JsonSerializer.Serialize(after.ActiveDialogue?.Frame));
                 Assert.Equal(before.PlayerCredits, after.PlayerCredits);
                 Assert.Equal(before.DemoCampaign?.Lieutenant, after.DemoCampaign?.Lieutenant);
                 Assert.Equal(before.DemoCampaign?.Shop?.Invitation, after.DemoCampaign?.Shop?.Invitation);

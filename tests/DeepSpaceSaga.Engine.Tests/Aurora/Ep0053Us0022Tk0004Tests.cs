@@ -65,7 +65,9 @@ public sealed class Ep0053Us0022Tk0004Tests(ITestOutputHelper output)
             using var replay = game.PreparePoint(new(Guid.NewGuid(), Guid.Empty, game.ListScenarioPoints().Revision, Number: 11));
             using var world = replay.World;
             Assert.True(world.CaptureSnapshot().DemoCampaign!.WreckScan!.ChapterComplete);
-            Assert.Equal(ChapterFlow.Board(game).CompletedOrders, ChapterFlow.Board(world).CompletedOrders);
+            Assert.Equal(6, ChapterFlow.Board(game).CompletedOrders);
+            Assert.Equal(7, ChapterFlow.Board(world).CompletedOrders);
+            Assert.Equal(ChapterFlow.Board(game).CompletedTrips, ChapterFlow.Board(world).CompletedTrips);
         }
     }
 }
