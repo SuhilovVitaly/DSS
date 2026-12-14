@@ -93,6 +93,11 @@ public sealed partial class SimulationEngine
         var ship = _objects.FirstOrDefault(o => o.InitialMotion.ObjectId == sourceShipId);
         if (ship is null || ship.IsDestroyed || ship.ShipClassId == RescueClass)
             return RejectTactical(request.CommandId, TacticalBattleRejectionCode.CarrierNotReady);
+        if (_demoDefinitions.ChapterOne && _demoCampaign.Opening?.Phase == DemoOpeningPhase.ReadyForAmbush &&
+            (_scenarioContext?.Revision != 3 || _demoCampaign.Passage == null ||
+             !ship.Crew.Any(c => c.Id == "CHR-0001" && c.Role == "Captain" && c.DisplayName == ship.CaptainDisplayName &&
+                 c.PortraitAssetId == ship.CaptainPortraitImage && c.AccuracySkill == 64 && c.ManeuverabilitySkill == 58 && c.Initiative == 61)))
+            return RejectTactical(request.CommandId, TacticalBattleRejectionCode.CarrierNotReady);
         // An owned sortie never accepts a public equipment override.
         if (!request.Loadout.IsDefaultOrEmpty)
             return RejectTactical(request.CommandId, TacticalBattleRejectionCode.InvalidRequest);

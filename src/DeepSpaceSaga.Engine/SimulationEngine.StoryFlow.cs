@@ -108,6 +108,8 @@ eventId == "ambushLost/" + ambush.BattleId && graph.Handler("endAmbush") is { } 
                             break;
                         case "enterAmbush":
                             if (_demoCampaign.Opening?.Phase != DemoOpeningPhase.Intro) return "rejected";
+                            if (_demoDefinitions.ChapterOne && (_demoCampaign.Passage == null || context.Revision != 2 ||
+                                dialogue != "ambush" || choice != "launch" || player != context.ParticipantId)) return "rejected";
                             candidate = _demoCampaign with { Opening = new(DemoOpeningPhase.ReadyForAmbush) };
                             pause = true;
                             break;

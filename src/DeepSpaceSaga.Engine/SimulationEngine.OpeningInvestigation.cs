@@ -7,7 +7,7 @@ namespace DeepSpaceSaga.Engine;
 public sealed partial class SimulationEngine
 {
     private bool IsOpeningScene(string? id) => id != null && _registry.Scope?.Graph is { } graph &&
-        (id == graph.Scene("showSabotage") || id == graph.Scene("beginOpening") || id == graph.Scene("interrogate") || id == graph.Scene("reportDamage") || id == graph.Scene("recommendRefuel"));
+        (_demoDefinitions.ChapterOne && id == "ambush" || id == graph.Scene("showSabotage") || id == graph.Scene("beginOpening") || id == graph.Scene("interrogate") || id == graph.Scene("reportDamage") || id == graph.Scene("recommendRefuel"));
 
     private static ScenarioContext RestoreOpeningCursor(StoryGraph graph, ScenarioContext context, DemoCampaignData campaign, GameStateData world)
     {
@@ -55,6 +55,15 @@ public sealed partial class SimulationEngine
                     transfer.Revision > context.Revision || transfer.MotionMs > world.MotionTimeMs || campaign.Opening != null) ||
                 context.AmbushLoss != null && (campaign.AuroraRescue != null || world.DialogueState?.ActiveDialogue != null))
                 throw new ScenarioException("Inconsistent chapter checkpoint.");
+            var active = world.DialogueState?.ActiveDialogue;
+            var player = world.SpaceObjects.Single(o => o.ObjectId == world.PlayerShipObjectId);
+            if (context.AmbushLoss is { } loss && (context.NodeId != null || campaign.Opening != null ||
+                player.CarrierState?.LastSettlement?.BattleId != loss || campaign.BattleResults is { } frozen && frozen.BattleId != loss) ||
+                campaign.Opening?.Phase == DemoOpeningPhase.Intro && (active?.DialogueDefinitionId != (campaign.Passage == null ? "passage" : "ambush") ||
+                    active.ParticipantId != context.ParticipantId || context.ParticipantId != player.ObjectId) ||
+                campaign.Opening?.Phase == DemoOpeningPhase.ReadyForAmbush && (world.CurrentSpeed != "Speed0" || active != null ||
+                    context.NodeId != _registry.Scope!.Graph!.Handler("enterAmbush")?.Next || context.Revision != 3))
+                throw new ScenarioException("Invalid chapter encounter cursor.");
             return;
         }
         if (campaign.ChapterCheckpoint != null || campaign.Passage != null) throw new ScenarioException("Chapter state outside Aurora v2.");

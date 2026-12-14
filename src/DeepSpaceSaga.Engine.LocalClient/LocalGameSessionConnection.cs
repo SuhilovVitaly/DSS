@@ -83,6 +83,11 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
         string settingsPath, string savePath, string? saveDirectory = null, string? debugTuningPath = null, Action<string>? startupWarning = null, bool enableScenarioDebug = false)
     {
         var engine = SimulationEngine.CreateFromSaveFile(settingsPath, savePath);
+        if (SaveSlotRepository.Defeated(Path.GetDirectoryName(Path.GetFullPath(savePath))!, engine.PointOwner))
+        {
+            engine.Dispose();
+            throw new InvalidDataException("Aurora attempt ended.");
+        }
         if (engine.PointOwner?.BranchKind == "debug") { engine.Dispose(); throw new InvalidDataException("Use the debug slot selector."); }
         engine.ApplyStartupDebugTuningFile(debugTuningPath ?? DefaultDebugTuningPath, startupWarning);
         return new LocalGameSessionConnection(engine, saveDirectory ?? Path.GetDirectoryName(savePath), enableScenarioDebug);
@@ -130,7 +135,11 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
         {
             await _snapshotReaderStarted.Task.WaitAsync(ct).ConfigureAwait(false);
             await foreach (var snapshot in _engine.RunAsync(ct).ConfigureAwait(false))
+            {
+                if (snapshot.DemoCampaign?.Aurora?.Terminal == true && _engine.PointOwner is { StoryVersion: 2 } &&
+                    _saveDirectory != null && !_defeatStored) continue;
                 _snapshots.Publish(snapshot);
+            }
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
         catch (Exception error)
@@ -171,6 +180,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
     public ValueTask<TacticalBattleResponse> DebugDestroyTacticalUnitAsync(DebugDestroyTacticalUnitRequest request, CancellationToken cancellationToken = default) =>
         TacticalLootCall(() => _engine.DebugDestroyTacticalUnit(request), cancellationToken);
 
+    private volatile bool _defeatStored;
     private string? _pendingLootCheckpoint;
     private DialogueCommand? _pendingDialogueCheckpoint;
     private async ValueTask<TacticalBattleResponse> TacticalLootCall(Func<TacticalBattleResponse> action, CancellationToken token,
@@ -268,7 +278,21 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
 
         try
         {
-            await WriteSaveAsync(SaveSlotNaming.ContinuationSlotId, null, cancellationToken).ConfigureAwait(false);
+            if (_engine.PointOwner is { StoryVersion: 2, ScenarioId: "aurora", AmbushLoss: { } loss } owner && loss == battleId)
+            {
+                string directory = _debugStorage?.DirectoryPath ?? _saveDirectory;
+                Directory.CreateDirectory(directory);
+                string target = SaveSlotRepository.DefeatFile(directory, owner);
+                string temp = target + "." + Guid.NewGuid().ToString("N");
+                try
+                {
+                    await File.WriteAllTextAsync(temp, loss, cancellationToken).ConfigureAwait(false);
+                    File.Move(temp, target, true);
+                    _defeatStored = true;
+                }
+                finally { if (File.Exists(temp)) File.Delete(temp); }
+            }
+            else await WriteSaveAsync(SaveSlotNaming.ContinuationSlotId, null, cancellationToken).ConfigureAwait(false);
             _checkpointedBattles.Add(battleId);
             _pendingLootCheckpoint = null;
             _pendingEncounterCheckpoint = null;

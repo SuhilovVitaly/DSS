@@ -9,6 +9,13 @@ namespace DeepSpaceSaga.Engine.LocalClient;
 /// </summary>
 public static class SaveSlotRepository
 {
+    internal static string DefeatFile(string directory, Scenario.ScenarioContext context) =>
+        Path.Combine(directory, ".aurora-defeat-" + Guid.ParseExact(context.CampaignRunId, "N").ToString("N"));
+
+    internal static bool Defeated(string directory, Scenario.ScenarioContext? context) =>
+        context is { ScenarioId: "aurora", StoryVersion: 2, BranchKind: "normal" } &&
+        (context.AmbushLoss != null || File.Exists(DefeatFile(directory, context)));
+
     /// <summary>Newest readable compatible world; a corrupt newer slot never hides an older valid slot.</summary>
     public static SaveSlotInfo? GetLatestValidSlot(string saveDirectory, string? settingsPath = null,
         Action<ScenarioResourcesView>? validateResources = null)
@@ -21,13 +28,13 @@ public static class SaveSlotRepository
                 if (settingsPath is null)
                 {
                     var world = Scenario.ScenarioLoader.LoadFromFile(path, allowNonZeroGameTime: true, isSave: true);
-                    if (world.GameState.ScenarioContext?.BranchKind == "debug") continue;
+                    if (world.GameState.ScenarioContext?.BranchKind == "debug" || Defeated(saveDirectory, world.GameState.ScenarioContext)) continue;
                     if (world.GameState.ScenarioContext?.AmbushLoss != null || world.GameState.SpaceObjects.Any(o => o.ObjectId == world.GameState.PlayerShipObjectId && o.IsDestroyed)) continue;
                 }
                 else
                 {
                     using var candidate = Content.EngineContentLoader.CreateEngineFromSaveFile(settingsPath, path);
-                    if (candidate.PointOwner?.BranchKind == "debug") continue;
+                    if (candidate.PointOwner?.BranchKind == "debug" || Defeated(saveDirectory, candidate.PointOwner)) continue;
                     if (validateResources != null && candidate.CaptureScenarioResources() is { } resources)
                         validateResources(resources);
                     var snapshot = candidate.CaptureSnapshot();
