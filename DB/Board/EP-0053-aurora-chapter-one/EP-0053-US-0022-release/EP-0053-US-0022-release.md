@@ -116,3 +116,21 @@ G2, G3. Автоматические проверки и осмотр владе
 Итог 23/23. Включены US-0018, 0020, 0021 и редактор. После первого прогона исправлены сравнение кадра и путей, масштаб и ожидания по рейсам. Оба профиля Release опубликованы локально в verified22 для проверки, экспорт проверен на копии. Внешний вид, ввод и ручной баланс открыты.
 
 Игра не запускалась. Визуальная проверка и приёмка владельцем открыты.
+
+## Повтор после ревью US-0022
+
+Проверенная версия 183cee66e311aa5a824edc2e2460889a30878618. Сборка Debug, dotnet format whitespace по изменённым файлам, git diff --check. Запуск dotnet test по соответствующей DLL с фильтрами FullyQualifiedName из карточек, каталогом результатов и лимитом дерева 300000 мс. Фактические имена проверок и длительности в TRX.
+
+- us0022-Client-5dec3a5f · 41/41, ошибок 0, пропусков 0. [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0022-Client-5dec3a5f/results.trx)
+- us0022-Client-914e3fe1 · 32/32, ошибок 0, пропусков 0. [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0022-Client-914e3fe1/results.trx)
+- us0022-Client-fb44f4a4 · 41/41, ошибок 0, пропусков 0. [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0022-Client-fb44f4a4/results.trx)
+- us0022-Contracts-f82b52df · 6/6, ошибок 0, пропусков 0. [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0022-Contracts-f82b52df/results.trx)
+- us0022-DialogueEditor-cd34a116 · 6/6, ошибок 0, пропусков 0. [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0022-DialogueEditor-cd34a116/results.trx)
+- us0022-DialogueEditor-f5536301 · 6/6, ошибок 0, пропусков 0. [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0022-DialogueEditor-f5536301/results.trx)
+- us0022-Engine-841ae57a · 44/44, ошибок 0, пропусков 0. [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0022-Engine-841ae57a/results.trx)
+- us0022-Engine-b57a6661 · 43/44, ошибок 1, пропусков 0. [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0022-Engine-b57a6661/results.trx)
+- us0022-Engine-bfdd804c · 61/61, ошибок 0, пропусков 0. [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0022-Engine-bfdd804c/results.trx)
+
+После ревью TK-0010–0013. Изменения экспорта, курса к маяку, проверки пленной и отдельных полей карты и скана. На первой версии b082f08df проверка US-0009 заметила регрессию ключа knowledge. На 183cee66e прошли все 97 тестов EP-0053 и ещё два набора с регрессиями, 32 и 61 с пересечениями. Для тестов поставки использованы каталоги releaseFinal. Нативный тест Ep0051Us0005Tk0005Tests исключён.
+
+Игра не запускалась. Визуальная проверка и приёмка владельцем открыты.

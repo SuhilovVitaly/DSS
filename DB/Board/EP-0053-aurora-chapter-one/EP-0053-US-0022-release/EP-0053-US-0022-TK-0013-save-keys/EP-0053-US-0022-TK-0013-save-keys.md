@@ -81,4 +81,4 @@ Invoke-AuroraCheck tests/DeepSpaceSaga.Engine.Tests/DeepSpaceSaga.Engine.Tests.c
 
 Разделены knowledge и chapterComplete. Добавлена проверка структуры Save22 на стадиях до и после скана.
 
-Сборка Debug прошла. Формат C# проверен. Тесты NOT RUN до проверки истории US-0022. Игра не запускалась.
+Сборка Debug прошла. Формат C# проверен. Проверка истории US-0022 пройдена на 183cee66e311aa5a824edc2e2460889a30878618. Игра не запускалась.
