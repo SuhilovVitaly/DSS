@@ -3,11 +3,11 @@ epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0012-delivery
 ticket: EP-0053-US-0012-TK-0004-receipt
 title: "Дать выполнить передачу"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: client
 depends_on: [EP-0053-US-0012-TK-0005-expiry]
-files_touched: 5
+files_touched: 10
 serves: [AC-4]
 created: 2026-12-14T10:27:42Z
 revision: 2
@@ -37,6 +37,11 @@ D7 · «задания должны быть общие, зависят от о�
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.cs` | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.cs:17` · private readonly ModuleDiagram _moduleDiagram = new(); | Дать выполнить передачу |
 | `src/DeepSpaceSaga.Client/UI/Demo/PassengerContractsPresentation.cs` | `src/DeepSpaceSaga.Client/UI/Demo/PassengerContractsPresentation.cs:7` · public sealed record PassengerContractsView(string Title, string? Summary, ImmutableArray<string> Lines, s | Дать выполнить передачу |
 | `src/DeepSpaceSaga.Client/UI/Demo/CargoContractsPresentation.cs` | `src/DeepSpaceSaga.Client/UI/Demo/CargoContractsPresentation.cs:9` · public sealed record CargoContractsView(string Title, string? Hold, string? NotForSale, ImmutableArray<str | Дать выполнить передачу |
+| `src/DeepSpaceSaga.Client/UI/Screens/Station/AuroraShopScreen.cs` | Существующий файл | В общий журнал фрипорта передать свободную массу с вычетом пломб, остаток долга и действие передачи. |
+| `src/DeepSpaceSaga.Client/Scenarios/AuroraV2/Locale/Russian.json` | Существующий файл | В общий журнал фрипорта передать свободную массу с вычетом пломб, остаток долга и действие передачи. |
+| `src/DeepSpaceSaga.Client/Scenarios/AuroraV2/Locale/English.json` | Существующий файл | В общий журнал фрипорта передать свободную массу с вычетом пломб, остаток долга и действие передачи. |
+| `src/DeepSpaceSaga.Engine/SimulationEngine.AuroraOrders.cs` | Существующий файл | В общий журнал фрипорта передать свободную массу с вычетом пломб, остаток долга и действие передачи. |
+| `src/DeepSpaceSaga.Contracts/StationJobsContracts.cs` | Существующий файл | В общий журнал фрипорта передать свободную массу с вычетом пломб, остаток долга и действие передачи. |
 | `tests/DeepSpaceSaga.Client.Tests/Aurora/Ep0053Us0012Tk0004Tests.cs` | Новый файл по плану | Проверить AC-4 через ReceiptAcceptance |
 
 ## Public API after the change
@@ -76,3 +81,13 @@ Invoke-AuroraCheck tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.Tests.c
 ## Self-containment check
 
 Условия и контрольные значения — [в эпике](../../Documentation.md#условия-реализации). Порядок указан в [карте истории](../EP-0053-US-0012-delivery.md#approved-ticket-map). Результат проверяется по AC-4.
+
+## Уточнение перед реализацией
+
+В общий журнал фрипорта передать свободную массу с вычетом пломб, остаток долга и действие передачи.
+
+## Исполнение
+
+Показаны свободная масса и места, контакт, передача, отмена, задолженность и отдельные результаты. Движок определяет доступный объём.
+
+Сборка Debug прошла. Формат C# проверен. Тесты NOT RUN до проверки истории US-0012. Игра не запускалась.

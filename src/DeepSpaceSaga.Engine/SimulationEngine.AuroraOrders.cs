@@ -46,6 +46,7 @@ public sealed partial class SimulationEngine
         return new(offers.ToImmutable(), ledger.Contracts, now, ship.DockedStationObjectId,
             [.. offers.Select(o => new JobOfferAvailability(o.Id, o.Reason))])
         {
+            FreeHoldKg = PlayerFreeHoldKg(ship),
             Debt = ledger.Debt,
             CompletedOrders = ledger.Contracts.Count(c => c.Status == "completed"),
             CompletedTrips = ledger.Trips,

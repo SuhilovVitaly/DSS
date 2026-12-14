@@ -98,6 +98,9 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
             _ = session.SendEngineCommandAsync(snapshot.PlayerShipObjectId, motor, ShipEngineCommandTypes.Orbit, target.X, target.Y);
     }
 
+    internal static bool CanDeliver(JobObligation job) =>
+        job.Status == "active" && job.Type is "passenger" or "cargo" && job.ContactAtMs != null;
+
     private void DrawOrders(SKCanvas canvas, AuthoritativeSnapshot snapshot, StationJobsSnapshot board, float x, float y)
     {
         long revision = snapshot.DemoCampaign!.Revision;
@@ -105,23 +108,30 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
         int count = board.Obligations.Length + board.Offers.Length;
         _scroll = Math.Clamp(_scroll, 0, Math.Max(0, count - 7));
         TabletopStyle.Label(canvas, SKRect.Create(x + 25, y + 122, 960, 30),
-            $"{L("Job.log")}  ·  {L("Job.loyalty")} {board.Loyalty}  ·  {_scroll + 1}–{Math.Min(_scroll + 7, count)} / {count}", MenuStyle.TextStatus);
-        void Row(string text, string action, Action click, bool enabled)
+            $"{L("Job.free")} {board.FreeHoldKg} {L("Job.kg")} · {snapshot.DemoCampaign.Transport?.PassengerCapacity?.FreeCabins} {L("Job.seats")}" +
+            $" · {L("Job.debt")} {board.Debt} ₮ · {L("Job.loyalty")} {board.Loyalty}  ·  {_scroll + 1}–{Math.Min(_scroll + 7, count)} / {count}", MenuStyle.TextStatus);
+        void Row(string text, string action, Action click, bool enabled, JobObligation? active = null)
         {
             int index = row++ - _scroll;
             if (index is < 0 or >= 7) return;
             float top = y + 160 + index * 52;
             TabletopStyle.Label(canvas, SKRect.Create(x + 20, top, 700, 42),
                 ControlText.Ellipsize(text, 684, MenuStyle.TextStatus), MenuStyle.TextStatus);
-            Button(canvas, SKRect.Create(x + 725, top, 260, 42), action, click, enabled && _pending == null);
+            Button(canvas, SKRect.Create(x + 725, top, active == null ? 260 : 138, 42), action, click, enabled && _pending == null);
+            if (active != null)
+                Button(canvas, SKRect.Create(x + 868, top, 117, 42), L("Job.cancel"),
+                    () => Submit(new CancelTransportCommand(Id(), revision, active.ContractId)), _pending == null);
         }
         string Detail(string type, AuroraTarget target, long tokens, int loyalty, long duration) =>
             $"{L("Job." + type)} · {Localization.Get(target.NameKey)} · {duration / 3600000d:0.#} {L("Job.hours")} · {tokens} ₮ · +{loyalty}";
         foreach (var job in board.Obligations.Where(j => j.Status == "active"))
         {
             var target = job.Target!;
-            Row(Detail(job.Type, target, job.Payout, job.LoyaltyDelta, job.DeadlineGameTimeMs - board.ObservedAtGameTimeMs),
-                L("Job.course"), () => Course(snapshot, target), board.DockedStationId == null);
+            string text = Detail(job.Type, target, job.Payout, job.LoyaltyDelta, job.DeadlineGameTimeMs - board.ObservedAtGameTimeMs);
+            if (job.MassKg > 0) text += $" · {job.MassKg} {L("Job.kg")}";
+            if (CanDeliver(job))
+                Row(text, L("Job.handoff"), () => Submit(new HandoffCommand(Id(), revision, job.ContractId, target.Id)), true, job);
+            else Row(text, L("Job.course"), () => Course(snapshot, target), board.DockedStationId == null, job);
         }
         foreach (var offer in board.Offers)
         {
@@ -130,6 +140,8 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
                 () => Submit(new AcceptJobOfferCommand(Id(), revision, offer.Id)), Acceptable(offer, board));
         }
         foreach (var job in board.Obligations.Reverse().Where(j => j.Status != "active"))
-            Row(Localization.Get(job.Target!.NameKey) + " · " + L("Job." + job.Type), L("Job." + job.Status), () => { }, false);
+            Row(Localization.Get(job.Target!.NameKey) + " · " + L("Job." + job.Type) +
+                (job.Status == "completed" ? $" · +{job.Payout} ₮ · +{job.LoyaltyDelta}" : " · 0 ₮"),
+                L("Job." + (job.ReturnRequired ? "return" : job.Status)), () => { }, false);
     }
 }

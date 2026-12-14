@@ -114,6 +114,7 @@ public sealed record StationJobsSnapshot(
     string? DockedStationId = null,
     [property: JsonConverter(typeof(ImmutableArrayDefaultJsonConverter<JobOfferAvailability>))] ImmutableArray<JobOfferAvailability> Availability = default)
 {
+    public long FreeHoldKg { get; init; }
     public long Debt { get; init; }
     public int Loyalty { get; init; }
     public int CompletedOrders { get; init; }

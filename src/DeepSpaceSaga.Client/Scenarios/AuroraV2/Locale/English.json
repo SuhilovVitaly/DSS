@@ -113,5 +113,12 @@
   "Aurora.Job.pending": "Awaiting response…",
   "Aurora.Job.new": "Offers",
   "Aurora.Job.log": "Journal",
-  "Aurora.Job.km": "km"
+  "Aurora.Job.km": "km",
+  "Aurora.Job.handoff": "Handoff",
+  "Aurora.Job.cancel": "Cancel",
+  "Aurora.Job.return": "Return to port",
+  "Aurora.Job.debt": "Debt",
+  "Aurora.Job.free": "Free",
+  "Aurora.Job.kg": "kg",
+  "Aurora.Job.seats": "seats"
 }
