@@ -500,7 +500,11 @@ public sealed partial class GameSessionScreen
         if (_mapPresentationSnapshot?.DemoCampaign?.Transport?.StationJobs is { } board)
             foreach (var job in board.Obligations)
                 if (job.Status == "active" && job.Target is { } goal)
-                    Draw(goal.Id, goal.X, goal.Y, Localization.Get(goal.NameKey), storyLayer: 1);
+                {
+                    string title = Localization.Get(goal.NameKey);
+                    if (job.Type == "inspection" && job.Reason == null) title += " · " + Localization.Get("Aurora.Job.inspect") + " (Ctrl+J)";
+                    Draw(goal.Id, goal.X, goal.Y, title, storyLayer: 1);
+                }
         if (ChapterSurvey is { } survey)
         {
             foreach (var signal in new[] { survey.StationSignal, survey.LocalBeacon })

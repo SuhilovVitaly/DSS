@@ -98,6 +98,9 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
             _ = session.SendEngineCommandAsync(snapshot.PlayerShipObjectId, motor, ShipEngineCommandTypes.Orbit, target.X, target.Y);
     }
 
+    internal static bool CanInspect(JobObligation job) =>
+        job is { Type: "inspection", Status: "active", Reason: null, Target.Kind: "point" };
+
     internal static bool CanDeliver(JobObligation job) =>
         job.Status == "active" && job.Type is "passenger" or "cargo" && job.ContactAtMs != null;
 
@@ -129,7 +132,10 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
             var target = job.Target!;
             string text = Detail(job.Type, target, job.Payout, job.LoyaltyDelta, job.DeadlineGameTimeMs - board.ObservedAtGameTimeMs);
             if (job.MassKg > 0) text += $" · {job.MassKg} {L("Job.kg")}";
-            if (CanDeliver(job))
+            if (job.Reason != null) text += " · " + L("Job." + job.Reason);
+            if (CanInspect(job))
+                Row(text, L("Job.inspect"), () => Submit(new InspectPointCommand(Id(), revision, job.ContractId, target.Id)), true, job);
+            else if (CanDeliver(job))
                 Row(text, L("Job.handoff"), () => Submit(new HandoffCommand(Id(), revision, job.ContractId, target.Id)), true, job);
             else Row(text, L("Job.course"), () => Course(snapshot, target), board.DockedStationId == null, job);
         }

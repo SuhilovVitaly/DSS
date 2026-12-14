@@ -120,5 +120,8 @@
   "Aurora.Job.debt": "Debt",
   "Aurora.Job.free": "Free",
   "Aurora.Job.kg": "kg",
-  "Aurora.Job.seats": "seats"
+  "Aurora.Job.seats": "seats",
+  "Aurora.Job.inspect": "Inspect",
+  "Aurora.Job.distance": "Out of range",
+  "Aurora.Job.expired": "Expired"
 }

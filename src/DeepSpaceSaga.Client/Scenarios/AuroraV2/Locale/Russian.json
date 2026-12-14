@@ -120,5 +120,8 @@
   "Aurora.Job.debt": "Долг",
   "Aurora.Job.free": "Свободно",
   "Aurora.Job.kg": "кг",
-  "Aurora.Job.seats": "мест"
+  "Aurora.Job.seats": "мест",
+  "Aurora.Job.inspect": "Осмотр",
+  "Aurora.Job.distance": "Вне зоны",
+  "Aurora.Job.expired": "Срок истёк"
 }
