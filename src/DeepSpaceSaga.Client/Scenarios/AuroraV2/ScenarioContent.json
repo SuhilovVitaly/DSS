@@ -13,7 +13,8 @@
   ],
   "dialogues": [
     "Dialogues/passage.json",
-    "Dialogues/ambush.json"
+    "Dialogues/ambush.json",
+    "Dialogues/interrogation.json"
   ],
   "quests": [],
   "assets": {
@@ -26,7 +27,9 @@
     "contact": "Images/contact.png",
     "trail": "Images/trail.png",
     "collapse": "Images/collapse.png",
-    "vera": "shared:Images/Persons/W10/Whole/Vera_Lisova/IVORYFLIGHT/portrait/indifference.png"
+    "vera": "shared:Images/Persons/W10/Whole/Vera_Lisova/IVORYFLIGHT/portrait/indifference.png",
+    "cell": "Images/cell.png",
+    "reserve": "shared:Images/Persons/W10/Whole/Ada_Ferrer/IVORYFLIGHT/portrait/indifference.png"
   },
   "speakers": [
     {
@@ -49,6 +52,13 @@
       "name": "Vera Lisova",
       "portrait": "asset:vera",
       "source": "crew"
+    },
+    {
+      "id": "auxiliary",
+      "role": "Prisoner",
+      "name": "Ada Ferrer",
+      "portrait": "asset:reserve",
+      "source": "prisoner"
     }
   ],
   "locales": {
