@@ -63,6 +63,7 @@ G2, G3. Автоматические проверки и осмотр владе
 | [TK-0007](EP-0053-US-0022-TK-0007-absolute/EP-0053-US-0022-TK-0007-absolute.md) | Нормализовать пути обоих каталогов Release | client | US-0022-TK-0006 | AC-3 |
 | [TK-0008](EP-0053-US-0022-TK-0008-scale/EP-0053-US-0022-TK-0008-scale.md) | Исправить единицы пути к базе | engine | US-0022-TK-0007 | AC-4 |
 | [TK-0009](EP-0053-US-0022-TK-0009-trips/EP-0053-US-0022-TK-0009-trips.md) | Различить число рейсов до финала | engine | US-0022-TK-0008 | AC-4 |
+| [TK-0010](EP-0053-US-0022-TK-0010-bindings/EP-0053-US-0022-TK-0010-bindings.md) | Защитить анкету и роли при экспорте | client | US-0022-TK-0009 | AC-3 |
 
 ## Completion evidence
 

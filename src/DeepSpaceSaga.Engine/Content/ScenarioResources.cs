@@ -69,16 +69,40 @@ internal sealed partial record ScenarioContent
              options.Portraits.Any(p => string.IsNullOrWhiteSpace(p) || Manifest.Assets?.Values.Contains("shared:" + p) != true)))
             throw new ContentException("shuttle/identity: invalid profile options.");
         foreach (var scene in Dialogues)
+        {
+            if (scene.DialogueId == "shuttle" &&
+                (scene.EntryNodeId != "wake" ||
+                 scene.Nodes.SingleOrDefault(n => n.NodeId == "wake")?.Choices is not [{ ChoiceId: "wake", NextNodeId: "identity" }] ||
+                 scene.Nodes.SingleOrDefault(n => n.NodeId == "identity")?.Choices is not [{ ChoiceId: "confirm", NextNodeId: not null }] ||
+                 scene.Nodes.Where(n => n.NodeId != "wake").SelectMany(n => n.Choices).Any(c => c.NextNodeId is "wake" or "identity")))
+                throw new ContentException("shuttle/identity: the profile must be confirmed exactly once.");
             foreach (var node in scene.Nodes)
             {
                 var speaker = Speaker(scene.DialogueId, node);
                 string path = $"{scene.DialogueId}/{node.NodeId}";
+                if (speaker.Source == "prisoner" && (scene.DialogueId != "interrogation" || node.SpeakerRole != "Prisoner") ||
+                    speaker.Source == "station" && scene.DialogueId != Manifest.DockRequested ||
+                    speaker.Source == "crew" && scene.DialogueId is "shuttle" or "security" ||
+                    scene.DialogueId == "shuttle" && node.NodeId is "wake" or "identity" && speaker.Source != "neutral")
+                    throw new ContentException($"{path}: unavailable participant {speaker.Role}.");
+                string[] exits = scene.DialogueId switch
+                {
+                    "passage" => ["enter"],
+                    "ambush" => ["launch"],
+                    "interrogation" => ["cell"],
+                    "shuttle" => ["fly"],
+                    "security" => ["orders", "shop"],
+                    _ => []
+                };
+                if (exits.Length > 0 && node.Choices.Any(c => c.EndsScene != exits.Contains(c.ChoiceId)))
+                    throw new ContentException($"{path}: unexpected chapter exit.");
                 foreach (var key in node.Choices.Select(c => c.TextKey).Append(node.TextKey))
                     if (!ru.ContainsKey(key) || !en.ContainsKey(key)) throw new ContentException($"{path}: missing RU/EN {key}.");
                 foreach (var asset in new[] { node.PortraitBackground!, speaker.Portrait })
                     if (!asset.StartsWith("asset:", StringComparison.Ordinal) || Manifest.Assets?.ContainsKey(asset[6..]) != true)
                         throw new ContentException($"{path}: unknown asset {asset}.");
             }
+        }
     }
 
     private void CheckImage(string path, string field)

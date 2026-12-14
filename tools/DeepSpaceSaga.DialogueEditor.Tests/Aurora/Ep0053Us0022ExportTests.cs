@@ -27,6 +27,19 @@ public sealed class Ep0053Us0022ExportTests
             }
             var path = Path.Combine(temp.FullName, "Scenarios/AuroraV2");
             var workspace = new ScenarioWorkspace(path);
+            var invalid = new ScenarioWorkspace(path);
+            var nodes = invalid.Scenes.Single(s => s["dialogueId"]!.ToString() == "shuttle")["nodes"]!;
+            nodes[1]!["choices"]![0]!["choiceId"] = "skip";
+            Assert.Throws<DeepSpaceSaga.Engine.Content.ContentException>(() => PackageWriter.Save(invalid));
+            nodes[1]!["choices"]![0]!["choiceId"] = "confirm";
+            var link = nodes[2]!["choices"]![0]!.DeepClone();
+            link["choiceId"] = "again";
+            link["nextNodeId"] = "identity";
+            nodes[2]!["choices"]!.AsArray().Add(link);
+            Assert.Throws<DeepSpaceSaga.Engine.Content.ContentException>(() => PackageWriter.Save(invalid));
+            invalid = new ScenarioWorkspace(path);
+            invalid.Scenes[0]["nodes"]![0]!["speakerRole"] = "Prisoner";
+            Assert.Throws<DeepSpaceSaga.Engine.Content.ContentException>(() => PackageWriter.Save(invalid));
             var index = workspace.Scenes.FindIndex(s => s["dialogueId"]!.ToString() == "interrogation");
             new DialogueGraph(workspace).Apply(new(index, "reply", "target", 1, "question"));
             foreach (string lang in new[] { "ru", "en" })
