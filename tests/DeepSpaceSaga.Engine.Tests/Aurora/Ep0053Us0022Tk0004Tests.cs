@@ -67,7 +67,8 @@ public sealed class Ep0053Us0022Tk0004Tests(ITestOutputHelper output)
             Assert.True(world.CaptureSnapshot().DemoCampaign!.WreckScan!.ChapterComplete);
             Assert.Equal(6, ChapterFlow.Board(game).CompletedOrders);
             Assert.Equal(7, ChapterFlow.Board(world).CompletedOrders);
-            Assert.Equal(ChapterFlow.Board(game).CompletedTrips, ChapterFlow.Board(world).CompletedTrips);
+            Assert.Equal(3, ChapterFlow.Board(game).CompletedTrips);
+            Assert.Equal(4, ChapterFlow.Board(world).CompletedTrips);
         }
     }
 }
