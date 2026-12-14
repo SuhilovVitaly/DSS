@@ -56,6 +56,7 @@ A8. Первый контакт при первом возвращении по�
 | [TK-0003](EP-0053-US-0015-TK-0003-swap/EP-0053-US-0015-TK-0003-swap.md) | Обменять корабли одной операцией | engine | US-0015-TK-0002 | AC-3 |
 | [TK-0004](EP-0053-US-0015-TK-0004-transfer/EP-0053-US-0015-TK-0004-transfer.md) | Восстановить покупку после сбоя | local-client | US-0015-TK-0003 | AC-4 |
 | [TK-0005](EP-0053-US-0015-TK-0005-confirm/EP-0053-US-0015-TK-0005-confirm.md) | Оформить встречу и подтверждение | client | US-0015-TK-0004 | AC-5 |
+| [TK-0006](EP-0053-US-0015-TK-0006-route-profile/EP-0053-US-0015-TK-0006-route-profile.md) | Применить профиль шаттла при расчёте эвакуации | engine | US-0015-TK-0005 | AC-3 |
 
 ## Completion evidence
 
