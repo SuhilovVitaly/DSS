@@ -12,7 +12,8 @@
     "chapterOne"
   ],
   "dialogues": [
-    "Dialogues/passage.json"
+    "Dialogues/passage.json",
+    "Dialogues/ambush.json"
   ],
   "quests": [],
   "assets": {
@@ -21,7 +22,11 @@
     "astrid": "shared:Images/Persons/W10/Whole/Astrid_Lind/IVORYFLIGHT/portrait/indifference.png",
     "survey": "Images/survey.png",
     "beacon": "Images/beacon.png",
-    "transit": "Images/transit.png"
+    "transit": "Images/transit.png",
+    "contact": "Images/contact.png",
+    "trail": "Images/trail.png",
+    "collapse": "Images/collapse.png",
+    "vera": "shared:Images/Persons/W10/Whole/Vera_Lisova/IVORYFLIGHT/portrait/indifference.png"
   },
   "speakers": [
     {
@@ -36,6 +41,13 @@
       "name": "Astrid Lind",
       "role": "Navigator",
       "portrait": "asset:astrid",
+      "source": "crew"
+    },
+    {
+      "id": "CHR-PLAYER-DEFENSE",
+      "role": "Scanner",
+      "name": "Vera Lisova",
+      "portrait": "asset:vera",
       "source": "crew"
     }
   ],
