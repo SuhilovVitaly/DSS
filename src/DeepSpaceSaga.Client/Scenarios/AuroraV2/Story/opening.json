@@ -1,0 +1,39 @@
+{
+  "entry": "intro",
+  "nodes": [
+    {
+      "id": "intro",
+      "when": "start",
+      "actions": [
+        {
+          "type": "beginOpening",
+          "args": {
+            "dialogueId": "passage"
+          }
+        }
+      ],
+      "next": "cross"
+    },
+    {
+      "id": "cross",
+      "when": "choice",
+      "actions": [
+        {
+          "type": "crossPassage",
+          "args": {}
+        },
+        {
+          "type": "pause",
+          "args": {}
+        }
+      ],
+      "guard": {
+        "type": "choice",
+        "args": {
+          "dialogueId": "passage",
+          "choiceId": "enter"
+        }
+      }
+    }
+  ]
+}

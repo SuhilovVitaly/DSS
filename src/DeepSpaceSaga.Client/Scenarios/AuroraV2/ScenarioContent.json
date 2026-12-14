@@ -42,5 +42,6 @@
   "locales": {
     "ru": "Locale/Russian.json",
     "en": "Locale/English.json"
-  }
+  },
+  "story": "Story/opening.json"
 }
