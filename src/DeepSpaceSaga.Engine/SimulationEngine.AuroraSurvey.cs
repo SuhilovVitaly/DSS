@@ -19,6 +19,7 @@ public sealed partial class SimulationEngine
     }
 
     private JobObligation ProjectOrder(JobObligation job) =>
+        job.Type == "base" && job.Status == "active" ? job with { Reason = BaseBlocker(job) } :
         job.Type == "inspection" && job.Status == "active" ? job with { Reason = SurveyBlocker(job) } : job;
 
     private void InspectPoint(InspectPointCommand command, ref DemoCampaignData candidate, ref string? reason, ref Action? commit)

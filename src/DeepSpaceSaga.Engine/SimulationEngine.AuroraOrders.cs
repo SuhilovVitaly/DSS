@@ -60,6 +60,7 @@ public sealed partial class SimulationEngine
         "passenger" => CanBoardChapterPassenger(ship) ? null : "cabin",
         "cargo" => mass > PlayerFreeHoldKg(ship) ? "hold" : null,
         "inspection" => HasChapterOptics(ship) ? null : "optics",
+        "base" when ChapterWingReady() && !Ledger.Contracts.Any(j => j.Type == "base" && j.Status is "completed" or "active") => null,
         _ => "wing"
     };
 
@@ -80,7 +81,8 @@ public sealed partial class SimulationEngine
             LoyaltyDelta = offer.LoyaltyDelta
         };
         reason = DemoCampaignReasons.Unavailable;
-        PrepareChapterLoad(job, ref candidate, ref reason, ref commit);
+        if (job.Type == "base") reason = ChapterWingReady() ? null : "wing";
+        else PrepareChapterLoad(job, ref candidate, ref reason, ref commit);
         if (reason == null)
         {
             var ledger = candidate.Ledger ?? new();
@@ -119,6 +121,8 @@ public sealed partial class SimulationEngine
             throw new ScenarioException("Invalid cargo seals.");
         if (!expected.SequenceEqual((ship.Passengers ?? []).Select(p => p.PassengerId).Order()))
             throw new ScenarioException("Passenger manifest disagrees with orders.");
+        if (ledger.Contracts.Count(c => c.Type == "base" && c.Status is "active" or "completed") > 1)
+            throw new ScenarioException("Duplicate base objective.");
         foreach (var job in ledger.Contracts)
         {
             long bucket = job.AcceptedAtGameTimeMs / catalog.PeriodMs;

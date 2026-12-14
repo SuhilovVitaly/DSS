@@ -218,4 +218,22 @@ internal static class ChapterFlow
         Assert.True(response.Applied, response.Reason);
         Assert.True(game.ExecuteDemoCampaign(command).Applied);
     }
+
+    internal static void At(SimulationEngine game, double x, double y)
+    {
+        Send(game, "rescue-bridge", NavigationComputerCommandTypes.Undock);
+        var save = game.CaptureSaveState();
+        var world = save.GameState;
+        game.LoadScenario(save with
+        {
+            GameState = world with
+            {
+                SpaceObjects = world.SpaceObjects.Select(o => o.ObjectId == world.PlayerShipObjectId
+                    ? o with { PositionX = x, PositionY = y } : o).ToArray()
+            }
+        }, true);
+    }
+
+    internal static StartTacticalBattleRequest BaseRequest(SimulationEngine game) =>
+        DemoEp0043Us0002Tk0003Tests.Request(game, Guid.NewGuid().ToString("N")) with { Seed = 53, ScenarioId = "aurora-belt" };
 }
