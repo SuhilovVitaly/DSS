@@ -18,7 +18,7 @@ internal sealed partial class PilotCardFireBlock
         var ink = SKColor.Parse("#E4ECF4"); var sub = SKColor.Parse("#9AAABB");
         var damage = SKColor.Parse("#FFA060"); var threat = SKColor.Parse("#FF8A6A");
         float width = right - left, y = top;
-        var build = row.Drone.Build;
+        var build = row.Gun(battle);
         string weapon = U("WeaponDamage", build?.WeaponName, build?.DamageMin, build?.DamageMax);
         string name = build?.WeaponName ?? "";
         string amount = $"{build?.DamageMin}–{build?.DamageMax}";
@@ -74,13 +74,15 @@ internal sealed partial class PilotCardFireBlock
                 Wrapped(BattleFormat.HitFactors(factors), 6.2f, 8, sub);
             if (forecast is not null)
             {
-                Wrapped(M("Card.SalvoForecast", forecast.Shots, BattleFormat.Probability(forecast.DisableChance, 1)), 7, 9, ink);
+                foreach (string line in forecast.Lines()) Wrapped(line, 7, 9, ink);
                 Wrapped(M("Card.SalvoDamage", forecast.MinDamage, forecast.MaxDamage), 6.6f, 8, damage);
-                Wrapped(M("Card.SalvoAssumption"), 6, 8, sub);
+                Wrapped(M("Outcomes.Conditional"), 6, 8, sub);
+                Wrapped(M("Outcomes.NoHiddenDefense"), 6, 8, sub);
             }
             else if (row.TargetId is null)
                 Wrapped(M("Card.FireHeld"), 6.6f, 9, sub);
         }
+        else if (row.Drone.Returning && !row.Evade) Wrapped(M("Command.DefenseOnly"), 7, 12, ink);
         else if (row.Evade || row.Drone.InDust)
         {
             string role = row.Evade ? "ui.box.evade.selected" : "ui.box.dust";
@@ -102,7 +104,7 @@ internal sealed partial class PilotCardFireBlock
             y += 16;
         }
 
-        if (!row.Evade && !HasTargets(row) && TacticalFireBlocker.Nearest(battle, row.Drone) is { } blocker)
+        if (!row.Drone.Returning && !row.Evade && !HasTargets(row) && TacticalFireBlocker.Nearest(battle, row.Drone) is { } blocker)
         {
             Wrapped(M("Card.NearestTarget", PilotCardModel.Name(blocker.Target)), 7, 9, ink);
             if (blocker.RangeGap > 0)
@@ -113,6 +115,23 @@ internal sealed partial class PilotCardFireBlock
                 Wrapped(M("Card.ClearDust"), 6.6f, 9, sub);
         }
 
+        if (MovementContacts.Tracking(battle, row.Drone) is { } status) Wrapped(status, 7, 9, ink);
+        if (row.ShowTrack)
+        {
+            var track = SKRect.Create(left, y, width, 15);
+            BoxAt(track, "ui.button");
+            TextAt(M(row.Track ? "Command.Normal" : "Command.Track"), track.MidX, y + 10, 7, ink, true, align: SKTextAlign.Center);
+            column?.RegisterCommand(row.Drone.Id, "track", track);
+            y += 18;
+        }
+        if (row.CanAim)
+        {
+            var aim = SKRect.Create(left, y, width, 15);
+            BoxAt(aim, "ui.button");
+            TextAt(AimButton(battle, row), aim.MidX, y + 10, 7, ink, true, align: SKTextAlign.Center);
+            column?.RegisterCommand(row.Drone.Id, "aim", aim);
+            y += 18;
+        }
         var incoming = battle.Incoming.Where(i => i.TargetId == row.Drone.Id).ToArray();
         foreach (var shot in incoming)
         {
@@ -125,6 +144,7 @@ internal sealed partial class PilotCardFireBlock
             y += 9;
         }
         if (incoming.Length == 0) y += 2;
+        foreach (string line in DefenseComparison.Lines(battle, row.Drone)) Wrapped(line, 6.6f, 9, sub);
         if (c is not null) Stroke(c, new(left, y), new(right, y), SKColor.Parse("#5A4E3E"), .6f);
         y += 4;
         string decoyRole = row.DecoyState == DecoyRowState.Unavailable ? "ui.box.decoy.unavailable" : row.Decoy ? "ui.box.decoy.selected" : "ui.box.decoy";

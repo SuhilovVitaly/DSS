@@ -105,6 +105,7 @@ public sealed partial class TacticalBattleScreen
         {
             if (!HasSalvoPresentation && _hoverFrame is { Pending: false } && SelectedPlanningDrone == command.UnitId)
             {
+                if (_trial is not null) return ScreenEvent.None;
                 if (!_pilotColumn.BeginSlider(command, p, _orders))
                     ApplyPilotAction(command.Action);
             }
@@ -115,6 +116,7 @@ public sealed partial class TacticalBattleScreen
             if (!HasSalvoPresentation && Flow.State is { Phase: TacticalBattlePhase.Move or TacticalBattlePhase.Fire } state)
             {
                 CancelOrderGesture();
+                EndTrial();
                 if (state.Phase == TacticalBattlePhase.Move) _orders.Select(id);
                 else _fireOrders.Select(id);
             }
@@ -123,6 +125,14 @@ public sealed partial class TacticalBattleScreen
         var action = _phasePanel.HitButton(p);
         switch (action)
         {
+            case "approach":
+                if (_trial is null && !_orderDrag && !HasSalvoPresentation && !TurnBusy && Flow.State is { } state)
+                {
+                    ObserveOrders(state);
+                    CancelOrderGesture();
+                    _approach.Start(state, _orders.Capture());
+                }
+                return ScreenEvent.None;
             case "primary":
                 if (HasSalvoPresentation) { AdvanceSalvo(); return ScreenEvent.None; }
                 return Flow.State?.Phase == TacticalBattlePhase.Over ? ExitAction() : ActionEvent;
@@ -146,8 +156,11 @@ public sealed partial class TacticalBattleScreen
             case "turn-": _orders.Adjust(0, -5); break;
             case "turn+": _orders.Adjust(0, 5); break;
             case "straight": _orders.Straight(); break;
+            case "return": _orders.ToggleReturn(); break;
             case "ai": _orders.Suggest(); break;
             case "decoy": if (_fireOrders.Selected is { } decoy) _fireOrders.ToggleDecoy(decoy); break;
+            case "track": _fireOrders.ToggleTrack(); break;
+            case "aim": _fireOrders.ToggleAim(); break;
             case "hold": _fireOrders.Choose(null); break;
             case "evade": if (_fireOrders.Selected is { } evader) _fireOrders.ToggleEvade(evader); break;
             default: return false;
@@ -162,7 +175,7 @@ public sealed partial class TacticalBattleScreen
     {
         if (_hoverFrame is not { } f || OverlayHit(p)) { HoverUnitId = null; return; }
         bool tabletop = _skin.Metric("field.style", "tabletop", 0) == 1;
-        HoverUnitId = f.Battle.Units.Where(u => u.State != TacticalUnitState.Destroyed)
+        HoverUnitId = f.Battle.Units.Where(u => u.State is not (TacticalUnitState.Destroyed or TacticalUnitState.Recovered))
             .Select(u => (Unit: u, Distance: SKPoint.Distance(p, TacticalBattleMapRenderer.HoverPoint(f, u))))
             .Where(pair => pair.Distance <= Math.Max(6, (pair.Unit.Kind == TacticalUnitKind.Carrier
                 ? tabletop ? 36 : 16 : tabletop ? 26 : 12) * f.View.UnitScale))

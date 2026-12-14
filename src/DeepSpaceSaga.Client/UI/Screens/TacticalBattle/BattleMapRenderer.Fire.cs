@@ -37,7 +37,7 @@ internal static partial class TacticalBattleMapRenderer
                 DrawAlternativeTargets(c, f, shooter, occupied);
             foreach (var row in plan.Rows.OrderBy(r => r.Drone.Id == plan.SelectedDroneId ? 1 : 0))
             {
-                var target = f.Battle.Units.FirstOrDefault(u => u.Id == row.TargetId); if (target is null || row.Drone.InDust) continue;
+                var target = f.Battle.Units.FirstOrDefault(u => u.Id == row.TargetId); if (row.Track || target is null || row.Drone.InDust) continue;
                 var a = f.View.Project(row.Drone.Pose); var b = f.View.Project(target.Pose); bool selected = row.Drone.Id == plan.SelectedDroneId;
                 var lineColor = TTReticle.WithAlpha(selected ? (byte)165 : (byte)110);
                 Arrow(c, a, b, lineColor, selected ? 1.8f : 1f, selected ? 9 : 7);
@@ -82,7 +82,7 @@ internal static partial class TacticalBattleMapRenderer
             }
         if (!Skin.Tabletop && f.Salvo is { InFlight: false, ShowResultCallouts: true } results)
         {
-            var markers = f.Battle.Units.Where(u => u.State != TacticalUnitState.Destroyed).Select(u => f.View.Project(u.Pose)).ToArray();
+            var markers = f.Battle.Units.Where(u => u.State is not (TacticalUnitState.Destroyed or TacticalUnitState.Recovered)).Select(u => f.View.Project(u.Pose)).ToArray();
             foreach (var damage in results.Damage.Where(d => !Skin.Tabletop && d.Armor > 0 && d.Unit.Side == f.Battle.PlayerSide))
             {
                 var p = f.View.Project(damage.Unit.Pose); string text = U("ArmorLoss", damage.Armor); float half = (Measure(text, 12) + 14) * .5f;
@@ -98,7 +98,7 @@ internal static partial class TacticalBattleMapRenderer
                 var shooter = f.Battle.Units.FirstOrDefault(u => u.Id == shot.ShooterId);
                 string text = M("AbsorbedCallout", shooter is null ? shot.ShooterId : PilotCardModel.Name(shooter));
                 float half = (Measure(text, 12) + 14) * .5f;
-                var absorptionMarkers = f.Battle.Units.Where(u => u.State != TacticalUnitState.Destroyed).Select(u => MarkerPoint(f.View, u))
+                var absorptionMarkers = f.Battle.Units.Where(u => u.State is not (TacticalUnitState.Destroyed or TacticalUnitState.Recovered)).Select(u => MarkerPoint(f.View, u))
                     .Concat(f.Battle.Units.Where(u => HasDecoy(f, u)).Select(u => DecoyPoint(f.View.Project(u.Pose), u.Pose.Course))).ToArray();
                 var callout = q + new SKPoint(0, -16);
                 foreach (var delta in new SKPoint[] { new(0, -16), new(0, -38), new(0, 38), new(half + 20, -16), new(-half - 20, -16), new(0, -60), new(0, 60) })

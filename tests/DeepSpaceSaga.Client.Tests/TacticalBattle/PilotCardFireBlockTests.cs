@@ -12,7 +12,7 @@ public sealed class PilotCardFireBlockTests
     [Theory]
     [InlineData("2-fire", 186)]
     [InlineData("2-no-target", 108)]
-    [InlineData("2-evasion-plan", 106)]
+    [InlineData("2-evasion-plan", 110)]
     [InlineData("2-anomaly-dust", 112)]
     public async Task Slim_fire_panel_sizes_content_and_preserves_command_eligibility(string sceneName, float height)
     {
@@ -30,7 +30,9 @@ public sealed class PilotCardFireBlockTests
             screen.Render(c, 1920, 1080);
             var row = screen.CaptureFrame(1920, 1080)!.FirePlan!.Selected!;
             var panel = screen.Layout.Rects["pilot-panel:" + row.Drone.Id];
-            Assert.Equal(height, panel.Height);
+            Assert.InRange(panel.Height, height + 9, 400);
+            Assert.Equal(PilotCardFireBlock.FireHeight(scene.Frame.Battle, row,
+                screen.CaptureFrame(1920, 1080)!.FirePlan!.SalvoForecast), panel.Height);
             foreach (var rect in screen.Layout.Rects.Where(kv => kv.Key.StartsWith("card-command:", StringComparison.Ordinal)))
                 Assert.True(panel.Contains(rect.Value), rect.Key);
             Assert.Equal(row.CanEvade, !screen.CardCommandBounds("evade").IsEmpty);
@@ -64,12 +66,15 @@ public sealed class PilotCardFireBlockTests
         using var locale = Localization.UseLocaleForTests("Russian");
         using var image = scene.Render();
         var screen = scene.Screen;
-        Assert.Equal(new SKRect(6, 93, 196, 317), screen.Layout.Rects["pilot:Юн"]);
-        Assert.Equal(new SKRect(18, 292.5f, 285, 319.5f), screen.CardCommandBounds("target:Таг-5"));
-        Assert.Equal(new SKRect(18, 322.5f, 285, 349.5f), screen.CardCommandBounds("target:Таг-6"));
-        Assert.Equal(new SKRect(18, 391.5f, 285, 418.5f), screen.CardCommandBounds("decoy"));
-        Assert.Equal(new SKRect(154.5f, 424.5f, 285, 450), screen.CardCommandBounds("evade"));
-        Assert.Equal(5, screen.Layout.Rects.Keys.Count(key => key.StartsWith("card-command:", StringComparison.Ordinal)));
+        Assert.Equal(new SKRect(6, 93, 196, 424 + (scene.Frame.FirePlan!.Selected!.CanAim ? 21 : 0) + 10 * DefenseComparison.Lines(scene.Frame.Battle, scene.Frame.FirePlan!.Selected!.Drone).Count()), screen.Layout.Rects["pilot:" + scene.OwnedDroneId("Юн")]);
+        Assert.Equal(new SKRect(18, 322.5f, 285, 349.5f), screen.CardCommandBounds("target:Таг-5"));
+        Assert.Equal(new SKRect(18, 352.5f, 285, 379.5f), screen.CardCommandBounds("target:Таг-6"));
+        Assert.Equal(new SKRect(18, 421.5f, 285, 448.5f), screen.CardCommandBounds("decoy"));
+        Assert.Equal(new SKRect(154.5f, 454.5f, 285, 480), screen.CardCommandBounds("evade"));
+        Assert.Equal(new SKRect(18, 292.5f, 285, 319.5f), screen.CardCommandBounds("target:Таг-3"));
+        Assert.Equal(scene.Frame.FirePlan!.Selected!.CanAim, !screen.CardCommandBounds("aim").IsEmpty);
+        Assert.False(screen.CardCommandBounds("track").IsEmpty);
+        Assert.Equal(scene.Frame.FirePlan.Selected.CanAim ? 8 : 7, screen.Layout.Rects.Keys.Count(key => key.StartsWith("card-command:", StringComparison.Ordinal)));
         Assert.Contains(screen.Layout.Texts, item => item.Text == "Таг-6: броня 20/20, затем корпус 40/40");
     }
 
@@ -91,7 +96,8 @@ public sealed class PilotCardFireBlockTests
     {
         await using var scene = await Ep0019Scenes.Create("2-anomaly-absorption");
         using var image = scene.Render();
-        Assert.Contains(scene.Screen.Layout.Texts, item => item.Text == BattleDesign.M("Card.Absorption", 36) && item.Color == BattleDesign.Heat);
+        Assert.Equal(.35, scene.Frame.FirePlan!.Selected!.Target!.Absorption, 8);
+        Assert.Contains(scene.Screen.Layout.Texts, item => item.Text == BattleDesign.M("Card.Absorption", 35) && item.Color == BattleDesign.Heat);
     }
 
     [Theory]

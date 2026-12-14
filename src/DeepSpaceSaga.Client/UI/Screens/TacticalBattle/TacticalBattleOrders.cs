@@ -7,11 +7,20 @@ namespace DeepSpaceSaga.Client.UI.Screens.TacticalBattle;
 
 public sealed record TacticalOrderPreview(TacticalUnitSnapshot Unit, TacticalDroneOrder Order, TacticalDroneOrder Suggestion,
     bool Touched, double MinimumSpeed, double MaximumSpeed, double MaximumTurn, double TurnAtMinimum,
-    ImmutableArray<TacticalPoseSnapshot> Path);
+    ImmutableArray<TacticalPoseSnapshot> Path)
+{
+    public bool Returning => Order.ReturnToCarrier ?? Unit.Returning;
+    internal bool Arriving(TacticalBattleSnapshot battle) =>
+        Returning && !Path.IsDefaultOrEmpty && battle.Rules.Modifiers is { } m &&
+        TacticalBattleOrders.Home(battle, Unit) is { } home &&
+        TacticalGeometry.Dist(Path[^1].X, Path[^1].Y, home.Pose.X, home.Pose.Y) <= m.RecoveryRadius;
+}
 
 public sealed record TacticalMovementFrame(ImmutableArray<TacticalOrderPreview> Orders, string? Selected,
     ImmutableArray<TacticalPoseSnapshot> Reachable)
 {
+    internal bool LastLanding(TacticalBattleSnapshot battle) => Orders.Length > 0 && Orders.All(r => r.Arriving(battle)) &&
+        Orders.Length == battle.Units.Count(u => u.Side == battle.PlayerSide && u.Kind == TacticalUnitKind.Drone && u.State == TacticalUnitState.Air);
     public TacticalOrderPreview? SelectedOrder => Orders.FirstOrDefault(o => o.Unit.Id == Selected);
 }
 
@@ -45,7 +54,7 @@ internal sealed class TacticalBattleOrders
         if (ReferenceEquals(_state, state)) return;
         var previous = _state;
         _state = state;
-        if (previous?.BattleId == state.BattleId && previous.Turn == state.Turn && previous.Phase == state.Phase)
+        if (previous?.BattleId == state.BattleId && previous.Revision == state.Revision && previous.Turn == state.Turn && previous.Phase == state.Phase)
             return; // e.g. stale-order refusal with a fresh copy of the same phase
         var previousSelected = Selected;
         _entries.Clear();
@@ -90,12 +99,32 @@ internal sealed class TacticalBattleOrders
         return Select(_entries[index].Unit.Id);
     }
 
+    internal static TacticalUnitSnapshot? Home(TacticalBattleSnapshot battle, TacticalUnitSnapshot d) =>
+        battle.Units.FirstOrDefault(u => u.Id == d.OriginCarrierId && u.Side == d.Side && u.Kind == TacticalUnitKind.Carrier && u.State == TacticalUnitState.Alive);
+    internal static string? ReturnBlock(TacticalBattleSnapshot battle, TacticalUnitSnapshot d) =>
+        Home(battle, d) is null ? "OriginLost" : d.Hull < d.MaxHull || d.Armor < d.MaxArmor || d.Jammed ||
+            (!d.Engines.IsDefaultOrEmpty && d.Engines.Any(e => e.Factor < 1)) ? null : "Intact";
+    internal bool ToggleReturn()
+    {
+        if (_selected is not { } e || _state?.Rules.Modifiers is null) return false;
+        bool value = !(e.Order.ReturnToCarrier ?? e.Unit.Returning);
+        if (value && ReturnBlock(_state, e.Unit) is not null) return false;
+        return Replace(e, e.Order with { ReturnToCarrier = value }, true);
+    }
+    internal void RejectReturn()
+    {
+        foreach (var e in _entries.Where(x => x.Order.ReturnToCarrier.HasValue))
+        {
+            var order = e.Order with { ReturnToCarrier = null };
+            Replace(e, order, order != e.Suggestion);
+        }
+    }
     public bool SetSpeed(double value) => _selected is { } entry && Edit(entry, value, entry.Order.Turn);
     public bool SetTurn(double value) => _selected is { } entry && Edit(entry, entry.Order.Speed, value);
     public bool Adjust(double speedDelta, double turnDelta) => _selected is { } entry &&
         Edit(entry, entry.Order.Speed + speedDelta, entry.Order.Turn + turnDelta);
     public bool Straight() => _selected is { } entry && Edit(entry, entry.Unit.Speed, 0);
-    public bool Suggest() => _selected is { } entry && Replace(entry, entry.Suggestion, true);
+    public bool Suggest() => _selected is { } entry && Replace(entry, entry.Suggestion with { ReturnToCarrier = entry.Order.ReturnToCarrier }, true);
     public void ResetAll()
     {
         foreach (var entry in _entries) Replace(entry, entry.Suggestion, false);
@@ -105,7 +134,7 @@ internal sealed class TacticalBattleOrders
     {
         speed = entry.Limits.ClampSpeed(speed, entry.Unit.Speed);
         double limit = TurnLimit(entry, speed);
-        return Replace(entry, new(entry.Unit.Id, speed, PyMath.Clamp(turn, -limit, limit)), true);
+        return Replace(entry, entry.Order with { Speed = speed, Turn = PyMath.Clamp(turn, -limit, limit) }, true);
     }
 
     private bool Replace(Entry entry, TacticalDroneOrder order, bool touched)

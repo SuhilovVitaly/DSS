@@ -123,7 +123,7 @@ public sealed class Ep0029Us0007Tk0002Tests : IDisposable
         CurrentHull: 100, MaxHull: 100, Armor: 50, MaxArmor: 50,
         AmmoCurrent: ammo, AmmoCapacity: 12, EngineIds: ["drive.standard", "drive.standard"]);
 
-    private SimulationEngine StartBattle(out string battleId)
+    internal SimulationEngine StartBattle(out string battleId)
     {
         var engine = Load();
         engine.SetOwnedWingForTests("SPC-0001", new[]
@@ -139,7 +139,7 @@ public sealed class Ep0029Us0007Tk0002Tests : IDisposable
         return engine;
     }
 
-    private static SimulationEngine Restore(ScenarioFile save)
+    internal static SimulationEngine Restore(ScenarioFile save)
     {
         string json = ScenarioLoader.Serialize(save);
         var engine = new SimulationEngine(SaveFixturesTests.Registry(), clock: new SimulationClock(SimulationSpeed.Speed0, () => 0));

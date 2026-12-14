@@ -12,6 +12,8 @@ dependencies: [EP-0027-tutorial-start, EP-0032-demo-campaign-continuity, EP-0035
 
 # EP-0042 — Результаты боя и параллельный сбор трофеев
 
+> Исторический объём. В [EP-0052](../EP-0052-movement-forecast/Documentation.md) уточнены правила (учёт принятых дронов в результатах). Действующий [контракт боя](../../Documentation/04-Engineering/TacticalBattle.md).
+
 Игрок открывает обязательные результаты после боя. В окне видны итог, свободный трюм и свободные каюты. Добыча проходит последовательные шаги ареста, демонтажа и разбора на металлолом. Текущая навигация описана в [EP-maintenance-US-0026](../EP-maintenance/Done/EP-maintenance-US-0026-battle-results-steps/EP-maintenance-US-0026-battle-results-steps.md).
 
 ## Исполнение

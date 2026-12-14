@@ -34,5 +34,4 @@ Parser coverage warnings сохраняются в ast-warnings.json и GRAPH_RE
 
 Graphify — средство навигации. Ни связность графа, ни INFERRED edge не доказывают
 Engine outcome, native FPS, звук, физический ввод или human/product acceptance.
-Текущий результат перестройки и residual gates публикуются в
-[ExecutionStatus EP-0036](../../Board/EP-0036-demo-bounties-and-loot/ExecutionStatus.md). Более ранние запуски описаны в [EP-0022](../../Board/EP-0022-tactical-battle-xenon-star/ExecutionStatus.md), [EP-0020](../../Board/EP-0020-tactical-battle-mechanics/ExecutionStatus.md), [EP-0017](../../Board/EP-0017-pilot-initiative/ExecutionStatus.md) и [EP-0015](../../Board/EP-0015-tactical-carrier-battle/ExecutionStatus.md).
+Состав входов задаёт rebuild.py. Для эпиков вне встроенного списка Board добавляйте проверенные связи историй и исходников через semantic fragments с хешами. Результат, пути и ограничения конкретного прогона фиксируйте в реестре соответствующего эпика Board.

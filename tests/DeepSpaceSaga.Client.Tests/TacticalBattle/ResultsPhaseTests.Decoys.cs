@@ -126,6 +126,12 @@ public sealed partial class ResultsPhaseTests
         var queueLayout = new BattleLayout(); Recording = queueLayout;
         try { new PhasePanel().Draw(queueCanvas, flight, queueLayout); }
         finally { Recording = null; }
+        Assert.DoesNotContain(queueLayout.Texts, t => t.Text == Pct(.205) && t.Color == Green);
+        Assert.Contains(queueLayout.Texts, t => t.Text == Pct(.47) && t.Color != Green);
+        flight = f with { Battle = presentation.Project(1275), Salvo = presentation.Capture(1275) };
+        queueLayout = new BattleLayout(); Recording = queueLayout;
+        try { new PhasePanel().Draw(queueCanvas, flight, queueLayout); }
+        finally { Recording = null; }
         Assert.Contains(queueLayout.Texts, t => t.Text == Pct(.205) && t.Color == Green);
         Assert.Contains(queueLayout.Texts, t => t.Text == Pct(.47) && t.Color != Green);
     }

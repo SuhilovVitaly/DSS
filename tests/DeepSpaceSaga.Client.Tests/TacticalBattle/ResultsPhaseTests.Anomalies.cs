@@ -58,8 +58,13 @@ public sealed partial class ResultsPhaseTests
         }
         var shot = frame.Salvo.Flights.First().Shot with { Chance = .25, Absorption = .5, Decoyed = false };
         Assert.Equal(.25, PhasePanel.QueueChance(frame, shot)); // DTO Chance already includes absorption.
-        var rendered = AnomalySceneSearch.Render(frame, "absorbed-queue"); using var bitmap = rendered.Bitmap;
         foreach (var flight in frame.Salvo.Flights)
-            Assert.Contains(rendered.Layout.Texts, t => t.Text == Pct(PhasePanel.QueueChance(frame, flight.Shot)));
+        {
+            long launch = (long)Math.Ceiling(flight.LaunchMs);
+            var active = frame with { Battle = results.Project(launch), Salvo = results.Capture(launch) };
+            var rendered = AnomalySceneSearch.Render(active, "absorbed-queue-" + flight.Index);
+            using var bitmap = rendered.Bitmap;
+            Assert.Contains(rendered.Layout.Texts, t => t.Text == Pct(PhasePanel.QueueChance(active, flight.Shot)));
+        }
     }
 }

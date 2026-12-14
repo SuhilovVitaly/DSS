@@ -100,6 +100,11 @@ internal sealed partial class BattleResultsScreen(TacticalBattleFlow flow, float
     {
         string outcome = Localization.Get("TacticalBattle.Outcome." + report.Outcome);
         T(canvas, outcome, panel.Left + 20, panel.Top + 78, 22, report.Outcome == "Victory" ? Yellow : Text, true);
+        if (report.Recovered.Length > 0)
+        {
+            string text = BattleFormat.Localize("Command.OnBoard") + " · " + report.Recovered;
+            T(canvas, text, panel.Left + 180, panel.Top + 78, FitSize(text, 16, panel.Width - 210), Text);
+        }
         string losses = string.Format(Localization.Get("TacticalBattle.Ui.LossValue"), report.OwnLosses, report.EnemyLosses);
         string stats = string.Join("    ", $"{Localization.Get("TacticalBattle.Ui.Turns")} {report.Turns}",
             $"{Localization.Get("TacticalBattle.Ui.Shots")} {report.Shots}", $"{Localization.Get("TacticalBattle.Ui.Hits")} {report.Hits}",
@@ -112,6 +117,7 @@ internal sealed partial class BattleResultsScreen(TacticalBattleFlow flow, float
     internal sealed record Summary(string Outcome, int Turns, long Shots, long Hits, int OwnLosses, int EnemyLosses,
         int? ConsumedTorpedoes, bool CanLoot)
     {
+        public string Recovered { get; init; } = "";
         internal static Summary? From(TacticalBattleSnapshot battle, BattleResultsSnapshot? result, LootSessionSnapshot? loot)
         {
             if (result?.BattleId != battle.BattleId) result = null;
@@ -119,7 +125,8 @@ internal sealed partial class BattleResultsScreen(TacticalBattleFlow flow, float
             bool canLoot = result?.CanLoot ?? (loot is { Phase: LootPhases.Open } && loot.BattleId == battle.BattleId);
             return new(PhasePanel.OutcomeTitle(battle with { Outcome = outcome }, campaign: false), outcome.Turns,
                 outcome.Statistics.Shots, outcome.Statistics.Hits, outcome.Losses.Where(loss => loss.Side == battle.PlayerSide).Sum(loss => loss.Count),
-                outcome.Losses.Where(loss => loss.Side != battle.PlayerSide).Sum(loss => loss.Count), result?.ConsumedTorpedoes, canLoot);
+                outcome.Losses.Where(loss => loss.Side != battle.PlayerSide).Sum(loss => loss.Count), result?.ConsumedTorpedoes, canLoot)
+            { Recovered = string.Join(", ", battle.Units.Where(u => u.State == TacticalUnitState.Recovered && u.Side == battle.PlayerSide).Select(u => u.Id)) };
         }
     }
 

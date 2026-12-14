@@ -139,6 +139,49 @@ public sealed partial class ResultsPhaseTests
         Assert.Same(outcome, won.Project(1275).Outcome);
     }
 
+    [Fact]
+    public async Task OnlyLaunchesAndReachedStepsArePresented()
+    {
+        await using var scene = await View.Ep0019Scenes.Create("2-fire", withoutAnomalies: true);
+        var source = ControlledResults(scene.Frame.Battle);
+        var b = source.Battle;
+        var target = b.BeforeSalvoUnits[0];
+        var first = b.FireSteps[0];
+        var skip = new TacticalFireStepSnapshot(1, target.Id, null, TacticalFireSkipReason.WeaponJammed,
+            null, first.UnitsAfter, [], null);
+        var results = source with
+        {
+            Battle = b with
+            {
+                PlayerSide = target.Side,
+                FireQueue = [b.FireQueue[0], new(1, target.Id, 70), new(2, "second", 60)],
+                FireSteps = [first, skip, b.FireSteps[1] with { Index = 2 }]
+            }
+        };
+        TacticalBattleFrame Frame(long time) => scene.Frame with
+        {
+            FirePlan = null,
+            Movement = null,
+            Battle = results.Project(time),
+            Salvo = results.Capture(time)
+        };
+        string reason = BattleLogFormatter.SkipText(skip.SkipReason);
+        foreach (var time in new[] { 0, 299, 300, 1274 })
+        {
+            var frame = Frame(time);
+            Assert.Empty(frame.Battle.FireSteps);
+            Assert.Empty(frame.Battle.Shots);
+            Assert.NotEqual(reason, Assert.Single(PilotCardModel.Project(frame)).Chip);
+            Assert.Equal(time >= 300, TacticalBattleForecastTab.BuildText(frame).Contains("first"));
+            Assert.DoesNotContain("second", TacticalBattleForecastTab.BuildText(frame));
+        }
+        var impact = Frame(1275);
+        Assert.Equal(2, impact.Battle.FireSteps.Length);
+        Assert.Equal(reason, Assert.Single(PilotCardModel.Project(impact)).Chip);
+        Assert.Contains("second", TacticalBattleForecastTab.BuildText(impact));
+        Assert.Empty(Frame(0).Battle.FireSteps);
+    }
+
     internal static TacticalBattleResults ControlledResults(TacticalBattleSnapshot source)
     {
         var target = source.Units.First(u => u.Kind == TacticalUnitKind.Drone && u.Side != source.PlayerSide)

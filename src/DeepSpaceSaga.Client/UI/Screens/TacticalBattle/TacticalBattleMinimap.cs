@@ -34,7 +34,7 @@ internal static class TacticalBattleMinimap
         var (viewLeft, viewTop) = view.Unproject(0, 0);
         var (viewRight, viewBottom) = view.Unproject(view.PixelWidth, view.PixelHeight);
         double left = viewLeft, top = viewTop, right = viewRight, bottom = viewBottom;
-        var units = frame.Battle.Units.Where(unit => unit.State != TacticalUnitState.Destroyed &&
+        var units = frame.Battle.Units.Where(unit => unit.State is not (TacticalUnitState.Destroyed or TacticalUnitState.Recovered) &&
             unit.Kind is TacticalUnitKind.Carrier or TacticalUnitKind.Drone).ToArray();
         foreach (var unit in units)
         {

@@ -1,0 +1,12 @@
+{
+  "rearKillWeight": 1.25,
+  "rearDisableWeight": 1.6,
+  "aimSpeedFraction": 0.5,
+  "aimTurn": 15,
+  "aimBonus": 15,
+  "aimDamageFactor": 0.75,
+  "trackTurn": 30,
+  "trackStep": 10,
+  "trackCap": 20,
+  "recoveryRadius": 30
+}

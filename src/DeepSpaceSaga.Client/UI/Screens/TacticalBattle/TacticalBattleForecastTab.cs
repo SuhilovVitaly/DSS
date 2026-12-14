@@ -24,13 +24,13 @@ internal sealed class TacticalBattleForecastTab
     private TacticalBattleSnapshot? _battle;
     private TacticalMovementFrame? _movement;
     private TacticalFirePlan? _firePlan;
-    private (bool Results, bool Flying, int Arrived) _salvo;
+    private (bool Results, bool Flying, int Launched, int Arrived) _salvo;
     internal string Text => _panel.Text;
 
     internal void Draw(SKCanvas canvas, TacticalBattleFrame frame, SKRect bounds)
     {
         _panel.Layout(bounds, frame.UiScale);
-        var salvo = frame.Salvo is { } f ? (true, f.InFlight, f.Flights.Count(HasArrived)) : default;
+        var salvo = frame.Salvo is { } f ? (true, f.InFlight, f.Launched.Count(), f.Flights.Count(HasArrived)) : default;
         if (!ReferenceEquals(frame.Battle, _battle) || !ReferenceEquals(frame.Movement, _movement) ||
             !ReferenceEquals(frame.FirePlan, _firePlan) || _salvo != salvo)
         {
@@ -43,10 +43,8 @@ internal sealed class TacticalBattleForecastTab
     internal static ImmutableArray<MovementEstimate> PredictMovement(TacticalBattleSnapshot battle, TacticalMovementFrame movement)
     {
         var enemy = battle.Units.Where(u => u.Side != battle.PlayerSide && u.State is TacticalUnitState.Air or TacticalUnitState.Alive)
-            .Select(u => (Unit: u, Pose: u.Kind == TacticalUnitKind.Carrier ? Pose(u.Pose) :
-                TacticalGeometry.Integrate(Pose(u.Pose), u.Speed, 0, battle.Rules.Substeps))).ToArray();
-        var h = battle.Rules.Hit;
-        var rules = new TacticalHitRules(h.Base, h.MinChance, h.MaxChance, h.RangeBonus, h.AnglePenalty, h.RearBonus, h.RearBonusArc);
+            .Select(u => (Unit: u, Pose: u.Kind == TacticalUnitKind.Carrier || u.Limits is null ? Pose(u.Pose) :
+                new ManeuverEnvelope(u, battle.Rules).Straight.Pose)).ToArray();
         var result = ImmutableArray.CreateBuilder<MovementEstimate>(movement.Orders.Length);
         foreach (var order in movement.Orders)
         {
@@ -56,34 +54,40 @@ internal sealed class TacticalBattleForecastTab
             var incoming = new List<Estimate>();
             foreach (var other in enemy)
             {
-                if (Predict(order.Unit, destination, other.Unit, other.Pose) is { } shot) outgoing.Add(shot);
-                if (Predict(other.Unit, other.Pose, order.Unit, destination) is { } risk) incoming.Add(risk);
+                if (!order.Returning && Predict(battle, order.Unit, destination, other.Unit, other.Pose, order.Order.Turn) is { } shot) outgoing.Add(shot);
+                if (Predict(battle, other.Unit, other.Pose, order.Unit, destination) is { } risk) incoming.Add(risk);
             }
             result.Add(new(order.Unit.Id, outgoing.OrderByDescending(s => s.Chance).ToImmutableArray(),
                 incoming.OrderByDescending(s => s.Chance).ToImmutableArray()));
         }
         return result.ToImmutable();
 
-        Estimate? Predict(TacticalUnitSnapshot shooter, TacticalPose start, TacticalUnitSnapshot target, TacticalPose end)
-        {
-            if (shooter.Kind != TacticalUnitKind.Drone || shooter.State != TacticalUnitState.Air || shooter.Jammed ||
-                shooter.Build is not { } gun) return null;
-            double distance = TacticalGeometry.Dist(start.X, start.Y, end.X, end.Y);
-            double angle = TacticalGeometry.Norm(TacticalGeometry.Bearing(start.X, start.Y, end.X, end.Y) - start.Course);
-            if (distance > gun.Range || Math.Abs(angle) > gun.ArcDegrees) return null;
-            var terms = TacticalHitChance.Terms(rules, new(shooter.Accuracy, target.Maneuver, gun.HitBonus, gun.Range, gun.ArcDegrees,
-                distance, angle, TacticalHitChance.RearAngle(start, end), target.Kind == TacticalUnitKind.Drone,
-                target.Build?.ShieldDefense ?? 0, target.Build?.ShieldCount ?? 0, battle.Rules.RearArc, gun.RangeBonus));
-            return new(shooter.Id, target.Id, terms.Chance, terms.IsRear, gun.DamageMin, gun.DamageMax);
-        }
+    }
+
+    internal static Estimate? Predict(TacticalBattleSnapshot battle, TacticalUnitSnapshot shooter, TacticalPose start, TacticalUnitSnapshot target, TacticalPose end, double turn = 0)
+    {
+        var h = battle.Rules.Hit;
+        var rules = new TacticalHitRules(h.Base, h.MinChance, h.MaxChance, h.RangeBonus, h.AnglePenalty, h.RearBonus, h.RearBonusArc);
+
+        if (shooter.Kind != TacticalUnitKind.Drone || shooter.State != TacticalUnitState.Air || MovementContacts.Blocked(battle, shooter, start) is not null ||
+            shooter.Build is not { } gun) return null;
+        double distance = TacticalGeometry.Dist(start.X, start.Y, end.X, end.Y);
+        double angle = TacticalGeometry.Norm(TacticalGeometry.Bearing(start.X, start.Y, end.X, end.Y) - start.Course);
+        if (distance > gun.Range || Math.Abs(angle) > gun.ArcDegrees) return null;
+        double bonus = shooter.TrackingTargetId == target.Id && battle.Rules.Modifiers is { } m &&
+            Math.Abs(turn) <= m.TrackTurn ? shooter.TrackingBonus : 0;
+        var terms = TacticalHitChance.Terms(rules, new(shooter.Accuracy, target.Maneuver, gun.HitBonus, gun.Range, gun.ArcDegrees,
+            distance, angle, TacticalHitChance.RearAngle(start, end), target.Kind == TacticalUnitKind.Drone,
+            target.Build?.ShieldDefense ?? 0, target.Build?.ShieldCount ?? 0, battle.Rules.RearArc, gun.RangeBonus, CommandBonus: bonus));
+        return new(shooter.Id, target.Id, terms.Chance * (1 - MovementContacts.Absorption(battle, start, end)), terms.IsRear, gun.DamageMin, gun.DamageMax);
     }
 
     internal static FireEstimate PredictFire(TacticalBattleSnapshot battle, TacticalFirePlan plan)
     {
-        var outgoing = plan.Rows.Where(r => r.Target is not null && r.Drone.Build is not null)
+        var outgoing = plan.Rows.Where(r => !r.Track && r.Target is not null && r.Drone.Build is not null)
             .Select(row =>
             {
-                var target = row.Target!; var gun = row.Drone.Build!;
+                var target = row.Target!; var gun = row.Gun(battle)!;
                 return new Estimate(row.Drone.Id, target.TargetId, target.Chance, target.Rear, gun.DamageMin, gun.DamageMax);
             }).ToImmutableArray();
         var incoming = battle.Incoming.Select(shot =>
@@ -129,7 +133,7 @@ internal sealed class TacticalBattleForecastTab
         else if (frame.Salvo is { } salvo)
         {
             text.AppendLine(L("Phase.Results"));
-            foreach (var flight in salvo.Flights)
+            foreach (var flight in salvo.Launched)
             {
                 var shot = flight.Shot;
                 string result = salvo.InFlight && !HasArrived(flight) ? L("Forecast.InFlight") :
@@ -142,7 +146,7 @@ internal sealed class TacticalBattleForecastTab
             else foreach (var damage in salvo.Damage)
             {
                 string delta = F("SalvoDamage", BattleFormat.Signed(-damage.Armor), BattleFormat.Signed(-damage.Hull));
-                string state = damage.StateChanged ? " · " + L("UnitState." + damage.Unit.State) : "";
+                string state = damage.StateChanged ? " · " + L(damage.Unit.State == TacticalUnitState.Recovered ? "Command.OnBoard" : "UnitState." + damage.Unit.State) : "";
                 text.AppendLine(F("Forecast.TargetDelta", damage.Unit.Id, delta + state));
             }
         }

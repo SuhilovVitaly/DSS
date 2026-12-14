@@ -12,7 +12,10 @@ public sealed class PhaseMoveInputTests
     {
 
         await using var s = await Ep0019Scenes.Create("1-move"); using var locale = Localization.UseLocaleForTests("Russian"); using var b = s.Render();
-        Assert.Contains(s.Screen.Layout.Texts, t => t.Text == "77,3");
+        var expected = s.Frame.Battle.Suggestions.First();
+        Assert.Equal("DRN-PLAYER-01", expected.DroneId);
+        Assert.Equal(77.04035874439462, expected.Speed, 10);
+        Assert.Contains(s.Screen.Layout.Texts, t => t.Text == "77,0");
         var slider = s.Screen.CardCommandBounds("slider:speed");
         Assert.False(slider.IsEmpty);
         s.Screen.OnMouseDown(slider.Left + 1, slider.MidY, MouseButton.Left);
@@ -22,7 +25,7 @@ public sealed class PhaseMoveInputTests
         var restore = s.Screen.CardCommandBounds("ai");
         Assert.False(restore.IsEmpty);
         s.Screen.OnMouseDown(restore.MidX, restore.MidY, MouseButton.Left);
-        Assert.InRange(Assert.Single(s.Screen.BuildMoveRequest().Orders).Speed, 77.26, 77.28);
+        Assert.Equal(expected, Assert.Single(s.Screen.BuildMoveRequest().Orders));
 
         var submit = s.Screen.Layout.Rects["button:primary"];
         Assert.Equal(ScreenEvent.MoveTacticalBattle, s.Screen.OnMouseDown(submit.MidX * 1.5f, submit.MidY * 1.5f, MouseButton.Left));
