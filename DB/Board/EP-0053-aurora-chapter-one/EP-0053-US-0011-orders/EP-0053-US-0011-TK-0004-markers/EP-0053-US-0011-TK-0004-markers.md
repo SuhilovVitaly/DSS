@@ -3,11 +3,11 @@ epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0011-orders
 ticket: EP-0053-US-0011-TK-0004-markers
 title: "Показать цели и требования"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: client
 depends_on: [EP-0053-US-0011-TK-0003-points]
-files_touched: 5
+files_touched: 11
 serves: [AC-4]
 created: 2026-12-14T10:27:42Z
 revision: 2
@@ -37,6 +37,12 @@ A1. Доска действует без обязательной очереди
 | `src/DeepSpaceSaga.Client/UI/Demo/StationJobsPresentation.cs` | `src/DeepSpaceSaga.Client/UI/Demo/StationJobsPresentation.cs:8` · public sealed record StationJobOfferRow(string OfferId, string Headline, string Terms, string Payout, stri | Показать цели и требования |
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/SolarSystemLayerRenderer.cs` | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/SolarSystemLayerRenderer.cs:6` · internal readonly record struct MapOrbitCurve(double Major, double Minor, double X, double Y); | Показать цели и требования |
 | `src/DeepSpaceSaga.Client/GameSessionHandle.DemoCampaign.cs` | `src/DeepSpaceSaga.Client/GameSessionHandle.DemoCampaign.cs:8` · private readonly object _demoGate = new(); | Показать цели и требования |
+| `src/DeepSpaceSaga.Client/UI/Screens/Station/AuroraShopScreen.cs` | Существующий файл | Использовать общую вкладку О4, разрешить свободный вылет без торгового маршрута, показать цель и обновлять снимок после команды на паузе. |
+| `src/DeepSpaceSaga.Client/UI/Screens/Station/StationScreen.cs` | Существующий файл | Использовать общую вкладку О4, разрешить свободный вылет без торгового маршрута, показать цель и обновлять снимок после команды на паузе. |
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.MapView.cs` | Существующий файл | Использовать общую вкладку О4, разрешить свободный вылет без торгового маршрута, показать цель и обновлять снимок после команды на паузе. |
+| `src/DeepSpaceSaga.Client/Scenarios/AuroraV2/Locale/Russian.json` | Существующий файл | Использовать общую вкладку О4, разрешить свободный вылет без торгового маршрута, показать цель и обновлять снимок после команды на паузе. |
+| `src/DeepSpaceSaga.Client/Scenarios/AuroraV2/Locale/English.json` | Существующий файл | Использовать общую вкладку О4, разрешить свободный вылет без торгового маршрута, показать цель и обновлять снимок после команды на паузе. |
+| `src/DeepSpaceSaga.Engine.LocalClient/LocalGameSessionConnection.cs` | Существующий файл | Использовать общую вкладку О4, разрешить свободный вылет без торгового маршрута, показать цель и обновлять снимок после команды на паузе. |
 | `tests/DeepSpaceSaga.Client.Tests/Aurora/Ep0053Us0011Tk0004Tests.cs` | Новый файл по плану | Проверить AC-4 через MarkersAcceptance |
 
 ## Public API after the change
@@ -76,3 +82,13 @@ Invoke-AuroraCheck tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.Tests.c
 ## Self-containment check
 
 Условия и контрольные значения — [в эпике](../../Documentation.md#условия-реализации). Порядок указан в [карте истории](../EP-0053-US-0011-orders.md#approved-ticket-map). Результат проверяется по AC-4.
+
+## Уточнение перед реализацией
+
+Использовать общую вкладку О4, разрешить свободный вылет без торгового маршрута, показать цель и обновлять снимок после команды на паузе.
+
+## Исполнение
+
+Журнал показывает условия, доступность, сроки и награды. Добавлены свободный вылет без торгового маршрута, метки активных целей и команда курса.
+
+Сборка Debug прошла. Формат C# проверен с исходными замечаниями SolarSystemLayerRenderer. Тесты NOT RUN до проверки истории US-0011. Игра не запускалась.

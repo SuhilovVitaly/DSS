@@ -107,5 +107,11 @@
   "Aurora.Job.active": "Active",
   "Aurora.Job.completed": "Complete",
   "Aurora.Job.failed": "Expired",
-  "Aurora.Job.cancelled": "Cancelled"
+  "Aurora.Job.cancelled": "Cancelled",
+  "Aurora.Job.course": "Set course",
+  "Aurora.Job.sent": "Confirmed",
+  "Aurora.Job.pending": "Awaiting response…",
+  "Aurora.Job.new": "Offers",
+  "Aurora.Job.log": "Journal",
+  "Aurora.Job.km": "km"
 }

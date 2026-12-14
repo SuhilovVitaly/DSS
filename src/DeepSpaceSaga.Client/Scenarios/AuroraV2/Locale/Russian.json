@@ -107,5 +107,11 @@
   "Aurora.Job.active": "В работе",
   "Aurora.Job.completed": "Выполнен",
   "Aurora.Job.failed": "Просрочен",
-  "Aurora.Job.cancelled": "Отменён"
+  "Aurora.Job.cancelled": "Отменён",
+  "Aurora.Job.course": "Курс",
+  "Aurora.Job.sent": "Принято",
+  "Aurora.Job.pending": "Ожидание ответа…",
+  "Aurora.Job.new": "Предложения",
+  "Aurora.Job.log": "Журнал",
+  "Aurora.Job.km": "км"
 }

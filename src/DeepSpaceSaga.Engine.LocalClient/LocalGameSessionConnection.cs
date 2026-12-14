@@ -383,7 +383,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
             cancellationToken.ThrowIfCancellationRequested();
             ObjectDisposedException.ThrowIf(_disposed || _retired, this);
             var response = _engine.ExecuteDemoCampaign(command);
-            if (command is ChooseDemoEventCommand && response.Applied) _engine.RequestSnapshot();
+            if (response.Applied && (command is ChooseDemoEventCommand || _engine.RescueOrigin?.StoryVersion == 2)) _engine.RequestSnapshot();
             return response;
         }, cancellationToken).ConfigureAwait(false);
     }

@@ -295,7 +295,7 @@ public sealed class StationScreen : IScreen
         if (hit == StationButton.Contracts)
             return ScreenEvent.OpenContracts;
         if (hit == StationButton.Undock)
-            return _buffer is null || SelectedDestinationId is not null ? ScreenEvent.Undock : ScreenEvent.None;
+            return _buffer is null || CanDepartFreeport || SelectedDestinationId is not null ? ScreenEvent.Undock : ScreenEvent.None;
 
         if (IsExitButtonHit(x, y))
             return ScreenEvent.CloseStation;
@@ -552,13 +552,15 @@ public sealed class StationScreen : IScreen
             _hoveredButton == StationButton.Contracts ? ButtonState.Hovered : ButtonState.Normal);
     }
 
+    private bool CanDepartFreeport => HasValidVisit && AuroraShopScreen.Entry(_session?.DemoCampaign?.Aurora) != null;
+
     private void DrawUndockButton(SKCanvas canvas, float panelLeft, float panelTop)
     {
         var (left, top, right, bottom) = StationLayout.UndockButtonLocalRect();
         var rect = new SKRect(panelLeft + left, panelTop + top, panelLeft + right, panelTop + bottom);
 
         MenuStyle.DrawButton(canvas, rect, Localization.Get("Demo.Port.Undock"),
-            _buffer is not null && SelectedDestinationId is null ? ButtonState.Disabled :
+            _buffer is not null && !CanDepartFreeport && SelectedDestinationId is null ? ButtonState.Disabled :
             _hoveredButton == StationButton.Undock ? ButtonState.Hovered : ButtonState.Normal);
     }
 }

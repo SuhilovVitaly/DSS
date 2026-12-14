@@ -42,7 +42,12 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
         Button(canvas, SKRect.Create(x + 354, y + 570, 300, 46), L("shop"), () => _section = "shop",
             snapshot?.Objects.Any(o => o.ObjectId == snapshot.PlayerShipObjectId && o.IsDocked) == true);
         Button(canvas, SKRect.Create(x + 684, y + 570, 300, 46), L("back"), () => _close = true);
-        Label(286, L("empty"));
+        if (snapshot?.DemoCampaign is not { } campaign) return;
+        Poll(campaign);
+        if (_section == "orders" && campaign.Transport?.StationJobs is { } board)
+            DrawOrders(canvas, snapshot, board, x, y);
+        else Label(286, L("empty"));
+        if (_pending != null || _message != null) Label(528, L(_pending != null ? "Job.pending" : _message!));
     }
 
     public ScreenEvent OnMouseDown(float x, float y, MouseButton button)
@@ -54,8 +59,77 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
     }
 
     public bool OnMouseMove(float x, float y) { _x = x; _y = y; return true; }
-    public ScreenEvent OnMouseWheel(float x, float y, float delta) => ScreenEvent.None;
+    public ScreenEvent OnMouseWheel(float x, float y, float delta)
+    {
+        _scroll = Math.Max(0, _scroll - Math.Sign(delta));
+        return ScreenEvent.None;
+    }
     public ScreenEvent OnKeyDown(Key key) => key == Key.Escape ? ScreenEvent.CloseContracts : ScreenEvent.None;
     public void OnActivated() { }
     public void OnDeactivated() { }
+
+    private Task<DemoCampaignResponse>? _pending;
+    private string? _message;
+    private int _scroll;
+
+    private void Poll(DemoCampaignSnapshot campaign)
+    {
+        if (_pending is not { IsCompleted: true } task) return;
+        if (task.IsCompletedSuccessfully && task.Result.Applied && campaign.Revision < task.Result.Revision) return;
+        _message = task.IsCompletedSuccessfully && task.Result.Applied ? "Job.sent" : "Job.failure";
+        _ = task.Exception;
+        _pending = null;
+    }
+
+    private void Submit(DemoCampaignCommand command)
+    {
+        if (_pending != null) return;
+        _pending = session.ExecuteDemoCampaignAsync(command).AsTask();
+    }
+
+    private static string Id() => Guid.NewGuid().ToString("N");
+    internal static bool Acceptable(JobOffer offer, StationJobsSnapshot board) =>
+        offer.Reason == null && StationJobReasons.AcceptBlocker(board, offer.Id) == null;
+
+    private void Course(AuthoritativeSnapshot snapshot, AuroraTarget target)
+    {
+        string? motor = snapshot.InstalledModules.FirstOrDefault(m => m.CommandTypeIds.Contains(ShipEngineCommandTypes.Orbit))?.ModuleId;
+        if (motor != null && snapshot.PlayerShipObjectId != null)
+            _ = session.SendEngineCommandAsync(snapshot.PlayerShipObjectId, motor, ShipEngineCommandTypes.Orbit, target.X, target.Y);
+    }
+
+    private void DrawOrders(SKCanvas canvas, AuthoritativeSnapshot snapshot, StationJobsSnapshot board, float x, float y)
+    {
+        long revision = snapshot.DemoCampaign!.Revision;
+        int row = 0;
+        int count = board.Obligations.Length + board.Offers.Length;
+        _scroll = Math.Clamp(_scroll, 0, Math.Max(0, count - 7));
+        TabletopStyle.Label(canvas, SKRect.Create(x + 25, y + 122, 960, 30),
+            $"{L("Job.log")}  ·  {L("Job.loyalty")} {board.Loyalty}  ·  {_scroll + 1}–{Math.Min(_scroll + 7, count)} / {count}", MenuStyle.TextStatus);
+        void Row(string text, string action, Action click, bool enabled)
+        {
+            int index = row++ - _scroll;
+            if (index is < 0 or >= 7) return;
+            float top = y + 160 + index * 52;
+            TabletopStyle.Label(canvas, SKRect.Create(x + 20, top, 700, 42),
+                ControlText.Ellipsize(text, 684, MenuStyle.TextStatus), MenuStyle.TextStatus);
+            Button(canvas, SKRect.Create(x + 725, top, 260, 42), action, click, enabled && _pending == null);
+        }
+        string Detail(string type, AuroraTarget target, long tokens, int loyalty, long duration) =>
+            $"{L("Job." + type)} · {Localization.Get(target.NameKey)} · {duration / 3600000d:0.#} {L("Job.hours")} · {tokens} ₮ · +{loyalty}";
+        foreach (var job in board.Obligations.Where(j => j.Status == "active"))
+        {
+            var target = job.Target!;
+            Row(Detail(job.Type, target, job.Payout, job.LoyaltyDelta, job.DeadlineGameTimeMs - board.ObservedAtGameTimeMs),
+                L("Job.course"), () => Course(snapshot, target), board.DockedStationId == null);
+        }
+        foreach (var offer in board.Offers)
+        {
+            string line = Detail(offer.Type, offer.Target!, offer.Payout, offer.LoyaltyDelta, offer.DeadlineDurationMs);
+            Row($"{line} · {offer.RouteDistanceKm} {L("Job.km")}", L("Job." + (offer.Reason ?? "accept")),
+                () => Submit(new AcceptJobOfferCommand(Id(), revision, offer.Id)), Acceptable(offer, board));
+        }
+        foreach (var job in board.Obligations.Reverse().Where(j => j.Status != "active"))
+            Row(Localization.Get(job.Target!.NameKey) + " · " + L("Job." + job.Type), L("Job." + job.Status), () => { }, false);
+    }
 }
