@@ -25,6 +25,7 @@ public sealed partial class SimulationEngine : IDisposable
     private readonly GameDataRegistry _catalogRegistry;
     private DebugTuningState _debugTuning;
     private bool _hasLoadedScenario;
+    private AuroraSystem? _auroraSystem;
     private readonly ImmutableArray<string> _femaleCrewPortraits;
     private readonly LinearMotionPredictor _motion = new();
     private readonly List<SpaceObjectRuntime> _objects = new();
@@ -327,6 +328,11 @@ public sealed partial class SimulationEngine : IDisposable
             resolvedMasterSeedWasMissingOnLoad = true;
         }
 
+        if (!_demoDefinitions.ChapterOne && gs.AuroraSystem != null)
+            throw new ScenarioException("Chapter geography outside Aurora v2.");
+        var chapterSystem = !_demoDefinitions.ChapterOne ? null :
+            isSave || scenario.SaveFormatVersion > 0 ? AuroraSystem.Restore(gs.AuroraSystem, resolvedMasterSeed) :
+            AuroraSystem.Create(resolvedMasterSeed);
         bool geographyV2 = !isSave && scenario.SaveFormatVersion == 0 && generation?.GeneratorVersion == 2;
         if (geographyV2)
         {
@@ -628,6 +634,7 @@ public sealed partial class SimulationEngine : IDisposable
             // not recomputed here, so this stays a pure assignment of the single value
             // already used to seed station generation.
             MasterSeed = resolvedMasterSeed;
+            _auroraSystem = chapterSystem;
             _solarSystem = gs.SolarSystem;
             _clusterMap = clusterMap;
             _aiMap = gs.AiMap;
@@ -1356,7 +1363,8 @@ public sealed partial class SimulationEngine : IDisposable
             MarketKnowledge: CaptureMarketKnowledge(clockState.GameTimeMs),
             VoyageLedgers: CaptureVoyageLedgers(),
             VoyageFuelSettlements: _voyageFuelSettlements.Values.OrderBy(v => v.VoyageId, StringComparer.Ordinal).ToArray(),
-            EngineIdentityCounters: new(_nextEngineCycleId, _nextShipEventId), ClusterMap: _clusterMap, AiMap: _aiMap);
+            EngineIdentityCounters: new(_nextEngineCycleId, _nextShipEventId), ClusterMap: _clusterMap, AiMap: _aiMap)
+        { AuroraSystem = _auroraSystem };
 
         gameState = SaveMigration20.WorldOnly(gameState);
         return new ScenarioFile(

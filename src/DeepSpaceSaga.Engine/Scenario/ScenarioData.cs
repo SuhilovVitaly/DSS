@@ -130,6 +130,9 @@ public sealed record GameStateData(
     [property: JsonPropertyName("demoCampaign"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     DemoCampaignData? DemoCampaign = null)
 {
+    [JsonPropertyName("auroraSystem"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public AuroraSystem? AuroraSystem { get; init; }
+
     [JsonPropertyName("scenarioContext"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ScenarioContext? ScenarioContext { get; init; }
 
