@@ -3,11 +3,11 @@ epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0015-trade-in
 ticket: EP-0053-US-0015-TK-0005-confirm
 title: "Оформить встречу и подтверждение"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: client
 depends_on: [EP-0053-US-0015-TK-0004-transfer]
-files_touched: 5
+files_touched: 9
 serves: [AC-5]
 created: 2026-12-14T10:27:42Z
 revision: 2
@@ -37,6 +37,10 @@ A8. Первый контакт при первом возвращении по�
 | `src/DeepSpaceSaga.Client/UI/Screens/Station/AuroraShopScreen.cs` | Вводится в US-0014-TK-0004 | Оформить встречу и подтверждение |
 | `src/DeepSpaceSaga.Client/UI/SkiaWindow.cs` | `src/DeepSpaceSaga.Client/UI/SkiaWindow.cs:40` · private readonly ScreenStack _screens = new(); | Оформить встречу и подтверждение |
 | `src/DeepSpaceSaga.Client/SnapshotBuffer.cs` | `src/DeepSpaceSaga.Client/SnapshotBuffer.cs:104` · Смена активного корабля | Оформить встречу и подтверждение |
+| `src/DeepSpaceSaga.Client/UI/Screens/Dialogue/DialogueScreen.cs` | Существующий файл | Определить закрытие портового диалога и перевести камеру на новый борт в владельце карты. Локализовать имена, итог и повтор записи. |
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.cs` | Существующий файл | Определить закрытие портового диалога и перевести камеру на новый борт в владельце карты. Локализовать имена, итог и повтор записи. |
+| `src/DeepSpaceSaga.Client/Scenarios/AuroraV2/Locale/Russian.json` | Существующий файл | Определить закрытие портового диалога и перевести камеру на новый борт в владельце карты. Локализовать имена, итог и повтор записи. |
+| `src/DeepSpaceSaga.Client/Scenarios/AuroraV2/Locale/English.json` | Существующий файл | Определить закрытие портового диалога и перевести камеру на новый борт в владельце карты. Локализовать имена, итог и повтор записи. |
 | `tests/DeepSpaceSaga.Client.Tests/Aurora/Ep0053Us0015Tk0005Tests.cs` | Новый файл по плану | Проверить AC-5 через ConfirmAcceptance |
 
 ## Public API after the change
@@ -76,3 +80,13 @@ Invoke-AuroraCheck tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.Tests.c
 ## Self-containment check
 
 Условия и контрольные значения — [в эпике](../../Documentation.md#условия-реализации). Порядок указан в [карте истории](../EP-0053-US-0015-trade-in.md#approved-ticket-map). Результат проверяется по AC-5.
+
+## Уточнение перед реализацией
+
+Определить закрытие портового диалога и перевести камеру на новый борт в владельце карты. Локализовать имена, итог и повтор записи.
+
+## Исполнение
+
+Приглашение показывает участника, зачёт и доплату. Смена ID очищает выбор и интерполяцию, возвращает привязку камеры. Есть повтор записи.
+
+Сборка Debug прошла. Формат C# проверен. Тесты NOT RUN до проверки истории US-0015. Игра не запускалась.

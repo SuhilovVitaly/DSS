@@ -37,18 +37,23 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
             ControlText.Ellipsize(value, 942, MenuStyle.TextStatus), MenuStyle.TextStatus);
         Label(14, $"Aurora   ·   {L(_section)}   ·   {snapshot?.PlayerCredits:N0} ₮");
         Label(50, L("goal"));
-        Label(84, L("rescue"));
+        Label(84, snapshot?.DemoCampaign?.Shop?.LightCarrier == true ? L("Store.kitInfo") : L("rescue"));
         Button(canvas, SKRect.Create(x + 24, y + 570, 300, 46), L("orders"), () => Switch("orders"));
         Button(canvas, SKRect.Create(x + 354, y + 570, 300, 46), L("shop"), () => Switch("shop"),
             snapshot?.Objects.Any(o => o.ObjectId == snapshot.PlayerShipObjectId && o.IsDocked) == true);
         Button(canvas, SKRect.Create(x + 684, y + 570, 300, 46), L("back"), () => _close = true);
         if (snapshot?.DemoCampaign is not { } campaign) return;
         Poll(campaign);
-        if (_section == "orders" && campaign.Transport?.StationJobs is { } board)
+        if (_section == "buyer" && campaign.Shop?.Invitation == null) Switch("shop");
+        if (_section == "buyer" && campaign.Shop is { Invitation: { } invitation } store)
+            DrawBuyer(canvas, store, invitation, x, y);
+        else if (_section == "orders" && campaign.Transport?.StationJobs is { } board)
             DrawOrders(canvas, snapshot, board, x, y);
         else if (_section == "shop" && campaign.Shop is { } shop) DrawStore(canvas, shop, x, y);
         else Label(286, L("empty"));
-        if (_pending != null || _message != null) Label(528, L(_pending != null ? "Job.pending" : _message!));
+        if (_failed != null)
+            Button(canvas, SKRect.Create(x + 280, y + 518, 450, 44), L("Store.retry"), () => Submit(_failed));
+        else if (_pending != null || _message != null) Label(528, L(_pending != null ? "Job.pending" : _message!));
     }
 
     public ScreenEvent OnMouseDown(float x, float y, MouseButton button)
@@ -69,6 +74,7 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
     public void OnActivated() { }
     public void OnDeactivated() { }
 
+    private ShopCommand? _failed, _submitted;
     private Task<DemoCampaignResponse>? _pending;
     private string? _message;
     private int _scroll;
@@ -78,13 +84,18 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
         if (_pending is not { IsCompleted: true } task) return;
         if (task.IsCompletedSuccessfully && task.Result.Applied && campaign.Revision < task.Result.Revision) return;
         _message = task.IsCompletedSuccessfully && task.Result.Applied ? "Job.sent" : "Job.failure";
+        if (task.IsCompletedSuccessfully && task.Result.Applied && _submitted?.Action == ShopAction.Exchange)
+            _message = "Store.saved";
+        if (!task.IsCompletedSuccessfully) _failed = _submitted;
         _ = task.Exception;
         _pending = null;
     }
 
     private void Submit(DemoCampaignCommand command)
     {
-        if (_pending != null) return;
+        if (_pending != null || _failed != null && _failed != command) return;
+        _submitted = command as ShopCommand;
+        _failed = null;
         _pending = session.ExecuteDemoCampaignAsync(command).AsTask();
     }
 
@@ -178,7 +189,7 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
         string S(string key) => L("Store." + key);
         void Info(int top, string label) => TabletopStyle.Label(canvas, SKRect.Create(x + 26, y + top, 958, 36),
             ControlText.Ellipsize(label, 936, MenuStyle.TextStatus), MenuStyle.TextStatus);
-        Info(119, $"{S("fuel")} {shop.FuelKg:0.##}/{shop.TankKg}   ·   {S("food")} {shop.FoodDays}/{shop.FoodCapacity}   ·   {shop.FreeHoldKg} {L("Job.kg")}");
+        Info(119, $"{S("fuel")} {shop.FuelKg:0.##}/{shop.TankKg}   ·   {S("food")} {shop.FoodDays}/{shop.FoodCapacity}   ·   {shop.FreeHoldKg} {L("Job.kg")}   ·   {S("seats")} {shop.FreeCabins}");
         if (shop.Offers.FirstOrDefault(i => i.Id == _item) is not { } item)
         {
             for (int i = 0; i < shop.Offers.Length; i++)
@@ -233,5 +244,24 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
                         action is ShopAction.Install or ShopAction.Remove or ShopAction.Replace ? selected?.Id : null);
                 else { Submit(_quote); _quote = null; _item = null; }
             }, blocker == null && _pending == null);
+    }
+
+    private void DrawBuyer(SKCanvas canvas, AuroraShop shop, BuyerInvitation buyer, float x, float y)
+    {
+        string key = buyer.DialogueId;
+        var hull = shop.Offers.Single(i => i.Category == "hull");
+        using var image = ScenarioResources.Current?.Copy(key == "buyers" ? "asset:buyer" : "asset:collector");
+        if (image != null)
+            canvas.DrawBitmap(image, SKRect.Create(x + 36, y + 146, 220, 260).AspectFit(new(image.Width, image.Height)));
+        TabletopStyle.Label(canvas, SKRect.Create(x + 280, y + 144, 680, 42), L(key + ".name"), MenuStyle.TextButton);
+        int row = 0;
+        foreach (var line in ControlText.Wrap(L(key + ".offer"), 660, MenuStyle.TextStatus))
+            TabletopStyle.Label(canvas, SKRect.Create(x + 280, y + 200 + 32 * row++, 680, 32), line, MenuStyle.TextStatus);
+        TabletopStyle.Label(canvas, SKRect.Create(x + 280, y + 382, 680, 40),
+            $"{L("Store.trade")} {hull.TradeIn} ₮   ·   {L("Store.due")} {hull.Due} ₮", MenuStyle.TextStatus);
+        Button(canvas, SKRect.Create(x + 50, y + 450, 440, 48), L(key + ".offer.later"),
+            () => Submit(new ShopCommand(Id(), shop.Revision, shop.VisitId, buyer.Id, ShopAction.Defer)), _pending == null);
+        Button(canvas, SKRect.Create(x + 520, y + 450, 440, 48), L(key + ".offer.quote"),
+            () => { Switch("shop"); _item = hull.Id; }, _pending == null);
     }
 }

@@ -154,7 +154,7 @@ public sealed partial class GameSessionScreen : IScreen
 
     // Object interaction state — ТЗ: ActiveObject and SelectedObject
     private string? _activeObjectId;
-    internal bool BoundToRescue { get; }
+    internal bool BoundToRescue { get; private set; }
     private string? _selectedObjectId;
     private string? _selectedFieldId;
     private string? _selectedPoiId;
@@ -1134,6 +1134,14 @@ public sealed partial class GameSessionScreen : IScreen
         LayoutTacticalBattleEntry();
         var prediction = _buffer.LatestPrediction;
         var buffered = prediction?.BufferedSnapshot;
+        if (buffered?.Snapshot.DemoCampaign?.Shop?.LightCarrier == true &&
+            (BoundToRescue || _mapPresentationSnapshot != null && _mapPresentationSnapshot.PlayerShipObjectId != buffered.Snapshot.PlayerShipObjectId))
+        {
+            BoundToRescue = false;
+            SetActiveObjectId(null);
+            SetSelectedObjectId(null);
+            SetFollowPlayer();
+        }
         bool sameSnapshot = ReferenceEquals(_mapPresentationSnapshot, buffered?.Snapshot);
         _mapPresentationSnapshot = buffered?.Snapshot;
 

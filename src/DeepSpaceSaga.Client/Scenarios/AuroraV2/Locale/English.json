@@ -177,5 +177,10 @@
   "Aurora.buyers.offer": "A Republic shuttle! I need its computer for an old tug. I can take the whole shuttle in trade for a Swift.",
   "Aurora.collector.offer.quote": "Review quote",
   "Aurora.collector.offer.later": "Decline without penalty",
-  "Aurora.collector.offer": "Republic rescue craft are rare here. The museum wants an intact shuttle with the original markings. Shall we look at a trade?"
+  "Aurora.collector.offer": "Republic rescue craft are rare here. The museum wants an intact shuttle with the original markings. Shall we look at a trade?",
+  "Aurora.buyers.name": "Abril Cervantes",
+  "Aurora.collector.name": "Aiko Fujisawa",
+  "Aurora.Store.saved": "Trade complete. Your ship is now a Swift.",
+  "Aurora.Store.retry": "Retry saving trade",
+  "Aurora.Store.seats": "Free seats"
 }

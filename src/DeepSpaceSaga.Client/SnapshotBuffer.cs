@@ -101,7 +101,8 @@ public sealed class SnapshotBuffer
             // Retain its events, but never rewind authoritative time or district state.
             bool changedShip = _latest != null && snapshot.PlayerShipObjectId != _latest.Snapshot.PlayerShipObjectId;
             if (_latest is not null && (snapshot.SnapshotSequence < _latest.Snapshot.SnapshotSequence ||
-             changedShip && (snapshot.SnapshotSequence == _latest.Snapshot.SnapshotSequence || _latest.Snapshot.DemoCampaign?.Aurora?.Phase == "rescued")))
+             changedShip && (snapshot.SnapshotSequence == _latest.Snapshot.SnapshotSequence || _latest.Snapshot.DemoCampaign?.Aurora?.Phase == "rescued" ||
+             _latest.Snapshot.DemoCampaign?.Shop?.LightCarrier == true)))
             {
                 _events.Receive(snapshot);
                 return;

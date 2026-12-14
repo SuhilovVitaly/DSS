@@ -1461,7 +1461,9 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                             tacticalBattleInputs: _tacticalInputs, maneuverInputs: _maneuverInputs);
                             _screens.Replace(_gameSessionScreen);
                         }
-                        if (closedDialogue.SecurityBriefing && _session is { } port &&
+                        if (closedDialogue.FreeportDock && _session is { DemoCampaign.Shop.Invitation: not null } visit)
+                            await PushModalAsync(new AuroraShopScreen(visit, "buyer"));
+                        else if (closedDialogue.SecurityBriefing && _session is { } port &&
                             AuroraShopScreen.Entry(port.DemoCampaign?.Aurora) is { } section)
                             await PushModalAsync(new AuroraShopScreen(port, section));
                         // Completion/abort restored authoritative speed in the engine.
