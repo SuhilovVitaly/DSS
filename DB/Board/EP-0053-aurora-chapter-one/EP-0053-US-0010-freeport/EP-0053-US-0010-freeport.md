@@ -2,7 +2,7 @@
 epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0010-freeport
 title: "Стыковка и разговор с оперативником"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 dependencies: [EP-0053-US-0009-flight]
 created: 2026-12-14T10:27:42Z
@@ -76,3 +76,17 @@ A3, G2. Судьба других членов команды остаётся �
 2026-12-14T10:27:42Z · [Поручение владельца](../Documentation.md#review-log). Карта принята автоматически в рамках планирования. Исполнение и продуктовая приёмка открыты.
 
 2026-12-14T10:51:03Z · Ревизия 2 по поручению о проверке EP-0053. Порядок чтения и исполнения задают строки карты и зависимости. Критерии и проверки уточнены до реализации, приёмка открыта.
+
+## Исполнение US-0010
+
+Проверенная версия e3e7c5a47554984e73e057d87a96858989ece407. Сборка Debug, dotnet format whitespace по изменённым файлам, git diff --check. Запуск dotnet test по соответствующей DLL с фильтрами FullyQualifiedName из карточек, каталогом результатов и лимитом дерева 300000 мс. Фактические имена проверок и длительности в TRX.
+
+- us0010-Client-14d54b7e · 6/6, ошибок 0, пропусков 0. [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0010-Client-14d54b7e/results.trx)
+- us0010-Client-6a319d98 · 6/6, ошибок 0, пропусков 0. [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0010-Client-6a319d98/results.trx)
+- us0010-Engine-7b8da102 · 6/6, ошибок 0, пропусков 0. [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0010-Engine-7b8da102/results.trx)
+- us0010-Engine-8ef41767 · 3/4, ошибок 1, пропусков 0. [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0010-Engine-8ef41767/results.trx)
+- us0010-Engine-eee5f0a5 · 3/4, ошибок 1, пропусков 0. [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0010-Engine-eee5f0a5/results.trx)
+
+Итог 12/12. Client 6/6 на d4decf105, Engine 6/6 с регрессиями анкеты и перелёта. Первый прогон обнаружил отсутствие синхронизации в пути теста, второй — перемотку часов тестовой функцией. TK-0006 и TK-0007 исправлены. Проверены отказ, согласие, FirstDocked, О2 после загрузки и оба выхода. Исходная разметка StationToolbar вне правок. Повторное физическое посещение проверяется в ходе рейсов.
+
+Игра не запускалась. Визуальная проверка и приёмка владельцем открыты.
