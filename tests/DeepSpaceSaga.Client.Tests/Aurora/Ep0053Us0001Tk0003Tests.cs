@@ -30,7 +30,7 @@ public sealed class Ep0053Us0001Tk0003Tests
             if (!PublicDemoProfile.Enabled)
             {
                 var choice = Assert.Single(ScenarioRepository.ListScenarios(scenarios, working: true), x => x.ScenarioId == "aurora");
-                Assert.Equal(PublicDemoProfile.StartPath(TestPaths.ClientOutput, false), choice.ScenarioPath);
+                Assert.Equal(PublicDemoProfile.StartPath(TestPaths.ClientOutput, false), Path.GetFullPath(choice.ScenarioPath));
             }
         }
         finally { dir.Delete(true); }
