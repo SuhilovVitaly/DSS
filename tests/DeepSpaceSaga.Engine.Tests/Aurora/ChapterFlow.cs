@@ -20,6 +20,26 @@ internal static class ChapterFlow
         Assert.Equal(DemoOpeningPhase.ReadyForAmbush, engine.CaptureSnapshot().DemoCampaign!.Opening!.Phase);
     }
 
+    internal static PrisonerSnapshot Interrogate(SimulationEngine engine, int disabled = 3)
+    {
+        var result = Win(engine, disabled);
+        var prisoner = Assert.Single(result.Company!.Prisoners!.Prisoners);
+        var close = new AcknowledgeBattleResultsCommand("close", result.Revision, result.BattleResults!.BattleId, true);
+        var receipt = engine.ExecuteDemoCampaign(close);
+        Assert.True(receipt.Applied, receipt.Reason);
+        Assert.Equal(receipt, engine.ExecuteDemoCampaign(close));
+        Assert.Equal(prisoner.Id, engine.CaptureSnapshot().ActiveDialogue!.ParticipantId);
+        return prisoner;
+    }
+
+    internal static void Confine(SimulationEngine engine, string question = "orders")
+    {
+        Interrogate(engine);
+        DialogueTests.Choose(engine, "wait");
+        DialogueTests.Choose(engine, question);
+        DialogueTests.Choose(engine, "cell");
+    }
+
     internal static DemoCampaignSnapshot Win(SimulationEngine engine, int disabled = int.MaxValue)
     {
         Ready(engine);

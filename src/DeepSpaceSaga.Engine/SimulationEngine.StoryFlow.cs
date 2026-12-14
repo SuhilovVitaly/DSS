@@ -119,6 +119,13 @@ eventId == "ambushLost/" + ambush.BattleId && graph.Handler("endAmbush") is { } 
                             participant = prisoner;
                             open = op.Args["dialogueId"];
                             break;
+                        case "confine":
+                            if (!_demoDefinitions.ChapterOne || busy || _demoCampaign.Confinement != null ||
+                                _demoCampaign.Opening is not { Phase: DemoOpeningPhase.Interrogation, BattleId: { } battleId } ||
+                                _demoCampaign.OpeningPrisonerId is not { } pilot || participant != pilot) return "rejected";
+                            candidate = _demoCampaign with { Confinement = new(pilot, battleId, eventId) };
+                            pause = true;
+                            break;
                         case "revealOutpost":
                             if (_demoCampaign.Opening is not { Phase: DemoOpeningPhase.Interrogation } opening ||
                                 BuildOpeningInvestigation() is not { } investigation) return "rejected";

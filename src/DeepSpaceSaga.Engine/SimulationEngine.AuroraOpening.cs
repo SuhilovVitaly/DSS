@@ -7,6 +7,8 @@ public sealed partial class SimulationEngine
     {
         if (!_demoDefinitions.OpeningOnly || _scenarioContext is not { } context) return null;
         if (context.AmbushLoss != null) return new("defeated", Terminal: true);
+        if (_demoDefinitions.ChapterOne && _demoCampaign.AuroraRescue == null && _demoCampaign.Confinement != null)
+            return new("cell");
         var target = _demoCampaign.Story?.OpeningInvestigation;
         if (_demoCampaign.AuroraRescue != null) return new("rescued", target!.RecommendedStationId, null, target.OutpostX, target.OutpostY);
         if (_demoCampaign.AuroraMotionMs == 2500 && _dialogue.Active is { } scene)
