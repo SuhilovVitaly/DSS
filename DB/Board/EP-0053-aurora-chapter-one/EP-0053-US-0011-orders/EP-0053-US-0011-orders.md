@@ -2,7 +2,7 @@
 epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0011-orders
 title: "Общая доска заданий «Авроры»"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 dependencies: [EP-0053-US-0010-freeport]
 created: 2026-12-14T10:27:42Z
@@ -72,3 +72,15 @@ A1. Доска действует без обязательной очереди
 2026-12-14T10:27:42Z · [Поручение владельца](../Documentation.md#review-log). Карта принята автоматически в рамках планирования. Исполнение и продуктовая приёмка открыты.
 
 2026-12-14T10:51:03Z · Ревизия 2 по поручению о проверке EP-0053. Порядок чтения и исполнения задают строки карты и зависимости. Критерии и проверки уточнены до реализации, приёмка открыта.
+
+## Исполнение US-0011
+
+Проверенная версия ef0196ebd34dda88dbb3af3672ee7e9692a3e7f0. Сборка Debug, dotnet format whitespace по изменённым файлам, git diff --check. Запуск dotnet test по соответствующей DLL с фильтрами FullyQualifiedName из карточек, каталогом результатов и лимитом дерева 300000 мс. Фактические имена проверок и длительности в TRX.
+
+- us0011-Client-239d82c8 · 6/6, ошибок 0, пропусков 0. [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0011-Client-239d82c8/results.trx)
+- us0011-Contracts-e9cd7cc6 · 1/1, ошибок 0, пропусков 0. [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0011-Contracts-e9cd7cc6/results.trx)
+- us0011-Engine-636e5f4b · 3/3, ошибок 0, пропусков 0. [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0011-Engine-636e5f4b/results.trx)
+
+Итог 10/10 с регрессией брифинга. Проверены стабильность выдачи, устаревший запрос, запрет боя на шаттле и одиночный расчёт по подтверждённому исходу с загрузкой. Формат указал на неизменённые SolarSystemLayerRenderer и VoyageLedger. Приём с физическим размещением и расчёт за фактическую передачу проверяются в US-0012.
+
+Игра не запускалась. Визуальная проверка и приёмка владельцем открыты.

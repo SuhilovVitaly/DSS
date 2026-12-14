@@ -91,4 +91,4 @@ Invoke-AuroraCheck tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.Tests.c
 
 Журнал показывает условия, доступность, сроки и награды. Добавлены свободный вылет без торгового маршрута, метки активных целей и команда курса.
 
-Сборка Debug прошла. Формат C# проверен с исходными замечаниями SolarSystemLayerRenderer. Тесты NOT RUN до проверки истории US-0011. Игра не запускалась.
+Сборка Debug прошла. Формат C# проверен с исходными замечаниями SolarSystemLayerRenderer. Проверка истории US-0011 пройдена на ef0196ebd34dda88dbb3af3672ee7e9692a3e7f0. Игра не запускалась.
