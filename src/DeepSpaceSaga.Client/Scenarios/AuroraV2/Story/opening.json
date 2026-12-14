@@ -23,8 +23,10 @@
           "args": {}
         },
         {
-          "type": "pause",
-          "args": {}
+          "type": "dialogue",
+          "args": {
+            "dialogueId": "ambush"
+          }
         }
       ],
       "guard": {
@@ -33,7 +35,47 @@
           "dialogueId": "passage",
           "choiceId": "enter"
         }
-      }
+      },
+      "next": "launch"
+    },
+    {
+      "id": "launch",
+      "when": "choice",
+      "actions": [
+        {
+          "type": "enterAmbush",
+          "args": {}
+        }
+      ],
+      "guard": {
+        "type": "choice",
+        "args": {
+          "dialogueId": "ambush",
+          "choiceId": "launch"
+        }
+      },
+      "next": "results"
+    },
+    {
+      "id": "results",
+      "when": "resultsClosed",
+      "actions": [
+        {
+          "type": "pause",
+          "args": {}
+        }
+      ]
+    },
+    {
+      "id": "defeat",
+      "when": "ambushLost",
+      "actions": [
+        {
+          "type": "endAmbush",
+          "args": {}
+        }
+      ],
+      "optional": true
     }
   ]
 }

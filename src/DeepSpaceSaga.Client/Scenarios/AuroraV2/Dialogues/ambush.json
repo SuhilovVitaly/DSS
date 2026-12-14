@@ -1,0 +1,69 @@
+{
+  "dialogues": [
+    {
+      "dialogueId": "ambush",
+      "displayName": "Первый контакт",
+      "entryNodeId": "contact",
+      "canAbort": false,
+      "nodes": [
+        {
+          "nodeId": "contact",
+          "textKey": "Aurora.ambush.contact",
+          "portraitBackground": "asset:contact",
+          "choices": [
+            {
+              "choiceId": "hail",
+              "textKey": "Aurora.ambush.contact.hail",
+              "nextNodeId": "call"
+            }
+          ],
+          "speakerRole": "Navigator"
+        },
+        {
+          "nodeId": "call",
+          "textKey": "Aurora.ambush.call",
+          "portraitBackground": "asset:bridge",
+          "choices": [
+            {
+              "choiceId": "retry",
+              "textKey": "Aurora.ambush.call.retry",
+              "nextNodeId": "trail"
+            },
+            {
+              "choiceId": "emergency",
+              "textKey": "Aurora.ambush.call.emergency",
+              "nextNodeId": "trail"
+            }
+          ],
+          "speakerId": "CHR-0001"
+        },
+        {
+          "nodeId": "trail",
+          "textKey": "Aurora.ambush.trail",
+          "portraitBackground": "asset:trail",
+          "choices": [
+            {
+              "choiceId": "report",
+              "textKey": "Aurora.ambush.trail.report",
+              "nextNodeId": "collapse"
+            }
+          ],
+          "speakerId": "CHR-PLAYER-DEFENSE"
+        },
+        {
+          "nodeId": "collapse",
+          "textKey": "Aurora.ambush.collapse",
+          "portraitBackground": "asset:collapse",
+          "choices": [
+            {
+              "choiceId": "launch",
+              "textKey": "Aurora.ambush.collapse.launch",
+              "endsScene": true
+            }
+          ],
+          "speakerId": "CHR-PLAYER-DEFENSE"
+        }
+      ]
+    }
+  ]
+}

@@ -10,5 +10,14 @@
   "Aurora.passage.beacon.confirm": "Подтвердить готовность",
   "Aurora.passage.beacon": "Первый маяк отделился. Передаёт координаты входа на частоте Республиканского флота.",
   "Aurora.passage.transit.enter": "Войти",
-  "Aurora.passage.transit": "Сигнал устойчивый. На выходе ставим второй маяк и начинаем сканирование."
+  "Aurora.passage.transit": "Сигнал устойчивый. На выходе ставим второй маяк и начинаем сканирование.",
+  "Aurora.ambush.contact.hail": "Открыть канал",
+  "Aurora.ambush.contact": "Второй маяк работает. По курсу неизвестный корабль.",
+  "Aurora.ambush.call.retry": "Повторить вызов",
+  "Aurora.ambush.call.emergency": "Перейти на аварийную частоту",
+  "Aurora.ambush.call": "Говорит исследовательское судно Республиканского флота. Назовите себя и сообщите ваши намерения.",
+  "Aurora.ambush.trail.report": "Доложить обстановку",
+  "Aurora.ambush.trail": "Они молчат, капитан. Только что выпустили торпеду в червоточину! След светло-зелёный…",
+  "Aurora.ambush.collapse.launch": "Поднять группу",
+  "Aurora.ambush.collapse": "Проход закрылся! Их дроны идут на нас!"
 }

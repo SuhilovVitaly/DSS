@@ -10,5 +10,14 @@
   "Aurora.passage.beacon.confirm": "Confirm readiness",
   "Aurora.passage.beacon": "First beacon deployed. Broadcasting entry coordinates on the Republic Fleet frequency.",
   "Aurora.passage.transit.enter": "Enter the wormhole",
-  "Aurora.passage.transit": "Signal stable. Deploy the second beacon on the far side and begin the scan."
+  "Aurora.passage.transit": "Signal stable. Deploy the second beacon on the far side and begin the scan.",
+  "Aurora.ambush.contact.hail": "Open a channel",
+  "Aurora.ambush.contact": "Second beacon online. Unidentified ship ahead.",
+  "Aurora.ambush.call.retry": "Repeat the call",
+  "Aurora.ambush.call.emergency": "Switch to the emergency frequency",
+  "Aurora.ambush.call": "This is a Republic Fleet survey vessel. Identify yourself and state your intentions.",
+  "Aurora.ambush.trail.report": "Report",
+  "Aurora.ambush.trail": "No response, Captain. They just fired a torpedo into the wormhole! A pale green trail…",
+  "Aurora.ambush.collapse.launch": "Launch the flight",
+  "Aurora.ambush.collapse": "The passage is gone! Their drones are heading straight for us!"
 }
