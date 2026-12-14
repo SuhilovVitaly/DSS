@@ -189,7 +189,7 @@ public sealed partial class SimulationEngine
             layout.Armor, layout.Shield, layout.Shield == null ? 0 : layout.ShieldCount ?? 1, frame.ShieldSlots,
             layout.Module, charges, charges, hp, hp, armor, armor, frame.AmmoCapacity, frame.AmmoCapacity,
             EngineIds: layout.Engines.ToArray(), ReplacesDroneId: lost?.ReplacesDroneId ?? lost?.DroneId);
-        wing = wing.Add(drone);
+        wing = AssignChapterWing(ChapterShip, wing.Add(drone));
         OwnedWingValidator.Validate(ChapterShip, _registry, wing);
         candidate = candidate with { Ledger = Purchase(Ledger, offer), NextDroneSequence = checked(next + 1) };
         var hull = BuildCarrierOperationsProjection()!;

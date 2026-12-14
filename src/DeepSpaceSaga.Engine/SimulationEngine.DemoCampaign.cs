@@ -116,6 +116,7 @@ public sealed partial class SimulationEngine
             }
         }
         TickStoryFlow(gameTimeMs);
+        if (ChapterServices) TickCrewUpkeep(gameTimeMs, ref _demoCampaign);
         if (_demoDefinitions.OpeningOnly) return;
         if (_demoCampaign.Opening?.Phase is DemoOpeningPhase.Interrogation or DemoOpeningPhase.FuelBriefingPending) return;
         if (_demoCampaign.Opening?.Phase is not (DemoOpeningPhase.Intro or DemoOpeningPhase.ReadyForAmbush or DemoOpeningPhase.Ambush))

@@ -42,6 +42,8 @@ public sealed partial class SimulationEngine
             long due = stored > 0 ? 0 : item.Price - trade;
             string? blocker = !compatible ? exchange ? "owned" : "carrier" :
                 exchange && ledger.Trips < 1 ? "flight" :
+                item.Category == "hire" && free < 1 ? "noCabin" :
+                item.Category == "hire" && !CanBoardChapterPassenger(ship) ? "noFood" :
                 item.Category == "drone" && !ledger.Slots.Any(s => s.Kind == AuroraSlotKind.Drone &&
                     IsHangarReady(s.Id) && ProjectMount(ship, s).ItemId == null) ? "noBay" :
                 stock == 0 && stored == 0 ? "stockout" :
@@ -54,7 +56,7 @@ public sealed partial class SimulationEngine
             [.. ledger.Slots.Select(s => ProjectMount(ship, s))], fuel, tank, ship.EmergencyRations ?? 0,
             12, PlayerFreeHoldKg(ship), free, !carrier && ship.IsDocked && ledger.Trips > 0 && ledger.Visits >= ledger.NextBuyerVisit
                 ? new(VisitId + "/buyer", ledger.BuyerNumber % 2 == 0 ? "buyers" : "collector",
-                    ledger.BuyerNumber % 2 == 0 ? "AR-BUYER" : "AR-COLLECTOR") : null);
+                    ledger.BuyerNumber % 2 == 0 ? "AR-BUYER" : "AR-COLLECTOR") : null, store.DailyWage);
     }
 
     private void PrepareShop(ShopCommand command, ref DemoCampaignData candidate, ref string? reason, ref Action? commit)
@@ -191,6 +193,13 @@ public sealed partial class SimulationEngine
         if (light)
         {
             var wing = ship.CarrierState?.OwnedDrones ?? [];
+            bool hired = ledger.Purchased.GetValueOrDefault("pilot") == 1;
+            if (hired != (data.Company?.Upkeep != null) || hired != data.Employment.Any(e =>
+                    e.CrewId == ChapterPilot && e.DailyWage == store.DailyWage) ||
+                hired != (ship.Crew!.Any(c => c.CrewId == ChapterPilot && c.Role == "Pilot") ||
+                    data.PilotMemorial.Any(p => p.Pilot.Id == ChapterPilot)) ||
+                ship.Crew!.Any(c => c.CrewId is not (ChapterPilot or LieutenantId)))
+                throw new ScenarioException("Invalid Freeport crew.");
             if (ledger.Slots.Any(s => s.Kind == AuroraSlotKind.Drone && (s.ItemId != null || s.PilotId != null)) ||
                 store.Offers.Where(o => o.Category == "drone").Any(o => wing.Count(d => d.FrameId == o.LayoutId) !=
                     ledger.Purchased.GetValueOrDefault(o.Id)) ||

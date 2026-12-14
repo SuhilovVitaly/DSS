@@ -184,7 +184,11 @@ internal static class OwnedWingValidator
                 if (!crewIds.Contains(drone.CrewId))
                     throw new ScenarioException($"Drone '{drone.DroneId}' pilot '{drone.CrewId}' is not a crew member.");
                 var pilot = ship.Crew.First(c => c.Id == drone.CrewId);
-                if (string.IsNullOrWhiteSpace(pilot.Role) || !string.Equals(pilot.Role, "Pilot", StringComparison.OrdinalIgnoreCase))
+                if (ship.ShipClassId == "ship.aurora-light" && pilot.Id == SimulationEngine.LieutenantId && pilot.Role == "Captain")
+                {
+                    // The lieutenant controls one craft from the bridge. Uniqueness was checked above.
+                }
+                else if (string.IsNullOrWhiteSpace(pilot.Role) || !string.Equals(pilot.Role, "Pilot", StringComparison.OrdinalIgnoreCase))
                     throw new ScenarioException($"Drone '{drone.DroneId}' pilot '{drone.CrewId}' must have the Pilot role.");
             }
 

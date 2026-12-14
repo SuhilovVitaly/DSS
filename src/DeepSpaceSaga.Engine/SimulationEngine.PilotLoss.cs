@@ -12,6 +12,7 @@ public sealed partial class SimulationEngine
         var ship = _objects.Single(o => o.InitialMotion.ObjectId == shipId);
         var lostPilots = wing.Where(d => lostIds.Contains(d.DroneId) && !string.IsNullOrEmpty(d.CrewId))
             .Select(d => d.CrewId).ToHashSet(StringComparer.Ordinal);
+        if (_demoDefinitions.ChapterOne && ship.ShipClassId == LightCarrierClass) lostPilots.Remove(LieutenantId);
         var memorial = _demoCampaign.PilotMemorial.ToBuilder();
         foreach (var pilot in BuildCrewProjection(ship).Where(p => lostPilots.Contains(p.Id)))
             if (!memorial.Any(m => m.Pilot.Id == pilot.Id))

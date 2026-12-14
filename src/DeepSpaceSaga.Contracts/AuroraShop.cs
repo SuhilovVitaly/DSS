@@ -14,4 +14,4 @@ public sealed record ShopOffer(string Id, string NameKey, string Category, long 
 public sealed record BuyerInvitation(string Id, string DialogueId, string SpeakerId);
 public sealed record AuroraShop(string VisitId, long Revision, string ShipId, bool LightCarrier,
     ImmutableArray<ShopOffer> Offers, ImmutableArray<AuroraSlot> Slots, decimal FuelKg, int TankKg,
-    int FoodDays, int FoodCapacity, long FreeHoldKg, int FreeCabins, BuyerInvitation? Invitation = null);
+    int FoodDays, int FoodCapacity, long FreeHoldKg, int FreeCabins, BuyerInvitation? Invitation = null, long DailyWage = 0);
