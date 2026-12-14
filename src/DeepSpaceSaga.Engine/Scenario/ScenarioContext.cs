@@ -27,6 +27,7 @@ AppliedEventIds[^1]?.Id?.StartsWith("ambushLost/", StringComparison.Ordinal) == 
     [JsonPropertyName("pointRevision"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? PointRevision { get; init; }
     [JsonPropertyName("branchKind")] public string BranchKind { get; init; } = "normal";
+    [JsonPropertyName("firstDocked")] public bool FirstDocked { get; init; }
     [JsonPropertyName("arrivalReached")] public bool ArrivalReached { get; init; }
     [JsonPropertyName("arrivalMotionMs")] public long? ArrivalMotionMs { get; init; }
     [JsonPropertyName("arrivalCalendarMs")] public long? ArrivalCalendarMs { get; init; }
@@ -39,6 +40,8 @@ AppliedEventIds[^1]?.Id?.StartsWith("ambushLost/", StringComparison.Ordinal) == 
         if (saved is not { ArrivalMotionMs: long motion, ArrivalCalendarMs: long calendar, ArrivalFuelKg: decimal fuel } ||
             fuel is < 0 or > 125 || motion < 2500 || calendar < 750000) return false;
         decimal metres = (125 - fuel) * 10000;
+        if (saved.StoryVersion == 2)
+            return metres >= 864000 - 0.001m && metres <= motion + 0.001m && calendar >= metres * 300 - 300;
         return metres >= 986750 - 0.001m && metres <= motion - 2500 + 0.001m && calendar >= 750000 + metres * 300 - 300;
     }
 
@@ -58,11 +61,13 @@ AppliedEventIds[^1]?.Id?.StartsWith("ambushLost/", StringComparison.Ordinal) == 
                             existing.NodeId != null && string.IsNullOrWhiteSpace(existing.NodeId) ||
                             existing.ParticipantId != null && string.IsNullOrWhiteSpace(existing.ParticipantId))
                 throw new ScenarioException("Invalid scenarioContext or incompatible package.");
+            if (existing.FirstDocked && (existing.StoryVersion != 2 || !existing.ArrivalReached))
+                throw new ScenarioException("Invalid first freeport visit.");
             if (existing.ArrivalReached ?
                 existing.ScenarioId != "aurora" || existing.ArrivalMotionMs is not >= 0 || existing.ArrivalMotionMs > world.GameState.MotionTimeMs ||
                 existing.ArrivalCalendarMs is not >= 0 || existing.ArrivalCalendarMs > world.GameState.GameTimeMs ||
                 !ReachableArrival(existing) ||
-                !world.GameState.SpaceObjects.Any(o => o.ObjectId == world.GameState.PlayerShipObjectId && o.ShipClassId == SimulationEngine.RescueClass)
+                !existing.FirstDocked && !world.GameState.SpaceObjects.Any(o => o.ObjectId == world.GameState.PlayerShipObjectId && o.ShipClassId == SimulationEngine.RescueClass)
                 : existing.ArrivalFuelKg != null || existing.ArrivalMotionMs != null || existing.ArrivalCalendarMs != null)
                 throw new ScenarioException("Invalid Aurora arrival.");
             var ids = new HashSet<string>(StringComparer.Ordinal);
