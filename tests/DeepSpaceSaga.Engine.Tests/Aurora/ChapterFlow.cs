@@ -35,7 +35,7 @@ internal static class ChapterFlow
     internal static ConfirmLieutenantCommand Form(SimulationEngine game, int age = 29)
     {
         Confine(game);
-        var snapshot = DialogueTests.Choose(game, "wake");
+        var snapshot = Choose(game, "wake");
         var dialogue = snapshot.ActiveDialogue!;
         var campaign = snapshot.DemoCampaign!;
         return new("profile", campaign.Revision, dialogue.InstanceId, dialogue.Revision,
@@ -47,8 +47,15 @@ internal static class ChapterFlow
         var command = Form(game);
         var receipt = game.ExecuteDemoCampaign(command);
         Assert.True(receipt.Applied, receipt.Reason);
-        DialogueTests.Choose(game, "course");
-        DialogueTests.Choose(game, "fly");
+        Choose(game, "course");
+        Choose(game, "fly");
+    }
+
+    internal static AuthoritativeSnapshot Choose(SimulationEngine game, string choice)
+    {
+        var active = game.CaptureSnapshot().ActiveDialogue!;
+        game.ReceiveDialogueCommand(new(Guid.NewGuid().ToString("N"), DialogueAction.Choose, active.InstanceId, active.Revision, choice));
+        return game.CaptureSnapshot();
     }
 
     internal static void Dock(SimulationEngine game)
@@ -69,7 +76,7 @@ internal static class ChapterFlow
                 NavigationComputerCommandTypes.Dock, TargetObjectId: "SPC-0002"));
             var request = game.CaptureSnapshot();
             Assert.True(request.ActiveDialogue?.DialogueDefinitionId == "freeport", string.Join(", ", request.CommandResults));
-            var after = DialogueTests.Choose(game, choice);
+            var after = Choose(game, choice);
             if (choice == "refuse_fee")
             {
                 Assert.Null(after.ActiveDialogue);
@@ -83,7 +90,7 @@ internal static class ChapterFlow
     internal static void Freeport(SimulationEngine game, string section = "orders")
     {
         Dock(game);
-        foreach (var id in new[] { "passage", "origin", "home", section }) DialogueTests.Choose(game, id);
+        foreach (var id in new[] { "passage", "origin", "home", section }) Choose(game, id);
         Assert.Null(game.CaptureSnapshot().ActiveDialogue);
     }
 
