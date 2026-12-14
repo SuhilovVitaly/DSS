@@ -171,5 +171,11 @@
   "Aurora.Store.quantity": "Количество",
   "Aurora.Store.receipt": "Оплачено",
   "Aurora.Store.stale": "Расчёт устарел",
-  "Aurora.Store.kitInfo": "2000 кг · 2 каюты · 2 площадки · 2 платформы"
+  "Aurora.Store.kitInfo": "2000 кг · 2 каюты · 2 площадки · 2 платформы",
+  "Aurora.buyers.offer.quote": "Посмотреть расчёт",
+  "Aurora.buyers.offer.later": "Отложить без штрафа",
+  "Aurora.buyers.offer": "Вижу республиканский шаттл. Мне нужен его бортовой компьютер для старого буксира. Зачту весь шаттл при покупке «Стрижа».",
+  "Aurora.collector.offer.quote": "Посмотреть расчёт",
+  "Aurora.collector.offer.later": "Отложить без штрафа",
+  "Aurora.collector.offer": "Республиканские спасательные капсулы у нас редкость. Для музея нужен целый шаттл, с заводскими клеймами. Посмотрим условия обмена?"
 }

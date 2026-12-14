@@ -17,7 +17,8 @@
     "Dialogues/interrogation.json",
     "Dialogues/shuttle.json",
     "Dialogues/security.json",
-    "Dialogues/freeport.json"
+    "Dialogues/freeport.json",
+    "Dialogues/buyers.json"
   ],
   "quests": [],
   "assets": {
@@ -36,7 +37,9 @@
     "shuttle": "Images/shuttle.png",
     "officer": "Images/officer.png",
     "office": "Images/office.png",
-    "generation": "Images/generation.png"
+    "generation": "Images/generation.png",
+    "buyer": "shared:Images/Persons/W10/Whole/Abril_Cervantes/IVORYFLIGHT/portrait/indifference.png",
+    "collector": "shared:Images/Persons/W10/Whole/Aiko_Fujisawa/IVORYFLIGHT/portrait/indifference.png"
   },
   "speakers": [
     {
@@ -94,6 +97,20 @@
       "portrait": "asset:reserve",
       "role": "Dock Operator",
       "source": "station"
+    },
+    {
+      "id": "AR-BUYER",
+      "name": "Abril Cervantes",
+      "role": "Dealer",
+      "portrait": "asset:buyer",
+      "source": "cast"
+    },
+    {
+      "id": "AR-COLLECTOR",
+      "name": "Aiko Fujisawa",
+      "role": "Collector",
+      "portrait": "asset:collector",
+      "source": "cast"
     }
   ],
   "locales": {

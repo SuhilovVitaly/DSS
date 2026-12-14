@@ -171,5 +171,11 @@
   "Aurora.Store.quantity": "Quantity",
   "Aurora.Store.receipt": "Paid",
   "Aurora.Store.stale": "Quote expired",
-  "Aurora.Store.kitInfo": "2000 kg · 2 cabins · 2 bays · 2 mounts"
+  "Aurora.Store.kitInfo": "2000 kg · 2 cabins · 2 bays · 2 mounts",
+  "Aurora.buyers.offer.quote": "Review quote",
+  "Aurora.buyers.offer.later": "Decline without penalty",
+  "Aurora.buyers.offer": "A Republic shuttle! I need its computer for an old tug. I can take the whole shuttle in trade for a Swift.",
+  "Aurora.collector.offer.quote": "Review quote",
+  "Aurora.collector.offer.later": "Decline without penalty",
+  "Aurora.collector.offer": "Republic rescue craft are rare here. The museum wants an intact shuttle with the original markings. Shall we look at a trade?"
 }
