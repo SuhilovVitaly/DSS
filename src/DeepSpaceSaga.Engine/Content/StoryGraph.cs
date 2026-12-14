@@ -103,6 +103,10 @@ internal sealed record StoryGraph(string Entry, ImmutableArray<StoryNode> Nodes,
         {
             (true, "openingPhase") => op.Args.Count == 1 && op.Get("phase") is "Intro" or "Interrogation" or "FuelBriefingPending" or "Guidance",
             (true, "hasCaptive") => op.Args.Count == 0,
+            (false, "chooseService") => scope.HasFrames && node.When == "choice" && op.Args.Count == 2 &&
+                op.Get("orders") == "orders" && op.Get("shop") == "shop" &&
+                scope.Dialogues.Any(d => d.DialogueId == "security" && d.Nodes.Any(n =>
+                    n.Choices.Any(c => c.ChoiceId == "orders") && n.Choices.Any(c => c.ChoiceId == "shop"))),
             (false, "flyShuttle") => scope.HasFrames && node.When == "choice" && node.Guard?.Type == "choice" &&
                 node.Guard.Get("dialogueId") == "shuttle" && node.Guard.Get("choiceId") == "fly" && op.Args.Count == 0,
             (false, "confine") => scope.HasFrames && scope.Dialogues.Any(d => d.DialogueId == "shuttle" && !d.CanAbort) && node.When == "choice" && node.Guard?.Type == "choice" &&

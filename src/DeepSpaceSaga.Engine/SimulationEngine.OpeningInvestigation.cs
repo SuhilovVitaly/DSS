@@ -7,7 +7,7 @@ namespace DeepSpaceSaga.Engine;
 public sealed partial class SimulationEngine
 {
     private bool IsOpeningScene(string? id) => id != null && _registry.Scope?.Graph is { } graph &&
-        (_demoDefinitions.ChapterOne && id is "ambush" or "shuttle" || id == graph.Scene("showSabotage") || id == graph.Scene("beginOpening") || id == graph.Scene("interrogate") || id == graph.Scene("reportDamage") || id == graph.Scene("recommendRefuel"));
+        (_demoDefinitions.ChapterOne && id is "ambush" or "shuttle" or "security" || id == graph.Scene("showSabotage") || id == graph.Scene("beginOpening") || id == graph.Scene("interrogate") || id == graph.Scene("reportDamage") || id == graph.Scene("recommendRefuel"));
 
     private static ScenarioContext RestoreOpeningCursor(StoryGraph graph, ScenarioContext context, DemoCampaignData campaign, GameStateData world)
     {
@@ -67,6 +67,12 @@ public sealed partial class SimulationEngine
                 throw new ScenarioException("Inconsistent chapter checkpoint.");
             var active = world.DialogueState?.ActiveDialogue;
             var player = world.SpaceObjects.Single(o => o.ObjectId == world.PlayerShipObjectId);
+            if (context.FreeportSection != null && (!context.FirstDocked || context.FreeportSection is not ("orders" or "shop")) ||
+                (context.FirstDocked && context.FreeportSection == null) != (active?.DialogueDefinitionId == "security") ||
+                active?.DialogueDefinitionId == "security" && (player.DockedStationObjectId != "SPC-0002" ||
+                    context.NodeId != _registry.Scope!.Graph!.Handler("chooseService")?.Id || active.ParticipantId != "SPC-0002") ||
+                !context.FirstDocked && player.IsDocked)
+                throw new ScenarioException("Invalid freeport visit.");
             if (campaign.AuroraRescue is { } evacuation)
             {
                 if (campaign.Lieutenant is { } profile && (!ValidLieutenant(profile) ||

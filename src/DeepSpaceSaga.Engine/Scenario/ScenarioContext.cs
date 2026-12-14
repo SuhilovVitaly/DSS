@@ -27,6 +27,8 @@ AppliedEventIds[^1]?.Id?.StartsWith("ambushLost/", StringComparison.Ordinal) == 
     [JsonPropertyName("pointRevision"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? PointRevision { get; init; }
     [JsonPropertyName("branchKind")] public string BranchKind { get; init; } = "normal";
+    [JsonPropertyName("freeportSection"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? FreeportSection { get; init; }
     [JsonPropertyName("firstDocked")] public bool FirstDocked { get; init; }
     [JsonPropertyName("arrivalReached")] public bool ArrivalReached { get; init; }
     [JsonPropertyName("arrivalMotionMs")] public long? ArrivalMotionMs { get; init; }

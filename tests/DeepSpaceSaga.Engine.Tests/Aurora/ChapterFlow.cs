@@ -51,6 +51,36 @@ internal static class ChapterFlow
         DialogueTests.Choose(game, "fly");
     }
 
+    internal static void Dock(SimulationEngine game)
+    {
+        Fly(game);
+        var arrival = game.CaptureSaveStateForTests(259200000, SimulationSpeed.Speed0, 864000);
+        game.LoadScenario(arrival, true);
+        Assert.Null(game.CaptureSnapshot().ActiveDialogue);
+        foreach (var choice in new[] { "refuse_fee", "accept_fee" })
+        {
+            game.ReceiveCommand(new("dock-" + choice, 1, game.CaptureSnapshot().PlayerShipObjectId!, "rescue-bridge",
+                NavigationComputerCommandTypes.Dock, TargetObjectId: "SPC-0002"));
+            var request = game.CaptureSnapshot();
+            Assert.True(request.ActiveDialogue?.DialogueDefinitionId == "freeport", string.Join(", ", request.CommandResults));
+            var after = DialogueTests.Choose(game, choice);
+            if (choice == "refuse_fee")
+            {
+                Assert.Null(after.ActiveDialogue);
+                Assert.False(game.RescueOrigin!.FirstDocked);
+            }
+        }
+        Assert.True(game.RescueOrigin!.FirstDocked);
+        Assert.Equal("security", game.CaptureSnapshot().ActiveDialogue!.DialogueDefinitionId);
+    }
+
+    internal static void Freeport(SimulationEngine game, string section = "orders")
+    {
+        Dock(game);
+        foreach (var id in new[] { "passage", "origin", "home", section }) DialogueTests.Choose(game, id);
+        Assert.Null(game.CaptureSnapshot().ActiveDialogue);
+    }
+
     internal static void Confine(SimulationEngine engine, string question = "orders")
     {
         Interrogate(engine);

@@ -71,6 +71,14 @@ public sealed partial class SimulationEngine
 eventId == "ambushLost/" + ambush.BattleId && graph.Handler("endAmbush") is { } loss ? loss : graph.Node(context.NodeId);
         if (node.When != when) return "waiting";
 
+        if (when == "docked")
+        {
+            if (!_demoDefinitions.ChapterOne || context.FirstDocked || !context.ArrivalReached ||
+                dialogue != DockDialogueId || _demoCampaign.Lieutenant == null ||
+                !objects.Any(o => o.InitialMotion.ObjectId == player && o.IsDocked && o.DockedStationObjectId == AuroraRoute.StationId))
+                return "rejected";
+            context = context with { FirstDocked = true };
+        }
         RescueTransfer? transfer = null;
         DemoCampaignData? candidate = null;
         string? stationName = null;
@@ -99,6 +107,12 @@ eventId == "ambushLost/" + ambush.BattleId && graph.Handler("endAmbush") is { } 
                             if (busy || open != null || player == null || when != "start") return "rejected";
                             participant = player;
                             open = op.Args["dialogueId"];
+                            break;
+                        case "chooseService":
+                            if (!_demoDefinitions.ChapterOne || !context.FirstDocked || context.FreeportSection != null ||
+                                dialogue != "security" || choice is not ("orders" or "shop") || busy) return "rejected";
+                            context = context with { FreeportSection = op.Args[choice] };
+                            participant = null;
                             break;
                         case "crossPassage":
                             if (!_demoDefinitions.ChapterOne || _demoCampaign.Passage != null || context.Revision != 1 ||
@@ -255,9 +269,16 @@ eventId == "ambushLost/" + ambush.BattleId && graph.Handler("endAmbush") is { } 
             (active.CurrentNodeId != "escape" || _registry.Scope.Graph.Handler("handOverShuttle") == null)) return false;
         var trigger = active.DialogueDefinitionId == _registry.Scope.Graph.Scene("showSabotage") ? "evacuationConfirmed" :
             active.DialogueDefinitionId == _registry.Scope.Graph.Scene("reportDamage") ? "reportClosed" : "choice";
+        if (_demoDefinitions.ChapterOne && active.DialogueDefinitionId == DockDialogueId)
+        {
+            if (_scenarioContext.FirstDocked || result == null || !result.Objects.Any(o =>
+                o.InitialMotion.ObjectId == PlayerShipObjectId && o.IsDocked && o.DockedStationObjectId == AuroraRoute.StationId))
+                return true;
+            trigger = "docked";
+        }
         var status = PlanStory(_scenarioContext, "choice/" + command.CommandId, trigger, _scenarioContext.Revision,
             result?.Progress ?? _dialogue.Progress, result == null ? _objects : result.Objects, PlayerShipObjectId,
             false, active.DialogueDefinitionId, command.ChoiceId, out plan);
-        return status == "applied" || status == "waiting" && !IsOpeningScene(active.DialogueDefinitionId);
+        return status == "applied" || status == "waiting" && trigger != "docked" && !IsOpeningScene(active.DialogueDefinitionId);
     }
 }
