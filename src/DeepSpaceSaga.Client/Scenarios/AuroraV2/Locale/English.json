@@ -76,5 +76,11 @@
   "Aurora.security.plan": "To find my way home I’ll have to rebuild the signature scanner. Parts and people may have survived near the second beacon. First I’ll earn enough for a ship and fit a debris scanner to locate the wreckage.",
   "Aurora.freeport.permit.accept_fee": "Confirm docking",
   "Aurora.freeport.permit.refuse_fee": "Stay in space",
-  "Aurora.freeport.permit": "Aurora here. The airlock is clear and there is no docking fee. Confirm docking."
+  "Aurora.freeport.permit": "Aurora here. The airlock is clear and there is no docking fee. Confirm docking.",
+  "Aurora.orders": "Jobs",
+  "Aurora.shop": "Shop",
+  "Aurora.empty": "No offers available",
+  "Aurora.goal": "Home · recover signature scanner parts",
+  "Aurora.rescue": "Search for survivors · fit a debris scanner and return to the beacon",
+  "Aurora.back": "Back"
 }

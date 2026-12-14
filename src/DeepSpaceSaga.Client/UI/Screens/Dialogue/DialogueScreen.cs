@@ -23,6 +23,7 @@ internal sealed class DialogueScreen : IScreen
         .FirstOrDefault(e => e.DialogueId == _state.DialogueDefinitionId);
     private string? _error;
     private LieutenantForm? _form;
+    internal bool SecurityBriefing => _state.DialogueDefinitionId == "security";
     internal bool EditingProfile => _state is { DialogueDefinitionId: "shuttle", CurrentNodeId: "identity", Frame: not null };
     private LieutenantForm? Form => EditingProfile && _buffer.Latest?.Snapshot.DemoCampaign?.LieutenantOptions is { } catalog
         ? _form ??= new(catalog) : null;

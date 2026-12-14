@@ -1447,7 +1447,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                         await CloseOverlayAsync();
                     break;
                 case ScreenEvent.CloseDialogue:
-                    if (_screens.Current is DialogueScreen)
+                    if (_screens.Current is DialogueScreen closedDialogue)
                     {
                         _screens.Pop();
                         _modalDepth--;
@@ -1461,6 +1461,9 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                             tacticalBattleInputs: _tacticalInputs, maneuverInputs: _maneuverInputs);
                             _screens.Replace(_gameSessionScreen);
                         }
+                        if (closedDialogue.SecurityBriefing && _session is { } port &&
+                            AuroraShopScreen.Entry(port.DemoCampaign?.Aurora) is { } section)
+                            await PushModalAsync(new AuroraShopScreen(port, section));
                         // Completion/abort restored authoritative speed in the engine.
                     }
                     break;
@@ -1981,6 +1984,11 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         if (_session is not { } handle || _screens.Current is not StationScreen station ||
             !ReferenceEquals(station.OpenedForHandle, handle) || !station.HasValidVisit ||
             !StationTradeNavigation.CanOpen(handle.Buffer.Latest?.Snapshot)) return;
+        if (AuroraShopScreen.Entry(handle.DemoCampaign?.Aurora) != null)
+        {
+            await PushModalAsync(new AuroraShopScreen(handle, "shop"));
+            return;
+        }
         var trade = new TradeScreen(handle.Buffer, handle);
         if (!trade.HasValidVisit || trade.OpenedForStationObjectId != station.OpenedForStationObjectId)
             return;
@@ -2021,6 +2029,11 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             return;
 
         var session = _session;
+        if (session != null && AuroraShopScreen.Entry(session.DemoCampaign?.Aurora) != null)
+        {
+            await PushModalAsync(new AuroraShopScreen(session, "orders"));
+            return;
+        }
         await PushModalAsync(new ContractsScreen(session?.Buffer, session is null ? null : () => session.DemoCampaign,
             session is null ? null : command => session.ExecuteDemoCampaignAsync(command),
             TutorialHintsPreference.Read(SettingsFilePath, LogTutorialHintsWarning), TrySetTutorialHints));
