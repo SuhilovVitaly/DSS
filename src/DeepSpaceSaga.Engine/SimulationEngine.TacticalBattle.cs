@@ -135,6 +135,8 @@ public sealed partial class SimulationEngine
             ship.Crew, scenario, scenarioId, request.Seed, playerSide, deployable,
             openingAmbush: _demoCampaign.Opening?.Phase == DemoOpeningPhase.ReadyForAmbush);
         var session = TacticalBattleSession.Create(battle, profile == null ? request.CommandId : BaseBattleId(BaseOrder()!), playerSide);
+        // A fixed base survives the loss of its screen. Only damage to the objective can destroy it.
+        if (profile != null) battle.SelfDestructEnemySide = null;
         _tacticalBattleSession = session;
         _tacticalBattleSourceShipId = sourceShipId;
         if (_demoCampaign.Opening?.Phase == DemoOpeningPhase.ReadyForAmbush)
