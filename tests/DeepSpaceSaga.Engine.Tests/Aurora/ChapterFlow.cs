@@ -202,4 +202,12 @@ internal static class ChapterFlow
         var receipt = game.ExecuteDemoCampaign(Order(game, "hull", ShopAction.Exchange));
         Assert.True(receipt.Applied, receipt.Reason);
     }
+
+    internal static void Fit(SimulationEngine game, string id, string slot = "platform-1", ShopAction action = ShopAction.Install)
+    {
+        var command = Order(game, id, action, slot);
+        var receipt = game.ExecuteDemoCampaign(command);
+        Assert.True(receipt.Applied, receipt.Reason);
+        Assert.True(game.ExecuteDemoCampaign(command).Applied);
+    }
 }

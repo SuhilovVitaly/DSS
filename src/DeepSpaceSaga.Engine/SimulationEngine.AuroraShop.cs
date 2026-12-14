@@ -174,17 +174,75 @@ public sealed partial class SimulationEngine
                 !light && ship.ShipClassId != RescueClass) ||
             !light && !ledger.Slots.IsEmpty)
             throw new ScenarioException("Invalid Freeport ownership.");
+        if (ledger.Stored.Any(s => s.Value < 0 || !store.Offers.Any(o => o.Id == s.Key && AuroraShopCatalog.IsEquipment(o.Category))) ||
+            store.Offers.Where(o => AuroraShopCatalog.IsEquipment(o.Category)).Any(o =>
+                ledger.Stored.GetValueOrDefault(o.Id) + ledger.Slots.Count(s => s.ItemId == o.Id) != ledger.Purchased.GetValueOrDefault(o.Id)))
+            throw new ScenarioException("Unbalanced equipment inventory.");
         if (!light) return;
         var hull = store.Hull;
+        foreach (var slot in ledger.Slots.Where(s => s.Kind == AuroraSlotKind.Equipment))
+        {
+            var module = ship.Modules?.SingleOrDefault(m => m.ModuleId == slot.Id);
+            if (slot.PilotId != null || (slot.ItemId == null ? module != null :
+                module?.ModuleTypeId != "module.aurora." + slot.ItemId ||
+                !store.Offers.Any(o => o.Id == slot.ItemId && AuroraShopCatalog.IsEquipment(o.Category))))
+                throw new ScenarioException("Invalid equipment slot.");
+        }
         if (data.AuroraRescue == null || ledger.Trips < 1 || ship.Modules == null || ship.SpeedMps > hull.SpeedMps ||
-            !ship.Modules.Any(m => m.ModuleId == "rescue-engine" && m.ModuleTypeId == LightEngine && m.FuelAmountKg != null) ||
+            !ship.Modules.Any(m => m.ModuleId == "rescue-engine" && m.ModuleTypeId == DriveType(ledger.Slots) && m.FuelAmountKg != null) ||
             !LightSlots(hull).SequenceEqual(ledger.Slots.Select(s => s with { ItemId = null, PilotId = null })) ||
             hull.DroneSlots.Any(id => !ship.Modules.Any(m => m.ModuleId == id && m.ModuleTypeId == "module.drone-bay.small")) ||
             ship.Modules.Count(m => m.ModuleTypeId == "module.container.rescue") < 4)
             throw new ScenarioException("Invalid light carrier.");
     }
 
-    partial void Outfit(ShopCommand command, AuroraShop shop, ShopOffer offer, ref DemoCampaignData candidate, ref string? reason, ref Action? commit);
+    private static string DriveType(ImmutableArray<AuroraSlot> slots) =>
+        slots.Count(s => s.ItemId == "tank") is > 0 and var n ? LightEngine + "-" + n : LightEngine;
+
+    private void Outfit(ShopCommand command, AuroraShop shop, ShopOffer offer, ref DemoCampaignData candidate,
+        ref string? reason, ref Action? commit)
+    {
+        var slot = shop.Slots.SingleOrDefault(s => s.Kind == AuroraSlotKind.Equipment && s.Id == command.SlotId);
+        bool remove = command.Action == ShopAction.Remove;
+        if (slot == null || !AuroraShopCatalog.IsEquipment(offer.Category) ||
+            (command.Action == ShopAction.Install) != (slot.ItemId == null) || remove != (slot.ItemId == offer.Id))
+            return;
+
+        var ship = ChapterShip;
+        var ledger = Ledger;
+        var modules = ship.Modules;
+        if (slot.ItemId is { } old)
+        {
+            var outgoing = modules.Single(m => m.ModuleId == slot.Id);
+            if (!outgoing.Cargo.IsDefaultOrEmpty || outgoing.ActiveCycle != null || outgoing.Destroyed ||
+                ledger.Seals.Any(s => s.ModuleId == slot.Id)) { reason = "occupied"; return; }
+            ledger = ledger with { Stored = ledger.Stored.SetItem(old, checked(ledger.Stored.GetValueOrDefault(old) + 1)) };
+            modules = modules.Remove(outgoing);
+        }
+        if (!remove)
+        {
+            ledger = offer.Stored == 0 ? Purchase(ledger, offer) :
+                ledger with { Stored = ledger.Stored.SetItem(offer.Id, offer.Stored - 1) };
+            int row = _demoDefinitions.Store!.Hull.EquipmentSlots.IndexOf(slot.Id);
+            modules = modules.Add(LightModule(slot.Id, "module.aurora." + offer.Id, [(4, row)]));
+        }
+        ledger = ledger with { Slots = ledger.Slots.Replace(slot, slot with { ItemId = remove ? null : offer.Id }) };
+        var drive = modules.Single(m => m.ModuleId == "rescue-engine");
+        string type = DriveType(ledger.Slots);
+        if (drive.FuelAmountKg > RescueModule(type).FuelCapacityKg) { reason = "occupied"; return; }
+        var result = ship with { Modules = modules.Replace(drive, drive with { ModuleTypeIndex = _registry.ModuleTypes.GetIndex(type) }) };
+        var seats = BuildCabinReservationProjection(result);
+        if (seats.OccupiedCabins + seats.ReservedCabins > seats.TotalCabins) { reason = "occupied"; return; }
+        int index = _objects.IndexOf(ship);
+        candidate = candidate with { Ledger = ledger };
+        reason = null;
+        commit = () =>
+        {
+            _objects[index] = result;
+            if (!remove) PlayerCredits -= offer.Due;
+        };
+    }
+
     partial void FitWing(ShopCommand command, AuroraShop shop, ShopOffer offer, ref DemoCampaignData candidate, ref string? reason, ref Action? commit);
     partial void Refill(ShopCommand command, AuroraShop shop, ShopOffer offer, ref DemoCampaignData candidate, ref string? reason, ref Action? commit);
 }

@@ -9,6 +9,9 @@ internal sealed record LightHull(string Id, string Name, int HoldKg, int Cabins,
 internal sealed record StoreItem(string Id, string Category, int Price, int Stock, string NameKey);
 internal sealed record AuroraShopCatalog(int BuyerInterval, ImmutableArray<StoreItem> Offers)
 {
+    internal static bool IsEquipment(string category) =>
+        category is "cabin" or "hold" or "tank" or "trap" or "scanner" or "equipment" or "platform";
+
     internal LightHull Hull { get; private set; } = null!;
 
     internal static AuroraShopCatalog? Read(ScenarioContent scope)
