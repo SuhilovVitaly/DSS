@@ -500,8 +500,14 @@ public sealed partial class GameSessionScreen
         if (ChapterSurvey is { } survey)
         {
             foreach (var signal in new[] { survey.StationSignal, survey.LocalBeacon })
-                Draw(signal.Id, signal.X, signal.Y, Localization.Get("Aurora.Map." + signal.Source),
+            {
+                string key = signal.Source.ToString();
+                if (signal == survey.StationSignal && ship != null && !ship.IsDocked &&
+                    double.Hypot(ship.X - signal.X, ship.Y - signal.Y) <= 2000)
+                    key = ship.SpeedKmS > 1e-6 || Math.Abs(ship.Direction) > 1e-6 ? "Sync" : "Dock";
+                Draw(signal.Id, signal.X, signal.Y, Localization.Get("Aurora.Map." + key),
                     storyLayer: signal == survey.StationSignal ? 2 : 3);
+            }
         }
         if (investigation is { } target)
         {

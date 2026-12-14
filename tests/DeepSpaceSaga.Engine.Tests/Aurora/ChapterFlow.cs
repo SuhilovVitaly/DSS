@@ -57,6 +57,12 @@ internal static class ChapterFlow
         var arrival = game.CaptureSaveStateForTests(259200000, SimulationSpeed.Speed0, 864000);
         game.LoadScenario(arrival, true);
         Assert.Null(game.CaptureSnapshot().ActiveDialogue);
+        game.ReceiveCommand(new("sync", 1, game.CaptureSnapshot().PlayerShipObjectId!, "rescue-engine",
+            ShipEngineCommandTypes.SpeedSynchronization, TargetObjectId: "SPC-0002"));
+        var sync = game.CaptureSnapshot();
+        Assert.DoesNotContain(sync.CommandResults, r => r.Status == CommandResultStatus.Rejected);
+        var stopped = game.CaptureSaveStateForTests(262200000, SimulationSpeed.Speed0, 874000);
+        game.LoadScenario(stopped, true);
         foreach (var choice in new[] { "refuse_fee", "accept_fee" })
         {
             game.ReceiveCommand(new("dock-" + choice, 1, game.CaptureSnapshot().PlayerShipObjectId!, "rescue-bridge",

@@ -82,5 +82,7 @@
   "Aurora.empty": "No offers available",
   "Aurora.goal": "Home · recover signature scanner parts",
   "Aurora.rescue": "Search for survivors · fit a debris scanner and return to the beacon",
-  "Aurora.back": "Back"
+  "Aurora.back": "Back",
+  "Aurora.Map.Sync": "Match speed and heading",
+  "Aurora.Map.Dock": "Request docking"
 }

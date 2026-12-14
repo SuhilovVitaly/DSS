@@ -56,6 +56,7 @@ A3, G2. Судьба других членов команды остаётся �
 | [TK-0003](EP-0053-US-0010-TK-0003-office/EP-0053-US-0010-TK-0003-office.md) | Подключить героев и фоны | content-data | US-0010-TK-0002 | AC-3 |
 | [TK-0005](EP-0053-US-0010-TK-0005-briefing/EP-0053-US-0010-TK-0005-briefing.md) | Привязать разговор к первой успешной стыковке | content-data | US-0010-TK-0003 | AC-5 |
 | [TK-0004](EP-0053-US-0010-TK-0004-guide/EP-0053-US-0010-TK-0004-guide.md) | Открыть станционные действия и журнал | client | US-0010-TK-0005 | AC-4 |
+| [TK-0006](EP-0053-US-0010-TK-0006-synchronize/EP-0053-US-0010-TK-0006-synchronize.md) | Синхронизировать шаттл перед запросом порта | engine | US-0010-TK-0004 | AC-1 |
 
 ## Completion evidence
 
