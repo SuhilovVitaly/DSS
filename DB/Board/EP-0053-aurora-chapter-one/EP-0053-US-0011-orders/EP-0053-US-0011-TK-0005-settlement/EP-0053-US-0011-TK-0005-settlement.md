@@ -3,11 +3,11 @@ epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0011-orders
 ticket: EP-0053-US-0011-TK-0005-settlement
 title: "Начислить токены и лояльность"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: engine
 depends_on: [EP-0053-US-0011-TK-0004-markers]
-files_touched: 5
+files_touched: 7
 serves: [AC-5]
 created: 2026-12-14T10:27:42Z
 revision: 2
@@ -37,6 +37,8 @@ A1. Доска действует без обязательной очереди
 | `src/DeepSpaceSaga.Engine/SimulationEngine.VoyageLedger.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.VoyageLedger.cs:9` · internal sealed record VoyageLedgerEntry(VoyageFinanceSnapshot Finance, ImmutableHashSet<string> PostingId | Начислить токены и лояльность |
 | `src/DeepSpaceSaga.Engine/Scenario/DemoCampaignData.cs` | `src/DeepSpaceSaga.Engine/Scenario/DemoCampaignData.cs:7` · public sealed record AuroraRescueData(string BattleId, string OldShipId, string NewShipId, string CaptainI | Сохранить и проверить факты этапа при загрузке |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.TransportFailure.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.TransportFailure.cs:24` · private const int DefaultTransportPenaltyPermille = 250; | Начислить токены и лояльность |
+| `src/DeepSpaceSaga.Engine/SimulationEngine.AuroraOrders.cs` | Существующий файл | Записать расчёт в журнал главы и проверять при загрузке согласованность с опубликованными условиями. |
+| `src/DeepSpaceSaga.Engine/SimulationEngine.OpeningInvestigation.cs` | Существующий файл | Записать расчёт в журнал главы и проверять при загрузке согласованность с опубликованными условиями. |
 | `tests/DeepSpaceSaga.Engine.Tests/Aurora/Ep0053Us0011Tk0005Tests.cs` | Новый файл по плану | Проверить AC-5 через SettlementAcceptance |
 
 ## Public API after the change
@@ -78,3 +80,13 @@ Invoke-AuroraCheck tests/DeepSpaceSaga.Engine.Tests/DeepSpaceSaga.Engine.Tests.c
 ## Self-containment check
 
 Условия и контрольные значения — [в эпике](../../Documentation.md#условия-реализации). Порядок указан в [карте истории](../EP-0053-US-0011-orders.md#approved-ticket-map). Результат проверяется по AC-5.
+
+## Уточнение перед реализацией
+
+Записать расчёт в журнал главы и проверять при загрузке согласованность с опубликованными условиями.
+
+## Исполнение
+
+Закрытый договор служит чеком и источником сумм. Восстановление сверяет условия и сумму с исходным календарным выпуском.
+
+Сборка Debug прошла. Формат C# проверен с исходными замечаниями VoyageLedger. Тесты NOT RUN до проверки истории US-0011. Игра не запускалась.

@@ -44,7 +44,13 @@ public sealed partial class SimulationEngine
             });
         }
         return new(offers.ToImmutable(), ledger.Contracts, now, ship.DockedStationObjectId,
-            [.. offers.Select(o => new JobOfferAvailability(o.Id, o.Reason))]);
+            [.. offers.Select(o => new JobOfferAvailability(o.Id, o.Reason))])
+        {
+            CompletedOrders = ledger.Contracts.Count(c => c.Status == "completed"),
+            CompletedTrips = ledger.Trips,
+            Loyalty = ledger.Contracts.Where(c => c.Status == "completed").Sum(c => c.LoyaltyDelta),
+            EarnedTokens = ledger.Contracts.Where(c => c.Status == "completed").Sum(c => c.Payout)
+        };
     }
 
     private string? OrderBlocker(string type, long mass, SpaceObjectRuntime ship) => type switch
@@ -76,4 +82,41 @@ public sealed partial class SimulationEngine
     }
 
     partial void PrepareChapterLoad(JobObligation job, ref DemoCampaignData candidate, ref string? reason, ref Action? commit);
+
+    // The closed obligation is the unique receipt. Totals are always derived from it.
+    internal static (AuroraLedger Ledger, long Payment) SettleOrder(AuroraLedger ledger, string id, long time)
+    {
+        var job = ledger.Contracts.SingleOrDefault(j => j.ContractId == id && j.Status == "active");
+        if (job == null || (job.ContactAtMs ?? time) > job.DeadlineGameTimeMs || time < job.AcceptedAtGameTimeMs)
+            return (ledger, 0);
+        var closed = job with { Status = "completed", ClosedAtGameTimeMs = time, ContactAtMs = null };
+        return (ledger with { Contracts = ledger.Contracts.Replace(job, closed), PaidThisTrip = true }, job.Payout);
+    }
+
+    private void ValidateChapterOrders(DemoCampaignData data, GameStateData world)
+    {
+        if (data.Ledger is not { } ledger) return;
+        if (!_demoDefinitions.ChapterOne || world.ScenarioContext?.FreeportSection == null ||
+            _demoDefinitions.ChapterJobs is not { } catalog || ledger.Contracts.IsDefault || ledger.Trips < 0 ||
+            ledger.Contracts.Any(j => j == null) || ledger.Contracts.DistinctBy(j => j.ContractId).Count() != ledger.Contracts.Length)
+            throw new ScenarioException("Invalid Aurora ledger.");
+        foreach (var job in ledger.Contracts)
+        {
+            long bucket = job.AcceptedAtGameTimeMs / catalog.PeriodMs;
+            var terms = catalog.Offers.SingleOrDefault(o => job.OfferId == $"{bucket}/{o.Id}");
+            if (terms == null || job.ContractId != "aurora/" + job.OfferId || job.Type != terms.Type ||
+                job.Target == null || job.ObjectiveId != terms.ObjectiveId || job.Target.Id != job.ObjectiveId ||
+                !catalog.Targets.Contains(job.Target) || job.MassKg != terms.MassKg || job.LoyaltyDelta != terms.Loyalty ||
+                job.AcceptedAtGameTimeMs < 0 || job.AcceptedAtGameTimeMs > world.GameTimeMs ||
+                job.DeadlineGameTimeMs - job.AcceptedAtGameTimeMs != terms.DeadlineMs ||
+                !StationJobStatuses.IsKnown(job.Status) || (job.Status == "active") != (job.ClosedAtGameTimeMs == null) ||
+                job.ClosedAtGameTimeMs < job.AcceptedAtGameTimeMs || job.ClosedAtGameTimeMs > world.GameTimeMs ||
+                job.ContactAtMs > job.DeadlineGameTimeMs || job.ContactAtMs > world.GameTimeMs)
+                throw new ScenarioException("Invalid Aurora obligation.");
+            var random = new SolarSystemGenerator.GeneratorRng(world.AuroraSystem!.Seed, $"chapter/jobs/{bucket}", 0);
+            for (int i = 0; i < catalog.Offers.IndexOf(terms); i++) random.NextInt(0, 6);
+            if (job.Payout != terms.Payout + random.NextInt(0, 6))
+                throw new ScenarioException("Invalid Aurora payout.");
+        }
+    }
 }

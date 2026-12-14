@@ -25,6 +25,8 @@ public sealed record Confinement(string PrisonerId, string BattleId, string Even
 
 public sealed record AuroraLedger
 {
+    public int Trips { get; init; }
+    public bool PaidThisTrip { get; init; }
     public ImmutableArray<JobObligation> Contracts { get; init; } = [];
 }
 
