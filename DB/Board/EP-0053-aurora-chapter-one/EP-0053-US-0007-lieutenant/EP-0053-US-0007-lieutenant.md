@@ -2,7 +2,7 @@
 epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0007-lieutenant
 title: "Пробуждение и создание лейтенанта В"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 dependencies: [EP-0053-US-0006-captive]
 created: 2026-12-14T10:27:42Z
@@ -76,3 +76,17 @@ G2. Специализация меняет биографию без бонус
 2026-12-14T10:27:42Z · [Поручение владельца](../Documentation.md#review-log). Карта принята автоматически в рамках планирования. Исполнение и продуктовая приёмка открыты.
 
 2026-12-14T10:51:03Z · Ревизия 2 по поручению о проверке EP-0053. Порядок чтения и исполнения задают строки карты и зависимости. Критерии и проверки уточнены до реализации, приёмка открыта.
+
+## Исполнение US-0007
+
+Проверенная версия 6487a7ff0128f677c1187dd804acaf10d4887553. Сборка Debug, dotnet format whitespace по изменённым файлам, git diff --check. Запуск dotnet test по соответствующей DLL с фильтрами FullyQualifiedName из карточек, каталогом результатов и лимитом дерева 300000 мс. Фактические имена проверок и длительности в TRX.
+
+- us0007-Client-8692cd72 · 5/5, ошибок 0, пропусков 0. [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0007-Client-8692cd72/results.trx)
+- us0007-Contracts-405fa811 · 1/1, ошибок 0, пропусков 0. [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0007-Contracts-405fa811/results.trx)
+- us0007-Engine-0adfeeba · 2/4, ошибок 2, пропусков 0. [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0007-Engine-0adfeeba/results.trx)
+- us0007-Engine-21ef6fae · 2/4, ошибок 2, пропусков 0. [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0007-Engine-21ef6fae/results.trx)
+- us0007-Engine-80ac27fe · 4/4, ошибок 0, пропусков 0. [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0007-Engine-80ac27fe/results.trx)
+
+Итог 10/10. На 508a16e47 Contracts 1/1 и Client 5/5. При загрузке после взрыва сначала отклонялись награды, затем ранги пропавших. TK-0006 и TK-0007 исправили оба случая. Повтор Engine 4/4 с регрессией допроса. Проверены три специальности, конкуренция команд, исправление возраста, одинаковые имя и портрет при разных ID, сохранение на Ш1–Ш3. Ввод с физической клавиатуры и системный буфер не проверялись.
+
+Игра не запускалась. Визуальная проверка и приёмка владельцем открыты.
