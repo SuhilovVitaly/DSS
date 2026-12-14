@@ -26,7 +26,8 @@ public sealed partial class LocalGameSessionConnection
         SimulationEngine? verified = null;
         try
         {
-            string root = DebugBranchStorage.RootFor(_saveDirectory, owner.ScenarioId);
+            string key = DebugBranchStorage.BranchKey(owner, _engine.ScenarioPointRevision);
+            string root = DebugBranchStorage.RootFor(_saveDirectory, key);
             var previous = DebugBranchStorage.PointerVersion(root);
             if (DebugBranchStorage.Retry(root, DebugBranchStorage.PublishedKey(previous), request) is { } repeat) return repeat;
             if (_disposed || _retired || _debugStorage is { Writable: false } || request.SessionEpoch != _epoch || request.CommandId == Guid.Empty) return ScenarioPointResult.Reject(PointFailure.Stale);
@@ -38,13 +39,14 @@ public sealed partial class LocalGameSessionConnection
             }
             if (PointBlocked) return ScenarioPointResult.Reject(PointFailure.Busy);
             lease = await Task.Run(() => _engine.PreparePoint(request), token).ConfigureAwait(false);
-            storage = new(_saveDirectory, owner.ScenarioId, Guid.NewGuid().ToString("N"), owner.CampaignRunId);
+            storage = new(_saveDirectory, key, Guid.NewGuid().ToString("N"), owner.CampaignRunId);
             Directory.CreateDirectory(storage.DirectoryPath);
             string continuation = storage.PathFor(SaveSlotNaming.ContinuationSlotId);
             string settings = Path.Combine(ScenarioResources!.ContentRoot, "Settings.json");
             var saved = storage.Stamp(lease.World.CaptureSaveState());
             await File.WriteAllTextAsync(continuation, Scenario.ScenarioLoader.Serialize(saved), token).ConfigureAwait(false);
-            if (lease.World.RescueOrigin is { } origin)
+            if (lease.World.RescueOrigin is { FirstDocked: false } origin &&
+                (origin.StoryVersion != 2 || lease.Number == 4))
             {
                 var rescue = lease.World.PointRescue;
                 if (rescue == null)
@@ -59,7 +61,11 @@ public sealed partial class LocalGameSessionConnection
             }
             await File.WriteAllTextAsync(Path.Combine(storage.DirectoryPath, "receipt"), System.Text.Json.JsonSerializer.Serialize(new DebugBranchStorage.Receipt(request, lease.Number)), token).ConfigureAwait(false);
             verified = SimulationEngine.CreateFromSaveFile(settings, continuation);
-            if (verified.ListScenarioPoints().LastReached != lease.Number || verified.PointOwner?.CampaignRunId != owner.CampaignRunId || verified.PointOwner?.DebugGeneration != storage.Generation) throw new InvalidDataException();
+            if (verified.ListScenarioPoints().LastReached != lease.Number || verified.PointOwner is not { BranchKind: "debug" } point ||
+                point.CampaignRunId != owner.CampaignRunId || point.StoryVersion != owner.StoryVersion ||
+                point.DebugGeneration != storage.Generation || point.PointRevision != _engine.ScenarioPointRevision ||
+                DebugBranchStorage.BranchKey(point, verified.ScenarioPointRevision) != key)
+                throw new InvalidDataException("Mismatched scenario point generation.");
             token.ThrowIfCancellationRequested();
             var connection = new LocalGameSessionConnection(verified, _saveDirectory, true, storage) { _staging = true };
             verified = null;

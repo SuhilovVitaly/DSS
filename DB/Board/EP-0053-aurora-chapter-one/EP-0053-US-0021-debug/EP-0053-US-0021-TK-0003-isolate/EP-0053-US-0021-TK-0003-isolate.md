@@ -3,11 +3,11 @@ epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0021-debug
 ticket: EP-0053-US-0021-TK-0003-isolate
 title: "Изолировать отладочные продолжения"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: local-client
 depends_on: [EP-0053-US-0021-TK-0002-replay]
-files_touched: 5
+files_touched: 7
 serves: [AC-3]
 created: 2026-12-14T10:27:42Z
 revision: 2
@@ -39,6 +39,8 @@ A10. Обновить семантику новых точек только дл
 | `src/DeepSpaceSaga.Engine.LocalClient/LocalGameSessionConnection.Autosave.cs` | `src/DeepSpaceSaga.Engine.LocalClient/LocalGameSessionConnection.Autosave.cs:5` · private readonly object _autosaveGate = new(); | Изолировать отладочные продолжения |
 | `src/DeepSpaceSaga.Engine.LocalClient/SaveSlotRepository.cs` | `src/DeepSpaceSaga.Engine.LocalClient/SaveSlotRepository.cs:13` · public static SaveSlotInfo? GetLatestValidSlot(string saveDirectory, string? settingsPath = null, | Изолировать отладочные продолжения |
 | `src/DeepSpaceSaga.Engine.LocalClient/DebugBranchStorage.cs` | `src/DeepSpaceSaga.Engine.LocalClient/DebugBranchStorage.cs:5` · internal sealed class DebugBranchStorage(string normal, string scenario, string generation, string run) | Изолировать отладочные продолжения |
+| `src/DeepSpaceSaga.Engine/SimulationEngine.ScenarioPoints.cs` | Существующий файл | Ключ каталога отладки включает версию, идентификатор запуска и ревизию рецептов. Передать его в LocalClient и проверить при открытии. |
+| `src/DeepSpaceSaga.Engine.LocalClient/LocalGameSessionConnection.cs` | Существующий файл | Ключ каталога отладки включает версию, идентификатор запуска и ревизию рецептов. Передать его в LocalClient и проверить при открытии. |
 | `tests/DeepSpaceSaga.Engine.Tests/Aurora/Ep0053Us0021Tk0003Tests.cs` | Новый файл по плану | Проверить AC-3 через IsolateAcceptance |
 
 ## Public API after the change
@@ -80,3 +82,13 @@ Invoke-AuroraCheck tests/DeepSpaceSaga.Engine.Tests/DeepSpaceSaga.Engine.Tests.c
 ## Self-containment check
 
 Условия и контрольные значения — [в эпике](../../Documentation.md#условия-реализации). Порядок указан в [карте истории](../EP-0053-US-0021-debug.md#approved-ticket-map). Результат проверяется по AC-3.
+
+## Уточнение перед реализацией
+
+Ключ каталога отладки включает версию, идентификатор запуска и ревизию рецептов. Передать его в LocalClient и проверить при открытии.
+
+## Исполнение
+
+Для v2 каталог поколения изолирован по запуску и ревизии. Перед атомарной публикацией проверены владельцы и точка. Запись возврата нужна только на этапе свободного полёта до стыковки.
+
+Сборка Debug прошла. Формат C# проверен. Тесты NOT RUN до проверки истории US-0021. Игра не запускалась.

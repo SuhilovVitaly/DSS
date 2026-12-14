@@ -25,10 +25,10 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
         var engine = SimulationEngine.CreateFromSaveFile(settings, path);
         try
         {
-            if (engine.PointOwner is not { BranchKind: "debug" } owner || owner.ScenarioId != scenario) throw new InvalidDataException();
+            if (engine.PointOwner is not { BranchKind: "debug" } owner || DebugBranchStorage.BranchKey(owner, engine.ScenarioPointRevision) != scenario) throw new InvalidDataException();
             var storage = new DebugBranchStorage(normal, scenario, DebugBranchStorage.Key(owner.DebugGeneration), owner.CampaignRunId);
             if (storage.PathFor(slot) != path || !Directory.Exists(storage.DirectoryPath)) throw new InvalidDataException("Invalid generation.");
-            if (slot != SaveSlotNaming.ContinuationSlotId) storage = storage.Fork(engine.RescueOrigin != null);
+            if (slot != SaveSlotNaming.ContinuationSlotId) storage = storage.Fork(engine.RescueOrigin is { FirstDocked: false } && File.Exists(storage.Rescue));
             return new(engine, normal, true, storage);
         }
         catch { engine.Dispose(); throw; }
