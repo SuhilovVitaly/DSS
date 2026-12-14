@@ -19,6 +19,8 @@ public sealed class Ep0053Us0007Tk0002Tests
         Assert.Single(saved.SpaceObjects, o => o.ObjectType == "PlayerShip");
         Assert.NotEmpty(saved.DemoCampaign.PilotAwards);
         AuroraFlow.Reload(game);
+        Assert.Equal(saved.DemoCampaign.PilotRanks!.OrderBy(p => p.Key),
+            game.CaptureSaveState().GameState.DemoCampaign!.PilotRanks!.OrderBy(p => p.Key));
         Assert.Equal(saved.DemoCampaign.PilotAwards.ToArray(), game.CaptureSaveState().GameState.DemoCampaign!.PilotAwards.ToArray());
         DialogueTests.Choose(game, "wake");
         var identity = DialogueTests.Choose(game, "confirm");
