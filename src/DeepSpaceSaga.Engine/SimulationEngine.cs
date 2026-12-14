@@ -929,7 +929,14 @@ public sealed partial class SimulationEngine : IDisposable
             SolarSystemMapSnapshot? map = _solarSystem;
             AuroraSurvey? survey = null;
             if (_auroraSystem != null && _demoCampaign.Knowledge is { } knowledge)
+            {
                 (map, survey) = _auroraSystem.Project(knowledge, objects, gameTimeMs);
+                if (_demoCampaign.ChapterComplete != null)
+                {
+                    var site = _auroraSystem.Wrecks;
+                    objects.Add(new(site.Id, site.X, site.Y, 0, 0, ObjectType: "WreckField", RenderObjectType: "WreckField", DisplayName: "17b"));
+                }
+            }
 
             // Drain results of commands processed since the previous snapshot.
             // Results accumulated by ApplyPendingCommands from CaptureSaveStateCore

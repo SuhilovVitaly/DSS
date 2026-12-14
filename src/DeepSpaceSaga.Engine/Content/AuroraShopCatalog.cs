@@ -6,7 +6,7 @@ namespace DeepSpaceSaga.Engine.Content;
 
 internal sealed record LightHull(string Id, string Name, int HoldKg, int Cabins, ImmutableArray<string> EquipmentSlots,
     ImmutableArray<string> DroneSlots, int SpeedMps, int Efficiency, int TankKg, int HullMax, int BonusHoldKg, int BonusTankKg);
-internal sealed record StoreItem(string Id, string Category, int Price, int Stock, string NameKey, string? LayoutId = null);
+internal sealed record StoreItem(string Id, string Category, int Price, int Stock, string NameKey, string? LayoutId = null, double? RadiusKm = null);
 internal sealed record AuroraShopCatalog(int BuyerInterval, long DailyWage, ImmutableArray<StoreItem> Offers)
 {
     internal static bool IsEquipment(string category) =>
@@ -22,6 +22,9 @@ internal sealed record AuroraShopCatalog(int BuyerInterval, long DailyWage, Immu
         if (scope.Manifest.Shop == null && scope.Manifest.LightCarrier == null) return null;
         var store = ReadFile<AuroraShopCatalog>(scope.Manifest.Shop);
         var hull = ReadFile<LightHull>(scope.Manifest.LightCarrier);
+        if (store == null || store.Offers.IsDefaultOrEmpty ||
+            !store.Offers.Any(i => i is { Id: "wreck", Category: "scanner", RadiusKm: > 0 and <= 50 }))
+            throw new ScenarioException("Invalid wreck scanner profile.");
         if (hull is not
             {
                 Id: "ship.aurora-light", HoldKg: 2000, Cabins: 2, EquipmentSlots.Length: 2, DroneSlots.Length: 2,

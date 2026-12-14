@@ -38,6 +38,7 @@ public sealed partial class SimulationEngine
     {
         ValidateChapterOrders(campaign, world);
         ValidateChapterShop(campaign, world);
+        ValidateWreckScan(campaign, world);
         var survey = campaign.Knowledge;
         bool surveyed = _demoDefinitions.ChapterOne && (campaign.AuroraRescue != null ||
             campaign.Opening?.Phase is DemoOpeningPhase.Loot or DemoOpeningPhase.Interrogation);

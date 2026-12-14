@@ -321,7 +321,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
     {
         cancellationToken.ThrowIfCancellationRequested();
         ObjectDisposedException.ThrowIf(_disposed || _retired, this);
-        if (command is ConfirmLieutenantCommand or ShopCommand)
+        if (command is ConfirmLieutenantCommand or ShopCommand or ScanWrecksCommand)
         {
             await _checkpointGate.WaitAsync(cancellationToken).ConfigureAwait(false);
             try

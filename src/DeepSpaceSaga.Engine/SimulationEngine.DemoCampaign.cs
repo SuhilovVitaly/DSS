@@ -149,6 +149,7 @@ public sealed partial class SimulationEngine
     {
         LieutenantOptions = _demoDefinitions.ChapterOne && _demoCampaign.AuroraRescue != null ? _registry.Scope?.Manifest.Lieutenant : null,
         Shop = ProjectShop(),
+        WreckScan = ProjectWreckScan(),
         Survey = survey,
         Lieutenant = _demoCampaign.Lieutenant,
         Aurora = BuildAuroraOpening(),
@@ -175,6 +176,11 @@ public sealed partial class SimulationEngine
         if (_demoDefinitions.ChapterOne && command is ConfirmLieutenantCommand profile)
         {
             PrepareLieutenant(profile, ref candidate, ref reason, ref commit);
+            return;
+        }
+        if (_demoDefinitions.ChapterOne && command is ScanWrecksCommand scan)
+        {
+            PrepareWreckScan(scan, ref candidate, ref reason);
             return;
         }
         if (_demoDefinitions.ChapterOne && command is ShopCommand purchase)

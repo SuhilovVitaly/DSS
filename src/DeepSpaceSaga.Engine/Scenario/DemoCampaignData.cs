@@ -99,6 +99,7 @@ public sealed partial record DemoCampaignData(
     public long RationUsageMs { get; init; }
 
     [JsonPropertyName("knowledge"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ScanWrecksCommand? ChapterComplete { get; init; }
     public AuroraKnowledge? Knowledge { get; init; }
 
     [JsonPropertyName("passage"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

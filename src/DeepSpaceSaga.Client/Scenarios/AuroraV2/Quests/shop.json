@@ -13,7 +13,8 @@
       "category": "scanner",
       "price": 350,
       "stock": 4,
-      "nameKey": "Aurora.Store.wreck"
+      "nameKey": "Aurora.Store.wreck",
+      "radiusKm": 10
     },
     {
       "id": "fuel",
