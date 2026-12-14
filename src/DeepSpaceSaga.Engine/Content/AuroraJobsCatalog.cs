@@ -39,7 +39,7 @@ internal sealed record AuroraJobsCatalog(ImmutableArray<AuroraTarget> Targets, I
         {
             data.Base = JsonSerializer.Deserialize<AuroraBaseProfile>(File.ReadAllText(
                 ScenarioContent.Resolve(scope.Root, profilePath, "base encounter")), ScenarioContent.Options);
-            if (data.Base is not { Id: "aurora-belt", TargetId: "AR-BASE", BeltId: "AR-BELT", ScenarioId: "initial", Defenders: 1, Seed: > 0 } ||
+            if (data.Base is not { Id: "aurora-belt", TargetId: "AR-BASE", BeltId: "AR-BELT", ScenarioId: "initial", Defenders: 1, Seed: 53 } ||
                 data.Targets.Count(t => t.Kind == "base") != 1 ||
                 data.Offers.Count(o => o.Type == "base" && o.ObjectiveId == data.Base.TargetId && o.Requirements == "wing") != 1)
                 throw new ScenarioException("Unknown Aurora base encounter.");

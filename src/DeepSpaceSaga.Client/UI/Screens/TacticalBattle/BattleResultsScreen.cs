@@ -88,6 +88,15 @@ internal sealed partial class BattleResultsScreen(TacticalBattleFlow flow, float
                 Contents = new(Contents.Left, _recoveryBounds.Bottom + 6, Contents.Right, Contents.Bottom);
             }
         }
+        if (_terminalBattle is { } battle && Flow.Session.DemoCampaign?.Transport?.StationJobs?.Obligations
+            .FirstOrDefault(j => j.Type == "base" && "base/" + j.ContractId == battle.BattleId) is { } objective)
+        {
+            string outcome = objective.Status == "completed"
+                ? $"{Localization.Get("Aurora.Job.baseFell")}   +{objective.Payout} ₮   +{objective.LoyaltyDelta}"
+                : Localization.Get("Aurora.Job.baseStands");
+            T(canvas, outcome, Contents.Left, Contents.Top + 20, 18, Text, true);
+            Contents = new(Contents.Left, Contents.Top + 32, Contents.Right, Contents.Bottom);
+        }
         if (ConfirmDiscard) DrawLeaveWarning(canvas);
         else DrawSources(canvas);
         string nextLabel = step switch

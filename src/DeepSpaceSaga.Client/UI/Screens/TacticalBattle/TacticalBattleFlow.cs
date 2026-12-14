@@ -36,7 +36,8 @@ public sealed class TacticalBattleFlow(GameSessionHandle session)
     internal bool RequireBattleResults { get; init; }
     internal bool RestoreResultsModal { get; set; }
     public WorldEncounterSnapshot? CampaignEncounter { get; init; }
-    public bool IsCampaign => CampaignEncounter is not null;
+    public bool IsBaseOrder { get; init; }
+    public bool IsCampaign => IsBaseOrder || CampaignEncounter is not null;
     internal bool ConfirmLootDiscard { get; set; }
     private FinishBattleLootCommand? _pendingLootFinish;
     private DemoCampaignCommand? _pendingResultsCommand;

@@ -192,5 +192,8 @@
   "Aurora.Store.noBay": "Нет свободной исправной площадки.",
   "Aurora.Store.noPilot": "Нужен пилот",
   "Aurora.Store.wage": "Оплата в сутки",
-  "Aurora.Store.pilotHint": "Лейтенант ведёт один дрон. Для второго наймите пилота."
+  "Aurora.Store.pilotHint": "Лейтенант ведёт один дрон. Для второго наймите пилота.",
+  "Aurora.Job.launch": "Вылет",
+  "Aurora.Job.baseFell": "База уничтожена",
+  "Aurora.Job.baseStands": "База уцелела"
 }

@@ -11,7 +11,7 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
     private string _section = initial;
     private readonly List<(SKRect Rect, Action Click)> _buttons = [];
     private SKRect _bounds;
-    private bool _close;
+    private bool _close, _launch;
     private float _x, _y;
 
     internal static string? Entry(AuroraOpeningSnapshot? opening) =>
@@ -61,6 +61,7 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
         if (button != MouseButton.Left) return ScreenEvent.None;
         if (!_bounds.Contains(x, y)) return ScreenEvent.CloseContracts;
         _buttons.FirstOrDefault(b => b.Rect.Contains(x, y)).Click?.Invoke();
+        if (_launch) { _launch = false; return ScreenEvent.OpenTacticalBattle; }
         return _close ? ScreenEvent.CloseContracts : ScreenEvent.None;
     }
 
@@ -146,7 +147,9 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
             string text = Detail(job.Type, target, job.Payout, job.LoyaltyDelta, job.DeadlineGameTimeMs - board.ObservedAtGameTimeMs);
             if (job.MassKg > 0) text += $" · {job.MassKg} {L("Job.kg")}";
             if (job.Reason != null) text += " · " + L("Job." + job.Reason);
-            if (CanInspect(job))
+            if (CanLaunch(job))
+                Row(text, L("Job.launch"), () => _launch = true, true, job);
+            else if (CanInspect(job))
                 Row(text, L("Job.inspect"), () => Submit(new InspectPointCommand(Id(), revision, job.ContractId, target.Id)), true, job);
             else if (CanDeliver(job))
                 Row(text, L("Job.handoff"), () => Submit(new HandoffCommand(Id(), revision, job.ContractId, target.Id)), true, job);
@@ -287,4 +290,7 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
 
     internal static bool NeedsPilot(AuroraShop shop) =>
         shop.Slots.Any(s => s is { Kind: AuroraSlotKind.Drone, ItemId: not null, PilotId: null });
+
+    internal static bool CanLaunch(JobObligation job) =>
+        job is { Type: "base", Status: "active", ObjectiveId: "AR-BASE", Reason: null };
 }

@@ -1187,6 +1187,28 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             switch (evt)
             {
                 case ScreenEvent.OpenTacticalBattle:
+                    if (_session is { } branch && branch.Buffer.Latest?.Snapshot is { } sortieView &&
+                        sortieView.DemoCampaign?.Transport?.StationJobs?.Obligations.Any(AuroraShopScreen.CanLaunch) == true &&
+                        sortieView.CarrierOperations is { } owner && _screens.Current is GameSessionScreen or AuroraShopScreen)
+                    {
+                        var current = _screens.Current;
+                        var sortie = new TacticalBattleFlow(branch) { RequireBattleResults = true, IsBaseOrder = true };
+                        await branch.SetSpeedAsync(SimulationSpeed.Speed0);
+                        if (!ReferenceEquals(branch, _session) || !ReferenceEquals(_screens.Current, current)) break;
+                        var response = await sortie.StartAsync(new($"base/{Guid.NewGuid():N}", 53, "aurora-belt")
+                        { SourceShipId = owner.ShipId, ExpectedCarrierRevision = owner.Revision, RequireBattleResults = true });
+                        if (response?.Accepted == true && ReferenceEquals(branch, _session) && ReferenceEquals(_screens.Current, current))
+                        {
+                            if (current is AuroraShopScreen) _screens.Replace(CreateTacticalBattleView(sortie));
+                            else
+                            {
+                                _savedSpeed = SimulationSpeed.Speed0;
+                                _screens.Push(CreateTacticalBattleView(sortie));
+                                _modalDepth++;
+                            }
+                        }
+                        break;
+                    }
                     if (_session is { } battleSession && _screens.Count == 1 && _screens.Current is GameSessionScreen gameScreen)
                     {
                         Localization.ApplyLanguage(Localization.ReadLanguageSetting(SettingsFilePath));

@@ -192,5 +192,8 @@
   "Aurora.Store.noBay": "No serviceable bay is free.",
   "Aurora.Store.noPilot": "Pilot needed",
   "Aurora.Store.wage": "Daily wage",
-  "Aurora.Store.pilotHint": "The lieutenant controls one drone. Hire a pilot for the second."
+  "Aurora.Store.pilotHint": "The lieutenant controls one drone. Hire a pilot for the second.",
+  "Aurora.Job.launch": "Launch",
+  "Aurora.Job.baseFell": "Base destroyed",
+  "Aurora.Job.baseStands": "Base survived"
 }

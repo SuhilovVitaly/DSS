@@ -15,11 +15,13 @@ public sealed partial class GameSessionScreen
 {
     private readonly TacticalBattleInputSettings _tacticalBattleInputs;
     private readonly ShortcutButton _tacticalBattleEntry = new("");
-    private bool FlyingShuttle => BoundToRescue || _buffer.Latest?.Snapshot is { PlayerShipObjectId: { } id } snapshot && IsRescueMarker(snapshot.CarrierOperations, id);
-    private bool CanOpenTacticalBattle => !FlyingShuttle && _handle is { Failure: null } && (!PublicDemoProfile.Enabled ||
+    private bool BaseReady => _buffer.Latest?.Snapshot.DemoCampaign?.Transport?.StationJobs?.Obligations
+        .Any(Station.AuroraShopScreen.CanLaunch) == true;
+    private bool FlyingShuttle => BoundToRescue && _buffer.Latest?.Snapshot.DemoCampaign?.Shop?.LightCarrier != true || _buffer.Latest?.Snapshot is { PlayerShipObjectId: { } id } snapshot && IsRescueMarker(snapshot.CarrierOperations, id);
+    private bool CanOpenTacticalBattle => !FlyingShuttle && _handle is { Failure: null } && (BaseReady || !PublicDemoProfile.Enabled && _handle.DemoCampaign?.Shop == null ||
         _handle.Buffer.Latest?.Snapshot.DemoCampaign?.Opening?.Phase == DeepSpaceSaga.Contracts.DemoOpeningPhase.ReadyForAmbush);
     internal SKRect TacticalBattleEntryBounds => FlyingShuttle ? SKRect.Empty : _tacticalBattleEntry.Bounds;
-    internal string TacticalBattleHint => FlyingShuttle ? string.Empty : !PublicDemoProfile.Enabled && _tacticalBattleInputs.ShortcutAvailable
+    internal string TacticalBattleHint => BaseReady ? Localization.Get("Aurora.Job.launch") : FlyingShuttle ? string.Empty : !PublicDemoProfile.Enabled && _tacticalBattleInputs.ShortcutAvailable
         ? string.Format(CultureInfo.InvariantCulture, BattleFormat.Localize("OpenHint"), _tacticalBattleInputs.TacticalBattle)
         : BattleFormat.Localize("BattleTitle");
     private readonly TacticalMapSettings _mapSettings;
