@@ -38,7 +38,9 @@ public sealed partial class SimulationEngine
         }
         return new(ship.IsDocked ? VisitId : "", _demoCampaign.Revision, PlayerShipObjectId!, carrier,
             ship.IsDocked ? [.. store.Offers.Select(Quote)] : [], ledger.Slots, fuel, tank, ship.EmergencyRations ?? 0,
-            12, PlayerFreeHoldKg(ship), free);
+            12, PlayerFreeHoldKg(ship), free, !carrier && ship.IsDocked && ledger.Trips > 0 && ledger.Visits >= ledger.NextBuyerVisit
+                ? new(VisitId + "/buyer", ledger.BuyerNumber % 2 == 0 ? "buyers" : "collector",
+                    ledger.BuyerNumber % 2 == 0 ? "AR-BUYER" : "AR-COLLECTOR") : null);
     }
 
     private void PrepareShop(ShopCommand command, ref DemoCampaignData candidate, ref string? reason, ref Action? commit)
@@ -80,7 +82,19 @@ public sealed partial class SimulationEngine
     private static AuroraLedger Purchase(AuroraLedger ledger, ShopOffer offer, int quantity = 1) =>
         ledger with { Purchased = ledger.Purchased.SetItem(offer.Id, checked(ledger.Purchased.GetValueOrDefault(offer.Id) + quantity)) };
 
-    partial void DeferBuyer(ShopCommand command, AuroraShop shop, ref DemoCampaignData candidate, ref string? reason);
+    private void DeferBuyer(ShopCommand command, AuroraShop shop, ref DemoCampaignData candidate, ref string? reason)
+    {
+        if (shop.Invitation?.Id != command.OfferId || shop.Invitation == null) return;
+        candidate = candidate with
+        {
+            Ledger = Ledger with
+            {
+                NextBuyerVisit = checked(Ledger.Visits + _demoDefinitions.Store!.BuyerInterval),
+                BuyerNumber = checked(Ledger.BuyerNumber + 1)
+            }
+        };
+        reason = null;
+    }
     partial void ExchangeHull(ShopCommand command, AuroraShop shop, ShopOffer offer, ref DemoCampaignData candidate, ref string? reason, ref Action? commit);
     partial void Outfit(ShopCommand command, AuroraShop shop, ShopOffer offer, ref DemoCampaignData candidate, ref string? reason, ref Action? commit);
     partial void FitWing(ShopCommand command, AuroraShop shop, ShopOffer offer, ref DemoCampaignData candidate, ref string? reason, ref Action? commit);

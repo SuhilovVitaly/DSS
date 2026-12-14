@@ -153,6 +153,6 @@ public sealed partial class SimulationEngine
             (ledger, ship) = ReleaseLoad(ledger, ship, job);
         _objects[_objects.IndexOf(ChapterShip)] = ship;
         if (ledger.PaidThisTrip) ledger = ledger with { Trips = ledger.Trips + 1, PaidThisTrip = false };
-        UpdateLedger(ledger);
+        UpdateLedger(ledger with { Visits = checked(ledger.Visits + 1) });
     }
 }

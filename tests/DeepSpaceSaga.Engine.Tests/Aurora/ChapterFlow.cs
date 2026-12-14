@@ -166,4 +166,23 @@ internal static class ChapterFlow
         var shop = Store(game);
         return new(Guid.NewGuid().ToString("N"), shop.Revision, shop.VisitId, item, action, slot, quantity);
     }
+
+    internal static void Return(SimulationEngine game)
+    {
+        Send(game, "rescue-engine", ShipEngineCommandTypes.SpeedSynchronization, "SPC-0002");
+        Advance(game, 10000);
+        Send(game, "rescue-bridge", NavigationComputerCommandTypes.Dock, "SPC-0002");
+        Choose(game, "accept_fee");
+        Assert.NotEmpty(Store(game).VisitId);
+    }
+
+    internal static void Trip(SimulationEngine game)
+    {
+        var people = Accept(game, "passenger");
+        var freight = Accept(game, "cargo");
+        Pier(game);
+        Assert.True(Deliver(game, people).Applied);
+        Assert.True(Deliver(game, freight).Applied);
+        Return(game);
+    }
 }

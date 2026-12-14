@@ -28,6 +28,8 @@ public sealed record AuroraSeal(string ContractId, string ModuleId, long MassKg)
 public sealed record AuroraLedger
 {
     public ImmutableArray<AuroraSeal> Seals { get; init; } = [];
+    public int NextBuyerVisit { get; init; }
+    public int BuyerNumber { get; init; }
     public int Visits { get; init; } = 1;
     public ImmutableDictionary<string, int> Purchased { get; init; } = ImmutableDictionary<string, int>.Empty;
     public ImmutableDictionary<string, int> Stored { get; init; } = ImmutableDictionary<string, int>.Empty;
