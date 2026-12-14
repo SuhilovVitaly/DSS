@@ -17,6 +17,7 @@ public sealed record DialogueState(
     string? SpeakerPortraitImage,
     ImmutableDictionary<string, string> Parameters)
 {
+    public DialogueFrame? Frame { get; init; }
     public DialogueUtteranceSnapshot? PreviousUtterance { get; init; }
     public string? PortraitBackground { get; init; }
 }
