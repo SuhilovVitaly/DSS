@@ -111,5 +111,6 @@
       "Images/Persons/W10/Whole/Ada_Ferrer/IVORYFLIGHT/portrait/indifference.png"
     ]
   },
-  "dockRequested": "freeport"
+  "dockRequested": "freeport",
+  "jobs": "Quests/jobs.json"
 }
