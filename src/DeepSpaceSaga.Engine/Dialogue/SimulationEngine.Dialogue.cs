@@ -43,7 +43,8 @@ public sealed partial class SimulationEngine
         _dialogue.Emit(command.DialogueInstanceId, TacticalBattleActiveReason, time, command.CommandId);
     }
 
-    private void ValidateDialogueState(DialogueSaveState? save, IReadOnlyList<SpaceObjectRuntime> objects)
+    private void ValidateDialogueState(DialogueSaveState? save, IReadOnlyList<SpaceObjectRuntime> objects,
+        string? player, DemoCampaignData campaign)
     {
         ValidateStoryDialogue(save);
         foreach (var station in objects)
@@ -57,6 +58,17 @@ public sealed partial class SimulationEngine
             if (!definition.Nodes.Any(n => n.NodeId == active.CurrentNodeId) || active.Revision < 0 ||
                 active.StationObjectId is not null && !objects.Any(o => o.InitialMotion.ObjectId == active.StationObjectId))
                 throw new ScenarioException("Invalid saved dialogue context.");
+            if (_registry.Scope?.HasFrames == true)
+            {
+                var node = definition.Node(active.CurrentNodeId);
+                var expected = DialogueRuntime.Bind(active, node, FrameParticipant(active, node, objects, player, campaign));
+                if (active.Frame is not { } frame || frame.Choices.IsDefault || active.Choices.IsDefault ||
+                    active.CanAbort != definition.CanAbort || active with { Frame = expected.Frame, Choices = expected.Choices } != expected ||
+                    frame with { Choices = expected.Choices } != expected.Frame ||
+                    !frame.Choices.SequenceEqual(expected.Choices) || !active.Choices.SequenceEqual(expected.Choices))
+                    throw new ScenarioException("Invalid saved dialogue frame.");
+            }
+            else if (active.Frame != null) throw new ScenarioException("Unexpected dialogue frame.");
         }
     }
 
@@ -83,13 +95,20 @@ public sealed partial class SimulationEngine
         var station = _objects.FirstOrDefault(o => o.InitialMotion.ObjectId == stationId);
         var crew = station?.StationCrew.FirstOrDefault(c => c.Id == participantId);
         var shipCrew = stationId is null ? _objects.FirstOrDefault(o => o.InitialMotion.ObjectId == PlayerShipObjectId)?.Crew.FirstOrDefault(c => c.Id == participantId) : null;
-        string instance = $"dialogue-{++_dialogue.NextInstanceId}";
+        string instance = $"dialogue-{_dialogue.NextInstanceId + 1}";
         var parameters = ImmutableDictionary<string, string>.Empty;
         if (station?.PortFeeCreditsPerDay is { } fee)
             parameters = parameters.Add("portFeeCreditsPerDay", fee.ToString(CultureInfo.InvariantCulture));
-        _dialogue.Active = new(instance, definitionId, stationId, participantId, node.NodeId, 0,
+        DialogueState initial = new(instance, definitionId, stationId, participantId, node.NodeId, 0,
             definition.CanAbort, [], node.TextKey, node.SpeakerRole, crew?.DisplayName ?? shipCrew?.DisplayName ?? participantId,
             crew?.PortraitImage ?? shipCrew?.PortraitAssetId, parameters);
+        if (_registry.Scope?.HasFrames == true)
+        {
+            try { initial = DialogueRuntime.Bind(initial, node, FrameParticipant(initial, node, _objects, PlayerShipObjectId, _demoCampaign)); }
+            catch (ContentException ex) { return ex.Message; }
+        }
+        _dialogue.NextInstanceId++;
+        _dialogue.Active = initial;
         _dialogue.ResumeSpeed = _clock.Speed;
         // Freeze exactly at the command's authoritative time, including on save-before-snapshot.
         StopAllTurnHolds();
@@ -127,6 +146,15 @@ public sealed partial class SimulationEngine
         if (_dialogue.Active is not { } active) return null;
         var definition = _registry.Dialogues.GetDefinition(_registry.Dialogues.GetIndex(active.DialogueDefinitionId));
         var node = definition.Node(active.CurrentNodeId);
+        if (active.Frame is { } frame)
+        {
+            var choices = frame.Choices.Select((c, i) =>
+            {
+                var error = PrepareChoice(active, node.Choices[i], time, out _);
+                return c with { Enabled = error == null, DisabledReasonKey = error };
+            }).ToImmutableArray();
+            return active with { Frame = frame with { Choices = choices }, Choices = choices };
+        }
         var utterance = ResolveUtterance(active, node);
         return active with
         {
@@ -155,7 +183,8 @@ public sealed partial class SimulationEngine
         return matches[0];
     }
 
-    private SceneSpeaker FrameParticipant(DialogueState active, DialogueNode node)
+    private SceneSpeaker FrameParticipant(DialogueState active, DialogueNode node, IReadOnlyList<SpaceObjectRuntime> objects,
+        string? player, DemoCampaignData campaign)
     {
         var scope = _registry.Scope!;
         var binding = scope.Speaker(active.DialogueDefinitionId, node);
@@ -164,7 +193,7 @@ public sealed partial class SimulationEngine
         else portrait = binding.Portrait;
         IEnumerable<SceneSpeaker> Available()
         {
-            var ship = _objects.SingleOrDefault(o => o.InitialMotion.ObjectId == PlayerShipObjectId);
+            var ship = objects.SingleOrDefault(o => o.InitialMotion.ObjectId == player);
             if (ship != null)
             {
                 foreach (var c in ship.Crew)
@@ -172,10 +201,10 @@ public sealed partial class SimulationEngine
                 if (ship.CaptainDisplayName is { } name)
                     yield return new(binding.Id, "Player", name, ship.CaptainPortraitImage ?? portrait, "player");
             }
-            foreach (var station in _objects.Where(o => o.InitialMotion.ObjectId == active.StationObjectId))
+            foreach (var station in objects.Where(o => o.InitialMotion.ObjectId == active.StationObjectId))
                 foreach (var c in station.StationCrew)
                     yield return new(c.Id, c.Role, c.DisplayName, c.PortraitImage ?? portrait, "station");
-            foreach (var p in _demoCampaign.Prisoners.Where(p => p.Id == active.ParticipantId && p.ShipId == PlayerShipObjectId))
+            foreach (var p in campaign.Prisoners.Where(p => p.Id == active.ParticipantId && p.ShipId == player))
                 yield return new(p.Id, "Prisoner", p.DisplayName, p.PortraitAssetId ?? portrait, "prisoner");
         }
         return ResolveParticipant(active.DialogueDefinitionId, node, binding with { Portrait = portrait }, Available());
@@ -281,7 +310,18 @@ public sealed partial class SimulationEngine
         StoryPlan? choicePlan = null;
         if ((choice.NextNodeId == null || result!.EndDialogue) && !PlanStoryChoice(active, command, result, out choicePlan))
             return "story_rejected";
-        var previous = ResolveUtterance(active, currentNode);
+        DialogueState? nextFrame = null;
+        if (active.Frame != null && choice.NextNodeId is { } target)
+        {
+            var next = definitionForChoice.Node(target);
+            try
+            {
+                var speaker = FrameParticipant(active, next, result!.Objects, PlayerShipObjectId, _demoCampaign);
+                nextFrame = DialogueRuntime.Bind(active with { Revision = active.Revision + 1 }, next, speaker);
+            }
+            catch (ContentException ex) { return ex.Message; }
+        }
+        var previous = active.Frame == null ? ResolveUtterance(active, currentNode) : null;
         _objects.Clear();
         _objects.AddRange(result!.Objects);
         PlayerCredits = result.Credits;
@@ -299,7 +339,7 @@ public sealed partial class SimulationEngine
             return null;
         }
         var node = definitionForChoice.Node(choice.NextNodeId);
-        _dialogue.Active = active with
+        _dialogue.Active = nextFrame ?? active with
         {
             PreviousUtterance = previous,
             CurrentNodeId = node.NodeId,

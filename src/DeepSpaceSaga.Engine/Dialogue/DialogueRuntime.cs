@@ -38,6 +38,25 @@ internal sealed class DialogueRuntime
             parameters ?? ImmutableDictionary<string, string>.Empty, commandId, textKey));
         if (Events.Count > 128) Events.RemoveAt(0);
     }
+    internal static DialogueState Bind(DialogueState active, DialogueNode node, SceneSpeaker speaker)
+    {
+        var choices = node.Choices.Select(c => new DialogueChoiceSnapshot(c.ChoiceId, c.TextKey, true)
+        { NextNodeId = c.NextNodeId, EndsScene = c.EndsScene }).ToImmutableArray();
+        return active with
+        {
+            CurrentNodeId = node.NodeId,
+            SpeakerRole = speaker.Role,
+            SpeakerDisplayName = speaker.Name,
+            SpeakerPortraitImage = speaker.Portrait,
+            PreviousUtterance = null,
+            PortraitBackground = node.PortraitBackground,
+            Choices = choices,
+            TextKey = node.TextKey,
+            Frame = new(active.DialogueDefinitionId, node.NodeId, node.SpeakerId, node.SpeakerRole, speaker.Id,
+                speaker.Name, speaker.Portrait, node.PortraitBackground!, node.TextKey, choices)
+        };
+    }
+
     public DialogueSaveState Save() => new(Active, Progress, ProcessedCommandIds, NextInstanceId, NextEventId, ResumeSpeed);
     public void Load(DialogueSaveState? save)
     {

@@ -528,9 +528,9 @@ public sealed partial class SimulationEngine : IDisposable
         ValidateVoyageFuelSave(gs, restoredVoyage, runtimeObjects, clusterMap);
         var restoredTrading = StageTradingContinuation(scenario with { GameState = gs }, runtimeObjects, restoredVoyage);
         var restoredKnowledge = InitializeOrLoadMarketKnowledge(gs, runtimeObjects, scenario.SaveFormatVersion, loadingSave);
-        ValidateDialogueState(gs.DialogueState, runtimeObjects);
         ValidateCarrierStateForLoad(gs, runtimeObjects);
         var restoredDemoCampaign = DemoCampaignData.Validate(gs.DemoCampaign, gs.GameTimeMs);
+        ValidateDialogueState(gs.DialogueState, runtimeObjects, gs.PlayerShipObjectId, restoredDemoCampaign);
         foreach (var rescue in runtimeObjects.Where(o => o.ShipClassId == RescueClass))
         {
             var seats = BuildCabinReservationProjection(rescue, restoredDemoCampaign, gs.PlayerShipObjectId);
