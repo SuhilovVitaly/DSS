@@ -1,8 +1,15 @@
 # Принципы моддинга Deep Space Saga
 
+## Пакет первой главы
+
+[Манифест Aurora v2](../../../src/DeepSpaceSaga.Client/Scenarios/AuroraV2/ScenarioContent.json) использует schemaVersion 1, storyVersion 2 и возможности opening, staticSingleStation и chapterOne. Отдельные файлы задают jobs, shop, lightCarrier и baseEncounter. Условия договоров, ассортимент, слоты и профиль миссии должны согласовываться с идентификаторами мира. Версия 2 каталога debugPoints описывает 11 этапов с seed 53. [Команды](DebugConsole.md) исполняют рецепты главы.
+
+Для кадра укажите один speakerId или speakerRole, ссылку portraitBackground вида asset:ключ и непустые ответы. Ответ задаёт nextNodeId либо endsScene. Из каждой достижимой вершины нужен путь к завершению, недостижимые вершины запрещены. Имена и портреты динамических участников берутся из состояния игры. Переводы требуются в обеих локалях. Для правки используйте [редактор](../06-Tooling/DialogueEditor.md).
+
+
 ## Пакет сценария
 
-Установите `Scenarios/<каталог>/scenario.json` и рядом `ScenarioContent.json`. Идентификатор с учётом регистра должен совпадать с `scenarioMetadata.scenarioId` и быть уникальным среди установленных пакетов. Пример манифеста мира без сюжетных событий приведён ниже.
+Установите `Scenarios/<каталог>/scenario.json` и рядом `ScenarioContent.json`. Идентификатор с учётом регистра должен совпадать с `scenarioMetadata.scenarioId` и быть уникальным среди установленных пакетов одной версии сюжета. Пример манифеста мира без сюжетных событий приведён ниже.
 
 ```json
 {"schemaVersion":1,"scenarioId":"example","storyVersion":1,"dialogues":[],"quests":[]}
@@ -24,7 +31,7 @@
 
 ### Отладочный каталог
 
-Необязательное поле `debugPoints` указывает на файл относительно пакета. [Пример Aurora](../../../src/DeepSpaceSaga.Client/Scenarios/Aurora/DebugPoints/points.json) задаёт `version` 1, `scenarioId`, `storyVersion`, `seed` и массив `points`. Нумерация `number` идёт подряд от 1. Поля `titleKey` и `descriptionKey` должны присутствовать в обеих локалях. Узел `nodeId` должен существовать. Пара узла и условия `when` уникальна. Условия — `nodeEntry`, `resultsOpen` и `arrivalReached`.
+Необязательное поле `debugPoints` указывает на файл относительно пакета. [Пример Aurora v1](../../../src/DeepSpaceSaga.Client/Scenarios/Aurora/DebugPoints/points.json) задаёт `version` 1, `scenarioId`, `storyVersion`, `seed` и массив `points`. Нумерация `number` идёт подряд от 1. Поля `titleKey` и `descriptionKey` должны присутствовать в обеих локалях. Узел `nodeId` должен существовать. Пара узла и условия `when` уникальна. Условия — `nodeEntry`, `resultsOpen` и `arrivalReached`.
 
 В непустом `recipe` каждая операция имеет `op` и объект `args`. Вызов `dialogue` задаёт `dialogueId` и `choiceId` для одной реплики. В прологе `victory` задаёт `hull` 399 и `ammo` [11,11,5,5], `capture` принимает пустой объект, `advanceMotion` использует `movingMs` 2500, `approach` — `stationId` станции спасения. Победа требует начальной засады и точных параметров версии 1. Захват следует за открытием результатов. Завершающий `arrivalReached` имеет тот же узел, что и предшествующий `nodeEntry`, и отдельные ключи названия и описания. Эталон выполняет приращения с первого номера. Движок проверяет каталог при создании и загрузке, а достигнутую фазу после исполнения каждого шага маршрута.
 
