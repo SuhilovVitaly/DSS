@@ -134,8 +134,10 @@ internal static class ChapterFlow
         game.ReceiveCommand(new(id, 1, game.CaptureSnapshot().PlayerShipObjectId!, module, type,
             TargetObjectId: target, SpeedDirection: type == ShipEngineCommandTypes.SpeedHold ? SpeedDirection.Accelerate : null,
             Active: type == ShipEngineCommandTypes.SpeedHold, Latched: type == ShipEngineCommandTypes.SpeedHold));
-        var result = game.CaptureSnapshot().CommandResults.First(r => r.CommandId == id);
-        Assert.NotEqual(CommandResultStatus.Rejected, result.Status);
+        var snapshot = game.CaptureSnapshot();
+        Assert.DoesNotContain(snapshot.CommandResults, r => r.CommandId == id && r.Status == CommandResultStatus.Rejected);
+        if (type == NavigationComputerCommandTypes.Dock)
+            Assert.Equal("freeport", snapshot.ActiveDialogue?.DialogueDefinitionId);
     }
 
     internal static void Advance(SimulationEngine game, long ms)
