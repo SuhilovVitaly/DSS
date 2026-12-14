@@ -155,4 +155,8 @@ internal static class ChapterFlow
     internal static DemoCampaignResponse Deliver(SimulationEngine game, JobObligation job, string? objective = null) =>
         game.ExecuteDemoCampaign(new HandoffCommand(Guid.NewGuid().ToString("N"), game.CaptureSnapshot().DemoCampaign!.Revision,
             job.ContractId, objective ?? job.ObjectiveId!));
+
+    internal static DemoCampaignResponse Inspect(SimulationEngine game, JobObligation job, string? id = null) =>
+        game.ExecuteDemoCampaign(new InspectPointCommand(Guid.NewGuid().ToString("N"),
+            game.CaptureSnapshot().DemoCampaign!.Revision, job.ContractId, id ?? job.ObjectiveId!));
 }

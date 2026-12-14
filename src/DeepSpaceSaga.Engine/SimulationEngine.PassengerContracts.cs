@@ -209,6 +209,11 @@ public sealed partial class SimulationEngine
 
     partial void PrepareChapterLoad(JobObligation job, ref DemoCampaignData candidate, ref string? reason, ref Action? commit)
     {
+        if (job.Type == "inspection")
+        {
+            reason = HasChapterOptics(ChapterShip) ? null : "optics";
+            return;
+        }
         if (job.Type == "cargo")
         {
             var seals = SealChapterCargo(job.ContractId, job.MassKg, ChapterShip, Ledger);

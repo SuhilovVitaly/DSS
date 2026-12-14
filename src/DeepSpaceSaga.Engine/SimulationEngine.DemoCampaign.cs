@@ -184,6 +184,11 @@ public sealed partial class SimulationEngine
             commit = () => { _objects[_objects.IndexOf(ChapterShip)] = ship; PlayerCredits = money; };
             return;
         }
+        if (_demoDefinitions.ChapterOne && command is InspectPointCommand inspect)
+        {
+            InspectPoint(inspect, ref candidate, ref reason, ref commit);
+            return;
+        }
         if (_demoDefinitions.ChapterOne && command is HandoffCommand handoff)
         {
             PrepareHandoff(handoff, ref candidate, ref reason, ref commit);

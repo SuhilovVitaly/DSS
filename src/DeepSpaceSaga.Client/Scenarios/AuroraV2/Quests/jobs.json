@@ -28,8 +28,8 @@
     {
       "id": "survey",
       "kind": "point",
-      "x": 8901,
-      "y": 9361,
+      "x": 10001,
+      "y": 8261,
       "nameKey": "Aurora.Target.survey",
       "radiusKm": 5
     },

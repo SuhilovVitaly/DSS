@@ -3,11 +3,11 @@ epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0013-recon
 ticket: EP-0053-US-0013-TK-0001-inspect
 title: "Подтвердить разведку в районе"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: engine
 depends_on: [EP-0053-US-0011-TK-0005-settlement]
-files_touched: 5
+files_touched: 9
 serves: [AC-1]
 created: 2026-12-14T10:27:42Z
 revision: 2
@@ -35,6 +35,10 @@ A7. Простой осмотр доступен со штатным обору�
 | `src/DeepSpaceSaga.Engine/SimulationEngine.AuroraSurvey.cs` | Новый файл по плану | Подтвердить разведку в районе |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.DemoCampaign.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.DemoCampaign.cs:143` · Проекция кампании и диспетчер команд | Подключить проекцию и допустимые команды этапа |
 | `src/DeepSpaceSaga.Engine/Scenario/DemoCampaignData.cs` | `src/DeepSpaceSaga.Engine/Scenario/DemoCampaignData.cs:7` · public sealed record AuroraRescueData(string BattleId, string OldShipId, string NewShipId, string CaptainI | Сохранить и проверить факты этапа при загрузке |
+| `src/DeepSpaceSaga.Engine/SimulationEngine.AuroraOrders.cs` | Существующий файл | Подключить принятие и проекцию осмотра. Разместить отражатель в 110 км от шлюза за Пирсом 7, вне его радиуса, для проверки пролёта разных целей. |
+| `src/DeepSpaceSaga.Client/Scenarios/AuroraV2/Quests/jobs.json` | Существующий файл | Подключить принятие и проекцию осмотра. Разместить отражатель в 110 км от шлюза за Пирсом 7, вне его радиуса, для проверки пролёта разных целей. |
+| `src/DeepSpaceSaga.Engine/SimulationEngine.PassengerContracts.cs` | Существующий файл | Подключить принятие и проекцию осмотра. Разместить отражатель в 110 км от шлюза за Пирсом 7, вне его радиуса, для проверки пролёта разных целей. |
+| `tests/DeepSpaceSaga.Engine.Tests/Aurora/ChapterFlow.cs` | Существующий файл | Подключить принятие и проекцию осмотра. Разместить отражатель в 110 км от шлюза за Пирсом 7, вне его радиуса, для проверки пролёта разных целей. |
 | `tests/DeepSpaceSaga.Engine.Tests/Aurora/Ep0053Us0013Tk0001Tests.cs` | Новый файл по плану | Проверить AC-1 через InspectAcceptance |
 
 ## Public API after the change
@@ -75,3 +79,13 @@ Invoke-AuroraCheck tests/DeepSpaceSaga.Engine.Tests/DeepSpaceSaga.Engine.Tests.c
 ## Self-containment check
 
 Условия и контрольные значения — [в эпике](../../Documentation.md#условия-реализации). Порядок указан в [карте истории](../EP-0053-US-0013-recon.md#approved-ticket-map). Результат проверяется по AC-1.
+
+## Уточнение перед реализацией
+
+Подключить принятие и проекцию осмотра. Разместить отражатель в 110 км от шлюза за Пирсом 7, вне его радиуса, для проверки пролёта разных целей.
+
+## Исполнение
+
+Осмотр проверяет исправный штатный мостик, координаты, адресата и срок. Выполненный договор сохраняет наблюдение и единственную выплату.
+
+Сборка Debug прошла. Формат C# проверен. Тесты NOT RUN до проверки истории US-0013. Игра не запускалась.

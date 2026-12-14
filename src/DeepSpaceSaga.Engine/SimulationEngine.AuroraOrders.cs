@@ -43,7 +43,7 @@ public sealed partial class SimulationEngine
                 Budget = new((decimal)distance, (decimal)distance * 2, (decimal)distance * 2 / RescueEfficiency, null, null, "quote")
             });
         }
-        return new(offers.ToImmutable(), ledger.Contracts, now, ship.DockedStationObjectId,
+        return new(offers.ToImmutable(), [.. ledger.Contracts.Select(ProjectOrder)], now, ship.DockedStationObjectId,
             [.. offers.Select(o => new JobOfferAvailability(o.Id, o.Reason))])
         {
             FreeHoldKg = PlayerFreeHoldKg(ship),
@@ -59,7 +59,7 @@ public sealed partial class SimulationEngine
     {
         "passenger" => CanBoardChapterPassenger(ship) ? null : "cabin",
         "cargo" => mass > PlayerFreeHoldKg(ship) ? "hold" : null,
-        "inspection" => null,
+        "inspection" => HasChapterOptics(ship) ? null : "optics",
         _ => "wing"
     };
 
