@@ -18,7 +18,10 @@
   "assets": {
     "bridge": "shared:Images/Persons/Background/Tetrarch-Comic/bridge.png",
     "captain": "shared:Images/Persons/W10/Whole/Marek_Havel/IVORYFLIGHT/portrait/indifference.png",
-    "astrid": "shared:Images/Persons/W10/Whole/Astrid_Lind/IVORYFLIGHT/portrait/indifference.png"
+    "astrid": "shared:Images/Persons/W10/Whole/Astrid_Lind/IVORYFLIGHT/portrait/indifference.png",
+    "survey": "Images/survey.png",
+    "beacon": "Images/beacon.png",
+    "transit": "Images/transit.png"
   },
   "speakers": [
     {
