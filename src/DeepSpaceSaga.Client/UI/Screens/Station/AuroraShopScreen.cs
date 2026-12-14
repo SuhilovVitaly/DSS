@@ -38,14 +38,15 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
         Label(14, $"Aurora   ·   {L(_section)}   ·   {snapshot?.PlayerCredits:N0} ₮");
         Label(50, L("goal"));
         Label(84, L("rescue"));
-        Button(canvas, SKRect.Create(x + 24, y + 570, 300, 46), L("orders"), () => _section = "orders");
-        Button(canvas, SKRect.Create(x + 354, y + 570, 300, 46), L("shop"), () => _section = "shop",
+        Button(canvas, SKRect.Create(x + 24, y + 570, 300, 46), L("orders"), () => Switch("orders"));
+        Button(canvas, SKRect.Create(x + 354, y + 570, 300, 46), L("shop"), () => Switch("shop"),
             snapshot?.Objects.Any(o => o.ObjectId == snapshot.PlayerShipObjectId && o.IsDocked) == true);
         Button(canvas, SKRect.Create(x + 684, y + 570, 300, 46), L("back"), () => _close = true);
         if (snapshot?.DemoCampaign is not { } campaign) return;
         Poll(campaign);
         if (_section == "orders" && campaign.Transport?.StationJobs is { } board)
             DrawOrders(canvas, snapshot, board, x, y);
+        else if (_section == "shop" && campaign.Shop is { } shop) DrawStore(canvas, shop, x, y);
         else Label(286, L("empty"));
         if (_pending != null || _message != null) Label(528, L(_pending != null ? "Job.pending" : _message!));
     }
@@ -149,5 +150,88 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
             Row(Localization.Get(job.Target!.NameKey) + " · " + L("Job." + job.Type) +
                 (job.Status == "completed" ? $" · +{job.Payout} ₮ · +{job.LoyaltyDelta}" : " · 0 ₮"),
                 L("Job." + (job.ReturnRequired ? "return" : job.Status)), () => { }, false);
+    }
+
+    private string? _item;
+    private int _platform;
+    private ShopCommand? _quote;
+
+    private void Switch(string section)
+    {
+        _scroll = 0;
+        _item = _message = null;
+        _quote = null;
+        _section = section;
+    }
+
+    internal static ShopAction ActionFor(ShopOffer offer, AuroraSlot? slot) => offer.Category switch
+    {
+        "hull" => ShopAction.Exchange,
+        "fuel" or "food" => ShopAction.Refill,
+        "drone" => ShopAction.BuyDrone,
+        "hire" => ShopAction.Hire,
+        _ => slot?.ItemId == null ? ShopAction.Install : slot.ItemId == offer.Id ? ShopAction.Remove : ShopAction.Replace
+    };
+
+    private void DrawStore(SKCanvas canvas, AuroraShop shop, float x, float y)
+    {
+        string S(string key) => L("Store." + key);
+        void Info(int top, string label) => TabletopStyle.Label(canvas, SKRect.Create(x + 26, y + top, 958, 36),
+            ControlText.Ellipsize(label, 936, MenuStyle.TextStatus), MenuStyle.TextStatus);
+        Info(119, $"{S("fuel")} {shop.FuelKg:0.##}/{shop.TankKg}   ·   {S("food")} {shop.FoodDays}/{shop.FoodCapacity}   ·   {shop.FreeHoldKg} {L("Job.kg")}");
+        if (shop.Offers.FirstOrDefault(i => i.Id == _item) is not { } item)
+        {
+            for (int i = 0; i < shop.Offers.Length; i++)
+            {
+                var offer = shop.Offers[i];
+                string text = $"{Localization.Get(offer.NameKey)} · {offer.Price} ₮";
+                Button(canvas, SKRect.Create(x + 24 + i % 2 * 486, y + 166 + i / 2 * 51, 476, 44), text,
+                    () => { _item = offer.Id; _message = null; _quote = null; });
+            }
+            return;
+        }
+        if (_quote != null && (_quote.VisitId != shop.VisitId || _quote.ExpectedRevision != shop.Revision))
+        {
+            _quote = null;
+            _message = "Store.stale";
+        }
+        Info(168, $"{Localization.Get(item.NameKey)}   ·   {S("stock")} {item.Stock}   ·   {S("stored")} {item.Stored}");
+        var mounts = shop.Slots.Where(s => s.Kind == AuroraSlotKind.Equipment).ToArray();
+        var selected = mounts.ElementAtOrDefault(_platform);
+        var action = ActionFor(item, selected);
+        bool remove = action == ShopAction.Remove;
+        long due = remove ? 0 : item.Due;
+        Info(209, $"{S("price")} {item.Price} ₮   ·   {S("trade")} {item.TradeIn} ₮   ·   {S("due")} {due} ₮");
+        if (item.Category == "hull") Info(258, S("kitInfo"));
+        else if (mounts.Length == 2)
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                int index = i;
+                var slot = mounts[i];
+                string text = S(slot.Id) + " · " + S(slot.ItemId ?? "free");
+                Button(canvas, SKRect.Create(x + 24 + i * 486, y + 264, 476, 44), (_platform == i ? "✓ " : "") + text,
+                    () => { _platform = index; _quote = null; });
+            }
+            Info(314, string.Join("     ", shop.Slots.Where(s => s.Kind == AuroraSlotKind.Drone)
+                .Select(s => S(s.Id) + " · " + S(s.ItemId ?? "free"))));
+        }
+        string? blocker = remove ? null : item.Blocker;
+        if (blocker != null) Info(360, S(blocker));
+        string verb = action switch
+        {
+            ShopAction.BuyDrone => "buy",
+            _ => action.ToString().ToLowerInvariant()
+        };
+        Button(canvas, SKRect.Create(x + 70, y + 438, 400, 52), S(_quote == null ? "return" : "cancel"),
+            () => { if (_quote == null) _item = null; _quote = null; });
+        Button(canvas, SKRect.Create(x + 540, y + 438, 400, 52), S(_quote == null ? verb : "confirm") + $" · {due} ₮",
+            () =>
+            {
+                if (_quote == null)
+                    _quote = new(Id(), shop.Revision, shop.VisitId, item.Id, action,
+                        action is ShopAction.Install or ShopAction.Remove or ShopAction.Replace ? selected?.Id : null);
+                else { Submit(_quote); _quote = null; _item = null; }
+            }, blocker == null && _pending == null);
     }
 }
