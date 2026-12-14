@@ -3,11 +3,11 @@ epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0003-dialogue-editor
 ticket: EP-0053-US-0003-TK-0001-project
 title: "Открыть сценарий и создать сцену"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: tooling
 depends_on: [EP-0053-US-0002-TK-0004-render]
-files_touched: 5
+files_touched: 6
 serves: [AC-1]
 created: 2026-12-14T10:27:42Z
 revision: 2
@@ -35,6 +35,7 @@ A6. Локальное приложение для авторов по прин�
 | `tools/DeepSpaceSaga.DialogueEditor/Program.cs` | Новый файл по плану | Открыть сценарий и создать сцену |
 | `tools/DeepSpaceSaga.DialogueEditor/ScenarioWorkspace.cs` | Новый файл по плану | Открыть сценарий и создать сцену |
 | `tools/DeepSpaceSaga.DialogueEditor.Tests/DeepSpaceSaga.DialogueEditor.Tests.csproj` | Новый файл по плану | Открыть сценарий и создать сцену |
+| `src/DeepSpaceSaga.Engine/DeepSpaceSaga.Engine.csproj` | Существующий файл | Открыть внутренний штатный валидатор для отдельной сборки DialogueEditor без изменения публичного API Engine. |
 | `tools/DeepSpaceSaga.DialogueEditor.Tests/Aurora/Ep0053Us0003Tk0001Tests.cs` | Новый файл по плану | Проверить AC-1 через ProjectAcceptance |
 
 ## Public API after the change
@@ -77,3 +78,13 @@ Invoke-AuroraCheck tools/DeepSpaceSaga.DialogueEditor.Tests/DeepSpaceSaga.Dialog
 ## Self-containment check
 
 Условия и контрольные значения — [в эпике](../../Documentation.md#условия-реализации). Порядок указан в [карте истории](../EP-0053-US-0003-dialogue-editor.md#approved-ticket-map). Результат проверяется по AC-1.
+
+## Уточнение перед реализацией
+
+Открыть внутренний штатный валидатор для отдельной сборки DialogueEditor без изменения публичного API Engine.
+
+## Исполнение
+
+Добавлены отдельные проекты инструмента и проверок. Каталоги выбираются аргументами запуска, доступ разрешён через 127.0.0.1 на порту 5183. Штатный загрузчик проверяет пакет, новые сцены добавляются в память. Служебные диалоги отделены.
+
+Сборка Debug прошла. Формат C# проверен. Тесты NOT RUN до проверки истории US-0003. Игра не запускалась.

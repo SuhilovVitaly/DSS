@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="DeepSpaceSaga.Engine.Tests" />
+    <InternalsVisibleTo Include="DialogueEditor" />
     <InternalsVisibleTo Include="DeepSpaceSaga.Performance" />
     <InternalsVisibleTo Include="DeepSpaceSaga.EconomyBalance" />
     <InternalsVisibleTo Include="DeepSpaceSaga.EconomyBalance.Tests" />
