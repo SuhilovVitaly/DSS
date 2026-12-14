@@ -3,7 +3,7 @@ epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0021-debug
 ticket: EP-0053-US-0021-TK-0001-recipes
 title: "Описать точки главы"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: content-data
 depends_on: [EP-0053-US-0021-TK-0004-schema]
@@ -78,3 +78,9 @@ Invoke-AuroraCheck tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.Tests.c
 ## Self-containment check
 
 Условия и контрольные значения — [в эпике](../../Documentation.md#условия-реализации). Порядок указан в [карте истории](../EP-0053-US-0021-debug.md#approved-ticket-map). Результат проверяется по AC-1.
+
+## Исполнение
+
+Пакет главы содержит 11 локализованных точек с seed 53. Вступление и свободная игра различаются по фактам, старый доклад исключён.
+
+Сборка Debug прошла. Формат C# проверен. Тесты NOT RUN до проверки истории US-0021. Игра не запускалась.

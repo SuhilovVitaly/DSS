@@ -1,0 +1,236 @@
+{
+  "version": 2,
+  "scenarioId": "aurora",
+  "storyVersion": 2,
+  "seed": 53,
+  "points": [
+    {
+      "number": 1,
+      "nodeId": "results",
+      "when": "resultsOpen",
+      "titleKey": "Aurora.Point.1.Title",
+      "descriptionKey": "Aurora.Point.1.Text",
+      "recipe": [
+        {
+          "op": "victory",
+          "args": {}
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "nodeId": "confine",
+      "when": "interrogating",
+      "titleKey": "Aurora.Point.2.Title",
+      "descriptionKey": "Aurora.Point.2.Text",
+      "recipe": [
+        {
+          "op": "closeResults",
+          "args": {}
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "nodeId": "fly",
+      "when": "rescued",
+      "titleKey": "Aurora.Point.3.Title",
+      "descriptionKey": "Aurora.Point.3.Text",
+      "recipe": [
+        {
+          "op": "dialogue",
+          "args": {
+            "dialogueId": "interrogation",
+            "choiceId": "wait"
+          }
+        },
+        {
+          "op": "dialogue",
+          "args": {
+            "dialogueId": "interrogation",
+            "choiceId": "orders"
+          }
+        },
+        {
+          "op": "dialogue",
+          "args": {
+            "dialogueId": "interrogation",
+            "choiceId": "cell"
+          }
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "nodeId": "visit",
+      "when": "profileReady",
+      "titleKey": "Aurora.Point.4.Title",
+      "descriptionKey": "Aurora.Point.4.Text",
+      "recipe": [
+        {
+          "op": "dialogue",
+          "args": {
+            "dialogueId": "shuttle",
+            "choiceId": "wake"
+          }
+        },
+        {
+          "op": "profile",
+          "args": {
+            "profileId": "navigator"
+          }
+        },
+        {
+          "op": "dialogue",
+          "args": {
+            "dialogueId": "shuttle",
+            "choiceId": "course"
+          }
+        },
+        {
+          "op": "dialogue",
+          "args": {
+            "dialogueId": "shuttle",
+            "choiceId": "fly"
+          }
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "nodeId": "service",
+      "when": "firstDock",
+      "titleKey": "Aurora.Point.5.Title",
+      "descriptionKey": "Aurora.Point.5.Text",
+      "recipe": [
+        {
+          "op": "dock",
+          "args": {
+            "stationId": "SPC-0002"
+          }
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "nodeId": "service",
+      "when": "accepted",
+      "titleKey": "Aurora.Point.6.Title",
+      "descriptionKey": "Aurora.Point.6.Text",
+      "recipe": [
+        {
+          "op": "dialogue",
+          "args": {
+            "dialogueId": "security",
+            "choiceId": "passage"
+          }
+        },
+        {
+          "op": "dialogue",
+          "args": {
+            "dialogueId": "security",
+            "choiceId": "origin"
+          }
+        },
+        {
+          "op": "dialogue",
+          "args": {
+            "dialogueId": "security",
+            "choiceId": "home"
+          }
+        },
+        {
+          "op": "dialogue",
+          "args": {
+            "dialogueId": "security",
+            "choiceId": "orders"
+          }
+        },
+        {
+          "op": "accept",
+          "args": {
+            "offerId": "cargo-pier",
+            "targetId": "pier"
+          }
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "nodeId": "service",
+      "when": "returned",
+      "titleKey": "Aurora.Point.7.Title",
+      "descriptionKey": "Aurora.Point.7.Text",
+      "recipe": [
+        {
+          "op": "return",
+          "args": {
+            "targetId": "pier"
+          }
+        }
+      ]
+    },
+    {
+      "number": 8,
+      "nodeId": "service",
+      "when": "exchanged",
+      "titleKey": "Aurora.Point.8.Title",
+      "descriptionKey": "Aurora.Point.8.Text",
+      "recipe": [
+        {
+          "op": "exchange",
+          "args": {
+            "offerId": "hull"
+          }
+        }
+      ]
+    },
+    {
+      "number": 9,
+      "nodeId": "service",
+      "when": "equipped",
+      "titleKey": "Aurora.Point.9.Title",
+      "descriptionKey": "Aurora.Point.9.Text",
+      "recipe": [
+        {
+          "op": "fit",
+          "args": {
+            "offerId": "wreck",
+            "moduleId": "platform-1"
+          }
+        }
+      ]
+    },
+    {
+      "number": 10,
+      "nodeId": "service",
+      "when": "atBeacon",
+      "titleKey": "Aurora.Point.10.Title",
+      "descriptionKey": "Aurora.Point.10.Text",
+      "recipe": [
+        {
+          "op": "fly",
+          "args": {
+            "targetId": "aurora-17b"
+          }
+        }
+      ]
+    },
+    {
+      "number": 11,
+      "nodeId": "service",
+      "when": "chapterComplete",
+      "titleKey": "Aurora.Point.11.Title",
+      "descriptionKey": "Aurora.Point.11.Text",
+      "recipe": [
+        {
+          "op": "scan",
+          "args": {
+            "targetId": "aurora-17b",
+            "moduleId": "platform-1"
+          }
+        }
+      ]
+    }
+  ]
+}
