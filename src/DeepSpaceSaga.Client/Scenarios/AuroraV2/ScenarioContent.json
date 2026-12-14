@@ -15,7 +15,8 @@
     "Dialogues/passage.json",
     "Dialogues/ambush.json",
     "Dialogues/interrogation.json",
-    "Dialogues/shuttle.json"
+    "Dialogues/shuttle.json",
+    "Dialogues/security.json"
   ],
   "quests": [],
   "assets": {
@@ -75,6 +76,13 @@
       "name": "Lieutenant",
       "portrait": "asset:captain",
       "source": "player"
+    },
+    {
+      "id": "AR-SECURITY",
+      "name": "Rafael Ibarra",
+      "role": "Security",
+      "portrait": "asset:captain",
+      "source": "cast"
     }
   ],
   "locales": {

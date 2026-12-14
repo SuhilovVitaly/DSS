@@ -61,5 +61,17 @@
   "Aurora.Retry.Pending": "Saving…",
   "Aurora.Retry.Unavailable": "Point unavailable",
   "Aurora.Retry.Error": "Cannot load checkpoint",
-  "Aurora.SpeedHint": "Select 100× to fly. Press Space to pause."
+  "Aurora.SpeedHint": "Select 100× to fly. Press Space to pause.",
+  "Aurora.security.welcome.passage": "Describe the passage",
+  "Aurora.security.welcome.attack": "Describe the attack",
+  "Aurora.security.welcome": "Rafael Ibarra, port security. Aurora is an independent freeport. How did you get here?",
+  "Aurora.security.evidence.origin": "Who built her?",
+  "Aurora.security.evidence.proof": "How do you know?",
+  "Aurora.security.evidence": "The shuttle log shows a connection from the brig. Your prisoner was an android. She broke into the ship’s network and triggered the reactor explosion.",
+  "Aurora.security.archive.home": "I need to get home",
+  "Aurora.security.archive.survivors": "My crew might have survived",
+  "Aurora.security.archive": "We recognized the AI’s signature. Look at this archive. The generation ship took 300 years to get here. The AI seized most of it en route. The Party of Law and the revolutionaries evacuated and sent it into the star. The AI regained control and built a base from the remnants in orbit around the only habitable planet. It killed the first settlers. Humans fled to the asteroid belt. All our factions have fought the AI for two centuries. Now it builds bases in the belt too.",
+  "Aurora.security.plan.orders": "View jobs",
+  "Aurora.security.plan.shop": "Open shop",
+  "Aurora.security.plan": "To find my way home I’ll have to rebuild the signature scanner. Parts and people may have survived near the second beacon. First I’ll earn enough for a ship and fit a debris scanner to locate the wreckage."
 }

@@ -3,7 +3,7 @@ epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0010-freeport
 ticket: EP-0053-US-0010-TK-0002-security
 title: "Записать четыре кадра оперативника"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: content-data
 depends_on: [EP-0053-US-0010-TK-0001-port]
@@ -79,3 +79,9 @@ Invoke-AuroraCheck tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.Tests.c
 ## Self-containment check
 
 Условия и контрольные значения — [в эпике](../../Documentation.md#условия-реализации). Порядок указан в [карте истории](../EP-0053-US-0010-freeport.md#approved-ticket-map). Результат проверяется по AC-2.
+
+## Исполнение
+
+Четыре двуязычных кадра. Разоблачение по журналу на О2, архив на О3, обе цели и различие приборов на О4.
+
+Сборка Debug прошла. Формат C# проверен. Тесты NOT RUN до проверки истории US-0010. Игра не запускалась.
