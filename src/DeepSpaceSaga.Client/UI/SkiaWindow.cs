@@ -889,6 +889,12 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             return;
         }
 
+        if (_screens.Current is DialogueScreen { EditingProfile: true } form && key == Key.V &&
+            _keyboardEdges.Modifiers.HasFlag(KeyModifiers.Control))
+        {
+            if (!repeat) form.Paste(_keyboard?.ClipboardText);
+            return;
+        }
         if (key == Key.F6 && !repeat && _session is { } autosaveSession)
         {
             _ = autosaveSession.RetryAutosaveAsync();

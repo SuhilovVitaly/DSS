@@ -22,6 +22,15 @@ internal sealed class DialogueScreen : IScreen
     private OptionalEventSnapshot? Radio => _buffer.Latest?.Snapshot.DemoCampaign?.Story?.OptionalEvents
         .FirstOrDefault(e => e.DialogueId == _state.DialogueDefinitionId);
     private string? _error;
+    private LieutenantForm? _form;
+    internal bool EditingProfile => _state is { DialogueDefinitionId: "shuttle", CurrentNodeId: "identity", Frame: not null };
+    private LieutenantForm? Form => EditingProfile && _buffer.Latest?.Snapshot.DemoCampaign?.LieutenantOptions is { } catalog
+        ? _form ??= new(catalog) : null;
+    public void OnTextInput(char c) => Form?.Insert(c.ToString());
+    internal void Paste(string? text) => Form?.Insert(text);
+    private void Submit(LieutenantForm form) =>
+        form.Submit(_handle, _state, _buffer.Latest!.Snapshot.DemoCampaign!.Revision);
+
     private int _width, _height, _hover = -1, _scroll;
     // Speech field scroll: first visible wrapped line, plus the line counts measured by the last render.
     private int _speechScroll, _speechLineCount, _speechVisibleLines = int.MaxValue;
@@ -54,6 +63,8 @@ internal sealed class DialogueScreen : IScreen
     public void OnDeactivated() => ClearArtwork();
     private void ClearArtwork()
     {
+        _form?.Dispose();
+        _form = null;
         _sabotage?.Dispose(); _sabotage = null;
         _beacon?.Dispose(); _beacon = null;
         _speakerPortrait?.Dispose(); _otherPortrait?.Dispose();
@@ -65,6 +76,8 @@ internal sealed class DialogueScreen : IScreen
     {
         var snapshot = _buffer.Latest?.Snapshot;
         if (snapshot is null) return ScreenEvent.None;
+        _form?.Poll();
+        if (_form?.Waiting == true) return ScreenEvent.None;
         if (_radioChoice is { IsCompletedSuccessfully: true } reply && !reply.Result.Applied)
         {
             _error = reply.Result.Reason ?? DemoCampaignReasons.Unavailable;
@@ -120,6 +133,11 @@ internal sealed class DialogueScreen : IScreen
     public ScreenEvent OnKeyDown(Key key)
     {
         if (Poll() == ScreenEvent.CloseDialogue) return ScreenEvent.CloseDialogue;
+        if (EditingProfile)
+        {
+            if (Form is { } form && form.KeyDown(key)) Submit(form);
+            return ScreenEvent.None;
+        }
         if (_state.Frame != null && !IsPending)
         {
             int index = key switch
@@ -154,6 +172,11 @@ internal sealed class DialogueScreen : IScreen
     {
         if (button != MouseButton.Left || _leavingForMenu) return ScreenEvent.None;
         if (Poll() == ScreenEvent.CloseDialogue) return ScreenEvent.CloseDialogue;
+        if (EditingProfile)
+        {
+            if (Form is { } form && form.Click(x, y, _width, _height)) Submit(form);
+            return ScreenEvent.None;
+        }
         if (HasMenuButton && BeaconStoryboard.MenuButton(_width, _height).Contains(x, y))
         {
             if (IsPending) return ScreenEvent.None;
@@ -245,6 +268,11 @@ internal sealed class DialogueScreen : IScreen
     {
         _width = width; _height = height;
         Poll();
+        if (Form is { } form)
+        {
+            form.Draw(canvas, width, height, Text(_state.TextKey));
+            return;
+        }
         if (_state.Frame is { } current)
         {
             DrawFrame(canvas, width, height, current);
@@ -355,8 +383,10 @@ internal sealed class DialogueScreen : IScreen
         _background ??= LoadBackground(frame.Background);
         if (_background != null)
             canvas.DrawBitmap(_background, art.AspectFit(new(_background.Width, _background.Height)));
-        var caption = SpeakerCaption(frame.Caption, _state.SpeakerRole);
-        if (_speakerKey == null)
+        var caption = _state.SpeakerRole is "Neutral" or "Player"
+            ? new DialogueCrewCaption(_state.SpeakerRole == "Player" ? frame.Caption : null, Localization.Get("Aurora.Form.Rank"))
+            : SpeakerCaption(frame.Caption, _state.SpeakerRole);
+        if (_speakerKey == null && _state is not { DialogueDefinitionId: "shuttle", CurrentNodeId: "wake" })
         {
             _speakerKey = (frame.Portrait, frame.ParticipantId);
             _speakerPortrait = frame.Portrait?.StartsWith("asset:", StringComparison.Ordinal) == true
