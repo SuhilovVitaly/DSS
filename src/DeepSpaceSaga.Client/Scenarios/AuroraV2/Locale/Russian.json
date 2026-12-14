@@ -182,5 +182,9 @@
   "Aurora.collector.name": "Айко Фудзисава",
   "Aurora.Store.saved": "Сделка завершена. Новый корабль — «Стриж».",
   "Aurora.Store.retry": "Повторить сохранение сделки",
-  "Aurora.Store.seats": "Свободных мест"
+  "Aurora.Store.seats": "Свободных мест",
+  "Aurora.Store.route": "Сканер обломков установлен. Возвращайтесь к маяку.",
+  "Aurora.Store.occupied": "Сначала освободите место или разгрузите модуль.",
+  "Aurora.Store.fault": "Неисправен",
+  "Aurora.Store.needed": "Установите сканер обломков на одну из платформ."
 }

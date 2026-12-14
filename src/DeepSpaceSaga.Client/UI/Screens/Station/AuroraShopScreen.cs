@@ -37,7 +37,7 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
             ControlText.Ellipsize(value, 942, MenuStyle.TextStatus), MenuStyle.TextStatus);
         Label(14, $"Aurora   ·   {L(_section)}   ·   {snapshot?.PlayerCredits:N0} ₮");
         Label(50, L("goal"));
-        Label(84, snapshot?.DemoCampaign?.Shop?.LightCarrier == true ? L("Store.kitInfo") : L("rescue"));
+        Label(84, snapshot?.DemoCampaign?.Shop is { LightCarrier: true } ship ? L(Route(ship)) : L("rescue"));
         Button(canvas, SKRect.Create(x + 24, y + 570, 300, 46), L("orders"), () => Switch("orders"));
         Button(canvas, SKRect.Create(x + 354, y + 570, 300, 46), L("shop"), () => Switch("shop"),
             snapshot?.Objects.Any(o => o.ObjectId == snapshot.PlayerShipObjectId && o.IsDocked) == true);
@@ -86,6 +86,7 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
         _message = task.IsCompletedSuccessfully && task.Result.Applied ? "Job.sent" : "Job.failure";
         if (task.IsCompletedSuccessfully && task.Result.Applied && _submitted?.Action == ShopAction.Exchange)
             _message = "Store.saved";
+        if (task.IsCompletedSuccessfully && task.Result.Reason == "occupied") _message = "Store.occupied";
         if (!task.IsCompletedSuccessfully) _failed = _submitted;
         _ = task.Exception;
         _pending = null;
@@ -220,7 +221,7 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
             {
                 int index = i;
                 var slot = mounts[i];
-                string text = S(slot.Id) + " · " + S(slot.ItemId ?? "free");
+                string text = S(slot.Id) + " · " + S(slot.ItemId ?? "free") + (slot.Operational ? "" : " · " + S("fault"));
                 Button(canvas, SKRect.Create(x + 24 + i * 486, y + 264, 476, 44), (_platform == i ? "✓ " : "") + text,
                     () => { _platform = index; _quote = null; });
             }
@@ -264,4 +265,8 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
         Button(canvas, SKRect.Create(x + 520, y + 450, 440, 48), L(key + ".offer.quote"),
             () => { Switch("shop"); _item = hull.Id; }, _pending == null);
     }
+
+    internal static string Route(AuroraShop shop) =>
+        shop.Slots.Any(s => s is { Kind: AuroraSlotKind.Equipment, ItemId: "wreck", Operational: true })
+            ? "Store.route" : "Store.needed";
 }

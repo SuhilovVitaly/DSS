@@ -402,7 +402,14 @@ public sealed partial class ShipScreen : IScreen
             DrawCloseButton(canvas, pl, pt);
             return;
         }
-        canvas.DrawText("SHIP", cx, pt + ShipLayout.TitleY, MenuStyle.TextTitle);
+        if (_world?.Invoke()?.DemoCampaign?.Shop is { LightCarrier: true } ship)
+        {
+            string modules = string.Join("   ·   ", ship.Slots.Where(s => s.Kind == AuroraSlotKind.Equipment)
+                .Select(s => Localization.Get("Aurora.Store." + (s.ItemId ?? "free")) + (s.Operational ? "" : " !")));
+            canvas.DrawText(ControlText.Ellipsize(modules, ShipLayout.PanelWidth - 110, MenuStyle.TextStatus),
+                cx, pt + ShipLayout.TitleY, MenuStyle.TextStatus);
+        }
+        else canvas.DrawText("SHIP", cx, pt + ShipLayout.TitleY, MenuStyle.TextTitle);
 
         float textY = pt + ShipLayout.BodyStartY;
         if (_model.Unsupported)

@@ -182,5 +182,9 @@
   "Aurora.collector.name": "Aiko Fujisawa",
   "Aurora.Store.saved": "Trade complete. Your ship is now a Swift.",
   "Aurora.Store.retry": "Retry saving trade",
-  "Aurora.Store.seats": "Free seats"
+  "Aurora.Store.seats": "Free seats",
+  "Aurora.Store.route": "Wreck scanner installed. Return to the beacon.",
+  "Aurora.Store.occupied": "Free the occupied capacity first.",
+  "Aurora.Store.fault": "Offline",
+  "Aurora.Store.needed": "Fit a wreck scanner on an equipment platform."
 }
