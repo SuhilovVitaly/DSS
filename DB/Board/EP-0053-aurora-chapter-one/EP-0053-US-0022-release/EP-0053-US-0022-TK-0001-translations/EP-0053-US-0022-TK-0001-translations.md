@@ -3,7 +3,7 @@ epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0022-release
 ticket: EP-0053-US-0022-TK-0001-translations
 title: "Довести обе локали и связи сцен"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: content-data
 depends_on: [EP-0053-US-0003-TK-0005-save, EP-0053-US-0018-TK-0004-show, EP-0053-US-0020-TK-0003-proof, EP-0053-US-0021-TK-0003-isolate]
@@ -79,3 +79,9 @@ Invoke-AuroraCheck tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.Tests.c
 ## Self-containment check
 
 Условия и контрольные значения — [в эпике](../../Documentation.md#условия-реализации). Порядок указан в [карте истории](../EP-0053-US-0022-release.md#approved-ticket-map). Результат проверяется по AC-1.
+
+## Исполнение
+
+Проверены пять основных и три служебных диалога. Добавлена локализация заголовка обращения, исправлено описание невыполненного задания.
+
+Сборка Debug прошла. Формат C# проверен. Тесты NOT RUN до проверки истории US-0022. Игра не запускалась.

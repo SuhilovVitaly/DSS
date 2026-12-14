@@ -106,7 +106,7 @@
   "Aurora.Job.failure": "Check availability and try again",
   "Aurora.Job.active": "Active",
   "Aurora.Job.completed": "Complete",
-  "Aurora.Job.failed": "Expired",
+  "Aurora.Job.failed": "Failed",
   "Aurora.Job.cancelled": "Cancelled",
   "Aurora.Job.course": "Set course",
   "Aurora.Job.sent": "Confirmed",
@@ -230,5 +230,6 @@
   "Aurora.Point.10.Title": "Signal",
   "Aurora.Point.10.Text": "Activate scanner",
   "Aurora.Point.11.Title": "Chapter end",
-  "Aurora.Point.11.Text": "Review findings"
+  "Aurora.Point.11.Text": "Review findings",
+  "Aurora.buyer": "Trade-in offer"
 }
