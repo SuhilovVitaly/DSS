@@ -116,4 +116,15 @@ internal static class ChapterFlow
         Assert.True(engine.DebugDestroyTacticalUnit(new("last", session.Id, session.Revision, enemies[0].Id)).Accepted);
         return DemoEp0043Us0003Tk0003Tests.Open(engine);
     }
+
+    internal static StationJobsSnapshot Board(SimulationEngine game) => game.CaptureSnapshot().DemoCampaign!.Transport!.StationJobs!;
+    internal static JobObligation Accept(SimulationEngine game, string type, string objective = "pier")
+    {
+        var offer = Board(game).Offers.Single(o => o.Type == type && o.ObjectiveId == objective);
+        var request = new AcceptJobOfferCommand(Guid.NewGuid().ToString("N"), game.CaptureSnapshot().DemoCampaign!.Revision, offer.Id);
+        var response = game.ExecuteDemoCampaign(request);
+        Assert.True(response.Applied, response.Reason);
+        Assert.Equal(response, game.ExecuteDemoCampaign(request));
+        return Board(game).Obligations.Single(o => o.OfferId == offer.Id);
+    }
 }

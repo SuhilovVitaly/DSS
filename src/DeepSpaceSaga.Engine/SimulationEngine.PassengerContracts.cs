@@ -198,4 +198,25 @@ public sealed partial class SimulationEngine
                 throw new ScenarioException("Invalid demo campaign passenger contracts: delivered passengers are still aboard.");
         }
     }
+
+    private bool CanBoardChapterPassenger(SpaceObjectRuntime ship)
+    {
+        int people = ship.Crew.Length + (ship.Passengers.IsDefault ? 0 : ship.Passengers.Length) + 1;
+        // Reserve two person-days per occupant for the longest initial return (300 km at 1 km/s
+        // plus maneuvering).
+        return people <= 2 && RationsAboard(ship) >= people * 4;
+    }
+
+    partial void PrepareChapterLoad(JobObligation job, ref DemoCampaignData candidate, ref string? reason, ref Action? commit)
+    {
+        if (job.Type != "passenger") return;
+        int index = _objects.IndexOf(ChapterShip);
+        var ship = _objects[index];
+        string passengerId = PassengerIdFor(job.ContractId, 1);
+        if (!CanBoardChapterPassenger(ship)) { reason = "cabin"; return; }
+        var passenger = new ShipPassengerData(passengerId, "Eli Vega");
+        var updated = ship with { Passengers = ship.Passengers.IsDefault ? [passenger] : ship.Passengers.Add(passenger) };
+        commit = () => _objects[index] = updated;
+        reason = null;
+    }
 }

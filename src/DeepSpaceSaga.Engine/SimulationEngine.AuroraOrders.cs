@@ -55,7 +55,7 @@ public sealed partial class SimulationEngine
 
     private string? OrderBlocker(string type, long mass, SpaceObjectRuntime ship) => type switch
     {
-        "passenger" => ship.Crew.Length >= 2 ? "cabin" : null,
+        "passenger" => CanBoardChapterPassenger(ship) ? null : "cabin",
         "cargo" => mass > PlayerFreeHoldKg(ship) ? "hold" : null,
         "inspection" => null,
         _ => "wing"
@@ -79,6 +79,11 @@ public sealed partial class SimulationEngine
         };
         reason = DemoCampaignReasons.Unavailable;
         PrepareChapterLoad(job, ref candidate, ref reason, ref commit);
+        if (reason == null)
+        {
+            var ledger = candidate.Ledger ?? new();
+            candidate = candidate with { Ledger = ledger with { Contracts = ledger.Contracts.Add(job) } };
+        }
     }
 
     partial void PrepareChapterLoad(JobObligation job, ref DemoCampaignData candidate, ref string? reason, ref Action? commit);
@@ -100,6 +105,11 @@ public sealed partial class SimulationEngine
             _demoDefinitions.ChapterJobs is not { } catalog || ledger.Contracts.IsDefault || ledger.Trips < 0 ||
             ledger.Contracts.Any(j => j == null) || ledger.Contracts.DistinctBy(j => j.ContractId).Count() != ledger.Contracts.Length)
             throw new ScenarioException("Invalid Aurora ledger.");
+        var expected = ledger.Contracts.Where(j => j.Type == "passenger" && (j.Status == "active" || j.ReturnRequired))
+            .Select(j => PassengerIdFor(j.ContractId, 1)).Order();
+        var ship = world.SpaceObjects.Single(o => o.ObjectId == world.PlayerShipObjectId);
+        if (!expected.SequenceEqual((ship.Passengers ?? []).Select(p => p.PassengerId).Order()))
+            throw new ScenarioException("Passenger manifest disagrees with orders.");
         foreach (var job in ledger.Contracts)
         {
             long bucket = job.AcceptedAtGameTimeMs / catalog.PeriodMs;
