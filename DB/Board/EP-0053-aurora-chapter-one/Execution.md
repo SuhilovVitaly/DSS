@@ -30,7 +30,7 @@
 | [US-0020](EP-0053-US-0020-balance/EP-0053-US-0020-balance.md) | 4 | — | 767e0f18910bbe22c68c8861acb4eb35d703aca5 |
 | [US-0021](EP-0053-US-0021-debug/EP-0053-US-0021-debug.md) | 4 | — | 85a69f224d2cf09cf09629c3b465049030442d84 |
 | [US-0022](EP-0053-US-0022-release/EP-0053-US-0022-release.md) | 13 | 6, 7, 8, 9, 10, 11, 12, 13 | c6780a29c298b55c26680c55b618ffcf63f6895f · 1fa9d105f436ba1b99c99a55b87bd247c79e3677 |
-| [US-0023](EP-0053-US-0023-documentation/EP-0053-US-0023-documentation.md) | 6 | 6 | Финальная запись после TK-0006 |
+| [US-0023](EP-0053-US-0023-documentation/EP-0053-US-0023-documentation.md) | 6 | 6 | Заключительный отчёт EP-0053 на вершине публикации |
 
 ## Публикация и приёмка
 

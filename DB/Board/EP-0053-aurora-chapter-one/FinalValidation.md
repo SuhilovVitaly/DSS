@@ -2,11 +2,45 @@
 
 [Исполнение и служебные SHA](Execution.md) · [Покрытие](Tickets.md) · [Карта документов](DocumentationImpact.md) · [Матрица оператора](Documentation.md#матрица-итоговой-проверки).
 
-Код и поставки проверены на 183cee66e311aa5a824edc2e2460889a30878618. 97 проверок EP-0053 прошли после исправления Save22. В [US-0022](EP-0053-US-0022-release/EP-0053-US-0022-release.md) записаны также регрессии предыдущих глав и история исправлений. До итогового тематического прогона отдельный результат эпика открыт.
+Код и поставки проверены на 183cee66e311aa5a824edc2e2460889a30878618. 97 проверок EP-0053 прошли после исправления Save22. В [US-0022](EP-0053-US-0022-release/EP-0053-US-0022-release.md) записаны также регрессии предыдущих глав и история исправлений. **Готово к визированию оператором.** Приёмка открыта.
+
+## Тематические прогоны
+
+Первый прогон us0023 на c283ee362d1b3233a6b77743d7cc14dc13415cb5 и повтор final после правки руководств на e4471325065171abddf7378e7e609c9f7a0f9689 дали **191/191** каждый, без пропусков и ошибок. После 183cee66e менялись только документы. Использованы те же проверенные DLL и поставки. Завершающая запись меняет только отчётность. SHA публикации передаётся отдельно.
+
+| Прогон | Проект | Прошло | Результат |
+|---|---|---|---|
+| us0023 | Client | 70/70 | [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0023-Client-ee527804/results.trx) |
+| us0023 | Contracts | 12/12 | [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0023-Contracts-30507088/results.trx) |
+| us0023 | DialogueEditor | 6/6 | [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0023-DialogueEditor-5faa17c1/results.trx) |
+| us0023 | Engine | 103/103 | [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0023-Engine-8b062658/results.trx) |
+| final | Client | 70/70 | [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/final-Client-b31368ef/results.trx) |
+| final | Contracts | 12/12 | [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/final-Contracts-723583d1/results.trx) |
+| final | DialogueEditor | 6/6 | [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/final-DialogueEditor-7c6e6a8a/results.trx) |
+| final | Engine | 103/103 | [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/final-Engine-fc00c276/results.trx) |
+
+Проверка охватывает 97 уникальных именованных тестов из [карточек](Tickets.md) и 94 соседних проверки. Проверены v1, обе версии каталогов, Demo, обычный путь с боем и сканом, заказы, повреждённые слоты, граф диалогов и поставки. Полный запуск solution, длительные переборы, несвязанные механики, нативные окна, замеры и CI не входили в проверку. Исключён клиентский Ep0051Us0005Tk0005Tests, создающий SkiaWindow. Операторскую часть не засчитываем по результатам DLL.
+
+Корень проверки R = D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f. Выполнялись сборки из DSS с командами ниже. P означает имя проекта из таблицы. Для редактора каталог tools, для остальных tests. D — уникальный абсолютный каталог соответствующего TRX. Фильтр F — объединение FullyQualifiedName~ подстрок ниже с исключением FullyQualifiedName!~Ep0051Us0005Tk0005Tests. Тайм-аут дерева 300000 мс. TEMP, TMP и DSS_VALIDATION_ROOT направлены в каталог проверки. DSS_CLIENT_OUTPUT указывал на R/build/bin/DeepSpaceSaga.Client/debug. Значение DSS_EP0053_PACKAGES было R/releaseFinal.
+
+~~~text
+dotnet build <каталог>/DeepSpaceSaga.P.Tests --artifacts-path R/build -m:1 -nr:false -p:NuGetAudit=false -p:IncludeSourceRevisionInInformationalVersion=false -p:UseSharedCompilation=false
+dotnet publish src/DeepSpaceSaga.Client/DeepSpaceSaga.Client.csproj -c Release -p:DssPublicDemo=<false|true> --artifacts-path R/releaseFinal/build-<профиль> -o R/releaseFinal/<профиль> -m:1 -nr:false -p:NuGetAudit=false -p:UseSharedCompilation=false
+dotnet test R/build/bin/DeepSpaceSaga.P.Tests/debug/DeepSpaceSaga.P.Tests.dll --filter F --results-directory D --logger "trx;LogFileName=results.trx"
+dotnet format whitespace . --folder --verify-no-changes --include <пути C# карточки>
+git diff --check b91bbe77e..HEAD
+~~~
+
+- Engine — Ep0053, Ep0051, Ep0049, Ep0048, DialogueTests, DemoEp0043Us0002, DemoEp0043Us0003, ScenarioRepositoryTests
+- Client — Ep0053, Ep0051, Ep0049, Ep0048, DialogueLayout, PublicDemoProfile
+- DialogueEditor — Ep0053
+- Contracts — Ep0053, Ep0051, Ep0049, Ep0048, Dialogue
+
+Профили [working](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/releaseFinal/working.log) и [public](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/releaseFinal/public.log) собраны в отдельных каталогах. В [инвентаризации](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/releaseFinal/inventory.json) 677 и 623 файла соответственно, хеши сценариев, настроек и основных сборок. Самостоятельные локальные комплекты и промежуточные результаты удалены после проверки. Для воспроизведения их нужно пересобрать.
 
 ## Ревью
 
-Проверены совокупный diff с b91bbe77e, зависимости и критерии. Внешняя по отношению к реализации проверка агентом охватывала код до f4305c041. Последующие исправления, документация и интеграция сверялись исполнителем.
+Проверены совокупный diff с b91bbe77e, зависимости и критерии. Внешняя по отношению к реализации проверка агентом охватывала код до f4305c041. Повторное независимое ревью до c283ee362 подтвердило исправления и выявило две ошибки документации. TK-0006 в US-0023 уточнил запрет загрузки слотов поражения v2 и период приглашений по визитам. Эти изменения проверены исполнителем по SaveSlotRepository и AuroraShop.
 
 | Наблюдение | Решение |
 |---|---|
@@ -33,3 +67,6 @@
 Локальная команда graphify extract D:/DeepSpaceSaga/DSS --code-only --max-workers 4 --out "D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/graph" при PYTHONHASHSEED=0 обработала 1939 файлов. [Граф](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/graph/graphify-out/graph.json) содержит 23584 узла, 70776 связей и 586 сообществ. Проверено наличие PrepareWreckScan. [Журнал](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/graph/extract.log) отмечает частичное извлечение ModulePanelLocalizationTests.cs на строке 25. Этот файл в diff не входит. Индекс кода не доказывает полноту связей. Markdown, данные и графика проверялись отдельно от разбора C#.
 
 Проверены 23 карты, 121 карточка, 101 критерий и 97 уникальных именованных тестов. Номера и зависимости сопоставлены с порядком Git. В отчёте используются локальные пути файлов машины проверки.
+
+
+После graphify cluster-only с параметрами --no-label --no-viz проверены [результат группировки](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/graph/graphify-out/GRAPH_REPORT.md), [журнал](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/graph/cluster.log), наличие ConfirmLieutenantCommand и ChapterPreviewSurvivesExport, отсутствие ссылок на отсутствующие узлы. [Граф ссылок документов](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/graph/documents.json) отдельно отражает явные связи Markdown после сверки статусов. Семантическая индексация внешними сервисами не проводилась.

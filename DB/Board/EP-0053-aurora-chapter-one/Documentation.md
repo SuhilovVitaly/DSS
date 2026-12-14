@@ -2,6 +2,7 @@
 epic: EP-0053-aurora-chapter-one
 title: "Аврора · От протокола 17б до поля обломков"
 stage: implemented
+operator_acceptance: open
 approval_kind: delegated-planning
 revision: 2
 created: 2026-12-14T10:27:42Z
