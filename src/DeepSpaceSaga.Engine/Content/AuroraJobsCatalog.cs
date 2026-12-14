@@ -37,8 +37,15 @@ internal sealed record AuroraJobsCatalog(ImmutableArray<AuroraTarget> Targets, I
             throw new ScenarioException("Invalid Aurora orders.");
         if (scope.Manifest.BaseEncounter is { } profilePath)
         {
-            data.Base = JsonSerializer.Deserialize<AuroraBaseProfile>(File.ReadAllText(
-                ScenarioContent.Resolve(scope.Root, profilePath, "base encounter")), ScenarioContent.Options);
+            try
+            {
+                data.Base = JsonSerializer.Deserialize<AuroraBaseProfile>(File.ReadAllText(
+                    ScenarioContent.Resolve(scope.Root, profilePath, "base encounter")), ScenarioContent.Options);
+            }
+            catch (JsonException error)
+            {
+                throw new ScenarioException("Invalid Aurora base profile.", error);
+            }
             if (data.Base is not { Id: "aurora-belt", TargetId: "AR-BASE", BeltId: "AR-BELT", ScenarioId: "initial", Defenders: 1, Seed: 53 } ||
                 data.Targets.Count(t => t.Kind == "base") != 1 ||
                 data.Offers.Count(o => o.Type == "base" && o.ObjectiveId == data.Base.TargetId && o.Requirements == "wing") != 1)
