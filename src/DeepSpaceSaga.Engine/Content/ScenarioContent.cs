@@ -144,6 +144,8 @@ internal sealed partial record ScenarioContent(string Root, ScenarioManifest Man
             }
             if (m.DebugPoints != null) Resolve(root, m.DebugPoints, "debugPoints");
             var dialogues = ReadFiles(root, m.Dialogues, "dialogues", DialogueContentLoader.Load);
+            if (m.ScenarioId == "aurora" && m.StoryVersion == 2)
+                foreach (var scene in dialogues) DialogueContentLoader.ValidateFrames(scene);
             var quests = ReadFiles(root, m.Quests, "quests", DialogueContentLoader.LoadQuests);
             foreach (var id in new[] { m.DockRequested, m.SensorContact }.OfType<string>())
                 if (!dialogues.Any(d => d.DialogueId == id && !d.AllowManualStart))

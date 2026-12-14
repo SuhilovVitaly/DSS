@@ -87,7 +87,7 @@ internal static class DialogueContentLoader
             {
                 if (string.IsNullOrWhiteSpace(choice.ChoiceId) || string.IsNullOrWhiteSpace(choice.TextKey) ||
                     (choice.NextNodeId is not null && !ids.Contains(choice.NextNodeId)))
-                    throw new ContentException($"Invalid choice: {choice.ChoiceId}");
+                    throw new ContentException($"{definition.DialogueId}/{node.NodeId}: Invalid choice: {choice.ChoiceId} -> {choice.NextNodeId}");
                 foreach (var effect in choice.Effects.IsDefault ? [] : choice.Effects)
                 {
                     if (effect is null || !Effects.Contains(effect.Type) || effect.AmountSource is not (null or "station.portFeeCreditsPerDay") ||
@@ -110,6 +110,46 @@ internal static class DialogueContentLoader
         }
         ValidateConditions(definition.Conditions);
     }
+    internal static void ValidateFrames(DialogueDefinition scene)
+    {
+        Validate(scene);
+        var nodes = scene.Nodes.ToDictionary(n => n.NodeId, StringComparer.Ordinal);
+        var incoming = nodes.Keys.ToDictionary(id => id, _ => new List<string>());
+        var exits = new Queue<string>();
+        foreach (var node in scene.Nodes)
+        {
+            string path = $"{scene.DialogueId}/{node.NodeId}";
+            if ((node.SpeakerRole == null) == (node.SpeakerId == null) ||
+                string.IsNullOrWhiteSpace(node.SpeakerRole ?? node.SpeakerId) ||
+                string.IsNullOrWhiteSpace(node.PortraitBackground) || node.Choices.IsEmpty)
+                throw new ContentException($"{path}: expected one speaker, background and choices.");
+            foreach (var c in node.Choices)
+            {
+                if (c.EndsScene == (c.NextNodeId != null) ||
+                    !c.EndsScene && !c.Effects.IsDefaultOrEmpty || !c.Conditions.IsDefaultOrEmpty)
+                    throw new ContentException($"{path}/{c.ChoiceId}: expected unconditional transition or explicit exit. Only exits may apply effects.");
+                if (c.NextNodeId is { } target) incoming[target].Add(node.NodeId);
+                else exits.Enqueue(node.NodeId);
+            }
+        }
+
+        static HashSet<string> Visit(Queue<string> pending, Func<string, IEnumerable<string>> edges)
+        {
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            while (pending.TryDequeue(out var id))
+                if (seen.Add(id))
+                    foreach (var next in edges(id)) pending.Enqueue(next);
+            return seen;
+        }
+        var reachable = Visit(new Queue<string>([scene.EntryNodeId]), id => nodes[id].Choices.Select(c => c.NextNodeId).OfType<string>());
+        var canEnd = Visit(exits, id => incoming[id]);
+        foreach (var id in nodes.Keys)
+        {
+            if (!reachable.Contains(id)) throw new ContentException($"{scene.DialogueId}/{id}: unreachable node.");
+            if (!canEnd.Contains(id)) throw new ContentException($"{scene.DialogueId}/{id}: no path to an exit.");
+        }
+    }
+
     private static void ValidateConditions(ImmutableArray<DialogueCondition> conditions)
     {
         foreach (var c in conditions.IsDefault ? [] : conditions)

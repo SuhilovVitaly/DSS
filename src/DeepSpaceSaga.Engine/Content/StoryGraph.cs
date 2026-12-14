@@ -118,7 +118,8 @@ internal sealed record StoryGraph(string Entry, ImmutableArray<StoryNode> Nodes,
             (false, "enterAmbush" or "revealOutpost" or "guide") => node.When == "choice" && node.Guard?.Type == "choice" && op.Args.Count == 0,
             (true, "flag") => op.Args.Count == 1 && op.Get("key") != null,
             (true, "choice") => op.Args.Count == 2 && scope.Dialogues.Any(d => d.DialogueId == op.Get("dialogueId") &&
-                d.Nodes.Any(n => n.Choices.Any(c => c.ChoiceId == op.Get("choiceId")) ||
+                d.Nodes.Any(n => n.Choices.Any(c => c.ChoiceId == op.Get("choiceId") &&
+                    (scope.Manifest.StoryVersion != 2 || scope.Manifest.ScenarioId != "aurora" || c.EndsScene)) ||
                     n.Choices.IsEmpty && op.Get("choiceId") == "continue")),
             (true, "questActive") or (false, "objective") => op.Args.Count == 1 &&
                 scope.Quests.Any(q => q.QuestId == op.Get("questId")),

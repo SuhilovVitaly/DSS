@@ -13,9 +13,9 @@ internal sealed record DialogueDefinition(string DialogueId, string DisplayName,
 }
 
 internal sealed record DialogueNode(string NodeId, string SpeakerRole, string TextKey,
-    ImmutableArray<DialogueChoice> Choices, string? PortraitBackground = null);
+    ImmutableArray<DialogueChoice> Choices, string? PortraitBackground = null, string? SpeakerId = null);
 internal sealed record DialogueChoice(string ChoiceId, string TextKey, string? NextNodeId = null,
-    ImmutableArray<DialogueEffect> Effects = default, ImmutableArray<DialogueCondition> Conditions = default);
+    ImmutableArray<DialogueEffect> Effects = default, ImmutableArray<DialogueCondition> Conditions = default, bool EndsScene = false);
 internal sealed record DialogueCondition(string Type, string Key, long Value = 0, string? QuestId = null);
 internal sealed record DialogueEffect(string Type, long Amount = 0, string? AmountSource = null,
     string? ItemTypeId = null, long Quantity = 0, string? Attribute = null,

@@ -3,7 +3,7 @@ epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0002-dialogue-flow
 ticket: EP-0053-US-0002-TK-0002-validate
 title: "Проверить ссылки диалога"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: engine
 depends_on: [EP-0053-US-0002-TK-0001-frame]
@@ -74,3 +74,9 @@ Invoke-AuroraCheck tests/DeepSpaceSaga.Engine.Tests/DeepSpaceSaga.Engine.Tests.c
 ## Self-containment check
 
 Условия и контрольные значения — [в эпике](../../Documentation.md#условия-реализации). Порядок указан в [карте истории](../EP-0053-US-0002-dialogue-flow.md#approved-ticket-map). Результат проверяется по AC-2.
+
+## Исполнение
+
+Проверены достижимость, единственная привязка и путь к выходу из каждого узла. У v2 переходы безусловны, эффекты и сюжетные команды разрешены на выходе. Ссылки на файлы и участников проверяет соседний TK-0005.
+
+Сборка Debug прошла. Формат C# проверен. Тесты NOT RUN до проверки истории US-0002. Игра не запускалась.
