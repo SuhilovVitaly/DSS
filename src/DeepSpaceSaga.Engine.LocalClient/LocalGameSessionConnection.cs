@@ -321,12 +321,14 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
     {
         cancellationToken.ThrowIfCancellationRequested();
         ObjectDisposedException.ThrowIf(_disposed || _retired, this);
-        if (command is ConfirmLieutenantCommand)
+        if (command is ConfirmLieutenantCommand or ShopCommand)
         {
             await _checkpointGate.WaitAsync(cancellationToken).ConfigureAwait(false);
             try
             {
                 await FlushDialogueCheckpointAsync(cancellationToken).ConfigureAwait(false);
+                ObjectDisposedException.ThrowIf(_disposed || _retired, this);
+                // A retry after an interrupted replace reuses the committed command receipt.
                 var receipt = _engine.ExecuteDemoCampaign(command);
                 if (receipt.Applied && _saveDirectory != null)
                     await WriteSaveAsync(SaveSlotNaming.ContinuationSlotId, null, cancellationToken).ConfigureAwait(false);

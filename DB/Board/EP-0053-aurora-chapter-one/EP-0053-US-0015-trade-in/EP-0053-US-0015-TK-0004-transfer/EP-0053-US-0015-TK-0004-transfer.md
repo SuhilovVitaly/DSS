@@ -3,7 +3,7 @@ epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0015-trade-in
 ticket: EP-0053-US-0015-TK-0004-transfer
 title: "Восстановить покупку после сбоя"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: local-client
 depends_on: [EP-0053-US-0015-TK-0003-swap]
@@ -75,3 +75,9 @@ Invoke-AuroraCheck tests/DeepSpaceSaga.Engine.Tests/DeepSpaceSaga.Engine.Tests.c
 ## Self-containment check
 
 Условия и контрольные значения — [в эпике](../../Documentation.md#условия-реализации). Порядок указан в [карте истории](../EP-0053-US-0015-trade-in.md#approved-ticket-map). Результат проверяется по AC-4.
+
+## Исполнение
+
+Команды магазина записывают полный снимок продолжения через существующую атомарную замену. Повтор ключа восстанавливает запись по квитанции.
+
+Сборка Debug прошла. Формат C# проверен. Тесты NOT RUN до проверки истории US-0015. Игра не запускалась.
