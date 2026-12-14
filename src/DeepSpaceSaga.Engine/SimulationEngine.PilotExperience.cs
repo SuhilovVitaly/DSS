@@ -20,6 +20,7 @@ public sealed partial class SimulationEngine
         var receipts = campaign.PilotAwards.ToBuilder();
         foreach (var crewId in wing.Where(d => deployed.Contains(d.DroneId)).Select(d => d.CrewId).Order(StringComparer.Ordinal))
         {
+            if (_demoDefinitions.ChapterOne && crewId == LieutenantId) continue;
             if (!ship.Crew.Any(c => c.Id == crewId) || !already.Add(crewId)) continue;
             receipts.Add(new(crewId, session.Id, delta, won ? PilotAwardReasons.Victory : PilotAwardReasons.Participation));
         }
