@@ -66,6 +66,7 @@ G2, G3. Автоматические проверки и осмотр владе
 | [TK-0010](EP-0053-US-0022-TK-0010-bindings/EP-0053-US-0022-TK-0010-bindings.md) | Защитить анкету и роли при экспорте | client | US-0022-TK-0009 | AC-3 |
 | [TK-0011](EP-0053-US-0022-TK-0011-beacon/EP-0053-US-0022-TK-0011-beacon.md) | Прокладывать курс к маяку по координатам | client | US-0022-TK-0010 | AC-3 |
 | [TK-0012](EP-0053-US-0022-TK-0012-custody/EP-0053-US-0022-TK-0012-custody.md) | Сверить личность пленной с результатом засады | local-client | US-0022-TK-0011 | AC-2 |
+| [TK-0013](EP-0053-US-0022-TK-0013-save-keys/EP-0053-US-0022-TK-0013-save-keys.md) | Разделить ключи карты и финала в Save22 | local-client | US-0022-TK-0012 | AC-2 |
 
 ## Completion evidence
 

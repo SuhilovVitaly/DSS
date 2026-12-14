@@ -17,7 +17,16 @@ public sealed class Ep0053Us0022Tk0002Tests
             {
                 string path = Path.Combine(folder, "campaign.json");
                 var before = engine.CaptureSnapshot();
-                File.WriteAllText(path, ScenarioLoader.Serialize(engine.CaptureSaveState()));
+                var save = engine.CaptureSaveState();
+                var json = ScenarioLoader.Serialize(save);
+                if (save.GameState.DemoCampaign?.Knowledge != null)
+                {
+                    using var document = System.Text.Json.JsonDocument.Parse(json);
+                    var data = document.RootElement.GetProperty("gameState").GetProperty("demoCampaign");
+                    Assert.True(data.GetProperty("knowledge").GetRawText().Length > 2);
+                    Assert.Equal(before.DemoCampaign!.WreckScan?.ChapterComplete == true, data.TryGetProperty("chapterComplete", out _));
+                }
+                File.WriteAllText(path, json);
                 using var loaded = EngineContentLoader.CreateEngineFromSaveFile(AuroraFlow.Settings, path);
                 var after = loaded.CaptureSnapshot();
                 Assert.Equal(before.Scenario, after.Scenario);
