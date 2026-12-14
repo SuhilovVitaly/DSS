@@ -11,8 +11,17 @@ internal static class PublicDemoProfile
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)) : AppContext.BaseDirectory;
     // Only mutable preferences and slots belong to the profile. Content paths are installation-relative.
     internal static string ContentSettings(string install) => Path.Combine(install, "Settings.json");
-    internal static string StartPath(string install, bool isPublic) =>
-        Path.GetFullPath(Path.Combine(install, "Scenarios", isPublic ? "Demo" : "Aurora", "scenario.json"));
+    internal static string StartPath(string install, bool isPublic)
+    {
+        if (isPublic) return Path.GetFullPath(Path.Combine(install, "Scenarios", "Demo", "scenario.json"));
+        using var settings = System.Text.Json.JsonDocument.Parse(File.ReadAllText(ContentSettings(install)));
+        var relative = settings.RootElement.GetProperty("defaultScenario").GetString()?.Replace('\\', '/');
+        // Public installations have no working package. Keep a distinct candidate for denial checks.
+        if (Enabled && relative == "Scenarios/Demo/scenario.json") relative = "Scenarios/Aurora/scenario.json";
+        if (relative is not ("Scenarios/Aurora/scenario.json" or "Scenarios/AuroraV2/scenario.json"))
+            throw new InvalidDataException("Unrecognized working campaign path.");
+        return Path.GetFullPath(Path.Combine(install, relative));
+    }
     internal static string Settings => Path.Combine(Root, "Settings.json");
     internal static string ResolveRoot(string? requested, string localApplicationData)
     {

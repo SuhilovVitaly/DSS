@@ -82,7 +82,10 @@ public static class Program
                 throw new InvalidOperationException("This scenario is unavailable in the public demo.");
             if (IsDemoProfile)
             {
-                string id = string.Equals(Path.GetFullPath(scenarioPath), PublicDemoProfile.StartPath(AppContext.BaseDirectory, true), StringComparison.OrdinalIgnoreCase) ? "demo" : "aurora";
+                string requested = Path.GetFullPath(scenarioPath);
+                string id = string.Equals(requested, PublicDemoProfile.StartPath(AppContext.BaseDirectory, true), StringComparison.OrdinalIgnoreCase) ? "demo" : "aurora";
+                if (id == "aurora" && !string.Equals(requested, PublicDemoProfile.StartPath(AppContext.BaseDirectory, false), StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException("Only the active Aurora package can start a campaign.");
                 var owner = Engine.Content.EngineContentLoader.ResolvePlayableScenario(ScenariosDirectory, id);
                 if (!string.Equals(owner, Path.GetFullPath(scenarioPath), StringComparison.OrdinalIgnoreCase))
                     throw new InvalidOperationException("Scenario owner mismatch.");
