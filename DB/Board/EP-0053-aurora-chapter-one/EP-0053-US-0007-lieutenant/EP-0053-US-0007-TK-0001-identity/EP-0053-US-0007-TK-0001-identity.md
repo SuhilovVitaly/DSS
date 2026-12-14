@@ -3,7 +3,7 @@ epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0007-lieutenant
 ticket: EP-0053-US-0007-TK-0001-identity
 title: "Задать поля личного дела"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: contracts
 depends_on: [EP-0053-US-0006-TK-0004-result]
@@ -76,3 +76,9 @@ Invoke-AuroraCheck tests/DeepSpaceSaga.Contracts.Tests/DeepSpaceSaga.Contracts.T
 ## Self-containment check
 
 Условия и контрольные значения — [в эпике](../../Documentation.md#условия-реализации). Порядок указан в [карте истории](../EP-0053-US-0007-lieutenant.md#approved-ticket-map). Результат проверяется по AC-1.
+
+## Исполнение
+
+Опциональный профиль отделён от каталога доступных портретов и возрастных границ. Команда подтверждения несёт обе ревизии и экземпляр разговора. Три специальности не меняют параметры.
+
+Сборка Debug прошла. Формат C# проверен. Тесты NOT RUN до проверки истории US-0007. Игра не запускалась.

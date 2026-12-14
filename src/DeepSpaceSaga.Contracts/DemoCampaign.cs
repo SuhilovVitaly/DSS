@@ -28,6 +28,8 @@ public sealed record DemoCampaignSnapshot(
     WorldEncounterSnapshot? WorldEncounter = null,
     ThreatRoutesSnapshot? ThreatRoutes = null, DemoDebugSettings? DebugSettings = null)
 {
+    public LieutenantCatalog? LieutenantOptions { get; init; }
+    public LieutenantProfile? Lieutenant { get; init; }
     public AuroraOpeningSnapshot? Aurora { get; init; }
     public DemoOpeningSnapshot? Opening { get; init; }
     public VoyageReadinessSnapshot? VoyageReadiness { get; init; }
