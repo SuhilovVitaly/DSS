@@ -32,7 +32,10 @@
     "vera": "shared:Images/Persons/W10/Whole/Vera_Lisova/IVORYFLIGHT/portrait/indifference.png",
     "cell": "Images/cell.png",
     "reserve": "shared:Images/Persons/W10/Whole/Ada_Ferrer/IVORYFLIGHT/portrait/indifference.png",
-    "shuttle": "Images/shuttle.png"
+    "shuttle": "Images/shuttle.png",
+    "officer": "Images/officer.png",
+    "office": "Images/office.png",
+    "generation": "Images/generation.png"
   },
   "speakers": [
     {
@@ -81,7 +84,7 @@
       "id": "AR-SECURITY",
       "name": "Rafael Ibarra",
       "role": "Security",
-      "portrait": "asset:captain",
+      "portrait": "asset:officer",
       "source": "cast"
     }
   ],

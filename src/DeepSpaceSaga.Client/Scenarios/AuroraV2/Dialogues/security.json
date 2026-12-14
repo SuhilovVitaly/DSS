@@ -9,7 +9,7 @@
         {
           "nodeId": "welcome",
           "textKey": "Aurora.security.welcome",
-          "portraitBackground": "asset:bridge",
+          "portraitBackground": "asset:office",
           "choices": [
             {
               "choiceId": "passage",
@@ -27,7 +27,7 @@
         {
           "nodeId": "evidence",
           "textKey": "Aurora.security.evidence",
-          "portraitBackground": "asset:bridge",
+          "portraitBackground": "asset:office",
           "choices": [
             {
               "choiceId": "origin",
@@ -45,7 +45,7 @@
         {
           "nodeId": "archive",
           "textKey": "Aurora.security.archive",
-          "portraitBackground": "asset:bridge",
+          "portraitBackground": "asset:generation",
           "choices": [
             {
               "choiceId": "home",
@@ -63,7 +63,7 @@
         {
           "nodeId": "plan",
           "textKey": "Aurora.security.plan",
-          "portraitBackground": "asset:bridge",
+          "portraitBackground": "asset:office",
           "choices": [
             {
               "choiceId": "orders",
