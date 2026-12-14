@@ -8,8 +8,12 @@ namespace DeepSpaceSaga.Engine.Content;
 internal sealed record AuroraTerms(string Id, string Type, string ObjectiveId, string Requirements, int MassKg,
     long DeadlineMs, int Payout, int Loyalty, int Penalty);
 
+internal sealed record AuroraBaseProfile(string Id, string TargetId, string BeltId, string ScenarioId, int Defenders, long Seed);
+
 internal sealed record AuroraJobsCatalog(ImmutableArray<AuroraTarget> Targets, ImmutableArray<AuroraTerms> Offers, long PeriodMs)
 {
+    internal AuroraBaseProfile? Base { get; private set; }
+
     internal static AuroraJobsCatalog? Read(ScenarioContent scope)
     {
         if (scope.Manifest.Jobs is not { } file) return null;
@@ -31,6 +35,16 @@ internal sealed record AuroraJobsCatalog(ImmutableArray<AuroraTarget> Targets, I
                     _ => false
                 }))) || data.Offers.DistinctBy(o => o.Id).Count() != data.Offers.Length)
             throw new ScenarioException("Invalid Aurora orders.");
+        if (scope.Manifest.BaseEncounter is { } profilePath)
+        {
+            data.Base = JsonSerializer.Deserialize<AuroraBaseProfile>(File.ReadAllText(
+                ScenarioContent.Resolve(scope.Root, profilePath, "base encounter")), ScenarioContent.Options);
+            if (data.Base is not { Id: "aurora-belt", TargetId: "AR-BASE", BeltId: "AR-BELT", ScenarioId: "initial", Defenders: 1, Seed: > 0 } ||
+                data.Targets.Count(t => t.Kind == "base") != 1 ||
+                data.Offers.Count(o => o.Type == "base" && o.ObjectiveId == data.Base.TargetId && o.Requirements == "wing") != 1)
+                throw new ScenarioException("Unknown Aurora base encounter.");
+        }
+        else if (data.Offers.Any(o => o.Type == "base")) throw new ScenarioException("Missing Aurora base profile.");
         return data;
     }
 }

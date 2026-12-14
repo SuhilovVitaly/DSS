@@ -131,5 +131,6 @@
   "dockRequested": "freeport",
   "jobs": "Quests/jobs.json",
   "shop": "Quests/shop.json",
-  "lightCarrier": "Ships/light-carrier.json"
+  "lightCarrier": "Ships/light-carrier.json",
+  "baseEncounter": "Quests/base-encounter.json"
 }

@@ -1,0 +1,8 @@
+{
+  "id": "aurora-belt",
+  "targetId": "AR-BASE",
+  "beltId": "AR-BELT",
+  "scenarioId": "initial",
+  "defenders": 1,
+  "seed": 53
+}

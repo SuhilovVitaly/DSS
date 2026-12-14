@@ -123,6 +123,10 @@ public sealed record DemoCampaignDefinitions(DemoClusterDefinition? Cluster, str
         var stations = state.SpaceObjects.Where(o => o.ObjectType == "Station").ToArray();
         if (ChapterOne)
         {
+            if (ChapterJobs?.Base is { } profile && state.AuroraSystem is { } system &&
+                (profile.BeltId != system.Belt.Id || profile.TargetId != system.Base.Id ||
+                !ChapterJobs.Targets.Any(t => t.Id == system.Base.Id && t.X == system.Base.X && t.Y == system.Base.Y)))
+                throw new ScenarioException("Base objective outside chapter map.");
             if (state.DemoCampaign?.Ledger is { } ledger && (Store == null || ledger.Purchased == null || ledger.Stored == null ||
                 ledger.Slots.IsDefault || ledger.Visits <= 0 ||
                 ledger.Purchased.Any(p => p.Value < 0 || !Store.Offers.Any(i => i.Id == p.Key && p.Value <= i.Stock)) ||
