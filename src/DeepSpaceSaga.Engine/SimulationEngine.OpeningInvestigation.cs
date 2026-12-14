@@ -11,6 +11,8 @@ public sealed partial class SimulationEngine
 
     private static ScenarioContext RestoreOpeningCursor(StoryGraph graph, ScenarioContext context, DemoCampaignData campaign, GameStateData world)
     {
+        // The chapter cursor was validated together with its receipt sequence.
+        if (context is { ScenarioId: "aurora", StoryVersion: 2 }) return context;
         if (graph.Handler("beginOpening") == null) return context;
         var active = world.DialogueState?.ActiveDialogue;
         string? action = campaign.Opening?.Phase switch
@@ -34,6 +36,24 @@ public sealed partial class SimulationEngine
 
     private void ValidateSavedOpening(DemoCampaignData campaign, GameStateData world)
     {
+        if (_demoDefinitions.ChapterOne)
+        {
+            if (world.ScenarioContext is not { } context)
+            {
+                if (campaign.ChapterCheckpoint != null || campaign.AuroraRescue != null)
+                    throw new ScenarioException("Chapter state in a new game.");
+                return;
+            }
+            if (context is not { ScenarioId: "aurora", StoryVersion: 2 } ||
+                campaign.ChapterCheckpoint != ChapterCheckpoint.Create(context, campaign, world.PlayerShipObjectId!) ||
+                campaign.AuroraMotionMs != null || campaign.PirateWorld != null || campaign.Opening?.Phase == DemoOpeningPhase.Ambush ||
+                campaign.AuroraRescue is { } transfer && (transfer.RunId != context.CampaignRunId ||
+                    transfer.Revision > context.Revision || transfer.MotionMs > world.MotionTimeMs || campaign.Opening != null) ||
+                context.AmbushLoss != null && (campaign.AuroraRescue != null || world.DialogueState?.ActiveDialogue != null))
+                throw new ScenarioException("Inconsistent chapter checkpoint.");
+            return;
+        }
+        if (campaign.ChapterCheckpoint != null) throw new ScenarioException("Chapter state outside Aurora v2.");
         if (_demoDefinitions.OpeningOnly && world.SpaceObjects.Single(o => o.ObjectId == world.PlayerShipObjectId) is { ShipClassId: not RescueClass } carrier &&
             carrier.Crew?.Count(c => c.CrewId == "CHR-PLAYER-ENGINEER" && c.DialogueDuty == "Navigator") != 1)
             throw new ScenarioException("Missing assigned Aurora navigator.");

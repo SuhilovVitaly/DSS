@@ -74,6 +74,8 @@ AppliedEventIds[^1]?.Id?.StartsWith("ambushLost/", StringComparison.Ordinal) == 
                 throw new ScenarioException("Unknown scenarioContext.nodeId.");
             return existing;
         }
+        if (saved && scope?.Manifest is { ScenarioId: "aurora", StoryVersion: 2 })
+            throw new ScenarioException("Missing chapter owner.");
         if (scope == null) return null;
         if (!saved && world.Metadata.ScenarioId != scope.Manifest.ScenarioId)
             throw new ScenarioException("Wrong registry for scenario.");

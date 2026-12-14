@@ -149,6 +149,8 @@ public sealed partial class SimulationEngine
 
     private DemoCampaignData CaptureDemoCampaignState() => _demoCampaign with
     {
+        ChapterCheckpoint = _demoDefinitions.ChapterOne
+            ? ChapterCheckpoint.Create(_scenarioContext!, _demoCampaign, PlayerShipObjectId!) : null,
         BattleResults = CaptureFrozenBattleResults(),
         // Rewards are a derived view of the one authoritative ledger, not receipt history.
         Receipts = _demoCampaign.Receipts.Select(r => r with { Response = r.Response with { Rewards = null } }).ToImmutableArray()
