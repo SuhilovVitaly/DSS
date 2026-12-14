@@ -42,6 +42,8 @@ public sealed partial class SimulationEngine
             long due = stored > 0 ? 0 : item.Price - trade;
             string? blocker = !compatible ? exchange ? "owned" : "carrier" :
                 exchange && ledger.Trips < 1 ? "flight" :
+                item.Category == "drone" && !ledger.Slots.Any(s => s.Kind == AuroraSlotKind.Drone &&
+                    IsHangarReady(s.Id) && ProjectMount(ship, s).ItemId == null) ? "noBay" :
                 stock == 0 && stored == 0 ? "stockout" :
                 item.Category == "fuel" && motor.FuelAmountKg >= tank || item.Category == "food" && ship.EmergencyRations >= 12 ? "full" :
                 due > PlayerCredits ? "funds" : null;
@@ -49,8 +51,7 @@ public sealed partial class SimulationEngine
         }
         return new(ship.IsDocked ? VisitId : "", _demoCampaign.Revision, PlayerShipObjectId!, carrier,
             ship.IsDocked ? [.. store.Offers.Select(Quote)] : [],
-            [.. ledger.Slots.Select(s => s.Kind == AuroraSlotKind.Equipment && s.ItemId != null ?
-                s with { Operational = PlatformReady(ship, s) } : s)], fuel, tank, ship.EmergencyRations ?? 0,
+            [.. ledger.Slots.Select(s => ProjectMount(ship, s))], fuel, tank, ship.EmergencyRations ?? 0,
             12, PlayerFreeHoldKg(ship), free, !carrier && ship.IsDocked && ledger.Trips > 0 && ledger.Visits >= ledger.NextBuyerVisit
                 ? new(VisitId + "/buyer", ledger.BuyerNumber % 2 == 0 ? "buyers" : "collector",
                     ledger.BuyerNumber % 2 == 0 ? "AR-BUYER" : "AR-COLLECTOR") : null);
@@ -187,6 +188,15 @@ public sealed partial class SimulationEngine
                 !light && ship.ShipClassId != RescueClass) ||
             !light && !ledger.Slots.IsEmpty)
             throw new ScenarioException("Invalid Freeport ownership.");
+        if (light)
+        {
+            var wing = ship.CarrierState?.OwnedDrones ?? [];
+            if (ledger.Slots.Any(s => s.Kind == AuroraSlotKind.Drone && (s.ItemId != null || s.PilotId != null)) ||
+                store.Offers.Where(o => o.Category == "drone").Any(o => wing.Count(d => d.FrameId == o.LayoutId) !=
+                    ledger.Purchased.GetValueOrDefault(o.Id)) ||
+                wing.Any(d => !store.Offers.Any(o => o.LayoutId == d.FrameId)))
+                throw new ScenarioException("Invalid purchased wing.");
+        }
         if (ledger.Stored.Any(s => s.Value < 0 || !store.Offers.Any(o => o.Id == s.Key && AuroraShopCatalog.IsEquipment(o.Category))) ||
             store.Offers.Where(o => AuroraShopCatalog.IsEquipment(o.Category)).Any(o =>
                 ledger.Stored.GetValueOrDefault(o.Id) + ledger.Slots.Count(s => s.ItemId == o.Id) != ledger.Purchased.GetValueOrDefault(o.Id)))

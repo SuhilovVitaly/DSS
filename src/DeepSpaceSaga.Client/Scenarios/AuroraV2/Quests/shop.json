@@ -83,14 +83,16 @@
       "category": "drone",
       "price": 240,
       "stock": 4,
-      "nameKey": "Aurora.Store.mukha"
+      "nameKey": "Aurora.Store.mukha",
+      "layoutId": "light.sword.shield"
     },
     {
       "id": "shmel",
       "category": "drone",
       "price": 290,
       "stock": 4,
-      "nameKey": "Aurora.Store.shmel"
+      "nameKey": "Aurora.Store.shmel",
+      "layoutId": "heavy.spear.shield"
     },
     {
       "id": "pilot",

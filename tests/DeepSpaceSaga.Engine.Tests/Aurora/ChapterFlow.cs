@@ -210,4 +210,12 @@ internal static class ChapterFlow
         Assert.True(receipt.Applied, receipt.Reason);
         Assert.True(game.ExecuteDemoCampaign(command).Applied);
     }
+
+    internal static void Drone(SimulationEngine game, string type = "mukha")
+    {
+        var command = Order(game, type, ShopAction.BuyDrone);
+        var response = game.ExecuteDemoCampaign(command);
+        Assert.True(response.Applied, response.Reason);
+        Assert.True(game.ExecuteDemoCampaign(command).Applied);
+    }
 }

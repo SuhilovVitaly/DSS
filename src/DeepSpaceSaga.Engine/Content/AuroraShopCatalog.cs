@@ -6,7 +6,7 @@ namespace DeepSpaceSaga.Engine.Content;
 
 internal sealed record LightHull(string Id, string Name, int HoldKg, int Cabins, ImmutableArray<string> EquipmentSlots,
     ImmutableArray<string> DroneSlots, int SpeedMps, int Efficiency, int TankKg, int HullMax, int BonusHoldKg, int BonusTankKg);
-internal sealed record StoreItem(string Id, string Category, int Price, int Stock, string NameKey);
+internal sealed record StoreItem(string Id, string Category, int Price, int Stock, string NameKey, string? LayoutId = null);
 internal sealed record AuroraShopCatalog(int BuyerInterval, ImmutableArray<StoreItem> Offers)
 {
     internal static bool IsEquipment(string category) =>
@@ -28,7 +28,7 @@ internal sealed record AuroraShopCatalog(int BuyerInterval, ImmutableArray<Store
                 SpeedMps: > 1000 and <= 10000, Efficiency: > 10, TankKg: >= 150, HullMax: > 0, BonusHoldKg: > 0, BonusTankKg: > 0
             } ||
             hull.EquipmentSlots.Concat(hull.DroneSlots).Distinct().Count() != 4 || store.BuyerInterval < 1 ||
-            store.Offers.IsDefaultOrEmpty || store.Offers.Any(i => i == null || i.Stock < 0 || i.Price <= 0 ||
+            store.Offers.IsDefaultOrEmpty || store.Offers.Any(i => i == null || i.Stock < 0 || (i.Category == "drone") != !string.IsNullOrWhiteSpace(i.LayoutId) || i.Price <= 0 ||
                 string.IsNullOrWhiteSpace(i.Id) || !scope.English.ContainsKey(i.NameKey) || !scope.Russian.ContainsKey(i.NameKey)) ||
             store.Offers.DistinctBy(i => i.Id).Count() != store.Offers.Length ||
             store.Offers.Count(i => i.Category == "hull") != 1 ||
