@@ -2,7 +2,7 @@
 epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0008-survey
 title: "Частичная карта новой системы"
-stage: approved
+stage: implemented
 approval_kind: delegated-planning
 dependencies: [EP-0053-US-0007-lieutenant]
 created: 2026-12-14T10:27:42Z
@@ -70,3 +70,15 @@ revision: 2
 2026-12-14T10:27:42Z · [Поручение владельца](../Documentation.md#review-log). Карта принята автоматически в рамках планирования. Исполнение и продуктовая приёмка открыты.
 
 2026-12-14T10:51:03Z · Ревизия 2 по поручению о проверке EP-0053. Порядок чтения и исполнения задают строки карты и зависимости. Критерии и проверки уточнены до реализации, приёмка открыта.
+
+## Исполнение US-0008
+
+Проверенная версия cb7dfd6421ab8d8b5e517d0997c21efafaa59a2f. Сборка Debug, dotnet format whitespace по изменённым файлам, git diff --check. Запуск dotnet test по соответствующей DLL с фильтрами FullyQualifiedName из карточек, каталогом результатов и лимитом дерева 300000 мс. Фактические имена проверок и длительности в TRX.
+
+- us0008-Client-a52b1294 · 3/3, ошибок 0, пропусков 0. [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0008-Client-a52b1294/results.trx)
+- us0008-Contracts-ab1f7f1b · 1/1, ошибок 0, пропусков 0. [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0008-Contracts-ab1f7f1b/results.trx)
+- us0008-Engine-071086f8 · 5/5, ошибок 0, пропусков 0. [TRX](D:/DeepSpaceSaga/artifacts/validation/ep-0053/e91f42e8b1b84e1781a6095d288e326f/us0008-Engine-071086f8/results.trx)
+
+Итог 9/9 с регрессией анкеты и эвакуации. На seed 1–64 покрыты 3, 4, 5 гигантов и все числа спутников от 0 до 12. Проверены неизменность времени боя, перенос сигналов, отсутствие скрытых ID в сериализованном снимке и сохранение полных орбит. В MapView проверены расчёт дистанции и словари, визуальные масштабы и нажатия остаются на приёмку. Замечания формата в неизменённом SolarSystemLayerRenderer не исправлялись.
+
+Игра не запускалась. Визуальная проверка и приёмка владельцем открыты.
