@@ -15,6 +15,8 @@ aside button,aside select{display:block;width:100%;text-align:left}aside button{
 #plane{position:relative}svg{position:absolute;inset:0}#plane button{position:absolute;width:190px;height:50px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;touch-action:none}
 #plane .on{background:#103642;color:white;border:2px solid var(--cyan)}#plane .broken{border-color:#ff6868}
 #preview{overflow:auto;padding:14px}small,summary{color:#a2b6ce}#status{margin-left:auto;font-size:14px;color:#ffca69;max-width:40%;max-height:52px;overflow:auto}
+article select,article textarea{width:100%;margin-block:6px}textarea{resize:vertical}article button{flex:1}
+fieldset{border:1px solid var(--border);border-radius:7px;margin:8px 0;padding:10px;min-width:0}
 </style>
 <header><strong>DEEP SPACE SAGA</strong>Редактор диалогов<span id="status"></span><div id="actions" class="row"></div></header>
 <main><aside><h2>Сценарий</h2><select id="packs"></select><h3>Сцены</h3><div id="scenes"></div>
@@ -37,6 +39,7 @@ function changed(){dirty=true;$('status').textContent='Не сохранено'}
 async function load(){pkg=await request(api()); selected??=current().entryNodeId;draw()}
 function edit(op,index=0,value=''){
   const cmd={scene,node:selected,op,index,value,language:lang}
+  if(op==='target'&&bound(node().choices[index])&&!confirm('Ответ связан с сюжетом. Изменить переход?'))return
   return queue(async()=>{selected=await request(api()+'/graph',cmd);changed();await load()})
 }
 function draw(){
@@ -96,7 +99,7 @@ function targets(c,k){
 inspect=()=>{$('inspector').replaceChildren(el('h2',selected),...node().choices.flatMap((c,k)=>[el('p',text(c.textKey)),targets(c,k)]))}
 $('add').onclick=()=>edit('add')
 $('undo').onclick=()=>edit('undo')
-$('remove').onclick=()=>{if(confirm('Удалить экран '+selected+'?'))edit('delete')}
+$('remove').onclick=()=>{if(confirm((node().choices.some(bound)?'Есть сюжетная связь. ':'')+'Удалить экран '+selected+'?'))edit('delete')}
 $('create').onclick=()=>{let t=prompt('Название сцены');if(t?.trim())queue(async()=>{
  const s=await request(api()+'/create?title='+encodeURIComponent(t),{});scene=pkg.scenes.length;selected=s.entryNodeId;changed();await load()
 })}

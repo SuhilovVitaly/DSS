@@ -3,11 +3,11 @@ epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0003-dialogue-editor
 ticket: EP-0053-US-0003-TK-0003-inspector
 title: "Настроить реплику и ответы"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: tooling
 depends_on: [EP-0053-US-0003-TK-0002-graph]
-files_touched: 5
+files_touched: 8
 serves: [AC-3]
 created: 2026-12-14T10:27:42Z
 revision: 2
@@ -35,6 +35,9 @@ A6. Локальное приложение для авторов по прин�
 | `tools/DeepSpaceSaga.DialogueEditor/FrameInspector.cs` | Новый файл по плану | Настроить реплику и ответы |
 | `tools/DeepSpaceSaga.DialogueEditor/Inspector.html` | Новый файл по плану | Настроить реплику и ответы |
 | `tools/DeepSpaceSaga.DialogueEditor/ScenarioWorkspace.cs` | Вводится в US-0003-TK-0001 | Настроить реплику и ответы |
+| `tools/DeepSpaceSaga.DialogueEditor/DialogueGraph.cs` | Существующий файл | Встроить инспектор в существующую страницу и связать его с общей историей отмены и проверкой внешних ссылок. |
+| `tools/DeepSpaceSaga.DialogueEditor/GraphCanvas.cs` | Существующий файл | Встроить инспектор в существующую страницу и связать его с общей историей отмены и проверкой внешних ссылок. |
+| `tools/DeepSpaceSaga.DialogueEditor/GraphView.html` | Существующий файл | Встроить инспектор в существующую страницу и связать его с общей историей отмены и проверкой внешних ссылок. |
 | `tools/DeepSpaceSaga.DialogueEditor.Tests/Aurora/Ep0053Us0003Tk0003Tests.cs` | Новый файл по плану | Проверить AC-3 через InspectorAcceptance |
 
 ## Public API after the change
@@ -74,3 +77,13 @@ Invoke-AuroraCheck tools/DeepSpaceSaga.DialogueEditor.Tests/DeepSpaceSaga.Dialog
 ## Self-containment check
 
 Условия и контрольные значения — [в эпике](../../Documentation.md#условия-реализации). Порядок указан в [карте истории](../EP-0053-US-0003-dialogue-editor.md#approved-ticket-map). Результат проверяется по AC-3.
+
+## Уточнение перед реализацией
+
+Встроить инспектор в существующую страницу и связать его с общей историей отмены и проверкой внешних ссылок.
+
+## Исполнение
+
+Инспектор правит RU и EN независимо, сохраняет идентификаторы и порядок ответов. Исходная привязка заменяется атомарно. Сюжетные команды отмечены, удаление запрашивает подтверждение.
+
+Сборка Debug прошла. Формат C# проверен. Тесты NOT RUN до проверки истории US-0003. Игра не запускалась.

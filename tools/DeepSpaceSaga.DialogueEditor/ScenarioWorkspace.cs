@@ -12,6 +12,8 @@ public sealed class ScenarioWorkspace
     public Dictionary<string, JsonObject> Locales { get; }
     public List<JsonObject> Scenes { get; } = [];
     public List<string> Services { get; } = [];
+    public string[] BoundChoices => Scope.Graph!.Nodes.Where(n => n.Guard?.Type == "choice")
+        .Select(n => n.Guard!.Get("dialogueId") + "/" + n.Guard.Get("choiceId")).ToArray();
     public string[] Assets => Scope.Manifest.Assets!.Keys.ToArray();
     public object Speakers => Scope.Manifest.Speakers;
 

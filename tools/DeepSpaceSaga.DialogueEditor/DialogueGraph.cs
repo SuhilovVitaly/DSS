@@ -6,7 +6,7 @@ public sealed record Edit(int Scene, string Node, string Op, int Index = 0, stri
 
 public sealed class DialogueGraph(ScenarioWorkspace workspace)
 {
-    private readonly Stack<(JsonObject Scene, JsonArray Nodes, string Selected)> _undo = new();
+    private readonly Stack<(JsonObject Scene, JsonArray Nodes, string Selected, Dictionary<string, JsonObject> Text)> _undo = new();
     public string Apply(Edit edit)
     {
         var scene = workspace.Scenes[edit.Scene];
@@ -17,9 +17,16 @@ public sealed class DialogueGraph(ScenarioWorkspace workspace)
             if (!_undo.TryPeek(out var before) || before.Scene != scene) throw new InvalidOperationException("Нет изменений этой сцены.");
             _undo.Pop();
             scene["nodes"] = before.Nodes;
+            foreach (var (language, saved) in before.Text)
+            {
+                var locale = workspace.Locales[language];
+                locale.Clear();
+                foreach (var (key, value) in saved) locale[key] = value?.DeepClone();
+            }
             return before.Selected;
         }
         var copy = nodes.DeepClone().AsArray();
+        var textCopy = workspace.Locales.ToDictionary(p => p.Key, p => p.Value.DeepClone().AsObject());
         string selected = edit.Node;
         switch (edit.Op)
         {
@@ -49,9 +56,9 @@ public sealed class DialogueGraph(ScenarioWorkspace workspace)
                 if (edit.Value == "") { answer.Remove("nextNodeId"); answer["endsScene"] = true; }
                 else { answer.Remove("endsScene"); answer["nextNodeId"] = edit.Value; }
                 break;
-            default: throw new InvalidDataException("Неизвестная операция.");
+            default: FrameInspector.Apply(workspace, node.AsObject(), edit); break;
         }
-        _undo.Push((scene, copy, edit.Node));
+        _undo.Push((scene, copy, edit.Node, textCopy));
         return selected;
     }
 
