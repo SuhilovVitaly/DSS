@@ -12,7 +12,7 @@ public sealed class Ep0053Us0022Tk0003Tests
             ?? throw new InvalidOperationException("Publish working and public packages as specified in EP-0053.");
         foreach (bool demo in new[] { true, false })
         {
-            var path = Path.Combine(root, demo ? "public" : "working");
+            var path = Path.GetFullPath(Path.Combine(root, demo ? "public" : "working"));
             var scenarios = Path.Combine(path, "Scenarios");
             var options = ScenarioRepository.ListScenarios(scenarios, demo, !demo);
             Assert.Equal(demo ? new[] { "demo" } : new[] { "aurora", "demo" }, options.Select(o => o.ScenarioId));

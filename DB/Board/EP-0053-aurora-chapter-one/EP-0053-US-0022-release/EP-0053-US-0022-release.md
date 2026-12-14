@@ -60,6 +60,7 @@ G2, G3. Автоматические проверки и осмотр владе
 | [TK-0004](EP-0053-US-0022-TK-0004-review/EP-0053-US-0022-TK-0004-review.md) | Проверить целостность мира и концовки | engine | US-0022-TK-0003 | AC-4 |
 | [TK-0005](EP-0053-US-0022-TK-0005-activate/EP-0053-US-0022-TK-0005-activate.md) | Включить проверенную главу в рабочем профиле | content-data | US-0022-TK-0004 | AC-5 |
 | [TK-0006](EP-0053-US-0022-TK-0006-compare/EP-0053-US-0022-TK-0006-compare.md) | Сравнить кадры по содержимому и учесть маршрут разведки | local-client | US-0022-TK-0005 | AC-2 |
+| [TK-0007](EP-0053-US-0022-TK-0007-absolute/EP-0053-US-0022-TK-0007-absolute.md) | Нормализовать пути обоих каталогов Release | client | US-0022-TK-0006 | AC-3 |
 
 ## Completion evidence
 
