@@ -195,5 +195,12 @@
   "Aurora.Store.pilotHint": "Лейтенант ведёт один дрон. Для второго наймите пилота.",
   "Aurora.Job.launch": "Вылет",
   "Aurora.Job.baseFell": "База уничтожена",
-  "Aurora.Job.baseStands": "База уцелела"
+  "Aurora.Job.baseStands": "База уцелела",
+  "Aurora.Wreck.scan": "Сканировать маяк",
+  "Aurora.Wreck.title": "Глава 1 завершена · Обнаружено поле обломков",
+  "Aurora.Wreck.next": "Изучить обломки и найти детали сканера сигнатур. Судьба экипажа неизвестна.",
+  "Aurora.Map.Wreck": "Поле обломков · Конец главы 1",
+  "Aurora.Map.Scan": "Сканировать маяк · Ctrl+J",
+  "Aurora.Wreck.retry": "Повторить сохранение",
+  "Aurora.Wreck.radius": "Радиус сканирования"
 }

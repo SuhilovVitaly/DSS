@@ -36,8 +36,23 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
         void Label(int offset, string value) => TabletopStyle.Label(canvas, SKRect.Create(x + 26, y + offset, 958, 34),
             ControlText.Ellipsize(value, 942, MenuStyle.TextStatus), MenuStyle.TextStatus);
         Label(14, $"Aurora   ·   {L(_section)}   ·   {snapshot?.PlayerCredits:N0} ₮");
-        Label(50, L("goal"));
-        Label(84, snapshot?.DemoCampaign?.Shop is { LightCarrier: true } ship ? L(Route(ship)) : L("rescue"));
+        if (snapshot?.DemoCampaign?.WreckScan is { ChapterComplete: true })
+        {
+            Label(50, L("Wreck.title"));
+            Label(84, L("Wreck.next"));
+        }
+        else
+        {
+            Label(50, L("goal"));
+            Label(84, snapshot?.DemoCampaign?.Shop is { LightCarrier: true } ship ? L(Route(ship)) : L("rescue"));
+            if (_section == "orders" && snapshot?.DemoCampaign?.WreckScan is { ModuleId: not null } scan)
+            {
+                var command = ScanCommand(scan, snapshot.DemoCampaign.Revision);
+                Button(canvas, SKRect.Create(x + 672, y + 58, 316, 46),
+                    $"{L("Wreck.scan")} · {scan.RadiusKm:0.#} {L("Job.km")}", () => Submit(command!),
+                    command != null && _pending == null);
+            }
+        }
         Button(canvas, SKRect.Create(x + 24, y + 570, 300, 46), L("orders"), () => Switch("orders"));
         Button(canvas, SKRect.Create(x + 354, y + 570, 300, 46), L("shop"), () => Switch("shop"),
             snapshot?.Objects.Any(o => o.ObjectId == snapshot.PlayerShipObjectId && o.IsDocked) == true);
@@ -52,7 +67,7 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
         else if (_section == "shop" && campaign.Shop is { } shop) DrawStore(canvas, shop, x, y);
         else Label(286, L("empty"));
         if (_failed != null)
-            Button(canvas, SKRect.Create(x + 280, y + 518, 450, 44), L("Store.retry"), () => Submit(_failed));
+            Button(canvas, SKRect.Create(x + 280, y + 518, 450, 44), L(_failed is ScanWrecksCommand ? "Wreck.retry" : "Store.retry"), () => Submit(_failed));
         else if (_pending != null || _message != null) Label(528, L(_pending != null ? "Job.pending" : _message!));
     }
 
@@ -75,7 +90,7 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
     public void OnActivated() { }
     public void OnDeactivated() { }
 
-    private ShopCommand? _failed, _submitted;
+    private DemoCampaignCommand? _failed, _submitted;
     private Task<DemoCampaignResponse>? _pending;
     private string? _message;
     private int _scroll;
@@ -85,7 +100,7 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
         if (_pending is not { IsCompleted: true } task) return;
         if (task.IsCompletedSuccessfully && task.Result.Applied && campaign.Revision < task.Result.Revision) return;
         _message = task.IsCompletedSuccessfully && task.Result.Applied ? "Job.sent" : "Job.failure";
-        if (task.IsCompletedSuccessfully && task.Result.Applied && _submitted?.Action == ShopAction.Exchange)
+        if (task.IsCompletedSuccessfully && task.Result.Applied && _submitted is ShopCommand { Action: ShopAction.Exchange })
             _message = "Store.saved";
         if (task.IsCompletedSuccessfully && task.Result.Reason == "occupied") _message = "Store.occupied";
         if (!task.IsCompletedSuccessfully) _failed = _submitted;
@@ -96,7 +111,7 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
     private void Submit(DemoCampaignCommand command)
     {
         if (_pending != null || _failed != null && _failed != command) return;
-        _submitted = command as ShopCommand;
+        _submitted = command;
         _failed = null;
         _pending = session.ExecuteDemoCampaignAsync(command).AsTask();
     }
@@ -293,4 +308,8 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
 
     internal static bool CanLaunch(JobObligation job) =>
         job is { Type: "base", Status: "active", ObjectiveId: "AR-BASE", Reason: null };
+
+    internal static ScanWrecksCommand? ScanCommand(WreckScan state, long revision) =>
+        state is { ChapterComplete: false, Blocker: null, ModuleId: { } module }
+            ? new(Id(), revision, state.BeaconId, module) : null;
 }

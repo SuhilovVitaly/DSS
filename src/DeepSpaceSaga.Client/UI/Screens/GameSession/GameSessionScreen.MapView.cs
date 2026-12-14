@@ -515,6 +515,15 @@ public sealed partial class GameSessionScreen
                 if (signal == survey.StationSignal && ship != null && !ship.IsDocked &&
                     double.Hypot(ship.X - signal.X, ship.Y - signal.Y) <= 2000)
                     key = ship.SpeedKmS > 1e-6 || Math.Abs(ship.Direction) > 1e-6 ? "Sync" : "Dock";
+                if (signal == survey.LocalBeacon && _mapPresentationSnapshot?.DemoCampaign?.WreckScan is { } scan)
+                {
+                    if (scan.ChapterComplete && _mapPresentationSnapshot.Objects.FirstOrDefault(o => o.ObjectId == scan.FieldId) is { } field)
+                    {
+                        Draw(field.ObjectId, field.X, field.Y, Localization.Get("Aurora.Map.Wreck"), storyLayer: 3);
+                        continue;
+                    }
+                    if (scan.Blocker == null) key = "Scan";
+                }
                 Draw(signal.Id, signal.X, signal.Y, Localization.Get("Aurora.Map." + key),
                     storyLayer: signal == survey.StationSignal ? 2 : 3);
             }

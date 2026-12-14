@@ -195,5 +195,12 @@
   "Aurora.Store.pilotHint": "The lieutenant controls one drone. Hire a pilot for the second.",
   "Aurora.Job.launch": "Launch",
   "Aurora.Job.baseFell": "Base destroyed",
-  "Aurora.Job.baseStands": "Base survived"
+  "Aurora.Job.baseStands": "Base survived",
+  "Aurora.Wreck.scan": "Scan beacon",
+  "Aurora.Wreck.title": "Chapter 1 complete · Wreck field detected",
+  "Aurora.Wreck.next": "Search the wrecks for signature scanner parts. The fate of the crew is unknown.",
+  "Aurora.Map.Wreck": "Wreck field · End of chapter 1",
+  "Aurora.Map.Scan": "Scan beacon · Ctrl+J",
+  "Aurora.Wreck.retry": "Retry save",
+  "Aurora.Wreck.radius": "Scan radius"
 }
