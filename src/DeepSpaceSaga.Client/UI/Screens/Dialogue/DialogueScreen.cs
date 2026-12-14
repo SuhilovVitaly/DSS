@@ -51,7 +51,8 @@ internal sealed class DialogueScreen : IScreen
     public DialogueScreen(SnapshotBuffer buffer, GameSessionHandle? handle, DialogueState state)
     { _buffer = buffer; _handle = handle; _state = state; _instanceId = state.InstanceId; }
     public void OnActivated() { _leavingForMenu = false; _menuHovered = false; }
-    public void OnDeactivated()
+    public void OnDeactivated() => ClearArtwork();
+    private void ClearArtwork()
     {
         _sabotage?.Dispose(); _sabotage = null;
         _beacon?.Dispose(); _beacon = null;
@@ -91,7 +92,12 @@ internal sealed class DialogueScreen : IScreen
             _ackCode = null;
         }
         if (snapshot.ActiveDialogue?.InstanceId != _instanceId) return ScreenEvent.CloseDialogue;
-        if (snapshot.ActiveDialogue.Revision != _state.Revision) { _scroll = 0; _speechScroll = 0; _hover = -1; }
+        if (snapshot.ActiveDialogue.Revision != _state.Revision)
+        {
+            _scroll = _speechScroll = 0;
+            _hover = -1;
+            if (_state.Frame != null) ClearArtwork();
+        }
         _state = snapshot.ActiveDialogue;
         return ScreenEvent.None;
     }
@@ -114,6 +120,19 @@ internal sealed class DialogueScreen : IScreen
     public ScreenEvent OnKeyDown(Key key)
     {
         if (Poll() == ScreenEvent.CloseDialogue) return ScreenEvent.CloseDialogue;
+        if (_state.Frame != null && !IsPending)
+        {
+            int index = key switch
+            {
+                Key.Number1 or Key.Keypad1 => 0,
+                Key.Number2 or Key.Keypad2 => 1,
+                Key.Number3 or Key.Keypad3 => 2,
+                Key.Enter => Math.Max(0, _hover),
+                _ => -1
+            };
+            if (index >= 0 && index + _scroll < _state.Choices.Length && _state.Choices[index + _scroll].Enabled)
+                Send(DialogueAction.Choose, _state.Choices[index + _scroll].ChoiceId);
+        }
         if (key == Key.Escape && _state.CanAbort) Send(DialogueAction.Abort);
         else if (key is Key.Up or Key.Down or Key.PageUp or Key.PageDown or Key.Home or Key.End)
         {
@@ -159,7 +178,7 @@ internal sealed class DialogueScreen : IScreen
     }
     public ScreenEvent OnMouseWheel(float x, float y, float delta)
     {
-        if (SpeechField(_width, _height).Contains(x, y))
+        if ((_state.Frame != null ? DialogueLayout.FrameSpeech(_width, _height) : SpeechField(_width, _height)).Contains(x, y))
         {
             _speechScroll = Math.Clamp(_speechScroll - Math.Sign(delta), 0, MaxSpeechScroll);
             return ScreenEvent.None;
@@ -167,7 +186,7 @@ internal sealed class DialogueScreen : IScreen
         _scroll = Math.Clamp(_scroll - Math.Sign(delta), 0, Math.Max(0, _state.Choices.Length - DialogueLayout.VisibleChoices));
         return ScreenEvent.None;
     }
-    private SKRect ChoiceRect(int index) => Frame != null ? SabotageStoryboard.Button(_width, _height) : BeaconStoryboard.AppliesTo(_state)
+    private SKRect ChoiceRect(int index) => _state.Frame != null ? DialogueLayout.Choice(index, _width, _height) : Frame != null ? SabotageStoryboard.Button(_width, _height) : BeaconStoryboard.AppliesTo(_state)
         ? BeaconStoryboard.Button(_state.CurrentNodeId, _width, _height, index)
         : DialogueLayout.Choice(index, _width, _height);
     internal string Text(string key, ImmutableDictionary<string, string>? parameters = null)
@@ -226,6 +245,12 @@ internal sealed class DialogueScreen : IScreen
     {
         _width = width; _height = height;
         Poll();
+        if (_state.Frame is { } current)
+        {
+            DrawFrame(canvas, width, height, current);
+            DrawChoices(canvas, width, height, DialogueLayout.Panel(width, height), DialogueLayout.FrameSpeech(width, height));
+            return;
+        }
         if (Frame is { } frame && _state.Choices.Length == 1)
         {
             _sabotage ??= new(ScenarioResources.Current!.Copy("asset:sabotage") ?? throw new InvalidDataException("Missing evacuation frames"));
@@ -319,11 +344,43 @@ internal sealed class DialogueScreen : IScreen
         TabletopStyle.Field(canvas, speech);
         speech.Inflate(-18, -14);
         DrawSpeech(canvas, Text(_state.TextKey), speech, paint, speakerCaption, otherCaption);
+        DrawChoices(canvas, width, height, panel, speech);
+    }
+
+    private void DrawFrame(SKCanvas canvas, int width, int height, DialogueFrame frame)
+    {
+        TabletopStyle.Panel(canvas, DialogueLayout.Panel(width, height));
+        var art = DialogueLayout.Illustration(width, height);
+        var speech = DialogueLayout.FrameSpeech(width, height);
+        _background ??= LoadBackground(frame.Background);
+        if (_background != null)
+            canvas.DrawBitmap(_background, art.AspectFit(new(_background.Width, _background.Height)));
+        var caption = SpeakerCaption(frame.Caption, _state.SpeakerRole);
+        if (_speakerKey == null)
+        {
+            _speakerKey = (frame.Portrait, frame.ParticipantId);
+            _speakerPortrait = frame.Portrait?.StartsWith("asset:", StringComparison.Ordinal) == true
+                ? LoadBackground(frame.Portrait) : Portrait(_state.SpeakerRole, frame.Portrait, frame.ParticipantId);
+            _speakerVisibleHeight = VisiblePortraitHeight(_speakerPortrait);
+        }
+        DrawPortrait(canvas, SKRect.Create(speech.Left, art.Top, 110, 110), _speakerPortrait, _speakerVisibleHeight, default);
+        var title = new SKRect(speech.Left + 124, art.Top, speech.Right, art.Top + 110);
+        TabletopStyle.Label(canvas, title, caption.Fit(title.Width, MenuStyle.TextButton), MenuStyle.TextButton);
+        TabletopStyle.Field(canvas, speech);
+        speech.Inflate(-18, -14);
+        using var paint = new SKPaint { Color = MenuStyle.ColorText, TextSize = 20, Typeface = MenuStyle.TypefaceRegular, IsAntialias = true };
+        DrawSpeech(canvas, Text(frame.TextKey), speech, paint, caption, default);
+    }
+
+    private void DrawChoices(SKCanvas canvas, int width, int height, SKRect panel, SKRect speech)
+    {
         for (int i = 0; i < DialogueLayout.VisibleChoices && i + _scroll < _state.Choices.Length; i++)
         {
             var choice = _state.Choices[i + _scroll];
             var rect = DialogueLayout.Choice(i, width, height);
-            GenericButtonTypeA.Draw(canvas, rect, Text(choice.TextKey), !choice.Enabled || IsPending || choice.ChoiceId == "accept" && Radio?.UnavailableReason is not null ? ButtonState.Disabled : _hover == i ? ButtonState.Hovered : ButtonState.Normal);
+            string label = Text(choice.TextKey);
+            if (_state.Frame != null) label = $"{i + 1}. {label}";
+            GenericButtonTypeA.Draw(canvas, rect, label, !choice.Enabled || IsPending || choice.ChoiceId == "accept" && Radio?.UnavailableReason is not null ? ButtonState.Disabled : _hover == i ? ButtonState.Hovered : ButtonState.Normal);
             if (choice.DisabledReasonKey is { } reason)
             {
                 using var reasonPaint = MenuStyle.TextStatus.Clone();
