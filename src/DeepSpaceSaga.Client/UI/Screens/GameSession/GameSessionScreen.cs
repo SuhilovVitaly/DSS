@@ -835,7 +835,8 @@ public sealed partial class GameSessionScreen : IScreen
             case "point":
                 return false;
             case "object":
-                return _selectedObjectId is not null;
+                return _selectedObjectId is not null && !IsSurveyMarker(snapshot?.DemoCampaign?.Survey,
+                    snapshot?.DemoCampaign?.WreckScan, _selectedObjectId);
             case "none":
                 return commandType.StartsWith("engine.", StringComparison.Ordinal)
                     ? CanSendEngineCommand(commandType, _buffer.Presented?.Snapshot)
@@ -855,8 +856,7 @@ public sealed partial class GameSessionScreen : IScreen
     private void SendCommandFromPanel(string commandType)
     {
         if ((_selectedFieldId is not null || _selectedPoiId is not null) && FindCommandTarget(commandType) == "object") return;
-        if (commandType == NavigationComputerCommandTypes.Dock && !IsModuleCommandEnabled(commandType)) return;
-        if (commandType == ScannerCommandTypes.StructuralScan && !IsModuleCommandEnabled(commandType)) return;
+        if (FindCommandTarget(commandType) == "object" && !IsModuleCommandEnabled(commandType)) return;
 
         string? moduleId = ResolveModuleId(commandType);
         if (moduleId is null)

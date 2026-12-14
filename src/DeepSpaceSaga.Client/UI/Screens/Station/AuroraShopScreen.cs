@@ -48,9 +48,14 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
             if (_section == "orders" && snapshot?.DemoCampaign?.WreckScan is { ModuleId: not null } scan)
             {
                 var command = ScanCommand(scan, snapshot.DemoCampaign.Revision);
-                Button(canvas, SKRect.Create(x + 672, y + 58, 316, 46),
-                    $"{L("Wreck.scan")} · {scan.RadiusKm:0.#} {L("Job.km")}", () => Submit(command!),
-                    command != null && _pending == null);
+                if (scan.Blocker == "distance" && snapshot.DemoCampaign.Survey?.LocalBeacon is { } signal)
+                    Button(canvas, SKRect.Create(x + 672, y + 58, 316, 46), L("Job.course") + " · 17b",
+                        () => Course(snapshot, signal.X, signal.Y),
+                        snapshot.Objects.Any(o => o.ObjectId == snapshot.PlayerShipObjectId && !o.IsDocked && !o.IsDestroyed));
+                else
+                    Button(canvas, SKRect.Create(x + 672, y + 58, 316, 46),
+                        $"{L("Wreck.scan")} · {scan.RadiusKm:0.#} {L("Job.km")}", () => Submit(command!),
+                        command != null && _pending == null);
             }
         }
         Button(canvas, SKRect.Create(x + 24, y + 570, 300, 46), L("orders"), () => Switch("orders"));
@@ -120,11 +125,11 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
     internal static bool Acceptable(JobOffer offer, StationJobsSnapshot board) =>
         offer.Reason == null && StationJobReasons.AcceptBlocker(board, offer.Id) == null;
 
-    private void Course(AuthoritativeSnapshot snapshot, AuroraTarget target)
+    private void Course(AuthoritativeSnapshot snapshot, double x, double y)
     {
         string? motor = snapshot.InstalledModules.FirstOrDefault(m => m.CommandTypeIds.Contains(ShipEngineCommandTypes.Orbit))?.ModuleId;
         if (motor != null && snapshot.PlayerShipObjectId != null)
-            _ = session.SendEngineCommandAsync(snapshot.PlayerShipObjectId, motor, ShipEngineCommandTypes.Orbit, target.X, target.Y);
+            _ = session.SendEngineCommandAsync(snapshot.PlayerShipObjectId, motor, ShipEngineCommandTypes.Orbit, x, y);
     }
 
     internal static bool CanInspect(JobObligation job) =>
@@ -173,7 +178,7 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
                 Row(text, L("Job.inspect"), () => Submit(new InspectPointCommand(Id(), revision, job.ContractId, target.Id)), true, job);
             else if (CanDeliver(job))
                 Row(text, L("Job.handoff"), () => Submit(new HandoffCommand(Id(), revision, job.ContractId, target.Id)), true, job);
-            else Row(text, L("Job.course"), () => Course(snapshot, target), board.DockedStationId == null, job);
+            else Row(text, L("Job.course"), () => Course(snapshot, target.X, target.Y), board.DockedStationId == null, job);
         }
         foreach (var offer in board.Offers)
         {

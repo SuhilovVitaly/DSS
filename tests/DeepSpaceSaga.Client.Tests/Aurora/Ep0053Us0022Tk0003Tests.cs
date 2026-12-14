@@ -1,4 +1,6 @@
 using DeepSpaceSaga.Client.UI.Screens.Dialogue;
+using DeepSpaceSaga.Client.UI.Screens.GameSession;
+using DeepSpaceSaga.Contracts;
 using DeepSpaceSaga.Engine.LocalClient;
 
 namespace DeepSpaceSaga.Client.Tests;
@@ -8,6 +10,13 @@ public sealed class Ep0053Us0022Tk0003Tests
     [Fact]
     public void PackageAcceptance()
     {
+        var survey = new AuroraSurvey([], new("signal", 1, 2, SurveySource.FleetBeacon),
+            new("port", 2, 3, SurveySource.StationEmission));
+        var scan = new WreckScan("signal", "module", "complete", "field", true);
+        Assert.Equal("signal", GameSessionScreen.BeaconTarget(survey, null));
+        Assert.Equal("field", GameSessionScreen.BeaconTarget(survey, scan));
+        Assert.True(GameSessionScreen.IsSurveyMarker(survey, scan, "field"));
+        Assert.False(GameSessionScreen.IsSurveyMarker(survey, scan, "port"));
         string root = Environment.GetEnvironmentVariable("DSS_EP0053_PACKAGES")
             ?? throw new InvalidOperationException("Publish working and public packages as specified in EP-0053.");
         foreach (bool demo in new[] { true, false })

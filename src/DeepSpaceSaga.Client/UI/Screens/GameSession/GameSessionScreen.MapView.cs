@@ -119,7 +119,7 @@ public sealed partial class GameSessionScreen
         if (candidates.Count == 0 && RecommendedStationId is { } recommended && OpeningStationLabel.Contains(x, y))
             return (recommended, 0);
         if (candidates.Count == 0 && ChapterSurvey is { } survey && BeaconLabel.Contains(x, y))
-            return (survey.LocalBeacon.Id, 0);
+            return (BeaconTarget(survey, _mapPresentationSnapshot?.DemoCampaign?.WreckScan), 0);
         if (candidates.Count == 0) candidates.AddRange(labelCandidates);
         if (MapLayers.HasFlag(MapLayerFlags.PointsOfInterest))
             foreach (var point in _poiGeometry)
@@ -142,6 +142,13 @@ public sealed partial class GameSessionScreen
     }
 
     internal SKRect OpeningStationLabel { get; private set; }
+    internal static string BeaconTarget(AuroraSurvey survey, WreckScan? scan) =>
+        scan is { ChapterComplete: true, FieldId: { } field } ? field : survey.LocalBeacon.Id;
+
+    internal static bool IsSurveyMarker(AuroraSurvey? survey, WreckScan? scan, string? id) =>
+        survey != null && id != null && (id == survey.LocalBeacon.Id || id == scan?.FieldId || id == "AR-SUN" ||
+            survey.RevealedBodies.Any(b => b.Id == id));
+
     internal SKRect BeaconLabel { get; private set; }
     private AuroraSurvey? ChapterSurvey => _mapPresentationSnapshot?.DemoCampaign?.Survey;
     private string? RecommendedStationId => ChapterSurvey?.StationSignal.Id ??
