@@ -548,6 +548,12 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     /// </summary>
     private void PollGameSessionAutoTransition()
     {
+        if (ChapterDefeatPending)
+        {
+            if (_shipDestroyedTransitionTask?.IsCompleted ?? true)
+                _shipDestroyedTransitionTask = HandleScreenEvent(ScreenEvent.None);
+            return;
+        }
         if (_session?.DemoCampaign?.Aurora?.Terminal == true || _session?.IsPlayerShipDestroyed == true || _session?.DemoCampaign?.Story?.Finale is not null)
         {
             // The battle modal owns the screen until its authoritative exit/settlement/checkpoint
@@ -1149,6 +1155,11 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                 InterfaceLog.Write($"HandleScreenEvent evt={evt} ignored: issued by a main menu that is no longer shown");
                 return;
             }
+            if (ChapterDefeatPending)
+            {
+                await ReturnToMainMenuAsync();
+                return;
+            }
             if (EnsureShipDestroyedScreen() && evt is not (ScreenEvent.None or ScreenEvent.MainMenu or ScreenEvent.Exit or
                 ScreenEvent.OpenLoadWindow or ScreenEvent.CloseLoadWindow or ScreenEvent.LoadSlotRequested or ScreenEvent.QuickLoad or ScreenEvent.NewGame or ScreenEvent.ContinueCheckpoint)) return;
             if (_session?.DemoCampaign?.WorldEncounter is { Phase: not WorldEncounterPhases.Finished } && evt is
@@ -1742,6 +1753,13 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     }
 
     /// <summary>Replaces the whole stack with the terminal screen once per destroyed session.</summary>
+    internal static bool ReturnsToMenu(ScenarioView? owner, bool terminal, bool pending) =>
+        owner is { ScenarioId: "aurora", StoryVersion: 2 } && terminal && !pending;
+
+    private bool ChapterDefeatPending => ReturnsToMenu(ScenarioResources.Current?.View.Owner,
+        _session?.Buffer.Latest?.Snapshot.DemoCampaign?.Aurora?.Terminal == true,
+        _screens.Current is TacticalBattleModalScreen { Flow.Pending: true });
+
     private bool EnsureShipDestroyedScreen()
     {
         var finale = _session?.DemoCampaign?.Story?.Finale;
