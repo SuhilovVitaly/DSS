@@ -61,9 +61,12 @@ public sealed partial class SimulationEngine
         var deaths = campaign.PilotMemorial.ToDictionary(m => m.Pilot.Id, m => m.BattleId, StringComparer.Ordinal);
         var battles = campaign.EncounterResults.ToDictionary(r => r.Binding.BattleId, StringComparer.Ordinal);
         var rules = _demoDefinitions.Progression?.Awards;
+        bool MissingInAmbush(PilotAwardData award) => _demoDefinitions.ChapterOne &&
+            campaign.AuroraRescue?.BattleId == award.BattleId && campaign.MissingCrew?.Contains(award.CrewId) == true;
         foreach (var award in campaign.PilotAwards)
         {
-            if (award is null || string.IsNullOrWhiteSpace(award.CrewId) || !known.Contains(award.CrewId) ||
+            if (award is null || string.IsNullOrWhiteSpace(award.CrewId) ||
+                (!known.Contains(award.CrewId) && !MissingInAmbush(award)) ||
                 string.IsNullOrWhiteSpace(award.BattleId) || !identities.Add((award.CrewId, award.BattleId)) || award.Delta < 0 ||
                 award.Reason is not (PilotAwardReasons.Participation or PilotAwardReasons.Victory) ||
                 rules is null || award.Delta != (long)rules.Participation + (award.Reason == PilotAwardReasons.Victory ? rules.VictoryBonus : 0) ||
