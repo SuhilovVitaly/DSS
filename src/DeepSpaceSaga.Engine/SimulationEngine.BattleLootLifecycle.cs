@@ -21,7 +21,10 @@ public sealed partial class SimulationEngine
         var loot = InitializeBattleLoot(session, debugSortie: !encounterVictory && !openingVictory);
         var settlement = CommitSortieOutcome(session, SortieExitKind.Completed, loot);
         if (openingVictory)
+        {
             _demoCampaign = _demoCampaign with { Opening = new(DemoOpeningPhase.Loot, session.Id) };
+            if (_demoDefinitions.ChapterOne) _demoCampaign = CaptureSurvivor(_demoCampaign, loot);
+        }
         _tacticalBattleSession = null;
         _tacticalBattleSourceShipId = null;
         SetTacticalBattleCommandBlock(true);
@@ -74,7 +77,14 @@ public sealed partial class SimulationEngine
         void Require(bool valid) { if (!valid) throw new ScenarioException("Loot source does not match frozen battle/content."); }
         var expectedSources = loot.Map.Units.Where(u => u.Side != loot.Map.PlayerSide &&
             (u.Kind == TacticalUnitKind.Carrier ? u.Hull == 0 : u.State is TacticalUnitState.Disabled or TacticalUnitState.Destroyed));
-        var expectedPod = opening ? OpeningEscapePod(loot.Map) : null;
+        var expectedPod = !opening ? null : _demoDefinitions.ChapterOne ? ChapterPod(loot.Map) : OpeningEscapePod(loot.Map);
+        if (opening && _demoDefinitions.ChapterOne && campaign.AuroraRescue == null)
+        {
+            var drones = loot.Map.Units.Where(u => u.Side != loot.Map.PlayerSide && u.Kind == TacticalUnitKind.Drone);
+            Require(campaign.OpeningPrisonerSource is { } origin && origin.PlayerSide == loot.Map.PlayerSide &&
+                System.Text.Json.JsonSerializer.Serialize(origin.Drones) == System.Text.Json.JsonSerializer.Serialize(drones) &&
+                campaign.Prisoners.Length == 1 && campaign.OpeningPrisonerId == campaign.Prisoners[0].Id);
+        }
         var pods = loot.Sources.Where(s => s.Kind == LootSourceKinds.EscapePod).ToArray();
         Require(expectedPod is null ? pods.Length == 0 : pods.Length == 1 && pods[0].ObjectId == expectedPod.ObjectId &&
             pods[0].Pilot == expectedPod.Pilot && pods[0].LayoutId == expectedPod.LayoutId &&

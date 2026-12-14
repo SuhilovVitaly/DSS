@@ -20,7 +20,7 @@ internal static class ChapterFlow
         Assert.Equal(DemoOpeningPhase.ReadyForAmbush, engine.CaptureSnapshot().DemoCampaign!.Opening!.Phase);
     }
 
-    internal static DemoCampaignSnapshot Win(SimulationEngine engine)
+    internal static DemoCampaignSnapshot Win(SimulationEngine engine, int disabled = int.MaxValue)
     {
         Ready(engine);
         var request = DemoEp0043Us0002Tk0003Tests.Request(engine, "chapter-start");
@@ -29,7 +29,8 @@ internal static class ChapterFlow
         Assert.Equal(started.State!.BattleId, engine.StartTacticalBattle(request).State!.BattleId);
         var session = engine.TacticalBattleSessionForTests!;
         var enemies = session.Battle.Drones.Where(d => d.Side != session.PlayerSide).ToArray();
-        foreach (var drone in enemies.Skip(1)) drone.Status = TacticalDroneStatus.Disabled;
+        foreach (var drone in enemies.Skip(1))
+            drone.Status = disabled-- > 0 ? TacticalDroneStatus.Disabled : TacticalDroneStatus.Destroyed;
         Assert.True(engine.DebugDestroyTacticalUnit(new("last", session.Id, session.Revision, enemies[0].Id)).Accepted);
         return DemoEp0043Us0003Tk0003Tests.Open(engine);
     }

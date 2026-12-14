@@ -199,6 +199,14 @@ public sealed partial record DemoCampaignData(
         bool OpeningPrisonerMatches(PrisonerSnapshot prisoner)
         {
             if (openingSource is null || openingSource.BattleId != prisoner.SourceBattleId || openingSource.ShipId != prisoner.ShipId) return false;
+            if (data.Passage != null)
+            {
+                var survivor = SimulationEngine.ChapterSurvivor(openingSource.Drones);
+                if (survivor != null) return MatchesPrisonerSource(prisoner, openingSource.BattleId, openingSource.PlayerSide, survivor);
+                return prisoner.SourceDroneId == SimulationEngine.ChapterPodId && prisoner.Gender == CrewGender.Female &&
+                    prisoner.DisplayName == SimulationEngine.ReservePilot && prisoner.PortraitAssetId == SimulationEngine.ReservePortrait &&
+                    prisoner.SourcePilotId == SimulationEngine.LootPilotIdentity(openingSource.BattleId, SimulationEngine.ChapterPodId, "auxiliary");
+            }
             var disabled = openingSource.Drones.Where(u => u.State == TacticalUnitState.Disabled).ToArray();
             if (disabled.Length != 0) return disabled.Any(u => MatchesPrisonerSource(prisoner, openingSource.BattleId, openingSource.PlayerSide, u));
             var donor = openingSource.Drones.MinBy(u => u.Id, StringComparer.Ordinal)!;

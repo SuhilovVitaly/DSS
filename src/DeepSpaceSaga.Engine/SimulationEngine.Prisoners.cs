@@ -7,6 +7,41 @@ namespace DeepSpaceSaga.Engine;
 public sealed partial class SimulationEngine
 {
     internal static string LootPilotIdentity(string battle, string drone, string pilot) => battle + "/" + drone + "/pilot/" + pilot;
+    internal const string ChapterPodId = "escape-pod/auxiliary";
+    internal const string ReservePilot = "Ada Ferrer";
+    internal const string ReservePortrait = "Images/Persons/W10/Whole/Ada_Ferrer/IVORYFLIGHT/portrait/indifference.png";
+
+    internal static TacticalUnitSnapshot? ChapterSurvivor(IEnumerable<TacticalUnitSnapshot> enemies) =>
+        enemies.Where(u => u.Kind == TacticalUnitKind.Drone && u.State == TacticalUnitState.Disabled &&
+            u.Build is { PilotGender: CrewGender.Female, PilotPortraitAssetId.Length: > 0 })
+            .MinBy(u => u.Id, StringComparer.Ordinal);
+
+    private static LootSourceData? ChapterPod(TacticalBattleSnapshot map)
+    {
+        var enemy = map.Units.Where(u => u.Side != map.PlayerSide);
+        if (ChapterSurvivor(enemy) != null) return null;
+        var pose = enemy.First(u => u.Kind == TacticalUnitKind.Carrier).Pose;
+        return new(ChapterPodId, LootSourceKinds.EscapePod, "escape-pod", pose.X, pose.Y, pose.Course,
+            new(LootPilotIdentity(map.BattleId, ChapterPodId, "auxiliary"), ReservePilot, ReservePortrait,
+                true, null, Gender: CrewGender.Female), [], null, []);
+    }
+
+    private DemoCampaignData CaptureSurvivor(DemoCampaignData campaign, BattleLootData loot)
+    {
+        var map = loot.Map;
+        var drones = map.Units.Where(u => u.Side != map.PlayerSide && u.Kind == TacticalUnitKind.Drone).ToImmutableArray();
+        var id = ChapterSurvivor(drones)?.Id ?? ChapterPodId;
+        var pilot = loot.Sources.Single(s => s.ObjectId == id).Pilot!;
+        PrisonerSnapshot survivor = new("prisoner:" + pilot.SourcePilotId, PlayerShipObjectId!, loot.BattleId, id,
+            pilot.SourcePilotId, pilot.DisplayName, pilot.PortraitAssetId, _clock.GameTimeMs, pilot.Gender);
+        return campaign with
+        {
+            OpeningPrisonerSource = new(loot.BattleId, PlayerShipObjectId!, map.PlayerSide, drones),
+            OpeningPrisonerId = survivor.Id,
+            Prisoners = [survivor]
+        };
+    }
+
     private int GetPrisonerCount(string shipId) => _demoCampaign.Prisoners.Count(p => p.ShipId == shipId);
     private int GetAvailablePrisonerCabins(SpaceObjectRuntime ship, DemoCampaignData state)
     {

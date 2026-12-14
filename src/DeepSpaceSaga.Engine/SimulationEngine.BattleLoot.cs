@@ -66,7 +66,7 @@ public sealed partial class SimulationEngine
             sources.Add(new(carrier.Id, session.Battle.SelfDestructedCarrierIds.Contains(carrier.Id) ? "SelfDestructCarrier" : "Carrier", layout, carrier.Pose.X, carrier.Pose.Y, carrier.Pose.Course, null, [],
                 new(definitions.ScrapItemTypeId, definitions.CarrierScrapQuantityByLayout[layout], chance), []));
         }
-        if (opening && OpeningEscapePod(frozen) is { } pod)
+        if (opening && (_demoDefinitions.ChapterOne ? ChapterPod(frozen) : OpeningEscapePod(frozen)) is { } pod)
             sources.Add(pod);
         return new(session.Id, LootPhases.Open, definitions.Fingerprint, seed, draws, frozen, sources.ToImmutable()) { DebugSortie = debugSortie };
     }
