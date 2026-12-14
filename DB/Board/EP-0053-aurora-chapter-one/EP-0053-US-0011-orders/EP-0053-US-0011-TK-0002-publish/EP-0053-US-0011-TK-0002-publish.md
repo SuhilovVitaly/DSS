@@ -3,11 +3,11 @@ epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0011-orders
 ticket: EP-0053-US-0011-TK-0002-publish
 title: "Разрешить заказы главы"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: engine
 depends_on: [EP-0053-US-0011-TK-0001-offer]
-files_touched: 5
+files_touched: 8
 serves: [AC-2]
 created: 2026-12-14T10:27:42Z
 revision: 2
@@ -37,6 +37,9 @@ A1. Доска действует без обязательной очереди
 | `src/DeepSpaceSaga.Engine/SimulationEngine.DemoCampaign.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.DemoCampaign.cs:143` · Проекция кампании и диспетчер команд | Подключить проекцию и допустимые команды этапа |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.OpeningInvestigation.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.OpeningInvestigation.cs:40` · Ограничения активной кампании при загрузке | Разрешить заказы главы |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.StationJobs.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.StationJobs.cs:25` · Доступность и публикация предложений | Разрешить заказы главы |
+| `src/DeepSpaceSaga.Engine/Scenario/DemoCampaignData.cs` | Существующий файл | Изолировать календарную выдачу главы, сохранённые обязательства и проверку каталога от кластерных заказов Demo. |
+| `src/DeepSpaceSaga.Engine/SimulationEngine.AuroraOrders.cs` | Новый файл | Изолировать календарную выдачу главы, сохранённые обязательства и проверку каталога от кластерных заказов Demo. |
+| `src/DeepSpaceSaga.Engine/Content/AuroraJobsCatalog.cs` | Новый файл | Изолировать календарную выдачу главы, сохранённые обязательства и проверку каталога от кластерных заказов Demo. |
 | `tests/DeepSpaceSaga.Engine.Tests/Aurora/Ep0053Us0011Tk0002Tests.cs` | Новый файл по плану | Проверить AC-2 через PublishAcceptance |
 
 ## Public API after the change
@@ -77,3 +80,13 @@ Invoke-AuroraCheck tests/DeepSpaceSaga.Engine.Tests/DeepSpaceSaga.Engine.Tests.c
 ## Self-containment check
 
 Условия и контрольные значения — [в эпике](../../Documentation.md#условия-реализации). Порядок указан в [карте истории](../EP-0053-US-0011-orders.md#approved-ticket-map). Результат проверяется по AC-2.
+
+## Уточнение перед реализацией
+
+Изолировать календарную выдачу главы, сохранённые обязательства и проверку каталога от кластерных заказов Demo.
+
+## Исполнение
+
+Отдельная ветвь доски открывается после О4. Набор и цена воспроизводятся по периоду и seed, оснащение и ревизия проверяются повторно. До подключения исполнителей приём заблокирован.
+
+Сборка Debug прошла. Формат C# проверен. Тесты NOT RUN до проверки истории US-0011. Игра не запускалась.

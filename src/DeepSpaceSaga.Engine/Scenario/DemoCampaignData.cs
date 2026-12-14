@@ -23,6 +23,11 @@ public sealed record ChapterCheckpoint(string RunId, long Revision, string? Node
 
 public sealed record Confinement(string PrisonerId, string BattleId, string EventId);
 
+public sealed record AuroraLedger
+{
+    public ImmutableArray<JobObligation> Contracts { get; init; } = [];
+}
+
 public sealed record AuroraKnowledge(string BattleId, ImmutableArray<string> Bodies, SurveySignal Beacon, SurveySignal Freeport);
 
 public sealed record PassageSignal(string Id, int? X = null, int? Y = null);
@@ -72,6 +77,9 @@ public sealed partial record DemoCampaignData(
 {
     [JsonPropertyName("chapterCheckpoint"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ChapterCheckpoint? ChapterCheckpoint { get; init; }
+
+    [JsonPropertyName("auroraLedger"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public AuroraLedger? Ledger { get; init; }
 
     [JsonPropertyName("rationUsageMs"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public long RationUsageMs { get; init; }

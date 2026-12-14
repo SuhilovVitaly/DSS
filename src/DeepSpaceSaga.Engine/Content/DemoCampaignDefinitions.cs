@@ -73,6 +73,7 @@ public sealed record DemoCampaignDefinitions(DemoClusterDefinition? Cluster, str
 
     internal bool OpeningOnly { get; init; }
 
+    internal AuroraJobsCatalog? ChapterJobs { get; init; }
     internal bool ChapterOne { get; init; }
 
     internal static DemoCampaignDefinitions LoadOpening(string root, ScenarioContent scope)
@@ -96,7 +97,7 @@ public sealed record DemoCampaignDefinitions(DemoClusterDefinition? Cluster, str
             }
             hash = Convert.ToHexString(digest.GetHashAndReset());
         }
-        return new(null, hash, Progression: progression) { OpeningOnly = true, ChapterOne = chapter, Loot = loot };
+        return new(null, hash, Progression: progression) { OpeningOnly = true, ChapterOne = chapter, ChapterJobs = chapter ? AuroraJobsCatalog.Read(scope) : null, Loot = loot };
     }
 
     internal static bool IsAurora(ScenarioContent? scope)

@@ -1,0 +1,36 @@
+using System.Collections.Immutable;
+using System.Text.Json;
+using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Engine.Scenario;
+
+namespace DeepSpaceSaga.Engine.Content;
+
+internal sealed record AuroraTerms(string Id, string Type, string ObjectiveId, string Requirements, int MassKg,
+    long DeadlineMs, int Payout, int Loyalty, int Penalty);
+
+internal sealed record AuroraJobsCatalog(ImmutableArray<AuroraTarget> Targets, ImmutableArray<AuroraTerms> Offers, long PeriodMs)
+{
+    internal static AuroraJobsCatalog? Read(ScenarioContent scope)
+    {
+        if (scope.Manifest.Jobs is not { } file) return null;
+        var data = JsonSerializer.Deserialize<AuroraJobsCatalog>(File.ReadAllText(
+            ScenarioContent.Resolve(scope.Root, file, "jobs")), ScenarioContent.Options);
+        if (data == null || data.PeriodMs < GameCalendar.DayMs || data.Targets.IsDefaultOrEmpty || data.Offers.IsDefaultOrEmpty ||
+            data.Targets.Any(t => t == null || string.IsNullOrWhiteSpace(t.Id) || t.Kind is not ("outpost" or "meeting" or "point" or "base") ||
+                !double.IsFinite(t.X) || !double.IsFinite(t.Y) || t.RadiusKm is <= 0 or > 50 ||
+                !scope.English.ContainsKey(t.NameKey) || !scope.Russian.ContainsKey(t.NameKey)) ||
+            data.Targets.DistinctBy(t => t.Id).Count() != data.Targets.Length ||
+            data.Offers.Any(o => o == null || string.IsNullOrWhiteSpace(o.Id) || o.Payout <= 0 || o.Loyalty < 0 ||
+                o.DeadlineMs <= 0 || o.Penalty < 0 || string.IsNullOrWhiteSpace(o.Requirements) ||
+                !data.Targets.Any(t => t.Id == o.ObjectiveId && (o.Type switch
+                {
+                    "cargo" => t.Kind is "meeting" or "outpost" && o.MassKg > 0,
+                    "passenger" => t.Kind is "meeting" or "outpost" && o.MassKg == 0,
+                    "inspection" => t.Kind == "point",
+                    "base" => t.Kind == "base",
+                    _ => false
+                }))) || data.Offers.DistinctBy(o => o.Id).Count() != data.Offers.Length)
+            throw new ScenarioException("Invalid Aurora orders.");
+        return data;
+    }
+}

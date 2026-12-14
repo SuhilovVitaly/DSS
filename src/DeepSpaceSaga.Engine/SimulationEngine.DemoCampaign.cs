@@ -175,6 +175,11 @@ public sealed partial class SimulationEngine
             PrepareLieutenant(profile, ref candidate, ref reason, ref commit);
             return;
         }
+        if (_demoDefinitions.ChapterOne && command is AcceptJobOfferCommand accept)
+        {
+            AcceptChapterOrder(accept, ref candidate, ref reason, ref commit);
+            return;
+        }
         if (_demoDefinitions.OpeningOnly && command is not (OpenBattleResultsCommand or AcknowledgeBattleResultsCommand or ILootCampaignCommand or SetLootDebugRequest or SetFogOfWarRequest))
         {
             reason = DemoCampaignReasons.Unsupported;
