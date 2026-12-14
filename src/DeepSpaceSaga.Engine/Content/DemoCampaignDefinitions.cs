@@ -73,6 +73,7 @@ public sealed record DemoCampaignDefinitions(DemoClusterDefinition? Cluster, str
 
     internal bool OpeningOnly { get; init; }
 
+    internal AuroraShopCatalog? Store { get; init; }
     internal AuroraJobsCatalog? ChapterJobs { get; init; }
     internal bool ChapterOne { get; init; }
 
@@ -97,7 +98,14 @@ public sealed record DemoCampaignDefinitions(DemoClusterDefinition? Cluster, str
             }
             hash = Convert.ToHexString(digest.GetHashAndReset());
         }
-        return new(null, hash, Progression: progression) { OpeningOnly = true, ChapterOne = chapter, ChapterJobs = chapter ? AuroraJobsCatalog.Read(scope) : null, Loot = loot };
+        return new(null, hash, Progression: progression)
+        {
+            OpeningOnly = true,
+            ChapterOne = chapter,
+            Store = chapter ? AuroraShopCatalog.Read(scope) : null,
+            ChapterJobs = chapter ? AuroraJobsCatalog.Read(scope) : null,
+            Loot = loot
+        };
     }
 
     internal static bool IsAurora(ScenarioContent? scope)
@@ -115,6 +123,11 @@ public sealed record DemoCampaignDefinitions(DemoClusterDefinition? Cluster, str
         var stations = state.SpaceObjects.Where(o => o.ObjectType == "Station").ToArray();
         if (ChapterOne)
         {
+            if (state.DemoCampaign?.Ledger is { } ledger && (Store == null || ledger.Purchased == null || ledger.Stored == null ||
+                ledger.Slots.IsDefault || ledger.Visits <= 0 ||
+                ledger.Purchased.Any(p => p.Value < 0 || !Store.Offers.Any(i => i.Id == p.Key && p.Value <= i.Stock)) ||
+                ledger.Stored.Any(p => p.Value < 0 || p.Value > ledger.Purchased.GetValueOrDefault(p.Key))))
+                throw new ScenarioException("Invalid Aurora inventory.");
             if (stations is not [
                 {
                     ObjectId: "SPC-0002", IsKnown: true, MovementType: "Stationary", SpeedMps: 0,

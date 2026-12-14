@@ -147,6 +147,7 @@ public sealed partial class SimulationEngine
         BuildSensorOperatorProjection(), new(DemoDebugSettings.FogOfWar), _demoCampaign.PendingSensorReport, BuildWorldEncounterProjection(), BuildThreatRoutes(), DemoDebugSettings)
     {
         LieutenantOptions = _demoDefinitions.ChapterOne && _demoCampaign.AuroraRescue != null ? _registry.Scope?.Manifest.Lieutenant : null,
+        Shop = ProjectShop(),
         Survey = survey,
         Lieutenant = _demoCampaign.Lieutenant,
         Aurora = BuildAuroraOpening(),
@@ -173,6 +174,11 @@ public sealed partial class SimulationEngine
         if (_demoDefinitions.ChapterOne && command is ConfirmLieutenantCommand profile)
         {
             PrepareLieutenant(profile, ref candidate, ref reason, ref commit);
+            return;
+        }
+        if (_demoDefinitions.ChapterOne && command is ShopCommand purchase)
+        {
+            PrepareShop(purchase, ref candidate, ref reason, ref commit);
             return;
         }
         if (_demoDefinitions.ChapterOne && command is CancelTransportCommand cancel)

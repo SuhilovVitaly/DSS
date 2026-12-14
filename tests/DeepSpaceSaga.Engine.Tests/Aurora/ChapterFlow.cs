@@ -159,4 +159,11 @@ internal static class ChapterFlow
     internal static DemoCampaignResponse Inspect(SimulationEngine game, JobObligation job, string? id = null) =>
         game.ExecuteDemoCampaign(new InspectPointCommand(Guid.NewGuid().ToString("N"),
             game.CaptureSnapshot().DemoCampaign!.Revision, job.ContractId, id ?? job.ObjectiveId!));
+
+    internal static AuroraShop Store(SimulationEngine game) => game.CaptureSnapshot().DemoCampaign!.Shop!;
+    internal static ShopCommand Order(SimulationEngine game, string item, ShopAction action, string? slot = null, int quantity = 1)
+    {
+        var shop = Store(game);
+        return new(Guid.NewGuid().ToString("N"), shop.Revision, shop.VisitId, item, action, slot, quantity);
+    }
 }
