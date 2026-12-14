@@ -3,11 +3,11 @@ epic: EP-0053-aurora-chapter-one
 story: EP-0053-US-0023-documentation
 ticket: EP-0053-US-0023-TK-0003-evidence
 title: "Сверить Board и навигацию"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: tooling
 depends_on: [EP-0053-US-0023-TK-0005-world]
-files_touched: 5
+files_touched: 6
 serves: [AC-3]
 created: 2026-12-14T10:27:42Z
 revision: 2
@@ -35,6 +35,7 @@ revision: 2
 | `DB/Board/EP-0053-aurora-chapter-one/Documentation.md` | Документ Board | Сверить Board и навигацию |
 | `DB/Board/EP-0053-aurora-chapter-one/Tickets.md` | Создать или дополнить при исполнении | Сверить Board и навигацию |
 | `DB/Board/EP-0053-aurora-chapter-one/Execution.md` | Создать или дополнить при исполнении | Сверить Board и навигацию |
+| `DB/Board/EP-0053-aurora-chapter-one/EP-0053-US-0022-release/EP-0053-US-0022-TK-0010-bindings/EP-0053-US-0022-TK-0010-bindings.md` | Существующий файл | Синхронизировать описание проекта проверки экспорта с фактической командой и TRX. |
 | `DB/Board/EP-0053-aurora-chapter-one/FinalValidation.md` | Создать или дополнить при исполнении | Сверить Board и навигацию |
 
 ## Public API after the change
@@ -78,3 +79,13 @@ git diff --check HEAD -- DB/Board/README.md DB/Board/EP-0053-aurora-chapter-one/
 ## Self-containment check
 
 Условия и контрольные значения — [в эпике](../../Documentation.md#условия-реализации). Порядок указан в [карте истории](../EP-0053-US-0023-documentation.md#approved-ticket-map). Результат проверяется по AC-3.
+
+## Уточнение перед реализацией
+
+Синхронизировать описание проекта проверки экспорта с фактической командой и TRX.
+
+## Исполнение
+
+Сверены реестр, исходные и дополнительные карточки, зависимости и единицы измерения. Индекс обновлён локально. Статус итогового прогона, граф и опубликованные SHA сверяются повторно в отчёте.
+
+Проверены текст, ссылки и diff. Только Markdown. Сборка и программные тесты для правки документации неприменимы. Игра не запускалась.

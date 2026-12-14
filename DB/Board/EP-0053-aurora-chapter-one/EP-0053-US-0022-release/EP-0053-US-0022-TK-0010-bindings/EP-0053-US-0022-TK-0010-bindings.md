@@ -60,7 +60,7 @@ G2, G3. Автоматические проверки и осмотр владе
 
 **AC-3** В рабочем комплекте доступны две кампании, в публичном только Demo без обеих Aurora, редактора и каталога next. Загрузчик читает экспорт редактора, кадр совпадает с предпросмотром.
 
-Проект `tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.Tests.csproj`. Добавить одиночный тест `PackageAcceptance` для AC-3. Выполнить после истории в [подготовленном окружении с лимитом 300000 мс](../../Documentation.md#проверки-при-исполнении).
+Проект `tools/DeepSpaceSaga.DialogueEditor.Tests/DeepSpaceSaga.DialogueEditor.Tests.csproj`. Добавить одиночный тест `ChapterPreviewSurvivesExport` для AC-3. Выполнить после истории в [подготовленном окружении с лимитом 300000 мс](../../Documentation.md#проверки-при-исполнении).
 
 ~~~powershell
 Invoke-AuroraCheck tools/DeepSpaceSaga.DialogueEditor.Tests/DeepSpaceSaga.DialogueEditor.Tests.csproj DeepSpaceSaga.DialogueEditor.Tests.Ep0053Us0022ExportTests.ChapterPreviewSurvivesExport 'src/DeepSpaceSaga.Engine/Content/ScenarioResources.cs','tools/DeepSpaceSaga.DialogueEditor.Tests/Aurora/Ep0053Us0022ExportTests.cs'
