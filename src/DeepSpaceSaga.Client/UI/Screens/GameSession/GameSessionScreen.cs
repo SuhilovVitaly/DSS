@@ -2064,6 +2064,13 @@ public sealed partial class GameSessionScreen : IScreen
         canvas.DrawText(text, rect.MidX, rect.Top + 20, _gameTimeTextPaint);
     }
 
+    internal static bool ShowFlightHint(AuthoritativeSnapshot? snapshot) =>
+        snapshot is
+        {
+            DemoCampaign: { Aurora.Phase: "rescued", Lieutenant: not null }, ActiveDialogue: null,
+            CurrentSpeed: SimulationSpeed.Speed0, MotionTimeMs: 0, RescueShuttle.HasThrust: true
+        };
+
     private void DrawSpeedPanel(SKCanvas canvas)
     {
         // An admitted snapshot can change while drawing. Keep values and labels
@@ -2093,6 +2100,14 @@ public sealed partial class GameSessionScreen : IScreen
 
             float textY = btnY + SpeedBtnH / 2f + _speedBtnTextPaint.TextSize / 3f;
             canvas.DrawText(labels[i], btnX + SpeedBtnW / 2f, textY, _speedBtnTextPaint);
+
+            if (values[i] == SimulationSpeed.Speed4 && ShowFlightHint(_buffer.Latest?.Snapshot))
+            {
+                using var hint = new SKPaint { Color = TacticalMapPalette.Target, IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = 2 };
+                canvas.DrawRoundRect(btnRect, 3, 3, hint);
+                if (!WaitingForRescue)
+                    canvas.DrawText(Localization.Get("Aurora.SpeedHint"), _uiViewportW / 2f, 138, MenuStyle.TextStatus);
+            }
 
             // Green indicator under active button
             if (isActive)

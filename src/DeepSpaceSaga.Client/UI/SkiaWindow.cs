@@ -1869,7 +1869,8 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             return;
 
         var owner = _session;
-        await PushModalAsync(new GameMenuScreen(owner?.DemoCampaign?.Aurora?.Phase == "rescued" ? () => owner.Connection.RescueStatus : null));
+        await PushModalAsync(new GameMenuScreen(owner?.DemoCampaign?.Aurora?.Phase == "rescued" &&
+            owner.Connection.RescueStatus != RescueCheckpointStatus.Unavailable ? () => owner.Connection.RescueStatus : null));
     }
 
     /// <summary>

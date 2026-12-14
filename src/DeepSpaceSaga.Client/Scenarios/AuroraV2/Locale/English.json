@@ -50,5 +50,16 @@
   "Aurora.Form.Submit": "Confirm",
   "Aurora.Form.Rank": "Lieutenant",
   "Aurora.Map.StationEmission": "Freeport",
-  "Aurora.Map.FleetBeacon": "Beacon 17b"
+  "Aurora.Map.FleetBeacon": "Beacon 17b",
+  "Aurora.Retry.Title": "After rescue",
+  "Aurora.Retry.Confirm": "Restart flight",
+  "Aurora.Retry.Cancel": "Cancel",
+  "Aurora.Retry.Failed": "Save failed. Press Esc to retry.",
+  "Aurora.Retry.WriteAgain": "Retry save",
+  "Aurora.Retry.NoThrust": "No thrust. Select After rescue in the menu.",
+  "Aurora.Retry.Warning": "Current flight will be lost",
+  "Aurora.Retry.Pending": "Saving…",
+  "Aurora.Retry.Unavailable": "Point unavailable",
+  "Aurora.Retry.Error": "Cannot load checkpoint",
+  "Aurora.SpeedHint": "Select 100× to fly. Press Space to pause."
 }

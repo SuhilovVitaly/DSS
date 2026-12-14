@@ -50,5 +50,16 @@
   "Aurora.Form.Submit": "Подтвердить",
   "Aurora.Form.Rank": "Лейтенант",
   "Aurora.Map.StationEmission": "Фрипорт",
-  "Aurora.Map.FleetBeacon": "Маяк 17б"
+  "Aurora.Map.FleetBeacon": "Маяк 17б",
+  "Aurora.Retry.Title": "После спасения",
+  "Aurora.Retry.Confirm": "Начать полёт заново",
+  "Aurora.Retry.Cancel": "Отмена",
+  "Aurora.Retry.Failed": "Ошибка записи. Нажмите Esc для повтора.",
+  "Aurora.Retry.WriteAgain": "Повторить запись",
+  "Aurora.Retry.NoThrust": "Нет тяги. В меню доступна точка «После спасения».",
+  "Aurora.Retry.Warning": "Текущий полёт будет потерян",
+  "Aurora.Retry.Pending": "Идёт запись…",
+  "Aurora.Retry.Unavailable": "Точка недоступна",
+  "Aurora.Retry.Error": "Не удалось открыть точку",
+  "Aurora.SpeedHint": "Выберите 100× для полёта. Пробел ставит игру на паузу."
 }
