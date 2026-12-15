@@ -237,6 +237,18 @@ public sealed class CommandsPanel
     private float _scrollOffset;
     private float _maxScroll;
     private string? _preferredOpenedPanel;
+    private string? _guidedCommand;
+
+    internal void Guide(string? command)
+    {
+        if (_guidedCommand == command) return;
+        _guidedCommand = command;
+        ++_inputRevision;
+        if (command == null) return;
+        if (_state == CommandsPanelState.Closed) _state = _previousNonClosedState;
+        _preferredOpenedPanel = "Navigation";
+        _panelOpenedByName["Navigation"] = true;
+    }
     internal string? HoveredCommandTypeId => _hoveredCommandButtonIndex >= 0 &&
         _hoveredCommandButtonIndex < _allCommandButtons.Count
             ? _allCommandButtons[_hoveredCommandButtonIndex].CommandTypeId : null;
@@ -915,6 +927,12 @@ public sealed class CommandsPanel
                 // running ordinal matches the flat _commandButtons index used by the
                 // hover/pressed seams and the label lookup.
                 DrawCommandButton(canvas, _commandButtonDrawOrdinal++);
+                if (button.CommandTypeId == _guidedCommand)
+                {
+                    using var outline = new SKPaint { Style = SKPaintStyle.Stroke, StrokeWidth = 2,
+                        Color = new SKColor(255, 214, 76), IsAntialias = true };
+                    canvas.DrawRoundRect(button.Rect, 3, 3, outline);
+                }
             }
 
             DrawPanelStatusBar(canvas, row);

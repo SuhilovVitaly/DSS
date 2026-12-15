@@ -27,7 +27,17 @@ public sealed class Ep0053Us0022ExportTests
             }
             var path = Path.Combine(temp.FullName, "Scenarios/AuroraV2");
             var workspace = new ScenarioWorkspace(path);
-            Assert.Equal(5, workspace.Scenes.Count);
+            Assert.Equal(6, workspace.Scenes.Count);
+            var call = workspace.Scenes.FindIndex(s => s["dialogueId"]!.ToString() == "arrival");
+            foreach (string language in new[] { "ru", "en" })
+            {
+                var hail = ScenePreview.At(workspace, call, "hail", language);
+                Assert.Equal("Marina Ayala", hail.Name);
+                Assert.Contains("Джерард Дин", hail.Reply);
+                Assert.NotEmpty(hail.Comic!);
+                foreach (string node in new[] { "hail", "protocol", "guide", "steps" })
+                    Assert.False(ScenePreview.At(workspace, call, node, language).Overflow);
+            }
             Assert.Contains("buyers", workspace.Services);
             Assert.Contains("collector", workspace.Services);
             var log = ScenePreview.At(workspace, 0, "bridge", "ru");

@@ -30,6 +30,8 @@ AppliedEventIds[^1]?.Id?.StartsWith("ambushLost/", StringComparison.Ordinal) == 
     [JsonPropertyName("freeportSection"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? FreeportSection { get; init; }
     [JsonPropertyName("firstDocked")] public bool FirstDocked { get; init; }
+    [JsonPropertyName("autoDock"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool AutoDock { get; init; }
     [JsonPropertyName("arrivalReached")] public bool ArrivalReached { get; init; }
     [JsonPropertyName("arrivalMotionMs")] public long? ArrivalMotionMs { get; init; }
     [JsonPropertyName("arrivalCalendarMs")] public long? ArrivalCalendarMs { get; init; }

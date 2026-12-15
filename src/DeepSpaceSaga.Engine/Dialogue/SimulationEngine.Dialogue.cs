@@ -136,6 +136,8 @@ public sealed partial class SimulationEngine
         var shipCrew = stationId is null ? _objects.FirstOrDefault(o => o.InitialMotion.ObjectId == PlayerShipObjectId)?.Crew.FirstOrDefault(c => c.Id == participantId) : null;
         string instance = $"dialogue-{_dialogue.NextInstanceId + 1}";
         var parameters = ImmutableDictionary<string, string>.Empty;
+        if (definitionId == "arrival" && _demoCampaign.Lieutenant is { } profile)
+            parameters = parameters.Add("lieutenant", profile.DisplayName);
         if (station?.PortFeeCreditsPerDay is { } fee)
             parameters = parameters.Add("portFeeCreditsPerDay", fee.ToString(CultureInfo.InvariantCulture));
         DialogueState initial = new(instance, definitionId, stationId, participantId, node.NodeId, 0,

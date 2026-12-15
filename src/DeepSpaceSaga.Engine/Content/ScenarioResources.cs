@@ -110,7 +110,7 @@ internal sealed partial record ScenarioContent
                 var speaker = Speaker(scene.DialogueId, node);
                 string path = $"{scene.DialogueId}/{node.NodeId}";
                 if (speaker.Source == "prisoner" && (scene.DialogueId != "interrogation" || node.SpeakerRole != "Prisoner") ||
-                    speaker.Source == "station" && scene.DialogueId != Manifest.DockRequested ||
+                    speaker.Source == "station" && scene.DialogueId != Manifest.DockRequested && scene.DialogueId != "arrival" ||
                     speaker.Source == "crew" && scene.DialogueId is "shuttle" or "security" ||
                     scene.DialogueId == "shuttle" && node.NodeId is "wake" or "identity" && speaker.Source != "neutral")
                     throw new ContentException($"{path}: unavailable participant {speaker.Role}.");

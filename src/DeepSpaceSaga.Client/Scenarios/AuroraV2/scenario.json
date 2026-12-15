@@ -37,7 +37,8 @@
           {
             "crewId": "CHR-0003",
             "role": "Dock Operator",
-            "displayName": "Mari Lefeber"
+            "displayName": "Marina Ayala",
+            "portraitImage": "Images/Persons/W10/Whole/Marina_Ayala/IVORYFLIGHT/portrait/indifference.png"
           }
         ],
         "objectType": "Station",

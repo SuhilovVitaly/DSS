@@ -231,6 +231,7 @@ public sealed partial class GameSessionScreen : IScreen
         get
         {
             if (_buffer.CurrentSpeed != SimulationSpeed.Speed0) _lastNonPauseSpeed = _buffer.CurrentSpeed;
+            else if (TeachingDock(_buffer.Latest?.Snapshot)) _lastNonPauseSpeed = SimulationSpeed.Speed1;
             return PanelTime.EffectiveSpeed(_buffer.CurrentSpeed, _lastNonPauseSpeed);
         }
     }
@@ -756,7 +757,7 @@ public sealed partial class GameSessionScreen : IScreen
         var current = _buffer.CurrentSpeed;
         if (current == SimulationSpeed.Speed0)
         {
-            ApplySpeed(_lastNonPauseSpeed);
+            ApplySpeed(TeachingDock(_buffer.Latest?.Snapshot) ? SimulationSpeed.Speed1 : _lastNonPauseSpeed);
         }
         else
         {
@@ -1409,6 +1410,8 @@ public sealed partial class GameSessionScreen : IScreen
         if (!_tacticalBattleEntry.Bounds.IsEmpty && _tacticalBattleEntry.Bounds.Left < CommandsPanel.PanelWidth + PanelMargin)
             commandsBottom = Math.Min(commandsBottom, _tacticalBattleEntry.Bounds.Top - PanelMargin);
         var playerShip = FindPlayerShip(_renderStates);
+        var dockHint = CurrentDockHint(buffered?.Snapshot);
+        _commandsPanel.Guide(dockHint?.Command);
         _commandsPanel.PresentationRevision = HashCode.Combine(buffered?.Snapshot.SnapshotSequence, _mouseX, _mouseY, _selectedObjectId);
         if (buffered?.Snapshot is { } moduleSnapshot)
         {
@@ -1467,6 +1470,7 @@ public sealed partial class GameSessionScreen : IScreen
         }
         if (!_debugTuningPanel.Contains(_uiMouseX, _uiMouseY))
             _tacticalBattleEntry.DrawTooltip(canvas, new SKRect(0, 0, _uiViewportW, _uiViewportH));
+        if (dockHint is { } hint) DrawDockHint(canvas, hint);
         RenderDebugTuning(canvas);
         CompleteRenderStage("info_panels");
 

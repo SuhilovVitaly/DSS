@@ -2636,6 +2636,16 @@ public sealed partial class SimulationEngine : IDisposable
         if (command.CommandType is TradeCommandTypes.Buy or TradeCommandTypes.Sell or TradeCommandTypes.Refuel)
             return TryStartTradeCommand(command, gameTimeMs);
 
+        var manual = TryStartManualCommand(command, gameTimeMs);
+        if (manual.Disposition == CommandStartDisposition.Started && command.Active != false &&
+            _scenarioContext is { AutoDock: true } approach && command.ObjectId == PlayerShipObjectId &&
+            command.ModuleId == "rescue-engine")
+            _scenarioContext = approach with { AutoDock = false };
+        return manual;
+    }
+
+    private CommandStartOutcome TryStartManualCommand(PlayerCommand command, long gameTimeMs)
+    {
         if (command.CommandType == ShipEngineCommandTypes.TurnHold)
             return HandleThreatManualOverride(TryTurnHold(command, gameTimeMs));
         if (command.CommandType == ShipEngineCommandTypes.SpeedHold)
@@ -2785,8 +2795,10 @@ public sealed partial class SimulationEngine : IDisposable
         int commandIndex = _registry.CommandDefinitions.GetIndex(command.CommandType);
         var commandDef = _registry.CommandDefinitions.GetDefinition(commandIndex);
         double rangeWorldUnits = (commandDef.RangeKm ?? DefaultDockRangeKm) * WorldUnitsPerKm;
+        bool autoDock = !validateOnly && ChapterServices && command.TargetObjectId == AuroraRoute.StationId;
         if (distanceWorldUnits > rangeWorldUnits)
-            return CommandStartOutcome.Rejected(CommandReasonCodes.DockOutOfRange);
+            return autoDock ? BeginAutoDock(command, gameTimeMs, outside: true)
+                : CommandStartOutcome.Rejected(CommandReasonCodes.DockOutOfRange);
 
         const double speedEpsilonKmS = 1e-6;
         const double directionEpsilonDeg = 1e-6;
@@ -2804,7 +2816,8 @@ public sealed partial class SimulationEngine : IDisposable
             : headingDifference > directionEpsilonDeg;
         if (Math.Abs(speedDifference) > speedEpsilonKmS || courseMismatch)
         {
-            return CommandStartOutcome.Rejected(CommandReasonCodes.DockNotSynchronized);
+            return autoDock ? BeginAutoDock(command, gameTimeMs, outside: false)
+                : CommandStartOutcome.Rejected(CommandReasonCodes.DockNotSynchronized);
         }
 
         if (validateOnly) return CommandStartOutcome.Started;
@@ -3696,28 +3709,45 @@ public sealed partial class SimulationEngine : IDisposable
             {
                 if (obj.InitialMotion.ObjectId != PlayerShipObjectId) continue;
                 foreach (var module in obj.Modules)
-                    if (module.ActiveCycle is { DurationMs: > 0 } cycle && cycle.StartedGameTimeMs < gameTimeMs)
+                {
+                    if (module.ActiveCycle is not { } cycle || cycle.StartedGameTimeMs >= gameTimeMs) continue;
+                    if (cycle.DurationMs > 0)
                         next = Math.Min(next, cycle.StartedGameTimeMs + cycle.DurationMs);
+                    else if (shuttle >= 0 && _demoDefinitions.ChapterOne &&
+                        _scenarioContext is { ArrivalReached: true, FirstDocked: false } or { AutoDock: true } &&
+                        cycle.TargetObjectId == AuroraRoute.StationId && IsMatchEngineCommand(cycle.CommandType))
+                        next = Math.Min(next, cycle.StartedGameTimeMs + 1);
+                }
             }
             foreach (var incident in _dialogue.Progress.SecurityIncidents)
                 if (!incident.Completed && incident.DeadlineGameTimeMs <= gameTimeMs &&
                     _objects.Any(o => o.InitialMotion.ObjectId == PlayerShipObjectId && !o.IsDestroyed) &&
                     _objects.Any(o => o.InitialMotion.ObjectId == incident.StationObjectId && o.SecurityZoneRadiusKm is not null))
                     next = Math.Min(next, incident.DeadlineGameTimeMs);
-            if (shuttle >= 0 && next > _appliedMotionTimeMs) next = LimitRescueStep(shuttle, next);
+            if (shuttle >= 0 && next > _appliedMotionTimeMs)
+            {
+                next = LimitRescueStep(shuttle, next);
+                next = ObserveAuroraArrival(shuttle, next, surveyCalendarAt);
+            }
             var pirateStep = AdvancePirateWorld(next);
             next = pirateStep.Time;
             if (ChapterServices && next > _appliedMotionTimeMs) ObserveDeliveryContacts(next, surveyCalendarAt);
-            if (shuttle >= 0) ObserveAuroraArrival(shuttle, next, surveyCalendarAt);
             if (shuttle >= 0 && next > _appliedMotionTimeMs) DebitRescueFuel(shuttle, next);
             _appliedMotionTimeMs = next;
             ValidateResourceSurveys(next, surveyCalendarAt);
             UpdateStationSecurity(next);
             if (IsStoppedByStationSecurity) return;
+            var dockingCycle = shuttle >= 0 && _demoDefinitions.ChapterOne
+                ? _objects[shuttle].Modules.FirstOrDefault(m => m.ModuleId == "rescue-engine")?.ActiveCycle : null;
             CompleteActiveEngineCycles(next);
             AdvanceThreatRoute(next);
             UpdateStationSecurity(next);
             ValidateResourceSurveys(next, surveyCalendarAt);
+            if (shuttle >= 0 && _demoDefinitions.ChapterOne && CheckDockStep(next, dockingCycle))
+            {
+                _auroraStop = new(surveyCalendarAt(next), SimulationSpeed.Speed0, next);
+                return;
+            }
             if (pirateStep.Stopped)
             {
                 _piratePauseClock = new(surveyCalendarAt(next), SimulationSpeed.Speed0, next);

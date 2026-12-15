@@ -166,9 +166,11 @@ public sealed partial class SimulationEngine
 
     // Search in physical milliseconds. A shuttle cannot cover more than one metre/ms,
     // including during hold turns. Discard unreachable intervals before subdivision.
-    private void ObserveAuroraArrival(int index, long until, Func<long, long> calendar)
+    private long ObserveAuroraArrival(int index, long until, Func<long, long> calendar)
     {
-        if (!_demoDefinitions.OpeningOnly || _scenarioContext is not { ArrivalReached: false } context) return;
+        if (!_demoDefinitions.OpeningOnly || _scenarioContext is not { } context ||
+            context.ArrivalReached && (!_demoDefinitions.ChapterOne || context.FirstDocked && !context.AutoDock))
+            return until;
         var ship = _objects[index];
         var port = _objects.Single(o => o.InitialMotion.ObjectId == AuroraRoute.StationId).InitialMotion;
         double radius = ArrivalKm;
@@ -187,9 +189,19 @@ public sealed partial class SimulationEngine
             return First(from, middle, a, gap) ?? First(middle, to, gap, b);
         }
         long start = _appliedMotionTimeMs;
-        if (First(start, until, Gap(start), Gap(until)) is not long at) return;
+        double gap = Gap(start);
+        if (context.ArrivalReached && gap <= 1e-9 ||
+            First(start, until, gap, Gap(until)) is not long at) return until;
+        if (context.ArrivalReached)
+        {
+            _dockBoundary = true;
+            return at;
+        }
         var remaining = BuildRescueProjection()!.FuelKg - RescueDistance(ship, at) / RescueEfficiency;
         _scenarioContext = context with { ArrivalReached = true, ArrivalMotionMs = at, ArrivalCalendarMs = calendar(at), ArrivalFuelKg = Math.Max(0, remaining) };
+        if (!_demoDefinitions.ChapterOne) return until;
+        _incomingPortCall = _dockBoundary = true;
+        return at;
     }
 
     // Reading the dialogue must not consume frame events or command results.

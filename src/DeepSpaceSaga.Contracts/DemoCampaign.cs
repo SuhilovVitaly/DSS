@@ -9,7 +9,8 @@ public sealed record DemoCampaignResponse(string CommandId, bool Applied, string
 
 /// <summary>Absent sections indicate unavailable features, never implicit resources or entitlements.</summary>
 public sealed record AuroraOpeningSnapshot(string Phase, string? StationId = null, string? CaptiveId = null,
-    double? OutpostX = null, double? OutpostY = null, string? FrameId = null, bool Terminal = false, string? FreeportSection = null);
+    double? OutpostX = null, double? OutpostY = null, string? FrameId = null, bool Terminal = false, string? FreeportSection = null,
+    bool ArrivalReached = false, bool AutoDock = false);
 
 public sealed record DemoCampaignSnapshot(
     long Revision,

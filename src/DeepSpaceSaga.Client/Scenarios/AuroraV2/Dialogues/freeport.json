@@ -8,6 +8,8 @@
       "nodes": [
         {
           "nodeId": "permit",
+          "comic": "duo",
+          "listenerId": "CHR-AURORA-LIEUTENANT",
           "textKey": "Aurora.freeport.permit",
           "portraitBackground": "asset:office",
           "choices": [

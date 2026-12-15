@@ -17,6 +17,7 @@
     "Dialogues/interrogation.json",
     "Dialogues/shuttle.json",
     "Dialogues/security.json",
+    "Dialogues/arrival.json",
     "Dialogues/freeport.json",
     "Dialogues/buyers.json"
   ],
@@ -36,6 +37,7 @@
     "reserve": "shared:Images/Persons/W10/Whole/Ada_Ferrer/IVORYFLIGHT/portrait/indifference.png",
     "shuttle": "Images/shuttle.png",
     "officer": "Images/officer.png",
+    "dispatch": "shared:Images/Persons/W10/Whole/Marina_Ayala/IVORYFLIGHT/portrait/indifference.png",
     "office": "Images/office.png",
     "generation": "Images/generation.png",
     "buyer": "shared:Images/Persons/W10/Whole/Abril_Cervantes/IVORYFLIGHT/portrait/indifference.png",
@@ -93,8 +95,8 @@
     },
     {
       "id": "CHR-0003",
-      "name": "Mari Lefeber",
-      "portrait": "asset:reserve",
+      "name": "Marina Ayala",
+      "portrait": "asset:dispatch",
       "role": "Dock Operator",
       "source": "station"
     },

@@ -550,7 +550,8 @@ public sealed partial class GameSessionScreen
                 string key = signal.Source.ToString();
                 if (signal == survey.StationSignal && ship != null && !ship.IsDocked &&
                     double.Hypot(ship.X - signal.X, ship.Y - signal.Y) <= 2000)
-                    key = ship.SpeedKmS > 1e-6 || Math.Abs(ship.Direction) > 1e-6 ? "Sync" : "Dock";
+                    key = _mapPresentationSnapshot?.DemoCampaign?.Aurora?.Phase == "freeport" ||
+                        ship.SpeedKmS <= 1e-6 && Math.Abs(ship.Direction) <= 1e-6 ? "Dock" : "Sync";
                 if (signal == survey.LocalBeacon && _mapPresentationSnapshot?.DemoCampaign?.WreckScan is { } scan)
                 {
                     if (scan.ChapterComplete && _mapPresentationSnapshot.Objects.FirstOrDefault(o => o.ObjectId == scan.FieldId) is { } field)

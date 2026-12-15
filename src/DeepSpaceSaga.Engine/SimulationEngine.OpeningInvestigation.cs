@@ -70,6 +70,10 @@ public sealed partial class SimulationEngine
                 throw new ScenarioException("Inconsistent chapter checkpoint.");
             var active = world.DialogueState?.ActiveDialogue;
             var player = world.SpaceObjects.Single(o => o.ObjectId == world.PlayerShipObjectId);
+            if (context.AutoDock && (context.FreeportSection == null || player.IsDocked || active != null) ||
+                active?.DialogueDefinitionId == "arrival" && (!context.ArrivalReached || context.FirstDocked ||
+                    active.StationObjectId != AuroraRoute.StationId || player.IsDocked || world.CurrentSpeed != "Speed0"))
+                throw new ScenarioException("Invalid Aurora approach.");
             if (context.FreeportSection != null && (!context.FirstDocked || context.FreeportSection is not ("orders" or "shop")) ||
                 (context.FirstDocked && context.FreeportSection == null) != (active?.DialogueDefinitionId == "security") ||
                 active?.DialogueDefinitionId == "security" && (player.DockedStationObjectId != "SPC-0002" ||

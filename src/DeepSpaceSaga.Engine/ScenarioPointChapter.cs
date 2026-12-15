@@ -47,6 +47,13 @@ public sealed partial class SimulationEngine
         }
         void Dock()
         {
+            if (_dialogue.Active?.DialogueDefinitionId == "arrival")
+                foreach (string choice in new[] { "identify", "help", "ready" })
+                {
+                    var call = _dialogue.Active ?? throw new PointException(PointFailure.Incompatible);
+                    ReceiveDialogueCommand(new(Id(), DialogueAction.Choose, call.InstanceId, call.Revision, choice));
+                    CaptureSnapshot();
+                }
             Drive(ShipEngineCommandTypes.SpeedSynchronization, AuroraRoute.StationId);
             AdvancePointClock(10000);
             if (Math.Abs(RuntimeMotion.At(ChapterShip, _processedSimulationTimeMs).Direction) > 1e-6)

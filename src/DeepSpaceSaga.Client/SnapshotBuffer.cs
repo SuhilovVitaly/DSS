@@ -121,6 +121,17 @@ public sealed class SnapshotBuffer
                 previousPredictedGameTimeMs = _latest.Snapshot.MotionTimeMs + previousPredictionDeltaMs;
             }
 
+            // Docking sync may finish before a single running frame reaches the client.
+            // A later stopped frame supersedes the requested speed and its prediction.
+            bool dockStop = snapshot.CurrentSpeed == SimulationSpeed.Speed0 &&
+                (snapshot.ActiveDialogue?.DialogueDefinitionId is "arrival" or "freeport" ||
+                    snapshot.DemoCampaign?.Aurora is { Phase: "rescued", ArrivalReached: true } &&
+                    snapshot.MotionTimeMs > _latest?.Snapshot.MotionTimeMs);
+            if (dockStop)
+            {
+                _pendingConfirmedSpeed = null;
+                previousPredictedGameTimeMs = snapshot.MotionTimeMs;
+            }
             _latest = value;
             ObserveNpcScene(snapshot, snapshot.MotionTimeMs);
             _events.Receive(snapshot);

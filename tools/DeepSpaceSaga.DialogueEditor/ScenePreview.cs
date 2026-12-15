@@ -1,5 +1,6 @@
 using DeepSpaceSaga.Client.Portraits.Packed;
 using DeepSpaceSaga.Engine.Content;
+using DeepSpaceSaga.Contracts;
 using SkiaSharp;
 using DeepSpaceSaga.Client.UI.Screens.Dialogue;
 using System.Text.Json;
@@ -22,7 +23,8 @@ public sealed record ScenePreview(string Name, string Portrait, string Backgroun
         var speaker = log ? new SceneSpeaker("ship-log", "ShipLog", "", "") : frame["speakerId"] is { } id ? cast.Single(s => s.Id == id.ToString())
             : actor != null ? cast.Single(s => s.Id == actor)
             : cast.Single(s => s.Role == frame["speakerRole"]!.ToString());
-        string Line(string key) => workspace.Locales[language][key]?.ToString() ?? key;
+        string Line(string key) => (workspace.Locales[language][key]?.ToString() ?? key)
+            .Replace("{lieutenant}", $"{LieutenantProfile.DefaultFirstName} {LieutenantProfile.DefaultLastName}", StringComparison.Ordinal);
         var result = new ScenePreview(speaker.Name, speaker.Portrait, frame["portraitBackground"]!.ToString(),
             Line(frame["textKey"]!.ToString()), frame["choices"]!.AsArray().Select(c =>
                 new Reply(Line(c!["textKey"]!.ToString()), c["nextNodeId"]?.ToString())).ToArray());

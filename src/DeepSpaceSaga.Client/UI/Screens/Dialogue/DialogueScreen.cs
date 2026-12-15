@@ -233,6 +233,8 @@ internal sealed class DialogueScreen : IScreen
             return SensorReportText(batch);
         if (Radio is { } radio && key == radio.MessageKey)
             return OptionalStoryEventsPresentation.Message(radio, id => _buffer.Latest?.Snapshot.Objects.FirstOrDefault(o => o.ObjectId == id)?.DisplayName ?? id);
+        if (key == "Aurora.freeport.permit" && _buffer.Latest?.Snapshot.DemoCampaign?.Aurora?.Phase == "rescued")
+            key = "Aurora.Dock.First";
         string text = Localization.Get(key);
         foreach (var (name, value) in parameters) text = text.Replace("{" + name + "}", value, StringComparison.Ordinal);
         return text;
