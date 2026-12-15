@@ -26,7 +26,7 @@ public sealed partial class SimulationEngine
             int bonus = rng.NextInt(0, 6);
             if (ledger.Contracts.Any(c => c.OfferId == id) || terms.Type == "base" && ledger.BaseDestroyed) continue;
             var target = _auroraSystem.Place(catalog.Targets.Single(t => t.Id == terms.ObjectiveId));
-            double distance = DistanceKm(target.X - AuroraSystem.PortX, target.Y - _auroraSystem.StationY);
+            double distance = DistanceKm(target.X - _auroraSystem.StationX, target.Y - _auroraSystem.StationY);
             int payout = checked(terms.Payout + bonus);
             string? reason = !ship.IsDocked || ship.DockedStationObjectId != AuroraRoute.StationId ? "port" :
                 _dialogue.Active != null ? "busy" : OrderBlocker(terms.Type, terms.MassKg, ship);

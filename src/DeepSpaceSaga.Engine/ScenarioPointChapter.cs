@@ -66,6 +66,15 @@ public sealed partial class SimulationEngine
                 ?? throw new PointException(PointFailure.Incompatible);
             Execute(new AcceptJobOfferCommand(Id(), _demoCampaign.Revision, offer.Id));
         }
+        void TurnTo(double dx, double dy, double direction)
+        {
+            double angle = NormalizeDirection(Math.Atan2(dx, -dy) * 180 / Math.PI - direction);
+            long turn = (long)Math.Round(angle * 1000 / RescueModule(RescueEngine).AngularInertiaDegPerSec!.Value);
+            if (turn == 0) return;
+            Drive(ShipEngineCommandTypes.TurnHold, turning: true);
+            AdvancePointClock(turn);
+            Drive(ShipEngineCommandTypes.TurnHold);
+        }
         void Trip()
         {
             var job = Ledger.Contracts.FirstOrDefault(j => j.Status == "active" && j.Type != "base");
@@ -83,14 +92,7 @@ public sealed partial class SimulationEngine
                         pose = RuntimeMotion.At(ChapterShip, _processedSimulationTimeMs);
                     }
                     double dx = target.X - pose.X, dy = target.Y - pose.Y;
-                    double angle = NormalizeDirection(Math.Atan2(dx, -dy) * 180 / Math.PI - pose.Direction);
-                    long turn = (long)Math.Round(angle * 1000 / RescueModule(RescueEngine).AngularInertiaDegPerSec!.Value);
-                    if (turn > 0)
-                    {
-                        Drive(ShipEngineCommandTypes.TurnHold, turning: true);
-                        AdvancePointClock(turn);
-                        Drive(ShipEngineCommandTypes.TurnHold);
-                    }
+                    TurnTo(dx, dy, pose.Direction);
                     Drive(ShipEngineCommandTypes.SpeedHold);
                     AdvancePointClock((long)Math.Round(DistanceKm(dx, dy) * 1000));
                 }
@@ -148,9 +150,9 @@ public sealed partial class SimulationEngine
             case "fly":
                 Buy("fuel", ShopAction.Refill, (int)decimal.Ceiling(56 - ProjectShop()!.FuelKg));
                 Drive(NavigationComputerCommandTypes.Undock);
-                Drive(ShipEngineCommandTypes.TurnHold, turning: true);
-                AdvancePointClock(15000);
-                Drive(ShipEngineCommandTypes.TurnHold);
+                var beacon = _demoCampaign.Knowledge!.Beacon;
+                var departure = RuntimeMotion.At(ChapterShip, _processedSimulationTimeMs);
+                TurnTo(beacon.X - departure.X, beacon.Y - departure.Y, departure.Direction);
                 Drive(ShipEngineCommandTypes.SpeedHold);
                 AdvancePointClock(536000);
                 break;

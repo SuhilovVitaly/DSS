@@ -245,7 +245,7 @@ public sealed partial class GameSessionScreen : IScreen
     private static readonly SimulationSpeed[] PeaceSpeedValues =
         { SimulationSpeed.Speed0, SimulationSpeed.Speed1, SimulationSpeed.Speed2, SimulationSpeed.Speed3, SimulationSpeed.Speed4 };
     private static readonly string[] ScaleLabels = { "M0.5", "M1", "M10", "M100", "M1000" };
-    private readonly double[] ScaleTargets;
+    private double[] ScaleTargets;
 
     // ── Test seams ──────────────────────────────────────────────
 
@@ -342,7 +342,7 @@ public sealed partial class GameSessionScreen : IScreen
         _uiScale = ValidateUiScale(uiScale);
         _uiTimeStartTimestamp = _timestampProvider();
 
-        _mapSettings = (mapSettings ?? new()).Validate();
+        _mapSettings = _configuredMapSettings = (mapSettings ?? new()).Validate();
         ScaleTargets = _mapSettings.ScaleTargets;
         _camera = new CameraState(focusX: 10000, focusY: 10000, pixelsPerWorldUnit: ScaleTargets[0]);
         _grid = new GridRenderer(_mapSettings);
@@ -478,7 +478,9 @@ public sealed partial class GameSessionScreen : IScreen
         int scaleIdx = HitTestScalePanel(uiX, uiY);
         if (scaleIdx >= 0)
         {
-            ApplyScale(ScaleTargets[scaleIdx]);
+            if (scaleIdx == 3 && _chapterRadius > 0 && ChapterSurvey is { } survey)
+                ShowChapterOverview(survey, ScaleTargets[scaleIdx]);
+            else ApplyScale(ScaleTargets[scaleIdx]);
             return ScreenEvent.None;
         }
 
@@ -1144,6 +1146,7 @@ public sealed partial class GameSessionScreen : IScreen
         }
         bool sameSnapshot = ReferenceEquals(_mapPresentationSnapshot, buffered?.Snapshot);
         _mapPresentationSnapshot = buffered?.Snapshot;
+        if (!sameSnapshot) UpdateChapterScale();
 
         // Frame timing for label smoothing.
         long now = _timestampProvider();

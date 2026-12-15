@@ -75,6 +75,12 @@ internal static class ChapterFlow
         Assert.DoesNotContain(sync.CommandResults, r => r.Status == CommandResultStatus.Rejected);
         var stopped = game.CaptureSaveStateForTests(262200000, SimulationSpeed.Speed0, 874000);
         game.LoadScenario(stopped, true);
+        var pose = game.CaptureSnapshot().Objects.Single(o => o.ObjectId == game.PlayerShipObjectId);
+        if (Math.Abs(pose.Direction) > 1e-6)
+        {
+            Send(game, "rescue-engine", ShipEngineCommandTypes.DirectionSynchronization, "SPC-0002");
+            Advance(game, 20000);
+        }
         foreach (var choice in new[] { "refuse_fee", "accept_fee" })
         {
             game.ReceiveCommand(new("dock-" + choice, 1, game.CaptureSnapshot().PlayerShipObjectId!, "rescue-bridge",

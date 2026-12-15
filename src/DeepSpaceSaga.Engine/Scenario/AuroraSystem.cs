@@ -12,18 +12,23 @@ public sealed record AuroraSite(string Id, double X, double Y);
 public sealed record AuroraSystem(ulong Seed, BeltMapData Belt, ImmutableArray<AuroraOrbit> Bodies,
     ImmutableArray<AuroraSatellite> Satellites, AuroraSite Base, AuroraSite Wrecks)
 {
-    internal const int PortX = 10000, PortY = 20000, RouteLength = 10640;
-    internal const int StartY = PortY + RouteLength;
-    private const int OriginalBeltEdge = 23500;
-    private const int BeltEdge = OriginalBeltEdge + RouteLength;
-    // The materialized belt distinguishes existing Save22 systems without rewriting their objects.
-    private int Extension => Belt.OuterRadius == OriginalBeltEdge ? 0 : RouteLength;
-    internal int StationY => PortY - RouteLength + Extension;
-    internal int BeaconY => StationY + RouteLength;
+    private const int Scale = 16;
+    internal const int StartX = 10000 * Scale, StartY = 30640 * Scale;
+    // Rotate the beacon clockwise on its circle by a chord of 10,640 world units.
+    internal const double PortX = 149851.5629141599, PortY = 493436.6896494256;
+    private const int OriginalEdge = 23500, PreviousEdge = 34140, BeltEdge = PreviousEdge * Scale;
 
-    // The authored job coordinates use the original port as their reference point.
+    // Both earlier Save22 layouts carry their own belt, orbits and absolute targets.
+    private bool Expanded => Belt.OuterRadius == BeltEdge;
+    internal double StationX => Expanded ? PortX : 10000;
+    internal double StationY => Expanded ? PortY : Belt.OuterRadius == OriginalEdge ? 9360 : 20000;
+    internal int BeaconX => Expanded ? StartX : 10000;
+    internal int BeaconY => Expanded ? StartY : Belt.OuterRadius == OriginalEdge ? 20000 : 30640;
+    private int SystemRadius => Expanded ? 82640 * Scale : Belt.OuterRadius == OriginalEdge ? 72000 : 82640;
+
+    // Keep local trip distances independent of the system scale.
     internal AuroraTarget Place(AuroraTarget target) =>
-        target with { Y = target.Y + Extension };
+        target with { X = StationX + (target.X - 10000), Y = StationY + (target.Y - 9360) };
 
     internal (SolarSystemMapSnapshot Map, AuroraSurvey Survey) Project(AuroraKnowledge knowledge,
         ImmutableArray<ObjectMotionSnapshot>.Builder objects, long motionMs)
@@ -47,7 +52,7 @@ public sealed record AuroraSystem(ulong Seed, BeltMapData Belt, ImmutableArray<A
         var signal = knowledge.Beacon;
         objects.Add(new(signal.Id, signal.X, signal.Y, 0, 0, ObjectType: "Beacon", RenderObjectType: "Beacon", DisplayName: "17b"));
         // No world seed or undiscovered orbit references in the client projection.
-        return (new(1, 0, 72000 + Extension, [Belt], planets.ToImmutable(), orbits.ToImmutable()),
+        return (new(1, 0, SystemRadius, [Belt], planets.ToImmutable(), orbits.ToImmutable()),
             new(bodies.ToImmutable(), signal, knowledge.Freeport));
     }
 
@@ -59,27 +64,28 @@ public sealed record AuroraSystem(ulong Seed, BeltMapData Belt, ImmutableArray<A
         int giants = random.NextInt(3, 6);
         var bodies = ImmutableArray.CreateBuilder<AuroraOrbit>();
         var moons = ImmutableArray.CreateBuilder<AuroraSatellite>();
-        bodies.Add(new("AR-TERRA", AuroraBodyKind.Earthlike, Orbit(8200, 365)));
+        bodies.Add(new("AR-TERRA", AuroraBodyKind.Earthlike, Orbit(8200 * Scale, 365)));
         for (int i = 1; i <= giants; i++)
         {
             string id = $"AR-G{i}";
-            bodies.Add(new(id, AuroraBodyKind.GasGiant, Orbit(24000 + RouteLength + i * 8400, 1100 + i * 750)));
+            bodies.Add(new(id, AuroraBodyKind.GasGiant, Orbit((34640 + i * 8400) * Scale, 1100 + i * 750)));
             int count = random.NextInt(0, 13);
             for (int j = 1; j <= count; j++)
-                moons.Add(new($"{id}-M{j}", id, Orbit(450 + j * 160, 3 + j * 2)));
+                moons.Add(new($"{id}-M{j}", id, Orbit((450 + j * 160) * Scale, 3 + j * 2)));
         }
         for (int i = 0; i < 8; i++)
-            bodies.Add(new($"AR-P{i + 1}", AuroraBodyKind.MinorPlanet, Orbit(13100 + 1350 * i, 520 + 55 * i)));
-        return new(seed, new("AR-BELT", 12500, BeltEdge, random.Next()), bodies.ToImmutable(), moons.ToImmutable(),
-            new("AR-BASE", PortX + 1120, PortY + 480), new("AR-WRECKS", PortX + 12, StartY + 8));
+            bodies.Add(new($"AR-P{i + 1}", AuroraBodyKind.MinorPlanet, Orbit((13100 + 1350 * i) * Scale, 520 + 55 * i)));
+        return new(seed, new("AR-BELT", 12500 * Scale, BeltEdge, random.Next()), bodies.ToImmutable(), moons.ToImmutable(),
+            new("AR-BASE", PortX + 1120, PortY + 480), new("AR-WRECKS", StartX + 12, StartY + 8));
     }
 
     internal static AuroraSystem Restore(AuroraSystem? saved, ulong seed)
     {
         if (saved is null || saved.Seed != seed || saved.Bodies.IsDefault || saved.Satellites.IsDefault ||
-            saved.Belt is not { Id: "AR-BELT", InnerRadius: 12500, OuterRadius: OriginalBeltEdge or BeltEdge } ||
-            saved.Base != new AuroraSite("AR-BASE", PortX + 1120, saved.StationY + 480) ||
-            saved.Wrecks != new AuroraSite("AR-WRECKS", PortX + 12, saved.BeaconY + 8) ||
+            saved.Belt is not { Id: "AR-BELT", OuterRadius: OriginalEdge or PreviousEdge or BeltEdge } ||
+            saved.Belt.InnerRadius != (saved.Expanded ? 12500 * Scale : 12500) ||
+            saved.Base != new AuroraSite("AR-BASE", saved.StationX + 1120, saved.StationY + 480) ||
+            saved.Wrecks != new AuroraSite("AR-WRECKS", saved.BeaconX + 12, saved.BeaconY + 8) ||
             saved.Bodies.Any(b => b?.Elements == null || !Enum.IsDefined(b.Kind)) ||
             saved.Satellites.Any(s => s?.Elements == null) ||
             saved.Bodies.Count(b => b.Kind == AuroraBodyKind.Earthlike) != 1 ||

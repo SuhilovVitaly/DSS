@@ -128,7 +128,10 @@ public sealed class Ep0053Us0020Tk0003Tests(ITestOutputHelper output)
         Buy("wreck", 1, ShopAction.Install);
         Buy("fuel", kg);
         ChapterFlow.Send(game, "rescue-bridge", NavigationComputerCommandTypes.Undock);
-        Turn();
+        var signals = game.CaptureSnapshot().DemoCampaign!.Survey!;
+        var bearing = Math.Atan2(signals.LocalBeacon.X - signals.StationSignal.X,
+            signals.StationSignal.Y - signals.LocalBeacon.Y) * 180 / Math.PI;
+        Turn((int)Math.Round(bearing * 1000 / 12));
         ChapterFlow.Send(game, "rescue-engine", ShipEngineCommandTypes.SpeedHold);
         ChapterFlow.Advance(game, 536000);
         Trace("beacon");

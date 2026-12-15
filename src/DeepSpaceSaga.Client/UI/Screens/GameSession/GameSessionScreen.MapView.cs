@@ -24,7 +24,36 @@ public sealed partial class GameSessionScreen
     internal string TacticalBattleHint => BaseReady ? Localization.Get("Aurora.Job.launch") : FlyingShuttle ? string.Empty : !PublicDemoProfile.Enabled && _tacticalBattleInputs.ShortcutAvailable
         ? string.Format(CultureInfo.InvariantCulture, BattleFormat.Localize("OpenHint"), _tacticalBattleInputs.TacticalBattle)
         : BattleFormat.Localize("BattleTitle");
-    private readonly TacticalMapSettings _mapSettings;
+    private readonly TacticalMapSettings _configuredMapSettings;
+    private TacticalMapSettings _mapSettings;
+    private double _chapterRadius;
+
+    private void UpdateChapterScale()
+    {
+        double radius = ChapterSurvey == null ? 0 : _mapPresentationSnapshot?.SolarSystemMap?.SystemRadius ?? 0;
+        if (_chapterRadius == radius) return;
+        _chapterRadius = radius;
+        _mapSettings = radius > 0 ? _configuredMapSettings.ForAurora(radius) : _configuredMapSettings;
+        ScaleTargets = _mapSettings.ScaleTargets;
+    }
+
+    private void ShowChapterOverview(AuroraSurvey survey, double ppu)
+    {
+        _zoomTransition.Cancel();
+        _isFocusAttachedToPlayer = false;
+        _isPanningMap = false;
+        var free = AvailableMapRect();
+        _camera.SetZoom(ppu, _mapSettings.MinimumPpu, LocalMaximumPpu);
+        // On smaller displays keep the arrival markers clear of the HUD at the same physical scale.
+        double right = Math.Max(survey.LocalBeacon.X, survey.StationSignal.X) * ppu;
+        double bottom = Math.Max(survey.LocalBeacon.Y, survey.StationSignal.Y) * ppu;
+        double sunX = Math.Min(free.MidX, free.Right - right - 48);
+        double sunY = Math.Min(free.MidY - bottom / 2, free.Bottom - bottom - 64);
+        _camera.SetFocus((_viewportW / 2d - sunX) / ppu, (_viewportH / 2d - sunY) / ppu);
+        UpdateMapClusters();
+        RecomputeActiveObjectId();
+    }
+
     private readonly CameraZoomTransition _zoomTransition = new();
     private bool _mapCameraInitialized;
     private AuthoritativeSnapshot? _mapPresentationSnapshot;
@@ -562,10 +591,17 @@ public sealed partial class GameSessionScreen
                 if (storyLayer > 0)
                 {
                     using var ring = new SKPaint { Color = TacticalMapPalette.Target, IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = 2 };
-                    canvas.DrawCircle(sx, sy, 13, ring);
+                    double separation = ChapterSurvey is { } chapter && storyLayer is 2 or 3
+                        ? double.Hypot(chapter.LocalBeacon.X - chapter.StationSignal.X,
+                            chapter.LocalBeacon.Y - chapter.StationSignal.Y) * _camera.PixelsPerWorldUnit
+                        : double.PositiveInfinity;
+                    float radius = (float)Math.Clamp(separation / 2 - 1, 5, 13);
+                    canvas.DrawCircle(sx, sy, radius, ring);
                     if (ChapterSurvey != null && storyLayer is 2 or 3 && ship != null)
                         labelKey += " · " + SignalDistance(worldX, worldY, ship.X, ship.Y);
-                    float left = Math.Clamp(sx + 17, rect.Left, Math.Max(rect.Left, rect.Right - _panelTextPaint.MeasureText(labelKey)));
+                    float textWidth = _panelTextPaint.MeasureText(labelKey);
+                    float anchor = separation < 32 && storyLayer == 2 ? sx - 17 - textWidth : sx + 17;
+                    float left = Math.Clamp(anchor, rect.Left, Math.Max(rect.Left, rect.Right - textWidth));
                     float baseline = sy + (storyLayer == 3 ? 24 : -8);
                     var plaque = SKRect.Create(left, baseline - _panelTextPaint.TextSize,
                         _panelTextPaint.MeasureText(labelKey), _panelTextPaint.TextSize + 4);

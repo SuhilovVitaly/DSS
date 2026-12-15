@@ -135,8 +135,9 @@ public sealed record DemoCampaignDefinitions(DemoClusterDefinition? Cluster, str
             if (stations is not [
                 {
                     ObjectId: "SPC-0002", IsKnown: true, MovementType: "Stationary", SpeedMps: 0,
-                    PositionX: AuroraSystem.PortX, IsDestroyed: false, Orbit: null, PortFeeCreditsPerDay: 0
-                }] || stations[0].PositionY != (state.AuroraSystem?.StationY ?? AuroraSystem.PortY) ||
+                    IsDestroyed: false, Orbit: null, PortFeeCreditsPerDay: 0
+                }] || stations[0].PositionX != (state.AuroraSystem?.StationX ?? AuroraSystem.PortX) ||
+                stations[0].PositionY != (state.AuroraSystem?.StationY ?? AuroraSystem.PortY) ||
                 state.TradingMapGeneration != null || state.TradingMap != null || state.ClusterMap != null ||
                 state.DemoCampaign?.PirateWorld != null)
                 throw new ScenarioException("Invalid chapter one freeport or world.");

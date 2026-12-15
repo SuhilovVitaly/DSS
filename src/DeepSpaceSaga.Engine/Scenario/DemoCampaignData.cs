@@ -79,15 +79,15 @@ public sealed record PassageSignal(string Id, int? X = null, int? Y = null);
 
 public sealed record PassageData(string RunId, string EventId, PassageSignal Fleet, PassageSignal Local)
 {
-    internal static PassageData Cross(string runId, string eventId, int beaconY = AuroraSystem.StartY) =>
-        new(runId, eventId, new("fleet-17b"), new("aurora-17b", AuroraSystem.PortX, beaconY));
+    internal static PassageData Cross(string runId, string eventId, int beaconX = AuroraSystem.StartX, int beaconY = AuroraSystem.StartY) =>
+        new(runId, eventId, new("fleet-17b"), new("aurora-17b", beaconX, beaconY));
 
-    internal static bool Matches(ScenarioContext context, PassageData? passage, int beaconY = AuroraSystem.StartY)
+    internal static bool Matches(ScenarioContext context, PassageData? passage, int beaconX = AuroraSystem.StartX, int beaconY = AuroraSystem.StartY)
     {
         if (context.AppliedEventIds.IsDefaultOrEmpty || context.AppliedEventIds[0].Id != "start") return false;
         if (context.Revision == 1) return passage == null;
         var id = context.AppliedEventIds[1].Id;
-        return id.StartsWith("choice/", StringComparison.Ordinal) && passage == Cross(context.CampaignRunId, id, beaconY);
+        return id.StartsWith("choice/", StringComparison.Ordinal) && passage == Cross(context.CampaignRunId, id, beaconX, beaconY);
     }
 }
 

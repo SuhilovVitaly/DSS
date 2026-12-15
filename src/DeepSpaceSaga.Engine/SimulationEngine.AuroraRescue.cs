@@ -54,7 +54,7 @@ public sealed partial class SimulationEngine
             _demoCampaign.AuroraRescue is not { } record || _dialogue.Active != null || PlayerCredits != 0 ||
             _clock.Speed != SimulationSpeed.Speed0 || _processedSimulationTimeMs != record.MotionMs ||
             _demoDefinitions.ChapterOne && (_demoCampaign.Lieutenant == null || _demoCampaign.Knowledge == null ||
-                record.CaptainId != LieutenantId || record.RunId != scope.CampaignRunId || record.X != AuroraSystem.PortX ||
+                record.CaptainId != LieutenantId || record.RunId != scope.CampaignRunId || record.X != _auroraSystem?.BeaconX ||
                 record.Y != _auroraSystem?.BeaconY || scope.FirstDocked || _processedWorldTimeMs != 0) ||
             !_demoDefinitions.ChapterOne && !_demoCampaign.PilotMemorial.Any(m => m.BattleId == "evacuation/" + record.BattleId && m.GameTimeMs == _processedWorldTimeMs)) return false;
             var ship = _objects.Single(o => o.InitialMotion.ObjectId == PlayerShipObjectId);

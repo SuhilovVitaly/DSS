@@ -78,7 +78,7 @@ public sealed class Ep0053Us0022Tk0002Tests
             RoundTrip(port);
             Assert.False(port.ExecuteDemoCampaign(exchange with { CommandId = "stale" }).Applied);
             ChapterFlow.Fit(port, "wreck");
-            ChapterFlow.At(port, 10000, 30640);
+            ChapterFlow.At(port, 160000, 490240);
             RoundTrip(port);
             var state = port.CaptureSnapshot().DemoCampaign!;
             Assert.True(port.ExecuteDemoCampaign(new ScanWrecksCommand("scan", state.Revision,

@@ -15,11 +15,14 @@ public sealed class Ep0053Us0009Tk0003Tests
         using var scenario = JsonDocument.Parse(File.ReadAllText(path));
         var objects = scenario.RootElement.GetProperty("gameState").GetProperty("spaceObjects");
         Assert.Equal(2, objects.GetArrayLength());
-        Assert.Equal(10000, objects[0].GetProperty("positionX").GetDouble());
-        Assert.Equal(10000, objects[1].GetProperty("positionX").GetDouble());
-        Assert.Equal(30640, objects[0].GetProperty("positionY").GetDouble());
-        Assert.Equal(20000, objects[1].GetProperty("positionY").GetDouble());
-        Assert.Equal(10640, objects[0].GetProperty("positionY").GetDouble() - objects[1].GetProperty("positionY").GetDouble());
+        double x = objects[0].GetProperty("positionX").GetDouble();
+        double y = objects[0].GetProperty("positionY").GetDouble();
+        double portX = objects[1].GetProperty("positionX").GetDouble();
+        double portY = objects[1].GetProperty("positionY").GetDouble();
+        Assert.Equal(160000, x);
+        Assert.Equal(490240, y);
+        Assert.True(portX < x && portY > y);
+        Assert.Equal(10640, double.Hypot(x - portX, y - portY), 7);
         Assert.Equal(0, objects[1].GetProperty("portFeeCreditsPerDay").GetInt32());
         Assert.Equal("Images/shuttle.png", package.Manifest.Assets!["shuttle"]);
     }

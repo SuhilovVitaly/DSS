@@ -27,7 +27,7 @@ public sealed class Ep0053Us0019Tk0002Tests
         foreach (int units in new[] { 101, 99, 100 })
         {
             game.LoadScenario(docked, true);
-            ChapterFlow.At(game, 10000 + units, 30640);
+            ChapterFlow.At(game, 160000 + units, 490240);
             var snapshot = game.CaptureSnapshot();
             Assert.DoesNotContain(snapshot.Objects, o => o.ObjectId == "AR-WRECKS");
             var state = snapshot.DemoCampaign!.WreckScan!;

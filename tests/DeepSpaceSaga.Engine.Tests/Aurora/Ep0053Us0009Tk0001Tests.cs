@@ -4,8 +4,10 @@ namespace DeepSpaceSaga.Engine.Tests;
 
 public sealed class Ep0053Us0009Tk0001Tests
 {
-    [Fact]
-    public void OriginalSaveKeepsStationAndThreeDayJourney()
+    [Theory]
+    [InlineData(23500, 9360, 20000)]
+    [InlineData(34140, 20000, 30640)]
+    public void OriginalSaveKeepsStationAndThreeDayJourney(int edge, int portY, int startY)
     {
         using var game = ChapterFlow.Start();
         var save = game.CaptureSaveState();
@@ -13,24 +15,29 @@ public sealed class Ep0053Us0009Tk0001Tests
         var system = world.AuroraSystem!;
         var original = system with
         {
-            Belt = system.Belt with { OuterRadius = 23500 },
-            Base = new("AR-BASE", 11120, 9840),
-            Wrecks = new("AR-WRECKS", 10012, 20008),
-            Bodies = [.. system.Bodies.Select(b => b.Kind != AuroraBodyKind.GasGiant ? b : b with
+            Belt = system.Belt with { InnerRadius = 12500, OuterRadius = edge },
+            Base = new("AR-BASE", 11120, portY + 480),
+            Wrecks = new("AR-WRECKS", 10012, startY + 8),
+            Bodies = [.. system.Bodies.Select(b =>
             {
-                Elements = b.Elements with { SemiMajorAxis = b.Elements.SemiMajorAxis - 10640, SemiMinorAxis = b.Elements.SemiMinorAxis - 10640 }
+                double radius = b.Elements.SemiMajorAxis / 16 - (edge == 23500 && b.Kind == AuroraBodyKind.GasGiant ? 10640 : 0);
+                return b with { Elements = b.Elements with { SemiMajorAxis = radius, SemiMinorAxis = radius } };
+            })],
+            Satellites = [.. system.Satellites.Select(m => m with
+            {
+                Elements = m.Elements with { SemiMajorAxis = m.Elements.SemiMajorAxis / 16, SemiMinorAxis = m.Elements.SemiMinorAxis / 16 }
             })]
         };
         game.LoadScenario(save with { GameState = world with
         {
             AuroraSystem = original,
-            SpaceObjects = world.SpaceObjects.Select(o => o with { PositionY = o.PositionY - 10640 }).ToArray()
+            SpaceObjects = world.SpaceObjects.Select(o => o with { PositionX = 10000, PositionY = o.ObjectId == "SPC-0002" ? portY : startY }).ToArray()
         } }, true);
         ChapterFlow.Fly(game);
         AuroraFlow.Reload(game);
         var survey = game.CaptureSaveState().GameState.DemoCampaign!.Knowledge!;
-        Assert.Equal(9360, survey.Freeport.Y);
-        Assert.Equal(20000, survey.Beacon.Y);
+        Assert.Equal(portY, survey.Freeport.Y);
+        Assert.Equal(startY, survey.Beacon.Y);
         ChapterFlow.Arrive(game);
         Assert.Equal(259200000L, game.RescueOrigin!.ArrivalCalendarMs);
     }

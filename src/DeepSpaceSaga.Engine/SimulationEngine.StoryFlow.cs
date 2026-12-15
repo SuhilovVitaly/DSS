@@ -117,7 +117,7 @@ eventId == "ambushLost/" + ambush.BattleId && graph.Handler("endAmbush") is { } 
                         case "crossPassage":
                             if (!_demoDefinitions.ChapterOne || _demoCampaign.Passage != null || context.Revision != 1 ||
                                 _demoCampaign.Opening?.Phase != DemoOpeningPhase.Intro || busy) return "rejected";
-                            candidate = _demoCampaign with { Passage = PassageData.Cross(context.CampaignRunId, eventId, _auroraSystem!.BeaconY) };
+                            candidate = _demoCampaign with { Passage = PassageData.Cross(context.CampaignRunId, eventId, _auroraSystem!.BeaconX, _auroraSystem.BeaconY) };
                             pause = true;
                             break;
                         case "enterAmbush":
