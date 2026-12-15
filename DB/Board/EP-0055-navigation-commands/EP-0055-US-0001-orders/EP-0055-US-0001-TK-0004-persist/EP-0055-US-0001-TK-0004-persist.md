@@ -1,0 +1,114 @@
+---
+epic: EP-0055-navigation-commands
+story: EP-0055-US-0001-orders
+ticket: EP-0055-US-0001-TK-0004-persist
+title: "Сохранить подтверждённую команду вместе с миром"
+stage: approved
+layer: engine
+test_project: DeepSpaceSaga.Engine.Tests
+depends_on: [EP-0055-US-0001-TK-0003-orders]
+files_touched: 5
+serves: [AC-1, AC-2, AC-3]
+created: 2026-12-14T16:13:12Z
+approval: workflow
+revision: 1
+---
+
+# Сохранить подтверждённую команду вместе с миром
+
+## Why
+
+[История US-0001](../EP-0055-US-0001-orders.md) · [Эпик EP-0055](../../Documentation.md) · Требуются [US-0001/TK-0003](../../EP-0055-US-0001-orders/EP-0055-US-0001-TK-0003-orders/EP-0055-US-0001-TK-0003-orders.md).
+
+Как капитан, я вижу текущую команду, её цель, состояние и ожидаемое завершение. Я могу снять автоматическое управление и продолжить полёт с фактической позиции. Если новый приказ отклонён, прежний сохраняется.
+
+Проверять переходы мира и авторитетный результат команды. Выделенная часть критерия относится к слою `engine`.
+
+## Decisions
+
+Утверждение US-0001 от 2026-12-14T15:30:36Z — «подтверждаю».
+
+## Assumptions
+
+A-1. Совместимое расширение Save22 полем flight с состоянием FlightState и данными осей. Отсутствие поля означает старую запись. Схема данных приведена в [US-0001/TK-0001](../../EP-0055-US-0001-orders/EP-0055-US-0001-TK-0001-flight-dto/EP-0055-US-0001-TK-0001-flight-dto.md).
+
+## Code context
+
+Пути от корня DSS. Исходные ориентиры сверены по рабочему дереву при HEAD `cb376a7fd`. Новые файлы зависимостей должны появиться к началу тикета.
+
+| File | Current state | Allowed change |
+|---|---|---|
+| `src/DeepSpaceSaga.Engine/Scenario/ScenarioData.cs` | `src/DeepSpaceSaga.Engine/Scenario/ScenarioData.cs:90` · Данные мира GameStateData | Добавить необязательную секцию полёта к GameStateData с подтверждённым состоянием, временем шага, курсом, идентификаторами и данными независимых осей |
+| `src/DeepSpaceSaga.Engine/SimulationEngine.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.cs:3674` · Продвижение времени и границ движения | Захватить секцию после обработки ожидающих команд в CaptureSaveStateCore |
+| `src/DeepSpaceSaga.Engine/SimulationEngine.FlightSave.cs` | Новый файл в этом тикете | Проверить конечность величин, допустимость фазы, адрес, индекс и согласованность времени |
+| `src/DeepSpaceSaga.Engine/Scenario/ScenarioLoader.cs` | `src/DeepSpaceSaga.Engine/Scenario/ScenarioLoader.cs:362` · Проверка совместимости и данных мира | Включить проверку необязательной секции в загрузку |
+| `tests/DeepSpaceSaga.Engine.Tests/Ep0055Us0001Tk0004Tests.cs` | Новый файл в этом тикете | Именованные тесты результата |
+
+## Public API after the change
+
+Планируемое поле GameStateData.flight (необязательное) содержит FlightState и продолжение независимых осей. Save22 без этого поля читается прежним путём.
+
+## Implementation steps
+
+1. `ScenarioData.cs` — Добавить необязательную секцию полёта к GameStateData с подтверждённым состоянием, временем шага, курсом, идентификаторами и данными независимых осей. Отсутствие секции допустимо.
+2. `SimulationEngine.cs` — Захватить секцию после обработки ожидающих команд в CaptureSaveStateCore. Подготовить восстановление до замены мира в LoadScenarioCore. Сопоставить старый цикл с единственным владельцем движения.
+3. `SimulationEngine.FlightSave.cs` — Проверить конечность величин, допустимость фазы, адрес, индекс и согласованность времени. Не дублировать старую траекторию или проведённое списание. Клавиши не восстанавливать.
+4. `ScenarioLoader.cs` — Включить проверку необязательной секции в загрузку. Не менять допустимые версии и путь миграции старых слотов.
+5. `Ep0055Us0001Tk0004Tests.cs` — Добавить проверки `PendingAppliedOnce`, `SaveMidTurn`, `RejectedStateIsAtomic`.
+
+## Out of scope
+
+Не менять правила торможения, выбора целей или сюжетных блокировок. Не изменять файлы других слоёв и нормативные документы.
+
+## Invariants
+
+Движок проверяет владельца, цель, модуль и ресурсы. Повторная доставка не повторяет эффект. Источник — `DB/Documentation/01-Requirements/EngineRequirements.md:50–66`.
+
+Отмена снимает автоматическое управление. Чтобы погасить скорость, капитан использует Stop.
+
+## Tests
+
+Целевые критерии истории для проверки своей части результата
+
+- **AC-1.** Выбрать объект Б, пока идёт манёвр к А. Простая смена выделения не переводит корабль на Б. Отказ по Б оставляет приказ к А.
+- **AC-2.** Отменить действующий поворот на середине участка. Положение, скорость и курс не скачут. Нет следующего шага от отменённой команды.
+- **AC-3.** Повтор доставки того же приказа не добавляет эффекта. Новый осознанный приказ получает собственный результат. Отдельно различимы ожидание, исполнение, завершение, отмена и причина отказа.
+
+Добавить отдельные методы [Fact] без параметров в `DeepSpaceSaga.Engine.Tests.Ep0055Us0001Tk0004Tests`. Сравнить паузу, ×1 и ×100 в один момент движения. Сверить непрерывный проход с сохранением и продолжением. Проверить отсутствие двойного расхода, повторной доставки эффекта и движения после отмены. Ориентир для тестовой среды — `tests/DeepSpaceSaga.Engine.Tests/EngineCommandTests.cs:197–244`.
+
+Будущая проверка в отдельной сессии PowerShell 7 из корня DSS. При планировании не запускалась.
+
+```powershell
+Set-Location 'D:/DeepSpaceSaga/DSS'
+$run = 'D:/DeepSpaceSaga/artifacts/validation/ep-0055-us0001-tk0004/' + [guid]::NewGuid().ToString('N')
+New-Item -ItemType Directory -Path $run -ErrorAction Stop | Out-Null
+$env:DSS_VALIDATION_ROOT = $run
+$env:ArtifactsPath = "$run/build"
+$env:UseArtifactsOutput = "true"
+$env:TEMP = $run
+$env:TMP = $run
+dotnet build tests/DeepSpaceSaga.Engine.Tests/DeepSpaceSaga.Engine.Tests.csproj -c Release --artifacts-path "$run/build" -m:1 -nr:false
+if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
+dotnet format src/DeepSpaceSaga.Engine/DeepSpaceSaga.Engine.csproj --verify-no-changes --no-restore --include src/DeepSpaceSaga.Engine/Scenario/ScenarioData.cs src/DeepSpaceSaga.Engine/SimulationEngine.cs src/DeepSpaceSaga.Engine/SimulationEngine.FlightSave.cs src/DeepSpaceSaga.Engine/Scenario/ScenarioLoader.cs --report "$run/format-0"
+if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
+dotnet format tests/DeepSpaceSaga.Engine.Tests/DeepSpaceSaga.Engine.Tests.csproj --verify-no-changes --no-restore --include tests/DeepSpaceSaga.Engine.Tests/Ep0055Us0001Tk0004Tests.cs --report "$run/format-1"
+if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
+$dll = "$run/build/bin/DeepSpaceSaga.Engine.Tests/release/DeepSpaceSaga.Engine.Tests.dll"
+$filter = 'FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0001Tk0004Tests.PendingAppliedOnce|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0001Tk0004Tests.SaveMidTurn|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0001Tk0004Tests.RejectedStateIsAtomic'
+$proc = Start-Process dotnet -WindowStyle Hidden -PassThru -ArgumentList @('test',$dll,'--filter',$filter,'--results-directory',$run,'--logger','trx;LogFileName=focused.trx')
+if (-not $proc.WaitForExit(300000)) { $proc.Kill($true); $proc.WaitForExit(); throw 'Timeout 300000 ms' }
+if ($proc.ExitCode -ne 0) { throw 'Tests failed' }
+$trx = [xml](Get-Content -Raw -LiteralPath "$run/focused.trx")
+if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 3) { throw 'Missing or skipped test' }
+```
+
+## Definition of Done
+
+- Изменения ограничены файлами из Code context. Выполнены все шаги, сохранены границы API и инварианты.
+- Для AC-1, AC-2, AC-3 в пределах engine зафиксированы ожидаемый и фактический результаты. Все именованные тесты обнаружены и прошли без пропусков.
+- Сборка и проверка форматирования проходят. Исходные сбои воспроизведены и описаны отдельно, если они есть.
+- Нет скрытых правок или открытых блокирующих решений. Приложены diff и путь к TRX. Проверка в игре оформляется отдельно владельцем.
+
+## Self-containment check
+
+Цель, исходные точки кода, разрешённые файлы, границы изменений и команды проверки перечислены выше. Входы предыдущих тикетов перечислены в зависимостях. При несовпадении базы сверить указанные символы и зафиксировать расхождение в Board.

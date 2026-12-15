@@ -1,0 +1,122 @@
+---
+epic: EP-0055-navigation-commands
+story: EP-0055-US-0016-panel
+ticket: EP-0055-US-0016-TK-0002-forecast
+title: "Сопоставить прогноз до и после подтверждения"
+stage: approved
+layer: client
+test_project: DeepSpaceSaga.Client.Tests
+depends_on: [EP-0055-US-0016-TK-0001-layout]
+files_touched: 4
+serves: [AC-2, AC-3, AC-4]
+created: 2026-12-14T16:13:12Z
+approval: workflow
+revision: 1
+---
+
+# Сопоставить прогноз до и после подтверждения
+
+## Why
+
+[История US-0016](../EP-0055-US-0016-panel.md) · [Эпик EP-0055](../../Documentation.md) · Требуются [US-0016/TK-0001](../../EP-0055-US-0016-panel/EP-0055-US-0016-TK-0001-layout/EP-0055-US-0016-TK-0001-layout.md).
+
+Как капитан, я нахожу доступные команды по выбранной точке, объекту или станции. До подтверждения вижу траекторию, итоговую скорость или режим удержания, а для недоступного действия — причину. На экране можно сразу отменить приказ.
+
+Проверять ввод, видимое состояние и отправляемые параметры. Выделенная часть критерия относится к слою `client`.
+
+## Decisions
+
+Утверждение US-0016 от 2026-12-14T15:52:53Z — «утверждаю».
+
+## Assumptions
+
+A-1. Регистрировать действие через общий обработчик карточки и использовать переводы Flight.*. Учитывать только принятые снимки. Схема данных приведена в [US-0001/TK-0001](../../EP-0055-US-0001-orders/EP-0055-US-0001-TK-0001-flight-dto/EP-0055-US-0001-TK-0001-flight-dto.md).
+
+## Code context
+
+Пути от корня DSS. Исходные ориентиры сверены по рабочему дереву при HEAD `cb376a7fd`. Новые файлы зависимостей должны появиться к началу тикета.
+
+| File | Current state | Allowed change |
+|---|---|---|
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/NavigationTrajectoryProjector.cs` | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/NavigationTrajectoryProjector.cs:100` · Проекция траектории на карту | Использовать те же функции Motion для всех участков |
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.FlightOrders.cs` | Запланирован в `EP-0055-US-0001-TK-0005-card` | Развести прогноз черновика и подтверждённого приказа |
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.MapView.cs` | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.MapView.cs:14` · Состояние карты | Проецировать точку встречи, запасную координату, радиус и номера точек после изменения масштаба |
+| `tests/DeepSpaceSaga.Client.Tests/Ep0055Us0016Tk0002Tests.cs` | Новый файл в этом тикете | Именованные тесты результата |
+
+## Public API after the change
+
+No API change. Изменения ограничены внутренней реализацией и тестами.
+
+## Implementation steps
+
+1. `NavigationTrajectoryProjector.cs` — Использовать те же функции Motion для всех участков. Сравнить опорные точки со снимками исполнения от согласованного начального состояния. Ключ пересчёта включает мир, параметры, наблюдаемое движение и фазу. Прерывать линию на последней известной позе. Эталонные точки брать из детерминированных данных проверок Engine, без прямой ссылки Client на Engine.
+2. `GameSessionScreen.FlightOrders.cs` — Развести прогноз черновика и подтверждённого приказа. Показывать время только для известного конечного результата, не подставлять ноль для удержания. Удалять устаревший маркер при потере наблюдения.
+3. `GameSessionScreen.MapView.cs` — Проецировать точку встречи, запасную координату, радиус и номера точек после изменения масштаба. Очищать данные прошлой сессии. Проверить повторный выбор и путь из 16 точек.
+4. `Ep0055Us0016Tk0002Tests.cs` — Добавить проверки `PreviewEqualsExecution`, `TargetChangeInvalidates`, `UnknownFutureStops`.
+
+### Состав панелей
+
+| Панель | Команды в порядке отображения |
+|---|---|
+| Navigation — Навигация | Fly Through, Go To, Waypoints, Approach, Intercept, Follow, Keep Distance, Move Away, Orbit Object, Auto Dock, Dock |
+| Maneuver — Маневрирование | Align To, Match Velocity, Direction Synchronization, Maintain Course, Turn Left Step, Turn Right Step, Turn Left Until Cancel, Turn Right Until Cancel |
+| Engine — Двигатель | Accelerate, Brake, Stop, Set Speed, Maintain Speed, Speed Synchronization |
+
+Карточка активной команды на карте показывает название, цель и этап выполнения. Для подходящих режимов видны текущая и заданная дистанции, скорость корабля и относительная скорость. Доступны действия «Изменить» для настраиваемых параметров и «Отменить» для выполняемого приказа.
+
+## Out of scope
+
+Не добавлять Stations List, новые виды команд или скрытые сведения NPC. Не изменять файлы других слоёв и нормативные документы.
+
+## Invariants
+
+Клиент работает со снимками и командами сессии. Отрисовка не вызывает Engine и не раскрывает скрытые планы. Источник — `DB/Documentation/00-Process/CLAUDE.md:19–23`.
+
+Каждая ранняя история должна предоставлять доступ к своему действию сразу. Здесь проверяется общий выбор и согласованность интерфейса. Новый экран Stations List не входит.
+
+## Tests
+
+Целевые критерии истории для проверки своей части результата
+
+- **AC-2.** До подтверждения видна прогнозируемая траектория, после него — траектория выполняемого приказа. После смены цели, масштаба и загрузки мира не видны старый прогноз, скрытые объекты или неизвестные манёвры NPC. При неизменных наблюдаемых условиях контрольные точки прогноза совпадают с исполнением в пределах допусков.
+- **AC-3.** Различить расчётную встречу, запасную точку Approach и непрерывное удержание. Для неизвестного срока и режима без конца не выводить ложное время прибытия. Проверить все 12 действий исходного списка.
+- **AC-4.** Сверить состав панелей и карточку активного приказа с описанием выше. Для перехвата показать маркер встречи, для облёта и удержания дистанции — заданный радиус, для маршрута — нумерацию точек. Показать время прибытия, если оно известно, и причину недоступности заблокированной команды.
+
+Добавить отдельные методы [Fact] без параметров в `DeepSpaceSaga.Client.Tests.Ep0055Us0016Tk0002Tests`. В проверке без окна подать снимки и события ввода. Проверить показанное состояние и число отправок через подмену сессии. Отдельно проверить потерю цели и отмену. Ориентир для тестовой среды — `tests/DeepSpaceSaga.Client.Tests/GameSessionNavigationTests.cs:15–29`.
+
+Будущая проверка в отдельной сессии PowerShell 7 из корня DSS. При планировании не запускалась.
+
+```powershell
+Set-Location 'D:/DeepSpaceSaga/DSS'
+$run = 'D:/DeepSpaceSaga/artifacts/validation/ep-0055-us0016-tk0002/' + [guid]::NewGuid().ToString('N')
+New-Item -ItemType Directory -Path $run -ErrorAction Stop | Out-Null
+$env:DSS_VALIDATION_ROOT = $run
+$env:ArtifactsPath = "$run/build"
+$env:UseArtifactsOutput = "true"
+$env:TEMP = $run
+$env:TMP = $run
+dotnet build tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.Tests.csproj -c Release --artifacts-path "$run/build" -m:1 -nr:false
+if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
+dotnet format src/DeepSpaceSaga.Client/DeepSpaceSaga.Client.csproj --verify-no-changes --no-restore --include src/DeepSpaceSaga.Client/UI/Screens/GameSession/NavigationTrajectoryProjector.cs src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.FlightOrders.cs src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.MapView.cs --report "$run/format-0"
+if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
+dotnet format tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.Tests.csproj --verify-no-changes --no-restore --include tests/DeepSpaceSaga.Client.Tests/Ep0055Us0016Tk0002Tests.cs --report "$run/format-1"
+if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
+$dll = "$run/build/bin/DeepSpaceSaga.Client.Tests/release/DeepSpaceSaga.Client.Tests.dll"
+$filter = 'FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0055Us0016Tk0002Tests.PreviewEqualsExecution|FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0055Us0016Tk0002Tests.TargetChangeInvalidates|FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0055Us0016Tk0002Tests.UnknownFutureStops'
+$proc = Start-Process dotnet -WindowStyle Hidden -PassThru -ArgumentList @('test',$dll,'--filter',$filter,'--results-directory',$run,'--logger','trx;LogFileName=focused.trx')
+if (-not $proc.WaitForExit(300000)) { $proc.Kill($true); $proc.WaitForExit(); throw 'Timeout 300000 ms' }
+if ($proc.ExitCode -ne 0) { throw 'Tests failed' }
+$trx = [xml](Get-Content -Raw -LiteralPath "$run/focused.trx")
+if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 3) { throw 'Missing or skipped test' }
+```
+
+## Definition of Done
+
+- Изменения ограничены файлами из Code context. Выполнены все шаги, сохранены границы API и инварианты.
+- Для AC-2, AC-3, AC-4 в пределах client зафиксированы ожидаемый и фактический результаты. Все именованные тесты обнаружены и прошли без пропусков.
+- Сборка и проверка форматирования проходят. Исходные сбои воспроизведены и описаны отдельно, если они есть.
+- Нет скрытых правок или открытых блокирующих решений. Приложены diff и путь к TRX. Проверка в игре оформляется отдельно владельцем.
+
+## Self-containment check
+
+Цель, исходные точки кода, разрешённые файлы, границы изменений и команды проверки перечислены выше. Входы предыдущих тикетов перечислены в зависимостях. При несовпадении базы сверить указанные символы и зафиксировать расхождение в Board.
