@@ -60,6 +60,31 @@ internal sealed partial record ScenarioContent
         return matches[0];
     }
 
+    internal ImmutableDictionary<(string, string), ComicShot> Comics { get; private init; }
+        = ImmutableDictionary<(string, string), ComicShot>.Empty;
+
+    internal ComicShot ReadShot(DialogueDefinition scene, DialogueNode node)
+    {
+        string path = $"{scene.DialogueId}/{node.NodeId}";
+        if (node.Comic is not (null or "solo" or "duo" or "illustration") ||
+            (node.Comic == "duo") != (node.ListenerId != null))
+            throw new ContentException($"{path}: invalid comic layout or listener.");
+        if (node.ListenerId == null) return new(node.Comic ?? "solo");
+        if (!HasFrames || string.IsNullOrWhiteSpace(node.ListenerId))
+            throw new ContentException($"{path}: missing listener binding.");
+
+        var speaker = Speaker(scene.DialogueId, node);
+        var listener = Speaker(scene.DialogueId, node with { SpeakerId = node.ListenerId, SpeakerRole = null! });
+        if (listener.Id == speaker.Id || speaker.Source == "neutral" ||
+            listener.Source is "neutral" or "station" ||
+            listener.Source == "prisoner" && scene.DialogueId != "interrogation" ||
+            listener.Source == "crew" && scene.DialogueId is "shuttle" or "security" ||
+            !listener.Portrait.StartsWith("asset:", StringComparison.Ordinal) ||
+            Manifest.Assets?.ContainsKey(listener.Portrait[6..]) != true)
+            throw new ContentException($"{path}: unavailable listener {node.ListenerId}.");
+        return new("duo", new(listener.Id, listener.Name, listener.Role, listener.Portrait, listener.Source));
+    }
+
     internal void ValidateBindings(ImmutableDictionary<string, string> ru, ImmutableDictionary<string, string> en)
     {
         if (!HasFrames) return;
@@ -153,16 +178,22 @@ internal sealed partial record ScenarioContent
             if (value != null && (!value.StartsWith("asset:", StringComparison.Ordinal) || Manifest.Assets?.ContainsKey(value[6..]) != true))
                 throw new ContentException($"Unknown asset '{value}' in {id}.");
         }
+        var shots = ImmutableDictionary.CreateBuilder<(string, string), ComicShot>();
         foreach (var d in Dialogues)
         {
             CheckReference(d.PortraitBackground, d.DialogueId);
-            foreach (var n in d.Nodes) CheckReference(n.PortraitBackground, d.DialogueId + "/" + n.NodeId);
+            foreach (var n in d.Nodes)
+            {
+                CheckReference(n.PortraitBackground, d.DialogueId + "/" + n.NodeId);
+                if (HasFrames || d.DialogueId != Manifest.DockRequested && d.DialogueId != Manifest.SensorContact)
+                    shots.Add((d.DialogueId, n.NodeId), ReadShot(d, n));
+            }
             if (d.Beacon == null) continue;
             if (!d.Beacon.Keys.ToHashSet().SetEquals(new[] { "bridge", "scanner", "astrid", "vera" }) || d.Beacon.Values.Any(string.IsNullOrWhiteSpace))
                 throw new ContentException($"Incomplete beacon frames for {d.DialogueId}.");
             foreach (string asset in d.Beacon.Values) CheckReference(asset, d.DialogueId);
         }
-        if (Manifest.Locales is not { } languages) { ValidateBindings(Russian, English); ValidateText(Russian, English); return this; }
+        if (Manifest.Locales is not { } languages) { ValidateBindings(Russian, English); ValidateText(Russian, English); return this with { Comics = shots.ToImmutable() }; }
         if (!languages.Keys.ToHashSet().SetEquals(new[] { "ru", "en" }) || languages["ru"] == languages["en"])
             throw new ContentException("Expected separate locales.ru and locales.en.");
         var ru = ReadDictionary(Resolve(Root, languages["ru"], "locales.ru"));
@@ -173,6 +204,6 @@ internal sealed partial record ScenarioContent
             if (!ru.TryGetValue(key, out var a) || !en.TryGetValue(key, out var b) || !Args(a).SequenceEqual(Args(b)))
                 throw new ContentException($"Missing locales.ru/en pair or inconsistent parameters for '{key}'.");
         ValidateText(ru, en);
-        return this with { Russian = ru, English = en };
+        return this with { Russian = ru, English = en, Comics = shots.ToImmutable() };
     }
 }

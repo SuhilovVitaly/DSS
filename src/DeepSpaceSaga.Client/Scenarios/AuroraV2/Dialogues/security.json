@@ -8,6 +8,8 @@
       "nodes": [
         {
           "nodeId": "welcome",
+          "comic": "duo",
+          "listenerId": "CHR-AURORA-LIEUTENANT",
           "textKey": "Aurora.security.welcome",
           "portraitBackground": "asset:office",
           "choices": [
@@ -44,6 +46,7 @@
         },
         {
           "nodeId": "archive",
+          "comic": "illustration",
           "textKey": "Aurora.security.archive",
           "portraitBackground": "asset:generation",
           "choices": [
@@ -62,6 +65,8 @@
         },
         {
           "nodeId": "plan",
+          "comic": "duo",
+          "listenerId": "AR-SECURITY",
           "textKey": "Aurora.security.plan",
           "portraitBackground": "asset:office",
           "choices": [

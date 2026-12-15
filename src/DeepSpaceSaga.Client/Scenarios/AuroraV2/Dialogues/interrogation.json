@@ -8,6 +8,8 @@
       "nodes": [
         {
           "nodeId": "question",
+          "comic": "duo",
+          "listenerId": "auxiliary",
           "textKey": "Aurora.interrogation.question",
           "portraitBackground": "asset:cell",
           "choices": [
@@ -21,6 +23,8 @@
         },
         {
           "nodeId": "reply",
+          "comic": "duo",
+          "listenerId": "CHR-0001",
           "textKey": "Aurora.interrogation.reply",
           "portraitBackground": "asset:cell",
           "choices": [
@@ -39,6 +43,8 @@
         },
         {
           "nodeId": "silence",
+          "comic": "duo",
+          "listenerId": "auxiliary",
           "textKey": "Aurora.interrogation.silence",
           "portraitBackground": "asset:cell",
           "choices": [

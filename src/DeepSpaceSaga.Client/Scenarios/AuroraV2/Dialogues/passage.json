@@ -21,6 +21,7 @@
         },
         {
           "nodeId": "survey",
+          "comic": "illustration",
           "textKey": "Aurora.passage.survey",
           "portraitBackground": "asset:survey",
           "choices": [
@@ -34,6 +35,7 @@
         },
         {
           "nodeId": "beacon",
+          "comic": "illustration",
           "textKey": "Aurora.passage.beacon",
           "portraitBackground": "asset:beacon",
           "choices": [
@@ -52,6 +54,7 @@
         },
         {
           "nodeId": "transit",
+          "comic": "illustration",
           "textKey": "Aurora.passage.transit",
           "portraitBackground": "asset:transit",
           "choices": [

@@ -1,32 +1,59 @@
 let cursor=null,actor='',generation=0,last=''
-$('actions').append(el('button','▷ Предпросмотр',{onclick:()=>{cursor=current().entryNodeId;preview()}}))
+const root=$('preview')
+function jump(target){
+ cursor=target;actor='';preview()
+}
+$('actions').append(el('button','▷ Предпросмотр',{onclick:()=>{root.classList.add('expanded');jump(current().entryNodeId)}}))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('expanded')){root.classList.remove('expanded');preview()}})
 preview=async()=>{
  const key=[pack,scene,selected].join('/')
  if(last!==key){cursor=null;actor='';last=key}
- const epoch=++generation, root=$('preview'), at=cursor??selected
+ const epoch=++generation,at=cursor??selected
  const query=new URLSearchParams({scene,node:at,language:lang})
  if(actor)query.set('actor',actor)
- let data
- try{data=await request(api()+'/preview?'+query)}catch(e){if(epoch===generation)root.textContent='Переход недоступен · '+at;return}
- if(epoch!==generation)return
  const row=el('div','',{className:'row'})
- row.append(el('h2','Кадр '+at),el('button','С начала',{onclick:()=>{cursor=current().entryNodeId;preview()}}),
- el('button','С выбранного',{onclick:()=>{cursor=selected;preview()}}))
- if(current().nodes.find(n=>n.nodeId===at)?.speakerRole){
+ row.append(el('h2','Кадр '+at),el('button','С начала',{onclick:()=>jump(current().entryNodeId)}),
+   el('button','С выбранного',{onclick:()=>jump(selected)}),
+   el('button',root.classList.contains('expanded')?'Закрыть':'Развернуть',{onclick:()=>{root.classList.toggle('expanded');preview()}}))
+ let data
+ try{data=await request(api()+'/preview?'+query)}catch(e){
+   if(epoch===generation)root.replaceChildren(row,el('p','Кадр недоступен · '+e.message))
+   return
+ }
+ if(epoch!==generation)return
+ const n=current().nodes.find(n=>n.nodeId===at)
+ if(n?.speakerRole&&n.speakerRole!=='Neutral'){
    const sample=el('select','',{onchange:()=>{actor=sample.value;preview()}})
    sample.add(new Option('По должности',''))
-   pkg.speakers.forEach(s=>sample.add(new Option(s.name,s.id)))
+   pkg.speakers.filter(s=>s.id!==n.listenerId&&s.source!=='neutral').forEach(s=>sample.add(new Option(s.name,s.id)))
    sample.value=actor;row.append(sample)
  }
- function image(asset,style){return el('img','',{src:api()+'/image/'+encodeURIComponent(asset.slice(6)),style,alt:asset})}
- const line=el('div','',{className:'row'}),body=el('div')
- body.append(el('b',data.name),el('div',data.text,{style:'white-space:pre-wrap;overflow-wrap:anywhere'}))
- line.append(image(data.portrait,'width:96px;height:96px;object-fit:contain'),body)
- root.replaceChildren(row,image(data.background,'width:100%;height:156px;object-fit:contain;background:#080e16'),line)
- for(const c of data.answers)root.append(el('button',c.label,{onclick:()=>{
-    if(!c.next){cursor=null;root.replaceChildren(el('h2','Сцена завершена'),el('button','Вернуться', {onclick:preview}))}
-    else{cursor=c.next;preview()}
- }}))
+ root.replaceChildren(row)
+ function advance(c){
+   if(c.next){jump(c.next);return}
+   cursor=null;actor=''
+   root.replaceChildren(el('h2','Сцена завершена'),el('button','Вернуться', {onclick:()=>{root.classList.remove('expanded');preview()}}))
+ }
+ if(data.comic){
+   const panel=el('div','',{className:'comic'})
+   panel.append(el('img','',{src:'data:image/jpeg;base64,'+data.comic,alt:data.name+' — '+data.text}))
+   const count=Math.min(3,data.answers.length)
+   data.answers.slice(0,count).forEach((c,i)=>{
+     const button=el('button','',{title:c.label,onclick:()=>advance(c)})
+     button.setAttribute('aria-label',c.label)
+     button.style.top=(718-(count-1-i)*66)/8+'%'
+     panel.append(button)
+   })
+   root.append(panel)
+   if(data.sample)root.append(el('small','Образцы из каталога. В игре участвуют персонажи текущего сохранения.'))
+   if(data.overflow){
+     const more=el('details')
+     more.append(el('summary','Полный текст · в игре прокручивается'),el('p',data.text))
+     root.append(more)
+   }
+ }else root.append(el('h3','Анкета лейтенанта'),el('p',data.text))
+ for(const c of data.answers.slice(data.comic?3:0))root.append(el('button',c.label,{onclick:()=>advance(c)}))
+ root.scrollTop=0
 }
 $('actions').append(el('button','Сохранить',{className:'primary',onclick:()=>queue(async()=>{
   await request(api()+'/save',{});unsaved.delete(pack);dirty=unsaved.size>0;$('status').textContent='Сохранено'

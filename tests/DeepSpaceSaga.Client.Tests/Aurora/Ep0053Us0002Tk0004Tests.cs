@@ -51,7 +51,7 @@ public sealed class Ep0053Us0002Tk0004Tests
                 Assert.False(screen.SpeechHasMoreBelow);
                 screen.OnKeyDown(Key.Escape);
                 Assert.Empty(connection.Commands);
-                var rect = DialogueLayout.Choice(1, w, h);
+                var rect = screen.ChoiceRect(1);
                 Assert.True(SKRect.Create(w, h).Contains(rect));
                 screen.OnMouseDown(rect.MidX, rect.MidY, MouseButton.Left);
                 screen.OnKeyDown(Key.Number2);

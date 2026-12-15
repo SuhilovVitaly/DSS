@@ -4,17 +4,53 @@ namespace DialogueEditor;
 
 public static class FrameInspector
 {
+    private static IEnumerable<string> Listeners(ScenarioWorkspace package, JsonObject node, int scene)
+    {
+        var cast = package.Scope.Manifest.Speakers;
+        var speaker = cast.Single(s => node["speakerId"] is { } id ? s.Id == id.ToString() : s.Role == node["speakerRole"]!.ToString());
+        string key = package.Scenes[scene]["dialogueId"]!.ToString();
+        return cast.Where(s => s.Id != speaker.Id && speaker.Source != "neutral" && (s.Source switch
+        {
+            "prisoner" => key == "interrogation",
+            "crew" => key is not ("security" or "shuttle"),
+            "cast" or "player" => true,
+            _ => false
+        })).Select(s => s.Id);
+    }
+
     internal static void Apply(ScenarioWorkspace package, JsonObject node, Edit edit)
     {
         var answers = node["choices"]!.AsArray();
         switch (edit.Op)
         {
+            case "comic":
+                if (edit.Value is not ("solo" or "duo" or "illustration"))
+                    throw new InvalidDataException("Неизвестная композиция.");
+                if (edit.Value == "duo")
+                {
+                    var listener = Listeners(package, node, edit.Scene).FirstOrDefault()
+                        ?? throw new InvalidDataException("Нет второго участника.");
+                    node["listenerId"] = listener;
+                }
+                else node.Remove("listenerId");
+                node["comic"] = edit.Value;
+                break;
+            case "listenerId":
+                if (node["comic"]?.ToString() != "duo" || !Listeners(package, node, edit.Scene).Contains(edit.Value))
+                    throw new InvalidDataException("Второй участник недоступен.");
+                node["listenerId"] = edit.Value;
+                break;
             case "speakerId":
             case "speakerRole":
                 if (package.Scope.Manifest.Speakers.Count(s => (edit.Op == "speakerId" ? s.Id : s.Role) == edit.Value) != 1)
                     throw new InvalidDataException("Участник отсутствует или выбран неоднозначно.");
                 node.Remove(edit.Op == "speakerRole" ? "speakerId" : "speakerRole");
                 node[edit.Op] = edit.Value;
+                if (node["listenerId"] is { } current && !Listeners(package, node, edit.Scene).Contains(current.ToString()))
+                {
+                    node.Remove("listenerId");
+                    node.Remove("comic");
+                }
                 break;
             case "background":
                 if (!package.Assets.Contains(edit.Value)) throw new InvalidDataException("Фон недоступен.");

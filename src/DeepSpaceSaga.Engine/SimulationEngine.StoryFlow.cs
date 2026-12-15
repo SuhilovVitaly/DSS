@@ -18,7 +18,7 @@ public sealed partial class SimulationEngine
             return new(_scenarioContext.View, scope.ContentRoot, scope.Root, scope.English, scope.Russian,
                 scope.Manifest.Assets ?? ImmutableDictionary<string, string>.Empty,
                 scope.Dialogues.Where(d => d.Beacon != null).ToImmutableDictionary(d => d.DialogueId, d => d.Beacon!),
-                scope.Graph?.Scene("interrogate"), scope.Manifest.SensorContact);
+                scope.Graph?.Scene("interrogate"), scope.Manifest.SensorContact) { Comics = scope.Comics };
         }
     }
 

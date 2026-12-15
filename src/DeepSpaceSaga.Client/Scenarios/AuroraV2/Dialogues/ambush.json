@@ -8,6 +8,7 @@
       "nodes": [
         {
           "nodeId": "contact",
+          "comic": "illustration",
           "textKey": "Aurora.ambush.contact",
           "portraitBackground": "asset:contact",
           "choices": [
@@ -21,6 +22,8 @@
         },
         {
           "nodeId": "call",
+          "comic": "duo",
+          "listenerId": "CHR-PLAYER-ENGINEER",
           "textKey": "Aurora.ambush.call",
           "portraitBackground": "asset:bridge",
           "choices": [
@@ -39,6 +42,7 @@
         },
         {
           "nodeId": "trail",
+          "comic": "illustration",
           "textKey": "Aurora.ambush.trail",
           "portraitBackground": "asset:trail",
           "choices": [
@@ -52,6 +56,7 @@
         },
         {
           "nodeId": "collapse",
+          "comic": "illustration",
           "textKey": "Aurora.ambush.collapse",
           "portraitBackground": "asset:collapse",
           "choices": [

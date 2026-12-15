@@ -41,6 +41,14 @@ internal sealed class DialogueScreen : IScreen
     private SabotageStoryboard? _sabotage;
     private string? Frame => _buffer.Latest?.Snapshot.DemoCampaign?.Aurora?.FrameId is { } id && id == _state.CurrentNodeId ? id : null;
     private BeaconStoryboard? _beacon;
+    private SKRect _bubble;
+    private static readonly ComicShot DefaultShot = new("solo");
+    private ComicShot? Shot => ScenarioResources.Current?.View.Comics.GetValueOrDefault((_state.DialogueDefinitionId, _state.CurrentNodeId))
+        ?? (_state.Frame == null ? null : DefaultShot);
+    private bool IsComic => !EditingProfile && (_state.Frame != null || Frame != null || Shot != null && !BeaconStoryboard.AppliesTo(_state));
+    private int ComicRows => Math.Min(_state.Choices.Length, DialogueLayout.VisibleChoices) + (_state.CanAbort ? 1 : 0);
+    private SKRect CancelRect => IsComic ? ComicPanel.Screen(ComicPanel.Button(ComicRows - 1, ComicRows), _width, _height)
+        : DialogueLayout.Cancel(_width, _height);
     private bool _leavingForMenu, _menuHovered;
     private bool HasMenuButton => _state.CurrentNodeId == "captain" && BeaconStoryboard.AppliesTo(_state);
     private const string DefaultBackground = "background-command-deck.png";
@@ -111,7 +119,7 @@ internal sealed class DialogueScreen : IScreen
         {
             _scroll = _speechScroll = 0;
             _hover = -1;
-            if (_state.Frame != null) ClearArtwork();
+            if (IsComic || _state.Frame != null) ClearArtwork();
         }
         _state = snapshot.ActiveDialogue;
         return ScreenEvent.None;
@@ -140,7 +148,7 @@ internal sealed class DialogueScreen : IScreen
             if (Form is { } form && form.KeyDown(key)) Submit(form);
             return ScreenEvent.None;
         }
-        if (_state.Frame != null && !IsPending)
+        if (IsComic && !IsPending)
         {
             int index = key switch
             {
@@ -150,7 +158,7 @@ internal sealed class DialogueScreen : IScreen
                 Key.Enter => Math.Max(0, _hover),
                 _ => -1
             };
-            if (index >= 0 && index + _scroll < _state.Choices.Length && _state.Choices[index + _scroll].Enabled)
+            if (index >= 0 && index + _scroll < _state.Choices.Length && Available(_state.Choices[index + _scroll]))
                 Send(DialogueAction.Choose, _state.Choices[index + _scroll].ChoiceId);
         }
         if (key == Key.Escape && _state.CanAbort) Send(DialogueAction.Abort);
@@ -185,11 +193,10 @@ internal sealed class DialogueScreen : IScreen
             _leavingForMenu = true;
             return ScreenEvent.MainMenu;
         }
-        if (_state.CanAbort && (DialogueLayout.Cancel(_width, _height).Contains(x, y) || !DialogueLayout.Panel(_width, _height).Contains(x, y)))
+        if (_state.CanAbort && (CancelRect.Contains(x, y) || !DialogueLayout.Panel(_width, _height).Contains(x, y)))
             Send(DialogueAction.Abort);
         for (int i = 0; i < DialogueLayout.VisibleChoices && i + _scroll < _state.Choices.Length; i++)
-            if (ChoiceRect(i).Contains(x, y) && _state.Choices[i + _scroll].Enabled &&
-                (Radio?.UnavailableReason is null || _state.Choices[i + _scroll].ChoiceId != "accept"))
+            if (ChoiceRect(i).Contains(x, y) && Available(_state.Choices[i + _scroll]))
                 Send(DialogueAction.Choose, _state.Choices[i + _scroll].ChoiceId);
         return ScreenEvent.None;
     }
@@ -199,11 +206,12 @@ internal sealed class DialogueScreen : IScreen
         _menuHovered = HasMenuButton && BeaconStoryboard.MenuButton(_width, _height).Contains(x, y);
         for (int i = 0; i < DialogueLayout.VisibleChoices && i + _scroll < _state.Choices.Length; i++)
             if (ChoiceRect(i).Contains(x, y)) _hover = i;
-        return !_leavingForMenu && !IsPending && (_menuHovered || _hover >= 0 || _state.CanAbort && DialogueLayout.Cancel(_width, _height).Contains(x, y));
+        return !_leavingForMenu && !IsPending && (_menuHovered || _hover >= 0 || _state.CanAbort && CancelRect.Contains(x, y));
     }
     public ScreenEvent OnMouseWheel(float x, float y, float delta)
     {
-        if ((_state.Frame != null ? DialogueLayout.FrameSpeech(_width, _height) : SpeechField(_width, _height)).Contains(x, y))
+        if ((IsComic ? _bubble : SpeechField(_width, _height)).Contains(x, y) ||
+            IsComic && _state.Choices.Length <= DialogueLayout.VisibleChoices)
         {
             _speechScroll = Math.Clamp(_speechScroll - Math.Sign(delta), 0, MaxSpeechScroll);
             return ScreenEvent.None;
@@ -211,9 +219,12 @@ internal sealed class DialogueScreen : IScreen
         _scroll = Math.Clamp(_scroll - Math.Sign(delta), 0, Math.Max(0, _state.Choices.Length - DialogueLayout.VisibleChoices));
         return ScreenEvent.None;
     }
-    private SKRect ChoiceRect(int index) => _state.Frame != null ? DialogueLayout.Choice(index, _width, _height) : Frame != null ? SabotageStoryboard.Button(_width, _height) : BeaconStoryboard.AppliesTo(_state)
-        ? BeaconStoryboard.Button(_state.CurrentNodeId, _width, _height, index)
-        : DialogueLayout.Choice(index, _width, _height);
+    private bool Available(DialogueChoiceSnapshot choice) => choice.Enabled && (choice.ChoiceId != "accept" || Radio?.UnavailableReason is null);
+    internal SKRect ChoiceRect(int index) => IsComic
+        ? ComicPanel.Screen(ComicPanel.Button(index, ComicRows), _width, _height)
+        : BeaconStoryboard.AppliesTo(_state)
+            ? BeaconStoryboard.Button(_state.CurrentNodeId, _width, _height, index)
+            : DialogueLayout.Choice(index, _width, _height);
     internal string Text(string key, ImmutableDictionary<string, string>? parameters = null)
     {
         parameters ??= _state.Parameters;
@@ -278,7 +289,6 @@ internal sealed class DialogueScreen : IScreen
         if (_state.Frame is { } current)
         {
             DrawFrame(canvas, width, height, current);
-            DrawChoices(canvas, width, height, DialogueLayout.Panel(width, height), DialogueLayout.FrameSpeech(width, height));
             return;
         }
         if (Frame is { } frame && _state.Choices.Length == 1)
@@ -287,8 +297,8 @@ internal sealed class DialogueScreen : IScreen
             var captive = ParticipantPrisoner;
             if (frame == "captive" && captive != null) _speakerPortrait ??= Portrait("Prisoner", captive.PortraitAssetId, captive.Id);
             var next = _state.Choices[0];
-            _sabotage.Draw(canvas, width, height, frame, _speakerPortrait, frame == "captive" ? captive?.DisplayName : _state.SpeakerDisplayName, Text(_state.TextKey), Text(next.TextKey),
-            IsPending || !next.Enabled ? ButtonState.Disabled : _hover == 0 ? ButtonState.Hovered : ButtonState.Normal, _error == null ? null : ErrorText(_error));
+            Track(_sabotage.Draw(canvas, width, height, frame, _speakerPortrait, frame == "captive" ? captive?.DisplayName : _state.SpeakerDisplayName, Text(_state.TextKey), Text(next.TextKey),
+                IsPending || !next.Enabled ? ButtonState.Disabled : _hover == 0 ? ButtonState.Hovered : ButtonState.Normal, _error == null ? null : ErrorText(_error), _speechScroll));
             return;
         }
         if (BeaconStoryboard.AppliesTo(_state))
@@ -324,8 +334,6 @@ internal sealed class DialogueScreen : IScreen
             return;
         }
         var panel = DialogueLayout.Panel(width, height);
-        TabletopStyle.Panel(canvas, panel);
-        canvas.DrawText(Localization.Get("Dialogue.Title"), panel.MidX, panel.Top + 60, MenuStyle.TextTitle);
         var captain = _buffer.Latest?.Snapshot.Objects.FirstOrDefault(o => o.ObjectId == _buffer.Latest.Snapshot.PlayerShipObjectId);
         bool sensorScript = _state.DialogueDefinitionId == ScenarioResources.Current?.View.SensorReport && _state.ParticipantId == "sensor-script";
         string PersonKey(string role) => _state.DialogueDefinitionId == ScenarioResources.Current?.View.SensorReport ? _state.ParticipantId :
@@ -357,7 +365,8 @@ internal sealed class DialogueScreen : IScreen
         if (_backgroundName != backgroundName)
         {
             _background?.Dispose();
-            _background = LoadBackground(backgroundName);
+            _background = _state.PortraitBackground == null && Shot != null
+                ? LoadBackground("asset:bridge") ?? LoadBackground(backgroundName) : LoadBackground(backgroundName);
             if (_background is null && backgroundName != DefaultBackground)
                 _background = LoadBackground(DefaultBackground);
             _backgroundName = backgroundName;
@@ -366,6 +375,17 @@ internal sealed class DialogueScreen : IScreen
             SpeakerCaption(_state.SpeakerDisplayName, _state.SpeakerRole);
         var otherCaption = SpeakerCaption(previous is null ? addressee?.DisplayName ?? captain?.CaptainDisplayName :
             previous.SpeakerDisplayName, otherRole);
+        if (Shot != null)
+        {
+            string speechText = Text(_state.TextKey);
+            if (previous != null)
+                speechText += $"\n\n{otherCaption.Text}\n{Text(previous.TextKey, previous.Parameters)}";
+            bool pair = _otherPortrait != null && otherCaption.Text != speakerCaption.Text;
+            DrawComic(canvas, width, height, pair ? "duo" : "solo", speakerCaption.Text, otherCaption.Text, speechText);
+            return;
+        }
+        TabletopStyle.Panel(canvas, panel);
+        canvas.DrawText(Localization.Get("Dialogue.Title"), panel.MidX, panel.Top + 60, MenuStyle.TextTitle);
         DrawPortrait(canvas, DialogueLayout.Operator(width, height), _speakerPortrait, _speakerVisibleHeight, speakerCaption);
         DrawPortrait(canvas, DialogueLayout.Captain(width, height), _otherPortrait, _otherVisibleHeight,
             otherCaption, mirror: true);
@@ -379,29 +399,69 @@ internal sealed class DialogueScreen : IScreen
 
     private void DrawFrame(SKCanvas canvas, int width, int height, DialogueFrame frame)
     {
-        TabletopStyle.Panel(canvas, DialogueLayout.Panel(width, height));
-        var art = DialogueLayout.Illustration(width, height);
-        var speech = DialogueLayout.FrameSpeech(width, height);
+        var shot = Shot!;
         _background ??= LoadBackground(frame.Background);
-        if (_background != null)
-            canvas.DrawBitmap(_background, art.AspectFit(new(_background.Width, _background.Height)));
-        var caption = _state.SpeakerRole is "Neutral" or "Player"
-            ? new DialogueCrewCaption(_state.SpeakerRole == "Player" ? frame.Caption : null, Localization.Get("Aurora.Form.Rank"))
-            : SpeakerCaption(frame.Caption, _state.SpeakerRole);
-        if (_speakerKey == null && _state is not { DialogueDefinitionId: "shuttle", CurrentNodeId: "wake" })
+        string? Caption(string name, string role) => role switch
+        {
+            "Neutral" => Localization.Get("Aurora.Form.Rank"),
+            "Player" => new DialogueCrewCaption(name, Localization.Get("Aurora.Form.Rank")).Text,
+            _ => SpeakerCaption(name, role).Text
+        };
+        SKBitmap? Image(string role, string? path, string person) =>
+            path?.StartsWith("asset:", StringComparison.Ordinal) == true ? LoadBackground(path) : Portrait(role, path, person);
+        if (_speakerKey == null && _state.SpeakerRole != "Neutral")
         {
             _speakerKey = (frame.Portrait, frame.ParticipantId);
-            _speakerPortrait = frame.Portrait?.StartsWith("asset:", StringComparison.Ordinal) == true
-                ? LoadBackground(frame.Portrait) : Portrait(_state.SpeakerRole, frame.Portrait, frame.ParticipantId);
-            _speakerVisibleHeight = VisiblePortraitHeight(_speakerPortrait);
+            _speakerPortrait = Image(_state.SpeakerRole, frame.Portrait, frame.ParticipantId);
         }
-        DrawPortrait(canvas, SKRect.Create(speech.Left, art.Top, 110, 110), _speakerPortrait, _speakerVisibleHeight, default);
-        var title = new SKRect(speech.Left + 124, art.Top, speech.Right, art.Top + 110);
-        TabletopStyle.Label(canvas, title, caption.Fit(title.Width, MenuStyle.TextButton), MenuStyle.TextButton);
-        TabletopStyle.Field(canvas, speech);
-        speech.Inflate(-18, -14);
-        using var paint = new SKPaint { Color = MenuStyle.ColorText, TextSize = 20, Typeface = MenuStyle.TypefaceRegular, IsAntialias = true };
-        DrawSpeech(canvas, Text(frame.TextKey), speech, paint, caption, default);
+        string? other = null;
+        if (shot.Listener is { } listener)
+        {
+            var snapshot = _buffer.Latest?.Snapshot;
+            var ship = snapshot?.Objects.FirstOrDefault(o => o.ObjectId == snapshot.PlayerShipObjectId);
+            var member = listener.Source == "crew" && !Crew.IsDefaultOrEmpty ? Crew.FirstOrDefault(c => c.Id == listener.Id) : null;
+            var (name, path) = listener.Source switch
+            {
+                "player" => (ship?.CaptainDisplayName, ship?.CaptainPortraitImage),
+                "prisoner" => (ParticipantPrisoner?.DisplayName, ParticipantPrisoner?.PortraitAssetId),
+                "crew" => (member?.DisplayName, member?.PortraitAssetId),
+                _ => (listener.Name, listener.Portrait)
+            };
+            if (name != null)
+            {
+                other = Caption(name, listener.Role);
+                _otherPortrait ??= Image(listener.Role, path ?? listener.Portrait, listener.Id);
+            }
+        }
+        DrawComic(canvas, width, height, shot.Layout == "duo" && other == null ? "solo" : shot.Layout,
+            Caption(frame.Caption, _state.SpeakerRole), other, Text(frame.TextKey));
+    }
+
+    private void Track(ComicPanel.Page page)
+    {
+        _bubble = page.Bubble;
+        _speechScroll = page.Offset;
+        _speechVisibleLines = page.Count;
+        _speechLineCount = page.Lines.Length;
+        _visibleSpeechLines = page.Lines.Skip(page.Offset).Take(page.Count).ToImmutableArray();
+    }
+
+    private void DrawComic(SKCanvas canvas, int width, int height, string layout, string? name, string? other, string speech)
+    {
+        var answers = new ComicPanel.Answer[ComicRows];
+        string? status = _error == null ? null : ErrorText(_error);
+        for (int i = 0; i < DialogueLayout.VisibleChoices && i + _scroll < _state.Choices.Length; i++)
+        {
+            var choice = _state.Choices[i + _scroll];
+            var label = Text(choice.TextKey);
+            if (choice.DisabledReasonKey is { } reason) label += " — " + ErrorText(reason);
+            answers[i] = new(_state.Choices.Length > 1 ? $"{i + 1}. {label}" : label, IsPending || !Available(choice), i == _hover);
+        }
+        if (_state.CanAbort) answers[^1] = new(Localization.Get("Dialogue.Cancel"), IsPending);
+        if (_state.Choices.Length > DialogueLayout.VisibleChoices)
+            status ??= $"↕  {_scroll + 1}–{_scroll + DialogueLayout.VisibleChoices} / {_state.Choices.Length}";
+        Track(ComicPanel.Draw(canvas, width, height, layout, _background, new(_speakerPortrait, name),
+            new(_otherPortrait, other), speech, _speechScroll, answers, status));
     }
 
     private void DrawChoices(SKCanvas canvas, int width, int height, SKRect panel, SKRect speech)
@@ -411,7 +471,6 @@ internal sealed class DialogueScreen : IScreen
             var choice = _state.Choices[i + _scroll];
             var rect = DialogueLayout.Choice(i, width, height);
             string label = Text(choice.TextKey);
-            if (_state.Frame != null) label = $"{i + 1}. {label}";
             GenericButtonTypeA.Draw(canvas, rect, label, !choice.Enabled || IsPending || choice.ChoiceId == "accept" && Radio?.UnavailableReason is not null ? ButtonState.Disabled : _hover == i ? ButtonState.Hovered : ButtonState.Normal);
             if (choice.DisabledReasonKey is { } reason)
             {

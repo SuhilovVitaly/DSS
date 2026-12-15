@@ -13,15 +13,14 @@ public class DialogueIntegrationTests
     [Fact]
     public async Task Local_connection_publishes_paused_dialogue_then_paid_docking_and_resumes()
     {
-        var dir = new DirectoryInfo(TestPaths.Repository);
-        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "DeepSpaceSaga.sln"))) dir = dir.Parent;
-        string settings = Path.Combine(dir!.FullName, "src/DeepSpaceSaga.Client/Settings.json");
-        var engine = SimulationEngine.CreateFromSettingsFile(settings);
-        engine.LoadScenario(DeepSpaceSaga.Engine.Scenario.ScenarioLoader.LoadFromFile(
-            Path.Combine(Path.GetDirectoryName(settings)!, "Scenarios/Default/scenario.json")));
+        string root = Path.Combine(TestPaths.Repository, "src/DeepSpaceSaga.Client");
+        string scenario = Path.Combine(root, "Scenarios/Default/scenario.json");
+        var engine = SimulationEngine.CreateFromScenarioFile(Path.Combine(root, "Settings.json"), scenario);
+        // Use the authored station and its dock operator, without solar-system generation.
+        engine.LoadScenario(DeepSpaceSaga.Engine.Scenario.ScenarioLoader.LoadFromFile(scenario));
         engine.SetSpeed(SimulationSpeed.Speed0);
         var save = engine.CaptureSaveState();
-        var station = save.GameState.SpaceObjects.First(o => o.ObjectType == SpaceObjectType.Station);
+        var station = save.GameState.SpaceObjects.Single(o => o.ObjectId == "SPC-0002");
         var player = save.GameState.SpaceObjects.Single(o => o.ObjectId == save.GameState.PlayerShipObjectId);
         var nav = player.Modules!.Single(m => m.ModuleTypeId == "module.bridge.navigation.computer.basic");
         engine.LoadScenario(save with
