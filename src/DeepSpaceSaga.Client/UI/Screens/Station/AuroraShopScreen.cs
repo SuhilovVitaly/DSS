@@ -11,6 +11,7 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
     private string _section = initial;
     private readonly List<(SKRect Rect, Action Click)> _buttons = [];
     private SKRect _bounds;
+    private SKRect RetryBounds => SKRect.Create(_bounds.Left + 280, _bounds.Top + 518, 450, 44);
     private bool _close, _launch;
     private float _x, _y;
 
@@ -72,13 +73,18 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
         else if (_section == "shop" && campaign.Shop is { } shop) DrawStore(canvas, shop, x, y);
         else Label(286, L("empty"));
         if (_failed != null)
-            Button(canvas, SKRect.Create(x + 280, y + 518, 450, 44), L(_failed is ScanWrecksCommand ? "Wreck.retry" : "Store.retry"), () => Submit(_failed));
+            Button(canvas, RetryBounds, L(_failed is ScanWrecksCommand ? "Wreck.retry" : "Store.retry"), () => Submit(_failed));
         else if (_pending != null || _message != null) Label(528, L(_pending != null ? "Job.pending" : _message!));
     }
 
     public ScreenEvent OnMouseDown(float x, float y, MouseButton button)
     {
-        if (button != MouseButton.Left) return ScreenEvent.None;
+        if (button != MouseButton.Left || _pending != null) return ScreenEvent.None;
+        if (_failed != null)
+        {
+            if (RetryBounds.Contains(x, y)) Submit(_failed);
+            return ScreenEvent.None;
+        }
         if (!_bounds.Contains(x, y)) return ScreenEvent.CloseContracts;
         _buttons.FirstOrDefault(b => b.Rect.Contains(x, y)).Click?.Invoke();
         if (_launch) { _launch = false; return ScreenEvent.OpenTacticalBattle; }
@@ -91,7 +97,7 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
         _scroll = Math.Max(0, _scroll - Math.Sign(delta));
         return ScreenEvent.None;
     }
-    public ScreenEvent OnKeyDown(Key key) => key == Key.Escape ? ScreenEvent.CloseContracts : ScreenEvent.None;
+    public ScreenEvent OnKeyDown(Key key) => key == Key.Escape && _pending == null && _failed == null ? ScreenEvent.CloseContracts : ScreenEvent.None;
     public void OnActivated() { }
     public void OnDeactivated() { }
 
@@ -108,7 +114,8 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
         if (task.IsCompletedSuccessfully && task.Result.Applied && _submitted is ShopCommand { Action: ShopAction.Exchange })
             _message = "Store.saved";
         if (task.IsCompletedSuccessfully && task.Result.Reason == "occupied") _message = "Store.occupied";
-        if (!task.IsCompletedSuccessfully) _failed = _submitted;
+        if (!task.IsCompletedSuccessfully || _submitted is ShopCommand or ScanWrecksCommand &&
+            GameSessionHandle.NeedsCheckpointRetry(task)) _failed = _submitted;
         _ = task.Exception;
         _pending = null;
     }
@@ -137,6 +144,11 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
 
     internal static bool CanDeliver(JobObligation job) =>
         job.Status == "active" && job.Type is "passenger" or "cargo" && job.ContactAtMs != null;
+
+    internal static string PaymentText(JobObligation job) =>
+        job.Payment is { DebtPaid: > 0 } receipt
+            ? $"+{receipt.Credited} ₮ ({job.Payout} − {receipt.DebtPaid} {L("Job.withheld")})"
+            : $"+{job.Payout} ₮";
 
     private void DrawOrders(SKCanvas canvas, AuthoritativeSnapshot snapshot, StationJobsSnapshot board, float x, float y)
     {
@@ -192,7 +204,7 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
         }
         foreach (var job in board.Obligations.Reverse().Where(j => j.Status != "active"))
             Row(Localization.Get(job.Target!.NameKey) + " · " + L("Job." + job.Type) +
-                (job.Status == "completed" ? $" · +{job.Payout} ₮ · +{job.LoyaltyDelta}" : " · 0 ₮"),
+                (job.Status == "completed" ? $" · {PaymentText(job)} · +{job.LoyaltyDelta}" : " · 0 ₮"),
                 L("Job." + (job.ReturnRequired ? "return" : job.Status)), () => { }, false);
     }
 

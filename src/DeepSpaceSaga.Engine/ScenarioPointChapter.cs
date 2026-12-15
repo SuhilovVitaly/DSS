@@ -15,7 +15,7 @@ public sealed partial class SimulationEngine
             if (ProjectWreckScan() is { ModuleId: not null } scan) return scan.Blocker == null ? 10 : 9;
             if (OnLightCarrier) return 8;
             if (Ledger.Trips > 0) return 7;
-            if (!Ledger.Contracts.IsEmpty) return 6;
+            if (Ledger.PaidThisTrip || Ledger.Contracts.Any(j => j.Status == "active")) return 6;
         }
         if (context.FirstDocked) return 5;
         if (_demoCampaign.Lieutenant != null && _dialogue.Active == null) return 4;
@@ -49,6 +49,11 @@ public sealed partial class SimulationEngine
         {
             Drive(ShipEngineCommandTypes.SpeedSynchronization, AuroraRoute.StationId);
             AdvancePointClock(10000);
+            if (Math.Abs(RuntimeMotion.At(ChapterShip, _processedSimulationTimeMs).Direction) > 1e-6)
+            {
+                Drive(ShipEngineCommandTypes.DirectionSynchronization, AuroraRoute.StationId);
+                AdvancePointClock(20000);
+            }
             Drive(NavigationComputerCommandTypes.Dock, AuroraRoute.StationId);
             var line = _dialogue.Active ?? throw new PointException(PointFailure.Incompatible);
             ReceiveDialogueCommand(new(Id(), DialogueAction.Choose, line.InstanceId, line.Revision, "accept_fee"));
@@ -63,11 +68,39 @@ public sealed partial class SimulationEngine
         }
         void Trip()
         {
-            Drive(NavigationComputerCommandTypes.Undock);
-            Drive(ShipEngineCommandTypes.SpeedHold);
-            AdvancePointClock(100000);
-            foreach (var job in Ledger.Contracts.Where(j => j.Status == "active" && j.ObjectiveId == "pier"))
-                Execute(new HandoffCommand(Id(), _demoCampaign.Revision, job.ContractId, job.ObjectiveId!));
+            var job = Ledger.Contracts.FirstOrDefault(j => j.Status == "active" && j.Type != "base");
+            if (!Ledger.PaidThisTrip)
+            {
+                var target = job?.Target ?? throw new PointException(PointFailure.Incompatible);
+                if (ChapterShip.IsDocked) Drive(NavigationComputerCommandTypes.Undock);
+                if (!InRange(ChapterShip, target, _processedSimulationTimeMs))
+                {
+                    var pose = RuntimeMotion.At(ChapterShip, _processedSimulationTimeMs);
+                    if (pose.SpeedKmS > 0)
+                    {
+                        Drive(ShipEngineCommandTypes.SpeedSynchronization, AuroraRoute.StationId);
+                        AdvancePointClock(10000);
+                        pose = RuntimeMotion.At(ChapterShip, _processedSimulationTimeMs);
+                    }
+                    double dx = target.X - pose.X, dy = target.Y - pose.Y;
+                    double angle = NormalizeDirection(Math.Atan2(dx, -dy) * 180 / Math.PI - pose.Direction);
+                    long turn = (long)Math.Round(angle * 1000 / RescueModule(RescueEngine).AngularInertiaDegPerSec!.Value);
+                    if (turn > 0)
+                    {
+                        Drive(ShipEngineCommandTypes.TurnHold, turning: true);
+                        AdvancePointClock(turn);
+                        Drive(ShipEngineCommandTypes.TurnHold);
+                    }
+                    Drive(ShipEngineCommandTypes.SpeedHold);
+                    AdvancePointClock((long)Math.Round(DistanceKm(dx, dy) * 1000));
+                }
+                foreach (var delivery in Ledger.Contracts.Where(j => j.Status == "active" && j.ObjectiveId == target.Id))
+                {
+                    if (delivery.Type == "inspection")
+                        Execute(new InspectPointCommand(Id(), _demoCampaign.Revision, delivery.ContractId, target.Id));
+                    else Execute(new HandoffCommand(Id(), _demoCampaign.Revision, delivery.ContractId, target.Id));
+                }
+            }
             Dock();
         }
         void Buy(string id, ShopAction op, int count = 1, string? slot = null)

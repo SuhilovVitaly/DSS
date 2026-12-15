@@ -24,4 +24,25 @@ public sealed class Ep0053Us0003Tk0002Tests
         Assert.Equal(before, scene.ToJsonString());
         Assert.Contains("stroke-dasharray", GraphCanvas.Page());
     }
+
+    [Fact]
+    public void UndoPreservesNewSceneTranslations()
+    {
+        using var fixture = new EditorFixture();
+        var workspace = fixture.Open();
+        var graph = new DialogueGraph(workspace);
+        var original = workspace.Locales["ru"].ToJsonString();
+        graph.Apply(new(0, "01", "line", Value: "changed"));
+        graph.Apply(new(0, "01", "append"));
+        graph.Apply(new(0, "01", "undo"));
+        graph.Apply(new(0, "01", "undo"));
+        Assert.Equal(original, workspace.Locales["ru"].ToJsonString());
+        graph.Apply(new(0, "01", "line", Value: "changed"));
+        var scene = workspace.Create("Another scene");
+        var key = scene["nodes"]![0]!["textKey"]!.ToString();
+        graph.Apply(new(0, "01", "undo"));
+        foreach (var locale in workspace.Locales.Values) Assert.Equal("Another scene", locale[key]!.ToString());
+        PackageWriter.Save(workspace);
+        Assert.Equal(workspace.Scenes.Count, fixture.Open().Scenes.Count);
+    }
 }

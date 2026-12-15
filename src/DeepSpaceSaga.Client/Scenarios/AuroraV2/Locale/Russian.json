@@ -117,6 +117,7 @@
   "Aurora.Job.handoff": "Передать",
   "Aurora.Job.cancel": "Отмена",
   "Aurora.Job.return": "Вернуть в порт",
+  "Aurora.Job.withheld": "в счёт долга",
   "Aurora.Job.debt": "Долг",
   "Aurora.Job.free": "Свободно",
   "Aurora.Job.kg": "кг",

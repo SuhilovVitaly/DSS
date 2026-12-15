@@ -22,6 +22,18 @@ public sealed partial class SimulationEngine
         return DistanceKm(position.X - target.X, position.Y - target.Y) <= target.RadiusKm + 1e-9;
     }
 
+    private static bool ValidChapterContact(JobObligation job, SpaceObjectData ship, long now)
+    {
+        bool delivery = job.Type is "cargo" or "passenger";
+        if (job.ReturnRequired && (!delivery || ship.IsDocked || job.Status is "active" or "completed")) return false;
+        if (job.FirstContactMs is { } first && (!delivery || first < job.AcceptedAtGameTimeMs || first > now)) return false;
+        if (job.ContactAtMs is not { } contact)
+            return job.Status != "active" || now <= job.DeadlineGameTimeMs;
+        return delivery && job.Status == "active" && !ship.IsDocked && job.FirstContactMs <= contact &&
+            contact <= job.DeadlineGameTimeMs && contact <= now && job.Target is { } target &&
+            DistanceKm(ship.PositionX - target.X, ship.PositionY - target.Y) <= target.RadiusKm + 1e-9;
+    }
+
     private void ObserveDeliveryContacts(long until, Func<long, long> calendar)
     {
         if (_demoCampaign.Ledger is not { } ledger || ChapterShip.IsDocked) return;
@@ -59,11 +71,11 @@ public sealed partial class SimulationEngine
     {
         var (ledger, payment) = SettleOrder(Ledger, job.ContractId, _processedWorldTimeMs);
         if (payment <= 0) { reason = "expired"; return; }
-        var paid = Math.Min(payment, ledger.Debt);
+        var paid = Ledger.Debt - ledger.Debt;
         var balance = checked(PlayerCredits + (payment - paid));
         int index = _objects.IndexOf(ChapterShip);
         var ship = Disembark(ChapterShip, job.ContractId);
-        ledger = ledger with { Debt = ledger.Debt - paid, Seals = ledger.Seals.RemoveAll(s => s.ContractId == job.ContractId) };
+        ledger = ledger with { Seals = ledger.Seals.RemoveAll(s => s.ContractId == job.ContractId) };
         candidate = candidate with { Ledger = ledger };
         commit = () => { PlayerCredits = balance; _objects[index] = ship; };
     }

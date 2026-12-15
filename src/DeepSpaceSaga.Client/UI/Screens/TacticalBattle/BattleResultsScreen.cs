@@ -92,7 +92,7 @@ internal sealed partial class BattleResultsScreen(TacticalBattleFlow flow, float
             .FirstOrDefault(j => j.Type == "base" && "base/" + j.ContractId == battle.BattleId) is { } objective)
         {
             string outcome = objective.Status == "completed"
-                ? $"{Localization.Get("Aurora.Job.baseFell")}   +{objective.Payout} ₮   +{objective.LoyaltyDelta}"
+                ? $"{Localization.Get("Aurora.Job.baseFell")}   {AuroraShopScreen.PaymentText(objective)}   +{objective.LoyaltyDelta}"
                 : Localization.Get("Aurora.Job.baseStands");
             T(canvas, outcome, Contents.Left, Contents.Top + 20, 18, Text, true);
             Contents = new(Contents.Left, Contents.Top + 32, Contents.Right, Contents.Bottom);

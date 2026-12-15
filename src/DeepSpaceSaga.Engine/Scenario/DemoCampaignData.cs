@@ -13,6 +13,37 @@ public sealed record ChapterCheckpoint(string RunId, long Revision, string? Node
 {
     internal static ChapterCheckpoint Create(ScenarioContext context, DemoCampaignData campaign, string shipId)
     {
+        var checkpoint = Legacy(context, campaign, shipId);
+        if (context.FreeportSection == null) return checkpoint;
+
+        // Bind economic and discovery facts to the save, independently of the bounded command cache.
+        var ledger = campaign.Ledger;
+        var facts = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(new
+        {
+            checkpoint.EventHash,
+            ledger?.Contracts,
+            ledger?.Seals,
+            ledger?.Debt,
+            ledger?.PaidThisTrip,
+            ledger?.Trips,
+            ledger?.Visits,
+            ledger?.LastBaseBattle,
+            ledger?.BaseDestroyed,
+            campaign.ChapterComplete
+        });
+        return checkpoint with { EventHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(facts)) };
+    }
+
+    internal static bool Matches(ScenarioContext context, DemoCampaignData campaign, string shipId)
+    {
+        if (campaign.ChapterCheckpoint == Create(context, campaign, shipId)) return true;
+        // Older Save22 checkpoints only covered events and had no itemized payments.
+        return context.FreeportSection != null && campaign.Ledger?.Contracts.Any(j => j.Payment != null) != true &&
+            campaign.ChapterCheckpoint == Legacy(context, campaign, shipId);
+    }
+
+    private static ChapterCheckpoint Legacy(ScenarioContext context, DemoCampaignData campaign, string shipId)
+    {
         var events = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(context.AppliedEventIds);
         string phase = context.AmbushLoss != null ? "defeat" :
             campaign.AuroraRescue != null ? "evacuated" : campaign.Opening?.Phase.ToString() ?? "passage";

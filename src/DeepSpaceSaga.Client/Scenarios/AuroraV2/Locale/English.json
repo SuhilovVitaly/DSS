@@ -117,6 +117,7 @@
   "Aurora.Job.handoff": "Handoff",
   "Aurora.Job.cancel": "Cancel",
   "Aurora.Job.return": "Return to port",
+  "Aurora.Job.withheld": "towards debt",
   "Aurora.Job.debt": "Debt",
   "Aurora.Job.free": "Free",
   "Aurora.Job.kg": "kg",

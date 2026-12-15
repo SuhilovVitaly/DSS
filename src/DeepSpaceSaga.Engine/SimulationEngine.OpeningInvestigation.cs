@@ -62,7 +62,7 @@ public sealed partial class SimulationEngine
                 (campaign.Passage == null) != (world.DialogueState?.ActiveDialogue?.DialogueDefinitionId == "passage") ||
                 campaign.Passage == null && (context.NodeId != _registry.Scope!.Graph!.Handler("crossPassage")?.Id ||
                     world.DialogueState?.ActiveDialogue?.ParticipantId != context.ParticipantId || context.ParticipantId != world.PlayerShipObjectId) ||
-                campaign.ChapterCheckpoint != ChapterCheckpoint.Create(context, campaign, world.PlayerShipObjectId!) ||
+                !ChapterCheckpoint.Matches(context, campaign, world.PlayerShipObjectId!) ||
                 campaign.AuroraMotionMs != null || campaign.PirateWorld != null || campaign.Opening?.Phase == DemoOpeningPhase.Ambush ||
                 campaign.AuroraRescue is { } transfer && (transfer.RunId != context.CampaignRunId ||
                     transfer.Revision > context.Revision || transfer.MotionMs > world.MotionTimeMs || campaign.Opening != null) ||

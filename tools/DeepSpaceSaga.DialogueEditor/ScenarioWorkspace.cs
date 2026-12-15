@@ -44,7 +44,9 @@ public sealed class ScenarioWorkspace
             foreach (var item in Read(name)["dialogues"]!.AsArray())
             {
                 string key = item!["dialogueId"]!.GetValue<string>();
-                if (key == Scope.Manifest.DockRequested || key == Scope.Manifest.SensorContact) Services.Add(key);
+                if (key == Scope.Manifest.DockRequested || key == Scope.Manifest.SensorContact ||
+                    id == "aurora" && Scope.Manifest.StoryVersion == 2 && key is "buyers" or "collector")
+                    Services.Add(key);
                 else Scenes.Add(item.AsObject());
             }
         }

@@ -57,8 +57,8 @@ public sealed partial class SimulationEngine
 
         var (ledger, amount) = SettleOrder(Ledger, order.ContractId, _processedWorldTimeMs);
         if (amount <= 0) throw new ScenarioException("Invalid base payment.");
-        long paid = Math.Min(amount, ledger.Debt);
-        var outcome = ledger with { LastBaseBattle = session.Id, BaseDestroyed = true, Debt = ledger.Debt - paid };
-        return (data with { Ledger = outcome }, checked(PlayerCredits + amount - paid));
+        long paid = Ledger.Debt - ledger.Debt;
+        var outcome = ledger with { LastBaseBattle = session.Id, BaseDestroyed = true };
+        return (data with { Ledger = outcome }, checked(PlayerCredits + (amount - paid)));
     }
 }

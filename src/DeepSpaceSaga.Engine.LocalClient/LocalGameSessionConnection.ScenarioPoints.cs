@@ -13,7 +13,7 @@ public sealed partial class LocalGameSessionConnection
     }
 
     private volatile bool _retired, _staging;
-    private bool PointBlocked => _pendingLootCheckpoint != null || _pendingDialogueCheckpoint != null || _pendingEncounterCheckpoint != null || _rescueStatus is RescueCheckpointStatus.Failed or RescueCheckpointStatus.Pending;
+    private bool PointBlocked => _chapterWrite != null || _pendingLootCheckpoint != null || _pendingDialogueCheckpoint != null || _pendingEncounterCheckpoint != null || _rescueStatus is RescueCheckpointStatus.Failed or RescueCheckpointStatus.Pending;
     public async ValueTask<ScenarioPointResult> PrepareScenarioPointAsync(ScenarioPointRequest request, CancellationToken token = default)
     {
         token.ThrowIfCancellationRequested();

@@ -72,6 +72,8 @@ public sealed record JobOffer(
     public RouteBudget? Budget { get; init; }
 }
 
+public sealed record OrderPayment(string ContractId, long DebtPaid, long Credited);
+
 /// <summary>An accepted offer in the journal; <see cref="ContractId"/> is stable across Save/Load.</summary>
 public sealed record JobObligation(
     string ContractId,
@@ -98,6 +100,8 @@ public sealed record JobObligation(
     public long? FirstContactMs { get; init; }
     public long? ContactAtMs { get; init; }
     public bool ReturnRequired { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public OrderPayment? Payment { get; init; }
 }
 
 /// <summary>Authoritative acceptance verdict for one offer: null blocker means the offer can be accepted now.</summary>

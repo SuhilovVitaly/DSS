@@ -92,19 +92,31 @@ public sealed partial class SimulationEngine
 
     partial void PrepareChapterLoad(JobObligation job, ref DemoCampaignData candidate, ref string? reason, ref Action? commit);
 
-    // The closed obligation is the unique receipt. Totals are always derived from it.
+    // Settle the gross reward and its debt deduction together, including base contracts.
     internal static (AuroraLedger Ledger, long Payment) SettleOrder(AuroraLedger ledger, string id, long time)
     {
         var job = ledger.Contracts.SingleOrDefault(j => j.ContractId == id && j.Status == "active");
         if (job == null || (job.ContactAtMs ?? time) > job.DeadlineGameTimeMs || time < job.AcceptedAtGameTimeMs)
             return (ledger, 0);
-        var closed = job with { Status = "completed", ClosedAtGameTimeMs = time, ContactAtMs = null };
-        return (ledger with { Contracts = ledger.Contracts.Replace(job, closed), PaidThisTrip = true }, job.Payout);
+        long paid = Math.Min(job.Payout, ledger.Debt);
+        var closed = job with
+        {
+            Status = "completed",
+            ClosedAtGameTimeMs = time,
+            ContactAtMs = null,
+            Payment = new(id, paid, job.Payout - paid)
+        };
+        return (ledger with { Contracts = ledger.Contracts.Replace(job, closed), PaidThisTrip = true, Debt = ledger.Debt - paid }, job.Payout);
     }
 
     private void ValidateChapterOrders(DemoCampaignData data, GameStateData world)
     {
-        if (data.Ledger is not { } ledger) return;
+        if (data.Ledger is not { } ledger)
+        {
+            if (_demoDefinitions.ChapterOne && world.SpaceObjects.Any(o => o.ObjectId == world.PlayerShipObjectId && o.Passengers is { Count: > 0 }))
+                throw new ScenarioException("Passengers without an Aurora ledger.");
+            return;
+        }
         if (!_demoDefinitions.ChapterOne || world.ScenarioContext?.FreeportSection == null ||
             _demoDefinitions.ChapterJobs is not { } catalog || ledger.Contracts.IsDefault || ledger.Trips < 0 || ledger.Debt < 0 ||
             ledger.Contracts.Any(j => j == null) || ledger.Contracts.DistinctBy(j => j.ContractId).Count() != ledger.Contracts.Length)
@@ -140,7 +152,11 @@ public sealed partial class SimulationEngine
                 job.DeadlineGameTimeMs - job.AcceptedAtGameTimeMs != terms.DeadlineMs ||
                 !StationJobStatuses.IsKnown(job.Status) || (job.Status == "active") != (job.ClosedAtGameTimeMs == null) ||
                 job.ClosedAtGameTimeMs < job.AcceptedAtGameTimeMs || job.ClosedAtGameTimeMs > world.GameTimeMs ||
-                job.ContactAtMs > job.DeadlineGameTimeMs || job.ContactAtMs > world.GameTimeMs)
+                job.Count != 1 || job.OriginStationId != AuroraRoute.StationId || job.DestinationStationId != "" ||
+                job.TargetKind != job.Target.Kind || job.Requirements != terms.Requirements ||
+                job.Payment is { } payment && (job.Status != "completed" || payment.ContractId != job.ContractId ||
+                    payment.DebtPaid < 0 || payment.DebtPaid > job.Payout || payment.Credited != job.Payout - payment.DebtPaid) ||
+                !ValidChapterContact(job, ship, world.GameTimeMs))
                 throw new ScenarioException("Invalid Aurora obligation.");
             var random = new SolarSystemGenerator.GeneratorRng(world.AuroraSystem!.Seed, $"chapter/jobs/{bucket}", 0);
             for (int i = 0; i < catalog.Offers.IndexOf(terms); i++) random.NextInt(0, 6);

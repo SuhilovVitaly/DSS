@@ -49,6 +49,8 @@ public sealed partial class SimulationEngine
                 case "victory": MaterializePointVictory(action.Args); break;
                 case "dialogue":
                     var args = action.Args;
+                    // An unnumbered step after the briefing starts with the service already chosen.
+                    if (ChapterServices && args.DialogueId == "security") break;
                     if (_dialogue.Active == null)
                     {
                         ReceiveDialogueCommand(new(key + "/start", DialogueAction.Start, "", 0, DialogueDefinitionId: args.DialogueId, ParticipantId: PlayerShipObjectId));

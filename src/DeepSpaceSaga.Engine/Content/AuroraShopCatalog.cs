@@ -32,7 +32,7 @@ internal sealed record AuroraShopCatalog(int BuyerInterval, long DailyWage, Immu
             } ||
             hull.EquipmentSlots.Concat(hull.DroneSlots).Distinct().Count() != 4 || store.DailyWage <= 0 || store.BuyerInterval < 1 ||
             store.Offers.IsDefaultOrEmpty || store.Offers.Any(i => i == null || i.Stock < 0 || (i.Category == "drone") != !string.IsNullOrWhiteSpace(i.LayoutId) || i.Price <= 0 ||
-                string.IsNullOrWhiteSpace(i.Id) || !scope.English.ContainsKey(i.NameKey) || !scope.Russian.ContainsKey(i.NameKey)) ||
+                string.IsNullOrWhiteSpace(i.Id) || string.IsNullOrWhiteSpace(i.NameKey) || !scope.English.ContainsKey(i.NameKey) || !scope.Russian.ContainsKey(i.NameKey)) ||
             store.Offers.DistinctBy(i => i.Id).Count() != store.Offers.Length ||
             store.Offers.Count(i => i.Category == "hull") != 1 ||
             !store.Offers.Any(i => i.Id == "hull" && i.Category == "hull" && i.Price % 10 == 0) ||
@@ -40,6 +40,18 @@ internal sealed record AuroraShopCatalog(int BuyerInterval, long DailyWage, Immu
             !store.Offers.Any(i => i.Id == "fuel" && i.Category == "fuel") ||
             !store.Offers.Any(i => i.Id == "food" && i.Category == "food"))
             throw new ScenarioException("Invalid Aurora store.");
+        var layouts = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var item in store.Offers)
+        {
+            bool valid = item.Category switch
+            {
+                "drone" => layouts.Add(item.LayoutId!),
+                "hull" or "fuel" or "food" => item.Id == item.Category,
+                "hire" => item.Id == "pilot",
+                _ => IsEquipment(item.Category)
+            };
+            if (!valid) throw new ScenarioException($"Invalid Aurora store item '{item.Id}' in {scope.Manifest.Shop}.");
+        }
         store.Hull = hull;
         return store;
     }

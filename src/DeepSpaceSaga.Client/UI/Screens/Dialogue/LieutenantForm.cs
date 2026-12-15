@@ -47,7 +47,7 @@ internal sealed class LieutenantForm(LieutenantCatalog options) : IDisposable
     {
         if (_pending is not { IsCompleted: true } done) return;
         _pending = null;
-        if (!done.IsCompletedSuccessfully) { _ = done.Exception; _error = "Retry"; return; }
+        if (GameSessionHandle.NeedsCheckpointRetry(done)) { _ = done.Exception; _error = "Retry"; return; }
         _error = done.Result.Applied ? null : "Invalid";
         _command = null;
     }

@@ -22,19 +22,24 @@ internal sealed record AuroraJobsCatalog(ImmutableArray<AuroraTarget> Targets, I
         if (data == null || data.PeriodMs < GameCalendar.DayMs || data.Targets.IsDefaultOrEmpty || data.Offers.IsDefaultOrEmpty ||
             data.Targets.Any(t => t == null || string.IsNullOrWhiteSpace(t.Id) || t.Kind is not ("outpost" or "meeting" or "point" or "base") ||
                 !double.IsFinite(t.X) || !double.IsFinite(t.Y) || t.RadiusKm is <= 0 or > 50 ||
-                !scope.English.ContainsKey(t.NameKey) || !scope.Russian.ContainsKey(t.NameKey)) ||
-            data.Targets.DistinctBy(t => t.Id).Count() != data.Targets.Length ||
-            data.Offers.Any(o => o == null || string.IsNullOrWhiteSpace(o.Id) || o.Payout <= 0 || o.Loyalty < 0 ||
-                o.DeadlineMs <= 0 || o.Penalty < 0 || string.IsNullOrWhiteSpace(o.Requirements) ||
+                string.IsNullOrWhiteSpace(t.NameKey) || !scope.English.ContainsKey(t.NameKey) || !scope.Russian.ContainsKey(t.NameKey)) ||
+            data.Targets.DistinctBy(t => t.Id).Count() != data.Targets.Length)
+            throw new ScenarioException("Invalid Aurora targets or publication period.");
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var o in data.Offers)
+        {
+            if (o == null || string.IsNullOrWhiteSpace(o.Id) || !ids.Add(o.Id) || o.Payout <= 0 || o.Loyalty < 0 ||
+                o.DeadlineMs <= 0 || o.Penalty < 0 ||
                 !data.Targets.Any(t => t.Id == o.ObjectiveId && (o.Type switch
                 {
-                    "cargo" => t.Kind is "meeting" or "outpost" && o.MassKg > 0,
-                    "passenger" => t.Kind is "meeting" or "outpost" && o.MassKg == 0,
-                    "inspection" => t.Kind == "point",
-                    "base" => t.Kind == "base",
+                    "cargo" => t.Kind is "meeting" or "outpost" && o.MassKg > 0 && o.Requirements == "hold",
+                    "passenger" => t.Kind is "meeting" or "outpost" && o.MassKg == 0 && o.Requirements == "cabin",
+                    "inspection" => t.Kind == "point" && o.MassKg == 0 && o.Requirements == "optics",
+                    "base" => t.Kind == "base" && o.MassKg == 0 && o.Requirements == "wing",
                     _ => false
-                }))) || data.Offers.DistinctBy(o => o.Id).Count() != data.Offers.Length)
-            throw new ScenarioException("Invalid Aurora orders.");
+                })))
+                throw new ScenarioException($"Invalid Aurora order '{o?.Id}' in {file}.");
+        }
         if (scope.Manifest.BaseEncounter is { } profilePath)
         {
             try

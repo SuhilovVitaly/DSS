@@ -27,6 +27,9 @@ public sealed class Ep0053Us0022ExportTests
             }
             var path = Path.Combine(temp.FullName, "Scenarios/AuroraV2");
             var workspace = new ScenarioWorkspace(path);
+            Assert.Equal(5, workspace.Scenes.Count);
+            Assert.Contains("buyers", workspace.Services);
+            Assert.Contains("collector", workspace.Services);
             var invalid = new ScenarioWorkspace(path);
             var nodes = invalid.Scenes.Single(s => s["dialogueId"]!.ToString() == "shuttle")["nodes"]!;
             nodes[1]!["choices"]![0]!["choiceId"] = "skip";

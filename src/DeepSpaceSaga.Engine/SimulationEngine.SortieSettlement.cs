@@ -81,7 +81,9 @@ public sealed partial class SimulationEngine
                 PlayerCredits = ending.Balance;
             }
             if (baseBalance.HasValue) PlayerCredits = baseBalance.Value;
-            _ownedWing[shipId] = updated.ToImmutable();
+            var survivors = updated.ToImmutable();
+            _ownedWing[shipId] = ChapterServices && !shipDestroyed
+                ? AssignChapterWing(promoted.Ship, survivors) : survivors;
             int shipIndex = _objects.FindIndex(o => o.InitialMotion.ObjectId == shipId);
             _objects[shipIndex] = promoted.Ship;
 

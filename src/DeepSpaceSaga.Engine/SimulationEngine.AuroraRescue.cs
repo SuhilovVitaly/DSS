@@ -191,4 +191,15 @@ public sealed partial class SimulationEngine
         var remaining = BuildRescueProjection()!.FuelKg - RescueDistance(ship, at) / RescueEfficiency;
         _scenarioContext = context with { ArrivalReached = true, ArrivalMotionMs = at, ArrivalCalendarMs = calendar(at), ArrivalFuelKg = Math.Max(0, remaining) };
     }
+
+    // Reading the dialogue must not consume frame events or command results.
+    public bool IsRescueDeparture(DialogueCommand command)
+    {
+        lock (_worldStateLock)
+            return command.Action == DialogueAction.Choose && _dialogue.Active is { } active &&
+                active.InstanceId == command.DialogueInstanceId && active.Revision == command.ExpectedRevision &&
+                (command.ChoiceId == "continue" && BuildAuroraOpening()?.FrameId == "escape" ||
+                 command.ChoiceId == "fly" && _demoDefinitions.ChapterOne &&
+                 active is { DialogueDefinitionId: "shuttle", CurrentNodeId: "speed" });
+    }
 }
