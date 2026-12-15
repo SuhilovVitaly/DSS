@@ -18,6 +18,10 @@ public sealed class Ep0053Us0008Tk0003Tests
         Assert.DoesNotContain(state.AuroraSystem.Base.Id, survey.Bodies);
         Assert.Equal("aurora-17b", survey.Beacon.Id);
         Assert.Equal("SPC-0002", survey.Freeport.Id);
+        Assert.Equal(10000, survey.Freeport.X);
+        Assert.Equal(20000, survey.Freeport.Y);
+        Assert.Equal(10000, survey.Beacon.X);
+        Assert.Equal(30640, survey.Beacon.Y);
         foreach (var choice in new[] { "wait", "orders", "cell" }) DialogueTests.Choose(game, choice);
         AuroraFlow.Reload(game);
         Assert.Equal(JsonSerializer.Serialize(survey), JsonSerializer.Serialize(game.CaptureSaveState().GameState.DemoCampaign!.Knowledge));

@@ -25,8 +25,8 @@ public sealed partial class SimulationEngine
             string id = $"{bucket}/{terms.Id}";
             int bonus = rng.NextInt(0, 6);
             if (ledger.Contracts.Any(c => c.OfferId == id) || terms.Type == "base" && ledger.BaseDestroyed) continue;
-            var target = catalog.Targets.Single(t => t.Id == terms.ObjectiveId);
-            double distance = DistanceKm(target.X - 10000, target.Y - 9360);
+            var target = _auroraSystem.Place(catalog.Targets.Single(t => t.Id == terms.ObjectiveId));
+            double distance = DistanceKm(target.X - AuroraSystem.PortX, target.Y - _auroraSystem.StationY);
             int payout = checked(terms.Payout + bonus);
             string? reason = !ship.IsDocked || ship.DockedStationObjectId != AuroraRoute.StationId ? "port" :
                 _dialogue.Active != null ? "busy" : OrderBlocker(terms.Type, terms.MassKg, ship);
@@ -147,7 +147,7 @@ public sealed partial class SimulationEngine
             var terms = catalog.Offers.SingleOrDefault(o => job.OfferId == $"{bucket}/{o.Id}");
             if (terms == null || job.ContractId != "aurora/" + job.OfferId || job.Type != terms.Type ||
                 job.Target == null || job.ObjectiveId != terms.ObjectiveId || job.Target.Id != job.ObjectiveId ||
-                !catalog.Targets.Contains(job.Target) || job.MassKg != terms.MassKg || job.LoyaltyDelta != terms.Loyalty ||
+                !catalog.Targets.Select(world.AuroraSystem!.Place).Contains(job.Target) || job.MassKg != terms.MassKg || job.LoyaltyDelta != terms.Loyalty ||
                 job.AcceptedAtGameTimeMs < 0 || job.AcceptedAtGameTimeMs > world.GameTimeMs ||
                 job.DeadlineGameTimeMs - job.AcceptedAtGameTimeMs != terms.DeadlineMs ||
                 !StationJobStatuses.IsKnown(job.Status) || (job.Status == "active") != (job.ClosedAtGameTimeMs == null) ||

@@ -79,15 +79,15 @@ public sealed record PassageSignal(string Id, int? X = null, int? Y = null);
 
 public sealed record PassageData(string RunId, string EventId, PassageSignal Fleet, PassageSignal Local)
 {
-    internal static PassageData Cross(string runId, string eventId) =>
-        new(runId, eventId, new("fleet-17b"), new("aurora-17b", 10000, 20000));
+    internal static PassageData Cross(string runId, string eventId, int beaconY = AuroraSystem.StartY) =>
+        new(runId, eventId, new("fleet-17b"), new("aurora-17b", AuroraSystem.PortX, beaconY));
 
-    internal static bool Matches(ScenarioContext context, PassageData? passage)
+    internal static bool Matches(ScenarioContext context, PassageData? passage, int beaconY = AuroraSystem.StartY)
     {
         if (context.AppliedEventIds.IsDefaultOrEmpty || context.AppliedEventIds[0].Id != "start") return false;
         if (context.Revision == 1) return passage == null;
         var id = context.AppliedEventIds[1].Id;
-        return id.StartsWith("choice/", StringComparison.Ordinal) && passage == Cross(context.CampaignRunId, id);
+        return id.StartsWith("choice/", StringComparison.Ordinal) && passage == Cross(context.CampaignRunId, id, beaconY);
     }
 }
 
@@ -279,7 +279,8 @@ public sealed partial record DemoCampaignData(
                 var survivor = SimulationEngine.ChapterSurvivor(openingSource.Drones);
                 if (survivor != null) return MatchesPrisonerSource(prisoner, openingSource.BattleId, openingSource.PlayerSide, survivor);
                 return prisoner.SourceDroneId == SimulationEngine.ChapterPodId && prisoner.Gender == CrewGender.Female &&
-                    prisoner.DisplayName == SimulationEngine.ReservePilot && prisoner.PortraitAssetId == SimulationEngine.ReservePortrait &&
+                    data.LootSession?.Sources.FirstOrDefault(s => s.ObjectId == SimulationEngine.ChapterPodId)?.Pilot is { } podPilot &&
+                    prisoner.DisplayName == podPilot.DisplayName && prisoner.PortraitAssetId == podPilot.PortraitAssetId &&
                     prisoner.SourcePilotId == SimulationEngine.LootPilotIdentity(openingSource.BattleId, SimulationEngine.ChapterPodId, "auxiliary");
             }
             var disabled = openingSource.Drones.Where(u => u.State == TacticalUnitState.Disabled).ToArray();

@@ -7,6 +7,17 @@ namespace DeepSpaceSaga.Client.Tests;
 public sealed class Ep0053Us0007Tk0004Tests
 {
     [Fact]
+    public void DefaultNameOnlyNeedsAge()
+    {
+        using var form = new LieutenantForm(new(18, 60, ["a", "b"]));
+        Assert.Equal("Джерард", form.FirstName);
+        Assert.Equal("Дин", form.LastName);
+        Assert.Null(form.Validate());
+        form.Insert("29");
+        Assert.Equal("Джерард Дин", form.Validate()!.DisplayName);
+    }
+
+    [Fact]
     public void FormAcceptance()
     {
         using var form = new LieutenantForm(new(18, 60, ["a", "b"]));

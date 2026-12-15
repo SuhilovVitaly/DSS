@@ -8,7 +8,8 @@ namespace DeepSpaceSaga.Client.UI.Screens.Dialogue;
 
 internal sealed class LieutenantForm(LieutenantCatalog options) : IDisposable
 {
-    private readonly string[] _fields = ["", "", ""];
+    private readonly string[] _fields = [LieutenantProfile.DefaultFirstName, LieutenantProfile.DefaultLastName, ""];
+    private readonly bool[] _replaceDefault = [true, true, false];
     private int _field, _face, _job;
     private SKBitmap? _portrait;
     private string? _error;
@@ -25,9 +26,11 @@ internal sealed class LieutenantForm(LieutenantCatalog options) : IDisposable
     internal void Insert(string? value)
     {
         if (Waiting || _field > 2 || string.IsNullOrEmpty(value)) return;
-        if (value.Any(char.IsControl) || value.Length + _fields[_field].Length > (_field == 2 ? 2 : 32))
+        string current = _replaceDefault[_field] ? "" : _fields[_field];
+        if (value.Any(char.IsControl) || value.Length + current.Length > (_field == 2 ? 2 : 32))
         { _error = "Invalid"; return; }
-        _fields[_field] += value;
+        _fields[_field] = current + value;
+        _replaceDefault[_field] = false;
         _error = null;
     }
 
@@ -66,7 +69,10 @@ internal sealed class LieutenantForm(LieutenantCatalog options) : IDisposable
         if (Waiting) return false;
         if (key == Key.Tab) _field = (_field + 1) % 5;
         if (key == Key.Backspace && _field < 3 && _fields[_field].Length > 0)
+        {
             _fields[_field] = _fields[_field][..^1];
+            _replaceDefault[_field] = false;
+        }
         if (key is Key.Left or Key.Right) Cycle(key == Key.Left ? -1 : 1);
         return false;
     }

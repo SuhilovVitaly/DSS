@@ -80,6 +80,7 @@ public sealed partial class SimulationEngine
         if (canLoot && _auroraSystem is { } system && _demoCampaign.Opening?.BattleId == session.Id &&
             _demoCampaign.Passage?.Local is { X: int x, Y: int y } beacon && _demoCampaign.Knowledge == null)
         {
+            map = _demoCampaign.LootSession!.Map;
             var port = _objects.Single(o => o.InitialMotion.ObjectId == AuroraRoute.StationId).InitialMotion;
             _demoCampaign = _demoCampaign with
             {

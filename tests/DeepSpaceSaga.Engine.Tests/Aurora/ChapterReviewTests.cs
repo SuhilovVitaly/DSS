@@ -106,7 +106,7 @@ public sealed class Ep0053ChapterReviewTests
         using var game = ChapterFlow.Start();
         ChapterFlow.BuyHull(game);
         ChapterFlow.Fit(game, "wreck");
-        ChapterFlow.At(game, 10000, 20000);
+        ChapterFlow.At(game, 10000, 30640);
         var state = game.CaptureSnapshot().DemoCampaign!;
         Assert.True(game.ExecuteDemoCampaign(new ScanWrecksCommand("first", state.Revision,
             state.WreckScan!.BeaconId, state.WreckScan.ModuleId!)).Applied);
@@ -153,7 +153,7 @@ public sealed class Ep0053ChapterReviewTests
         {
             ChapterFlow.BuyHull(game);
             ChapterFlow.Fit(game, "wreck");
-            ChapterFlow.At(game, 10000, 20000);
+            ChapterFlow.At(game, 10000, 30640);
             var state = game.CaptureSnapshot().DemoCampaign!;
             command = new ScanWrecksCommand("scan", state.Revision, state.WreckScan!.BeaconId, state.WreckScan.ModuleId!);
         }

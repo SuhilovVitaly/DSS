@@ -44,9 +44,9 @@ public sealed partial class SimulationEngine
             campaign.Opening?.Phase is DemoOpeningPhase.Loot or DemoOpeningPhase.Interrogation);
         if (surveyed != (survey != null) ||
             survey != null && (survey.BattleId != (campaign.AuroraRescue?.BattleId ?? campaign.Opening?.BattleId) ||
-                survey.Beacon != new SurveySignal("aurora-17b", 10000, 20000, SurveySource.FleetBeacon) ||
-                survey.Freeport != new SurveySignal("SPC-0002", 10000, 9360, SurveySource.StationEmission) ||
                 world.AuroraSystem == null || survey.Bodies.IsDefault ||
+                survey.Beacon != new SurveySignal("aurora-17b", AuroraSystem.PortX, world.AuroraSystem.BeaconY, SurveySource.FleetBeacon) ||
+                survey.Freeport != new SurveySignal("SPC-0002", AuroraSystem.PortX, world.AuroraSystem.StationY, SurveySource.StationEmission) ||
                 !survey.Bodies.SequenceEqual(world.AuroraSystem.Bodies.Select(b => b.Id))))
             throw new ScenarioException("Inconsistent Aurora survey.");
         if (_demoDefinitions.ChapterOne)
@@ -58,7 +58,7 @@ public sealed partial class SimulationEngine
                 return;
             }
             if (context is not { ScenarioId: "aurora", StoryVersion: 2 } ||
-                !PassageData.Matches(context, campaign.Passage) ||
+                world.AuroraSystem == null || !PassageData.Matches(context, campaign.Passage, world.AuroraSystem.BeaconY) ||
                 (campaign.Passage == null) != (world.DialogueState?.ActiveDialogue?.DialogueDefinitionId == "passage") ||
                 campaign.Passage == null && (context.NodeId != _registry.Scope!.Graph!.Handler("crossPassage")?.Id ||
                     world.DialogueState?.ActiveDialogue?.ParticipantId != context.ParticipantId || context.ParticipantId != world.PlayerShipObjectId) ||
@@ -92,6 +92,7 @@ public sealed partial class SimulationEngine
                     campaign.Confinement.BattleId != evacuation.BattleId || !evacuation.LostCrewIds.IsEmpty ||
                     campaign.MissingCrew is not { Length: > 0 } missing || !missing.Contains("CHR-0001") || missing.Contains(LieutenantId) ||
                     campaign.PilotMemorial.Any(m => m.BattleId == "evacuation/" + evacuation.BattleId) ||
+                    evacuation.X != AuroraSystem.PortX || evacuation.Y != world.AuroraSystem.BeaconY ||
                     evacuation.CaptainId != LieutenantId || evacuation.NewShipId != evacuation.OldShipId + "-RESCUE" ||
                     !campaign.Prisoners.IsEmpty || campaign.OpeningPrisonerId != null ||
                     (campaign.Lieutenant == null) != (active is { DialogueDefinitionId: "shuttle", CurrentNodeId: "wake" or "identity" }) ||

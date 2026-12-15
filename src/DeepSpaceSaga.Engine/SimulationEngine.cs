@@ -289,7 +289,7 @@ public sealed partial class SimulationEngine : IDisposable
             if (_demoDefinitions.ChapterOne)
             {
                 if (_catalogRegistry.Scope?.Manifest.Rescue is not { StationId: "SPC-0002", FuelKg: 125 } || ArrivalKm != 200 ||
-                    fresh && gs.SpaceObjects.Single(o => o.ObjectId == gs.PlayerShipObjectId) is not { PositionX: 10000, PositionY: 20000 })
+                    fresh && gs.SpaceObjects.Single(o => o.ObjectId == gs.PlayerShipObjectId) is not { PositionX: AuroraSystem.PortX, PositionY: AuroraSystem.StartY })
                     throw new ScenarioException("Invalid Aurora chapter route.");
             }
             else ValidateAuroraRoute(gs, fresh);

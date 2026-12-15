@@ -5,6 +5,37 @@ namespace DeepSpaceSaga.Engine.Tests;
 public sealed class Ep0053Us0009Tk0001Tests
 {
     [Fact]
+    public void OriginalSaveKeepsStationAndThreeDayJourney()
+    {
+        using var game = ChapterFlow.Start();
+        var save = game.CaptureSaveState();
+        var world = save.GameState;
+        var system = world.AuroraSystem!;
+        var original = system with
+        {
+            Belt = system.Belt with { OuterRadius = 23500 },
+            Base = new("AR-BASE", 11120, 9840),
+            Wrecks = new("AR-WRECKS", 10012, 20008),
+            Bodies = [.. system.Bodies.Select(b => b.Kind != AuroraBodyKind.GasGiant ? b : b with
+            {
+                Elements = b.Elements with { SemiMajorAxis = b.Elements.SemiMajorAxis - 10640, SemiMinorAxis = b.Elements.SemiMinorAxis - 10640 }
+            })]
+        };
+        game.LoadScenario(save with { GameState = world with
+        {
+            AuroraSystem = original,
+            SpaceObjects = world.SpaceObjects.Select(o => o with { PositionY = o.PositionY - 10640 }).ToArray()
+        } }, true);
+        ChapterFlow.Fly(game);
+        AuroraFlow.Reload(game);
+        var survey = game.CaptureSaveState().GameState.DemoCampaign!.Knowledge!;
+        Assert.Equal(9360, survey.Freeport.Y);
+        Assert.Equal(20000, survey.Beacon.Y);
+        ChapterFlow.Arrive(game);
+        Assert.Equal(259200000L, game.RescueOrigin!.ArrivalCalendarMs);
+    }
+
+    [Fact]
     public void RouteAcceptance()
     {
         foreach (int interval in new[] { 900000, 864000, 12000 })

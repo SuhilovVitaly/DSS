@@ -16,7 +16,7 @@ public sealed class Ep0053Us0004Tk0001Tests
         Assert.Null(passage.Fleet.X);
         Assert.Null(passage.Fleet.Y);
         Assert.Equal(10000, passage.Local.X);
-        Assert.Equal(20000, passage.Local.Y);
+        Assert.Equal(30640, passage.Local.Y);
         Assert.NotEqual(passage.Local.Id, passage.Fleet.Id);
         Assert.False(PassageData.Matches(entry, passage));
         Assert.False(PassageData.Matches(crossed, passage with { Local = passage.Fleet }));

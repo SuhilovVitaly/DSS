@@ -6,6 +6,9 @@ public enum FleetSpecialty { Engineer, Navigator, Coordinator }
 
 public sealed record LieutenantProfile(string FirstName, string LastName, int Age, string PortraitId, FleetSpecialty Specialty)
 {
+    public const string DefaultFirstName = "Джерард";
+    public const string DefaultLastName = "Дин";
+
     public string DisplayName => $"{FirstName} {LastName}";
 }
 

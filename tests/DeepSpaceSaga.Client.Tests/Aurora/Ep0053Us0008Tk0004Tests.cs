@@ -14,7 +14,7 @@ public sealed class Ep0053Us0008Tk0004Tests
             Assert.NotEqual(locale["Aurora.Map.StationEmission"], locale["Aurora.Map.FleetBeacon"]);
             Assert.DoesNotContain("AR-WRECKS", locale["Aurora.Map.FleetBeacon"]);
         }
-        Assert.Equal(GameSessionScreen.SignalDistance(10000, 9360, 10000, 20000),
+        Assert.Equal(GameSessionScreen.SignalDistance(10000, 20000, 10000, 30640),
             GameSessionScreen.SignalDistance(10640, 0, 0, 0));
         Assert.NotEqual(GameSessionScreen.SignalDistance(0, 0, 0, 0), GameSessionScreen.SignalDistance(10640, 0, 0, 0));
     }

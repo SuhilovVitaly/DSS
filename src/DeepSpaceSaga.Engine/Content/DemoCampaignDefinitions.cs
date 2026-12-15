@@ -125,7 +125,7 @@ public sealed record DemoCampaignDefinitions(DemoClusterDefinition? Cluster, str
         {
             if (ChapterJobs?.Base is { } profile && state.AuroraSystem is { } system &&
                 (profile.BeltId != system.Belt.Id || profile.TargetId != system.Base.Id ||
-                !ChapterJobs.Targets.Any(t => t.Id == system.Base.Id && t.X == system.Base.X && t.Y == system.Base.Y)))
+                !ChapterJobs.Targets.Select(system.Place).Any(t => t.Id == system.Base.Id && t.X == system.Base.X && t.Y == system.Base.Y)))
                 throw new ScenarioException("Base objective outside chapter map.");
             if (state.DemoCampaign?.Ledger is { } ledger && (Store == null || ledger.Purchased == null || ledger.Stored == null ||
                 ledger.Slots.IsDefault || ledger.Visits <= 0 ||
@@ -135,8 +135,8 @@ public sealed record DemoCampaignDefinitions(DemoClusterDefinition? Cluster, str
             if (stations is not [
                 {
                     ObjectId: "SPC-0002", IsKnown: true, MovementType: "Stationary", SpeedMps: 0,
-                    PositionX: 10000, PositionY: 9360, IsDestroyed: false, Orbit: null, PortFeeCreditsPerDay: 0
-                }] ||
+                    PositionX: AuroraSystem.PortX, IsDestroyed: false, Orbit: null, PortFeeCreditsPerDay: 0
+                }] || stations[0].PositionY != (state.AuroraSystem?.StationY ?? AuroraSystem.PortY) ||
                 state.TradingMapGeneration != null || state.TradingMap != null || state.ClusterMap != null ||
                 state.DemoCampaign?.PirateWorld != null)
                 throw new ScenarioException("Invalid chapter one freeport or world.");

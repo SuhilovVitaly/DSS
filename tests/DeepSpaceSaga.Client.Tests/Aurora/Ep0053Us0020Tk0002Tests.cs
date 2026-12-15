@@ -20,7 +20,8 @@ public sealed class Ep0053Us0020Tk0002Tests
         Assert.True(5 * (ordinary.Max(o => o.Payout) + 5) < kit);
         int conservativeCost = 3 * (22 * Price("fuel") + 2 * Price("food")) + 54 * Price("fuel");
         Assert.True(8 * ordinary.Min(o => o.Payout) >= kit + conservativeCost);
-        Assert.True(jobs.Targets.Where(t => t.Kind != "base").All(t =>
-            Math.Sqrt(Math.Pow(t.X - 10000, 2) + Math.Pow(t.Y - 9360, 2)) / 10 * 2 <= 386));
+        var system = DeepSpaceSaga.Engine.Scenario.AuroraSystem.Create(320032);
+        Assert.True(jobs.Targets.Select(system.Place).Where(t => t.Kind != "base").All(t =>
+            Math.Sqrt(Math.Pow(t.X - 10000, 2) + Math.Pow(t.Y - 20000, 2)) / 10 * 2 <= 386));
     }
 }
