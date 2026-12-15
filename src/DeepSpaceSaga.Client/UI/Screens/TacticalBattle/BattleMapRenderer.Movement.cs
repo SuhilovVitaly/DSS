@@ -10,15 +10,6 @@ internal static partial class TacticalBattleMapRenderer
     static partial void DrawMovement(SKCanvas c, TacticalBattleFrame f, List<SKRect> occupied)
     {
         if (f.Movement is not { } movement) return;
-        if (!f.Pending && movement.SelectedOrder is { Path.IsDefaultOrEmpty: false } own && f.Battle.Units.Any(u => u.Side != f.Battle.PlayerSide && u.State == DeepSpaceSaga.Contracts.TacticalUnitState.Air))
-        {
-            var end = own.Path[^1];
-            var aft = end with { Course = end.Course + 180 };
-            using var outer = CreateFireSector(f.View, aft, 58 / f.View.PixelsPerUnit, 2 * f.Battle.Rules.RearArc);
-            using var inner = CreateFireSector(f.View, aft, 45 / f.View.PixelsPerUnit, 2 * f.Battle.Rules.Hit.RearBonusArc);
-            DrawFireSector(c, outer, Orange.WithAlpha(26), Orange.WithAlpha(175));
-            DrawFireSector(c, inner, Yellow.WithAlpha(35), Yellow.WithAlpha(190));
-        }
         if (!f.Pending && f.SecondTurn is { SelectedOrder: { } trial } second)
         {
             using var dash = SKPathEffect.CreateDash([4, 3], 0);
