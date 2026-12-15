@@ -10,6 +10,7 @@ public sealed record Reply(string Label, string? Next);
 public sealed record ScenePreview(string Name, string Portrait, string Background, string Text, Reply[] Answers)
 {
     public byte[]? Comic { get; private init; }
+    public string? Reply { get; private init; }
     public bool Overflow { get; private init; }
     public bool Sample { get; private init; }
 
@@ -17,7 +18,8 @@ public sealed record ScenePreview(string Name, string Portrait, string Backgroun
     {
         var frame = workspace.Scenes[scene]["nodes"]!.AsArray().Single(n => n!["nodeId"]!.ToString() == node)!;
         var cast = workspace.Scope.Manifest.Speakers;
-        var speaker = frame["speakerId"] is { } id ? cast.Single(s => s.Id == id.ToString())
+        bool log = frame["comic"]?.ToString() == "log";
+        var speaker = log ? new SceneSpeaker("ship-log", "ShipLog", "", "") : frame["speakerId"] is { } id ? cast.Single(s => s.Id == id.ToString())
             : actor != null ? cast.Single(s => s.Id == actor)
             : cast.Single(s => s.Role == frame["speakerRole"]!.ToString());
         string Line(string key) => workspace.Locales[language][key]?.ToString() ?? key;
@@ -25,6 +27,7 @@ public sealed record ScenePreview(string Name, string Portrait, string Backgroun
             Line(frame["textKey"]!.ToString()), frame["choices"]!.AsArray().Select(c =>
                 new Reply(Line(c!["textKey"]!.ToString()), c["nextNodeId"]?.ToString())).ToArray());
         if (workspace.Scenes[scene]["dialogueId"]!.ToString() == "shuttle" && node == "identity") return result;
+        string? reply = frame["listenerTextKey"] is { } key ? Line(key.ToString()) : null;
         var listener = frame["listenerId"] is { } second ? cast.Single(s => s.Id == second.ToString()) : null;
         string layout = frame["comic"]?.ToString() ?? "solo";
         string common = Path.Combine(workspace.Scope.ContentRoot, "Data", "Locale", language == "ru" ? "Russian.json" : "English.json");
@@ -32,6 +35,8 @@ public sealed record ScenePreview(string Name, string Portrait, string Backgroun
         string Caption(SceneSpeaker person)
         {
             string name = person.Name;
+            if (person is { Role: "Captain", Name: "Marek Havel" } && workspace.Locales[language]["Dialogue.Name.Marek"] is { } marek)
+                name = marek.ToString();
             if (person.Source == "neutral" || person is { Source: "player", Name: "Lieutenant" }) return Line("Aurora.Form.Rank");
             if (person.Source == "player") return name + " — " + Line("Aurora.Form.Rank");
             string? key = name switch { "Astrid Lind" => "Astrid", "Vera Lisova" => "Vera", "Dunkan Su" => "Dunkan", _ => null };
@@ -42,7 +47,7 @@ public sealed record ScenePreview(string Name, string Portrait, string Backgroun
         SKBitmap Decode(string reference) => SKBitmap.Decode(Image(workspace, reference[6..]))
             ?? throw new InvalidDataException("Не удалось прочитать " + reference);
         using var background = Decode(result.Background);
-        using var portrait = speaker.Source == "neutral" ? null : Decode(speaker.Portrait);
+        using var portrait = log || speaker.Source == "neutral" ? null : Decode(speaker.Portrait);
         using var other = listener == null ? null : Decode(listener.Portrait);
         using var bitmap = new SKBitmap(ComicPanel.Width, ComicPanel.Height);
         using var canvas = new SKCanvas(bitmap);
@@ -50,11 +55,12 @@ public sealed record ScenePreview(string Name, string Portrait, string Backgroun
             new ComicPanel.Answer(result.Answers.Length > 1 ? $"{i + 1}. {answer.Label}" : answer.Label)).ToArray();
         var page = ComicPanel.Draw(canvas, bitmap.Width, bitmap.Height, layout, background,
             new(portrait, Caption(speaker)), new(other, listener == null ? null : Caption(listener)), result.Text, 0, answers,
-            result.Answers.Length > 3 ? $"↕  1–3 / {result.Answers.Length}" : null);
+            result.Answers.Length > 3 ? $"↕  1–3 / {result.Answers.Length}" : null, reply: reply);
         using var data = bitmap.Encode(SKEncodedImageFormat.Jpeg, 93);
         return result with
         {
             Comic = data.ToArray(),
+            Reply = reply,
             Overflow = page.Lines.Length > page.Count,
             Sample = speaker.Source is "player" or "prisoner" or "crew" || listener?.Source is "player" or "prisoner" or "crew"
         };

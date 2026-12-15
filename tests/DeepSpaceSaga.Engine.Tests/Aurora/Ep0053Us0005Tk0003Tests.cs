@@ -13,7 +13,7 @@ public sealed class Ep0053Us0005Tk0003Tests
         foreach (var destroyed in new[] { true, false })
         {
             using var engine = ChapterFlow.Start();
-            ChapterFlow.Ready(engine, "emergency");
+            ChapterFlow.Ready(engine);
             AuroraFlow.Reload(engine);
             var lost = AuroraFlow.Lose(engine, destroyed);
             Assert.True(lost.Aurora!.Terminal);

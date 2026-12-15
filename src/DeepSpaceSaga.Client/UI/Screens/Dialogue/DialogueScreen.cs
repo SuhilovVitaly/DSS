@@ -403,13 +403,15 @@ internal sealed class DialogueScreen : IScreen
         _background ??= LoadBackground(frame.Background);
         string? Caption(string name, string role) => role switch
         {
+            "ShipLog" => null,
+            "Captain" when name == "Marek Havel" => SpeakerCaption(Localization.Get("Dialogue.Name.Marek"), role).Text,
             "Neutral" => Localization.Get("Aurora.Form.Rank"),
             "Player" => new DialogueCrewCaption(name, Localization.Get("Aurora.Form.Rank")).Text,
             _ => SpeakerCaption(name, role).Text
         };
         SKBitmap? Image(string role, string? path, string person) =>
             path?.StartsWith("asset:", StringComparison.Ordinal) == true ? LoadBackground(path) : Portrait(role, path, person);
-        if (_speakerKey == null && _state.SpeakerRole != "Neutral")
+        if (_speakerKey == null && _state.SpeakerRole is not ("Neutral" or "ShipLog"))
         {
             _speakerKey = (frame.Portrait, frame.ParticipantId);
             _speakerPortrait = Image(_state.SpeakerRole, frame.Portrait, frame.ParticipantId);
@@ -434,7 +436,8 @@ internal sealed class DialogueScreen : IScreen
             }
         }
         DrawComic(canvas, width, height, shot.Layout == "duo" && other == null ? "solo" : shot.Layout,
-            Caption(frame.Caption, _state.SpeakerRole), other, Text(frame.TextKey));
+            Caption(frame.Caption, _state.SpeakerRole), other, Text(frame.TextKey),
+            shot.ListenerTextKey is { } key ? Text(key) : null);
     }
 
     private void Track(ComicPanel.Page page)
@@ -446,7 +449,7 @@ internal sealed class DialogueScreen : IScreen
         _visibleSpeechLines = page.Lines.Skip(page.Offset).Take(page.Count).ToImmutableArray();
     }
 
-    private void DrawComic(SKCanvas canvas, int width, int height, string layout, string? name, string? other, string speech)
+    private void DrawComic(SKCanvas canvas, int width, int height, string layout, string? name, string? other, string speech, string? reply = null)
     {
         var answers = new ComicPanel.Answer[ComicRows];
         string? status = _error == null ? null : ErrorText(_error);
@@ -461,7 +464,7 @@ internal sealed class DialogueScreen : IScreen
         if (_state.Choices.Length > DialogueLayout.VisibleChoices)
             status ??= $"↕  {_scroll + 1}–{_scroll + DialogueLayout.VisibleChoices} / {_state.Choices.Length}";
         Track(ComicPanel.Draw(canvas, width, height, layout, _background, new(_speakerPortrait, name),
-            new(_otherPortrait, other), speech, _speechScroll, answers, status));
+            new(_otherPortrait, other), speech, _speechScroll, answers, status, reply: reply));
     }
 
     private void DrawChoices(SKCanvas canvas, int width, int height, SKRect panel, SKRect speech)

@@ -102,7 +102,7 @@ public sealed partial class SimulationEngine
         if (!_demoDefinitions.OpeningOnly) throw new PointException(PointFailure.Incompatible);
         if (_demoCampaign.Opening?.Phase == DemoOpeningPhase.Intro)
             foreach (string choice in _demoDefinitions.ChapterOne
-                ? new[] { "display", "protocol", "check", "enter", "hail", "retry", "report", "launch" }
+                ? new[] { "enter", "scan", "hail", "report", "launch" }
                 : new[] { "continue", "sound-alarm", "enter-battle" })
             {
                 var dialogue = _dialogue.Active ?? throw new PointException(PointFailure.Incompatible);

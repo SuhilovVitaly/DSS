@@ -23,7 +23,7 @@ public sealed class ComicDialogueTests
         using var canvas = new SKCanvas(bitmap);
         var buffer = new SnapshotBuffer();
         DialogueScreen? screen = null;
-        foreach (string answer in new[] { "display", "protocol", "confirm", "enter", "hail", "retry", "report", "launch" })
+        foreach (string answer in new[] { "enter", "scan", "hail", "report", "launch" })
         {
             var snapshot = engine.CaptureSnapshot();
             var d = snapshot.ActiveDialogue!;
@@ -38,7 +38,13 @@ public sealed class ComicDialogueTests
             screen.Render(canvas, w, h);
             Assert.Equal(d.CurrentNodeId, screen.State.CurrentNodeId);
             Assert.NotEmpty(screen.VisibleSpeechLines);
-            Assert.False(screen.SpeechHasMoreBelow);
+            Assert.False(screen.SpeechHasMoreBelow, d.CurrentNodeId);
+            if (d.CurrentNodeId == "call")
+            {
+                string lines = string.Join(" ", screen.VisibleSpeechLines);
+                Assert.Contains("800", lines);
+                Assert.Contains(language == "Russian" ? "Лонгли" : "Longley", lines);
+            }
             Assert.Contains(d.Choices, c => c.ChoiceId == answer);
             for (int i = 0; i < d.Choices.Length; i++)
             {
@@ -47,10 +53,10 @@ public sealed class ComicDialogueTests
                 Assert.True(screen.OnMouseMove(bounds.MidX, bounds.MidY));
                 Assert.Equal(new SKColor(239, 185, 93), bitmap.GetPixel((int)screen.ChoiceRect(0).MidX, (int)screen.ChoiceRect(0).Top + 5));
             }
-            if (Environment.GetEnvironmentVariable("DSS_COMIC_EVIDENCE") is { } dir && language == "Russian")
+            if (Environment.GetEnvironmentVariable("DSS_COMIC_EVIDENCE") is { } dir)
             {
                 using var data = bitmap.Encode(SKEncodedImageFormat.Png, 100);
-                File.WriteAllBytes(Path.Combine(dir, d.CurrentNodeId + ".png"), data.ToArray());
+                File.WriteAllBytes(Path.Combine(dir, language + "-" + d.CurrentNodeId + ".png"), data.ToArray());
             }
             engine.ReceiveDialogueCommand(new(answer, DialogueAction.Choose, d.InstanceId, d.Revision, answer));
         }
@@ -72,6 +78,7 @@ public sealed class ComicDialogueTests
         {
             DialogueDefinitionId = "security", CurrentNodeId = "archive", SpeakerRole = "Security",
             TextKey = "Aurora.security.archive",
+            Choices = [new("home", "Aurora.security.archive.home", true), new("survivors", "Aurora.security.archive.survivors", true)],
             Frame = d.Frame! with
             {
                 SceneId = "security", NodeId = "archive", SpeakerRole = "Security", ParticipantId = "AR-SECURITY",

@@ -21,7 +21,7 @@ public sealed class Ep0053Us0005Tk0004Tests
             try
             {
                 using var engine = Create();
-                foreach (string answer in new[] { "display", "protocol", "confirm", "enter", "hail", "retry", "report", "launch" })
+                foreach (string answer in new[] { "enter", "scan", "hail", "report", "launch" })
                 {
                     var d = engine.CaptureSnapshot().ActiveDialogue!;
                     engine.ReceiveDialogueCommand(new(answer, DialogueAction.Choose, d.InstanceId, d.Revision, answer));

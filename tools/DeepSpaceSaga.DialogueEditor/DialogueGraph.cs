@@ -36,14 +36,17 @@ public sealed class DialogueGraph(ScenarioWorkspace workspace)
                 int i = 1;
                 while (nodes.Any(n => n!["nodeId"]!.ToString() == i.ToString("D2"))) i++;
                 selected = i.ToString("D2");
-                var added = node.DeepClone();
+                var added = node.DeepClone().AsObject();
                 string key = scene["dialogueId"] + "." + Guid.NewGuid().ToString("N");
                 added["nodeId"] = selected;
                 added["textKey"] = key;
+                added.Remove("listenerTextKey");
                 added["choices"] = new JsonArray(new JsonObject { ["choiceId"] = "end-" + selected, ["textKey"] = key + ".end", ["endsScene"] = true });
                 foreach (var (language, text) in workspace.Locales)
                 {
-                    text[key] = language == "ru" ? "Новая реплика" : "New line";
+                    text[key] = added["comic"]?.ToString() == "log"
+                        ? language == "ru" ? "Бортовой журнал\nДата и время\nНовая запись" : "Ship’s log\nDate and time\nNew entry"
+                        : language == "ru" ? "Новая реплика" : "New line";
                     text[key + ".end"] = language == "ru" ? "Завершить" : "Finish";
                 }
                 nodes.Add(added);

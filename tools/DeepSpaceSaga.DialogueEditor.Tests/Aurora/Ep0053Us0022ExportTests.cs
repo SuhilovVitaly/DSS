@@ -30,6 +30,11 @@ public sealed class Ep0053Us0022ExportTests
             Assert.Equal(5, workspace.Scenes.Count);
             Assert.Contains("buyers", workspace.Services);
             Assert.Contains("collector", workspace.Services);
+            var log = ScenePreview.At(workspace, 0, "bridge", "ru");
+            Assert.Empty(log.Name);
+            Assert.Empty(log.Portrait);
+            Assert.Contains("12:23", log.Text);
+            Assert.Contains("Лонгли", ScenePreview.At(workspace, 1, "call", "ru").Reply);
             var invalid = new ScenarioWorkspace(path);
             var nodes = invalid.Scenes.Single(s => s["dialogueId"]!.ToString() == "shuttle")["nodes"]!;
             nodes[1]!["choices"]![0]!["choiceId"] = "skip";

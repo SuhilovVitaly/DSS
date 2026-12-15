@@ -50,6 +50,8 @@ internal sealed partial record ScenarioContent
 
     internal SceneSpeaker Speaker(string scene, DialogueNode node)
     {
+        if (node is { Comic: "log", SpeakerRole: "ShipLog", SpeakerId: null })
+            return new("ship-log", "ShipLog", "ShipLog", node.PortraitBackground!, "cast");
         var matches = Manifest.Speakers.IsDefault ? [] : Manifest.Speakers.Where(s => s != null &&
             (node.SpeakerId != null ? s.Id == node.SpeakerId : s.Role == node.SpeakerRole)).ToArray();
         if (matches.Length != 1 || matches[0].Source is not ("cast" or "crew" or "station" or "prisoner" or "player" or "neutral") ||
@@ -66,7 +68,9 @@ internal sealed partial record ScenarioContent
     internal ComicShot ReadShot(DialogueDefinition scene, DialogueNode node)
     {
         string path = $"{scene.DialogueId}/{node.NodeId}";
-        if (node.Comic is not (null or "solo" or "duo" or "illustration") ||
+        if (node.Comic is not (null or "solo" or "duo" or "illustration" or "log") ||
+            (node.Comic == "log") != (node.SpeakerRole == "ShipLog") ||
+            node.ListenerTextKey != null && (node.Comic != "duo" || string.IsNullOrWhiteSpace(node.ListenerTextKey)) ||
             (node.Comic == "duo") != (node.ListenerId != null))
             throw new ContentException($"{path}: invalid comic layout or listener.");
         if (node.ListenerId == null) return new(node.Comic ?? "solo");
@@ -82,7 +86,7 @@ internal sealed partial record ScenarioContent
             !listener.Portrait.StartsWith("asset:", StringComparison.Ordinal) ||
             Manifest.Assets?.ContainsKey(listener.Portrait[6..]) != true)
             throw new ContentException($"{path}: unavailable listener {node.ListenerId}.");
-        return new("duo", new(listener.Id, listener.Name, listener.Role, listener.Portrait, listener.Source));
+        return new("duo", new(listener.Id, listener.Name, listener.Role, listener.Portrait, listener.Source), node.ListenerTextKey);
     }
 
     internal void ValidateBindings(ImmutableDictionary<string, string> ru, ImmutableDictionary<string, string> en)
@@ -121,6 +125,8 @@ internal sealed partial record ScenarioContent
                 };
                 if (exits.Length > 0 && node.Choices.Any(c => c.EndsScene != exits.Contains(c.ChoiceId)))
                     throw new ContentException($"{path}: unexpected chapter exit.");
+                if (node.ListenerTextKey is { } reply && (!ru.ContainsKey(reply) || !en.ContainsKey(reply)))
+                    throw new ContentException($"{path}: missing RU/EN {reply}.");
                 foreach (var key in node.Choices.Select(c => c.TextKey).Append(node.TextKey))
                     if (!ru.ContainsKey(key) || !en.ContainsKey(key)) throw new ContentException($"{path}: missing RU/EN {key}.");
                 foreach (var asset in new[] { node.PortraitBackground!, speaker.Portrait })

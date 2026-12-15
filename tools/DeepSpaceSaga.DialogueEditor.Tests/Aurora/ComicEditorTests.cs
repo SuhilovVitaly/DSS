@@ -26,10 +26,15 @@ public sealed class ComicEditorTests
         Assert.Throws<InvalidDataException>(() => Apply("listenerId", "ann"));
         Assert.Throws<InvalidDataException>(() => Apply("comic", "bad"));
         Apply("listenerId", "Carl");
+        Apply("addReply");
+        Apply("reply", "Приём.");
+        Assert.Equal("Приём.", ScenePreview.At(workspace, 0, "01", "ru").Reply);
+        Assert.Equal("Reply", ScenePreview.At(workspace, 0, "01", "en").Reply);
         var duo = ScenePreview.At(workspace, 0, "01", "ru");
         Assert.NotEqual(solo.Comic, duo.Comic);
         Apply("comic", "illustration");
         Assert.Null(Node()["listenerId"]);
+        Assert.Null(Node()["listenerTextKey"]);
         Apply("undo");
         Assert.Equal("Carl", Node()["listenerId"]!.ToString());
         PackageWriter.Save(workspace);
@@ -40,5 +45,11 @@ public sealed class ComicEditorTests
         using var image = SKBitmap.Decode(duo.Comic!);
         Assert.Equal((1400, 800), (image.Width, image.Height));
         Assert.Contains("Собеседник справа", GraphCanvas.Page());
+        graph = new DialogueGraph(workspace);
+        Apply("comic", "log");
+        Apply("line", "Журнал\n12:23\nПринято.");
+        Assert.Empty(ScenePreview.At(workspace, 0, "01", "ru").Portrait);
+        PackageWriter.Save(workspace);
+        Assert.Equal("ShipLog", fixture.Open().Scenes[0]["nodes"]![0]!["speakerRole"]!.ToString());
     }
 }

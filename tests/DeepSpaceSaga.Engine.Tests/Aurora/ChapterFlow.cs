@@ -9,9 +9,9 @@ internal static class ChapterFlow
     internal static SimulationEngine Start() => EngineContentLoader.CreateEngineFromScenarioFile(AuroraFlow.Settings,
         AuroraFlow.Root + "Scenarios/AuroraV2/scenario.json");
 
-    internal static void Ready(SimulationEngine engine, string call = "retry")
+    internal static void Ready(SimulationEngine engine)
     {
-        foreach (var choice in new[] { "display", "protocol", "check", "enter", "hail", call, "report", "launch" })
+        foreach (var choice in new[] { "enter", "scan", "hail", "report", "launch" })
         {
             var active = engine.CaptureSnapshot().ActiveDialogue!;
             Assert.Contains(active.Choices, c => c.ChoiceId == choice && c.Enabled);

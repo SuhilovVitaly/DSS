@@ -24,15 +24,30 @@ public static class FrameInspector
         switch (edit.Op)
         {
             case "comic":
-                if (edit.Value is not ("solo" or "duo" or "illustration"))
+                if (edit.Value is not ("solo" or "duo" or "illustration" or "log"))
                     throw new InvalidDataException("Неизвестная композиция.");
+                if (edit.Value == "log")
+                {
+                    node.Remove("speakerId");
+                    node["speakerRole"] = "ShipLog";
+                }
+                else if (node["comic"]?.ToString() == "log")
+                {
+                    if (edit.Value != "solo") throw new InvalidDataException("Сначала выберите одного персонажа.");
+                    node.Remove("speakerRole");
+                    node["speakerId"] = package.Scope.Manifest.Speakers.First(s => s.Source is "cast" or "crew").Id;
+                }
                 if (edit.Value == "duo")
                 {
                     var listener = Listeners(package, node, edit.Scene).FirstOrDefault()
                         ?? throw new InvalidDataException("Нет второго участника.");
                     node["listenerId"] = listener;
                 }
-                else node.Remove("listenerId");
+                else
+                {
+                    node.Remove("listenerId");
+                    node.Remove("listenerTextKey");
+                }
                 node["comic"] = edit.Value;
                 break;
             case "listenerId":
@@ -50,11 +65,25 @@ public static class FrameInspector
                 {
                     node.Remove("listenerId");
                     node.Remove("comic");
+                    node.Remove("listenerTextKey");
                 }
                 break;
             case "background":
                 if (!package.Assets.Contains(edit.Value)) throw new InvalidDataException("Фон недоступен.");
                 node["portraitBackground"] = "asset:" + edit.Value;
+                break;
+            case "addReply":
+                if (node["listenerId"] == null || node["listenerTextKey"] != null)
+                    throw new InvalidDataException("Выберите второго участника без реплики.");
+                string key = "line-" + Guid.NewGuid().ToString("N");
+                node["listenerTextKey"] = key;
+                foreach (var pair in package.Locales) pair.Value[key] = pair.Key == "ru" ? "Ответ собеседника" : "Reply";
+                break;
+            case "removeReply":
+                node.Remove("listenerTextKey");
+                break;
+            case "reply":
+                package.Locales[edit.Language][node["listenerTextKey"]!.ToString()] = edit.Value;
                 break;
             case "line":
             case "answer":

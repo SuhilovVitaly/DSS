@@ -536,6 +536,11 @@ public sealed partial class SimulationEngine : IDisposable
         var restoredKnowledge = InitializeOrLoadMarketKnowledge(gs, runtimeObjects, scenario.SaveFormatVersion, loadingSave);
         ValidateCarrierStateForLoad(gs, runtimeObjects);
         var restoredDemoCampaign = DemoCampaignData.Validate(gs.DemoCampaign, gs.GameTimeMs);
+        if (loadingSave && _demoDefinitions.ChapterOne && gs.DialogueState is { ActiveDialogue: { } opening })
+        {
+            var updated = RestoreOpeningFrame(opening, runtimeObjects, gs.PlayerShipObjectId, restoredDemoCampaign);
+            if (updated != null) gs = gs with { DialogueState = gs.DialogueState with { ActiveDialogue = updated } };
+        }
         ValidateDialogueState(gs.DialogueState, runtimeObjects, gs.PlayerShipObjectId, restoredDemoCampaign);
         foreach (var rescue in runtimeObjects.Where(o => o.ShipClassId is RescueClass or LightCarrierClass))
         {

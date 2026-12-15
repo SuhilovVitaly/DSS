@@ -43,6 +43,48 @@ public sealed partial class SimulationEngine
         _dialogue.Emit(command.DialogueInstanceId, TacticalBattleActiveReason, time, command.CommandId);
     }
 
+    // Only remap an exact match for a retired opening frame. The ordinary validation below
+    // still checks the replacement against the installed package and the restored crew.
+    private DialogueState? RestoreOpeningFrame(DialogueState active, IReadOnlyList<SpaceObjectRuntime> objects,
+        string? player, DemoCampaignData campaign)
+    {
+        if (active.Frame is not { } frame || active.CanAbort || active.Choices.IsDefault || frame.Choices.IsDefault ||
+            active.DialogueDefinitionId is not ("passage" or "ambush") || !_registry.Dialogues.Contains(active.DialogueDefinitionId))
+            return null;
+
+        var scene = _registry.Dialogues.GetDefinition(_registry.Dialogues.GetIndex(active.DialogueDefinitionId));
+        bool passage = scene.DialogueId == "passage";
+        if (passage ? scene.Nodes is not [{ Comic: "log", NodeId: "bridge" }]
+            : scene.Nodes.FirstOrDefault(n => n.NodeId == "call")?.ListenerTextKey != "Aurora.ambush.call.captain")
+            return null;
+        string id = active.CurrentNodeId;
+        string key = $"Aurora.{scene.DialogueId}.{id}";
+        DialogueChoice Link(string action, string? to = null) => new(action, key + "." + action, to, EndsScene: to == null);
+        DialogueNode? retired = (scene.DialogueId, id) switch
+        {
+            ("passage", "bridge") => new(id, "Navigator", key, [Link("display", "survey")], "asset:bridge"),
+            ("passage", "survey") => new(id, "Navigator", key, [Link("protocol", "beacon")], "asset:survey"),
+            ("passage", "beacon") => new(id, "Navigator", key, [Link("check", "transit"), Link("confirm", "transit")], "asset:beacon"),
+            ("passage", "transit") => new(id, null!, key, [Link("enter")], "asset:transit", "CHR-0001"),
+            ("ambush", "contact") => new(id, "Navigator", key, [Link("hail", "call")], "asset:contact"),
+            ("ambush", "call") => new(id, null!, key, [Link("retry", "trail"), Link("emergency", "trail")], "asset:bridge", "CHR-0001"),
+            ("ambush", "trail") => new(id, null!, key, [Link("report", "collapse")], "asset:trail", "CHR-PLAYER-DEFENSE"),
+            ("ambush", "collapse") => new(id, null!, key, [Link("launch")], "asset:collapse", "CHR-PLAYER-DEFENSE"),
+            _ => null
+        };
+        if (retired == null || frame.SpeakerRole != retired.SpeakerRole || frame.SpeakerId != retired.SpeakerId) return null;
+        var old = DialogueRuntime.Bind(active, retired, FrameParticipant(active, retired, objects, player, campaign));
+        if (!MatchesFrame(active, old)) return null;
+        var next = scene.Nodes.FirstOrDefault(n => n.NodeId == (passage ? "bridge" : id));
+        return next == null ? null : DialogueRuntime.Bind(active, next, FrameParticipant(active, next, objects, player, campaign));
+    }
+
+    private static bool MatchesFrame(DialogueState active, DialogueState expected) =>
+        active.Frame is { } frame && !frame.Choices.IsDefault && !active.Choices.IsDefault &&
+        active with { Frame = expected.Frame, Choices = expected.Choices } == expected &&
+        frame with { Choices = expected.Choices } == expected.Frame &&
+        frame.Choices.SequenceEqual(expected.Choices) && active.Choices.SequenceEqual(expected.Choices);
+
     private void ValidateDialogueState(DialogueSaveState? save, IReadOnlyList<SpaceObjectRuntime> objects,
         string? player, DemoCampaignData campaign)
     {
@@ -62,10 +104,7 @@ public sealed partial class SimulationEngine
             {
                 var node = definition.Node(active.CurrentNodeId);
                 var expected = DialogueRuntime.Bind(active, node, FrameParticipant(active, node, objects, player, campaign));
-                if (active.Frame is not { } frame || frame.Choices.IsDefault || active.Choices.IsDefault ||
-                    active.CanAbort != definition.CanAbort || active with { Frame = expected.Frame, Choices = expected.Choices } != expected ||
-                    frame with { Choices = expected.Choices } != expected.Frame ||
-                    !frame.Choices.SequenceEqual(expected.Choices) || !active.Choices.SequenceEqual(expected.Choices))
+                if (active.CanAbort != definition.CanAbort || !MatchesFrame(active, expected))
                     throw new ScenarioException("Invalid saved dialogue frame.");
             }
             else if (active.Frame != null) throw new ScenarioException("Unexpected dialogue frame.");

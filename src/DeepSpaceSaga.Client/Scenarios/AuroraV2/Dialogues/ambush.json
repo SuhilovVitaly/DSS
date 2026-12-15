@@ -8,40 +8,37 @@
       "nodes": [
         {
           "nodeId": "contact",
+          "speakerRole": "Scanner",
           "comic": "illustration",
           "textKey": "Aurora.ambush.contact",
-          "portraitBackground": "asset:contact",
+          "portraitBackground": "asset:beacon",
           "choices": [
             {
-              "choiceId": "hail",
-              "textKey": "Aurora.ambush.contact.hail",
+              "choiceId": "scan",
+              "textKey": "Aurora.ambush.contact.scan",
               "nextNodeId": "call"
             }
-          ],
-          "speakerRole": "Navigator"
+          ]
         },
         {
           "nodeId": "call",
+          "speakerRole": "Navigator",
           "comic": "duo",
-          "listenerId": "CHR-PLAYER-ENGINEER",
           "textKey": "Aurora.ambush.call",
           "portraitBackground": "asset:bridge",
           "choices": [
             {
-              "choiceId": "retry",
-              "textKey": "Aurora.ambush.call.retry",
-              "nextNodeId": "trail"
-            },
-            {
-              "choiceId": "emergency",
-              "textKey": "Aurora.ambush.call.emergency",
+              "choiceId": "hail",
+              "textKey": "Aurora.ambush.call.hail",
               "nextNodeId": "trail"
             }
           ],
-          "speakerId": "CHR-0001"
+          "listenerId": "CHR-0001",
+          "listenerTextKey": "Aurora.ambush.call.captain"
         },
         {
           "nodeId": "trail",
+          "speakerRole": "Scanner",
           "comic": "illustration",
           "textKey": "Aurora.ambush.trail",
           "portraitBackground": "asset:trail",
@@ -51,22 +48,21 @@
               "textKey": "Aurora.ambush.trail.report",
               "nextNodeId": "collapse"
             }
-          ],
-          "speakerId": "CHR-PLAYER-DEFENSE"
+          ]
         },
         {
           "nodeId": "collapse",
-          "comic": "illustration",
+          "speakerRole": "Captain",
+          "comic": "solo",
           "textKey": "Aurora.ambush.collapse",
-          "portraitBackground": "asset:collapse",
+          "portraitBackground": "asset:bridge",
           "choices": [
             {
               "choiceId": "launch",
               "textKey": "Aurora.ambush.collapse.launch",
               "endsScene": true
             }
-          ],
-          "speakerId": "CHR-PLAYER-DEFENSE"
+          ]
         }
       ]
     }

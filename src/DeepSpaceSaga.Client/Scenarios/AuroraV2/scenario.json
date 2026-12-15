@@ -21,7 +21,7 @@
         "objectType": "PlayerShip",
         "shipClassId": "ship.tetrarch",
         "persistenceType": "Permanent",
-        "name": "Horizon",
+        "name": "Longley",
         "captainDisplayName": "Marek Havel",
         "captainPortraitImage": "Images/Persons/W10/Whole/Marek_Havel/IVORYFLIGHT/portrait/indifference.png",
         "positionX": 10000.0,

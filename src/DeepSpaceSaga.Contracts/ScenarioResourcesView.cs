@@ -12,7 +12,7 @@ public sealed record ScenarioResourcesView(ScenarioView Owner, string ContentRoo
         = ImmutableDictionary<(string, string), ComicShot>.Empty;
 }
 
-public sealed record ComicShot(string Layout, ComicListener? Listener = null);
+public sealed record ComicShot(string Layout, ComicListener? Listener = null, string? ListenerTextKey = null);
 public sealed record ComicListener(string Id, string Name, string Role, string Portrait, string Source);
 
 public interface IScenarioResourceSource

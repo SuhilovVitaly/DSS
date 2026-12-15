@@ -32,7 +32,7 @@ public sealed class Ep0053ChapterReviewTests
         {
             var settings = Path.Combine(TestPaths.ClientOutput, "Settings.json");
             using var source = SimulationEngine.CreateFromScenarioFile(settings, Scenario);
-            foreach (string id in new[] { "display", "protocol", "check", "enter", "hail", "retry", "report", "launch" })
+            foreach (string id in new[] { "enter", "scan", "hail", "report", "launch" })
             {
                 var node = source.CaptureSnapshot().ActiveDialogue!;
                 source.ReceiveDialogueCommand(new(id, DialogueAction.Choose, node.InstanceId, node.Revision, id));

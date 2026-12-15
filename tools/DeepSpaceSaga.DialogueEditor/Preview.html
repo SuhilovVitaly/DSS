@@ -22,7 +22,7 @@ preview=async()=>{
  }
  if(epoch!==generation)return
  const n=current().nodes.find(n=>n.nodeId===at)
- if(n?.speakerRole&&n.speakerRole!=='Neutral'){
+ if(n?.speakerRole&&!['Neutral','ShipLog'].includes(n.speakerRole)){
    const sample=el('select','',{onchange:()=>{actor=sample.value;preview()}})
    sample.add(new Option('По должности',''))
    pkg.speakers.filter(s=>s.id!==n.listenerId&&s.source!=='neutral').forEach(s=>sample.add(new Option(s.name,s.id)))
@@ -36,7 +36,7 @@ preview=async()=>{
  }
  if(data.comic){
    const panel=el('div','',{className:'comic'})
-   panel.append(el('img','',{src:'data:image/jpeg;base64,'+data.comic,alt:data.name+' — '+data.text}))
+   panel.append(el('img','',{src:'data:image/jpeg;base64,'+data.comic,alt:[data.name,data.text,data.reply].filter(Boolean).join(' — ')}))
    const count=Math.min(3,data.answers.length)
    data.answers.slice(0,count).forEach((c,i)=>{
      const button=el('button','',{title:c.label,onclick:()=>advance(c)})
@@ -48,10 +48,10 @@ preview=async()=>{
    if(data.sample)root.append(el('small','Образцы из каталога. В игре участвуют персонажи текущего сохранения.'))
    if(data.overflow){
      const more=el('details')
-     more.append(el('summary','Полный текст · в игре прокручивается'),el('p',data.text))
+     more.append(el('summary','Полный текст · в игре прокручивается'),el('p',[data.text,data.reply].filter(Boolean).join('\n')))
      root.append(more)
    }
- }else root.append(el('h3','Анкета лейтенанта'),el('p',data.text))
+ }else root.append(el('h3','Анкета лейтенанта'),el('p',[data.text,data.reply].filter(Boolean).join('\n')))
  for(const c of data.answers.slice(data.comic?3:0))root.append(el('button',c.label,{onclick:()=>advance(c)}))
  root.scrollTop=0
 }

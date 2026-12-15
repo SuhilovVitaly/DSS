@@ -27,7 +27,7 @@ internal static class ComicPanel
 
     internal static Page Draw(SKCanvas canvas, int w, int h, string layout, SKBitmap? background,
         Actor speaker, Actor listener, string speech, int offset, ReadOnlySpan<Answer> answers,
-        string? status = null, SKRect? source = null)
+        string? status = null, SKRect? source = null, string? reply = null)
     {
         using var restore = new SKAutoCanvasRestore(canvas);
         float scale = Scale(w, h);
@@ -39,6 +39,29 @@ internal static class ComicPanel
         canvas.DrawRect(4, 4, Width - 8, Height - 8, paint);
         paint.Style = SKPaintStyle.Fill;
         float bottom = Button(0, answers.Length).Top - (status == null ? 19 : 45);
+        var page = layout switch
+        {
+            "log" => Log(canvas, paint, background, speech, offset, bottom),
+            "duo" when reply != null => Exchange(canvas, paint, background, speaker, listener, speech, reply, offset, bottom),
+            _ => Scene(canvas, paint, layout, background, speaker, listener, speech, offset, source, bottom)
+        };
+        if (status != null) Label(canvas, paint, status, new(24, bottom, 1376, bottom + 44), 21, Gold);
+        for (int i = 0; i < answers.Length; i++)
+        {
+            var answer = answers[i];
+            var bounds = Button(i, answers.Length);
+            bool accent = i == 0 && !answer.Disabled;
+            using var path = Cut(bounds, 14);
+            Shape(canvas, paint, path, accent ? answer.Hovered ? new(255, 211, 134) : Gold :
+                answer.Hovered && !answer.Disabled ? new(53, 82, 99) : Steel, accent ? Gold : Edge);
+            Label(canvas, paint, answer.Text, bounds, 29, answer.Disabled ? Edge : accent ? Ink : Paper);
+        }
+        return page with { Bubble = Screen(page.Bubble, w, h) };
+    }
+
+    private static Page Scene(SKCanvas canvas, SKPaint paint, string layout, SKBitmap? background,
+        Actor speaker, Actor listener, string speech, int offset, SKRect? source, float bottom)
+    {
         bool duo = layout == "duo", illustration = layout == "illustration" && speaker.Portrait != null;
         const float split = 806;
         using var left = new SKPath();
@@ -54,10 +77,10 @@ internal static class ComicPanel
             Panel(canvas, paint, right, background, source, duo ? listener.Portrait : null, true, bottom - 48, illustration);
         }
 
-        float x = illustration ? 815 : duo ? 449 : 520;
-        float maxWidth = illustration ? 532 : duo ? 528 : 790;
+        float x = illustration ? 778 : duo ? 449 : 520;
+        float maxWidth = illustration ? 576 : duo ? 528 : 790;
         float y = illustration ? 46 : 90;
-        float available = bottom - y - (illustration ? 324 : 94);
+        float available = bottom - y - (illustration ? 253 : 94);
         var page = Bubble(canvas, paint, speech, offset, x, y, maxWidth, available, illustration, speaker.Portrait != null);
         if (illustration)
         {
@@ -68,18 +91,84 @@ internal static class ComicPanel
         }
         Caption(canvas, paint, speaker.Caption, bottom, illustration, true);
         if (duo) Caption(canvas, paint, listener.Caption, bottom, true, false);
-        if (status != null) Label(canvas, paint, status, new(24, bottom, 1376, bottom + 44), 21, Gold);
-        for (int i = 0; i < answers.Length; i++)
+        return page;
+    }
+
+    private static Page Log(SKCanvas canvas, SKPaint paint, SKBitmap? background, string speech, int offset, float bottom)
+    {
+        var rect = new SKRect(23, 22, 1376, bottom);
+        using var outline = Cut(rect, 26);
+        Panel(canvas, paint, outline, background, null, null, false, 0, false);
+        using var save = new SKAutoCanvasRestore(canvas);
+        canvas.ClipPath(outline, antialias: true);
+        using var shade = SKShader.CreateLinearGradient(new(26, 0), new(1360, 0),
+            [Ink.WithAlpha(248), Ink.WithAlpha(231), Ink.WithAlpha(18)], [0, .58f, 1], SKShaderTileMode.Clamp);
+        using var veil = new SKPaint { Shader = shade };
+        canvas.DrawRect(rect, veil);
+        string[] fields = speech.ReplaceLineEndings("\n").Split('\n', 3);
+        paint.Color = Gold;
+        paint.TextSize = 44;
+        if (paint.MeasureText(fields[0]) > 1100) paint.TextSize *= 1100 / paint.MeasureText(fields[0]);
+        canvas.DrawText(fields[0], 76, 107, paint);
+        paint.TextSize = 25;
+        paint.Color = Paper;
+        string timestamp = fields.ElementAtOrDefault(1) ?? "";
+        if (paint.MeasureText(timestamp) > 1100) paint.TextSize *= 1100 / paint.MeasureText(timestamp);
+        canvas.DrawText(timestamp, 78, 156, paint);
+        paint.Color = Gold;
+        canvas.DrawRect(78, 186, 92, 5, paint);
+        paint.Color = Edge;
+        canvas.DrawRect(178, 188, 654, 1, paint);
+
+        var area = new SKRect(78, 222, 842, bottom - 38);
+        string body = fields.ElementAtOrDefault(2) ?? "";
+        ImmutableArray<string> lines;
+        int count;
+        for (paint.TextSize = 27; ; paint.TextSize--)
         {
-            var answer = answers[i];
-            var bounds = Button(i, answers.Length);
-            bool accent = i == 0 && !answer.Disabled;
-            using var path = Cut(bounds, 14);
-            Shape(canvas, paint, path, accent ? answer.Hovered ? new(255, 211, 134) : Gold :
-                answer.Hovered && !answer.Disabled ? new(53, 82, 99) : Steel, accent ? Gold : Edge);
-            Label(canvas, paint, answer.Text, bounds, 29, answer.Disabled ? Edge : accent ? Ink : Paper);
+            lines = Wrap(body.Replace("\n", "\n\n", StringComparison.Ordinal), area.Width, paint);
+            count = Math.Max(1, (int)(area.Height / paint.FontSpacing));
+            if (lines.Length <= count || paint.TextSize <= 21) break;
         }
-        return page with { Bubble = Screen(page.Bubble, w, h) };
+        offset = Math.Clamp(offset, 0, Math.Max(0, lines.Length - count));
+        paint.Color = Paper;
+        for (int i = 0; i < count && i + offset < lines.Length; i++)
+            canvas.DrawText(lines[i + offset], area.Left, area.Top - paint.FontMetrics.Ascent + i * paint.FontSpacing, paint);
+        if (offset > 0) Marker(canvas, paint, area.Right, area.Top - 15, 8);
+        if (offset + count < lines.Length) Marker(canvas, paint, area.Right, bottom - 16, -8);
+        return new(lines, offset, count, area);
+    }
+
+    private static Page Exchange(SKCanvas canvas, SKPaint paint, SKBitmap? background, Actor speaker, Actor listener,
+        string speech, string reply, int offset, float bottom)
+    {
+        using var left = new SKPath();
+        using var right = new SKPath();
+        left.AddPoly([new(23, 55), new(56, 22), new(736, 22), new(648, bottom), new(23, bottom)]);
+        right.AddPoly([new(750, 22), new(1376, 22), new(1376, bottom - 34), new(1342, bottom), new(662, bottom)]);
+        Panel(canvas, paint, left, background, null, null, false, 0, false);
+        Panel(canvas, paint, right, background, null, null, true, 0, false);
+
+        Page Speak(Actor actor, string text, bool second, SKPath panel)
+        {
+            float x = second ? 754 : 62;
+            var page = Bubble(canvas, paint, text, offset, x, 48, second ? 589 : 620, Math.Max(112, bottom - 415), true, true, second ? 1 : -1);
+            if (actor.Portrait != null)
+            {
+                using var clip = new SKAutoCanvasRestore(canvas);
+                canvas.ClipPath(panel, antialias: true);
+                float size = Math.Min(457, bottom - page.Bubble.Bottom - 10);
+                Portrait(canvas, paint, actor.Portrait, second ? 1060 : 320, bottom, size, second);
+            }
+            Caption(canvas, paint, actor.Caption, bottom, second, true);
+            return page;
+        }
+        var a = Speak(speaker, speech, false, left);
+        var b = Speak(listener, reply, true, right);
+        // The two bubbles scroll together. Keep the shorter line visible when the other overflows.
+        int remaining = Math.Max(a.Lines.Length - a.Count, b.Lines.Length - b.Count);
+        var combined = a.Lines.AddRange(b.Lines);
+        return new(combined, Math.Max(a.Offset, b.Offset), combined.Length - Math.Max(0, remaining), new(62, 48, 1343, bottom));
     }
 
     private static void Panel(SKCanvas canvas, SKPaint paint, SKPath panel, SKBitmap? room,
@@ -144,7 +233,7 @@ internal static class ComicPanel
     }
 
     private static Page Bubble(SKCanvas canvas, SKPaint paint, string text, int offset, float x, float y,
-        float width, float available, bool below, bool tail)
+        float width, float available, bool below, bool tail, int side = 0)
     {
         ImmutableArray<string> lines;
         int count;
@@ -166,9 +255,10 @@ internal static class ComicPanel
         path.LineTo(right - 19, bottom);
         if (tail && below)
         {
-            path.LineTo(x + 141, bottom);
-            path.LineTo(x + 152, bottom + 78);
-            path.LineTo(x + 98, bottom);
+            float anchor = side < 0 ? Math.Min(right - 60, x + 420) : x + 110;
+            path.LineTo(anchor + 28, bottom);
+            path.LineTo(anchor + (side < 0 ? -52 : 52), bottom + 78);
+            path.LineTo(anchor - 18, bottom);
         }
         if (tail && !below)
         {

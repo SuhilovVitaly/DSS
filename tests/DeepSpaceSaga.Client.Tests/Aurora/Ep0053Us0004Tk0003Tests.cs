@@ -11,14 +11,16 @@ public sealed class Ep0053Us0004Tk0003Tests
         var root = Path.Combine(TestPaths.ClientOutput, "Scenarios/AuroraV2");
         var scene = Assert.Single(DialogueContentLoader.Load(Path.Combine(root, "Dialogues/passage.json")));
         DialogueContentLoader.ValidateFrames(scene);
-        Assert.Equal(new[] { "bridge", "survey", "beacon", "transit" }, scene.Nodes.Select(n => n.NodeId));
-        Assert.Equal(2, scene.Nodes[2].Choices.Length);
-        Assert.All(scene.Nodes[2].Choices, c => Assert.Equal("transit", c.NextNodeId));
-        Assert.True(Assert.Single(scene.Nodes[3].Choices).EndsScene);
-        foreach (var (language, duration) in new[] { ("English", "Forty"), ("Russian", "сорок") })
+        var log = Assert.Single(scene.Nodes);
+        Assert.Equal("ShipLog", log.SpeakerRole);
+        Assert.Equal("log", log.Comic);
+        Assert.True(Assert.Single(log.Choices).EndsScene);
+        foreach (var (language, name, system, signature) in new[] { ("English", "Longley", "Arethusa-701", "AXX-018"),
+            ("Russian", "Лонгли", "Аретуза-701", "АХХ-018") })
         {
             using var locale = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "Locale", language + ".json")));
-            Assert.Contains(duration, locale.RootElement.GetProperty(scene.Nodes[1].TextKey).GetString());
+            var text = locale.RootElement.GetProperty(log.TextKey).GetString();
+            foreach (string part in new[] { "2718", "12:23", name, system, signature }) Assert.Contains(part, text);
         }
     }
 }
