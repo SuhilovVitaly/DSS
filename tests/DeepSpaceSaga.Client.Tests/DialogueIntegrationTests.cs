@@ -1,3 +1,5 @@
+using System.Reflection;
+using DeepSpaceSaga.Client.UI;
 using DeepSpaceSaga.Contracts;
 using DeepSpaceSaga.Engine;
 using DeepSpaceSaga.Engine.LocalClient;
@@ -5,11 +7,48 @@ using DeepSpaceSaga.Client.UI.Screens;
 using DeepSpaceSaga.Client.UI.Screens.Dialogue;
 using DeepSpaceSaga.Client.UI.Screens.GameSession;
 using DeepSpaceSaga.Motion;
+using Silk.NET.Input;
 
 namespace DeepSpaceSaga.Client.Tests;
 
+[Collection("InterfaceLog")]
 public class DialogueIntegrationTests
 {
+    [Fact]
+    public async Task Opening_keeps_the_dialogue_above_the_map_between_scenes()
+    {
+        string root = TestPaths.ClientOutput;
+        string settings = Path.Combine(root, "Settings.json");
+        var engine = SimulationEngine.CreateFromScenarioFile(settings, Path.Combine(root, "Scenarios/AuroraV2/scenario.json"));
+        await using var handle = new GameSessionHandle(new LocalGameSessionConnection(engine), deferDebugTuningWrites: true);
+        var initial = await WaitFor(handle, s => s.ActiveDialogue?.CurrentNodeId == "bridge");
+        var map = new GameSessionScreen(handle.Buffer, new LinearMotionPredictor(), handle);
+        using var window = new SkiaWindow(map, new Program.LocalGameSessionFactory(), null, createNativeWindow: false, settings);
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        FieldInfo Field(string name) => typeof(SkiaWindow).GetField(name, flags)!;
+        Field("_session").SetValue(window, handle);
+        Field("_gameSessionScreen").SetValue(window, map);
+        var stack = (ScreenStack)Field("_screens").GetValue(window)!;
+        var poll = typeof(SkiaWindow).GetMethod("PollGameSessionAutoTransition", flags)!;
+        void Tick() => poll.Invoke(window, null);
+        Tick();
+        foreach (string node in new[] { "bridge", "contact", "call", "trail", "collapse" })
+        {
+            var dialogue = Assert.IsType<DialogueScreen>(stack.Current);
+            Assert.Same(map, stack.UnderCurrent);
+            Assert.Equal(2, stack.Count);
+            Assert.Equal(1, Field("_modalDepth").GetValue(window));
+            Assert.Equal(node, dialogue.State.CurrentNodeId);
+            if (node == "contact") Assert.NotEqual(initial.ActiveDialogue!.InstanceId, dialogue.State.InstanceId);
+            Assert.Equal(ScreenEvent.None, dialogue.OnKeyDown(Key.Enter));
+            await WaitFor(handle, s => s.ActiveDialogue?.CurrentNodeId != node);
+            // Only one poll occurs between rendered frames. A second poll could hide a flash of the map.
+            Tick();
+        }
+        Assert.Same(map, stack.Current);
+        Assert.Equal(0, Field("_modalDepth").GetValue(window));
+    }
+
     [Fact]
     public async Task Local_connection_publishes_paused_dialogue_then_paid_docking_and_resumes()
     {

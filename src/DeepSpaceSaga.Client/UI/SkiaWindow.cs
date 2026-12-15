@@ -1515,8 +1515,17 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                         await CloseOverlayAsync();
                     break;
                 case ScreenEvent.CloseDialogue:
-                    if (_screens.Current is DialogueScreen closedDialogue)
+                    if (_screens.Current is DialogueScreen closedDialogue && ReferenceEquals(origin, closedDialogue))
                     {
+                        // A choice can start the next scene in the same snapshot. Popping here would
+                        // expose the map until the next frame's automatic transition.
+                        if (closedDialogue.State.Frame is not null &&
+                            _session?.Buffer.Latest?.Snapshot.ActiveDialogue is { Frame: not null } nextDialogue &&
+                            nextDialogue.InstanceId != closedDialogue.State.InstanceId)
+                        {
+                            _screens.Replace(new DialogueScreen(_session.Buffer, _session, nextDialogue));
+                            break;
+                        }
                         _screens.Pop();
                         _modalDepth--;
                         // New vessel, new map state. Do not carry selection, controls or trails across identities.
