@@ -14,6 +14,10 @@ public sealed record TacticalBattleFrame(TacticalBattleSnapshot Battle, Tactical
     bool EnemyForecast = true, bool EnemySectors = false, string? SelectedDroneId = null, TacticalMovementFrame? Movement = null,
     TacticalFirePlan? FirePlan = null, TacticalSalvoFrame? Salvo = null, bool AllFireSectors = true, string? HoverUnitId = null, SKPoint? HoverPoint = null, string? LastSelectedDroneId = null)
 {
+    internal bool Approaching { get; init; }
+    internal string? ApproachNotice { get; init; }
+    internal string? ApproachBlock { get; init; }
+    internal TacticalMovementFrame? SecondTurn { get; init; }
     public bool AimingMovement { get; init; }
     /// <summary>Presentation clock at capture time; drives cosmetic idle animation only.</summary>
     internal long ClockMilliseconds { get; init; }
@@ -37,7 +41,44 @@ public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
     private readonly Toggle _enemyForecast = new("", true);
     private readonly Toggle _enemySectors = new("", true);
     private readonly Toggle _allFireSectors = new("", true);
+    private readonly ApproachController _approach = new();
+    internal bool Approaching => _approach.Active;
+    internal bool ReserveApproach()
+    {
+        if (!Approaching || TurnBusy || _approach.Pending is not null) return false;
+        if (ConfirmExit || HasSalvoPresentation || Flow.State is not { Phase: TacticalBattlePhase.Move } state)
+        { _approach.Stop(); return false; }
+        ObserveOrders(state);
+        return _approach.Reserve(state, _orders.Capture());
+    }
+    internal void CancelUnansweredApproach()
+    {
+        if (_approach.Pending is not null) _approach.Stop();
+    }
+
     private readonly TacticalBattleOrders _orders = new();
+    private TacticalBattleOrders? _trial;
+    private readonly HashSet<Key> _shift = [];
+
+    private void BeginTrial(TacticalBattleSnapshot state)
+    {
+        if (_trial is not null || _orders.Capture().SelectedOrder is not { } first) return;
+        CancelOrderGesture();
+        var unit = first.Unit with { Pose = first.Path[^1], Speed = first.Order.Speed };
+        _trial = new TacticalBattleOrders();
+        _trial.Observe(state with { Units = [unit], Suggestions = [new(unit.Id, unit.Speed, 0)] });
+    }
+
+    private void EndTrial()
+    {
+        _trial = null;
+        _shift.Clear();
+    }
+
+    public override void OnKeyUp(Key key)
+    {
+        if (_shift.Remove(key) && _shift.Count == 0) EndTrial();
+    }
     private readonly TacticalBattleMovePanel _movePanel;
     private readonly TacticalBattleFireOrders _fireOrders = new();
     private readonly TacticalBattleFirePanel _firePanel;
@@ -102,7 +143,7 @@ public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
         }
     }
 
-    internal bool CanSubmitTurn(ScreenEvent evt) => !TurnBusy && !HasSalvoPresentation && !ConfirmExit &&
+    internal bool CanSubmitTurn(ScreenEvent evt) => (!Approaching || _approach.Pending is not null) && !TurnBusy && !HasSalvoPresentation && !ConfirmExit &&
         Flow.State?.Phase == (evt == ScreenEvent.MoveTacticalBattle ? TacticalBattlePhase.Move : TacticalBattlePhase.Fire);
 
     internal TacticalBattleResults? AudioSalvo => Volatile.Read(ref _presentation)?.Results;
@@ -136,7 +177,7 @@ public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
         }
         var firePlan = planning && state.Phase == TacticalBattlePhase.Fire ? _fireOrders.Capture() : null;
         _panel = new(_viewport.Wd - 240, TacticalBattleMinimap.PhaseTop, _viewport.Wd - 6,
-            PhasePanel.Bottom(state.Phase, salvo) + TacticalBattleMinimap.PhaseTop - 6);
+            PhasePanel.Bottom(state.Phase, salvo) + (state.Phase == TacticalBattlePhase.Move && salvo is null ? 48 : 0) + TacticalBattleMinimap.PhaseTop - 6);
         return new(state, _camera.View, _panel, 1, moving || Flow.Pending || presentation.Accepted.Revision != Flow.State?.Revision,
             BlockedNotice is { Length: > 0 } notice ? notice : moving ? L("AnimatingMovement") : Flow.Error,
             Presentation: salvo is null ? TacticalBattlePresentation.Current :
@@ -149,6 +190,11 @@ public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
             LastSelectedDroneId: _lastSelectedDroneId,
             HoverPoint: _lastPointer is { } pointer && !OverlayHit(pointer) ? pointer : null)
         {
+            Approaching = Approaching,
+            ApproachNotice = Approaching ? _approach.Pending is null ? "Ready" : "Waiting" : _approach.Stopped ? "Stopped" : null,
+            ApproachBlock = planning && state.Phase == TacticalBattlePhase.Move ?
+                (_trial is not null || _orderDrag ? "ManualPlan" : ApproachController.Block(state, _orders.Capture())) : null,
+            SecondTurn = planning && !Flow.Pending && !ConfirmExit && _trial?.Selected == _orders.Selected ? _trial?.Capture() : null,
             AimingMovement = _orderDrag && !_camera.Panning && !ConfirmExit && !Flow.Pending,
             ClockMilliseconds = now,
             CarrierDisplayName = Flow.Session.CarrierOperations is { } carrier &&
@@ -169,6 +215,8 @@ public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
 
     public override void OnDeactivated()
     {
+        _approach.Stop();
+        EndTrial();
         _lootWindow?.Dispose();
         _interactiveField?.Dispose();
         _interactiveField = null;
@@ -186,6 +234,7 @@ public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
     private void RenderFrame(SKCanvas canvas, int width, int height, InteractiveAnomalyField? interactiveField, GRContext? context = null)
     {
         using var skin = TacticalBattleSkinRenderScope.Enter(_skin);
+        using var paints = new BattleFramePaints();
         if (CaptureFrame(width, height) is not { } frame) { base.Render(canvas, width, height); return; }
         _minimap = TacticalBattleMinimap.Bounds(frame);
         _pilotColumn.Arrange(frame, PilotCardModel.Project(frame, _portraits));
@@ -218,6 +267,11 @@ public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
 
     public override ScreenEvent OnKeyDown(Key key, KeyModifiers modifiers, bool repeat)
     {
+        if (Approaching)
+        {
+            if (!repeat && key == Key.Escape) _approach.Stop();
+            return ScreenEvent.None;
+        }
         if (ObserveLoot())
         {
             if (CanUseLootSave && !repeat && modifiers == KeyModifiers.None && key is Key.F5 or Key.F9)
@@ -255,20 +309,28 @@ public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
         if (!ConfirmExit && !Flow.Pending && Flow.State is { Phase: TacticalBattlePhase.Move } state)
         {
             ObserveOrders(state);
+            if (key is Key.ShiftLeft or Key.ShiftRight && !repeat)
+            {
+                _shift.Add(key);
+                BeginTrial(state);
+                return ScreenEvent.None;
+            }
             if (key == Key.Tab && !repeat && (modifiers & (KeyModifiers.Control | KeyModifiers.Alt)) == 0)
             {
                 CancelOrderGesture();
+                EndTrial();
                 _orders.Cycle(modifiers.HasFlag(KeyModifiers.Shift));
                 return ScreenEvent.None;
             }
-            if (modifiers == KeyModifiers.None)
+            if (modifiers == KeyModifiers.None || (_trial is not null && modifiers == KeyModifiers.Shift))
             {
+                var active = _trial ?? _orders;
                 switch (key)
                 {
-                    case Key.Left: _orders.Adjust(0, -5); return ScreenEvent.None;
-                    case Key.Right: _orders.Adjust(0, 5); return ScreenEvent.None;
-                    case Key.Up: _orders.Adjust(2, 0); return ScreenEvent.None;
-                    case Key.Down: _orders.Adjust(-2, 0); return ScreenEvent.None;
+                    case Key.Left: active.Adjust(0, -5); return ScreenEvent.None;
+                    case Key.Right: active.Adjust(0, 5); return ScreenEvent.None;
+                    case Key.Up: active.Adjust(2, 0); return ScreenEvent.None;
+                    case Key.Down: active.Adjust(-2, 0); return ScreenEvent.None;
                 }
             }
         }
@@ -293,12 +355,13 @@ public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
             }
 
         }
-        if (key is Key.Escape or Key.Enter or Key.KeypadEnter) CancelOrderGesture();
+        if (key is Key.Escape or Key.Enter or Key.KeypadEnter) { EndTrial(); CancelOrderGesture(); }
         return base.OnKeyDown(key, modifiers, repeat);
     }
 
     public override MoveTacticalBattleRequest BuildMoveRequest()
     {
+        if (_approach.Pending is { } step) return step;
         if (Flow.State is not { } state) return base.BuildMoveRequest();
         ObserveOrders(state);
         return new(TacticalBattleFlow.NewIdentity("move"), state.BattleId, state.Revision, _orders.EditedOrders());
@@ -322,7 +385,9 @@ public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
 
     public override void OnBattleUpdated(TacticalBattleSnapshot? before, TacticalBattleResponse response)
     {
+        _approach.Observe(response);
         if (Flow.PresentationState is not { } state) return;
+        if (!response.Accepted && before?.Phase == TacticalBattlePhase.Move) _orders.RejectReturn();
         if (response.State is null) return;
         var current = Volatile.Read(ref _presentation);
         if (current?.Accepted.BattleId == state.BattleId && current.Accepted.Revision >= state.Revision) return;
@@ -346,6 +411,7 @@ public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
     {
         if (ReferenceEquals(_observedOrders, state)) return;
         var before = _observedOrders;
+        if (before?.BattleId != state.BattleId || before.Revision != state.Revision) EndTrial();
         _observedOrders = state;
         var previouslyFiring = _fireOrders.Selected;
         _fireOrders.Observe(state, _orders.Selected);
@@ -371,6 +437,11 @@ public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
 
     public override ScreenEvent OnMouseDown(float x, float y, MouseButton button)
     {
+        if (Approaching)
+        {
+            if (button == MouseButton.Left && _phasePanel.ButtonBounds("approach").Contains(DesignPoint(x, y))) _approach.Stop();
+            return ScreenEvent.None;
+        }
         if (ObserveLoot()) return LootClick(DesignPoint(x, y), button);
         if (ConfirmExit) return base.OnMouseDown(x, y, button);
         var p = DesignPoint(x, y);
@@ -389,6 +460,17 @@ public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
         if (Flow.State is { Phase: TacticalBattlePhase.Move } state)
         {
             ObserveOrders(state);
+            if (_trial is not null)
+            {
+                var hit = _orders.Hit(View, p, 12 * View.UnitScale, false);
+                if (hit is not null && hit != _orders.Selected) { EndTrial(); _orders.Select(hit); }
+                else
+                {
+                    var (x2, y2) = View.Unproject(p.X, p.Y);
+                    _trial.AimAt(x2, y2);
+                }
+                return ScreenEvent.None;
+            }
             if (_orders.Hit(View, p, 7, true) is { } handle)
             { _orders.Select(handle); _orderDrag = true; _orderDragEdited = false; _lastAim = p; }
             else if (_orders.Hit(View, p, Math.Max(6, (_skin.Metric("field.style", "tabletop", 0) == 1 ? 27 : 12) * View.UnitScale), false) is { } id)
@@ -444,6 +526,8 @@ public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
     }
     public override void OnInputReset()
     {
+        _approach.Stop();
+        EndTrial();
         base.OnInputReset();
         EndOverlayDrag();
         HoverUnitId = null;

@@ -10,7 +10,7 @@ internal static partial class TacticalBattleMapRenderer
         (TacticalBattleSkinRenderScope.Tabletop ? TabletopDodgeOffset(f, u) : SKPoint.Empty) + IdleBobOffset(f, u);
     static partial void DrawHover(SKCanvas c, TacticalBattleFrame f)
     {
-        var u = f.Battle.Units.FirstOrDefault(u => u.Id == f.HoverUnitId && u.State != TacticalUnitState.Destroyed);
+        var u = f.Battle.Units.FirstOrDefault(u => u.Id == f.HoverUnitId && u.State is not (TacticalUnitState.Destroyed or TacticalUnitState.Recovered));
         var kind = AnomalyPresentation.HoverKind(f);
         if (u is null && kind is null) return;
         var p = u is not null ? HoverPoint(f, u) : f.HoverPoint!.Value;

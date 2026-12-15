@@ -10,7 +10,7 @@ public sealed class PilotCardSalvoBlockTests
 {
     [Theory]
     [InlineData("3-salvo-flight", 51)]
-    [InlineData("4-salvo-results", 103)]
+    [InlineData("4-salvo-results", 95)]
     public async Task Slim_panel_shows_flight_or_confirmed_result_without_commands(string sceneName, float height)
     {
         using var locale = Localization.UseLocaleForTests("Russian");
@@ -40,7 +40,7 @@ public sealed class PilotCardSalvoBlockTests
             Assert.Contains(layout.Texts, t => t.Text == BattleDesign.M("Panel.ResultLine", shot.TargetId, BattleDesign.Pct(shot.Chance), 0));
             Assert.Contains(layout.Texts, t => t.Text.StartsWith("ловушка цели:", StringComparison.Ordinal));
             Assert.Contains(layout.Texts, t => t.Text.Contains("Точность", StringComparison.Ordinal));
-            Assert.DoesNotContain("pilot-damage-armor:Юн", layout.Rects.Keys);
+            Assert.DoesNotContain("pilot-damage-armor:" + scene.OwnedDroneId("Юн"), layout.Rects.Keys);
         }
         if (Environment.GetEnvironmentVariable("DSS_VALIDATION_ROOT") is { Length: > 0 } folder)
         {
@@ -56,8 +56,8 @@ public sealed class PilotCardSalvoBlockTests
         using var locale = Localization.UseLocaleForTests("Russian");
         using var image = scene.Render();
         var layout = scene.Screen.Layout;
-        Assert.Equal(new SKRect(6, 180, 196, 302), layout.Rects["pilot:Марта"]);
-        Assert.Equal(new SKRect(6, 307, 196, 389), layout.Rects["pilot:Олег"]);
+        Assert.Equal(new SKRect(6, 180, 196, 302), layout.Rects["pilot:" + scene.OwnedDroneId("Марта")]);
+        Assert.Equal(new SKRect(6, 307, 196, 389), layout.Rects["pilot:" + scene.OwnedDroneId("Олег")]);
         var shot = PilotCardModel.ResultShot(scene.Frame)!;
         Assert.Equal("Таг-1", shot.TargetId);
         Assert.True(shot.Decoyed);

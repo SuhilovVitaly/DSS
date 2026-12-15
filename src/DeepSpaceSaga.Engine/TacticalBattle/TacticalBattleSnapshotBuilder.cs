@@ -15,9 +15,10 @@ internal static class TacticalBattleSnapshotBuilder
         .Select((drone, index) => new TacticalFireQueueEntry(index, drone.Id, drone.Initiative)).ToImmutableArray();
 
     public static TacticalShotSnapshot Shot(TacticalShot shot, int turn) => new(turn, shot.Shooter.Id, shot.Target.Id,
-        Pose(shot.Shooter.Pose), Pose(shot.Target.Pose), shot.Chance, shot.Hit, shot.Damage, shot.Rear, shot.Kill, shot.LethalImpact)
+        Pose(shot.From), Pose(shot.To), shot.Chance, shot.Hit, shot.Damage, shot.Rear, shot.Kill, shot.LethalImpact)
     {
         Absorption = shot.Absorption,
+        Aimed = shot.Aimed,
         Absorbed = shot.Absorbed,
         LethalImpact = shot.LethalImpact,
         TargetEvading = shot.TargetEvading,
@@ -34,7 +35,8 @@ internal static class TacticalBattleSnapshotBuilder
         var terms = candidate.Terms;
         return new(terms.Base, terms.Accuracy, terms.Maneuver, terms.Weapon, terms.Range, terms.Angle, terms.Rear,
             terms.Shield, terms.Evasion, terms.Chance * 100 - terms.Raw, (conditionalChance - terms.Chance) * 100,
-            candidate.Absorption);
+            candidate.Absorption)
+        { CommandBonus = terms.CommandBonus };
     }
 
     private static ImmutableArray<TacticalSlotSnapshot> Slots(TacticalDrone d)
@@ -56,7 +58,7 @@ internal static class TacticalBattleSnapshotBuilder
         return slots.ToImmutable();
     }
 
-    public static ImmutableArray<TacticalUnitSnapshot> Units(TacticalBattle battle)
+    public static ImmutableArray<TacticalUnitSnapshot> Units(TacticalBattle battle, string? planningSide = null)
     {
         var units = ImmutableArray.CreateBuilder<TacticalUnitSnapshot>();
         foreach (var d in battle.Drones)
@@ -81,12 +83,26 @@ internal static class TacticalBattleSnapshotBuilder
             };
             var limits = d.Limits;
             units.Add(new(d.Id, d.Side, TacticalUnitKind.Drone, d.Frame.Id, Pose(d.Pose), d.Speed, d.Hull, d.MaxHull, d.Armor, d.MaxArmor,
-                d.Status switch { TacticalDroneStatus.Air => TacticalUnitState.Air, TacticalDroneStatus.Disabled => TacticalUnitState.Disabled, _ => TacticalUnitState.Destroyed },
+                d.Status switch { TacticalDroneStatus.Air => TacticalUnitState.Air, TacticalDroneStatus.Disabled => TacticalUnitState.Disabled, TacticalDroneStatus.Recovered => TacticalUnitState.Recovered, _ => TacticalUnitState.Destroyed },
                 d.Role, d.Jammed, d.Engines.Select(e => new TacticalEngineSnapshot(e.Definition.Id, e.Definition.Name, e.Factor,
                     e.Definition.MassKg, e.Definition.SpeedBonus, e.Definition.SpeedChange, e.Definition.TurnDeg)).ToImmutableArray(),
                 new(limits.Mass, limits.MassFactor, limits.MinSpeed, limits.MaxSpeed, limits.Change, limits.Turn), d.PreviousTurn, build, d.Accuracy, d.Maneuver,
                 battle.Catalog.Ai.Roles[d.Role].Name)
-            { Slots = Slots(d), InDust = TacticalBattleSalvo.InDust(battle, d), Initiative = d.Initiative, Consciousness = d.Consciousness, DecoyCharges = d.DecoyCharges, AmmoCurrent = d.AmmoCurrent, AmmoCapacity = d.AmmoCapacity, OriginCarrierId = d.OriginCarrierId });
+            {
+                Returning = d.IsActive && d.Returning,
+                TrackingTargetId = d.TrackingTargetId,
+                TrackingBonus = d.TrackingBonus,
+                TrackingBreak = d.TrackingBreak,
+                CanAim = !d.Returning && d.Side == planningSide && TacticalBattleMovement.CanAim(battle, d),
+                Slots = Slots(d),
+                InDust = TacticalBattleSalvo.InDust(battle, d),
+                Initiative = d.Initiative,
+                Consciousness = d.Consciousness,
+                DecoyCharges = d.DecoyCharges,
+                AmmoCurrent = d.AmmoCurrent,
+                AmmoCapacity = d.AmmoCapacity,
+                OriginCarrierId = d.OriginCarrierId
+            });
         }
         foreach (var c in battle.Carriers)
             units.Add(new(c.Id, c.Side, TacticalUnitKind.Carrier, TacticalBattleConstants.CarrierFrame, Pose(c.Pose), 0,
@@ -114,13 +130,15 @@ internal static class TacticalBattleSnapshotBuilder
             if (candidate is not null)
             {
                 var adjusted = CandidatesIfEvading(battle, d, candidate.Target.Id);
+                double? firstChance = candidate.Target is TacticalDrone { Decoy: { } decoy, DecoyCharges: > 0 }
+                    ? TacticalHitChance.WithDecoy(candidate.Terms.Chance, decoy.MissFactor, battle.Catalog.Rules.Hit.MinChance / 100.0) * (1 - candidate.Absorption) : null;
                 rows.Add(new(d.Id, candidate.Target.Id, candidate.Chance, candidate.Distance,
                     candidate.Angle, candidate.Terms.IsRear, d.Weapon.RearKillChance)
                 {
                     Absorption = candidate.Absorption,
                     ChanceIfEvading = adjusted,
-                    ChanceIfDecoy = candidate.Target is TacticalDrone { Decoy: { } decoy } && !first.Contains(candidate.Target.Id, StringComparer.Ordinal)
-                        ? TacticalHitChance.WithDecoy(candidate.Terms.Chance, decoy.MissFactor, battle.Catalog.Rules.Hit.MinChance / 100.0) * (1 - candidate.Absorption) : null
+                    ChanceAsFirstWithDecoy = firstChance,
+                    ChanceIfDecoy = first.Contains(candidate.Target.Id, StringComparer.Ordinal) ? null : firstChance
                 });
                 if (candidate.Target is TacticalDrone { Decoy: not null }) first.Add(candidate.Target.Id);
             }
@@ -133,11 +151,13 @@ internal static class TacticalBattleSnapshotBuilder
             .Single(c => c.Target.Id == targetId).Chance;
 
     public static ImmutableArray<TacticalLossCount> Losses(TacticalBattle battle) => TacticalBattleConstants.SideOrder
-        .Select(side => new TacticalLossCount(side, battle.Drones.Count(d => d.Side == side && !d.IsActive))).ToImmutableArray();
+        .Select(side => new TacticalLossCount(side, battle.Drones.Count(d => d.Side == side && d.IsLoss))).ToImmutableArray();
     public static TacticalForecastRules Rules(TacticalRules r) => new(
         new(r.Hit.Base, r.Hit.MinChance, r.Hit.MaxChance, r.Hit.RangeBonus, r.Hit.AnglePenalty, r.Hit.RearBonus, r.Hit.RearBonusArcDeg),
         r.TurnAtMaxSpeedFraction, r.Rear.ArcHalfDeg, r.Substeps)
     {
+        Modifiers = r.Modifiers,
+        RearWeighted = r.Modifiers is not null,
         DisabledHullFraction = r.Disabled.HullFraction,
         Evasion = new(r.Evasion.HitPenalty, r.Evasion.Cost, r.Evasion.MinConsciousness, r.Consciousness.RecoveryPerTurn, r.Consciousness.Max),
         Decoy = new(r.Decoy.AiThreatChance),

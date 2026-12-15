@@ -39,7 +39,17 @@ internal sealed partial class PilotCardFireBlock
     private static float BodyHeight(TacticalFirePlanRow row) =>
         HasTargets(row) ? Math.Min(VisibleRows, row.Group.List.Length) * RowHeight : 36;
 
-    public static float Height(TacticalFirePlanRow row) => ListTop + BodyHeight(row) + 78;
+    public static float Height(TacticalFirePlanRow row, TacticalBattleSnapshot? battle = null) =>
+        ListTop + BodyHeight(row) + 78 + (row.ShowTrack ? 21 : 0) + (battle is not null && MovementContacts.Tracking(battle, row.Drone) is not null ? 12 : 0) + (row.CanAim ? 21 : 0) + (row.Target is null ? 0 : 66) +
+        (battle is null ? 0 : 10 * DefenseComparison.Lines(battle, row.Drone).Count());
+
+    private static string AimButton(TacticalBattleSnapshot battle, TacticalFirePlanRow row)
+    {
+        var normal = battle.Targets.First(g => g.DroneId == row.Drone.Id).List.First(t => t.TargetId == row.TargetId);
+        var option = row.Aimed ? normal : TacticalSalvoForecast.Aim(normal, battle.Rules);
+        var gun = (row with { Aimed = !row.Aimed }).Gun(battle)!;
+        return M(row.Aimed ? "Command.Normal" : "Command.Aim") + " · " + Pct(option.Chance) + $" · {gun.DamageMin}–{gun.DamageMax}";
+    }
 
     public void Draw(SKCanvas canvas, PilotCardColumn column, TacticalBattleSnapshot battle,
         TacticalFirePlanRow row, float left, float right, float top, TacticalSalvoForecast? forecast = null)
@@ -53,7 +63,7 @@ internal sealed partial class PilotCardFireBlock
         float width = right - left;
         float listTop = top + ListTop;
         float after = listTop + BodyHeight(row);
-        var build = row.Drone.Build;
+        var build = row.Gun(battle);
         var rules = battle.Rules.Evasion;
         int mind = row.Drone.Consciousness ?? rules?.MaxConsciousness ?? 100;
         float weaponWidth = width;
@@ -85,6 +95,8 @@ internal sealed partial class PilotCardFireBlock
                 PurpleDark, Purple, Purple, Text, "ui.box.evade.selected");
             T(canvas, M("MindRecovery", rules.RecoveryPerTurn), left, after + 9, 8.5f, Muted);
         }
+        else if (row.Drone.Returning)
+            State(M("Command.Return"), M("Command.DefenseOnly"), Box, BoxEdge, Text, Muted, "ui.box");
         else if (row.Drone.InDust)
         {
             var dust = PhasePanel.DustText;
@@ -120,6 +132,37 @@ internal sealed partial class PilotCardFireBlock
         string hint = row.CanEvade && rules is not null
             ? M("EvadeHint", rules.HitPenalty, rules.Cost) : M("EvadeLowMind", mind, rules?.MinConsciousness ?? 10);
         FittedText(canvas, hint, left, after + 75, 7.5f, width, row.CanEvade ? Muted : Red);
+
+        if (MovementContacts.Tracking(battle, row.Drone) is { } status)
+        {
+            FittedText(canvas, status, left, after + 86, 8, width, Yellow);
+            after += 12;
+        }
+        if (row.ShowTrack)
+        {
+            var track = SKRect.Create(left, after + 78, width, 18);
+            CommandButton(canvas, track, M(row.Track ? "Command.Normal" : "Command.Track"));
+            column.RegisterCommand(id, "track", track);
+            after += 21;
+        }
+        if (row.CanAim)
+        {
+            var aim = SKRect.Create(left, after + 78, width, 18);
+            CommandButton(canvas, aim, AimButton(battle, row));
+            column.RegisterCommand(id, "aim", aim);
+            after += 21;
+        }
+        if (forecast is not null)
+        {
+            float baseline = after + 76;
+            foreach (var line in forecast.Lines().Concat(new[] { M("Card.SalvoDamage", forecast.MinDamage, forecast.MaxDamage),
+                M("Outcomes.Conditional"), M("Outcomes.NoHiddenDefense") }))
+                FittedText(canvas, line, left, baseline += 10, 8, width, Text);
+        }
+
+        float riskTop = after + 76 + (row.Target is null ? 0 : 66);
+        foreach (var line in DefenseComparison.Lines(battle, row.Drone))
+            FittedText(canvas, line, left, riskTop += 10, 8, width, Muted);
 
         void State(string title, string detail, SKColor fill, SKColor border, SKColor titleTone, SKColor detailTone, string role)
         {

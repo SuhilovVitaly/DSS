@@ -24,6 +24,8 @@ public sealed partial class SimulationEngine
             var carrier = session.Battle.Carriers.First(c => c.Side == session.PlayerSide);
             bool shipDestroyed = carrier.Hull <= 0;
 
+            // Also settle an aborted sortie whose carrier was lost outside the fire queue.
+            if (session.Battle.Result is null) session.Battle.ResolveCarrierLosses();
             var wing = GetOwnedWing(shipId);
             var byId = wing.ToDictionary(d => d.DroneId, StringComparer.Ordinal);
             var updated = ImmutableArray.CreateBuilder<OwnedDroneData>(wing.Length);

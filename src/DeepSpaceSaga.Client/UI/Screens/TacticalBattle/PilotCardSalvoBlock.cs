@@ -6,6 +6,10 @@ namespace DeepSpaceSaga.Client.UI.Screens.TacticalBattle;
 
 internal static class PilotCardSalvoBlock
 {
+    private static string NoShot(TacticalBattleFrame frame, string drone) =>
+        frame.Battle.FireSteps.FirstOrDefault(s => s.ShooterId == drone) is { } step ?
+            BattleLogFormatter.SkipText(step.SkipReason) : U(frame.Salvo?.InFlight == true ? "Waiting" : "NoTarget");
+
     public static float Height(TacticalSalvoFrame salvo) => salvo.InFlight ? 16 : 30;
     internal static float SalvoHeight(bool inFlight) => inFlight ? 51 : 71;
     internal static float SalvoHeight(TacticalBattleFrame frame) => SalvoHeight(frame.Salvo!.InFlight) +
@@ -29,17 +33,18 @@ internal static class PilotCardSalvoBlock
         }
         var salvo = frame.Salvo!;
         var shot = salvo.InFlight
-            ? salvo.Flights.FirstOrDefault(flight => flight.Shot.ShooterId == drone)?.Shot
+            ? salvo.Launched.FirstOrDefault(flight => flight.Shot.ShooterId == drone)?.Shot
             : PilotCardModel.ResultShot(frame);
         if (shot is null)
         {
-            T(canvas, U("NoTarget"), left, top + 10, 9.5f, Muted);
+            T(canvas, NoShot(frame, drone), left, top + 10, 9.5f, Muted);
             return;
         }
 
         var target = frame.Battle.Units.FirstOrDefault(unit => unit.Id == shot.TargetId);
         string name = target is null ? shot.TargetId : PilotCardModel.Name(target);
-        string aim = "→ " + name + " · " + Pct(shot.Chance);
+        string aim = (!salvo.InFlight && shot.Aimed ? M("Command.Aim") + " " : "") +
+            (!salvo.InFlight && shot.Factors is { CommandBonus: > 0 } f ? BattleFormat.Signed(f.CommandBonus) + " " : "") + "→ " + name + " · " + Pct(shot.Chance);
         var (caption, tone) = salvo.InFlight ? (U("Firing"), Yellow) :
             shot.Absorbed ? (M("AbsorbedChip"), Heat) :
             shot.TargetEvading ? (M("EvadeChipResult"), Purple) :
@@ -61,11 +66,11 @@ internal static class PilotCardSalvoBlock
         TacticalShotFlight? result)
     {
         var salvo = frame.Salvo!;
-        var flight = salvo.Flights.FirstOrDefault(f => f.Shot.ShooterId == drone);
+        var flight = salvo.Launched.FirstOrDefault(f => f.Shot.ShooterId == drone);
         bool inFlight = result is null && salvo.InFlight;
         var shot = result?.Shot ?? (inFlight ? flight?.Shot : PilotCardModel.ResultShot(frame));
         var ink = SKColor.Parse("#E4ECF4"); var sub = SKColor.Parse("#9AAABB"); var value = SKColor.Parse("#FFE27A");
-        if (shot is null) { TextAt(U("NoTarget"), 12, 7, sub); return; }
+        if (shot is null) { TextAt(NoShot(frame, drone), 12, 7, sub); return; }
         var target = frame.Battle.Units.FirstOrDefault(u => u.Id == shot.TargetId);
         string name = target is null ? shot.TargetId : PilotCardModel.Name(target);
         string chance = Pct(shot.Chance);
@@ -92,7 +97,7 @@ internal static class PilotCardSalvoBlock
         TextAt(M("Panel.ResultLine", name, chance, dealt), 12, 7, ink);
         string caption = shot.Absorbed ? M("AbsorbedChip").ToUpperInvariant() : shot.TargetEvading ? M("EvadeChipResult").ToUpperInvariant() : U(shot.Hit ? "Hit" : "Miss");
         var tone = shot.Absorbed || shot.TargetEvading ? sub : shot.Hit ? SKColor.Parse("#FF9A6A") : SKColor.Parse("#C8D4EC");
-        TextAt(caption, 29, 11, tone, true);
+        TextAt((shot.Aimed ? M("Command.Aim") + " · " : "") + caption, 29, 11, tone, true);
         Stroke(c, new(left, top + 37), new(right, top + 37), SKColor.Parse("#5A4E3E"), .6f);
         var targetAfterShot = result is null ? target : frame.Battle.FireSteps
             .FirstOrDefault(step => step.Shot?.ShooterId == drone)?.UnitsAfter

@@ -7,6 +7,13 @@ internal sealed record TacticalMovement(string DroneId, TacticalOrder Order, Imm
 
 internal static class TacticalBattleMovement
 {
+    public static bool CanAim(TacticalBattle battle, TacticalDrone drone)
+    {
+        var limits = drone.Limits;
+        return drone.IsActive && battle.Catalog.Rules.Modifiers is { } m &&
+            FireModifiers.CanAim(limits.MinSpeed, limits.MaxSpeed, drone.Speed, drone.PreviousTurn, m.AimSpeedFraction, m.AimTurn);
+    }
+
     public static ImmutableArray<TacticalMovement> Move(TacticalBattle battle)
     {
         var movements = ImmutableArray.CreateBuilder<TacticalMovement>();

@@ -126,10 +126,10 @@ internal sealed class PilotCardColumn
         if (Skin.SlimPilots)
             return frame.FirePlan?.Selected is { } selectedFire
                 ? PilotCardFireBlock.FireHeight(frame.Battle, selectedFire, frame.FirePlan.SalvoForecast)
-                : frame.Salvo is not null ? PilotCardSalvoBlock.SalvoHeight(frame) : PilotCardMoveBlock.MoveHeight;
-        if (frame.Movement?.Selected == card.UnitId) return 10 + PilotCardMoveBlock.Height;
+                : frame.Salvo is not null ? PilotCardSalvoBlock.SalvoHeight(frame) : PilotCardMoveBlock.MoveHeight + MovementContacts.Height(frame);
+        if (frame.Movement?.Selected == card.UnitId) return 10 + PilotCardMoveBlock.Height + MovementContacts.Height(frame);
         if (frame.FirePlan?.Selected is { } fire && fire.Drone.Id == card.UnitId)
-            return 10 + PilotCardFireBlock.Height(fire);
+            return 10 + PilotCardFireBlock.Height(fire, frame.Battle);
         if (frame.Salvo is { } salvo) return 10 + PilotCardSalvoBlock.Height(salvo);
         return 0;
     }
@@ -328,9 +328,12 @@ internal sealed class PilotCardColumn
             c.DrawLine(x0, r.Top + 83, x1, r.Top + 83, paint);
         float top = r.Top + 88;
         if (_frame?.Movement?.SelectedOrder is { } move)
+        {
             PilotCardMoveBlock.Draw(c, this, card.UnitId, move, x0, x1, top);
+            MovementContacts.Draw(c, this, _frame, move, x0, x1, top + PilotCardMoveBlock.Height);
+        }
         else if (_frame?.FirePlan?.Selected is { } fire)
-            _fireBlock.Draw(c, this, _frame.Battle, fire, x0, x1, top);
+            _fireBlock.Draw(c, this, _frame.Battle, fire, x0, x1, top, _frame.FirePlan.SalvoForecast);
         else if (_frame?.Salvo is not null)
             PilotCardSalvoBlock.Draw(c, _frame, card.UnitId, x0, x1, top);
     }
@@ -359,7 +362,10 @@ internal sealed class PilotCardColumn
             c.ClipRect(visible);
             float left = panel.Left + 6, right = panel.Right - 6, top = panel.Top + 5;
             if (_frame?.Movement?.SelectedOrder is { } move)
+            {
                 PilotCardMoveBlock.Draw(c, this, card.UnitId, move, left, right, top);
+                MovementContacts.Draw(c, this, _frame, move, left, right, top + PilotCardMoveBlock.MoveHeight);
+            }
             else if (_frame?.FirePlan?.Selected is { } fire)
                 _fireBlock.Draw(c, this, _frame.Battle, fire, left, right, top, _frame.FirePlan.SalvoForecast);
             else if (_frame?.Salvo is not null)

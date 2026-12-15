@@ -161,7 +161,9 @@ public sealed class ContentLoaderTests
         Assert.Equal(1, c.Shields.Count);
         Assert.Equal(6, c.Armor.Count);
         Assert.Equal(10, c.Pilots.Count);
-        Assert.Equal(8, c.Layouts.Count);
+        Assert.Equal(10, c.Layouts.Count);
+        Assert.Equal("heavy", c.Layouts["heavy.sword.refit"].Class);
+        Assert.Equal("carrier", c.Layouts["carrier.rook"].Class);
         Assert.Equal("initial", c.Scenarios.Entries[0].Id);
         Assert.Equal(new[] { "carrier", "heavy", "light", "thug" }, c.Frames.Entries.Select(e => e.Id));
         Assert.Equal(new[] { "raid", "defence", "dogfight", "balanced", "commander" }, c.Ai.Tactics.Entries.Select(e => e.Id));
@@ -380,4 +382,3 @@ public sealed class ContentLoaderTests
         }
     }
 }
-

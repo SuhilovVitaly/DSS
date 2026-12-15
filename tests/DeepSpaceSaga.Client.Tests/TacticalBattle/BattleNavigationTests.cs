@@ -394,7 +394,9 @@ public sealed class BattleNavigationTests
             string? engineSettingsPath, bool newProfile)
         {
             string settings = engineSettingsPath ?? Path.Combine(AppContext.BaseDirectory, "Settings.json");
-            Engine = SimulationEngine.CreateFromSettingsFile(settings);
+            // Aurora only accepts the scripted ambush. These tests exercise free-flight setup.
+            Engine = SimulationEngine.CreateFromScenarioFile(settings,
+                Path.Combine(AppContext.BaseDirectory, "Scenarios", "Demo", "scenario.json"));
             // This fixture begins on the free-flight map and opens battle setup. The demo prologue has a separate entry path.
             var freeFlight = Engine.CaptureSaveState();
             if (freeFlight.GameState.DemoCampaign?.Opening is not null)

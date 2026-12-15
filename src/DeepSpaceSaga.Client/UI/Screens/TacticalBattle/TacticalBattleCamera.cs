@@ -73,7 +73,7 @@ internal sealed class TacticalBattleCamera
                 foreach (var shot in snapshot.Shots.Where(s => s.Turn == lastTurn)) { ids.Add(shot.ShooterId); ids.Add(shot.TargetId); }
             }
             points.AddRange(snapshot.Units.Where(u => ids.Contains(u.Id) ||
-                u.Side == snapshot.PlayerSide && u.Kind == TacticalUnitKind.Drone && u.State != TacticalUnitState.Destroyed).Select(u => u.Pose));
+                u.Side == snapshot.PlayerSide && u.Kind == TacticalUnitKind.Drone && u.State is not (TacticalUnitState.Destroyed or TacticalUnitState.Recovered)).Select(u => u.Pose));
         }
         if (movement)
             foreach (var order in snapshot.Suggestions)

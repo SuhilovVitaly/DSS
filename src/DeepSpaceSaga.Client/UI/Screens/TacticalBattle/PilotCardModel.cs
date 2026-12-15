@@ -30,10 +30,10 @@ internal static class PilotCardModel
         string pilot = unit.Build?.PilotId ?? "";
         return unit.Build?.PilotGender is { } gender ? gender == CrewGender.Female : portraits.IsFemale(pilot);
     }
-    internal static string State(TacticalUnitSnapshot unit, bool female = false) => U(unit.State switch
+    internal static string State(TacticalUnitSnapshot unit, bool female = false) => unit.State == TacticalUnitState.Recovered ? M("Command.OnBoard") : U(unit.State switch
     { TacticalUnitState.Destroyed => female ? "DestroyedFemale" : "DestroyedMale", TacticalUnitState.Disabled => female ? "DisabledFemale" : "DisabledMale", _ => "Alive" });
-    internal static string? ActiveShooter(TacticalBattleFrame f) => f.Salvo?.Flights.FirstOrDefault(s => s.Flying)?.Shot.ShooterId ?? f.Salvo?.Flights.FirstOrDefault(s => !s.Arrived)?.Shot.ShooterId ?? f.Salvo?.Flights.LastOrDefault()?.Shot.ShooterId;
-    internal static TacticalShotSnapshot? ResultShot(TacticalBattleFrame f) => f.Salvo?.Flights.FirstOrDefault(s => f.Battle.Units.Any(u => u.Id == s.Shot.ShooterId && u.Side == f.Battle.PlayerSide))?.Shot ?? f.Salvo?.Flights.FirstOrDefault()?.Shot;
+    internal static string? ActiveShooter(TacticalBattleFrame f) => f.Salvo?.Launched.FirstOrDefault(s => s.Flying)?.Shot.ShooterId ?? f.Salvo?.Launched.FirstOrDefault(s => !s.Arrived)?.Shot.ShooterId ?? f.Salvo?.Launched.LastOrDefault()?.Shot.ShooterId;
+    internal static TacticalShotSnapshot? ResultShot(TacticalBattleFrame f) => f.Salvo?.Launched.FirstOrDefault(s => f.Battle.Units.Any(u => u.Id == s.Shot.ShooterId && u.Side == f.Battle.PlayerSide))?.Shot ?? f.Salvo?.Launched.FirstOrDefault()?.Shot;
     internal static int Dealt(TacticalBattleSnapshot b, string shooter, int? turn = null)
     {
         int total = 0;
@@ -71,20 +71,22 @@ internal static class PilotCardModel
             }
             if (f.Salvo is { } salvo)
             {
-                var shot = salvo.Flights.FirstOrDefault(s => s.Shot.ShooterId == u.Id)?.Shot;
+                var shot = salvo.Launched.FirstOrDefault(s => s.Shot.ShooterId == u.Id)?.Shot;
                 if (salvo.InFlight)
                 {
                     selected = ActiveShooter(f);
                     bool active = selected == u.Id;
                     int index = Array.FindIndex(f.Battle.FireQueue.ToArray(), q => q.ShooterId == u.Id) + 1;
-                    chip = U(shot is null ? "NoTarget" : active ? "Firing" : "Waiting"); accent = active;
+                    chip = shot is null && f.Battle.FireSteps.FirstOrDefault(s => s.ShooterId == u.Id) is { } skipped ?
+                        BattleLogFormatter.SkipText(skipped.SkipReason) : U(active ? "Firing" : "Waiting"); accent = active;
                     Template("SalvoStats", ($"{index}/{f.Battle.FireQueue.Length}", active ? Yellow : Text), (shot?.TargetId ?? "—", active ? Yellow : Muted));
                 }
                 else
                 {
                     selected = ResultShot(f)?.ShooterId;
                     int received = salvo.Damage.FirstOrDefault(d => d.Unit.Id == u.Id) is { } d ? d.Armor + d.Hull : 0;
-                    chip = U(shot is null ? IsFemale(u, portraits) ? "NotFiredFemale" : "NotFiredMale" : shot.Hit ? "HitChip" : "MissChip");
+                    chip = shot is null && f.Battle.FireSteps.FirstOrDefault(s => s.ShooterId == u.Id) is { } skipped ?
+                        BattleLogFormatter.SkipText(skipped.SkipReason) : U(shot is null ? IsFemale(u, portraits) ? "NotFiredFemale" : "NotFiredMale" : shot.Hit ? "HitChip" : "MissChip");
                     if (shot?.Absorbed == true) chip = M("AbsorbedChip");
                     if (salvo.Evading.Contains(u.Id)) chip = BattleFormat.Localize("EvadeChipResult");
                     accent = received > 0;
@@ -106,15 +108,18 @@ internal static class PilotCardModel
             else
             {
                 var row = f.FirePlan?.Rows.FirstOrDefault(r => r.Drone.Id == u.Id);
-                bool has = row?.Target is not null;
+                bool has = row?.Target is not null && !row.Track;
+                var gun = row?.Gun(f.Battle);
                 int targetCount = availableTargets ?? 0;
                 chip = row?.Evade == true ? BattleFormat.Localize("EvadeChip")
-                    : u.InDust ? M("InDust") : has ? row!.TargetId + " " + Pct(row.Target!.Chance)
+                    : row?.Track == true ? M("Command.Track") : u.InDust ? M("InDust") : has ? row!.TargetId + " " + Pct(row.Target!.Chance)
                     : U(targetCount > 0 ? "HoldFire" : "NoTargets");
                 accent = has && !u.InDust || row?.Evade == true;
                 Template("FireStats", (targetCount.ToString(), targetCount > 0 ? Yellow : Muted),
-                    (has ? $"{u.Build?.DamageMin}–{u.Build?.DamageMax}" : "—", has ? Orange : Muted), (u.Initiative?.ToString() ?? "—", Text));
+                    (has ? $"{gun?.DamageMin}–{gun?.DamageMax}" : "—", has ? Orange : Muted), (u.Initiative?.ToString() ?? "—", Text));
             }
+            if (u.State == TacticalUnitState.Recovered) { chip = M("Command.OnBoard"); selected = null; }
+            else if (u.Returning && f.FirePlan is not null) chip = M("Command.DefenseOnly");
             cards.Add(new(u.Id, Name(u), u.Build?.WeaponName ?? "", pilot, selected == u.Id,
                 [new("armor", U("Armor"), $"{u.Armor}/{u.MaxArmor}", Purple, u.MaxArmor > 0 ? u.Armor / (double)u.MaxArmor : 0),
                  new("hull", U("Hull"), $"{u.Hull}/{u.MaxHull}", Cyan, u.MaxHull > 0 ? u.Hull / (double)u.MaxHull : 0),

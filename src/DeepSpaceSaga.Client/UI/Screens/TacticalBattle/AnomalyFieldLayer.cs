@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using DeepSpaceSaga.Contracts;
 using DeepSpaceSaga.Motion.TacticalBattle;
@@ -24,9 +25,19 @@ internal sealed class AnomalyFieldLayer : IDisposable
     private SKImage? _image;
     internal int BuildCount { get; private set; }
 
-    internal static ImmutableArray<TacticalAnomaly> ToMotion(ImmutableArray<TacticalAnomalySnapshot> source) =>
-        source.IsDefaultOrEmpty ? [] : source.Select(a => new TacticalAnomaly(a.Id, (TacticalAnomalyKind)a.Kind,
-            a.Clumps.Select(c => new TacticalClump(c.X, c.Y, c.Amplitude, c.SigmaX, c.SigmaY, c.Rotation)).ToImmutableArray())).ToImmutableArray();
+    // Hover, contact and path previews share immutable geometry across frames. Key by backing
+    // array identity so a changed snapshot cannot reuse old clumps, even for the same field IDs.
+    private sealed record Projection(ImmutableArray<TacticalAnomaly> Fields);
+    private static readonly ConditionalWeakTable<TacticalAnomalySnapshot[], Projection> Projections = new();
+
+    internal static ImmutableArray<TacticalAnomaly> ToMotion(ImmutableArray<TacticalAnomalySnapshot> source)
+    {
+        if (source.IsDefaultOrEmpty) return [];
+        return Projections.GetValue(ImmutableCollectionsMarshal.AsArray(source)!, static fields =>
+            new Projection(fields.Select(a => new TacticalAnomaly(a.Id, (TacticalAnomalyKind)a.Kind,
+                a.Clumps.Select(c => new TacticalClump(c.X, c.Y, c.Amplitude, c.SigmaX, c.SigmaY, c.Rotation))
+                    .ToImmutableArray())).ToImmutableArray())).Fields;
+    }
 
     public SKImage? Render(ImmutableArray<TacticalAnomalySnapshot> anomalies, TacticalAnomalyRulesSnapshot? rules,
         TacticalBattleView view, SKSizeI size, float scale)

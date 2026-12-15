@@ -6,7 +6,7 @@ using DeepSpaceSaga.Motion.TacticalBattle;
 
 namespace DeepSpaceSaga.Engine.TacticalBattle;
 
-internal enum TacticalDroneStatus { Air, Disabled, Destroyed }
+internal enum TacticalDroneStatus { Air, Disabled, Destroyed, Recovered }
 internal readonly record struct TacticalOrder(double Speed, double Turn);
 internal sealed class TacticalEngineState(BattleEngine definition)
 {
@@ -63,6 +63,18 @@ internal sealed class TacticalDrone(string id, string side, TacticalPose pose, i
     public BattleDecoy? Decoy { get; } = decoy;
     public int DecoyCharges { get; internal set; } = decoy?.Charges ?? 0;
     public double Speed { get; set; } = speed;
+    public string? TrackingTargetId { get; set; }
+    public double TrackingBonus { get; set; }
+    public string? TrackingBreak { get; set; }
+
+    public void BreakTrack(string reason)
+    {
+        TrackingTargetId = null;
+        TrackingBonus = 0;
+        TrackingBreak = reason;
+    }
+    public bool Returning { get; set; }
+    public bool IsLoss => Status is TacticalDroneStatus.Destroyed or TacticalDroneStatus.Disabled;
     public double PreviousTurn { get; set; }
     public TacticalDroneStatus Status { get; set; } = TacticalDroneStatus.Air;
     public bool Jammed { get; set; }

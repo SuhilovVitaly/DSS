@@ -31,6 +31,9 @@ internal static class TacticalBattleContentLoader
     {
         var roots = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
         var rules = Read<TacticalRules>(FileRoot("rules.json"), "rules.json", "$");
+        const string forecast = "../TacticalForecast.json";
+        if (File.Exists(Path.Combine(folder, forecast)))
+            rules = rules with { Modifiers = ParseModifiers(FileRoot(forecast)) };
         var aiRoot = FileRoot("ai.json");
         Require(aiRoot.ValueKind == JsonValueKind.Object && aiRoot.EnumerateObject().All(p =>
             new[] { "tactics", "roles", "pursuit", "striker", "interceptor", "commander", "leash", "tail", "fighter" }.Contains(p.Name, StringComparer.Ordinal)),
@@ -137,6 +140,29 @@ internal static class TacticalBattleContentLoader
         return new(element.EnumerateObject().Select(p => (p.Name, Read<T>(p.Value, file, field + "." + p.Name))));
     }
 
+    internal static DeepSpaceSaga.Contracts.TacticalModifierRules ParseModifiers(JsonElement root)
+    {
+        const string file = "TacticalForecast.json";
+        ValidateJson(root, file, "$");
+        var modifiers = Read<DeepSpaceSaga.Contracts.TacticalModifierRules>(root, file, "$");
+        foreach (var item in root.EnumerateObject())
+        {
+            double value = item.Value.GetDouble();
+            bool valid = item.Name switch
+            {
+                "rearKillWeight" or "rearDisableWeight" => value is >= 1 and <= double.MaxValue / 2,
+                "aimSpeedFraction" or "aimDamageFactor" => value is >= 0 and <= 1,
+                "aimTurn" or "trackTurn" => value is >= 0 and <= 180,
+                "aimBonus" => value is >= 0 and <= 100,
+                "trackStep" => value is > 0 and <= 100,
+                "trackCap" => value >= modifiers.TrackStep && value <= 100,
+                _ => value > 0
+            };
+            Require(double.IsFinite(value) && valid, file, "$." + item.Name, "Invalid forecast parameter.");
+        }
+        return modifiers;
+    }
+
     private static T Read<T>(JsonElement element, string file, string field)
     {
         ValidateShape(element, typeof(T), file, field);
@@ -163,8 +189,11 @@ internal static class TacticalBattleContentLoader
             foreach (var child in element.EnumerateArray()) ValidateShape(child, type.GetGenericArguments()[0], file, $"{field}[{index++}]");
             return;
         }
-        if (type.Namespace != typeof(TacticalRules).Namespace || type.IsValueType) return;
+        if (type != typeof(DeepSpaceSaga.Contracts.TacticalModifierRules) &&
+            (type.Namespace != typeof(TacticalRules).Namespace || type.IsValueType)) return;
         Require(element.ValueKind == JsonValueKind.Object, file, field, "Expected object.");
+        if (type == typeof(TacticalRules) && element.TryGetProperty("modifiers", out _))
+            throw Error(file, "$.modifiers", "Use TacticalForecast.json.");
         var constructor = type.GetConstructors().OrderByDescending(c => c.GetParameters().Length).First();
         foreach (var parameter in constructor.GetParameters())
         {

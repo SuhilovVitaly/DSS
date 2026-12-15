@@ -94,12 +94,16 @@ internal static class BattleDesign
         return name.Length > 1 && name.EndsWith('а') ? name[..^1] + ("гкхжшчщ".Contains(name[^2]) ? "и" : "ы") : name + "а";
     }
     public static float Measure(string text, float size, bool bold = false)
-    { using var p = BattleTypography.TextPaint(size, bold); return p.MeasureText(text); }
+    {
+        using var textPaint = BattleFramePaints.Text(size, bold);
+        return textPaint.Paint.MeasureText(text);
+    }
     public static float FitSize(string text, float size, float width, bool bold = false)
     { while (size > 9 && Measure(text, size, bold) > width) size -= 0.5f; return size; }
     public static void T(SKCanvas c, string text, float x, float y, float size, SKColor color, bool bold = false, SKTextAlign align = SKTextAlign.Left, string role = "ui.text")
     {
-        using var p = BattleTypography.TextPaint(size, bold);
+        using var textPaint = BattleFramePaints.Text(size, bold);
+        var p = textPaint.Paint;
         p.Color = TacticalBattleSkinRenderScope.Color(role, "text", color); p.TextAlign = align;
         c.DrawText(text, x, y, p); Recording?.Texts.Add(new(text, p.Color));
     }
@@ -107,8 +111,10 @@ internal static class BattleDesign
     { T(c, label, x, y, size, Text, true); T(c, value, x + Measure(label, size, true), y, size + 1, Text, true); Recording?.Texts.Add(new(label + value, Text)); }
     public static void Stroke(SKCanvas c, SKPoint a, SKPoint b, SKColor color, float width, float[]? dash = null)
     {
-        using var p = new SKPaint { IsAntialias = true, Color = color, Style = SKPaintStyle.Stroke, StrokeWidth = width, StrokeCap = SKStrokeCap.Round };
-        using var effect = dash is null ? null : SKPathEffect.CreateDash(dash, 0); p.PathEffect = effect; c.DrawLine(a, b, p);
+        using var line = BattleFramePaints.Line(color, width);
+        using var effect = dash is null ? null : SKPathEffect.CreateDash(dash, 0);
+        line.Paint.PathEffect = effect;
+        c.DrawLine(a, b, line.Paint);
     }
     public static void Round(SKCanvas c, SKRect r, SKColor fill, SKColor? edge = null, float width = 1, float radius = 3, string role = "ui.box")
     {
@@ -125,7 +131,8 @@ internal static class BattleDesign
                 var bounds = r; bounds.Offset(2.4f, 3.2f); c.DrawRect(bounds, shadow);
             }
         }
-        using var p = new SKPaint { IsAntialias = true, Color = TacticalBattleSkinRenderScope.Color(role, "fill", fill) };
+        using var box = BattleFramePaints.Box(TacticalBattleSkinRenderScope.Color(role, "fill", fill));
+        var p = box.Paint;
         c.DrawRoundRect(r, radius, radius, p);
         if (Skin.Current is { } skin && !ReferenceEquals(skin, TacticalBattleSkin.Classic) &&
             Skin.Has(role + ".art", "image") && !r.IsEmpty)

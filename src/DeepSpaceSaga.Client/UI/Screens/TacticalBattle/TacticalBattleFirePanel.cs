@@ -38,7 +38,7 @@ internal sealed class TacticalBattleFirePanel
         using var layout = new SKPaint { Typeface = MenuStyle.TypefaceRegular, TextSize = 14 * scale };
         float width = (float)PyMath.Max(1, bounds.Width - 6 * scale);
         string summaryText = Format("FireSummary", string.Join(" · ", plan.Rows.Select(r =>
-            r.Drone.Id + " " + BattleFormat.Text("→") + " " + (r.TargetId ?? L("FireNoTarget")))))
+            r.Drone.Id + " " + BattleFormat.Text("→") + " " + (r.Track ? BattleFormat.Localize("Command.Track") : r.TargetId ?? L("FireNoTarget")))))
             + "\n" + L("FireConditional") + "\n" + QueueText(snapshot);
         int summaryRows = ControlText.Wrap(summaryText, width, layout).Length;
         using var text = ControlText.Paint(scale, "orders.fire.text", summaryText);
@@ -98,7 +98,7 @@ internal sealed class TacticalBattleFirePanel
             string role = selectedCard ? "orders.fire.card.selected" : "orders.fire.card.normal";
             if (row.TargetId is null) role += ".no-target";
             ControlVisuals.Frame(canvas, rect, selectedCard, enabled, scale, role);
-            ControlVisuals.Label(canvas, BattleFormat.Text(row.Drone.Id + " → " + (row.TargetId ?? L("FireNoTarget"))),
+            ControlVisuals.Label(canvas, BattleFormat.Text(row.Drone.Id + " → " + (row.Track ? BattleFormat.Localize("Command.Track") : row.TargetId ?? L("FireNoTarget"))),
                 new(rect.Left + 8 * scale, rect.Top, rect.Right, rect.Bottom), true, scale, role: role);
         }
         float summaryY = top + (115 + 28 * plan.Rows.Length) * scale;
@@ -173,7 +173,9 @@ internal sealed class TacticalBattleFirePanel
         var unit = snapshot.Units.FirstOrDefault(u => u.Id == candidate.TargetId);
         var marks = new List<string>();
         if (unit?.Kind == TacticalUnitKind.Carrier) marks.Add(L("FireCarrier"));
-        if (candidate.Rear) marks.Add(Format("FireRearMark", BattleFormat.Probability(candidate.RearKillChance)));
+        else if (candidate.Rear) marks.Add(snapshot.Rules is { RearWeighted: true, Modifiers: { } m }
+            ? Format("Outcomes.RearWeighted", m.RearKillWeight, m.RearDisableWeight)
+            : Format("FireRearMark", BattleFormat.Probability(candidate.RearKillChance)));
         return Format("FireTargetCaption", candidate.TargetId, BattleFormat.Number(candidate.Distance, 1),
             BattleFormat.Degrees(candidate.Angle, 1), BattleFormat.Probability(candidate.Chance))
             + (marks.Count == 0 ? "" : " · " + string.Join(" · ", marks));

@@ -40,8 +40,35 @@ internal sealed partial class TacticalBattle
     {
         Require(TacticalTurnPhase.Firing);
         LastSalvo = TacticalBattleSalvo.Fire(this, targetsFor, aiDecoysFor);
-        if (Result is null) Phase = TacticalTurnPhase.Planning;
+        if (Result is not null) return;
+        if (Catalog.Rules.Modifiers is { } m)
+        {
+            foreach (var d in Drones.Where(d => d.IsActive && d.Returning))
+            {
+                var home = ActiveCarriers(d.Side).FirstOrDefault(c => c.Id == d.OriginCarrierId);
+                if (home is null || TacticalGeometry.Dist(d.Pose.X, d.Pose.Y, home.Pose.X, home.Pose.Y) > m.RecoveryRadius) continue;
+                d.Status = TacticalDroneStatus.Recovered;
+                d.Returning = false;
+                d.Speed = 0;
+                d.Order = new(0, 0);
+                d.Pose = home.Pose;
+            }
+        }
+        Phase = TacticalTurnPhase.Planning;
         CheckVictory();
+    }
+
+    public void ResolveCarrierLosses()
+    {
+        foreach (var d in Drones.Where(d => d.Status == TacticalDroneStatus.Recovered || d.Returning))
+        {
+            if (ActiveCarriers(d.Side).Any(c => c.Id == d.OriginCarrierId)) continue;
+            d.Returning = false;
+            if (d.Status != TacticalDroneStatus.Recovered) continue;
+            d.Hull = 0;
+            d.Status = TacticalDroneStatus.Destroyed;
+            Statistics.FirstLoss ??= d.Side;
+        }
     }
 
     public TacticalBattleResult? CheckVictory()
@@ -54,6 +81,7 @@ internal sealed partial class TacticalBattle
             carrier.Hull = 0;
             SelfDestructedCarrierIds.Add(carrier.Id);
         }
+        ResolveCarrierLosses();
         var reasons = ImmutableArray.CreateBuilder<TacticalOutcomeReason>();
         var defeated = new List<string>();
         foreach (string side in TacticalBattleConstants.SideOrder)
@@ -134,7 +162,7 @@ internal sealed partial class TacticalBattle
 
     private TacticalBattleResult CaptureResult(TacticalOutcomeKind kind, ImmutableArray<TacticalOutcomeReason> reasons) => new(
         ScenarioId, Seed, kind, reasons, Turn,
-        TacticalBattleConstants.SideOrder.Select(side => Drones.Count(d => d.Side == side && !d.IsActive)).ToImmutableArray(),
+        TacticalBattleConstants.SideOrder.Select(side => Drones.Count(d => d.Side == side && d.IsLoss)).ToImmutableArray(),
         Carriers.Select(c => c.Hull).ToImmutableArray(), CaptureStatistics(), Random.Calls);
 
     private void Require(TacticalTurnPhase phase)

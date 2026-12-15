@@ -87,9 +87,9 @@ public sealed class SalvoTests
     }
 
     [Fact]
-    public void RearHitAlwaysConsumesThirdDrawEvenWithZeroKillChance()
+    public void LegacyRearHitAlwaysConsumesThirdDrawEvenWithZeroKillChance()
     {
-        var (battle, a, b) = Arena();
+        var (battle, a, b) = Arena(legacy: true);
         b.Pose = b.Pose with { Course = 0 };
         b.Armor = 80;
         long calls = battle.Random.Calls;
@@ -119,7 +119,7 @@ public sealed class SalvoTests
     [Fact]
     public void RearKillClipsToCurrentHullAndCreditsWholeLossToWeapon()
     {
-        var (battle, a, b) = Arena(hull: 1000, killChance: 1);
+        var (battle, a, b) = Arena(hull: 1000, killChance: 1, legacy: true);
         b.Pose = b.Pose with { Course = 0 };
         b.Armor = 80;
         var salvo = TacticalBattleSalvo.Fire(battle, (d, _) => new(d == a ? b.Id : null, false));
@@ -248,13 +248,14 @@ public sealed class SalvoTests
     }
 
     internal static (Battle Battle, TacticalDrone A, TacticalDrone B) Arena(int damage = 40, int hull = 100, double chance = 100,
-        double killChance = 0, string? systems = null)
+        double killChance = 0, string? systems = null, bool legacy = false)
     {
         var c = AssemblyTests.Catalog();
         c = c with
         {
             Rules = c.Rules with
             {
+                Modifiers = legacy ? null : c.Rules.Modifiers,
                 Hit = c.Rules.Hit with { MinChance = chance, MaxChance = chance },
                 Systems = c.Rules.Systems with
                 {

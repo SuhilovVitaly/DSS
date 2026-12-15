@@ -25,7 +25,7 @@ internal sealed partial class PhasePanel
     partial void DrawSalvo(SKCanvas c)
     {
         var salvo = _frame.Salvo!;
-        var current = salvo.InFlight ? salvo.Flights.FirstOrDefault(f => f.Flying) ?? salvo.Flights.FirstOrDefault(f => !f.Arrived) ?? salvo.Flights.LastOrDefault() : null;
+        var current = salvo.InFlight ? salvo.Launched.FirstOrDefault(f => f.Flying) ?? salvo.Launched.FirstOrDefault(f => !f.Arrived) ?? salvo.Launched.LastOrDefault() : null;
         var shot = current?.Shot ?? PilotCardModel.ResultShot(_frame);
         string Name(string id) => _frame.UnitName(id);
         Head(c, shot is null ? "—" : Name(shot.ShooterId) + " → " + Name(shot.TargetId), salvo.InFlight ? "FlightTag" : "ResultTag");
@@ -49,13 +49,15 @@ internal sealed partial class PhasePanel
                 for (int i = _queueFirst; i < PyMath.Min(_queueCount, _queueFirst + QueueVisibleRows); i++)
                 {
                     var q = _frame.Battle.FireQueue[i]; float y = 145 + 13.6f * (i - _queueFirst);
-                    var flight = salvo.Flights.FirstOrDefault(f => f.Shot.ShooterId == q.ShooterId);
+                    var flight = salvo.Launched.FirstOrDefault(f => f.Shot.ShooterId == q.ShooterId);
                     bool active = current?.Shot.ShooterId == q.ShooterId;
                     bool enemy = _frame.Battle.Units.First(u => u.Id == q.ShooterId).Side != _frame.Battle.PlayerSide;
                     var color = active ? Yellow : flight is null ? Muted.WithAlpha(150) : enemy ? Orange : Text;
                     string role = active ? "ui.box.salvo.active" : "ui.text";
                     if (active) Round(c, new(1046, y - 11, 1268, y + 4), YellowDark, Yellow, role: role);
-                    string line = flight is null ? U("NoTargetRow", Name(q.ShooterId)) : Name(q.ShooterId) + " → " + Name(flight.Shot.TargetId);
+                    string line = Name(q.ShooterId) + " → " + (flight is not null ? Name(flight.Shot.TargetId) :
+                        _frame.Battle.FireSteps.FirstOrDefault(s => s.ShooterId == q.ShooterId) is { } step ?
+                            BattleLogFormatter.SkipText(step.SkipReason) : U("Waiting"));
                     T(c, (i + 1) + ".", 1050, y, 11, color, active, role: role);
                     T(c, line, 1070, y, 11, color, active, role: role);
                     if (flight is not null)
@@ -75,7 +77,7 @@ internal sealed partial class PhasePanel
                 Stroke(c, new(1271, 134), new(1271, 280), Track, 2);
                 Stroke(c, new(1271, top), new(1271, top + thumb), Muted, 2);
             }
-            StandardAction(c, U("FlightTitle"), U("FlightStatus", (current?.Index ?? 0) + 1, salvo.Flights.Length), U("FlightAction"));
+            StandardAction(c, U("FlightTitle"), current is null ? U("Waiting") : U("FlightStatus", current.Index + 1), U("FlightAction"));
         }
         else
         {

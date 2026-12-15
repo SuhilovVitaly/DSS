@@ -453,6 +453,7 @@ public class TacticalBattleModalScreen : IScreen
         : _action.OnMouseMove(x, y) | _close.OnMouseMove(x, y) | _new.OnMouseMove(x, y) | (IsSetup && _error.OnMouseMove(x, y));
     public virtual void OnMouseUp(float x, float y, MouseButton button) { if (IsSetup) _error.OnMouseUp(button); }
     public virtual ScreenEvent OnMouseWheel(float x, float y, float delta) { if (IsSetup) _error.OnMouseWheel(x, y, delta); return ScreenEvent.None; }
+    public virtual void OnKeyUp(Key key) { }
     public virtual ScreenEvent OnKeyDown(Key key) => OnKeyDown(key, KeyModifiers.None, false);
     public virtual ScreenEvent OnKeyDown(Key key, KeyModifiers modifiers, bool repeat)
     {
