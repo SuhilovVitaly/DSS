@@ -8,6 +8,7 @@ public sealed record LieutenantProfile(string FirstName, string LastName, int Ag
 {
     public const string DefaultFirstName = "Джерард";
     public const string DefaultLastName = "Дин";
+    public const int DefaultAge = 27;
 
     public string DisplayName => $"{FirstName} {LastName}";
 }

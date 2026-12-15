@@ -24,6 +24,7 @@ public sealed class Ep0053Us0021Tk0002Tests
         using var end = final.World;
         var before = end.CaptureSnapshot();
         Assert.True(before.DemoCampaign!.WreckScan!.ChapterComplete);
+        Assert.Equal(27, before.DemoCampaign.Lieutenant!.Age);
         Assert.Equal(PointFailure.End, Assert.Throws<PointException>(() => end.PreparePoint(Request(end))).Reason);
         using var back = end.PreparePoint(Request(end, 2));
         using var earlier = back.World;

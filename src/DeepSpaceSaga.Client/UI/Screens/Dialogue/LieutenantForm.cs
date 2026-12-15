@@ -8,8 +8,9 @@ namespace DeepSpaceSaga.Client.UI.Screens.Dialogue;
 
 internal sealed class LieutenantForm(LieutenantCatalog options) : IDisposable
 {
-    private readonly string[] _fields = [LieutenantProfile.DefaultFirstName, LieutenantProfile.DefaultLastName, ""];
-    private readonly bool[] _replaceDefault = [true, true, false];
+    private readonly string[] _fields = [LieutenantProfile.DefaultFirstName, LieutenantProfile.DefaultLastName,
+        LieutenantProfile.DefaultAge.ToString(System.Globalization.CultureInfo.InvariantCulture)];
+    private readonly bool[] _replaceDefault = [true, true, true];
     private int _field, _face, _job;
     private SKBitmap? _portrait;
     private string? _error;

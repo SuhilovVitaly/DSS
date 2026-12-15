@@ -120,7 +120,8 @@ public sealed partial class SimulationEngine
                 var current = CaptureSnapshot();
                 var prompt = current.ActiveDialogue!;
                 Execute(new ConfirmLieutenantCommand(Id(), _demoCampaign.Revision, prompt.InstanceId, prompt.Revision,
-                    new(LieutenantProfile.DefaultFirstName, LieutenantProfile.DefaultLastName, 29, current.DemoCampaign!.LieutenantOptions!.Portraits[0], FleetSpecialty.Navigator)));
+                    new(LieutenantProfile.DefaultFirstName, LieutenantProfile.DefaultLastName, LieutenantProfile.DefaultAge,
+                        current.DemoCampaign!.LieutenantOptions!.Portraits[0], FleetSpecialty.Navigator)));
                 break;
             case "dock":
                 if (!_scenarioContext!.ArrivalReached) AdvancePointClock(864000);
