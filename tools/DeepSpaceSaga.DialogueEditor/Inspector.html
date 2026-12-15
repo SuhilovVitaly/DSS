@@ -46,13 +46,13 @@ inspect=()=>{
      if(listeners.length)layouts.push(['duo','Два персонажа'])
      layouts.push(['log','Бортовой журнал'])
      p.append(pick(layouts,n.comic??'solo','comic'))
-     if(n.comic==='duo')p.append(el('small','Собеседник справа'),pick(listeners.map(s=>[s.id,s.name+' · '+s.role]),n.listenerId,'listenerId'))
+     if(n.comic==='duo')p.append(el('small','Второй собеседник'),pick(listeners.map(s=>[s.id,s.name+' · '+s.role]),n.listenerId,'listenerId'))
    }
    p.append(el('h3','Реплика'),editor(n,-1))
    if(n.comic==='duo'){
-     if(n.listenerTextKey)p.append(el('h3','Реплика справа'),editor({textKey:n.listenerTextKey},-2),
+     if(n.listenerTextKey)p.append(el('h3','Ответ собеседника'),editor({textKey:n.listenerTextKey},-2),
         el('button','Убрать вторую реплику',{onclick:()=>edit('removeReply')}))
-     else p.append(el('button','＋ Реплика справа',{onclick:()=>edit('addReply')}))
+     else p.append(el('button','＋ Ответ собеседника',{onclick:()=>edit('addReply')}))
    }
  }
  p.append(el('h3','Ответы'))

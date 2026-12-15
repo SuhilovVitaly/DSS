@@ -44,7 +44,7 @@ public sealed class ComicEditorTests
         Assert.Equal(duo.Comic, ScenePreview.At(workspace, 0, "01", "ru").Comic);
         using var image = SKBitmap.Decode(duo.Comic!);
         Assert.Equal((1400, 800), (image.Width, image.Height));
-        Assert.Contains("Собеседник справа", GraphCanvas.Page());
+        Assert.Contains("Второй собеседник", GraphCanvas.Page());
         graph = new DialogueGraph(workspace);
         Apply("comic", "log");
         Apply("line", "Журнал\n12:23\nПринято.");

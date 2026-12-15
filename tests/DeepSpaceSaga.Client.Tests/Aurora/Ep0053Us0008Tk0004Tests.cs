@@ -25,7 +25,8 @@ public sealed class Ep0053Us0008Tk0004Tests
             new("aurora-17b", system.BeaconX, system.BeaconY, SurveySource.FleetBeacon),
             new("SPC-0002", system.StationX, system.StationY, SurveySource.StationEmission));
         var objects = ImmutableArray.CreateBuilder<ObjectMotionSnapshot>();
-        objects.Add(new("Rescue", system.BeaconX, system.BeaconY, 1, 252, DisplayName: "Rescue", RenderObjectType: SpaceObjectType.PlayerShip));
+        double course = (Math.Atan2(system.StationX - system.BeaconX, system.BeaconY - system.StationY) * 180 / Math.PI + 360) % 360;
+        objects.Add(new("Rescue", system.BeaconX, system.BeaconY, 1, course, DisplayName: "Rescue", RenderObjectType: SpaceObjectType.PlayerShip));
         objects.Add(new("SPC-0002", system.StationX, system.StationY, 0, 0, ObjectType: SpaceObjectType.Station,
             RenderObjectType: SpaceObjectType.Station, DisplayName: "Aurora"));
         var (map, survey) = system.Project(knowledge, objects, 0);
@@ -45,6 +46,9 @@ public sealed class Ep0053Us0008Tk0004Tests
             using var file = File.Create(path);
             bitmap.Encode(file, SKEncodedImageFormat.Png, 100);
         }
+        var port = new FutureTrajectoryPoint(system.StationX, system.StationY);
+        Assert.Equal(port, screen.DisplayedPlayerTrajectoryEnd);
+        Assert.Equal(port, screen.ExternalPlayerTrajectory[^1]);
         double ppu = screen.CameraPixelsPerWorldUnit;
         Assert.InRange(system.BeaconY * ppu, 860, 864);
         if (height == 1440) Assert.InRange(bitmap.Height / 2 - screen.CameraFocusY * ppu, 100, 250);

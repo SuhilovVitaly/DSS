@@ -41,6 +41,43 @@ public class TrajectoryViewportTests
         Assert.True((b.X - a.X) * Math.Sin(angle) - (b.Y - a.Y) * Math.Cos(angle) > 0);
     }
 
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void OnlyAStationEndsTheNavigationPreview(bool station, bool hasTargetId)
+    {
+        var ship = new ObjectMotionSnapshot("ship", 0, 0, 1, 90, RenderObjectType: SpaceObjectType.PlayerShip,
+            ActiveEngineCommandType: ShipEngineCommandTypes.Orbit, TurnStepDegrees: 1,
+            TurnStepRemainingMs: 250, TurnStepIntervalMs: 250, NavigationTargetX: 120,
+            NavigationTargetY: 0, NavigationTargetObjectId: hasTargetId ? "goal" : null,
+            NavigationAngularInertiaDegPerSec: 4, NavigationLockedCourseDegrees: 90);
+        var goal = new ObjectMotionSnapshot("goal", 120, 0, 0, 0,
+            RenderObjectType: station ? SpaceObjectType.Station : SpaceObjectType.NpcShip);
+        var buffer = new SnapshotBuffer(() => 0);
+        buffer.Update(new AuthoritativeSnapshot(1, 0, SimulationSpeed.Speed0, [ship, goal], "ship"));
+        var screen = new GameSessionScreen(buffer, new LinearMotionPredictor());
+        using var bitmap = new SKBitmap(Width, Height);
+        using var canvas = new SKCanvas(bitmap);
+        screen.Render(canvas, Width, Height);
+        var end = screen.DisplayedPlayerTrajectoryEnd!.Value;
+        if (station) Assert.Equal(new FutureTrajectoryPoint(120, 0), end);
+        else Assert.True(end.X > 120);
+    }
+
+    [Fact]
+    public void StationCapsOnlyTheForwardCourseAndKeepsTheTurn()
+    {
+        List<FutureTrajectoryPoint> points = [new(0, 0), new(10, 10), new(40, 10), new(200, 10)];
+        foreach (var (x, y) in new[] { (0, 0), (-30, 10), (30, 20), (300, 10) })
+        {
+            TrajectoryViewportGeometry.StopAtStation(points, x, y);
+            Assert.Equal(4, points.Count);
+        }
+        TrajectoryViewportGeometry.StopAtStation(points, 30, 10);
+        Assert.Equal(new FutureTrajectoryPoint[] { new(0, 0), new(10, 10), new(30, 10) }, points);
+    }
+
     [Fact]
     public void Offscreen_ship_aimed_into_viewport_continues_to_opposite_edge()
     {

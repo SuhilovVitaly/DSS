@@ -1849,6 +1849,26 @@ public sealed partial class GameSessionScreen : IScreen
     private readonly List<FutureTrajectoryPoint> _externalPlayerTrajectoryPoints = new(2);
     internal IReadOnlyList<FutureTrajectoryPoint> ExternalPlayerTrajectory => _externalPlayerTrajectoryPoints;
 
+    private void LimitStationCourse(RenderMotion ship, List<FutureTrajectoryPoint> points)
+    {
+        if (points.Count < 2) return;
+        if (ship.NavigationTargetObjectId == null && ship.NavigationTargetX is double x && ship.NavigationTargetY is double y)
+        {
+            // A waypoint set by clicking the map may carry only coordinates.
+            foreach (var state in _renderStates)
+                if (state.Pose.RenderObjectType == SpaceObjectType.Station && !state.Source.IsDestroyed &&
+                    state.Pose.X == x && state.Pose.Y == y)
+                {
+                    TrajectoryViewportGeometry.StopAtStation(points, x, y);
+                    return;
+                }
+            return;
+        }
+        var destination = FindRenderStateById(ship.NavigationTargetObjectId ?? _selectedObjectId ?? RecommendedStationId);
+        if (destination is { Pose.RenderObjectType: SpaceObjectType.Station, Source.IsDestroyed: false } station)
+            TrajectoryViewportGeometry.StopAtStation(points, station.Pose.X, station.Pose.Y);
+    }
+
     private void DrawExternalPlayerTrajectory(SKCanvas canvas, int width, int height)
     {
         if (!_showTrajectoryPrediction || FindPlayerShip(_renderStates) is not { } player ||
@@ -1857,6 +1877,7 @@ public sealed partial class GameSessionScreen : IScreen
         // maneuver. Show that assumption separately from the player's own route.
         _externalPlayerTrajectoryPoints.Add(new(player.Pose.X, player.Pose.Y));
         TrajectoryViewportGeometry.ExtendToEdge(_externalPlayerTrajectoryPoints, player.Pose.Direction, _camera, width, height);
+        LimitStationCourse(player.Pose, _externalPlayerTrajectoryPoints);
         _depthRenderer.DrawTargetTrajectory(canvas, _externalPlayerTrajectoryPoints, _camera, width, height,
             SpaceMapColorResolver.PlayerShipColor, opacity: 77);
         CaptureDrawnTrajectory(player.Pose.ObjectId, "external-linear", _externalPlayerTrajectoryPoints, isPlayer: true);
@@ -1900,6 +1921,7 @@ public sealed partial class GameSessionScreen : IScreen
             if (points.Count < 2)
                 continue;
 
+            if (state.IsPlayerShip) LimitStationCourse(state.Pose, points);
             CaptureDrawnTrajectory(state.Pose.ObjectId, "future", points, state.IsPlayerShip);
             if (state.IsPlayerShip)
             {
@@ -1942,6 +1964,7 @@ public sealed partial class GameSessionScreen : IScreen
                     predicted, _futureTrajectoryPoints, _camera, width, height, out bool isConfirmedIntercept, out var interceptPoint);
                 if (points.Count >= 2)
                 {
+                    LimitStationCourse(state.Pose, points);
                     CaptureDrawnTrajectory(state.Pose.ObjectId, "navigation", points, isPlayer: true);
                     DisplayedPlayerTrajectoryEnd = points[^1];
                     _depthRenderer.DrawNavigationTrajectory(canvas, points, _camera, width, height);

@@ -54,7 +54,8 @@ public sealed record ScenePreview(string Name, string Portrait, string Backgroun
         var answers = result.Answers.Take(3).Select((answer, i) =>
             new ComicPanel.Answer(result.Answers.Length > 1 ? $"{i + 1}. {answer.Label}" : answer.Label)).ToArray();
         var page = ComicPanel.Draw(canvas, bitmap.Width, bitmap.Height, layout, background,
-            new(portrait, Caption(speaker)), new(other, listener == null ? null : Caption(listener)), result.Text, 0, answers,
+            new(portrait, Caption(speaker), speaker.Role, speaker.Id),
+            new(other, listener == null ? null : Caption(listener), listener?.Role, listener?.Id), result.Text, 0, answers,
             result.Answers.Length > 3 ? $"↕  1–3 / {result.Answers.Length}" : null, reply: reply);
         using var data = bitmap.Encode(SKEncodedImageFormat.Jpeg, 93);
         return result with

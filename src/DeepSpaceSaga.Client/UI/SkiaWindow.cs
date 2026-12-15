@@ -1045,7 +1045,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         catch (Exception ex) when (!adopted && ex is not (OperationCanceledException or OutOfMemoryException))
         {
             InterfaceLog.Write($"Point preparation failed: {ex.Message}");
-            return NextDebugCommand.Rejection(ex is Engine.PointException failure ? failure.Reason : PointFailure.StorageFailed);
+            return NextDebugCommand.Rejection(Engine.LocalClient.LocalGameSessionConnection.ScenarioPointFailure(ex));
         }
         finally
         {

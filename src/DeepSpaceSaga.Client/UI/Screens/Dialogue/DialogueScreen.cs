@@ -381,14 +381,16 @@ internal sealed class DialogueScreen : IScreen
             if (previous != null)
                 speechText += $"\n\n{otherCaption.Text}\n{Text(previous.TextKey, previous.Parameters)}";
             bool pair = _otherPortrait != null && otherCaption.Text != speakerCaption.Text;
-            DrawComic(canvas, width, height, pair ? "duo" : "solo", speakerCaption.Text, otherCaption.Text, speechText);
+            DrawComic(canvas, width, height, pair ? "duo" : "solo", speakerCaption.Text, otherCaption.Text, speechText, otherRole: pair ? otherRole : null);
             return;
         }
         TabletopStyle.Panel(canvas, panel);
         canvas.DrawText(Localization.Get("Dialogue.Title"), panel.MidX, panel.Top + 60, MenuStyle.TextTitle);
-        DrawPortrait(canvas, DialogueLayout.Operator(width, height), _speakerPortrait, _speakerVisibleHeight, speakerCaption);
-        DrawPortrait(canvas, DialogueLayout.Captain(width, height), _otherPortrait, _otherVisibleHeight,
-            otherCaption, mirror: true);
+        bool right = ComicPanel.OnRight(_state.SpeakerRole);
+        var leftSlot = DialogueLayout.Operator(width, height);
+        var rightSlot = DialogueLayout.Captain(width, height);
+        DrawPortrait(canvas, right ? rightSlot : leftSlot, _speakerPortrait, _speakerVisibleHeight, speakerCaption, mirror: right);
+        DrawPortrait(canvas, right ? leftSlot : rightSlot, _otherPortrait, _otherVisibleHeight, otherCaption, mirror: !right);
         using var paint = new SKPaint { Color = MenuStyle.ColorText, TextSize = 18, Typeface = MenuStyle.TypefaceRegular, IsAntialias = true };
         var speech = SpeechField(panel);
         TabletopStyle.Field(canvas, speech);
@@ -437,7 +439,7 @@ internal sealed class DialogueScreen : IScreen
         }
         DrawComic(canvas, width, height, shot.Layout == "duo" && other == null ? "solo" : shot.Layout,
             Caption(frame.Caption, _state.SpeakerRole), other, Text(frame.TextKey),
-            shot.ListenerTextKey is { } key ? Text(key) : null);
+            shot.ListenerTextKey is { } key ? Text(key) : null, other == null ? null : shot.Listener?.Role);
     }
 
     private void Track(ComicPanel.Page page)
@@ -449,7 +451,7 @@ internal sealed class DialogueScreen : IScreen
         _visibleSpeechLines = page.Lines.Skip(page.Offset).Take(page.Count).ToImmutableArray();
     }
 
-    private void DrawComic(SKCanvas canvas, int width, int height, string layout, string? name, string? other, string speech, string? reply = null)
+    private void DrawComic(SKCanvas canvas, int width, int height, string layout, string? name, string? other, string speech, string? reply = null, string? otherRole = null)
     {
         var answers = new ComicPanel.Answer[ComicRows];
         string? status = _error == null ? null : ErrorText(_error);
@@ -463,8 +465,8 @@ internal sealed class DialogueScreen : IScreen
         if (_state.CanAbort) answers[^1] = new(Localization.Get("Dialogue.Cancel"), IsPending);
         if (_state.Choices.Length > DialogueLayout.VisibleChoices)
             status ??= $"↕  {_scroll + 1}–{_scroll + DialogueLayout.VisibleChoices} / {_state.Choices.Length}";
-        Track(ComicPanel.Draw(canvas, width, height, layout, _background, new(_speakerPortrait, name),
-            new(_otherPortrait, other), speech, _speechScroll, answers, status, reply: reply));
+        Track(ComicPanel.Draw(canvas, width, height, layout, _background, new(_speakerPortrait, name, _state.SpeakerRole, _state.Frame?.ParticipantId),
+            new(_otherPortrait, other, otherRole, Shot?.Listener?.Id), speech, _speechScroll, answers, status, reply: reply));
     }
 
     private void DrawChoices(SKCanvas canvas, int width, int height, SKRect panel, SKRect speech)

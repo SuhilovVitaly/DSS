@@ -14,6 +14,9 @@ public static class ScenarioRepository
     /// <summary>scenarioId of the hidden Tutorial scenario the client starts directly.</summary>
     public const string TutorialScenarioId = "tutorial";
 
+    public static string ResolvePlayableScenario(string scenariosDirectory, string id) =>
+        Content.EngineContentLoader.ResolvePlayableScenario(scenariosDirectory, id);
+
     /// <summary>
     /// List every "scenario.json" found anywhere under scenariosDirectory, ordered by
     /// scenarioId. Returns an empty array if the directory doesn't exist. A scenario file
@@ -39,7 +42,7 @@ public static class ScenarioRepository
                 // Versions kept for Continue must never appear as separate New Game choices.
                 if ((working || scenario.Metadata.ScenarioId == "aurora") &&
                     !String.Equals(Path.GetFullPath(path),
-                        Content.EngineContentLoader.ResolvePlayableScenario(scenariosDirectory, scenario.Metadata.ScenarioId),
+                        ResolvePlayableScenario(scenariosDirectory, scenario.Metadata.ScenarioId),
                         StringComparison.OrdinalIgnoreCase)) continue;
                 if (working)
                 {

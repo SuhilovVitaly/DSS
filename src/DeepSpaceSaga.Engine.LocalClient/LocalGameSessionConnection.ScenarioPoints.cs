@@ -3,6 +3,9 @@ namespace DeepSpaceSaga.Engine.LocalClient;
 
 public sealed partial class LocalGameSessionConnection
 {
+    public static PointFailure ScenarioPointFailure(Exception error) =>
+        error is PointException failure ? failure.Reason : PointFailure.StorageFailed;
+
     private readonly bool _scenarioDebug;
     private readonly Guid _epoch = Guid.NewGuid();
     public ValueTask<ScenarioPointList> ListScenarioPointsAsync(CancellationToken token = default)
