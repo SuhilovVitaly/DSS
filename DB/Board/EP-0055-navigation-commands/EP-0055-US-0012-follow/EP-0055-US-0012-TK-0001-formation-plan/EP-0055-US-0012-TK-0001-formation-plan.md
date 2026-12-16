@@ -3,7 +3,7 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0012-follow
 ticket: EP-0055-US-0012-TK-0001-formation-plan
 title: "Рассчитать подвижную позицию за кормой ведущего"
-stage: draft
+stage: approved
 layer: motion
 test_project: DeepSpaceSaga.Motion.Tests
 depends_on: [EP-0055-US-0011-TK-0004-show-keepdistance]
@@ -11,7 +11,8 @@ files_touched: 2
 serves: [AC-1, AC-2]
 created: 2026-12-14T16:13:12Z
 previous_approval: workflow
-revision: 2
+revision: 3
+approval: workflow
 ---
 
 # Рассчитать подвижную позицию за кормой ведущего
@@ -26,9 +27,11 @@ revision: 2
 
 ## Decisions
 
-Утверждение US-0012 от 2026-12-14T15:46:57Z — «утверждаю».
+Историческое утверждение US-0012 от 2026-12-14T15:46:57Z — «утверждаю».
 
-Утверждение выше относится к предыдущей редакции. [Поручение D-4](../../Documentation.md#сокращение-команд) — сократить и оптимизировать команды.
+[Поручение D-4](../../Documentation.md#сокращение-команд) — сократить и оптимизировать команды.
+
+2026-12-16T07:35:30Z · «Создай все без моего утверждения и дай мне результат как саммари сторис с пояснением того что в них». Поручение относится к подготовке полного плана. Индивидуального согласования содержания не было.
 
 ## Assumptions
 

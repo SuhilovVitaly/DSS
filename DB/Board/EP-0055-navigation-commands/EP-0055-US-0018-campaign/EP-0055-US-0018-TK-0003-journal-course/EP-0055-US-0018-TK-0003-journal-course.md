@@ -3,7 +3,7 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0018-campaign
 ticket: EP-0055-US-0018-TK-0003-journal-course
 title: "Проверить выбор курса из журнала Aurora"
-stage: draft
+stage: approved
 layer: client
 test_project: DeepSpaceSaga.Client.Tests
 depends_on: [EP-0055-US-0018-TK-0002-chapter]
@@ -11,7 +11,8 @@ files_touched: 4
 serves: [AC-2]
 created: 2026-12-14T16:13:12Z
 previous_approval: workflow
-revision: 3
+revision: 4
+approval: workflow
 ---
 
 # Проверить выбор курса из журнала Aurora
@@ -26,11 +27,13 @@ revision: 3
 
 ## Decisions
 
-Утверждение US-0018 от 2026-12-14T15:59:49Z — «утверждаю».
+Историческое утверждение US-0018 от 2026-12-14T15:59:49Z — «утверждаю».
 
 По уточнению D-4 эпика использовать [раскладку US-0016](../../EP-0055-US-0016-panel/EP-0055-US-0016-panel.md#состав-панелей).
 
-Утверждение выше относится к предыдущей редакции. [Поручение D-4](../../Documentation.md#сокращение-команд) — сократить и оптимизировать команды.
+[Поручение D-4](../../Documentation.md#сокращение-команд) — сократить и оптимизировать команды.
+
+2026-12-16T07:35:30Z · «Создай все без моего утверждения и дай мне результат как саммари сторис с пояснением того что в них». Поручение относится к подготовке полного плана. Индивидуального согласования содержания не было.
 
 ## Assumptions
 
