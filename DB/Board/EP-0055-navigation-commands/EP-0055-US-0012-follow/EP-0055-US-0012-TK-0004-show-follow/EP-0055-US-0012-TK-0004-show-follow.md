@@ -11,7 +11,7 @@ files_touched: 3
 serves: [AC-1, AC-2, AC-3]
 created: 2026-12-14T16:13:12Z
 approval: workflow
-revision: 1
+revision: 2
 ---
 
 # Различить место в строю и свободное удержание дальности
@@ -28,6 +28,8 @@ revision: 1
 
 Утверждение US-0012 от 2026-12-14T15:46:57Z — «утверждаю».
 
+По решению D-3 эпика использовать [раскладку US-0016](../../EP-0055-US-0016-panel/EP-0055-US-0016-panel.md#состав-панелей).
+
 ## Assumptions
 
 A-1. Регистрировать действие через общий обработчик карточки и использовать переводы Flight.*. Учитывать только принятые снимки. Схема данных приведена в [US-0001/TK-0001](../../EP-0055-US-0001-orders/EP-0055-US-0001-TK-0001-flight-dto/EP-0055-US-0001-TK-0001-flight-dto.md).
@@ -38,7 +40,7 @@ A-1. Регистрировать действие через общий обр�
 
 | File | Current state | Allowed change |
 |---|---|---|
-| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.FlightOrders.cs` | Запланирован в `EP-0055-US-0001-TK-0005-card` | Подключить Follow к списку действий, обработке ввода и карточке |
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.FlightOrders.cs` | Запланирован в `EP-0055-US-0001-TK-0005-card` | Подключить Follow как основной режим «Следования». Связать ввод и карточку с выбранным действием |
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.Follow.cs` | Новый файл в этом тикете | Показать отступ, текущий разрыв, кормовой маркер и фазу восстановления |
 | `tests/DeepSpaceSaga.Client.Tests/Ep0055Us0012Tk0004Tests.cs` | Новый файл в этом тикете | Именованные тесты результата |
 
@@ -48,7 +50,7 @@ No API change. Изменения ограничены внутренней ре
 
 ## Implementation steps
 
-1. `GameSessionScreen.FlightOrders.cs` — Подключить Follow к списку действий, обработке ввода и карточке. При отмене черновика оставить активный приказ и его прогноз.
+1. `GameSessionScreen.FlightOrders.cs` — Подключить Follow как основной режим «Следования». Связать ввод и карточку с выбранным действием. При отмене черновика оставить активный приказ и его прогноз.
 2. `GameSessionScreen.Follow.cs` — Показать отступ, текущий разрыв, кормовой маркер и фазу восстановления. Без курса предложить Keep Distance с отдельным подтверждением. Убрать маркер после отмены, объяснить недостижимость.
 3. `Ep0055Us0012Tk0004Tests.cs` — Добавить проверки `AftMarker`, `FallbackOffer`, `ManualOverrideDoesNotResume`.
 

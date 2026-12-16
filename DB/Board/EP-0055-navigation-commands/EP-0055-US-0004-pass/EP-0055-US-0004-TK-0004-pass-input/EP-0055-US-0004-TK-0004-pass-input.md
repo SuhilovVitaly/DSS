@@ -11,7 +11,7 @@ files_touched: 5
 serves: [AC-1, AC-2, AC-3]
 created: 2026-12-14T16:13:12Z
 approval: workflow
-revision: 1
+revision: 2
 ---
 
 # Показать Fly Through на карте и сохранить Ctrl+ЛКМ
@@ -28,6 +28,8 @@ revision: 1
 
 Утверждение US-0004 от 2026-12-14T15:37:49Z — «утверждаю».
 
+По решению D-3 эпика использовать [раскладку US-0016](../../EP-0055-US-0016-panel/EP-0055-US-0016-panel.md#состав-панелей).
+
 ## Assumptions
 
 A-1. Регистрировать действие через общий обработчик карточки и использовать переводы Flight.*. Учитывать только принятые снимки. Схема данных приведена в [US-0001/TK-0001](../../EP-0055-US-0001-orders/EP-0055-US-0001-TK-0001-flight-dto/EP-0055-US-0001-TK-0001-flight-dto.md).
@@ -40,7 +42,7 @@ A-1. Регистрировать действие через общий обр�
 |---|---|---|
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.cs` | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.cs:812` · Доступность и адресация действий | Сохранить Ctrl+ЛКМ и тот же адрес engine.orbit для свободной карты |
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/NavigationTrajectoryProjector.cs` | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/NavigationTrajectoryProjector.cs:100` · Проекция траектории на карту | Показать предварительный отход и ограниченный поворот |
-| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.FlightOrders.cs` | Запланирован в `EP-0055-US-0001-TK-0005-card` | Дать старому ID подпись Fly Through через ключ Flight.FlyThrough и подсказку о разгоне при нулевой скорости |
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.FlightOrders.cs` | Запланирован в `EP-0055-US-0001-TK-0005-card` | В «Курсе на точку» дать старому ID подпись Fly Through через ключ Flight.FlyThrough и подсказку о разгоне при нулевой скорости |
 | `src/DeepSpaceSaga.Client/UI/Screens/Station/AuroraShopScreen.cs` | `src/DeepSpaceSaga.Client/UI/Screens/Station/AuroraShopScreen.cs:135` · Назначение курса в Aurora | Сохранить передачу мировых координат из журнала главы |
 | `tests/DeepSpaceSaga.Client.Tests/Ep0055Us0004Tk0004Tests.cs` | Новый файл в этом тикете | Именованные тесты результата |
 
@@ -52,7 +54,7 @@ No API change. Изменения ограничены внутренней ре
 
 1. `GameSessionScreen.cs` — Сохранить Ctrl+ЛКМ и тот же адрес engine.orbit для свободной карты. Не посылать второй запрос при клике по панели.
 2. `NavigationTrajectoryProjector.cs` — Показать предварительный отход и ограниченный поворот. Обрезать прогноз приказа у первого входа без ложного возврата.
-3. `GameSessionScreen.FlightOrders.cs` — Дать старому ID подпись Fly Through через ключ Flight.FlyThrough и подсказку о разгоне при нулевой скорости. При смене точки заменить прогноз.
+3. `GameSessionScreen.FlightOrders.cs` — В «Курсе на точку» дать старому ID подпись Fly Through через ключ Flight.FlyThrough и подсказку о разгоне при нулевой скорости. При смене точки заменить прогноз.
 4. `AuroraShopScreen.cs` — Сохранить передачу мировых координат из журнала главы. Использовать ту же индикацию курса через точку.
 5. `Ep0055Us0004Tk0004Tests.cs` — Добавить проверки `CtrlClickSendsOrbit`, `RestNeedsSpeed`, `JournalUsesWorldPoint`.
 

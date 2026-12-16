@@ -11,7 +11,7 @@ files_touched: 4
 serves: [AC-1, AC-2, AC-3]
 created: 2026-12-14T16:13:12Z
 approval: workflow
-revision: 1
+revision: 2
 ---
 
 # Передать решение об условиях порта игроку
@@ -28,6 +28,8 @@ revision: 1
 
 Утверждение US-0014 от 2026-12-14T15:50:16Z — «утверждаю».
 
+По решению D-3 эпика использовать [раскладку US-0016](../../EP-0055-US-0016-panel/EP-0055-US-0016-panel.md#состав-панелей).
+
 ## Assumptions
 
 A-1. Регистрировать действие через общий обработчик карточки и использовать переводы Flight.*. Учитывать только принятые снимки. Схема данных приведена в [US-0001/TK-0001](../../EP-0055-US-0001-orders/EP-0055-US-0001-TK-0001-flight-dto/EP-0055-US-0001-TK-0001-flight-dto.md).
@@ -38,7 +40,7 @@ A-1. Регистрировать действие через общий обр�
 
 | File | Current state | Allowed change |
 |---|---|---|
-| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.FlightOrders.cs` | Запланирован в `EP-0055-US-0001-TK-0005-card` | Подключить AutoDock к списку действий, обработке ввода и карточке |
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.FlightOrders.cs` | Запланирован в `EP-0055-US-0001-TK-0005-card` | Подключить AutoDock как автоматический режим «Стыковки» с сохранением ручного Dock. Связать ввод и карточку с выбранным действием |
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.AutoDock.cs` | Новый файл в этом тикете | Различать сближение, синхронизацию, ожидание ответа и решение капитана |
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/NavigationTrajectoryProjector.cs` | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/NavigationTrajectoryProjector.cs:100` · Проекция траектории на карту | Показать подход и точку начала синхронизации по DockPlan, убрать прогноз в диалоге |
 | `tests/DeepSpaceSaga.Client.Tests/Ep0055Us0014Tk0004Tests.cs` | Новый файл в этом тикете | Именованные тесты результата |
@@ -49,7 +51,7 @@ No API change. Изменения ограничены внутренней ре
 
 ## Implementation steps
 
-1. `GameSessionScreen.FlightOrders.cs` — Подключить AutoDock к списку действий, обработке ввода и карточке. При отмене черновика оставить активный приказ и его прогноз.
+1. `GameSessionScreen.FlightOrders.cs` — Подключить AutoDock как автоматический режим «Стыковки» с сохранением ручного Dock. Связать ввод и карточку с выбранным действием. При отмене черновика оставить активный приказ и его прогноз.
 2. `GameSessionScreen.AutoDock.cs` — Различать сближение, синхронизацию, ожидание ответа и решение капитана. До первого успешного ручного Dock в Aurora показывать причину блокировки. Не подтверждать диалог от имени игрока и не повторять после отказа.
 3. `NavigationTrajectoryProjector.cs` — Показать подход и точку начала синхронизации по DockPlan, убрать прогноз в диалоге.
 4. `Ep0055Us0014Tk0004Tests.cs` — Добавить проверки `ManualFirstDock`, `OperatorDeclines`, `OneRequestOnly`.

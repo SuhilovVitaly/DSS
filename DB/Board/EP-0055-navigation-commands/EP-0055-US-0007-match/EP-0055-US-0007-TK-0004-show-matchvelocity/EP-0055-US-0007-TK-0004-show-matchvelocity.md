@@ -11,7 +11,7 @@ files_touched: 3
 serves: [AC-1, AC-2, AC-3]
 created: 2026-12-14T16:13:12Z
 approval: workflow
-revision: 1
+revision: 2
 ---
 
 # Показать остаточную относительную скорость
@@ -28,6 +28,8 @@ revision: 1
 
 Утверждение US-0007 от 2026-12-14T15:40:45Z — «утверждаю».
 
+По решению D-3 эпика использовать [раскладку US-0016](../../EP-0055-US-0016-panel/EP-0055-US-0016-panel.md#состав-панелей).
+
 ## Assumptions
 
 A-1. Регистрировать действие через общий обработчик карточки и использовать переводы Flight.*. Учитывать только принятые снимки. Схема данных приведена в [US-0001/TK-0001](../../EP-0055-US-0001-orders/EP-0055-US-0001-TK-0001-flight-dto/EP-0055-US-0001-TK-0001-flight-dto.md).
@@ -39,7 +41,7 @@ A-1. Регистрировать действие через общий обр�
 | File | Current state | Allowed change |
 |---|---|---|
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.FlightOrders.cs` | Запланирован в `EP-0055-US-0001-TK-0005-card` | Подключить MatchVelocity к списку действий, обработке ввода и карточке |
-| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.MatchVelocity.cs` | Новый файл в этом тикете | Показать отдельно три режима, разницу скоростей как модуль разности векторов и фазу доводки |
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.MatchVelocity.cs` | Новый файл в этом тикете | Показать три режима в «Синхронизации», разницу скоростей как модуль разности векторов и фазу доводки |
 | `tests/DeepSpaceSaga.Client.Tests/Ep0055Us0007Tk0004Tests.cs` | Новый файл в этом тикете | Именованные тесты результата |
 
 ## Public API after the change
@@ -49,7 +51,7 @@ No API change. Изменения ограничены внутренней ре
 ## Implementation steps
 
 1. `GameSessionScreen.FlightOrders.cs` — Подключить MatchVelocity к списку действий, обработке ввода и карточке. При отмене черновика оставить активный приказ и его прогноз.
-2. `GameSessionScreen.MatchVelocity.cs` — Показать отдельно три режима, разницу скоростей как модуль разности векторов и фазу доводки. После успеха убрать коррекцию. При превышении максимума показать причину, не активировать Dock.
+2. `GameSessionScreen.MatchVelocity.cs` — Показать три режима в «Синхронизации», разницу скоростей как модуль разности векторов и фазу доводки. После успеха убрать коррекцию. При превышении максимума показать причину, не активировать Dock.
 3. `Ep0055Us0007Tk0004Tests.cs` — Добавить проверки `SingleAxisVersusBoth`, `ResidualChanges`, `NoDockOnCompletion`.
 
 ## Out of scope

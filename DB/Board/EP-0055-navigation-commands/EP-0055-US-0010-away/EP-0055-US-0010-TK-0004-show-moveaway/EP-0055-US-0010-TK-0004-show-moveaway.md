@@ -11,7 +11,7 @@ files_touched: 3
 serves: [AC-1, AC-2, AC-3]
 created: 2026-12-14T16:13:12Z
 approval: workflow
-revision: 1
+revision: 2
 ---
 
 # Показать заданную дальность и ход отхода
@@ -28,6 +28,8 @@ revision: 1
 
 Утверждение US-0010 от 2026-12-14T15:44:09Z — «утверждаю».
 
+По решению D-3 эпика использовать [раскладку US-0016](../../EP-0055-US-0016-panel/EP-0055-US-0016-panel.md#состав-панелей).
+
 ## Assumptions
 
 A-1. Регистрировать действие через общий обработчик карточки и использовать переводы Flight.*. Учитывать только принятые снимки. Схема данных приведена в [US-0001/TK-0001](../../EP-0055-US-0001-orders/EP-0055-US-0001-TK-0001-flight-dto/EP-0055-US-0001-TK-0001-flight-dto.md).
@@ -38,7 +40,7 @@ A-1. Регистрировать действие через общий обр�
 
 | File | Current state | Allowed change |
 |---|---|---|
-| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.FlightOrders.cs` | Запланирован в `EP-0055-US-0001-TK-0005-card` | Подключить MoveAway к списку действий, обработке ввода и карточке |
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.FlightOrders.cs` | Запланирован в `EP-0055-US-0001-TK-0005-card` | Подключить MoveAway как выход за порог в «Дистанции». Связать ввод и карточку с выбранным действием |
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.MoveAway.cs` | Новый файл в этом тикете | Проверить положительный конечный порог в км, показать текущую дальность и её изменение |
 | `tests/DeepSpaceSaga.Client.Tests/Ep0055Us0010Tk0004Tests.cs` | Новый файл в этом тикете | Именованные тесты результата |
 
@@ -48,7 +50,7 @@ No API change. Изменения ограничены внутренней ре
 
 ## Implementation steps
 
-1. `GameSessionScreen.FlightOrders.cs` — Подключить MoveAway к списку действий, обработке ввода и карточке. При отмене черновика оставить активный приказ и его прогноз.
+1. `GameSessionScreen.FlightOrders.cs` — Подключить MoveAway как выход за порог в «Дистанции». Связать ввод и карточку с выбранным действием. При отмене черновика оставить активный приказ и его прогноз.
 2. `GameSessionScreen.MoveAway.cs` — Проверить положительный конечный порог в км, показать текущую дальность и её изменение. Отличать выполненный приказ от совпадения координат, потери цели и отсутствия роста.
 3. `Ep0055Us0010Tk0004Tests.cs` — Добавить проверки `DistanceTrend`, `ThresholdAlreadyMet`, `NoGrowthWarning`.
 
