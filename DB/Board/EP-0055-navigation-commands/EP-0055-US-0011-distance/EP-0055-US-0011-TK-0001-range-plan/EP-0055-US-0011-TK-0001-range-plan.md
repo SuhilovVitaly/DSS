@@ -3,22 +3,22 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0011-distance
 ticket: EP-0055-US-0011-TK-0001-range-plan
 title: "Удержать дистанцию с разными порогами входа и выхода"
-stage: approved
+stage: draft
 layer: motion
 test_project: DeepSpaceSaga.Motion.Tests
-depends_on: [EP-0055-US-0007-TK-0004-show-matchvelocity, EP-0055-US-0010-TK-0004-show-moveaway]
+depends_on: [EP-0055-US-0007-TK-0004-show-matchvelocity]
 files_touched: 2
 serves: [AC-1, AC-2]
 created: 2026-12-14T16:13:12Z
-approval: workflow
-revision: 1
+previous_approval: workflow
+revision: 2
 ---
 
 # Удержать дистанцию с разными порогами входа и выхода
 
 ## Why
 
-[История US-0011](../EP-0055-US-0011-distance.md) · [Эпик EP-0055](../../Documentation.md) · Требуются [US-0007/TK-0004](../../EP-0055-US-0007-match/EP-0055-US-0007-TK-0004-show-matchvelocity/EP-0055-US-0007-TK-0004-show-matchvelocity.md), [US-0010/TK-0004](../../EP-0055-US-0010-away/EP-0055-US-0010-TK-0004-show-moveaway/EP-0055-US-0010-TK-0004-show-moveaway.md).
+[История US-0011](../EP-0055-US-0011-distance.md) · [Эпик EP-0055](../../Documentation.md) · Требуются [US-0007/TK-0004](../../EP-0055-US-0007-match/EP-0055-US-0007-TK-0004-show-matchvelocity/EP-0055-US-0007-TK-0004-show-matchvelocity.md).
 
 Как капитан, я выбираю Keep Distance и нужную дальность. Корабль сокращает или увеличивает разрыв и затем удерживает его с любой удобной стороны. Прерывать режим после первого достижения дистанции не нужно.
 
@@ -28,7 +28,11 @@ revision: 1
 
 Утверждение US-0011 от 2026-12-14T15:45:21Z — «утверждаю».
 
+Утверждение выше относится к предыдущей редакции. [Поручение D-4](../../Documentation.md#сокращение-команд) — сократить и оптимизировать команды.
+
 ## Assumptions
+
+Граница текущей истории. Удержание интервала само устраняет и слишком малую, и слишком большую дальность. Завершение коррекции оставляет удержание включённым. Разового отхода до порога нет.
 
 A-1. Сохранять детерминированность при одинаковых входах. Пределы брать из входного состояния, не из констант конкретного корабля. Схема данных приведена в [US-0001/TK-0001](../../EP-0055-US-0001-orders/EP-0055-US-0001-TK-0001-flight-dto/EP-0055-US-0001-TK-0001-flight-dto.md).
 

@@ -3,22 +3,22 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0009-intercept
 ticket: EP-0055-US-0009-TK-0001-meeting-plan
 title: "Найти одновременное сближение на встречных траекториях"
-stage: approved
+stage: draft
 layer: motion
 test_project: DeepSpaceSaga.Motion.Tests
-depends_on: [EP-0055-US-0005-TK-0004-show-goto, EP-0055-US-0008-TK-0004-show-approach]
+depends_on: [EP-0055-US-0005-TK-0004-show-goto]
 files_touched: 2
 serves: [AC-1, AC-2, AC-3]
 created: 2026-12-14T16:13:12Z
-approval: workflow
-revision: 1
+previous_approval: workflow
+revision: 2
 ---
 
 # Найти одновременное сближение на встречных траекториях
 
 ## Why
 
-[История US-0009](../EP-0055-US-0009-intercept.md) · [Эпик EP-0055](../../Documentation.md) · Требуются [US-0005/TK-0004](../../EP-0055-US-0005-goto/EP-0055-US-0005-TK-0004-show-goto/EP-0055-US-0005-TK-0004-show-goto.md), [US-0008/TK-0004](../../EP-0055-US-0008-approach/EP-0055-US-0008-TK-0004-show-approach/EP-0055-US-0008-TK-0004-show-approach.md).
+[История US-0009](../EP-0055-US-0009-intercept.md) · [Эпик EP-0055](../../Documentation.md) · Требуются [US-0005/TK-0004](../../EP-0055-US-0005-goto/EP-0055-US-0005-TK-0004-show-goto/EP-0055-US-0005-TK-0004-show-goto.md).
 
 Как капитан, я выбираю Intercept и вижу, где и когда наши пути совпадут. Компьютер учитывает движение цели, собственный разгон и доступный поворот. После встречи управление возвращается мне.
 
@@ -28,7 +28,11 @@ revision: 1
 
 Утверждение US-0009 от 2026-12-14T15:42:59Z — «утверждаю».
 
+Утверждение выше относится к предыдущей редакции. [Поручение D-4](../../Documentation.md#сокращение-команд) — сократить и оптимизировать команды.
+
 ## Assumptions
+
+Граница текущей истории. Перехват рассчитывает реальную встречу по наблюдаемой траектории. Убранная команда выхода за кормой ему не требуется.
 
 A-1. Горизонт прогноза передаётся как ограничение расчёта, исчерпание даёт отдельную причину. Для недостижимости требуется проверяемая оценка, например удаление по лучу быстрее максимума. Схема данных приведена в [US-0001/TK-0001](../../EP-0055-US-0001-orders/EP-0055-US-0001-TK-0001-flight-dto/EP-0055-US-0001-TK-0001-flight-dto.md).
 

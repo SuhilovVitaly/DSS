@@ -3,15 +3,15 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0018-campaign
 ticket: EP-0055-US-0018-TK-0003-journal-course
 title: "Проверить выбор курса из журнала Aurora"
-stage: approved
+stage: draft
 layer: client
 test_project: DeepSpaceSaga.Client.Tests
 depends_on: [EP-0055-US-0018-TK-0002-chapter]
 files_touched: 4
 serves: [AC-2]
 created: 2026-12-14T16:13:12Z
-approval: workflow
-revision: 2
+previous_approval: workflow
+revision: 3
 ---
 
 # Проверить выбор курса из журнала Aurora
@@ -28,9 +28,13 @@ revision: 2
 
 Утверждение US-0018 от 2026-12-14T15:59:49Z — «утверждаю».
 
-По решению D-3 эпика использовать [раскладку US-0016](../../EP-0055-US-0016-panel/EP-0055-US-0016-panel.md#состав-панелей).
+По уточнению D-4 эпика использовать [раскладку US-0016](../../EP-0055-US-0016-panel/EP-0055-US-0016-panel.md#состав-панелей).
+
+Утверждение выше относится к предыдущей редакции. [Поручение D-4](../../Documentation.md#сокращение-команд) — сократить и оптимизировать команды.
 
 ## Assumptions
+
+Граница текущей истории. Курс из журнала открывает тот же маршрут с одной точкой и остановкой. Сохранить явное подтверждение действий по прибытии и оба шага первой ручной стыковки.
 
 A-1. Регистрировать действие через общий обработчик карточки и использовать переводы Flight.*. Учитывать только принятые снимки. Схема данных приведена в [US-0001/TK-0001](../../EP-0055-US-0001-orders/EP-0055-US-0001-TK-0001-flight-dto/EP-0055-US-0001-TK-0001-flight-dto.md).
 
@@ -40,7 +44,7 @@ A-1. Регистрировать действие через общий обр�
 
 | File | Current state | Allowed change |
 |---|---|---|
-| `src/DeepSpaceSaga.Client/UI/Screens/Station/AuroraShopScreen.cs` | `src/DeepSpaceSaga.Client/UI/Screens/Station/AuroraShopScreen.cs:135` · Назначение курса в Aurora | Проверить выбор «Курса на точку» с Go To по умолчанию для координат выбранного заказа без автоматической передачи груза или скана |
+| `src/DeepSpaceSaga.Client/UI/Screens/Station/AuroraShopScreen.cs` | `src/DeepSpaceSaga.Client/UI/Screens/Station/AuroraShopScreen.cs:135` · Назначение курса в Aurora | Проверить выбор «Маршрута» с Go To по умолчанию для координат выбранного заказа без автоматической передачи груза или скана |
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.cs` | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.cs:812` · Доступность и адресация действий | Выбирать модуль действующего корабля по свежему снимку |
 | `src/DeepSpaceSaga.Client/GameSessionHandle.cs` | `src/DeepSpaceSaga.Client/GameSessionHandle.cs:147` · Сборка PlayerCommand и отправка | Сопоставить аргументы SendEngineCommandAsync со снимком на момент выбора заказа |
 | `tests/DeepSpaceSaga.Client.Tests/Ep0055Us0018Tk0003Tests.cs` | Новый файл в этом тикете | Именованные тесты результата |
@@ -51,7 +55,7 @@ No API change. Изменения ограничены внутренней ре
 
 ## Implementation steps
 
-1. `AuroraShopScreen.cs` — Проверить выбор «Курса на точку» с Go To по умолчанию для координат выбранного заказа без автоматической передачи груза или скана. Сохранить независимый выбор двух заказов.
+1. `AuroraShopScreen.cs` — Проверить выбор «Маршрута» с Go To по умолчанию для координат выбранного заказа без автоматической передачи груза или скана. Сохранить независимый выбор двух заказов.
 2. `GameSessionScreen.cs` — Выбирать модуль действующего корабля по свежему снимку. Проверить отсутствие двойной отправки при возврате с экрана журнала.
 3. `GameSessionHandle.cs` — Сопоставить аргументы SendEngineCommandAsync со снимком на момент выбора заказа. Проверить идентификаторы и координаты на границе отправки.
 4. `Ep0055Us0018Tk0003Tests.cs` — Добавить проверки `PierSevenCoordinates`, `JournalDoesNotDeliver`, `NewShipModuleSelected`.

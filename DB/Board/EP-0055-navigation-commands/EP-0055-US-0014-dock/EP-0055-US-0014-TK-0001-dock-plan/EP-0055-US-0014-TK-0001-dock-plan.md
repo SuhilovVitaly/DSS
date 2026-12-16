@@ -3,22 +3,22 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0014-dock
 ticket: EP-0055-US-0014-TK-0001-dock-plan
 title: "Рассчитать вход в зону движущейся станции"
-stage: approved
+stage: draft
 layer: motion
 test_project: DeepSpaceSaga.Motion.Tests
-depends_on: [EP-0055-US-0005-TK-0004-show-goto, EP-0055-US-0007-TK-0004-show-matchvelocity, EP-0055-US-0008-TK-0004-show-approach]
+depends_on: [EP-0055-US-0005-TK-0004-show-goto, EP-0055-US-0007-TK-0004-show-matchvelocity]
 files_touched: 2
 serves: [AC-1, AC-2]
 created: 2026-12-14T16:13:12Z
-approval: workflow
-revision: 1
+previous_approval: workflow
+revision: 2
 ---
 
 # Рассчитать вход в зону движущейся станции
 
 ## Why
 
-[История US-0014](../EP-0055-US-0014-dock.md) · [Эпик EP-0055](../../Documentation.md) · Требуются [US-0005/TK-0004](../../EP-0055-US-0005-goto/EP-0055-US-0005-TK-0004-show-goto/EP-0055-US-0005-TK-0004-show-goto.md), [US-0007/TK-0004](../../EP-0055-US-0007-match/EP-0055-US-0007-TK-0004-show-matchvelocity/EP-0055-US-0007-TK-0004-show-matchvelocity.md), [US-0008/TK-0004](../../EP-0055-US-0008-approach/EP-0055-US-0008-TK-0004-show-approach/EP-0055-US-0008-TK-0004-show-approach.md).
+[История US-0014](../EP-0055-US-0014-dock.md) · [Эпик EP-0055](../../Documentation.md) · Требуются [US-0005/TK-0004](../../EP-0055-US-0005-goto/EP-0055-US-0005-TK-0004-show-goto/EP-0055-US-0005-TK-0004-show-goto.md), [US-0007/TK-0004](../../EP-0055-US-0007-match/EP-0055-US-0007-TK-0004-show-matchvelocity/EP-0055-US-0007-TK-0004-show-matchvelocity.md).
 
 Как капитан, я выбираю Auto Dock у известной станции. Корабль проверяет доступность станции, рассчитывает траекторию, самостоятельно разгоняется с места, корректирует курс и заранее тормозит. После Match Velocity он отправляет один обычный запрос Dock. Я решаю, принимать ли условия порта.
 
@@ -28,7 +28,11 @@ revision: 1
 
 Утверждение US-0014 от 2026-12-14T15:50:16Z — «утверждаю».
 
+Утверждение выше относится к предыдущей редакции. [Поручение D-4](../../Documentation.md#сокращение-команд) — сократить и оптимизировать команды.
+
 ## Assumptions
+
+Граница текущей истории. В единой «Стыковке» сохранить ручной запрос и автоматический подход после урока. Обобщать действующий сценарий «Авроры» без второй очереди запросов и запуска старого выхода за кормой.
 
 A-1. Сохранять детерминированность при одинаковых входах. Пределы брать из входного состояния, не из констант конкретного корабля. Схема данных приведена в [US-0001/TK-0001](../../EP-0055-US-0001-orders/EP-0055-US-0001-TK-0001-flight-dto/EP-0055-US-0001-TK-0001-flight-dto.md).
 

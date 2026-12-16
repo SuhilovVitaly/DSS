@@ -3,15 +3,15 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0004-pass
 ticket: EP-0055-US-0004-TK-0001-passage
 title: "Найти первое пересечение допуска на участке"
-stage: approved
+stage: draft
 layer: motion
 test_project: DeepSpaceSaga.Motion.Tests
 depends_on: [EP-0055-US-0001-TK-0005-card]
 files_touched: 3
 serves: [AC-1, AC-2]
 created: 2026-12-14T16:13:12Z
-approval: workflow
-revision: 1
+previous_approval: workflow
+revision: 2
 ---
 
 # Найти первое пересечение допуска на участке
@@ -28,7 +28,11 @@ revision: 1
 
 Утверждение US-0004 от 2026-12-14T15:37:49Z — «утверждаю».
 
+Утверждение выше относится к предыдущей редакции. [Поручение D-4](../../Documentation.md#сокращение-команд) — сократить и оптимизировать команды.
+
 ## Assumptions
+
+Граница текущей истории. Fly Through — вариант завершения единого «Маршрута». Ctrl+ЛКМ отправляет один пролёт. Старый engine.orbit обслуживать через тот же расчёт участка, сохраняя прежние записи.
 
 A-1. Сохранять детерминированность при одинаковых входах. Пределы брать из входного состояния, не из констант конкретного корабля. Схема данных приведена в [US-0001/TK-0001](../../EP-0055-US-0001-orders/EP-0055-US-0001-TK-0001-flight-dto/EP-0055-US-0001-TK-0001-flight-dto.md).
 

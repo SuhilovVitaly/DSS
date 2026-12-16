@@ -3,15 +3,15 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0005-goto
 ticket: EP-0055-US-0005-TK-0002-execute-goto
 title: "Завершать заход только после полной остановки"
-stage: approved
+stage: draft
 layer: engine
 test_project: DeepSpaceSaga.Engine.Tests
 depends_on: [EP-0055-US-0005-TK-0001-arrival-plan]
 files_touched: 4
 serves: [AC-1, AC-2, AC-3]
 created: 2026-12-14T16:13:12Z
-approval: workflow
-revision: 1
+previous_approval: workflow
+revision: 2
 ---
 
 # Завершать заход только после полной остановки
@@ -28,7 +28,11 @@ revision: 1
 
 Утверждение US-0005 от 2026-12-14T15:38:40Z — «утверждаю».
 
+Утверждение выше относится к предыдущей редакции. [Поручение D-4](../../Documentation.md#сокращение-команд) — сократить и оптимизировать команды.
+
 ## Assumptions
+
+Граница текущей истории. Go To — один участок «Маршрута» с остановкой. Повторно использовать этот же финиш на последней точке длинного пути и для назначения из журнала. Самостоятельную команду GoTo не регистрировать.
 
 A-1. Применять подтверждённую позу на времени движения и передавать причину через состояние приказа или штатную квитанцию. Схема данных приведена в [US-0001/TK-0001](../../EP-0055-US-0001-orders/EP-0055-US-0001-TK-0001-flight-dto/EP-0055-US-0001-TK-0001-flight-dto.md).
 
@@ -38,7 +42,7 @@ A-1. Применять подтверждённую позу на времен�
 
 | File | Current state | Allowed change |
 |---|---|---|
-| `src/DeepSpaceSaga.Engine/SimulationEngine.FlightOrders.cs` | Запланирован в `EP-0055-US-0001-TK-0003-orders` | Подключить GoTo к проверке, прерыванию и продвижению приказа |
+| `src/DeepSpaceSaga.Engine/SimulationEngine.FlightOrders.cs` | Запланирован в `EP-0055-US-0001-TK-0003-orders` | Подключить финиш Route с остановкой (GoTo) к проверке, прерыванию и продвижению приказа |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.GoTo.cs` | Новый файл в этом тикете | Зафиксировать X/Y без дальнейшего сопровождения объекта |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.FlightSave.cs` | Запланирован в `EP-0055-US-0001-TK-0004-persist` | Восстановить цель, участок захода, прогресс и фазу торможения |
 | `tests/DeepSpaceSaga.Engine.Tests/Ep0055Us0005Tk0002Tests.cs` | Новый файл в этом тикете | Именованные тесты результата |
@@ -49,7 +53,7 @@ No API change. Изменения ограничены внутренней ре
 
 ## Implementation steps
 
-1. `SimulationEngine.FlightOrders.cs` — Подключить GoTo к проверке, прерыванию и продвижению приказа. Сверять ID владельца и актуальность цели до каждого шага.
+1. `SimulationEngine.FlightOrders.cs` — Подключить финиш Route с остановкой (GoTo) к проверке, прерыванию и продвижению приказа. Сверять ID владельца и актуальность цели до каждого шага.
 2. `SimulationEngine.GoTo.cs` — Зафиксировать X/Y без дальнейшего сопровождения объекта. На каждом участке брать профиль установленного двигателя, исполнять ArrivalPlan. Различать прерывание из-за топлива, ручное вмешательство и успешное прибытие.
 3. `SimulationEngine.FlightSave.cs` — Восстановить цель, участок захода, прогресс и фазу торможения. Сравнить минуту после завершения для базового двигателя и шаттла.
 4. `Ep0055Us0005Tk0002Tests.cs` — Добавить проверки `StayStoppedForMinute`, `HighSpeedPassIsNotArrival`, `ShuttleRunsDry`.

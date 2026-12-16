@@ -3,15 +3,15 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0005-goto
 ticket: EP-0055-US-0005-TK-0004-show-goto
 title: "Предупредить о повторном заходе до отправки Go To"
-stage: approved
+stage: draft
 layer: client
 test_project: DeepSpaceSaga.Client.Tests
 depends_on: [EP-0055-US-0005-TK-0003-labels]
 files_touched: 4
 serves: [AC-1, AC-2, AC-3]
 created: 2026-12-14T16:13:12Z
-approval: workflow
-revision: 2
+previous_approval: workflow
+revision: 3
 ---
 
 # Предупредить о повторном заходе до отправки Go To
@@ -28,9 +28,13 @@ revision: 2
 
 Утверждение US-0005 от 2026-12-14T15:38:40Z — «утверждаю».
 
-По решению D-3 эпика использовать [раскладку US-0016](../../EP-0055-US-0016-panel/EP-0055-US-0016-panel.md#состав-панелей).
+По уточнению D-4 эпика использовать [раскладку US-0016](../../EP-0055-US-0016-panel/EP-0055-US-0016-panel.md#состав-панелей).
+
+Утверждение выше относится к предыдущей редакции. [Поручение D-4](../../Documentation.md#сокращение-команд) — сократить и оптимизировать команды.
 
 ## Assumptions
+
+Граница текущей истории. Go To — один участок «Маршрута» с остановкой. Повторно использовать этот же финиш на последней точке длинного пути и для назначения из журнала. Самостоятельную команду GoTo не регистрировать.
 
 A-1. Регистрировать действие через общий обработчик карточки и использовать переводы Flight.*. Учитывать только принятые снимки. Схема данных приведена в [US-0001/TK-0001](../../EP-0055-US-0001-orders/EP-0055-US-0001-TK-0001-flight-dto/EP-0055-US-0001-TK-0001-flight-dto.md).
 
@@ -40,7 +44,7 @@ A-1. Регистрировать действие через общий обр�
 
 | File | Current state | Allowed change |
 |---|---|---|
-| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.FlightOrders.cs` | Запланирован в `EP-0055-US-0001-TK-0005-card` | Подключить GoTo как основной режим «Курса на точку». Связать ввод и карточку с выбранным действием |
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.FlightOrders.cs` | Запланирован в `EP-0055-US-0001-TK-0005-card` | Подключить остановку в точке как основной режим «Маршрута». Связать ввод и карточку с выбранным действием |
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.GoTo.cs` | Новый файл в этом тикете | Зафиксировать координаты щелчка, пометить неподвижную цель, показать нулевую конечную скорость, необходимость повторного захода или отказ |
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/NavigationTrajectoryProjector.cs` | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/NavigationTrajectoryProjector.cs:100` · Проекция траектории на карту | Строить предварительный и текущий заход через ArrivalPlan с одинаковыми параметрами |
 | `tests/DeepSpaceSaga.Client.Tests/Ep0055Us0005Tk0004Tests.cs` | Новый файл в этом тикете | Именованные тесты результата |
@@ -51,7 +55,7 @@ No API change. Изменения ограничены внутренней ре
 
 ## Implementation steps
 
-1. `GameSessionScreen.FlightOrders.cs` — Подключить GoTo как основной режим «Курса на точку». Связать ввод и карточку с выбранным действием. При отмене черновика оставить активный приказ и его прогноз.
+1. `GameSessionScreen.FlightOrders.cs` — Подключить остановку в точке как основной режим «Маршрута». Связать ввод и карточку с выбранным действием. При отмене черновика оставить активный приказ и его прогноз.
 2. `GameSessionScreen.GoTo.cs` — Зафиксировать координаты щелчка, пометить неподвижную цель, показать нулевую конечную скорость, необходимость повторного захода или отказ. Показывать потерю тяги отдельно от прибытия.
 3. `NavigationTrajectoryProjector.cs` — Строить предварительный и текущий заход через ArrivalPlan с одинаковыми параметрами.
 4. `Ep0055Us0005Tk0004Tests.cs` — Добавить проверки `ObjectPointIsFrozen`, `PreviewGoAround`, `RefusalLeavesDraft`.

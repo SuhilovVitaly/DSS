@@ -3,22 +3,22 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0012-follow
 ticket: EP-0055-US-0012-TK-0001-formation-plan
 title: "Рассчитать подвижную позицию за кормой ведущего"
-stage: approved
+stage: draft
 layer: motion
 test_project: DeepSpaceSaga.Motion.Tests
-depends_on: [EP-0055-US-0008-TK-0004-show-approach, EP-0055-US-0011-TK-0004-show-keepdistance]
+depends_on: [EP-0055-US-0011-TK-0004-show-keepdistance]
 files_touched: 2
 serves: [AC-1, AC-2]
 created: 2026-12-14T16:13:12Z
-approval: workflow
-revision: 1
+previous_approval: workflow
+revision: 2
 ---
 
 # Рассчитать подвижную позицию за кормой ведущего
 
 ## Why
 
-[История US-0012](../EP-0055-US-0012-follow.md) · [Эпик EP-0055](../../Documentation.md) · Требуются [US-0008/TK-0004](../../EP-0055-US-0008-approach/EP-0055-US-0008-TK-0004-show-approach/EP-0055-US-0008-TK-0004-show-approach.md), [US-0011/TK-0004](../../EP-0055-US-0011-distance/EP-0055-US-0011-TK-0004-show-keepdistance/EP-0055-US-0011-TK-0004-show-keepdistance.md).
+[История US-0012](../EP-0055-US-0012-follow.md) · [Эпик EP-0055](../../Documentation.md) · Требуются [US-0011/TK-0004](../../EP-0055-US-0011-distance/EP-0055-US-0011-TK-0004-show-keepdistance/EP-0055-US-0011-TK-0004-show-keepdistance.md).
 
 Как капитан, я задаю Follow и дистанцию за кормой ведущего. Корабль самостоятельно занимает место и поддерживает его на поворотах, при разгоне и торможении ведущего. Я вижу текущий разрыв и состояние удержания.
 
@@ -28,7 +28,11 @@ revision: 1
 
 Утверждение US-0012 от 2026-12-14T15:46:57Z — «утверждаю».
 
+Утверждение выше относится к предыдущей редакции. [Поручение D-4](../../Documentation.md#сокращение-команд) — сократить и оптимизировать команды.
+
 ## Assumptions
+
+Граница текущей истории. При следовании корабль сразу занимает позицию за целью и удерживает её. Достижение позиции не завершает приказ. Разового режима выхода за цель нет.
 
 A-1. Сохранять детерминированность при одинаковых входах. Пределы брать из входного состояния, не из констант конкретного корабля. Схема данных приведена в [US-0001/TK-0001](../../EP-0055-US-0001-orders/EP-0055-US-0001-TK-0001-flight-dto/EP-0055-US-0001-TK-0001-flight-dto.md).
 

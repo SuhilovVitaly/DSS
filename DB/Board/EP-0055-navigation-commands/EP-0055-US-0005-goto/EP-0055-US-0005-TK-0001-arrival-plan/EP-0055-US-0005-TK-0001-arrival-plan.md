@@ -3,15 +3,15 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0005-goto
 ticket: EP-0055-US-0005-TK-0001-arrival-plan
 title: "Рассчитать заход с остановкой в пределах 100 м"
-stage: approved
+stage: draft
 layer: motion
 test_project: DeepSpaceSaga.Motion.Tests
 depends_on: [EP-0055-US-0003-TK-0004-show-setspeed, EP-0055-US-0004-TK-0004-pass-input]
 files_touched: 2
 serves: [AC-1, AC-2, AC-3]
 created: 2026-12-14T16:13:12Z
-approval: workflow
-revision: 1
+previous_approval: workflow
+revision: 2
 ---
 
 # Рассчитать заход с остановкой в пределах 100 м
@@ -28,7 +28,11 @@ revision: 1
 
 Утверждение US-0005 от 2026-12-14T15:38:40Z — «утверждаю».
 
+Утверждение выше относится к предыдущей редакции. [Поручение D-4](../../Documentation.md#сокращение-команд) — сократить и оптимизировать команды.
+
 ## Assumptions
+
+Граница текущей истории. Go To — один участок «Маршрута» с остановкой. Повторно использовать этот же финиш на последней точке длинного пути и для назначения из журнала. Самостоятельную команду GoTo не регистрировать.
 
 A-1. Сохранять детерминированность при одинаковых входах. Пределы брать из входного состояния, не из констант конкретного корабля. Схема данных приведена в [US-0001/TK-0001](../../EP-0055-US-0001-orders/EP-0055-US-0001-TK-0001-flight-dto/EP-0055-US-0001-TK-0001-flight-dto.md).
 

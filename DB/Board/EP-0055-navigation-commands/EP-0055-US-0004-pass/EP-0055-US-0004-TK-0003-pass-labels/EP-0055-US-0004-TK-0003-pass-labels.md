@@ -3,15 +3,15 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0004-pass
 ticket: EP-0055-US-0004-TK-0003-pass-labels
 title: "Согласовать названия пролёта в каталоге и переводах"
-stage: approved
+stage: draft
 layer: content-data
 test_project: DeepSpaceSaga.Client.Tests
 depends_on: [EP-0055-US-0004-TK-0002-legacy-pass]
 files_touched: 4
 serves: [AC-1, AC-3]
 created: 2026-12-14T16:13:12Z
-approval: workflow
-revision: 1
+previous_approval: workflow
+revision: 2
 ---
 
 # Согласовать названия пролёта в каталоге и переводах
@@ -28,7 +28,11 @@ revision: 1
 
 Утверждение US-0004 от 2026-12-14T15:37:49Z — «утверждаю».
 
+Утверждение выше относится к предыдущей редакции. [Поручение D-4](../../Documentation.md#сокращение-команд) — сократить и оптимизировать команды.
+
 ## Assumptions
+
+Граница текущей истории. Fly Through — вариант завершения единого «Маршрута». Ctrl+ЛКМ отправляет один пролёт. Старый engine.orbit обслуживать через тот же расчёт участка, сохраняя прежние записи.
 
 A-1. Для каждой подписи использовать общий ключ Flight.* и совпадающие аргументы в обоих словарях. Схема данных приведена в [US-0001/TK-0001](../../EP-0055-US-0001-orders/EP-0055-US-0001-TK-0001-flight-dto/EP-0055-US-0001-TK-0001-flight-dto.md).
 

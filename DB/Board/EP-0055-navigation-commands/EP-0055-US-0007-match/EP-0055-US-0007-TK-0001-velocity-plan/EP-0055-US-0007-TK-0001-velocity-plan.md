@@ -3,15 +3,15 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0007-match
 ticket: EP-0055-US-0007-TK-0001-velocity-plan
 title: "Сопоставить векторы скорости в один момент"
-stage: approved
+stage: draft
 layer: motion
 test_project: DeepSpaceSaga.Motion.Tests
 depends_on: [EP-0055-US-0003-TK-0004-show-setspeed, EP-0055-US-0006-TK-0004-show-alignto]
 files_touched: 2
 serves: [AC-1, AC-2, AC-3]
 created: 2026-12-14T16:13:12Z
-approval: workflow
-revision: 1
+previous_approval: workflow
+revision: 2
 ---
 
 # Сопоставить векторы скорости в один момент
@@ -28,7 +28,11 @@ revision: 1
 
 Утверждение US-0007 от 2026-12-14T15:40:45Z — «утверждаю».
 
+Утверждение выше относится к предыдущей редакции. [Поручение D-4](../../Documentation.md#сокращение-команд) — сократить и оптимизировать команды.
+
 ## Assumptions
+
+Граница текущей истории. Одна «Синхронизация» с выбором составляющих. Для двух частичных вариантов сохранить используемые уроком входы и штатную проверку результата.
 
 A-1. Сохранять детерминированность при одинаковых входах. Пределы брать из входного состояния, не из констант конкретного корабля. Схема данных приведена в [US-0001/TK-0001](../../EP-0055-US-0001-orders/EP-0055-US-0001-TK-0001-flight-dto/EP-0055-US-0001-TK-0001-flight-dto.md).
 

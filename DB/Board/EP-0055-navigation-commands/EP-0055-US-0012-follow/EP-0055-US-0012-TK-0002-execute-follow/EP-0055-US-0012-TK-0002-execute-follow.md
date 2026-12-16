@@ -3,15 +3,15 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0012-follow
 ticket: EP-0055-US-0012-TK-0002-execute-follow
 title: "Восстановить строй при изменении движения ведущего"
-stage: approved
+stage: draft
 layer: engine
 test_project: DeepSpaceSaga.Engine.Tests
 depends_on: [EP-0055-US-0012-TK-0001-formation-plan]
 files_touched: 4
 serves: [AC-1, AC-2, AC-3]
 created: 2026-12-14T16:13:12Z
-approval: workflow
-revision: 1
+previous_approval: workflow
+revision: 2
 ---
 
 # Восстановить строй при изменении движения ведущего
@@ -28,7 +28,11 @@ revision: 1
 
 Утверждение US-0012 от 2026-12-14T15:46:57Z — «утверждаю».
 
+Утверждение выше относится к предыдущей редакции. [Поручение D-4](../../Documentation.md#сокращение-команд) — сократить и оптимизировать команды.
+
 ## Assumptions
+
+Граница текущей истории. При следовании корабль сразу занимает позицию за целью и удерживает её. Достижение позиции не завершает приказ. Разового режима выхода за цель нет.
 
 A-1. Применять подтверждённую позу на времени движения и передавать причину через состояние приказа или штатную квитанцию. Схема данных приведена в [US-0001/TK-0001](../../EP-0055-US-0001-orders/EP-0055-US-0001-TK-0001-flight-dto/EP-0055-US-0001-TK-0001-flight-dto.md).
 

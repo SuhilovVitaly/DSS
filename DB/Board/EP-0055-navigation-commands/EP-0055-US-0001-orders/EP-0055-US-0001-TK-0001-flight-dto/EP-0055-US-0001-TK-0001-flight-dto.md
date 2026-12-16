@@ -3,15 +3,15 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0001-orders
 ticket: EP-0055-US-0001-TK-0001-flight-dto
 title: "Связать приказ, цель и наблюдаемое состояние"
-stage: approved
+stage: draft
 layer: contracts
 test_project: DeepSpaceSaga.Contracts.Tests
 depends_on: []
 files_touched: 5
 serves: [AC-1, AC-2, AC-3]
 created: 2026-12-14T16:13:12Z
-approval: workflow
-revision: 1
+previous_approval: workflow
+revision: 2
 ---
 
 # Связать приказ, цель и наблюдаемое состояние
@@ -28,7 +28,11 @@ revision: 1
 
 Утверждение US-0001 от 2026-12-14T15:30:36Z — «подтверждаю».
 
+Утверждение выше относится к предыдущей редакции. [Поручение D-4](../../Documentation.md#сокращение-команд) — сократить и оптимизировать команды.
+
 ## Assumptions
+
+Граница текущей истории. У каждого игрового результата один тип приказа и один активный экземпляр. Проверить, что отказ, повтор и вызов через другой вход не порождают параллельных обработчиков. Старый Approach разрешён только для продолжения уже начатого полёта.
 
 A-1. Один конверт для новых режимов позволяет отдельно проверять ID доставки и ID отменяемого приказа. Поля расчёта заполняются только для доступной игроку цели.
 
@@ -46,12 +50,12 @@ A-1. Один конверт для новых режимов позволяет
 
 ## Public API after the change
 
-Предлагаемая схема Contracts. FlightRequest(Mode, SpeedMps?, DistanceKm?, Clockwise?, Points, FinalMode?, ExpectedId?) с ImmutableArray<FlightPoint> и FlightPoint(double X, double Y) в единицах карты. Mode принимает Cancel, SetSpeed, Stop, GoTo, AlignTo, MatchVelocity, Intercept, MoveAway, KeepDistance, Follow, OrbitObject, AutoDock, Waypoints, Pause, Resume. Для Approach и Fly Through сохраняются прежние ID. FlightState хранит ID и адрес приказа, запрос, объект или X/Y, оси, статус, фазу, причину, остаток времени шага, индекс точки, курс ведущего, ошибку, относительную скорость, время без прогресса, признак коррекции, точку и время встречи, доступность Auto Dock с причиной, радиус допуска Dock, горизонт поиска в мс, предел скорости, прогресс траектории и ID запроса Dock. Необязательные величины допускают null. FlightFrame объединяет FlightState, ObjectMotionSnapshot Ship, необязательную Target, доступные ускорение и торможение в км/с², скорость в км/с, темп поворота в град/с, MotionTimeMs и DeltaMs. FlightStep возвращает позу, новое состояние, пройденный путь в км и использованное время в мс. Статусы Pending, Running, Paused, Completed, Cancelled, Rejected и Failed не меняют значения CommandResultStatus.
+Предлагаемая схема Contracts. FlightRequest(Mode, SpeedMps?, DistanceKm?, Clockwise?, Points, FinalMode?, ExpectedId?) с ImmutableArray<FlightPoint> и FlightPoint(double X, double Y) в единицах карты. Mode принимает SetSpeed, Route, AlignTo, MatchVelocity, Intercept, KeepDistance, Follow, OrbitObject, AutoDock и служебные Cancel, Pause, Resume. Route принимает 1–16 точек с FinalMode = StopAtEnd или PassThrough. Stop — SetSpeed(0). Для частичной синхронизации и ручного Dock использовать штатные входы. Старый engine.orbit означает пролёт, navigation.approach допустим только при восстановлении. Запретить новые запросы удалённых команд до замены текущего приказа. FlightState хранит ID и адрес приказа, запрос, объект или X/Y, оси, статус, фазу, причину, остаток времени шага, индекс точки, курс ведущего, ошибку, относительную скорость, время без прогресса, признак коррекции, точку и время встречи, доступность Auto Dock с причиной, радиус допуска Dock, горизонт поиска в мс, предел скорости, прогресс траектории и ID запроса Dock. Необязательные величины допускают null. FlightFrame объединяет FlightState, ObjectMotionSnapshot Ship, необязательную Target, доступные ускорение и торможение в км/с², скорость в км/с, темп поворота в град/с, MotionTimeMs и DeltaMs. FlightStep возвращает позу, новое состояние, пройденный путь в км и использованное время в мс. Статусы Pending, Running, Paused, Completed, Cancelled, Rejected и Failed не меняют значения CommandResultStatus.
 
 ## Implementation steps
 
 1. `ShipEngineCommandTypes.cs` — Добавить константу FlightOrder со значением engine.flightOrder. Сохранить Orbit и старые строки.
-2. `PlayerCommand.cs` — Добавить в конец необязательный FlightRequest? Flight = null. Сохранить существующие TargetObjectId и TargetWorldX/Y единственными адресами одиночной цели.
+2. `PlayerCommand.cs` — Добавить в конец необязательный FlightRequest? Flight = null. Для Route всегда использовать Points, включая одну точку. Не допускать одновременного задания Points и TargetWorldX/Y. Для объектов и прежних одиночных входов оставить TargetObjectId и TargetWorldX/Y.
 3. `AuthoritativeSnapshot.cs` — Добавить в конец FlightState? Flight = null. Последний отказ остаётся в CommandResults отдельно от действующего режима.
 4. `FlightContracts.cs` — Определить неизменяемые записи и строковые ключи режимов. Различать отсутствие параметра и ноль. Проверить пустое и заполненное множество точек в JSON, запретить нечисловые величины на границе чтения.
 5. `Ep0055Us0001Tk0001Tests.cs` — Добавить проверки `RequestRoundTrip`, `MissingFieldsKeepLegacyShape`, `StateSeparatesRefusal`.
@@ -70,7 +74,7 @@ A-1. Один конверт для новых режимов позволяет
 
 Целевые критерии истории для проверки своей части результата
 
-- **AC-1.** Выбрать объект Б, пока идёт манёвр к А. Простая смена выделения не переводит корабль на Б. Отказ по Б оставляет приказ к А.
+- **AC-1.** Выбрать объект Б, пока идёт манёвр к А. Простая смена выделения не переводит корабль на Б. Отказ по Б оставляет приказ к А. Попытка запустить снятый с панели Approach также отклоняется без замены А.
 - **AC-2.** Отменить действующий поворот на середине участка. Положение, скорость и курс не скачут. Нет следующего шага от отменённой команды.
 - **AC-3.** Повтор доставки того же приказа не добавляет эффекта. Новый осознанный приказ получает собственный результат. Отдельно различимы ожидание, исполнение, завершение, отмена и причина отказа.
 
