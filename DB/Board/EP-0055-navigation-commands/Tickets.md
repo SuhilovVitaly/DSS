@@ -468,3 +468,5 @@
 Исправление [EP-0055-US-0020-TK-0005-separation](EP-0055-US-0020-escape/EP-0055-US-0020-TK-0005-separation/EP-0055-US-0020-TK-0005-separation.md) проверено в составе EP-0055-US-0020-TK-0001-plan.
 
 Исправление [EP-0055-US-0020-TK-0006-restart](EP-0055-US-0020-escape/EP-0055-US-0020-TK-0006-restart/EP-0055-US-0020-TK-0006-restart.md) проверено в составе EP-0055-US-0020-TK-0002-execute.
+
+- EP-0055-US-0020 — результаты проверки истории — 0f10e49be9191612c447b57e8c82eee3e6f6b6c6 ✓

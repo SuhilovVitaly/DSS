@@ -2,7 +2,7 @@
 epic: EP-0055-navigation-commands
 story: EP-0055-US-0021-fuel-preview
 title: "Отделить исходные данные расхода от списания"
-stage: approved
+stage: implemented
 created: 2026-12-17T08:47:24Z
 revision: 1
 approval: workflow
@@ -105,3 +105,9 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 3) { throw 'Missing or s
 ## Self-containment check
 
 Входы, единицы, границы файлов, проверки и зависимости указаны выше. При отличии базы зафиксировать расхождение в Board до расширения границ.
+
+## Исполнение
+
+Снимок передаёт свободное топливо, покрытие конкретного рейса, границу и причину неопределённости. Ноль отделён от отсутствующих данных.
+
+Release DeepSpaceSaga.Contracts.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0021. Игра — оператор.

@@ -77,7 +77,8 @@ public sealed record AuthoritativeSnapshot(
     CarrierOperationsSnapshot? CarrierOperations = null,
     DemoCampaignSnapshot? DemoCampaign = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    FlightState? Flight = null)
+    FlightState? Flight = null,
+    FlightFuelBasis? FlightFuel = null)
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ScenarioView? Scenario { get; init; }

@@ -87,3 +87,13 @@ public sealed record FlightFrame(FlightState State, ObjectMotionSnapshot Ship, O
     double AccelerationKmS2, double BrakeKmS2, double MaxSpeedKmS, double TurnDegS, long MotionTimeMs, long DeltaMs);
 
 public sealed record FlightStep(ObjectMotionSnapshot Ship, FlightState State, double DistanceKm, long UsedMs);
+
+/// <summary>Free fuel excludes reservations. Coverage belongs only to the identified voyage.</summary>
+public sealed record FlightFuelBasis(decimal? FreeKg = null, decimal? KmPerKg = null,
+    decimal? ReservedKg = null, string? VoyageId = null, string? DestinationId = null,
+    decimal? CoveredKm = null, string? Reason = null, string? BoundaryId = null, double? BoundaryKm = null);
+
+/// <summary>A read-only projection. Motion and calendar durations are in milliseconds.</summary>
+public sealed record FlightEstimate(double? DistanceKm = null, long? MotionMs = null, long? CalendarMs = null,
+    decimal? CostKg = null, decimal? FreeAfterKg = null, decimal? ReservedAfterKg = null, decimal? MissingKg = null,
+    string? Reason = null);
