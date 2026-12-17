@@ -13,21 +13,27 @@ public sealed partial class GameSessionScreen
     internal SKRect StopButton { get; private set; }
     internal float TargetSpeedX { get; private set; }
     internal float CurrentSpeedX { get; private set; }
-    private bool _draggingSpeed;
+    private enum NavigationDrag { None, Speed, Course }
+    private NavigationDrag _navigationDrag;
     private const float SliderInset = 9;
 
-    private bool NavigationSpeedHit(float x, float y) =>
-        FullSpeedButton.Contains(x, y) || SpeedSlider.Contains(x, y) ||
+    private bool NavigationPanelHit(float x, float y) =>
+        CoursePanelHit(x, y) || FullSpeedButton.Contains(x, y) || SpeedSlider.Contains(x, y) ||
         HoldSpeedButton.Contains(x, y) || SyncSpeedButton.Contains(x, y) || StopButton.Contains(x, y);
 
-    private double SliderFraction(float x) =>
-        Math.Clamp((x - SpeedSlider.Left - SliderInset) / (SpeedSlider.Width - 2 * SliderInset), 0, 1);
+    private static double SliderFraction(SKRect slider, float x) =>
+        Math.Clamp((x - slider.Left - SliderInset) / (slider.Width - 2 * SliderInset), 0, 1);
 
-    private bool NavigationSpeedDown(float x, float y)
+    private bool NavigationPanelDown(float x, float y)
     {
-        if (_draggingSpeed) return true;
-        if (!NavigationSpeedHit(x, y)) return false;
+        if (_navigationDrag != NavigationDrag.None) return true;
+        if (!NavigationPanelHit(x, y)) return false;
         if (!TryNavigationSpeed(out var speed, out var maximum) || _flightCard.Pending != null) return true;
+        if (CoursePanelHit(x, y))
+        {
+            CoursePanelDown(x, y);
+            return true;
+        }
         bool sync = SyncSpeedButton.Contains(x, y);
         if (sync || HoldSpeedButton.Contains(x, y))
         {
@@ -42,7 +48,7 @@ public sealed partial class GameSessionScreen
         _angleInput = _speedInput = null;
         if (SpeedSlider.Contains(x, y))
         {
-            _draggingSpeed = true;
+            _navigationDrag = NavigationDrag.Speed;
             _uiMouseX = x;
             return true;
         }
@@ -52,12 +58,13 @@ public sealed partial class GameSessionScreen
         return true;
     }
 
-    private void ReleaseNavigationSpeed(float x)
+    private void ReleaseNavigationSlider(float x)
     {
-        if (!_draggingSpeed) return;
-        _draggingSpeed = false;
-        if (TryNavigationSpeed(out _, out var maximum) && _flightCard.Pending == null)
-            SubmitFlight(new(FlightModes.SetSpeed, SpeedMps: maximum * 1000 * SliderFraction(x)));
+        var drag = _navigationDrag;
+        _navigationDrag = NavigationDrag.None;
+        if (drag == NavigationDrag.None || !TryNavigationSpeed(out _, out var maximum) || _flightCard.Pending != null) return;
+        if (drag == NavigationDrag.Course) SetCourse(SliderFraction(CourseSlider, x) * 360);
+        else SubmitFlight(new(FlightModes.SetSpeed, SpeedMps: maximum * 1000 * SliderFraction(SpeedSlider, x)));
     }
 
     private bool TryNavigationSpeed(out double speed, out double maximum)
@@ -77,7 +84,7 @@ public sealed partial class GameSessionScreen
     // accepted target for either a standalone speed order or an ongoing manoeuvre.
     private double TargetSpeedKmS(double speed, double maximum)
     {
-        if (_draggingSpeed) return SliderFraction(_uiMouseX) * maximum;
+        if (_navigationDrag == NavigationDrag.Speed) return SliderFraction(SpeedSlider, _uiMouseX) * maximum;
         double? targetMps = _flightCard.PendingSpeedMps ?? (_flightCard.Active switch
         {
             { Status: FlightStatus.Running, PilotTargetMps: double pilot } => pilot,
@@ -97,20 +104,26 @@ public sealed partial class GameSessionScreen
     private double? HoldSpeedKmS(double speed, double maximum) =>
         Math.Abs(TargetSpeedKmS(speed, maximum) - speed) > 1e-9 ? speed : null;
 
-    private double? SelectedSpeedKmS(double maximum)
+    private RenderMotion? SelectedNavigationMotion()
     {
         if (_selectedFieldId != null || _selectedPoiId != null || _buffer.Presented?.Snapshot is not { } world ||
             ObservedContact(world, _selectedObjectId) is not { } contact) return null;
-        double speed = FindRenderStateById(contact.ObjectId) is { } state && ReferenceEquals(state.Source, contact)
-            ? state.Pose.SpeedKmS : contact.SpeedKmS;
-        return speed >= 0 && speed <= maximum ? speed : null;
+        return FindRenderStateById(contact.ObjectId) is { } state && ReferenceEquals(state.Source, contact)
+            ? state.Pose : new RenderMotion(contact);
     }
 
-    private void DrawNavigationSpeed(SKCanvas canvas)
+    private double? SelectedSpeedKmS(double maximum) =>
+        SelectedNavigationMotion() is { SpeedKmS: >= 0 } motion && motion.SpeedKmS <= maximum ? motion.SpeedKmS : null;
+
+    private ButtonState NavigationButtonState(SKRect rect, bool enabled) => !enabled ? ButtonState.Disabled :
+        rect.Contains(_uiMouseX, _uiMouseY) ? ButtonState.Hovered : ButtonState.Normal;
+
+    private void DrawNavigationPanels(SKCanvas canvas)
     {
         if (!TryNavigationSpeed(out var speed, out var maximum))
         {
-            _draggingSpeed = false;
+            _navigationDrag = NavigationDrag.None;
+            ClearCoursePanel();
             FullSpeedButton = SpeedSlider = HoldSpeedButton = SyncSpeedButton = StopButton = SKRect.Empty;
             return;
         }
@@ -120,13 +133,16 @@ public sealed partial class GameSessionScreen
         float left = _panelVisible ? _lastPanelRect.Right + PanelMargin : PanelMargin;
         float right = Math.Min(_mapToolbarRect.Left, _lastScalePanelRect.Left) - PanelMargin;
         float bottom = _uiViewportH - PanelMargin;
-        float width = Math.Clamp(right - left, 48, 182);
+        float commandsRight = _commandsPanel.BodyRect.Right + PanelMargin;
+        if (right - commandsRight >= 2 * 48 + gap)
+            left = Math.Max(left, commandsRight);
+        float width = Math.Clamp((right - left - gap) / 2, 48, 182);
         bool narrow = width < 130;
         float sliderHeight = narrow ? 58 : 44;
         float button = Math.Min(size, width);
-        if (right - width < _commandsPanel.BodyRect.Right + PanelMargin)
+        float middle = Math.Min(_uiViewportW / 2, right - width * 1.5f - gap);
+        if (middle - width / 2 < commandsRight)
             button = Math.Clamp((bottom - _commandsPanel.BodyRect.Bottom - sliderHeight - 2 * actionHeight - 4 * gap - PanelMargin) / 2, 22, button);
-        float middle = Math.Min(_uiViewportW / 2, right - width / 2);
         StopButton = SKRect.Create(middle - button / 2, bottom - button, button, button);
         SyncSpeedButton = SKRect.Create(middle - width / 2, StopButton.Top - gap - actionHeight, width, actionHeight);
         HoldSpeedButton = SKRect.Create(SyncSpeedButton.Left, SyncSpeedButton.Top - gap - actionHeight, width, actionHeight);
@@ -138,12 +154,9 @@ public sealed partial class GameSessionScreen
             IsAntialias = true, StrokeCap = SKStrokeCap.Round,
             Style = SKPaintStyle.Stroke, StrokeWidth = 2
         };
-        ButtonState State(SKRect rect, bool enabled) => !enabled ? ButtonState.Disabled :
-            rect.Contains(_uiMouseX, _uiMouseY) ? ButtonState.Hovered : ButtonState.Normal;
-
         void Arrow(SKRect r, int direction, bool enabled)
         {
-            var state = State(r, enabled);
+            var state = NavigationButtonState(r, enabled);
             TabletopStyle.Button(canvas, r, state);
             paint.Color = TabletopStyle.ButtonInk(state);
             float x = r.MidX, y = r.MidY, u = r.Width / 14;
@@ -155,19 +168,31 @@ public sealed partial class GameSessionScreen
             canvas.DrawLine(x + 2 * u, tip - direction * 2 * u, x, tip, paint);
         }
 
-        bool ready = _flightCard.Pending == null;
+        bool ready = _flightCard.Pending == null && _navigationDrag == NavigationDrag.None;
         Arrow(FullSpeedButton, -1, ready && speed < maximum);
         Arrow(StopButton, 1, ready && speed > 0);
         MenuStyle.DrawButton(canvas, HoldSpeedButton, narrow ? "=" : FlightText("FreezeSpeed"),
-            State(HoldSpeedButton, ready && !_draggingSpeed && HoldSpeedKmS(speed, maximum) != null));
+            NavigationButtonState(HoldSpeedButton, ready && HoldSpeedKmS(speed, maximum) != null));
         MenuStyle.DrawButton(canvas, SyncSpeedButton, FlightText(narrow ? "SyncCompact" : "MatchTargetSpeed"),
-            State(SyncSpeedButton, ready && !_draggingSpeed && SelectedSpeedKmS(maximum) != null));
-        var r = SpeedSlider;
-        TabletopStyle.Field(canvas, r, focused: _draggingSpeed || r.Contains(_uiMouseX, _uiMouseY), enabled: ready);
+            NavigationButtonState(SyncSpeedButton, ready && SelectedSpeedKmS(maximum) != null));
+        (TargetSpeedX, CurrentSpeedX) = DrawNavigationScale(canvas, SpeedSlider, NavigationDrag.Speed,
+            TargetSpeedKmS(speed, maximum) / maximum, speed / maximum,
+            FlightText("SliderMin"), FlightText("SliderMax"), $"{speed * 1000:0} {FlightText("Mps")}");
+        DrawCoursePanel(canvas, gap, ready);
+    }
+
+    private (float Target, float Current) DrawNavigationScale(SKCanvas canvas, SKRect r, NavigationDrag axis,
+        double targetFraction, double currentFraction, string low, string high, string current)
+    {
+        float width = r.Width;
+        bool narrow = width < 130;
+        TabletopStyle.Field(canvas, r, focused: _navigationDrag == axis || r.Contains(_uiMouseX, _uiMouseY),
+            enabled: _flightCard.Pending == null);
+        using var paint = new SKPaint { IsAntialias = true, StrokeCap = SKStrokeCap.Round, StrokeWidth = 2 };
         float trackY = r.Top + (narrow ? 28 : 14);
         float start = r.Left + SliderInset, length = r.Width - 2 * SliderInset;
-        TargetSpeedX = start + (float)Math.Clamp(TargetSpeedKmS(speed, maximum) / maximum, 0, 1) * length;
-        CurrentSpeedX = start + (float)Math.Clamp(speed / maximum, 0, 1) * length;
+        float targetX = start + (float)Math.Clamp(targetFraction, 0, 1) * length;
+        float currentX = start + (float)Math.Clamp(currentFraction, 0, 1) * length;
         paint.Color = TabletopStyle.Secondary;
         canvas.DrawLine(start, trackY, start + length, trackY, paint);
 
@@ -184,24 +209,23 @@ public sealed partial class GameSessionScreen
             paint.Color = color;
             canvas.DrawPath(triangle, paint);
         }
-        Mark(TargetSpeedX, -1, TabletopStyle.Gold);
-        Mark(CurrentSpeedX, 1, TabletopStyle.Ink);
+        Mark(targetX, -1, TabletopStyle.Gold);
+        Mark(currentX, 1, TabletopStyle.Ink);
 
         paint.Typeface = _panelTextPaint.Typeface;
         paint.TextSize = PanelFontSize;
         float endsY = narrow ? r.Top + 13 : r.Bottom - 6;
-        string low = FlightText("SliderMin"), high = FlightText("SliderMax");
         paint.Color = TabletopStyle.Secondary;
         float pad = narrow ? 3 : 8;
         paint.TextScaleX = Math.Min(1, (width - 2 * pad - 4) / (paint.MeasureText(low) + paint.MeasureText(high)));
         canvas.DrawText(low, r.Left + pad, endsY, paint);
         paint.TextAlign = SKTextAlign.Right;
         canvas.DrawText(high, r.Right - pad, endsY, paint);
-        string current = $"{speed * 1000:0} {FlightText("Mps")}";
         paint.Color = TabletopStyle.Ink;
         paint.TextAlign = SKTextAlign.Center;
         paint.TextScaleX = 1;
         paint.TextScaleX = Math.Min(1, (width - (narrow ? 6 : 76)) / paint.MeasureText(current));
         canvas.DrawText(current, r.MidX, r.Bottom - 6, paint);
+        return (targetX, currentX);
     }
 }

@@ -18,3 +18,4 @@ stage: done
 - [Снизить ускорение и плавно показывать текущую скорость](EP-maintenance-US-0067-TK-0010-speed-response/EP-maintenance-US-0067-TK-0010-speed-response.md)
 - [Удерживать скорость на момент нажатия](EP-maintenance-US-0067-TK-0011-hold-current-speed/EP-maintenance-US-0067-TK-0011-hold-current-speed.md)
 - [Синхронизировать скорость с целью из нижней панели](EP-maintenance-US-0067-TK-0012-target-speed/EP-maintenance-US-0067-TK-0012-target-speed.md)
+- [Управлять курсом из нижней панели](EP-maintenance-US-0067-TK-0013-course-panel/EP-maintenance-US-0067-TK-0013-course-panel.md)

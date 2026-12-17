@@ -93,11 +93,13 @@ public sealed partial class GameSessionScreen
         public string? Error { get; private set; }
 
         public double? PendingSpeedMps { get; private set; }
+        public double? PendingHeadingDeg { get; private set; }
 
-        public void Sent(string id, double? speedMps = null)
+        public void Sent(string id, double? speedMps = null, double? headingDeg = null)
         {
             Pending = id;
             PendingSpeedMps = speedMps;
+            PendingHeadingDeg = headingDeg;
             Error = null;
         }
 
@@ -116,6 +118,7 @@ public sealed partial class GameSessionScreen
             else return;
             Pending = null;
             PendingSpeedMps = null;
+            PendingHeadingDeg = null;
         }
 
         public FlightRequest? Cancel(string? displayedId) =>
@@ -147,7 +150,7 @@ public sealed partial class GameSessionScreen
             _flightCard.Pending != null) return;
         _flightSend = _handle.SendFlightAsync(ship, PlayerEngineModuleId, request, out string id, target, x, y).AsTask();
         _fallback = request.Mode == FlightModes.Follow && target != null ? (target, request) : null;
-        _flightCard.Sent(id, request.SpeedMps);
+        _flightCard.Sent(id, request.SpeedMps, request.HeadingDeg);
     }
 
     private SKRect _keepHeading, _keepSpeed;
