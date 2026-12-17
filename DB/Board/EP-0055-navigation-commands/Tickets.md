@@ -759,3 +759,12 @@
 Исправление [EP-0055-US-0016-TK-0007-contact-controls](EP-0055-US-0016-panel/EP-0055-US-0016-TK-0007-contact-controls/EP-0055-US-0016-TK-0007-contact-controls.md) проверено в составе EP-0055-US-0016-TK-0001-layout.
 
 Исправление [EP-0055-US-0016-TK-0008-map-only-actions](EP-0055-US-0016-panel/EP-0055-US-0016-TK-0008-map-only-actions/EP-0055-US-0016-TK-0008-map-only-actions.md) проверено в составе EP-0055-US-0016-TK-0007-contact-controls, EP-0055-US-0001-TK-0007-map-only.
+
+- EP-0055-US-0016 — результаты проверки истории 04efdaabf7c4952a87129fad3713ce87cc23dec1 ✓
+- EP-0055-US-0024-TK-0001-project-docs — Синхронизировать правила полёта, справку и реестр проверки — eed2292b0cf061c8bc1b0ec9ce59bf31b2fd2536 ✓
+
+## US-0024 · eed2292b0cf061c8bc1b0ec9ce59bf31b2fd2536
+
+Проверены AC-1…3. Сводка [влияния на документацию](DocumentationImpact.md) сопоставлена с diff от базы, картой тикетов и руководствами. 22 истории, 115 тикетов, 329 именованных проверок. Относительные пути и ссылки, методы, статусы, ID, зависимости и git diff --check проверены. История меняет Markdown. Сборка и игровые тесты в её рамках не требуются.
+
+Graphify по рабочему дереву на 04efdaabf7c4952a87129fad3713ce87cc23dec1 с финальными текстами перед публикацией. В каталоге D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/graph сохранены verification.json, graph-semantic-ep0055.json и все файлы экспорта по списку artifact_sha256, включая graph.json, graph.html, GRAPH_REPORT.md, semantic-coverage.json и ast-warnings.json. Проверены хеши экспорта и 43 входов для 21 функциональной истории, документа полёта и 21 реализации. Offline rebuild дал 42511 узлов, 108681 связей, 0 потерянных ссылок на узлы, 0 отсутствующих файлов, 0 выходов за пределы строк, 0 петель в экспорте. AST частично разобрал ModulePanelLocalizationTests.cs на строке 25. Не разрешены и удалены при построении 2336 исходных рёбер. Смысловые связи выборочны и служат навигации. Входы включают параллельные локальные изменения портретов. Подробности в source-manifest.json.

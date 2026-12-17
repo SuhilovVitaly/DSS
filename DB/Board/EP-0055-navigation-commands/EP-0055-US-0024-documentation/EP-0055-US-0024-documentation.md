@@ -2,7 +2,7 @@
 epic: EP-0055-navigation-commands
 story: EP-0055-US-0024-documentation
 title: "Синхронизировать правила полёта, справку и реестр проверки"
-stage: approved
+stage: implemented
 dependencies: [EP-0055-US-0001-orders, EP-0055-US-0002-axes, EP-0055-US-0003-speed, EP-0055-US-0004-pass, EP-0055-US-0005-goto, EP-0055-US-0006-align, EP-0055-US-0007-match, EP-0055-US-0023-cruise-limit, EP-0055-US-0009-intercept, EP-0055-US-0011-distance, EP-0055-US-0012-follow, EP-0055-US-0013-circle, EP-0055-US-0014-dock, EP-0055-US-0019-rendezvous, EP-0055-US-0015-waypoints, EP-0055-US-0020-escape, EP-0055-US-0021-fuel-preview, EP-0055-US-0022-time-assist, EP-0055-US-0016-panel, EP-0055-US-0017-resume, EP-0055-US-0018-campaign]
 ---
 
@@ -25,3 +25,7 @@ dependencies: [EP-0055-US-0001-orders, EP-0055-US-0002-axes, EP-0055-US-0003-spe
 ## Approved ticket map
 
 [TK-0001](EP-0055-US-0024-TK-0001-project-docs/EP-0055-US-0024-TK-0001-project-docs.md) — AC-1…3. Проверка документов и ссылок, без запуска игры.
+
+## Проверка истории · eed2292b0
+
+eed2292b0cf061c8bc1b0ec9ce59bf31b2fd2536 · PASS. AC-1…3 проверены по [реестру](../Tickets.md). Виза оператора открыта.
