@@ -39,3 +39,5 @@ approval: workflow
 Единая причина запрета для прямого запроса и эффекта Dock в диалоге. Ограничение на тип диалога сохранено и проверено отсутствие списания и стыковки в регрессионном сценарии.
 
 Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0014. Игра — оператор.
+
+Регрессия в наборе истории на 33ca26a6635b2f3859eaac0a054f143cdddb4f8a — PASS. См. [реестр](../../Tickets.md).

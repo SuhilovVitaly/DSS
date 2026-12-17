@@ -134,3 +134,5 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 5) { throw 'Missing or s
 Разделены проверка допуска и штатный запрос при достижении зоны. Остановка в момент готовности, один ID запроса и сверка фактической стыковки после диалога.
 
 Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0014. Игра — оператор.
+
+Проверка истории на 33ca26a6635b2f3859eaac0a054f143cdddb4f8a — PASS для 5 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

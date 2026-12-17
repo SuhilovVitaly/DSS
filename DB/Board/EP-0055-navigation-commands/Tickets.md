@@ -374,3 +374,19 @@
 - EP-0055-US-0014-TK-0005-aurora-bridge — Перевести действующий автодок «Авроры» на общий подход — 8d4a13846104d967050151eefe43a325b1d0dacf ✓
 
 - EP-0055-US-0014-TK-0006-ai-owner — Проверить запрет на базе ИИ с фактическим кораблём MarketProfiles — b2904b12165eb071c6c6bfe121d8d044029f3c1d ✓
+
+- EP-0055-US-0014-TK-0007-hostile-port — Проверять запрет базы ИИ до выбора причины отказа диалога — 33ca26a6635b2f3859eaac0a054f143cdddb4f8a ✓
+
+## US-0014 · 33ca26a6635b2f3859eaac0a054f143cdddb4f8a
+
+Ревью от 8d817fa12. Проверены переход к штатному Dock, прерывание на одном времени, перенос старого подхода, отсутствие повторной оплаты и запроса после отказа. Регрессия первого визита и возврата, непрерывности орбитального вылета, рейса и доступа ИИ. Дополнительно на той же сборке пройдены 5/5 без пропусков и ошибок, фильтр FullyQualifiedName=DeepSpaceSaga.Engine.Tests.AuroraDockTests.FastFlightStopsAtFirstContactAndEachManualStep|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.AuroraDockTests.ReturnApproachSurvivesSaveAndAsksOnce|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.OrbitalDockingDepartureTests.V2DockAndDepartureAreContinuous|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.VoyageLifecycleTests.Undock_preserves_motion_and_wrong_destination_cannot_dock|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.AuthoritativeHostileAccessTests.RawDockAndDialogueCannotBypassAiGate · D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/37a8beb7d7/DeepSpaceSaga.Engine.Tests0.trx.
+
+Точные фильтры соответствуют строкам карты покрытия. Для каждого проекта выполнены `dotnet build tests/<project> -c Release --artifacts-path D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/build -m:1 -nr:false -p:NuGetAudit=false -p:IncludeSourceRevisionInInformationalVersion=false -p:EnableSourceControlManagerQueries=false -p:EnableSourceLink=false -p:RunAnalyzers=false --no-restore (при наличии project.assets.json)` и `dotnet test <Release DLL> --filter <точный список> --results-directory <каталог TRX> --logger trx;LogFileName=<имя TRX>`. Лимит 300000 мс. Проверки всех AC в пределах автоматизации. Визуальная приёмка NOT RUN, оператор.
+
+- DeepSpaceSaga.Motion.Tests — 4/4 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/86f5da5e1e/DeepSpaceSaga.Motion.Tests0.trx
+- DeepSpaceSaga.Engine.Tests — 9/9 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/86f5da5e1e/DeepSpaceSaga.Engine.Tests0.trx
+- DeepSpaceSaga.Client.Tests — 7/7 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/86f5da5e1e/DeepSpaceSaga.Client.Tests0.trx
+
+Исправление [EP-0055-US-0014-TK-0006-ai-owner](EP-0055-US-0014-dock/EP-0055-US-0014-TK-0006-ai-owner/EP-0055-US-0014-TK-0006-ai-owner.md) проверено в составе EP-0055-US-0014-TK-0002-execute-autodock.
+
+Исправление [EP-0055-US-0014-TK-0007-hostile-port](EP-0055-US-0014-dock/EP-0055-US-0014-TK-0007-hostile-port/EP-0055-US-0014-TK-0007-hostile-port.md) проверено в составе EP-0055-US-0014-TK-0002-execute-autodock.
