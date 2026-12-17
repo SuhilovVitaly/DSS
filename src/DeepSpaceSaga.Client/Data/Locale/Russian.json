@@ -1,4 +1,11 @@
 {
+  "Flight.Fast": "Быстрый перехват",
+  "Flight.Rendezvous": "Встреча",
+  "Flight.Horizon": "Нет решения в пределах 600 с",
+  "Flight.Unreachable": "Цель недостижима",
+  "Flight.ExitSpeed": "Через {0:0.#} с · без торможения",
+  "Flight.Early": "Возможен контакт через {0:0.#} с",
+  "Flight.Captured": "Перехват прерван встречей",
   "Flight.Cap": "Предел",
   "Flight.CapValue": "Предел {0:0} м/с",
   "Flight.BadLimit": "Нужен положительный предел до 100%",

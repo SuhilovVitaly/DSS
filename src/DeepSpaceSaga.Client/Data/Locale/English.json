@@ -1,4 +1,11 @@
 {
+  "Flight.Fast": "Fast intercept",
+  "Flight.Rendezvous": "Rendezvous",
+  "Flight.Horizon": "No solution within 600 s",
+  "Flight.Unreachable": "Target unreachable",
+  "Flight.ExitSpeed": "In {0:0.#} s · no braking",
+  "Flight.Early": "Possible contact in {0:0.#} s",
+  "Flight.Captured": "Encounter interrupted intercept",
   "Flight.Cap": "Limit",
   "Flight.CapValue": "Limit {0:0} m/s",
   "Flight.BadLimit": "Use a positive limit up to 100%",
