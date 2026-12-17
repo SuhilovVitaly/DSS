@@ -3730,6 +3730,13 @@ public sealed partial class SimulationEngine : IDisposable
         return default;
     }
 
+    private ObjectMotionSnapshot? FlightTarget(string? id, long time)
+    {
+        if (id == null || id == PlayerShipObjectId) return null;
+        var obj = _objects.FirstOrDefault(o => o.InitialMotion.ObjectId == id && !o.IsDestroyed && o.IsKnown);
+        return obj == null ? null : RuntimeMotion.At(obj, time);
+    }
+
     private void AdvanceMotionTo(long gameTimeMs, Func<long, long> surveyCalendarAt)
     {
         if (IsStoppedByStationSecurity) return;

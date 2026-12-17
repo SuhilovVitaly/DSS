@@ -45,6 +45,9 @@ public sealed partial class SimulationEngine
             command.TargetWorldY != null || command.TargetObjectId != null))
             return CommandStartOutcome.Rejected("flight_route");
 
+        if (request.Mode == FlightModes.AlignTo)
+            return StartAlign(index, slot, time, command, request);
+
         if (request.Mode == FlightModes.Route && request.Points.Length == 1 &&
             request.FinalMode is null or FlightFinal.Stop)
             return StartArrival(index, slot, time, command, request);
@@ -91,10 +94,12 @@ public sealed partial class SimulationEngine
             }, pose.SpeedKmS * delta / 1000, delta);
         }
         double thrust = type.LinearInertiaMps2!.Value / 1000d;
-        FlightFrame frame = new(order, pose, null, thrust, thrust, type.MaxSpeedMps!.Value / 1000d,
+        var target = FlightTarget(order.TargetId, _appliedMotionTimeMs);
+        FlightFrame frame = new(order, pose, target, thrust, thrust, type.MaxSpeedMps!.Value / 1000d,
             type.AngularInertiaDegPerSec!.Value, _appliedMotionTimeMs, delta);
         return order.Request.Mode switch
         {
+            FlightModes.AlignTo => BearingPlan.Step(frame),
             FlightModes.SetSpeed => StepSpeed(frame),
             FlightModes.Route => ArrivalPlan.Step(frame),
             _ => null
