@@ -43,3 +43,5 @@ approval: workflow
 Клиент после квитанции сверяет защёлку со снимком при любой скорости. Новый Shift после перехода на маршрут вновь отправляет разгон.
 
 Release DeepSpaceSaga.Client.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0002. Игра — оператор.
+
+Проверка истории на dc9f25ec347da500f60a5f037c8dbd9959a4faef — PASS для 1 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

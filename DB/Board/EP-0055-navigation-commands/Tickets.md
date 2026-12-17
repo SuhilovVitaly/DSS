@@ -656,3 +656,18 @@
 Исправление [EP-0055-US-0022-TK-0006-intercept-time](EP-0055-US-0022-time-assist/EP-0055-US-0022-TK-0006-intercept-time/EP-0055-US-0022-TK-0006-intercept-time.md) проверено в составе EP-0055-US-0022-TK-0002-execute.
 
 - EP-0055-US-0022 — результаты проверки истории — 2b23ceb4c7c707de56694f161f5ff363eeead368 ✓
+
+- EP-0055-US-0002-TK-0004-repeat-latch — Распознать новый Shift после автоматического сброса разгона — dc9f25ec347da500f60a5f037c8dbd9959a4faef ✓
+
+## US-0002 · dc9f25ec347da500f60a5f037c8dbd9959a4faef
+
+После независимого ревью R2. Проверен повторный Shift на том же двигателе после передачи управления маршруту до достижения максимума.
+
+Точные фильтры соответствуют строкам карты покрытия. Для каждого проекта выполнены `dotnet build tests/<project> -c Release --artifacts-path D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/build -m:1 -nr:false -p:NuGetAudit=false -p:IncludeSourceRevisionInInformationalVersion=false -p:EnableSourceControlManagerQueries=false -p:EnableSourceLink=false -p:RunAnalyzers=false --no-restore (при наличии project.assets.json)` и `dotnet test <Release DLL> --filter <точный список> --results-directory <каталог TRX> --logger trx;LogFileName=<имя TRX>`. Лимит 300000 мс. Проверки всех AC в пределах автоматизации. Визуальная приёмка NOT RUN, оператор.
+
+- DeepSpaceSaga.Engine.Tests — 5/5 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/82b5871c62/DeepSpaceSaga.Engine.Tests0.trx
+- DeepSpaceSaga.Client.Tests — 5/5 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/82b5871c62/DeepSpaceSaga.Client.Tests0.trx
+
+Исправление [EP-0055-US-0002-TK-0003-step-time](EP-0055-US-0002-axes/EP-0055-US-0002-TK-0003-step-time/EP-0055-US-0002-TK-0003-step-time.md) проверено в составе EP-0055-US-0002-TK-0001-axes.
+
+Исправление [EP-0055-US-0002-TK-0004-repeat-latch](EP-0055-US-0002-axes/EP-0055-US-0002-TK-0004-repeat-latch/EP-0055-US-0002-TK-0004-repeat-latch.md) проверено в составе EP-0055-US-0002-TK-0002-keys.
