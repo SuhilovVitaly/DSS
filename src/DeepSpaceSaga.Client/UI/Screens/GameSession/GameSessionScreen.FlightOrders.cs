@@ -107,7 +107,7 @@ public sealed partial class GameSessionScreen
             if (sendFailed && receipt == null && Active?.Id != Pending) Error = "send_failed";
             else if (receipt?.Status is CommandResultStatus.Rejected or CommandResultStatus.Failed)
                 Error = receipt.ReasonCode ?? "flight_payload";
-            else if (Active?.Id == Pending || receipt?.Status == CommandResultStatus.Executed)
+            else if (Active?.Id == Pending || receipt?.Status is CommandResultStatus.Executed or CommandResultStatus.Cancelled)
                 Draft = null;
             else return;
             Pending = null;
