@@ -499,3 +499,5 @@
 Исправление [EP-0055-US-0021-TK-0006-same-inputs](EP-0055-US-0021-fuel-preview/EP-0055-US-0021-TK-0006-same-inputs/EP-0055-US-0021-TK-0006-same-inputs.md) проверено в составе EP-0055-US-0021-TK-0005-view.
 
 Исправление [EP-0055-US-0021-TK-0007-voyage-stop](EP-0055-US-0021-fuel-preview/EP-0055-US-0021-TK-0007-voyage-stop/EP-0055-US-0021-TK-0007-voyage-stop.md) проверено в составе EP-0055-US-0021-TK-0003-basis.
+
+- EP-0055-US-0021 — результаты проверки истории — d0406c166e9983cc78e25f2d4f304e150baa05de ✓
