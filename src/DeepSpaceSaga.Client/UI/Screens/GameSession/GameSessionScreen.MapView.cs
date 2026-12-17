@@ -721,7 +721,7 @@ public sealed partial class GameSessionScreen
         {
             var r = new SKRect(left + 4 + (i % columns) * buttonWidth, top + 4 + (i / columns) * 27, left + 2 + (i % columns + 1) * buttonWidth, top + 27 + (i / columns) * 27);
             _mapViewButtons[i] = r;
-            bool enabled = i == 4 ? SnapshotSaveTask.IsCompleted && !_snapshotCaptureRequested && !_captureThisFrame : IsMapViewAvailable(i);
+            bool enabled = i == 4 ? CanCaptureSnapshot : IsMapViewAvailable(i);
             bool selected = i == 0 && _isFocusAttachedToPlayer || i == 5 && ShowOrbits && enabled;
             string label = Localization.Get(keys[i]) + (i == 4 && !enabled ? "…" : "");
             DrawMapToolbarButton(canvas, r, label, enabled, selected);

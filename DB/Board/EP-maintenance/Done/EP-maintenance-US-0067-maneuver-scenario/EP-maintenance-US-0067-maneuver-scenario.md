@@ -26,3 +26,4 @@ stage: done
 - [Динамический ApproachTo с ежесекундной проверкой](EP-maintenance-US-0067-TK-0018-dynamic-approach/EP-maintenance-US-0067-TK-0018-dynamic-approach.md)
 - [Выбирать полный ход между MIN и MAX](EP-maintenance-US-0067-TK-0019-speed-dial-gap/EP-maintenance-US-0067-TK-0019-speed-dial-gap.md)
 - [Выбирать ранний выход на курс при равной длине ApproachTo](EP-maintenance-US-0067-TK-0020-approach-course-tie/EP-maintenance-US-0067-TK-0020-approach-course-tie.md)
+- [Вернуть кнопку снимка рядом с ApproachTo](EP-maintenance-US-0067-TK-0021-snapshot-button/EP-maintenance-US-0067-TK-0021-snapshot-button.md)

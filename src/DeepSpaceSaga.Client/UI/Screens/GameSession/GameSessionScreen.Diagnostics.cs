@@ -11,10 +11,12 @@ public sealed partial class GameSessionScreen
     internal Func<TacticalMapSnapshotDocument, string, string> SnapshotWriter { get; set; } = TacticalMapSnapshotWriter.Write;
     internal string? LastTacticalMapSnapshotPath => SnapshotSaveTask.IsCompletedSuccessfully ? SnapshotSaveTask.Result : null;
 
+    private bool CanCaptureSnapshot => SnapshotSaveTask.IsCompleted && !_snapshotCaptureRequested && !_captureThisFrame;
+
     private void RequestTacticalMapSnapshot()
     {
         // One detached document at a time; repeated clicks cannot grow a writer queue.
-        if (SnapshotSaveTask.IsCompleted) _snapshotCaptureRequested = true;
+        if (CanCaptureSnapshot) _snapshotCaptureRequested = true;
     }
 
     private void CaptureTacticalMapSnapshot(SnapshotPrediction? prediction, long frameTimestamp)

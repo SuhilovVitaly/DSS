@@ -78,6 +78,24 @@ public sealed class ApproachToViewTests
     }
 
     [Fact]
+    public async Task SnapshotBesideApproachCapturesTheMapWithoutIssuingAnOrder()
+    {
+        await using var f = new ManualManeuverInputTests.Fixture();
+        var screen = f.Screen;
+        screen.SnapshotWriter = (document, _) => document.State.PlayerShipObjectId!;
+        using var surface = SKSurface.Create(new SKImageInfo(1920, 1200));
+        screen.Render(surface.Canvas, 1920, 1200);
+        var button = screen.NavigationSnapshotButton;
+        Assert.False(button.IsEmpty);
+        Assert.True(button.Left > screen.ApproachToButton.Right);
+        Assert.Equal(screen.ApproachToButton.Top, button.Top);
+        Click(screen, button.MidX, button.MidY);
+        screen.Render(surface.Canvas, 1920, 1200);
+        Assert.Equal(f.Player.ObjectId, await screen.SnapshotSaveTask);
+        Assert.Empty(f.Commands);
+    }
+
+    [Fact]
     public async Task SingleClickTracksTheObjectUsingItsAuthoritativeMotion()
     {
         await using var f = new ManualManeuverInputTests.Fixture();
