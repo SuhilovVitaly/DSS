@@ -10,11 +10,13 @@ public sealed partial class GameSessionScreen
     private long? _earlyMs;
     private string[] MapActions(bool lesson)
     {
-        if (_pointObject == null) return _pointGoal == null ? ["PickDistance"] : ["Objective", "PickDistance"];
+        if (_pointObject == null) return _pointGoal == null ? ["PickDistance", "AppendPoint"] : ["Objective", "PickDistance", "AppendPoint"];
         if (!lesson && _meetOpen) return ["Fast", "Rendezvous", "PickDistance"];
         if (!lesson && _sideOpen) return ["Clockwise", "Counterclockwise"];
         if (!lesson && _escortOpen) return EscortOptions;
-        string[] actions = lesson ? ContactActions(true) : [.. ContactActions(false), "MeetMenu", "Escort"];
+        if (_syncOpen) return ContactActions(lesson);
+        if (ObservedContact(_buffer.Latest!.Snapshot, _pointObject) is not { } contact) return ["AppendPoint"];
+        string[] actions = ContextActions(lesson, contact.ObjectType == "Station", ThreatVisible(_buffer.Latest?.Snapshot, _pointObject));
         if (!lesson && ThreatVisible(_buffer.Latest?.Snapshot, _pointObject)) actions = [.. actions, "Escape"];
         return PortAction(_buffer.Latest?.Snapshot, _pointObject) is { } port ? [.. actions, port] : actions;
     }
@@ -43,7 +45,7 @@ public sealed partial class GameSessionScreen
         if (id == null) return null;
         var ship = world.Objects.FirstOrDefault(o => o.ObjectId == id && !o.IsDestroyed);
         if (ship != null) return ship;
-        var group = world.DemoCampaign?.Encounters?.Groups.FirstOrDefault(g => g.IsDetected && g.Id == id);
+        var group = world.DemoCampaign?.Encounters?.Groups.FirstOrDefault(g => g.IsDetected && g.ObservationAgeMotionMs == 0 && g.Id == id);
         if (group == null) return null;
         double vx = group.VelocityXWorldUnitsPerSecond, vy = group.VelocityYWorldUnitsPerSecond;
         return new(id, group.X, group.Y, Math.Sqrt(vx * vx + vy * vy) / 10, ArrivalPlan.Bearing(vx, vy));

@@ -147,16 +147,10 @@ public sealed class CommandsPanel
     /// </summary>
     public static readonly ImmutableArray<CommandPanelDefinition> Panels = ImmutableArray.Create(
         new CommandPanelDefinition("Navigation", ImmutableArray.Create(
-            NavigationComputerCommandTypes.Dock,
-            NavigationComputerCommandTypes.StationsList,
-            ShipEngineCommandTypes.Orbit,
-            ShipEngineCommandTypes.SpeedSynchronization,
-            ShipEngineCommandTypes.DirectionSynchronization)),
+            FlightModes.Route, FlightModes.Intercept, "Escort", FlightModes.MatchVelocity, NavigationComputerCommandTypes.Dock)),
         new CommandPanelDefinition("Engine", ImmutableArray.Create(
-            ShipEngineCommandTypes.TurnLeftStep,
-            ShipEngineCommandTypes.TurnRightStep,
-            ShipEngineCommandTypes.Accelerate,
-            ShipEngineCommandTypes.Brake)),
+            ShipEngineCommandTypes.TurnLeftStep, ShipEngineCommandTypes.TurnRightStep,
+            ShipEngineCommandTypes.Brake, ShipEngineCommandTypes.Accelerate, FlightModes.SetSpeed)),
         new CommandPanelDefinition("Space Control", ImmutableArray.Create(
             ScannerCommandTypes.GeneralScan,
             ScannerCommandTypes.StructuralScan)));
@@ -189,7 +183,6 @@ public sealed class CommandsPanel
             [ShipEngineCommandTypes.SpeedSynchronization] = "engine.speedSynchronization.png",
             [ShipEngineCommandTypes.DirectionSynchronization] = "engine.directionSynchronization.png",
             [NavigationComputerCommandTypes.Dock] = "navigation.dock.png",
-            [NavigationComputerCommandTypes.Approach] = "navigation.approach.png",
             [NavigationComputerCommandTypes.StationsList] = "navigation.stationsList.png",
             [ScannerCommandTypes.GeneralScan] = "scanner.generalScan.png",
             [ScannerCommandTypes.StructuralScan] = "scanner.structuralScan.png",
@@ -232,6 +225,18 @@ public sealed class CommandsPanel
     private float _maxScroll;
     private string? _preferredOpenedPanel;
     private string? _guidedCommand;
+    internal Func<string, string?>? DisabledReason { get; set; }
+    private bool _lesson;
+    internal void Lesson(bool show)
+    {
+        if (_lesson == show) return;
+        _lesson = show;
+        ++_inputRevision;
+        if (show) _panelOpenedByName["Navigation"] = true;
+    }
+    internal static ImmutableArray<CommandPanelDefinition> ForLesson(bool lesson) => lesson ?
+        Panels.SetItem(0, new("Navigation", Panels[0].CommandTypeIds.Add(ShipEngineCommandTypes.SpeedSynchronization)
+            .Add(ShipEngineCommandTypes.DirectionSynchronization))) : Panels;
 
     internal void Guide(string? command)
     {
@@ -621,7 +626,7 @@ public sealed class CommandsPanel
             rowY += MainCaptionToPanelsGap;
             var safeModules = modules is ImmutableArray<InstalledModuleSnapshot> { IsDefault: true }
                 ? ImmutableArray<InstalledModuleSnapshot>.Empty : modules;
-            var panels = Panels;
+            var panels = ForLesson(_lesson);
             var detailPaint = _detailsPaint!;
             var details = panels.ToDictionary(p => p.Key, p => WrapDetails(
                 (_groupDetails?.Invoke(p.Name) ?? []).Concat(ModuleDetails(p.Name, safeModules, OwnModuleDiagram)).ToArray(),
@@ -703,7 +708,7 @@ public sealed class CommandsPanel
                 string? hoveredText = opened &&
                     _hoveredCommandButtonIndex >= rowStartOrdinal &&
                     _hoveredCommandButtonIndex < rowEndOrdinalExclusive
-                        ? _commandButtons[_hoveredCommandButtonIndex].Label
+                        ? DisabledReason?.Invoke(_commandButtons[_hoveredCommandButtonIndex].Button.CommandTypeId) ?? _commandButtons[_hoveredCommandButtonIndex].Label
                         : null;
                 _panelRows.Add(new CommandPanelGeometry(panel.Name, opened, captionRect, bodyRect, buttons, statusBarRect,
                     hoveredText, details[panel.Key], _groupTimeTooltip?.Invoke(panel.Name),
@@ -808,6 +813,12 @@ public sealed class CommandsPanel
             var metadata = FindCommandMetadataAcrossModules(modules, commandTypeId);
             string label = commandTypeId switch
             {
+                FlightModes.Route or FlightModes.Intercept or FlightModes.MatchVelocity or FlightModes.SetSpeed or "Escort" => Localization.Get("Flight." + commandTypeId),
+                NavigationComputerCommandTypes.Dock => Localization.Get("Flight.Dock"),
+                ShipEngineCommandTypes.SpeedSynchronization => Localization.Get("Flight.SyncSpeed"),
+                ShipEngineCommandTypes.DirectionSynchronization => Localization.Get("Flight.SyncHeading"),
+                ShipEngineCommandTypes.Brake => Localization.Get("Flight.Brake"),
+                ShipEngineCommandTypes.Accelerate => Localization.Get("Flight.Accelerate"),
                 ShipEngineCommandTypes.TurnLeftStep => Localization.Get("Flight.Left"),
                 ShipEngineCommandTypes.TurnRightStep => Localization.Get("Flight.Right"),
                 _ => metadata?.DisplayName ?? commandTypeId
@@ -913,7 +924,7 @@ public sealed class CommandsPanel
 
         float textX = row.CaptionRect.Left + 40f;
         float textY = row.CaptionRect.MidY + _moduleCaptionTextPaint.TextSize / 3f + ModuleTitleOffsetY;
-        canvas.DrawText(TruncateLabel(Localization.WorldPanelCaption(row.Name), _moduleCaptionTextPaint,
+        canvas.DrawText(TruncateLabel(row.Name == "Navigation" ? Localization.Get("Flight.Autopilot") : row.Name == "Engine" ? Localization.Get("Flight.HandControl") : Localization.WorldPanelCaption(row.Name), _moduleCaptionTextPaint,
             row.CaptionRect.Right - 6 - textX), textX, textY, _moduleCaptionTextPaint);
 
         if (row.Opened && row.BodyRect.Height > 0)

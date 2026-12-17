@@ -488,7 +488,7 @@ public sealed partial class GameSessionScreen : IScreen
                 }
                 if (GroupAt(x, y) is { } group)
                 {
-                    ShowPointMenu(uiX, uiY, new(group.X, group.Y), group.Id);
+                    ShowPointMenu(uiX, uiY, new(group.X, group.Y), group.IsDetected && group.ObservationAgeMotionMs == 0 ? group.Id : null);
                     return ScreenEvent.None;
                 }
                 var hit = FindRenderStateById(PickMapItem(x, y).Id);
@@ -556,12 +556,25 @@ public sealed partial class GameSessionScreen : IScreen
         // Commands are below the entire info overlay, not just its close button.
         if (HandleFlightClick(uiX, uiY)) return ScreenEvent.None;
         if (_commandsPanel.OnMouseDown(uiX, uiY))
+        {
+            if (_openPort) { _openPort = false; return ScreenEvent.OpenStation; }
             return ScreenEvent.None;
+        }
 
         // 5. Object Info panel (top-right) — consume clicks, don't pan
         if (_objectInfoPanel.OnMouseDown(uiX, uiY))
             return ScreenEvent.None;
         if (IsClickOnUiPanel(uiX, uiY)) return ScreenEvent.None;
+        if (_pickRoute)
+        {
+            _pickRoute = false;
+            var (rx, ry) = _camera.ScreenToWorld(x, y, _viewportW, _viewportH);
+            var target = PickMapItem(x, y).Id;
+            _pointGoal = ObjectiveAt(x, y);
+            var contact = ObservedContact(_buffer.Latest!.Snapshot, target);
+            OpenRoute(new(_pointGoal?.X ?? contact?.X ?? rx, _pointGoal?.Y ?? contact?.Y ?? ry), contact?.ObjectId);
+            return ScreenEvent.None;
+        }
         if (TryExpandMapCluster(x, y)) return ScreenEvent.None;
 
         // Stable overlap cycling precedes map panning and Ctrl+Click navigation.
@@ -708,6 +721,7 @@ public sealed partial class GameSessionScreen : IScreen
     {
         if (WaitingForRescue) return key == Key.Escape ? ScreenEvent.OpenGameMenu : ScreenEvent.None;
         if (NumberKey(key)) return ScreenEvent.None;
+        if (key == Key.Escape && _pickRoute) { _pickRoute = false; return ScreenEvent.None; }
         if (key == Key.Escape && _mapPoint == null && _flightCard.Draft != null)
         { _flightCard.Draft = null; return ScreenEvent.None; }
         if (key == Key.Escape && _mapPoint != null) { _mapPoint = null; return ScreenEvent.None; }
@@ -866,6 +880,8 @@ public sealed partial class GameSessionScreen : IScreen
     /// </summary>
     internal bool IsModuleCommandEnabled(string commandType)
     {
+        if (commandType == NavigationComputerCommandTypes.Approach) return false;
+        if (IsFlightPicker(commandType)) return FlightDisabledReason(commandType) == null;
         if ((_selectedFieldId is not null || _selectedPoiId is not null) && FindCommandTarget(commandType) == "object") return false;
         var snapshot = _buffer.Presented?.Snapshot;
         if (commandType == NavigationComputerCommandTypes.Dock && AiMapPresentation.Base(snapshot, _selectedObjectId) is not null)
@@ -914,6 +930,7 @@ public sealed partial class GameSessionScreen : IScreen
     /// </summary>
     private void SendCommandFromPanel(string commandType)
     {
+        if (IsFlightPicker(commandType)) { OpenFlightPicker(commandType); return; }
         if ((_selectedFieldId is not null || _selectedPoiId is not null) && FindCommandTarget(commandType) == "object") return;
         if (FindCommandTarget(commandType) == "object" && !IsModuleCommandEnabled(commandType)) return;
 
@@ -1482,6 +1499,8 @@ public sealed partial class GameSessionScreen : IScreen
         var dockHint = CurrentDockHint(buffered?.Snapshot);
         ActiveDockTutorial = dockHint == null ? null : _dockTutorial;
         _dockTutorial?.Update(dockHint?.Key, uiTimeMs);
+        _commandsPanel.DisabledReason = FlightDisabledReason;
+        _commandsPanel.Lesson(TeachingDock(buffered?.Snapshot));
         _commandsPanel.Guide(ActiveDockTutorial?.Expanded == true ? dockHint?.Command : null);
         _commandsPanel.PresentationRevision = HashCode.Combine(buffered?.Snapshot.SnapshotSequence, _mouseX, _mouseY, _selectedObjectId);
         if (buffered?.Snapshot is { } moduleSnapshot)

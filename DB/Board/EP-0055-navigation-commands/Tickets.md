@@ -523,3 +523,5 @@
 - DeepSpaceSaga.Client.Tests — 6/6 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/11d87c699e/DeepSpaceSaga.Client.Tests0.trx
 
 Исправление [EP-0055-US-0022-TK-0005-swept-zone](EP-0055-US-0022-time-assist/EP-0055-US-0022-TK-0005-swept-zone/EP-0055-US-0022-TK-0005-swept-zone.md) проверено в составе EP-0055-US-0022-TK-0002-execute.
+
+- EP-0055-US-0022 — результаты проверки истории — 8d67bef2d500f0cc0a598c65ffc9ff722671d4f4 ✓

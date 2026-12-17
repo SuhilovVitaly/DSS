@@ -14,7 +14,7 @@ public sealed partial class GameSessionScreen
     internal void ShowPointMenu(float x, float y, FlightPoint point, string? objectId = null)
     {
         _pointGoal = null; _meetOpen = false;
-        _sideOpen = _escortOpen = false;
+        _syncOpen = _sideOpen = _escortOpen = false;
         _mapPoint = point;
         _pointObject = objectId;
         _pointMenu = SKRect.Create(Math.Clamp(x, 4, Math.Max(4, _uiViewportW - 214)),
@@ -39,6 +39,20 @@ public sealed partial class GameSessionScreen
             int row = (int)((y - _pointMenu.Top - 150) / 36);
             if (row < actions.Length)
             {
+                if (actions[row] == "AppendPoint")
+                {
+                    if (_flightCard.Draft != null) ChangeRoute("add", point);
+                    else if (_flightCard.Active is { Request.Mode: FlightModes.Route, Status: FlightStatus.Running or FlightStatus.Paused } route)
+                    {
+                        _flightCard.Draft = route.Request with { Points = route.Request.Points.RemoveRange(0, route.Index) };
+                        _routeRow = 0; _routeCoordinate = _flightCard.Draft.Points[^1]; _routeObject = _routeCoordinate.ObjectId; _routeGoal = null;
+                        ChangeRoute("add", point);
+                    }
+                    else OpenRoute(point, _pointObject);
+                    return true;
+                }
+                if (actions[row] == "ObjectInfo") { SetSelectedObjectId(_pointObject); return true; }
+                if (actions[row] == "SyncMenu") { _mapPoint = point; _syncOpen = true; _pointMenu.Bottom = _pointMenu.Top + PointMenuHeight; return true; }
                 if (ChooseMeeting(actions[row], point)) return true;
                 if (_pointObject == null) return true;
                 if (actions[row] == "Escort") { _mapPoint = point; _escortOpen = true; _pointMenu.Bottom = _pointMenu.Top + PointMenuHeight; }
@@ -82,13 +96,15 @@ public sealed partial class GameSessionScreen
             Error = null;
         }
 
-        public void Observe(AuthoritativeSnapshot world)
+        public void Observe(AuthoritativeSnapshot world, CommandResult? recent = null, bool sendFailed = false)
         {
             Active = world.Flight;
             if (Pending == null) return;
             var receipt = world.CommandResults.IsDefaultOrEmpty ? null :
                 world.CommandResults.FirstOrDefault(x => x.CommandId == Pending);
-            if (receipt?.Status is CommandResultStatus.Rejected or CommandResultStatus.Failed)
+            if (recent != null && recent.CommandId == Pending) receipt ??= recent;
+            if (sendFailed && receipt == null && Active?.Id != Pending) Error = "send_failed";
+            else if (receipt?.Status is CommandResultStatus.Rejected or CommandResultStatus.Failed)
                 Error = receipt.ReasonCode ?? "flight_payload";
             else if (Active?.Id == Pending || receipt?.Status == CommandResultStatus.Executed)
                 Draft = null;
@@ -105,7 +121,7 @@ public sealed partial class GameSessionScreen
     {
         if (_handle == null || _buffer.Latest?.Snapshot.PlayerShipObjectId is not { } ship ||
             _flightCard.Pending != null) return;
-        _ = _handle.SendFlightAsync(ship, PlayerEngineModuleId, request, out string id, target, x, y);
+        _flightSend = _handle.SendFlightAsync(ship, PlayerEngineModuleId, request, out string id, target, x, y).AsTask();
         _fallback = request.Mode == FlightModes.Follow && target != null ? (target, request) : null;
         _flightCard.Sent(id);
     }
@@ -155,7 +171,11 @@ public sealed partial class GameSessionScreen
         _keepSpeed = _keepHeading = _flightBounds = _cancelFlight = SKRect.Empty;
         _speedStrip = SKRect.Empty;
         if (world == null) return;
-        _flightCard.Observe(world);
+        var failed = _flightSend is { IsFaulted: true } or { IsCanceled: true };
+        if (failed) _ = _flightSend?.Exception;
+        _flightCard.Observe(world, _flightCard.Pending is { } pending ? _buffer.FindCommandResult(pending) : null, failed);
+        if (_flightCard.Pending == null) _flightSend = null;
+        if (_pickRoute) canvas.DrawText(FlightText("PickRoute"), _uiViewportW / 2 - 90, 64, _panelTextPaint);
         DrawSpeedStrip(canvas, world);
         DrawHeading(canvas, world);
         var active = _flightCard.Active;
@@ -191,7 +211,7 @@ public sealed partial class GameSessionScreen
         var title = active?.Request.InterceptKind == "Match" ? FlightText("Rendezvous") : active?.Request.FinalMode == FlightFinal.Near ? FlightText("Near") : active?.Request.FinalMode == FlightFinal.Pass ? FlightText("FlyThrough") : mode == null ? FlightText("Both") : FlightText(mode);
         var status = _flightCard.Pending != null ? FlightText("Pending") :
             active == null ? "" : FlightText(active.Status.ToString());
-        canvas.DrawText($"{title} · {status}  {active?.TargetId}", left + 8, top + 21, _panelTextPaint);
+        canvas.DrawText($"{title} · {status}  {OrderTarget(active)}", left + 8, top + 21, _panelTextPaint);
         string detail = (_flightCard.Error ?? active?.Reason) is { } reason ?
             reason == "escape_timeout" ? FlightText("EscapeEnd") : reason == "escape_manual" ? FlightText("EscapeManual") :
             reason == "threat_lost" ? FlightText("EscapeLost") : reason == "encounter_captured" ? FlightText("EscapeCaptured") :
@@ -208,6 +228,7 @@ public sealed partial class GameSessionScreen
             reason == "rescue_out_of_fuel" ? FlightText("OutOfFuel") :
             reason == "speed_range" ? string.Format(FlightText("SpeedRange"), PanelEngine?.EngineMotion?.MaxSpeedKmS * 1000) :
             string.Format(FlightText("Error"), Localization.WorldManeuverError(reason)) :
+            active?.Request.Mode == FlightModes.Route && active.Request.Points.Length > 1 ? $"{FlightText(active.Phase)} · {active.Index + 1}/{active.Request.Points.Length} · {FlightText(active.Request.FinalMode ?? FlightFinal.Stop)}" :
             active?.Request.FinalMode == FlightFinal.Stop ? $"{FlightText(active.Phase)} · {active.X:0}, {active.Y:0} · {FlightText("Frozen")}" :
             active?.Request.InterceptKind == "Match" || active?.Request.FinalMode == FlightFinal.Near ? FlightText(active.Phase) + " · " + string.Format(FlightText("ReachOnce"), ResidualMps(active)) :
             mode == FlightModes.Escape ? string.Format(FlightText(active!.Phase), active.EscapeRemainingMs / 1000d) :

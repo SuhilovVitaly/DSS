@@ -6,6 +6,7 @@ namespace DeepSpaceSaga.Client.UI.Screens.GameSession;
 
 public sealed partial class GameSessionScreen
 {
+    private bool _syncOpen;
     private float PointMenuHeight => 188 + (36 * MapActions(TeachingDock(_buffer.Latest?.Snapshot)).Length);
 
     internal static string[] ContactActions(bool lesson) => lesson
