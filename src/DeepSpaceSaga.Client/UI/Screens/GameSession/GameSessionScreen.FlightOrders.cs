@@ -10,19 +10,22 @@ public sealed partial class GameSessionScreen
     private SKRect _pointMenu;
     internal string? _passNotice;
 
-    internal void ShowPointMenu(float x, float y, FlightPoint point)
+    private string? _pointObject;
+    internal void ShowPointMenu(float x, float y, FlightPoint point, string? objectId = null)
     {
         _mapPoint = point;
+        _pointObject = objectId;
         _pointMenu = SKRect.Create(Math.Clamp(x, 4, Math.Max(4, _uiViewportW - 214)),
-            Math.Clamp(y, 4, Math.Max(4, _uiViewportH - 74)), 210, 70);
+            Math.Clamp(y, 4, Math.Max(4, _uiViewportH - 114)), 210, 110);
     }
 
     internal bool ChoosePoint(float x, float y)
     {
-        if (_mapPoint is not { } point) return false;
+        if (_mapPoint is not { } point) return ChooseDraft(x, y);
         _mapPoint = null;
         if (!_pointMenu.Contains(x, y)) return false;
         if (y < _pointMenu.Top + 40 && point.IsCoordinate) SendNavigationCommand(point.X!.Value, point.Y!.Value);
+        else if (y < _pointMenu.Top + 80 && point.IsCoordinate) _flightCard.Draft = FreezePoint(point);
         return true;
     }
 
@@ -34,6 +37,8 @@ public sealed partial class GameSessionScreen
         using var bg = new SKPaint { Color = new SKColor(9, 22, 32, 248) };
         canvas.DrawRect(_pointMenu, bg);
         MenuStyle.DrawButton(canvas, SKRect.Create(_pointMenu.Left, _pointMenu.Top, 210, 40), FlightText("FlyThrough"), ButtonState.Normal);
+        MenuStyle.DrawButton(canvas, SKRect.Create(_pointMenu.Left, _pointMenu.Top + 40, 210, 40),
+            FlightText(_pointObject == null ? "GoTo" : "Centre"), ButtonState.Normal);
         canvas.DrawText(FlightText("PassHint"), _pointMenu.Left + 5, _pointMenu.Bottom - 10, _panelTextPaint);
     }
 
@@ -98,7 +103,12 @@ public sealed partial class GameSessionScreen
     private void DrawFlightCard(SKCanvas canvas, AuthoritativeSnapshot? world)
     {
         DrawFlightStatus(canvas, world);
-        if (world != null) DrawPointMenu(canvas, world);
+        _draftBounds = SKRect.Empty;
+        if (world != null)
+        {
+            DrawDraft(canvas, world);
+            DrawPointMenu(canvas, world);
+        }
     }
 
     private void DrawFlightStatus(SKCanvas canvas, AuthoritativeSnapshot? world)
@@ -143,8 +153,10 @@ public sealed partial class GameSessionScreen
             active == null ? "" : FlightText(active.Status.ToString());
         canvas.DrawText($"{title} · {status}  {active?.TargetId}", left + 8, top + 21, _panelTextPaint);
         string detail = (_flightCard.Error ?? active?.Reason) is { } reason ?
+            reason == "rescue_out_of_fuel" ? FlightText("OutOfFuel") :
             reason == "speed_range" ? string.Format(FlightText("SpeedRange"), PanelEngine?.EngineMotion?.MaxSpeedKmS * 1000) :
             string.Format(FlightText("Error"), Localization.WorldManeuverError(reason)) :
+            active?.Request.FinalMode == FlightFinal.Stop ? $"{FlightText(active.Phase)} · {active.X:0}, {active.Y:0} · {FlightText("Frozen")}" :
             mode == FlightModes.SetSpeed ? $"{active!.Request.SpeedMps:0} {FlightText("Mps")} · {FlightText(active.Phase)}" :
             $"{active?.Phase} · {FlightText(active?.Axes.ToString() ?? "Both")} · {active?.Request.FinalMode}";
         canvas.DrawText(detail, left + 8, top + 44, _panelTextPaint);

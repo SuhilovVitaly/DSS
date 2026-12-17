@@ -474,7 +474,8 @@ public sealed partial class GameSessionScreen : IScreen
                 _selectedFieldId = null; _selectedPoiId = null;
                 SetSelectedObjectId(null);
                 var (wx, wy) = _camera.ScreenToWorld(x, y, _viewportW, _viewportH);
-                ShowPointMenu(uiX, uiY, new(wx, wy));
+                var hit = FindRenderStateById(PickMapItem(x, y).Id);
+                ShowPointMenu(uiX, uiY, hit == null ? new(wx, wy) : new(hit.Value.Pose.X, hit.Value.Pose.Y), hit?.Pose.ObjectId);
             }
 
             return ScreenEvent.None;
@@ -680,6 +681,8 @@ public sealed partial class GameSessionScreen : IScreen
     public ScreenEvent OnKeyDown(Key key)
     {
         if (WaitingForRescue) return key == Key.Escape ? ScreenEvent.OpenGameMenu : ScreenEvent.None;
+        if (key == Key.Escape && _mapPoint == null && _flightCard.Draft != null)
+        { _flightCard.Draft = null; return ScreenEvent.None; }
         if (key == Key.Escape && _mapPoint != null) { _mapPoint = null; return ScreenEvent.None; }
         if (SpeedEditorKey(key)) return ScreenEvent.None;
         if (HandleDebugKey(key)) return ScreenEvent.None;
@@ -1133,7 +1136,7 @@ public sealed partial class GameSessionScreen : IScreen
     /// </summary>
     private bool IsClickOnUiPanel(float uiX, float uiY)
     {
-        if (_speedStrip.Contains(uiX, uiY) || _flightBounds.Contains(uiX, uiY)) return true;
+        if (_draftBounds.Contains(uiX, uiY) || _speedStrip.Contains(uiX, uiY) || _flightBounds.Contains(uiX, uiY)) return true;
         if (ActiveDockTutorial?.Contains(uiX, uiY) == true) return true;
         if (RadioBounds.Contains(uiX, uiY) || _tacticalBattleEntry.Bounds.Contains(uiX, uiY) || _mapToolbarRect.Contains(uiX, uiY) || _lastScalePanelRect.Contains(uiX, uiY) ||
             _lastSpeedPanelRect.Contains(uiX, uiY) || _lastMechanicsPanelRect.Contains(uiX, uiY)) return true;
@@ -2026,6 +2029,7 @@ public sealed partial class GameSessionScreen : IScreen
                 continue;
 
             var predicted = state.Pose.ToSnapshot();
+            DrawArrivalProjection(canvas, predicted, width, height);
             if (predicted.NavigationTargetX is not null)
             {
                 // Draw the maneuver and its continuation as one continuous path.

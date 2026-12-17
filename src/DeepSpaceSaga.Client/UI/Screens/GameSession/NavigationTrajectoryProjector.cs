@@ -64,6 +64,20 @@ internal sealed class NavigationTrajectoryProjector
     /// cycle, starting from the current predicted state. Empty when the snapshot does
     /// not carry an authoritative navigation target (no active navigate cycle).
     /// </summary>
+    internal static List<FutureTrajectoryPoint> StopPath(FlightFrame frame)
+    {
+        var list = new List<FutureTrajectoryPoint> { new(frame.Ship.X, frame.Ship.Y) };
+        var end = ArrivalPlan.Step(frame with { DeltaMs = 86400000 });
+        long stride = Math.Max(1, (end.UsedMs + 31) / 32);
+        for (long t = stride; t < end.UsedMs; t += stride)
+        {
+            var pose = ArrivalPlan.Step(frame with { DeltaMs = t }).Ship;
+            list.Add(new(pose.X, pose.Y));
+        }
+        list.Add(new(end.Ship.X, end.Ship.Y));
+        return list;
+    }
+
     public List<FutureTrajectoryPoint> Project(ObjectMotionSnapshot predicted) =>
         Project(predicted, out _, out _);
 
