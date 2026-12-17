@@ -1,4 +1,5 @@
 using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Engine.Scenario;
 using static DeepSpaceSaga.Engine.Tests.Ep0055Us0001Tk0003Tests;
 using static DeepSpaceSaga.Engine.Tests.Ep0055Us0005Tk0002Tests;
 using static DeepSpaceSaga.Engine.Tests.Ep0055Us0006Tk0002Tests;
@@ -9,6 +10,60 @@ public sealed class PilotSpeedEngineTests
 {
     private static PlayerCommand Catch => Order("catch", new(FlightModes.Intercept,
         InterceptKind: FlightRequest.CoastIntercept, PilotSpeed: true)) with { TargetObjectId = "OTHER" };
+
+    [Theory]
+    [InlineData(1500, 1.08)]
+    [InlineData(500, .92)]
+    public void InterceptInheritsThePilotsPresetEvenAfterEarlyContact(double preset, double afterTwoSeconds)
+    {
+        using var e = Contact(0, -5, playerSpeed: 1000, thrust: 40);
+        Send(e, Order("throttle", new(FlightModes.SetSpeed, SpeedMps: preset)));
+        var issued = Send(e, Catch);
+        Assert.Equal(preset, issued.Flight!.PilotTargetMps);
+        var after = At(e, 2000);
+        Assert.Equal(afterTwoSeconds, after.Objects[0].SpeedKmS, 6);
+        Assert.Equal(FlightModes.SetSpeed, after.Flight!.Request.Mode);
+        Assert.Equal(preset, after.Flight.Request.SpeedMps);
+        Assert.Equal(preset / 1000, At(e, 13000).Objects[0].SpeedKmS, 6);
+    }
+
+    [Fact]
+    public void AccelerationDuringPursuitLeadsToAnInterceptOnTheSameOrder()
+    {
+        using var e = Contact(700, 0, 1200, 90, 1000, thrust: 40);
+        Send(e, Order("throttle", new(FlightModes.SetSpeed, SpeedMps: 2000)));
+        Send(e, Catch);
+        var early = At(e, 1000);
+        Assert.Equal(4, early.Objects[0].Direction, 6);
+        Assert.Equal(1.04, early.Objects[0].SpeedKmS, 6);
+        Assert.Equal("unreachable", early.Flight!.Reason);
+        var fast = At(e, 26317);
+        Assert.Equal("catch", fast.Flight!.Id);
+        Assert.Equal(2, fast.Objects[0].SpeedKmS, 6);
+        Assert.NotNull(fast.Flight.CoastCourse);
+        Assert.Equal(683, fast.Flight.RemainingMs);
+        var save = e.CaptureSaveStateForTests(fast.GameTimeMs, SimulationSpeed.Speed1, 26317);
+        e.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(save), true, isSave: true), true);
+        var loaded = e.CaptureSnapshot().Flight!;
+        Assert.Equal(fast.Flight.CoastCourse, loaded.CoastCourse);
+        Assert.Equal(683, loaded.RemainingMs);
+        var end = At(e, 26317 + loaded.MeetingMs!.Value);
+        Assert.Equal(FlightStatus.Completed, end.Flight!.Status);
+        Assert.Equal(2, end.Objects[0].SpeedKmS, 6);
+    }
+
+    [Fact]
+    public void InterceptDoesNotReleaseHeldThrust()
+    {
+        using var e = Contact(700, 0, 1200, 90, 1000, thrust: 40);
+        Send(e, new PlayerCommand("hold", 1, "PLAYER", "motor", ShipEngineCommandTypes.SpeedHold,
+            SpeedDirection: SpeedDirection.Accelerate, Active: true));
+        Send(e, Catch);
+        var flying = At(e, 2000);
+        Assert.Equal(1.08, flying.Objects[0].SpeedKmS, 6);
+        Assert.NotNull(flying.Objects[0].SpeedHoldAccelerationKmS2);
+        Assert.Equal("catch", flying.Flight!.Id);
+    }
 
     [Fact]
     public void PresetChangesSpeedWithoutReplacingInterceptAndSurvivesSave()

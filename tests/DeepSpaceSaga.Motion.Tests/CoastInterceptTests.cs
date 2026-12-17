@@ -8,6 +8,100 @@ public sealed class CoastInterceptTests
         new("order", "player", "engine", new(FlightModes.Intercept, InterceptKind: FlightRequest.CoastIntercept), "t"),
         new("player", 0, 0, speed, 7), target, .4, .4, 6, 4, 0, 0);
 
+    private static FlightFrame Live(ObjectMotionSnapshot target, double speed = 3)
+    {
+        var frame = Frame(target, speed);
+        return frame with
+        {
+            Ship = frame.Ship with { Direction = 0 },
+            State = frame.State with { Request = frame.State.Request with { PilotSpeed = true } }
+        };
+    }
+
+    private static FlightFrame Advance(FlightFrame frame, long ms)
+    {
+        var step = PilotNavigation.Step(frame with { DeltaMs = ms });
+        return frame with { State = step.State, Ship = step.Ship, Target = MeetingPlan.TargetAt(frame, ms),
+            MotionTimeMs = frame.MotionTimeMs + ms };
+    }
+
+    [Theory]
+    [InlineData(1, 0, 50)]
+    [InlineData(1, 90, 0)]
+    [InlineData(1.5, 0, 0)]
+    public void ChecksOncePerMotionSecondAndReusesUnchangedCourse(double speed, double heading, double dx)
+    {
+        var frame = Advance(Live(new("t", 300, -1000, 1, 0)), 387);
+        var course = Assert.IsType<InterceptCourse>(frame.State.CoastCourse);
+        var steady = Advance(frame, 3600);
+        Assert.Same(course, steady.State.CoastCourse);
+        Assert.Equal(frame.State.MeetingMs - 3600, steady.State.MeetingMs);
+        frame = frame with { Target = frame.Target! with
+            { X = frame.Target.X + dx, SpeedKmS = speed, Direction = heading } };
+        var before = Advance(frame, 612);
+        Assert.Same(course, before.State.CoastCourse);
+        var next = Advance(before, 1);
+        Assert.NotNull(next.State.CoastCourse);
+        Assert.NotSame(course, next.State.CoastCourse);
+        var at = MeetingPlan.TargetAt(next, next.State.MeetingMs!.Value);
+        Assert.Equal(at.X, next.State.MeetingX!.Value, 6);
+        Assert.Equal(at.Y, next.State.MeetingY!.Value, 6);
+        var coarse = Advance(frame, 4789);
+        var fine = Advance(next, 4176);
+        Assert.Equal(fine.Ship.X, coarse.Ship.X, 6);
+        Assert.Equal(fine.Ship.Y, coarse.Ship.Y, 6);
+        Assert.Equal(fine.State.MeetingMs, coarse.State.MeetingMs);
+        Assert.Equal(3, coarse.Ship.SpeedKmS);
+    }
+
+    [Fact]
+    public void PursuesAndReacquiresWithoutThrottleOrAStaleMeeting()
+    {
+        var f = Advance(Live(new("t", 1000, 0, 2, 90), 1), 1375);
+        Assert.Equal(5.5, f.Ship.Direction, 7);
+        Assert.Equal(1, f.Ship.SpeedKmS);
+        Assert.Equal("unreachable", f.State.Reason);
+        Assert.Null(f.State.MeetingMs);
+        Assert.Null(f.State.CoastCourse);
+        var turned = f with { Target = f.Target! with { Direction = 270, SpeedKmS = .6 } };
+        Assert.Null(Advance(turned, 624).State.MeetingMs);
+        var reacquired = Advance(turned, 625);
+        Assert.Null(reacquired.State.Reason);
+        Assert.NotNull(reacquired.State.CoastCourse);
+        var end = Advance(reacquired, reacquired.State.MeetingMs!.Value);
+        Assert.Equal(FlightStatus.Completed, end.State.Status);
+        Assert.InRange(ArrivalPlan.Range(end.Ship, end.Target!.X, end.Target.Y), 0, .100001);
+        Assert.Equal(1, end.Ship.SpeedKmS);
+    }
+
+    [Fact]
+    public void DepartureBeforeContactCannotCompleteAtAnObsoleteMarker()
+    {
+        var f = Advance(Live(new("t", 0, -100, 1, 0)), 4850);
+        Assert.Equal(100, f.State.MeetingMs);
+        var changed = Advance(f with { Target = f.Target! with { Direction = 90, X = 75 } }, 120);
+        Assert.Equal(FlightStatus.Running, changed.State.Status);
+        Assert.NotSame(f.State.CoastCourse, changed.State.CoastCourse);
+        var lost = Advance(changed with { Target = new("other", 0, 0, 0, 0) }, 250);
+        Assert.Equal("t", lost.State.TargetId);
+        Assert.Equal("target_lost", lost.State.Reason);
+        Assert.Null(lost.State.MeetingMs);
+        Assert.Null(lost.State.CoastCourse);
+    }
+
+    [Fact]
+    public void LongRangeContactEntersTheRollingHorizonAndRemainsReachable()
+    {
+        var start = Live(new("t", 0, -6100, 0, 0), 1);
+        var far = Advance(start, 5000);
+        Assert.Equal("horizon", far.State.Reason);
+        var near = Advance(far, 6000);
+        Assert.NotNull(near.State.MeetingMs);
+        var end = Advance(near, near.State.MeetingMs!.Value);
+        Assert.Equal(FlightStatus.Completed, end.State.Status);
+        Assert.Equal(1, end.Ship.SpeedKmS);
+    }
+
     [Theory]
     [InlineData(-242, 176, .6, 225, 1.5)]
     [InlineData(-242, 176, .61, 218, .7)]

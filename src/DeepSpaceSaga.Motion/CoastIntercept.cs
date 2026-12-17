@@ -18,7 +18,7 @@ internal static class CoastIntercept
 
     internal static MeetingPlan.Solution Forecast(FlightFrame f, bool danger, Action<ObjectMotionSnapshot>? trace)
     {
-        var result = Solve(f, danger, out var path);
+        var result = Plan(f, danger, out var path, out _);
         if (trace == null || result.Hit is not { } hit) return result;
 
         // Sample the physical arc at most one degree apart, including the exact tangent.
@@ -29,14 +29,20 @@ internal static class CoastIntercept
         return result;
     }
 
-    internal static FlightStep Step(FlightFrame f)
+    internal static FlightStep Step(FlightFrame f, long? untilCheck = null)
     {
-        var solution = Solve(f, false, out var path);
+        if (untilCheck == null && PilotNavigation.IsDynamicIntercept(f.State.Request))
+            return PilotNavigation.Step(f);
+        var solution = Plan(f, false, out var path, out var course);
         if (solution.Hit is not { } hit)
+        {
+            if (untilCheck is long interval)
+                return PilotNavigation.Pursue(f, interval, solution.Reason!);
             return RangePlan.Lost(f with
             {
                 State = f.State with { MeetingMs = null, MeetingX = null, MeetingY = null }
             }, solution.Reason!);
+        }
         long used = Math.Min(hit.Ms, f.DeltaMs);
         bool done = used == hit.Ms;
         var pose = path.At(f.Ship, used);
@@ -48,9 +54,65 @@ internal static class CoastIntercept
             Axes = done ? FlightAxes.None : FlightAxes.Both,
             MeetingX = done ? null : hit.X, MeetingY = done ? null : hit.Y,
             MeetingMs = done ? null : hit.Ms - used,
-            HorizonMs = f.State.HorizonMs - used
+            Reason = null, CoastCourse = done ? null : course,
+            RemainingMs = !done && untilCheck is long check ? check - used : 0,
+            LeaderHeading = null,
+            HorizonMs = untilCheck == null ? f.State.HorizonMs - used : f.State.HorizonMs
         };
         return new(pose, state, f.Ship.SpeedKmS * f.DeltaMs / 1000, used);
+    }
+
+    private static MeetingPlan.Solution Plan(FlightFrame f, bool danger, out Path path, out InterceptCourse? course)
+    {
+        course = null;
+        if (!PilotNavigation.IsDynamicIntercept(f.State.Request) || f.Target == null)
+            return Solve(f, danger, out path);
+
+        // The same turn survives tick splitting and save/load. Only the pilot's speed
+        // or a changed turn limit invalidates the geometry between target checks.
+        var state = f.State;
+        if (state.LeaderHeading != null && state.RemainingMs > 0)
+        {
+            path = default;
+            return new(null, null, state.Reason ?? "unreachable");
+        }
+        if (state.CoastCourse is { } cached && cached.SpeedKmS == f.Ship.SpeedKmS &&
+            cached.TurnDegS == f.TurnDegS && state.MeetingMs is long ms &&
+            state.MeetingX is double x && state.MeetingY is double y)
+        {
+            double turn = Math.Max(0, cached.TurnMs - (cached.ContactMs - ms));
+            path = new(cached.Rate, turn, ms);
+            if (state.RemainingMs > 0 && ms > f.DeltaMs || StillOnCourse(f, cached, path, x, y))
+            {
+                course = cached;
+                return new(new(x, y, ms), danger ? Warning(f, path) : null, null);
+            }
+        }
+
+        var solution = Solve(f, danger, out path);
+        if (solution.Hit is { } hit)
+            course = new(path.Rate, path.TurnMs, hit.Ms, f.Ship.SpeedKmS, f.TurnDegS,
+                f.Target.Direction, f.Target.SpeedKmS, LinearMotionPredictor.IsLinear(f.Target));
+        return solution;
+    }
+
+    private static bool StillOnCourse(FlightFrame f, InterceptCourse course, Path path, double x, double y)
+    {
+        var target = f.Target!;
+        if (course.LinearTarget != LinearMotionPredictor.IsLinear(target)) return false;
+        if (course.LinearTarget && (Math.Abs(course.TargetSpeedKmS - target.SpeedKmS) > 1e-8 ||
+            Math.Abs(ArrivalPlan.Delta(course.TargetDirection, target.Direction)) > 1e-6)) return false;
+        var at = MeetingPlan.TargetAt(f, path.ArrivalMs);
+        if (double.Hypot(at.X - x, at.Y - y) > 1e-5) return false;
+        // Never finish on an obsolete marker, even within the last check interval.
+        return ArrivalPlan.Range(path.At(f.Ship, path.ArrivalMs), x, y) <= .100001;
+    }
+
+    private static MeetingPlan.Contact Warning(FlightFrame f, Path path)
+    {
+        long early = FirstEntry(f, path, 200);
+        var at = path.At(f.Ship, early);
+        return new(at.X, at.Y, early);
     }
 
     private static MeetingPlan.Solution Solve(FlightFrame f, bool danger, out Path path)
@@ -90,14 +152,7 @@ internal static class CoastIntercept
 
         long hitMs = FirstEntry(f, path, 1);
         var hit = MeetingPlan.TargetAt(f, hitMs);
-        MeetingPlan.Contact? warning = null;
-        if (danger)
-        {
-            long early = FirstEntry(f, path, 200);
-            var at = path.At(ship, early);
-            warning = new(at.X, at.Y, early);
-        }
-        return new(new(hit.X, hit.Y, hitMs), warning, null);
+        return new(new(hit.X, hit.Y, hitMs), danger ? Warning(f, path) : null, null);
     }
 
     // Advance by a lower bound on time to contact, including the target's motion.

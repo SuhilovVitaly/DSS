@@ -31,3 +31,4 @@ stage: done
 - [Убрать старое меню управления полётом](EP-maintenance-US-0067-TK-0023-remove-flight-menu/EP-maintenance-US-0067-TK-0023-remove-flight-menu.md)
 - [Отмена текущего манёвра на панели навигации](EP-maintenance-US-0067-TK-0024-cancel-maneuver/EP-maintenance-US-0067-TK-0024-cancel-maneuver.md)
 - [Кнопка «Интерсепт» на панели навигации](EP-maintenance-US-0067-TK-0025-navigation-intercept/EP-maintenance-US-0067-TK-0025-navigation-intercept.md)
+- [Динамический перехват на скорости игрока](EP-maintenance-US-0067-TK-0026-dynamic-intercept/EP-maintenance-US-0067-TK-0026-dynamic-intercept.md)

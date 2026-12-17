@@ -25,7 +25,7 @@ public sealed partial class GameSessionScreen
                 ? Math.Max(0, _travelEstimateMotionTimeMs - world.MotionTimeMs) : 0;
             var ship = elapsed > 0 ? FindRenderStateById(frame.Ship.ObjectId)?.Predicted ?? frame.Ship : frame.Ship;
             if (elapsed > 0 && frame.State.Status == FlightStatus.Running &&
-                PilotNavigation.IsApproachTo(frame.State.Request) && FindPlayerShipMotion(world) is { } player)
+                PilotNavigation.PreservesThrottle(frame.State.Request) && FindPlayerShipMotion(world) is { } player)
             {
                 // Keep the curve cursor and the ship on the same tick between authoritative snapshots.
                 var step = PilotNavigation.Step(frame with { Ship = player, DeltaMs = elapsed });
@@ -41,7 +41,8 @@ public sealed partial class GameSessionScreen
             {
                 Ship = PreviewShip(ship), Target = target, MotionTimeMs = world.MotionTimeMs + elapsed,
                 State = frame.State with { PilotTargetMps = null, Reason = null,
-                    HorizonMs = _proposal == null ? Math.Max(0, frame.State.HorizonMs - elapsed) : frame.State.HorizonMs }
+                    HorizonMs = _proposal == null && !PilotNavigation.IsDynamicIntercept(frame.State.Request)
+                        ? Math.Max(0, frame.State.HorizonMs - elapsed) : frame.State.HorizonMs }
             };
         }
         bool draft = _flightCard.Draft != null || _proposal != null;

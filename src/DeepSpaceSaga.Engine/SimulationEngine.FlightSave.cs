@@ -62,6 +62,15 @@ public sealed partial class SimulationEngine
                 order.EscapeRemainingMs is < 0 or > 60000 || order.Request is not { } request)
                 throw new ScenarioException("Invalid saved flight state.");
 
+            if (order.CoastCourse is { } course &&
+                (!PilotNavigation.IsDynamicIntercept(request) || order.RemainingMs > 1000 ||
+                 course.ContactMs is <= 0 or > 600000 || !double.IsFinite(course.TurnMs) || course.TurnMs < 0 ||
+                 !double.IsFinite(course.Rate) || !double.IsFinite(course.TurnDegS) || course.TurnDegS <= 0 ||
+                 Math.Abs(course.Rate) > course.TurnDegS || !double.IsFinite(course.SpeedKmS) || course.SpeedKmS <= 0 ||
+                 !double.IsFinite(course.TargetDirection) || !double.IsFinite(course.TargetSpeedKmS) || course.TargetSpeedKmS < 0 ||
+                 order.Status == FlightStatus.Running && (order.MeetingMs is not > 0 || order.MeetingMs > course.ContactMs)))
+                throw new ScenarioException("Invalid intercept course.");
+
             if (order.PassRoute is { } pass)
             {
                 if (!PilotNavigation.IsApproachTo(request) || !double.IsFinite(pass.X) || !double.IsFinite(pass.Y) ||

@@ -75,12 +75,22 @@ internal sealed class NavigationTrajectoryProjector
         }
         if (start.Request.Mode == FlightModes.Intercept && start.Request.InterceptKind != "Match")
         {
+            long pursuitMs = 0;
             var meeting = MeetingPlan.Forecast(f, false, p => points.Add(new(p.X, p.Y)));
+            if (meeting.Hit == null && PilotNavigation.IsDynamicIntercept(start.Request))
+            {
+                var current = TracePursuit(ref f, points, out pursuitMs);
+                if (f.State.CoastCourse == null) return new(points, null, current);
+                meeting = MeetingPlan.Forecast(f, false, p => points.Add(new(p.X, p.Y)));
+            }
             if (meeting.Hit is not { } hit)
-                return new([points[0]], null, start with { Reason = meeting.Reason, MeetingX = null, MeetingY = null, MeetingMs = null });
+                return new(points, null, start with { Reason = meeting.Reason, MeetingX = null, MeetingY = null, MeetingMs = null });
             if (start.Request.InterceptKind == FlightRequest.CoastIntercept)
-                return new(points, null, start with { MeetingX = hit.X, MeetingY = hit.Y, MeetingMs = hit.Ms },
-                    new(f.Ship.SpeedKmS * hit.Ms / 1000, hit.Ms));
+            {
+                long arrivalMs = pursuitMs + hit.Ms;
+                return new(points, null, start with { Reason = null, MeetingX = hit.X, MeetingY = hit.Y, MeetingMs = arrivalMs },
+                    new(f.Ship.SpeedKmS * arrivalMs / 1000, arrivalMs));
+            }
             points.Add(new(hit.X, hit.Y));
             var step = MeetingPlan.Step(f with { DeltaMs = hit.Ms });
             return new(points, null, step.State, new(step.DistanceKm, hit.Ms));
@@ -153,6 +163,34 @@ internal sealed class NavigationTrajectoryProjector
 
     internal sealed record RouteLine(List<FutureTrajectoryPoint> Points, long? JoinMs, FlightState Final, FlightEstimatePlan.Leg? Leg = null, bool Zone = false);
 
+    // Both tracking orders steer toward an unreachable contact at the displayed speed.
+    // Sample the same checks as execution until a solution or the end of the preview.
+    private static FlightState TracePursuit(ref FlightFrame frame, List<FutureTrajectoryPoint> points, out long elapsed)
+    {
+        elapsed = 0;
+        frame = frame with
+        {
+            State = frame.State with { PilotTargetMps = null }, DeltaMs = 0,
+            Ship = frame.Ship with { SpeedHoldAccelerationKmS2 = null, SpeedHoldLatched = false }
+        };
+        var current = PilotNavigation.Step(frame).State;
+        frame = frame with { State = current };
+        while (frame.State.LeaderHeading != null && elapsed < FutureTrajectoryHorizonMs)
+        {
+            long dt = Math.Min(frame.State.RemainingMs, FutureTrajectoryHorizonMs - elapsed);
+            if (dt <= 0) break;
+            var step = PilotNavigation.Step(frame with { DeltaMs = dt });
+            elapsed += dt;
+            points.Add(new(step.Ship.X, step.Ship.Y));
+            frame = frame with
+            {
+                State = step.State, Ship = step.Ship, Target = MeetingPlan.TargetAt(frame, dt),
+                MotionTimeMs = frame.MotionTimeMs + dt
+            };
+        }
+        return current;
+    }
+
     internal static RouteLine ProjectRoute(FlightFrame frame, ObjectMotionSnapshot? port = null, double radius = 0)
     {
         var points = new List<FutureTrajectoryPoint> { new(frame.Ship.X, frame.Ship.Y) };
@@ -162,30 +200,8 @@ internal sealed class NavigationTrajectoryProjector
             long pursuitMs = 0;
             if (pass == null)
             {
-                // Follow the engine's bearing changes at the displayed speed. A pending
-                // throttle preset must not produce an arrival the ship cannot yet make.
-                frame = frame with
-                {
-                    State = frame.State with { PilotTargetMps = null },
-                    Ship = frame.Ship with { SpeedHoldAccelerationKmS2 = null, SpeedHoldLatched = false }
-                };
-                var current = PilotNavigation.Step(frame with { DeltaMs = 0 }).State;
-                if (current.Reason != "unreachable") return new(points, null, current);
-                frame = frame with { State = current };
-                while (pass == null && pursuitMs < FutureTrajectoryHorizonMs)
-                {
-                    long dt = Math.Min(frame.State.RemainingMs, FutureTrajectoryHorizonMs - pursuitMs);
-                    if (dt <= 0) break;
-                    var step = PilotNavigation.Step(frame with { DeltaMs = dt });
-                    pursuitMs += dt;
-                    points.Add(new(step.Ship.X, step.Ship.Y));
-                    pass = step.State.PassRoute;
-                    frame = frame with
-                    {
-                        State = step.State, Ship = step.Ship, Target = MeetingPlan.TargetAt(frame, dt),
-                        MotionTimeMs = frame.MotionTimeMs + dt
-                    };
-                }
+                var current = TracePursuit(ref frame, points, out pursuitMs);
+                pass = frame.State.PassRoute;
                 if (pass == null) return new(points, null, current);
             }
             AppendPass(points, pass);

@@ -29,9 +29,12 @@ public sealed class PilotSpeedViewTests
         }
         var initial = Render(1, 2);
         Assert.NotNull(initial);
-        // The ship drifts north at 0.5 km/s without a predicted contact.
-        var drift = HoldMotion.Sample(player with { SpeedKmS = .5 }, NavigationTrajectoryProjector.FutureTrajectoryHorizonMs);
-        Assert.Equal(new FutureTrajectoryPoint(drift.X, drift.Y), Render(2, .5));
+        // The pilot's 5 km/s preset cannot be used as the speed of this preview.
+        var pursuit = PilotNavigation.Step(new(flight with { PilotTargetMps = null }, player with { SpeedKmS = .5 },
+            asteroid, .4, .4, 6, 4, 0, NavigationTrajectoryProjector.FutureTrajectoryHorizonMs));
+        Assert.True(pursuit.Ship.X > 0);
+        Assert.Null(pursuit.State.MeetingMs);
+        Assert.Equal(new FutureTrajectoryPoint(pursuit.Ship.X, pursuit.Ship.Y), Render(2, .5));
         Assert.NotEqual(initial, Render(3, 3));
         Assert.Equal(initial, Render(4, 2));
     }

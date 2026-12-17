@@ -119,10 +119,10 @@ public sealed partial class SimulationEngine
 
     private CommandStartOutcome BeginFlight(int index, int slot, long time, PlayerCommand command, FlightState order)
     {
-        bool approachTo = PilotNavigation.IsApproachTo(order.Request);
-        // ApproachTo replaces steering only. The throttle can belong to a standalone
+        bool preserveThrottle = PilotNavigation.PreservesThrottle(order.Request);
+        // Tracking orders replace steering only. The throttle can belong to a standalone
         // speed order, another pilot-controlled manoeuvre or a held key.
-        if (approachTo && _flight is { Status: FlightStatus.Running } previous &&
+        if (preserveThrottle && _flight is { Status: FlightStatus.Running } previous &&
             previous.ObjectId == order.ObjectId && previous.ModuleId == order.ModuleId)
         {
             double? target = previous.Request.Mode == FlightModes.SetSpeed
@@ -134,7 +134,7 @@ public sealed partial class SimulationEngine
         if ((_flight is { Status: FlightStatus.Running or FlightStatus.Paused } || _objects[index].Modules[slot].ActiveCycle != null) &&
             PreviewFlight(_objects[index], time, order) is { State.Status: FlightStatus.Failed or FlightStatus.Cancelled } rejected)
             return CommandStartOutcome.Rejected(rejected.State.Reason ?? "flight_payload");
-        ReleaseSteering(index, slot, time, approachTo ? FlightAxes.Heading : order.Axes);
+        ReleaseSteering(index, slot, time, preserveThrottle ? FlightAxes.Heading : order.Axes);
         HandleThreatManualOverride(CommandStartOutcome.Started);
         _flight = order;
         AdvanceFlight(time);
