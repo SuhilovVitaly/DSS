@@ -43,7 +43,7 @@ public sealed partial class GameSessionScreen
     internal static ObjectMotionSnapshot? ObservedContact(AuthoritativeSnapshot world, string? id)
     {
         if (id == null || id == world.PlayerShipObjectId) return null;
-        var ship = world.Objects.FirstOrDefault(o => o.ObjectId == id && !o.IsDestroyed && o.RenderObjectType != SpaceObjectType.UnknownSpaceObject);
+        var ship = world.Objects.FirstOrDefault(o => o.ObjectId == id && !o.IsMapOnly && !o.IsDestroyed && o.RenderObjectType != SpaceObjectType.UnknownSpaceObject);
         if (ship != null) return ship;
         var group = world.DemoCampaign?.Encounters?.Groups.FirstOrDefault(g => g.IsDetected && g.ObservationAgeMotionMs == 0 && g.Id == id);
         if (group == null) return null;

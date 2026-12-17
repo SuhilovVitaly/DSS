@@ -711,3 +711,5 @@
 Исправление [EP-0055-US-0001-TK-0007-map-only](EP-0055-US-0001-orders/EP-0055-US-0001-TK-0007-map-only/EP-0055-US-0001-TK-0007-map-only.md) проверено в составе EP-0055-US-0001-TK-0003-orders.
 
 Исправление [EP-0055-US-0001-TK-0008-cancelled-receipt](EP-0055-US-0001-orders/EP-0055-US-0001-TK-0008-cancelled-receipt/EP-0055-US-0001-TK-0008-cancelled-receipt.md) проверено в составе EP-0055-US-0001-TK-0005-card.
+
+- EP-0055-US-0001 — результаты проверки истории — 4b4f3ee30c36bf04887fe69b40472cc03cc73677 ✓
