@@ -183,6 +183,7 @@
   "Flight.Error": "Приказ отклонён · {0}",
   "Flight.Route": "Маршрут",
   "Flight.Intercept": "Перехват",
+  "Flight.NavigationIntercept": "Интерсепт",
   "Flight.Escort": "Сопровождение",
   "Flight.MatchVelocity": "Синхронизация",
   "Flight.AutoDock": "Стыковка",

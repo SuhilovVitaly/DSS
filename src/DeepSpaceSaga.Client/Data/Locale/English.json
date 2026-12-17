@@ -183,6 +183,7 @@
   "Flight.Error": "Order rejected · {0}",
   "Flight.Route": "Route",
   "Flight.Intercept": "Intercept",
+  "Flight.NavigationIntercept": "Intercept",
   "Flight.Escort": "Escort",
   "Flight.MatchVelocity": "Synchronize",
   "Flight.AutoDock": "Docking",
