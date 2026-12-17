@@ -167,3 +167,5 @@ Release DeepSpaceSaga.Client.Tests, dotnet format whitespace --folder --include 
 Проверка истории на 64ddd2358ff3f20907b01c171f1529193be704b6 — PASS для 4 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.
 
 Проверка истории на 8cfcaf8ce4a7ba6a504aba432c1aeed3b537012a — PASS для 4 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.
+
+Проверка истории на 10c19de11ca3c7be3a2bc767b479de9a61fd7517 — PASS для 4 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

@@ -713,3 +713,21 @@
 Исправление [EP-0055-US-0001-TK-0008-cancelled-receipt](EP-0055-US-0001-orders/EP-0055-US-0001-TK-0008-cancelled-receipt/EP-0055-US-0001-TK-0008-cancelled-receipt.md) проверено в составе EP-0055-US-0001-TK-0005-card.
 
 - EP-0055-US-0001 — результаты проверки истории — 4b4f3ee30c36bf04887fe69b40472cc03cc73677 ✓
+
+- EP-0055-US-0016-TK-0008-map-only-actions — Оставить выбор координат для объектов с известной географией без контакта — 10c19de11ca3c7be3a2bc767b479de9a61fd7517 ✓
+
+## US-0016 · 10c19de11ca3c7be3a2bc767b479de9a61fd7517
+
+Повтор R6 с IsMapOnly. Подтверждена доступность объекта только после идентификации.
+
+Точные фильтры соответствуют строкам карты покрытия. Для каждого проекта выполнены `dotnet build tests/<project> -c Release --artifacts-path D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/build -m:1 -nr:false -p:NuGetAudit=false -p:IncludeSourceRevisionInInformationalVersion=false -p:EnableSourceControlManagerQueries=false -p:EnableSourceLink=false -p:RunAnalyzers=false --no-restore (при наличии project.assets.json)` и `dotnet test <Release DLL> --filter <точный список> --results-directory <каталог TRX> --logger trx;LogFileName=<имя TRX>`. Лимит 300000 мс. Проверки всех AC в пределах автоматизации. Визуальная приёмка NOT RUN, оператор.
+
+- DeepSpaceSaga.Client.Tests — 19/19 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/cc8f21b982/DeepSpaceSaga.Client.Tests0.trx
+
+Исправление [EP-0055-US-0016-TK-0005-panel-compatibility](EP-0055-US-0016-panel/EP-0055-US-0016-TK-0005-panel-compatibility/EP-0055-US-0016-TK-0005-panel-compatibility.md) проверено в составе EP-0055-US-0016-TK-0001-layout.
+
+Исправление [EP-0055-US-0016-TK-0006-connected-panel](EP-0055-US-0016-panel/EP-0055-US-0016-TK-0006-connected-panel/EP-0055-US-0016-TK-0006-connected-panel.md) проверено в составе EP-0055-US-0016-TK-0001-layout.
+
+Исправление [EP-0055-US-0016-TK-0007-contact-controls](EP-0055-US-0016-panel/EP-0055-US-0016-TK-0007-contact-controls/EP-0055-US-0016-TK-0007-contact-controls.md) проверено в составе EP-0055-US-0016-TK-0001-layout.
+
+Исправление [EP-0055-US-0016-TK-0008-map-only-actions](EP-0055-US-0016-panel/EP-0055-US-0016-TK-0008-map-only-actions/EP-0055-US-0016-TK-0008-map-only-actions.md) проверено в составе EP-0055-US-0016-TK-0007-contact-controls, EP-0055-US-0001-TK-0007-map-only.

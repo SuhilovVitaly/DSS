@@ -48,3 +48,5 @@ approval: workflow
 Release DeepSpaceSaga.Client.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0016. Игра — оператор.
 
 Проверка истории на 8cfcaf8ce4a7ba6a504aba432c1aeed3b537012a — PASS для 2 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.
+
+Проверка истории на 10c19de11ca3c7be3a2bc767b479de9a61fd7517 — PASS для 2 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

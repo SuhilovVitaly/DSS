@@ -43,3 +43,5 @@ approval: workflow
 Контекстное меню различает картографическую отметку и доступную цель при одинаковом типе объекта.
 
 Release DeepSpaceSaga.Client.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0016. Игра — оператор.
+
+Проверка истории на 10c19de11ca3c7be3a2bc767b479de9a61fd7517 — PASS для 1 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.
