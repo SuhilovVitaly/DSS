@@ -72,6 +72,11 @@ public sealed class Ep0055Us0015Tk0002Tests
         Assert.True(joined.ErrorKm <= .25);
         using var port = Ep0055Us0014Tk0002Tests.Port();
         var dock = Ep0055Us0014Tk0002Tests.Auto with { Flight = new(FlightModes.Route, Points: [new(null, null, "SPC-0002")], FinalMode: FlightFinal.Dock) };
-        Assert.NotNull(Send(port, dock).ActiveDialogue);
+        var bad = Send(port, dock);
+        Assert.Equal("flight_route", Assert.Single(bad.CommandResults).ReasonCode);
+        Assert.Null(bad.ActiveDialogue);
+        var valid = Send(port, dock with { CommandId = "one-slot", TargetObjectId = null });
+        Assert.NotNull(valid.ActiveDialogue);
+        Assert.Equal("port/one-slot", valid.Flight!.DockRequestId);
     }
 }
