@@ -24,11 +24,12 @@ public sealed class Ep0053Us0022Tk0003Tests
             var path = Path.GetFullPath(Path.Combine(root, demo ? "public" : "working"));
             var scenarios = Path.Combine(path, "Scenarios");
             var options = ScenarioRepository.ListScenarios(scenarios, demo, !demo);
-            Assert.Equal(demo ? new[] { "demo" } : new[] { "aurora", "demo" }, options.Select(o => o.ScenarioId));
+            Assert.Equal(demo ? new[] { "demo" } : new[] { "aurora", "default_500", "demo" }, options.Select(o => o.ScenarioId));
             Assert.Equal(PublicDemoProfile.StartPath(path, demo), options.Single(o => o.ScenarioId == (demo ? "demo" : "aurora")).ScenarioPath);
             var paths = Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories)
                 .Select(file => Path.GetRelativePath(path, file).Replace(Path.DirectorySeparatorChar, '/')).ToArray();
             Assert.DoesNotContain(paths, f => f.Contains("DialogueEditor") || f.EndsWith(".psd") || f.EndsWith(".kra"));
+            Assert.Equal(!demo, paths.Contains("Scenarios/Default_500/scenario.json"));
             Assert.Equal(!demo, paths.Contains("Scenarios/Aurora/scenario.json"));
             Assert.Equal(!demo, paths.Contains("Scenarios/AuroraV2/scenario.json"));
             Assert.Equal(!demo, paths.Contains("Scenarios/AuroraV2/DebugPoints/points.json"));

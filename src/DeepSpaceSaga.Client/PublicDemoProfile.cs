@@ -11,6 +11,10 @@ internal static class PublicDemoProfile
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)) : AppContext.BaseDirectory;
     // Only mutable preferences and slots belong to the profile. Content paths are installation-relative.
     internal static string ContentSettings(string install) => Path.Combine(install, "Settings.json");
+    internal static bool IsManeuverScenario(string path) => !Enabled &&
+        string.Equals(Path.GetFullPath(path), Path.Combine(AppContext.BaseDirectory, "Scenarios", "Default_500", "scenario.json"),
+            StringComparison.OrdinalIgnoreCase);
+
     internal static string StartPath(string install, bool isPublic)
     {
         if (isPublic) return Path.GetFullPath(Path.Combine(install, "Scenarios", "Demo", "scenario.json"));

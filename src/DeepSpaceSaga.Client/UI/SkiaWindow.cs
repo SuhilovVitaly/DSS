@@ -1391,8 +1391,10 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                 case ScreenEvent.ScenarioSelected:
                     if (!PublicDemoProfile.Enabled && payload is not null)
                     {
-                        if (_sessionFactory.OffersScenarioChoice) await StartTutorialAsync(payload);
-                        else await StartGameSessionAsync(payload);
+                        if (_sessionFactory.OffersScenarioChoice && !PublicDemoProfile.IsManeuverScenario(payload))
+                            await StartTutorialAsync(payload);
+                        else
+                            await StartGameSessionAsync(payload);
                     }
                     break;
                 case ScreenEvent.ConfirmRescueLoad:
