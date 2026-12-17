@@ -141,6 +141,7 @@ public sealed partial class GameSessionScreen
             DrawRouteToggle(canvas);
             DrawReturn(canvas, world);
             DrawLimit(canvas);
+            DrawEstimate(canvas, world);
             DrawEscortSummary(canvas, world);
             DrawPointMenu(canvas, world);
             DrawNumberPrompt(canvas);
