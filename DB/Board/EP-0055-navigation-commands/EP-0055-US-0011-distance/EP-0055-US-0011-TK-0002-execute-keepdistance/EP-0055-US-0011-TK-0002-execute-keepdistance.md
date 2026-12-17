@@ -133,3 +133,5 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 Движок сохраняет цель, фазу коррекции и относительную скорость. Невыполнимый режим сообщает ошибку дистанции и причину. Отмена снимает управление.
 
 Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0011. Игра — оператор.
+
+Проверка истории на 42ea0f851b26f95fc648e9dde022975c3cf856df — PASS для 4 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.
