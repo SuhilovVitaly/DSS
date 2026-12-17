@@ -64,6 +64,12 @@ public sealed class Ep0053Us0022ExportTests
             {
                 var frame = ScenePreview.At(workspace, index, "reply", lang);
                 Assert.Equal("question", frame.Answers[1].Next);
+                using var image = SkiaSharp.SKBitmap.Decode(frame.Comic!);
+                Assert.Equal((1400, 866), (image.Width, image.Height));
+                Assert.Equal(2, frame.AnswerTops.Length);
+                Assert.Equal(71800f / 866, frame.AnswerTops[0], 3);
+                Assert.Equal(78400f / 866, frame.AnswerTops[1], 3);
+                Assert.Equal(5700f / 866, frame.AnswerHeight, 3);
                 PackageWriter.Save(workspace);
                 workspace = new ScenarioWorkspace(path);
                 var exported = ScenePreview.At(workspace, index, "reply", lang);

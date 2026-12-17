@@ -1,6 +1,7 @@
 using DeepSpaceSaga.Client.UI.Portraits;
 using DeepSpaceSaga.Client.UI.Screens.TacticalBattle;
 using DeepSpaceSaga.Client.UI.Screens.Tutorial;
+using DeepSpaceSaga.Contracts;
 using Silk.NET.Input;
 using SkiaSharp;
 
@@ -9,13 +10,16 @@ namespace DeepSpaceSaga.Client.UI.Screens.GameSession;
 /// <summary>The map uses the battle comms controls, but actual flight state drives the lesson.</summary>
 internal sealed class DockingTutorial : IDisposable
 {
-    private readonly TutorialScript _script = TutorialScriptLoader.Load(AppContext.BaseDirectory);
+    private static readonly TutorialLimits Limits = new();
+    private static readonly TutorialOfficer Dispatch = new("Aurora.Dock.OperatorName",
+        "Dialogue.Duty.DockOperator", "asset:dispatch", "dispatch");
     private readonly TutorialCommsPanel _panel = new();
     private readonly TutorialJournal _journal = new();
     private readonly BattleLayout _layout = new();
     private readonly List<TutorialStep> _heard = [];
     private readonly string? _settings;
-    private readonly SKBitmap? _portrait;
+    internal TutorialOfficer Operator { get; private set; } = Dispatch;
+    internal SKBitmap? Portrait { get; private set; }
     private TutorialLine? _line;
     private long _now;
     private bool _collapsed;
@@ -23,18 +27,26 @@ internal sealed class DockingTutorial : IDisposable
     private const float PanelTop = TutorialCommsPanel.Bottom - TutorialCommsPanel.Height;
     private const float JournalShift = TutorialCommsPanel.Height + TutorialJournal.Height + 12;
 
-    internal DockingTutorial(string? settings)
-    {
-        _settings = settings;
-        if (_script.Officer is { } officer)
-            _portrait = DialoguePortraitComposer.Compose(officer.Portrait,
-                DialoguePortraitComposer.SexFor(officer.Portrait), officer.PortraitKey);
-        RefreshPreference();
-    }
+    internal DockingTutorial(string? settings) => _settings = settings;
 
-    internal void RefreshPreference()
+    internal void Activate(ObjectMotionSnapshot? station)
     {
         if (_settings != null) Enabled = TutorialHintsPreference.Read(_settings);
+        // A station signal can precede the known station's crew data. Use Aurora's dialogue asset then.
+        var speaker = station == null ? Dispatch : Dispatch with
+        {
+            NameKey = station.DockOperatorDisplayName is null or "Marina Ayala"
+                ? Dispatch.NameKey : station.DockOperatorDisplayName,
+            Portrait = station.DockOperatorPortraitImage ?? Dispatch.Portrait,
+            PortraitKey = station.ObjectId
+        };
+        if (Operator == speaker && Portrait != null) return;
+        Operator = speaker;
+        Portrait?.Dispose();
+        string path = speaker.Portrait;
+        Portrait = path.StartsWith("asset:", StringComparison.Ordinal)
+            ? ScenarioResources.Current?.Copy(path)
+            : DialoguePortraitComposer.Compose(path, DialoguePortraitComposer.SexFor(path), speaker.PortraitKey);
     }
 
     internal bool Enabled { get; private set; } = true;
@@ -61,7 +73,7 @@ internal sealed class DockingTutorial : IDisposable
         }
         if (_line?.Step.Id == key)
         {
-            if (now - _line.ShownAtMs >= _script.Limits.AutoCollapseMs) _collapsed = true;
+            if (now - _line.ShownAtMs >= Limits.AutoCollapseMs) _collapsed = true;
             return;
         }
         var step = new TutorialStep(key, "Aurora.Dock." + key, new("Dock", null, null, null, TutorialSignal.None),
@@ -95,7 +107,7 @@ internal sealed class DockingTutorial : IDisposable
         canvas.Translate(_left, _top);
         canvas.Scale(_scale);
         canvas.Translate(-TutorialCommsPanel.Left, -PanelTop);
-        _panel.Draw(canvas, _layout, _designWidth, Expanded ? _line : null, Enabled, _portrait, _script.Officer);
+        _panel.Draw(canvas, _layout, _designWidth, Expanded ? _line : null, Enabled, Portrait, Operator);
         canvas.Translate(0, JournalShift);
         _journal.Draw(canvas, _layout, _designWidth, _heard);
         canvas.Restore();
@@ -145,5 +157,5 @@ internal sealed class DockingTutorial : IDisposable
         return true;
     }
 
-    public void Dispose() => _portrait?.Dispose();
+    public void Dispose() => Portrait?.Dispose();
 }

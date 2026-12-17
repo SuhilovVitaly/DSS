@@ -46,8 +46,14 @@ internal sealed class DialogueScreen : IScreen
     private ComicShot? Shot => ScenarioResources.Current?.View.Comics.GetValueOrDefault((_state.DialogueDefinitionId, _state.CurrentNodeId))
         ?? (_state.Frame == null ? null : DefaultShot);
     private bool IsComic => !EditingProfile && (_state.Frame != null || Frame != null || Shot != null && !BeaconStoryboard.AppliesTo(_state));
-    private int ComicRows => Math.Min(_state.Choices.Length, DialogueLayout.VisibleChoices) + (_state.CanAbort ? 1 : 0);
-    private SKRect CancelRect => IsComic ? ComicPanel.Screen(ComicPanel.Button(ComicRows - 1, ComicRows), _width, _height)
+    private int VisibleChoices => IsComic
+        ? ComicPanel.RowCapacity(_width, _height) - (_state.CanAbort ? 1 : 0)
+        : DialogueLayout.VisibleChoices;
+    private int ComicRows => Math.Min(_state.Choices.Length, VisibleChoices) + (_state.CanAbort ? 1 : 0);
+    private SKRect PanelRect => IsComic
+        ? ComicPanel.Screen(SKRect.Create(ComicPanel.Width, ComicPanel.PanelHeight(_width, _height, ComicRows)), _width, _height)
+        : DialogueLayout.Panel(_width, _height);
+    private SKRect CancelRect => IsComic ? ComicPanel.ScreenButton(ComicRows - 1, ComicRows, _width, _height)
         : DialogueLayout.Cancel(_width, _height);
     private bool _leavingForMenu, _menuHovered;
     private bool HasMenuButton => _state.CurrentNodeId == "captain" && BeaconStoryboard.AppliesTo(_state);
@@ -155,10 +161,16 @@ internal sealed class DialogueScreen : IScreen
                 Key.Number1 or Key.Keypad1 => 0,
                 Key.Number2 or Key.Keypad2 => 1,
                 Key.Number3 or Key.Keypad3 => 2,
+                Key.Number4 or Key.Keypad4 => 3,
+                Key.Number5 or Key.Keypad5 => 4,
+                Key.Number6 or Key.Keypad6 => 5,
+                Key.Number7 or Key.Keypad7 => 6,
+                Key.Number8 or Key.Keypad8 => 7,
+                Key.Number9 or Key.Keypad9 => 8,
                 Key.Enter => Math.Max(0, _hover),
                 _ => -1
             };
-            if (index >= 0 && index + _scroll < _state.Choices.Length && Available(_state.Choices[index + _scroll]))
+            if (index >= 0 && index < VisibleChoices && index + _scroll < _state.Choices.Length && Available(_state.Choices[index + _scroll]))
                 Send(DialogueAction.Choose, _state.Choices[index + _scroll].ChoiceId);
         }
         if (key == Key.Escape && _state.CanAbort) Send(DialogueAction.Abort);
@@ -193,9 +205,12 @@ internal sealed class DialogueScreen : IScreen
             _leavingForMenu = true;
             return ScreenEvent.MainMenu;
         }
-        if (_state.CanAbort && (CancelRect.Contains(x, y) || !DialogueLayout.Panel(_width, _height).Contains(x, y)))
+        if (_state.CanAbort && (CancelRect.Contains(x, y) || !PanelRect.Contains(x, y)))
+        {
             Send(DialogueAction.Abort);
-        for (int i = 0; i < DialogueLayout.VisibleChoices && i + _scroll < _state.Choices.Length; i++)
+            return ScreenEvent.None;
+        }
+        for (int i = 0; i < VisibleChoices && i + _scroll < _state.Choices.Length; i++)
             if (ChoiceRect(i).Contains(x, y) && Available(_state.Choices[i + _scroll]))
                 Send(DialogueAction.Choose, _state.Choices[i + _scroll].ChoiceId);
         return ScreenEvent.None;
@@ -204,24 +219,24 @@ internal sealed class DialogueScreen : IScreen
     {
         _hover = -1;
         _menuHovered = HasMenuButton && BeaconStoryboard.MenuButton(_width, _height).Contains(x, y);
-        for (int i = 0; i < DialogueLayout.VisibleChoices && i + _scroll < _state.Choices.Length; i++)
+        for (int i = 0; i < VisibleChoices && i + _scroll < _state.Choices.Length; i++)
             if (ChoiceRect(i).Contains(x, y)) _hover = i;
         return !_leavingForMenu && !IsPending && (_menuHovered || _hover >= 0 || _state.CanAbort && CancelRect.Contains(x, y));
     }
     public ScreenEvent OnMouseWheel(float x, float y, float delta)
     {
         if ((IsComic ? _bubble : SpeechField(_width, _height)).Contains(x, y) ||
-            IsComic && _state.Choices.Length <= DialogueLayout.VisibleChoices)
+            IsComic && _state.Choices.Length <= VisibleChoices)
         {
             _speechScroll = Math.Clamp(_speechScroll - Math.Sign(delta), 0, MaxSpeechScroll);
             return ScreenEvent.None;
         }
-        _scroll = Math.Clamp(_scroll - Math.Sign(delta), 0, Math.Max(0, _state.Choices.Length - DialogueLayout.VisibleChoices));
+        _scroll = Math.Clamp(_scroll - Math.Sign(delta), 0, Math.Max(0, _state.Choices.Length - VisibleChoices));
         return ScreenEvent.None;
     }
     private bool Available(DialogueChoiceSnapshot choice) => choice.Enabled && (choice.ChoiceId != "accept" || Radio?.UnavailableReason is null);
     internal SKRect ChoiceRect(int index) => IsComic
-        ? ComicPanel.Screen(ComicPanel.Button(index, ComicRows), _width, _height)
+        ? ComicPanel.ScreenButton(index, ComicRows, _width, _height)
         : BeaconStoryboard.AppliesTo(_state)
             ? BeaconStoryboard.Button(_state.CurrentNodeId, _width, _height, index)
             : DialogueLayout.Choice(index, _width, _height);
@@ -455,9 +470,10 @@ internal sealed class DialogueScreen : IScreen
 
     private void DrawComic(SKCanvas canvas, int width, int height, string layout, string? name, string? other, string speech, string? reply = null, string? otherRole = null)
     {
+        _scroll = Math.Min(_scroll, Math.Max(0, _state.Choices.Length - VisibleChoices));
         var answers = new ComicPanel.Answer[ComicRows];
         string? status = _error == null ? null : ErrorText(_error);
-        for (int i = 0; i < DialogueLayout.VisibleChoices && i + _scroll < _state.Choices.Length; i++)
+        for (int i = 0; i < VisibleChoices && i + _scroll < _state.Choices.Length; i++)
         {
             var choice = _state.Choices[i + _scroll];
             var label = Text(choice.TextKey);
@@ -465,15 +481,16 @@ internal sealed class DialogueScreen : IScreen
             answers[i] = new(_state.Choices.Length > 1 ? $"{i + 1}. {label}" : label, IsPending || !Available(choice), i == _hover);
         }
         if (_state.CanAbort) answers[^1] = new(Localization.Get("Dialogue.Cancel"), IsPending);
-        if (_state.Choices.Length > DialogueLayout.VisibleChoices)
-            status ??= $"↕  {_scroll + 1}–{_scroll + DialogueLayout.VisibleChoices} / {_state.Choices.Length}";
+        if (_state.Choices.Length > VisibleChoices)
+            status ??= $"↕  {_scroll + 1}–{_scroll + VisibleChoices} / {_state.Choices.Length}";
         Track(ComicPanel.Draw(canvas, width, height, layout, _background, new(_speakerPortrait, name, _state.SpeakerRole, _state.Frame?.ParticipantId),
-            new(_otherPortrait, other, otherRole, Shot?.Listener?.Id), speech, _speechScroll, answers, status, reply: reply));
+            new(_otherPortrait, other, otherRole, Shot?.Listener?.Id), speech, _speechScroll, answers, status, reply: reply,
+            backgroundId: _state.Frame?.Background ?? _state.PortraitBackground ?? "asset:bridge"));
     }
 
     private void DrawChoices(SKCanvas canvas, int width, int height, SKRect panel, SKRect speech)
     {
-        for (int i = 0; i < DialogueLayout.VisibleChoices && i + _scroll < _state.Choices.Length; i++)
+        for (int i = 0; i < VisibleChoices && i + _scroll < _state.Choices.Length; i++)
         {
             var choice = _state.Choices[i + _scroll];
             var rect = DialogueLayout.Choice(i, width, height);

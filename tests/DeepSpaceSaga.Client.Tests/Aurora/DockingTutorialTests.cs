@@ -15,6 +15,26 @@ namespace DeepSpaceSaga.Client.Tests;
 [Collection("InterfaceLog")]
 public sealed class DockingTutorialTests
 {
+    [Fact]
+    public void DispatchPortraitMatchesTheStationBeforeAndAfterFirstContact()
+    {
+        string root = TestPaths.ClientOutput;
+        using var game = EngineContentLoader.CreateEngineFromScenarioFile(Path.Combine(root, "Settings.json"),
+            Path.Combine(root, "Scenarios/AuroraV2/scenario.json"));
+        using var owner = new ScenarioResources(game.CaptureScenarioResources()!);
+        using var selected = owner.UseForTests();
+        using var expected = owner.Copy("asset:dispatch");
+        Assert.NotNull(expected);
+        using var tutorial = new DockingTutorial(null);
+        tutorial.Activate(null);
+        Assert.Equal(expected.Bytes, tutorial.Portrait!.Bytes);
+        var station = game.CaptureSnapshot().Objects.Single(o => o.ObjectId == "SPC-0002");
+        tutorial.Activate(station);
+        Assert.Equal("Marina Ayala", station.DockOperatorDisplayName);
+        Assert.Equal(station.DockOperatorPortraitImage, tutorial.Operator.Portrait);
+        Assert.Equal(expected.Bytes, tutorial.Portrait!.Bytes);
+    }
+
     [Theory]
     [InlineData(1280, 720, 1f, "Russian")]
     [InlineData(1920, 1080, 1f, "Russian")]
@@ -28,6 +48,7 @@ public sealed class DockingTutorialTests
         var scope = ScenarioContent.Load(Path.Combine(TestPaths.ClientOutput, "Scenarios/AuroraV2/scenario.json"), "aurora")!;
         using var locale = Localization.UseLocaleForTests(language, language == "Russian" ? scope.Russian : scope.English);
         var station = new ObjectMotionSnapshot("SPC-0002", -2000, 0, 0, 0, DisplayName: "Aurora",
+            DockOperatorDisplayName: "Marina Ayala", DockOperatorPortraitImage: scope.Manifest.Assets!["dispatch"]["shared:".Length..],
             RenderObjectType: SpaceObjectType.Station) { DockingRangeKm = 200 };
         var ship = new ObjectMotionSnapshot("Rescue", 0, 0, 1, 270, DisplayName: "Rescue",
             RenderObjectType: SpaceObjectType.PlayerShip);
@@ -60,6 +81,10 @@ public sealed class DockingTutorialTests
         Draw();
         var tutorial = Assert.IsType<DockingTutorial>(screen.ActiveDockTutorial);
         Assert.Equal("Approach", tutorial.Step);
+        Assert.Equal(language == "Russian" ? "Марина Айяла" : "Marina Ayala", Localization.Get(tutorial.Operator.NameKey));
+        Assert.Equal("Dialogue.Duty.DockOperator", tutorial.Operator.RoleKey);
+        Assert.Contains("/Marina_Ayala/OXBLOODAEGIS/", tutorial.Operator.Portrait);
+        Assert.NotNull(tutorial.Portrait);
         AssertBattleSize(tutorial, w, h, scale);
         var maximum = screen.SpeedButtonRects[^1];
         Assert.Equal(SimulationSpeed.Speed4, screen.SpeedOptions[^1]);
@@ -144,6 +169,11 @@ public sealed class DockingTutorialTests
         Publish();
         Draw();
         Assert.Equal("Request", tutorial.Step);
+        campaign = campaign with { Aurora = new("freeport", station.ObjectId, AutoDock: true) };
+        Publish();
+        Draw();
+        Assert.Equal("Running", tutorial.Step);
+        Assert.Equal(station.DockOperatorPortraitImage, tutorial.Operator.Portrait);
         ship = ship with { IsDocked = true, DockedStationObjectId = station.ObjectId };
         Publish();
         Draw();

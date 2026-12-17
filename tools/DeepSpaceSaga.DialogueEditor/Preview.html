@@ -37,11 +37,12 @@ preview=async()=>{
  if(data.comic){
    const panel=el('div','',{className:'comic'})
    panel.append(el('img','',{src:'data:image/jpeg;base64,'+data.comic,alt:[data.name,data.text,data.reply].filter(Boolean).join(' — ')}))
-   const count=Math.min(3,data.answers.length)
+   const count=data.answerTops.length
    data.answers.slice(0,count).forEach((c,i)=>{
      const button=el('button','',{title:c.label,onclick:()=>advance(c)})
      button.setAttribute('aria-label',c.label)
-     button.style.top=(718-(count-1-i)*66)/8+'%'
+     button.style.top=data.answerTops[i]+'%'
+     button.style.height=data.answerHeight+'%'
      panel.append(button)
    })
    root.append(panel)
@@ -52,7 +53,7 @@ preview=async()=>{
      root.append(more)
    }
  }else root.append(el('h3','Анкета лейтенанта'),el('p',[data.text,data.reply].filter(Boolean).join('\n')))
- for(const c of data.answers.slice(data.comic?3:0))root.append(el('button',c.label,{onclick:()=>advance(c)}))
+ for(const c of data.answers.slice(data.answerTops.length))root.append(el('button',c.label,{onclick:()=>advance(c)}))
  root.scrollTop=0
 }
 $('actions').append(el('button','Сохранить',{className:'primary',onclick:()=>queue(async()=>{

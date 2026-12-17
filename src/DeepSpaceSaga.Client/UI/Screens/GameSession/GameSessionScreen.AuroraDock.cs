@@ -12,10 +12,11 @@ public sealed partial class GameSessionScreen
 
     private void PrepareDockTutorial()
     {
-        if (_buffer.Latest?.Snapshot.DemoCampaign is not { Survey: not null, Aurora.Phase: "rescued" or "freeport" })
+        var snapshot = _buffer.Latest?.Snapshot;
+        if (snapshot?.DemoCampaign is not { Survey: not null, Aurora: { Phase: "rescued" or "freeport", StationId: { } id } })
             return;
-        if (_dockTutorial == null) _dockTutorial = new(TutorialSettingsPath);
-        else _dockTutorial.RefreshPreference();
+        _dockTutorial ??= new(TutorialSettingsPath);
+        _dockTutorial.Activate(snapshot.Objects.FirstOrDefault(o => o.ObjectId == id));
     }
 
     private static bool TeachingDock(AuthoritativeSnapshot? snapshot) =>

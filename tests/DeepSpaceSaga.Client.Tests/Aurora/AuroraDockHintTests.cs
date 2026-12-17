@@ -13,6 +13,7 @@ public sealed class AuroraDockHintTests
         var scope = ScenarioContent.Load(Path.Combine(TestPaths.ClientOutput, "Scenarios/AuroraV2/scenario.json"), "aurora")!;
         foreach (var locale in new[] { scope.Russian, scope.English })
         {
+            Assert.False(string.IsNullOrWhiteSpace(locale["Aurora.Dock.OperatorName"]));
             Assert.Contains("100×", locale["Aurora.Dock.Approach"]);
             Assert.Contains("1×", locale["Aurora.Dock.Resume"]);
             foreach (var key in new[] { "Approach", "Cruise", "Select", "Speed", "Direction", "Resume", "Wait", "Request", "Return", "Auto", "Running" })
