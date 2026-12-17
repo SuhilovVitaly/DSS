@@ -38,7 +38,7 @@ public sealed class NavigationSpeedPanelTests
         Assert.Equal(FlightModes.SetSpeed, order.Mode);
         Assert.Equal(targetKmS * 1000, order.SpeedMps);
         screen.Render(canvas, 1920, 1200);
-        Assert.True(targetKmS < 3 ? screen.TargetSpeedX < screen.CurrentSpeedX : screen.TargetSpeedX > screen.CurrentSpeedX);
+        Assert.True(targetKmS < 3 ? screen.TargetSpeedFraction < screen.CurrentSpeedFraction : screen.TargetSpeedFraction > screen.CurrentSpeedFraction);
         // Later snapshots restore the contact's original 0.4 km/s. The ship keeps the speed ordered at click time.
         f.Emit();
         f.Emit(1000);
@@ -97,12 +97,14 @@ public sealed class NavigationSpeedPanelTests
 
         Click(screen.HoldSpeedButton);
         Assert.Empty(f.Commands);
-        Click(screen.SpeedSlider);
+        var dial = screen.SpeedDial;
+        screen.OnMouseDown(dial.MidX, dial.Top + 4);
+        screen.OnMouseUp(dial.MidX, dial.Top + 4);
         f.Emit();
         f.Emit(2000);
         f.Render();
         Assert.Equal(2.5, f.Player.SpeedKmS);
-        Assert.Equal(screen.TargetSpeedX, screen.CurrentSpeedX);
+        Assert.Equal(screen.TargetSpeedFraction, screen.CurrentSpeedFraction);
         Click(screen.HoldSpeedButton);
         Assert.Single(f.Commands);
     }
@@ -139,10 +141,10 @@ public sealed class NavigationSpeedPanelTests
         ticks += Stopwatch.Frequency / 2;
         f.Render();
         Assert.Equal(3, f.Player.SpeedKmS);
-        Assert.NotEqual(screen.CurrentSpeedX, screen.TargetSpeedX);
+        Assert.NotEqual(screen.CurrentSpeedFraction, screen.TargetSpeedFraction);
         Click(screen.HoldSpeedButton);
         f.Render();
-        Assert.Equal(screen.CurrentSpeedX, screen.TargetSpeedX, 3);
+        Assert.Equal(screen.CurrentSpeedFraction, screen.TargetSpeedFraction, 3);
         Click(screen.HoldSpeedButton);
         var request = Assert.Single(f.Commands).Flight!;
         Assert.Equal(FlightModes.SetSpeed, request.Mode);
@@ -173,15 +175,15 @@ public sealed class NavigationSpeedPanelTests
         using var bitmap = new SKBitmap(1280, 720);
         using var canvas = new SKCanvas(bitmap);
         screen.Render(canvas, 1280, 720);
-        float start = screen.CurrentSpeedX, target = screen.TargetSpeedX;
+        double start = screen.CurrentSpeedFraction, target = screen.TargetSpeedFraction;
         Assert.True(targetMps > 1500 ? target > start : target < start);
 
         void AdvanceHalfSecond(float fraction)
         {
             ticks += Stopwatch.Frequency / 2;
             screen.Render(canvas, 1280, 720);
-            Assert.Equal(target, screen.TargetSpeedX);
-            Assert.Equal(start + (target - start) * fraction, screen.CurrentSpeedX, 3);
+            Assert.Equal(target, screen.TargetSpeedFraction);
+            Assert.Equal(start + (target - start) * fraction, screen.CurrentSpeedFraction, 3);
         }
 
         AdvanceHalfSecond(.25f); // 5 m/s at ×1
@@ -195,52 +197,54 @@ public sealed class NavigationSpeedPanelTests
     [Theory]
     [InlineData(1f)]
     [InlineData(1.5f)]
-    public async Task SliderStaysOpenAndShowsBothSpeedsThroughBraking(float scale)
+    public async Task DialShowsBothSpeedsThroughBraking(float scale)
     {
         await using var f = new ManualManeuverInputTests.Fixture();
         var screen = f.Screen;
         screen.SetUiScale(scale);
         f.Render();
-        var slider = screen.SpeedSlider;
-        Assert.True(slider.Width > screen.StopButton.Width);
-        Assert.Equal(screen.StopButton.MidX, slider.MidX);
-        Assert.True(screen.FullSpeedButton.Bottom < slider.Top && slider.Bottom < screen.HoldSpeedButton.Top);
+        var dial = screen.SpeedDial;
+        Assert.True(dial.Width > screen.StopButton.Width);
+        Assert.Equal(dial.Width, dial.Height, 3);
+        Assert.True(screen.StopButton.Right < screen.FullSpeedButton.Left);
+        Assert.True(screen.StopButton.Bottom < dial.Top);
+        Assert.True(screen.FullSpeedButton.Bottom < dial.Top && dial.Bottom < screen.HoldSpeedButton.Top);
         Assert.True(screen.HoldSpeedButton.Bottom < screen.SyncSpeedButton.Top);
-        Assert.True(screen.SyncSpeedButton.Bottom < screen.StopButton.Top);
+        Assert.False(screen.SyncSpeedButton.IntersectsWith(screen.LastMechanicsPanelRect));
         Assert.False(screen.SyncSpeedButton.IntersectsWith(screen.MapToolbarRect));
-        Assert.Equal(slider.MidX, screen.HoldSpeedButton.MidX);
+        Assert.Equal(dial.MidX, screen.HoldSpeedButton.MidX);
         Assert.False(screen.HoldSpeedButton.IntersectsWith(screen.MapToolbarRect));
-        if (scale == 1) Assert.Equal(960, slider.MidX);
-        float initialX = screen.CurrentSpeedX;
-        Assert.Equal(initialX, screen.TargetSpeedX);
-        Assert.False(slider.IntersectsWith(screen.MapToolbarRect));
-        Assert.False(slider.IntersectsWith(screen.LastMechanicsPanelRect));
+        if (scale == 1) Assert.Equal(960, dial.MidX);
+        double initial = screen.CurrentSpeedFraction;
+        Assert.Equal(initial, screen.TargetSpeedFraction);
+        Assert.False(dial.IntersectsWith(screen.MapToolbarRect));
+        Assert.False(dial.IntersectsWith(screen.LastMechanicsPanelRect));
         var focus = (screen.CameraFocusX, screen.CameraFocusY);
-        screen.OnMouseDown(slider.Left * scale, slider.MidY * scale);
-        screen.OnMouseMove(slider.MidX * scale, slider.Bottom * scale);
+        screen.OnMouseDown(dial.Left * scale, dial.MidY * scale);
+        screen.OnMouseMove(dial.MidX * scale, (dial.Top - 12) * scale);
         f.Render();
         Assert.Empty(f.Commands);
-        Assert.Equal(slider.MidX, screen.TargetSpeedX, 3);
-        Assert.Equal(initialX, screen.CurrentSpeedX);
+        Assert.Equal(0.5, screen.TargetSpeedFraction, 6);
+        Assert.Equal(initial, screen.CurrentSpeedFraction);
         Assert.Equal(focus, (screen.CameraFocusX, screen.CameraFocusY));
-        screen.OnMouseUp(slider.MidX * scale, slider.Bottom * scale);
+        screen.OnMouseUp(dial.MidX * scale, (dial.Top - 12) * scale);
         var request = Assert.Single(f.Commands).Flight!;
         Assert.Equal(FlightModes.SetSpeed, request.Mode);
         Assert.Equal(2500, request.SpeedMps!.Value, 3);
         f.Render();
-        Assert.Equal(slider, screen.SpeedSlider);
-        Assert.Equal(slider.MidX, screen.TargetSpeedX, 3);
-        Assert.Equal(initialX, screen.CurrentSpeedX);
+        Assert.Equal(dial, screen.SpeedDial);
+        Assert.Equal(0.5, screen.TargetSpeedFraction, 6);
+        Assert.Equal(initial, screen.CurrentSpeedFraction);
         f.Emit();
         f.Emit(400);
         f.Render();
-        Assert.Equal(slider.MidX, screen.TargetSpeedX, 3);
-        Assert.True(screen.CurrentSpeedX > screen.TargetSpeedX && screen.CurrentSpeedX < initialX);
+        Assert.Equal(0.5, screen.TargetSpeedFraction, 6);
+        Assert.True(screen.CurrentSpeedFraction > screen.TargetSpeedFraction && screen.CurrentSpeedFraction < initial);
         f.Emit(2000);
         f.Render();
-        Assert.Equal(slider, screen.SpeedSlider);
-        Assert.Equal(screen.CurrentSpeedX, screen.TargetSpeedX, 3);
-        Assert.Equal(slider.MidX, screen.CurrentSpeedX, 3);
+        Assert.Equal(dial, screen.SpeedDial);
+        Assert.Equal(screen.CurrentSpeedFraction, screen.TargetSpeedFraction, 3);
+        Assert.Equal(0.5, screen.CurrentSpeedFraction, 6);
     }
 
     [Theory]
@@ -258,7 +262,7 @@ public sealed class NavigationSpeedPanelTests
         Click(full ? screen.FullSpeedButton : screen.StopButton);
         Assert.Equal(full ? 5000 : 0, Assert.Single(f.Commands).Flight!.SpeedMps);
         f.Render();
-        Assert.True(full ? screen.TargetSpeedX > screen.CurrentSpeedX : screen.TargetSpeedX < screen.CurrentSpeedX);
+        Assert.True(full ? screen.TargetSpeedFraction > screen.CurrentSpeedFraction : screen.TargetSpeedFraction < screen.CurrentSpeedFraction);
         f.Emit(); // Accept the command before advancing motion time.
         f.Emit(20000);
         f.Render();
@@ -271,20 +275,61 @@ public sealed class NavigationSpeedPanelTests
         Assert.Equal(full ? 0 : 5000, Assert.Single(f.Commands).Flight!.SpeedMps);
     }
 
+    [Theory]
+    [InlineData(-1, 1, 0)]
+    [InlineData(-1, -1, 1.0 / 3)]
+    [InlineData(0, -1, .5)]
+    [InlineData(1, -1, 2.0 / 3)]
+    [InlineData(1, 1, 1)]
+    public async Task SpeedDialMapsArcToInstalledEngineRange(int dx, int dy, double fraction)
+    {
+        await using var f = new ManualManeuverInputTests.Fixture();
+        var screen = f.Screen;
+        var dial = screen.SpeedDial;
+        float x = dial.MidX + dx * dial.Width / 4, y = dial.MidY + dy * dial.Height / 4;
+        screen.OnMouseDown(x, y);
+        f.Render();
+        Assert.Empty(f.Commands);
+        Assert.Equal(fraction, screen.TargetSpeedFraction, 6);
+        Assert.Equal(.6, screen.CurrentSpeedFraction, 6);
+        Assert.Equal(screen.CurrentCourseDegrees, screen.TargetCourseDegrees);
+        screen.OnMouseUp(x, y);
+        var order = Assert.Single(f.Commands).Flight!;
+        Assert.Equal(FlightModes.SetSpeed, order.Mode);
+        Assert.Equal(fraction * 5000, order.SpeedMps!.Value, 6);
+        Assert.Null(order.HeadingDeg);
+    }
+
+    [Fact]
+    public async Task SpeedDialCentreAndGapDoNotSendOrders()
+    {
+        await using var f = new ManualManeuverInputTests.Fixture();
+        var screen = f.Screen;
+        var dial = screen.SpeedDial;
+        screen.OnMouseDown(dial.MidX, dial.MidY);
+        screen.OnMouseUp(dial.MidX, dial.MidY);
+        screen.OnMouseDown(dial.MidX + 30, dial.MidY + 30);
+        screen.OnMouseMove(dial.MidX, dial.Bottom - 4);
+        f.Render();
+        Assert.Equal(screen.CurrentSpeedFraction, screen.TargetSpeedFraction);
+        screen.OnMouseUp(dial.MidX, dial.Bottom - 4);
+        Assert.Empty(f.Commands);
+    }
+
     [Fact]
     public async Task InterruptedDragDoesNotSendSpeed()
     {
         await using var f = new ManualManeuverInputTests.Fixture();
         var screen = f.Screen;
-        var slider = screen.SpeedSlider;
-        screen.OnMouseDown(slider.Left, slider.MidY);
+        var dial = screen.SpeedDial;
+        screen.OnMouseDown(dial.Left, dial.MidY);
         f.Render();
-        Assert.True(screen.TargetSpeedX < screen.CurrentSpeedX);
+        Assert.True(screen.TargetSpeedFraction < screen.CurrentSpeedFraction);
         screen.OnInputReset();
         screen.OnMouseUp(0, 0);
         f.Render();
-        Assert.Equal(slider, screen.SpeedSlider);
-        Assert.Equal(screen.CurrentSpeedX, screen.TargetSpeedX);
+        Assert.Equal(dial, screen.SpeedDial);
+        Assert.Equal(screen.CurrentSpeedFraction, screen.TargetSpeedFraction);
         Assert.Empty(f.Commands);
     }
 
@@ -303,8 +348,8 @@ public sealed class NavigationSpeedPanelTests
         using var bitmap = new SKBitmap(1280, 720);
         using var canvas = new SKCanvas(bitmap);
         screen.Render(canvas, 1280, 720);
-        Assert.True(screen.CurrentSpeedX < screen.SpeedSlider.MidX);
-        Assert.True(screen.TargetSpeedX > screen.SpeedSlider.MidX);
-        Assert.Equal(screen.SpeedSlider.MidX, (screen.CurrentSpeedX + screen.TargetSpeedX) / 2, 3);
+        Assert.True(screen.CurrentSpeedFraction < 0.5);
+        Assert.True(screen.TargetSpeedFraction > 0.5);
+        Assert.Equal(0.5, (screen.CurrentSpeedFraction + screen.TargetSpeedFraction) / 2, 3);
     }
 }

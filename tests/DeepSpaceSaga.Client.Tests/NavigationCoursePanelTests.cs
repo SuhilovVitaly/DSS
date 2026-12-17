@@ -28,9 +28,11 @@ public sealed class NavigationCoursePanelTests
         Assert.False(dial.IsEmpty);
         Assert.Equal(dial.Width, dial.Height, 3);
         Assert.False(screen.CourseDialHit(dial.Left, dial.Top));
-        Assert.False(screen.SpeedSlider.IntersectsWith(screen.CommandsPanel.BodyRect));
-        Assert.False(screen.SpeedSlider.IntersectsWith(screen.LastPanelRect));
-        Assert.True(screen.SpeedSlider.Right < dial.Left);
+        Assert.False(screen.SpeedDial.IntersectsWith(screen.CommandsPanel.BodyRect));
+        Assert.False(screen.SpeedDial.IntersectsWith(screen.LastPanelRect));
+        Assert.True(screen.SpeedDial.Right < dial.Left);
+        Assert.Equal(screen.SpeedDial.Width, dial.Width, 3);
+        Assert.Equal(screen.SpeedDial.MidY, dial.MidY, 3);
         Assert.True(screen.TurnLeftButton.Right < screen.TurnRightButton.Left);
         Assert.True(screen.TurnRightButton.Bottom < dial.Top);
         Assert.True(dial.Bottom < screen.HoldCourseButton.Top);
@@ -49,7 +51,7 @@ public sealed class NavigationCoursePanelTests
         f.Render();
         Assert.Empty(f.Commands);
         Assert.Equal(180, screen.TargetCourseDegrees, 3);
-        Assert.Equal(screen.CurrentSpeedX, screen.TargetSpeedX);
+        Assert.Equal(screen.CurrentSpeedFraction, screen.TargetSpeedFraction);
         screen.OnInputReset();
         screen.OnMouseUp(0, 0);
         Assert.Empty(f.Commands);

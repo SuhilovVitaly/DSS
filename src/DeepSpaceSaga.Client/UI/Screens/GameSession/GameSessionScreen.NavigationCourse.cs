@@ -18,15 +18,7 @@ public sealed partial class GameSessionScreen
     private void ClearCoursePanel() =>
         TurnLeftButton = TurnRightButton = CourseDial = HoldCourseButton = SyncCourseButton = SKRect.Empty;
 
-    internal bool CourseDialHit(float x, float y) =>
-        !CourseDial.IsEmpty && double.Hypot(x - CourseDial.MidX, y - CourseDial.MidY) <= CourseDial.Width / 2;
-
-    // A drag may extend beyond the rim for finer aiming. The centre has no bearing.
-    private double? DialHeading(float x, float y)
-    {
-        float dx = x - CourseDial.MidX, dy = y - CourseDial.MidY;
-        return CourseDial.IsEmpty || dx * dx + dy * dy < 25 ? null : ArrivalPlan.Bearing(dx, dy);
-    }
+    internal bool CourseDialHit(float x, float y) => DialHit(CourseDial, x, y);
 
     private bool CoursePanelHit(float x, float y) =>
         TurnLeftButton.Contains(x, y) || TurnRightButton.Contains(x, y) || CourseDialHit(x, y) ||
@@ -34,7 +26,7 @@ public sealed partial class GameSessionScreen
 
     private double TargetCourse(double current)
     {
-        if (_navigationDrag == NavigationDrag.Course && DialHeading(_uiMouseX, _uiMouseY) is double angle) return angle;
+        if (_navigationDrag == NavigationDrag.Course && DialAngle(CourseDial, _uiMouseX, _uiMouseY) is double angle) return angle;
         if (_flightCard.PendingHeadingDeg is double pending) return pending;
         return _flightCard.Active is { Status: FlightStatus.Running, Request.Mode: FlightModes.AlignTo } order
             ? order.Request.HeadingDeg ?? order.LeaderHeading ?? current : current;
@@ -99,17 +91,14 @@ public sealed partial class GameSessionScreen
             return;
         }
 
-        float width = SpeedSlider.Width;
-        float left = SpeedSlider.Right + gap, mid = left + width / 2;
-        float actionHeight = HoldSpeedButton.Height;
-        SyncCourseButton = SKRect.Create(left, StopButton.Bottom - actionHeight, width, actionHeight);
-        HoldCourseButton = SKRect.Create(left, SyncCourseButton.Top - gap - actionHeight, width, actionHeight);
-        float diameter = Math.Min(164, width);
-        CourseDial = SKRect.Create(mid - diameter / 2, HoldCourseButton.Top - gap - diameter, diameter, diameter);
-        float size = Math.Min(FullSpeedButton.Width, (width - gap) / 2);
-        float y = CourseDial.Top - gap - size;
-        TurnLeftButton = SKRect.Create(mid - gap / 2 - size, y, size, size);
-        TurnRightButton = SKRect.Create(mid + gap / 2, y, size, size);
+        float width = HoldSpeedButton.Width;
+        SKRect Beside(SKRect rect) => SKRect.Create(rect.Left + width + gap, rect.Top, rect.Width, rect.Height);
+        SyncCourseButton = Beside(SyncSpeedButton);
+        HoldCourseButton = Beside(HoldSpeedButton);
+        CourseDial = Beside(SpeedDial);
+        TurnLeftButton = Beside(StopButton);
+        TurnRightButton = Beside(FullSpeedButton);
+        float size = TurnLeftButton.Width;
 
         void TurnArrow(SKRect rect, int side)
         {
@@ -142,86 +131,8 @@ public sealed partial class GameSessionScreen
             NavigationButtonState(SyncCourseButton, ready && SelectedNavigationMotion() != null));
         CurrentCourseDegrees = current;
         TargetCourseDegrees = TargetCourse(current);
-        DrawCourseDial(canvas);
-    }
-
-    private void DrawCourseDial(SKCanvas canvas)
-    {
-        bool focused = _flightCard.Pending == null &&
-            (_navigationDrag == NavigationDrag.Course || CourseDialHit(_uiMouseX, _uiMouseY));
-        double turn = ArrivalPlan.Delta(CurrentCourseDegrees, TargetCourseDegrees);
-        bool turning = Math.Abs(turn) > 1e-8;
-        using var paint = new SKPaint { IsAntialias = true, Typeface = _panelTextPaint.Typeface, TextAlign = SKTextAlign.Center };
-        using var restore = new SKAutoCanvasRestore(canvas, true);
-        canvas.Translate(CourseDial.MidX, CourseDial.MidY);
-        canvas.Scale(CourseDial.Width / 164f);
-
-        void Disc(float radius, SKColor color)
-        {
-            paint.Color = color;
-            canvas.DrawCircle(0, 0, radius, paint);
-        }
-
-        Disc(82, focused ? TabletopStyle.Gold : TabletopStyle.Edge);
-        Disc(80, TabletopStyle.Steel);
-        Disc(72, TabletopStyle.Secondary);
-        Disc(71, TabletopStyle.Inset);
-        Disc(39, TabletopStyle.Background);
-
-        int interval = CourseDial.Width < 110 ? 15 : 5;
-        for (int angle = 0; angle < 360; angle += interval)
-        {
-            bool major = angle % 30 == 0;
-            paint.Color = major ? TabletopStyle.Ink : TabletopStyle.Secondary;
-            paint.StrokeWidth = major ? 2 : 1;
-            canvas.DrawLine(0, -70, 0, major ? -61 : -66, paint);
-            canvas.RotateDegrees(interval);
-        }
-        if (turning)
-        {
-            paint.Style = SKPaintStyle.Stroke;
-            paint.StrokeWidth = 2;
-            paint.Color = TabletopStyle.Gold;
-            canvas.DrawArc(new(-71, -71, 71, 71), (float)CurrentCourseDegrees - 90, (float)turn, false, paint);
-            paint.Style = SKPaintStyle.Fill;
-        }
-
-        // Opposite pointers meet at the ring even when the two headings coincide.
-        using var pointer = new SKPath();
-        void Pointer(double heading, float outer, SKColor color)
-        {
-            using var rotation = new SKAutoCanvasRestore(canvas, true);
-            canvas.RotateDegrees((float)heading);
-            pointer.Reset();
-            pointer.MoveTo(-6, outer);
-            pointer.LineTo(0, -71);
-            pointer.LineTo(6, outer);
-            pointer.Close();
-            paint.Color = color;
-            canvas.DrawPath(pointer, paint);
-        }
-        Pointer(TargetCourseDegrees, -80, TabletopStyle.Gold);
-        Pointer(CurrentCourseDegrees, -60, TabletopStyle.Ink);
-
-        if (CourseDial.Width >= 110)
-        {
-            paint.Color = TabletopStyle.Secondary;
-            paint.TextSize = 11;
-            canvas.DrawText("0", 0, -46, paint);
-            canvas.DrawText("90", 50, 4, paint);
-            canvas.DrawText("180", 0, 54, paint);
-            canvas.DrawText("270", -50, 4, paint);
-        }
-        void Readout(double degrees, float y, float size, SKColor color)
-        {
-            string value = $"{Math.Round(degrees, 1) % 360:0.#}°";
-            paint.Color = color;
-            paint.TextSize = size;
-            paint.TextScaleX = 1;
-            paint.TextScaleX = Math.Min(1, 72 / paint.MeasureText(value));
-            canvas.DrawText(value, 0, y, paint);
-        }
-        Readout(CurrentCourseDegrees, turning ? -1 : 7, 20, TabletopStyle.Ink);
-        if (turning) Readout(TargetCourseDegrees, 19, 15, TabletopStyle.Gold);
+        static string Degrees(double angle) => $"{Math.Round(angle, 1) % 360:0.#}°";
+        DrawNavigationDial(canvas, CourseDial, NavigationDrag.Course, current, TargetCourseDegrees,
+            Degrees(current), Degrees(TargetCourseDegrees));
     }
 }
