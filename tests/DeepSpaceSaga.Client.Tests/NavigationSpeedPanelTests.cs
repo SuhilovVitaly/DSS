@@ -9,6 +9,105 @@ namespace DeepSpaceSaga.Client.Tests;
 public sealed class NavigationSpeedPanelTests
 {
     [Theory]
+    [InlineData(0, 2.4)]
+    [InlineData(1.8, 2.4)]
+    [InlineData(4.2, 3.6)]
+    public async Task SyncCapturesSelectedSpeedWithoutChangingCourseOrReplacingRoute(double targetKmS, double afterOneSecond)
+    {
+        await using var f = new ManualManeuverInputTests.Fixture();
+        await f.Session.SendFlightAsync(f.Player.ObjectId, f.Screen.PlayerEngineModuleId,
+            new(FlightModes.Route, Points: [new(10000, -8000)], FinalMode: FlightFinal.Pass, PilotSpeed: true), out var routeId);
+        f.Emit();
+        f.Commands.Clear();
+        var world = f.Screen.FrameEvidenceSnapshot!;
+        var contact = Assert.Single(world.Objects, o => o.ObjectId != world.PlayerShipObjectId);
+        var buffer = f.Session.Buffer;
+        buffer.Update(world with
+        {
+            SelectedObjectId = contact.ObjectId,
+            Objects = [f.Player, contact with { SpeedKmS = targetKmS }]
+        });
+        var screen = new GameSessionScreen(buffer, new LinearMotionPredictor(), f.Session);
+        using var bitmap = new SKBitmap(1920, 1200);
+        using var canvas = new SKCanvas(bitmap);
+        screen.Render(canvas, 1920, 1200);
+        var sync = screen.SyncSpeedButton;
+        screen.OnMouseDown(sync.MidX, sync.MidY);
+        screen.OnMouseUp(sync.MidX, sync.MidY);
+        var order = Assert.Single(f.Commands).Flight!;
+        Assert.Equal(FlightModes.SetSpeed, order.Mode);
+        Assert.Equal(targetKmS * 1000, order.SpeedMps);
+        screen.Render(canvas, 1920, 1200);
+        Assert.True(targetKmS < 3 ? screen.TargetSpeedX < screen.CurrentSpeedX : screen.TargetSpeedX > screen.CurrentSpeedX);
+        // Later snapshots restore the contact's original 0.4 km/s. The ship keeps the speed ordered at click time.
+        f.Emit();
+        f.Emit(1000);
+        Assert.Equal(afterOneSecond, f.Player.SpeedKmS, 6);
+        Assert.Equal(targetKmS * 1000, screen.FrameEvidenceSnapshot!.Flight!.PilotTargetMps);
+        f.Emit(6000);
+        Assert.Equal(targetKmS, f.Player.SpeedKmS, 6);
+        Assert.Equal(0, f.Player.Direction, 6);
+        Assert.Equal(routeId, screen.FrameEvidenceSnapshot!.Flight!.Id);
+        Assert.Equal(FlightStatus.Running, screen.FrameEvidenceSnapshot.Flight.Status);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("self")]
+    [InlineData("unknown")]
+    [InlineData("destroyed")]
+    [InlineData("too-fast")]
+    public async Task SyncRequiresAnObservedReachableContact(string? selection)
+    {
+        await using var f = new ManualManeuverInputTests.Fixture();
+        var world = f.Screen.FrameEvidenceSnapshot!;
+        var contact = Assert.Single(world.Objects, o => o.ObjectId != world.PlayerShipObjectId);
+        var buffer = f.Session.Buffer;
+        buffer.Update(world with
+        {
+            SelectedObjectId = selection switch { null => null, "self" => f.Player.ObjectId, _ => contact.ObjectId },
+            Objects = [f.Player, contact with
+            {
+                IsDestroyed = selection == "destroyed",
+                RenderObjectType = selection == "unknown" ? SpaceObjectType.UnknownSpaceObject : contact.RenderObjectType,
+                SpeedKmS = selection == "too-fast" ? 6 : contact.SpeedKmS
+            }]
+        });
+        var screen = new GameSessionScreen(buffer, new LinearMotionPredictor(), f.Session);
+        using var bitmap = new SKBitmap(1280, 720);
+        using var canvas = new SKCanvas(bitmap);
+        screen.Render(canvas, 1280, 720);
+        var sync = screen.SyncSpeedButton;
+        Assert.False(sync.IsEmpty);
+        screen.OnMouseDown(sync.MidX, sync.MidY);
+        screen.OnMouseUp(sync.MidX, sync.MidY);
+        Assert.Empty(f.Commands);
+    }
+
+    [Fact]
+    public async Task HoldIsInactiveAtCruiseAndWhenTheRequestedSpeedIsReached()
+    {
+        await using var f = new ManualManeuverInputTests.Fixture();
+        var screen = f.Screen;
+        void Click(SKRect button)
+        {
+            screen.OnMouseDown(button.MidX, button.MidY);
+            screen.OnMouseUp(button.MidX, button.MidY);
+        }
+
+        Click(screen.HoldSpeedButton);
+        Assert.Empty(f.Commands);
+        Click(screen.SpeedSlider);
+        f.Emit();
+        f.Emit(2000);
+        f.Render();
+        Assert.Equal(2.5, f.Player.SpeedKmS);
+        Assert.Equal(screen.TargetSpeedX, screen.CurrentSpeedX);
+        Click(screen.HoldSpeedButton);
+        Assert.Single(f.Commands);
+    }
+
+    [Theory]
     [InlineData(true, false, 3075)]
     [InlineData(false, false, 2925)]
     [InlineData(true, true, 3075)]
@@ -106,7 +205,9 @@ public sealed class NavigationSpeedPanelTests
         Assert.True(slider.Width > screen.StopButton.Width);
         Assert.Equal(screen.StopButton.MidX, slider.MidX);
         Assert.True(screen.FullSpeedButton.Bottom < slider.Top && slider.Bottom < screen.HoldSpeedButton.Top);
-        Assert.True(screen.HoldSpeedButton.Bottom < screen.StopButton.Top);
+        Assert.True(screen.HoldSpeedButton.Bottom < screen.SyncSpeedButton.Top);
+        Assert.True(screen.SyncSpeedButton.Bottom < screen.StopButton.Top);
+        Assert.False(screen.SyncSpeedButton.IntersectsWith(screen.MapToolbarRect));
         Assert.Equal(slider.MidX, screen.HoldSpeedButton.MidX);
         Assert.False(screen.HoldSpeedButton.IntersectsWith(screen.MapToolbarRect));
         if (scale == 1) Assert.Equal(960, slider.MidX);
@@ -164,6 +265,7 @@ public sealed class NavigationSpeedPanelTests
         Assert.Equal(full ? 5 : 0, f.Player.SpeedKmS);
         f.Commands.Clear();
         Click(full ? screen.FullSpeedButton : screen.StopButton);
+        Click(screen.HoldSpeedButton);
         Assert.Empty(f.Commands);
         Click(full ? screen.StopButton : screen.FullSpeedButton);
         Assert.Equal(full ? 0 : 5000, Assert.Single(f.Commands).Flight!.SpeedMps);

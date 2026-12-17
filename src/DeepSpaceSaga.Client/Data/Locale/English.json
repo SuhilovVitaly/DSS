@@ -165,6 +165,8 @@
   "Flight.Right": "Right",
   "Flight.FreezeCourse": "Hold course",
   "Flight.FreezeSpeed": "Hold speed",
+  "Flight.MatchTargetSpeed": "Match target speed",
+  "Flight.SyncCompact": "Sync",
   "Flight.ManualPause": "Manual input will pause route",
   "Flight.ManualCancel": "Manual input will cancel maneuver",
   "Flight.Pending": "Pending",

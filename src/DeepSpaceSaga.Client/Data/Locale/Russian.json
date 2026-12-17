@@ -165,6 +165,8 @@
   "Flight.Right": "Вправо",
   "Flight.FreezeCourse": "Держать курс",
   "Flight.FreezeSpeed": "Держать скорость",
+  "Flight.MatchTargetSpeed": "Сравнять с целью",
+  "Flight.SyncCompact": "Синхр.",
   "Flight.ManualPause": "Ручной ввод приостановит маршрут",
   "Flight.ManualCancel": "Ручной ввод отменит манёвр",
   "Flight.Pending": "Ожидание",
