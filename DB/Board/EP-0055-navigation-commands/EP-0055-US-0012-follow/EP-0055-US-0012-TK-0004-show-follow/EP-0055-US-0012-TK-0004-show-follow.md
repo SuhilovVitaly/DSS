@@ -3,11 +3,11 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0012-follow
 ticket: EP-0055-US-0012-TK-0004-show-follow
 title: "Различить место в строю и свободное удержание дальности"
-stage: approved
+stage: implemented
 layer: client
 test_project: DeepSpaceSaga.Client.Tests
 depends_on: [EP-0055-US-0012-TK-0003-labels]
-files_touched: 3
+files_touched: 5
 serves: [AC-1, AC-2, AC-3, AC-4]
 created: 2026-12-14T16:13:12Z
 previous_approval: workflow
@@ -50,6 +50,8 @@ A-1. Регистрировать действие через общий обр�
 
 | File | Current state | Allowed change |
 |---|---|---|
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.cs` | Расширение при исполнении | Общее подменю и отображение на карте принадлежат экрану сессии и общей карточке сопровождения. |
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.KeepDistance.cs` | Расширение при исполнении | Общее подменю и отображение на карте принадлежат экрану сессии и общей карточке сопровождения. |
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.FlightOrders.cs` | Запланирован в `EP-0055-US-0001-TK-0005-card` | Подключить Follow как единственный режим «Следования». Связать ввод и карточку с выбранным действием |
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.Follow.cs` | Новый файл в этом тикете | Показать отступ, текущий разрыв, кормовой маркер и фазу восстановления |
 | `tests/DeepSpaceSaga.Client.Tests/Ep0055Us0012Tk0004Tests.cs` | Новый файл в этом тикете | Именованные тесты результата |
@@ -127,3 +129,9 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 ## Self-containment check
 
 Цель, исходные точки кода, разрешённые файлы, границы изменений и команды проверки перечислены выше. Входы предыдущих тикетов перечислены в зависимостях. При несовпадении базы сверить указанные символы и зафиксировать расхождение в Board.
+
+## Исполнение
+
+Кормовой маркер, восстановление строя, дистанция и относительная скорость. При no_heading повтор в свободном режиме только по отдельной кнопке.
+
+Release DeepSpaceSaga.Client.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0012. Игра — оператор.

@@ -101,6 +101,7 @@ public sealed partial class GameSessionScreen
         if (_handle == null || _buffer.Latest?.Snapshot.PlayerShipObjectId is not { } ship ||
             _flightCard.Pending != null) return;
         _ = _handle.SendFlightAsync(ship, PlayerEngineModuleId, request, out string id, target, x, y);
+        _fallback = request.Mode == FlightModes.Follow && target != null ? (target, request) : null;
         _flightCard.Sent(id);
     }
 
@@ -108,6 +109,11 @@ public sealed partial class GameSessionScreen
 
     private bool HandleFlightClick(float x, float y)
     {
+        if (_offerBounds.Contains(x, y) && _fallback is { } old && Fallback(_flightCard.Error, old.Request) is { } free)
+        {
+            SubmitFlight(free, old.Target);
+            return true;
+        }
         if (!_flightBounds.Contains(x, y)) return false;
         if (_keepHeading.Contains(x, y)) FreezeAxis(true);
         if (_keepSpeed.Contains(x, y)) FreezeAxis(false);
@@ -126,6 +132,7 @@ public sealed partial class GameSessionScreen
         {
             DrawDraft(canvas, world);
             DrawLimit(canvas);
+            DrawEscortSummary(canvas, world);
             DrawPointMenu(canvas, world);
             DrawNumberPrompt(canvas);
         }
@@ -174,6 +181,8 @@ public sealed partial class GameSessionScreen
             active == null ? "" : FlightText(active.Status.ToString());
         canvas.DrawText($"{title} · {status}  {active?.TargetId}", left + 8, top + 21, _panelTextPaint);
         string detail = (_flightCard.Error ?? active?.Reason) is { } reason ?
+            reason == "no_heading" ? FlightText("NoHeading") :
+            reason == "target_fast" && (mode == FlightModes.Follow || _fallback != null) ? FlightText("LeaderFast") :
             reason is "horizon" or "unreachable" or "encounter_captured" ? InterceptReason(reason) :
             reason == "bad_limit" ? FlightText("BadLimit") : reason == "fixed_pass" ? FlightText("FixedPass") : reason == "stale_flight" ? FlightText("Stale") :
             reason == "target_fast" ? FlightText("TargetFast") : reason == "tutorial_sync" ? FlightText("TutorialSync") :
@@ -182,6 +191,7 @@ public sealed partial class GameSessionScreen
             reason == "speed_range" ? string.Format(FlightText("SpeedRange"), PanelEngine?.EngineMotion?.MaxSpeedKmS * 1000) :
             string.Format(FlightText("Error"), Localization.WorldManeuverError(reason)) :
             active?.Request.FinalMode == FlightFinal.Stop ? $"{FlightText(active.Phase)} · {active.X:0}, {active.Y:0} · {FlightText("Frozen")}" :
+            mode == FlightModes.Follow ? FormationDetail(active!) :
             mode == FlightModes.KeepDistance ? EscortDetail(active!) :
             mode == FlightModes.Intercept && active?.MeetingMs != null ? string.Format(FlightText("ExitSpeed"), active.MeetingMs / 1000d) :
             mode == FlightModes.MatchVelocity ? string.Format(FlightText("Relative"), ResidualMps(active)) :

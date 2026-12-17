@@ -7,7 +7,7 @@ namespace DeepSpaceSaga.Client.UI.Screens.GameSession;
 public sealed partial class GameSessionScreen
 {
     private bool _escortOpen;
-    internal static readonly string[] EscortOptions = [FlightModes.KeepDistance];
+    internal static readonly string[] EscortOptions = [FlightModes.KeepDistance, FlightModes.Follow];
 
     private void EditEscort(string mode, string target)
     {
