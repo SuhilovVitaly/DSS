@@ -410,6 +410,7 @@ public sealed partial class GameSessionScreen : IScreen
 
     public void OnInputReset()
     {
+        _dragRoute = -1;
         _numberInput = null;
         _angleInput = _speedInput = null;
         CancelManeuverInput();
@@ -464,6 +465,8 @@ public sealed partial class GameSessionScreen : IScreen
             }
         }
 
+        if (_flightCard.Draft != null && button == MouseButton.Left && !_limitRect.Contains(uiX, uiY) && _mapPoint == null &&
+            RouteMouseDown(x, y, uiX, uiY)) return ScreenEvent.None;
         if (button == MouseButton.Right)
         {
             // Right-click on a UI panel is not a map click — it must not reset the
@@ -636,6 +639,7 @@ public sealed partial class GameSessionScreen : IScreen
         _uiMouseX = x / _uiScale;
         _uiMouseY = y / _uiScale;
         _hasMousePosition = true;
+        if (DragRoute(x, y)) return true;
         if (!_tacticalBattleEntry.Bounds.Contains(_uiMouseX, _uiMouseY)) _tacticalBattleEntry.ResetInput();
 
         if (_debugTuningPanel.Contains(_uiMouseX, _uiMouseY) || ActiveDockTutorial?.Contains(_uiMouseX, _uiMouseY) == true)
@@ -675,6 +679,7 @@ public sealed partial class GameSessionScreen : IScreen
 
     public void OnMouseUp(float x, float y)
     {
+        _dragRoute = -1;
         _mouseX = x;
         _mouseY = y;
         _uiMouseX = x / _uiScale;

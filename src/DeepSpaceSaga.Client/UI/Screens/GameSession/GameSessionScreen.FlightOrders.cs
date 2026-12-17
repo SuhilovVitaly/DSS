@@ -27,7 +27,7 @@ public sealed partial class GameSessionScreen
         _mapPoint = null;
         if (!_pointMenu.Contains(x, y)) return false;
         if (y < _pointMenu.Top + 40 && point.IsCoordinate) SendNavigationCommand(point.X!.Value, point.Y!.Value);
-        else if (y < _pointMenu.Top + 80 && point.IsCoordinate) _flightCard.Draft = FreezePoint(point);
+        else if (y < _pointMenu.Top + 80 && point.IsCoordinate) OpenRoute(point, _pointObject);
         else if (y < _pointMenu.Top + 120 && point.IsCoordinate)
         {
             if (_pointObject != null) SubmitFlight(new(FlightModes.AlignTo), _pointObject);
@@ -114,6 +114,7 @@ public sealed partial class GameSessionScreen
 
     private bool HandleFlightClick(float x, float y)
     {
+        if (ToggleRouteClick(x, y)) return true;
         if (_offerBounds.Contains(x, y) && _fallback is { } old && Fallback(_flightCard.Error, old.Request) is { } free)
         {
             SubmitFlight(free, old.Target);
@@ -136,6 +137,7 @@ public sealed partial class GameSessionScreen
         if (world != null)
         {
             DrawDraft(canvas, world);
+            DrawRouteToggle(canvas);
             DrawLimit(canvas);
             DrawEscortSummary(canvas, world);
             DrawPointMenu(canvas, world);
