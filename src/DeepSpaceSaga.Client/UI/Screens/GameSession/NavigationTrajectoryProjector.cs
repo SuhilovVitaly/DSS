@@ -164,11 +164,9 @@ internal sealed class NavigationTrajectoryProjector
         (x, y) = AdvanceStraight(x, y, direction, speedKmS, phaseMs);
 
         // Check segment arrival after phase flight.
-        var phaseArrival = NavigationWaypointMath.CheckSegmentArrival(
-            phaseStartX, phaseStartY, x, y, targetX, targetY);
-        if (phaseArrival.IsArrived)
+        if (NavigationWaypointMath.FirstEntry(phaseStartX, phaseStartY, x, y, targetX, targetY) is double first)
         {
-            points.Add(new FutureTrajectoryPoint(phaseArrival.ClosestX, phaseArrival.ClosestY));
+            points.Add(new FutureTrajectoryPoint(phaseStartX + (x - phaseStartX) * first, phaseStartY + (y - phaseStartY) * first));
             return points;
         }
 
@@ -209,23 +207,13 @@ internal sealed class NavigationTrajectoryProjector
 
             direction = NormalizeDirection(direction + step.TurnDeltaDegrees);
 
-            if (step.IsArrived)
-            {
-                // Snap final point at the closest approach to the target on this segment.
-                (double cx, double cy) = ClosestApproach(x, y, direction, speedKmS, intervalMs, targetX, targetY);
-                points.Add(new FutureTrajectoryPoint(cx, cy));
-                break;
-            }
-
             (x, y) = AdvanceStraight(x, y, direction, speedKmS, intervalMs);
             points.Add(new FutureTrajectoryPoint(x, y));
 
             // Check segment arrival after this advance.
-            var segArrival = NavigationWaypointMath.CheckSegmentArrival(
-                stepStartX, stepStartY, x, y, targetX, targetY);
-            if (segArrival.IsArrived)
+            if (NavigationWaypointMath.FirstEntry(stepStartX, stepStartY, x, y, targetX, targetY) is double entry)
             {
-                points[^1] = new FutureTrajectoryPoint(segArrival.ClosestX, segArrival.ClosestY);
+                points[^1] = new FutureTrajectoryPoint(stepStartX + (x - stepStartX) * entry, stepStartY + (y - stepStartY) * entry);
                 break;
             }
 

@@ -1077,6 +1077,15 @@ public class GameSessionNavigationTests
 
     // ── Test helpers ────────────────────────────────────────────────────────────
 
+    internal static async Task CheckRestPass()
+    {
+        await using var fixture = CreateFixture(0);
+        Render(fixture.Screen);
+        fixture.Screen.SendNavigationCommand(123, 456);
+        Assert.Empty(fixture.Connection.Commands);
+        Assert.Equal(Localization.Get("Flight.NeedSpeed"), fixture.Screen._passNotice);
+    }
+
     private static TestFixture CreateFixture(double speedKmS = 1.0)
     {
         var connection = new RecordingConnection();

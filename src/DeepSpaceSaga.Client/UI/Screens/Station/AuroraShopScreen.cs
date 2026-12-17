@@ -132,11 +132,14 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
     internal static bool Acceptable(JobOffer offer, StationJobsSnapshot board) =>
         offer.Reason == null && StationJobReasons.AcceptBlocker(board, offer.Id) == null;
 
+    internal static FlightRequest JournalPoint(double x, double y) =>
+        new(FlightModes.Route, Points: [new(x, y)], FinalMode: FlightFinal.Stop);
+
     private void Course(AuthoritativeSnapshot snapshot, double x, double y)
     {
-        string? motor = snapshot.InstalledModules.FirstOrDefault(m => m.CommandTypeIds.Contains(ShipEngineCommandTypes.Orbit))?.ModuleId;
+        string? motor = snapshot.InstalledModules.FirstOrDefault(m => m.CommandTypeIds.Contains(ShipEngineCommandTypes.FlightOrder))?.ModuleId;
         if (motor != null && snapshot.PlayerShipObjectId != null)
-            _ = session.SendEngineCommandAsync(snapshot.PlayerShipObjectId, motor, ShipEngineCommandTypes.Orbit, x, y);
+            _ = session.SendFlightAsync(snapshot.PlayerShipObjectId, motor, JournalPoint(x, y), out _);
     }
 
     internal static bool CanInspect(JobObligation job) =>

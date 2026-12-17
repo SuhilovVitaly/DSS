@@ -6,6 +6,37 @@ namespace DeepSpaceSaga.Client.UI.Screens.GameSession;
 
 public sealed partial class GameSessionScreen
 {
+    private FlightPoint? _mapPoint;
+    private SKRect _pointMenu;
+    internal string? _passNotice;
+
+    internal void ShowPointMenu(float x, float y, FlightPoint point)
+    {
+        _mapPoint = point;
+        _pointMenu = SKRect.Create(Math.Clamp(x, 4, Math.Max(4, _uiViewportW - 214)),
+            Math.Clamp(y, 4, Math.Max(4, _uiViewportH - 74)), 210, 70);
+    }
+
+    internal bool ChoosePoint(float x, float y)
+    {
+        if (_mapPoint is not { } point) return false;
+        _mapPoint = null;
+        if (!_pointMenu.Contains(x, y)) return false;
+        if (y < _pointMenu.Top + 40 && point.IsCoordinate) SendNavigationCommand(point.X!.Value, point.Y!.Value);
+        return true;
+    }
+
+    private void DrawPointMenu(SKCanvas canvas, AuthoritativeSnapshot world)
+    {
+        if (_passNotice != null && FindPlayerShipMotion(world)?.SpeedKmS > 0) _passNotice = null;
+        if (_passNotice != null) canvas.DrawText(_passNotice, _uiViewportW / 2 - 90, 90, _panelTextPaint);
+        if (_mapPoint == null) return;
+        using var bg = new SKPaint { Color = new SKColor(9, 22, 32, 248) };
+        canvas.DrawRect(_pointMenu, bg);
+        MenuStyle.DrawButton(canvas, SKRect.Create(_pointMenu.Left, _pointMenu.Top, 210, 40), FlightText("FlyThrough"), ButtonState.Normal);
+        canvas.DrawText(FlightText("PassHint"), _pointMenu.Left + 5, _pointMenu.Bottom - 10, _panelTextPaint);
+    }
+
     private readonly FlightCard _flightCard = new();
     private SKRect _flightBounds;
     private SKRect _cancelFlight;
@@ -66,6 +97,12 @@ public sealed partial class GameSessionScreen
 
     private void DrawFlightCard(SKCanvas canvas, AuthoritativeSnapshot? world)
     {
+        DrawFlightStatus(canvas, world);
+        if (world != null) DrawPointMenu(canvas, world);
+    }
+
+    private void DrawFlightStatus(SKCanvas canvas, AuthoritativeSnapshot? world)
+    {
         _keepSpeed = _keepHeading = _flightBounds = _cancelFlight = SKRect.Empty;
         _speedStrip = SKRect.Empty;
         if (world == null) return;
@@ -101,7 +138,7 @@ public sealed partial class GameSessionScreen
         canvas.Save();
         canvas.ClipRect(SKRect.Create(left, top, width - (canCancel ? 104 : 0), 56));
         var mode = active?.Request.Mode;
-        var title = mode == null ? FlightText("Both") : FlightText(mode);
+        var title = active?.Request.FinalMode == FlightFinal.Pass ? FlightText("FlyThrough") : mode == null ? FlightText("Both") : FlightText(mode);
         var status = _flightCard.Pending != null ? FlightText("Pending") :
             active == null ? "" : FlightText(active.Status.ToString());
         canvas.DrawText($"{title} · {status}  {active?.TargetId}", left + 8, top + 21, _panelTextPaint);

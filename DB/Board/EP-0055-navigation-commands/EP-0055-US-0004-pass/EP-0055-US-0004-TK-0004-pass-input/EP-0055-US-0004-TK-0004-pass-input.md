@@ -3,11 +3,11 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0004-pass
 ticket: EP-0055-US-0004-TK-0004-pass-input
 title: "Показать Fly Through на карте и сохранить Ctrl+ЛКМ"
-stage: approved
+stage: implemented
 layer: client
 test_project: DeepSpaceSaga.Client.Tests
 depends_on: [EP-0055-US-0004-TK-0003-pass-labels]
-files_touched: 5
+files_touched: 6
 serves: [AC-1, AC-2, AC-3, AC-4]
 created: 2026-12-14T16:13:12Z
 previous_approval: workflow
@@ -50,6 +50,7 @@ A-1. Регистрировать действие через общий обр�
 
 | File | Current state | Allowed change |
 |---|---|---|
+| `tests/DeepSpaceSaga.Client.Tests/GameSessionNavigationTests.cs` | Расширение при исполнении | Переиспользовать изолированную сессию навигации с начальной скоростью 0 для проверки отказа до отправки. |
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.cs` | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.cs:812` · Доступность и адресация действий | Сохранить Ctrl+ЛКМ и тот же адрес engine.orbit для свободной карты |
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/NavigationTrajectoryProjector.cs` | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/NavigationTrajectoryProjector.cs:100` · Проекция траектории на карту | Показать предварительный отход и ограниченный поворот |
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.FlightOrders.cs` | Запланирован в `EP-0055-US-0001-TK-0005-card` | В «Маршруте» дать старому ID подпись Fly Through через ключ Flight.FlyThrough и подсказку о разгоне при нулевой скорости |
@@ -129,3 +130,9 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 ## Self-containment check
 
 Цель, исходные точки кода, разрешённые файлы, границы изменений и команды проверки перечислены выше. Входы предыдущих тикетов перечислены в зависимостях. При несовпадении базы сверить указанные символы и зафиксировать расхождение в Board.
+
+## Исполнение
+
+Пролёт из меню ПКМ и Ctrl+ЛКМ передаёт мировую координату через один обработчик. Прогноз заканчивается на входе. В журнале по D-5 формируется Route со StopAtEnd, поддержка этого режима движком следует в US-0005.
+
+Release DeepSpaceSaga.Client.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0004. Игра — оператор.

@@ -473,6 +473,8 @@ public sealed partial class GameSessionScreen : IScreen
             {
                 _selectedFieldId = null; _selectedPoiId = null;
                 SetSelectedObjectId(null);
+                var (wx, wy) = _camera.ScreenToWorld(x, y, _viewportW, _viewportH);
+                ShowPointMenu(uiX, uiY, new(wx, wy));
             }
 
             return ScreenEvent.None;
@@ -488,6 +490,7 @@ public sealed partial class GameSessionScreen : IScreen
             return ScreenEvent.None;
         }
 
+        if (ChoosePoint(uiX, uiY)) return ScreenEvent.None;
         if (SpeedClick(uiX, uiY)) return ScreenEvent.None;
         if (HandleMapToolbarClick(uiX, uiY)) return ScreenEvent.None;
 
@@ -677,6 +680,7 @@ public sealed partial class GameSessionScreen : IScreen
     public ScreenEvent OnKeyDown(Key key)
     {
         if (WaitingForRescue) return key == Key.Escape ? ScreenEvent.OpenGameMenu : ScreenEvent.None;
+        if (key == Key.Escape && _mapPoint != null) { _mapPoint = null; return ScreenEvent.None; }
         if (SpeedEditorKey(key)) return ScreenEvent.None;
         if (HandleDebugKey(key)) return ScreenEvent.None;
         if (!IsCtrlDown && ActiveDockTutorial?.KeyDown(key) == true) return ScreenEvent.None;
@@ -952,7 +956,7 @@ public sealed partial class GameSessionScreen : IScreen
     /// preview line (drawn until the authoritative NavigationTarget* appears in a
     /// snapshot — or the command is rejected).
     /// </summary>
-    private void SendNavigationCommand(double worldX, double worldY)
+    internal void SendNavigationCommand(double worldX, double worldY)
     {
         var buffer = _buffer.LatestPrediction;
         if (_handle is null || buffer is null)
@@ -969,6 +973,8 @@ public sealed partial class GameSessionScreen : IScreen
             FindPlayerShipMotion(buffer.BufferedSnapshot.Snapshot) ?? throw new InvalidOperationException("Player ship missing"),
             buffer.EffectivePredictionDeltaMs);
 
+        _passNotice = motion.SpeedKmS <= 0 ? FlightText("NeedSpeed") : null;
+        if (_passNotice != null) return;
         // Use the active navigation angular inertia if present; otherwise fall back
         // to the engine module's known value (4 deg/sec). Without an active cycle
         // the snapshot carries 0, but the safety check needs the real value.
