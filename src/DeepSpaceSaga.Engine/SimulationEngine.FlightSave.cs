@@ -38,6 +38,7 @@ public sealed partial class SimulationEngine
                 request.LimitMps != null && request.LimitPercent != null)
                 throw new ScenarioException("Invalid flight parameter.");
 
+            if (request.Mode == FlightModes.SetSpeed && request.SpeedMps == null) throw new ScenarioException("Missing speed.");
             if (request.Mode == FlightModes.Route)
             {
                 if (!request.HasValidRoute() || order.Index >= request.Points.Length)

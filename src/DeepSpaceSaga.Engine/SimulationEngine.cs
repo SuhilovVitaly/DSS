@@ -3732,7 +3732,7 @@ public sealed partial class SimulationEngine : IDisposable
     {
         if (IsStoppedByStationSecurity) return;
         int shuttle = FreeFlyingRescue();
-        if (shuttle < 0 && !ChapterServices && _demoCampaign.PirateWorld is null && !HasResourceSurveys && !_dialogue.Progress.SecurityIncidents.Any(i => !i.Completed))
+        if (!HasFlight && shuttle < 0 && !ChapterServices && _demoCampaign.PirateWorld is null && !HasResourceSurveys && !_dialogue.Progress.SecurityIncidents.Any(i => !i.Completed))
         {
             CompleteActiveEngineCycles(gameTimeMs);
             _appliedMotionTimeMs = gameTimeMs;
@@ -3773,6 +3773,7 @@ public sealed partial class SimulationEngine : IDisposable
             next = pirateStep.Time;
             if (ChapterServices && next > _appliedMotionTimeMs) ObserveDeliveryContacts(next, surveyCalendarAt);
             if (shuttle >= 0 && next > _appliedMotionTimeMs) DebitRescueFuel(shuttle, next);
+            AdvanceFlight(next);
             _appliedMotionTimeMs = next;
             ValidateResourceSurveys(next, surveyCalendarAt);
             UpdateStationSecurity(next);
@@ -4092,7 +4093,9 @@ public sealed partial class SimulationEngine : IDisposable
 
     private ObjectMotionSnapshot PredictMotion(SpaceObjectRuntime obj, long elapsedMs)
     {
-        return RuntimeMotion.At(obj, obj.StartGameTimeMs + elapsedMs);
+        long until = obj.StartGameTimeMs + elapsedMs;
+        if (until > _appliedMotionTimeMs && PreviewFlight(obj, until) is { } prediction) return prediction.Ship;
+        return RuntimeMotion.At(obj, until);
     }
     private static double ComputeLinearInertiaDeltaKmS(
         SpaceObjectRuntime obj, ModuleTypeDefinition moduleType, long gameTimeMs)

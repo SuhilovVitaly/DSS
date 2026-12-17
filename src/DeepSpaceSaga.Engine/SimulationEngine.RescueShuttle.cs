@@ -80,6 +80,7 @@ public sealed partial class SimulationEngine
 
     private decimal RescueDistance(SpaceObjectRuntime ship, long until)
     {
+        if (PreviewFlight(ship, until) is { } step) return (decimal)step.DistanceKm;
         long start = Math.Max(0, _appliedMotionTimeMs - ship.StartGameTimeMs);
         long end = Math.Max(start, until - ship.StartGameTimeMs);
         return FlightPathLength.Kilometres(ship.InitialMotion, end) - FlightPathLength.Kilometres(ship.InitialMotion, start);
@@ -125,7 +126,7 @@ public sealed partial class SimulationEngine
         };
         _objects[index] = ship with { RescueFuelUsedFraction = remaining == 0 ? 0 : used - whole, Modules = ship.Modules.Replace(motor, changed) };
         if (remaining != 0) return;
-        var drift = ClearSteeringControls(RuntimeMotion.At(ship, until));
+        var drift = ClearSteeringControls(PreviewFlight(ship, until)?.Ship ?? RuntimeMotion.At(ship, until));
         var stopped = _objects[index];
         var modules = stopped.Modules.ToBuilder();
         for (int i = 0; i < modules.Count; i++)

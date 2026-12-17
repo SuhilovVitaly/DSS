@@ -3,11 +3,11 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0003-speed
 ticket: EP-0055-US-0003-TK-0002-execute-setspeed
 title: "Исполнять Set Speed и Stop на границах движения"
-stage: approved
+stage: implemented
 layer: engine
 test_project: DeepSpaceSaga.Engine.Tests
 depends_on: [EP-0055-US-0003-TK-0001-speed-plan]
-files_touched: 5
+files_touched: 7
 serves: [AC-1, AC-2, AC-3, AC-4]
 created: 2026-12-14T16:13:12Z
 previous_approval: workflow
@@ -48,6 +48,8 @@ A-1. Применять подтверждённую позу на времен�
 
 | File | Current state | Allowed change |
 |---|---|---|
+| `src/DeepSpaceSaga.Engine/SimulationEngine.RescueShuttle.cs` | Расширение при исполнении | Расход до границы топлива и восстановление цели скорости должны использовать тот же расчёт, что движение. |
+| `src/DeepSpaceSaga.Engine/SimulationEngine.FlightSave.cs` | Расширение при исполнении | Расход до границы топлива и восстановление цели скорости должны использовать тот же расчёт, что движение. |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.FlightOrders.cs` | Запланирован в `EP-0055-US-0001-TK-0003-orders` | Подключить SetSpeed к проверке, прерыванию и продвижению приказа |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.SetSpeed.cs` | Новый файл в этом тикете | Передать в SpeedPlan реальные характеристики двигателя |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.cs:3674` · Продвижение времени и границ движения | Уточнить границы смены скорости активного FlightOrder в AdvanceMotionTo, включая быстрый путь без событий |
@@ -127,3 +129,9 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 ## Self-containment check
 
 Цель, исходные точки кода, разрешённые файлы, границы изменений и команды проверки перечислены выше. Входы предыдущих тикетов перечислены в зависимостях. При несовпадении базы сверить указанные символы и зафиксировать расхождение в Board.
+
+## Исполнение
+
+SetSpeed проходит валидацию до замены и сохраняет ручной поворот. Прогноз, фактическая поза и расход топлива на границе остановки используют один расчёт. При потере питания корабль сохраняет достигнутую скорость.
+
+Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0003. Игра — оператор.

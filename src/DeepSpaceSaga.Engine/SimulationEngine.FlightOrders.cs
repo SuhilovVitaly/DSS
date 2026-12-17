@@ -1,4 +1,5 @@
 using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Motion;
 
 namespace DeepSpaceSaga.Engine;
 
@@ -32,7 +33,7 @@ public sealed partial class SimulationEngine
             if (_flight is not { Status: FlightStatus.Running or FlightStatus.Paused } order ||
                 order.Id != request.ExpectedId || order.ModuleId != module.ModuleId)
                 return CommandStartOutcome.Rejected("stale_flight");
-            if (order.Status == FlightStatus.Running) ReleaseSteering(index, slot, time);
+            if (order.Status == FlightStatus.Running) ReleaseSteering(index, slot, time, order.Axes);
             _flight = order with { Status = FlightStatus.Cancelled, Axes = FlightAxes.None, Phase = "Cancelled" };
             RecordCommandResult(command, CommandResultStatus.Executed, time);
             return CommandStartOutcome.Started;
@@ -44,18 +45,94 @@ public sealed partial class SimulationEngine
             command.TargetWorldY != null || command.TargetObjectId != null))
             return CommandStartOutcome.Rejected("flight_route");
 
+        if (request.Mode == FlightModes.SetSpeed)
+        {
+            if (!SpeedPlan.Valid(request.SpeedMps, type.MaxSpeedMps!.Value / 1000d))
+                return CommandStartOutcome.Rejected("speed_range");
+            var order = new FlightState(command.CommandId, command.ObjectId, command.ModuleId, request, Axes: FlightAxes.Speed);
+            return BeginFlight(index, slot, time, command, order);
+        }
         return CommandStartOutcome.Rejected(CommandReasonCodes.UnknownCommandType);
     }
 
-    private void ReleaseSteering(int index, int slot, long time)
+    private CommandStartOutcome BeginFlight(int index, int slot, long time, PlayerCommand command, FlightState order)
+    {
+        ReleaseSteering(index, slot, time, order.Axes);
+        _flight = order;
+        AdvanceFlight(time);
+        RecordCommandResult(command, CommandResultStatus.Executed, time);
+        return CommandStartOutcome.Started;
+    }
+
+    private bool HasFlight => _flight is { Status: FlightStatus.Running, Phase: not "Cycle" };
+
+    private FlightStep? PreviewFlight(SpaceObjectRuntime ship, long until)
+    {
+        if (!HasFlight || _flight is not { } order || order.ObjectId != ship.InitialMotion.ObjectId ||
+            ship.StartGameTimeMs > _appliedMotionTimeMs || until < _appliedMotionTimeMs) return null;
+        var module = ship.Modules.FirstOrDefault(m => m.ModuleId == order.ModuleId);
+        var type = module == null ? null : _registry.ModuleTypes.GetDefinition(module.ModuleTypeIndex);
+        var pose = RuntimeMotion.At(ship, _appliedMotionTimeMs);
+        long delta = until - _appliedMotionTimeMs;
+        if (ship.IsDestroyed || ship.IsDocked || module == null || type == null || !CanExecuteEngineCommand(module, type) ||
+            RescueDry(ship) || order.Request.SpeedMps > type.MaxSpeedMps)
+        {
+            var coast = RuntimeMotion.At(ship, until);
+            return new(coast, order with
+            {
+                Status = FlightStatus.Failed,
+                Axes = FlightAxes.None,
+                Phase = "Failed",
+                Reason = RescueDry(ship) ? OutOfRescueFuel : CommandReasonCodes.EngineDisabled
+            }, pose.SpeedKmS * delta / 1000, delta);
+        }
+        double thrust = type.LinearInertiaMps2!.Value / 1000d;
+        FlightFrame frame = new(order, pose, null, thrust, thrust, type.MaxSpeedMps!.Value / 1000d,
+            type.AngularInertiaDegPerSec!.Value, _appliedMotionTimeMs, delta);
+        return order.Request.Mode switch
+        {
+            FlightModes.SetSpeed => StepSpeed(frame),
+            _ => null
+        };
+    }
+
+    private void AdvanceFlight(long until)
+    {
+        if (!HasFlight || _flight is not { } order) return;
+        int index = _objects.FindIndex(o => o.InitialMotion.ObjectId == order.ObjectId);
+        if (index < 0 || PlayerShipObjectId != order.ObjectId)
+        {
+            _flight = order with { Status = FlightStatus.Failed, Axes = FlightAxes.None, Phase = "Failed", Reason = CommandReasonCodes.UnknownObject };
+            return;
+        }
+        var ship = _objects[index];
+        if (RescueDry(ship))
+        {
+            _flight = order with { Status = FlightStatus.Failed, Axes = FlightAxes.None, Phase = "Failed", Reason = OutOfRescueFuel };
+            return;
+        }
+        if (PreviewFlight(ship, until) is not { } step) return;
+        _objects[index] = ship with { InitialMotion = step.Ship, StartGameTimeMs = until };
+        _flight = step.State with { TravelledKm = order.TravelledKm + step.DistanceKm };
+    }
+
+    private void ReleaseSteering(int index, int slot, long time, FlightAxes axes = FlightAxes.Both)
     {
         var ship = _objects[index];
         var module = ship.Modules[slot];
         if (module.ActiveCycle is { } cycle)
             RecordCommandResultFromCycle(cycle, CommandResultStatus.Cancelled, time, ShipEventReasonCodes.CancelledByCommand);
+        var pose = RuntimeMotion.At(ship, time);
+        var cleared = ClearSteeringControls(pose);
+        if (axes == FlightAxes.Speed) cleared = cleared with { TurnHoldRateDegPerSec = pose.TurnHoldRateDegPerSec };
+        if (axes == FlightAxes.Heading) cleared = cleared with
+        {
+            SpeedHoldAccelerationKmS2 = pose.SpeedHoldAccelerationKmS2,
+            SpeedHoldLatched = pose.SpeedHoldLatched
+        };
         _objects[index] = ship with
         {
-            InitialMotion = ClearSteeringControls(RuntimeMotion.At(ship, time)),
+            InitialMotion = cleared,
             StartGameTimeMs = time,
             Modules = ship.Modules.SetItem(slot, module with { ActiveCycle = null })
         };
