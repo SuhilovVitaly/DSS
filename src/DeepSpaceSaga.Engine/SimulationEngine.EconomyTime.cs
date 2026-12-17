@@ -61,22 +61,25 @@ public sealed partial class SimulationEngine
             // pending unload, meal, fee, deadline, then commit the calendar cursor.
             AdvanceMotionTo(MotionAt(next), SurveyCalendarAt);
             if (ApplyStationSecurityStop()) return;
-            if (_piratePauseClock is { } interrupted) next = interrupted.GameTimeMs;
+            if ((_auroraStop ?? _piratePauseClock) is { } interrupted) next = interrupted.GameTimeMs;
             CompleteResourceSurveys(next);
             CompleteProduction(next);
             if (next != long.MaxValue && next % GameCalendar.HourMs == 0) ApplyMarketEventAndHour(next);
             else ExpireMarketEvents(next);
             FlushPendingOutputs();
-            if (next == nextMeal && next % MealIntervalMs == 0) ConsumeScheduledRations(next);
+            if (_demoDefinitions.ChapterOne && _demoCampaign.AuroraRescue != null)
+                ConsumeChapterRations(next);
+            else if (next == nextMeal && next % MealIntervalMs == 0) ConsumeScheduledRations(next);
+            if (ChapterServices) ExpireChapterOrders(next);
             RenewPortFees(next);
             ApplyContractDeadlines(next);
             CommitChangedMarketRevisions(next);
             _processedWorldTimeMs = next;
-            if (FinishPirateWorldStep()) return;
+            if (FinishDockStep() || FinishPirateWorldStep()) return;
         }
         AdvanceMotionTo(simulationTimeMs, SurveyCalendarAt);
         if (ApplyStationSecurityStop()) return;
-        if (FinishPirateWorldStep()) return;
+        if (FinishDockStep() || FinishPirateWorldStep()) return;
         SynchronizeOrbitalBindings(_objects, simulationTimeMs);
         _processedSimulationTimeMs = simulationTimeMs;
         UpdateVoyageForMotion(simulationTimeMs);

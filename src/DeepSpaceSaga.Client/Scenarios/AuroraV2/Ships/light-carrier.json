@@ -1,0 +1,20 @@
+{
+  "id": "ship.aurora-light",
+  "name": "Swift",
+  "holdKg": 2000,
+  "cabins": 2,
+  "equipmentSlots": [
+    "platform-1",
+    "platform-2"
+  ],
+  "droneSlots": [
+    "bay-1",
+    "bay-2"
+  ],
+  "speedMps": 2000,
+  "efficiency": 20,
+  "tankKg": 150,
+  "hullMax": 140,
+  "bonusHoldKg": 500,
+  "bonusTankKg": 50
+}

@@ -1,0 +1,2 @@
+# M10 pack verification hashes the exact manifest bytes emitted on Windows.
+M10.pack/manifest.json text eol=crlf

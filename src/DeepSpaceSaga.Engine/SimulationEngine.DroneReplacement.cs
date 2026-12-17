@@ -148,4 +148,60 @@ public sealed partial class SimulationEngine
         int carrierHull = GetCarrierHullCurrent(shipId, GetCarrierHullMax(shipId));
         commit = () => { PlayerCredits = credits; _ownedWing[shipId] = wing; _carrierHull[shipId] = new(carrierHull, revision); };
     }
+
+    private AuroraSlot ProjectMount(SpaceObjectRuntime ship, AuroraSlot slot)
+    {
+        if (slot.Kind == AuroraSlotKind.Equipment)
+            return slot.ItemId == null ? slot : slot with { Operational = PlatformReady(ship, slot) };
+        var drone = GetOwnedWing(ship.InitialMotion.ObjectId).SingleOrDefault(d => d.HangarModuleId == slot.Id && !d.Destroyed);
+        return slot with
+        {
+            ItemId = drone == null ? null : _demoDefinitions.Store!.Offers.Single(o => o.LayoutId == drone.FrameId).Id,
+            PilotId = string.IsNullOrEmpty(drone?.CrewId) ? null : drone.CrewId,
+            Operational = drone == null ? IsHangarReady(slot.Id) : CanDeployDrone(ship, drone)
+        };
+    }
+
+    partial void FitWing(ShopCommand command, AuroraShop shop, ShopOffer offer, ref DemoCampaignData candidate, ref string? reason, ref Action? commit)
+    {
+        if (command.Action == ShopAction.Hire && offer.Category == "hire")
+        {
+            HireChapterPilot(command, shop, offer, ref candidate, ref reason, ref commit);
+            return;
+        }
+        if (command.Action != ShopAction.BuyDrone || offer.Category != "drone" ||
+            _registry.TacticalBattle.Catalog is not { } catalog) return;
+        var slot = shop.Slots.FirstOrDefault(s => s.Kind == AuroraSlotKind.Drone && s.ItemId == null && s.Operational &&
+            (command.SlotId == null || s.Id == command.SlotId));
+        if (slot == null) { reason = "noBay"; return; }
+        var wing = GetOwnedWing(shop.ShipId);
+        string layoutId = _demoDefinitions.Store!.Offers.Single(o => o.Id == offer.Id).LayoutId!;
+        if (!catalog.Layouts.Contains(layoutId)) return;
+        var layout = catalog.Layouts[layoutId];
+        if (layout.Weapon == null) return;
+        var frame = catalog.Frames[layout.Class];
+        int armor = catalog.Armor[layout.Armor].Armor;
+        int hp = layout.Hull ?? frame.Hull;
+        int charges = layout.Module == null ? 0 : catalog.Decoys[layout.Module].Charges;
+        var lost = wing.FirstOrDefault(d => d.Destroyed && d.HangarModuleId == slot.Id);
+        long next = candidate.NextDroneSequence;
+        var drone = new OwnedDroneData($"ar-drone-{next}", slot.Id, 0, "", layoutId, layout.Weapon,
+            layout.Armor, layout.Shield, layout.Shield == null ? 0 : layout.ShieldCount ?? 1, frame.ShieldSlots,
+            layout.Module, charges, charges, hp, hp, armor, armor, frame.AmmoCapacity, frame.AmmoCapacity,
+            EngineIds: layout.Engines.ToArray(), ReplacesDroneId: lost?.ReplacesDroneId ?? lost?.DroneId);
+        wing = AssignChapterWing(ChapterShip, wing.Add(drone));
+        OwnedWingValidator.Validate(ChapterShip, _registry, wing);
+        candidate = candidate with { Ledger = Purchase(Ledger, offer), NextDroneSequence = checked(next + 1) };
+        var hull = BuildCarrierOperationsProjection()!;
+        reason = null;
+        commit = () =>
+        {
+            _ownedWing[shop.ShipId] = wing;
+            _carrierHull[shop.ShipId] = new(hull.HullCurrent, hull.Revision + 1);
+            PlayerCredits -= offer.Due;
+        };
+    }
+
+    partial void HireChapterPilot(ShopCommand command, AuroraShop shop, ShopOffer offer, ref DemoCampaignData candidate,
+        ref string? reason, ref Action? commit);
 }

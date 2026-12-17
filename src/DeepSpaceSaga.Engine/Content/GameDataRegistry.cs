@@ -128,6 +128,30 @@ internal sealed class GameDataRegistry
         if (catalogVersion != 1) throw new ContentException($"Unsupported catalogVersion: {catalogVersion}.");
         var commandRegistry = TypeRegistry<CommandDefinition>.Create(commandDefinitions, "command definitions");
         var categoryRegistry = TypeRegistry<ModuleCategoryDefinition>.Create(moduleCategories, "module types");
+        if (scope is { HasFrames: true, Manifest.LightCarrier: not null } && AuroraShopCatalog.Read(scope) is { Hull: { } hull } store)
+        {
+            var modules = moduleTypes.ToArray();
+            var motor = modules.Single(m => m.TypeId == "module.engine.rescue");
+            var drive = motor with
+            {
+                TypeId = "module.engine.aurora-light",
+                MaxSpeedMps = hull.SpeedMps,
+                FuelEfficiencyKmPerKg = hull.Efficiency,
+                FuelCapacityKg = hull.TankKg
+            };
+            var box = modules.Single(m => m.TypeId == "module.container.rescue");
+            var platforms = store.Offers.Where(o => AuroraShopCatalog.IsEquipment(o.Category)).Select(o =>
+                (o.Category == "cabin" ? modules.Single(m => m.TypeId == "living.quarters.mk1") : box) with
+                {
+                    TypeId = "module.aurora." + o.Id,
+                    DisplayName = o.NameKey,
+                    CabinesCount = o.Category == "cabin" ? 1 : null,
+                    CargoCapacityKg = o.Category == "hold" ? hull.BonusHoldKg : null
+                });
+            moduleTypes = modules.Append(drive).Concat(platforms).Concat(Enumerable.Range(1, hull.EquipmentSlots.Length)
+                .Select(count => drive with { TypeId = drive.TypeId + "-" + count, FuelCapacityKg = hull.TankKg + count * hull.BonusTankKg }));
+            shipClasses = (shipClasses ?? []).Append(new ShipClassDefinition(hull.Id, hull.HullMax, 35, "carrier"));
+        }
         var moduleRegistry = TypeRegistry<ModuleTypeDefinition>.Create(moduleTypes, "module implementations");
         var shipClassRegistry = CreateShipClassRegistry(shipClasses ?? []);
         var itemRegistry = TypeRegistry<ItemTypeDefinition>.Create(itemTypes, "item types");

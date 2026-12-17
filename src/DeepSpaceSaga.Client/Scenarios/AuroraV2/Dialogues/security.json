@@ -1,0 +1,89 @@
+{
+  "dialogues": [
+    {
+      "dialogueId": "security",
+      "displayName": "Служба безопасности Авроры",
+      "entryNodeId": "welcome",
+      "canAbort": false,
+      "nodes": [
+        {
+          "nodeId": "welcome",
+          "comic": "duo",
+          "listenerId": "CHR-AURORA-LIEUTENANT",
+          "textKey": "Aurora.security.welcome",
+          "portraitBackground": "asset:office",
+          "choices": [
+            {
+              "choiceId": "passage",
+              "textKey": "Aurora.security.welcome.passage",
+              "nextNodeId": "evidence"
+            },
+            {
+              "choiceId": "attack",
+              "textKey": "Aurora.security.welcome.attack",
+              "nextNodeId": "evidence"
+            }
+          ],
+          "speakerRole": "Security"
+        },
+        {
+          "nodeId": "evidence",
+          "textKey": "Aurora.security.evidence",
+          "portraitBackground": "asset:office",
+          "choices": [
+            {
+              "choiceId": "origin",
+              "textKey": "Aurora.security.evidence.origin",
+              "nextNodeId": "archive"
+            },
+            {
+              "choiceId": "proof",
+              "textKey": "Aurora.security.evidence.proof",
+              "nextNodeId": "archive"
+            }
+          ],
+          "speakerRole": "Security"
+        },
+        {
+          "nodeId": "archive",
+          "comic": "illustration",
+          "textKey": "Aurora.security.archive",
+          "portraitBackground": "asset:generation",
+          "choices": [
+            {
+              "choiceId": "home",
+              "textKey": "Aurora.security.archive.home",
+              "nextNodeId": "plan"
+            },
+            {
+              "choiceId": "survivors",
+              "textKey": "Aurora.security.archive.survivors",
+              "nextNodeId": "plan"
+            }
+          ],
+          "speakerRole": "Security"
+        },
+        {
+          "nodeId": "plan",
+          "comic": "duo",
+          "listenerId": "AR-SECURITY",
+          "textKey": "Aurora.security.plan",
+          "portraitBackground": "asset:office",
+          "choices": [
+            {
+              "choiceId": "orders",
+              "textKey": "Aurora.security.plan.orders",
+              "endsScene": true
+            },
+            {
+              "choiceId": "shop",
+              "textKey": "Aurora.security.plan.shop",
+              "endsScene": true
+            }
+          ],
+          "speakerRole": "Player"
+        }
+      ]
+    }
+  ]
+}

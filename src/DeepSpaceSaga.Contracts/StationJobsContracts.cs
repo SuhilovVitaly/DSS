@@ -61,7 +61,18 @@ public sealed record JobOffer(
     string RiskBand,
     long RouteDistanceKm,
     JobPayoutTerms Terms,
-    string? ItemTypeId = null);
+    string? ItemTypeId = null)
+{
+    public string? ObjectiveId { get; init; }
+    public string? TargetKind { get; init; }
+    public string? Requirements { get; init; }
+    public int LoyaltyDelta { get; init; }
+    public string? Reason { get; init; }
+    public AuroraTarget? Target { get; init; }
+    public RouteBudget? Budget { get; init; }
+}
+
+public sealed record OrderPayment(string ContractId, long DebtPaid, long Credited);
 
 /// <summary>An accepted offer in the journal; <see cref="ContractId"/> is stable across Save/Load.</summary>
 public sealed record JobObligation(
@@ -78,7 +89,20 @@ public sealed record JobObligation(
     string Status,
     string RiskBand,
     string? ItemTypeId = null,
-    long? ClosedAtGameTimeMs = null);
+    long? ClosedAtGameTimeMs = null)
+{
+    public string? ObjectiveId { get; init; }
+    public string? TargetKind { get; init; }
+    public string? Requirements { get; init; }
+    public int LoyaltyDelta { get; init; }
+    public string? Reason { get; init; }
+    public AuroraTarget? Target { get; init; }
+    public long? FirstContactMs { get; init; }
+    public long? ContactAtMs { get; init; }
+    public bool ReturnRequired { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public OrderPayment? Payment { get; init; }
+}
 
 /// <summary>Authoritative acceptance verdict for one offer: null blocker means the offer can be accepted now.</summary>
 public sealed record JobOfferAvailability(string OfferId, string? Blocker);
@@ -92,7 +116,15 @@ public sealed record StationJobsSnapshot(
     [property: JsonConverter(typeof(ImmutableArrayDefaultJsonConverter<JobObligation>))] ImmutableArray<JobObligation> Obligations,
     long ObservedAtGameTimeMs,
     string? DockedStationId = null,
-    [property: JsonConverter(typeof(ImmutableArrayDefaultJsonConverter<JobOfferAvailability>))] ImmutableArray<JobOfferAvailability> Availability = default);
+    [property: JsonConverter(typeof(ImmutableArrayDefaultJsonConverter<JobOfferAvailability>))] ImmutableArray<JobOfferAvailability> Availability = default)
+{
+    public long FreeHoldKg { get; init; }
+    public long Debt { get; init; }
+    public int Loyalty { get; init; }
+    public int CompletedOrders { get; init; }
+    public int CompletedTrips { get; init; }
+    public long EarnedTokens { get; init; }
+}
 
 /// <summary>Transport section part owned by the station job board.</summary>
 public sealed partial record DemoTransportSnapshot

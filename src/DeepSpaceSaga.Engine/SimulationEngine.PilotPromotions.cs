@@ -153,6 +153,10 @@ public sealed partial class SimulationEngine
             var live = ship.Crew.FirstOrDefault(c => c.Id == id);
             var dead = state.PilotMemorial.FirstOrDefault(m => m.Pilot.Id == id)?.Pilot;
             var current = live is not null ? Skills(live) : dead is not null ? new PilotSkillSnapshot(dead.Accuracy, dead.Maneuver) : null;
+            // Missing pilots have no active skill projection. Their archived bonus and XP still have to agree.
+            if (current == null && _demoDefinitions.ChapterOne && state.MissingCrew?.Contains(id) == true &&
+                awards[id].Any(a => a.BattleId == state.AuroraRescue?.BattleId))
+                current = rank?.After;
             if (rank?.Before is not { Accuracy: >= 0 and <= 100, Maneuver: >= 0 and <= 100 } || rank.After != current ||
                 rank.Rank is < 1 or > 2 || awards[id].Sum(a => (long)a.Delta) < rules.Thresholds[rank.Rank - 1])
                 throw new ScenarioException("Pilot rank disagrees with crew or awards.");

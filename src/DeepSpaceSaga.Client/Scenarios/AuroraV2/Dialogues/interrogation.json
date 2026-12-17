@@ -1,0 +1,62 @@
+{
+  "dialogues": [
+    {
+      "dialogueId": "interrogation",
+      "displayName": "Допрос",
+      "entryNodeId": "question",
+      "canAbort": false,
+      "nodes": [
+        {
+          "nodeId": "question",
+          "comic": "duo",
+          "listenerId": "auxiliary",
+          "textKey": "Aurora.interrogation.question",
+          "portraitBackground": "asset:cell",
+          "choices": [
+            {
+              "choiceId": "wait",
+              "textKey": "Aurora.interrogation.question.wait",
+              "nextNodeId": "reply"
+            }
+          ],
+          "speakerId": "CHR-0001"
+        },
+        {
+          "nodeId": "reply",
+          "comic": "duo",
+          "listenerId": "CHR-0001",
+          "textKey": "Aurora.interrogation.reply",
+          "portraitBackground": "asset:cell",
+          "choices": [
+            {
+              "choiceId": "orders",
+              "textKey": "Aurora.interrogation.reply.orders",
+              "nextNodeId": "silence"
+            },
+            {
+              "choiceId": "waiting",
+              "textKey": "Aurora.interrogation.reply.waiting",
+              "nextNodeId": "silence"
+            }
+          ],
+          "speakerRole": "Prisoner"
+        },
+        {
+          "nodeId": "silence",
+          "comic": "duo",
+          "listenerId": "auxiliary",
+          "textKey": "Aurora.interrogation.silence",
+          "portraitBackground": "asset:cell",
+          "choices": [
+            {
+              "choiceId": "cell",
+              "textKey": "Aurora.interrogation.silence.cell",
+              "endsScene": true
+            }
+          ],
+          "speakerId": "CHR-0001"
+        }
+      ]
+    }
+  ]
+}

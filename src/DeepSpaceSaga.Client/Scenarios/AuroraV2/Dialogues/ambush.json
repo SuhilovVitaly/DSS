@@ -1,0 +1,70 @@
+{
+  "dialogues": [
+    {
+      "dialogueId": "ambush",
+      "displayName": "Первый контакт",
+      "entryNodeId": "contact",
+      "canAbort": false,
+      "nodes": [
+        {
+          "nodeId": "contact",
+          "speakerRole": "Scanner",
+          "comic": "illustration",
+          "textKey": "Aurora.ambush.contact",
+          "portraitBackground": "asset:beacon",
+          "choices": [
+            {
+              "choiceId": "scan",
+              "textKey": "Aurora.ambush.contact.scan",
+              "nextNodeId": "call"
+            }
+          ]
+        },
+        {
+          "nodeId": "call",
+          "speakerRole": "Navigator",
+          "comic": "duo",
+          "textKey": "Aurora.ambush.call",
+          "portraitBackground": "asset:bridge",
+          "choices": [
+            {
+              "choiceId": "hail",
+              "textKey": "Aurora.ambush.call.hail",
+              "nextNodeId": "trail"
+            }
+          ],
+          "listenerId": "CHR-0001",
+          "listenerTextKey": "Aurora.ambush.call.captain"
+        },
+        {
+          "nodeId": "trail",
+          "speakerRole": "Scanner",
+          "comic": "illustration",
+          "textKey": "Aurora.ambush.trail",
+          "portraitBackground": "asset:trail",
+          "choices": [
+            {
+              "choiceId": "report",
+              "textKey": "Aurora.ambush.trail.report",
+              "nextNodeId": "collapse"
+            }
+          ]
+        },
+        {
+          "nodeId": "collapse",
+          "speakerRole": "Captain",
+          "comic": "solo",
+          "textKey": "Aurora.ambush.collapse",
+          "portraitBackground": "asset:bridge",
+          "choices": [
+            {
+              "choiceId": "launch",
+              "textKey": "Aurora.ambush.collapse.launch",
+              "endsScene": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

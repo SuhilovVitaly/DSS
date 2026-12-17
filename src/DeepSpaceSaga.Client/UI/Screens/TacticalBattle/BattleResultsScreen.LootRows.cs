@@ -58,7 +58,11 @@ internal sealed partial class BattleResultsScreen
 
     private readonly Dictionary<string, UI.Portraits.PrisonerPortraits> _captives = new();
     internal static string? AndroidCaption(DemoCampaignSnapshot? campaign, string battleId) =>
-        campaign?.Start?.ProfileId == "aurora" && campaign.Opening?.BattleId == battleId ? Localization.Get("Aurora.Captive.Android") : null;
+        campaign?.Start?.ProfileId == "aurora" && campaign.Opening?.BattleId == battleId && !ChapterCustody(campaign, battleId)
+            ? Localization.Get("Aurora.Captive.Android") : null;
+
+    internal static bool ChapterCustody(DemoCampaignSnapshot? campaign, string battleId) =>
+        campaign?.Start is { ProfileId: "aurora", Stations: [{ Role: "freeport" }] } && campaign.Opening?.BattleId == battleId;
 
     private void DrawLootRow(SKCanvas canvas, string objectId, LootRow row, SKRect rect, LootSessionSnapshot loot)
     {

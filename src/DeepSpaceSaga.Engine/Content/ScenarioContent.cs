@@ -7,11 +7,16 @@ namespace DeepSpaceSaga.Engine.Content;
 
 internal sealed record RescueRoute(string StationId, long FuelKg);
 
+internal sealed record SceneSpeaker(string Id, string Role, string Name, string Portrait, string Source = "cast");
+
 internal sealed record ScenarioManifest(int SchemaVersion, string ScenarioId, int StoryVersion,
     ImmutableArray<string> Dialogues, ImmutableArray<string> Quests, string? Story = null,
     ImmutableDictionary<string, string>? Locales = null, ImmutableDictionary<string, string>? Assets = null,
     ImmutableArray<string> Capabilities = default, string? DebugPoints = null,
-    string? DockRequested = null, string? SensorContact = null, RescueRoute? Rescue = null);
+    string? DockRequested = null, string? SensorContact = null, RescueRoute? Rescue = null,
+    string? Jobs = null, string? Shop = null, string? LightCarrier = null, string? BaseEncounter = null,
+    ImmutableArray<SceneSpeaker> Speakers = default,
+    DeepSpaceSaga.Contracts.LieutenantCatalog? Lieutenant = null);
 
 internal sealed partial record ScenarioContent(string Root, ScenarioManifest Manifest,
     ImmutableArray<DialogueDefinition> Dialogues, ImmutableArray<QuestDefinition> Quests)
@@ -24,9 +29,21 @@ internal sealed partial record ScenarioContent(string Root, ScenarioManifest Man
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow
     };
 
-    internal static string ResolveUniquePath(string scenariosRoot, string id)
+    internal static string ResolveUniquePath(string scenariosRoot, string id, int? storyVersion = null)
     {
         string? match = null;
+        var versions = new HashSet<int>();
+        if (id == "aurora" && storyVersion == null)
+        {
+            string settings = Path.Combine(scenariosRoot, "..", "Settings.json");
+            storyVersion = 1;
+            if (File.Exists(settings))
+            {
+                using var config = JsonDocument.Parse(File.ReadAllText(settings));
+                if (config.RootElement.TryGetProperty("defaultScenario", out var path) &&
+                    path.GetString()?.Replace('\\', '/') == "Scenarios/AuroraV2/scenario.json") storyVersion = 2;
+            }
+        }
         if (Directory.Exists(scenariosRoot))
         {
             foreach (var dir in Directory.EnumerateDirectories(scenariosRoot))
@@ -47,6 +64,26 @@ internal sealed partial record ScenarioContent(string Root, ScenarioManifest Man
                     // A broken sibling is not a candidate. The owner must still resolve uniquely.
                     continue;
                 }
+                if (id == "aurora")
+                {
+                    using var manifest = JsonDocument.Parse(File.ReadAllText(Resolve(dir, "ScenarioContent.json", "manifest")));
+                    var root = manifest.RootElement;
+                    CheckKeys(root);
+                    if (root.ValueKind != JsonValueKind.Object ||
+                        root.TryGetProperty("scenarioId", out var owner) && (owner.ValueKind != JsonValueKind.String || owner.GetString() != id))
+                        throw new ContentException("Mismatched Aurora manifest owner.");
+                    int version = 1;
+                    if (root.TryGetProperty("storyVersion", out var number) &&
+                        (number.ValueKind != JsonValueKind.Number || !number.TryGetInt32(out version)))
+                        throw new ContentException("Invalid Aurora storyVersion.");
+                    if (!versions.Add(version) || Path.GetFileName(dir) != (version switch
+                    {
+                        1 => "Aurora",
+                        2 => "AuroraV2",
+                        _ => throw new ContentException("Unknown Aurora storyVersion.")
+                    })) throw new ContentException("Duplicate or misplaced Aurora package.");
+                    if (version != storyVersion) continue;
+                }
                 if (match != null) throw new ContentException($"Ambiguous saved scenarioId '{id}'.");
                 match = file;
             }
@@ -62,7 +99,7 @@ internal sealed partial record ScenarioContent(string Root, ScenarioManifest Man
         if (context == null && !legacyDemo) return null;
         string id = context == null ? "demo" : context.ScenarioId;
         if (string.IsNullOrWhiteSpace(id)) throw new ContentException("Missing saved scenarioId.");
-        var match = ResolveUniquePath(scenariosRoot, id);
+        var match = ResolveUniquePath(scenariosRoot, id, context?.StoryVersion);
         var package = Load(match, id);
         if (context == null) return package;
         if (package == null || package.Manifest.StoryVersion != context.StoryVersion)
@@ -92,8 +129,27 @@ internal sealed partial record ScenarioContent(string Root, ScenarioManifest Man
             if (!m.Capabilities.IsDefault && (m.Capabilities.Any(string.IsNullOrWhiteSpace) ||
                 m.Capabilities.Distinct(StringComparer.Ordinal).Count() != m.Capabilities.Length))
                 throw new ContentException("Invalid capabilities.");
+            bool chapter = owner == "aurora" && m.StoryVersion == 2;
+            if (owner == "aurora" && (m.StoryVersion is not (1 or 2) || m.Story == null ||
+                m.Capabilities.IsDefault || !m.Capabilities.ToHashSet(StringComparer.Ordinal).SetEquals(
+                    chapter ? new[] { "opening", "staticSingleStation", "chapterOne" } : new[] { "opening", "staticSingleStation" })))
+                throw new ContentException("Invalid Aurora storyVersion, capabilities or graph.");
+            if (owner == "aurora" &&
+                !String.Equals(Path.GetFullPath(scenarioFile), ResolveUniquePath(Path.GetDirectoryName(root)!, owner, m.StoryVersion),
+                    StringComparison.OrdinalIgnoreCase))
+                throw new ContentException("Unexpected Aurora package path.");
+            foreach (string catalog in new[] { m.Jobs, m.Shop, m.LightCarrier, m.BaseEncounter }.OfType<string>())
+            {
+                if (!chapter || !catalog.EndsWith(".json", StringComparison.Ordinal))
+                    throw new ContentException($"Unexpected chapter catalog '{catalog}'.");
+                using var data = JsonDocument.Parse(File.ReadAllText(Resolve(root, catalog, "chapter catalog")));
+                CheckKeys(data.RootElement);
+                if (data.RootElement.ValueKind != JsonValueKind.Object) throw new ContentException($"Invalid catalog '{catalog}'.");
+            }
             if (m.DebugPoints != null) Resolve(root, m.DebugPoints, "debugPoints");
             var dialogues = ReadFiles(root, m.Dialogues, "dialogues", DialogueContentLoader.Load);
+            if (m.ScenarioId == "aurora" && m.StoryVersion == 2)
+                foreach (var scene in dialogues) DialogueContentLoader.ValidateFrames(scene);
             var quests = ReadFiles(root, m.Quests, "quests", DialogueContentLoader.LoadQuests);
             foreach (var id in new[] { m.DockRequested, m.SensorContact }.OfType<string>())
                 if (!dialogues.Any(d => d.DialogueId == id && !d.AllowManualStart))

@@ -1,0 +1,135 @@
+{
+  "periodMs": 86400000,
+  "targets": [
+    {
+      "id": "pier",
+      "kind": "outpost",
+      "x": 10001,
+      "y": 8361,
+      "nameKey": "Aurora.Target.pier",
+      "radiusKm": 5
+    },
+    {
+      "id": "relay",
+      "kind": "meeting",
+      "x": 11001,
+      "y": 9361,
+      "nameKey": "Aurora.Target.relay",
+      "radiusKm": 5
+    },
+    {
+      "id": "drift",
+      "kind": "outpost",
+      "x": 10001,
+      "y": 10861,
+      "nameKey": "Aurora.Target.drift",
+      "radiusKm": 5
+    },
+    {
+      "id": "survey",
+      "kind": "point",
+      "x": 10001,
+      "y": 8261,
+      "nameKey": "Aurora.Target.survey",
+      "radiusKm": 5
+    },
+    {
+      "id": "AR-BASE",
+      "kind": "base",
+      "x": 11120,
+      "y": 9840,
+      "nameKey": "Aurora.Target.AR-BASE",
+      "radiusKm": 5
+    }
+  ],
+  "offers": [
+    {
+      "id": "passenger-pier",
+      "type": "passenger",
+      "objectiveId": "pier",
+      "requirements": "cabin",
+      "massKg": 0,
+      "deadlineMs": 172800000,
+      "payout": 300,
+      "loyalty": 2,
+      "penalty": 25
+    },
+    {
+      "id": "cargo-pier",
+      "type": "cargo",
+      "objectiveId": "pier",
+      "requirements": "hold",
+      "massKg": 1000,
+      "deadlineMs": 172800000,
+      "payout": 300,
+      "loyalty": 2,
+      "penalty": 25
+    },
+    {
+      "id": "passenger-relay",
+      "type": "passenger",
+      "objectiveId": "relay",
+      "requirements": "cabin",
+      "massKg": 0,
+      "deadlineMs": 172800000,
+      "payout": 300,
+      "loyalty": 2,
+      "penalty": 25
+    },
+    {
+      "id": "cargo-relay",
+      "type": "cargo",
+      "objectiveId": "relay",
+      "requirements": "hold",
+      "massKg": 1000,
+      "deadlineMs": 172800000,
+      "payout": 300,
+      "loyalty": 2,
+      "penalty": 25
+    },
+    {
+      "id": "passenger-drift",
+      "type": "passenger",
+      "objectiveId": "drift",
+      "requirements": "cabin",
+      "massKg": 0,
+      "deadlineMs": 172800000,
+      "payout": 300,
+      "loyalty": 2,
+      "penalty": 25
+    },
+    {
+      "id": "cargo-drift",
+      "type": "cargo",
+      "objectiveId": "drift",
+      "requirements": "hold",
+      "massKg": 1000,
+      "deadlineMs": 172800000,
+      "payout": 300,
+      "loyalty": 2,
+      "penalty": 25
+    },
+    {
+      "id": "inspection-survey",
+      "type": "inspection",
+      "objectiveId": "survey",
+      "requirements": "optics",
+      "massKg": 0,
+      "deadlineMs": 172800000,
+      "payout": 300,
+      "loyalty": 2,
+      "penalty": 25
+    },
+    {
+      "id": "base-AR-BASE",
+      "type": "base",
+      "objectiveId": "AR-BASE",
+      "requirements": "wing",
+      "massKg": 0,
+      "deadlineMs": 172800000,
+      "payout": 750,
+      "loyalty": 5,
+      "penalty": 25
+    }
+  ]
+}

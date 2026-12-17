@@ -15,6 +15,18 @@ public sealed partial class SimulationEngine
             lock (_worldStateLock)
             {
                 if (_demoCampaign.AuroraRescue is not { } transfer || _scenarioContext is not { } context) return null;
+                if (_demoDefinitions.ChapterOne)
+                {
+                    var key = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(new
+                    {
+                        transfer,
+                        context.BranchKind,
+                        context.StoryVersion,
+                        _demoCampaign.Confinement,
+                        _demoCampaign.Lieutenant
+                    });
+                    return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(key));
+                }
                 var stamp = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(new
                 {
                     transfer,
@@ -41,7 +53,10 @@ public sealed partial class SimulationEngine
             scope.CampaignRunId != campaignRunId || scope.BranchKind != branchKind || scope.StoryVersion != storyVersion ||
             _demoCampaign.AuroraRescue is not { } record || _dialogue.Active != null || PlayerCredits != 0 ||
             _clock.Speed != SimulationSpeed.Speed0 || _processedSimulationTimeMs != record.MotionMs ||
-            !_demoCampaign.PilotMemorial.Any(m => m.BattleId == "evacuation/" + record.BattleId && m.GameTimeMs == _processedWorldTimeMs)) return false;
+            _demoDefinitions.ChapterOne && (_demoCampaign.Lieutenant == null || _demoCampaign.Knowledge == null ||
+                record.CaptainId != LieutenantId || record.RunId != scope.CampaignRunId || record.X != _auroraSystem?.BeaconX ||
+                record.Y != _auroraSystem?.BeaconY || scope.FirstDocked || _processedWorldTimeMs != 0) ||
+            !_demoDefinitions.ChapterOne && !_demoCampaign.PilotMemorial.Any(m => m.BattleId == "evacuation/" + record.BattleId && m.GameTimeMs == _processedWorldTimeMs)) return false;
             var ship = _objects.Single(o => o.InitialMotion.ObjectId == PlayerShipObjectId);
             if (ship.IsDestroyed || ship.IsDocked || ship.ShipClassId != RescueClass || ship.Crew.Length != 1 || ship.Crew[0].Id != record.CaptainId ||
             ship.EmergencyRations != 12 || BuildRescueProjection()?.FuelKg != 125 || ship.Modules.Any(m => m.ActiveCycle != null)) return false;
@@ -69,7 +84,7 @@ public sealed partial class SimulationEngine
         var port = world.SpaceObjects.Single(o => o.ObjectId == route.StationId);
         double vmax = RescueModule("module.engine.basic").MaxSpeedMps ?? 0;
         double initial = DistanceKm(ship.PositionX - port.PositionX, ship.PositionY - port.PositionY);
-        if (vmax <= 0 || initial + 2.5 * vmax / 1000 - ArrivalKm > route.FuelKg * RescueEfficiency)
+        if (vmax <= 0 || initial + (_demoDefinitions.ChapterOne ? 0 : 2.5 * vmax / 1000) - ArrivalKm > route.FuelKg * RescueModule(RescueEngine).FuelEfficiencyKmPerKg!.Value)
             throw new ScenarioException("The shuttle cannot reach Aurora after the evacuation interval.");
     }
 
@@ -78,7 +93,7 @@ public sealed partial class SimulationEngine
         var route = AuroraRoute;
         var port = _objects.Single(o => o.InitialMotion.ObjectId == route.StationId).InitialMotion;
         double dx = port.X - x, dy = port.Y - y;
-        if (DistanceKm(dx, dy) - ArrivalKm > route.FuelKg * RescueEfficiency)
+        if (DistanceKm(dx, dy) - ArrivalKm > route.FuelKg * RescueModule(RescueEngine).FuelEfficiencyKmPerKg!.Value)
             throw new ScenarioException("Aurora is outside the emergency fuel range.");
         double course = (Math.Atan2(dx, -dy) * 180 / Math.PI + 360) % 360;
         return CreateRescueShuttle(shipId, captain, x, y, course, route.FuelKg);
@@ -87,30 +102,44 @@ public sealed partial class SimulationEngine
     // Prepare all fallible content lookups before closing the modal. Commit under the world lock.
     private sealed record RescueTransfer(int Index, SpaceObjectRuntime Ship, DemoCampaignData Campaign);
 
-    private RescueTransfer? PrepareRescue()
+    internal const string LieutenantId = "CHR-AURORA-LIEUTENANT";
+
+    private RescueTransfer? PrepareRescue(Confinement? custody = null)
     {
-        if (!_demoDefinitions.OpeningOnly || _demoCampaign.AuroraRescue != null || _demoCampaign.AuroraMotionMs != 2500 ||
-        _dialogue.Active is not { CurrentNodeId: "escape" } frame || frame.ParticipantId != _demoCampaign.OpeningPrisonerId ||
+        if (!_demoDefinitions.OpeningOnly || _demoCampaign.AuroraRescue != null ||
+            (_demoDefinitions.ChapterOne
+                ? custody == null || _dialogue.Active is not { DialogueDefinitionId: "interrogation", CurrentNodeId: "silence" }
+                : _demoCampaign.AuroraMotionMs != 2500 || _dialogue.Active is not { CurrentNodeId: "escape" }) ||
+            _dialogue.Active.ParticipantId != _demoCampaign.OpeningPrisonerId ||
         _demoCampaign.LootSession is not { Phase: LootPhases.Closed } victory || victory.BattleId != _demoCampaign.Opening?.BattleId ||
         _scenarioContext is not { } context || PlayerShipObjectId is not { } oldId) return null;
         int index = _objects.FindIndex(o => o.InitialMotion.ObjectId == oldId && !o.IsDestroyed);
         string id = oldId + "-RESCUE";
         if (index < 0 || _objects.Any(o => o.InitialMotion.ObjectId == id)) return null;
         var old = _objects[index];
-        var leader = old.Crew.SingleOrDefault(c => c.Role == "Captain");
+        var leader = _demoDefinitions.ChapterOne
+            ? new CrewMemberRuntime(LieutenantId, "Lieutenant", Role: "Captain") : old.Crew.SingleOrDefault(c => c.Role == "Captain");
         if (leader == null) return null;
         long at = _processedSimulationTimeMs;
         var position = PredictMotion(old, at - old.StartGameTimeMs);
+        if (_demoDefinitions.ChapterOne)
+        {
+            if (_demoCampaign.Knowledge?.Beacon is not { } beacon) return null;
+            position = position with { X = beacon.X, Y = beacon.Y };
+        }
         var shuttle = BuildAuroraRescue(id, BuildSaveCrewMember(leader), position.X, position.Y);
         var ship = new SpaceObjectRuntime(new(id, position.X, position.Y, shuttle.SpeedMps / 1000.0, shuttle.DirectionDegrees),
         shuttle.ObjectType, at, BuildRuntimeModules(shuttle, SaveFormat.CurrentSaveFormatVersion), Name: shuttle.Name, IsKnown: true,
         HullLayout: shuttle.HullLayout, Crew: [leader], StationCrew: [], Inventory: [], Passengers: [], CaptainDisplayName: shuttle.CaptainDisplayName,
         CaptainPortraitImage: shuttle.CaptainPortraitImage, ShipClassId: RescueClass, EmergencyRations: shuttle.EmergencyRations, RescueFuelUsedFraction: 0);
-        var lost = BuildCrewProjection(old).Where(p => p.Id != leader.Id).ToArray();
+        var others = BuildCrewProjection(old).Where(p => p.Id != leader.Id).ToArray();
+        var lost = _demoDefinitions.ChapterOne ? [] : others;
         var record = new AuroraRescueData(victory.BattleId, oldId, id, leader.Id, lost.Select(p => p.Id).ToImmutableArray(), at, position.X, position.Y, context.CampaignRunId, context.Revision + 1);
         var campaign = _demoCampaign with
         {
             AuroraRescue = record,
+            Confinement = custody,
+            MissingCrew = custody != null ? others.Select(c => c.Id).Order(StringComparer.Ordinal).ToArray() : null,
             AuroraMotionMs = null,
             Opening = null,
             OpeningPrisonerId = null,
@@ -137,9 +166,11 @@ public sealed partial class SimulationEngine
 
     // Search in physical milliseconds. A shuttle cannot cover more than one metre/ms,
     // including during hold turns. Discard unreachable intervals before subdivision.
-    private void ObserveAuroraArrival(int index, long until, Func<long, long> calendar)
+    private long ObserveAuroraArrival(int index, long until, Func<long, long> calendar)
     {
-        if (!_demoDefinitions.OpeningOnly || _scenarioContext is not { ArrivalReached: false } context) return;
+        if (!_demoDefinitions.OpeningOnly || _scenarioContext is not { } context ||
+            context.ArrivalReached && (!_demoDefinitions.ChapterOne || context.FirstDocked && !context.AutoDock))
+            return until;
         var ship = _objects[index];
         var port = _objects.Single(o => o.InitialMotion.ObjectId == AuroraRoute.StationId).InitialMotion;
         double radius = ArrivalKm;
@@ -158,8 +189,29 @@ public sealed partial class SimulationEngine
             return First(from, middle, a, gap) ?? First(middle, to, gap, b);
         }
         long start = _appliedMotionTimeMs;
-        if (First(start, until, Gap(start), Gap(until)) is not long at) return;
+        double gap = Gap(start);
+        if (context.ArrivalReached && gap <= 1e-9 ||
+            First(start, until, gap, Gap(until)) is not long at) return until;
+        if (context.ArrivalReached)
+        {
+            _dockBoundary = true;
+            return at;
+        }
         var remaining = BuildRescueProjection()!.FuelKg - RescueDistance(ship, at) / RescueEfficiency;
         _scenarioContext = context with { ArrivalReached = true, ArrivalMotionMs = at, ArrivalCalendarMs = calendar(at), ArrivalFuelKg = Math.Max(0, remaining) };
+        if (!_demoDefinitions.ChapterOne) return until;
+        _incomingPortCall = _dockBoundary = true;
+        return at;
+    }
+
+    // Reading the dialogue must not consume frame events or command results.
+    public bool IsRescueDeparture(DialogueCommand command)
+    {
+        lock (_worldStateLock)
+            return command.Action == DialogueAction.Choose && _dialogue.Active is { } active &&
+                active.InstanceId == command.DialogueInstanceId && active.Revision == command.ExpectedRevision &&
+                (command.ChoiceId == "continue" && BuildAuroraOpening()?.FrameId == "escape" ||
+                 command.ChoiceId == "fly" && _demoDefinitions.ChapterOne &&
+                 active is { DialogueDefinitionId: "shuttle", CurrentNodeId: "speed" });
     }
 }

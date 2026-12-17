@@ -1,0 +1,151 @@
+{
+  "entry": "intro",
+  "nodes": [
+    {
+      "id": "intro",
+      "when": "start",
+      "actions": [
+        {
+          "type": "beginOpening",
+          "args": {
+            "dialogueId": "passage"
+          }
+        }
+      ],
+      "next": "cross"
+    },
+    {
+      "id": "cross",
+      "when": "choice",
+      "actions": [
+        {
+          "type": "crossPassage",
+          "args": {}
+        },
+        {
+          "type": "dialogue",
+          "args": {
+            "dialogueId": "ambush"
+          }
+        }
+      ],
+      "guard": {
+        "type": "choice",
+        "args": {
+          "dialogueId": "passage",
+          "choiceId": "enter"
+        }
+      },
+      "next": "launch"
+    },
+    {
+      "id": "launch",
+      "when": "choice",
+      "actions": [
+        {
+          "type": "enterAmbush",
+          "args": {}
+        }
+      ],
+      "guard": {
+        "type": "choice",
+        "args": {
+          "dialogueId": "ambush",
+          "choiceId": "launch"
+        }
+      },
+      "next": "results"
+    },
+    {
+      "id": "results",
+      "when": "resultsClosed",
+      "actions": [
+        {
+          "type": "interrogate",
+          "args": {
+            "dialogueId": "interrogation"
+          }
+        }
+      ],
+      "next": "confine"
+    },
+    {
+      "id": "defeat",
+      "when": "ambushLost",
+      "actions": [
+        {
+          "type": "endAmbush",
+          "args": {}
+        }
+      ],
+      "optional": true
+    },
+    {
+      "id": "confine",
+      "when": "choice",
+      "actions": [
+        {
+          "type": "confine",
+          "args": {}
+        }
+      ],
+      "guard": {
+        "type": "choice",
+        "args": {
+          "dialogueId": "interrogation",
+          "choiceId": "cell"
+        }
+      },
+      "next": "fly"
+    },
+    {
+      "id": "fly",
+      "when": "choice",
+      "actions": [
+        {
+          "type": "flyShuttle",
+          "args": {}
+        }
+      ],
+      "guard": {
+        "type": "choice",
+        "args": {
+          "dialogueId": "shuttle",
+          "choiceId": "fly"
+        }
+      },
+      "next": "visit"
+    },
+    {
+      "id": "visit",
+      "when": "docked",
+      "actions": [
+        {
+          "type": "dialogue",
+          "args": {
+            "dialogueId": "security",
+            "participantId": "SPC-0002"
+          }
+        },
+        {
+          "type": "pause",
+          "args": {}
+        }
+      ],
+      "next": "service"
+    },
+    {
+      "id": "service",
+      "when": "choice",
+      "actions": [
+        {
+          "type": "chooseService",
+          "args": {
+            "orders": "orders",
+            "shop": "shop"
+          }
+        }
+      ]
+    }
+  ]
+}

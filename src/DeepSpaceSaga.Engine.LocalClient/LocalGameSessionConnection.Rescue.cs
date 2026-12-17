@@ -7,7 +7,8 @@ public sealed partial class LocalGameSessionConnection
 {
     private volatile RescueCheckpointStatus _rescueStatus;
     private ScenarioFile? _pendingRescue;
-    public RescueCheckpointStatus RescueStatus => _rescueStatus;
+    public RescueCheckpointStatus RescueStatus => _engine.RescueOrigin?.FirstDocked == true
+        ? RescueCheckpointStatus.Unavailable : _rescueStatus;
     private string? RescueFile => _debugStorage != null ? (_engine.RescueOrigin != null ? _debugStorage.Rescue : null) : _saveDirectory != null && _engine.RescueOrigin is { BranchKind: "normal", ScenarioId: "aurora" } owner &&
     Guid.TryParseExact(owner.CampaignRunId, "N", out var run) && run != Guid.Empty && _engine.RescueIdentity is { } identity ?
     Path.Combine(_saveDirectory, "Rescue", run.ToString("N"), identity, SaveSlotNaming.RescueSlot + ".json") : null;
@@ -82,12 +83,14 @@ public sealed partial class LocalGameSessionConnection
     public async ValueTask<IGameSessionConnection> OpenRescueAsync(CancellationToken token = default)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        if (_rescueStatus != RescueCheckpointStatus.Ready || RescueFile is not { } path) throw new InvalidOperationException();
+        if (RescueStatus != RescueCheckpointStatus.Ready || RescueFile is not { } path) throw new InvalidOperationException();
         var candidate = await Task.Run(() => VerifyPoint(path), token).ConfigureAwait(false);
         try
         {
             token.ThrowIfCancellationRequested();
             ObjectDisposedException.ThrowIf(_disposed, this);
+            if (RescueStatus != RescueCheckpointStatus.Ready || candidate.RescueIdentity != _engine.RescueIdentity)
+                throw new InvalidOperationException("Flight has ended.");
             return new LocalGameSessionConnection(candidate, _saveDirectory, _scenarioDebug, _debugStorage);
         }
         catch { candidate.Dispose(); throw; }

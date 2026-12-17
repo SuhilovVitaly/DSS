@@ -263,6 +263,7 @@ public sealed partial class SimulationEngine
     /// <summary>One projection for the board and the journal, used both docked and in flight.</summary>
     private StationJobsSnapshot? BuildStationJobsProjection()
     {
+        if (_demoDefinitions.ChapterOne) return ChapterBoard();
         if (!StationJobsEnabled) return null;
         long now = StationJobsNow;
         var state = _demoCampaign.StationJobs ?? EmptyStationJobs;

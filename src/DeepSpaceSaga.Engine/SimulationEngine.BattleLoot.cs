@@ -25,6 +25,16 @@ public sealed partial class SimulationEngine
         var sources = ImmutableArray.CreateBuilder<LootSourceData>();
         var frozen = session.Capture();
         bool opening = _demoCampaign.Opening is { Phase: DemoOpeningPhase.Ambush } intro && intro.BattleId == session.Id;
+        string? captivePortrait = null;
+        if (opening && _demoDefinitions.ChapterOne)
+        {
+            captivePortrait = ChapterCaptivePortrait();
+            if (ChapterSurvivor(frozen.Units.Where(u => u.Side != frozen.PlayerSide)) is { } survivor)
+            {
+                var build = survivor.Build! with { PilotName = ChapterPilotName(captivePortrait), PilotPortraitAssetId = captivePortrait };
+                frozen = frozen with { Units = frozen.Units.Replace(survivor, survivor with { Build = build }) };
+            }
+        }
         bool scenarioSortie = debugSortie || opening;
         if (scenarioSortie) frozen = frozen with { SourceShipId = _tacticalBattleSourceShipId };
         var scenarioEnemy = scenarioSortie ? session.Battle.Catalog.Scenarios[session.Battle.ScenarioId].Sides
@@ -66,7 +76,7 @@ public sealed partial class SimulationEngine
             sources.Add(new(carrier.Id, session.Battle.SelfDestructedCarrierIds.Contains(carrier.Id) ? "SelfDestructCarrier" : "Carrier", layout, carrier.Pose.X, carrier.Pose.Y, carrier.Pose.Course, null, [],
                 new(definitions.ScrapItemTypeId, definitions.CarrierScrapQuantityByLayout[layout], chance), []));
         }
-        if (opening && OpeningEscapePod(frozen) is { } pod)
+        if (opening && (_demoDefinitions.ChapterOne ? ChapterPod(frozen, captivePortrait!) : OpeningEscapePod(frozen)) is { } pod)
             sources.Add(pod);
         return new(session.Id, LootPhases.Open, definitions.Fingerprint, seed, draws, frozen, sources.ToImmutable()) { DebugSortie = debugSortie };
     }

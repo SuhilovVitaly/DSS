@@ -110,13 +110,15 @@ internal static class MovementContacts
         }, witnessOnly: true);
     }
 
-    private sealed record Line(Contact Contact, string? Warning);
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<TacticalBattleSnapshot,
-        System.Runtime.CompilerServices.ConditionalWeakTable<TacticalOrderPreview, Line[]>> Cache = new();
+        System.Runtime.CompilerServices.ConditionalWeakTable<TacticalOrderPreview, Contact>> TrackingCache = new();
 
-    private static Line[] Lines(TacticalBattleFrame f, TacticalOrderPreview row) =>
-        Cache.GetOrCreateValue(f.Battle).GetValue(row, key => Targets(f.Battle)
-            .Select(target => new Line(Evaluate(f.Battle, key, target), Rear(f.Battle, Pose(key.Path[^1]), target))).ToArray());
+    private static Access TrackingAccess(TacticalBattleSnapshot battle, TacticalOrderPreview row, string id)
+    {
+        var target = Targets(battle).FirstOrDefault(u => u.Id == id);
+        if (target is null || row.Path.IsDefaultOrEmpty) return Access.Unknown;
+        return TrackingCache.GetOrCreateValue(battle).GetValue(row, key => Evaluate(battle, key, target)).Access;
+    }
 
     internal static string AimHint(TacticalMovementLimits limits, TacticalDroneOrder order, TacticalModifierRules rules)
     {
@@ -139,8 +141,15 @@ internal static class MovementContacts
             M("Command.Lost", M("Command." + reason)) : null;
     }
 
-    internal static float Height(TacticalBattleFrame f) =>
-        f.Pending || f.Movement?.SelectedOrder is null ? 0 : (f.Battle.Rules.Modifiers is null ? 13 : 58) + (Tracking(f.Battle, f.Movement.SelectedOrder.Unit) is null ? 0 : 24) + Lines(f, f.Movement.SelectedOrder).Sum(l => l.Warning is null ? 13 : 24);
+    internal static float Height(TacticalBattleFrame f)
+    {
+        if (f.Pending || f.Movement?.SelectedOrder is not { } row) return 0;
+        bool commands = f.Battle.Rules.Modifiers is not null && row.Unit.Limits is not null;
+        float height = commands ? (row.Returning ? 45 : 31) : 0;
+        if (!row.Returning && Tracking(f.Battle, row.Unit) is not null)
+            height += row.Unit.TrackingTargetId is not null && f.Battle.Rules.Modifiers is not null ? 24 : 12;
+        return height;
+    }
 
     internal static void Draw(SKCanvas canvas, PilotCardColumn column, TacticalBattleFrame f, TacticalOrderPreview row, float left, float right, float top)
     {
@@ -161,8 +170,8 @@ internal static class MovementContacts
             {
                 string landing = row.Arriving(f.Battle) ? M("Command.Arriving", row.Unit.OriginCarrierId) : M("Command.TooFar", rules.RecoveryRadius);
                 T(canvas, landing, left, top + 10, FitSize(landing, 8, width), Orange);
+                top += 14;
             }
-            top += 14;
             string hint = row.Returning ? M("Command.DefenseOnly") : M("Command.Aim") + " · " + AimHint(limits, row.Order, rules);
             T(canvas, hint, left, top + 9, FitSize(hint, 8, width), Text);
             top += 13;
@@ -173,28 +182,11 @@ internal static class MovementContacts
             top += 12;
             if (row.Unit.TrackingTargetId is { } id && f.Battle.Rules.Modifiers is { } m)
             {
-                var state = Lines(f, row).FirstOrDefault(l => l.Contact.Target.Id == id)?.Contact.Access;
+                var state = TrackingAccess(f.Battle, row, id);
                 string risk = Math.Abs(row.Order.Turn) > m.TrackTurn ? M("Command.Lost", M("Command.Turn")) :
                     state == Access.Impossible ? M("Command.Lost", M("Command.Contact")) :
                     state == Access.Guaranteed ? M("Command.BreakTurn", m.TrackTurn) : M("Command.Risk");
                 T(canvas, risk, left, top + 9, FitSize(risk, 8, width), Orange);
-            }
-            top += 12;
-        }
-        T(canvas, M("Contact.Straight"), left, top + 9, FitSize(M("Contact.Straight"), 8, width), Muted);
-        foreach (var (contact, warning) in Lines(f, row))
-        {
-            var target = contact.Target;
-            string chance = contact.Chance is { } p ? BattleFormat.Probability(p) : "—";
-            string label = row.Returning ? "—" : M("Contact." + contact.Access) + " · " + (contact.Blocker is { } b ? M("Contact." + b) : chance);
-            string name = BuildCardModel.Ellipsize(f.UnitName(target), width - Measure(label, 8) - 4, 8, false);
-            top += 13;
-            T(canvas, name, left, top + 9, 8, Text);
-            T(canvas, label, right, top + 9, 8, contact.Access == Access.Guaranteed ? Green : Muted, align: SKTextAlign.Right);
-            if (warning is not null)
-            {
-                top += 11;
-                T(canvas, M("Contact." + warning), left, top + 9, 8, warning is "Bonus" or "Rear" ? Orange : Muted, true);
             }
         }
     }

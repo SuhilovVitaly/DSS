@@ -7,6 +7,90 @@ namespace DeepSpaceSaga.Engine.Scenario;
 public sealed record AuroraRescueData(string BattleId, string OldShipId, string NewShipId, string CaptainId,
  ImmutableArray<string> LostCrewIds, long MotionMs, double X, double Y, string RunId, long Revision);
 
+/// <summary>Binds a chapter save to the exact run, transition history and active vessel.</summary>
+public sealed record ChapterCheckpoint(string RunId, long Revision, string? Node, string? Participant,
+    string ShipId, string Phase, long CampaignRevision, string EventHash)
+{
+    internal static ChapterCheckpoint Create(ScenarioContext context, DemoCampaignData campaign, string shipId)
+    {
+        var checkpoint = Legacy(context, campaign, shipId);
+        if (context.FreeportSection == null) return checkpoint;
+
+        // Bind economic and discovery facts to the save, independently of the bounded command cache.
+        var ledger = campaign.Ledger;
+        var facts = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(new
+        {
+            checkpoint.EventHash,
+            ledger?.Contracts,
+            ledger?.Seals,
+            ledger?.Debt,
+            ledger?.PaidThisTrip,
+            ledger?.Trips,
+            ledger?.Visits,
+            ledger?.LastBaseBattle,
+            ledger?.BaseDestroyed,
+            campaign.ChapterComplete
+        });
+        return checkpoint with { EventHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(facts)) };
+    }
+
+    internal static bool Matches(ScenarioContext context, DemoCampaignData campaign, string shipId)
+    {
+        if (campaign.ChapterCheckpoint == Create(context, campaign, shipId)) return true;
+        // Older Save22 checkpoints only covered events and had no itemized payments.
+        return context.FreeportSection != null && campaign.Ledger?.Contracts.Any(j => j.Payment != null) != true &&
+            campaign.ChapterCheckpoint == Legacy(context, campaign, shipId);
+    }
+
+    private static ChapterCheckpoint Legacy(ScenarioContext context, DemoCampaignData campaign, string shipId)
+    {
+        var events = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(context.AppliedEventIds);
+        string phase = context.AmbushLoss != null ? "defeat" :
+            campaign.AuroraRescue != null ? "evacuated" : campaign.Opening?.Phase.ToString() ?? "passage";
+        return new(context.CampaignRunId, context.Revision, context.NodeId, context.ParticipantId, shipId,
+            phase, campaign.Revision, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(events)));
+    }
+}
+
+public sealed record Confinement(string PrisonerId, string BattleId, string EventId);
+
+public sealed record AuroraSeal(string ContractId, string ModuleId, long MassKg);
+
+public sealed record AuroraLedger
+{
+    public ImmutableArray<AuroraSeal> Seals { get; init; } = [];
+    public int NextBuyerVisit { get; init; }
+    public int BuyerNumber { get; init; }
+    public int Visits { get; init; } = 1;
+    public ImmutableDictionary<string, int> Purchased { get; init; } = ImmutableDictionary<string, int>.Empty;
+    public ImmutableDictionary<string, int> Stored { get; init; } = ImmutableDictionary<string, int>.Empty;
+    public ImmutableArray<AuroraSlot> Slots { get; init; } = [];
+    public long Debt { get; init; }
+    public string? LastBaseBattle { get; init; }
+    public bool BaseDestroyed { get; init; }
+    public int Trips { get; init; }
+    public bool PaidThisTrip { get; init; }
+    public ImmutableArray<JobObligation> Contracts { get; init; } = [];
+}
+
+public sealed record AuroraKnowledge(string BattleId, ImmutableArray<string> Bodies, SurveySignal Beacon, SurveySignal Freeport);
+
+public sealed record PassageSignal(string Id, int? X = null, int? Y = null);
+
+public sealed record PassageData(string RunId, string EventId, PassageSignal Fleet, PassageSignal Local)
+{
+    internal static PassageData Cross(string runId, string eventId, int beaconX = AuroraSystem.StartX, int beaconY = AuroraSystem.StartY) =>
+        new(runId, eventId, new("fleet-17b"), new("aurora-17b", beaconX, beaconY));
+
+    internal static bool Matches(ScenarioContext context, PassageData? passage, int beaconX = AuroraSystem.StartX, int beaconY = AuroraSystem.StartY)
+    {
+        if (context.AppliedEventIds.IsDefaultOrEmpty || context.AppliedEventIds[0].Id != "start") return false;
+        if (context.Revision == 1) return passage == null;
+        var id = context.AppliedEventIds[1].Id;
+        return id.StartsWith("choice/", StringComparison.Ordinal) && passage == Cross(context.CampaignRunId, id, beaconX, beaconY);
+    }
+}
+
 public sealed record PilotRankData(int Rank, PilotSkillSnapshot Before, PilotSkillSnapshot After, string? Specialization = null, bool AwaitingLegacyBase = false);
 
 public sealed record OptionalRadioData(string EventId, string BindingId, JobOffer? Offer = null, string? Choice = null, string? ReceiptId = null);
@@ -36,6 +120,33 @@ public sealed partial record DemoCampaignData(
     [property: JsonPropertyName("progression")] DemoProgressionSnapshot? Progression = null,
     [property: JsonPropertyName("story")] DemoStorySnapshot? Story = null)
 {
+    [JsonPropertyName("chapterCheckpoint"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ChapterCheckpoint? ChapterCheckpoint { get; init; }
+
+    [JsonPropertyName("auroraLedger"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public AuroraLedger? Ledger { get; init; }
+
+    [JsonPropertyName("rationUsageMs"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public long RationUsageMs { get; init; }
+
+    [JsonPropertyName("chapterComplete"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ScanWrecksCommand? ChapterComplete { get; init; }
+
+    [JsonPropertyName("knowledge"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public AuroraKnowledge? Knowledge { get; init; }
+
+    [JsonPropertyName("passage"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PassageData? Passage { get; init; }
+
+    [JsonPropertyName("confinement"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Confinement? Confinement { get; init; }
+
+    [JsonPropertyName("missingCrew"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string[]? MissingCrew { get; init; }
+
+    [JsonPropertyName("lieutenant"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public LieutenantProfile? Lieutenant { get; init; }
+
     [JsonPropertyName("catalogFingerprint")]
     public string? CatalogFingerprint { get; init; }
 
@@ -163,6 +274,15 @@ public sealed partial record DemoCampaignData(
         bool OpeningPrisonerMatches(PrisonerSnapshot prisoner)
         {
             if (openingSource is null || openingSource.BattleId != prisoner.SourceBattleId || openingSource.ShipId != prisoner.ShipId) return false;
+            if (data.Passage != null)
+            {
+                var survivor = SimulationEngine.ChapterSurvivor(openingSource.Drones);
+                if (survivor != null) return MatchesPrisonerSource(prisoner, openingSource.BattleId, openingSource.PlayerSide, survivor);
+                return prisoner.SourceDroneId == SimulationEngine.ChapterPodId && prisoner.Gender == CrewGender.Female &&
+                    data.LootSession?.Sources.FirstOrDefault(s => s.ObjectId == SimulationEngine.ChapterPodId)?.Pilot is { } podPilot &&
+                    prisoner.DisplayName == podPilot.DisplayName && prisoner.PortraitAssetId == podPilot.PortraitAssetId &&
+                    prisoner.SourcePilotId == SimulationEngine.LootPilotIdentity(openingSource.BattleId, SimulationEngine.ChapterPodId, "auxiliary");
+            }
             var disabled = openingSource.Drones.Where(u => u.State == TacticalUnitState.Disabled).ToArray();
             if (disabled.Length != 0) return disabled.Any(u => MatchesPrisonerSource(prisoner, openingSource.BattleId, openingSource.PlayerSide, u));
             var donor = openingSource.Drones.MinBy(u => u.Id, StringComparer.Ordinal)!;

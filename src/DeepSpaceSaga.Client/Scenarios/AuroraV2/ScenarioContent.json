@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "scenarioId": "aurora",
+  "storyVersion": 2,
+  "rescue": {
+    "stationId": "SPC-0002",
+    "fuelKg": 125
+  },
+  "capabilities": [
+    "opening",
+    "staticSingleStation",
+    "chapterOne"
+  ],
+  "dialogues": [
+    "Dialogues/passage.json",
+    "Dialogues/ambush.json",
+    "Dialogues/interrogation.json",
+    "Dialogues/shuttle.json",
+    "Dialogues/security.json",
+    "Dialogues/arrival.json",
+    "Dialogues/freeport.json",
+    "Dialogues/buyers.json"
+  ],
+  "quests": [],
+  "assets": {
+    "bridge": "shared:Images/Persons/Background/Tetrarch-Comic/bridge.png",
+    "captain": "shared:Images/Persons/M10/Whole/Marek_Havel/IVORYFLIGHT/portrait/indifference.png",
+    "portraitLuca": "shared:Images/Persons/M10/Whole/Luca_Bellini/IVORYFLIGHT/portrait/indifference.png",
+    "portraitOwen": "shared:Images/Persons/M10/Whole/Owen_Bennett/IVORYFLIGHT/portrait/indifference.png",
+    "portraitEtienne": "shared:Images/Persons/M10/Whole/Etienne_Morel/IVORYFLIGHT/portrait/indifference.png",
+    "portraitErik": "shared:Images/Persons/M10/Whole/Erik_Solberg/IVORYFLIGHT/portrait/indifference.png",
+    "astrid": "shared:Images/Persons/W10/Whole/Astrid_Lind/IVORYFLIGHT/portrait/indifference.png",
+    "survey": "Images/survey.png",
+    "beacon": "Images/beacon.png",
+    "transit": "Images/transit.png",
+    "contact": "Images/contact.png",
+    "trail": "Images/trail.png",
+    "collapse": "Images/collapse.png",
+    "vera": "shared:Images/Persons/W10/Whole/Vera_Lisova/IVORYFLIGHT/portrait/indifference.png",
+    "cell": "Images/interrogation-room.png",
+    "reserve": "shared:Images/Persons/W10/Whole/Ada_Ferrer/IVORYFLIGHT/portrait/indifference.png",
+    "shuttle": "Images/shuttle.png",
+    "officer": "Images/officer.png",
+    "dispatch": "shared:Images/Persons/W10/Whole/Marina_Ayala/OXBLOODAEGIS/portrait/indifference.png",
+    "office": "Images/office.png",
+    "generation": "Images/generation.png",
+    "buyer": "shared:Images/Persons/W10/Whole/Abril_Cervantes/OXBLOODAEGIS/portrait/indifference.png",
+    "collector": "shared:Images/Persons/W10/Whole/Aiko_Fujisawa/OXBLOODAEGIS/portrait/indifference.png"
+  },
+  "speakers": [
+    {
+      "id": "CHR-0001",
+      "name": "Marek Havel",
+      "role": "Captain",
+      "portrait": "asset:captain",
+      "source": "crew"
+    },
+    {
+      "id": "CHR-PLAYER-ENGINEER",
+      "name": "Astrid Lind",
+      "role": "Navigator",
+      "portrait": "asset:astrid",
+      "source": "crew"
+    },
+    {
+      "id": "CHR-PLAYER-DEFENSE",
+      "role": "Scanner",
+      "name": "Vera Lisova",
+      "portrait": "asset:vera",
+      "source": "crew"
+    },
+    {
+      "id": "auxiliary",
+      "role": "Prisoner",
+      "name": "Ada Ferrer",
+      "portrait": "asset:reserve",
+      "source": "prisoner"
+    },
+    {
+      "id": "pending",
+      "role": "Neutral",
+      "name": "Lieutenant",
+      "portrait": "asset:bridge",
+      "source": "neutral"
+    },
+    {
+      "id": "CHR-AURORA-LIEUTENANT",
+      "role": "Player",
+      "name": "Lieutenant",
+      "portrait": "asset:captain",
+      "source": "player"
+    },
+    {
+      "id": "AR-SECURITY",
+      "name": "Rafael Ibarra",
+      "role": "Security",
+      "portrait": "asset:officer",
+      "source": "cast"
+    },
+    {
+      "id": "CHR-0003",
+      "name": "Marina Ayala",
+      "portrait": "asset:dispatch",
+      "role": "Dock Operator",
+      "source": "station"
+    },
+    {
+      "id": "AR-BUYER",
+      "name": "Abril Cervantes",
+      "role": "Dealer",
+      "portrait": "asset:buyer",
+      "source": "cast"
+    },
+    {
+      "id": "AR-COLLECTOR",
+      "name": "Aiko Fujisawa",
+      "role": "Collector",
+      "portrait": "asset:collector",
+      "source": "cast"
+    }
+  ],
+  "locales": {
+    "ru": "Locale/Russian.json",
+    "en": "Locale/English.json"
+  },
+  "story": "Story/opening.json",
+  "lieutenant": {
+    "minAge": 18,
+    "maxAge": 60,
+    "portraits": [
+      "Images/Persons/M10/Whole/Luca_Bellini/IVORYFLIGHT/portrait/indifference.png",
+      "Images/Persons/M10/Whole/Owen_Bennett/IVORYFLIGHT/portrait/indifference.png",
+      "Images/Persons/M10/Whole/Etienne_Morel/IVORYFLIGHT/portrait/indifference.png",
+      "Images/Persons/M10/Whole/Erik_Solberg/IVORYFLIGHT/portrait/indifference.png",
+      "Images/Persons/M10/Whole/Marek_Havel/IVORYFLIGHT/portrait/indifference.png",
+      "Images/Persons/W10/Whole/Astrid_Lind/IVORYFLIGHT/portrait/indifference.png",
+      "Images/Persons/W10/Whole/Vera_Lisova/IVORYFLIGHT/portrait/indifference.png",
+      "Images/Persons/W10/Whole/Ada_Ferrer/IVORYFLIGHT/portrait/indifference.png"
+    ]
+  },
+  "dockRequested": "freeport",
+  "jobs": "Quests/jobs.json",
+  "shop": "Quests/shop.json",
+  "lightCarrier": "Ships/light-carrier.json",
+  "baseEncounter": "Quests/base-encounter.json",
+  "debugPoints": "DebugPoints/points.json"
+}

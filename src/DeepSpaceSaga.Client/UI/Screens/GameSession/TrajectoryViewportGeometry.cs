@@ -1,8 +1,25 @@
+using DeepSpaceSaga.Motion;
+
 namespace DeepSpaceSaga.Client.UI.Screens.GameSession;
 
 /// <summary>Analytic continuation of straight motion; cost is independent of zoom and flight time.</summary>
 internal static class TrajectoryViewportGeometry
 {
+    // Trim only when the projected path actually reaches the station ahead of the ship.
+    internal static void StopAtStation(List<FutureTrajectoryPoint> points, double x, double y)
+    {
+        for (int i = 1; i < points.Count; i++)
+        {
+            var a = points[i - 1];
+            var b = points[i];
+            if ((x - a.X) * (b.X - a.X) + (y - a.Y) * (b.Y - a.Y) <= 0) continue;
+            if (!NavigationWaypointMath.CheckSegmentArrival(a.X, a.Y, b.X, b.Y, x, y).IsArrived) continue;
+            points[i] = new(x, y);
+            points.RemoveRange(i + 1, points.Count - i - 1);
+            return;
+        }
+    }
+
     internal static void ExtendToEdge(List<FutureTrajectoryPoint> points, double direction,
         CameraState camera, int width, int height)
     {

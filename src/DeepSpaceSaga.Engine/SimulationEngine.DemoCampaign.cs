@@ -116,6 +116,7 @@ public sealed partial class SimulationEngine
             }
         }
         TickStoryFlow(gameTimeMs);
+        if (ChapterServices) TickCrewUpkeep(gameTimeMs, ref _demoCampaign);
         if (_demoDefinitions.OpeningOnly) return;
         if (_demoCampaign.Opening?.Phase is DemoOpeningPhase.Interrogation or DemoOpeningPhase.FuelBriefingPending) return;
         if (_demoCampaign.Opening?.Phase is not (DemoOpeningPhase.Intro or DemoOpeningPhase.ReadyForAmbush or DemoOpeningPhase.Ambush))
@@ -140,15 +141,27 @@ public sealed partial class SimulationEngine
         _demoCampaign = candidate with { LastTickGameTimeMs = gameTimeMs };
     }
 
-    private DemoCampaignSnapshot BuildDemoCampaignProjection() => new(
+    private DemoCampaignSnapshot BuildDemoCampaignProjection(AuroraSurvey? survey) => new(
         _demoCampaign.Revision, _demoCampaign.CommitSequence, BuildDemoCompanyProjection(),
         BuildDemoTransportProjection(), BuildPirateGroupsProjection(), BuildDemoRewardsProjection(),
         BuildPilotProgression(), BuildStoryProjection(), BuildDemoStartProjection(), BuildPlayerSensorProjection(),
         BuildSensorOperatorProjection(), new(DemoDebugSettings.FogOfWar), _demoCampaign.PendingSensorReport, BuildWorldEncounterProjection(), BuildThreatRoutes(), DemoDebugSettings)
-    { Aurora = BuildAuroraOpening(), BattleResults = BuildBattleResultsProjection(), Opening = _demoCampaign.Opening, VoyageReadiness = BuildVoyageReadiness() };
+    {
+        LieutenantOptions = _demoDefinitions.ChapterOne && _demoCampaign.AuroraRescue != null ? _registry.Scope?.Manifest.Lieutenant : null,
+        Shop = ProjectShop(),
+        WreckScan = ProjectWreckScan(),
+        Survey = survey,
+        Lieutenant = _demoCampaign.Lieutenant,
+        Aurora = BuildAuroraOpening(),
+        BattleResults = BuildBattleResultsProjection(),
+        Opening = _demoCampaign.Opening,
+        VoyageReadiness = BuildVoyageReadiness()
+    };
 
     private DemoCampaignData CaptureDemoCampaignState() => _demoCampaign with
     {
+        ChapterCheckpoint = _demoDefinitions.ChapterOne
+            ? ChapterCheckpoint.Create(_scenarioContext!, _demoCampaign, PlayerShipObjectId!) : null,
         BattleResults = CaptureFrozenBattleResults(),
         // Rewards are a derived view of the one authoritative ledger, not receipt history.
         Receipts = _demoCampaign.Receipts.Select(r => r with { Response = r.Response with { Rewards = null } }).ToImmutableArray()
@@ -160,6 +173,45 @@ public sealed partial class SimulationEngine
         ref bool handled, ref string? reason, ref Action? commit, bool deferBattleResultsRelease)
     {
         handled = true;
+        if (_demoDefinitions.ChapterOne && command is ConfirmLieutenantCommand profile)
+        {
+            PrepareLieutenant(profile, ref candidate, ref reason, ref commit);
+            return;
+        }
+        if (_demoDefinitions.ChapterOne && command is ScanWrecksCommand scan)
+        {
+            PrepareWreckScan(scan, ref candidate, ref reason);
+            return;
+        }
+        if (_demoDefinitions.ChapterOne && command is ShopCommand purchase)
+        {
+            PrepareShop(purchase, ref candidate, ref reason, ref commit);
+            return;
+        }
+        if (_demoDefinitions.ChapterOne && command is CancelTransportCommand cancel)
+        {
+            var job = Ledger.Contracts.SingleOrDefault(j => j.ContractId == cancel.ContractId && j.Status == "active");
+            if (job == null || _dialogue.Active != null) { reason = "missing_order"; return; }
+            var (ledger, ship, money) = FailOrder(job, "cancelled", _processedWorldTimeMs);
+            candidate = candidate with { Ledger = ledger };
+            commit = () => { _objects[_objects.IndexOf(ChapterShip)] = ship; PlayerCredits = money; };
+            return;
+        }
+        if (_demoDefinitions.ChapterOne && command is InspectPointCommand inspect)
+        {
+            InspectPoint(inspect, ref candidate, ref reason, ref commit);
+            return;
+        }
+        if (_demoDefinitions.ChapterOne && command is HandoffCommand handoff)
+        {
+            PrepareHandoff(handoff, ref candidate, ref reason, ref commit);
+            return;
+        }
+        if (_demoDefinitions.ChapterOne && command is AcceptJobOfferCommand accept)
+        {
+            AcceptChapterOrder(accept, ref candidate, ref reason, ref commit);
+            return;
+        }
         if (_demoDefinitions.OpeningOnly && command is not (OpenBattleResultsCommand or AcknowledgeBattleResultsCommand or ILootCampaignCommand or SetLootDebugRequest or SetFogOfWarRequest))
         {
             reason = DemoCampaignReasons.Unsupported;

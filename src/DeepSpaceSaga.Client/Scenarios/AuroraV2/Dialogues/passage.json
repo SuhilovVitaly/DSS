@@ -1,0 +1,26 @@
+{
+  "dialogues": [
+    {
+      "dialogueId": "passage",
+      "displayName": "Бортовой журнал",
+      "entryNodeId": "bridge",
+      "canAbort": false,
+      "nodes": [
+        {
+          "nodeId": "bridge",
+          "speakerRole": "ShipLog",
+          "comic": "log",
+          "textKey": "Aurora.passage.bridge",
+          "portraitBackground": "asset:survey",
+          "choices": [
+            {
+              "choiceId": "enter",
+              "textKey": "Aurora.passage.bridge.enter",
+              "endsScene": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

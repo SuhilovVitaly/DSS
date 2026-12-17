@@ -564,6 +564,12 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     /// </summary>
     private void PollGameSessionAutoTransition()
     {
+        if (ChapterDefeatPending)
+        {
+            if (_shipDestroyedTransitionTask?.IsCompleted ?? true)
+                _shipDestroyedTransitionTask = HandleScreenEvent(ScreenEvent.None);
+            return;
+        }
         if (_session?.DemoCampaign?.Aurora?.Terminal == true || _session?.IsPlayerShipDestroyed == true || _session?.DemoCampaign?.Story?.Finale is not null)
         {
             // The battle modal owns the screen until its authoritative exit/settlement/checkpoint
@@ -929,6 +935,12 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             return;
         }
 
+        if (_screens.Current is DialogueScreen { EditingProfile: true } form && key == Key.V &&
+            _keyboardEdges.Modifiers.HasFlag(KeyModifiers.Control))
+        {
+            if (!repeat) form.Paste(_keyboard?.ClipboardText);
+            return;
+        }
         if (key == Key.F6 && !repeat && _session is { } autosaveSession)
         {
             _ = autosaveSession.RetryAutosaveAsync();
@@ -1008,7 +1020,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             var map = new GameSessionScreen(next.Buffer, new LinearMotionPredictor(), next,
             showTrajectoryPrediction: GetShowTrajectoryPrediction(), uiScale: (float)GetUiScale(),
             mapSettings: TacticalMapSettings.Load(Path.Combine(AppContext.BaseDirectory, "Settings.json")),
-            tacticalBattleInputs: _tacticalInputs, maneuverInputs: _maneuverInputs);
+            tacticalBattleInputs: _tacticalInputs, maneuverInputs: _maneuverInputs) { TutorialSettingsPath = SettingsFilePath };
             IScreen? modal = flow != null ? new BattleResultsScreen(flow, map.UiScale, CampaignHintsEnabled()) :
             next.Buffer.Latest?.Snapshot.ActiveDialogue is { } active ? new DialogueScreen(next.Buffer, next, active) : null;
             if (_closing || !context.IsCurrent) return NextDebugCommand.Rejection(PointFailure.Stale);
@@ -1033,7 +1045,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         catch (Exception ex) when (!adopted && ex is not (OperationCanceledException or OutOfMemoryException))
         {
             InterfaceLog.Write($"Point preparation failed: {ex.Message}");
-            return NextDebugCommand.Rejection(ex is Engine.PointException failure ? failure.Reason : PointFailure.StorageFailed);
+            return NextDebugCommand.Rejection(Engine.LocalClient.LocalGameSessionConnection.ScenarioPointFailure(ex));
         }
         finally
         {
@@ -1195,6 +1207,11 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                 InterfaceLog.Write($"HandleScreenEvent evt={evt} ignored: issued by a main menu that is no longer shown");
                 return;
             }
+            if (ChapterDefeatPending)
+            {
+                await ReturnToMainMenuAsync();
+                return;
+            }
             if (EnsureShipDestroyedScreen() && evt is not (ScreenEvent.None or ScreenEvent.MainMenu or ScreenEvent.Exit or
                 ScreenEvent.OpenLoadWindow or ScreenEvent.CloseLoadWindow or ScreenEvent.LoadSlotRequested or ScreenEvent.QuickLoad or ScreenEvent.NewGame or ScreenEvent.ContinueCheckpoint)) return;
             if (_session?.DemoCampaign?.WorldEncounter is { Phase: not WorldEncounterPhases.Finished } && evt is
@@ -1216,6 +1233,28 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             switch (evt)
             {
                 case ScreenEvent.OpenTacticalBattle:
+                    if (_session is { } branch && branch.Buffer.Latest?.Snapshot is { } sortieView &&
+                        sortieView.DemoCampaign?.Transport?.StationJobs?.Obligations.Any(AuroraShopScreen.CanLaunch) == true &&
+                        sortieView.CarrierOperations is { } owner && _screens.Current is GameSessionScreen or AuroraShopScreen)
+                    {
+                        var current = _screens.Current;
+                        var sortie = new TacticalBattleFlow(branch) { RequireBattleResults = true, IsBaseOrder = true };
+                        await branch.SetSpeedAsync(SimulationSpeed.Speed0);
+                        if (!ReferenceEquals(branch, _session) || !ReferenceEquals(_screens.Current, current)) break;
+                        var response = await sortie.StartAsync(new($"base/{Guid.NewGuid():N}", 53, "aurora-belt")
+                        { SourceShipId = owner.ShipId, ExpectedCarrierRevision = owner.Revision, RequireBattleResults = true });
+                        if (response?.Accepted == true && ReferenceEquals(branch, _session) && ReferenceEquals(_screens.Current, current))
+                        {
+                            if (current is AuroraShopScreen) _screens.Replace(CreateTacticalBattleView(sortie));
+                            else
+                            {
+                                _savedSpeed = SimulationSpeed.Speed0;
+                                _screens.Push(CreateTacticalBattleView(sortie));
+                                _modalDepth++;
+                            }
+                        }
+                        break;
+                    }
                     if (_session is { } battleSession && _screens.Count == 1 && _screens.Current is GameSessionScreen gameScreen)
                     {
                         Localization.ApplyLanguage(Localization.ReadLanguageSetting(SettingsFilePath));
@@ -1476,8 +1515,17 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                         await CloseOverlayAsync();
                     break;
                 case ScreenEvent.CloseDialogue:
-                    if (_screens.Current is DialogueScreen)
+                    if (_screens.Current is DialogueScreen closedDialogue && ReferenceEquals(origin, closedDialogue))
                     {
+                        // A choice can start the next scene in the same snapshot. Popping here would
+                        // expose the map until the next frame's automatic transition.
+                        if (closedDialogue.State.Frame is not null &&
+                            _session?.Buffer.Latest?.Snapshot.ActiveDialogue is { Frame: not null } nextDialogue &&
+                            nextDialogue.InstanceId != closedDialogue.State.InstanceId)
+                        {
+                            _screens.Replace(new DialogueScreen(_session.Buffer, _session, nextDialogue));
+                            break;
+                        }
                         _screens.Pop();
                         _modalDepth--;
                         // New vessel, new map state. Do not carry selection, controls or trails across identities.
@@ -1487,9 +1535,14 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                             _gameSessionScreen = new GameSessionScreen(_session.Buffer, new LinearMotionPredictor(), _session,
                             showTrajectoryPrediction: GetShowTrajectoryPrediction(), uiScale: (float)GetUiScale(),
                             mapSettings: TacticalMapSettings.Load(Path.Combine(AppContext.BaseDirectory, "Settings.json")),
-                            tacticalBattleInputs: _tacticalInputs, maneuverInputs: _maneuverInputs);
+                            tacticalBattleInputs: _tacticalInputs, maneuverInputs: _maneuverInputs) { TutorialSettingsPath = SettingsFilePath };
                             _screens.Replace(_gameSessionScreen);
                         }
+                        if (closedDialogue.FreeportDock && _session is { DemoCampaign.Shop.Invitation: not null } visit)
+                            await PushModalAsync(new AuroraShopScreen(visit, "buyer"));
+                        else if (closedDialogue.SecurityBriefing && _session is { } port &&
+                            AuroraShopScreen.Entry(port.DemoCampaign?.Aurora) is { } section)
+                            await PushModalAsync(new AuroraShopScreen(port, section));
                         // Completion/abort restored authoritative speed in the engine.
                     }
                     break;
@@ -1575,7 +1628,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             var gameScreen = new GameSessionScreen(session.Buffer, predictor, session,
                 showTrajectoryPrediction: GetShowTrajectoryPrediction(),
                 uiScale: (float)GetUiScale(), mapSettings: TacticalMapSettings.Load(Path.Combine(AppContext.BaseDirectory, "Settings.json")),
-                tacticalBattleInputs: _tacticalInputs, maneuverInputs: _maneuverInputs);
+                tacticalBattleInputs: _tacticalInputs, maneuverInputs: _maneuverInputs) { TutorialSettingsPath = SettingsFilePath };
 
             var resources = await ScenarioResources.PrepareAsync(session);
             if (_closing || _exitRequested) { resources?.Dispose(); await session.DisposeAsync(); return; }
@@ -1662,7 +1715,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             var gameScreen = new GameSessionScreen(session.Buffer, new LinearMotionPredictor(), session,
                 showTrajectoryPrediction: GetShowTrajectoryPrediction(),
                 uiScale: (float)GetUiScale(), mapSettings: TacticalMapSettings.Load(Path.Combine(AppContext.BaseDirectory, "Settings.json")),
-                tacticalBattleInputs: _tacticalInputs, maneuverInputs: _maneuverInputs);
+                tacticalBattleInputs: _tacticalInputs, maneuverInputs: _maneuverInputs) { TutorialSettingsPath = SettingsFilePath };
             Localization.ApplyLanguage(Localization.ReadLanguageSetting(SettingsFilePath));
             if (StartsTutorialOnMap(session.Buffer.Latest?.Snapshot.DemoCampaign?.Opening))
             {
@@ -1788,6 +1841,13 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     }
 
     /// <summary>Replaces the whole stack with the terminal screen once per destroyed session.</summary>
+    internal static bool ReturnsToMenu(ScenarioView? owner, bool terminal, bool pending) =>
+        owner is { ScenarioId: "aurora", StoryVersion: 2 } && terminal && !pending;
+
+    private bool ChapterDefeatPending => ReturnsToMenu(ScenarioResources.Current?.View.Owner,
+        _session?.Buffer.Latest?.Snapshot.DemoCampaign?.Aurora?.Terminal == true,
+        _screens.Current is TacticalBattleModalScreen { Flow.Pending: true });
+
     private bool EnsureShipDestroyedScreen()
     {
         var finale = _session?.DemoCampaign?.Story?.Finale;
@@ -1891,7 +1951,8 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             return;
 
         var owner = _session;
-        await PushModalAsync(new GameMenuScreen(owner?.DemoCampaign?.Aurora?.Phase == "rescued" ? () => owner.Connection.RescueStatus : null));
+        await PushModalAsync(new GameMenuScreen(owner?.DemoCampaign?.Aurora?.Phase == "rescued" &&
+            owner.Connection.RescueStatus != RescueCheckpointStatus.Unavailable ? () => owner.Connection.RescueStatus : null));
     }
 
     /// <summary>
@@ -2002,6 +2063,11 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         if (_session is not { } handle || _screens.Current is not StationScreen station ||
             !ReferenceEquals(station.OpenedForHandle, handle) || !station.HasValidVisit ||
             !StationTradeNavigation.CanOpen(handle.Buffer.Latest?.Snapshot)) return;
+        if (AuroraShopScreen.Entry(handle.DemoCampaign?.Aurora) != null)
+        {
+            await PushModalAsync(new AuroraShopScreen(handle, "shop"));
+            return;
+        }
         var trade = new TradeScreen(handle.Buffer, handle);
         if (!trade.HasValidVisit || trade.OpenedForStationObjectId != station.OpenedForStationObjectId)
             return;
@@ -2042,6 +2108,11 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             return;
 
         var session = _session;
+        if (session != null && AuroraShopScreen.Entry(session.DemoCampaign?.Aurora) != null)
+        {
+            await PushModalAsync(new AuroraShopScreen(session, "orders"));
+            return;
+        }
         await PushModalAsync(new ContractsScreen(session?.Buffer, session is null ? null : () => session.DemoCampaign,
             session is null ? null : command => session.ExecuteDemoCampaignAsync(command),
             TutorialHintsPreference.Read(SettingsFilePath, LogTutorialHintsWarning), TrySetTutorialHints));
@@ -2515,7 +2586,7 @@ await _connectionLoader.CreateAsync(() => _sessionFactory.CreateSessionFromSave(
             newScreen = new GameSessionScreen(newSession.Buffer, predictor, newSession,
                 showTrajectoryPrediction: GetShowTrajectoryPrediction(),
                 uiScale: (float)GetUiScale(), mapSettings: TacticalMapSettings.Load(Path.Combine(AppContext.BaseDirectory, "Settings.json")),
-                tacticalBattleInputs: _tacticalInputs, maneuverInputs: _maneuverInputs);
+                tacticalBattleInputs: _tacticalInputs, maneuverInputs: _maneuverInputs) { TutorialSettingsPath = SettingsFilePath };
             await newSession.SetSpeedAsync(SimulationSpeed.Speed0);
             recoveredEncounter = await RecoverBattleFlowAsync(newSession);
             candidate = await ScenarioResources.PrepareAsync(newSession);

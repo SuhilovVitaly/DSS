@@ -4,6 +4,10 @@ namespace DeepSpaceSaga.Engine.LocalClient;
 
 internal sealed class DebugBranchStorage(string normal, string scenario, string generation, string run)
 {
+    internal static string BranchKey(ScenarioContext owner, string revision) =>
+        owner is { ScenarioId: "aurora", StoryVersion: 2 }
+            ? $"aurora-v2-{Key(owner.CampaignRunId)}-{revision}" : owner.ScenarioId;
+
     internal static readonly object PublishGate = new();
     internal static string Base(string normal)
     {
@@ -45,7 +49,7 @@ internal sealed class DebugBranchStorage(string normal, string scenario, string 
     internal string PathFor(string slot) => Path.Combine(slot == SaveSlotNaming.ContinuationSlotId ? DirectoryPath : Root, SaveSlotNaming.ToFileName(slot));
     internal ScenarioFile Stamp(ScenarioFile file)
     {
-        if (file.GameState.ScenarioContext is not { BranchKind: "debug" } c || c.ScenarioId != scenario || c.CampaignRunId != run) throw new InvalidDataException("Foreign debug save.");
+        if (file.GameState.ScenarioContext is not { BranchKind: "debug" } c || BranchKey(c, c.PointRevision ?? "") != scenario || c.CampaignRunId != run) throw new InvalidDataException("Foreign debug save.");
         return file with { GameState = file.GameState with { ScenarioContext = c with { DebugGeneration = Generation } } };
     }
     internal void PrepareWrite()
@@ -84,7 +88,7 @@ internal sealed class DebugBranchStorage(string normal, string scenario, string 
         token.ThrowIfCancellationRequested();
         File.WriteAllText(Rescue, ScenarioLoader.Serialize(Stamp(file)));
         using var check = SimulationEngine.CreateFromSaveFile(settings, Rescue);
-        if (check.RescueIdentity != target.RescueIdentity || !check.MatchesRescueOrigin(scenario, run, "debug", target.PointOwner!.StoryVersion)) throw new InvalidDataException("Invalid checkpoint.");
+        if (check.RescueIdentity != target.RescueIdentity || !check.MatchesRescueOrigin(target.PointOwner!.ScenarioId, run, "debug", target.PointOwner!.StoryVersion)) throw new InvalidDataException("Invalid checkpoint.");
     }
     internal sealed record Receipt(ScenarioPointRequest Request, int Number);
     internal static ScenarioPointResult? Retry(string root, string? current, ScenarioPointRequest request)

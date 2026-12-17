@@ -1,0 +1,64 @@
+{
+  "dialogues": [
+    {
+      "dialogueId": "shuttle",
+      "displayName": "Пробуждение на шаттле",
+      "entryNodeId": "wake",
+      "canAbort": false,
+      "nodes": [
+        {
+          "nodeId": "wake",
+          "textKey": "Aurora.shuttle.wake",
+          "portraitBackground": "asset:shuttle",
+          "choices": [
+            {
+              "choiceId": "wake",
+              "textKey": "Aurora.shuttle.wake.wake",
+              "nextNodeId": "identity"
+            }
+          ],
+          "speakerRole": "Neutral"
+        },
+        {
+          "nodeId": "identity",
+          "textKey": "Aurora.shuttle.identity",
+          "portraitBackground": "asset:shuttle",
+          "choices": [
+            {
+              "choiceId": "confirm",
+              "textKey": "Aurora.shuttle.identity.confirm",
+              "nextNodeId": "course"
+            }
+          ],
+          "speakerRole": "Neutral"
+        },
+        {
+          "nodeId": "course",
+          "textKey": "Aurora.shuttle.course",
+          "portraitBackground": "asset:shuttle",
+          "choices": [
+            {
+              "choiceId": "course",
+              "textKey": "Aurora.shuttle.course.course",
+              "nextNodeId": "speed"
+            }
+          ],
+          "speakerRole": "Player"
+        },
+        {
+          "nodeId": "speed",
+          "textKey": "Aurora.shuttle.speed",
+          "portraitBackground": "asset:shuttle",
+          "choices": [
+            {
+              "choiceId": "fly",
+              "textKey": "Aurora.shuttle.speed.fly",
+              "endsScene": true
+            }
+          ],
+          "speakerRole": "Player"
+        }
+      ]
+    }
+  ]
+}

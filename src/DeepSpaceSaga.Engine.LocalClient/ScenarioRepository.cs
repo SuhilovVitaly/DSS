@@ -14,6 +14,9 @@ public static class ScenarioRepository
     /// <summary>scenarioId of the hidden Tutorial scenario the client starts directly.</summary>
     public const string TutorialScenarioId = "tutorial";
 
+    public static string ResolvePlayableScenario(string scenariosDirectory, string id) =>
+        Content.EngineContentLoader.ResolvePlayableScenario(scenariosDirectory, id);
+
     /// <summary>
     /// List every "scenario.json" found anywhere under scenariosDirectory, ordered by
     /// scenarioId. Returns an empty array if the directory doesn't exist. A scenario file
@@ -36,11 +39,13 @@ public static class ScenarioRepository
                 if (scenario.Metadata.Hidden == true || demoProfile && scenario.Metadata.ScenarioId != "demo")
                     continue;
                 int? crew = null;
+                // Versions kept for Continue must never appear as separate New Game choices.
+                if ((working || scenario.Metadata.ScenarioId == "aurora") &&
+                    !String.Equals(Path.GetFullPath(path),
+                        ResolvePlayableScenario(scenariosDirectory, scenario.Metadata.ScenarioId),
+                        StringComparison.OrdinalIgnoreCase)) continue;
                 if (working)
                 {
-                    if (!String.Equals(Path.GetFullPath(path),
-                            Content.EngineContentLoader.ResolvePlayableScenario(scenariosDirectory, scenario.Metadata.ScenarioId),
-                            StringComparison.OrdinalIgnoreCase)) continue;
                     using var probe = Content.EngineContentLoader.CreateEngineFromScenarioFile(
                         Path.Combine(scenariosDirectory, "..", "Settings.json"), path);
                     crew = probe.CaptureSnapshot().CarrierOperations?.Crew.Length;

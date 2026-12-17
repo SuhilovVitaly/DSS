@@ -1,0 +1,69 @@
+const bound=c=>pkg.boundChoices.includes(current().dialogueId+'/'+c.choiceId)||c.effects?.length
+function editor(record,index){
+ const input=el('textarea','',{rows:index<0?4:2,value:text(record.textKey)})
+ input.oninput=()=>{pkg.locales[lang][record.textKey]=input.value;graph();changed()}
+ input.onchange=()=>{
+   const cmd={scene,node:selected,op:index===-2?'reply':index<0?'line':'answer',index,value:input.value,language:lang}
+   queue(async()=>{await request(api()+'/graph',cmd);cursor=null;actor='';preview()})
+ }
+ return input
+}
+function pick(options,value,op){
+ const s=el('select','',{onchange:()=>edit(op,0,s.value)})
+ for(const [v,t] of options)s.add(new Option(t,v))
+ s.value=value;return s
+}
+function toggle(items,value,fn){
+ return buttons(items,value,fn)
+}
+function buttons(items,value,fn){
+ const row=el('div','',{className:'row'})
+ for(const [k,title] of items)row.append(el('button',title,{className:k===value?'on':'',onclick:()=>fn(k)}))
+ return row
+}
+inspect=()=>{
+ const n=node(),p=$('inspector'),op=n.speakerId?'speakerId':'speakerRole'
+ const opts=k=>pkg.speakers.map(a=>k==='speakerId'?[a.id,a.name+' · '+a.id]:[a.role,a.role])
+ p.replaceChildren(el('h2','Экран '+selected),toggle([['ru','Русский'],['en','English']],lang,k=>{lang=k;draw()}))
+ if(n.comic==='log'){
+   p.append(el('h3','Композиция'),pick([['log','Бортовой журнал'],['solo','Один персонаж']],'log','comic'),
+     el('h3','Фон'),pick(pkg.assets.map(x=>[x,x]),n.portraitBackground.slice(6),'background'),
+     el('h3','Запись без персонажей'),el('small','Первая строка — заголовок, вторая — дата и время, затем текст записи.'))
+   const entry=editor(n,-1);entry.rows=12;p.append(entry)
+ }else{
+   p.append(el('h3','Говорящий'),toggle([['speakerId','Персонаж'],['speakerRole','Должность']],op,k=>{
+       const a=pkg.speakers.find(s=>n.speakerId?s.id===n.speakerId:s.role===n.speakerRole)
+       edit(k,0,k==='speakerId'?a.id:a.role)
+     }),pick(opts(op),n[op],op),el('h3','Фон'),pick(pkg.assets.map(x=>[x,x]),n.portraitBackground.slice(6),'background'),
+     el('h3','Композиция'))
+   const speaker=pkg.speakers.find(s=>n.speakerId?s.id===n.speakerId:s.role===n.speakerRole)
+   const listeners=pkg.speakers.filter(s=>s.id!==speaker.id&&(
+      s.source==='cast'||s.source==='player'||s.source==='prisoner'&&current().dialogueId==='interrogation'||
+      s.source==='crew'&&!['security','shuttle'].includes(current().dialogueId)))
+   if(speaker.source==='neutral')p.append(el('small',n.nodeId==='identity'?'Анкета лейтенанта':'Кадр без портрета'))
+   else{
+     const layouts=[['solo','Один персонаж'],['illustration','Иллюстрация и персонаж']]
+     if(listeners.length)layouts.push(['duo','Два персонажа'])
+     layouts.push(['log','Бортовой журнал'])
+     p.append(pick(layouts,n.comic??'solo','comic'))
+     if(n.comic==='duo')p.append(el('small','Второй собеседник'),pick(listeners.map(s=>[s.id,s.name+' · '+s.role]),n.listenerId,'listenerId'))
+   }
+   p.append(el('h3','Реплика'),editor(n,-1))
+   if(n.comic==='duo'){
+     if(n.listenerTextKey)p.append(el('h3','Ответ собеседника'),editor({textKey:n.listenerTextKey},-2),
+        el('button','Убрать вторую реплику',{onclick:()=>edit('removeReply')}))
+     else p.append(el('button','＋ Ответ собеседника',{onclick:()=>edit('addReply')}))
+   }
+ }
+ p.append(el('h3','Ответы'))
+ n.choices.forEach((c,k)=>{
+   const item=el('fieldset')
+   item.append(el('small',bound(c)?'◆ Сюжет · '+c.choiceId:c.choiceId),editor(c,k),targets(c,k),
+     buttons([['up','↑'],['down','↓'],['remove','Удалить']],null,key=>{
+       if(key!=='remove'||confirm((bound(c)?'Ответ связан с сюжетом. ':'')+'Удалить ответ?'))edit(key,k)
+     }))
+   p.append(item)
+ })
+ p.append(el('button','＋ Добавить ответ',{onclick:()=>edit('append')}))
+}
+// Preview

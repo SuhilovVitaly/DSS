@@ -1,0 +1,79 @@
+{
+  "dialogues": [
+    {
+      "dialogueId": "arrival",
+      "displayName": "Первый вызов Авроры",
+      "entryNodeId": "hail",
+      "canAbort": false,
+      "nodes": [
+        {
+          "nodeId": "hail",
+          "speakerRole": "Dock Operator",
+          "textKey": "Aurora.arrival.hail",
+          "portraitBackground": "asset:office",
+          "comic": "duo",
+          "listenerId": "CHR-AURORA-LIEUTENANT",
+          "listenerTextKey": "Aurora.arrival.hail.reply",
+          "choices": [
+            {
+              "choiceId": "identify",
+              "textKey": "Aurora.arrival.hail.identify",
+              "nextNodeId": "protocol"
+            }
+          ]
+        },
+        {
+          "nodeId": "protocol",
+          "speakerRole": "Dock Operator",
+          "textKey": "Aurora.arrival.protocol",
+          "portraitBackground": "asset:office",
+          "comic": "duo",
+          "listenerId": "CHR-AURORA-LIEUTENANT",
+          "listenerTextKey": "Aurora.arrival.protocol.reply",
+          "choices": [
+            {
+              "choiceId": "help",
+              "textKey": "Aurora.arrival.protocol.help",
+              "nextNodeId": "guide"
+            }
+          ]
+        },
+        {
+          "nodeId": "guide",
+          "speakerRole": "Dock Operator",
+          "textKey": "Aurora.arrival.guide",
+          "portraitBackground": "asset:office",
+          "comic": "duo",
+          "listenerId": "CHR-AURORA-LIEUTENANT",
+          "choices": [
+            {
+              "choiceId": "ready",
+              "textKey": "Aurora.arrival.guide.ready",
+              "endsScene": true
+            },
+            {
+              "choiceId": "repeat",
+              "textKey": "Aurora.arrival.guide.repeat",
+              "nextNodeId": "steps"
+            }
+          ]
+        },
+        {
+          "nodeId": "steps",
+          "speakerRole": "Dock Operator",
+          "textKey": "Aurora.arrival.steps",
+          "portraitBackground": "asset:office",
+          "comic": "duo",
+          "listenerId": "CHR-AURORA-LIEUTENANT",
+          "choices": [
+            {
+              "choiceId": "ready",
+              "textKey": "Aurora.arrival.guide.ready",
+              "endsScene": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -21,7 +21,8 @@ internal static class AuroraPresentationPath
         Assert.Equal(demo ? 5 : 1, first.DemoCampaign!.Start!.Stations.Length);
         var resources = ((IScenarioResourceSource)session).ScenarioResources!;
         using var owner = new ScenarioResources(resources);
-        using var atlas = owner.Copy("asset:sabotage");
+        bool chapter = path.Contains("AuroraV2");
+        using var atlas = owner.Copy(chapter ? "asset:bridge" : "asset:sabotage");
         Assert.Equal(demo, atlas == null);
         foreach (string language in new[] { "English", "Russian" })
         {
@@ -30,8 +31,11 @@ internal static class AuroraPresentationPath
             Assert.Equal(dictionary[first.ActiveDialogue!.TextKey], Localization.Get(first.ActiveDialogue.TextKey));
             if (!demo)
             {
-                foreach (string suffix in new[] { "Captive", "Explosion", "Escape" })
-                    Assert.Equal(dictionary["Aurora.Sabotage." + suffix], Localization.Get("Aurora.Sabotage." + suffix));
+                if (chapter)
+                    Assert.Equal("Aurora.passage.bridge", first.ActiveDialogue.TextKey);
+                else
+                    foreach (string suffix in new[] { "Captive", "Explosion", "Escape" })
+                        Assert.Equal(dictionary["Aurora.Sabotage." + suffix], Localization.Get("Aurora.Sabotage." + suffix));
                 Assert.Equal(dictionary["Aurora.Target"], Localization.Get("Aurora.Target"));
                 Assert.Equal(dictionary["Aurora.Retry.Title"], Localization.Get("Aurora.Retry.Title"));
             }

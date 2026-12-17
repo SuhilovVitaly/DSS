@@ -60,6 +60,16 @@ internal sealed partial class BattleResultsScreen(TacticalBattleFlow flow, float
         var panel = SKRect.Intersect(PanelBounds, new(0, 0, width, height));
         T(canvas, Localization.Get("TacticalBattle.Results"), panel.Left + 20, panel.Top + 42, 26, Text, true);
         if (Report is { } report) DrawSummary(canvas, report, panel);
+        if (CurrentLoot is { } loot && ChapterCustody(Flow.Session.DemoCampaign, loot.BattleId) &&
+            loot.Objects.FirstOrDefault(o => o.Pilot?.Captured == true)?.Pilot is { } captive)
+        {
+            if (!_captives.TryGetValue(captive.SourcePilotId, out var portraits))
+                _captives[captive.SourcePilotId] = portraits = new(AppContext.BaseDirectory);
+            if (portraits.Get(captive) is { } picture)
+                canvas.DrawBitmap(picture, SKRect.Create(panel.Right - 395, panel.Top + 7, 56, 56));
+            string caption = Localization.Get("Aurora.Captive.Human") + " · " + captive.DisplayName;
+            T(canvas, caption, panel.Right - 330, panel.Top + 42, FitSize(caption, 17, 310), Text, true);
+        }
         _exitBounds = new(panel.Right - 220, panel.Bottom - 65, panel.Right - 20, panel.Bottom - 20);
         var step = CurrentStep;
         if (step is { } activeStep && !ConfirmDiscard)
@@ -77,6 +87,15 @@ internal sealed partial class BattleResultsScreen(TacticalBattleFlow flow, float
                 _recoveryHints.Draw(canvas);
                 Contents = new(Contents.Left, _recoveryBounds.Bottom + 6, Contents.Right, Contents.Bottom);
             }
+        }
+        if (_terminalBattle is { } battle && Flow.Session.DemoCampaign?.Transport?.StationJobs?.Obligations
+            .FirstOrDefault(j => j.Type == "base" && "base/" + j.ContractId == battle.BattleId) is { } objective)
+        {
+            string outcome = objective.Status == "completed"
+                ? $"{Localization.Get("Aurora.Job.baseFell")}   {AuroraShopScreen.PaymentText(objective)}   +{objective.LoyaltyDelta}"
+                : Localization.Get("Aurora.Job.baseStands");
+            T(canvas, outcome, Contents.Left, Contents.Top + 20, 18, Text, true);
+            Contents = new(Contents.Left, Contents.Top + 32, Contents.Right, Contents.Bottom);
         }
         if (ConfirmDiscard) DrawLeaveWarning(canvas);
         else DrawSources(canvas);

@@ -29,6 +29,16 @@ public sealed record TacticalMapSettings
     public double MaximumPpu => MetersPerWorldUnit / MetersPerPixel[0];
     public double[] ScaleTargets => MetersPerPixel.Select(m => MetersPerWorldUnit / m).ToArray();
 
+    // Frame the surveyed system at M100, with one decade between adjacent presets.
+    internal TacticalMapSettings ForAurora(double systemRadius)
+    {
+        const double overviewRadiusPixels = 2326;
+        double m100 = systemRadius * MetersPerWorldUnit / overviewRadiusPixels;
+        if (!double.IsFinite(m100) || m100 / 100 <= MetersPerPixel[0] ||
+            m100 * 10 > Math.Min(1e12, MetersPerWorldUnit / MinimumPpu)) return this;
+        return this with { MetersPerPixel = [MetersPerPixel[0], m100 / 100, m100 / 10, m100, m100 * 10] };
+    }
+
     public TacticalMapSettings Validate()
     {
         static bool InRange(double v, double min, double max) => double.IsFinite(v) && v >= min && v <= max;

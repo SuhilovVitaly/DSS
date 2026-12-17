@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><title>Deep Space Saga · Редактор диалогов</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101621;color:#eef4ff;font:15px/1.45 "Segoe UI",sans-serif;--cyan:#27e5fc;--border:#38455b}
+header,nav,.row{display:flex;align-items:center;gap:9px}header{height:64px;border-bottom:1px solid var(--border);padding:0 20px;font-size:20px}
+strong{letter-spacing:.05em;border-right:1px solid #60728a;padding-right:18px;margin-right:10px}
+main{display:grid;grid-template-columns:minmax(200px,19%) 1fr minmax(335px,32%);min-height:640px;height:calc(100vh - 64px);min-width:1050px}
+aside,article{padding:16px;overflow:auto;border-right:1px solid var(--border)}article{border-left:1px solid var(--border)}
+section{display:grid;grid-template-rows:auto minmax(200px,38%) minmax(0,1fr);min-width:0;min-height:0}
+h2,h3{margin:4px 0 12px}h2{font-size:21px}h3{margin-top:22px}
+nav{padding:10px 16px}nav h2{margin:0 auto 0 0}button,input,select,textarea{font:inherit;color:inherit;border:1px solid #576983;background:#1b2433;border-radius:6px;padding:7px 10px;min-width:0}
+button{cursor:pointer}button:hover{border-color:var(--cyan)}button.on,.primary{background:var(--cyan);color:#061926;border-color:var(--cyan);font-weight:600}
+aside button,aside select{display:block;width:100%;text-align:left}aside button{background:none;border-color:transparent;margin:5px 0}
+#surface{overflow:auto;background:radial-gradient(#344057 1px,transparent 1px) 0 0/18px 18px;border-block:1px solid var(--border)}
+#plane{position:relative}svg{position:absolute;inset:0}#plane button{position:absolute;width:190px;height:50px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;touch-action:none}
+#plane .on{background:#103642;color:white;border:2px solid var(--cyan)}#plane .broken{border-color:#ff6868}
+#preview{overflow:auto;scrollbar-gutter:stable;padding:14px}small,summary{color:#a2b6ce}#status{margin-left:auto;font-size:14px;color:#ffca69;max-width:40%;max-height:52px;overflow:auto}
+article select,article textarea{width:100%;margin-block:6px}textarea{resize:vertical}article button{flex:1}
+fieldset{border:1px solid var(--border);border-radius:7px;margin:8px 0;padding:10px;min-width:0}
+#preview .row{flex-wrap:wrap;margin-bottom:10px}
+#preview.expanded{position:fixed;inset:0;z-index:5;background:#080e16;display:flex;flex-direction:column;align-items:center}
+.comic{position:relative;width:100%;max-width:1400px;margin:0 auto;flex:none}
+.expanded .comic{width:min(100%,calc((100vh - 145px)*1.75))}
+.comic img{display:block;width:100%}
+.comic button{position:absolute;left:1.714%;width:96.57%;padding:0;border:0;background:transparent}
+.comic button:hover,.comic button:focus-visible{outline:2px solid var(--cyan);background:#27e5fc22}
+#preview details{max-width:920px;white-space:pre-wrap;overflow-wrap:anywhere}
+#preview summary{cursor:pointer}
+</style>
+<header><strong>DEEP SPACE SAGA</strong>Редактор диалогов<span id="status"></span><div id="actions" class="row"></div></header>
+<main><aside><h2>Сценарий</h2><select id="packs"></select><h3>Сцены</h3><div id="scenes"></div>
+<button id="create">＋ Новая сцена</button><details><summary>Служебные</summary><small id="services"></small></details></aside>
+<section><nav><h2 id="title"></h2><button id="undo">↶ Отмена</button><button id="add">＋ Экран</button><button id="remove">Удалить</button></nav>
+<div id="surface"><div id="plane"></div></div><div id="preview"><h2>Кадр сцены</h2></div></section>
+<article id="inspector"></article></main>
+<script type="module">
+const $=id=>document.getElementById(id), el=(tag,text,attrs={})=>Object.assign(document.createElement(tag),{textContent:text},attrs)
+let pkg,pack=0,scene=0,selected,lang='ru',dirty=false,positions=new Map(),inspect=()=>{},preview=()=>{},pending=Promise.resolve()
+const current=()=>pkg.scenes[scene], node=()=>current().nodes.find(n=>n.nodeId===selected), text=k=>pkg.locales[lang][k]??k
+const api=()=>'/api/'+pack
+async function request(url,body){
+  const r=await fetch(url,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+  if(!r.ok)throw Error(await r.text())
+  return r.json()
+}
+function queue(fn){pending=pending.then(fn).catch(e=>{$('status').textContent=e.message});return pending}
+const unsaved=new Set()
+function changed(){unsaved.add(pack);dirty=true;$('status').textContent='Не сохранено'}
+async function load(){pkg=await request(api()); selected??=current().entryNodeId;draw()}
+function edit(op,index=0,value=''){
+  const cmd={scene,node:selected,op,index,value,language:lang}
+  if(op==='target'&&bound(node().choices[index])&&!confirm('Ответ связан с сюжетом. Изменить переход?'))return
+  return queue(async()=>{selected=await request(api()+'/graph',cmd);cursor=null;actor='';changed();await load()})
+}
+function draw(){
+  $('title').textContent=current().displayName
+  $('scenes').replaceChildren(...pkg.scenes.map((s,i)=>el('button',(i+1)+'. '+s.displayName,{className:i===scene?'on':'',onclick:()=>queue(()=>{scene=i;selected=s.entryNodeId;draw()})})))
+  $('services').textContent=pkg.services.join(', ')
+  graph();inspect();preview()
+}
+const ns='http://www.w3.org/2000/svg'
+function graph(){
+  const plane=$('plane'),svg=document.createElementNS(ns,'svg'),nodes=current().nodes
+  const points=nodes.map((n,i)=>positions.get([pack,scene,n.nodeId].join('/'))??[22+(i%4===1||i%4===2?314:0),76+Math.floor(i/2)*165])
+  const W=Math.max(550,...points.map(p=>p[0]+222)),H=Math.max(300,...points.map(p=>p[1]+110))
+  plane.style.width=W+'px';plane.style.height=H+'px'
+  svg.setAttribute('width',W);svg.setAttribute('height',H);plane.replaceChildren(svg)
+  function shape(tag,attrs,t){let s=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))s.setAttribute(k,v);s.textContent=t??'';svg.append(s);return s}
+  nodes.forEach((n,i)=>{
+    const [x,y]=points[i],b=el('button',n.nodeId+'   '+text(n.textKey),{title:text(n.textKey),className:n.nodeId===selected?'on':''})
+    b.style.left=x+'px';b.style.top=y+'px';plane.append(b)
+    b.onpointerdown=e=>{
+      b.setPointerCapture(e.pointerId)
+      let moved=false
+      b.onpointermove=f=>{
+        let dx=f.clientX-e.clientX,dy=f.clientY-e.clientY
+        if(Math.abs(dx)+Math.abs(dy)<4)return
+        moved=true
+        let point=[Math.max(4,x+dx),Math.max(60,y+dy)]
+        positions.set([pack,scene,n.nodeId].join('/'),point)
+        b.style.left=point[0]+'px';b.style.top=point[1]+'px'
+      }
+      b.onpointerup=()=>{b.onpointermove=null;if(!moved)selected=n.nodeId;draw()}
+    }
+    b.onkeydown=e=>{if(e.key==='Enter'){selected=n.nodeId;draw()}}
+    n.choices.forEach((c,k)=>{
+      if(c.endsScene)return
+      let j=nodes.findIndex(a=>a.nodeId===c.nextNodeId)
+      if(j<0){b.classList.add('broken');shape('text',{x,y:y+70+k*19,fill:'#ff7575'},'⚠ '+c.nextNodeId);return}
+      const [X,Y]=points[j],back=j<=i,col=back?'#ffc04a':'#c9a3ff'
+      let a=x+95,z=X+95,start=y+(Y>y?50:0),end=Y+(Y<y?50:0)
+      if(j===i)z+=46
+      const mid=Y===y?y-(back?50:24)-k*18:(start+end)/2+k*23
+      shape('path',{d:'M'+a+' '+start+' C'+a+' '+mid+' '+z+' '+mid+' '+z+' '+end,stroke:col,fill:'none','stroke-width':2,'stroke-dasharray':back?'7 5':''})
+      shape('text',{x:z,y:end+(end===Y?-2:14),fill:col,'text-anchor':'middle'},end===Y?'▼':'▲')
+      const label=shape('text',{x:(a+z)/2,y:mid,fill:col,'text-anchor':'middle','font-size':13,'paint-order':'stroke',stroke:'#101621','stroke-width':5},text(c.textKey).slice(0,48))
+      label.style.cursor='pointer'
+      label.onclick=()=>{selected=n.nodeId;draw();$('target'+k)?.focus()}
+    })
+  })
+}
+function targets(c,k){
+ const s=el('select','',{id:'target'+k,onchange:()=>edit('target',k,s.value)})
+ s.add(new Option('Завершение',''))
+ for(const n of current().nodes)s.add(new Option(n.nodeId+' · '+text(n.textKey),n.nodeId))
+ if(c.nextNodeId&&![...s.options].some(o=>o.value===c.nextNodeId))s.add(new Option('⚠ '+c.nextNodeId,c.nextNodeId))
+ s.value=c.nextNodeId??'';return s
+}
+inspect=()=>{$('inspector').replaceChildren(el('h2',selected),...node().choices.flatMap((c,k)=>[el('p',text(c.textKey)),targets(c,k)]))}
+$('add').onclick=()=>edit('add')
+$('undo').onclick=()=>edit('undo')
+$('remove').onclick=()=>{if(confirm((node().choices.some(bound)?'Есть сюжетная связь. ':'')+'Удалить экран '+selected+'?'))edit('delete')}
+$('create').onclick=()=>{let t=prompt('Название сцены');if(t?.trim())queue(async()=>{
+ const s=await request(api()+'/create?title='+encodeURIComponent(t),{});scene=pkg.scenes.length;selected=s.entryNodeId;changed();await load()
+})}
+$('packs').onchange=()=>{if(dirty&&!confirm('Сменить пакет? Правки останутся в памяти редактора.')){$('packs').selectedIndex=pack;return}
+ queue(async()=>{pack=$('packs').selectedIndex;scene=0;selected=null;await load()})}
+window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=''}}
+for(const name of await request('/packages'))$('packs').add(new Option(name))
+// Extensions
+await load()
+</script></html>

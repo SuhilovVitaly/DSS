@@ -73,14 +73,39 @@ public sealed record DemoCampaignDefinitions(DemoClusterDefinition? Cluster, str
 
     internal bool OpeningOnly { get; init; }
 
-    internal static DemoCampaignDefinitions LoadOpening(string root)
+    internal AuroraShopCatalog? Store { get; init; }
+    internal AuroraJobsCatalog? ChapterJobs { get; init; }
+    internal bool ChapterOne { get; init; }
+
+    internal static DemoCampaignDefinitions LoadOpening(string root, ScenarioContent scope)
     {
         var progression = JsonSerializer.Deserialize<DemoProgressionDefinition>(
             File.ReadAllBytes(Path.Combine(root, "Data", "Demo", "progression.json")), Options)
             ?? throw new ScenarioException("Missing pilot progression.");
         var loot = LoadLoot(root) ?? throw new ScenarioException("Missing opening loot.");
         var hash = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new { profile = "aurora", progression, loot.Fingerprint }, Options)));
-        return new(null, hash, Progression: progression) { OpeningOnly = true, Loot = loot };
+        bool chapter = scope.Manifest.StoryVersion == 2;
+        if (chapter)
+        {
+            using var digest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+            digest.AppendData(Encoding.UTF8.GetBytes(hash + "/aurora/2"));
+            var m = scope.Manifest;
+            foreach (string relative in new[] { "ScenarioContent.json", m.Story, m.Jobs, m.Shop, m.LightCarrier, m.BaseEncounter }
+                .Concat(m.Dialogues.Where(d => !d.StartsWith("shared:", StringComparison.Ordinal))).OfType<string>())
+            {
+                string json = File.ReadAllText(ScenarioContent.Resolve(scope.Root, relative, "chapter"));
+                digest.AppendData(Encoding.UTF8.GetBytes(json.ReplaceLineEndings("\n")));
+            }
+            hash = Convert.ToHexString(digest.GetHashAndReset());
+        }
+        return new(null, hash, Progression: progression)
+        {
+            OpeningOnly = true,
+            ChapterOne = chapter,
+            Store = chapter ? AuroraShopCatalog.Read(scope) : null,
+            ChapterJobs = chapter ? AuroraJobsCatalog.Read(scope) : null,
+            Loot = loot
+        };
     }
 
     internal static bool IsAurora(ScenarioContent? scope)
@@ -93,9 +118,31 @@ public sealed record DemoCampaignDefinitions(DemoClusterDefinition? Cluster, str
         return single;
     }
 
-    internal static void ValidateAuroraWorld(GameStateData state)
+    internal void ValidateAuroraWorld(GameStateData state)
     {
         var stations = state.SpaceObjects.Where(o => o.ObjectType == "Station").ToArray();
+        if (ChapterOne)
+        {
+            if (ChapterJobs?.Base is { } profile && state.AuroraSystem is { } system &&
+                (profile.BeltId != system.Belt.Id || profile.TargetId != system.Base.Id ||
+                !ChapterJobs.Targets.Select(system.Place).Any(t => t.Id == system.Base.Id && t.X == system.Base.X && t.Y == system.Base.Y)))
+                throw new ScenarioException("Base objective outside chapter map.");
+            if (state.DemoCampaign?.Ledger is { } ledger && (Store == null || ledger.Purchased == null || ledger.Stored == null ||
+                ledger.Slots.IsDefault || ledger.Visits <= 0 ||
+                ledger.Purchased.Any(p => p.Value < 0 || !Store.Offers.Any(i => i.Id == p.Key && p.Value <= i.Stock)) ||
+                ledger.Stored.Any(p => p.Value < 0 || p.Value > ledger.Purchased.GetValueOrDefault(p.Key))))
+                throw new ScenarioException("Invalid Aurora inventory.");
+            if (stations is not [
+                {
+                    ObjectId: "SPC-0002", IsKnown: true, MovementType: "Stationary", SpeedMps: 0,
+                    IsDestroyed: false, Orbit: null, PortFeeCreditsPerDay: 0
+                }] || stations[0].PositionX != (state.AuroraSystem?.StationX ?? AuroraSystem.PortX) ||
+                stations[0].PositionY != (state.AuroraSystem?.StationY ?? AuroraSystem.PortY) ||
+                state.TradingMapGeneration != null || state.TradingMap != null || state.ClusterMap != null ||
+                state.DemoCampaign?.PirateWorld != null)
+                throw new ScenarioException("Invalid chapter one freeport or world.");
+            return;
+        }
         if (stations is not [
             {
                 ObjectId: "SPC-0002", IsKnown: true, Name: "Aurora X", MovementType: "Stationary",

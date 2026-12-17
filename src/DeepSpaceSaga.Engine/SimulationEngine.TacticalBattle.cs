@@ -54,7 +54,7 @@ public sealed partial class SimulationEngine
         if (request is null) { lock (_worldStateLock) return RejectTactical("", TacticalBattleRejectionCode.InvalidRequest); }
         return ExecuteTactical(request.CommandId, request, () =>
         {
-            if (CampaignEnded || _demoDefinitions.OpeningOnly && _demoCampaign.Opening?.Phase != DemoOpeningPhase.ReadyForAmbush) return RejectTactical(request.CommandId, TacticalBattleRejectionCode.WrongPhase);
+            if (CampaignEnded || _demoDefinitions.OpeningOnly && _demoCampaign.Opening?.Phase != DemoOpeningPhase.ReadyForAmbush && !ReadyForBase(request)) return RejectTactical(request.CommandId, TacticalBattleRejectionCode.WrongPhase);
             if (CombatOrLootOpen) return RejectTactical(request.CommandId, TacticalBattleRejectionCode.AlreadyActive);
             if (_demoCampaign.Opening?.Phase == DemoOpeningPhase.Intro ||
                 _demoCampaign.Opening?.Phase == DemoOpeningPhase.ReadyForAmbush &&
@@ -93,14 +93,21 @@ public sealed partial class SimulationEngine
         var ship = _objects.FirstOrDefault(o => o.InitialMotion.ObjectId == sourceShipId);
         if (ship is null || ship.IsDestroyed || ship.ShipClassId == RescueClass)
             return RejectTactical(request.CommandId, TacticalBattleRejectionCode.CarrierNotReady);
+        if (_demoDefinitions.ChapterOne && _demoCampaign.Opening?.Phase == DemoOpeningPhase.ReadyForAmbush &&
+            (_scenarioContext?.Revision != 3 || _demoCampaign.Passage == null ||
+             !ship.Crew.Any(c => c.Id == "CHR-0001" && c.Role == "Captain" && c.DisplayName == ship.CaptainDisplayName &&
+                 c.PortraitAssetId == ship.CaptainPortraitImage && c.AccuracySkill == 64 && c.ManeuverabilitySkill == 58 && c.Initiative == 61)))
+            return RejectTactical(request.CommandId, TacticalBattleRejectionCode.CarrierNotReady);
         // An owned sortie never accepts a public equipment override.
         if (!request.Loadout.IsDefaultOrEmpty)
             return RejectTactical(request.CommandId, TacticalBattleRejectionCode.InvalidRequest);
 
         string scenarioId = string.IsNullOrWhiteSpace(request.ScenarioId) ? catalog.Scenarios.Entries[0].Id : request.ScenarioId;
-        if (!catalog.Scenarios.Contains(scenarioId))
+        var profile = ChapterServices ? _demoDefinitions.ChapterJobs?.Base : null;
+        string template = profile?.ScenarioId ?? scenarioId;
+        if (!catalog.Scenarios.Contains(template))
             return RejectTactical(request.CommandId, TacticalBattleRejectionCode.UnknownScenario);
-        var scenario = catalog.Scenarios[scenarioId];
+        var scenario = profile == null ? catalog.Scenarios[template] : BaseDefense(catalog.Scenarios[template], profile);
         string playerSide = scenario.Goal?.PlayerSide ?? "A";
         string enemySide = playerSide == "A" ? "B" : "A";
         string ownTactic = string.IsNullOrWhiteSpace(request.OwnTacticId) ? scenario.Sides.First(s => s.Id == playerSide).Tactic : request.OwnTacticId;
@@ -127,7 +134,9 @@ public sealed partial class SimulationEngine
         var battle = OwnedBattleAssembly.Create(catalog, sourceShipId, hullCurrent, maneuver, wing,
             ship.Crew, scenario, scenarioId, request.Seed, playerSide, deployable,
             openingAmbush: _demoCampaign.Opening?.Phase == DemoOpeningPhase.ReadyForAmbush);
-        var session = TacticalBattleSession.Create(battle, request.CommandId, playerSide);
+        var session = TacticalBattleSession.Create(battle, profile == null ? request.CommandId : BaseBattleId(BaseOrder()!), playerSide);
+        // A fixed base survives the loss of its screen. Only damage to the objective can destroy it.
+        if (profile != null) battle.SelfDestructEnemySide = null;
         _tacticalBattleSession = session;
         _tacticalBattleSourceShipId = sourceShipId;
         if (_demoCampaign.Opening?.Phase == DemoOpeningPhase.ReadyForAmbush)
@@ -174,7 +183,7 @@ public sealed partial class SimulationEngine
                     TacticalBattlePhase.Over, _demoCampaign.LootSession!.Map, [])
                 { Settlement = newlySettled };
             var session = _tacticalBattleSession;
-            if ((HasCapturedEncounter || _demoCampaign.Opening is { Phase: DemoOpeningPhase.Ambush } opening && opening.BattleId == session.Id) && session.Battle.Result is null)
+            if ((ChapterServices || HasCapturedEncounter || _demoCampaign.Opening is { Phase: DemoOpeningPhase.Ambush } opening && opening.BattleId == session.Id) && session.Battle.Result is null)
                 return RejectTactical(request.CommandId, TacticalBattleRejectionCode.WrongPhase);
             SortieSettlementSnapshot? settlement = null;
             if (_tacticalBattleSourceShipId is not null)

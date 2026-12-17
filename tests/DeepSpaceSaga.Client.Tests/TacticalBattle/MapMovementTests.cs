@@ -9,6 +9,24 @@ namespace DeepSpaceSaga.Client.Tests.TacticalBattle;
 [Collection("InterfaceLog")]
 public sealed class MapMovementTests
 {
+    [Theory]
+    [InlineData("classic")]
+    [InlineData("tabletop")]
+    public async Task Movement_map_hides_both_rear_sectors(string skinId)
+    {
+        await using var scene = await Ep0019Scenes.Create("1-move-no-hover", withoutAnomalies: true);
+        using var catalog = TacticalBattleSkinCatalog.Load(Path.Combine(AppContext.BaseDirectory, "Skins"));
+        var skin = catalog.GetOrClassic(skinId);
+        var frame = scene.Frame;
+        Assert.NotNull(frame.Movement?.SelectedOrder);
+        Assert.Contains(frame.Battle.Units, u => u.Side != frame.Battle.PlayerSide && u.State == DeepSpaceSaga.Contracts.TacticalUnitState.Air);
+        var rules = frame.Battle.Rules;
+        var narrower = rules with { RearArc = 20, Hit = rules.Hit with { RearBonusArc = 10 } };
+        using var original = BattleMapRenderTests.Raster(frame, skin);
+        using var changed = BattleMapRenderTests.Raster(frame with { Battle = frame.Battle with { Rules = narrower } }, skin);
+        Assert.True(original.GetPixelSpan().SequenceEqual(changed.GetPixelSpan()));
+    }
+
     [Fact]
     public async Task Forecast_path_and_endpoint_drag_use_order_model()
     {
@@ -230,7 +248,8 @@ public sealed class MapMovementTests
         });
         using var withoutPath = BattleMapRenderTests.Raster(frame with
         {
-            Movement = movement with { Orders = [order with { Path = [] }], Reachable = [] }
+            // Suppress idle bob so all three frames show the drone at the same position.
+            Movement = movement with { Orders = [order with { Path = [], Touched = true }], Reachable = [] }
         });
         Assert.Equal(withoutMovement.Pixels, withoutOrder.Pixels);
         Assert.Equal(withoutMovement.Pixels, withoutPath.Pixels);

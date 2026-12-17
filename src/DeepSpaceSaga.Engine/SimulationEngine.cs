@@ -25,6 +25,7 @@ public sealed partial class SimulationEngine : IDisposable
     private readonly GameDataRegistry _catalogRegistry;
     private DebugTuningState _debugTuning;
     private bool _hasLoadedScenario;
+    private AuroraSystem? _auroraSystem;
     private readonly ImmutableArray<string> _femaleCrewPortraits;
     private readonly LinearMotionPredictor _motion = new();
     private readonly List<SpaceObjectRuntime> _objects = new();
@@ -173,7 +174,7 @@ public sealed partial class SimulationEngine : IDisposable
     {
         lock (_worldStateLock)
         {
-            if (_demoCampaign.AuroraMotionMs == 2500 && speed != SimulationSpeed.Speed0) return "aurora_scene";
+            if ((_demoCampaign.AuroraMotionMs == 2500 || _demoDefinitions.ChapterOne && _dialogue.Active != null) && speed != SimulationSpeed.Speed0) return "aurora_scene";
             if (CampaignEnded && speed != SimulationSpeed.Speed0) return CampaignEndedReason;
             if (CombatOrLootOpen && speed != SimulationSpeed.Speed0) return TacticalBattleActiveReason;
             if (_encounterStoragePending && speed != SimulationSpeed.Speed0) return "encounter_checkpoint_pending";
@@ -283,8 +284,15 @@ public sealed partial class SimulationEngine : IDisposable
             throw new ScenarioException("Aurora requires its installed package.");
         if (aurora)
         {
-            DemoCampaignDefinitions.ValidateAuroraWorld(gs);
-            ValidateAuroraRoute(gs, !isSave && scenario.SaveFormatVersion == 0);
+            _demoDefinitions.ValidateAuroraWorld(gs);
+            bool fresh = !isSave && scenario.SaveFormatVersion == 0;
+            if (_demoDefinitions.ChapterOne)
+            {
+                if (_catalogRegistry.Scope?.Manifest.Rescue is not { StationId: "SPC-0002", FuelKg: 125 } || ArrivalKm != 200 ||
+                    fresh && gs.SpaceObjects.Single(o => o.ObjectId == gs.PlayerShipObjectId) is not { PositionX: AuroraSystem.StartX, PositionY: AuroraSystem.StartY })
+                    throw new ScenarioException("Invalid Aurora chapter route.");
+            }
+            else ValidateAuroraRoute(gs, fresh);
             generation = null;
         }
         ValidateRescueShip(gs);
@@ -320,6 +328,11 @@ public sealed partial class SimulationEngine : IDisposable
             resolvedMasterSeedWasMissingOnLoad = true;
         }
 
+        if (!_demoDefinitions.ChapterOne && gs.AuroraSystem != null)
+            throw new ScenarioException("Chapter geography outside Aurora v2.");
+        var chapterSystem = !_demoDefinitions.ChapterOne ? null :
+            isSave || scenario.SaveFormatVersion > 0 ? AuroraSystem.Restore(gs.AuroraSystem, resolvedMasterSeed) :
+            AuroraSystem.Create(resolvedMasterSeed);
         bool geographyV2 = !isSave && scenario.SaveFormatVersion == 0 && generation?.GeneratorVersion == 2;
         if (geographyV2)
         {
@@ -396,7 +409,7 @@ public sealed partial class SimulationEngine : IDisposable
             bool isShip = isPlayerShip || obj.ObjectType == SpaceObjectType.NpcShip;
             bool isAsteroid = obj.ObjectType == SpaceObjectType.Asteroid;
             marketProfiles.TryGetValue(obj.ObjectId, out var marketProfile);
-            string? image = obj.ShipClassId == RescueClass ? null : ResolveObjectImage(obj, isShip, isAsteroid, resolvedMasterSeed);
+            string? image = obj.ShipClassId is RescueClass or LightCarrierClass ? null : ResolveObjectImage(obj, isShip, isAsteroid, resolvedMasterSeed);
             var stationSize = isStation ? ResolveStationSize(obj) : StationSize.Medium;
             long credits = isStation
                 ? marketProfile is null
@@ -419,7 +432,7 @@ public sealed partial class SimulationEngine : IDisposable
                 ? ResolveShipCrew(obj, resolvedMasterSeed)
                 : ImmutableArray<CrewMemberRuntime>.Empty;
             var stationCrew = isStation
-                ? ResolveStationCrew(obj, resolvedMasterSeed)
+                ? ResolveStationCrew(obj, resolvedMasterSeed, loadingSave)
                 : ImmutableArray<StationCrewMemberRuntime>.Empty;
             string? captainDisplayName = isShip
                 ? obj.CaptainDisplayName ?? ResolveCaptainDisplayName(obj.ObjectId, resolvedMasterSeed)
@@ -521,10 +534,16 @@ public sealed partial class SimulationEngine : IDisposable
         ValidateVoyageFuelSave(gs, restoredVoyage, runtimeObjects, clusterMap);
         var restoredTrading = StageTradingContinuation(scenario with { GameState = gs }, runtimeObjects, restoredVoyage);
         var restoredKnowledge = InitializeOrLoadMarketKnowledge(gs, runtimeObjects, scenario.SaveFormatVersion, loadingSave);
-        ValidateDialogueState(gs.DialogueState, runtimeObjects);
         ValidateCarrierStateForLoad(gs, runtimeObjects);
         var restoredDemoCampaign = DemoCampaignData.Validate(gs.DemoCampaign, gs.GameTimeMs);
-        foreach (var rescue in runtimeObjects.Where(o => o.ShipClassId == RescueClass))
+        if (loadingSave && _demoDefinitions.ChapterOne && gs.DialogueState is { ActiveDialogue: { } active })
+        {
+            var updated = RestoreOpeningFrame(active, runtimeObjects, gs.PlayerShipObjectId, restoredDemoCampaign)
+                ?? RestoreFreeportFrame(active);
+            if (updated != null) gs = gs with { DialogueState = gs.DialogueState with { ActiveDialogue = updated } };
+        }
+        ValidateDialogueState(gs.DialogueState, runtimeObjects, gs.PlayerShipObjectId, restoredDemoCampaign);
+        foreach (var rescue in runtimeObjects.Where(o => o.ShipClassId is RescueClass or LightCarrierClass))
         {
             var seats = BuildCabinReservationProjection(rescue, restoredDemoCampaign, gs.PlayerShipObjectId);
             if (seats.OccupiedCabins + seats.ReservedCabins > seats.TotalCabins)
@@ -621,6 +640,7 @@ public sealed partial class SimulationEngine : IDisposable
             // not recomputed here, so this stays a pure assignment of the single value
             // already used to seed station generation.
             MasterSeed = resolvedMasterSeed;
+            _auroraSystem = chapterSystem;
             _solarSystem = gs.SolarSystem;
             _clusterMap = clusterMap;
             _aiMap = gs.AiMap;
@@ -899,6 +919,7 @@ public sealed partial class SimulationEngine : IDisposable
                     CaptainPortraitImage = known ? obj.CaptainPortraitImage : null,
                     DockOperatorDisplayName = dockOperator?.DisplayName,
                     DockOperatorPortraitImage = dockOperator?.PortraitImage,
+                    DockingRangeKm = isKnownStation ? StationDockingRangeKm(obj) : null,
                     IsDestroyed = obj.IsDestroyed,
                     ModuleHealth = known && isPlayerShipRow &&
                         obj.ObjectType is (SpaceObjectType.PlayerShip or SpaceObjectType.NpcShip)
@@ -910,6 +931,18 @@ public sealed partial class SimulationEngine : IDisposable
                         }).ToImmutableArray()
                         : ImmutableArray<ModuleHealthSnapshot>.Empty
                 });
+            }
+
+            SolarSystemMapSnapshot? map = _solarSystem;
+            AuroraSurvey? survey = null;
+            if (_auroraSystem != null && _demoCampaign.Knowledge is { } knowledge)
+            {
+                (map, survey) = _auroraSystem.Project(knowledge, objects, gameTimeMs);
+                if (_demoCampaign.ChapterComplete != null)
+                {
+                    var site = _auroraSystem.Wrecks;
+                    objects.Add(new(site.Id, site.X, site.Y, 0, 0, ObjectType: "WreckField", RenderObjectType: "WreckField", DisplayName: "17b"));
+                }
             }
 
             // Drain results of commands processed since the previous snapshot.
@@ -943,7 +976,7 @@ public sealed partial class SimulationEngine : IDisposable
                 ShipEvents: shipEvents,
                 InstalledModules: installedModules,
                 CarrierOperations: BuildCarrierOperationsProjection(),
-                DemoCampaign: BuildDemoCampaignProjection(),
+                DemoCampaign: BuildDemoCampaignProjection(survey),
                 ActiveObjectId: ActiveObjectId,
                 SelectedObjectId: SelectedObjectId,
                 PlayerCredits: PlayerCredits,
@@ -958,7 +991,7 @@ public sealed partial class SimulationEngine : IDisposable
                 ActiveContracts: (_economyTime.ActiveContracts ?? []).ToImmutableArray(),
                 RouteArrivalGameTimeMs: _economyTime.RouteArrivalGameTimeMs, SimulationTimeMs: gameTimeMs,
                 Voyage: BuildVoyageSnapshot(),
-                SolarSystemMap: _solarSystem,
+                SolarSystemMap: map,
                 TradingRoutes: BuildTradingRouteProjection(clockState.GameTimeMs),
                 LastVoyageFuelSettlement: _lastVoyageFuelSettlement,
                 VoyageFinances: BuildVoyageFinanceProjection(),
@@ -1349,7 +1382,8 @@ public sealed partial class SimulationEngine : IDisposable
             MarketKnowledge: CaptureMarketKnowledge(clockState.GameTimeMs),
             VoyageLedgers: CaptureVoyageLedgers(),
             VoyageFuelSettlements: _voyageFuelSettlements.Values.OrderBy(v => v.VoyageId, StringComparer.Ordinal).ToArray(),
-            EngineIdentityCounters: new(_nextEngineCycleId, _nextShipEventId), ClusterMap: _clusterMap, AiMap: _aiMap);
+            EngineIdentityCounters: new(_nextEngineCycleId, _nextShipEventId), ClusterMap: _clusterMap, AiMap: _aiMap)
+        { AuroraSystem = _auroraSystem };
 
         gameState = SaveMigration20.WorldOnly(gameState);
         return new ScenarioFile(
@@ -1530,7 +1564,7 @@ public sealed partial class SimulationEngine : IDisposable
             // from scratch on every BuildRuntimeModules run is correct and never desyncs) and kept
             // up to date afterward by trade.buy/trade.sell (TryStartTradeCommand).
             long? availableCapacityKg = ComputeAvailableCapacityKg(moduleType, cargo);
-            if (obj.ShipClassId == RescueClass && (availableCapacityKg is < 0 || (availableCapacityKg == null && !cargo.IsDefaultOrEmpty)))
+            if (obj.ShipClassId is RescueClass or LightCarrierClass && (availableCapacityKg is < 0 || (availableCapacityKg == null && !cargo.IsDefaultOrEmpty)))
                 throw new ScenarioException("Rescue cargo outside hold capacity.");
 
             modules.Add(new InstalledModuleRuntime(
@@ -2137,7 +2171,7 @@ public sealed partial class SimulationEngine : IDisposable
     /// Missing/empty scenario data resolves to an empty list (the common case for every
     /// station without named crew, and for every scenario/save predating this field).
     /// </summary>
-    private ImmutableArray<StationCrewMemberRuntime> ResolveStationCrew(SpaceObjectData obj, ulong masterSeed)
+    private ImmutableArray<StationCrewMemberRuntime> ResolveStationCrew(SpaceObjectData obj, ulong masterSeed, bool loadingSave)
     {
         if (obj.StationCrew is not { Count: > 0 } stationCrew)
             return ImmutableArray<StationCrewMemberRuntime>.Empty;
@@ -2153,6 +2187,8 @@ public sealed partial class SimulationEngine : IDisposable
 
             var displayName = member.DisplayName ?? ResolveStationCrewMemberName(obj.ObjectId, member.CrewId, masterSeed);
             var portraitImage = member.PortraitImage ?? ResolveStationCrewMemberPortrait(obj.ObjectId, member.CrewId, masterSeed);
+            if (loadingSave && _demoDefinitions.ChapterOne && obj.ObjectId == "SPC-0002" && member.CrewId == "CHR-0003")
+                portraitImage = UpdatedFreeportPortrait(member.CrewId, portraitImage) ?? portraitImage;
             result.Add(new StationCrewMemberRuntime(member.CrewId, member.Role, displayName, portraitImage));
         }
 
@@ -2604,6 +2640,16 @@ public sealed partial class SimulationEngine : IDisposable
         if (command.CommandType is TradeCommandTypes.Buy or TradeCommandTypes.Sell or TradeCommandTypes.Refuel)
             return TryStartTradeCommand(command, gameTimeMs);
 
+        var manual = TryStartManualCommand(command, gameTimeMs);
+        if (manual.Disposition == CommandStartDisposition.Started && command.Active != false &&
+            _scenarioContext is { AutoDock: true } approach && command.ObjectId == PlayerShipObjectId &&
+            command.ModuleId == "rescue-engine")
+            _scenarioContext = approach with { AutoDock = false };
+        return manual;
+    }
+
+    private CommandStartOutcome TryStartManualCommand(PlayerCommand command, long gameTimeMs)
+    {
         if (command.CommandType == ShipEngineCommandTypes.TurnHold)
             return HandleThreatManualOverride(TryTurnHold(command, gameTimeMs));
         if (command.CommandType == ShipEngineCommandTypes.SpeedHold)
@@ -2620,6 +2666,21 @@ public sealed partial class SimulationEngine : IDisposable
     /// Matches the documented first-release default (Docking.md).
     /// </summary>
     private const double DefaultDockRangeKm = 200.0;
+
+    private bool StationAccessDenied(string? id) =>
+        _dialogue.Progress.StationAccessStates.TryGetValue(id ?? "", out var access) && access.AccessDenied;
+
+    private double? StationDockingRangeKm(SpaceObjectRuntime station)
+    {
+        string id = station.InitialMotion.ObjectId;
+        if (station.IsDestroyed || IsAiBase(id) || StationAccessDenied(id) || DockDialogueId is null ||
+            _voyageState is { Phase: not VoyagePhases.Docked } voyage && id != voyage.DestinationStationObjectId)
+            return null;
+
+        var commands = _registry.CommandDefinitions;
+        if (!commands.Contains(NavigationComputerCommandTypes.Dock)) return null;
+        return commands.GetDefinition(commands.GetIndex(NavigationComputerCommandTypes.Dock)).RangeKm ?? DefaultDockRangeKm;
+    }
 
     /// <summary>Validate navigation.dock or navigation.undock and apply the authoritative docking transition.</summary>
     private CommandStartOutcome TryStartNavigationCommand(PlayerCommand command, long gameTimeMs, bool validateOnly = false)
@@ -2723,7 +2784,7 @@ public sealed partial class SimulationEngine : IDisposable
 
         if (IsAiBase(command.TargetObjectId)) return CommandStartOutcome.Rejected("station_access_denied");
         if (obj.IsDocked) return CommandStartOutcome.Rejected("already_docked");
-        if (_dialogue.Progress.StationAccessStates.TryGetValue(command.TargetObjectId ?? "", out var access) && access.AccessDenied)
+        if (StationAccessDenied(command.TargetObjectId))
             return CommandStartOutcome.Rejected("station_access_denied");
 
         if (string.IsNullOrWhiteSpace(command.TargetObjectId))
@@ -2753,8 +2814,10 @@ public sealed partial class SimulationEngine : IDisposable
         int commandIndex = _registry.CommandDefinitions.GetIndex(command.CommandType);
         var commandDef = _registry.CommandDefinitions.GetDefinition(commandIndex);
         double rangeWorldUnits = (commandDef.RangeKm ?? DefaultDockRangeKm) * WorldUnitsPerKm;
+        bool autoDock = !validateOnly && ChapterServices && command.TargetObjectId == AuroraRoute.StationId;
         if (distanceWorldUnits > rangeWorldUnits)
-            return CommandStartOutcome.Rejected(CommandReasonCodes.DockOutOfRange);
+            return autoDock ? BeginAutoDock(command, gameTimeMs, outside: true)
+                : CommandStartOutcome.Rejected(CommandReasonCodes.DockOutOfRange);
 
         const double speedEpsilonKmS = 1e-6;
         const double directionEpsilonDeg = 1e-6;
@@ -2772,7 +2835,8 @@ public sealed partial class SimulationEngine : IDisposable
             : headingDifference > directionEpsilonDeg;
         if (Math.Abs(speedDifference) > speedEpsilonKmS || courseMismatch)
         {
-            return CommandStartOutcome.Rejected(CommandReasonCodes.DockNotSynchronized);
+            return autoDock ? BeginAutoDock(command, gameTimeMs, outside: false)
+                : CommandStartOutcome.Rejected(CommandReasonCodes.DockNotSynchronized);
         }
 
         if (validateOnly) return CommandStartOutcome.Started;
@@ -3648,7 +3712,7 @@ public sealed partial class SimulationEngine : IDisposable
     {
         if (IsStoppedByStationSecurity) return;
         int shuttle = FreeFlyingRescue();
-        if (shuttle < 0 && _demoCampaign.PirateWorld is null && !HasResourceSurveys && !_dialogue.Progress.SecurityIncidents.Any(i => !i.Completed))
+        if (shuttle < 0 && !ChapterServices && _demoCampaign.PirateWorld is null && !HasResourceSurveys && !_dialogue.Progress.SecurityIncidents.Any(i => !i.Completed))
         {
             CompleteActiveEngineCycles(gameTimeMs);
             _appliedMotionTimeMs = gameTimeMs;
@@ -3664,27 +3728,45 @@ public sealed partial class SimulationEngine : IDisposable
             {
                 if (obj.InitialMotion.ObjectId != PlayerShipObjectId) continue;
                 foreach (var module in obj.Modules)
-                    if (module.ActiveCycle is { DurationMs: > 0 } cycle && cycle.StartedGameTimeMs < gameTimeMs)
+                {
+                    if (module.ActiveCycle is not { } cycle || cycle.StartedGameTimeMs >= gameTimeMs) continue;
+                    if (cycle.DurationMs > 0)
                         next = Math.Min(next, cycle.StartedGameTimeMs + cycle.DurationMs);
+                    else if (shuttle >= 0 && _demoDefinitions.ChapterOne &&
+                        _scenarioContext is { ArrivalReached: true, FirstDocked: false } or { AutoDock: true } &&
+                        cycle.TargetObjectId == AuroraRoute.StationId && IsMatchEngineCommand(cycle.CommandType))
+                        next = Math.Min(next, cycle.StartedGameTimeMs + 1);
+                }
             }
             foreach (var incident in _dialogue.Progress.SecurityIncidents)
                 if (!incident.Completed && incident.DeadlineGameTimeMs <= gameTimeMs &&
                     _objects.Any(o => o.InitialMotion.ObjectId == PlayerShipObjectId && !o.IsDestroyed) &&
                     _objects.Any(o => o.InitialMotion.ObjectId == incident.StationObjectId && o.SecurityZoneRadiusKm is not null))
                     next = Math.Min(next, incident.DeadlineGameTimeMs);
-            if (shuttle >= 0 && next > _appliedMotionTimeMs) next = LimitRescueStep(shuttle, next);
+            if (shuttle >= 0 && next > _appliedMotionTimeMs)
+            {
+                next = LimitRescueStep(shuttle, next);
+                next = ObserveAuroraArrival(shuttle, next, surveyCalendarAt);
+            }
             var pirateStep = AdvancePirateWorld(next);
             next = pirateStep.Time;
-            if (shuttle >= 0) ObserveAuroraArrival(shuttle, next, surveyCalendarAt);
+            if (ChapterServices && next > _appliedMotionTimeMs) ObserveDeliveryContacts(next, surveyCalendarAt);
             if (shuttle >= 0 && next > _appliedMotionTimeMs) DebitRescueFuel(shuttle, next);
             _appliedMotionTimeMs = next;
             ValidateResourceSurveys(next, surveyCalendarAt);
             UpdateStationSecurity(next);
             if (IsStoppedByStationSecurity) return;
+            var dockingCycle = shuttle >= 0 && _demoDefinitions.ChapterOne
+                ? _objects[shuttle].Modules.FirstOrDefault(m => m.ModuleId == "rescue-engine")?.ActiveCycle : null;
             CompleteActiveEngineCycles(next);
             AdvanceThreatRoute(next);
             UpdateStationSecurity(next);
             ValidateResourceSurveys(next, surveyCalendarAt);
+            if (shuttle >= 0 && _demoDefinitions.ChapterOne && CheckDockStep(next, dockingCycle))
+            {
+                _auroraStop = new(surveyCalendarAt(next), SimulationSpeed.Speed0, next);
+                return;
+            }
             if (pirateStep.Stopped)
             {
                 _piratePauseClock = new(surveyCalendarAt(next), SimulationSpeed.Speed0, next);

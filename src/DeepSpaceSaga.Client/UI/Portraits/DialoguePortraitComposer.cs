@@ -8,15 +8,17 @@ using SkiaSharp;
 
 namespace DeepSpaceSaga.Client.UI.Portraits;
 
-/// <summary>Loads finished W10 portraits or composes W4/M4 heads and costumes with the workshop renderer.</summary>
+/// <summary>Loads finished M10/W10 portraits or composes W4/M4 heads and costumes with the workshop renderer.</summary>
 public static class DialoguePortraitComposer
 {
     public static PersonSex SexFor(string? path, PersonSex fallback = PersonSex.Female)
     {
         string normalized = "/" + (path ?? "").Replace('\\', '/');
-        if (normalized.Contains("/M4/", StringComparison.OrdinalIgnoreCase) || normalized.Contains("/M/", StringComparison.OrdinalIgnoreCase))
+        if (normalized.Contains("/M10/", StringComparison.OrdinalIgnoreCase) ||
+            normalized.Contains("/M4/", StringComparison.OrdinalIgnoreCase) || normalized.Contains("/M/", StringComparison.OrdinalIgnoreCase))
             return PersonSex.Male;
-        if (normalized.Contains("/W4/", StringComparison.OrdinalIgnoreCase) || normalized.Contains("/W/", StringComparison.OrdinalIgnoreCase))
+        if (normalized.Contains("/W10/", StringComparison.OrdinalIgnoreCase) ||
+            normalized.Contains("/W4/", StringComparison.OrdinalIgnoreCase) || normalized.Contains("/W/", StringComparison.OrdinalIgnoreCase))
             return PersonSex.Female;
         return fallback;
     }
@@ -29,7 +31,7 @@ public static class DialoguePortraitComposer
         {
             string root = Path.GetFullPath(contentRoot ?? AppContext.BaseDirectory);
             string? normalized = portraitPath?.Replace('\\', '/');
-            if (normalized?.Split('/') is ["Images", "Persons", "W10", "Whole", var character, var costume, "portrait", var frame])
+            if (normalized?.Split('/') is ["Images", "Persons", "W10" or "M10", "Whole", var character, var costume, "portrait", var frame])
             {
                 if (!IsAssetName(character) || !IsAssetName(costume) || !frame.EndsWith(".png", StringComparison.Ordinal) ||
                     !IsAssetName(Path.GetFileNameWithoutExtension(frame))) return null;

@@ -6,22 +6,20 @@ namespace DeepSpaceSaga.Client.Portraits.Packed;
 
 /// <summary>
 /// Decodes a content image by its relative ID (for example <c>Images/Persons/W10/.../portrait/fear.png</c>).
-/// Packed W10 bust frames come from their archive, every other image from its file.
+/// Packed W10 and M10 bust frames come from their archive, every other image from its file.
 /// </summary>
 internal static class ContentImages
 {
-    private const string PackedPrefix = "Images/Persons/W10/";
-
     /// <summary>A new caller-owned bitmap, or null when the image is absent, unsafe or damaged.</summary>
     public static SKBitmap? Decode(string contentRoot, string relativeId)
     {
         string id = PackedPortraitCatalog.Normalize(relativeId);
         if (!PackedPortraitCatalog.IsSafeRelative(id)) return null;
-        if (id.StartsWith(PackedPrefix, StringComparison.Ordinal))
+        if (PackedPortraitCatalog.EditionFor(id) is { } edition)
         {
             try
             {
-                var store = W10PortraitStore.For(contentRoot);
+                var store = W10PortraitStore.For(contentRoot, edition);
                 if (store?.Contains(id) == true) return store.Decode(id);
             }
             catch (Exception ex) when (IsContentFailure(ex))

@@ -18,7 +18,7 @@ public sealed partial class SimulationEngine
             return new(_scenarioContext.View, scope.ContentRoot, scope.Root, scope.English, scope.Russian,
                 scope.Manifest.Assets ?? ImmutableDictionary<string, string>.Empty,
                 scope.Dialogues.Where(d => d.Beacon != null).ToImmutableDictionary(d => d.DialogueId, d => d.Beacon!),
-                scope.Graph?.Scene("interrogate"), scope.Manifest.SensorContact);
+                scope.Graph?.Scene("interrogate"), scope.Manifest.SensorContact) { Comics = scope.Comics };
         }
     }
 
@@ -71,6 +71,14 @@ public sealed partial class SimulationEngine
 eventId == "ambushLost/" + ambush.BattleId && graph.Handler("endAmbush") is { } loss ? loss : graph.Node(context.NodeId);
         if (node.When != when) return "waiting";
 
+        if (when == "docked")
+        {
+            if (!_demoDefinitions.ChapterOne || context.FirstDocked || !context.ArrivalReached ||
+                dialogue != DockDialogueId || _demoCampaign.Lieutenant == null ||
+                !objects.Any(o => o.InitialMotion.ObjectId == player && o.IsDocked && o.DockedStationObjectId == AuroraRoute.StationId))
+                return "rejected";
+            context = context with { FirstDocked = true };
+        }
         RescueTransfer? transfer = null;
         DemoCampaignData? candidate = null;
         string? stationName = null;
@@ -100,8 +108,22 @@ eventId == "ambushLost/" + ambush.BattleId && graph.Handler("endAmbush") is { } 
                             participant = player;
                             open = op.Args["dialogueId"];
                             break;
+                        case "chooseService":
+                            if (!_demoDefinitions.ChapterOne || !context.FirstDocked || context.FreeportSection != null ||
+                                dialogue != "security" || choice is not ("orders" or "shop") || busy) return "rejected";
+                            context = context with { FreeportSection = op.Args[choice] };
+                            participant = null;
+                            break;
+                        case "crossPassage":
+                            if (!_demoDefinitions.ChapterOne || _demoCampaign.Passage != null || context.Revision != 1 ||
+                                _demoCampaign.Opening?.Phase != DemoOpeningPhase.Intro || busy) return "rejected";
+                            candidate = _demoCampaign with { Passage = PassageData.Cross(context.CampaignRunId, eventId, _auroraSystem!.BeaconX, _auroraSystem.BeaconY) };
+                            pause = true;
+                            break;
                         case "enterAmbush":
                             if (_demoCampaign.Opening?.Phase != DemoOpeningPhase.Intro) return "rejected";
+                            if (_demoDefinitions.ChapterOne && (_demoCampaign.Passage == null || context.Revision != 2 ||
+                                dialogue != "ambush" || choice != "launch" || player != context.ParticipantId)) return "rejected";
                             candidate = _demoCampaign with { Opening = new(DemoOpeningPhase.ReadyForAmbush) };
                             pause = true;
                             break;
@@ -110,6 +132,21 @@ eventId == "ambushLost/" + ambush.BattleId && graph.Handler("endAmbush") is { } 
                                 _demoCampaign.OpeningPrisonerId is not { } prisoner) return "rejected";
                             participant = prisoner;
                             open = op.Args["dialogueId"];
+                            break;
+                        case "confine":
+                            if (!_demoDefinitions.ChapterOne || busy || _demoCampaign.Confinement != null ||
+                                _demoCampaign.Opening is not { Phase: DemoOpeningPhase.Interrogation, BattleId: { } battleId } ||
+                                _demoCampaign.OpeningPrisonerId is not { } pilot || participant != pilot) return "rejected";
+                            transfer = PrepareRescue(new(pilot, battleId, eventId));
+                            if (transfer == null) return "rejected";
+                            participant = LieutenantId;
+                            open = "shuttle";
+                            pause = true;
+                            break;
+                        case "flyShuttle":
+                            if (!_demoDefinitions.ChapterOne || _demoCampaign.Lieutenant == null ||
+                                _demoCampaign.AuroraRescue == null || _dialogue.Active?.CurrentNodeId != "speed") return "rejected";
+                            pause = true;
                             break;
                         case "revealOutpost":
                             if (_demoCampaign.Opening is not { Phase: DemoOpeningPhase.Interrogation } opening ||
@@ -232,9 +269,16 @@ eventId == "ambushLost/" + ambush.BattleId && graph.Handler("endAmbush") is { } 
             (active.CurrentNodeId != "escape" || _registry.Scope.Graph.Handler("handOverShuttle") == null)) return false;
         var trigger = active.DialogueDefinitionId == _registry.Scope.Graph.Scene("showSabotage") ? "evacuationConfirmed" :
             active.DialogueDefinitionId == _registry.Scope.Graph.Scene("reportDamage") ? "reportClosed" : "choice";
+        if (_demoDefinitions.ChapterOne && active.DialogueDefinitionId == DockDialogueId)
+        {
+            if (_scenarioContext.FirstDocked || result == null || !result.Objects.Any(o =>
+                o.InitialMotion.ObjectId == PlayerShipObjectId && o.IsDocked && o.DockedStationObjectId == AuroraRoute.StationId))
+                return true;
+            trigger = "docked";
+        }
         var status = PlanStory(_scenarioContext, "choice/" + command.CommandId, trigger, _scenarioContext.Revision,
             result?.Progress ?? _dialogue.Progress, result == null ? _objects : result.Objects, PlayerShipObjectId,
             false, active.DialogueDefinitionId, command.ChoiceId, out plan);
-        return status == "applied" || status == "waiting" && !IsOpeningScene(active.DialogueDefinitionId);
+        return status == "applied" || status == "waiting" && trigger != "docked" && !IsOpeningScene(active.DialogueDefinitionId);
     }
 }

@@ -34,7 +34,7 @@ public static class EngineContentLoader
         var engine = new SimulationEngine(loaded.Registry, LoadCrewPortraits(settingsPath));
         engine.ConfigureStationResourceFields(fields);
         if (DemoCampaignDefinitions.IsAurora(loaded.Registry.Scope))
-            engine.ConfigureDemoCampaign(DemoCampaignDefinitions.LoadOpening(Path.GetDirectoryName(Path.GetFullPath(settingsPath))!));
+            engine.ConfigureDemoCampaign(DemoCampaignDefinitions.LoadOpening(Path.GetDirectoryName(Path.GetFullPath(settingsPath))!, loaded.Registry.Scope!));
         else if (loaded.DefaultScenario.Metadata.ScenarioId == "demo" || loaded.DefaultScenario.GameState.DemoCampaign?.CatalogFingerprint is not null)
             ConfigureCampaignContent(engine, settingsPath);
         else if (loaded.DefaultScenario.Metadata.ScenarioId == "tutorial")
@@ -61,7 +61,7 @@ public static class EngineContentLoader
         var engine = new SimulationEngine(registry, LoadCrewPortraits(settingsPath));
         engine.ConfigureStationResourceFields(fields);
         if (DemoCampaignDefinitions.IsAurora(registry.Scope))
-            engine.ConfigureDemoCampaign(DemoCampaignDefinitions.LoadOpening(Path.GetDirectoryName(Path.GetFullPath(settingsPath))!));
+            engine.ConfigureDemoCampaign(DemoCampaignDefinitions.LoadOpening(Path.GetDirectoryName(Path.GetFullPath(settingsPath))!, registry.Scope!));
         else if (saveScenario.Metadata.ScenarioId == "demo" || saveScenario.GameState.DemoCampaign?.CatalogFingerprint is not null)
             ConfigureCampaignContent(engine, settingsPath);
         else if (saveScenario.Metadata.ScenarioId == "tutorial" || saveScenario.GameState.DemoCampaign?.LootSession?.DebugSortie == true)
@@ -89,7 +89,7 @@ public static class EngineContentLoader
         var engine = new SimulationEngine(registry, LoadCrewPortraits(settingsPath));
         engine.ConfigureStationResourceFields(fields);
         if (DemoCampaignDefinitions.IsAurora(registry.Scope))
-            engine.ConfigureDemoCampaign(DemoCampaignDefinitions.LoadOpening(Path.GetDirectoryName(Path.GetFullPath(settingsPath))!));
+            engine.ConfigureDemoCampaign(DemoCampaignDefinitions.LoadOpening(Path.GetDirectoryName(Path.GetFullPath(settingsPath))!, registry.Scope!));
         else if (scenario.Metadata.ScenarioId == "demo" || scenario.GameState.DemoCampaign?.CatalogFingerprint is not null)
             ConfigureCampaignContent(engine, settingsPath);
         else if (scenario.Metadata.ScenarioId == "tutorial")

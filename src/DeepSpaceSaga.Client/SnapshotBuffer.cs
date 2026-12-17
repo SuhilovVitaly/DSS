@@ -101,7 +101,8 @@ public sealed class SnapshotBuffer
             // Retain its events, but never rewind authoritative time or district state.
             bool changedShip = _latest != null && snapshot.PlayerShipObjectId != _latest.Snapshot.PlayerShipObjectId;
             if (_latest is not null && (snapshot.SnapshotSequence < _latest.Snapshot.SnapshotSequence ||
-             changedShip && (snapshot.SnapshotSequence == _latest.Snapshot.SnapshotSequence || _latest.Snapshot.DemoCampaign?.Aurora?.Phase == "rescued")))
+             changedShip && (snapshot.SnapshotSequence == _latest.Snapshot.SnapshotSequence || _latest.Snapshot.DemoCampaign?.Aurora?.Phase == "rescued" ||
+             _latest.Snapshot.DemoCampaign?.Shop?.LightCarrier == true)))
             {
                 _events.Receive(snapshot);
                 return;
@@ -120,6 +121,17 @@ public sealed class SnapshotBuffer
                 previousPredictedGameTimeMs = _latest.Snapshot.MotionTimeMs + previousPredictionDeltaMs;
             }
 
+            // Docking sync may finish before a single running frame reaches the client.
+            // A later stopped frame supersedes the requested speed and its prediction.
+            bool dockStop = snapshot.CurrentSpeed == SimulationSpeed.Speed0 &&
+                (snapshot.ActiveDialogue?.DialogueDefinitionId is "arrival" or "freeport" ||
+                    snapshot.DemoCampaign?.Aurora is { Phase: "rescued", ArrivalReached: true } &&
+                    snapshot.MotionTimeMs > _latest?.Snapshot.MotionTimeMs);
+            if (dockStop)
+            {
+                _pendingConfirmedSpeed = null;
+                previousPredictedGameTimeMs = snapshot.MotionTimeMs;
+            }
             _latest = value;
             ObserveNpcScene(snapshot, snapshot.MotionTimeMs);
             _events.Receive(snapshot);

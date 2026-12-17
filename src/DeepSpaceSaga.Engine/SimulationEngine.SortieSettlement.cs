@@ -71,6 +71,9 @@ public sealed partial class SimulationEngine
             if (loot is not null) campaign = campaign with { LootSession = loot };
             var ending = PrepareStoryEnding(campaign, session.Id, shipDestroyed, updated);
             campaign = ending.Campaign;
+            long? baseBalance = null;
+            if (ChapterServices)
+                (campaign, baseBalance) = ResolveBaseOrder(campaign, session, shipDestroyed);
             ValidateDemoCampaignSections(campaign);
             long campaignRevision = checked(_demoCampaign.Revision + 1);
             long commitSequence = checked(_demoCampaign.CommitSequence + 1);
@@ -79,7 +82,10 @@ public sealed partial class SimulationEngine
                 _dialogue.Progress = _dialogue.Progress with { Quests = _dialogue.Progress.Quests.SetItem(quest.QuestId, quest) };
                 PlayerCredits = ending.Balance;
             }
-            _ownedWing[shipId] = updated.ToImmutable();
+            if (baseBalance.HasValue) PlayerCredits = baseBalance.Value;
+            var survivors = updated.ToImmutable();
+            _ownedWing[shipId] = ChapterServices && !shipDestroyed
+                ? AssignChapterWing(promoted.Ship, survivors) : survivors;
             int shipIndex = _objects.FindIndex(o => o.InitialMotion.ObjectId == shipId);
             _objects[shipIndex] = promoted.Ship;
 

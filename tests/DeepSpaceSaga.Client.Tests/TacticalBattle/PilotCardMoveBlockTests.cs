@@ -9,6 +9,25 @@ namespace DeepSpaceSaga.Client.Tests.TacticalBattle;
 public sealed class PilotCardMoveBlockTests
 {
     [Fact]
+    public async Task Move_panel_reserves_space_only_for_commands_and_active_tracking()
+    {
+        await using var scene = await Ep0019Scenes.Create("1-move-no-hover", withoutAnomalies: true);
+        var frame = scene.Frame;
+        var battle = frame.Battle;
+        var movement = frame.Movement!;
+        var row = movement.SelectedOrder!;
+        var enemy = battle.Units.First(u => u.Side != battle.PlayerSide);
+        var rules = battle.Rules with { Modifiers = new(1, 1, .5, 15, 10, 1, 30, 10, 20, 30) };
+        frame = frame with { Battle = battle with { Rules = rules } };
+        Assert.Equal(31f, MovementContacts.Height(frame));
+        Assert.Equal(31f, MovementContacts.Height(frame with { Battle = frame.Battle with { Units = [row.Unit] } }));
+        Assert.Equal(0f, MovementContacts.Height(frame with { Battle = battle with { Rules = rules with { Modifiers = null } } }));
+        var tracking = row with { Unit = row.Unit with { TrackingTargetId = enemy.Id } };
+        Assert.Equal(55f, MovementContacts.Height(frame with { Movement = movement with { Orders = [tracking] } }));
+        Assert.Equal(0f, MovementContacts.Height(frame with { Pending = true }));
+    }
+
+    [Fact]
     public async Task Slim_commands_fit_panel_and_slider_uses_the_visible_track()
     {
         using var locale = Localization.UseLocaleForTests("Russian");

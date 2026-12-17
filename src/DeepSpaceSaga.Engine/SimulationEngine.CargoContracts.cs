@@ -34,7 +34,8 @@ public sealed partial class SimulationEngine
 
     /// <summary>Hold mass sealed for cargo contracts (active, or failed and not yet returned).</summary>
     private static long ContractCargoReservedKg(DemoCampaignData data) =>
-        (data.StationJobs?.Obligations ?? []).Where(o => CargoOccupiesHold(o, data)).Sum(o => o.MassKg);
+        (data.StationJobs?.Obligations ?? []).Where(o => CargoOccupiesHold(o, data)).Sum(o => o.MassKg) +
+        (data.Ledger?.Seals.Sum(s => s.MassKg) ?? 0);
 
     /// <summary>Hold space left for the player's own goods: free module space minus sealed contract cargo.</summary>
     private long PlayerFreeHoldKg(SpaceObjectRuntime ship) =>
@@ -213,5 +214,23 @@ public sealed partial class SimulationEngine
         foreach (var obligation in data.StationJobs?.Obligations ?? [])
             if (obligation.Type == StationJobTypes.Cargo && !_registry.ItemTypes.Contains(obligation.ItemTypeId!))
                 throw new ScenarioException("Invalid demo campaign cargo contracts: unknown sealed item type.");
+    }
+
+    internal ImmutableArray<AuroraSeal> SealChapterCargo(string id, long kg, SpaceObjectRuntime ship, AuroraLedger ledger)
+    {
+        if (kg <= 0) return default;
+        var parts = ImmutableArray.CreateBuilder<AuroraSeal>();
+        foreach (var m in ship.Modules.Where(m => m.StructurePoints > 0 && !m.Destroyed).OrderBy(m => m.ModuleId, StringComparer.Ordinal))
+        {
+            if (_registry.ModuleTypes.GetDefinition(m.ModuleTypeIndex).CargoCapacityKg is not > 0) continue;
+            long capacity = _registry.ModuleTypes.GetDefinition(m.ModuleTypeIndex).CargoCapacityKg!.Value;
+            long free = capacity - ComputeCargoMassKg(m.Cargo) - ledger.Seals.Where(s => s.ModuleId == m.ModuleId).Sum(s => s.MassKg);
+            if (free <= 0) continue;
+            long take = Math.Min(kg, free);
+            parts.Add(new(id, m.ModuleId, take));
+            kg -= take;
+            if (kg == 0) return parts.ToImmutable();
+        }
+        return default;
     }
 }

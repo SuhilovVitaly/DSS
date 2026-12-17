@@ -75,8 +75,20 @@ public sealed partial class SimulationEngine
     {
         var session = _tacticalBattleSession!;
         var map = session.Capture() with { SourceShipId = _tacticalBattleSourceShipId };
-        var settlement = BeginPostBattleLoot(debugVictory);
+        var settlement = ChapterServices ? null : BeginPostBattleLoot(debugVictory);
         bool canLoot = settlement is not null;
+        if (canLoot && _auroraSystem is { } system && _demoCampaign.Opening?.BattleId == session.Id &&
+            _demoCampaign.Passage?.Local is { X: int x, Y: int y } beacon && _demoCampaign.Knowledge == null)
+        {
+            map = _demoCampaign.LootSession!.Map;
+            var port = _objects.Single(o => o.InitialMotion.ObjectId == AuroraRoute.StationId).InitialMotion;
+            _demoCampaign = _demoCampaign with
+            {
+                Knowledge = new(session.Id, [.. system.Bodies.Select(b => b.Id)],
+                    new(beacon.Id, x, y, SurveySource.FleetBeacon),
+                    new(port.ObjectId, port.X, port.Y, SurveySource.StationEmission))
+            };
+        }
         if (!canLoot && _tacticalBattleSourceShipId is not null)
         {
             var result = session.Battle.Result!;

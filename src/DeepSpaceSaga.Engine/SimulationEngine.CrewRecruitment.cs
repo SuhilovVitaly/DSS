@@ -95,4 +95,50 @@ public sealed partial class SimulationEngine
         int objectIndex = _objects.IndexOf(ship);
         commit = () => { PlayerCredits = credits; _objects[objectIndex] = changed; _ownedWing[shipId] = wing; _carrierHull[shipId] = new(hull, revision); };
     }
+
+    private const string ChapterPilot = "AR-PILOT";
+
+    private static ImmutableArray<OwnedDroneData> AssignChapterWing(SpaceObjectRuntime ship, ImmutableArray<OwnedDroneData> wing)
+    {
+        foreach (string pilot in new[] { LieutenantId, ChapterPilot })
+        {
+            if (!ship.Crew.Any(c => c.Id == pilot) || wing.Any(d => d.CrewId == pilot)) continue;
+            var free = wing.FirstOrDefault(d => !d.Destroyed && !d.Disabled && d.CrewId == "");
+            if (free != null) wing = wing.Replace(free, free with { CrewId = pilot });
+        }
+        return wing;
+    }
+
+    partial void HireChapterPilot(ShopCommand command, AuroraShop shop, ShopOffer offer, ref DemoCampaignData candidate,
+        ref string? reason, ref Action? commit)
+    {
+        var ship = ChapterShip;
+        if (command.SlotId != null || offer.Id != "pilot" || !CanBoardChapterPassenger(ship) ||
+            candidate.Employment.Any(e => e.CrewId == ChapterPilot)) return;
+        var hired = ship with
+        {
+            Crew = ship.Crew.Add(new(ChapterPilot, "Alma Castaneda", 57, 62, "Female",
+                "Images/Persons/W10/Whole/Alma_Castaneda/IVORYFLIGHT/portrait/indifference.png", "Pilot", 60))
+        };
+        var wing = AssignChapterWing(hired, GetOwnedWing(shop.ShipId));
+        OwnedWingValidator.Validate(hired, _registry, wing);
+        long now = _processedWorldTimeMs;
+        long day = now / CrewDayMs;
+        candidate = candidate with
+        {
+            Ledger = Purchase(Ledger, offer),
+            Employment = candidate.Employment.Add(new(ChapterPilot, shop.DailyWage, now)),
+            Company = (candidate.Company ?? new()) with { Upkeep = new(0, 0, 0, (day + 1) * CrewDayMs, 0, 0, 0, day) }
+        };
+        int index = _objects.IndexOf(ship);
+        var hull = BuildCarrierOperationsProjection()!;
+        reason = null;
+        commit = () =>
+        {
+            _objects[index] = hired;
+            _ownedWing[shop.ShipId] = wing;
+            _carrierHull[shop.ShipId] = new(hull.HullCurrent, hull.Revision + 1);
+            PlayerCredits -= offer.Due;
+        };
+    }
 }

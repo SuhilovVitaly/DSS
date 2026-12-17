@@ -1,0 +1,56 @@
+{
+  "dialogues": [
+    {
+      "dialogueId": "buyers",
+      "displayName": "Abril Cervantes",
+      "entryNodeId": "offer",
+      "canAbort": false,
+      "nodes": [
+        {
+          "nodeId": "offer",
+          "textKey": "Aurora.buyers.offer",
+          "portraitBackground": "asset:office",
+          "choices": [
+            {
+              "choiceId": "quote",
+              "textKey": "Aurora.buyers.offer.quote",
+              "endsScene": true
+            },
+            {
+              "choiceId": "later",
+              "textKey": "Aurora.buyers.offer.later",
+              "endsScene": true
+            }
+          ],
+          "speakerId": "AR-BUYER"
+        }
+      ]
+    },
+    {
+      "dialogueId": "collector",
+      "displayName": "Aiko Fujisawa",
+      "entryNodeId": "offer",
+      "canAbort": false,
+      "nodes": [
+        {
+          "nodeId": "offer",
+          "textKey": "Aurora.collector.offer",
+          "portraitBackground": "asset:office",
+          "choices": [
+            {
+              "choiceId": "quote",
+              "textKey": "Aurora.collector.offer.quote",
+              "endsScene": true
+            },
+            {
+              "choiceId": "later",
+              "textKey": "Aurora.collector.offer.later",
+              "endsScene": true
+            }
+          ],
+          "speakerId": "AR-COLLECTOR"
+        }
+      ]
+    }
+  ]
+}

@@ -14,6 +14,10 @@ public sealed partial class GameSessionHandle
     public event Action<DemoCampaignResponse>? DemoCampaignResponded;
     public event Action<long>? DemoCampaignCommitted;
 
+    // Transport exceptions are returned as Unavailable, not as faulted tasks.
+    internal static bool NeedsCheckpointRetry(Task<DemoCampaignResponse> result) =>
+        !result.IsCompletedSuccessfully || result.Result is { Applied: false, Reason: DemoCampaignReasons.Unavailable };
+
     public bool IsDemoCampaignPending(string commandId)
     {
         lock (_demoGate) return _demoPending.ContainsKey(commandId);

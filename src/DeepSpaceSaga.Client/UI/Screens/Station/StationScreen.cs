@@ -295,7 +295,7 @@ public sealed class StationScreen : IScreen
         if (hit == StationButton.Contracts)
             return ScreenEvent.OpenContracts;
         if (hit == StationButton.Undock)
-            return _buffer is null || SelectedDestinationId is not null ? ScreenEvent.Undock : ScreenEvent.None;
+            return _buffer is null || CanDepartFreeport || SelectedDestinationId is not null ? ScreenEvent.Undock : ScreenEvent.None;
 
         if (IsExitButtonHit(x, y))
             return ScreenEvent.CloseStation;
@@ -520,7 +520,7 @@ public sealed class StationScreen : IScreen
         var (left, top, right, bottom) = StationLayout.TradeButtonLocalRect();
         var rect = new SKRect(panelLeft + left, panelTop + top, panelLeft + right, panelTop + bottom);
 
-        MenuStyle.DrawButton(canvas, rect, Localization.Get("Trade.Title"),
+        MenuStyle.DrawButton(canvas, rect, Localization.Get(AuroraShopScreen.Entry(_session?.DemoCampaign?.Aurora) != null ? "Aurora.shop" : "Trade.Title"),
             !HasValidVisit ? ButtonState.Disabled :
             _hoveredButton == StationButton.Trade ? ButtonState.Hovered : ButtonState.Normal);
     }
@@ -548,9 +548,11 @@ public sealed class StationScreen : IScreen
         var (left, top, right, bottom) = StationLayout.ContractsButtonLocalRect();
         var rect = new SKRect(panelLeft + left, panelTop + top, panelLeft + right, panelTop + bottom);
 
-        MenuStyle.DrawButton(canvas, rect, Localization.Get("Demo.Port.Contracts"),
+        MenuStyle.DrawButton(canvas, rect, Localization.Get(AuroraShopScreen.Entry(_session?.DemoCampaign?.Aurora) != null ? "Aurora.orders" : "Demo.Port.Contracts"),
             _hoveredButton == StationButton.Contracts ? ButtonState.Hovered : ButtonState.Normal);
     }
+
+    private bool CanDepartFreeport => HasValidVisit && AuroraShopScreen.Entry(_session?.DemoCampaign?.Aurora) != null;
 
     private void DrawUndockButton(SKCanvas canvas, float panelLeft, float panelTop)
     {
@@ -558,7 +560,7 @@ public sealed class StationScreen : IScreen
         var rect = new SKRect(panelLeft + left, panelTop + top, panelLeft + right, panelTop + bottom);
 
         MenuStyle.DrawButton(canvas, rect, Localization.Get("Demo.Port.Undock"),
-            _buffer is not null && SelectedDestinationId is null ? ButtonState.Disabled :
+            _buffer is not null && !CanDepartFreeport && SelectedDestinationId is null ? ButtonState.Disabled :
             _hoveredButton == StationButton.Undock ? ButtonState.Hovered : ButtonState.Normal);
     }
 }

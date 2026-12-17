@@ -1,0 +1,107 @@
+{
+  "buyerInterval": 2,
+  "offers": [
+    {
+      "id": "hull",
+      "category": "hull",
+      "price": 4000,
+      "stock": 1,
+      "nameKey": "Aurora.Store.hull"
+    },
+    {
+      "id": "wreck",
+      "category": "scanner",
+      "price": 350,
+      "stock": 4,
+      "nameKey": "Aurora.Store.wreck",
+      "radiusKm": 10
+    },
+    {
+      "id": "fuel",
+      "category": "fuel",
+      "price": 2,
+      "stock": 3000,
+      "nameKey": "Aurora.Store.fuel"
+    },
+    {
+      "id": "food",
+      "category": "food",
+      "price": 5,
+      "stock": 150,
+      "nameKey": "Aurora.Store.food"
+    },
+    {
+      "id": "cabin",
+      "category": "cabin",
+      "price": 130,
+      "stock": 2,
+      "nameKey": "Aurora.Store.cabin"
+    },
+    {
+      "id": "hold",
+      "category": "hold",
+      "price": 140,
+      "stock": 2,
+      "nameKey": "Aurora.Store.hold"
+    },
+    {
+      "id": "tank",
+      "category": "tank",
+      "price": 160,
+      "stock": 2,
+      "nameKey": "Aurora.Store.tank"
+    },
+    {
+      "id": "trap",
+      "category": "trap",
+      "price": 80,
+      "stock": 2,
+      "nameKey": "Aurora.Store.trap"
+    },
+    {
+      "id": "optical",
+      "category": "scanner",
+      "price": 120,
+      "stock": 2,
+      "nameKey": "Aurora.Store.optical"
+    },
+    {
+      "id": "rig",
+      "category": "platform",
+      "price": 95,
+      "stock": 2,
+      "nameKey": "Aurora.Store.rig"
+    },
+    {
+      "id": "kit",
+      "category": "equipment",
+      "price": 75,
+      "stock": 2,
+      "nameKey": "Aurora.Store.kit"
+    },
+    {
+      "id": "mukha",
+      "category": "drone",
+      "price": 240,
+      "stock": 4,
+      "nameKey": "Aurora.Store.mukha",
+      "layoutId": "light.sword.shield"
+    },
+    {
+      "id": "shmel",
+      "category": "drone",
+      "price": 290,
+      "stock": 4,
+      "nameKey": "Aurora.Store.shmel",
+      "layoutId": "heavy.spear.shield"
+    },
+    {
+      "id": "pilot",
+      "category": "hire",
+      "price": 150,
+      "stock": 1,
+      "nameKey": "Aurora.Store.pilot"
+    }
+  ],
+  "dailyWage": 20
+}

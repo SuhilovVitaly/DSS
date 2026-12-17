@@ -25,10 +25,10 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
         var engine = SimulationEngine.CreateFromSaveFile(settings, path);
         try
         {
-            if (engine.PointOwner is not { BranchKind: "debug" } owner || owner.ScenarioId != scenario) throw new InvalidDataException();
+            if (engine.PointOwner is not { BranchKind: "debug" } owner || DebugBranchStorage.BranchKey(owner, engine.ScenarioPointRevision) != scenario) throw new InvalidDataException();
             var storage = new DebugBranchStorage(normal, scenario, DebugBranchStorage.Key(owner.DebugGeneration), owner.CampaignRunId);
             if (storage.PathFor(slot) != path || !Directory.Exists(storage.DirectoryPath)) throw new InvalidDataException("Invalid generation.");
-            if (slot != SaveSlotNaming.ContinuationSlotId) storage = storage.Fork(engine.RescueOrigin != null);
+            if (slot != SaveSlotNaming.ContinuationSlotId) storage = storage.Fork(engine.RescueOrigin is { FirstDocked: false } && File.Exists(storage.Rescue));
             return new(engine, normal, true, storage);
         }
         catch { engine.Dispose(); throw; }
@@ -60,7 +60,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
         _engine = engine;
         _scenarioDebug = enableScenarioDebug;
         _saveDirectory = saveDirectory;
-        if (RescueFile is { } file && File.Exists(file)) _rescueStatus = RescueCheckpointStatus.Ready;
+        if (_engine.RescueOrigin is { FirstDocked: false } && RescueFile is { } file && File.Exists(file)) _rescueStatus = RescueCheckpointStatus.Ready;
         _engineLoopTask = Task.Run(() => RunEngineLoopAsync(_cts.Token));
     }
 
@@ -83,6 +83,11 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
         string settingsPath, string savePath, string? saveDirectory = null, string? debugTuningPath = null, Action<string>? startupWarning = null, bool enableScenarioDebug = false)
     {
         var engine = SimulationEngine.CreateFromSaveFile(settingsPath, savePath);
+        if (SaveSlotRepository.Defeated(Path.GetDirectoryName(Path.GetFullPath(savePath))!, engine.PointOwner))
+        {
+            engine.Dispose();
+            throw new InvalidDataException("Aurora attempt ended.");
+        }
         if (engine.PointOwner?.BranchKind == "debug") { engine.Dispose(); throw new InvalidDataException("Use the debug slot selector."); }
         engine.ApplyStartupDebugTuningFile(debugTuningPath ?? DefaultDebugTuningPath, startupWarning);
         return new LocalGameSessionConnection(engine, saveDirectory ?? Path.GetDirectoryName(savePath), enableScenarioDebug);
@@ -130,7 +135,14 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
         {
             await _snapshotReaderStarted.Task.WaitAsync(ct).ConfigureAwait(false);
             await foreach (var snapshot in _engine.RunAsync(ct).ConfigureAwait(false))
+            {
+                if (snapshot.DemoCampaign?.Aurora?.Terminal == true && _engine.PointOwner is { StoryVersion: 2 } &&
+                    _saveDirectory != null && !_defeatStored) continue;
+                // Do not discard event-bearing snapshots while the chapter write is being retried.
+                if (_chapterWrite is { } write)
+                    await write.Published.Task.WaitAsync(ct).ConfigureAwait(false);
                 _snapshots.Publish(snapshot);
+            }
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
         catch (Exception error)
@@ -150,6 +162,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
         cancellationToken.ThrowIfCancellationRequested();
         ObjectDisposedException.ThrowIf(_disposed || _retired, this);
         BlockDuringRescue();
+        RequirePublishedChapter();
         _engine.ReceiveCommand(command);
         return ValueTask.CompletedTask;
     }
@@ -171,6 +184,19 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
     public ValueTask<TacticalBattleResponse> DebugDestroyTacticalUnitAsync(DebugDestroyTacticalUnitRequest request, CancellationToken cancellationToken = default) =>
         TacticalLootCall(() => _engine.DebugDestroyTacticalUnit(request), cancellationToken);
 
+    private sealed record ChapterWrite(DemoCampaignCommand Command)
+    {
+        public DemoCampaignResponse? Receipt { get; set; }
+        public TaskCompletionSource Published { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    }
+
+    private volatile ChapterWrite? _chapterWrite;
+    private void RequirePublishedChapter()
+    {
+        if (_chapterWrite != null) throw new InvalidOperationException("chapter_checkpoint_pending");
+    }
+
+    private volatile bool _defeatStored;
     private string? _pendingLootCheckpoint;
     private DialogueCommand? _pendingDialogueCheckpoint;
     private async ValueTask<TacticalBattleResponse> TacticalLootCall(Func<TacticalBattleResponse> action, CancellationToken token,
@@ -182,6 +208,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
             ObjectDisposedException.ThrowIf(_disposed || _retired, this);
             if (_pendingLootCheckpoint is { } pending) await WriteContinuationCheckpointAsync(pending, token).ConfigureAwait(false);
             await FlushDialogueCheckpointAsync(token).ConfigureAwait(false);
+            RequirePublishedChapter();
             if (checkpointBeforeOwnedStart && !string.IsNullOrWhiteSpace(_saveDirectory) && _engine.GetTacticalBattleState() is null)
                 await WriteSaveAsync(SaveSlotNaming.ContinuationSlotId, null, token).ConfigureAwait(false);
             var response = action();
@@ -268,7 +295,21 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
 
         try
         {
-            await WriteSaveAsync(SaveSlotNaming.ContinuationSlotId, null, cancellationToken).ConfigureAwait(false);
+            if (_engine.PointOwner is { StoryVersion: 2, ScenarioId: "aurora", AmbushLoss: { } loss } owner && loss == battleId)
+            {
+                string directory = _debugStorage?.DirectoryPath ?? _saveDirectory;
+                Directory.CreateDirectory(directory);
+                string target = SaveSlotRepository.DefeatFile(directory, owner);
+                string temp = target + "." + Guid.NewGuid().ToString("N");
+                try
+                {
+                    await File.WriteAllTextAsync(temp, loss, cancellationToken).ConfigureAwait(false);
+                    File.Move(temp, target, true);
+                    _defeatStored = true;
+                }
+                finally { if (File.Exists(temp)) File.Delete(temp); }
+            }
+            else await WriteSaveAsync(SaveSlotNaming.ContinuationSlotId, null, cancellationToken).ConfigureAwait(false);
             _checkpointedBattles.Add(battleId);
             _pendingLootCheckpoint = null;
             _pendingEncounterCheckpoint = null;
@@ -297,12 +338,48 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
     {
         cancellationToken.ThrowIfCancellationRequested();
         ObjectDisposedException.ThrowIf(_disposed || _retired, this);
+        if (command is ConfirmLieutenantCommand or ShopCommand or ScanWrecksCommand)
+        {
+            await _checkpointGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+            try
+            {
+                await FlushDialogueCheckpointAsync(cancellationToken).ConfigureAwait(false);
+                ObjectDisposedException.ThrowIf(_disposed || _retired, this);
+                if (_chapterWrite is { } pending && pending.Command != command)
+                    return new(command.CommandId, false, pending.Command.CommandId == command.CommandId
+                        ? DemoCampaignReasons.IdentityConflict : "chapter_checkpoint_pending", pending.Receipt!.Revision);
+
+                var write = _chapterWrite ??= new(command);
+                bool published = false;
+                try
+                {
+                    // Retrying storage must never execute a second operation in the world.
+                    var receipt = write.Receipt ??= _engine.ExecuteDemoCampaign(command);
+                    if (receipt.Applied && _saveDirectory != null)
+                        await WriteSaveAsync(SaveSlotNaming.ContinuationSlotId, null, cancellationToken).ConfigureAwait(false);
+                    published = true;
+                    return receipt;
+                }
+                finally
+                {
+                    if (published || write.Receipt is not { Applied: true })
+                    {
+                        _chapterWrite = null;
+                        write.Published.TrySetResult();
+                        _engine.RequestSnapshot();
+                    }
+                }
+            }
+            finally { _checkpointGate.Release(); }
+        }
+        RequirePublishedChapter();
         if (command is ILootCampaignCommand or OpenBattleResultsCommand or AcknowledgeBattleResultsCommand)
         {
             await _checkpointGate.WaitAsync(cancellationToken).ConfigureAwait(false);
             try
             {
                 ObjectDisposedException.ThrowIf(_disposed || _retired, this);
+                RequirePublishedChapter();
                 if (_pendingLootCheckpoint is { } pending) await WriteContinuationCheckpointAsync(pending, cancellationToken).ConfigureAwait(false);
                 string? checkpointBattleId = command switch
                 {
@@ -325,6 +402,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
             await _checkpointGate.WaitAsync(cancellationToken).ConfigureAwait(false);
             try
             {
+                RequirePublishedChapter();
                 DemoCampaignResponse? response = null;
                 await WriteSaveAsync(SaveSlotNaming.ContinuationSlotId, null, cancellationToken,
                     capture: () => _engine.CapturePendingEncounterCheckpoint(begin),
@@ -344,8 +422,9 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
         {
             cancellationToken.ThrowIfCancellationRequested();
             ObjectDisposedException.ThrowIf(_disposed || _retired, this);
+            RequirePublishedChapter();
             var response = _engine.ExecuteDemoCampaign(command);
-            if (command is ChooseDemoEventCommand && response.Applied) _engine.RequestSnapshot();
+            if (response.Applied && (command is ChooseDemoEventCommand || _engine.RescueOrigin?.StoryVersion == 2)) _engine.RequestSnapshot();
             return response;
         }, cancellationToken).ConfigureAwait(false);
     }
@@ -393,6 +472,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
         await _checkpointGate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
+            RequirePublishedChapter();
             var pending = _pendingDialogueCheckpoint;
             if (pending is not null)
             {
@@ -402,9 +482,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
                 if (pending == command) return;
             }
             BlockDuringRescue();
-            bool final = command.Action == DialogueAction.Choose && command.ChoiceId == "continue" &&
-            _engine.CaptureSnapshot() is { DemoCampaign.Aurora.FrameId: "escape", ActiveDialogue: { } active } &&
-            active.InstanceId == command.DialogueInstanceId && active.Revision == command.ExpectedRevision;
+            bool final = _engine.IsRescueDeparture(command);
             if (final) _rescueStatus = RescueCheckpointStatus.Pending;
             if (_engine.QueueDialogueCommand(command))
             {
@@ -440,6 +518,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
     {
         cancellationToken.ThrowIfCancellationRequested();
         ObjectDisposedException.ThrowIf(_disposed || _retired, this);
+        RequirePublishedChapter();
         return ValueTask.FromResult(_engine.TravelStation(command));
     }
 
@@ -449,7 +528,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
     {
         cancellationToken.ThrowIfCancellationRequested();
         ObjectDisposedException.ThrowIf(_disposed || _retired, this);
-        if (speed != SimulationSpeed.Speed0) BlockDuringRescue();
+        if (speed != SimulationSpeed.Speed0) { RequirePublishedChapter(); BlockDuringRescue(); }
         _engine.SetSpeed(speed);
         return ValueTask.CompletedTask;
     }
@@ -493,6 +572,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
         await _checkpointGate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
+            RequirePublishedChapter();
             if (_engine.HasActiveLootOperations) throw new InvalidOperationException(BattleLootReasons.OperationsRunning);
             if (_pendingLootCheckpoint is not null) throw new InvalidOperationException("battle_results_checkpoint_pending");
             await WriteSaveAsync(slotId, minimumSequence, cancellationToken).ConfigureAwait(false);

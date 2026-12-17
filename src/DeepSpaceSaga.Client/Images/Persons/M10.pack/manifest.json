@@ -1,0 +1,438 @@
+{
+  "format": "dss-w10-portrait-pack",
+  "version": 1,
+  "packs": [
+    {
+      "file": "Whole/Erik_Solberg.zip",
+      "bytes": 680493,
+      "sha256": "ddc61dcbb86ce9f4b6eed86d7c4451f0b127e0b9eb00758a5ecb9202f7bd84b5"
+    },
+    {
+      "file": "Whole/Etienne_Morel.zip",
+      "bytes": 635437,
+      "sha256": "248653a867cca85b77fb19275ce8843c734f55fdc772ade9ceb87ee6071dd7b5"
+    },
+    {
+      "file": "Whole/Luca_Bellini.zip",
+      "bytes": 663949,
+      "sha256": "cbe5071a2197cbabecdf304b5d80dc8f6a53a594c95e32c94b6358e35366bc3c"
+    },
+    {
+      "file": "Whole/Marek_Havel.zip",
+      "bytes": 686969,
+      "sha256": "0de9e986b2de8024db559f1caba620defa5d4c138b50bfd90bbd12028364bfe2"
+    },
+    {
+      "file": "Whole/Owen_Bennett.zip",
+      "bytes": 617591,
+      "sha256": "28fdef0fb6f049fcb04831b2878b72b9f7a10ecbdc6eb3cd2c25c235c1361ee1"
+    }
+  ],
+  "frames": [
+    {
+      "id": "Images/Persons/M10/Whole/Erik_Solberg/IVORYFLIGHT/portrait/fear.png",
+      "pack": "Whole/Erik_Solberg.zip",
+      "kind": "diff",
+      "base": "Images/Persons/M10/Whole/Erik_Solberg/IVORYFLIGHT/portrait/indifference.png",
+      "width": 512,
+      "height": 512,
+      "pixels": "1a40f4811a8e9a05b5013810d91a204aa6ea69cd5448cf352fadc2a701033423"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Erik_Solberg/IVORYFLIGHT/portrait/indifference.png",
+      "pack": "Whole/Erik_Solberg.zip",
+      "kind": "full",
+      "base": null,
+      "width": 512,
+      "height": 512,
+      "pixels": "3e3090ac5a6de820219fb92b8aeb019c8f7d76ecd6e71082e3caef527b2ea5c0"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Erik_Solberg/IVORYFLIGHT/portrait/rage.png",
+      "pack": "Whole/Erik_Solberg.zip",
+      "kind": "diff",
+      "base": "Images/Persons/M10/Whole/Erik_Solberg/IVORYFLIGHT/portrait/indifference.png",
+      "width": 512,
+      "height": 512,
+      "pixels": "34dd45a8af83c9fece4f9d55f4a8ba08c18725a696428a563dbb1b79a3b6fd70"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Erik_Solberg/ONYXWING/portrait/fear.png",
+      "pack": "Whole/Erik_Solberg.zip",
+      "kind": "diff",
+      "base": "Images/Persons/M10/Whole/Erik_Solberg/ONYXWING/portrait/indifference.png",
+      "width": 512,
+      "height": 512,
+      "pixels": "4b97f8d194b68de1ee99dd10fabdb5c42c616982b88310b2f39bf15bf5f3fcd5"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Erik_Solberg/ONYXWING/portrait/indifference.png",
+      "pack": "Whole/Erik_Solberg.zip",
+      "kind": "full",
+      "base": null,
+      "width": 512,
+      "height": 512,
+      "pixels": "a7ee1576381ae7bde6994997ce880f8edcd9173aeed9625129afbafa1a180649"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Erik_Solberg/ONYXWING/portrait/rage.png",
+      "pack": "Whole/Erik_Solberg.zip",
+      "kind": "diff",
+      "base": "Images/Persons/M10/Whole/Erik_Solberg/ONYXWING/portrait/indifference.png",
+      "width": 512,
+      "height": 512,
+      "pixels": "61b72f1c52c1339c853cb0ba02d0c4289d0129925c7b3e3328ac9461611b8358"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Erik_Solberg/OXBLOODAEGIS/portrait/fear.png",
+      "pack": "Whole/Erik_Solberg.zip",
+      "kind": "diff",
+      "base": "Images/Persons/M10/Whole/Erik_Solberg/OXBLOODAEGIS/portrait/indifference.png",
+      "width": 512,
+      "height": 512,
+      "pixels": "6e8c2936820b8cc0e14f4cd48e6f0ddefc4d9f628428f314d753a0af752da2e3"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Erik_Solberg/OXBLOODAEGIS/portrait/indifference.png",
+      "pack": "Whole/Erik_Solberg.zip",
+      "kind": "full",
+      "base": null,
+      "width": 512,
+      "height": 512,
+      "pixels": "2d44bdc590cf8935e13025fa0e9114a8c972ae2eadd73fbad2c748f6c62b1983"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Erik_Solberg/OXBLOODAEGIS/portrait/rage.png",
+      "pack": "Whole/Erik_Solberg.zip",
+      "kind": "diff",
+      "base": "Images/Persons/M10/Whole/Erik_Solberg/OXBLOODAEGIS/portrait/indifference.png",
+      "width": 512,
+      "height": 512,
+      "pixels": "43eeb5533b3049193f9871a171a0d3cd4a028cff072e828bc2cc575fb10a489d"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Etienne_Morel/IVORYFLIGHT/portrait/fear.png",
+      "pack": "Whole/Etienne_Morel.zip",
+      "kind": "diff",
+      "base": "Images/Persons/M10/Whole/Etienne_Morel/IVORYFLIGHT/portrait/indifference.png",
+      "width": 512,
+      "height": 512,
+      "pixels": "c751f7d8af718f924c1480ecb1915c17b4df2ebcf61fc4e9f6b4ec90b1bb9635"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Etienne_Morel/IVORYFLIGHT/portrait/indifference.png",
+      "pack": "Whole/Etienne_Morel.zip",
+      "kind": "full",
+      "base": null,
+      "width": 512,
+      "height": 512,
+      "pixels": "79510e179897961bfff9cc43f5bd87b7ac3755201c677c0b3fd332097c79a04c"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Etienne_Morel/IVORYFLIGHT/portrait/rage.png",
+      "pack": "Whole/Etienne_Morel.zip",
+      "kind": "diff",
+      "base": "Images/Persons/M10/Whole/Etienne_Morel/IVORYFLIGHT/portrait/indifference.png",
+      "width": 512,
+      "height": 512,
+      "pixels": "24f744c9d1ce4fe4efeaaa32d5d2da37e1759078ff2e6f62a2b848c5159f6a94"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Etienne_Morel/ONYXWING/portrait/fear.png",
+      "pack": "Whole/Etienne_Morel.zip",
+      "kind": "diff",
+      "base": "Images/Persons/M10/Whole/Etienne_Morel/ONYXWING/portrait/indifference.png",
+      "width": 512,
+      "height": 512,
+      "pixels": "0f6e66f064dc65951c5011c510742c30b59939665e3d94ff6474d3bd28af9043"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Etienne_Morel/ONYXWING/portrait/indifference.png",
+      "pack": "Whole/Etienne_Morel.zip",
+      "kind": "full",
+      "base": null,
+      "width": 512,
+      "height": 512,
+      "pixels": "dfd5c1c889b9eb19344a71dce5a4f7cacb26fa6aa6d127608cf1c1e244ab31dd"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Etienne_Morel/ONYXWING/portrait/rage.png",
+      "pack": "Whole/Etienne_Morel.zip",
+      "kind": "diff",
+      "base": "Images/Persons/M10/Whole/Etienne_Morel/ONYXWING/portrait/indifference.png",
+      "width": 512,
+      "height": 512,
+      "pixels": "a4e605309258f95bdaf1e98fcfa8fa6d5b25856e69b6eeaee14c421d08fe3815"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Etienne_Morel/OXBLOODAEGIS/portrait/fear.png",
+      "pack": "Whole/Etienne_Morel.zip",
+      "kind": "diff",
+      "base": "Images/Persons/M10/Whole/Etienne_Morel/OXBLOODAEGIS/portrait/indifference.png",
+      "width": 512,
+      "height": 512,
+      "pixels": "510676f48c2c7af5e4001815758669a4a18831d037cd2f33923eca9f5c1751c8"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Etienne_Morel/OXBLOODAEGIS/portrait/indifference.png",
+      "pack": "Whole/Etienne_Morel.zip",
+      "kind": "full",
+      "base": null,
+      "width": 512,
+      "height": 512,
+      "pixels": "310c2078019e9a36a3ad1d90bcc6c047e3e5d425e5de035252d31a65b28cabfc"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Etienne_Morel/OXBLOODAEGIS/portrait/rage.png",
+      "pack": "Whole/Etienne_Morel.zip",
+      "kind": "diff",
+      "base": "Images/Persons/M10/Whole/Etienne_Morel/OXBLOODAEGIS/portrait/indifference.png",
+      "width": 512,
+      "height": 512,
+      "pixels": "23953db6a3af9b96c5295f426f39b45ae83a604a257ea4d3524498b43b120368"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Luca_Bellini/IVORYFLIGHT/portrait/fear.png",
+      "pack": "Whole/Luca_Bellini.zip",
+      "kind": "diff",
+      "base": "Images/Persons/M10/Whole/Luca_Bellini/IVORYFLIGHT/portrait/indifference.png",
+      "width": 512,
+      "height": 512,
+      "pixels": "1a4682bb1ff0adb82a2946f6ee12841d0657d4d5533ed162385eba2549f401f6"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Luca_Bellini/IVORYFLIGHT/portrait/indifference.png",
+      "pack": "Whole/Luca_Bellini.zip",
+      "kind": "full",
+      "base": null,
+      "width": 512,
+      "height": 512,
+      "pixels": "2a189168aa27024fef4b80b5771f7db82cf95bb56c0c4ed83b40b4952687b12b"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Luca_Bellini/IVORYFLIGHT/portrait/rage.png",
+      "pack": "Whole/Luca_Bellini.zip",
+      "kind": "diff",
+      "base": "Images/Persons/M10/Whole/Luca_Bellini/IVORYFLIGHT/portrait/indifference.png",
+      "width": 512,
+      "height": 512,
+      "pixels": "8e3bbc3b9a4c4c271329d717cca1493b839b8f0be0f3bca5da6fe99403703e3b"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Luca_Bellini/ONYXWING/portrait/fear.png",
+      "pack": "Whole/Luca_Bellini.zip",
+      "kind": "diff",
+      "base": "Images/Persons/M10/Whole/Luca_Bellini/ONYXWING/portrait/indifference.png",
+      "width": 512,
+      "height": 512,
+      "pixels": "16da3f597bac1eb1a8bb13be0887f9f017b89fa03e6008f554775018286c90c8"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Luca_Bellini/ONYXWING/portrait/indifference.png",
+      "pack": "Whole/Luca_Bellini.zip",
+      "kind": "full",
+      "base": null,
+      "width": 512,
+      "height": 512,
+      "pixels": "9881e44b0a14f41957e323dcf8bb6e326a3ac0f55ebe266770fdae26ee5da8b1"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Luca_Bellini/ONYXWING/portrait/rage.png",
+      "pack": "Whole/Luca_Bellini.zip",
+      "kind": "diff",
+      "base": "Images/Persons/M10/Whole/Luca_Bellini/ONYXWING/portrait/indifference.png",
+      "width": 512,
+      "height": 512,
+      "pixels": "cba4f7741dffc41b4bda705fc489d71226f5e4f2c79cdab42f0304721828ab5b"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Luca_Bellini/OXBLOODAEGIS/portrait/fear.png",
+      "pack": "Whole/Luca_Bellini.zip",
+      "kind": "diff",
+      "base": "Images/Persons/M10/Whole/Luca_Bellini/OXBLOODAEGIS/portrait/indifference.png",
+      "width": 512,
+      "height": 512,
+      "pixels": "b2141392069b046ee1ed7c438667aa43724d9238add7325695b155d0928667d2"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Luca_Bellini/OXBLOODAEGIS/portrait/indifference.png",
+      "pack": "Whole/Luca_Bellini.zip",
+      "kind": "full",
+      "base": null,
+      "width": 512,
+      "height": 512,
+      "pixels": "69dc275c57307b69798445872990ed3080be7dc5e932386a7d6352273e4210e7"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Luca_Bellini/OXBLOODAEGIS/portrait/rage.png",
+      "pack": "Whole/Luca_Bellini.zip",
+      "kind": "diff",
+      "base": "Images/Persons/M10/Whole/Luca_Bellini/OXBLOODAEGIS/portrait/indifference.png",
+      "width": 512,
+      "height": 512,
+      "pixels": "fe68078593f0d892e433d5741614d6122b6998d85588fb0de4ca5e7991c2b978"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Marek_Havel/IVORYFLIGHT/portrait/fear.png",
+      "pack": "Whole/Marek_Havel.zip",
+      "kind": "diff",
+      "base": "Images/Persons/M10/Whole/Marek_Havel/IVORYFLIGHT/portrait/indifference.png",
+      "width": 512,
+      "height": 512,
+      "pixels": "1886c1bd303e322d7236146ae77e5c0c208c0897e3c81cc97fb1807994674591"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Marek_Havel/IVORYFLIGHT/portrait/indifference.png",
+      "pack": "Whole/Marek_Havel.zip",
+      "kind": "full",
+      "base": null,
+      "width": 512,
+      "height": 512,
+      "pixels": "80f21798a70c46527250535b14937be210628f07d92e8341ff9d941fdfe13a42"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Marek_Havel/IVORYFLIGHT/portrait/rage.png",
+      "pack": "Whole/Marek_Havel.zip",
+      "kind": "diff",
+      "base": "Images/Persons/M10/Whole/Marek_Havel/IVORYFLIGHT/portrait/indifference.png",
+      "width": 512,
+      "height": 512,
+      "pixels": "8b4ae03bb455483ea79b090f56e9fe9591927fd3b91b18211e8cbd2b2c894688"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Marek_Havel/ONYXWING/portrait/fear.png",
+      "pack": "Whole/Marek_Havel.zip",
+      "kind": "diff",
+      "base": "Images/Persons/M10/Whole/Marek_Havel/ONYXWING/portrait/indifference.png",
+      "width": 512,
+      "height": 512,
+      "pixels": "ecc11f5bd6340a470196ead74fd0a7e552f2d4f2ee5618886a7293cd1982f9bd"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Marek_Havel/ONYXWING/portrait/indifference.png",
+      "pack": "Whole/Marek_Havel.zip",
+      "kind": "full",
+      "base": null,
+      "width": 512,
+      "height": 512,
+      "pixels": "1725aa81ff09e88cfd90ad2bebee68cb931af76e4506b1f4745d1176f953fd95"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Marek_Havel/ONYXWING/portrait/rage.png",
+      "pack": "Whole/Marek_Havel.zip",
+      "kind": "diff",
+      "base": "Images/Persons/M10/Whole/Marek_Havel/ONYXWING/portrait/indifference.png",
+      "width": 512,
+      "height": 512,
+      "pixels": "f2f6b60621a3367c45ac95f1a3482fcd7d2d1225c8a75fc4e8ed75cfb087662f"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Marek_Havel/OXBLOODAEGIS/portrait/fear.png",
+      "pack": "Whole/Marek_Havel.zip",
+      "kind": "diff",
+      "base": "Images/Persons/M10/Whole/Marek_Havel/OXBLOODAEGIS/portrait/indifference.png",
+      "width": 512,
+      "height": 512,
+      "pixels": "267f8d1f2cb4d98dc71e8be516b4a186d489a4e13edff3ddaff3a77562b035c2"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Marek_Havel/OXBLOODAEGIS/portrait/indifference.png",
+      "pack": "Whole/Marek_Havel.zip",
+      "kind": "full",
+      "base": null,
+      "width": 512,
+      "height": 512,
+      "pixels": "23fa98ebcf5b4604f438967602ad7cc065df0c2d33a5d078a1787f2612fbf94a"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Marek_Havel/OXBLOODAEGIS/portrait/rage.png",
+      "pack": "Whole/Marek_Havel.zip",
+      "kind": "diff",
+      "base": "Images/Persons/M10/Whole/Marek_Havel/OXBLOODAEGIS/portrait/indifference.png",
+      "width": 512,
+      "height": 512,
+      "pixels": "b28c17b220b12e1fa05ad9a04de467fb94aaeac9d87e3e08e7eb3ec1b897ea3e"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Owen_Bennett/IVORYFLIGHT/portrait/fear.png",
+      "pack": "Whole/Owen_Bennett.zip",
+      "kind": "diff",
+      "base": "Images/Persons/M10/Whole/Owen_Bennett/IVORYFLIGHT/portrait/indifference.png",
+      "width": 512,
+      "height": 512,
+      "pixels": "20b31a8dd81d79467121af817f5328cccbf0f59266a7cc0245c43d5bd8487ed6"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Owen_Bennett/IVORYFLIGHT/portrait/indifference.png",
+      "pack": "Whole/Owen_Bennett.zip",
+      "kind": "full",
+      "base": null,
+      "width": 512,
+      "height": 512,
+      "pixels": "f82fb667c6955d91d65bd452082baf5397a0e4262e92d737a9f3dd517dcc2eb6"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Owen_Bennett/IVORYFLIGHT/portrait/rage.png",
+      "pack": "Whole/Owen_Bennett.zip",
+      "kind": "diff",
+      "base": "Images/Persons/M10/Whole/Owen_Bennett/IVORYFLIGHT/portrait/indifference.png",
+      "width": 512,
+      "height": 512,
+      "pixels": "0e02ba31be32255562242746a06b5e1fea87d5e19203c66119e02517dcdf0030"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Owen_Bennett/ONYXWING/portrait/fear.png",
+      "pack": "Whole/Owen_Bennett.zip",
+      "kind": "diff",
+      "base": "Images/Persons/M10/Whole/Owen_Bennett/ONYXWING/portrait/indifference.png",
+      "width": 512,
+      "height": 512,
+      "pixels": "8c5f955ef59e7fec614aa540a02c2f1d81ea8fc1fd268ec38f517832c11fa1a1"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Owen_Bennett/ONYXWING/portrait/indifference.png",
+      "pack": "Whole/Owen_Bennett.zip",
+      "kind": "full",
+      "base": null,
+      "width": 512,
+      "height": 512,
+      "pixels": "ea1c923556944b743fcb83d7773974c6bad1e6aac1ed1cc99607806de2fad9c6"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Owen_Bennett/ONYXWING/portrait/rage.png",
+      "pack": "Whole/Owen_Bennett.zip",
+      "kind": "diff",
+      "base": "Images/Persons/M10/Whole/Owen_Bennett/ONYXWING/portrait/indifference.png",
+      "width": 512,
+      "height": 512,
+      "pixels": "57cf89d2c01792196a3dd3657cb422329f1d07989608e999fdc1610b12a060a4"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Owen_Bennett/OXBLOODAEGIS/portrait/fear.png",
+      "pack": "Whole/Owen_Bennett.zip",
+      "kind": "diff",
+      "base": "Images/Persons/M10/Whole/Owen_Bennett/OXBLOODAEGIS/portrait/indifference.png",
+      "width": 512,
+      "height": 512,
+      "pixels": "df38f71c4c9e2465ed2cd5caee2dd3975cb9a930b66f99710bd73dee573bd5ab"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Owen_Bennett/OXBLOODAEGIS/portrait/indifference.png",
+      "pack": "Whole/Owen_Bennett.zip",
+      "kind": "full",
+      "base": null,
+      "width": 512,
+      "height": 512,
+      "pixels": "258eb2cb663297ee055bcea6e02dc35a3df0da3a164800ea987e4ea568969cf7"
+    },
+    {
+      "id": "Images/Persons/M10/Whole/Owen_Bennett/OXBLOODAEGIS/portrait/rage.png",
+      "pack": "Whole/Owen_Bennett.zip",
+      "kind": "diff",
+      "base": "Images/Persons/M10/Whole/Owen_Bennett/OXBLOODAEGIS/portrait/indifference.png",
+      "width": 512,
+      "height": 512,
+      "pixels": "4695b4cb3c37be77d17870cd022ef82f534d0457f56d47ba3b1e22cbe0019690"
+    }
+  ]
+}
