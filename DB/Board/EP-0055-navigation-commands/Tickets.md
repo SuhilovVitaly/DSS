@@ -222,3 +222,5 @@
 - DeepSpaceSaga.Motion.Tests — 4/4 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/f04c1a2845/DeepSpaceSaga.Motion.Tests0.trx
 - DeepSpaceSaga.Engine.Tests — 4/4 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/f04c1a2845/DeepSpaceSaga.Engine.Tests0.trx
 - DeepSpaceSaga.Client.Tests — 6/6 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/f04c1a2845/DeepSpaceSaga.Client.Tests0.trx
+
+- EP-0055-US-0006 — результаты проверки истории — fc620d0fb9381812203c645c9dd56100666b3403 ✓

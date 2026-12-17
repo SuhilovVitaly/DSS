@@ -3,7 +3,7 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0007-match
 ticket: EP-0055-US-0007-TK-0001-velocity-plan
 title: "Сопоставить векторы скорости в один момент"
-stage: approved
+stage: implemented
 layer: motion
 test_project: DeepSpaceSaga.Motion.Tests
 depends_on: [EP-0055-US-0003-TK-0004-show-setspeed, EP-0055-US-0006-TK-0004-show-alignto]
@@ -121,3 +121,9 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 5) { throw 'Missing or s
 ## Self-containment check
 
 Цель, исходные точки кода, разрешённые файлы, границы изменений и команды проверки перечислены выше. Входы предыдущих тикетов перечислены в зависимостях. При несовпадении базы сверить указанные символы и зафиксировать расхождение в Board.
+
+## Исполнение
+
+Проверяются скорости и направления в один момент, касательная орбиты пересчитывается на границе каждого шага. При превышении максимума режим не выдаёт совпадение. Для неподвижной станции сохраняется требование курса.
+
+Release DeepSpaceSaga.Motion.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0007. Игра — оператор.
