@@ -482,3 +482,20 @@
 - EP-0055-US-0021-TK-0005-view — Показать оценку до отправки приказа — ae25df6cfd028ccec55253d451a40f198db2a983 ✓
 
 - EP-0055-US-0021-TK-0006-same-inputs — Сравнить точки прогноза по значениям — c7e898e0211caf0ce232d0a13ab189b4fb9e5a4d ✓
+
+- EP-0055-US-0021-TK-0007-voyage-stop — Пройти зарезервированный рейс через штатный маршрут с остановкой — 1de14ad680e0233ff69946f405b16d62e495a7ed ✓
+
+## US-0021 · 1de14ad680e0233ff69946f405b16d62e495a7ed
+
+Ревью от 0f10e49be. Проверены граница до центра, длительности, отсутствие изменения бака и резерва, инвалидирование по снимку и параметрам. Рейс без достоверного времени даёт только оценку топлива. Регрессии первого полёта, бронирования, разделения шага и окончательного расчёта. Дополнительно на той же сборке пройдены 5/5 без пропусков и ошибок, фильтр FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0053Us0009Tk0001Tests.RouteAcceptance|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.VoyageFuelLifecycleTests.Undock_reserves_selected_route_and_basis_once_without_motion_change|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.VoyageFuelLifecycleTests.Mid_voyage_load_preserves_reservation_and_command_receipt_without_second_debit|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.VoyageFuelLifecycleTests.Real_arrival_consumes_full_reservation_once_and_post_settlement_save_is_exact|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.RepeatableTradingVoyageTests.Snapshot_cadence_does_not_change_round_trip_receipts_or_approach_speed · D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/de5c6c24fb/DeepSpaceSaga.Engine.Tests0.trx.
+
+Точные фильтры соответствуют строкам карты покрытия. Для каждого проекта выполнены `dotnet build tests/<project> -c Release --artifacts-path D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/build -m:1 -nr:false -p:NuGetAudit=false -p:IncludeSourceRevisionInInformationalVersion=false -p:EnableSourceControlManagerQueries=false -p:EnableSourceLink=false -p:RunAnalyzers=false --no-restore (при наличии project.assets.json)` и `dotnet test <Release DLL> --filter <точный список> --results-directory <каталог TRX> --logger trx;LogFileName=<имя TRX>`. Лимит 300000 мс. Проверки всех AC в пределах автоматизации. Визуальная приёмка NOT RUN, оператор.
+
+- DeepSpaceSaga.Contracts.Tests — 3/3 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/8e07c9bc34/DeepSpaceSaga.Contracts.Tests0.trx
+- DeepSpaceSaga.Motion.Tests — 3/3 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/8e07c9bc34/DeepSpaceSaga.Motion.Tests0.trx
+- DeepSpaceSaga.Engine.Tests — 3/3 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/8e07c9bc34/DeepSpaceSaga.Engine.Tests0.trx
+- DeepSpaceSaga.Client.Tests — 6/6 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/8e07c9bc34/DeepSpaceSaga.Client.Tests0.trx
+
+Исправление [EP-0055-US-0021-TK-0006-same-inputs](EP-0055-US-0021-fuel-preview/EP-0055-US-0021-TK-0006-same-inputs/EP-0055-US-0021-TK-0006-same-inputs.md) проверено в составе EP-0055-US-0021-TK-0005-view.
+
+Исправление [EP-0055-US-0021-TK-0007-voyage-stop](EP-0055-US-0021-fuel-preview/EP-0055-US-0021-TK-0007-voyage-stop/EP-0055-US-0021-TK-0007-voyage-stop.md) проверено в составе EP-0055-US-0021-TK-0003-basis.

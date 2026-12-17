@@ -111,3 +111,5 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 3) { throw 'Missing or s
 Снимок передаёт свободное топливо, покрытие конкретного рейса, границу и причину неопределённости. Ноль отделён от отсутствующих данных.
 
 Release DeepSpaceSaga.Contracts.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0021. Игра — оператор.
+
+Проверка истории на 1de14ad680e0233ff69946f405b16d62e495a7ed — PASS для 3 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

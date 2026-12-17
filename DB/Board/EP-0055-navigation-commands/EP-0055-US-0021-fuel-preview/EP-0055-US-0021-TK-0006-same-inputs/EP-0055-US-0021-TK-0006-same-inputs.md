@@ -39,3 +39,5 @@ approval: workflow
 Новый массив равных точек допускается, смещение одной точки делает оценку недействительной.
 
 Release DeepSpaceSaga.Client.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0021. Игра — оператор.
+
+Регрессия в наборе истории на 1de14ad680e0233ff69946f405b16d62e495a7ed — PASS. См. [реестр](../../Tickets.md).

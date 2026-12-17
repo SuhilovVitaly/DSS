@@ -2,7 +2,7 @@
 epic: EP-0055-navigation-commands
 story: EP-0055-US-0021-fuel-preview
 title: "Оценить время и запас топлива до подтверждения"
-stage: approved
+stage: implemented
 created: 2026-12-17T08:47:24Z
 revision: 1
 approval: workflow
@@ -58,6 +58,8 @@ ticket_plan_utc: 2026-12-17T08:47:24Z
 | [TK-0003](EP-0055-US-0021-TK-0003-basis/EP-0055-US-0021-TK-0003-basis.md) | Передать проверяемый остаток и покрытие рейса | engine | [EP-0055/US-0021/TK-0002](EP-0055-US-0021-TK-0002-plan/EP-0055-US-0021-TK-0002-plan.md) | AC-1, AC-2, AC-3 |
 | [TK-0004](EP-0055-US-0021-TK-0004-labels/EP-0055-US-0021-TK-0004-labels.md) | Подготовить подписи и причины отказа для RU и EN | content-data | [EP-0055/US-0021/TK-0003](EP-0055-US-0021-TK-0003-basis/EP-0055-US-0021-TK-0003-basis.md) | AC-1, AC-2, AC-3 |
 | [TK-0005](EP-0055-US-0021-TK-0005-view/EP-0055-US-0021-TK-0005-view.md) | Показать оценку до отправки приказа | client | [EP-0055/US-0021/TK-0004](EP-0055-US-0021-TK-0004-labels/EP-0055-US-0021-TK-0004-labels.md) | AC-1, AC-2, AC-3 |
+| [TK-0006](EP-0055-US-0021-TK-0006-same-inputs/EP-0055-US-0021-TK-0006-same-inputs.md) | Сравнить точки прогноза по значениям | client | EP-0055-US-0021-TK-0005-view | [AC-3] |
+| [TK-0007](EP-0055-US-0021-TK-0007-voyage-stop/EP-0055-US-0021-TK-0007-voyage-stop.md) | Пройти зарезервированный рейс через штатный маршрут с остановкой | engine | EP-0055-US-0021-TK-0003-basis | [AC-2] |
 
 ## Gaps and backlog
 
@@ -70,3 +72,7 @@ D-5 задаёт объём пересмотра. Конкретные алго�
 ## Review log
 
 2026-12-17T08:47:24Z · D-5. «Давай переделаем эпик 55 по твоим рекомендациям. Обнови все сторисы и тикеты и проверь, что нужно изменить в эпике 56 с учетом новых команд.» Обновление по поручению, карта принята автоматически. Отдельного утверждения редакции и приёмки реализации нет.
+
+## Проверка истории
+
+1de14ad680e0233ff69946f405b16d62e495a7ed · Ревью от 0f10e49be. Проверены граница до центра, длительности, отсутствие изменения бака и резерва, инвалидирование по снимку и параметрам. Рейс без достоверного времени даёт только оценку топлива. Регрессии первого полёта, бронирования, разделения шага и окончательного расчёта. Дополнительно на той же сборке пройдены 5/5 без пропусков и ошибок, фильтр FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0053Us0009Tk0001Tests.RouteAcceptance|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.VoyageFuelLifecycleTests.Undock_reserves_selected_route_and_basis_once_without_motion_change|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.VoyageFuelLifecycleTests.Mid_voyage_load_preserves_reservation_and_command_receipt_without_second_debit|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.VoyageFuelLifecycleTests.Real_arrival_consumes_full_reservation_once_and_post_settlement_save_is_exact|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.RepeatableTradingVoyageTests.Snapshot_cadence_does_not_change_round_trip_receipts_or_approach_speed · D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/de5c6c24fb/DeepSpaceSaga.Engine.Tests0.trx. Проверки и пути TRX в [реестре](../Tickets.md). Виза оператора открыта.
