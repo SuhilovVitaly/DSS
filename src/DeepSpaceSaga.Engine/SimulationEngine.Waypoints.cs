@@ -28,7 +28,12 @@ public sealed partial class SimulationEngine
         var point = request.Points[0];
         var pass = command with { CommandType = ShipEngineCommandTypes.Orbit, TargetWorldX = point.X, TargetWorldY = point.Y, Flight = null };
         var result = TryStartManualCommand(pass, time);
-        if (result.Disposition == CommandStartDisposition.Started) TrackManualOrder(pass);
+        if (result.Disposition == CommandStartDisposition.Started)
+        {
+            TrackManualOrder(pass);
+            if (_flight is { Phase: "Cycle" } cycle)
+                _flight = cycle with { Request = request };
+        }
         return result;
     }
 

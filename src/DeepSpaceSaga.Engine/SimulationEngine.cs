@@ -823,8 +823,8 @@ public sealed partial class SimulationEngine : IDisposable
             // snap. Completion is itself correctly gated on gameTimeMs progression already (its
             // loop condition no-ops when no time has passed), so no external speed check is
             // needed here.
-            AdvanceWorldTo(clockState.GameTimeMs, gameTimeMs, clockState.MotionQuarterRemainder);
-            if ((_auroraStop ?? _piratePauseClock) is { } pirateStop) { clockState = pirateStop; gameTimeMs = pirateStop.MotionTimeMs; }
+            AdvanceWorldTo(clockState.GameTimeMs, gameTimeMs, clockState.MotionQuarterRemainder, clockState.Speed);
+            if ((_auroraStop ?? _piratePauseClock ?? _arrivalStop) is { } pirateStop) { clockState = pirateStop; gameTimeMs = pirateStop.MotionTimeMs; }
             if (_stationSecurityStop is { } stopped)
             {
                 clockState = stopped;
@@ -1274,8 +1274,8 @@ public sealed partial class SimulationEngine : IDisposable
         // completion hasn't been applied yet because the 1 Hz BuildSnapshot loop hasn't
         // ticked since) would be captured stale. Idempotent: a cycle already caught up to
         // gameTimeMs is a no-op here (same guard BuildSnapshot relies on).
-        AdvanceWorldTo(clockState.GameTimeMs, gameTimeMs, clockState.MotionQuarterRemainder);
-        if ((_auroraStop ?? _piratePauseClock) is { } pirateStop) { clockState = pirateStop; gameTimeMs = pirateStop.MotionTimeMs; }
+        AdvanceWorldTo(clockState.GameTimeMs, gameTimeMs, clockState.MotionQuarterRemainder, clockState.Speed);
+        if ((_auroraStop ?? _piratePauseClock ?? _arrivalStop) is { } pirateStop) { clockState = pirateStop; gameTimeMs = pirateStop.MotionTimeMs; }
         ThrowIfStoppedByStationSecurity();
 
         // Mirror BuildSnapshot's other half: a command the player sent in the narrow
@@ -3732,7 +3732,7 @@ public sealed partial class SimulationEngine : IDisposable
     {
         if (IsStoppedByStationSecurity) return;
         int shuttle = FreeFlyingRescue();
-        if (!HasFlight && shuttle < 0 && !ChapterServices && _demoCampaign.PirateWorld is null && !HasResourceSurveys && !_dialogue.Progress.SecurityIncidents.Any(i => !i.Completed))
+        if (!HasFlight && !CycleHelp && shuttle < 0 && !ChapterServices && _demoCampaign.PirateWorld is null && !HasResourceSurveys && !_dialogue.Progress.SecurityIncidents.Any(i => !i.Completed))
         {
             CompleteActiveEngineCycles(gameTimeMs);
             _appliedMotionTimeMs = gameTimeMs;
@@ -3764,6 +3764,9 @@ public sealed partial class SimulationEngine : IDisposable
                     _objects.Any(o => o.InitialMotion.ObjectId == PlayerShipObjectId && !o.IsDestroyed) &&
                     _objects.Any(o => o.InitialMotion.ObjectId == incident.StationObjectId && o.SecurityZoneRadiusKm is not null))
                     next = Math.Min(next, incident.DeadlineGameTimeMs);
+            var timing = PlanArrival(next);
+            long? atEvent = timing == null ? null : _appliedMotionTimeMs + timing.Value.OffsetMs;
+            if (atEvent.HasValue) next = atEvent.Value;
             if (shuttle >= 0 && next > _appliedMotionTimeMs)
             {
                 next = LimitRescueStep(shuttle, next);
@@ -3806,6 +3809,7 @@ public sealed partial class SimulationEngine : IDisposable
                 _piratePauseClock = new(surveyCalendarAt(next), SimulationSpeed.Speed0, next);
                 return;
             }
+            if (ApplyArrival(next, surveyCalendarAt, flightAtStart, atEvent == next ? timing : null)) return;
             if (next >= gameTimeMs) break;
         }
     }
