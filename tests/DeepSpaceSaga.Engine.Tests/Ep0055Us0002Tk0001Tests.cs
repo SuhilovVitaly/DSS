@@ -39,11 +39,16 @@ public sealed class Ep0055Us0002Tk0001Tests
     {
         using var engine = CreateEngine(1000);
         var step = Send(engine, new("step", 1, "PLAYER", "motor", K.TurnRightStep));
-        Assert.Equal(1, step.Objects[0].Direction, 7);
-        var again = Send(engine, new("repeat", 2, "PLAYER", "motor", K.TurnRightStep));
-        Assert.Equal(CommandReasonCodes.TurnInertiaBlocked, Assert.Single(again.CommandResults).ReasonCode);
-        Send(engine, new("hold", 3, "PLAYER", "motor", K.TurnLeftUntilCancel));
-        Assert.NotEqual(1, engine.CaptureSnapshotForTests(300000, SimulationSpeed.Speed1, 1000).Objects[0].Direction);
+        Assert.Equal(0, step.Objects[0].Direction, 7);
+        AuthoritativeSnapshot At(long ms) => engine.CaptureSnapshotForTests(ms * 300, SimulationSpeed.Speed1, ms);
+        Assert.Equal(1, At(100).Objects[0].Direction, 7);
+        engine.ReceiveCommand(new("repeat", 2, "PLAYER", "motor", K.TurnRightStep));
+        Assert.Equal(CommandReasonCodes.TurnInertiaBlocked, Assert.Single(At(100).CommandResults).ReasonCode);
+        engine.ReceiveCommand(new("hold", 3, "PLAYER", "motor", K.TurnLeftUntilCancel));
+        Assert.Equal(1, At(100).Objects[0].Direction, 7);
+        Assert.Equal(1, At(1099).Objects[0].Direction, 7);
+        Assert.Equal(0, At(1100).Objects[0].Direction, 7);
+        Assert.Equal(359, At(2100).Objects[0].Direction, 7);
     }
 
     [Fact]
