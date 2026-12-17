@@ -169,6 +169,7 @@ public sealed partial class SimulationEngine
             ClearCarrierState();
             _objects[index] = replacement;
             PlayerShipObjectId = id;
+            _flight = null;
             PlayerCredits -= offer.Due;
             lock (_commandGate) _pendingCommands.RemoveAll(c => c.ObjectId == shop.ShipId);
         };

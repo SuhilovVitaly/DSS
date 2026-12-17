@@ -3,11 +3,11 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0018-campaign
 ticket: EP-0055-US-0018-TK-0002-chapter
 title: "Проверить сквозной путь от Пирса 7 до поля обломков"
-stage: approved
+stage: implemented
 layer: engine
 test_project: DeepSpaceSaga.Engine.Tests
 depends_on: [EP-0055-US-0018-TK-0001-lesson]
-files_touched: 3
+files_touched: 4
 serves: [AC-2, AC-4]
 created: 2026-12-14T16:13:12Z
 previous_approval: workflow
@@ -48,6 +48,7 @@ A-1. Применять подтверждённую позу на времен�
 
 | File | Current state | Allowed change |
 |---|---|---|
+| `src/DeepSpaceSaga.Engine/SimulationEngine.AuroraShop.cs` | Расширение при исполнении | Владелец атомарного обмена корпуса должен очистить состояние прежнего двигателя. |
 | `tests/DeepSpaceSaga.Engine.Tests/Aurora/ChapterFlow.cs` | `tests/DeepSpaceSaga.Engine.Tests/Aurora/ChapterFlow.cs:155` · Запуск сценария через Engine в тестах | Использовать ChapterFlow.Start, Accept, Pier и Deliver как образцы подготовки главы Aurora v2 |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.FlightOrders.cs` | Запланирован в `EP-0055-US-0001-TK-0003-orders` | При смене корабля снять старый адрес и получать ограничения установленного двигателя заново |
 | `tests/DeepSpaceSaga.Engine.Tests/Ep0055Us0018Tk0002Tests.cs` | Новый файл в этом тикете | Именованные тесты результата |
@@ -121,3 +122,9 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 ## Self-containment check
 
 Цель, исходные точки кода, разрешённые файлы, границы изменений и команды проверки перечислены выше. Входы предыдущих тикетов перечислены в зависимостях. При несовпадении базы сверить указанные символы и зафиксировать расхождение в Board.
+
+## Исполнение
+
+Сквозной перелёт к Пирсу, две передачи, возврат, обмен, маяк и отдельный скан с загрузкой. При обмене сбрасывается приказ предыдущего судна. Подготовка боя и баланс средств для покупки изолированы в фикстурах.
+
+Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0018. Игра — оператор.
