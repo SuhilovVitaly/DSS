@@ -9,7 +9,11 @@ public sealed class Ep0055Us0020Tk0001Tests
     public void SlowerFollower()
     {
         var r = EscapePlan.Step(F);
-        Assert.True(r.Ship.Y < -1800);
+        var target = MeetingPlan.TargetAt(F, 60000);
+        // Straight acceleration alone would yield a 205.5 km gap (30 + 235.5 - 60).
+        Assert.True(ArrivalPlan.Range(r.Ship, target.X, target.Y) >= 205.5 - 1e-6);
+        Assert.True(EscapePlan.Choose(F).MinimumKm >= 30 - 1e-6);
+        Assert.InRange(r.Ship.SpeedKmS, 3.9999, F.MaxSpeedKmS);
         Assert.Equal(0, r.State.EscapeRemainingMs);
         Assert.Equal("escape_timeout", r.State.Reason);
         Assert.Equal("EscapeRisk", EscapePlan.Step(F with { DeltaMs = 0, Target = new("t", 0, 300, 5, 0) }).State.Phase);
