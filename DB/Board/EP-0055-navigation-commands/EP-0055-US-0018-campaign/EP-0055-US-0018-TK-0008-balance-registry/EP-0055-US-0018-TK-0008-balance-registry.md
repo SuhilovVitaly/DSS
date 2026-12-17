@@ -38,3 +38,5 @@ approval: workflow
 Пассивная ветка стенда и контрольные клоны строятся из одного каталога. Середина пути читается с признаком сохранения. Правила загрузки игровых профилей не менялись.
 
 Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0018. Игра — оператор.
+
+Регрессия в наборе истории на b98ee68ccf9db9565d643039722948d5a446cf4b — PASS. См. [реестр](../../Tickets.md).

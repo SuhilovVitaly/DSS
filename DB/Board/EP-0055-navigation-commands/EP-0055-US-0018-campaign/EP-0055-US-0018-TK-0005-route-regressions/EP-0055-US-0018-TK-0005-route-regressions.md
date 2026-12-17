@@ -58,3 +58,5 @@ approval: workflow
 Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0018. Игра — оператор.
 
 Регрессия в наборе истории на bbc6e2494bbdec0ac80f1cf5d8834a141f28292e — PASS. См. [реестр](../../Tickets.md).
+
+Регрессия в наборе истории на b98ee68ccf9db9565d643039722948d5a446cf4b — PASS. См. [реестр](../../Tickets.md).
