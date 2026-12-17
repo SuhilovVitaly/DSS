@@ -1,4 +1,13 @@
 {
+  "Flight.GoTo": "Go to",
+  "Flight.Centre": "To centre",
+  "Flight.Frozen": "Fixed point · 0 m/s",
+  "Flight.GoAround": "Go around",
+  "Flight.Turn": "Turning",
+  "Flight.Cruise": "Cruise",
+  "Flight.ArriveDenied": "Cannot stop here",
+  "Flight.OutOfFuel": "Out of fuel",
+  "Flight.Start": "Start",
   "Flight.FlyThrough": "Fly Through",
   "Flight.OrbitObject": "Orbit object",
   "Flight.PassHint": "Ctrl+LMB · fly through point",

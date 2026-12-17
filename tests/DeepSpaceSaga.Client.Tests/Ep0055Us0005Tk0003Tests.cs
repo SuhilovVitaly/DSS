@@ -1,0 +1,42 @@
+using DeepSpaceSaga.Contracts;
+using static DeepSpaceSaga.Client.Tests.Ep0055Us0001Tk0002Tests;
+using System.Text.RegularExpressions;
+
+namespace DeepSpaceSaga.Client.Tests;
+
+public sealed class Ep0055Us0005Tk0003Tests
+{
+    [Fact]
+    public void LocalizedLabelsAndUnits()
+    {
+        foreach (string key in new[] { "Flight.GoTo", "Flight.Centre", "Flight.Frozen", "Flight.GoAround", "Flight.Turn", "Flight.Cruise", "Flight.ArriveDenied", "Flight.OutOfFuel", "Flight.Start" })
+        {
+            string ru = Strings("Russian")[key], en = Strings("English")[key];
+            Assert.False(string.IsNullOrWhiteSpace(ru));
+            Assert.False(string.IsNullOrWhiteSpace(en));
+            Assert.DoesNotContain("Flight.", ru);
+            Assert.DoesNotContain("Flight.", en);
+        }
+    }
+
+    [Fact]
+    public void ReasonKeysAndArgumentsMatch()
+    {
+        foreach (string key in new[] { "Flight.GoTo", "Flight.Centre", "Flight.Frozen", "Flight.GoAround", "Flight.Turn", "Flight.Cruise", "Flight.ArriveDenied", "Flight.OutOfFuel", "Flight.Start" })
+        {
+            string[] Args(string lang) => Regex.Matches(Strings(lang)[key], @"\{[^}]+\}").Select(m => m.Value).Order().ToArray();
+            Assert.Equal(Args("Russian"), Args("English"));
+        }
+    }
+
+    [Fact]
+    public void ExplicitCentreLabels()
+    {
+        foreach (string lang in new[] { "Russian", "English" })
+        {
+            var text = Strings(lang);
+            string[] keys = ["Flight.GoTo", "Flight.Centre", "Flight.FlyThrough"];
+            Assert.Equal(keys.Length, keys.Select(key => text[key]).Distinct().Count());
+        }
+    }
+}

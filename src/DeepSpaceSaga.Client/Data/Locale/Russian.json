@@ -1,4 +1,13 @@
 {
+  "Flight.GoTo": "Лететь сюда",
+  "Flight.Centre": "До центра",
+  "Flight.Frozen": "Фиксированная точка · 0 м/с",
+  "Flight.GoAround": "Повторный заход",
+  "Flight.Turn": "Разворот",
+  "Flight.Cruise": "По курсу",
+  "Flight.ArriveDenied": "Остановка недоступна",
+  "Flight.OutOfFuel": "Топливо закончилось",
+  "Flight.Start": "Начать",
   "Flight.FlyThrough": "Пролететь",
   "Flight.OrbitObject": "Облёт",
   "Flight.PassHint": "Ctrl+ЛКМ · пролететь через точку",
