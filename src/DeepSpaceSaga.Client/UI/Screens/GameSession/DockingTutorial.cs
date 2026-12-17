@@ -19,7 +19,7 @@ internal sealed class DockingTutorial : IDisposable
     private TutorialLine? _line;
     private long _now;
     private bool _collapsed;
-    private float _left, _top, _scale = 1;
+    private float _left, _top, _designWidth, _scale = 1;
     private const float PanelTop = TutorialCommsPanel.Bottom - TutorialCommsPanel.Height;
     private const float JournalShift = TutorialCommsPanel.Height + TutorialJournal.Height + 12;
 
@@ -73,13 +73,16 @@ internal sealed class DockingTutorial : IDisposable
     }
 
     // When the middle column is too narrow, stack comms above the scrollable object card.
-    internal float Arrange(float left, float right, float width, float height, float margin)
+    internal float Arrange(float left, float right, int width, int height, float uiScale, float margin)
     {
-        float available = Math.Min((width - left - margin) / TutorialCommsPanel.Width, (height - 20) / JournalShift);
-        _scale = Math.Max(.01f, Math.Min(available, Math.Clamp((right - left) / TutorialCommsPanel.Width, .72f, 1)));
-        float panelWidth = TutorialCommsPanel.Width * _scale;
+        // Battle renders in a 720-unit viewport. The map canvas already has its UI scale applied.
+        var battle = BattleViewport.From(width, Math.Max(1, height));
+        _scale = battle.S / uiScale;
+        _designWidth = battle.Wd;
+        float panelWidth = TutorialCommsPanel.WidthFor(_designWidth) * _scale;
         _top = margin - (Expanded ? 0 : TutorialCommsPanel.Height - TutorialCommsPanel.ChipHeight) * _scale;
-        _left = Math.Max(left, (left + right - panelWidth) / 2);
+        float lastLeft = Math.Max(margin, width / uiScale - panelWidth - margin);
+        _left = Math.Min(lastLeft, Math.Max(left, (left + right - panelWidth) / 2));
         return _left + panelWidth > right + .01f ? _top + TutorialCommsPanel.Height * _scale + margin : margin;
     }
 
@@ -92,9 +95,9 @@ internal sealed class DockingTutorial : IDisposable
         canvas.Translate(_left, _top);
         canvas.Scale(_scale);
         canvas.Translate(-TutorialCommsPanel.Left, -PanelTop);
-        _panel.Draw(canvas, _layout, 1280, Expanded ? _line : null, Enabled, _portrait, _script.Officer);
+        _panel.Draw(canvas, _layout, _designWidth, Expanded ? _line : null, Enabled, _portrait, _script.Officer);
         canvas.Translate(0, JournalShift);
-        _journal.Draw(canvas, _layout, 1280, _heard);
+        _journal.Draw(canvas, _layout, _designWidth, _heard);
         canvas.Restore();
     }
 

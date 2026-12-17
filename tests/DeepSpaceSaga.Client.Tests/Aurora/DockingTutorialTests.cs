@@ -1,7 +1,9 @@
 using DeepSpaceSaga.Client.UI;
 using DeepSpaceSaga.Client.UI.Screens;
 using DeepSpaceSaga.Client.UI.Screens.GameSession;
+using DeepSpaceSaga.Client.UI.Screens.TacticalBattle;
 using DeepSpaceSaga.Client.UI.Screens.Tutorial;
+using DeepSpaceSaga.Client.Tests.Tutorial;
 using DeepSpaceSaga.Contracts;
 using DeepSpaceSaga.Engine.Content;
 using DeepSpaceSaga.Motion;
@@ -15,8 +17,12 @@ public sealed class DockingTutorialTests
 {
     [Theory]
     [InlineData(1280, 720, 1f, "Russian")]
+    [InlineData(1920, 1080, 1f, "Russian")]
     [InlineData(1920, 1080, 1.5f, "English")]
     [InlineData(1280, 720, 1.5f, "Russian")]
+    [InlineData(2560, 1440, 1.2f, "Russian")]
+    [InlineData(1920, 1080, 2f, "English")]
+    [InlineData(1600, 900, .8f, "Russian")]
     public void ShuttleLessonTracksFlightAndDoesNotStealMapInput(int w, int h, float scale, string language)
     {
         var scope = ScenarioContent.Load(Path.Combine(TestPaths.ClientOutput, "Scenarios/AuroraV2/scenario.json"), "aurora")!;
@@ -54,6 +60,7 @@ public sealed class DockingTutorialTests
         Draw();
         var tutorial = Assert.IsType<DockingTutorial>(screen.ActiveDockTutorial);
         Assert.Equal("Approach", tutorial.Step);
+        AssertBattleSize(tutorial, w, h, scale);
         var maximum = screen.SpeedButtonRects[^1];
         Assert.Equal(SimulationSpeed.Speed4, screen.SpeedOptions[^1]);
         Assert.True(tutorial.Bounds("highlight").Contains(maximum.MidX, maximum.MidY));
@@ -144,5 +151,24 @@ public sealed class DockingTutorialTests
         Assert.Equal(ScreenEvent.OpenGameMenu, screen.OnKeyDown(Key.Escape));
         screen.OnDeactivated();
         screen.OnRemoved();
+    }
+
+    private static void AssertBattleSize(DockingTutorial tutorial, int width, int height, float uiScale)
+    {
+        var viewport = BattleViewport.From(width, height);
+        var battle = new TutorialSession(TutorialContentTests.Shipped());
+        try
+        {
+            battle.Observe(TutorialCommsPanelTests.Move());
+            var layout = TutorialCommsPanelTests.Draw(battle, viewport.Wd);
+            foreach (string key in new[] { "portrait", "panel", "ack", "hints" })
+            {
+                var expected = layout.Rects["tutorial:" + key];
+                var map = tutorial.Bounds(key);
+                Assert.InRange(Math.Abs(expected.Width * viewport.S - map.Width * uiScale), 0, .01f);
+                Assert.InRange(Math.Abs(expected.Height * viewport.S - map.Height * uiScale), 0, .01f);
+            }
+        }
+        finally { battle.Release(); }
     }
 }

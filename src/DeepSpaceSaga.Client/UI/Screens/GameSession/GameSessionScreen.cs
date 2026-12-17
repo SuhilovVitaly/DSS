@@ -1448,7 +1448,7 @@ public sealed partial class GameSessionScreen : IScreen
         // Reserve the two-row toolbar at narrow widths; overflowing details remain scrollable.
         float infoTop = ActiveDockTutorial?.Arrange(_commandsPanel.CaptionRect.Right + PanelMargin,
             _uiViewportW - 2 * PanelMargin - ObjectInfoPanel.ResolveWidth(_uiViewportW, _uiViewportH),
-            _uiViewportW, _uiViewportH, PanelMargin) ?? PanelMargin;
+            width, height, _uiScale, PanelMargin) ?? PanelMargin;
         _objectInfoPanel.Render(canvas, _uiViewportW, infoTop,
             ToObjectInfoPanelData(playerShip), SelectedOrActiveObjectInfo, _uiViewportH, Math.Max(PanelMargin, rightHudTop - 8));
 
