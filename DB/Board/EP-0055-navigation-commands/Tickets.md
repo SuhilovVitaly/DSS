@@ -210,3 +210,15 @@
 - EP-0055-US-0006-TK-0002-execute-alignto — Снять поворот при первом выравнивании — c26bcabb6f923c7608680fd13dbe2ef63968d4fd ✓
 
 - EP-0055-US-0006-TK-0003-labels — Подготовить тексты RU и EN для Align To — bb125ce0d0cc1fff652a404c5703cd4557c50abb ✓
+
+- EP-0055-US-0006-TK-0004-show-alignto — Развести поворот на объект и синхронизацию направления — bfe72a686af1f63251bc00a0b52eae8272fe2974 ✓
+
+## US-0006 · bfe72a686af1f63251bc00a0b52eae8272fe2974
+
+Ревью 803bd7555..bfe72a686. 14/14. Проверены угол через север, пол-оборота, движущаяся и утраченная цели, однократность выравнивания, пеленг и направление. Повторены проверки независимости продольного и углового движения. Дополнительно на той же сборке пройдены 2/2 без пропусков и ошибок, фильтр FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0002Tk0001Tests.FreezeSpeedWhileTurning|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0003Tk0002Tests.SpeedKeepsTurn · D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/fe568bd402/DeepSpaceSaga.Engine.Tests0.trx.
+
+Точные фильтры соответствуют строкам карты покрытия. Для каждого проекта выполнены `dotnet build tests/<project> -c Release --artifacts-path D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/build -m:1 -nr:false -p:NuGetAudit=false -p:IncludeSourceRevisionInInformationalVersion=false -p:EnableSourceControlManagerQueries=false -p:EnableSourceLink=false -p:RunAnalyzers=false --no-restore (при наличии project.assets.json)` и `dotnet test <Release DLL> --filter <точный список> --results-directory <каталог TRX> --logger trx;LogFileName=<имя TRX>`. Лимит 300000 мс. Проверки всех AC в пределах автоматизации. Визуальная приёмка NOT RUN, оператор.
+
+- DeepSpaceSaga.Motion.Tests — 4/4 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/f04c1a2845/DeepSpaceSaga.Motion.Tests0.trx
+- DeepSpaceSaga.Engine.Tests — 4/4 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/f04c1a2845/DeepSpaceSaga.Engine.Tests0.trx
+- DeepSpaceSaga.Client.Tests — 6/6 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/f04c1a2845/DeepSpaceSaga.Client.Tests0.trx

@@ -127,3 +127,5 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 Пеленг рассчитывается от положения корабля, а не от направления цели. Угол 360° приведён к нулю, разворот ровно на 180° идёт влево, после первого выравнивания остаётся инерционное движение с независимой тягой.
 
 Release DeepSpaceSaga.Motion.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0006. Игра — оператор.
+
+Проверка истории на bfe72a686af1f63251bc00a0b52eae8272fe2974 — PASS для 4 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

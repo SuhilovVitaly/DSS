@@ -132,3 +132,5 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 3) { throw 'Missing or s
 Контекстное действие принимает объект или точку. Индикатор направления позволяет ввести градусы с клавиатуры. В меню разведены стрелки на объект и по его курсу, отказ при отсутствии пеленга показан отдельно.
 
 Release DeepSpaceSaga.Client.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0006. Игра — оператор.
+
+Проверка истории на bfe72a686af1f63251bc00a0b52eae8272fe2974 — PASS для 3 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

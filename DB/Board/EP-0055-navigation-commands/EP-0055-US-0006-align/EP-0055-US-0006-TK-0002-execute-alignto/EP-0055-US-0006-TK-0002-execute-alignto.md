@@ -131,3 +131,5 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 AlignTo принимает один угол, одну точку или один известный объект. Поворот запускается в общей шкале движения, при пропаже цели прекращается. Продольная тяга сохраняется.
 
 Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0006. Игра — оператор.
+
+Проверка истории на bfe72a686af1f63251bc00a0b52eae8272fe2974 — PASS для 4 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.
