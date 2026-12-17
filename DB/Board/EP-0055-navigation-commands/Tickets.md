@@ -689,3 +689,5 @@
 Исправление [EP-0055-US-0016-TK-0006-connected-panel](EP-0055-US-0016-panel/EP-0055-US-0016-TK-0006-connected-panel/EP-0055-US-0016-TK-0006-connected-panel.md) проверено в составе EP-0055-US-0016-TK-0001-layout.
 
 Исправление [EP-0055-US-0016-TK-0007-contact-controls](EP-0055-US-0016-panel/EP-0055-US-0016-TK-0007-contact-controls/EP-0055-US-0016-TK-0007-contact-controls.md) проверено в составе EP-0055-US-0016-TK-0001-layout.
+
+- EP-0055-US-0016 — результаты проверки истории — 63859fa440b5008c70e86974ec3f3d346f3f013d ✓

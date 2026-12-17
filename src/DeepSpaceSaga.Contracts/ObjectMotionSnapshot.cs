@@ -142,6 +142,10 @@ public sealed record ObjectMotionSnapshot(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     bool SpeedHoldLatched = false)
 {
+    /// <summary>Geography is visible, but the object is not an identified flight target.</summary>
+    [JsonPropertyName("isMapOnly"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool IsMapOnly { get; init; }
+
     /// <summary>Radius of an open station's docking zone. Independent of ship distance and synchronization.</summary>
     [JsonPropertyName("dockingRangeKm"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public double? DockingRangeKm { get; init; }

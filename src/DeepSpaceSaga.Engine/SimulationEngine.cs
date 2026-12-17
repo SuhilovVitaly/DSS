@@ -919,6 +919,7 @@ public sealed partial class SimulationEngine : IDisposable
                     ApproachRoute = cycleMotion.ApproachRoute,
                     NavigationTargetObjectId = isPlayerShipRow ? obj.Modules
                         .FirstOrDefault(m => m.ActiveCycle?.CommandType == NavigationComputerCommandTypes.Approach)?.ActiveCycle?.TargetObjectId : null,
+                    IsMapOnly = mapKnown && !known,
                     ObjectType = mapKnown ? obj.ObjectType : null,
                     RenderObjectType = mapKnown ? obj.ObjectType : SpaceObjectType.UnknownSpaceObject,
                     RelationToPlayer = known ? GetRelationToPlayer(obj) : null,
