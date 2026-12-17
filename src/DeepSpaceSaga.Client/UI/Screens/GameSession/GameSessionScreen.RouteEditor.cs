@@ -219,6 +219,7 @@ public sealed partial class GameSessionScreen
                 limits.MaxSpeedKmS, limits.TurnRateDegPerSec, world.MotionTimeMs, 0));
         }
         if (_routeLine is not { } line) return;
+        _dashboardLine = line;
         bool approachTo = PilotNavigation.IsApproachTo(request);
         if (!approachTo && request.Points.Length == 1 && request.Points[0].IsCoordinate) DrawNavigationTargetMarker(canvas, request.Points[0].X!.Value, request.Points[0].Y!.Value, width, height);
         if (line.Points.Count > 1)

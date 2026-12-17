@@ -30,9 +30,10 @@ public sealed class CoastInterceptViewTests
         screen.Render(surface.Canvas, width, height);
         var button = kind == "Match" ? screen.RendezvousButton : screen.InterceptButton;
         Assert.False(button.IsEmpty);
-        Assert.True(button.Top > screen.ApproachToButton.Bottom);
-        Assert.True(screen.InterceptButton.Right < screen.CancelManeuverButton.Left);
-        Assert.True(screen.RendezvousButton.Top > screen.CancelManeuverButton.Bottom);
+        Assert.Equal(screen.ApproachToButton.Top, button.Top);
+        Assert.True(screen.ApproachToButton.Right < screen.InterceptButton.Left);
+        Assert.True(screen.InterceptButton.Right < screen.RendezvousButton.Left);
+        Assert.True(screen.RendezvousButton.Right < screen.CancelManeuverButton.Left);
         Assert.True(screen.StopButton.Top >= 0);
         Assert.False(button.IntersectsWith(screen.MapToolbarRect));
         Assert.InRange(button.Bottom, 0, height / scale);

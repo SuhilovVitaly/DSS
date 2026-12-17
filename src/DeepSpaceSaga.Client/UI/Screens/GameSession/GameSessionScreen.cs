@@ -1230,13 +1230,14 @@ public sealed partial class GameSessionScreen : IScreen
         RefreshManeuverInput();
         BeginFrameProfile();
         DisplayedPlayerTrajectoryEnd = null;
+        _dashboardLine = null;
+        _dashboardDrift.Clear();
         _externalPlayerTrajectoryPoints.Clear();
         RenderStageCompleted?.Invoke("begin");
         _viewportW = width;
         _viewportH = height;
         _uiViewportW = width / _uiScale;
         _uiViewportH = height / _uiScale;
-        LayoutTacticalBattleEntry();
         var prediction = _buffer.LatestPrediction;
         var buffered = prediction?.BufferedSnapshot;
         if (buffered?.Snapshot.DemoCampaign?.Shop?.LightCarrier == true &&
@@ -1310,6 +1311,8 @@ public sealed partial class GameSessionScreen : IScreen
             UpdateObjectRenderStates(prediction, deltaSeconds);
             _mapPoses.Update(_renderStates, buffered?.Snapshot.ClusterMap is not null, buffered?.Snapshot.AiMap is not null);
         }
+        LayoutDashboard();
+        LayoutTacticalBattleEntry();
         if (!_mapCameraInitialized && FindPlayerShip(_renderStates) is not null)
         {
             _mapCameraInitialized = true;
@@ -1520,7 +1523,7 @@ public sealed partial class GameSessionScreen : IScreen
         // 6. Commands Panel (top-left)
         if (_panelVisible) LayoutInfoPanel(buffered);
         float commandsBottom = _panelVisible && _lastPanelRect.Left < CommandsPanel.PanelWidth + PanelMargin
-            ? _lastPanelRect.Top - PanelMargin : _uiViewportH;
+            ? _lastPanelRect.Top - PanelMargin : _uiViewportH - _dashboardInset;
         if (!_tacticalBattleEntry.Bounds.IsEmpty && _tacticalBattleEntry.Bounds.Left < CommandsPanel.PanelWidth + PanelMargin)
             commandsBottom = Math.Min(commandsBottom, _tacticalBattleEntry.Bounds.Top - PanelMargin);
         var playerShip = FindPlayerShip(_renderStates);
@@ -2082,6 +2085,8 @@ public sealed partial class GameSessionScreen : IScreen
             if (state.IsPlayerShip)
             {
                 DisplayedPlayerTrajectoryEnd = points[^1];
+                // The projector reuses its list for the next contact.
+                _dashboardDrift.AddRange(points);
                 _depthRenderer.DrawFutureTrajectory(canvas, points, _camera, width, height);
             }
             else
@@ -2137,6 +2142,8 @@ public sealed partial class GameSessionScreen : IScreen
                     LimitStationCourse(state.Pose, points);
                     CaptureDrawnTrajectory(state.Pose.ObjectId, "navigation", points, isPlayer: true);
                     DisplayedPlayerTrajectoryEnd = points[^1];
+                    _dashboardDrift.Clear();
+                    _dashboardDrift.AddRange(points);
                     _depthRenderer.DrawNavigationTrajectory(canvas, points, _camera, width, height);
                 }
 
@@ -2198,7 +2205,8 @@ public sealed partial class GameSessionScreen : IScreen
         float bottom = _tacticalBattleEntry.Bounds.IsEmpty
             ? _uiViewportH - PanelMargin
             : _tacticalBattleEntry.Bounds.Top - PanelMargin;
-        return bottom - (SpeedPanelPadY * 2 + SpeedBtnH + SpeedIndicatorSize + 2f);
+        return Math.Min(bottom, _uiViewportH - PanelMargin - _dashboardInset)
+            - (SpeedPanelPadY * 2 + SpeedBtnH + SpeedIndicatorSize + 2f);
     }
 
     private float MechanicsPanelBottom => GameTimeTop - PanelMargin;
@@ -2582,7 +2590,7 @@ public sealed partial class GameSessionScreen : IScreen
         float panelH = PanelPaddingY * 2 + lines.Count * PanelLineHeight;
 
         float panelX = PanelMargin;
-        float panelY = _uiViewportH - panelH - PanelMargin;
+        float panelY = _uiViewportH - panelH - PanelMargin - _dashboardInset;
         var entry = _tacticalBattleEntry.Bounds;
         if (!entry.IsEmpty && panelX + panelW + PanelMargin > entry.Left)
             panelY = Math.Max(PanelMargin, entry.Top - PanelMargin - panelH);

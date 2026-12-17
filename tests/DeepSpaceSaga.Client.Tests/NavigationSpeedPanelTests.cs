@@ -283,14 +283,14 @@ public sealed class NavigationSpeedPanelTests
         Assert.Equal(screen.FullSpeedButton.Size, sync.Size);
         Assert.Equal(screen.StopButton.Top, sync.Top);
         Assert.Equal(screen.FullSpeedButton.Top, sync.Top);
-        Assert.Equal(dial.MidX, sync.MidX, 3);
-        Assert.True(screen.StopButton.Bottom < dial.Top);
-        Assert.True(screen.FullSpeedButton.Bottom < dial.Top && dial.Bottom < screen.HoldSpeedButton.Top);
+        Assert.True(dial.Right < screen.StopButton.Left);
+        Assert.True(screen.FullSpeedButton.Right < screen.HoldSpeedButton.Left);
+        Assert.Equal(sync.Top, screen.HoldSpeedButton.Top);
         Assert.False(screen.SyncSpeedButton.IntersectsWith(screen.LastMechanicsPanelRect));
         Assert.False(screen.SyncSpeedButton.IntersectsWith(screen.MapToolbarRect));
-        Assert.Equal(dial.MidX, screen.HoldSpeedButton.MidX);
+        Assert.Equal(screen.NavigationBounds.MidY, dial.MidY, 3);
         Assert.False(screen.HoldSpeedButton.IntersectsWith(screen.MapToolbarRect));
-        if (scale == 1) Assert.Equal(960, dial.MidX);
+        Assert.Equal(screen.NavigationBounds.MidX, (dial.MidX + screen.CourseDial.MidX) / 2, 3);
         double initial = screen.CurrentSpeedFraction;
         Assert.Equal(initial, screen.TargetSpeedFraction);
         Assert.False(dial.IntersectsWith(screen.MapToolbarRect));
@@ -402,7 +402,8 @@ public sealed class NavigationSpeedPanelTests
     {
         await using var f = new ManualManeuverInputTests.Fixture();
         var dial = f.Screen.SpeedDial;
-        float x = dial.MidX + offset, y = dial.MidY + 40;
+        float unit = dial.Width / 164;
+        float x = dial.MidX + offset * unit, y = dial.MidY + 40 * unit;
         f.Screen.OnMouseDown(x, y);
         f.Render();
         Assert.Equal(1, f.Screen.TargetSpeedFraction);

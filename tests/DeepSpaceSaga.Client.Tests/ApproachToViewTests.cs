@@ -146,7 +146,8 @@ public sealed class ApproachToViewTests
         Render();
         var button = screen.ApproachToButton;
         Assert.False(button.IsEmpty);
-        Assert.True(button.Top > screen.SyncSpeedButton.Bottom);
+        Assert.True(button.Left > screen.HoldSpeedButton.Right);
+        Assert.Equal(screen.SyncSpeedButton.Bottom, button.Bottom, 3);
         buffer.Update(selected with
         {
             SnapshotSequence = world.SnapshotSequence + 1,

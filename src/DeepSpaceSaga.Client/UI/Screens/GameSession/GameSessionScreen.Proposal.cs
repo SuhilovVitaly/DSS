@@ -93,6 +93,7 @@ public sealed partial class GameSessionScreen
         var order = world.Flight is { Status: FlightStatus.Running } running ? running : null;
         if (_proposal == null && order?.Request.PilotSpeed != true && order?.Request.Mode is not (FlightModes.Intercept or FlightModes.MatchVelocity or FlightModes.KeepDistance or FlightModes.Follow)) return;
         if (ContactLine(world, order) is not { } line) return;
+        _dashboardLine = line;
         if (line.Points.Count > 1)
         {
             CaptureDrawnTrajectory(line.Final.ObjectId, "navigation", line.Points, isPlayer: true);
