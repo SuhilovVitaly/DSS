@@ -82,7 +82,7 @@ public sealed class ManualManeuverInputTests
     {
         private readonly string _directory = Path.Combine(Environment.GetEnvironmentVariable("DSS_VALIDATION_ROOT") ?? Path.GetTempPath(), "manual-input-fixtures", Guid.NewGuid().ToString("N"));
         private readonly SimulationEngine _engine;
-        private readonly SnapshotBuffer _buffer = new();
+        private readonly SnapshotBuffer _buffer;
         private readonly KeyboardEdgeTracker _keys = new();
         private readonly HashSet<Key> _down = [];
         private readonly Key[] _pressed = new Key[64], _released = new Key[64];
@@ -95,8 +95,9 @@ public sealed class ManualManeuverInputTests
         internal bool Disabled;
         internal List<PlayerCommand> Commands => _connection.Commands;
         internal ObjectMotionSnapshot Player => _buffer.Latest!.Snapshot.Objects.Single(o => o.ObjectId == _buffer.Latest.Snapshot.PlayerShipObjectId);
-        internal Fixture()
+        internal Fixture(SnapshotBuffer? buffer = null)
         {
+            _buffer = buffer ?? new();
             Directory.CreateDirectory(_directory);
             string root = Path.GetFullPath(Path.Combine(TestPaths.Repository, "src/DeepSpaceSaga.Client"));
             var source = ScenarioLoader.LoadFromFile(Path.Combine(root, "Scenarios/PlayerShipOnly/scenario.json"));

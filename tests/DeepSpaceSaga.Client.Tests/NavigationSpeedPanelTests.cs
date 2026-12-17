@@ -9,6 +9,56 @@ namespace DeepSpaceSaga.Client.Tests;
 public sealed class NavigationSpeedPanelTests
 {
     [Theory]
+    [InlineData(true, false, 3075)]
+    [InlineData(false, false, 2925)]
+    [InlineData(true, true, 3075)]
+    [InlineData(false, true, 2925)]
+    public async Task HoldCapturesDisplayedSpeedBetweenSnapshots(bool accelerating, bool onRoute, int expectedMps)
+    {
+        long ticks = 0;
+        var buffer = new SnapshotBuffer(() => ticks);
+        await using var f = new ManualManeuverInputTests.Fixture(buffer);
+        var screen = f.Screen;
+        string? routeId = null;
+        if (onRoute)
+        {
+            await f.Session.SendFlightAsync(f.Player.ObjectId, screen.PlayerEngineModuleId,
+                new(FlightModes.Route, Points: [new(10000, -8000)], FinalMode: FlightFinal.Pass, PilotSpeed: true), out routeId);
+            f.Emit();
+            f.Render();
+        }
+        void Click(SKRect rect)
+        {
+            screen.OnMouseDown(rect.MidX, rect.MidY);
+            screen.OnMouseUp(rect.MidX, rect.MidY);
+        }
+
+        Click(accelerating ? screen.FullSpeedButton : screen.StopButton);
+        f.Emit();
+        f.Commands.Clear();
+        buffer.CurrentSpeed = SimulationSpeed.Speed1;
+        ticks += Stopwatch.Frequency / 2;
+        f.Render();
+        Assert.Equal(3, f.Player.SpeedKmS);
+        Assert.NotEqual(screen.CurrentSpeedX, screen.TargetSpeedX);
+        Click(screen.HoldSpeedButton);
+        f.Render();
+        Assert.Equal(screen.CurrentSpeedX, screen.TargetSpeedX, 3);
+        Click(screen.HoldSpeedButton);
+        var request = Assert.Single(f.Commands).Flight!;
+        Assert.Equal(FlightModes.SetSpeed, request.Mode);
+        Assert.Equal(expectedMps, request.SpeedMps!.Value, 6);
+        f.Emit(125);
+        f.Emit(3000);
+        Assert.Equal(expectedMps, f.Player.SpeedKmS * 1000, 6);
+        if (onRoute)
+        {
+            Assert.Equal(routeId, screen.FrameEvidenceSnapshot!.Flight!.Id);
+            Assert.Equal(FlightStatus.Running, screen.FrameEvidenceSnapshot.Flight.Status);
+        }
+    }
+
+    [Theory]
     [InlineData(1520)]
     [InlineData(1480)]
     public void CurrentMarkerFollowsMotionBetweenSnapshotsAndFreezesOnPause(int targetMps)
@@ -55,7 +105,10 @@ public sealed class NavigationSpeedPanelTests
         var slider = screen.SpeedSlider;
         Assert.True(slider.Width > screen.StopButton.Width);
         Assert.Equal(screen.StopButton.MidX, slider.MidX);
-        Assert.True(screen.FullSpeedButton.Bottom < slider.Top && slider.Bottom < screen.StopButton.Top);
+        Assert.True(screen.FullSpeedButton.Bottom < slider.Top && slider.Bottom < screen.HoldSpeedButton.Top);
+        Assert.True(screen.HoldSpeedButton.Bottom < screen.StopButton.Top);
+        Assert.Equal(slider.MidX, screen.HoldSpeedButton.MidX);
+        Assert.False(screen.HoldSpeedButton.IntersectsWith(screen.MapToolbarRect));
         if (scale == 1) Assert.Equal(960, slider.MidX);
         float initialX = screen.CurrentSpeedX;
         Assert.Equal(initialX, screen.TargetSpeedX);

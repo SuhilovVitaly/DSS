@@ -8,6 +8,7 @@ public sealed partial class GameSessionScreen
 {
     internal SKRect FullSpeedButton { get; private set; }
     internal SKRect SpeedSlider { get; private set; }
+    internal SKRect HoldSpeedButton { get; private set; }
     internal SKRect StopButton { get; private set; }
     internal float TargetSpeedX { get; private set; }
     internal float CurrentSpeedX { get; private set; }
@@ -15,7 +16,8 @@ public sealed partial class GameSessionScreen
     private const float SliderInset = 9;
 
     private bool NavigationSpeedHit(float x, float y) =>
-        FullSpeedButton.Contains(x, y) || SpeedSlider.Contains(x, y) || StopButton.Contains(x, y);
+        FullSpeedButton.Contains(x, y) || SpeedSlider.Contains(x, y) ||
+        HoldSpeedButton.Contains(x, y) || StopButton.Contains(x, y);
 
     private double SliderFraction(float x) =>
         Math.Clamp((x - SpeedSlider.Left - SliderInset) / (SpeedSlider.Width - 2 * SliderInset), 0, 1);
@@ -30,6 +32,13 @@ public sealed partial class GameSessionScreen
         {
             _draggingSpeed = true;
             _uiMouseX = x;
+            return true;
+        }
+        if (HoldSpeedButton.Contains(x, y))
+        {
+            ClearManualSpeedInput();
+            // Capture the speed shown now, before the engine processes the command.
+            SubmitFlight(new(FlightModes.SetSpeed, SpeedMps: speed * 1000));
             return true;
         }
         bool full = FullSpeedButton.Contains(x, y);
@@ -79,12 +88,12 @@ public sealed partial class GameSessionScreen
         if (!TryNavigationSpeed(out var speed, out var maximum))
         {
             _draggingSpeed = false;
-            FullSpeedButton = SpeedSlider = StopButton = SKRect.Empty;
+            FullSpeedButton = SpeedSlider = HoldSpeedButton = StopButton = SKRect.Empty;
             return;
         }
 
         // Use two label rows when the map toolbar leaves a narrow gap.
-        const float size = 52, gap = 6;
+        const float size = 52, gap = 6, holdHeight = 30;
         float left = _panelVisible ? _lastPanelRect.Right + PanelMargin : PanelMargin;
         float right = Math.Min(_mapToolbarRect.Left, _lastScalePanelRect.Left) - PanelMargin;
         float bottom = _uiViewportH - PanelMargin;
@@ -93,10 +102,11 @@ public sealed partial class GameSessionScreen
         float sliderHeight = narrow ? 58 : 44;
         float button = Math.Min(size, width);
         if (right - width < _commandsPanel.BodyRect.Right + PanelMargin)
-            button = Math.Clamp((bottom - _commandsPanel.BodyRect.Bottom - sliderHeight - 2 * gap - PanelMargin) / 2, 22, button);
+            button = Math.Clamp((bottom - _commandsPanel.BodyRect.Bottom - sliderHeight - holdHeight - 3 * gap - PanelMargin) / 2, 22, button);
         float middle = Math.Min(_uiViewportW / 2, right - width / 2);
         StopButton = SKRect.Create(middle - button / 2, bottom - button, button, button);
-        SpeedSlider = SKRect.Create(middle - width / 2, StopButton.Top - gap - sliderHeight, width, sliderHeight);
+        HoldSpeedButton = SKRect.Create(middle - width / 2, StopButton.Top - gap - holdHeight, width, holdHeight);
+        SpeedSlider = SKRect.Create(HoldSpeedButton.Left, HoldSpeedButton.Top - gap - sliderHeight, width, sliderHeight);
         FullSpeedButton = SKRect.Create(StopButton.Left, SpeedSlider.Top - gap - button, button, button);
 
         using var paint = new SKPaint
@@ -127,6 +137,8 @@ public sealed partial class GameSessionScreen
         bool ready = _flightCard.Pending == null;
         Arrow(FullSpeedButton, -1, ready && speed < maximum);
         Arrow(StopButton, 1, ready && speed > 0);
+        MenuStyle.DrawButton(canvas, HoldSpeedButton, narrow ? "=" : FlightText("FreezeSpeed"),
+            !ready ? ButtonState.Disabled : HoldSpeedButton.Contains(_uiMouseX, _uiMouseY) ? ButtonState.Hovered : ButtonState.Normal);
         var r = SpeedSlider;
         TabletopStyle.Field(canvas, r, focused: _draggingSpeed || r.Contains(_uiMouseX, _uiMouseY), enabled: ready);
         float trackY = r.Top + (narrow ? 28 : 14);

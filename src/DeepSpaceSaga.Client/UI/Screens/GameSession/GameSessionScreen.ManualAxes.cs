@@ -44,10 +44,18 @@ public sealed partial class GameSessionScreen
         ReconcileManualAxes();
     }
 
+    private void ClearManualSpeedInput()
+    {
+        _speedAxisKeys.Clear();
+        _heldFullSpeed.Clear();
+        _heldSpeed = null;
+        _speedLatchRequested = false;
+    }
+
     private void FreezeAxis(bool heading)
     {
         if (heading) { _turnAxisKeys.Clear(); _heldTurn = null; }
-        else { _speedAxisKeys.Clear(); _heldFullSpeed.Clear(); _heldSpeed = null; _speedLatchRequested = false; }
+        else ClearManualSpeedInput();
         SendEngineCommand(heading ? ShipEngineCommandTypes.MaintainCourse : ShipEngineCommandTypes.MaintainSpeed);
     }
 
