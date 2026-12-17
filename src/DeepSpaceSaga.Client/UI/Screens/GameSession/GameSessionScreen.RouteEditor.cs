@@ -238,7 +238,7 @@ public sealed partial class GameSessionScreen
     {
         _routeEdit = _routeToggle = SKRect.Empty;
         if (_flightCard.Draft != null || _flightCard.Active is not { Request.Mode: FlightModes.Route, Status: FlightStatus.Running or FlightStatus.Paused } s || _flightBounds.IsEmpty) return;
-        _routeToggle = SKRect.Create(_flightBounds.Left, _flightBounds.Top - 70, _flightBounds.Width / 2 - 1, 32);
+        _routeToggle = SKRect.Create(_flightBounds.Left, _flightBounds.Top - (s.Request.PilotSpeed ? 36 : 70), _flightBounds.Width / 2 - 1, 32);
         _routeEdit = SKRect.Create(_flightBounds.MidX + 1, _routeToggle.Top, _routeToggle.Width, 32);
         MenuStyle.DrawButton(canvas, _routeEdit, FlightText("EditRoute"), ButtonState.Normal);
         MenuStyle.DrawButton(canvas, _routeToggle, $"{FlightText(s.Status == FlightStatus.Paused ? "Resume" : "Pause")} · {s.Index + 1}/{s.Request.Points.Length}", ButtonState.Normal);

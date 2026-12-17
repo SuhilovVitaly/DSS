@@ -1,13 +1,14 @@
 using DeepSpaceSaga.Client.UI.Screens;
 using DeepSpaceSaga.Client.UI.Screens.GameSession;
 using DeepSpaceSaga.Motion;
+using DeepSpaceSaga.Contracts;
 using Silk.NET.Input;
 using SkiaSharp;
 
 namespace DeepSpaceSaga.Client.Tests;
 
 /// <summary>
-/// Bottom-center Mechanics panel on GameSessionScreen: the "F" button opens Finance
+/// Bottom-right Mechanics panel on GameSessionScreen: the "F" button opens Finance
 /// (DB/Documentation/02-FirstRelease/Screens/Finance.md) and the "S" button opens Ship
 /// (DB/Documentation/02-FirstRelease/Screens/Ship.md). Pause-on-open/resume-on-close is generic
 /// SkiaWindow modal behavior (already covered by ModalPauseTests / ModalTransitionTests
@@ -78,17 +79,61 @@ public class MechanicsPanelTests
     }
 
     [Fact]
-    public void Mechanics_panel_is_centered_at_the_bottom_of_the_screen()
+    public void Mechanics_panel_is_above_the_clock_at_the_right_edge()
     {
         var screen = CreateScreen();
         RenderScreen(screen);
 
         var rect = screen.LastMechanicsPanelRect;
-        float expectedCenterX = ScreenWidth / 2f;
+        Assert.Equal(ScreenWidth - 8, rect.Right);
+        Assert.Equal(screen.LastSpeedPanelRect.Right, rect.Right);
+        Assert.Equal(screen.LastGameTimeRect.Top - 8, rect.Bottom);
+    }
 
-        Assert.InRange(rect.MidX, expectedCenterX - 1f, expectedCenterX + 1f);
-        Assert.True(rect.Bottom < ScreenHeight, "Panel must sit above the screen's bottom edge, not touch it");
-        Assert.True(rect.Bottom > ScreenHeight - 60f, "Panel should hug the bottom of the screen");
+    [Theory]
+    [InlineData(1280, 720, 1f)]
+    [InlineData(1280, 720, 1.2f)]
+    [InlineData(1280, 720, 1.5f)]
+    [InlineData(1920, 1080, 1.5f)]
+    [InlineData(2560, 1440, 1f)]
+    public void ActiveRouteAndMechanicsStackAboveClockAndKeepHitTargets(int width, int height, float scale)
+    {
+        var ship = new ObjectMotionSnapshot("p", 0, 0, .7, 54, RenderObjectType: SpaceObjectType.PlayerShip);
+        var request = new FlightRequest(FlightModes.Route, Points: [new(250, -500)], FinalMode: FlightFinal.Pass, PilotSpeed: true);
+        var order = RoutePlan.Select(new("flight", "p", "engine", request), 0);
+        var buffer = new SnapshotBuffer();
+        buffer.Update(new AuthoritativeSnapshot(1, 0, SimulationSpeed.Speed0,
+            [ship, new("port", 800, -600, 0, 0, RenderObjectType: SpaceObjectType.Station)], "p",
+            InstalledModules: [new("engine", "module.engine.drive", "motor", 0,
+                [ShipEngineCommandTypes.FlightOrder], PowerState: "On", StructurePoints: 100, EngineMotion: new(6, .4, 4))],
+            Flight: order));
+        var screen = new GameSessionScreen(buffer, new LinearMotionPredictor(), uiScale: scale);
+        using var bitmap = new SKBitmap(width, height);
+        using var canvas = new SKCanvas(bitmap);
+        screen.Render(canvas, width, height);
+        var stack = new[] { screen.RouteEditRect, screen.FlightStatusRect, screen.SpeedStripRect,
+            screen.LastMechanicsPanelRect, screen.LastGameTimeRect, screen.MapToolbarRect, screen.LastSpeedPanelRect };
+        foreach (var rect in stack)
+        {
+            Assert.False(rect.IsEmpty);
+            Assert.Equal(width / scale - 8, rect.Right, 2);
+            Assert.InRange(rect.Top, 0, height / scale);
+            Assert.False(rect.IntersectsWith(screen.ObjectInfoPanel.BodyRect));
+            Assert.False(rect.IntersectsWith(screen.CommandsPanel.BodyRect));
+        }
+        for (int i = 1; i < stack.Length; i++) Assert.True(stack[i - 1].Bottom < stack[i].Top);
+        Assert.Equal(screen.RouteEditRect.Top, screen.RoutePauseRect.Top);
+        Assert.Equal(screen.FlightStatusRect.Left, screen.RoutePauseRect.Left, 2);
+        ScreenEvent Click(SKRect r) => screen.OnMouseDown(r.MidX * scale, r.MidY * scale);
+        Assert.Equal(ScreenEvent.OpenFinance, Click(screen.LastFinanceButtonRect));
+        Assert.Equal(ScreenEvent.OpenShip, Click(screen.LastShipButtonRect));
+        Assert.Equal(ScreenEvent.OpenContracts, Click(screen.LastJournalButtonRect));
+        if (!screen.LastTempCharacterImageButtonRect.IsEmpty)
+            Assert.Equal(ScreenEvent.OpenTempCharacterImage, Click(screen.LastTempCharacterImageButtonRect));
+        Assert.Equal(ScreenEvent.None, Click(screen.RouteEditRect));
+        screen.Render(canvas, width, height);
+        Assert.True(screen.FlightStatusRect.IsEmpty);
+        Assert.True(screen.SpeedStripRect.IsEmpty);
     }
 
     // ── Click opens Finance ──────────────────────────────────────

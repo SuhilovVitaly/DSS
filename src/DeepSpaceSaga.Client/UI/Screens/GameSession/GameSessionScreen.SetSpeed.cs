@@ -79,14 +79,14 @@ public sealed partial class GameSessionScreen
             _speedInput = null;
             return;
         }
-        float width = Math.Min(460, Math.Max(296, _uiViewportW - 2 * (Controls.CommandsPanel.PanelWidth + PanelMargin)));
-        _speedStrip = SpeedBounds(_uiViewportW, ComputeScaleSpeedRowY(), width);
+        float width = FlightPanelWidth;
+        _speedStrip = SpeedBounds(_uiViewportW, FlightPanelBottom, width);
         float x = _speedStrip.Left, y = _speedStrip.Top;
         using var bg = new SKPaint { Color = new SKColor(9, 22, 32, 235) };
         canvas.DrawRoundRect(_speedStrip, 5, 5, bg);
         _speedField = SKRect.Create(x + 4, y + 4, width * .46f - 6, 30);
         void Button(SKRect rect, string text) => MenuStyle.DrawButton(canvas, rect, text,
-            rect.Contains(_uiMouseX, _uiMouseY) ? ButtonState.Hovered : ButtonState.Normal);
+            ShipControlRect(rect).Contains(_uiMouseX, _uiMouseY) ? ButtonState.Hovered : ButtonState.Normal);
         Button(_speedField, _speedInput == null ? FlightText("SetSpeed") : $"{_speedInput}_  {FlightText("Apply")}");
         double max = limits.MaxSpeedKmS;
         var speed = world.Flight is { Status: FlightStatus.Running, PilotTargetMps: double target }

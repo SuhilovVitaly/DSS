@@ -69,8 +69,9 @@ public sealed partial class GameSessionScreen
             else SubmitFlight(change);
             return true;
         }
-        if (x >= _limitRect.Right - 60) Apply(null);
-        else { _percent = x >= _limitRect.Right - 110; NumberEdit(value => Apply(value)); }
+        float scale = _flightCard.Draft == null ? _shipControlsTransform.ScaleX : 1;
+        if (x >= _limitRect.Right - 60 * scale) Apply(null);
+        else { _percent = x >= _limitRect.Right - 110 * scale; NumberEdit(value => Apply(value)); }
         return true;
     }
 

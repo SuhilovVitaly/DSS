@@ -403,6 +403,7 @@ public sealed partial class GameSessionScreen
         Add(_objectInfoPanel.CaptionRect); Add(_objectInfoPanel.BodyRect);
         if (_panelVisible) Add(_lastPanelRect);
         Add(_lastScalePanelRect); Add(_lastSpeedPanelRect); Add(_lastMechanicsPanelRect); Add(_mapToolbarRect); Add(_lastGameTimeRect);
+        Add(_speedStrip); Add(_flightBounds); Add(_routeToggle); Add(_routeEdit);
         Add(_tacticalBattleEntry.Bounds);
         var hash = new HashCode(); hash.Add(_viewportW); hash.Add(_viewportH);
         foreach (var r in _mapObstacles) hash.Add(r);
@@ -692,14 +693,14 @@ public sealed partial class GameSessionScreen
         _tacticalBattleEntry.Draw(canvas);
     }
 
-    private void DrawMapToolbar(SKCanvas canvas)
+    private (float LayerHeight, float WrapHeight, int Columns) LayoutMapToolbar()
     {
         bool hasMapLayers = _mapPresentationSnapshot?.AiMap is not null;
         bool hasDetailRow = hasMapLayers || _mapPresentationSnapshot?.SolarSystemMap is not null ||
             _mapPresentationSnapshot?.ClusterMap is not null || _renderStates.Any(s => s.Pose.RenderObjectType == SpaceObjectType.Station);
         float layerRowHeight = hasDetailRow ? 28 : 0;
         float width = Math.Min(640, Math.Max(260, _uiViewportW - 16));
-        float left = (_uiViewportW - width) / 2, top = ComputeScaleSpeedRowY() - 78 - layerRowHeight;
+        float left = RightControlLeft(width), top = ComputeScaleSpeedRowY() - 78 - layerRowHeight;
         if (_commandsPanel.BodyRect.Bottom > top - 27)
         {
             left = Math.Max(left, _commandsPanel.BodyRect.Right + 8);
@@ -709,6 +710,14 @@ public sealed partial class GameSessionScreen
         float wrappedRowHeight = columns == 4 ? 27 : 0;
         top -= wrappedRowHeight;
         _mapToolbarRect = new(left, top, left + width, top + 74 + layerRowHeight + wrappedRowHeight);
+        return (layerRowHeight, wrappedRowHeight, columns);
+    }
+
+    private void DrawMapToolbar(SKCanvas canvas, float layerRowHeight, float wrappedRowHeight, int columns)
+    {
+        bool hasMapLayers = _mapPresentationSnapshot?.AiMap is not null;
+        bool hasDetailRow = layerRowHeight > 0;
+        float left = _mapToolbarRect.Left, top = _mapToolbarRect.Top, width = _mapToolbarRect.Width;
         TabletopStyle.Panel(canvas, _mapToolbarRect);
         string[] keys = ["Map.Follow", "Map.ShipTarget", "Map.Route", "Map.System", "Map.Snapshot", "Map.Orbits", "Map.Belt", "Map.Cluster"];
         float buttonWidth = (width - 12) / columns;

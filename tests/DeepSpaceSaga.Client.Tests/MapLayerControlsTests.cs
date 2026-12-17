@@ -85,8 +85,9 @@ public sealed class MapLayerControlsTests
                 MaxBelts = maximum ? config.MaxBelts : config.MinBelts,
                 Ai = config.Ai! with { MinBases = maximum ? config.Ai.MaxBases : config.Ai.MinBases, MaxBases = maximum ? config.Ai.MaxBases : config.Ai.MinBases }
             };
-            using var engine = SimulationEngine.CreateFromSettingsFile(DefaultSystemContentTests.Settings);
-            var source = ScenarioLoader.LoadFromFile(Path.Combine(AppContext.BaseDirectory, "Scenarios", "Default_500", "scenario.json"));
+            var path = Path.Combine(AppContext.BaseDirectory, "Scenarios", "Default_500", "scenario.json");
+            using var engine = EngineContentLoader.CreateEngineFromScenarioFile(DefaultSystemContentTests.Settings, path, 42);
+            var source = ScenarioLoader.LoadFromFile(path);
             engine.LoadScenario(source with { GameState = source.GameState with { MasterSeed = 42, CurrentSpeed = "Speed0" } }, generation: config);
             foreach (int width in new[] { 1280, 1920 })
                 foreach (float scale in new[] { 1f, 1.2f, 1.5f })
@@ -96,6 +97,13 @@ public sealed class MapLayerControlsTests
                     using var bitmap = new SKBitmap(width, height); using var canvas = new SKCanvas(bitmap); screen.Render(canvas, width, height);
                     Assert.True(screen.FitMapView(MapFitMode.System)); screen.Render(canvas, width, height);
                     foreach (int i in new[] { 5, 8, 9, 10 }) { var previous = screen.MapLayers; Click(screen, screen.MapViewButtonRects[i], scale); Assert.NotEqual(previous, screen.MapLayers); }
+                    Assert.Equal(width / scale - 8, screen.MapToolbarRect.Right, 2);
+                    Assert.Equal(screen.MapToolbarRect.Right, screen.LastGameTimeRect.Right, 2);
+                    Assert.Equal(screen.MapToolbarRect.Right, screen.LastSpeedPanelRect.Right, 2);
+                    Assert.True(screen.LastGameTimeRect.Bottom < screen.MapToolbarRect.Top);
+                    Assert.True(screen.MapToolbarRect.Bottom < screen.LastSpeedPanelRect.Top);
+                    Assert.False(screen.LastGameTimeRect.IntersectsWith(screen.ObjectInfoPanel.BodyRect));
+                    Assert.False(screen.LastScalePanelRect.IntersectsWith(screen.LastMechanicsPanelRect));
                     Assert.False(screen.MapToolbarRect.IntersectsWith(screen.CommandsPanel.BodyRect));
                     Assert.False(screen.MapToolbarRect.IntersectsWith(screen.ObjectInfoPanel.BodyRect));
                 }

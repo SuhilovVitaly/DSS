@@ -50,7 +50,7 @@ public sealed partial class GameSessionScreen : IScreen
 
     /// <summary>
     /// UI-only scale factor applied to the GameSession overlay panels (top-left
-    /// Commands Panel, top-right Object Info panel, bottom-center scale/speed
+    /// Commands Panel, top-right Object Info panel, bottom-right scale/speed
     /// panels, bottom info panels). Never
     /// affects the tactical map, camera, or hit-testing against map objects — only
     /// the UI-pass canvas transform and the UI-space mouse coordinates derived
@@ -116,7 +116,7 @@ public sealed partial class GameSessionScreen : IScreen
     private SKRect _lastScalePanelRect;
     private readonly SKRect[] _scaleButtonRects = new SKRect[ScaleLabels.Length];
 
-    // Mechanics panel (bottom-center) state — holds the Finance/Ship/... buttons
+    // Mechanics panel (bottom-right) state — holds the Finance/Ship/... buttons
     // (DB/Documentation/02-FirstRelease/Screens/Finance.md, DB/Documentation/02-FirstRelease/Screens/Ship.md)
     private SKRect _lastMechanicsPanelRect;
     private SKRect _lastGameTimeRect;
@@ -142,7 +142,7 @@ public sealed partial class GameSessionScreen : IScreen
     // Object Info Panel (top-right) — mirrors Commands Panel chrome; Player Ship + Selected/Active Object rows
     private readonly ObjectInfoPanel _objectInfoPanel;
 
-    // Mechanics panel paints (bottom-center)
+    // Mechanics panel paints (bottom-right)
     private readonly SKPaint _mechanicsBtnTextPaint;
 
     // Camera state
@@ -206,7 +206,7 @@ public sealed partial class GameSessionScreen : IScreen
     private const float ScalePanelGapFromSpeed = 4f;
     private const double ScaleSnapTolerance = 0.05;
 
-    // Mechanics panel (bottom-center) layout — one button per gameplay-mechanic
+    // Mechanics panel (bottom-right) layout — one button per gameplay-mechanic
     // window (Finance, Ship, ...), all sharing the same button size.
     private const float MechanicsPanelPadding = 6f;
     private const float MechanicsButtonWidth = 56f;
@@ -540,7 +540,7 @@ public sealed partial class GameSessionScreen : IScreen
             return ScreenEvent.None;
         }
 
-        // 1.5. Mechanics panel buttons (bottom-center)
+        // 1.5. Mechanics panel buttons (bottom-right)
         if (_lastFinanceButtonRect.Contains(uiX, uiY))
             return ScreenEvent.OpenFinance;
         if (_lastShipButtonRect.Contains(uiX, uiY))
@@ -1192,9 +1192,11 @@ public sealed partial class GameSessionScreen : IScreen
     /// </summary>
     private bool IsClickOnUiPanel(float uiX, float uiY)
     {
+        if (_routeToggle.Contains(uiX, uiY) || _routeEdit.Contains(uiX, uiY) || _returnRect.Contains(uiX, uiY) ||
+            _limitRect.Contains(uiX, uiY) || _offerBounds.Contains(uiX, uiY)) return true;
         if (_quoteBounds.Contains(uiX, uiY) || _helpBounds.Contains(uiX, uiY) || _draftBounds.Contains(uiX, uiY) || _speedStrip.Contains(uiX, uiY) || _flightBounds.Contains(uiX, uiY)) return true;
         if (ActiveDockTutorial?.Contains(uiX, uiY) == true) return true;
-        if (RadioBounds.Contains(uiX, uiY) || _tacticalBattleEntry.Bounds.Contains(uiX, uiY) || _mapToolbarRect.Contains(uiX, uiY) || _lastScalePanelRect.Contains(uiX, uiY) ||
+        if (_lastGameTimeRect.Contains(uiX, uiY) || RadioBounds.Contains(uiX, uiY) || _tacticalBattleEntry.Bounds.Contains(uiX, uiY) || _mapToolbarRect.Contains(uiX, uiY) || _lastScalePanelRect.Contains(uiX, uiY) ||
             _lastSpeedPanelRect.Contains(uiX, uiY) || _lastMechanicsPanelRect.Contains(uiX, uiY)) return true;
         if (HitTestScalePanel(uiX, uiY) >= 0)
             return true;
@@ -1504,10 +1506,10 @@ public sealed partial class GameSessionScreen : IScreen
         canvas.Save();
         canvas.Scale(_uiScale);
 
-        // 4.75. Scale panel (bottom-center, left of speed panel)
+        // 4.75. Scale panel (bottom-right, left of speed panel)
         DrawScalePanel(canvas);
 
-        // 5. Speed panel (bottom-center, above the Mechanics panel)
+        // 5. Speed panel (bottom-right)
         DrawSpeedPanel(canvas);
 
 
@@ -1536,24 +1538,24 @@ public sealed partial class GameSessionScreen : IScreen
             buffered?.Snapshot.PlayerShipObjectId);
         CompleteRenderStage("command_panel");
 
-        float rightHudTop = ComputeScaleSpeedRowY() - 62 - (buffered?.Snapshot.AiMap is null ? 0 : 28) - 27 - 8;
+        var toolbar = LayoutMapToolbar();
 
         // 7. Info panel (bottom-left)
         if (_panelVisible)
             DrawInfoPanel(canvas, buffered);
 
         // 8. Object Info panel (top-right) — Player Ship + Selected/Active Object rows
-        // Reserve the two-row toolbar at narrow widths; overflowing details remain scrollable.
+        // Reserve the actual space occupied by the controls below the scrollable details.
         float infoTop = ActiveDockTutorial?.Arrange(_commandsPanel.CaptionRect.Right + PanelMargin,
             _uiViewportW - 2 * PanelMargin - ObjectInfoPanel.ResolveWidth(_uiViewportW, _uiViewportH),
             width, height, _uiScale, PanelMargin) ?? PanelMargin;
+        float controlTop = DrawShipControls(canvas, buffered?.Snapshot, infoTop);
         _objectInfoPanel.Render(canvas, _uiViewportW, infoTop,
-            ToObjectInfoPanelData(playerShip), SelectedOrActiveObjectInfo, _uiViewportH, Math.Max(PanelMargin, rightHudTop - 8));
+            ToObjectInfoPanelData(playerShip), SelectedOrActiveObjectInfo, _uiViewportH, Math.Max(PanelMargin, controlTop - PanelMargin));
 
-        // 9. Mechanics panel (bottom-center) — Finance/Ship buttons
-        DrawFlightCard(canvas, buffered?.Snapshot);
-        DrawMechanicsPanel(canvas);
-        DrawMapToolbar(canvas);
+        // 9. Map tools and flight overlays.
+        DrawFlightOverlays(canvas, buffered?.Snapshot);
+        DrawMapToolbar(canvas, toolbar.LayerHeight, toolbar.WrapHeight, toolbar.Columns);
         DrawGameTime(canvas);
         string? checkpoint = _handle?.Connection.RescueStatus switch
         {
@@ -2202,26 +2204,18 @@ public sealed partial class GameSessionScreen : IScreen
         return Array.Empty<FutureTrajectoryPoint>();
     }
 
-    /// <summary>
-    /// Bottom-center row shared by the Scale and Speed panels: Scale sits left of
-    /// Speed (<see cref="ScalePanelGapFromSpeed"/> apart), the pair centered
-    /// horizontally and stacked directly above the Mechanics panel (Finance/Ship).
-    /// </summary>
+    private float RightControlLeft(float width) => _uiViewportW - PanelMargin - width;
+
     private float ComputeScaleSpeedRowY()
     {
-        float mechanicsPanelH = MechanicsButtonHeight + MechanicsPanelPadding * 2;
-        float rowH = SpeedPanelPadY * 2 + SpeedBtnH + SpeedIndicatorSize + 2f; // same formula as the Scale panel's height
-        return MechanicsPanelBottom() - mechanicsPanelH - PanelMargin - rowH;
+        float bottom = _tacticalBattleEntry.Bounds.IsEmpty
+            ? _uiViewportH - PanelMargin
+            : _tacticalBattleEntry.Bounds.Top - PanelMargin;
+        return bottom - (SpeedPanelPadY * 2 + SpeedBtnH + SpeedIndicatorSize + 2f);
     }
 
-    private float MechanicsPanelBottom()
-    {
-        var entry = _tacticalBattleEntry.Bounds;
-        float panelRight = BottomControlLeft(MechanicsPanelWidth) + MechanicsPanelWidth;
-        return !entry.IsEmpty && panelRight + PanelMargin > entry.Left
-            ? entry.Top - PanelMargin
-            : _uiViewportH - PanelMargin;
-    }
+    private float MechanicsPanelBottom => GameTimeTop - PanelMargin;
+    private float FlightPanelBottom => MechanicsPanelBottom - MechanicsButtonHeight - 2 * MechanicsPanelPadding - PanelMargin;
 
     private float ComputeScalePanelWidth()
     {
@@ -2235,14 +2229,11 @@ public sealed partial class GameSessionScreen : IScreen
         return SpeedPanelPadX * 2 + btnCount * SpeedBtnW + (btnCount - 1) * SpeedBtnGap;
     }
 
-    /// <summary>Left edge of the combined Scale+Speed row, centered in the viewport.</summary>
     private float ComputeScaleSpeedRowLeft()
     {
         float combinedW = ComputeScalePanelWidth() + ScalePanelGapFromSpeed + ComputeSpeedPanelWidth();
-        return BottomControlLeft(combinedW);
+        return RightControlLeft(combinedW);
     }
-
-    private float BottomControlLeft(float width) => (_uiViewportW - width) / 2f;
 
     /// <summary>Compute the speed panel rect from current viewport — used both by DrawSpeedPanel and DrawScalePanel.</summary>
     private SKRect ComputeSpeedPanelRect()
@@ -2254,14 +2245,16 @@ public sealed partial class GameSessionScreen : IScreen
         return new SKRect(panelX, panelY, panelX + totalW, panelY + panelH);
     }
 
+    internal SKRect LastGameTimeRect => _lastGameTimeRect;
+    private float GameTimeTop => _mapToolbarRect.Top - 36;
+
     private void DrawGameTime(SKCanvas canvas)
     {
         string text = GameTimeDisplay.Minutes(_buffer.Presented?.Snapshot.GameTimeMs)
             + " · " + GameTimeDisplay.Status(_buffer.CurrentSpeed);
         if (_buffer.Presented?.Snapshot.MissingRations > 0) text += " · " + Localization.Get("Demo.Port.RationsAlert");
         float width = _gameTimeTextPaint.MeasureText(text) + 24;
-        float left = BottomControlLeft(width);
-        var rect = SKRect.Create(left, ComputeScaleSpeedRowY() - 142, width, 30);
+        var rect = SKRect.Create(RightControlLeft(width), GameTimeTop, width, 30);
         _lastGameTimeRect = rect;
         TabletopStyle.Field(canvas, rect);
         canvas.DrawText(text, rect.MidX, rect.Top + 20, _gameTimeTextPaint);
@@ -2766,8 +2759,8 @@ public sealed partial class GameSessionScreen : IScreen
     private void DrawMechanicsPanel(SKCanvas canvas)
     {
         float panelH = MechanicsButtonHeight + MechanicsPanelPadding * 2;
-        float panelX = BottomControlLeft(MechanicsPanelWidth);
-        float panelY = MechanicsPanelBottom() - panelH;
+        float panelX = RightControlLeft(MechanicsPanelWidth);
+        float panelY = MechanicsPanelBottom - panelH;
 
         _lastMechanicsPanelRect = new SKRect(panelX, panelY, panelX + MechanicsPanelWidth, panelY + panelH);
         TabletopStyle.Panel(canvas, _lastMechanicsPanelRect);

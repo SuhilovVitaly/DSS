@@ -167,20 +167,76 @@ public sealed partial class GameSessionScreen
 
     private static string FlightText(string key) => Localization.Get("Flight." + key);
 
-    private void DrawFlightCard(SKCanvas canvas, AuthoritativeSnapshot? world)
+    private float FlightPanelWidth => Math.Min(460, _uiViewportW - Controls.CommandsPanel.PanelWidth - 3 * PanelMargin);
+    private SKMatrix _shipControlsTransform = SKMatrix.CreateIdentity();
+    private SKRect ShipControlRect(SKRect rect) => rect.IsEmpty ? SKRect.Empty : _shipControlsTransform.MapRect(rect);
+
+    // Keep the dock anchored above the clock even when the map toolbar wraps.
+    // On short viewports fit it below the object panel's three caption rows.
+    private float DrawShipControls(SKCanvas canvas, AuthoritativeSnapshot? world, float infoTop)
     {
+        float reserved = infoTop + Controls.ObjectInfoPanel.CaptionHeight + 2 * Controls.ObjectInfoPanel.RowCaptionHeight +
+            Controls.CommandsPanel.MainCaptionToPanelsGap + 2 * PanelMargin;
+        float extra = world?.Flight?.Request.PilotSpeed == true && world.Flight.SuspendedRoute == null ? 36 : 72;
+        float height = MechanicsPanelBottom - FlightPanelBottom + SpeedStripHeight;
+        var player = world == null ? null : FindPlayerShipMotion(world);
+        if (world?.Flight != null || _flightCard.Pending != null || _flightCard.Error != null ||
+            player?.TurnHoldRateDegPerSec != null || player?.SpeedHoldAccelerationKmS2 != null || player?.ApproachRoute != null)
+        {
+            height += FlightGap + 114 + extra;
+        }
+        float scale = Math.Clamp((MechanicsPanelBottom - reserved) / height, .4f, 1);
+        _shipControlsTransform = SKMatrix.CreateScale(scale, scale, _uiViewportW - PanelMargin, MechanicsPanelBottom);
+        canvas.Save();
+        canvas.Concat(ref _shipControlsTransform);
+        DrawMechanicsPanel(canvas);
         DrawFlightStatus(canvas, world);
+        _routeEdit = _routeToggle = _returnRect = _offerBounds = _limitRect = SKRect.Empty;
+        if (world != null && _flightCard.Draft == null)
+        {
+            DrawRouteToggle(canvas);
+            DrawReturn(canvas, world);
+            DrawLimit(canvas);
+            DrawEscortSummary(canvas, world);
+        }
+        canvas.Restore();
+
+        // The rest of the UI, including hit testing and map occlusion, uses logical coordinates.
+        if (scale < 1)
+        {
+            _lastMechanicsPanelRect = ShipControlRect(_lastMechanicsPanelRect);
+            _lastFinanceButtonRect = ShipControlRect(_lastFinanceButtonRect);
+            _lastShipButtonRect = ShipControlRect(_lastShipButtonRect);
+            _lastJournalButtonRect = ShipControlRect(_lastJournalButtonRect);
+            _lastTempCharacterImageButtonRect = ShipControlRect(_lastTempCharacterImageButtonRect);
+            _speedStrip = ShipControlRect(_speedStrip);
+            _speedField = ShipControlRect(_speedField);
+            _headingField = ShipControlRect(_headingField);
+            for (int i = 0; i < _presets.Length; i++) _presets[i] = ShipControlRect(_presets[i]);
+            _flightBounds = ShipControlRect(_flightBounds);
+            _cancelFlight = ShipControlRect(_cancelFlight);
+            _keepHeading = ShipControlRect(_keepHeading);
+            _keepSpeed = ShipControlRect(_keepSpeed);
+            _routeToggle = ShipControlRect(_routeToggle);
+            _routeEdit = ShipControlRect(_routeEdit);
+            _limitRect = ShipControlRect(_limitRect);
+            _returnRect = ShipControlRect(_returnRect);
+            _offerBounds = ShipControlRect(_offerBounds);
+        }
+        if (!_flightBounds.IsEmpty) return _flightBounds.Top - extra * scale;
+        return _speedStrip.IsEmpty ? _lastMechanicsPanelRect.Top : _speedStrip.Top;
+    }
+
+    private void DrawFlightOverlays(SKCanvas canvas, AuthoritativeSnapshot? world)
+    {
         _draftBounds = SKRect.Empty;
         if (world != null)
         {
             DrawDraft(canvas, world);
-            DrawRouteToggle(canvas);
-            DrawReturn(canvas, world);
-            DrawLimit(canvas);
+            if (_flightCard.Draft != null) DrawLimit(canvas);
             _quoteBounds = SKRect.Empty;
             DrawEstimate(canvas, world);
             DrawArrivalHelp(canvas, world);
-            DrawEscortSummary(canvas, world);
             DrawProposal(canvas, world);
             DrawPointMenu(canvas, world);
             DrawNumberPrompt(canvas);
@@ -206,9 +262,9 @@ public sealed partial class GameSessionScreen
         bool controls = manual || active?.Status == FlightStatus.Running;
         bool legacy = player?.ApproachRoute != null && active == null;
         if (!legacy && !controls && active == null && _flightCard.Pending == null && _flightCard.Error == null) return;
-        float width = Math.Min(450, _uiViewportW - 2 * (Controls.CommandsPanel.PanelWidth + PanelMargin));
+        float width = FlightPanelWidth;
         if (width < 160) return;
-        _flightBounds = CardBounds(_uiViewportW, ComputeScaleSpeedRowY(), width, controls);
+        _flightBounds = CardBounds(_uiViewportW, FlightPanelBottom, width, controls);
         float left = _flightBounds.Left, top = _flightBounds.Top;
         using var background = new SKPaint { Color = new SKColor(9, 22, 32, 234) };
         canvas.DrawRoundRect(_flightBounds, 5, 5, background);
@@ -228,7 +284,7 @@ public sealed partial class GameSessionScreen
         {
             _cancelFlight = SKRect.Create(_flightBounds.Right - 100, top + 7, 94, 42);
             MenuStyle.DrawButton(canvas, _cancelFlight, FlightText("Cancel"),
-                _cancelFlight.Contains(_uiMouseX, _uiMouseY) ? ButtonState.Hovered : ButtonState.Normal);
+                ShipControlRect(_cancelFlight).Contains(_uiMouseX, _uiMouseY) ? ButtonState.Hovered : ButtonState.Normal);
         }
         canvas.Save();
         canvas.ClipRect(SKRect.Create(left, top, width - (canCancel ? 104 : 0), 56));
