@@ -1,0 +1,25 @@
+using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Motion;
+
+namespace DeepSpaceSaga.Engine;
+
+public sealed partial class SimulationEngine
+{
+    private CommandStartOutcome ChangeLimit(PlayerCommand command, FlightRequest edit, double maximum, long time)
+    {
+        if (_flight is not { Status: FlightStatus.Running or FlightStatus.Paused } order ||
+            order.Id != edit.ExpectedId || order.ModuleId != command.ModuleId || order.ObjectId != command.ObjectId)
+            return CommandStartOutcome.Rejected("stale_flight");
+        if (!CruiseLimit.Automatic(order.Request))
+            return CommandStartOutcome.Rejected(CruiseLimit.FixedPass(order.Request) ? "fixed_pass" : "bad_limit");
+        var changed = order.Request with { LimitMps = edit.LimitMps, LimitPercent = edit.LimitPercent };
+        if (CruiseLimit.Resolve(changed, maximum) is not double cap)
+            return CommandStartOutcome.Rejected("bad_limit");
+        if (changed.Mode is FlightModes.MatchVelocity or FlightModes.Follow or FlightModes.AutoDock or FlightModes.KeepDistance &&
+            FlightTarget(order.TargetId, time) is { } target && target.SpeedKmS > cap)
+            return CommandStartOutcome.Rejected("target_fast");
+        _flight = order with { Request = changed, SpeedLimitKmS = cap };
+        RecordCommandResult(command, CommandResultStatus.Executed, time);
+        return CommandStartOutcome.Started;
+    }
+}

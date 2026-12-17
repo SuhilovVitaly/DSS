@@ -53,6 +53,8 @@ public sealed partial class SimulationEngine
                 request.LimitMps != null && request.LimitPercent != null)
                 throw new ScenarioException("Invalid flight parameter.");
 
+            if (order.SpeedLimitKmS <= 0 || DeepSpaceSaga.Motion.CruiseLimit.Resolve(request, 1) == null)
+                throw new ScenarioException("Invalid cruise ceiling.");
             if (request.Mode == FlightModes.SetSpeed && request.SpeedMps == null) throw new ScenarioException("Missing speed.");
             if (request.Mode == FlightModes.Route)
             {

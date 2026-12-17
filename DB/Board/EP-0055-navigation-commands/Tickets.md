@@ -248,3 +248,5 @@
 Исправление [EP-0055-US-0007-TK-0005-dock-regression](EP-0055-US-0007-match/EP-0055-US-0007-TK-0005-dock-regression/EP-0055-US-0007-TK-0005-dock-regression.md) проверено в составе EP-0055-US-0007-TK-0002-execute-matchvelocity.
 
 - EP-0055-US-0007 — результаты проверки истории — 598d34b0d783209f7eea243e8455b53ddc1f85a1 ✓
+
+- EP-0055-US-0023-TK-0001-plan — Разрешить потолок по профилю двигателя — 272e01dfb85130b775dca955767013ff12e44229 ✓

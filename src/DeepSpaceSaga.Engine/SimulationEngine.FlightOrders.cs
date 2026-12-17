@@ -45,8 +45,12 @@ public sealed partial class SimulationEngine
             command.TargetWorldY != null || command.TargetObjectId != null))
             return CommandStartOutcome.Rejected("flight_route");
 
+        double maximum = type.MaxSpeedMps!.Value / 1000d;
+        if (request.Mode == FlightModes.EditLimit) return ChangeLimit(command, request, maximum, time);
+        if (CruiseLimit.Resolve(request, maximum) is not double cap)
+            return CommandStartOutcome.Rejected(CruiseLimit.FixedPass(request) ? "fixed_pass" : "bad_limit");
         if (request.Mode == FlightModes.MatchVelocity)
-            return StartMatch(index, slot, time, command, request, type.MaxSpeedMps!.Value / 1000d);
+            return StartMatch(index, slot, time, command, request, cap);
 
         if (request.Mode == FlightModes.AlignTo)
             return StartAlign(index, slot, time, command, request);
@@ -97,12 +101,14 @@ public sealed partial class SimulationEngine
             }, pose.SpeedKmS * delta / 1000, delta);
         }
         double thrust = type.LinearInertiaMps2!.Value / 1000d;
+        if (CruiseLimit.Automatic(order.Request))
+            order = order with { SpeedLimitKmS = CruiseLimit.Resolve(order.Request, type.MaxSpeedMps!.Value / 1000d) };
         var target = FlightTarget(order.TargetId, _appliedMotionTimeMs);
         FlightFrame frame = new(order, pose, target, thrust, thrust, type.MaxSpeedMps!.Value / 1000d,
             type.AngularInertiaDegPerSec!.Value, _appliedMotionTimeMs, delta);
         return order.Request.Mode switch
         {
-            FlightModes.MatchVelocity => VelocityPlan.Step(frame),
+            FlightModes.MatchVelocity => VelocityPlan.Step(frame with { MaxSpeedKmS = order.SpeedLimitKmS ?? frame.MaxSpeedKmS }),
             FlightModes.AlignTo => BearingPlan.Step(frame),
             FlightModes.SetSpeed => StepSpeed(frame),
             FlightModes.Route => ArrivalPlan.Step(frame),
