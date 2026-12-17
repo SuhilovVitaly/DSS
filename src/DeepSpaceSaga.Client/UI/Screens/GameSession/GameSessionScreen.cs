@@ -231,7 +231,7 @@ public sealed partial class GameSessionScreen : IScreen
         get
         {
             if (_buffer.CurrentSpeed != SimulationSpeed.Speed0) _lastNonPauseSpeed = _buffer.CurrentSpeed;
-            else if (TeachingDock(_buffer.Latest?.Snapshot)) _lastNonPauseSpeed = SimulationSpeed.Speed1;
+            else if (TeachingDock(_buffer.Latest?.Snapshot) || PaceReason(_buffer.Latest?.Snapshot) != null) _lastNonPauseSpeed = SimulationSpeed.Speed1;
             return PanelTime.EffectiveSpeed(_buffer.CurrentSpeed, _lastNonPauseSpeed);
         }
     }
@@ -508,6 +508,7 @@ public sealed partial class GameSessionScreen : IScreen
             return ScreenEvent.None;
         }
 
+        if (ArrivalClick(uiX, uiY)) return ScreenEvent.None;
         if (LimitClick(uiX, uiY)) return ScreenEvent.None;
         if (ChoosePoint(uiX, uiY))
         {
@@ -1163,7 +1164,7 @@ public sealed partial class GameSessionScreen : IScreen
     /// </summary>
     private bool IsClickOnUiPanel(float uiX, float uiY)
     {
-        if (_draftBounds.Contains(uiX, uiY) || _speedStrip.Contains(uiX, uiY) || _flightBounds.Contains(uiX, uiY)) return true;
+        if (_quoteBounds.Contains(uiX, uiY) || _helpBounds.Contains(uiX, uiY) || _draftBounds.Contains(uiX, uiY) || _speedStrip.Contains(uiX, uiY) || _flightBounds.Contains(uiX, uiY)) return true;
         if (ActiveDockTutorial?.Contains(uiX, uiY) == true) return true;
         if (RadioBounds.Contains(uiX, uiY) || _tacticalBattleEntry.Bounds.Contains(uiX, uiY) || _mapToolbarRect.Contains(uiX, uiY) || _lastScalePanelRect.Contains(uiX, uiY) ||
             _lastSpeedPanelRect.Contains(uiX, uiY) || _lastMechanicsPanelRect.Contains(uiX, uiY)) return true;

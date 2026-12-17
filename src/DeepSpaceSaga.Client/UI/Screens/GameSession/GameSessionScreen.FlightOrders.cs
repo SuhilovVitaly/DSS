@@ -141,7 +141,9 @@ public sealed partial class GameSessionScreen
             DrawRouteToggle(canvas);
             DrawReturn(canvas, world);
             DrawLimit(canvas);
+            _quoteBounds = SKRect.Empty;
             DrawEstimate(canvas, world);
+            DrawArrivalHelp(canvas, world);
             DrawEscortSummary(canvas, world);
             DrawPointMenu(canvas, world);
             DrawNumberPrompt(canvas);

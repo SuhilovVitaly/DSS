@@ -84,10 +84,11 @@ public sealed partial class GameSessionScreen
             rows.Add(Fmt("EstimateCost", cost, left));
         else if (q.Reason != "unknown_end") rows.Add(FlightText(q.Reason == "unknown_coverage" ? "EstimateCoverage" : "EstimateFuelUnknown"));
         if (b?.ReservedKg is > 0 && q.ReservedAfterKg is decimal after) rows.Add(Fmt("EstimateReserve", b.ReservedKg.Value, after));
-        if (q.MissingKg is > 0) rows.Add(Fmt("EstimateShort", q.MissingKg.Value));
-        float w = Math.Min(390, _uiViewportW - 16), top = _draftBounds.IsEmpty ? 72 : _draftBounds.Bottom + 38;
+        if (q.MissingKg is > 0) rows.Add(FlightText("TimeDeficit") + " · " + Fmt("EstimateShort", q.MissingKg.Value));
+        float w = Math.Min(390, _uiViewportW - 16), top = _draftBounds.IsEmpty ? 72 : _draftBounds.Bottom + 74;
         var r = SKRect.Create((_uiViewportW - w) / 2, top, w, rows.Count * 20 + 10);
         using var bg = new SKPaint { Color = new SKColor(9, 22, 32, 239) };
+        _quoteBounds = r;
         canvas.DrawRoundRect(r, 5, 5, bg);
         foreach (var row in rows)
         {
