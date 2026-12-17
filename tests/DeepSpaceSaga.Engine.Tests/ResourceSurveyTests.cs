@@ -176,18 +176,15 @@ public sealed class ResourceSurveyTests
         }
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void Leaving_range_fails_before_due_without_rng_even_after_reentry(bool curved)
+    [Fact]
+    public void Leaving_range_fails_before_due_without_rng()
     {
         using var coarse = Create();
         using var fine = Create();
         string target = Target(coarse);
         foreach (var engine in new[] { coarse, fine })
         {
-            if (curved) Circle(engine, target, 700, 'R');
-            else MovePlayer(engine, target, 1000, speed: 1, heading: 90);
+            MovePlayer(engine, target, 1000, speed: 1, heading: 90);
             Start(engine, target);
         }
         var once = Assert.Single(coarse.CaptureSnapshotForTests(60000).CommandResults);
@@ -200,34 +197,6 @@ public sealed class ResourceSurveyTests
         Assert.InRange(once.EffectiveGameTimeMs, 1, 59999);
         Assert.InRange(Math.Abs(once.EffectiveGameTimeMs - frequent.EffectiveGameTimeMs), 0, 1);
         Assert.Empty(SurveyStreams(Save(coarse, 60000)));
-        if (curved)
-        {
-            var end = coarse.CaptureSnapshotForTests(60000);
-            Assert.True(end.Objects.Single(o => o.ObjectId == target).Survey!.CanStructuralScan);
-        }
-    }
-
-    [Theory]
-    [InlineData('L', 600, false)]
-    [InlineData('R', 600, false)]
-    [InlineData('L', 700, true)]
-    [InlineData('R', 700, true)]
-    public void Range_tangency_and_arc_crossing_are_distinguished(char direction, double center, bool exits)
-    {
-        using var engine = Create();
-        string target = Target(engine);
-        Circle(engine, target, center, direction);
-        Start(engine, target);
-        var result = Assert.Single(engine.CaptureSnapshotForTests(60000).CommandResults);
-        Assert.Equal(exits ? CommandResultStatus.Failed : CommandResultStatus.Executed, result.Status);
-        if (exits)
-        {
-            // Circle x = center - 600 cos(theta), y = +/-600 sin(theta).
-            double angle = Math.Acos((center * center + 600 * 600 - 1200 * 1200) / (2 * center * 600));
-            long crossing = (long)Math.Ceiling(angle / (6 * Math.PI / 180) * 1000);
-            Assert.Equal(crossing, result.EffectiveGameTimeMs);
-        }
-        else Assert.Equal(60000, result.EffectiveGameTimeMs);
     }
 
     [Theory]
@@ -575,23 +544,6 @@ public sealed class ResourceSurveyTests
     {
         var point = Objects(engine).Single(o => o.InitialMotion.ObjectId == target).InitialMotion;
         Change(engine, Player, o => o with { InitialMotion = o.InitialMotion with { X = point.X + dx, Y = point.Y, SpeedKmS = speed, Direction = heading } });
-    }
-    private static void Circle(SimulationEngine engine, string target, double center, char direction)
-    {
-        MovePlayer(engine, target, center - 600, 600 * (6 * Math.PI / 180) / 10, direction == 'R' ? 0 : 180);
-        Change(engine, Player, o =>
-        {
-            var p = o.InitialMotion;
-            var route = new ApproachRoute(p.X, p.Y, p.Direction, p.SpeedKmS, 6, $"{direction}SS", 2 * Math.PI * 600, 0, 0,
-                p.X, p.Y, p.Direction, 0, 1);
-            return o with
-            {
-                Modules = o.Modules.Select(m => m.ModuleId != EngineModule ? m : m with
-                {
-                    ActiveCycle = new("circle", 0, 100000, NavigationComputerCommandTypes.Approach, false, TargetObjectId: target, ApproachRoute: route)
-                }).ToImmutableArray()
-            };
-        });
     }
     private static ScenarioFile Save(SimulationEngine engine, long calendar = 0, long? physical = null) =>
         (ScenarioFile)typeof(SimulationEngine).GetMethod("CaptureSaveStateCore", BindingFlags.NonPublic | BindingFlags.Instance)!

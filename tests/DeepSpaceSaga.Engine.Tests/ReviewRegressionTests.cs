@@ -48,20 +48,6 @@ public class ReviewRegressionTests
     }
 
     [Fact]
-    public void Saving_after_cancelling_Approach_must_preserve_heading()
-    {
-        using var engine = ApproachCommandTests.CreateEngine(shipSpeedMps: 3000, shipX: 9000d, shipY: 10500d, shipDirectionDegrees: 270, targetSpeedMps: 1000, targetDirectionDegrees: 90, trailDistanceKm: 1);
-        engine.ReceiveCommand(new("approach", 1, "SHIP", "ENGINE-1", NavigationComputerCommandTypes.Approach, TargetObjectId: "TARGET"));
-        engine.CaptureSnapshotForTests();
-        engine.ReceiveCommand(new("cancel", 2, "SHIP", "ENGINE-1", ShipEngineCommandTypes.CancelAll));
-        var before = engine.CaptureSnapshotForTests(137).Objects.Single(o => o.ObjectId == "SHIP");
-        var save = engine.CaptureSaveStateForTests(137, SimulationSpeed.Speed0);
-        engine.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(save), allowNonZeroGameTime: true));
-        var after = engine.CaptureSnapshotForTests(137).Objects.Single(o => o.ObjectId == "SHIP");
-        Assert.Equal(before.Direction, after.Direction, 8);
-    }
-
-    [Fact]
     public void Accepted_player_id_case_must_resolve_to_an_actual_object()
     {
         using var engine = TradeCommandTests.CreateEngine();
@@ -71,25 +57,4 @@ public class ReviewRegressionTests
         var snapshot = engine.CaptureSnapshotForTests();
         Assert.Contains(snapshot.Objects, o => o.ObjectId == snapshot.PlayerShipObjectId);
     }
-
-    [Fact]
-    public void Security_must_use_the_active_route_when_checking_the_deadline()
-    {
-        using var engine = ApproachCommandTests.CreateEngine(shipSpeedMps: 2000);
-        var route = new ApproachRoute(0, 0, 0, 2, 90, "RSL", 20, 40, 0, 100, 0, 90, 1, 10);
-        var ship = engine.RuntimeObjects.Single(o => o.InitialMotion.ObjectId == "SHIP");
-        ship = ship with { Modules = ship.Modules.SetItem(0, ship.Modules[0] with {
-            ActiveCycle = new ActiveCycleData("test", 0, 1000, NavigationComputerCommandTypes.Approach, true, ApproachRoute: route) }) };
-        // At 1.1s the true curved route is 19.49 units from the station, inside its 20-unit zone.
-        // Straight extrapolation incorrectly places the ship 22 units away, outside it.
-        var actual = ApproachLineCaptureMath.PredictPose(route, 1100);
-        Assert.True(actual.X * actual.X + actual.Y * actual.Y < 400);
-        var objects = new List<SpaceObjectRuntime> { ship,
-            new(new ObjectMotionSnapshot("station", 0, 0, 0, 0), SpaceObjectType.Station, 0, [], SecurityZoneRadiusKm: 2) };
-        var progress = DialogueProgressState.Empty with {
-            SecurityIncidents = [new("test", "station", "piracy", 0, 1100)] };
-        StationSecuritySystem.Update(objects, "SHIP", progress, 1100);
-        Assert.True(objects[0].IsDestroyed);
-    }
-
 }

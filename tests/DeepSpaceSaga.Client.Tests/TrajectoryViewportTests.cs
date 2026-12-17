@@ -42,15 +42,14 @@ public class TrajectoryViewportTests
     }
 
     [Theory]
-    [InlineData(true, true)]
-    [InlineData(true, false)]
-    [InlineData(false, true)]
-    public void OnlyAStationEndsTheNavigationPreview(bool station, bool hasTargetId)
+    [InlineData(true)]
+    [InlineData(false)]
+    public void OnlyAStationEndsTheNavigationPreview(bool station)
     {
         var ship = new ObjectMotionSnapshot("ship", 0, 0, 1, 90, RenderObjectType: SpaceObjectType.PlayerShip,
             ActiveEngineCommandType: ShipEngineCommandTypes.Orbit, TurnStepDegrees: 1,
             TurnStepRemainingMs: 250, TurnStepIntervalMs: 250, NavigationTargetX: 120,
-            NavigationTargetY: 0, NavigationTargetObjectId: hasTargetId ? "goal" : null,
+            NavigationTargetY: 0,
             NavigationAngularInertiaDegPerSec: 4, NavigationLockedCourseDegrees: 90);
         var goal = new ObjectMotionSnapshot("goal", 120, 0, 0, 0,
             RenderObjectType: station ? SpaceObjectType.Station : SpaceObjectType.NpcShip);
@@ -129,87 +128,6 @@ public class TrajectoryViewportTests
         Assert.Single(points);
     }
 
-    [Theory]
-    [InlineData(1)] [InlineData(3)] [InlineData(5)]
-    public void Approach_continues_through_future_target_and_to_edge_without_changing_physical_route(double targetSpeed)
-    {
-        var ship = new ObjectMotionSnapshot("ship", -1000, 500, 3, 270,
-            ActiveEngineCommandType: NavigationComputerCommandTypes.Approach,
-            NavigationPhase: ApproachLineCaptureMath.Phase);
-        var route = ApproachLineCaptureMath.Plan(ship, 0, 0, 90, targetSpeed, 10, 4)!;
-        ship = ship with { ApproachRoute = route };
-        var camera = new CameraState(0, 0, .01);
-        var projector = new NavigationTrajectoryProjector();
-        var physical = projector.Project(ship, out _, out var completion);
-        var points = projector.ProjectPlayerInto(ship, new(), camera, Width, Height, out bool confirmed, out var marker, out int maneuverPointCount);
-        Assert.Equal(targetSpeed < ship.SpeedKmS, confirmed); Assert.Equal(completion, marker);
-        Assert.Equal(physical.Count, maneuverPointCount);
-        Assert.Equal(physical, points.Take(physical.Count));
-        double targetXAtCompletion = route.TargetX + route.TargetSpeedKmS * 10 * route.DurationMs / 1000;
-        Assert.Contains(points, p => Math.Abs(p.X - targetXAtCompletion) < .00001 && Math.Abs(p.Y) < .00001);
-        AssertEdge(points[^1], camera);
-        Assert.Equal(route, ship.ApproachRoute);
-        Assert.Equal(3, ship.SpeedKmS);
-    }
-
-    [Theory]
-    [InlineData(1)] [InlineData(.1)] [InlineData(.001)] [InlineData(.00001)]
-    public void Approach_presentation_keeps_curves_and_completion_fixed_when_zoom_changes(double ppu)
-    {
-        var ship = new ObjectMotionSnapshot("ship", -1000, 500, 3, 270,
-            ActiveEngineCommandType: NavigationComputerCommandTypes.Approach);
-        var route = ApproachLineCaptureMath.Plan(ship, 0, 0, 90, 5, 10, 4)!;
-        ship = ship with { ApproachRoute = route };
-        var camera = new CameraState(0, 0, ppu);
-        var projector = new NavigationTrajectoryProjector();
-        var original = projector.Project(ship, out _, out var completion);
-        var shown = projector.ProjectPlayerInto(ship, new(), camera, Width, Height, out _, out var sameCompletion);
-        Assert.Equal(completion, sameCompletion);
-        Assert.Equal(original, shown.Take(original.Count));
-        Assert.True(shown[^1].X >= 960 / ppu);
-        Assert.InRange(shown.Count, original.Count, original.Count + 2);
-    }
-
-    [Fact]
-    public void Camera_change_does_not_invalidate_maneuver_geometry()
-    {
-        var ship = new ObjectMotionSnapshot("ship", -1000, 500, 3, 270,
-            ActiveEngineCommandType: NavigationComputerCommandTypes.Approach);
-        var route = ApproachLineCaptureMath.Plan(ship, 0, 0, 90, 5, 10, 4)!;
-        var current = ship with { ApproachRoute = route with { ElapsedMs = route.DurationMs / 3 } };
-        var projector = new NavigationTrajectoryProjector();
-        var first = projector.ProjectPlayerInto(current, new(), new CameraState(0, 0, .01), Width, Height,
-            out _, out var firstEndpoint, out int firstManeuverCount);
-        var second = projector.ProjectPlayerInto(current, new(), new CameraState(500, -300, .02), Width, Height,
-            out _, out var secondEndpoint, out int secondManeuverCount);
-
-        Assert.Equal(firstManeuverCount, secondManeuverCount);
-        Assert.Equal(first.Take(firstManeuverCount), second.Take(secondManeuverCount));
-        Assert.Equal(firstEndpoint, secondEndpoint);
-        Assert.Equal(first[firstManeuverCount], second[secondManeuverCount]);
-        Assert.NotEqual(first[^1], second[^1]);
-    }
-
-    [Fact]
-    public void Viewport_extension_keeps_cached_maneuver_endpoint()
-    {
-        var ship = new ObjectMotionSnapshot("ship", -1000, 500, 3, 270,
-            ActiveEngineCommandType: NavigationComputerCommandTypes.Approach);
-        var route = ApproachLineCaptureMath.Plan(ship, 0, 0, 90, 5, 10, 4)!;
-        var current = ship with { ApproachRoute = route };
-        var projector = new NavigationTrajectoryProjector();
-
-        var first = projector.ProjectPlayerInto(current, new(), new CameraState(0, 0, .01), Width, Height,
-            out _, out var endpoint, out int maneuverPointCount);
-        var second = projector.ProjectPlayerInto(current, new(), new CameraState(500, -300, .02), Width, Height,
-            out _, out var sameEndpoint, out int sameManeuverPointCount);
-
-        Assert.Equal(endpoint, sameEndpoint);
-        Assert.Equal(maneuverPointCount, sameManeuverPointCount);
-        Assert.Equal(endpoint, first[maneuverPointCount - 1]);
-        Assert.Equal(endpoint, second[sameManeuverPointCount - 1]);
-    }
-
     [Fact]
     public void Future_trajectory_projector_does_not_reference_engine()
     {
@@ -221,62 +139,6 @@ public class TrajectoryViewportTests
     }
 
     [Theory]
-    [InlineData(1, 0)] [InlineData(.1, 90)] [InlineData(.001, 180)]
-    [InlineData(.00001, 270)] [InlineData(1e-12, 45)]
-    public void Stationary_approach_ends_at_target_at_every_scale(double ppu, double targetHeading)
-    {
-        var ship = new ObjectMotionSnapshot("ship", -1000, 500, 3, 270,
-            ActiveEngineCommandType: NavigationComputerCommandTypes.Approach);
-        var route = ApproachLineCaptureMath.Plan(ship, 100, -200, targetHeading, 0, 10, 4)!;
-        ship = ship with { ApproachRoute = route };
-        var projector = new NavigationTrajectoryProjector();
-        var physical = projector.Project(ship, out _, out var completion);
-        var shown = projector.ProjectPlayerInto(ship, new(), new(0, 0, ppu), Width, Height,
-            out var confirmed, out var marker);
-        Assert.True(confirmed);
-        Assert.Equal(completion, marker);
-        Assert.Equal(physical, shown.Take(physical.Count));
-        Assert.Equal(new FutureTrajectoryPoint(100, -200), shown[^1]);
-        Assert.InRange(shown.Count, physical.Count, physical.Count + 1);
-
-        var partial = ApproachLineCaptureMath.Predict(ship, route.DurationMs / 2);
-        var later = projector.ProjectPlayerInto(partial, new(), new(0, 0, ppu), Width, Height, out _, out _);
-        Assert.Equal(shown[^1], later[^1]);
-    }
-
-    [Fact]
-    public void Legacy_stationary_approach_keeps_finite_prediction_at_target()
-    {
-        var ship = new ObjectMotionSnapshot("ship", -100, 0, 1, 90,
-            ActiveEngineCommandType: NavigationComputerCommandTypes.Approach,
-            NavigationTargetX: 0, NavigationTargetY: 0, NavigationTargetSpeedKmS: 0,
-            NavigationTargetDirectionDegrees: 90, TurnStepDegrees: 1,
-            TurnStepIntervalMs: 250, TurnStepRemainingMs: 250);
-        var projector = new NavigationTrajectoryProjector();
-        var physical = projector.Project(ship);
-        var shown = projector.ProjectPlayerInto(ship, new(), new(0, 0, .001), Width, Height, out _, out _);
-        Assert.Equal(physical, shown);
-        Assert.InRange(Math.Abs(shown[^1].X), 0, ApproachPursuitMath.ArrivalToleranceUnits);
-    }
-
-    [Fact]
-    public void After_partial_approach_continuation_uses_absolute_route_time()
-    {
-        var ship = new ObjectMotionSnapshot("ship", -1000, 500, 3, 270,
-            ActiveEngineCommandType: NavigationComputerCommandTypes.Approach);
-        var route = ApproachLineCaptureMath.Plan(ship, 0, 0, 90, 5, 10, 4)!;
-        ship = ship with { ApproachRoute = route };
-        var partial = ApproachLineCaptureMath.Predict(ship, route.DurationMs / 2);
-        var projector = new NavigationTrajectoryProjector();
-        var camera = new CameraState(0, 0, .01);
-        var initial = projector.ProjectPlayerInto(ship, new(), camera, Width, Height, out _, out _);
-        var later = projector.ProjectPlayerInto(partial, new(), camera, Width, Height, out _, out _);
-        Assert.Equal(initial[^2], later[^2]);
-        Assert.Equal(initial[^1], later[^1]);
-        Assert.Equal(new FutureTrajectoryPoint(partial.X, partial.Y), later[0]);
-    }
-
-    [Theory]
     [InlineData(500)] [InlineData(1e9)]
     public void Locked_navigation_course_reaches_edge_before_or_after_its_waypoint(double targetX)
     {
@@ -285,7 +147,7 @@ public class TrajectoryViewportTests
             TurnStepRemainingMs: 250, TurnStepIntervalMs: 250, NavigationTargetX: targetX,
             NavigationTargetY: 0, NavigationAngularInertiaDegPerSec: 4, NavigationLockedCourseDegrees: 90);
         var camera = new CameraState(0, 0, .00001);
-        var points = new NavigationTrajectoryProjector().ProjectPlayerInto(ship, new(), camera, Width, Height, out _, out _);
+        var points = new NavigationTrajectoryProjector().ProjectPlayerInto(ship, new(), camera, Width, Height);
         AssertEdge(points[^1], camera);
         Assert.True(points[^1].X > 0);
         Assert.Equal(0, points[^1].Y, 4);

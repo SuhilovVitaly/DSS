@@ -27,7 +27,6 @@ internal sealed record TacticalMapSnapshotState(
     string? PlayerShipObjectId,
     string? ActiveObjectId,
     string? SelectedObjectId,
-    string? NavigationTargetObjectId,
     TacticalMapCameraSnapshot Camera,
     TacticalMapViewportSnapshot Viewport,
     TacticalMapUiSnapshot Ui,

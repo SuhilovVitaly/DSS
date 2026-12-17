@@ -17,7 +17,8 @@ public sealed class V2NativeMapEvidenceTests
                 ClusterMap: new(2, "c", [], [], [], Geography: new(4, 1, 1, 3)));
             var dock = start with { Objects = [start.Objects[0] with { IsDocked = true, DockedStationObjectId = "station" }] };
             void Write(string phase, AuthoritativeSnapshot s) => File.WriteAllText(Path.Combine(directory, phase + ".json"), JsonSerializer.Serialize(s));
-            Write("start", start); Write("approach", start with { Objects = [start.Objects[0] with { NavigationTargetObjectId = "station" }] });
+            Write("start", start);
+            Write("approach", start with { Flight = new("dock", "ship", "engine", new(FlightModes.AutoDock), TargetId: "station") });
             Write("docked", dock); Write("loaded", dock); Write("returned", dock);
             Assert.True(V2NativeMapAcceptance.RouteComplete(directory, out string error), error);
             Write("loaded", start);

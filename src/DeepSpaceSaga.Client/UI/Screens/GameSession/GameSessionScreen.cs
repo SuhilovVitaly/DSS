@@ -890,7 +890,6 @@ public sealed partial class GameSessionScreen : IScreen
     /// </summary>
     internal bool IsModuleCommandEnabled(string commandType)
     {
-        if (commandType == NavigationComputerCommandTypes.Approach) return false;
         if (IsFlightPicker(commandType)) return FlightDisabledReason(commandType) == null;
         if ((_selectedFieldId is not null || _selectedPoiId is not null) && FindCommandTarget(commandType) == "object") return false;
         var snapshot = _buffer.Presented?.Snapshot;
@@ -1394,7 +1393,7 @@ public sealed partial class GameSessionScreen : IScreen
             DrawFutureTrajectories(canvas, width, height);
 
             // 3.55. Navigation trajectory (Ctrl+Click) — after future trajectory,
-            // painted last so the solid Approach covers the target forecast at overlaps.
+            // painted last so the solid flight path covers the target forecast at overlaps.
             DrawNavigationTrajectories(canvas, width, height);
             CompleteRenderStage("forecasts");
 
@@ -2017,7 +2016,7 @@ public sealed partial class GameSessionScreen : IScreen
     private void LimitStationCourse(RenderMotion ship, List<FutureTrajectoryPoint> points)
     {
         if (points.Count < 2) return;
-        if (ship.NavigationTargetObjectId == null && ship.NavigationTargetX is double x && ship.NavigationTargetY is double y)
+        if (ship.NavigationTargetX is double x && ship.NavigationTargetY is double y)
         {
             // A waypoint set by clicking the map may carry only coordinates.
             foreach (var state in _renderStates)
@@ -2030,7 +2029,7 @@ public sealed partial class GameSessionScreen : IScreen
             return;
         }
         // Rescue starts on course for the station without an explicit navigation target.
-        var destination = FindRenderStateById(ship.NavigationTargetObjectId ?? RecommendedStationId ?? _selectedObjectId);
+        var destination = FindRenderStateById(RecommendedStationId ?? _selectedObjectId);
         if (destination is { Pose.RenderObjectType: SpaceObjectType.Station, Source.IsDestroyed: false } station)
             TrajectoryViewportGeometry.StopAtStation(points, station.Pose.X, station.Pose.Y);
     }
@@ -2059,14 +2058,7 @@ public sealed partial class GameSessionScreen : IScreen
             if (state.Pose.RenderObjectType == SpaceObjectType.Factory)
                 continue;
 
-            // The player ship always gets its own ballistic preview (subject to the
-            // Approach exclusion below). A non-player object only gets one when it is
-            // the current SelectedObjectId — e.g. the target of an active
-            // navigation.approach — so the player can visually cross-check where that
-            // object will actually be against the ship's own planned curve, without
-            // drawing a preview for every object in the scene.
-            bool isSelectedTarget = !state.IsPlayerShip &&
-                (state.Pose.ObjectId == _selectedObjectId || state.Pose.ObjectId == _navigationTargetId);
+            bool isSelectedTarget = !state.IsPlayerShip && state.Pose.ObjectId == _selectedObjectId;
 
             if (!state.IsPlayerShip && !isSelectedTarget)
                 continue;
@@ -2141,7 +2133,7 @@ public sealed partial class GameSessionScreen : IScreen
             {
                 // Draw the maneuver and its continuation as one continuous path.
                 var points = _navigationTrajectoryProjector.ProjectPlayerInto(
-                    predicted, _futureTrajectoryPoints, _camera, width, height, out bool isConfirmedIntercept, out var interceptPoint);
+                    predicted, _futureTrajectoryPoints, _camera, width, height);
                 if (points.Count >= 2)
                 {
                     LimitStationCourse(state.Pose, points);
@@ -2151,17 +2143,6 @@ public sealed partial class GameSessionScreen : IScreen
                 }
 
                 DrawNavigationTargetMarker(canvas, predicted.NavigationTargetX.Value, predicted.NavigationTargetY!.Value, width, height);
-
-                if (isConfirmedIntercept)
-                {
-                    var (ix, iy) = _camera.WorldToScreen(interceptPoint.X, interceptPoint.Y, width, height);
-                    _depthRenderer.DrawInterceptPoint(canvas, ix, iy);
-                }
-                else if (predicted.ApproachRoute is { } route)
-                {
-                    var (ix, iy) = _camera.WorldToScreen(interceptPoint.X, interceptPoint.Y, width, height);
-                    _depthRenderer.DrawCourseAlignmentPoint(canvas, ix, iy, route.TargetSpeedKmS > route.SpeedKmS);
-                }
             }
         }
     }

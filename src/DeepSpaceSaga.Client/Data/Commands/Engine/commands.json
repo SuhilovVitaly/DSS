@@ -110,16 +110,6 @@
             "type": "module.engine"
         },
         {
-            "typeId": "navigation.approach",
-            "displayName": "Approach",
-            "timeFactor": 1.0,
-            "complexityFactor": 1.0,
-            "consumptionFactor": 1.0,
-            "target": "object",
-            "type": "module.engine",
-            "trailDistanceKm": 1
-        },
-        {
             "typeId": "trade.refuel",
             "displayName": "Refuel",
             "timeFactor": 0.0,

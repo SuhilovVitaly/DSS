@@ -24,11 +24,12 @@ public sealed class Ep0055Us0001Tk0002Tests
     }
 
     [Fact]
-    public void LegacyIdsOnce()
+    public void NavigationCommandCatalog()
     {
         var entries = Data("Commands/Engine/commands.json").GetProperty("commandDefinitions").EnumerateArray().ToArray();
-        foreach (string id in new[] { "engine.orbit", "navigation.approach", "engine.flightOrder" })
+        foreach (string id in new[] { "engine.orbit", "engine.flightOrder" })
             Assert.Single(entries, t => t.GetProperty("typeId").GetString() == id);
+        Assert.DoesNotContain(entries, t => t.GetProperty("typeId").GetString() == "navigation.approach");
     }
 
     [Fact]

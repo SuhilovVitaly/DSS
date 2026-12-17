@@ -71,7 +71,7 @@ public sealed class OrbitalSynchronizationTests
     }
 
     [Fact]
-    public void CancelRepeatAndUnreachableTarget()
+    public void CancelRepeat()
     {
         using var engine = Create(42);
         engine.ReceiveCommand(TestFlightRoute.To(At(engine, 0), Station));
@@ -88,14 +88,5 @@ public sealed class OrbitalSynchronizationTests
         Assert.Equal(Player(cancelled).X, Player(repeated).X);
         Assert.True(repeated.Flight is { Id: "repeat", Status: FlightStatus.Running }, string.Join("; ", repeated.CommandResults));
         Assert.Equal(Player(cancelled).SpeedKmS, Player(repeated).SpeedKmS);
-
-        // Faster target moving away: the unchanged planner chooses a finite fallback,
-        // not a false rendezvous. Its endpoint differs from the future target pose.
-        var slow = new ObjectMotionSnapshot("slow", 0, 0, 1, 90);
-        var route = DeepSpaceSaga.Motion.ApproachLineCaptureMath.Plan(slow, 1000, 0, 90, 10, 10, 4)!;
-        var endpoint = DeepSpaceSaga.Motion.ApproachLineCaptureMath.Predict(slow with { ApproachRoute = route }, route.DurationMs);
-        double targetEndX = 1000 + 100 * route.DurationMs / 1000;
-        Assert.True(Math.Abs(endpoint.X - targetEndX) > 1000);
-        Assert.Equal(1, endpoint.SpeedKmS);
     }
 }

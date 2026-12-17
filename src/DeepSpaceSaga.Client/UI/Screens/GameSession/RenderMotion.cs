@@ -21,8 +21,6 @@ internal readonly record struct RenderMotion(ObjectMotionSnapshot Motion, double
     internal string? ActiveEngineCommandType => Motion.ActiveEngineCommandType;
     internal double? NavigationTargetX => Motion.NavigationTargetX;
     internal double? NavigationTargetY => Motion.NavigationTargetY;
-    internal string? NavigationTargetObjectId => Motion.NavigationTargetObjectId;
-    internal ApproachRoute? ApproachRoute => Motion.ApproachRoute;
     internal int TurnStepDegrees => Motion.TurnStepDegrees;
     internal long TurnStepRemainingMs => Motion.TurnStepRemainingMs;
 

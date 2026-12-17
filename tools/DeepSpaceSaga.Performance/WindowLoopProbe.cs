@@ -99,7 +99,6 @@ internal static class WindowLoopProbe
             typeof(GameSessionScreen).GetField("_isFocusAttachedToPlayer", flags)!.SetValue(screen, state.Camera.IsFocusAttachedToPlayer);
             typeof(GameSessionScreen).GetField("_showTrajectoryPrediction", flags)!.SetValue(screen, showPrediction);
             typeof(GameSessionScreen).GetField("_selectedObjectId", flags)!.SetValue(screen, state.SelectedObjectId);
-            typeof(GameSessionScreen).GetField("_navigationTargetId", flags)!.SetValue(screen, state.NavigationTargetObjectId);
             if (legacy)
             {
                 var depth = typeof(GameSessionScreen).GetField("_depthRenderer", flags)!.GetValue(screen)!;

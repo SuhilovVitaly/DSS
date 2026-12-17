@@ -154,9 +154,6 @@ public sealed partial class GameSessionHandle : IAsyncDisposable
             CommandType: commandType,
             TargetObjectId: targetObjectId);
 
-        if (commandType == NavigationComputerCommandTypes.Approach)
-            WriteDiagnostic($"APPROACH {command.CommandId}: send, ship={objectId}, target={targetObjectId}, speed={Buffer.CurrentSpeed}");
-
         return SubmitCommandAsync(command, cancellationToken);
     }
 
@@ -372,11 +369,6 @@ public sealed partial class GameSessionHandle : IAsyncDisposable
                 ObserveDemoCampaign(snapshot.DemoCampaign);
                 ObserveAutosave(snapshot);
                 ObserveDebugTuningFiles();
-                if (!snapshot.CommandResults.IsDefaultOrEmpty)
-                    foreach (var result in snapshot.CommandResults)
-                        if (result.CommandType == NavigationComputerCommandTypes.Approach &&
-                            result.Status is CommandResultStatus.Rejected or CommandResultStatus.Failed)
-                            WriteDiagnostic($"APPROACH {result.CommandId}: {result.Status}, reason={result.ReasonCode}, motionTimeMs={snapshot.MotionTimeMs}");
                 if (Failure is not null) Buffer.CurrentSpeed = SimulationSpeed.Speed0;
             }
             if (!ct.IsCancellationRequested) Fail(new IOException("The simulation connection closed unexpectedly."));

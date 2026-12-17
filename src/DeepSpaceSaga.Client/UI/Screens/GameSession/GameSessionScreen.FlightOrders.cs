@@ -188,7 +188,7 @@ public sealed partial class GameSessionScreen
         float height = MechanicsPanelBottom - FlightPanelBottom + SpeedStripHeight;
         var player = world == null ? null : FindPlayerShipMotion(world);
         if (world?.Flight != null || _flightCard.Pending != null || _flightCard.Error != null ||
-            player?.TurnHoldRateDegPerSec != null || player?.SpeedHoldAccelerationKmS2 != null || player?.ApproachRoute != null)
+            player?.TurnHoldRateDegPerSec != null || player?.SpeedHoldAccelerationKmS2 != null)
         {
             height += FlightGap + 114 + extra;
         }
@@ -267,8 +267,7 @@ public sealed partial class GameSessionScreen
         var player = FindPlayerShipMotion(world);
         bool manual = player?.TurnHoldRateDegPerSec != null || player?.SpeedHoldAccelerationKmS2 != null;
         bool controls = manual || active?.Status == FlightStatus.Running;
-        bool legacy = player?.ApproachRoute != null && active == null;
-        if (!legacy && !controls && active == null && _flightCard.Pending == null && _flightCard.Error == null) return;
+        if (!controls && active == null && _flightCard.Pending == null && _flightCard.Error == null) return;
         float width = FlightPanelWidth;
         if (width < 160) return;
         _flightBounds = CardBounds(_uiViewportW, FlightPanelBottom, width, controls);
@@ -297,7 +296,7 @@ public sealed partial class GameSessionScreen
         canvas.ClipRect(SKRect.Create(left, top, width - (canCancel ? 104 : 0), 56));
         var mode = active?.Request.Mode;
         var title = active != null && PilotNavigation.IsApproachTo(active.Request) ? $"ApproachTo · {active.Request.HeadingDeg:0.#}°" :
-            legacy ? FlightText("LegacyApproach") : active?.Request.InterceptKind == "Match" ? FlightText("Rendezvous") : active?.Request.FinalMode == FlightFinal.Near ? FlightText("Near") : active?.Request.FinalMode == FlightFinal.Pass ? FlightText("FlyThrough") : mode == null ? FlightText("Both") : FlightText(mode);
+            active?.Request.InterceptKind == "Match" ? FlightText("Rendezvous") : active?.Request.FinalMode == FlightFinal.Near ? FlightText("Near") : active?.Request.FinalMode == FlightFinal.Pass ? FlightText("FlyThrough") : mode == null ? FlightText("Both") : FlightText(mode);
         var status = _flightCard.Pending != null ? FlightText("Pending") :
             active == null ? "" : FlightText(active.Status.ToString());
         float lineWidth = width - (canCancel ? 118 : 16);
@@ -334,7 +333,6 @@ public sealed partial class GameSessionScreen
             mode == FlightModes.SetSpeed ? $"{active!.Request.SpeedMps:0} {FlightText("Mps")} · {FlightText(active.Phase)}" :
             active == null ? status : $"{FlightText(active.Phase)} · {FlightText(active.Axes.ToString())}";
         if (active?.Request.Mode == FlightModes.KeepDistance && active.Reason == "target_fast") detail = FlightText("RangeLost") + " · " + RangeText(active);
-        if (legacy) detail = player?.NavigationTargetObjectId ?? FlightText("Running");
         FlightLine(canvas, detail, left + 8, top + 44, lineWidth);
         canvas.Restore();
     }

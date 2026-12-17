@@ -188,11 +188,11 @@ public static class PilotNavigation
             if (Math.Abs(x - s.X - sign * dx) > 1e-6 || Math.Abs(y - s.Y - sign * dy) > 1e-6) continue;
             double degrees = (sign * (heading - s.Direction) + 360) % 360;
             return new(s.X, s.Y, s.Direction, s.SpeedKmS, turn, sign < 0 ? "LSL" : "RSR",
-                radius * degrees * Math.PI / 180, 0, 0, x, y, heading, 0, 0);
+                radius * degrees * Math.PI / 180, 0, 0, x, y, heading);
         }
         var path = ApproachPursuitMath.CreateFlyThroughPlan(s.X, s.Y, s.Direction, s.SpeedKmS, x, y, heading, turn);
         return new(s.X, s.Y, s.Direction, s.SpeedKmS, turn, path.Type, path.FirstRemainingUnits,
-            path.SecondRemainingUnits, path.ThirdRemainingUnits, x, y, heading, 0, 0);
+            path.SecondRemainingUnits, path.ThirdRemainingUnits, x, y, heading);
     }
 
     private static FlightStep DirectedPass(FlightFrame f)

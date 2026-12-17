@@ -70,7 +70,6 @@ public sealed class GeneratedWorldPersistenceTests
             Assert.Equal(obj.Orbit, other.Orbit);
             Assert.Equal(obj.IsDocked, other.IsDocked);
             Assert.Equal(obj.DockedStationObjectId, other.DockedStationObjectId);
-            Assert.Equal(obj.ApproachRoute, other.ApproachRoute);
         }
     }
 

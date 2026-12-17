@@ -47,7 +47,7 @@ public sealed partial class SimulationEngine
                 var current = modules[i];
                 if (current.ActiveCycle is not { } cycle) continue;
                 var definition = _registry.ModuleTypes.GetDefinition(current.ModuleTypeIndex);
-                if (!IsEngineCategory(definition) && cycle.CommandType != NavigationComputerCommandTypes.Approach) continue;
+                if (!IsEngineCategory(definition)) continue;
                 RecordCommandResultFromCycle(cycle, CommandResultStatus.Cancelled, time);
                 modules = modules.SetItem(i, current with { ActiveCycle = null });
             }
@@ -122,12 +122,7 @@ public sealed partial class SimulationEngine
         NavigationLockedCourseDegrees = null,
         NavigationPhase = null,
         NavigationEscapeCourseDegrees = null,
-        NavigationRequiredDepartureDistance = null,
-        NavigationTargetSpeedKmS = null,
-        NavigationTargetDirectionDegrees = null,
-        NavigationApproachTrailDistanceWorldUnits = null,
-        ApproachRoute = null,
-        NavigationTargetObjectId = null
+        NavigationRequiredDepartureDistance = null
     };
 
 }

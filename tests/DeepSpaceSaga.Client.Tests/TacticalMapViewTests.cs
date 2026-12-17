@@ -178,14 +178,14 @@ public class TacticalMapViewTests
     }
 
     [Fact]
-    public void Navigation_target_is_not_clustered_and_full_route_is_fitted()
+    public void Selected_target_is_not_clustered_and_full_route_is_fitted()
     {
         using var s = new Scene(null, Contact("TARGET", 100000, 10000), Contact("OTHER", 100010, 10010));
-        var ship = Ship() with { NavigationTargetObjectId = "TARGET", NavigationTargetX = 100000,
+        var ship = Ship() with { NavigationTargetX = 100000,
             NavigationTargetY = 10000, ActiveEngineCommandType = ShipEngineCommandTypes.Orbit,
             NavigationAngularInertiaDegPerSec = 1, SpeedKmS = 1 };
         s.Buffer.Update(new AuthoritativeSnapshot(2, 0, SimulationSpeed.Speed0,
-            [ship, Contact("TARGET", 100000, 10000), Contact("OTHER", 100010, 10010)], "PLAYER"));
+            [ship, Contact("TARGET", 100000, 10000), Contact("OTHER", 100010, 10010)], "PLAYER", SelectedObjectId: "TARGET", WorldRevision: 1));
         s.Render(); s.Preset(4);
         Assert.Equal(0, s.Screen.MapClusterCount);
         Assert.True(s.Screen.FitMapView(MapFitMode.Route));

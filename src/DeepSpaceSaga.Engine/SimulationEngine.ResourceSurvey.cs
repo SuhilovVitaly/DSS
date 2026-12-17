@@ -187,28 +187,16 @@ public sealed partial class SimulationEngine
 
     /// <summary>
     /// Motion callers split at steering/effect boundaries before mutating the trajectory.
-    /// A straight segment has a convex squared distance. For each Approach arc, include
-    /// its first radial maximum (also covers full revolutions), then its end. An exit
-    /// bracket contains only one outward crossing, even if it starts before a minimum.
+    /// Squared distance is convex over each straight segment.
     /// </summary>
     private static long? FirstSurveyRangeExit(SpaceObjectRuntime actor, SpaceObjectRuntime target,
         long from, long to, double rangeKm)
     {
         var targetPose = RuntimeMotion.At(target, from); // Generated targets are stationary.
         double radius = rangeKm * WorldUnitsPerKm;
-        var cycle = actor.Modules.Select(m => m.ActiveCycle).FirstOrDefault(c =>
-            c?.CommandType == NavigationComputerCommandTypes.Approach && c.ApproachRoute is not null);
-        var route = cycle?.ApproachRoute;
-        double routeFrom = route is null ? 0 : route.ElapsedMs + (from - cycle!.StartedGameTimeMs);
         double span = to - from;
-        var checkpoints = new List<double> { 0, span };
         (double X, double Y) Position(double offset)
         {
-            if (route is not null)
-            {
-                var pose = ApproachLineCaptureMath.PredictPose(route, routeFrom + offset);
-                return (pose.X, pose.Y);
-            }
             var initial = actor.InitialMotion;
             double distance = ((from - actor.StartGameTimeMs) + offset) / 1000 * initial.SpeedKmS * WorldUnitsPerKm;
             double heading = initial.Direction * Math.PI / 180;
@@ -219,55 +207,16 @@ public sealed partial class SimulationEngine
             var p = Position(offset);
             return OutsideSurveyRange(p.X - targetPose.X, p.Y - targetPose.Y, radius);
         }
-        if (route is { SpeedKmS: > 0, TurnRate: > 0 })
+        if (Outside(0)) return from;
+        if (!Outside(span)) return null;
+        double lo = 0, hi = span;
+        // Sub-ms precision keeps ceil stable across fine/coarse snapshot cadence.
+        while (hi - lo > 1e-7)
         {
-            double segmentStart = 0;
-            double arcRadius = route.SpeedKmS * WorldUnitsPerKm / (route.TurnRate * Math.PI / 180);
-            double omega = route.TurnRate * Math.PI / 180 / 1000;
-            double[] lengths = [route.First, route.Second, route.Third];
-            for (int i = 0; i < 3; i++)
-            {
-                double segmentEnd = segmentStart + lengths[i] / (route.SpeedKmS * WorldUnitsPerKm) * 1000;
-                double lo = Math.Max(routeFrom, segmentStart), hi = Math.Min(routeFrom + span, segmentEnd);
-                if (hi >= lo)
-                {
-                    checkpoints.Add(lo - routeFrom);
-                    checkpoints.Add(hi - routeFrom);
-                    int sign = route.Type[i] == 'L' ? -1 : route.Type[i] == 'R' ? 1 : 0;
-                    if (sign != 0 && hi > lo)
-                    {
-                        var p = ApproachLineCaptureMath.PredictPose(route, lo);
-                        double heading = p.Direction * Math.PI / 180;
-                        double cx = p.X + arcRadius / sign * Math.Cos(heading);
-                        double cy = p.Y + arcRadius / sign * Math.Sin(heading);
-                        double radial = Math.Atan2(p.Y - cy, p.X - cx);
-                        double farthest = Math.Atan2(cy - targetPose.Y, cx - targetPose.X);
-                        double angle = ((sign * (farthest - radial)) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
-                        double maximumAt = lo + angle / omega;
-                        if (maximumAt <= hi) checkpoints.Add(maximumAt - routeFrom);
-                    }
-                }
-                segmentStart = segmentEnd;
-            }
+            double mid = lo + (hi - lo) / 2;
+            if (mid == lo || mid == hi) break;
+            if (Outside(mid)) hi = mid; else lo = mid;
         }
-        checkpoints.Sort();
-        double previous = 0;
-        foreach (double point in checkpoints)
-        {
-            if (Outside(point))
-            {
-                double lo = previous, hi = point;
-                // Sub-ms precision keeps ceil stable across fine/coarse snapshot cadence.
-                while (hi - lo > 1e-7)
-                {
-                    double mid = lo + (hi - lo) / 2;
-                    if (mid == lo || mid == hi) break;
-                    if (Outside(mid)) hi = mid; else lo = mid;
-                }
-                return from + (long)Math.Ceiling(hi);
-            }
-            previous = point;
-        }
-        return null;
+        return from + (long)Math.Ceiling(hi);
     }
 }

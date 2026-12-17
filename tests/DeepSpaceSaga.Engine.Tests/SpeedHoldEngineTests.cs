@@ -74,7 +74,6 @@ public sealed class SpeedHoldEngineTests
     [InlineData(ShipEngineCommandTypes.Brake)]
     [InlineData(ShipEngineCommandTypes.TurnRightUntilCancel)]
     [InlineData(ShipEngineCommandTypes.Orbit)]
-    [InlineData(NavigationComputerCommandTypes.Approach)]
     public void Hold_cancels_existing_engine_cycle_with_receipt(string command)
     {
         using var engine = DebugTuningShipTests.Create(3000);

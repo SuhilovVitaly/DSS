@@ -38,7 +38,6 @@ public class DemoEp0043Us0005Tk0003Tests
         using var engine = Reveal();
         var guidance = DialogueTests.Choose(engine, "continue");
         string station = guidance.DemoCampaign!.Story!.OpeningInvestigation!.RecommendedStationId;
-        Assert.Null(guidance.Objects.Single(o => o.ObjectId == guidance.PlayerShipObjectId).ApproachRoute);
         string ship = guidance.PlayerShipObjectId!;
         const string drive = "MOD-PLAYER-ENGINE-01";
         long time = 0;

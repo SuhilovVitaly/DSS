@@ -157,7 +157,6 @@ public sealed class RouteRiskIntegrationTests
         Assert.Empty(departed.TradingRoutes);
         Assert.Equal(ship.SpeedKmS, departed.Objects.Single(o => o.ObjectId == Ship).SpeedKmS);
         Assert.Equal(snapshot.SimulationTimeMs, departed.SimulationTimeMs);
-        Assert.Equal(ship.ApproachRoute, departed.Objects.Single(o => o.ObjectId == Ship).ApproachRoute);
     }
 
     [Fact]

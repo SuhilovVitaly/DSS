@@ -36,19 +36,10 @@ public sealed class Ep0055Us0017Tk0002Tests
     }
 
     [Fact]
-    public void LegacyOrbitAndApproach()
+    public void RemovedCommandIsRejected()
     {
-        using var old = ApproachCommandTests.CreateEngine(shipX: 9000, shipY: 10500, shipSpeedMps: 3000, shipDirectionDegrees: 270, targetX: 10000, targetY: 10000, targetDirectionDegrees: 90, trailDistanceKm: 1);
-        var first = Send(old, new("legacy", 1, "SHIP", "ENGINE-1", NavigationComputerCommandTypes.Approach, TargetObjectId: "TARGET"));
-        var route = first.Objects.Single(o => o.ObjectId == "SHIP").ApproachRoute!;
-        var saved = old.CaptureSaveStateForTests(30000, SimulationSpeed.Speed1, 100);
-        using var e = ApproachCommandTests.CreateEngine(trailDistanceKm: 1);
-        e.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(saved), true, true), true);
-        long end = (long)Math.Ceiling(route.DurationMs) + 1000;
-        Assert.Null(At(e, end).Objects.Single(o => o.ObjectId == "SHIP").ApproachRoute);
-        Assert.Null(At(e, end + 1000).Flight);
         using var current = Contact();
-        var reject = Send(current, Order("old", new(FlightModes.Route)) with { CommandType = NavigationComputerCommandTypes.Approach, Flight = null, TargetObjectId = "OTHER" });
+        var reject = Send(current, Order("old", new(FlightModes.Route)) with { CommandType = "navigation.approach", Flight = null, TargetObjectId = "OTHER" });
         Assert.Equal(CommandResultStatus.Rejected, Assert.Single(reject.CommandResults).Status);
     }
 

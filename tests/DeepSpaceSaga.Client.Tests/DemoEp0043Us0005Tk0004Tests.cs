@@ -15,8 +15,8 @@ public class DemoEp0043Us0005Tk0004Tests
 
     private static AuthoritativeSnapshot World(double stationX) => new(1, 0, SimulationSpeed.Speed0,
         [new("ship", 0, 0, 0, 0, RenderObjectType: "PlayerShip"), new("station", stationX, 0, 0, 0, RenderObjectType: "Station")], "ship",
-        InstalledModules: [new("engine", "engine", "Engine", 0, [NavigationComputerCommandTypes.Approach], "On", "Ready", 100,
-            Commands: [new(NavigationComputerCommandTypes.Approach, "Approach", "object")])], DemoCampaign: Campaign);
+        InstalledModules: [new("engine", "module.engine.basic", "Engine", 0, [ShipEngineCommandTypes.FlightOrder],
+            PowerState: "On", StructurePoints: 100, EngineMotion: new(6, .04, 4))], DemoCampaign: Campaign);
 
     [Fact]
     public async Task MapShowsBothTargetsWithoutSubmittingRoute()
@@ -85,7 +85,7 @@ public class DemoEp0043Us0005Tk0004Tests
     }
 
     [Fact]
-    public async Task PlayerCanSelectStationAndPlotRoute()
+    public async Task PlayerCanSelectStationAndStartApproachTo()
     {
         var connection = new PoiMapSelectionTests.RecordingConnection();
         await using var handle = new GameSessionHandle(connection);
@@ -98,12 +98,9 @@ public class DemoEp0043Us0005Tk0004Tests
         Frame();
         Click(1160, 540);
         Assert.Equal("station", map.SelectedObjectId);
-        var navigation = Assert.Single(map.CommandsPanel.CommandPanelRows, row => row.Name == "Navigation");
-        if (!navigation.Opened) Click(navigation.CaptionRect.MidX, navigation.CaptionRect.MidY);
-        var button = Assert.Single(map.CommandsPanel.AllCommandButtons, b => b.CommandTypeId == NavigationComputerCommandTypes.Approach);
-        Assert.True(button.Enabled);
         Assert.Equal(0, connection.Actions);
-        Click(button.Rect.MidX, button.Rect.MidY);
+        Assert.False(map.ApproachToButton.IsEmpty);
+        Click(map.ApproachToButton.MidX, map.ApproachToButton.MidY);
         Assert.Equal(1, connection.Actions);
     }
 }

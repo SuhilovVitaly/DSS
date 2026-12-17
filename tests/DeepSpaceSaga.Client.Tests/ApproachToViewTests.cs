@@ -158,6 +158,8 @@ public sealed class ApproachToViewTests
     {
         var request = new FlightRequest(FlightModes.Route, Points: [new(-275, 258)], FinalMode: FlightFinal.Pass,
             PilotSpeed: true, HeadingDeg: 270);
+        Assert.Empty(GameSessionScreen.Numbered(request));
+        Assert.Single(GameSessionScreen.Numbered(request with { HeadingDeg = null }));
         var order = RoutePlan.Select(new("pass", "p", "m", request, PilotTargetMps: 6000), 0);
         var frame = new FlightFrame(order, new("p", 0, 0, .7, 7), null, .04, .04, 6, 4, 0, 0);
         var line = NavigationTrajectoryProjector.ProjectRoute(frame);

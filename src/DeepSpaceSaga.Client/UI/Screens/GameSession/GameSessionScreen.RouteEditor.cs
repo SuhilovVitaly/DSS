@@ -183,7 +183,7 @@ public sealed partial class GameSessionScreen
     private FlightRequest? _routePreview;
     private NavigationTrajectoryProjector.RouteLine? _routeLine;
     internal static IEnumerable<(int Number, FlightPoint Point)> Numbered(FlightRequest r) =>
-        r.Points.Select((p, i) => (i + 1, p));
+        PilotNavigation.IsApproachTo(r) ? [] : r.Points.Select((p, i) => (i + 1, p));
 
     private void DrawRoutePath(SKCanvas canvas, int width, int height)
     {
@@ -220,14 +220,15 @@ public sealed partial class GameSessionScreen
                 limits.MaxSpeedKmS, limits.TurnRateDegPerSec, world.MotionTimeMs, 0));
         }
         if (_routeLine is not { } line) return;
-        if (request.Points.Length == 1 && request.Points[0].IsCoordinate) DrawNavigationTargetMarker(canvas, request.Points[0].X!.Value, request.Points[0].Y!.Value, width, height);
+        bool approachTo = PilotNavigation.IsApproachTo(request);
+        if (!approachTo && request.Points.Length == 1 && request.Points[0].IsCoordinate) DrawNavigationTargetMarker(canvas, request.Points[0].X!.Value, request.Points[0].Y!.Value, width, height);
         if (line.Points.Count > 1)
         {
             CaptureDrawnTrajectory(player.ObjectId, "navigation", line.Points, isPlayer: true);
             DisplayedPlayerTrajectoryEnd = line.Points[^1];
             _depthRenderer.DrawNavigationTrajectory(canvas, line.Points, _camera, width, height);
         }
-        if (request.PilotSpeed && line.Final.Reason != null) return;
+        if (approachTo || (request.PilotSpeed && line.Final.Reason != null)) return;
         var end = line.Points[^1];
         var (sx, sy) = _camera.WorldToScreen(end.X, end.Y, width, height);
         canvas.DrawText(line.JoinMs is long ms ? string.Format(FlightText("JoinTime"), ms / 1000d) : FlightText(request.FinalMode ?? FlightFinal.Stop),

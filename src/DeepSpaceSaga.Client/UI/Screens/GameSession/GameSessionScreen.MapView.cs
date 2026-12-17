@@ -82,7 +82,6 @@ public sealed partial class GameSessionScreen
         CancelManeuverInput(sendReleases: false);
         LastManeuverCommandId = ManeuverFeedback = null;
         _maneuverSendTask = null;
-        _navigationTrajectoryProjector.Clear();
         _pointObject = _passNotice = _routeIssue = _routeObject = null;
         _routeGoal = null; _routeRow = 0; _routeCoordinate = default;
         _proposal = null; _mapPoint = null; _pickRoute = false; _flightCard = new();
@@ -95,7 +94,7 @@ public sealed partial class GameSessionScreen
         _mapClusters.Clear(); _mapSummaryLabels.Clear(); _visibleSummaryLabels.Clear(); _mapSummaryLabelRects.Clear();
         _clusteredObjectIds.Clear(); _clusterCells.Clear(); _clusterCellPool.Clear(); _districtOrbitMemberIds.Clear();
         _selectionCycle = []; _selectionCycleIndex = 0;
-        _fittedBeltId = null; _fittedClusterId = null; _navigationTargetId = null;
+        _fittedBeltId = null; _fittedClusterId = null;
         _selectedFieldId = null; _selectedPoiId = null; _selectedObjectId = snapshot.SelectedObjectId; _activeObjectId = null;
         _isPanningMap = false; _hasMousePosition = false; _isFocusAttachedToPlayer = true;
         _pausedVisualAnchors.Clear(); _visualCorrections.Clear(); _lastSnapshotBaselineObjects.Clear(); _hasSnapshotBaseline = false;
@@ -118,7 +117,6 @@ public sealed partial class GameSessionScreen
     private readonly List<SKRect> _mapObstacles = new();
     private int _freeViewportHash;
     private SKRect _freeViewport;
-    private string? _navigationTargetId;
     private ImmutableArray<ClusterStationData> _indexedStations;
     private readonly HashSet<string> _stationIds = new(StringComparer.Ordinal);
     private string? _fittedBeltId;
@@ -196,9 +194,9 @@ public sealed partial class GameSessionScreen
     private AuroraSurvey? ChapterSurvey => _mapPresentationSnapshot?.DemoCampaign?.Survey;
     private string? RecommendedStationId => ChapterSurvey?.StationSignal.Id ??
         _mapPresentationSnapshot?.DemoCampaign?.Story?.OpeningInvestigation?.RecommendedStationId;
-    private bool IsImportantMapObject(string id) => id == RecommendedStationId || id == ChapterSurvey?.LocalBeacon.Id || id == _selectedObjectId || id == _activeObjectId || id == _navigationTargetId ||
+    private bool IsImportantMapObject(string id) => id == RecommendedStationId || id == ChapterSurvey?.LocalBeacon.Id || id == _selectedObjectId || id == _activeObjectId ||
         id == _mapPresentationSnapshot?.PlayerShipObjectId;
-    private bool IsPrimaryMapLabel(string id) => id == RecommendedStationId || id == ChapterSurvey?.LocalBeacon.Id || id == _selectedObjectId || id == _navigationTargetId ||
+    private bool IsPrimaryMapLabel(string id) => id == RecommendedStationId || id == ChapterSurvey?.LocalBeacon.Id || id == _selectedObjectId ||
         id == _mapPresentationSnapshot?.PlayerShipObjectId;
     private static bool HasSelectableMapLabel(ObjectMotionSnapshot source) => ObjectLabelRenderer.HasSelectableShipLabel(source) ||
         source.RenderObjectType is SpaceObjectType.Station or SpaceObjectType.Asteroid or SpaceObjectType.Planet or SpaceObjectType.Sun;
@@ -224,7 +222,6 @@ public sealed partial class GameSessionScreen
 
     private void UpdateMapClusters()
     {
-        _navigationTargetId = FindPlayerShip(_renderStates)?.Pose.NavigationTargetObjectId;
         foreach (var cell in _clusterCells.Values)
         {
             cell.Clear();
@@ -522,7 +519,7 @@ public sealed partial class GameSessionScreen
         else if (mode == MapFitMode.Route)
         {
             if (ship.NavigationTargetX is null || ship.NavigationTargetY is null) return false;
-            foreach (var p in _navigationTrajectoryProjector.ProjectInto(ship, _futureTrajectoryPoints, out _, out _)) bounds.Include(p.X, p.Y);
+            foreach (var p in _navigationTrajectoryProjector.ProjectInto(ship, _futureTrajectoryPoints)) bounds.Include(p.X, p.Y);
             bounds.Include(ship.NavigationTargetX.Value, ship.NavigationTargetY.Value);
         }
         else
@@ -594,9 +591,8 @@ public sealed partial class GameSessionScreen
         foreach (var state in _renderStates)
             if (!state.IsPlayerShip && IsImportantMapObject(state.Pose.ObjectId) && !_clusteredObjectIds.Contains(state.Pose.ObjectId))
                 Draw(state.Pose.ObjectId, state.Pose.X, state.Pose.Y, state.Pose.ObjectId == _selectedObjectId ? "Map.Selected" : "Map.Target");
-        if (ship?.NavigationTargetX is { } tx && ship.NavigationTargetY is { } ty &&
-            (_navigationTargetId is null || !_renderStates.Any(s => s.Pose.ObjectId == _navigationTargetId)))
-            Draw(_navigationTargetId ?? "navigation-point", tx, ty, "Map.Target");
+        if (ship?.NavigationTargetX is { } tx && ship.NavigationTargetY is { } ty)
+            Draw("navigation-point", tx, ty, "Map.Target");
 
         void Draw(string id, double worldX, double worldY, string labelKey, bool showDistance = true, int storyLayer = 0)
         {

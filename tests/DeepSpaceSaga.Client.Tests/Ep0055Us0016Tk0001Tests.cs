@@ -22,7 +22,7 @@ public sealed class Ep0055Us0016Tk0001Tests
     {
         var actions = CommandsPanel.Panels.Take(2).SelectMany(p => p.CommandTypeIds).ToArray();
         Assert.Equal(10, actions.Distinct().Count());
-        foreach (var key in new[] { NavigationComputerCommandTypes.Approach, NavigationComputerCommandTypes.StationsList, ShipEngineCommandTypes.Orbit, ShipEngineCommandTypes.FlightOrder, "Retreat" }) Assert.DoesNotContain(key, actions);
+        foreach (var key in new[] { NavigationComputerCommandTypes.StationsList, ShipEngineCommandTypes.Orbit, ShipEngineCommandTypes.FlightOrder, "Retreat" }) Assert.DoesNotContain(key, actions);
     }
 
     [Fact]

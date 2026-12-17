@@ -86,7 +86,6 @@ public sealed partial class GameSessionScreen
                     authoritative?.PlayerShipObjectId,
                     _activeObjectId,
                     _selectedObjectId,
-                    _navigationTargetId,
                     new TacticalMapCameraSnapshot(
                         _camera.FocusX,
                         _camera.FocusY,

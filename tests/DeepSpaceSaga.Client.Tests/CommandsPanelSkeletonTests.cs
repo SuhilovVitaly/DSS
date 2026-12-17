@@ -38,7 +38,6 @@ public class CommandsPanelSkeletonTests
         ["engine.speedSynchronization"] = ("Speed Synchronization", "object"),
         ["engine.directionSynchronization"] = ("Direction Synchronization", "object"),
         ["engine.orbit"] = ("Orbit", "point"),
-        ["navigation.approach"] = ("Approach", "object"),
         ["scanner.generalScan"] = ("General Scan", "object"),
         ["scanner.structuralScan"] = ("Structural Scan", "object"),
         ["navigation.dock"] = ("Dock", "object"),
@@ -60,7 +59,7 @@ public class CommandsPanelSkeletonTests
         "engine.turnLeftUntilCancel", "engine.turnRightUntilCancel",
         "engine.maintainCourse",
         "engine.speedSynchronization", "engine.directionSynchronization",
-        "engine.orbit", "navigation.approach");
+        "engine.orbit");
 
     private static readonly ImmutableArray<string> ScannerCommandTypeIds = ImmutableArray.Create(
         "scanner.generalScan", "scanner.structuralScan");
@@ -543,7 +542,6 @@ public class CommandsPanelSkeletonTests
     public void Existing_commands_keep_icons()
     {
         foreach (var id in new[] { "engine.turnLeftStep", "engine.turnRightStep", "engine.accelerate", "engine.brake", "navigation.dock", "scanner.structuralScan", "scanner.generalScan" }) Assert.Contains(id, CommandsPanel.CommandIconFileNames.Keys);
-        Assert.DoesNotContain("navigation.approach", CommandsPanel.CommandIconFileNames.Keys);
         Assert.DoesNotContain("torpedo.fire", CommandsPanel.CommandIconFileNames.Keys);
     }
 
@@ -637,21 +635,18 @@ public class CommandsPanelSkeletonTests
     }
 
     [Fact]
-    public async Task Selecting_a_ship_does_not_offer_legacy_approach()
+    public async Task Selecting_a_ship_sends_no_command()
     {
         await using var fixture = CreateFixture(FullEngineModule, [ObjAt("OBJ-1", 9900)]);
         Render(fixture.Screen); fixture.Screen.OnMouseDown(640, 260); Render(fixture.Screen);
         Assert.Equal("OBJ-1", fixture.Screen.SelectedObjectId);
-        Assert.DoesNotContain(fixture.Screen.CommandsPanel.AllCommandButtons, b => b.CommandTypeId == NavigationComputerCommandTypes.Approach);
-        Assert.False(fixture.Screen.IsModuleCommandEnabled(NavigationComputerCommandTypes.Approach));
         Assert.Empty(fixture.Connection.Commands);
     }
 
     [Fact]
-    public async Task No_engine_hides_legacy_approach_and_disables_meeting()
+    public async Task No_engine_disables_meeting()
     {
         await using var fixture = CreateFixture([]); Render(fixture.Screen);
-        Assert.DoesNotContain(fixture.Screen.CommandsPanel.AllCommandButtons, b => b.CommandTypeId == NavigationComputerCommandTypes.Approach);
         Assert.False(Assert.Single(fixture.Screen.CommandsPanel.AllCommandButtons, b => b.CommandTypeId == FlightModes.Intercept).Enabled);
         Assert.Empty(fixture.Connection.Commands);
     }

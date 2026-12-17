@@ -41,17 +41,9 @@ public sealed partial class SimulationEngine
                 if (module.ActiveCycle is not { } cycle || !IsEngineCategory(candidate.ModuleTypes.GetDefinition(module.ModuleTypeIndex))) continue;
                 long remaining = Math.Max(0, cycle.DurationMs - Math.Max(0, time - cycle.StartedGameTimeMs));
                 var next = cycle with { StartedGameTimeMs = time, DurationMs = remaining };
-                if (cycle.CommandType is ShipEngineCommandTypes.Orbit or NavigationComputerCommandTypes.Approach)
+                if (cycle.CommandType == ShipEngineCommandTypes.Orbit)
                 {
                     next = next with { DurationMs = MinTurnIntervalMs(type.AngularInertiaDegPerSec!.Value) };
-                    if (cycle.CommandType == NavigationComputerCommandTypes.Approach &&
-                        _objects.FirstOrDefault(o => o.InitialMotion.ObjectId == cycle.TargetObjectId) is { } target)
-                    {
-                        var p = RuntimeMotion.At(target, time);
-                        var route = ApproachLineCaptureMath.Plan(motion, p.X, p.Y, p.Direction, p.SpeedKmS,
-                            cycle.NavigationApproachTrailDistanceWorldUnits ?? 10, type.AngularInertiaDegPerSec!.Value);
-                        next = next with { ApproachRoute = route };
-                    }
                 }
                 modules = modules.SetItem(m, module with { ActiveCycle = next });
             }

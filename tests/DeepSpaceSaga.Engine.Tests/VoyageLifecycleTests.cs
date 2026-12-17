@@ -95,8 +95,8 @@ public sealed class VoyageLifecycleTests
         var before = voyage.Snapshot.Objects.Single(o => o.ObjectId == ShipId);
         voyage.Send(BridgeId, NavigationComputerCommandTypes.Undock, target: voyage.Destination);
         var after = voyage.Snapshot.Objects.Single(o => o.ObjectId == ShipId);
-        Assert.Equal((before.X, before.Y, before.SpeedKmS, before.Direction, before.ApproachRoute),
-            (after.X, after.Y, after.SpeedKmS, after.Direction, after.ApproachRoute));
+        Assert.Equal((before.X, before.Y, before.SpeedKmS, before.Direction),
+            (after.X, after.Y, after.SpeedKmS, after.Direction));
         var (_, denied) = voyage.Send(BridgeId, NavigationComputerCommandTypes.Dock, target: voyage.Origin);
         Assert.Equal(CommandReasonCodes.VoyageWrongDestination, denied?.ReasonCode);
         var (_, alreadyActive) = voyage.Send(BridgeId, NavigationComputerCommandTypes.Undock, target: voyage.Destination);
