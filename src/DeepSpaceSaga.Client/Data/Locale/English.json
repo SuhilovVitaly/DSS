@@ -1,4 +1,12 @@
 {
+  "Flight.AlignTo": "Align to",
+  "Flight.Angle": "Heading, °",
+  "Flight.AngleRange": "Enter 0–360°",
+  "Flight.Bearing": "Bearing ↗",
+  "Flight.HeadingSync": "Target heading →",
+  "Flight.NoBearing": "No bearing",
+  "Flight.Once": "Turn once",
+  "Flight.TargetLost": "Contact lost",
   "Flight.GoTo": "Go to",
   "Flight.Centre": "To centre",
   "Flight.Frozen": "Fixed point · 0 m/s",

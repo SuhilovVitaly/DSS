@@ -1,4 +1,12 @@
 {
+  "Flight.AlignTo": "Взять курс",
+  "Flight.Angle": "Курс, °",
+  "Flight.AngleRange": "Введите угол 0–360°",
+  "Flight.Bearing": "На цель ↗",
+  "Flight.HeadingSync": "Курс цели →",
+  "Flight.NoBearing": "Пеленг не определён",
+  "Flight.Once": "Однократный поворот",
+  "Flight.TargetLost": "Контакт потерян",
   "Flight.GoTo": "Лететь сюда",
   "Flight.Centre": "До центра",
   "Flight.Frozen": "Фиксированная точка · 0 м/с",
