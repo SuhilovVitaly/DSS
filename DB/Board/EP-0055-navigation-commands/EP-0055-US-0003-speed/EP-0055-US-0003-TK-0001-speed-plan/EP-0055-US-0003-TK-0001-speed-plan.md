@@ -129,3 +129,5 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 5) { throw 'Missing or s
 SpeedPlan интегрирует тягу до точного момента достижения скорости, затем движение без тяги по прежней дуге. Отдельно возвращает физическое время и путь.
 
 Release DeepSpaceSaga.Motion.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0003. Игра — оператор.
+
+Проверка истории на 4578a43598c0fde14e3095d13b868395ee6c2f34 — PASS для 5 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

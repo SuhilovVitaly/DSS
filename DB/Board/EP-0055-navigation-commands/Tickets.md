@@ -150,3 +150,15 @@
 - EP-0055-US-0003-TK-0002-execute-setspeed — Исполнять Set Speed и Stop на границах движения — d0afaf616a3115c4e7a84343be72bde5c775217d ✓
 
 - EP-0055-US-0003-TK-0003-labels — Подготовить тексты RU и EN для Set Speed и Stop — c5db747825d9145b8ecce4d22a302987ff5dbd86 ✓
+
+- EP-0055-US-0003-TK-0004-show-setspeed — Задать скорость в м/с и увидеть остаток торможения — 4578a43598c0fde14e3095d13b868395ee6c2f34 ✓
+
+## US-0003 · 4578a43598c0fde14e3095d13b868395ee6c2f34
+
+Ревью cbfcd942d..4578a4359. 16/16. Сверены нормализация м/с, время достижения, путь и удержание поворота, отказ при потере питания, кнопки и захват клавиатуры на PlayerShipOnly. Сопоставлено с ручным торможением и автоматическим отпусканием тяги. Внешний вид и физические клавиши требуют осмотра. Дополнительно на той же сборке пройдены 1/1 без пропусков и ошибок, фильтр FullyQualifiedName=DeepSpaceSaga.Motion.Tests.HoldMotionTests.Straight_acceleration_and_stop_have_exact_distances_and_latch_releases_at_limit · D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/bd11731acc/DeepSpaceSaga.Motion.Tests0.trx.
+
+Точные фильтры соответствуют строкам карты покрытия. Для каждого проекта выполнены `dotnet build tests/<project> -c Release --artifacts-path D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/build -m:1 -nr:false -p:NuGetAudit=false -p:IncludeSourceRevisionInInformationalVersion=false -p:EnableSourceControlManagerQueries=false -p:EnableSourceLink=false -p:RunAnalyzers=false --no-restore (при наличии project.assets.json)` и `dotnet test <Release DLL> --filter <точный список> --results-directory <каталог TRX> --logger trx;LogFileName=<имя TRX>`. Лимит 300000 мс. Проверки всех AC в пределах автоматизации. Визуальная приёмка NOT RUN, оператор.
+
+- DeepSpaceSaga.Motion.Tests — 5/5 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/7333ea9807/DeepSpaceSaga.Motion.Tests0.trx
+- DeepSpaceSaga.Engine.Tests — 4/4 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/7333ea9807/DeepSpaceSaga.Engine.Tests0.trx
+- DeepSpaceSaga.Client.Tests — 7/7 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/7333ea9807/DeepSpaceSaga.Client.Tests0.trx

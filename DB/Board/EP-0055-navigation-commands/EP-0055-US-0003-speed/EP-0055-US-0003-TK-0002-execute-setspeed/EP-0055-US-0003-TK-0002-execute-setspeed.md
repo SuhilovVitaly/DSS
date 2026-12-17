@@ -135,3 +135,5 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 SetSpeed проходит валидацию до замены и сохраняет ручной поворот. Прогноз, фактическая поза и расход топлива на границе остановки используют один расчёт. При потере питания корабль сохраняет достигнутую скорость.
 
 Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0003. Игра — оператор.
+
+Проверка истории на 4578a43598c0fde14e3095d13b868395ee6c2f34 — PASS для 4 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.
