@@ -3720,7 +3720,7 @@ public sealed partial class SimulationEngine : IDisposable
     {
         if (id == null || id == PlayerShipObjectId) return null;
         var obj = _objects.FirstOrDefault(o => o.InitialMotion.ObjectId == id && !o.IsDestroyed && o.IsKnown);
-        return obj == null ? null : RuntimeMotion.At(obj, time);
+        return obj == null ? ObservedGroup(id, time) : RuntimeMotion.At(obj, time);
     }
 
     private void AdvanceMotionTo(long gameTimeMs, Func<long, long> surveyCalendarAt)
@@ -3764,11 +3764,16 @@ public sealed partial class SimulationEngine : IDisposable
                 next = LimitRescueStep(shuttle, next);
                 next = ObserveAuroraArrival(shuttle, next, surveyCalendarAt);
             }
+            bool flightAtStart = HasFlight;
+            _observedAtStepStart = flightAtStart && _flight?.TargetId is { } id ? ObservedGroup(id, _appliedMotionTimeMs) : null;
             var pirateStep = AdvancePirateWorld(next);
             next = pirateStep.Time;
             if (ChapterServices && next > _appliedMotionTimeMs) ObserveDeliveryContacts(next, surveyCalendarAt);
             if (shuttle >= 0 && next > _appliedMotionTimeMs) DebitRescueFuel(shuttle, next);
             AdvanceFlight(next);
+            _observedAtStepStart = null;
+            if (flightAtStart && pirateStep.Stopped && _demoCampaign.PirateWorld?.Groups.Any(g => !g.Retired && g.Phase == "captured") == true)
+                InterruptCapturedFlight();
             _appliedMotionTimeMs = next;
             ValidateResourceSurveys(next, surveyCalendarAt);
             UpdateStationSecurity(next);

@@ -181,14 +181,14 @@ public sealed partial class SimulationEngine
         return group with { X = next.X, Y = next.Y, Direction = next.Direction, SpeedKmS = next.SpeedKmS };
     }
 
-    private static ObjectMotionSnapshot PlayerAtFractionalTime(SpaceObjectRuntime player, double time)
+    private ObjectMotionSnapshot PlayerAtFractionalTime(SpaceObjectRuntime player, double time)
     {
-        if (player.InitialMotion.SpeedHoldAccelerationKmS2 is not null || player.InitialMotion.TurnHoldRateDegPerSec is not null)
+        if (!HasFlight && (player.InitialMotion.SpeedHoldAccelerationKmS2 is not null || player.InitialMotion.TurnHoldRateDegPerSec is not null))
             return CurrentManeuverForecast.Sample(player.InitialMotion, Math.Max(0, time - player.StartGameTimeMs));
         long whole = (long)Math.Floor(time);
-        var a = RuntimeMotion.At(player, whole);
+        var a = PredictMotion(player, whole - player.StartGameTimeMs);
         if (whole == time) return a;
-        var b = RuntimeMotion.At(player, whole + 1);
+        var b = PredictMotion(player, whole + 1 - player.StartGameTimeMs);
         double fraction = time - whole;
         return a with { X = a.X + (b.X - a.X) * fraction, Y = a.Y + (b.Y - a.Y) * fraction };
     }

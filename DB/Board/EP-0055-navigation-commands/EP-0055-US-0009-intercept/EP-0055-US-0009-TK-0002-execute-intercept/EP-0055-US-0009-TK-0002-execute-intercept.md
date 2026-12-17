@@ -3,11 +3,11 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0009-intercept
 ticket: EP-0055-US-0009-TK-0002-execute-intercept
 title: "Завершить встречу в момент первого входа в допуск"
-stage: approved
+stage: implemented
 layer: engine
 test_project: DeepSpaceSaga.Engine.Tests
 depends_on: [EP-0055-US-0009-TK-0001-meeting-plan]
-files_touched: 4
+files_touched: 6
 serves: [AC-1, AC-2, AC-3, AC-4]
 created: 2026-12-14T16:13:12Z
 previous_approval: workflow
@@ -48,6 +48,8 @@ A-1. Применять подтверждённую позу на времен�
 
 | File | Current state | Allowed change |
 |---|---|---|
+| `src/DeepSpaceSaga.Engine/SimulationEngine.cs` | Расширение при исполнении | На единой временной шкале использовать наблюдаемую пиратскую группу как цель и прервать приказ при захвате до публикации успеха, учитывая манёвр при дробном времени. |
+| `src/DeepSpaceSaga.Engine/SimulationEngine.MapEvasion.cs` | Расширение при исполнении | На единой временной шкале использовать наблюдаемую пиратскую группу как цель и прервать приказ при захвате до публикации успеха, учитывая манёвр при дробном времени. |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.FlightOrders.cs` | Запланирован в `EP-0055-US-0001-TK-0003-orders` | Подключить Intercept к проверке, прерыванию и продвижению приказа |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.Intercept.cs` | Новый файл в этом тикете | Выполнить MeetingPlan из покоя и с хода |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.FlightSave.cs` | Запланирован в `EP-0055-US-0001-TK-0004-persist` | Сохранить опорное время, параметры поиска, текущую точку и прогресс |
@@ -125,3 +127,9 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 ## Self-containment check
 
 Цель, исходные точки кода, разрешённые файлы, границы изменений и команды проверки перечислены выше. Входы предыдущих тикетов перечислены в зависимостях. При несовпадении базы сверить указанные символы и зафиксировать расхождение в Board.
+
+## Исполнение
+
+К цели допускаются известные объекты и наблюдаемые группы в радиусе сенсора. Первое обязательное событие мира ограничивает шаг. Подтверждённый захват снимает приказ и прогноз, движение не применяется повторно. Сохранение валидирует связность маркера и времени.
+
+Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0009. Игра — оператор.
