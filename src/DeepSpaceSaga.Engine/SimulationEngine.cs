@@ -186,6 +186,7 @@ public sealed partial class SimulationEngine : IDisposable
             if (!Enum.IsDefined(speed)) throw new ArgumentOutOfRangeException(nameof(speed));
             if (_dialogue.Active is not null) { _dialogue.ResumeSpeed = speed; return null; }
             _clock.SetSpeed(speed);
+            if (_flight is { TimeReason: not null } current) _flight = current with { TimeReason = null };
             return null;
         }
     }

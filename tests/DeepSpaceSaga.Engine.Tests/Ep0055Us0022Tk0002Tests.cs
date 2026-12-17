@@ -28,6 +28,14 @@ public sealed class Ep0055Us0022Tk0002Tests
     [Fact]
     public void PauseInsideStep()
     {
+        using var overshoot = CreateEngine(4000, linearInertiaMps2: 1000);
+        Send(overshoot, Order("sweep", new(FlightModes.Route, Points: [new(0, -10)], PauseInZone: true)));
+        var crossing = At(overshoot, 1000);
+        Assert.Equal(232, crossing.MotionTimeMs);
+        Assert.Equal(SimulationSpeed.Speed0, crossing.CurrentSpeed);
+        Assert.InRange(crossing.Objects[0].SpeedKmS, 3.76, 3.77);
+        overshoot.SetSpeed(SimulationSpeed.Speed1);
+        Assert.Null(overshoot.CaptureSnapshot().Flight!.TimeReason);
         using var e = CreateEngine(4000, linearInertiaMps2: 1000);
         Send(e, Order("zone", new(FlightModes.Route, Points: [new(0, -400)], PauseInZone: true)));
         var at = Fast(e); Assert.Equal(SimulationSpeed.Speed0, at.CurrentSpeed);
