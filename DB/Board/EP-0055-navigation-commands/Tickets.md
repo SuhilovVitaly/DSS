@@ -440,3 +440,5 @@
 - DeepSpaceSaga.Client.Tests — 11/11 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/007efdc8b5/DeepSpaceSaga.Client.Tests0.trx
 
 Исправление [EP-0055-US-0015-TK-0006-single-port-slot](EP-0055-US-0015-waypoints/EP-0055-US-0015-TK-0006-single-port-slot/EP-0055-US-0015-TK-0006-single-port-slot.md) проверено в составе EP-0055-US-0015-TK-0002-execute-waypoints.
+
+- EP-0055-US-0015 — результаты проверки истории — d072a9e5fa1aaf62534b4fc412741fe5832e26d0 ✓
