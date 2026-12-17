@@ -136,6 +136,12 @@ internal sealed class NavigationTrajectoryProjector
         double distance = 0;
         var first = PilotNavigation.Step(frame with { DeltaMs = 0 }).State;
         frame = frame with { State = first };
+        if (PilotNavigation.IsDynamicMeeting(first.Request) && first.LeaderHeading != null)
+        {
+            var pursuit = TracePursuit(ref frame, points, out elapsed);
+            if (frame.State.LeaderHeading != null) return new(points, null, pursuit);
+            distance = frame.Ship.SpeedKmS * elapsed / 1000;
+        }
         for (int i = 0; i < 1200; i++)
         {
             if (frame.State.Reason != null || frame.State.Status != FlightStatus.Running) break;
@@ -163,7 +169,7 @@ internal sealed class NavigationTrajectoryProjector
 
     internal sealed record RouteLine(List<FutureTrajectoryPoint> Points, long? JoinMs, FlightState Final, FlightEstimatePlan.Leg? Leg = null, bool Zone = false);
 
-    // Both tracking orders steer toward an unreachable contact at the displayed speed.
+    // Tracking orders steer toward an unreachable contact at the displayed speed.
     // Sample the same checks as execution until a solution or the end of the preview.
     private static FlightState TracePursuit(ref FlightFrame frame, List<FutureTrajectoryPoint> points, out long elapsed)
     {

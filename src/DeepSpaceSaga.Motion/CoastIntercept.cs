@@ -29,9 +29,9 @@ internal static class CoastIntercept
         return result;
     }
 
-    internal static FlightStep Step(FlightFrame f, long? untilCheck = null)
+    internal static FlightStep Step(FlightFrame f, long? untilCheck = null, bool changing = false)
     {
-        if (untilCheck == null && PilotNavigation.IsDynamicIntercept(f.State.Request))
+        if (untilCheck == null && PilotNavigation.UsesInterceptCourse(f.State.Request))
             return PilotNavigation.Step(f);
         var solution = Plan(f, false, out var path, out var course);
         if (solution.Hit is not { } hit)
@@ -43,6 +43,25 @@ internal static class CoastIntercept
                 State = f.State with { MeetingMs = null, MeetingX = null, MeetingY = null }
             }, solution.Reason!);
         }
+        bool meeting = PilotNavigation.IsDynamicMeeting(f.State.Request);
+        if (meeting && untilCheck is long checkMs)
+        {
+            // A meeting ends with matched velocity. Hand off at the braking boundary,
+            // even if it lies between two course checks. A pilot preset takes priority.
+            if (changing && hit.Ms <= f.DeltaMs)
+                return PilotNavigation.Pursue(f, checkMs, "unreachable");
+            if (!changing)
+            {
+                // The incoming heading is fixed along the planned tangent. Using the
+                // instantaneous heading mid-turn would make braking depend on tick size.
+                var incoming = f with { Ship = path.At(f.Ship, hit.Ms), Target = MeetingPlan.TargetAt(f, hit.Ms) };
+                var segment = path with { ArrivalMs = Math.Min(hit.Ms, f.DeltaMs + 1) };
+                long entry = FirstEntry(f, segment, 10 * PilotNavigation.MatchingRadius(incoming));
+                if (entry <= f.DeltaMs)
+                    return new(path.At(f.Ship, entry), f.State with { Phase = "Matching" },
+                        f.Ship.SpeedKmS * entry / 1000, entry);
+            }
+        }
         long used = Math.Min(hit.Ms, f.DeltaMs);
         bool done = used == hit.Ms;
         var pose = path.At(f.Ship, used);
@@ -50,7 +69,7 @@ internal static class CoastIntercept
         var state = f.State with
         {
             Status = done ? FlightStatus.Completed : FlightStatus.Running,
-            Phase = done ? "Completed" : "Intercept",
+            Phase = done ? "Completed" : meeting ? "Closing" : "Intercept",
             Axes = done ? FlightAxes.None : FlightAxes.Both,
             MeetingX = done ? null : hit.X, MeetingY = done ? null : hit.Y,
             MeetingMs = done ? null : hit.Ms - used,
@@ -65,7 +84,7 @@ internal static class CoastIntercept
     private static MeetingPlan.Solution Plan(FlightFrame f, bool danger, out Path path, out InterceptCourse? course)
     {
         course = null;
-        if (!PilotNavigation.IsDynamicIntercept(f.State.Request) || f.Target == null)
+        if (!PilotNavigation.UsesInterceptCourse(f.State.Request) || f.Target == null)
             return Solve(f, danger, out path);
 
         // The same turn survives tick splitting and save/load. Only the pilot's speed

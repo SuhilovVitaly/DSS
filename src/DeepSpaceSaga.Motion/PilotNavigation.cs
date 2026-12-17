@@ -12,7 +12,12 @@ public static class PilotNavigation
     public static bool IsDynamicIntercept(FlightRequest request) =>
         request is { Mode: FlightModes.Intercept, PilotSpeed: true, InterceptKind: FlightRequest.CoastIntercept };
 
-    public static bool PreservesThrottle(FlightRequest request) => IsApproachTo(request) || IsDynamicIntercept(request);
+    public static bool IsDynamicMeeting(FlightRequest request) =>
+        request is { Mode: FlightModes.Intercept, PilotSpeed: true, InterceptKind: "Match" };
+
+    public static bool UsesInterceptCourse(FlightRequest request) => IsDynamicIntercept(request) || IsDynamicMeeting(request);
+
+    public static bool PreservesThrottle(FlightRequest request) => IsApproachTo(request) || UsesInterceptCourse(request);
 
     public static FlightStep Step(FlightFrame f)
     {
@@ -74,7 +79,7 @@ public static class PilotNavigation
     {
         var order = f.State;
         var request = order.Request;
-        if (IsDynamicIntercept(request)) return TrackContact(f, intercept: true);
+        if (UsesInterceptCourse(request)) return TrackContact(f, intercept: true, changing);
         f = f with { State = order with { Reason = null } };
         if (request.Mode == FlightModes.AlignTo) return BearingPlan.Step(f);
         if (request.Mode == FlightModes.Route) return Route(f, changing);
@@ -191,7 +196,8 @@ public static class PilotNavigation
         var pose = HoldMotion.SampleArc(ship.X, ship.Y, ship.SpeedKmS, ship.Direction, 0, rate, f.DeltaMs);
         var state = f.State with
         {
-            Phase = IsDynamicIntercept(f.State.Request) ? "Intercept" : "Leg", Reason = reason,
+            Phase = IsDynamicMeeting(f.State.Request) ? "Closing" : IsDynamicIntercept(f.State.Request) ? "Intercept" : "Leg",
+            Reason = reason,
             PassRoute = null, CoastCourse = null, MeetingMs = null, MeetingX = null, MeetingY = null,
             RemainingMs = untilCheck - f.DeltaMs, LeaderHeading = untilCheck == f.DeltaMs ? null : bearing
         };
@@ -204,15 +210,20 @@ public static class PilotNavigation
         double.IsFinite(t.SpeedKmS) && t.SpeedKmS >= 0 && double.IsFinite(t.Direction) &&
         double.IsFinite(ArrivalPlan.Range(f.Ship, t.X, t.Y));
 
-    private static FlightStep TrackContact(FlightFrame f, bool intercept)
+    private static FlightStep TrackContact(FlightFrame f, bool intercept, bool changing = false)
     {
         string? id = intercept ? f.State.TargetId : f.State.Request.Points[0].ObjectId;
         bool visible = HasTarget(f, id);
+        bool meeting = IsDynamicMeeting(f.State.Request);
+        bool tooFast = meeting && f.Target is { Orbit: null } contact && contact.SpeedKmS > (f.State.SpeedLimitKmS ?? f.MaxSpeedKmS);
+        if (meeting && visible && !changing && !tooFast && (f.State.Phase == "Matching" ||
+            ArrivalPlan.Range(f.Ship, f.Target!.X, f.Target.Y) <= (f.State.Request.DistanceKm ?? 0) + .1))
+            return FinishApproach(f, f.Ship, 0);
         if (!visible || f.Ship.SpeedKmS <= 0 || f.TurnDegS < 1)
             return Wait(f with { State = f.State with
             {
                 PassRoute = null, CoastCourse = null, LeaderHeading = null, RemainingMs = 0
-            } }, visible ? "need_speed" : "target_lost", intercept ? "Intercept" : "Leg");
+            } }, visible ? "need_speed" : "target_lost", meeting ? "Closing" : intercept ? "Intercept" : "Leg");
 
         // Split coarse ticks at physical seconds measured from the start of the
         // curve. A different snapshot cadence must not change the steering decisions.
@@ -225,8 +236,11 @@ public static class PilotNavigation
                 ? frame.State.RemainingMs : PassCheckMs - (long)(route?.ElapsedMs ?? 0) % PassCheckMs;
             long dt = Math.Min(frame.DeltaMs, untilCheck);
             var slice = frame with { DeltaMs = dt };
-            var step = intercept ? CoastIntercept.Step(slice, untilCheck) :
+            var step = tooFast ? Pursue(slice, untilCheck) :
+                intercept ? CoastIntercept.Step(slice, untilCheck, changing) :
                 route == null ? Pursue(slice, untilCheck) : FollowPass(slice, route);
+            if (meeting && step.State.Phase == "Matching")
+                return FinishApproach(f, step.Ship, spent + step.UsedMs);
             if (step.State.Status == FlightStatus.Completed)
             {
                 long tail = frame.DeltaMs - dt;
@@ -374,14 +388,18 @@ public static class PilotNavigation
         }, travelled, used);
     }
 
+    internal static double MatchingRadius(FlightFrame f)
+    {
+        double relative = VelocityPlan.Relative(f.Ship, f.Target!);
+        return (f.State.Request.DistanceKm ?? 0) + Math.Max(.1, relative * relative / (2 * f.BrakeKmS2));
+    }
+
     private static FlightStep Approach(FlightFrame f, bool changing)
     {
         bool dock = f.State.Request.Mode == FlightModes.AutoDock;
         var target = f.Target!;
         double v = f.Ship.SpeedKmS;
-        double relative = VelocityPlan.Relative(f.Ship, target);
-        double radius = dock ? f.State.DockRangeKm :
-            (f.State.Request.DistanceKm ?? 0) + Math.Max(.1, relative * relative / (2 * f.BrakeKmS2));
+        double radius = dock ? f.State.DockRangeKm : MatchingRadius(f);
         string phase = dock ? "PortApproach" : "Closing";
         long used = 0;
         var ship = f.Ship;
@@ -396,18 +414,30 @@ public static class PilotNavigation
             ship = path.Value.At(ship, used);
             if (used < entry) return new(ship, f.State with { Phase = phase }, v * used / 1000, used);
         }
+        return FinishApproach(f, ship, used);
+    }
+
+    private static FlightStep FinishApproach(FlightFrame f, ObjectMotionSnapshot ship, long used)
+    {
+        bool dock = f.State.Request.Mode == FlightModes.AutoDock;
+        if (IsDynamicMeeting(f.State.Request))
+            f = f with { State = f.State with
+            {
+                Reason = null, CoastCourse = null, RemainingMs = 0, LeaderHeading = null,
+                MeetingMs = null, MeetingX = null, MeetingY = null
+            } };
         var final = f with
         {
             Ship = ship, Target = MeetingPlan.TargetAt(f, used),
             MotionTimeMs = f.MotionTimeMs + used, DeltaMs = f.DeltaMs - used
         };
         var result = dock ? DockPlan.Step(final) : RendezvousPlan.Step(final);
-        if (result.State.Status == FlightStatus.Failed) return Wait(f, result.State.Reason!, phase);
+        if (result.State.Status == FlightStatus.Failed) return Wait(f, result.State.Reason!, dock ? "PortApproach" : "Closing");
         return result with
         {
             State = result.State.Status == FlightStatus.Running && result.State.Phase != "PortReady"
                 ? result.State with { Phase = "Matching" } : result.State,
-            DistanceKm = v * used / 1000 + result.DistanceKm, UsedMs = used + result.UsedMs
+            DistanceKm = f.Ship.SpeedKmS * used / 1000 + result.DistanceKm, UsedMs = used + result.UsedMs
         };
     }
 }

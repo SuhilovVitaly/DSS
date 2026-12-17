@@ -63,7 +63,7 @@ public sealed partial class SimulationEngine
                 throw new ScenarioException("Invalid saved flight state.");
 
             if (order.CoastCourse is { } course &&
-                (!PilotNavigation.IsDynamicIntercept(request) || order.RemainingMs > 1000 ||
+                (!PilotNavigation.UsesInterceptCourse(request) || order.RemainingMs > 1000 ||
                  course.ContactMs is <= 0 or > 600000 || !double.IsFinite(course.TurnMs) || course.TurnMs < 0 ||
                  !double.IsFinite(course.Rate) || !double.IsFinite(course.TurnDegS) || course.TurnDegS <= 0 ||
                  Math.Abs(course.Rate) > course.TurnDegS || !double.IsFinite(course.SpeedKmS) || course.SpeedKmS <= 0 ||

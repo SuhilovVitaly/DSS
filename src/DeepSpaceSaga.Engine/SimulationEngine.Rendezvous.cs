@@ -21,7 +21,8 @@ public sealed partial class SimulationEngine
         if (!point.IsCoordinate)
         {
             if (FlightTarget(point.ObjectId, time) is not { } target) return CommandStartOutcome.Rejected("target_lost");
-            if (target.Orbit == null && target.SpeedKmS > cap) return CommandStartOutcome.Rejected("unreachable");
+            if (!PilotNavigation.IsDynamicMeeting(request) && target.Orbit == null && target.SpeedKmS > cap)
+                return CommandStartOutcome.Rejected("unreachable");
         }
         return BeginFlight(index, slot, time, command, new(command.CommandId, command.ObjectId, command.ModuleId, request, point.ObjectId, point.X, point.Y));
     }

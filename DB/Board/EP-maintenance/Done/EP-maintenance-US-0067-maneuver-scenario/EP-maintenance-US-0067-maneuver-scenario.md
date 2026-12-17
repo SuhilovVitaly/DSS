@@ -32,3 +32,4 @@ stage: done
 - [Отмена текущего манёвра на панели навигации](EP-maintenance-US-0067-TK-0024-cancel-maneuver/EP-maintenance-US-0067-TK-0024-cancel-maneuver.md)
 - [Кнопка «Интерсепт» на панели навигации](EP-maintenance-US-0067-TK-0025-navigation-intercept/EP-maintenance-US-0067-TK-0025-navigation-intercept.md)
 - [Динамический перехват на скорости игрока](EP-maintenance-US-0067-TK-0026-dynamic-intercept/EP-maintenance-US-0067-TK-0026-dynamic-intercept.md)
+- [Динамическая «Встреча» на панели навигации](EP-maintenance-US-0067-TK-0027-dynamic-rendezvous/EP-maintenance-US-0067-TK-0027-dynamic-rendezvous.md)

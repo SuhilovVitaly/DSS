@@ -55,7 +55,7 @@ public sealed partial class GameSessionScreen
     internal static MeetingPlan.Contact? MeetingMarker(AuthoritativeSnapshot world) =>
         world.Flight is
         {
-            Status: FlightStatus.Running, Request.Mode: FlightModes.Intercept,
+            Status: FlightStatus.Running, Request.Mode: FlightModes.Intercept, Request.InterceptKind: not "Match",
             MeetingX: double x, MeetingY: double y, MeetingMs: long ms
         } order &&
             ObservedContact(world, order.TargetId) != null ? new(x, y, ms) : null;

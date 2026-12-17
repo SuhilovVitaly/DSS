@@ -26,12 +26,16 @@ public sealed class CoastInterceptTests
     }
 
     [Theory]
-    [InlineData(1, 0, 50)]
-    [InlineData(1, 90, 0)]
-    [InlineData(1.5, 0, 0)]
-    public void ChecksOncePerMotionSecondAndReusesUnchangedCourse(double speed, double heading, double dx)
+    [InlineData(1, 0, 50, FlightRequest.CoastIntercept)]
+    [InlineData(1, 90, 0, FlightRequest.CoastIntercept)]
+    [InlineData(1.5, 0, 0, FlightRequest.CoastIntercept)]
+    [InlineData(1, 0, 50, "Match")]
+    [InlineData(1, 90, 0, "Match")]
+    [InlineData(1.5, 0, 0, "Match")]
+    public void ChecksOncePerMotionSecondAndReusesUnchangedCourse(double speed, double heading, double dx, string kind)
     {
-        var frame = Advance(Live(new("t", 300, -1000, 1, 0)), 387);
+        var start = Live(new("t", 300, -1000, 1, 0));
+        var frame = Advance(start with { State = start.State with { Request = start.State.Request with { InterceptKind = kind } } }, 387);
         var course = Assert.IsType<InterceptCourse>(frame.State.CoastCourse);
         var steady = Advance(frame, 3600);
         Assert.Same(course, steady.State.CoastCourse);
@@ -52,6 +56,26 @@ public sealed class CoastInterceptTests
         Assert.Equal(fine.Ship.Y, coarse.Ship.Y, 6);
         Assert.Equal(fine.State.MeetingMs, coarse.State.MeetingMs);
         Assert.Equal(3, coarse.Ship.SpeedKmS);
+    }
+
+    [Fact]
+    public void MeetingBrakesAndMatchesInsteadOfFlyingThroughTheContact()
+    {
+        var start = Live(new("t", 0, -400, 1, 0));
+        start = start with { State = start.State with { Request = start.State.Request with { InterceptKind = "Match" } } };
+        var coast = Advance(start, 17499);
+        Assert.Equal("Closing", coast.State.Phase);
+        Assert.Equal(3, coast.Ship.SpeedKmS);
+        var braking = Advance(coast, 1001);
+        Assert.Equal("Matching", braking.State.Phase);
+        Assert.Null(braking.State.CoastCourse);
+        Assert.InRange(braking.Ship.SpeedKmS, 1, 2.99);
+        var end = Advance(braking, 60000);
+        Assert.Equal(FlightStatus.Completed, end.State.Status);
+        Assert.True(VelocityPlan.Compatible(end.Ship, end.Target!));
+        Assert.InRange(double.Hypot(end.Ship.X - end.Target!.X, end.Ship.Y - end.Target.Y), 0, 1.00001);
+        var coarse = Advance(start, 78500);
+        Assert.Equal(end.Ship.Y, coarse.Ship.Y, 6);
     }
 
     [Fact]

@@ -41,7 +41,7 @@ public sealed partial class GameSessionScreen
             {
                 Ship = PreviewShip(ship), Target = target, MotionTimeMs = world.MotionTimeMs + elapsed,
                 State = frame.State with { PilotTargetMps = null, Reason = null,
-                    HorizonMs = _proposal == null && !PilotNavigation.IsDynamicIntercept(frame.State.Request)
+                    HorizonMs = _proposal == null && !PilotNavigation.UsesInterceptCourse(frame.State.Request)
                         ? Math.Max(0, frame.State.HorizonMs - elapsed) : frame.State.HorizonMs }
             };
         }

@@ -28,6 +28,48 @@ public sealed class PilotSpeedEngineTests
     }
 
     [Fact]
+    public void MeetingTracksAnObjectAboveEngineLimitWithoutTryingToMatchIt()
+    {
+        using var e = Contact(700, 0, 9000, 90, 1000, thrust: 40);
+        var meet = Order("meet", new(FlightModes.Intercept, InterceptKind: "Match", PilotSpeed: true))
+            with { TargetObjectId = "OTHER" };
+        Send(e, meet);
+        var pursuit = At(e, 1375);
+        Assert.Equal(FlightStatus.Running, pursuit.Flight!.Status);
+        Assert.Equal("unreachable", pursuit.Flight.Reason);
+        Assert.Equal(5.5, pursuit.Objects[0].Direction, 6);
+        Assert.Equal(1, pursuit.Objects[0].SpeedKmS);
+    }
+
+    [Fact]
+    public void MeetingPreservesPilotThrustReacquiresAndRestoresCourse()
+    {
+        using var e = Contact(700, 0, 1200, 90, 1000, thrust: 40);
+        Send(e, Order("throttle", new(FlightModes.SetSpeed, SpeedMps: 2000)));
+        var meet = Order("meet", new(FlightModes.Intercept, InterceptKind: "Match", PilotSpeed: true))
+            with { TargetObjectId = "OTHER" };
+        var start = Send(e, meet);
+        Assert.Equal(2000, start.Flight!.PilotTargetMps);
+        var pursuit = At(e, 1000);
+        Assert.Equal("unreachable", pursuit.Flight!.Reason);
+        Assert.Equal(4, pursuit.Objects[0].Direction, 6);
+        Assert.Equal(1.04, pursuit.Objects[0].SpeedKmS, 6);
+        var fast = At(e, 26317);
+        Assert.Equal("Closing", fast.Flight!.Phase);
+        Assert.NotNull(fast.Flight.CoastCourse);
+        var save = e.CaptureSaveStateForTests(fast.GameTimeMs, SimulationSpeed.Speed1, 26317);
+        e.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(save), true, isSave: true), true);
+        var loaded = e.CaptureSnapshot().Flight!;
+        Assert.Equal(fast.Flight.CoastCourse, loaded.CoastCourse);
+        Assert.Equal(683, loaded.RemainingMs);
+        var end = At(e, 26317 + loaded.MeetingMs!.Value + 120000);
+        Assert.Equal("meet", end.Flight!.Id);
+        Assert.Equal(FlightStatus.Completed, end.Flight.Status);
+        Assert.Equal(1.2, end.Objects[0].SpeedKmS, 6);
+        Assert.Equal(90, end.Objects[0].Direction, 6);
+    }
+
+    [Fact]
     public void AccelerationDuringPursuitLeadsToAnInterceptOnTheSameOrder()
     {
         using var e = Contact(700, 0, 1200, 90, 1000, thrust: 40);

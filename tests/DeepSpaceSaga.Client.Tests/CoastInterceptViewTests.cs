@@ -14,9 +14,11 @@ public sealed class CoastInterceptViewTests
         new("t", -242, 176, .6, 225, RenderObjectType: SpaceObjectType.Asteroid), .4, .4, 6, 4, 0, 0);
 
     [Theory]
-    [InlineData(1920, 1200, 1f)]
-    [InlineData(1280, 720, 1.5f)]
-    public async Task NavigationButtonStartsOnePilotControlledIntercept(int width, int height, float scale)
+    [InlineData(1920, 1200, 1f, FlightRequest.CoastIntercept)]
+    [InlineData(1280, 720, 1.5f, FlightRequest.CoastIntercept)]
+    [InlineData(1920, 1200, 1f, "Match")]
+    [InlineData(1280, 720, 1.5f, "Match")]
+    public async Task NavigationButtonStartsOnePilotControlledIntercept(int width, int height, float scale, string kind)
     {
         await using var f = new ManualManeuverInputTests.Fixture();
         var world = f.Screen.FrameEvidenceSnapshot!;
@@ -26,13 +28,16 @@ public sealed class CoastInterceptViewTests
         var screen = new GameSessionScreen(buffer, new LinearMotionPredictor(), f.Session, uiScale: scale);
         using var surface = SKSurface.Create(new SKImageInfo(width, height));
         screen.Render(surface.Canvas, width, height);
-        var button = screen.InterceptButton;
+        var button = kind == "Match" ? screen.RendezvousButton : screen.InterceptButton;
         Assert.False(button.IsEmpty);
         Assert.True(button.Top > screen.ApproachToButton.Bottom);
-        Assert.True(button.Right < screen.CancelManeuverButton.Left);
+        Assert.True(screen.InterceptButton.Right < screen.CancelManeuverButton.Left);
+        Assert.True(screen.RendezvousButton.Top > screen.CancelManeuverButton.Bottom);
+        Assert.True(screen.StopButton.Top >= 0);
         Assert.False(button.IntersectsWith(screen.MapToolbarRect));
         Assert.InRange(button.Bottom, 0, height / scale);
         Assert.NotEqual(ButtonState.Disabled, screen.InterceptButtonState);
+        Assert.NotEqual(ButtonState.Disabled, screen.RendezvousButtonState);
         void Click()
         {
             screen.OnMouseDown(button.MidX * scale, button.MidY * scale);
@@ -40,11 +45,12 @@ public sealed class CoastInterceptViewTests
         }
         Click();
         Assert.Equal(ButtonState.Disabled, screen.InterceptButtonState);
+        Assert.Equal(ButtonState.Disabled, screen.RendezvousButtonState);
         Click();
         var command = Assert.Single(f.Commands);
         Assert.Equal(target.ObjectId, command.TargetObjectId);
         Assert.Equal(FlightModes.Intercept, command.Flight!.Mode);
-        Assert.Equal(FlightRequest.CoastIntercept, command.Flight.InterceptKind);
+        Assert.Equal(kind, command.Flight.InterceptKind);
         Assert.True(command.Flight.PilotSpeed);
         f.Emit();
         screen.Render(surface.Canvas, width, height);
@@ -84,12 +90,41 @@ public sealed class CoastInterceptViewTests
             Assert.NotEqual(ButtonState.Disabled, screen.InterceptButtonState);
             buffer.Update(world with { SnapshotSequence = world.SnapshotSequence + 1, Objects = [ship] });
         }
-        var button = screen.InterceptButton;
-        Assert.False(button.IsEmpty);
         Assert.Equal(ButtonState.Disabled, screen.InterceptButtonState);
-        screen.OnMouseDown(button.MidX, button.MidY);
-        screen.OnMouseUp(button.MidX, button.MidY);
+        Assert.Equal(ButtonState.Disabled, screen.RendezvousButtonState);
+        foreach (var button in new[] { screen.InterceptButton, screen.RendezvousButton })
+        {
+            Assert.False(button.IsEmpty);
+            screen.OnMouseDown(button.MidX, button.MidY);
+            screen.OnMouseUp(button.MidX, button.MidY);
+        }
         Assert.Empty(f.Commands);
+    }
+
+    [Fact]
+    public void MeetingPreviewFollowsPursuitAndIncludesTheFinalVelocityMatch()
+    {
+        var f = Frame with
+        {
+            State = Frame.State with { Request = GameSessionScreen.MeetingRequest() with { PilotSpeed = true } },
+            Ship = Frame.Ship with { Direction = 0 },
+            Target = new("t", 1000, 0, 2, 90)
+        };
+        var pursuit = NavigationTrajectoryProjector.ProjectContact(f);
+        Assert.Null(pursuit.Leg);
+        Assert.True(pursuit.Points.Count > 2);
+        Assert.True(pursuit.Points[1].X > 0);
+        f = f with { Target = new("t", 0, -400, .5, 0) };
+        var closing = PilotNavigation.Step(f).State;
+        Assert.NotNull(closing.MeetingMs);
+        var world = new AuthoritativeSnapshot(1, 0, SimulationSpeed.Speed1, [f.Ship, f.Target!], "p", Flight: closing);
+        Assert.Null(GameSessionScreen.MeetingMarker(world));
+        var line = NavigationTrajectoryProjector.ProjectContact(f);
+        var end = PilotNavigation.Step(f with { DeltaMs = line.Leg!.Value.Ms });
+        Assert.Equal(FlightStatus.Completed, end.State.Status);
+        Assert.Equal(.5, end.Ship.SpeedKmS, 6);
+        Assert.Equal(end.Ship.X, line.Points[^1].X, 6);
+        Assert.Equal(end.Ship.Y, line.Points[^1].Y, 6);
     }
 
     [Fact]

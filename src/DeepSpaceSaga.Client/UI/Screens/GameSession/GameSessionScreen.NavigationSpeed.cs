@@ -15,6 +15,7 @@ public sealed partial class GameSessionScreen
     internal SKRect NavigationSnapshotButton { get; private set; }
     internal SKRect ApproachToButton { get; private set; }
     internal SKRect InterceptButton { get; private set; }
+    internal SKRect RendezvousButton { get; private set; }
     internal double TargetSpeedFraction { get; private set; }
     internal double CurrentSpeedFraction { get; private set; }
     private enum NavigationDrag { None, Speed, Course }
@@ -22,7 +23,7 @@ public sealed partial class GameSessionScreen
 
     private bool NavigationPanelHit(float x, float y) =>
         CancelManeuverButton.Contains(x, y) || NavigationSnapshotButton.Contains(x, y) ||
-        ApproachToButton.Contains(x, y) || InterceptButton.Contains(x, y) ||
+        ApproachToButton.Contains(x, y) || InterceptButton.Contains(x, y) || RendezvousButton.Contains(x, y) ||
         CoursePanelHit(x, y) || FullSpeedButton.Contains(x, y) || DialHit(SpeedDial, x, y) ||
         HoldSpeedButton.Contains(x, y) || SyncSpeedButton.Contains(x, y) || StopButton.Contains(x, y);
 
@@ -39,9 +40,10 @@ public sealed partial class GameSessionScreen
     internal ButtonState CancelManeuverState => NavigationButtonState(CancelManeuverButton,
         _navigationDrag == NavigationDrag.None && _flightCard.CanCancel(LatestCancellableId));
 
-    internal ButtonState InterceptButtonState => NavigationButtonState(InterceptButton,
-        _navigationDrag == NavigationDrag.None && PanelEngine?.EngineMotion is { TurnRateDegPerSec: > 0 } &&
-        FlightDisabledReason(FlightModes.Intercept) == null);
+    private bool CanIntercept => _navigationDrag == NavigationDrag.None &&
+        PanelEngine?.EngineMotion is { TurnRateDegPerSec: > 0 } && FlightDisabledReason(FlightModes.Intercept) == null;
+    internal ButtonState InterceptButtonState => NavigationButtonState(InterceptButton, CanIntercept);
+    internal ButtonState RendezvousButtonState => NavigationButtonState(RendezvousButton, CanIntercept);
 
     private bool NavigationPanelDown(float x, float y)
     {
@@ -59,10 +61,11 @@ public sealed partial class GameSessionScreen
                 SubmitFlight(cancel);
             return true;
         }
-        bool intercept = InterceptButton.Contains(x, y);
+        bool rendezvous = RendezvousButton.Contains(x, y);
+        bool intercept = rendezvous || InterceptButton.Contains(x, y);
         if (intercept || ApproachToButton.Contains(x, y))
         {
-            if (SelectedManeuverContact() is not { } contact || intercept && InterceptButtonState == ButtonState.Disabled)
+            if (SelectedManeuverContact() is not { } contact || intercept && !CanIntercept)
                 return true;
             _mapPoint = null;
             _pickRoute = false;
@@ -72,8 +75,9 @@ public sealed partial class GameSessionScreen
             {
                 // The navigation panel issues the order immediately, without the map menu's proposal.
                 _proposal = null;
-                DispatchFlight(new(FlightModes.Intercept, InterceptKind: FlightRequest.CoastIntercept, PilotSpeed: true),
-                    contact.ObjectId);
+                var request = rendezvous ? MeetingRequest() :
+                    new FlightRequest(FlightModes.Intercept, InterceptKind: FlightRequest.CoastIntercept);
+                DispatchFlight(request with { PilotSpeed = true }, contact.ObjectId);
             }
             else
                 SubmitFlight(new(FlightModes.Route, Points: [new(null, null, contact.ObjectId)],
@@ -190,7 +194,7 @@ public sealed partial class GameSessionScreen
         {
             _navigationDrag = NavigationDrag.None;
             ClearCoursePanel();
-            CancelManeuverButton = NavigationSnapshotButton = ApproachToButton = InterceptButton = SKRect.Empty;
+            CancelManeuverButton = NavigationSnapshotButton = ApproachToButton = InterceptButton = RendezvousButton = SKRect.Empty;
             FullSpeedButton = SpeedDial = HoldSpeedButton = SyncSpeedButton = StopButton = SKRect.Empty;
             return;
         }
@@ -207,7 +211,8 @@ public sealed partial class GameSessionScreen
         float middle = Math.Min(_uiViewportW / 2, right - width * 1.5f - gap);
         float button = Math.Min(size, (width - gap) / 2);
         float diameter = Math.Min(164, width);
-        InterceptButton = SKRect.Create(middle - width / 2, bottom - actionHeight, width, actionHeight);
+        RendezvousButton = SKRect.Create(middle - width / 2, bottom - actionHeight, 2 * width + gap, actionHeight);
+        InterceptButton = SKRect.Create(RendezvousButton.Left, RendezvousButton.Top - gap - actionHeight, width, actionHeight);
         CancelManeuverButton = SKRect.Create(InterceptButton.Right + gap, InterceptButton.Top, width, actionHeight);
         ApproachToButton = SKRect.Create(InterceptButton.Left, InterceptButton.Top - gap - actionHeight, width, actionHeight);
         NavigationSnapshotButton = SKRect.Create(CancelManeuverButton.Left, ApproachToButton.Top, width, actionHeight);
@@ -241,6 +246,7 @@ public sealed partial class GameSessionScreen
         MenuStyle.DrawButton(canvas, ApproachToButton, "ApproachTo",
             NavigationButtonState(ApproachToButton, ready && SelectedManeuverContact() != null));
         MenuStyle.DrawButton(canvas, InterceptButton, FlightText("NavigationIntercept"), InterceptButtonState);
+        MenuStyle.DrawButton(canvas, RendezvousButton, FlightText("Rendezvous"), RendezvousButtonState);
         MenuStyle.DrawButton(canvas, CancelManeuverButton, FlightText("Cancel"), CancelManeuverState);
         MenuStyle.DrawButton(canvas, NavigationSnapshotButton, Localization.Get("Map.Snapshot"),
             NavigationButtonState(NavigationSnapshotButton, CanCaptureSnapshot));
