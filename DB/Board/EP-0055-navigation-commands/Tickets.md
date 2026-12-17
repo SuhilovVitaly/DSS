@@ -390,3 +390,5 @@
 Исправление [EP-0055-US-0014-TK-0006-ai-owner](EP-0055-US-0014-dock/EP-0055-US-0014-TK-0006-ai-owner/EP-0055-US-0014-TK-0006-ai-owner.md) проверено в составе EP-0055-US-0014-TK-0002-execute-autodock.
 
 Исправление [EP-0055-US-0014-TK-0007-hostile-port](EP-0055-US-0014-dock/EP-0055-US-0014-TK-0007-hostile-port/EP-0055-US-0014-TK-0007-hostile-port.md) проверено в составе EP-0055-US-0014-TK-0002-execute-autodock.
+
+- EP-0055-US-0014 — результаты проверки истории — e5ea73534c5f476cd9f07aed4950deee85ba668a ✓
