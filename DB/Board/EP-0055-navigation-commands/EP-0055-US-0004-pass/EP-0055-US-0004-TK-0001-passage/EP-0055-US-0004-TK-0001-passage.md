@@ -3,7 +3,7 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0004-pass
 ticket: EP-0055-US-0004-TK-0001-passage
 title: "Найти первое пересечение допуска на участке"
-stage: approved
+stage: implemented
 layer: motion
 test_project: DeepSpaceSaga.Motion.Tests
 depends_on: [EP-0055-US-0001-TK-0005-card]
@@ -122,3 +122,9 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 ## Self-containment check
 
 Цель, исходные точки кода, разрешённые файлы, границы изменений и команды проверки перечислены выше. Входы предыдущих тикетов перечислены в зависимостях. При несовпадении базы сверить указанные символы и зафиксировать расхождение в Board.
+
+## Исполнение
+
+Добавлены первое пересечение отрезка и ориентированной дуги, касание и вырожденный участок. Прогноз пошагового поворота прекращает наведение по факту пересечения и проходит остаток времени с прежней скоростью.
+
+Release DeepSpaceSaga.Motion.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0004. Игра — оператор.

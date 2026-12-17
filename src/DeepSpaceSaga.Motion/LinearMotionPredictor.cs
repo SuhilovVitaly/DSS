@@ -199,7 +199,7 @@ public sealed class LinearMotionPredictor : IMotionPredictor
                 }
                 untilNextTurnMs = intervalMs;
 
-                if (navStep.IsArrived)
+                if (NavigationWaypointMath.FirstEntry(x, y, x, y, targetX, targetY) != null)
                 {
                     AdvanceStraight(ref x, ref y, state.SpeedKmS, direction, remainingMs);
                     return ClearNavigation(state, x, y, direction, untilNextTurnMs);
@@ -213,12 +213,10 @@ public sealed class LinearMotionPredictor : IMotionPredictor
             untilNextTurnMs -= segmentMs;
 
             // Check segment arrival after this advance (catch pass-through).
-            var segArrival = NavigationWaypointMath.CheckSegmentArrival(
-                segStartX, segStartY, x, y, targetX, targetY);
-            if (segArrival.IsArrived)
+            if (NavigationWaypointMath.FirstEntry(segStartX, segStartY, x, y, targetX, targetY) != null)
             {
-                x = segArrival.ClosestX;
-                y = segArrival.ClosestY;
+                // The current segment has already been integrated, including its coast after entry.
+                AdvanceStraight(ref x, ref y, state.SpeedKmS, direction, remainingMs);
                 return ClearNavigation(state, x, y, direction, untilNextTurnMs);
             }
         }

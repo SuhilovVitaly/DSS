@@ -184,6 +184,34 @@ public static class NavigationWaypointMath
             RequiredDepartureDistance: reqDist);
     }
 
+    /// <summary>First entry on a finite segment, including a tangent. Fraction is in [0,1].</summary>
+    public static double? FirstEntry(double x, double y, double endX, double endY, double tx, double ty, double radius = ArrivalEpsilon)
+    {
+        double dx = endX - x, dy = endY - y, u = tx - x, v = ty - y;
+        double length = Math.Sqrt(dx * dx + dy * dy);
+        if (u * u + v * v <= radius * radius) return 0;
+        if (length <= 0 || !double.IsFinite(length)) return null;
+        double forward = (dx * u + dy * v) / length;
+        double side = (dx * v - dy * u) / length;
+        double discriminant = radius * radius - side * side;
+        if (forward < 0 || discriminant < -1e-12 * radius * radius) return null;
+        double distance = forward - Math.Sqrt(Math.Max(0, discriminant));
+        return distance <= length + 1e-10 ? Math.Clamp(distance / length, 0, 1) : null;
+    }
+
+    /// <summary>First contact along an oriented circular arc, never across its chord.</summary>
+    public static double? FirstArcEntry(double x, double y, double cx, double cy, double sweepRadians, double tx, double ty)
+    {
+        if (FirstEntry(x, y, x, y, tx, ty) == 0) return 0;
+        double r = Math.Sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy));
+        double d = Math.Sqrt((tx - cx) * (tx - cx) + (ty - cy) * (ty - cy));
+        if (sweepRadians == 0 || d == 0 || r == 0 || Math.Abs(d - r) > ArrivalEpsilon) return null;
+        double half = Math.Acos(Math.Clamp((r * r + d * d - ArrivalEpsilon * ArrivalEpsilon) / (2 * r * d), -1, 1));
+        double angle = (Math.Atan2(ty - cy, tx - cx) - Math.Atan2(y - cy, x - cx)) * Math.Sign(sweepRadians);
+        double first = (angle - half + 2 * Math.Tau) % Math.Tau;
+        return first <= Math.Abs(sweepRadians) ? first / Math.Abs(sweepRadians) : null;
+    }
+
     /// <summary>
     /// Check whether a straight-line segment from (startX, startY) to (endX, endY)
     /// passes within <see cref="ArrivalEpsilon"/> of the target. Used by callers
