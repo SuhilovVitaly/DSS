@@ -73,6 +73,9 @@ public sealed partial class SimulationEngine
                 throw new ScenarioException("Invalid cruise ceiling.");
             if (request.Mode == FlightModes.Follow && order.Status == FlightStatus.Running && order.LeaderHeading is null or < 0 or >= 360)
                 throw new ScenarioException("Missing leader heading.");
+            if (request.Mode == FlightModes.Escape && (string.IsNullOrWhiteSpace(order.TargetId) || order.TargetId == order.ObjectId ||
+                order.RemainingMs > order.EscapeRemainingMs || order.RemainingMs > 5000 || order.LeaderHeading is < 0 or >= 360))
+                throw new ScenarioException("Invalid escape interval.");
             if (request.Mode == FlightModes.AutoDock && (string.IsNullOrWhiteSpace(order.TargetId) || order.DockRangeKm <= 0 ||
                 order.Status == FlightStatus.Running && (order.Phase == "Permit") != (order.DockRequestId != null)))
                 throw new ScenarioException("Invalid docking request.");

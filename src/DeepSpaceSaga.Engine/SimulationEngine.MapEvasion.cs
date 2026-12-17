@@ -61,8 +61,10 @@ public sealed partial class SimulationEngine
                 var target = PlayerAtFractionalTime(player, world.LastMotionTimeMs + offset);
                 return new(pirate.X - target.X, pirate.Y - target.Y);
             }
+            // A flight may accelerate and brake within one discovery interval.
+            double ceiling = HasFlight ? GetMaxSpeedKmS(player) ?? 0 : 0;
             double speedBound = (Math.Max(plan.Origin.SpeedKmS, plan.Origin.MaxSpeedKmS ?? 0) +
-                Math.Max(Math.Max(fromPlayer.SpeedKmS, pose.SpeedKmS), fromPlayer.MaxSpeedKmS ?? 0)) * .01;
+                Math.Max(Math.Max(fromPlayer.SpeedKmS, pose.SpeedKmS), Math.Max(ceiling, fromPlayer.MaxSpeedKmS ?? 0))) * .01;
             if (!group.ReportConsumed && playerRadius > 0 &&
                 TrajectoryCircleEntry(RelativeAt, dt * 1000, speedBound, playerRadius) is { } discovered)
                 discoveries.Add((group.GroupId, world.LastMotionTimeMs + discovered));

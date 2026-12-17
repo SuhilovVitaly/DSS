@@ -28,6 +28,9 @@ public sealed partial class SimulationEngine
         if (!IsEngineCategory(type) || !UsesFlightOrders(command))
             return CommandStartOutcome.Rejected(CommandReasonCodes.UnknownCommandType);
         if (command.Flight is not { } request) return CommandStartOutcome.Rejected("flight_payload");
+        if (request.Mode is FlightModes.Resume or FlightModes.Cancel && _flight is { Status: not FlightStatus.Running, SuspendedRoute: { } pending }
+            && pending.Id == request.ExpectedId && pending.ModuleId == command.ModuleId && !HasCapturedEncounter)
+            _flight = pending;
         if (request.Mode == FlightModes.Cancel)
         {
             if (_flight is not { Status: FlightStatus.Running or FlightStatus.Paused } order ||
@@ -50,6 +53,7 @@ public sealed partial class SimulationEngine
         if (request.Mode == FlightModes.EditLimit) return ChangeLimit(command, request, maximum, time);
         if (CruiseLimit.Resolve(request, maximum) is not double cap)
             return CommandStartOutcome.Rejected(CruiseLimit.FixedPass(request) ? "fixed_pass" : "bad_limit");
+        if (request.Mode == FlightModes.Escape) return StartEscape(index, slot, time, command, request);
         if (request.Mode == FlightModes.AutoDock) return StartPort(index, slot, time, command, request, cap);
         if (request.Mode == FlightModes.OrbitObject) return StartCircle(index, slot, time, command, request, cap);
         if (request.Mode == FlightModes.Follow) return StartFollow(index, slot, time, command, request, cap);
@@ -123,6 +127,7 @@ public sealed partial class SimulationEngine
         return order.Request.Mode switch
         {
             FlightModes.MatchVelocity => VelocityPlan.Step(frame with { MaxSpeedKmS = order.SpeedLimitKmS ?? frame.MaxSpeedKmS }),
+            FlightModes.Escape => EscapePlan.Step(frame),
             FlightModes.AutoDock => DockPlan.Step(frame),
             FlightModes.OrbitObject => OrbitPlan.Step(frame),
             FlightModes.Follow => FormationPlan.Step(frame),
@@ -206,7 +211,8 @@ public sealed partial class SimulationEngine
             {
                 Status = pause ? FlightStatus.Paused : FlightStatus.Cancelled,
                 Axes = FlightAxes.None,
-                Phase = "Manual"
+                Phase = "Manual",
+                Reason = active.Request.Mode == FlightModes.Escape ? "escape_manual" : null
             };
         }
     }

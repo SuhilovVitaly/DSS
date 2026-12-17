@@ -442,3 +442,5 @@
 Исправление [EP-0055-US-0015-TK-0006-single-port-slot](EP-0055-US-0015-waypoints/EP-0055-US-0015-TK-0006-single-port-slot/EP-0055-US-0015-TK-0006-single-port-slot.md) проверено в составе EP-0055-US-0015-TK-0002-execute-waypoints.
 
 - EP-0055-US-0015 — результаты проверки истории — d072a9e5fa1aaf62534b4fc412741fe5832e26d0 ✓
+
+- EP-0055-US-0020-TK-0001-plan — Сравнить достижимые направления отхода — f2df8ee12cfd10fbb94120fe2dfd0743ec7d3d26 ✓

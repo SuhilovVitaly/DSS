@@ -2,7 +2,7 @@
 epic: EP-0055-navigation-commands
 story: EP-0055-US-0020-escape
 title: "Выполнить ограниченную попытку отхода"
-stage: approved
+stage: implemented
 created: 2026-12-17T08:47:24Z
 revision: 1
 approval: workflow
@@ -109,3 +109,9 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 3) { throw 'Missing or s
 ## Self-containment check
 
 Входы, единицы, границы файлов, проверки и зависимости указаны выше. При отличии базы зафиксировать расхождение в Board до расширения границ.
+
+## Исполнение
+
+При попытке отрыва текущий маршрут приостановлен в составе сохранения. Применяется штатный поиск первой встречи с границей START и пределом скорости двигателя.
+
+Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0020. Игра — оператор.
