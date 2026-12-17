@@ -9,7 +9,9 @@ public sealed partial class GameSessionScreen
     internal sealed record EstimateCard(ulong Revision, FlightRequest? Request, string Label, FlightEstimate Quote)
     {
         internal bool Matches(AuthoritativeSnapshot world, FlightRequest? request) =>
-            Revision == world.SnapshotSequence && Request == request;
+            Revision == world.SnapshotSequence && (Request == request ||
+            Request != null && request != null && Request with { Points = request.Points } == request &&
+            Request.Points.AsSpan().SequenceEqual(request.Points.AsSpan()));
     }
 
     private EstimateCard? _estimate;

@@ -34,6 +34,7 @@ public sealed class Ep0055Us0021Tk0005Tests
     {
         var c = EstimateRoute(World, Frame);
         Assert.True(c.Matches(World, Frame.State.Request));
+        Assert.False(c.Matches(World, Frame.State.Request with { Points = [new(0, -10641)] }));
         Assert.False(c.Matches(World with { SnapshotSequence = 5 }, Frame.State.Request));
         Assert.False(c.Matches(World, Frame.State.Request with { LimitMps = 10 }));
         Assert.False(c.Matches(World, Frame.State.Request with { FinalMode = FlightFinal.Stop }));
