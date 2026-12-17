@@ -16,8 +16,15 @@ public sealed partial class SimulationEngine
         };
     }
 
-    private AuroraTarget? FlightObjective(string? id) => id == null ? null : _demoCampaign.Ledger?.Contracts
+    private AuroraTarget? FlightObjective(string? id)
+    {
+        if (id == null) return null;
+        if (ChapterServices && _demoCampaign.Knowledge?.Beacon is { } beacon && beacon.Id == id &&
+            _demoDefinitions.Store!.Offers.Single(i => i.Id == "wreck").RadiusKm is double radius)
+            return new(id, "beacon", "", beacon.X, beacon.Y, radius);
+        return _demoCampaign.Ledger?.Contracts
         .FirstOrDefault(j => j.Status == "active" && j.ObjectiveId == id && j.Target != null)?.Target;
+    }
 
     private static bool InRange(SpaceObjectRuntime ship, AuroraTarget target, long time)
     {

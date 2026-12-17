@@ -18,7 +18,7 @@ public static class RendezvousPlan
         double outer = zone ? km : km + margin;
         double inner = zone ? 0 : Math.Max(0, km - margin);
         if (!coordinate && target.SpeedKmS > cap && target.Orbit == null) return RangePlan.Lost(f, "unreachable");
-        long elapsed = 0, budget = f.State.HorizonMs;
+        long elapsed = 0, budget = coordinate ? long.MaxValue : f.State.HorizonMs;
         var ship = f.Ship;
         double path = 0;
         while (true)
@@ -41,7 +41,7 @@ public static class RendezvousPlan
                     Axes = done || late ? FlightAxes.None : FlightAxes.Both,
                     ErrorKm = range - km,
                     RelativeKmS = relative,
-                    HorizonMs = budget - elapsed
+                    HorizonMs = coordinate ? f.State.HorizonMs : budget - elapsed
                 },
                     path + spare * ship.SpeedKmS / 1000, elapsed);
             }

@@ -11,7 +11,7 @@ public sealed class Ep0055Us0019Tk0002Tests
     [Fact]
     public void ObjectiveRadius()
     {
-        foreach (var (kind, id, km) in new[] { ("cargo", "pier", 5), ("inspection", "survey", 10) })
+        foreach (var (kind, id, km) in new[] { ("cargo", "pier", 5), ("inspection", "survey", 5) })
         {
             using var game = ChapterFlow.Start();
             ChapterFlow.Freeport(game);
@@ -28,6 +28,18 @@ public sealed class Ep0055Us0019Tk0002Tests
             Assert.Equal("active", current.Status);
             if (kind == "cargo") Assert.NotNull(current.ContactAtMs);
         }
+        using var beaconGame = ChapterFlow.Start();
+        ChapterFlow.Freeport(beaconGame);
+        ChapterFlow.Send(beaconGame, "rescue-bridge", NavigationComputerCommandTypes.Undock);
+        var campaign = beaconGame.CaptureSnapshot().DemoCampaign!;
+        var beacon = campaign.Survey!.LocalBeacon;
+        beaconGame.ReceiveCommand(new("beacon", 1, beaconGame.PlayerShipObjectId!, "rescue-engine", ShipEngineCommandTypes.FlightOrder,
+            Flight: new(FlightModes.Route, Points: [new(beacon.X, beacon.Y)], FinalMode: FlightFinal.Near, RadiusSource: "Objective", ObjectiveId: beacon.Id)));
+        var underway = beaconGame.CaptureSnapshot();
+        Assert.Equal(10, underway.Flight!.Request.DistanceKm);
+        Assert.Equal(campaign.WreckScan!.RadiusKm, underway.Flight.Request.DistanceKm);
+        Assert.Equal(FlightStatus.Running, underway.Flight.Status);
+        Assert.False(underway.DemoCampaign!.WreckScan!.ChapterComplete);
     }
 
     [Fact]
