@@ -336,3 +336,5 @@
 - DeepSpaceSaga.Client.Tests — 7/7 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/b2e0355f25/DeepSpaceSaga.Client.Tests0.trx
 
 - EP-0055-US-0012 — результаты проверки истории — b62e30e4e871a3a738fa64b36031827847890e23 ✓
+
+- EP-0055-US-0013-TK-0001-orbit-limit — Вычислить наибольшую устойчивую скорость облёта — 54f5c5014523924531a399b5462035970b8fd1b9 ✓
