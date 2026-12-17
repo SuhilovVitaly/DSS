@@ -1,24 +1,26 @@
 ---
 epic: EP-0055-navigation-commands
 title: "Сокращение и оптимизация команд навигации"
-stage: approved
+stage: in_progress
 created: 2026-12-14T15:23:35Z
 source_request: "Сделай эпик для добавления недостающих команд из твоего списка и рефакторинг старых навигационных команд. Они написаны давно и наверняка не идеально"
 current_review: complete
 ticket_plan: approved
-ticket_count: 86
+ticket_count: 87
 revision: 6
 ticket_plan_approval: workflow
 ticket_plan_utc: 2026-12-17T08:47:24Z
 approval: workflow
 approval_basis: "Подготовка без индивидуального утверждения по поручению владельца"
 updated: 2026-12-17T08:47:24Z
-story_count: 21
+story_count: 22
 ---
 
 # Сокращение и оптимизация команд навигации
 
 Игрок задаёт конечный результат манёвра. Например, ему нужно пролететь через точку, остановиться в ней или держаться за движущимся кораблём. До старта он видит, что произойдёт со скоростью. Во время полёта понимает, кто управляет курсом и когда управление вернётся к нему.
+
+[Исполнение, покрытие и публикации](Tickets.md) · 21 функциональная история и заключительная документация.
 
 ## Входное техническое задание
 
@@ -185,7 +187,7 @@ story_count: 21
 
 ## Порядок и зависимости
 
-21 история, 86 тикетов. Порядок строк учитывает зависимости. Внутри истории идти по карте тикетов сверху вниз. Изменения общих файлов выполнять последовательно.
+22 истории, 87 тикетов с заключительной документацией. Порядок строк учитывает зависимости. Внутри истории идти по карте тикетов сверху вниз. Изменения общих файлов выполнять последовательно.
 
 | История | Результат | Требуется |
 |---|---|---|
@@ -210,6 +212,7 @@ story_count: 21
 | [US-0016](EP-0055-US-0016-panel/EP-0055-US-0016-panel.md) | Управлять полётом из двух блоков и меню карты | [US-0009](EP-0055-US-0009-intercept/EP-0055-US-0009-intercept.md), [US-0012](EP-0055-US-0012-follow/EP-0055-US-0012-follow.md), [US-0013](EP-0055-US-0013-circle/EP-0055-US-0013-circle.md), [US-0014](EP-0055-US-0014-dock/EP-0055-US-0014-dock.md), [US-0015](EP-0055-US-0015-waypoints/EP-0055-US-0015-waypoints.md), [US-0020](EP-0055-US-0020-escape/EP-0055-US-0020-escape.md), [US-0021](EP-0055-US-0021-fuel-preview/EP-0055-US-0021-fuel-preview.md), [US-0022](EP-0055-US-0022-time-assist/EP-0055-US-0022-time-assist.md), [US-0023](EP-0055-US-0023-cruise-limit/EP-0055-US-0023-cruise-limit.md) |
 | [US-0017](EP-0055-US-0017-resume/EP-0055-US-0017-resume.md) | Продолжить начатый манёвр после загрузки | [US-0016](EP-0055-US-0016-panel/EP-0055-US-0016-panel.md) |
 | [US-0018](EP-0055-US-0018-campaign/EP-0055-US-0018-campaign.md) | Пройти обучение и торговый рейс после рефакторинга | [US-0017](EP-0055-US-0017-resume/EP-0055-US-0017-resume.md) |
+| [US-0024](EP-0055-US-0024-documentation/EP-0055-US-0024-documentation.md) | Синхронизировать правила полёта, справку и реестр проверки | Все 21 функциональные истории |
 
 ## Тикеты
 
@@ -238,6 +241,7 @@ story_count: 21
 | [US-0016](EP-0055-US-0016-panel/EP-0055-US-0016-panel.md) | 4 | [TK-0001](EP-0055-US-0016-panel/EP-0055-US-0016-TK-0001-layout/EP-0055-US-0016-TK-0001-layout.md) → [TK-0002](EP-0055-US-0016-panel/EP-0055-US-0016-TK-0002-forecast/EP-0055-US-0016-TK-0002-forecast.md) → [TK-0003](EP-0055-US-0016-panel/EP-0055-US-0016-TK-0003-bilingual/EP-0055-US-0016-TK-0003-bilingual.md) → [TK-0004](EP-0055-US-0016-panel/EP-0055-US-0016-TK-0004-locales/EP-0055-US-0016-TK-0004-locales.md) |
 | [US-0017](EP-0055-US-0017-resume/EP-0055-US-0017-resume.md) | 3 | [TK-0001](EP-0055-US-0017-resume/EP-0055-US-0017-TK-0001-restore-matrix/EP-0055-US-0017-TK-0001-restore-matrix.md) → [TK-0002](EP-0055-US-0017-resume/EP-0055-US-0017-TK-0002-compatibility/EP-0055-US-0017-TK-0002-compatibility.md) → [TK-0003](EP-0055-US-0017-resume/EP-0055-US-0017-TK-0003-restore-view/EP-0055-US-0017-TK-0003-restore-view.md) |
 | [US-0018](EP-0055-US-0018-campaign/EP-0055-US-0018-campaign.md) | 4 | [TK-0001](EP-0055-US-0018-campaign/EP-0055-US-0018-TK-0001-lesson/EP-0055-US-0018-TK-0001-lesson.md) → [TK-0002](EP-0055-US-0018-campaign/EP-0055-US-0018-TK-0002-chapter/EP-0055-US-0018-TK-0002-chapter.md) → [TK-0003](EP-0055-US-0018-campaign/EP-0055-US-0018-TK-0003-journal-course/EP-0055-US-0018-TK-0003-journal-course.md) → [TK-0004](EP-0055-US-0018-campaign/EP-0055-US-0018-TK-0004-trade-trip/EP-0055-US-0018-TK-0004-trade-trip.md) |
+| [US-0024](EP-0055-US-0024-documentation/EP-0055-US-0024-documentation.md) | 1 | [TK-0001](EP-0055-US-0024-documentation/EP-0055-US-0024-TK-0001-project-docs/EP-0055-US-0024-TK-0001-project-docs.md) |
 
 ### Допущения технического плана
 
