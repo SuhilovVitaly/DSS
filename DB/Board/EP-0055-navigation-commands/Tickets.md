@@ -620,3 +620,5 @@
 Исправление [EP-0055-US-0018-TK-0007-point-and-tools](EP-0055-US-0018-campaign/EP-0055-US-0018-TK-0007-point-and-tools/EP-0055-US-0018-TK-0007-point-and-tools.md) проверено в составе EP-0055-US-0018-TK-0004-trade-trip.
 
 Исправление [EP-0055-US-0018-TK-0008-balance-registry](EP-0055-US-0018-campaign/EP-0055-US-0018-TK-0008-balance-registry/EP-0055-US-0018-TK-0008-balance-registry.md) проверено в составе EP-0055-US-0018-TK-0004-trade-trip.
+
+- EP-0055-US-0018 — результаты проверки истории — 661e2e6aaa05e99c9d77a50b19303a7d4bd7f7d9 ✓

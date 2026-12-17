@@ -24,6 +24,28 @@ public sealed partial class SimulationEngine
             .CommandTypeIds.Contains(ShipEngineCommandTypes.FlightOrder, StringComparer.Ordinal);
     }
 
+    // The same shape must survive persistence. Mode-specific ranges are checked
+    // separately so the caller still receives the precise rejection reason.
+    private static bool CompatibleFields(FlightRequest r)
+    {
+        bool route = r.Mode == FlightModes.Route;
+        bool near = route && r.FinalMode == FlightFinal.Near;
+        bool distance = near || route && r.FinalMode == FlightFinal.Follow ||
+            r.Mode is FlightModes.KeepDistance or FlightModes.Follow or FlightModes.OrbitObject ||
+            r.Mode == FlightModes.Intercept && r.InterceptKind == "Match";
+        bool edit = r.Mode is FlightModes.Cancel or FlightModes.Pause or FlightModes.Resume or FlightModes.EditLimit;
+        return (route || r.Points.IsDefaultOrEmpty && r.FinalMode == null) &&
+            (r.Mode == FlightModes.SetSpeed || r.SpeedMps == null) &&
+            (r.Mode == FlightModes.AlignTo || r.HeadingDeg == null) &&
+            (r.Mode == FlightModes.OrbitObject || r.Clockwise == null) &&
+            (r.Mode == FlightModes.Intercept || r.InterceptKind == null) &&
+            (near || r.RadiusSource == null) && (r.RadiusSource == "Objective" || r.ObjectiveId == null) &&
+            (r.DistanceKm == null || distance && double.IsFinite(r.DistanceKm.Value)) &&
+            (edit ? !string.IsNullOrWhiteSpace(r.ExpectedId) : r.ExpectedId == null) &&
+            (!edit || !r.SlowOnArrival && !r.PauseInZone &&
+                (r.Mode == FlightModes.EditLimit || r.LimitMps == null && r.LimitPercent == null));
+    }
+
     private CommandStartOutcome TryStartFlight(PlayerCommand command, long time)
     {
         int index = _objects.FindIndex(o => o.InitialMotion.ObjectId == command.ObjectId &&
@@ -36,13 +58,17 @@ public sealed partial class SimulationEngine
         var type = _registry.ModuleTypes.GetDefinition(module.ModuleTypeIndex);
         if (!IsEngineCategory(type) || !UsesFlightOrders(command))
             return CommandStartOutcome.Rejected(CommandReasonCodes.UnknownCommandType);
-        if (command.Flight is not { } request) return CommandStartOutcome.Rejected("flight_payload");
+        if (command.Flight is not { } request || !CompatibleFields(request) ||
+            request.Mode is FlightModes.Cancel or FlightModes.Pause or FlightModes.Resume or FlightModes.EditLimit or FlightModes.SetSpeed &&
+            (command.TargetWorldX != null || command.TargetWorldY != null || command.TargetObjectId != null))
+            return CommandStartOutcome.Rejected("flight_payload");
+        var candidate = _flight;
         if (request.Mode is FlightModes.Resume or FlightModes.Cancel && _flight is { Status: not FlightStatus.Running, SuspendedRoute: { } pending }
             && pending.Id == request.ExpectedId && pending.ModuleId == command.ModuleId && !HasCapturedEncounter)
-            _flight = pending;
+            candidate = pending;
         if (request.Mode == FlightModes.Cancel)
         {
-            if (_flight is not { Status: FlightStatus.Running or FlightStatus.Paused } order ||
+            if (candidate is not { Status: FlightStatus.Running or FlightStatus.Paused } order ||
                 order.Id != request.ExpectedId || order.ModuleId != module.ModuleId)
                 return CommandStartOutcome.Rejected("stale_flight");
             if (order.Status == FlightStatus.Running) ReleaseSteering(index, slot, time, order.Axes);
@@ -53,7 +79,7 @@ public sealed partial class SimulationEngine
         if (ship.IsDocked || !CanExecuteEngineCommand(module, type))
             return CommandStartOutcome.Rejected(CommandReasonCodes.EngineDisabled);
         if (RescueDry(ship)) return CommandStartOutcome.Rejected(OutOfRescueFuel);
-        if (request.Mode is FlightModes.Pause or FlightModes.Resume) return ToggleRoute(index, slot, time, command, request);
+        if (request.Mode is FlightModes.Pause or FlightModes.Resume) return ToggleRoute(index, slot, time, command, request, candidate);
         if (request.Mode == FlightModes.Route && (!request.HasValidRoute() || command.TargetWorldX != null ||
             command.TargetWorldY != null || command.TargetObjectId != null))
             return CommandStartOutcome.Rejected("flight_route");

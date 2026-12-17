@@ -5,10 +5,10 @@ namespace DeepSpaceSaga.Engine;
 
 public sealed partial class SimulationEngine
 {
-    private CommandStartOutcome ToggleRoute(int index, int slot, long time, PlayerCommand command, FlightRequest request)
+    private CommandStartOutcome ToggleRoute(int index, int slot, long time, PlayerCommand command, FlightRequest request, FlightState? candidate)
     {
         bool pause = request.Mode == FlightModes.Pause;
-        if (_flight is not { Request.Mode: FlightModes.Route } active || active.ModuleId != command.ModuleId ||
+        if (candidate is not { Request.Mode: FlightModes.Route } active || active.ModuleId != command.ModuleId ||
            active.Id != request.ExpectedId || active.Status != (pause ? FlightStatus.Running : FlightStatus.Paused))
             return CommandStartOutcome.Rejected("stale_flight");
         if (!pause)

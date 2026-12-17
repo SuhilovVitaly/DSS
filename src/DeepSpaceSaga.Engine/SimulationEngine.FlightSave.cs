@@ -81,7 +81,7 @@ public sealed partial class SimulationEngine
                     _ => false
                 }
             };
-            if (!phase || order.Status != FlightStatus.Running && order.Axes != FlightAxes.None ||
+            if (!CompatibleFields(request) || !phase || order.Status != FlightStatus.Running && order.Axes != FlightAxes.None ||
                 order.Status == FlightStatus.Running && order.Phase != "Permit" && order.Axes == FlightAxes.None ||
                 order.TargetId == order.ObjectId || order.TargetId != null && string.IsNullOrWhiteSpace(order.TargetId) ||
                 request.Mode == FlightModes.MatchVelocity && order.TargetId == null ||
