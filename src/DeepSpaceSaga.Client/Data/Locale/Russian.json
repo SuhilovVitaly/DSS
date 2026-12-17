@@ -1,4 +1,13 @@
 {
+  "Flight.Clockwise": "По часовой ↻",
+  "Flight.Counterclockwise": "Против часовой ↺",
+  "Flight.RadiusInput": "Радиус, км",
+  "Flight.Circling": "На круге",
+  "Flight.OrbitBrake": "Торможение · радиус сохранён",
+  "Flight.OrbitEntry": "Заход",
+  "Flight.OrbitImpossible": "Облёт недоступен при этом лимите",
+  "Flight.OrbitThrust": "Недостаточно тяги для захода",
+  "Flight.OrbitRate": "Отн. {0:0.#} / {1:0.#} м/с",
   "Flight.Follow": "За кормой",
   "Flight.Joining": "Восстановление строя",
   "Flight.LeaderFast": "Ведущий недостижим",
