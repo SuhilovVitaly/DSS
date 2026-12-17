@@ -63,7 +63,7 @@ public sealed partial class GameSessionScreen
         return new(world.SnapshotSequence, frame.State.Request, line.Zone ? "EstimateZone" : "EstimateEnd", quote);
     }
 
-    private EstimateCard? PreviewCost(AuthoritativeSnapshot world, FlightRequest? request, FlightState? active)
+    private EstimateCard? PreviewCost(AuthoritativeSnapshot world, FlightRequest? request)
     {
         var fuel = world.FlightFuel;
         if (request == null && fuel?.VoyageId != null)
@@ -79,14 +79,12 @@ public sealed partial class GameSessionScreen
             return new(world.SnapshotSequence, null, "EstimateZone", FlightEstimatePlan.Quote(fuel, new FlightEstimatePlan.Leg(km, ms)));
         }
         var empty = new EstimateCard(world.SnapshotSequence, request, "EstimateEnd", new(Reason: "unknown_end"));
-        if (active != null && request.Mode != FlightModes.Route && ContactLine(world, active) is { Leg: { } leg })
-            return new(world.SnapshotSequence, request, "EstimateEnd", QuoteLeg(world, request, active.TargetId, leg));
         if (request.Mode != FlightModes.Route || !request.HasValidRoute() ||
             CruiseLimit.Resolve(request, motor.MaxSpeedKmS) is not double cap || motor.AccelerationKmS2 <= 0 ||
             motor.TurnRateDegPerSec <= 0 || CruiseLimit.FixedPass(request) && ship.SpeedKmS == 0) return empty;
         var target = ObservedContact(world, request.Points[^1].ObjectId);
         if (request.Points[^1].IsObject && target == null) return empty;
-        var state = active ?? RoutePlan.Select(new("preview", ship.ObjectId, "", request, SpeedLimitKmS: cap, DockRangeKm: target?.DockingRangeKm ?? 200), 0);
+        var state = RoutePlan.Select(new("preview", ship.ObjectId, "", request, SpeedLimitKmS: cap, DockRangeKm: target?.DockingRangeKm ?? 200), 0);
         var frame = new FlightFrame(state, PreviewShip(ship), target, motor.AccelerationKmS2, motor.AccelerationKmS2, motor.MaxSpeedKmS,
             motor.TurnRateDegPerSec, world.MotionTimeMs, 0);
         return EstimateRoute(world, frame, Forecast(world, frame));
@@ -94,14 +92,13 @@ public sealed partial class GameSessionScreen
 
     private void DrawEstimate(SKCanvas canvas, AuthoritativeSnapshot world)
     {
-        if (_proposal != null) return;
-        var active = _flightCard.Draft == null && world.Flight is { Status: FlightStatus.Running } order ? order : null;
-        var request = _flightCard.Draft ?? active?.Request;
+        var request = _flightCard.Draft;
+        if (_proposal != null || request == null && world.Flight is { Status: FlightStatus.Running }) return;
         if (request == null && world.FlightFuel is not ({ VoyageId: not null } or { BoundaryId: not null })) return;
         if (!ReferenceEquals(world, _estimatedWorld) || _estimate?.Matches(world, request) != true)
         {
             _estimatedWorld = world;
-            _estimate = PreviewCost(world, request, active);
+            _estimate = PreviewCost(world, request);
         }
         if (_estimate is not { } card || !card.Matches(world, request)) return;
         var q = card.Quote;

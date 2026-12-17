@@ -47,6 +47,18 @@ public static class PilotNavigation
             };
             order = step.State with { PilotTargetMps = reached || step.State.Status != FlightStatus.Running ? null : f.State.PilotTargetMps };
             distance += step.DistanceKm;
+            if (!reached && step.State.Status == FlightStatus.Completed && IsApproachTo(f.State.Request))
+            {
+                // A short pass can finish before the throttle reaches its setpoint.
+                // Continue straight through the remainder of the tick and keep the speed order alive.
+                long remaining = f.DeltaMs - elapsed - dt;
+                if (held != null)
+                    return new(HoldMotion.Sample(ship, remaining), order, plan.Sample(f.Ship, f.DeltaMs).PathKm, elapsed + step.UsedMs);
+                var throttle = new FlightState(order.Id, order.ObjectId, order.ModuleId,
+                    new(FlightModes.SetSpeed, SpeedMps: plan.TargetKmS * 1000), Axes: FlightAxes.Speed);
+                var tail = FlightMotion.Step(f with { Ship = ship, State = throttle, DeltaMs = remaining })!;
+                return tail with { DistanceKm = distance + tail.DistanceKm, UsedMs = f.DeltaMs };
+            }
             if (step.State.Status != FlightStatus.Running || step.State.Phase == "PortReady" || elapsed + dt == f.DeltaMs)
                 return new(ship, order, distance, elapsed + step.UsedMs);
             elapsed += dt;

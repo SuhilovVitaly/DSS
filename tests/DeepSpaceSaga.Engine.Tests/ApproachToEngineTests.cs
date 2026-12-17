@@ -10,6 +10,67 @@ public sealed class ApproachToEngineTests
     private static FlightRequest PassRequest => new(FlightModes.Route, Points: [new(1200, -1000)],
         FinalMode: FlightFinal.Pass, HeadingDeg: 90, PilotSpeed: true);
 
+    [Theory]
+    [InlineData(1200, 1.04, 1.08)]
+    [InlineData(800, .96, .92)]
+    [InlineData(0, .96, .92)]
+    public void StartingAndRetargetingApproachKeepsTheSpeedOrder(double targetMps, double first, double second)
+    {
+        using var e = Contact(playerSpeed: 1000, thrust: 40);
+        Send(e, Order("throttle", new(FlightModes.SetSpeed, SpeedMps: targetMps)));
+        e.ReceiveCommand(Order("pass", PassRequest));
+        var started = At(e, 1000);
+        Assert.Equal(first, started.Objects[0].SpeedKmS, 7);
+        Assert.Equal(targetMps, started.Flight!.PilotTargetMps);
+        e.ReceiveCommand(Order("retarget", PassRequest with { Points = [new(-500, -900)] }));
+        var redirected = At(e, 2000);
+        Assert.Equal(second, redirected.Objects[0].SpeedKmS, 7);
+        Assert.Equal("retarget", redirected.Flight!.Id);
+        Assert.Equal(targetMps, redirected.Flight.PilotTargetMps);
+        var end = At(e, 26000);
+        Assert.Equal(targetMps / 1000, end.Objects[0].SpeedKmS, 7);
+        Assert.Equal("retarget", end.Flight!.Id);
+        Assert.Null(end.Flight.PilotTargetMps);
+        Assert.Equal(targetMps == 0 ? "need_speed" : null, end.Flight.Reason);
+    }
+
+    [Theory]
+    [InlineData(SpeedDirection.Accelerate, false, 1.08)]
+    [InlineData(SpeedDirection.Accelerate, true, 1.08)]
+    [InlineData(SpeedDirection.Brake, false, .92)]
+    public void ApproachPreservesManualThrustUntilRelease(SpeedDirection direction, bool latched, double expected)
+    {
+        using var e = Contact(playerSpeed: 1000, thrust: 40);
+        var hold = new PlayerCommand("hold", 1, "PLAYER", "motor", ShipEngineCommandTypes.SpeedHold,
+            SpeedDirection: direction, Active: true, Latched: latched);
+        Send(e, hold);
+        e.ReceiveCommand(Order("pass", PassRequest));
+        var started = At(e, 1000);
+        Assert.Equal(latched, started.Objects[0].SpeedHoldLatched);
+        Assert.NotNull(started.Objects[0].SpeedHoldAccelerationKmS2);
+        e.ReceiveCommand(hold with { CommandId = "release", ClientSequence = 3, Active = false, Latched = false });
+        At(e, 2000);
+        var end = At(e, 3000);
+        Assert.Equal(expected, end.Objects[0].SpeedKmS, 7);
+        Assert.Null(end.Objects[0].SpeedHoldAccelerationKmS2);
+        Assert.Equal("pass", end.Flight!.Id);
+    }
+
+    [Theory]
+    [InlineData(1400, 1.08)]
+    [InlineData(600, .92)]
+    public void CrossingBeforeThePresetIsReachedDoesNotCutThrust(double targetMps, double intermediate)
+    {
+        using var e = Contact(playerSpeed: 1000, thrust: 40);
+        Send(e, Order("throttle", new(FlightModes.SetSpeed, SpeedMps: targetMps)));
+        Send(e, Order("pass", PassRequest with { Points = [new(0, -5)], HeadingDeg = 0 }));
+        var after = At(e, 2000);
+        Assert.True(after.Objects[0].Y < -5);
+        Assert.Equal(intermediate, after.Objects[0].SpeedKmS, 7);
+        Assert.Equal(targetMps, after.Flight!.Request.SpeedMps);
+        Assert.Equal(targetMps / 1000, At(e, 11000).Objects[0].SpeedKmS, 7);
+    }
+
     [Fact]
     public async Task ClickWakesTheSnapshotLoopWithoutWaitingForTheNextSecond()
     {

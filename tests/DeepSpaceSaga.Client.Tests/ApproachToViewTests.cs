@@ -86,6 +86,10 @@ public sealed class ApproachToViewTests
         var exit = screen.DisplayedPlayerTrajectoryEnd!.Value;
         Assert.Equal(10260, exit.X, 5);
         Assert.Equal(9600, exit.Y, 5);
+        // The old in-flight estimate at the top centre must no longer intercept map input.
+        double beforeZoom = screen.CameraPixelsPerWorldUnit;
+        screen.OnMouseWheel(960, 32, -1);
+        Assert.True(screen.CameraPixelsPerWorldUnit < beforeZoom);
         f.Emit(1000);
         Assert.True(f.Player.Direction > 0);
         f.Emit(60000);
@@ -94,6 +98,34 @@ public sealed class ApproachToViewTests
         Assert.Equal(90, f.Player.Direction, 6);
         Assert.Equal(9600, f.Player.Y, 5);
         Assert.True(f.Player.X > 10200);
+    }
+
+    [Theory]
+    [InlineData(4500, 3.6)]
+    [InlineData(1500, 2.4)]
+    public async Task ApproachClickKeepsSpeedDialTargetAndCurrentThrust(double targetMps, double expectedKmS)
+    {
+        await using var f = new ManualManeuverInputTests.Fixture();
+        await f.Session.SendFlightAsync(f.Player.ObjectId, f.Screen.PlayerEngineModuleId,
+            new(FlightModes.SetSpeed, SpeedMps: targetMps), out _);
+        f.Emit();
+        f.Emit(500);
+        var world = f.Screen.FrameEvidenceSnapshot!;
+        var contact = Assert.Single(world.Objects, o => o.ObjectId != world.PlayerShipObjectId);
+        var buffer = f.Session.Buffer;
+        buffer.Update(world with { SelectedObjectId = contact.ObjectId });
+        var screen = new GameSessionScreen(buffer, new LinearMotionPredictor(), f.Session);
+        using var surface = SKSurface.Create(new SKImageInfo(1920, 1200));
+        screen.Render(surface.Canvas, 1920, 1200);
+        Click(screen, screen.ApproachToButton.MidX, screen.ApproachToButton.MidY);
+        f.Emit();
+        f.Emit(1000);
+        screen.Render(surface.Canvas, 1920, 1200);
+        var pass = screen.FrameEvidenceSnapshot!.Flight!;
+        Assert.True(PilotNavigation.IsApproachTo(pass.Request));
+        Assert.Equal(targetMps, pass.PilotTargetMps);
+        Assert.Equal(targetMps / 5000, screen.TargetSpeedFraction, 6);
+        Assert.Equal(expectedKmS, f.Player.SpeedKmS, 6);
     }
 
     [Theory]
