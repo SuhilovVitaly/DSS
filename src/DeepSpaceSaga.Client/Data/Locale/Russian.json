@@ -1,4 +1,10 @@
 {
+  "Flight.Cap": "Предел",
+  "Flight.CapValue": "Предел {0:0} м/с",
+  "Flight.BadLimit": "Нужен положительный предел до 100%",
+  "Flight.FixedPass": "Для лимита смените пролёт на маршрут",
+  "Flight.Stale": "Приказ уже сменился",
+  "Flight.Percent": "%",
   "Flight.SyncBoth": "Курс и скорость",
   "Flight.SyncHeading": "Только курс",
   "Flight.SyncSpeed": "Только скорость",

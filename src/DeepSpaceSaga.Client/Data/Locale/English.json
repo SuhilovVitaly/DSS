@@ -1,4 +1,10 @@
 {
+  "Flight.Cap": "Limit",
+  "Flight.CapValue": "Limit {0:0} m/s",
+  "Flight.BadLimit": "Use a positive limit up to 100%",
+  "Flight.FixedPass": "Switch from fly-through to a route first",
+  "Flight.Stale": "Order has changed",
+  "Flight.Percent": "%",
   "Flight.SyncBoth": "Course and speed",
   "Flight.SyncHeading": "Course only",
   "Flight.SyncSpeed": "Speed only",
