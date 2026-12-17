@@ -40,6 +40,7 @@ public sealed class Ep0055Us0023Tk0002Tests
         var edit = Order("lower", new(FlightModes.EditLimit, ExpectedId: "go", LimitMps: 500));
         var changed = Send(e, edit);
         Assert.Equal(.8, changed.Objects[0].SpeedKmS, 8);
+        Assert.Equal("Brake", changed.Flight!.Phase);
         Assert.Equal(before.Id, changed.Flight!.Id);
         Assert.Equal(before.Y, changed.Flight.Y);
         Assert.Equal(before.HorizonMs, changed.Flight.HorizonMs);

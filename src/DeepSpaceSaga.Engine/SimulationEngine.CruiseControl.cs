@@ -19,6 +19,7 @@ public sealed partial class SimulationEngine
             FlightTarget(order.TargetId, time) is { } target && target.SpeedKmS > cap)
             return CommandStartOutcome.Rejected("target_fast");
         _flight = order with { Request = changed, SpeedLimitKmS = cap };
+        if (order.Status == FlightStatus.Running) AdvanceFlight(time);
         RecordCommandResult(command, CommandResultStatus.Executed, time);
         return CommandStartOutcome.Started;
     }
