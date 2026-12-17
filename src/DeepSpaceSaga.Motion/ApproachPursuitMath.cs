@@ -8,6 +8,22 @@ public readonly record struct ApproachFlyThroughPlan(
 {
     public double RemainingUnits =>
         FirstRemainingUnits + SecondRemainingUnits + ThirdRemainingUnits;
+
+    // A heading crossed in the middle of a turn is not a sustained alignment.
+    // A Dubins path has a straight finish only when its last arc vanishes.
+    private double FinalStraightUnits =>
+        Type[1] == 'S' && ThirdRemainingUnits == 0 ? SecondRemainingUnits : 0;
+
+    public bool IsPreferredTo(ApproachFlyThroughPlan other)
+    {
+        double length = RemainingUnits, previous = other.RemainingUnits;
+        // Equivalent families can differ by a few representable doubles after
+        // rotation and scaling. No gameplay distance allowance is applied.
+        double scale = Math.Max(length, previous);
+        double roundoff = 32 * (Math.BitIncrement(scale) - scale);
+        if (Math.Abs(length - previous) > roundoff) return length < previous;
+        return FinalStraightUnits > other.FinalStraightUnits + roundoff;
+    }
 }
 
 public static partial class ApproachPursuitMath
@@ -41,25 +57,16 @@ public static partial class ApproachPursuitMath
         double alpha = Mod2Pi((90.0 - shipDirectionDegrees) * Math.PI / 180.0 - theta);
         double beta = Mod2Pi((90.0 - targetDirectionDegrees) * Math.PI / 180.0 - theta);
 
-        var shortest = (Type: "SSS", First: 0.0, Second: normalizedDistance, Third: 0.0);
-        double bestLength = double.PositiveInfinity;
+        ApproachFlyThroughPlan? shortest = null;
         foreach (string type in AllCurveTypes)
         {
             if (!TryEvaluateCurveType(type, alpha, beta, normalizedDistance, out double first, out double second, out double third))
                 continue;
-            double length = first + second + third;
-            // Keep canonical family order for numerical ties, in world units.
-            if (length < bestLength - 1e-6 / turnRadius)
-            {
-                bestLength = length;
-                shortest = (type, first, second, third);
-            }
+            var plan = new ApproachFlyThroughPlan(type, first * turnRadius, second * turnRadius, third * turnRadius);
+            if (double.IsFinite(plan.RemainingUnits) && (shortest == null || plan.IsPreferredTo(shortest.Value)))
+                shortest = plan;
         }
-        return new ApproachFlyThroughPlan(
-            shortest.Type,
-            shortest.First * turnRadius,
-            shortest.Second * turnRadius,
-            shortest.Third * turnRadius);
+        return shortest ?? new ApproachFlyThroughPlan("SSS", 0, directDistance, 0);
     }
 
     private static readonly string[] AllCurveTypes = { "LSL", "RSR", "LSR", "RSL", "RLR", "LRL" };

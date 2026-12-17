@@ -4,13 +4,12 @@ public static partial class ApproachPursuitMath
 {
     internal readonly record struct ApproachInterceptSolution(
         bool HasIntercept,
-        double InterceptTimeSeconds,
         double TargetXAtIntercept,
         double TargetYAtIntercept,
         ApproachFlyThroughPlan Plan)
     {
         /// <summary>The canonical "no achievable rendezvous" result.</summary>
-        public static readonly ApproachInterceptSolution None = new(false, 0, 0, 0, default);
+        public static readonly ApproachInterceptSolution None = new(false, 0, 0, default);
     }
 
     private static bool TryCreateLineCurvePlan(
@@ -154,8 +153,7 @@ public static partial class ApproachPursuitMath
 
     /// <summary>
     /// Select the shortest positive rendezvous among all six Dubins families.
-    /// Constant ship speed makes this the earliest intercept as well. Numerical
-    /// length ties use time, then LSL/RSR/LSR/RSL/RLR/LRL order.
+    /// At equal lengths, prefer the earliest sustained alignment, then family order.
     /// Each family is split at its domain boundaries, angle wraps and stationary
     /// residuals before solving, so close roots and tangent roots need no sample grid.
     /// Faster incoming targets are searched too; speed alone does not decide feasibility.
@@ -311,12 +309,8 @@ public static partial class ApproachPursuitMath
         {
             if (time <= 0 || time > horizon || !double.IsFinite(plan.RemainingUnits))
                 return;
-            if (best.HasIntercept &&
-                !(plan.RemainingUnits < best.Plan.RemainingUnits - tolerance ||
-                  Math.Abs(plan.RemainingUnits - best.Plan.RemainingUnits) <= tolerance &&
-                  time < best.InterceptTimeSeconds - 1e-8))
-                return;
-            best = new(true, time, targetX + x * fx, targetY + x * fy, plan);
+            if (best.HasIntercept && !plan.IsPreferredTo(best.Plan)) return;
+            best = new(true, targetX + x * fx, targetY + x * fy, plan);
         }
     }
 }
