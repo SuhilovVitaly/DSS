@@ -693,3 +693,21 @@
 - EP-0055-US-0016 — результаты проверки истории — 63859fa440b5008c70e86974ec3f3d346f3f013d ✓
 
 - EP-0055-US-0001-TK-0007-map-only — Разделить картографические сведения и подтверждённую цель — 037125b1a402668cef51717db2cccac2f81ab0de ✓
+
+- EP-0055-US-0001-TK-0008-cancelled-receipt — Освободить управление после вытеснения пролёта до первого снимка — 59bc5f25b6c08671daa10a0e3212cf0e9a632192 ✓
+
+## US-0001 · 59bc5f25b6c08671daa10a0e3212cf0e9a632192
+
+Дополнение R6 и R7. Проверены география с IsMapOnly, замена одиночного пролёта до первого снимка и повторная доставка старой отмены.
+
+Точные фильтры соответствуют строкам карты покрытия. Для каждого проекта выполнены `dotnet build tests/<project> -c Release --artifacts-path D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/build -m:1 -nr:false -p:NuGetAudit=false -p:IncludeSourceRevisionInInformationalVersion=false -p:EnableSourceControlManagerQueries=false -p:EnableSourceLink=false -p:RunAnalyzers=false --no-restore (при наличии project.assets.json)` и `dotnet test <Release DLL> --filter <точный список> --results-directory <каталог TRX> --logger trx;LogFileName=<имя TRX>`. Лимит 300000 мс. Проверки всех AC в пределах автоматизации. Визуальная приёмка NOT RUN, оператор.
+
+- DeepSpaceSaga.Contracts.Tests — 4/4 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/5e64dcdfe3/DeepSpaceSaga.Contracts.Tests0.trx
+- DeepSpaceSaga.Client.Tests — 9/9 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/5e64dcdfe3/DeepSpaceSaga.Client.Tests0.trx
+- DeepSpaceSaga.Engine.Tests — 11/11 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/5e64dcdfe3/DeepSpaceSaga.Engine.Tests0.trx
+
+Исправление [EP-0055-US-0001-TK-0006-atomic-flight-input](EP-0055-US-0001-orders/EP-0055-US-0001-TK-0006-atomic-flight-input/EP-0055-US-0001-TK-0006-atomic-flight-input.md) проверено в составе EP-0055-US-0001-TK-0003-orders.
+
+Исправление [EP-0055-US-0001-TK-0007-map-only](EP-0055-US-0001-orders/EP-0055-US-0001-TK-0007-map-only/EP-0055-US-0001-TK-0007-map-only.md) проверено в составе EP-0055-US-0001-TK-0003-orders.
+
+Исправление [EP-0055-US-0001-TK-0008-cancelled-receipt](EP-0055-US-0001-orders/EP-0055-US-0001-TK-0008-cancelled-receipt/EP-0055-US-0001-TK-0008-cancelled-receipt.md) проверено в составе EP-0055-US-0001-TK-0005-card.

@@ -43,3 +43,5 @@ approval: workflow
 Квитанция Cancelled завершает ожидание прежнего приказа и закрывает его черновик. Новое активное состояние берётся из снимка.
 
 Release DeepSpaceSaga.Client.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0001. Игра — оператор.
+
+Проверка истории на 59bc5f25b6c08671daa10a0e3212cf0e9a632192 — PASS для 1 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.
