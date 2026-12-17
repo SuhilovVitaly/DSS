@@ -7,53 +7,41 @@ namespace DeepSpaceSaga.Client.UI.Screens.GameSession;
 public sealed partial class GameSessionScreen
 {
     internal SKRect FullSpeedButton { get; private set; }
-    internal SKRect FineSpeedButton { get; private set; }
+    internal SKRect SpeedSlider { get; private set; }
     internal SKRect StopButton { get; private set; }
-    internal bool FineSpeedOpen { get; private set; }
+    internal float TargetSpeedX { get; private set; }
+    internal float CurrentSpeedX { get; private set; }
     private bool _draggingSpeed;
     private const float SliderInset = 9;
 
     private bool NavigationSpeedHit(float x, float y) =>
-        FullSpeedButton.Contains(x, y) || FineSpeedButton.Contains(x, y) || StopButton.Contains(x, y);
-
-    private void CloseFineSpeed()
-    {
-        FineSpeedOpen = _draggingSpeed = false;
-    }
+        FullSpeedButton.Contains(x, y) || SpeedSlider.Contains(x, y) || StopButton.Contains(x, y);
 
     private double SliderFraction(float x) =>
-        Math.Clamp((x - FineSpeedButton.Left - SliderInset) / (FineSpeedButton.Width - 2 * SliderInset), 0, 1);
+        Math.Clamp((x - SpeedSlider.Left - SliderInset) / (SpeedSlider.Width - 2 * SliderInset), 0, 1);
 
     private bool NavigationSpeedDown(float x, float y)
     {
         if (_draggingSpeed) return true;
-        if (!NavigationSpeedHit(x, y))
-        {
-            CloseFineSpeed();
-            return false;
-        }
+        if (!NavigationSpeedHit(x, y)) return false;
         if (!TryNavigationSpeed(out var speed, out var maximum) || _flightCard.Pending != null) return true;
         _angleInput = _speedInput = null;
-        if (FineSpeedButton.Contains(x, y))
+        if (SpeedSlider.Contains(x, y))
         {
-            _draggingSpeed = FineSpeedOpen;
-            FineSpeedOpen = true;
+            _draggingSpeed = true;
             _uiMouseX = x;
             return true;
         }
         bool full = FullSpeedButton.Contains(x, y);
         if (full ? speed < maximum : speed > 0)
-        {
-            CloseFineSpeed();
             SubmitFlight(SpeedPreset(full ? 4 : 0, maximum));
-        }
         return true;
     }
 
     private void ReleaseNavigationSpeed(float x)
     {
         if (!_draggingSpeed) return;
-        CloseFineSpeed();
+        _draggingSpeed = false;
         if (TryNavigationSpeed(out _, out var maximum) && _flightCard.Pending == null)
             SubmitFlight(new(FlightModes.SetSpeed, SpeedMps: maximum * 1000 * SliderFraction(x)));
     }
@@ -69,30 +57,45 @@ public sealed partial class GameSessionScreen
         return true;
     }
 
+    // Keep the pilot's selection visible while the command is in flight, then use the
+    // accepted target for either a standalone speed order or an ongoing manoeuvre.
+    private double TargetFraction(double speed, double maximum)
+    {
+        if (_draggingSpeed) return SliderFraction(_uiMouseX);
+        double? targetMps = _flightCard.PendingSpeedMps ?? (_flightCard.Active switch
+        {
+            { Status: FlightStatus.Running, PilotTargetMps: double pilot } => pilot,
+            { Status: FlightStatus.Running, Request.Mode: FlightModes.SetSpeed } order => order.Request.SpeedMps,
+            _ => null
+        });
+        return targetMps is double target ? Math.Clamp(target / (maximum * 1000), 0, 1)
+            : Math.Clamp(speed / maximum, 0, 1);
+    }
+
     private void DrawNavigationSpeed(SKCanvas canvas)
     {
         if (!TryNavigationSpeed(out var speed, out var maximum))
         {
-            CloseFineSpeed();
-            FullSpeedButton = FineSpeedButton = StopButton = SKRect.Empty;
+            _draggingSpeed = false;
+            FullSpeedButton = SpeedSlider = StopButton = SKRect.Empty;
             return;
         }
 
-        // Keep the arrows fixed when the slider opens. The map toolbar may occupy
-        // the centre on narrow viewports, so use the nearest free bottom space.
-        const float size = 52, fineHeight = 20, gap = 6;
+        // Use two label rows when the map toolbar leaves a narrow gap.
+        const float size = 52, gap = 6;
         float left = _panelVisible ? _lastPanelRect.Right + PanelMargin : PanelMargin;
         float right = Math.Min(_mapToolbarRect.Left, _lastScalePanelRect.Left) - PanelMargin;
         float bottom = _uiViewportH - PanelMargin;
-        float button = size;
-        if (right - size < _commandsPanel.BodyRect.Right + PanelMargin)
-            button = Math.Clamp((bottom - _commandsPanel.BodyRect.Bottom - fineHeight - 2 * gap - PanelMargin) / 2, 32, size);
-        float middle = Math.Min(_uiViewportW / 2, right - button / 2);
-        float width = FineSpeedOpen ? Math.Max(button, Math.Min(182, right - left)) : button;
-        float trackLeft = Math.Min(middle - width / 2, right - width);
+        float width = Math.Clamp(right - left, 48, 182);
+        bool narrow = width < 130;
+        float sliderHeight = narrow ? 58 : 44;
+        float button = Math.Min(size, width);
+        if (right - width < _commandsPanel.BodyRect.Right + PanelMargin)
+            button = Math.Clamp((bottom - _commandsPanel.BodyRect.Bottom - sliderHeight - 2 * gap - PanelMargin) / 2, 22, button);
+        float middle = Math.Min(_uiViewportW / 2, right - width / 2);
         StopButton = SKRect.Create(middle - button / 2, bottom - button, button, button);
-        FineSpeedButton = SKRect.Create(trackLeft, StopButton.Top - gap - fineHeight, width, fineHeight);
-        FullSpeedButton = SKRect.Create(StopButton.Left, FineSpeedButton.Top - gap - button, button, button);
+        SpeedSlider = SKRect.Create(middle - width / 2, StopButton.Top - gap - sliderHeight, width, sliderHeight);
+        FullSpeedButton = SKRect.Create(StopButton.Left, SpeedSlider.Top - gap - button, button, button);
 
         using var paint = new SKPaint
         {
@@ -122,26 +125,46 @@ public sealed partial class GameSessionScreen
         bool ready = _flightCard.Pending == null;
         Arrow(FullSpeedButton, -1, ready && speed < maximum);
         Arrow(StopButton, 1, ready && speed > 0);
-        var r = FineSpeedButton;
-        if (!FineSpeedOpen)
-        {
-            Button(r, ready);
-            canvas.DrawLine(r.MidX - 5, r.MidY, r.MidX + 5, r.MidY, paint);
-            canvas.DrawLine(r.MidX, r.MidY - 5, r.MidX, r.MidY + 5, paint);
-            return;
-        }
+        var r = SpeedSlider;
         TabletopStyle.Field(canvas, r, focused: _draggingSpeed || r.Contains(_uiMouseX, _uiMouseY), enabled: ready);
+        float trackY = r.Top + (narrow ? 28 : 14);
+        float start = r.Left + SliderInset, length = r.Width - 2 * SliderInset;
+        TargetSpeedX = start + (float)TargetFraction(speed, maximum) * length;
+        CurrentSpeedX = start + (float)Math.Clamp(speed / maximum, 0, 1) * length;
         paint.Color = TabletopStyle.Secondary;
-        double fraction = _draggingSpeed ? SliderFraction(_uiMouseX) : Math.Clamp(speed / maximum, 0, 1);
-        float marker = r.Left + SliderInset + (float)fraction * (r.Width - 2 * SliderInset);
-        canvas.DrawLine(r.Left + SliderInset, r.MidY, r.Right - SliderInset, r.MidY, paint);
-        using var triangle = new SKPath();
-        triangle.MoveTo(marker, r.MidY - 5);
-        triangle.LineTo(marker + 5, r.MidY + 4);
-        triangle.LineTo(marker - 5, r.MidY + 4);
-        triangle.Close();
+        canvas.DrawLine(start, trackY, start + length, trackY, paint);
+
+        // Opposite sides of the track keep both marks visible at the same speed.
         paint.Style = SKPaintStyle.Fill;
-        paint.Color = TabletopStyle.Gold;
-        canvas.DrawPath(triangle, paint);
+        using var triangle = new SKPath();
+        void Mark(float x, int side, SKColor color)
+        {
+            triangle.Reset();
+            triangle.MoveTo(x, trackY + side * 2);
+            triangle.LineTo(x + 5, trackY + side * 9);
+            triangle.LineTo(x - 5, trackY + side * 9);
+            triangle.Close();
+            paint.Color = color;
+            canvas.DrawPath(triangle, paint);
+        }
+        Mark(TargetSpeedX, -1, TabletopStyle.Gold);
+        Mark(CurrentSpeedX, 1, TabletopStyle.Ink);
+
+        paint.Typeface = _panelTextPaint.Typeface;
+        paint.TextSize = PanelFontSize;
+        float endsY = narrow ? r.Top + 13 : r.Bottom - 6;
+        string low = FlightText("SliderMin"), high = FlightText("SliderMax");
+        paint.Color = TabletopStyle.Secondary;
+        float pad = narrow ? 3 : 8;
+        paint.TextScaleX = Math.Min(1, (width - 2 * pad - 4) / (paint.MeasureText(low) + paint.MeasureText(high)));
+        canvas.DrawText(low, r.Left + pad, endsY, paint);
+        paint.TextAlign = SKTextAlign.Right;
+        canvas.DrawText(high, r.Right - pad, endsY, paint);
+        string current = $"{speed * 1000:0} {FlightText("Mps")}";
+        paint.Color = TabletopStyle.Ink;
+        paint.TextAlign = SKTextAlign.Center;
+        paint.TextScaleX = 1;
+        paint.TextScaleX = Math.Min(1, (width - (narrow ? 6 : 76)) / paint.MeasureText(current));
+        canvas.DrawText(current, r.MidX, r.Bottom - 6, paint);
     }
 }

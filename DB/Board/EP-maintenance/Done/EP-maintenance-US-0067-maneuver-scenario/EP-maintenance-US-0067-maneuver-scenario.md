@@ -14,3 +14,4 @@ stage: done
 - [Управлять скоростью без отмены манёвра](EP-maintenance-US-0067-TK-0006-pilot-speed/EP-maintenance-US-0067-TK-0006-pilot-speed.md)
 - [Перенести управление кораблём и кнопки механик вправо вниз](EP-maintenance-US-0067-TK-0007-ship-panels/EP-maintenance-US-0067-TK-0007-ship-panels.md)
 - [Добавить управление скоростью в нижнюю панель навигации](EP-maintenance-US-0067-TK-0008-navigation-speed/EP-maintenance-US-0067-TK-0008-navigation-speed.md)
+- [Постоянно показывать заданную и текущую скорость на ползунке](EP-maintenance-US-0067-TK-0009-speed-markers/EP-maintenance-US-0067-TK-0009-speed-markers.md)

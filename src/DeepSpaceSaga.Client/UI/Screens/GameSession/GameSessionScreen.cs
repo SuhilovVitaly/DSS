@@ -415,7 +415,7 @@ public sealed partial class GameSessionScreen : IScreen
         _dragRoute = -1;
         _numberInput = null;
         _angleInput = _speedInput = null;
-        CloseFineSpeed();
+        _draggingSpeed = false;
         CancelManeuverInput();
         _isPanningMap = _isCtrlLeftDown = _isCtrlRightDown = false;
     }
@@ -424,7 +424,7 @@ public sealed partial class GameSessionScreen : IScreen
     {
         _numberInput = null;
         _angleInput = _speedInput = null;
-        CloseFineSpeed();
+        _draggingSpeed = false;
         _tacticalBattleEntry.ResetInput();
         _commandsPanel.ReleasePresentationCache();
         CancelManeuverInput();
@@ -728,7 +728,7 @@ public sealed partial class GameSessionScreen : IScreen
     public ScreenEvent OnKeyDown(Key key)
     {
         if (WaitingForRescue) return key == Key.Escape ? ScreenEvent.OpenGameMenu : ScreenEvent.None;
-        if (key == Key.Escape && FineSpeedOpen) { CloseFineSpeed(); return ScreenEvent.None; }
+        if (key == Key.Escape && _draggingSpeed) { _draggingSpeed = false; return ScreenEvent.None; }
         if (NumberKey(key)) return ScreenEvent.None;
         if (key == Key.Escape && _proposal != null) { _proposal = null; return ScreenEvent.None; }
         if (key == Key.Escape && _pickRoute) { _pickRoute = false; return ScreenEvent.None; }

@@ -1,3 +1,5 @@
+using DeepSpaceSaga.Client.UI.Screens.GameSession;
+using DeepSpaceSaga.Motion;
 using DeepSpaceSaga.Contracts;
 using SkiaSharp;
 
@@ -8,22 +10,19 @@ public sealed class NavigationSpeedPanelTests
     [Theory]
     [InlineData(1f)]
     [InlineData(1.5f)]
-    public async Task SliderCommitsOnceOnReleaseAndCollapses(float scale)
+    public async Task SliderStaysOpenAndShowsBothSpeedsThroughBraking(float scale)
     {
         await using var f = new ManualManeuverInputTests.Fixture();
         var screen = f.Screen;
         screen.SetUiScale(scale);
         f.Render();
-        var compact = screen.FineSpeedButton;
-        Assert.Equal(screen.FullSpeedButton.Width, compact.Width);
-        Assert.Equal(screen.StopButton.MidX, compact.MidX);
-        Assert.True(screen.FullSpeedButton.Bottom < compact.Top && compact.Bottom < screen.StopButton.Top);
-        if (scale == 1) Assert.Equal(960, compact.MidX);
-        screen.OnMouseDown(compact.MidX * scale, compact.MidY * scale);
-        screen.OnMouseUp(compact.MidX * scale, compact.MidY * scale);
-        f.Render();
-        var slider = screen.FineSpeedButton;
-        Assert.True(slider.Width > compact.Width);
+        var slider = screen.SpeedSlider;
+        Assert.True(slider.Width > screen.StopButton.Width);
+        Assert.Equal(screen.StopButton.MidX, slider.MidX);
+        Assert.True(screen.FullSpeedButton.Bottom < slider.Top && slider.Bottom < screen.StopButton.Top);
+        if (scale == 1) Assert.Equal(960, slider.MidX);
+        float initialX = screen.CurrentSpeedX;
+        Assert.Equal(initialX, screen.TargetSpeedX);
         Assert.False(slider.IntersectsWith(screen.MapToolbarRect));
         Assert.False(slider.IntersectsWith(screen.LastMechanicsPanelRect));
         var focus = (screen.CameraFocusX, screen.CameraFocusY);
@@ -31,14 +30,27 @@ public sealed class NavigationSpeedPanelTests
         screen.OnMouseMove(slider.MidX * scale, slider.Bottom * scale);
         f.Render();
         Assert.Empty(f.Commands);
+        Assert.Equal(slider.MidX, screen.TargetSpeedX, 3);
+        Assert.Equal(initialX, screen.CurrentSpeedX);
         Assert.Equal(focus, (screen.CameraFocusX, screen.CameraFocusY));
         screen.OnMouseUp(slider.MidX * scale, slider.Bottom * scale);
         var request = Assert.Single(f.Commands).Flight!;
         Assert.Equal(FlightModes.SetSpeed, request.Mode);
         Assert.Equal(2500, request.SpeedMps!.Value, 3);
         f.Render();
-        Assert.False(screen.FineSpeedOpen);
-        Assert.Equal(compact, screen.FineSpeedButton);
+        Assert.Equal(slider, screen.SpeedSlider);
+        Assert.Equal(slider.MidX, screen.TargetSpeedX, 3);
+        Assert.Equal(initialX, screen.CurrentSpeedX);
+        f.Emit();
+        f.Emit(400);
+        f.Render();
+        Assert.Equal(slider.MidX, screen.TargetSpeedX, 3);
+        Assert.True(screen.CurrentSpeedX > screen.TargetSpeedX && screen.CurrentSpeedX < initialX);
+        f.Emit(2000);
+        f.Render();
+        Assert.Equal(slider, screen.SpeedSlider);
+        Assert.Equal(screen.CurrentSpeedX, screen.TargetSpeedX, 3);
+        Assert.Equal(slider.MidX, screen.CurrentSpeedX, 3);
     }
 
     [Theory]
@@ -55,6 +67,8 @@ public sealed class NavigationSpeedPanelTests
         }
         Click(full ? screen.FullSpeedButton : screen.StopButton);
         Assert.Equal(full ? 5000 : 0, Assert.Single(f.Commands).Flight!.SpeedMps);
+        f.Render();
+        Assert.True(full ? screen.TargetSpeedX > screen.CurrentSpeedX : screen.TargetSpeedX < screen.CurrentSpeedX);
         f.Emit(); // Accept the command before advancing motion time.
         f.Emit(20000);
         f.Render();
@@ -71,14 +85,35 @@ public sealed class NavigationSpeedPanelTests
     {
         await using var f = new ManualManeuverInputTests.Fixture();
         var screen = f.Screen;
-        var button = screen.FineSpeedButton;
-        screen.OnMouseDown(button.MidX, button.MidY);
-        screen.OnMouseUp(button.MidX, button.MidY);
+        var slider = screen.SpeedSlider;
+        screen.OnMouseDown(slider.Left, slider.MidY);
         f.Render();
-        screen.OnMouseDown(button.MidX, button.MidY);
+        Assert.True(screen.TargetSpeedX < screen.CurrentSpeedX);
         screen.OnInputReset();
         screen.OnMouseUp(0, 0);
-        Assert.False(screen.FineSpeedOpen);
+        f.Render();
+        Assert.Equal(slider, screen.SpeedSlider);
+        Assert.Equal(screen.CurrentSpeedX, screen.TargetSpeedX);
         Assert.Empty(f.Commands);
+    }
+
+    [Fact]
+    public void ActiveRouteShowsPilotTargetSeparatelyFromActualSpeed()
+    {
+        var ship = new ObjectMotionSnapshot("p", 0, 0, 1.5, 0, RenderObjectType: SpaceObjectType.PlayerShip);
+        var request = new FlightRequest(FlightModes.Route, Points: [new(250, -500)], FinalMode: FlightFinal.Pass, PilotSpeed: true);
+        var route = RoutePlan.Select(new("flight", "p", "engine", request), 0) with { PilotTargetMps = 4500 };
+        var buffer = new SnapshotBuffer();
+        buffer.Update(new AuthoritativeSnapshot(1, 0, SimulationSpeed.Speed0, [ship], "p",
+            InstalledModules: [new("engine", "module.engine.drive", "motor", 0,
+                [ShipEngineCommandTypes.FlightOrder], PowerState: "On", StructurePoints: 100, EngineMotion: new(6, .4, 4))],
+            Flight: route));
+        var screen = new GameSessionScreen(buffer, new LinearMotionPredictor());
+        using var bitmap = new SKBitmap(1280, 720);
+        using var canvas = new SKCanvas(bitmap);
+        screen.Render(canvas, 1280, 720);
+        Assert.True(screen.CurrentSpeedX < screen.SpeedSlider.MidX);
+        Assert.True(screen.TargetSpeedX > screen.SpeedSlider.MidX);
+        Assert.Equal(screen.SpeedSlider.MidX, (screen.CurrentSpeedX + screen.TargetSpeedX) / 2, 3);
     }
 }

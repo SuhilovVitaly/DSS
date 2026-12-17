@@ -149,6 +149,8 @@
   "Flight.SetSpeed": "Set speed",
   "Flight.Stop": "Stop",
   "Flight.Max": "MAX",
+  "Flight.SliderMin": "Min",
+  "Flight.SliderMax": "Max",
   "Flight.SpeedRange": "Enter 0 to {0:0} m/s",
   "Flight.Mps": "m/s",
   "Flight.BrakePath": "Stopping in {0:0.##} km · {1:0.#} s",
