@@ -806,6 +806,11 @@ public class CommandsPanelSkeletonTests
         Assert.Equal(PlayerShipId, command.ObjectId);
         Assert.Equal(EngineModuleId, command.ModuleId);
         Assert.Equal(ShipEngineCommandTypes.SpeedHold, command.CommandType);
+        Assert.True(command.Active);
+        Assert.Equal(SpeedDirection.Accelerate, command.SpeedDirection);
+        fixture.Screen.OnMouseUp(accelerate.Rect.MidX, accelerate.Rect.MidY);
+        Assert.Equal(2, fixture.Connection.Commands.Count);
+        Assert.False(fixture.Connection.Commands[1].Active);
         Assert.Null(command.TargetObjectId);
     }
 
@@ -1239,7 +1244,7 @@ public class CommandsPanelSkeletonTests
         public async IAsyncEnumerable<AuthoritativeSnapshot> ReadSnapshotsAsync(
             [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken = default)
         {
-            await Task.CompletedTask;
+            await Task.Delay(Timeout.Infinite, cancellationToken);
             yield break;
         }
 
