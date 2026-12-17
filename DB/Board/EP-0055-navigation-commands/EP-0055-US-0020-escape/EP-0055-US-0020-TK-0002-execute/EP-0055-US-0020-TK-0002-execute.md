@@ -115,3 +115,5 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 3) { throw 'Missing or s
 При попытке отрыва текущий маршрут приостановлен в составе сохранения. Применяется штатный поиск первой встречи с границей START и пределом скорости двигателя.
 
 Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0020. Игра — оператор.
+
+Проверка истории на 69ae068f867974d309bc6de892eb66d60349d0bc — PASS для 3 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

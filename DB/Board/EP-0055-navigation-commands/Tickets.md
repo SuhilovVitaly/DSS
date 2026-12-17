@@ -452,3 +452,19 @@
 - EP-0055-US-0020-TK-0004-view — Показать отход в меню наблюдаемой угрозы — 42e34e1fac3b5af7d9e46dd0323b0a040ce1e7bb ✓
 
 - EP-0055-US-0020-TK-0005-separation — Проверить фактический разрыв с преследователем — 175f2c22564a9570f7a109d4258105c313361ead ✓
+
+- EP-0055-US-0020-TK-0006-restart — Проверять продолжение захваченной встречи в новой сессии — 69ae068f867974d309bc6de892eb66d60349d0bc ✓
+
+## US-0020 · 69ae068f867974d309bc6de892eb66d60349d0bc
+
+Ревью от d072a9e5f. Проверены выбор по минимальному разрыву и независимость от будущих планов ИИ, приоритет захвата и сохранение маршрута на паузе. Регрессия соседних датчиков, захвата, паузы и перехвата. Дополнительно на той же сборке пройдены 4/4 без пропусков и ошибок, фильтр FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Demo.Ep0035Us17Tk2Tests.FastStepStopsAtSweptFirstDiscoveryAndSaveCannotAdvancePastPause|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Demo.Ep0035Us17Tk2Tests.AlreadyInsideCaptureCommitsEncounterBeforeReportCanBeDismissed|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0015Tk0002Tests.PauseSaveResume|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0009Tk0002Tests.EarlierContactEngine · D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/3f1b74a6ad/DeepSpaceSaga.Engine.Tests0.trx.
+
+Точные фильтры соответствуют строкам карты покрытия. Для каждого проекта выполнены `dotnet build tests/<project> -c Release --artifacts-path D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/build -m:1 -nr:false -p:NuGetAudit=false -p:IncludeSourceRevisionInInformationalVersion=false -p:EnableSourceControlManagerQueries=false -p:EnableSourceLink=false -p:RunAnalyzers=false --no-restore (при наличии project.assets.json)` и `dotnet test <Release DLL> --filter <точный список> --results-directory <каталог TRX> --logger trx;LogFileName=<имя TRX>`. Лимит 300000 мс. Проверки всех AC в пределах автоматизации. Визуальная приёмка NOT RUN, оператор.
+
+- DeepSpaceSaga.Motion.Tests — 3/3 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/f787368c02/DeepSpaceSaga.Motion.Tests0.trx
+- DeepSpaceSaga.Engine.Tests — 3/3 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/f787368c02/DeepSpaceSaga.Engine.Tests0.trx
+- DeepSpaceSaga.Client.Tests — 6/6 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/f787368c02/DeepSpaceSaga.Client.Tests0.trx
+
+Исправление [EP-0055-US-0020-TK-0005-separation](EP-0055-US-0020-escape/EP-0055-US-0020-TK-0005-separation/EP-0055-US-0020-TK-0005-separation.md) проверено в составе EP-0055-US-0020-TK-0001-plan.
+
+Исправление [EP-0055-US-0020-TK-0006-restart](EP-0055-US-0020-escape/EP-0055-US-0020-TK-0006-restart/EP-0055-US-0020-TK-0006-restart.md) проверено в составе EP-0055-US-0020-TK-0002-execute.

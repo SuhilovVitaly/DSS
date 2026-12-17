@@ -38,3 +38,5 @@ approval: workflow
 Проверены запрет замены мира, восстановление встречи и сохранение причины завершения попытки.
 
 Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0020. Игра — оператор.
+
+Регрессия в наборе истории на 69ae068f867974d309bc6de892eb66d60349d0bc — PASS. См. [реестр](../../Tickets.md).
