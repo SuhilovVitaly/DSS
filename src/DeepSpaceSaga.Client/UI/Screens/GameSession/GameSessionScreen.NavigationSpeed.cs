@@ -11,6 +11,7 @@ public sealed partial class GameSessionScreen
     internal SKRect HoldSpeedButton { get; private set; }
     internal SKRect SyncSpeedButton { get; private set; }
     internal SKRect StopButton { get; private set; }
+    internal SKRect CancelManeuverButton { get; private set; }
     internal SKRect NavigationSnapshotButton { get; private set; }
     internal SKRect ApproachToButton { get; private set; }
     internal double TargetSpeedFraction { get; private set; }
@@ -19,7 +20,7 @@ public sealed partial class GameSessionScreen
     private NavigationDrag _navigationDrag;
 
     private bool NavigationPanelHit(float x, float y) =>
-        NavigationSnapshotButton.Contains(x, y) || ApproachToButton.Contains(x, y) ||
+        CancelManeuverButton.Contains(x, y) || NavigationSnapshotButton.Contains(x, y) || ApproachToButton.Contains(x, y) ||
         CoursePanelHit(x, y) || FullSpeedButton.Contains(x, y) || DialHit(SpeedDial, x, y) ||
         HoldSpeedButton.Contains(x, y) || SyncSpeedButton.Contains(x, y) || StopButton.Contains(x, y);
 
@@ -31,6 +32,11 @@ public sealed partial class GameSessionScreen
         return Math.Clamp((angle + SpeedHalfArc) / (2 * SpeedHalfArc), 0, 1);
     }
 
+    // A new snapshot can finish or replace the displayed order between render and click.
+    private string? LatestCancellableId => FlightCard.CancellableId(_buffer.Latest?.Snapshot.Flight);
+    internal ButtonState CancelManeuverState => NavigationButtonState(CancelManeuverButton,
+        _navigationDrag == NavigationDrag.None && _flightCard.CanCancel(LatestCancellableId));
+
     private bool NavigationPanelDown(float x, float y)
     {
         if (_navigationDrag != NavigationDrag.None) return true;
@@ -41,6 +47,12 @@ public sealed partial class GameSessionScreen
             return true;
         }
         if (!TryNavigationSpeed(out var speed, out var maximum) || _flightCard.Pending != null) return true;
+        if (CancelManeuverButton.Contains(x, y))
+        {
+            if (_flightCard.Cancel(LatestCancellableId) is { } cancel)
+                SubmitFlight(cancel);
+            return true;
+        }
         if (ApproachToButton.Contains(x, y))
         {
             if (ApproachToContact() is not { } contact) return true;
@@ -162,7 +174,7 @@ public sealed partial class GameSessionScreen
         {
             _navigationDrag = NavigationDrag.None;
             ClearCoursePanel();
-            NavigationSnapshotButton = ApproachToButton = FullSpeedButton = SpeedDial = HoldSpeedButton = SyncSpeedButton = StopButton = SKRect.Empty;
+            CancelManeuverButton = NavigationSnapshotButton = ApproachToButton = FullSpeedButton = SpeedDial = HoldSpeedButton = SyncSpeedButton = StopButton = SKRect.Empty;
             return;
         }
 
@@ -178,8 +190,14 @@ public sealed partial class GameSessionScreen
         float middle = Math.Min(_uiViewportW / 2, right - width * 1.5f - gap);
         float button = Math.Min(size, (width - gap) / 2);
         float diameter = Math.Min(164, width);
-        ApproachToButton = SKRect.Create(middle - width / 2, bottom - actionHeight, width, actionHeight);
-        NavigationSnapshotButton = SKRect.Create(ApproachToButton.Right + gap, ApproachToButton.Top, width, actionHeight);
+        bool wrapCancel = width < 150;
+        float actionWidth = wrapCancel ? width : (2 * width - gap) / 3;
+        float actionTop = bottom - actionHeight - (wrapCancel ? actionHeight + gap : 0);
+        ApproachToButton = SKRect.Create(middle - width / 2, actionTop, actionWidth, actionHeight);
+        NavigationSnapshotButton = SKRect.Create(ApproachToButton.Left + 2 * width + gap - actionWidth, actionTop, actionWidth, actionHeight);
+        CancelManeuverButton = wrapCancel
+            ? SKRect.Create(ApproachToButton.Left, bottom - actionHeight, 2 * width + gap, actionHeight)
+            : SKRect.Create(ApproachToButton.Right + gap, actionTop, actionWidth, actionHeight);
         SyncSpeedButton = SKRect.Create(ApproachToButton.Left, ApproachToButton.Top - gap - actionHeight, width, actionHeight);
         HoldSpeedButton = SKRect.Create(SyncSpeedButton.Left, SyncSpeedButton.Top - gap - actionHeight, width, actionHeight);
         SpeedDial = SKRect.Create(middle - diameter / 2, HoldSpeedButton.Top - gap - diameter, diameter, diameter);
@@ -209,6 +227,7 @@ public sealed partial class GameSessionScreen
         bool ready = _flightCard.Pending == null && _navigationDrag == NavigationDrag.None;
         MenuStyle.DrawButton(canvas, ApproachToButton, "ApproachTo",
             NavigationButtonState(ApproachToButton, ready && ApproachToContact() != null));
+        MenuStyle.DrawButton(canvas, CancelManeuverButton, FlightText("Cancel"), CancelManeuverState);
         MenuStyle.DrawButton(canvas, NavigationSnapshotButton, Localization.Get("Map.Snapshot"),
             NavigationButtonState(NavigationSnapshotButton, CanCaptureSnapshot));
         Arrow(FullSpeedButton, -1, ready && speed < maximum);

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using DeepSpaceSaga.Client.UI.Controls;
 using DeepSpaceSaga.Client.UI.Screens.GameSession;
 using DeepSpaceSaga.Motion;
 using DeepSpaceSaga.Contracts;
@@ -8,6 +9,76 @@ namespace DeepSpaceSaga.Client.Tests;
 
 public sealed class NavigationSpeedPanelTests
 {
+    [Theory]
+    [InlineData(1f)]
+    [InlineData(1.5f)]
+    public async Task CancelOnlySendsOneOrderForTheActiveApproach(float scale)
+    {
+        await using var f = new ManualManeuverInputTests.Fixture();
+        var screen = f.Screen;
+        screen.SetUiScale(scale);
+        f.Render();
+        var button = screen.CancelManeuverButton;
+        Assert.False(button.IsEmpty);
+        Assert.False(button.IntersectsWith(screen.ApproachToButton));
+        Assert.False(button.IntersectsWith(screen.NavigationSnapshotButton));
+        Assert.False(button.IntersectsWith(screen.MapToolbarRect));
+        Assert.InRange(button.Bottom, 0, 1200 / scale);
+        void Click()
+        {
+            screen.OnMouseDown(button.MidX * scale, button.MidY * scale);
+            screen.OnMouseUp(button.MidX * scale, button.MidY * scale);
+        }
+
+        Assert.Equal(ButtonState.Disabled, screen.CancelManeuverState);
+        Click();
+        Assert.Empty(f.Commands);
+
+        var contact = Assert.Single(screen.FrameEvidenceSnapshot!.Objects, o => o.ObjectId != f.Player.ObjectId);
+        await f.Session.SendFlightAsync(f.Player.ObjectId, screen.PlayerEngineModuleId,
+            new(FlightModes.Route, Points: [new(null, null, contact.ObjectId)], FinalMode: FlightFinal.Pass, PilotSpeed: true), out var id);
+        f.Emit();
+        f.Render();
+        f.Commands.Clear();
+        Assert.NotEqual(ButtonState.Disabled, screen.CancelManeuverState);
+        Click();
+        Assert.Equal(ButtonState.Disabled, screen.CancelManeuverState);
+        Click();
+        var cancel = Assert.Single(f.Commands).Flight!;
+        Assert.Equal(FlightModes.Cancel, cancel.Mode);
+        Assert.Equal(id, cancel.ExpectedId);
+        f.Emit();
+        f.Render();
+        Assert.Equal(FlightStatus.Cancelled, screen.CurrentFlightCard.Active!.Status);
+        Assert.Equal(ButtonState.Disabled, screen.CancelManeuverState);
+        Click();
+        Assert.Single(f.Commands);
+    }
+
+    [Theory]
+    [InlineData(FlightStatus.Completed, "first")]
+    [InlineData(FlightStatus.Failed, "first")]
+    [InlineData(FlightStatus.Running, "second")]
+    public async Task CancelDoesNotAffectAnOrderThatChangedBetweenRenderAndClick(FlightStatus status, string id)
+    {
+        await using var f = new ManualManeuverInputTests.Fixture();
+        var screen = f.Screen;
+        var world = screen.FrameEvidenceSnapshot!;
+        var order = new FlightState("first", f.Player.ObjectId, screen.PlayerEngineModuleId, new(FlightModes.AlignTo, HeadingDeg: 90));
+        f.Session.Buffer.Update(world with { Flight = order, SnapshotSequence = world.SnapshotSequence + 1 });
+        f.Render();
+        Assert.NotEqual(ButtonState.Disabled, screen.CancelManeuverState);
+        f.Session.Buffer.Update(world with
+        {
+            Flight = order with { Id = id, Status = status }, SnapshotSequence = world.SnapshotSequence + 2
+        });
+        var button = screen.CancelManeuverButton;
+        screen.OnMouseDown(button.MidX, button.MidY);
+        screen.OnMouseUp(button.MidX, button.MidY);
+        Assert.Empty(f.Commands);
+        Assert.Equal(ButtonState.Disabled, screen.CancelManeuverState);
+    }
+
     [Theory]
     [InlineData(0, 2.4)]
     [InlineData(1.8, 2.4)]

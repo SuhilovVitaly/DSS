@@ -119,9 +119,14 @@ public sealed partial class GameSessionScreen
             PendingHeadingDeg = null;
         }
 
+        public static string? CancellableId(FlightState? order) =>
+            order is { Status: FlightStatus.Running or FlightStatus.Paused, Phase: not "Permit" } ? order.Id : null;
+
+        public bool CanCancel(string? displayedId) =>
+            Pending == null && displayedId != null && CancellableId(Active) == displayedId;
+
         public FlightRequest? Cancel(string? displayedId) =>
-            Pending == null && Active?.Phase != "Permit" && Active?.Id == displayedId && Active?.Status is FlightStatus.Running or FlightStatus.Paused
-                ? new(FlightModes.Cancel, ExpectedId: displayedId) : null;
+            CanCancel(displayedId) ? new(FlightModes.Cancel, ExpectedId: displayedId) : null;
     }
 
     internal static bool NeedsProposal(FlightRequest request) => request.Mode is FlightModes.Intercept or
