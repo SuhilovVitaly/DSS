@@ -803,6 +803,16 @@ public sealed class CommandsPanel
     /// installed module (ordered by Position) exposing matching Commands metadata
     /// (fallback: the type id); enablement from the injected hook.
     /// </summary>
+    internal static SKRect CommandBounds(SKRect body, CommandPanelDefinition panel, int index)
+    {
+        int first = panel.Name == "Navigation" && panel.CommandTypeIds.Length == 5 ? 3 : 4;
+        int columns = index < first ? first : panel.CommandTypeIds.Length - first;
+        float width = (PanelWidth - 2 * BodyPaddingX - (columns - 1) * CommandButtonGap) / columns;
+        float x = body.Left + BodyPaddingX + (index % first) * (width + CommandButtonGap);
+        float y = body.Top + BodyPaddingY + (index / first) * (CommandButtonHeight + CommandButtonGap);
+        return SKRect.Create(x, y, width, CommandButtonHeight);
+    }
+
     private ImmutableArray<CommandButtonGeometry> BuildCommandButtons(
         CommandPanelDefinition panel, IReadOnlyList<InstalledModuleSnapshot> modules, SKRect bodyRect)
     {
@@ -824,14 +834,8 @@ public sealed class CommandsPanel
                 _ => metadata?.DisplayName ?? commandTypeId
             };
 
-            int col = i % (int)CommandButtonColumns;
-            int rowIdx = i / (int)CommandButtonColumns;
-            float x = bodyRect.Left + BodyPaddingX + col * (CommandButtonWidth + CommandButtonGap);
-            float y = bodyRect.Top + BodyPaddingY + rowIdx * (CommandButtonHeight + CommandButtonGap);
-
             var geometry = new CommandButtonGeometry(
-                commandTypeId,
-                new SKRect(x, y, x + CommandButtonWidth, y + CommandButtonHeight),
+                commandTypeId, CommandBounds(bodyRect, panel, i),
                 _isCommandEnabled(commandTypeId), label);
 
             builder.Add(geometry);
@@ -1044,10 +1048,15 @@ public sealed class CommandsPanel
         }
 
         var textPaint = button.Enabled ? _commandBtnTextPaint : _commandBtnTextDisabledPaint;
-        string displayLabel = TruncateLabel(label, textPaint, button.Rect.Width - 8f);
-        float textY = button.Rect.MidY + textPaint.TextSize / 3f;
-        canvas.DrawText(displayLabel, button.Rect.MidX, textY, textPaint);
+        float scale = LabelScale(textPaint.MeasureText(label), button.Rect.Width);
+        canvas.Save();
+        canvas.Translate(button.Rect.MidX, button.Rect.MidY);
+        canvas.Scale(scale, 1);
+        canvas.DrawText(label, 0, textPaint.TextSize / 3f, textPaint);
+        canvas.Restore();
     }
+
+    internal static float LabelScale(float measured, float width) => Math.Min(1, (width - 8) / Math.Max(1, measured));
 
     private void DrawCommandButtonChrome(SKCanvas canvas, int index, CommandButtonGeometry button)
     {

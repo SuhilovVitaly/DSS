@@ -11,7 +11,7 @@ public sealed partial class GameSessionScreen
     private string? _routeObject;
     private AuroraTarget? _routeGoal;
     private FlightPoint _routeCoordinate;
-    private SKRect _routeToggle;
+    private SKRect _routeToggle, _routeEdit;
     private string? _routeIssue;
     private readonly List<(SKRect Rect, Action Click)> _routeActions = [];
 
@@ -121,27 +121,33 @@ public sealed partial class GameSessionScreen
         _routeActions.Clear();
         if (_flightCard.Draft is not { } draft) return;
         int n = draft.Points.Length;
-        float width = Math.Min(390, _uiViewportW - 16);
-        int rows = n > 1 ? (n + 1) / 2 : 0;
-        float top = 72;
-        var r = _draftBounds = SKRect.Create((_uiViewportW - width) / 2, top, width, 209 + rows * 24);
+        var r = _draftBounds = EditorBounds(_uiViewportW, n);
+        float width = r.Width, top = r.Top;
+        int rows = n <= 1 ? 0 : Math.Min(3, (n + 1) / 2);
         using var fill = new SKPaint { Color = new SKColor(9, 22, 32, 248) };
         canvas.DrawRoundRect(r, 5, 5, fill);
         void Button(string label, int i, int count, float y, Action click, bool selected = false, float height = 32)
         {
-            float w = (width - 8) / count;
-            var rect = SKRect.Create(r.Left + 4 + i * w, y, w - 2, height - 1);
+            var rect = EditorAction(r, i, count, y, height);
             _routeActions.Add((rect, click));
             MenuStyle.DrawButton(canvas, rect, label, selected || rect.Contains(_uiMouseX, _uiMouseY) ? ButtonState.Hovered : ButtonState.Normal);
         }
         string finish = draft.FinalMode ?? FlightFinal.Stop;
         canvas.DrawText($"{FlightText("Route")} {n}/16 · {FlightText(finish)}", r.Left + 8, top + 20, _panelTextPaint);
-        canvas.DrawText(FlightText(_routeIssue ?? "RouteHint"), r.Left + 8, top + 43, _panelTextPaint);
+        var hint = _flightCard.Error is { } error ? Localization.FlightError(error) : FlightText(_flightCard.Pending == null ? _routeIssue ?? "RouteHint" : "Pending");
+        FlightLine(canvas, hint, r.Left + 8, top + 43, width - 16);
+        int first = (_routeRow / 6) * 6;
+        if (n > 6)
+        {
+            var pager = SKRect.Create(r.Right - 88, top + 1, 84, 23);
+            _routeActions.Add((pager, () => _routeRow = first + 6 < n ? first + 6 : 0));
+            MenuStyle.DrawButton(canvas, pager, $"{first / 6 + 1}/{(n + 5) / 6}  →", ButtonState.Normal);
+        }
         float y = top + 50;
-        if (rows > 0) for (int k = 0; k < n; k++)
+        if (rows > 0) for (int k = first; k < Math.Min(first + 6, n); k++)
         {
             int i = k; var p = draft.Points[i];
-            Button($"{i + 1} · " + (p.ObjectId ?? $"{p.X:0}, {p.Y:0}"), i % 2, 2, y + i / 2 * 24, () => _routeRow = i, i == _routeRow, 24);
+            Button($"{i + 1} · " + (p.ObjectId ?? $"{p.X:0}, {p.Y:0}"), i % 2, 2, y + (i - first) / 2 * 24, () => _routeRow = i, i == _routeRow, 24);
         }
         y += rows * 24;
         Button("↑", 0, 4, y, () => ChangeRoute("up")); Button("↓", 1, 4, y, () => ChangeRoute("down"));
@@ -223,15 +229,28 @@ public sealed partial class GameSessionScreen
 
     private void DrawRouteToggle(SKCanvas canvas)
     {
-        _routeToggle = SKRect.Empty;
+        _routeEdit = _routeToggle = SKRect.Empty;
         if (_flightCard.Draft != null || _flightCard.Active is not { Request.Mode: FlightModes.Route, Status: FlightStatus.Running or FlightStatus.Paused } s || _flightBounds.IsEmpty) return;
-        _routeToggle = SKRect.Create(_flightBounds.Left, _flightBounds.Top - 70, _flightBounds.Width, 32);
+        _routeToggle = SKRect.Create(_flightBounds.Left, _flightBounds.Top - 70, _flightBounds.Width / 2 - 1, 32);
+        _routeEdit = SKRect.Create(_flightBounds.MidX + 1, _routeToggle.Top, _routeToggle.Width, 32);
+        MenuStyle.DrawButton(canvas, _routeEdit, FlightText("EditRoute"), ButtonState.Normal);
         MenuStyle.DrawButton(canvas, _routeToggle, $"{FlightText(s.Status == FlightStatus.Paused ? "Resume" : "Pause")} · {s.Index + 1}/{s.Request.Points.Length}", ButtonState.Normal);
     }
 
     private bool ToggleRouteClick(float x, float y)
     {
-        if (!_routeToggle.Contains(x, y) || _flightCard.Active is not { } s) return false;
+        if (_flightCard.Active is not { } s || _flightCard.Pending != null) return false;
+        if (_routeEdit.Contains(x, y) && s.Request.Mode == FlightModes.Route)
+        {
+            _proposal = null;
+            _flightCard.Draft = s.Request with { Points = s.Request.Points.RemoveRange(0, s.Index) };
+            _routeRow = 0; _dragRoute = -1; _routeIssue = null; _routeGoal = null;
+            _routeCoordinate = s.Request.Points[^1]; _routeObject = _routeCoordinate.ObjectId;
+            if (_routeObject != null && _buffer.Latest?.Snapshot is { } world && ObservedContact(world, _routeObject) is { } p)
+                _routeCoordinate = new(p.X, p.Y);
+            return true;
+        }
+        if (!_routeToggle.Contains(x, y)) return false;
         SubmitFlight(new(s.Status == FlightStatus.Paused ? FlightModes.Resume : FlightModes.Pause, ExpectedId: s.Id));
         return true;
     }

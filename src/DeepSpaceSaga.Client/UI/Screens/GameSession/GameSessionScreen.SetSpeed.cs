@@ -78,8 +78,8 @@ public sealed partial class GameSessionScreen
             return;
         }
         float width = Math.Min(460, Math.Max(296, _uiViewportW - 2 * (Controls.CommandsPanel.PanelWidth + PanelMargin)));
-        float x = (_uiViewportW - width) / 2, y = ComputeScaleSpeedRowY() - 155;
-        _speedStrip = SKRect.Create(x, y, width, 106);
+        _speedStrip = SpeedBounds(_uiViewportW, ComputeScaleSpeedRowY(), width);
+        float x = _speedStrip.Left, y = _speedStrip.Top;
         using var bg = new SKPaint { Color = new SKColor(9, 22, 32, 235) };
         canvas.DrawRoundRect(_speedStrip, 5, 5, bg);
         _speedField = SKRect.Create(x + 4, y + 4, width * .46f - 6, 30);
@@ -98,6 +98,6 @@ public sealed partial class GameSessionScreen
         var text = _speedInput is { Length: > 0 } input && SpeedValue(input, max) == null
             ? string.Format(FlightText("SpeedRange"), max * 1000)
             : string.Format(FlightText("BrakePath"), plan.DistanceKm, plan.DurationMs / 1000);
-        canvas.DrawText(text, x + 8, y + 94, _panelTextPaint);
+        FlightLine(canvas, text, x + 8, y + 94, width - 90);
     }
 }

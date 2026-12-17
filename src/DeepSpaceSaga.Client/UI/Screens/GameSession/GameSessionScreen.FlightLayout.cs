@@ -1,10 +1,30 @@
 using DeepSpaceSaga.Contracts;
+using SkiaSharp;
 using DeepSpaceSaga.Client.UI.Screens.GameSession.Controls;
 
 namespace DeepSpaceSaga.Client.UI.Screens.GameSession;
 
 public sealed partial class GameSessionScreen
 {
+    internal static SKRect SpeedBounds(float width, float rowY, float w) => SKRect.Create((width - w) / 2, rowY - 253, w, 106);
+    internal static SKRect CardBounds(float width, float rowY, float w, bool controls) =>
+        SKRect.Create((width - w) / 2, rowY - (controls ? 372 : 314), w, controls ? 114 : 56);
+    internal static SKRect EditorBounds(float width, int count) =>
+        SKRect.Create((width - Math.Min(390, width - 16)) / 2, 5, Math.Min(390, width - 16), 209 + (count <= 1 ? 0 : Math.Min(3, (count + 1) / 2)) * 24);
+    internal static SKRect EditorAction(SKRect r, int index, int columns, float y, float height)
+    {
+        float w = (r.Width - 8) / columns;
+        return SKRect.Create(r.Left + 4 + index * w, y, w - 2, height - 1);
+    }
+    private void FlightLine(SKCanvas canvas, string text, float x, float y, float width)
+    {
+        canvas.Save();
+        canvas.Translate(x, y);
+        canvas.Scale(Math.Min(1, width / Math.Max(1, _panelTextPaint.MeasureText(text))), 1);
+        canvas.DrawText(text, 0, 0, _panelTextPaint);
+        canvas.Restore();
+    }
+
     private bool _pickRoute;
     private Task? _flightSend;
     internal static string OrderTarget(FlightState? order) => order?.TargetId ??

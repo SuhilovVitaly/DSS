@@ -48,7 +48,7 @@ public sealed partial class GameSessionScreen
         }
         if (PaceReason(world) is not { } reason || FindPlayerShipMotion(world) is not { } ship) return;
         float width = Math.Min(420, _uiViewportW - 16);
-        var r = _helpBounds = SKRect.Create((_uiViewportW - width) / 2, Math.Max(72, _quoteBounds.Bottom + 3), width, 54);
+        var r = _helpBounds = SKRect.Create((_uiViewportW - width) / 2, Math.Max(6, _quoteBounds.Bottom + 3), width, 54);
         using var bg = new SKPaint { Color = new SKColor(12, 31, 44, 246) };
         canvas.DrawRoundRect(r, 4, 4, bg);
         canvas.DrawText(FlightText(reason), r.Left + 6, r.Top + 20, _panelTextPaint);

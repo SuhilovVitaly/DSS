@@ -70,7 +70,7 @@ public sealed partial class GameSessionScreen
         var request = proposal.Request;
         var mode = request.InterceptKind == "Match" ? "Rendezvous" : request.Mode;
         float w = Math.Min(410, _uiViewportW - 16);
-        var r = _proposalRect = SKRect.Create((_uiViewportW - w) / 2, 72, w, 140);
+        var r = _proposalRect = SKRect.Create((_uiViewportW - w) / 2, 6, w, 140);
         using var bg = new SKPaint { Color = new SKColor(10, 28, 39, 246) };
         canvas.DrawRoundRect(r, 5, 5, bg);
         var rows = new List<string> { FlightText("EstimateDraft") + " · " + FlightText(mode) + " · " + proposal.Target };
@@ -84,7 +84,7 @@ public sealed partial class GameSessionScreen
         else rows.Add(line == null ? FlightText("TargetLost") : line.JoinMs is long join ? string.Format(FlightText("JoinTime"), join / 1000d) : FlightText("EstimateUnknown"));
         if (request.DistanceKm is double km && rows.Count < 4) rows.Add(FlightText("RangeInput") + " " + km.ToString("0.###"));
         canvas.Save(); canvas.ClipRect(r);
-        for (int i = 0; i < rows.Count; i++) canvas.DrawText(rows[i], r.Left + 6, r.Top + 21 + 22 * i, _panelTextPaint);
+        for (int i = 0; i < rows.Count; i++) FlightLine(canvas, rows[i], r.Left + 6, r.Top + 21 + 22 * i, w - 12);
         canvas.Restore();
         MenuStyle.DrawButton(canvas, SKRect.Create(r.Left + 3, r.Bottom - 38, w / 2 - 5, 35), FlightText(line == null ? "Unavailable" : "Start"), ButtonState.Normal);
         MenuStyle.DrawButton(canvas, SKRect.Create(r.MidX + 2, r.Bottom - 38, w / 2 - 5, 35), FlightText("Cancel"), ButtonState.Normal);

@@ -3,11 +3,11 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0016-panel
 ticket: EP-0055-US-0016-TK-0003-bilingual
 title: "Проверить параметры и карточку в RU и EN на 1280×720"
-stage: approved
+stage: implemented
 layer: client
 test_project: DeepSpaceSaga.Client.Tests
 depends_on: [EP-0055-US-0016-TK-0002-forecast]
-files_touched: 5
+files_touched: 11
 serves: [AC-1, AC-3, AC-4, AC-5]
 created: 2026-12-14T16:13:12Z
 previous_approval: workflow
@@ -50,6 +50,12 @@ A-1. Регистрировать действие через общий обр�
 
 | File | Current state | Allowed change |
 |---|---|---|
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.cs` | Расширение при исполнении | Развести по высоте часы, панель карты, регулятор, длинный маршрут и предупреждение. Связать редактор с теми же границами, что рисуются. |
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.SetSpeed.cs` | Расширение при исполнении | Развести по высоте часы, панель карты, регулятор, длинный маршрут и предупреждение. Связать редактор с теми же границами, что рисуются. |
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.RouteEditor.cs` | Расширение при исполнении | Развести по высоте часы, панель карты, регулятор, длинный маршрут и предупреждение. Связать редактор с теми же границами, что рисуются. |
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.FlightEstimate.cs` | Расширение при исполнении | Развести по высоте часы, панель карты, регулятор, длинный маршрут и предупреждение. Связать редактор с теми же границами, что рисуются. |
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.ArrivalEvents.cs` | Расширение при исполнении | Развести по высоте часы, панель карты, регулятор, длинный маршрут и предупреждение. Связать редактор с теми же границами, что рисуются. |
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.Proposal.cs` | Расширение при исполнении | Развести по высоте часы, панель карты, регулятор, длинный маршрут и предупреждение. Связать редактор с теми же границами, что рисуются. |
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.FlightLayout.cs` | Запланирован в `EP-0055-US-0016-TK-0001-layout` | Измерить текст обеих локалей, перенести подписи или применить прокрутку внудва блока |
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/Controls/CommandsPanel.cs` | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/Controls/CommandsPanel.cs:148` · Группы кнопок | Согласовать видимые границы и зоны нажатия для раскрытия, подтверждения и отмены |
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.FlightOrders.cs` | Запланирован в `EP-0055-US-0001-TK-0005-card` | Показывать причину отказа, редактирование и факт ручной передачи управления без перекрытия карты |
@@ -153,3 +159,9 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 ## Self-containment check
 
 Цель, исходные точки кода, разрешённые файлы, границы изменений и команды проверки перечислены выше. Входы предыдущих тикетов перечислены в зависимостях. При несовпадении базы сверить указанные символы и зафиксировать расхождение в Board.
+
+## Исполнение
+
+Размеры зоны нажатия и отрисовки вычисляются вместе. Подписи измеряются через Skia. Разведены регулятор, часы и карта, список седьмой и последующих точек листается. Доступно редактирование остатка маршрута.
+
+Release DeepSpaceSaga.Client.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0016. Игра — оператор.

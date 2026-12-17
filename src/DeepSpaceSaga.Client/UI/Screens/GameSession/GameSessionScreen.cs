@@ -2223,8 +2223,7 @@ public sealed partial class GameSessionScreen : IScreen
         if (_buffer.Presented?.Snapshot.MissingRations > 0) text += " · " + Localization.Get("Demo.Port.RationsAlert");
         float width = _gameTimeTextPaint.MeasureText(text) + 24;
         float left = BottomControlLeft(width);
-        var rect = new SKRect(left, ComputeScaleSpeedRowY() - 128,
-            left + width, ComputeScaleSpeedRowY() - 98);
+        var rect = SKRect.Create(left, ComputeScaleSpeedRowY() - 142, width, 30);
         _lastGameTimeRect = rect;
         TabletopStyle.Field(canvas, rect);
         canvas.DrawText(text, rect.MidX, rect.Top + 20, _gameTimeTextPaint);
