@@ -7,7 +7,7 @@ namespace DeepSpaceSaga.Client.UI.Screens.GameSession;
 public sealed partial class GameSessionScreen
 {
     private bool _escortOpen;
-    internal static readonly string[] EscortOptions = [FlightModes.KeepDistance, FlightModes.Follow];
+    internal static readonly string[] EscortOptions = [FlightModes.KeepDistance, FlightModes.Follow, FlightModes.OrbitObject];
 
     private void EditEscort(string mode, string target)
     {
@@ -34,7 +34,7 @@ public sealed partial class GameSessionScreen
 
     internal static (double X, double Y, double Inner, double Outer)? RangeBand(AuthoritativeSnapshot world)
     {
-        if (world.Flight is not { Status: FlightStatus.Running, Request.Mode: FlightModes.KeepDistance, Request.DistanceKm: double d } s ||
+        if (world.Flight is not { Status: FlightStatus.Running, Request.Mode: FlightModes.KeepDistance or FlightModes.OrbitObject, Request.DistanceKm: double d } s ||
             ObservedContact(world, s.TargetId) is not { } t) return null;
         double tolerance = RangePlan.Tolerance(d);
         return (t.X, t.Y, Math.Max(0, d - tolerance), d + tolerance);

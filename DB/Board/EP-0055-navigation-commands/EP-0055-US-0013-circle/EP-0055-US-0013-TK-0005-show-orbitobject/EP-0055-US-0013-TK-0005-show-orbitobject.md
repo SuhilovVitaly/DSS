@@ -3,11 +3,11 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0013-circle
 ticket: EP-0055-US-0013-TK-0005-show-orbitobject
 title: "Показать радиус, сторону и автоматическое торможение"
-stage: approved
+stage: implemented
 layer: client
 test_project: DeepSpaceSaga.Client.Tests
 depends_on: [EP-0055-US-0013-TK-0004-labels]
-files_touched: 4
+files_touched: 8
 serves: [AC-1, AC-2, AC-3, AC-4, AC-5]
 created: 2026-12-14T16:13:12Z
 approval: workflow
@@ -41,6 +41,10 @@ A-1. Регистрировать действие через общий обр�
 
 | File | Current state | Allowed change |
 |---|---|---|
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.KeepDistance.cs` | Расширение при исполнении | Общий выбор положения, контекст стороны, текущая дистанция и слой карты. |
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.Intercept.cs` | Расширение при исполнении | Общий выбор положения, контекст стороны, текущая дистанция и слой карты. |
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.cs` | Расширение при исполнении | Общий выбор положения, контекст стороны, текущая дистанция и слой карты. |
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.Follow.cs` | Расширение при исполнении | Общий выбор положения, контекст стороны, текущая дистанция и слой карты. |
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.FlightOrders.cs` | Запланирован в `EP-0055-US-0001-TK-0005-card` | Подключить OrbitObject к списку действий, обработке ввода и карточке |
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.OrbitObject.cs` | Новый файл в этом тикете | Принимать радиус и направление |
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/NavigationTrajectoryProjector.cs` | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/NavigationTrajectoryProjector.cs:100` · Проекция траектории на карту | Изобразить желаемое кольцо относительно цели и отдельно траекторию в мире по OrbitPlan, включая заход |
@@ -121,3 +125,9 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 ## Self-containment check
 
 Цель, исходные точки кода, разрешённые файлы, границы изменений и команды проверки перечислены выше. Входы предыдущих тикетов перечислены в зависимостях. При несовпадении базы сверить указанные символы и зафиксировать расхождение в Board.
+
+## Исполнение
+
+Выбор стороны и радиуса в сопровождении. Прогноз 25 с с кешированием на снимок по общей модели, отдельно диапазон радиуса и предел скорости относительно центра.
+
+Release DeepSpaceSaga.Client.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0013. Игра — оператор.

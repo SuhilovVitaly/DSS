@@ -13,7 +13,7 @@ public sealed partial class GameSessionScreen
     private string? _pointObject;
     internal void ShowPointMenu(float x, float y, FlightPoint point, string? objectId = null)
     {
-        _escortOpen = false;
+        _sideOpen = _escortOpen = false;
         _mapPoint = point;
         _pointObject = objectId;
         _pointMenu = SKRect.Create(Math.Clamp(x, 4, Math.Max(4, _uiViewportW - 214)),
@@ -39,6 +39,8 @@ public sealed partial class GameSessionScreen
             if (row < actions.Length)
             {
                 if (actions[row] == "Escort") { _mapPoint = point; _escortOpen = true; _pointMenu.Bottom = _pointMenu.Top + PointMenuHeight; }
+                else if (actions[row] == FlightModes.OrbitObject) { _mapPoint = point; _sideOpen = true; _pointMenu.Bottom = _pointMenu.Top + PointMenuHeight; }
+                else if (actions[row] is "Clockwise" or "Counterclockwise") EditCircle(_pointObject, actions[row] == "Clockwise");
                 else SendContactAction(actions[row], _pointObject);
             }
         }
@@ -181,6 +183,7 @@ public sealed partial class GameSessionScreen
             active == null ? "" : FlightText(active.Status.ToString());
         canvas.DrawText($"{title} · {status}  {active?.TargetId}", left + 8, top + 21, _panelTextPaint);
         string detail = (_flightCard.Error ?? active?.Reason) is { } reason ?
+            reason == "orbit_impossible" ? FlightText("OrbitImpossible") : reason == "orbit_thrust" ? FlightText("OrbitThrust") :
             reason == "no_heading" ? FlightText("NoHeading") :
             reason == "target_fast" && (mode == FlightModes.Follow || _fallback != null) ? FlightText("LeaderFast") :
             reason is "horizon" or "unreachable" or "encounter_captured" ? InterceptReason(reason) :
@@ -191,6 +194,7 @@ public sealed partial class GameSessionScreen
             reason == "speed_range" ? string.Format(FlightText("SpeedRange"), PanelEngine?.EngineMotion?.MaxSpeedKmS * 1000) :
             string.Format(FlightText("Error"), Localization.WorldManeuverError(reason)) :
             active?.Request.FinalMode == FlightFinal.Stop ? $"{FlightText(active.Phase)} · {active.X:0}, {active.Y:0} · {FlightText("Frozen")}" :
+            mode == FlightModes.OrbitObject ? CircleDetail(world, active!) :
             mode == FlightModes.Follow ? FormationDetail(active!) :
             mode == FlightModes.KeepDistance ? EscortDetail(active!) :
             mode == FlightModes.Intercept && active?.MeetingMs != null ? string.Format(FlightText("ExitSpeed"), active.MeetingMs / 1000d) :

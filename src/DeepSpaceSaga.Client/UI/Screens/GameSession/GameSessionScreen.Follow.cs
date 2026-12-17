@@ -36,7 +36,7 @@ public sealed partial class GameSessionScreen
             _offerBounds = r;
             MenuStyle.DrawButton(canvas, r, FlightText("NoHeading"), ButtonState.Normal);
         }
-        else if (world.Flight is { Status: FlightStatus.Running, Request.Mode: FlightModes.Follow or FlightModes.KeepDistance } order &&
+        else if (world.Flight is { Status: FlightStatus.Running, Request.Mode: FlightModes.Follow or FlightModes.KeepDistance or FlightModes.OrbitObject } order &&
             ObservedContact(world, order.TargetId) is { } t && FindPlayerShipMotion(world) is { } p)
         {
             using var bg = new SKPaint { Color = new SKColor(12, 31, 44, 245) };

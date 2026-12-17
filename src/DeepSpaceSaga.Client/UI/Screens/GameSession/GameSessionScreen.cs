@@ -2042,6 +2042,7 @@ public sealed partial class GameSessionScreen : IScreen
             var predicted = state.Pose.ToSnapshot();
             DrawMeeting(canvas, width, height);
             DrawRange(canvas, width, height);
+            DrawOrbitPath(canvas, width, height);
             DrawAstern(canvas, width, height);
             DrawArrivalProjection(canvas, predicted, width, height);
             if (predicted.NavigationTargetX is not null)
