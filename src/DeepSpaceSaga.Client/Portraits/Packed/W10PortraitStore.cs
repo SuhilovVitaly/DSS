@@ -35,11 +35,11 @@ internal sealed class W10PortraitStore
 
     /// <summary>The store of a content root, or null when the root ships no packed portraits.</summary>
     /// <exception cref="InvalidDataException">The manifest is damaged.</exception>
-    public static W10PortraitStore? For(string contentRoot)
+    public static W10PortraitStore? For(string contentRoot, PortraitEdition edition = PortraitEdition.W10)
     {
-        var catalog = PackedPortraitCatalog.Load(contentRoot);
+        var catalog = PackedPortraitCatalog.Load(contentRoot, edition);
         if (catalog is null) return null;
-        return Stores.AddOrUpdate(catalog.ContentRoot, _ => new W10PortraitStore(catalog),
+        return Stores.AddOrUpdate(PackedPortraitCatalog.ManifestPath(catalog.ContentRoot, edition), _ => new W10PortraitStore(catalog),
             (_, existing) => ReferenceEquals(existing.Catalog, catalog) ? existing : new W10PortraitStore(catalog));
     }
 

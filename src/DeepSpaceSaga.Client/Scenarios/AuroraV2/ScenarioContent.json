@@ -24,7 +24,11 @@
   "quests": [],
   "assets": {
     "bridge": "shared:Images/Persons/Background/Tetrarch-Comic/bridge.png",
-    "captain": "shared:Images/Persons/W10/Whole/Marek_Havel/IVORYFLIGHT/portrait/indifference.png",
+    "captain": "shared:Images/Persons/M10/Whole/Marek_Havel/IVORYFLIGHT/portrait/indifference.png",
+    "portraitLuca": "shared:Images/Persons/M10/Whole/Luca_Bellini/IVORYFLIGHT/portrait/indifference.png",
+    "portraitOwen": "shared:Images/Persons/M10/Whole/Owen_Bennett/IVORYFLIGHT/portrait/indifference.png",
+    "portraitEtienne": "shared:Images/Persons/M10/Whole/Etienne_Morel/IVORYFLIGHT/portrait/indifference.png",
+    "portraitErik": "shared:Images/Persons/M10/Whole/Erik_Solberg/IVORYFLIGHT/portrait/indifference.png",
     "astrid": "shared:Images/Persons/W10/Whole/Astrid_Lind/IVORYFLIGHT/portrait/indifference.png",
     "survey": "Images/survey.png",
     "beacon": "Images/beacon.png",
@@ -124,7 +128,11 @@
     "minAge": 18,
     "maxAge": 60,
     "portraits": [
-      "Images/Persons/W10/Whole/Marek_Havel/IVORYFLIGHT/portrait/indifference.png",
+      "Images/Persons/M10/Whole/Luca_Bellini/IVORYFLIGHT/portrait/indifference.png",
+      "Images/Persons/M10/Whole/Owen_Bennett/IVORYFLIGHT/portrait/indifference.png",
+      "Images/Persons/M10/Whole/Etienne_Morel/IVORYFLIGHT/portrait/indifference.png",
+      "Images/Persons/M10/Whole/Erik_Solberg/IVORYFLIGHT/portrait/indifference.png",
+      "Images/Persons/M10/Whole/Marek_Havel/IVORYFLIGHT/portrait/indifference.png",
       "Images/Persons/W10/Whole/Astrid_Lind/IVORYFLIGHT/portrait/indifference.png",
       "Images/Persons/W10/Whole/Vera_Lisova/IVORYFLIGHT/portrait/indifference.png",
       "Images/Persons/W10/Whole/Ada_Ferrer/IVORYFLIGHT/portrait/indifference.png"

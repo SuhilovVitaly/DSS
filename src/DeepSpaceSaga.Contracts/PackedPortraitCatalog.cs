@@ -3,7 +3,9 @@ using System.Text.Json;
 
 namespace DeepSpaceSaga.Contracts;
 
-/// <summary>One per-character archive of the packed W10 bust portraits.</summary>
+public enum PortraitEdition { W10, M10 }
+
+/// <summary>One per-character archive of the packed W10 or M10 bust portraits.</summary>
 public sealed record PackedPortraitPack(string File, long Bytes, string Sha256);
 
 /// <summary>
@@ -22,6 +24,18 @@ public sealed record PackedPortraitManifest(string Format, int Version, PackedPo
 public sealed class PackedPortraitCatalog
 {
     public const string Folder = "Images/Persons/W10.pack";
+    public const string MaleFolder = "Images/Persons/M10.pack";
+    public static string FolderFor(PortraitEdition edition) => edition switch
+    {
+        PortraitEdition.W10 => Folder,
+        PortraitEdition.M10 => MaleFolder,
+        _ => throw new ArgumentOutOfRangeException(nameof(edition))
+    };
+
+    public static PortraitEdition? EditionFor(string id) =>
+        id.StartsWith("Images/Persons/M10/", StringComparison.Ordinal) ? PortraitEdition.M10 :
+        id.StartsWith("Images/Persons/W10/", StringComparison.Ordinal) ? PortraitEdition.W10 : null;
+
     public const string ManifestFile = "manifest.json";
     public const string FormatName = "dss-w10-portrait-pack";
     public const int CurrentVersion = 1;
@@ -37,33 +51,36 @@ public sealed class PackedPortraitCatalog
     private readonly Dictionary<string, PackedPortraitFrame> _frames;
     private readonly Dictionary<string, PackedPortraitPack> _packs;
 
-    private PackedPortraitCatalog(string contentRoot, PackedPortraitManifest manifest)
+    private PackedPortraitCatalog(string contentRoot, PackedPortraitManifest manifest, PortraitEdition edition)
     {
         ContentRoot = contentRoot;
+        Edition = edition;
         Manifest = manifest;
         _packs = manifest.Packs.ToDictionary(p => p.File, StringComparer.Ordinal);
         _frames = manifest.Frames.ToDictionary(f => f.Id, StringComparer.Ordinal);
     }
 
+    public PortraitEdition Edition { get; }
     public string ContentRoot { get; }
     public PackedPortraitManifest Manifest { get; }
     public IReadOnlyCollection<PackedPortraitFrame> Frames => _frames.Values;
 
-    public static string ManifestPath(string contentRoot) => Path.Combine(contentRoot, Folder, ManifestFile);
+    public static string ManifestPath(string contentRoot, PortraitEdition edition = PortraitEdition.W10) =>
+        Path.Combine(contentRoot, FolderFor(edition), ManifestFile);
 
     /// <summary>The catalog of a content root, or null when the root ships no packed portraits.</summary>
     /// <exception cref="InvalidDataException">The manifest exists but is unreadable, of an unknown version or inconsistent.</exception>
-    public static PackedPortraitCatalog? Load(string contentRoot)
+    public static PackedPortraitCatalog? Load(string contentRoot, PortraitEdition edition = PortraitEdition.W10)
     {
         string root = Path.GetFullPath(contentRoot);
-        string path = ManifestPath(root);
+        string path = ManifestPath(root, edition);
         var file = new FileInfo(path);
         if (!file.Exists)
         {
-            Cache.TryRemove(root, out _);
+            Cache.TryRemove(path, out _);
             return null;
         }
-        if (Cache.TryGetValue(root, out var cached) && cached.Stamp == file.LastWriteTimeUtc && cached.Length == file.Length)
+        if (Cache.TryGetValue(path, out var cached) && cached.Stamp == file.LastWriteTimeUtc && cached.Length == file.Length)
             return cached.Catalog;
         PackedPortraitManifest manifest;
         try
@@ -75,14 +92,14 @@ public sealed class PackedPortraitCatalog
         {
             throw new InvalidDataException($"Unreadable portrait pack manifest {path}: {error.Message}", error);
         }
-        Validate(manifest);
-        var catalog = new PackedPortraitCatalog(root, manifest);
-        Cache[root] = (file.LastWriteTimeUtc, file.Length, catalog);
+        Validate(manifest, edition);
+        var catalog = new PackedPortraitCatalog(root, manifest, edition);
+        Cache[path] = (file.LastWriteTimeUtc, file.Length, catalog);
         return catalog;
     }
 
     /// <summary>Checks the manifest structure; pack contents are verified by the build and by the reader.</summary>
-    public static void Validate(PackedPortraitManifest manifest)
+    public static void Validate(PackedPortraitManifest manifest, PortraitEdition edition = PortraitEdition.W10)
     {
         if (manifest.Format != FormatName) throw new InvalidDataException($"Unknown portrait pack format '{manifest.Format}'.");
         if (manifest.Version != CurrentVersion) throw new InvalidDataException($"Unsupported portrait pack version {manifest.Version}.");
@@ -99,7 +116,7 @@ public sealed class PackedPortraitCatalog
         var frames = new Dictionary<string, PackedPortraitFrame>(StringComparer.OrdinalIgnoreCase);
         foreach (var frame in manifest.Frames)
         {
-            if (!IsSafeRelative(frame.Id) || !frame.Id.StartsWith("Images/Persons/W10/", StringComparison.Ordinal) ||
+            if (!IsSafeRelative(frame.Id) || EditionFor(frame.Id) != edition ||
                 !frame.Id.EndsWith(".png", StringComparison.Ordinal))
                 throw new InvalidDataException($"Invalid packed portrait ID '{frame.Id}'.");
             if (!frames.TryAdd(frame.Id, frame)) throw new InvalidDataException($"Ambiguous packed portrait ID '{frame.Id}'.");
@@ -124,7 +141,7 @@ public sealed class PackedPortraitCatalog
 
     public bool TryGetPack(string file, out PackedPortraitPack pack) => _packs.TryGetValue(file, out pack!);
 
-    public string PackPath(string packFile) => Path.Combine(ContentRoot, Folder, packFile);
+    public string PackPath(string packFile) => Path.Combine(ContentRoot, FolderFor(Edition), packFile);
 
     /// <summary>The frame is listed and its archive (which also holds its base) is present.</summary>
     public bool IsAvailable(string relativeId) =>
@@ -138,7 +155,8 @@ public sealed class PackedPortraitCatalog
     {
         if (!IsSafeRelative(Normalize(relativeId))) return false;
         if (File.Exists(Path.Combine(contentRoot, relativeId))) return true;
-        return Load(contentRoot)?.IsAvailable(relativeId) == true;
+        return EditionFor(Normalize(relativeId)) is { } edition &&
+            Load(contentRoot, edition)?.IsAvailable(relativeId) == true;
     }
 
     public static string Normalize(string relativeId) => relativeId.Replace('\\', '/');

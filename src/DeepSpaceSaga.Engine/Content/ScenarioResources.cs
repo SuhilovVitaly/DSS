@@ -168,11 +168,11 @@ internal sealed partial record ScenarioContent
             }
             var id = path[7..];
             if (!PackedPortraitCatalog.IsSafeRelative(id)) throw new ContentException($"Unsafe {field} '{path}'.");
-            if (id.StartsWith("Images/Persons/W10/", StringComparison.Ordinal) && !File.Exists(Path.Combine(ContentRoot, id)))
+            if (PackedPortraitCatalog.EditionFor(id) is { } edition && !File.Exists(Path.Combine(ContentRoot, id)))
             {
-                const string folder = PackedPortraitCatalog.Folder;
+                string folder = PackedPortraitCatalog.FolderFor(edition);
                 Resolve(ContentRoot, folder + "/" + PackedPortraitCatalog.ManifestFile, field);
-                if (PackedPortraitCatalog.Load(ContentRoot)?.TryGetFrame(id, out var frame) != true)
+                if (PackedPortraitCatalog.Load(ContentRoot, edition)?.TryGetFrame(id, out var frame) != true)
                     throw new ContentException($"Missing {field} '{path}'.");
                 Resolve(ContentRoot, folder + "/" + frame.Pack, field);
             }

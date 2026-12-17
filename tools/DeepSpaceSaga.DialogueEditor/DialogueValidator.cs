@@ -37,10 +37,12 @@ internal static class DialogueValidator
                 else if (File.Exists(Path.Combine(scope.ContentRoot, name[7..]))) Copy(scope.ContentRoot, temp.FullName, name[7..]);
                 else
                 {
-                    var catalog = PackedPortraitCatalog.Load(scope.ContentRoot);
+                    var edition = PackedPortraitCatalog.EditionFor(name[7..]) ?? throw new InvalidDataException(name);
+                    var folder = PackedPortraitCatalog.FolderFor(edition);
+                    var catalog = PackedPortraitCatalog.Load(scope.ContentRoot, edition);
                     if (catalog?.TryGetFrame(name[7..], out var frame) != true) throw new InvalidDataException(name);
-                    Copy(scope.ContentRoot, temp.FullName, PackedPortraitCatalog.Folder + "/" + PackedPortraitCatalog.ManifestFile);
-                    Copy(scope.ContentRoot, temp.FullName, PackedPortraitCatalog.Folder + "/" + frame.Pack);
+                    Copy(scope.ContentRoot, temp.FullName, folder + "/" + PackedPortraitCatalog.ManifestFile);
+                    Copy(scope.ContentRoot, temp.FullName, folder + "/" + frame.Pack);
                 }
             }
             foreach (var (name, data) in files)

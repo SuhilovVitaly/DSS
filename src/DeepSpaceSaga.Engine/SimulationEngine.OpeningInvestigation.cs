@@ -82,7 +82,7 @@ public sealed partial class SimulationEngine
                 throw new ScenarioException("Invalid freeport visit.");
             if (campaign.AuroraRescue is { } evacuation)
             {
-                if (campaign.Lieutenant is { } profile && (!ValidLieutenant(profile) ||
+                if (campaign.Lieutenant is { } profile && (!ValidLieutenant(profile, restoring: true) ||
                     player.CaptainDisplayName != profile.DisplayName || player.CaptainPortraitImage != profile.PortraitId ||
                     player.Crew?.Count(c => c.CrewId == LieutenantId && c.DisplayName == profile.DisplayName &&
                         c.PortraitAssetId == profile.PortraitId && c.Role == "Captain") != 1))

@@ -111,7 +111,8 @@ internal sealed class LieutenantForm(LieutenantCatalog options) : IDisposable
         TabletopStyle.Label(canvas, SKRect.Create(w / 2f - 490, h / 2f - 292, 980, 58), line, MenuStyle.TextButton);
         var slot = SKRect.Create(w / 2f - 440, h / 2f - 195, 300, 300);
         TabletopStyle.Field(canvas, slot);
-        _portrait ??= DialoguePortraitComposer.Compose(options.Portraits[_face], PersonSex.Female, "preview");
+        string path = options.Portraits[_face];
+        _portrait ??= DialoguePortraitComposer.Compose(path, DialoguePortraitComposer.SexFor(path), "preview");
         if (_portrait != null) canvas.DrawBitmap(_portrait, slot.AspectFit(new(_portrait.Width, _portrait.Height)));
         string[] labels = [L("First"), L("Last"), L("Age") + $" ({options.MinAge}–{options.MaxAge})", L("Portrait"), L("Job")];
         for (int i = 0; i < 5; i++)

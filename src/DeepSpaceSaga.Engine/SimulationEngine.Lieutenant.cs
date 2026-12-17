@@ -11,9 +11,13 @@ public sealed partial class SimulationEngine
             @"\A[A-Za-zÀ-ÖØ-öø-ɏА-Яа-яЁёЀ-ӿ]+(?:[- '’][A-Za-zÀ-ÖØ-öø-ɏА-Яа-яЁёЀ-ӿ]+)*\z") &&
         value.All(c => char.IsLetter(c) || c is ' ' or '-' or '\'' or '’');
 
-    private bool ValidLieutenant(LieutenantProfile profile) =>
+    private bool ValidLieutenant(LieutenantProfile profile, bool restoring = false) =>
         _registry.Scope?.Manifest.Lieutenant is { } options && profile.Age >= options.MinAge && profile.Age <= options.MaxAge &&
-        options.Portraits.Contains(profile.PortraitId) && Enum.IsDefined(profile.Specialty) &&
+        (options.Portraits.Contains(profile.PortraitId) ||
+         // Pre-M10 saves still reference the original captain's shipped W10 archive.
+         (restoring && profile.PortraitId == CharacterPortraits.PlayerCaptain &&
+          options.Portraits.Contains("Images/Persons/M10/Whole/Marek_Havel/IVORYFLIGHT/portrait/indifference.png"))) &&
+        Enum.IsDefined(profile.Specialty) &&
         PersonName(profile.FirstName) && PersonName(profile.LastName);
 
     private void PrepareLieutenant(ConfirmLieutenantCommand command, ref DemoCampaignData candidate,
@@ -33,7 +37,17 @@ public sealed partial class SimulationEngine
         { reason = "profile_ship"; return; }
         var ship = _objects[index] with
         {
-            Crew = [leader with { DisplayName = profile.DisplayName, PortraitAssetId = profile.PortraitId }],
+            Crew = [leader with
+            {
+                DisplayName = profile.DisplayName,
+                PortraitAssetId = profile.PortraitId,
+                Gender = PackedPortraitCatalog.EditionFor(profile.PortraitId) switch
+                {
+                    PortraitEdition.M10 => "Male",
+                    PortraitEdition.W10 => "Female",
+                    _ => leader.Gender
+                }
+            }],
             CaptainDisplayName = profile.DisplayName,
             CaptainPortraitImage = profile.PortraitId
         };

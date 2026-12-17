@@ -32,17 +32,19 @@ internal static class W10PortraitPackBuilder
     private sealed record PackedFrame(PackedPortraitFrame Frame, byte[] Payload, byte[] FullPayload, bool Erases);
     private sealed record PackResult(PackedPortraitPack Pack, PackedFrame[] Frames, long PngBytes, long FullZipBytes);
 
-    /// <param name="sourceRoot">The artist folder that contains <c>W10</c>, for example D:/BackUp/Characters.</param>
-    /// <param name="contentRoot">The content root that receives <c>Images/Persons/W10.pack</c>.</param>
-    public static W10PortraitPackReport Build(string sourceRoot, string contentRoot, TextWriter? log = null)
+    /// <summary>Rebuild only the selected edition. Existing callers keep W10.</summary>
+    public static W10PortraitPackReport Build(string sourceRoot, string contentRoot, TextWriter? log = null,
+        PortraitEdition edition = PortraitEdition.W10)
     {
-        var groups = Discover(sourceRoot);
-        if (groups.Count == 0) throw new InvalidDataException($"No W10 bust portraits found under {Path.Combine(sourceRoot, "W10")}.");
-        string target = Path.GetFullPath(Path.Combine(contentRoot, PackedPortraitCatalog.Folder));
+        string folder = PackedPortraitCatalog.FolderFor(edition);
+        string source = Path.Combine(Path.GetFullPath(sourceRoot), edition.ToString());
+        var groups = Discover(source, edition);
+        if (groups.Count == 0) throw new InvalidDataException($"No {edition} bust portraits found under {source}.");
+        string target = Path.GetFullPath(Path.Combine(contentRoot, folder));
         // The staging folder mirrors a content root, so the game reader verifies it unchanged.
         string stagingRoot = target + ".staging";
         if (Directory.Exists(stagingRoot)) Directory.Delete(stagingRoot, true);
-        string staging = Path.Combine(stagingRoot, PackedPortraitCatalog.Folder);
+        string staging = Path.Combine(stagingRoot, folder);
         Directory.CreateDirectory(staging);
         try
         {
@@ -63,11 +65,11 @@ internal static class W10PortraitPackBuilder
             var manifest = new PackedPortraitManifest(PackedPortraitCatalog.FormatName, PackedPortraitCatalog.CurrentVersion,
                 ordered.Select(r => r.Pack).ToArray(),
                 ordered.SelectMany(r => r.Frames).Select(f => f.Frame).OrderBy(f => f.Id, StringComparer.Ordinal).ToArray());
-            PackedPortraitCatalog.Validate(manifest);
+            PackedPortraitCatalog.Validate(manifest, edition);
             File.WriteAllBytes(Path.Combine(staging, PackedPortraitCatalog.ManifestFile),
                 JsonSerializer.SerializeToUtf8Bytes(manifest, PackedPortraitCatalog.JsonOptions));
 
-            int mismatches = VerifyStaging(stagingRoot, manifest, sourceRoot);
+            int mismatches = VerifyStaging(stagingRoot, manifest, sourceRoot, edition);
             if (mismatches != 0) throw new InvalidDataException($"{mismatches} packed portraits differ from their PNG sources.");
             WritePins(staging);
 
@@ -88,13 +90,12 @@ internal static class W10PortraitPackBuilder
     }
 
     /// <summary>Source frames grouped by pack file (<c>&lt;branch&gt;/&lt;character&gt;.zip</c>).</summary>
-    private static SortedDictionary<string, SourceFrame[]> Discover(string sourceRoot)
+    private static SortedDictionary<string, SourceFrame[]> Discover(string source, PortraitEdition edition)
     {
-        string w10 = Path.Combine(Path.GetFullPath(sourceRoot), "W10");
-        if (!Directory.Exists(w10)) throw new DirectoryNotFoundException($"W10 source folder not found: {w10}");
+        if (!Directory.Exists(source)) throw new DirectoryNotFoundException($"{edition} source folder not found: {source}");
         var groups = new SortedDictionary<string, SourceFrame[]>(StringComparer.Ordinal);
         var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (string branch in Directory.EnumerateDirectories(w10).Order(StringComparer.Ordinal))
+        foreach (string branch in Directory.EnumerateDirectories(source).Order(StringComparer.Ordinal))
         foreach (string character in Directory.EnumerateDirectories(branch).Order(StringComparer.Ordinal))
         {
             var frames = new List<SourceFrame>();
@@ -109,7 +110,7 @@ internal static class W10PortraitPackBuilder
                     string[] parts = [Path.GetFileName(branch), Path.GetFileName(character), Path.GetFileName(costume), Path.GetFileNameWithoutExtension(name)];
                     if (!name.EndsWith(".png", StringComparison.Ordinal) || parts.Any(p => !IsAssetName(p)))
                         throw new InvalidDataException($"Unsupported portrait name: {file}");
-                    string id = $"Images/Persons/W10/{parts[0]}/{parts[1]}/{parts[2]}/portrait/{name}";
+                    string id = $"Images/Persons/{edition}/{parts[0]}/{parts[1]}/{parts[2]}/portrait/{name}";
                     if (!ids.Add(id)) throw new InvalidDataException($"Ambiguous portrait ID {id}: {file}");
                     frames.Add(new SourceFrame(id, file, parts[2], name));
                 }
@@ -182,18 +183,17 @@ internal static class W10PortraitPackBuilder
     }
 
     /// <summary>Reads every packed frame through the game reader in a shuffled order and compares it with its PNG.</summary>
-    private static int VerifyStaging(string stagingRoot, PackedPortraitManifest manifest, string sourceRoot)
+    private static int VerifyStaging(string stagingRoot, PackedPortraitManifest manifest, string sourceRoot, PortraitEdition edition)
     {
-        var catalog = PackedPortraitCatalog.Load(stagingRoot) ?? throw new InvalidDataException("Staged manifest missing.");
+        var catalog = PackedPortraitCatalog.Load(stagingRoot, edition) ?? throw new InvalidDataException("Staged manifest missing.");
         var store = new W10PortraitStore(catalog, baseCacheCapacity: 8);
         var order = manifest.Frames.ToArray();
         new Random(46).Shuffle(order);
         int mismatches = 0;
-        string w10 = Path.Combine(Path.GetFullPath(sourceRoot), "W10");
         foreach (var frame in order)
         {
-            string relative = frame.Id["Images/Persons/W10/".Length..];
-            var (expected, _, _) = Read(new SourceFrame(frame.Id, Path.Combine(w10, relative), "", ""));
+            string relative = frame.Id["Images/Persons/".Length..];
+            var (expected, _, _) = Read(new SourceFrame(frame.Id, Path.Combine(sourceRoot, relative), "", ""));
             if (!store.Pixels(frame).AsSpan().SequenceEqual(expected)) mismatches++;
         }
         return mismatches;

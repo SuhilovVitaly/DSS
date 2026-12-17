@@ -78,7 +78,8 @@ public sealed record ScenePreview(string Name, string Portrait, string Backgroun
         string id = asset[7..];
         if (File.Exists(Path.Combine(scope.ContentRoot, id)))
             return File.ReadAllBytes(ScenarioContent.Resolve(scope.ContentRoot, id, key));
-        using var bitmap = W10PortraitStore.For(scope.ContentRoot)!.Decode(id);
+        var edition = PackedPortraitCatalog.EditionFor(id) ?? throw new InvalidDataException(id);
+        using var bitmap = W10PortraitStore.For(scope.ContentRoot, edition)?.Decode(id) ?? throw new InvalidDataException(id);
         using var data = bitmap.Encode(SKEncodedImageFormat.Png, 100);
         return data.ToArray();
     }
