@@ -55,6 +55,8 @@ public sealed partial class SimulationEngine
 
             if (order.SpeedLimitKmS <= 0 || DeepSpaceSaga.Motion.CruiseLimit.Resolve(request, 1) == null)
                 throw new ScenarioException("Invalid cruise ceiling.");
+            if (request.Mode == FlightModes.KeepDistance && (request.DistanceKm is not > 0 || order.RelativeKmS < 0 ||
+                string.IsNullOrWhiteSpace(order.TargetId) || order.TargetId == order.ObjectId)) throw new ScenarioException("Invalid escort.");
             if (request.Mode == FlightModes.Intercept && (string.IsNullOrWhiteSpace(order.TargetId) ||
                 order.MeetingMs < 0 || order.MeetingMs > 600000 || (order.MeetingX == null) != (order.MeetingY == null) ||
                 (order.MeetingMs == null) != (order.MeetingX == null))) throw new ScenarioException("Invalid intercept marker.");
