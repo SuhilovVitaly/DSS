@@ -277,10 +277,15 @@ public sealed class NavigationSpeedPanelTests
         var dial = screen.SpeedDial;
         Assert.True(dial.Width > screen.StopButton.Width);
         Assert.Equal(dial.Width, dial.Height, 3);
-        Assert.True(screen.StopButton.Right < screen.FullSpeedButton.Left);
+        var sync = screen.SyncSpeedButton;
+        Assert.True(screen.StopButton.Right < sync.Left && sync.Right < screen.FullSpeedButton.Left);
+        Assert.Equal(screen.StopButton.Size, sync.Size);
+        Assert.Equal(screen.FullSpeedButton.Size, sync.Size);
+        Assert.Equal(screen.StopButton.Top, sync.Top);
+        Assert.Equal(screen.FullSpeedButton.Top, sync.Top);
+        Assert.Equal(dial.MidX, sync.MidX, 3);
         Assert.True(screen.StopButton.Bottom < dial.Top);
         Assert.True(screen.FullSpeedButton.Bottom < dial.Top && dial.Bottom < screen.HoldSpeedButton.Top);
-        Assert.True(screen.HoldSpeedButton.Bottom < screen.SyncSpeedButton.Top);
         Assert.False(screen.SyncSpeedButton.IntersectsWith(screen.LastMechanicsPanelRect));
         Assert.False(screen.SyncSpeedButton.IntersectsWith(screen.MapToolbarRect));
         Assert.Equal(dial.MidX, screen.HoldSpeedButton.MidX);

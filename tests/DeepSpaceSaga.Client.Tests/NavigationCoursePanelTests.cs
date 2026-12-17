@@ -33,10 +33,15 @@ public sealed class NavigationCoursePanelTests
         Assert.True(screen.SpeedDial.Right < dial.Left);
         Assert.Equal(screen.SpeedDial.Width, dial.Width, 3);
         Assert.Equal(screen.SpeedDial.MidY, dial.MidY, 3);
-        Assert.True(screen.TurnLeftButton.Right < screen.TurnRightButton.Left);
+        var sync = screen.SyncCourseButton;
+        Assert.True(screen.TurnLeftButton.Right < sync.Left && sync.Right < screen.TurnRightButton.Left);
+        Assert.Equal(screen.TurnLeftButton.Size, sync.Size);
+        Assert.Equal(screen.TurnRightButton.Size, sync.Size);
+        Assert.Equal(screen.TurnLeftButton.Top, sync.Top);
+        Assert.Equal(screen.TurnRightButton.Top, sync.Top);
+        Assert.Equal(dial.MidX, sync.MidX, 3);
         Assert.True(screen.TurnRightButton.Bottom < dial.Top);
         Assert.True(dial.Bottom < screen.HoldCourseButton.Top);
-        Assert.True(screen.HoldCourseButton.Bottom < screen.SyncCourseButton.Top);
         foreach (var rect in new[] { dial, screen.TurnLeftButton, screen.TurnRightButton, screen.HoldCourseButton, screen.SyncCourseButton })
         {
             Assert.False(rect.IntersectsWith(screen.CommandsPanel.BodyRect));

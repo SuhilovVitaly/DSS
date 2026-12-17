@@ -194,7 +194,7 @@ public sealed partial class GameSessionScreen
         {
             _navigationDrag = NavigationDrag.None;
             ClearCoursePanel();
-            CancelManeuverButton = NavigationSnapshotButton = ApproachToButton = InterceptButton = RendezvousButton = SKRect.Empty;
+            CancelManeuverButton = ApproachToButton = InterceptButton = RendezvousButton = SKRect.Empty;
             FullSpeedButton = SpeedDial = HoldSpeedButton = SyncSpeedButton = StopButton = SKRect.Empty;
             return;
         }
@@ -209,19 +209,18 @@ public sealed partial class GameSessionScreen
         float width = Math.Clamp((right - left - gap) / 2, 48, 182);
         bool narrow = width < 130;
         float middle = Math.Min(_uiViewportW / 2, right - width * 1.5f - gap);
-        float button = Math.Min(size, (width - gap) / 2);
+        float button = Math.Min(size, MathF.Floor((width - 2 * gap) / 3));
         float diameter = Math.Min(164, width);
         RendezvousButton = SKRect.Create(middle - width / 2, bottom - actionHeight, 2 * width + gap, actionHeight);
         InterceptButton = SKRect.Create(RendezvousButton.Left, RendezvousButton.Top - gap - actionHeight, width, actionHeight);
         CancelManeuverButton = SKRect.Create(InterceptButton.Right + gap, InterceptButton.Top, width, actionHeight);
-        ApproachToButton = SKRect.Create(InterceptButton.Left, InterceptButton.Top - gap - actionHeight, width, actionHeight);
-        NavigationSnapshotButton = SKRect.Create(CancelManeuverButton.Left, ApproachToButton.Top, width, actionHeight);
-        SyncSpeedButton = SKRect.Create(ApproachToButton.Left, ApproachToButton.Top - gap - actionHeight, width, actionHeight);
-        HoldSpeedButton = SKRect.Create(SyncSpeedButton.Left, SyncSpeedButton.Top - gap - actionHeight, width, actionHeight);
+        ApproachToButton = SKRect.Create(InterceptButton.Left, InterceptButton.Top - gap - actionHeight, RendezvousButton.Width, actionHeight);
+        HoldSpeedButton = SKRect.Create(ApproachToButton.Left, ApproachToButton.Top - gap - actionHeight, width, actionHeight);
         SpeedDial = SKRect.Create(middle - diameter / 2, HoldSpeedButton.Top - gap - diameter, diameter, diameter);
         float y = SpeedDial.Top - gap - button;
-        StopButton = SKRect.Create(middle - gap / 2 - button, y, button, button);
-        FullSpeedButton = SKRect.Create(middle + gap / 2, y, button, button);
+        SyncSpeedButton = SKRect.Create(middle - button / 2, y, button, button);
+        StopButton = SKRect.Create(SyncSpeedButton.Left - gap - button, y, button, button);
+        FullSpeedButton = SKRect.Create(SyncSpeedButton.Right + gap, y, button, button);
 
         using var paint = new SKPaint
         {
@@ -248,14 +247,20 @@ public sealed partial class GameSessionScreen
         MenuStyle.DrawButton(canvas, InterceptButton, FlightText("NavigationIntercept"), InterceptButtonState);
         MenuStyle.DrawButton(canvas, RendezvousButton, FlightText("Rendezvous"), RendezvousButtonState);
         MenuStyle.DrawButton(canvas, CancelManeuverButton, FlightText("Cancel"), CancelManeuverState);
-        MenuStyle.DrawButton(canvas, NavigationSnapshotButton, Localization.Get("Map.Snapshot"),
-            NavigationButtonState(NavigationSnapshotButton, CanCaptureSnapshot));
         Arrow(FullSpeedButton, -1, ready && speed < maximum);
         Arrow(StopButton, 1, ready && speed > 0);
         MenuStyle.DrawButton(canvas, HoldSpeedButton, narrow ? "=" : FlightText("FreezeSpeed"),
             NavigationButtonState(HoldSpeedButton, ready && HoldSpeedKmS(speed, maximum) != null));
-        MenuStyle.DrawButton(canvas, SyncSpeedButton, FlightText(narrow ? "SyncCompact" : "MatchTargetSpeed"),
-            NavigationButtonState(SyncSpeedButton, ready && SelectedSpeedKmS(maximum) != null));
+        var sync = NavigationButtonState(SyncSpeedButton, ready && SelectedSpeedKmS(maximum) != null);
+        TabletopStyle.Button(canvas, SyncSpeedButton, sync);
+        paint.Color = TabletopStyle.ButtonInk(sync);
+        float u = button / 14, cy = SyncSpeedButton.MidY;
+        paint.StrokeWidth = Math.Min(2, u);
+        canvas.DrawArc(new(middle - 4 * u, cy - 4 * u, middle + 4 * u, cy + 4 * u), 170, 200, false, paint);
+        canvas.DrawLine(middle, cy, middle + 2 * u, cy - 2 * u, paint);
+        canvas.DrawCircle(middle, cy, .45f * u, paint);
+        canvas.DrawLine(middle - 2 * u, cy + 2 * u, middle + 2 * u, cy + 2 * u, paint);
+        canvas.DrawLine(middle - 2 * u, cy + 3.5f * u, middle + 2 * u, cy + 3.5f * u, paint);
         double target = TargetSpeedKmS(speed, maximum);
         CurrentSpeedFraction = Math.Clamp(speed / maximum, 0, 1);
         TargetSpeedFraction = Math.Clamp(target / maximum, 0, 1);

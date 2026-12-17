@@ -102,20 +102,26 @@ public sealed class ApproachToViewTests
         screen.OnMouseUp(x, y);
     }
 
-    [Fact]
-    public async Task SnapshotBesideApproachCapturesTheMapWithoutIssuingAnOrder()
+    [Theory]
+    [InlineData(1920, 1200, 1f)]
+    [InlineData(1280, 720, 1.5f)]
+    public async Task SnapshotOnMechanicsPanelCapturesTheMapWithoutIssuingAnOrder(int width, int height, float scale)
     {
         await using var f = new ManualManeuverInputTests.Fixture();
         var screen = f.Screen;
         screen.SnapshotWriter = (document, _) => document.State.PlayerShipObjectId!;
-        using var surface = SKSurface.Create(new SKImageInfo(1920, 1200));
-        screen.Render(surface.Canvas, 1920, 1200);
+        screen.SetUiScale(scale);
+        using var surface = SKSurface.Create(new SKImageInfo(width, height));
+        screen.Render(surface.Canvas, width, height);
         var button = screen.NavigationSnapshotButton;
         Assert.False(button.IsEmpty);
-        Assert.True(button.Left > screen.ApproachToButton.Right);
-        Assert.Equal(screen.ApproachToButton.Top, button.Top);
-        Click(screen, button.MidX, button.MidY);
-        screen.Render(surface.Canvas, 1920, 1200);
+        Assert.True(screen.LastMechanicsPanelRect.Contains(button));
+        Assert.False(button.IntersectsWith(screen.ApproachToButton));
+        Assert.Equal(screen.LastJournalButtonRect.Top, button.Top);
+        if (!screen.LastTempCharacterImageButtonRect.IsEmpty)
+            Assert.True(button.Left > screen.LastTempCharacterImageButtonRect.Right);
+        Click(screen, button.MidX * scale, button.MidY * scale);
+        screen.Render(surface.Canvas, width, height);
         Assert.Equal(f.Player.ObjectId, await screen.SnapshotSaveTask);
         Assert.Empty(f.Commands);
     }

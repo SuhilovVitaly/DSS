@@ -118,6 +118,12 @@ public class MechanicsPanelTests
         Assert.False(screen.CourseDial.IsEmpty);
         Assert.False(screen.ApproachToButton.IsEmpty);
         Assert.False(screen.NavigationSnapshotButton.IsEmpty);
+        Assert.True(screen.LastMechanicsPanelRect.Contains(screen.NavigationSnapshotButton));
+        Assert.False(screen.NavigationSnapshotButton.IntersectsWith(screen.LastTempCharacterImageButtonRect));
+        Assert.False(screen.NavigationSnapshotButton.IntersectsWith(screen.LastJournalButtonRect));
+        Assert.False(screen.LastMechanicsPanelRect.IntersectsWith(screen.SyncCourseButton));
+        Assert.False(screen.LastMechanicsPanelRect.IntersectsWith(screen.CourseDial));
+        Assert.False(screen.LastMechanicsPanelRect.IntersectsWith(screen.HoldCourseButton));
         Assert.Equal(order, screen.CurrentFlightCard.Active);
         var stack = new[] { screen.LastMechanicsPanelRect, screen.LastGameTimeRect, screen.MapToolbarRect, screen.LastSpeedPanelRect };
         foreach (var rect in stack)
