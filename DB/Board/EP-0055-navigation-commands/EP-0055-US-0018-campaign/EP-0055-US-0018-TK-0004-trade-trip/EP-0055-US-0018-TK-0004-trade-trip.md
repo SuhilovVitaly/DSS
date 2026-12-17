@@ -3,11 +3,11 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0018-campaign
 ticket: EP-0055-US-0018-TK-0004-trade-trip
 title: "Исключить повторный резерв и обход обязательной остановки"
-stage: approved
+stage: implemented
 layer: engine
 test_project: DeepSpaceSaga.Engine.Tests
 depends_on: [EP-0055-US-0018-TK-0003-journal-course]
-files_touched: 4
+files_touched: 5
 serves: [AC-3, AC-4]
 created: 2026-12-14T16:13:12Z
 previous_approval: workflow
@@ -48,6 +48,7 @@ A-1. Применять подтверждённую позу на времен�
 
 | File | Current state | Allowed change |
 |---|---|---|
+| `tests/DeepSpaceSaga.Engine.Tests/TradingVoyageFixture.cs` | Расширение при исполнении | Проверить одинаковый рейс с разными темпами публикации без изменения прежнего режима тестов. |
 | `tests/DeepSpaceSaga.Engine.Tests/VoyageSaveLoadContinuityTests.cs` | `tests/DeepSpaceSaga.Engine.Tests/VoyageSaveLoadContinuityTests.cs:10` · Проверки сохранения рейса | Собрать торговый рейс с резервом отдельно от учебного шаттла |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.ThreatRoutes.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.ThreatRoutes.cs:157` · Продвижение торгового маршрута | Проверить, что смена личной команды не засчитывает непосещённые точки и не стирает подтверждённую встречу |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.FlightOrders.cs` | Запланирован в `EP-0055-US-0001-TK-0003-orders` | Применять действующие блокировки при смене приказа и возобновлении маршрута |
@@ -123,3 +124,9 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 ## Self-containment check
 
 Цель, исходные точки кода, разрешённые файлы, границы изменений и команды проверки перечислены выше. Входы предыдущих тикетов перечислены в зависимостях. При несовпадении базы сверить указанные символы и зафиксировать расхождение в Board.
+
+## Исполнение
+
+Торговый рейс при двух темпах проверяется с ручным отклонением, загрузкой, продолжением и однократным расчётом. Сверены блокировки при диалоге и захвате.
+
+Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0018. Игра — оператор.

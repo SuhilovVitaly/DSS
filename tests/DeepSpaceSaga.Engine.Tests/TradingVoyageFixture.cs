@@ -37,6 +37,7 @@ internal sealed class TradingVoyageFixture : IDisposable
     internal string OutboundItem { get; }
     internal string ReturnItem { get; }
     internal long MotionTime => _motionTime;
+    internal SimulationSpeed Pace { get; set; } = SimulationSpeed.Speed0;
     internal List<string> VoyageIds { get; } = [];
     internal List<double> ApproachSpeeds { get; } = [];
     internal PlayerCommand? LastDockCommand { get; private set; }
@@ -100,7 +101,7 @@ internal sealed class TradingVoyageFixture : IDisposable
 
     internal AuthoritativeSnapshot Capture() =>
         Snapshot = Engine.CaptureSnapshotForTests(checked(_motionTime * _calendarRatio),
-            SimulationSpeed.Speed0, _motionTime);
+            Pace, _motionTime);
 
     internal AuthoritativeSnapshot Advance(long motionDeltaMs)
     {
@@ -116,7 +117,7 @@ internal sealed class TradingVoyageFixture : IDisposable
         var engine = new SimulationEngine(QuotedTradeExecutionTests.RealRegistry());
         engine.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(Save()), true), true);
         var restored = new TradingVoyageFixture(engine, Origin, Destination, OutboundItem, ReturnItem, _calendarRatio, _motionTime)
-        { _nextCommand = _nextCommand };
+        { _nextCommand = _nextCommand, Pace = Pace };
         restored.Capture();
         return restored;
     }
