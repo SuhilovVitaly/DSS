@@ -49,6 +49,7 @@ public sealed partial class SimulationEngine
         if (request.Mode == FlightModes.EditLimit) return ChangeLimit(command, request, maximum, time);
         if (CruiseLimit.Resolve(request, maximum) is not double cap)
             return CommandStartOutcome.Rejected(CruiseLimit.FixedPass(request) ? "fixed_pass" : "bad_limit");
+        if (request.Mode == FlightModes.AutoDock) return StartPort(index, slot, time, command, request, cap);
         if (request.Mode == FlightModes.OrbitObject) return StartCircle(index, slot, time, command, request, cap);
         if (request.Mode == FlightModes.Follow) return StartFollow(index, slot, time, command, request, cap);
         if (request.Mode == FlightModes.KeepDistance) return StartEscort(index, slot, time, command, request);
@@ -80,11 +81,12 @@ public sealed partial class SimulationEngine
         ReleaseSteering(index, slot, time, order.Axes);
         _flight = order;
         AdvanceFlight(time);
+        if (_flight?.Phase == "PortReady") RequestPermit(time);
         RecordCommandResult(command, CommandResultStatus.Executed, time);
         return CommandStartOutcome.Started;
     }
 
-    private bool HasFlight => _flight is { Status: FlightStatus.Running, Phase: not "Cycle" };
+    private bool HasFlight => _flight is { Status: FlightStatus.Running, Phase: not ("Cycle" or "Permit") };
 
     private FlightStep? PreviewFlight(SpaceObjectRuntime ship, long until)
     {
@@ -115,6 +117,7 @@ public sealed partial class SimulationEngine
         return order.Request.Mode switch
         {
             FlightModes.MatchVelocity => VelocityPlan.Step(frame with { MaxSpeedKmS = order.SpeedLimitKmS ?? frame.MaxSpeedKmS }),
+            FlightModes.AutoDock => DockPlan.Step(frame),
             FlightModes.OrbitObject => OrbitPlan.Step(frame),
             FlightModes.Follow => FormationPlan.Step(frame),
             FlightModes.KeepDistance => RangePlan.Step(frame),

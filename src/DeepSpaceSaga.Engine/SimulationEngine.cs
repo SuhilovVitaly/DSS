@@ -836,6 +836,7 @@ public sealed partial class SimulationEngine : IDisposable
             {
                 ApplyPendingDialogueCommands(gameTimeMs);
                 ReconcileVoyageAfterDialogue();
+                ResolvePermit();
                 SynchronizeOrbitalBindings(_objects, gameTimeMs);
                 UpdateStationSecurity(gameTimeMs);
                 // A stop raised by this late pass publishes its own clock, exactly as the next
@@ -1284,6 +1285,7 @@ public sealed partial class SimulationEngine : IDisposable
         ApplyPendingCommands(gameTimeMs);
         ApplyPendingDialogueCommands(gameTimeMs);
         ReconcileVoyageAfterDialogue();
+        ResolvePermit();
         SynchronizeOrbitalBindings(_objects, gameTimeMs);
         UpdateStationSecurity(gameTimeMs);
         // A deadline armed by the commands above can destroy the ship here: never write that world.
@@ -2695,7 +2697,7 @@ public sealed partial class SimulationEngine : IDisposable
     }
 
     /// <summary>Validate navigation.dock or navigation.undock and apply the authoritative docking transition.</summary>
-    private CommandStartOutcome TryStartNavigationCommand(PlayerCommand command, long gameTimeMs, bool validateOnly = false)
+    private CommandStartOutcome TryStartNavigationCommand(PlayerCommand command, long gameTimeMs, bool validateOnly = false, bool accessOnly = false)
     {
         if (!string.Equals(command.ObjectId, PlayerShipObjectId, StringComparison.Ordinal))
             return CommandStartOutcome.Rejected(CommandReasonCodes.UnknownObject);
@@ -2813,6 +2815,7 @@ public sealed partial class SimulationEngine : IDisposable
         if (_voyageState is { Phase: not VoyagePhases.Docked } activeVoyage &&
             command.TargetObjectId != activeVoyage.DestinationStationObjectId)
             return CommandStartOutcome.Rejected(CommandReasonCodes.VoyageWrongDestination);
+        if (accessOnly) return target.IsDestroyed || !target.IsKnown ? CommandStartOutcome.Rejected("target_lost") : CommandStartOutcome.Started;
 
         long shipElapsedMs = Math.Max(0, gameTimeMs - obj.StartGameTimeMs);
         var shipMotion = PredictMotion(obj, shipElapsedMs);
@@ -2826,7 +2829,7 @@ public sealed partial class SimulationEngine : IDisposable
         int commandIndex = _registry.CommandDefinitions.GetIndex(command.CommandType);
         var commandDef = _registry.CommandDefinitions.GetDefinition(commandIndex);
         double rangeWorldUnits = (commandDef.RangeKm ?? DefaultDockRangeKm) * WorldUnitsPerKm;
-        bool autoDock = !validateOnly && ChapterServices && command.TargetObjectId == AuroraRoute.StationId;
+        bool autoDock = !validateOnly && _flight?.DockRequestId != command.CommandId && ChapterServices && command.TargetObjectId == AuroraRoute.StationId;
         if (distanceWorldUnits > rangeWorldUnits)
             return autoDock ? BeginAutoDock(command, gameTimeMs, outside: true)
                 : CommandStartOutcome.Rejected(CommandReasonCodes.DockOutOfRange);
@@ -3764,6 +3767,7 @@ public sealed partial class SimulationEngine : IDisposable
                 next = LimitRescueStep(shuttle, next);
                 next = ObserveAuroraArrival(shuttle, next, surveyCalendarAt);
             }
+            next = LimitPortStep(next);
             bool flightAtStart = HasFlight;
             _observedAtStepStart = flightAtStart && _flight?.TargetId is { } id ? ObservedGroup(id, _appliedMotionTimeMs) : null;
             var pirateStep = AdvancePirateWorld(next);
@@ -3785,6 +3789,11 @@ public sealed partial class SimulationEngine : IDisposable
             AdvanceThreatRoute(next);
             UpdateStationSecurity(next);
             ValidateResourceSurveys(next, surveyCalendarAt);
+            if (!pirateStep.Stopped && _flight is { Status: FlightStatus.Running, Phase: "PortReady" })
+            {
+                _auroraStop = new(surveyCalendarAt(next), SimulationSpeed.Speed0, next);
+                return;
+            }
             if (shuttle >= 0 && _demoDefinitions.ChapterOne && CheckDockStep(next, dockingCycle))
             {
                 _auroraStop = new(surveyCalendarAt(next), SimulationSpeed.Speed0, next);

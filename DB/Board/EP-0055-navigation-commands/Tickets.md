@@ -362,3 +362,5 @@
 Исправление [EP-0055-US-0013-TK-0006-limit-time](EP-0055-US-0013-circle/EP-0055-US-0013-TK-0006-limit-time/EP-0055-US-0013-TK-0006-limit-time.md) проверено в составе EP-0055-US-0013-TK-0003-execute-orbitobject.
 
 - EP-0055-US-0013 — результаты проверки истории — 8d817fa126f4b9f7f7d0f2bc276ec6be2d2e816b ✓
+
+- EP-0055-US-0014-TK-0001-dock-plan — Рассчитать вход в зону движущейся станции — 49e614a1510ab0ea14f86213880f9bbb42e3e151 ✓

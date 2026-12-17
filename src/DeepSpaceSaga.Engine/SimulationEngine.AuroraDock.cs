@@ -26,6 +26,7 @@ public sealed partial class SimulationEngine
             if (StartDialogue("arrival", AuroraRoute.StationId, officer, "aurora/arrival", stop.MotionTimeMs) is { } error)
                 throw new ScenarioException(error);
         }
+        if (_flight is { Status: FlightStatus.Running, Phase: "PortReady" }) RequestPermit(stop.MotionTimeMs);
         if (_automaticRequest is { } request)
         {
             _automaticRequest = null;
@@ -86,7 +87,8 @@ public sealed partial class SimulationEngine
             : motion.SpeedKmS > 1e-6 ? ShipEngineCommandTypes.SpeedSynchronization : ShipEngineCommandTypes.DirectionSynchronization;
         var result = TryStartEngineCommand(request with
         {
-            ModuleId = "rescue-engine", CommandType = type,
+            ModuleId = "rescue-engine",
+            CommandType = type,
             TargetObjectId = type == ShipEngineCommandTypes.Accelerate ? null : AuroraRoute.StationId
         }, time);
         if (result.Disposition == CommandStartDisposition.Started)
