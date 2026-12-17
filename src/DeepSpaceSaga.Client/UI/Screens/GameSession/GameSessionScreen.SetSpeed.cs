@@ -68,6 +68,8 @@ public sealed partial class GameSessionScreen
         return true;
     }
 
+    internal SKRect SpeedStripRect => _speedStrip;
+
     private void DrawSpeedStrip(SKCanvas canvas, AuthoritativeSnapshot world)
     {
         if (PanelEngine is not { EngineMotion: { AccelerationKmS2: > 0, MaxSpeedKmS: > 0 } limits } module ||
@@ -87,7 +89,9 @@ public sealed partial class GameSessionScreen
             rect.Contains(_uiMouseX, _uiMouseY) ? ButtonState.Hovered : ButtonState.Normal);
         Button(_speedField, _speedInput == null ? FlightText("SetSpeed") : $"{_speedInput}_  {FlightText("Apply")}");
         double max = limits.MaxSpeedKmS;
-        canvas.DrawText($"{player.SpeedKmS * 1000:0} / {max * 1000:0} {FlightText("Mps")}", _speedField.Right + 8, y + 24, _panelTextPaint);
+        var speed = world.Flight is { Status: FlightStatus.Running, PilotTargetMps: double target }
+            ? $"{player.SpeedKmS * 1000:0} → {target:0}" : $"{player.SpeedKmS * 1000:0} / {max * 1000:0}";
+        canvas.DrawText($"{speed} {FlightText("Mps")}", _speedField.Right + 8, y + 24, _panelTextPaint);
         for (int i = 0; i < 5; i++)
         {
             float w = (width - 8) / 5;

@@ -56,6 +56,7 @@ public sealed partial class SimulationEngine
                 string.IsNullOrWhiteSpace(order.Id) || string.IsNullOrWhiteSpace(order.Phase) ||
                 !Enum.IsDefined(order.Status) || order.Status is FlightStatus.Pending or FlightStatus.Rejected ||
                 (order.Axes & ~FlightAxes.Both) != 0 || order.Index < 0 || order.RemainingMs < 0 ||
+                order.PilotTargetMps is double throttle && (order.Request?.PilotSpeed != true || !double.IsFinite(throttle) || throttle < 0) ||
                 order.NoProgressMs < 0 || order.HorizonMs is < 0 or > 600000 ||
                 order.EscapeRemainingMs is < 0 or > 60000 || order.Request is not { } request)
                 throw new ScenarioException("Invalid saved flight state.");
@@ -76,7 +77,7 @@ public sealed partial class SimulationEngine
                     FlightModes.Route => order.Phase switch
                     {
                         "Cycle" => DeepSpaceSaga.Motion.CruiseLimit.FixedPass(request),
-                        "Leg" => !request.Points.IsDefaultOrEmpty && request.Points.Length > 1 && (!last || request.FinalMode == FlightFinal.Pass),
+                        "Leg" => !request.Points.IsDefaultOrEmpty && (request.PilotSpeed || request.Points.Length > 1) && (!last || request.FinalMode == FlightFinal.Pass),
                         "Closing" or "Matching" => last && request.FinalMode == FlightFinal.Near,
                         "Turn" or "GoAround" or "Cruise" or "Accelerate" or "Brake" =>
                             last && request.FinalMode is null or FlightFinal.Stop,
@@ -96,7 +97,7 @@ public sealed partial class SimulationEngine
             };
             if (!CompatibleFields(request) || !phase || order.Axes != expectedAxes ||
                 (order.InterceptHeading == null) != (order.InterceptSpeedKmS == null) ||
-                order.InterceptHeading != null && (request.Mode != FlightModes.Intercept || request.InterceptKind == "Match" ||
+                order.InterceptHeading != null && (request.Mode != FlightModes.Intercept || request.InterceptKind is "Match" or FlightRequest.CoastIntercept ||
                     order.InterceptHeading is < 0 or >= 360 || order.InterceptSpeedKmS < 0 ||
                     order.SpeedLimitKmS == null || order.InterceptSpeedKmS > order.SpeedLimitKmS) ||
                 order.Status == FlightStatus.Running && order.Phase != "Cycle" &&
@@ -144,7 +145,7 @@ public sealed partial class SimulationEngine
             if (request.Mode == FlightModes.Intercept && (string.IsNullOrWhiteSpace(order.TargetId) ||
                 order.MeetingMs < 0 || order.MeetingMs > 600000 || (order.MeetingX == null) != (order.MeetingY == null) ||
                 (order.MeetingMs == null) != (order.MeetingX == null))) throw new ScenarioException("Invalid intercept marker.");
-            if (request.Mode == FlightModes.Intercept && (request.InterceptKind is not (null or "Fast" or "Match") ||
+            if (request.Mode == FlightModes.Intercept && (request.InterceptKind is not (null or "Fast" or "Match" or FlightRequest.CoastIntercept) ||
                 request.DistanceKm <= 0 || request.InterceptKind != "Match" && request.DistanceKm != null))
                 throw new ScenarioException("Invalid meeting distance.");
             if (request.Mode == FlightModes.SetSpeed && request.SpeedMps == null) throw new ScenarioException("Missing speed.");

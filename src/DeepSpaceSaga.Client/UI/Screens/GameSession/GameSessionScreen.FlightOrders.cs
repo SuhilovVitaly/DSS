@@ -1,4 +1,5 @@
 using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Motion;
 using DeepSpaceSaga.Client.UI.Controls;
 using SkiaSharp;
 
@@ -125,6 +126,7 @@ public sealed partial class GameSessionScreen
     private void SubmitFlight(FlightRequest request, string? target = null, double? x = null, double? y = null)
     {
         if (_flightCard.Pending != null) return;
+        if (PilotNavigation.Supports(request)) request = request with { PilotSpeed = true };
         if (target != null && NeedsProposal(request))
         {
             _flightCard.Draft = null;
@@ -216,7 +218,9 @@ public sealed partial class GameSessionScreen
             _keepSpeed = SKRect.Create(left + width / 2 + 2, top + 58, width / 2 - 6, 30);
             MenuStyle.DrawButton(canvas, _keepHeading, FlightText("FreezeCourse"), ButtonState.Normal);
             MenuStyle.DrawButton(canvas, _keepSpeed, FlightText("FreezeSpeed"), ButtonState.Normal);
-            if (active is { Status: FlightStatus.Running } && (active.Axes == FlightAxes.Both || active.Request.Mode == FlightModes.Route))
+            if (active is { Status: FlightStatus.Running, Request.PilotSpeed: true })
+                canvas.DrawText(FlightText(active.Reason == null ? "PilotSpeed" : "PilotWait"), left + 8, top + 106, _panelTextPaint);
+            else if (active is { Status: FlightStatus.Running } && (active.Axes == FlightAxes.Both || active.Request.Mode == FlightModes.Route))
                 canvas.DrawText(FlightText(active.Request.Mode == FlightModes.Route ? "ManualPause" : "ManualCancel"), left + 8, top + 106, _panelTextPaint);
         }
         bool canCancel = _flightCard.Cancel(active?.Id) != null;
@@ -240,7 +244,7 @@ public sealed partial class GameSessionScreen
             reason == "objective_lost" ? FlightText("ObjectiveLost") :
             reason == "first_manual" ? FlightText("FirstManual") : reason == "port_declined" ? FlightText("PortDeclined") :
             reason == "station_access_denied" ? FlightText("PortDenied") : reason == CommandReasonCodes.VoyageWrongDestination ? FlightText("PortWrong") :
-            reason == "orbit_impossible" ? FlightText("OrbitImpossible") : reason == "orbit_thrust" ? FlightText("OrbitThrust") :
+            reason == "orbit_impossible" ? FlightText(active?.Request.PilotSpeed == true ? "OrbitSpeed" : "OrbitImpossible") : reason == "orbit_thrust" ? FlightText("OrbitThrust") :
             reason == "no_heading" ? FlightText("NoHeading") :
             reason == "target_fast" && (mode == FlightModes.Follow || _fallback != null) ? FlightText("LeaderFast") :
             reason is "horizon" or "unreachable" or "encounter_captured" ? InterceptReason(reason) :
@@ -248,6 +252,8 @@ public sealed partial class GameSessionScreen
             reason == "target_fast" ? FlightText("TargetFast") : reason == "tutorial_sync" ? FlightText("TutorialSync") :
             reason == "no_bearing" ? FlightText("NoBearing") : reason == "target_lost" ? FlightText("TargetLost") :
             reason == "rescue_out_of_fuel" ? FlightText("OutOfFuel") :
+            reason == "braking_distance" ? FlightText("BrakingDistance") :
+            reason == "need_speed" ? FlightText("NeedSpeed") :
             reason == "speed_range" ? string.Format(FlightText("SpeedRange"), PanelEngine?.EngineMotion?.MaxSpeedKmS * 1000) :
             string.Format(FlightText("Error"), Localization.FlightError(reason)) :
             active?.Request.Mode == FlightModes.Route && active.Request.Points.Length > 1 ? $"{FlightText(active.Phase)} · {active.Index + 1}/{active.Request.Points.Length} · {FlightText(active.Request.FinalMode ?? FlightFinal.Stop)}" :

@@ -1005,10 +1005,8 @@ public sealed partial class GameSessionScreen : IScreen
     }
 
     /// <summary>
-    /// Ctrl+Click navigation: send exactly one engine.orbit command with
-    /// the clicked world coordinates and remember the pending target for the AC3
-    /// preview line (drawn until the authoritative NavigationTarget* appears in a
-    /// snapshot — or the command is rejected).
+    /// Ctrl+Click and the map menu share a pilot-speed pass. Older engines
+    /// without flight orders still accept the legacy waypoint command.
     /// </summary>
     internal void SendNavigationCommand(double worldX, double worldY)
     {
@@ -1019,6 +1017,13 @@ public sealed partial class GameSessionScreen : IScreen
         var playerShipObjectId = buffer.BufferedSnapshot.Snapshot.PlayerShipObjectId;
         if (string.IsNullOrWhiteSpace(playerShipObjectId))
             return;
+
+        if (PanelEngine is { EngineMotion: not null } engine &&
+            engine.CommandTypeIds.Contains(ShipEngineCommandTypes.FlightOrder))
+        {
+            SubmitFlight(new(FlightModes.Route, Points: [new(worldX, worldY)], FinalMode: FlightFinal.Pass));
+            return;
+        }
 
         // Client-side precheck: predict current ship state and validate target safety.
         // Avoids sending a command the engine would reject, and prevents drawing a
@@ -2022,7 +2027,7 @@ public sealed partial class GameSessionScreen : IScreen
 
     private void DrawExternalPlayerTrajectory(SKCanvas canvas, int width, int height)
     {
-        if (!_showTrajectoryPrediction || FindPlayerShip(_renderStates) is not { } player ||
+        if (!_showTrajectoryPrediction || ShowingNavigation || FindPlayerShip(_renderStates) is not { } player ||
             player.Source.IsDestroyed || !(player.Pose.SpeedKmS > 0)) return;
         // Guidance uses the target's instantaneous velocity, without its planned
         // maneuver. Show that assumption separately from the player's own route.
@@ -2063,7 +2068,7 @@ public sealed partial class GameSessionScreen : IScreen
 
             // Active navigation has its own complete, single-color player path.
             // Do not overlay a second, finite-horizon forecast on that same course.
-            if (state.IsPlayerShip && state.Pose.NavigationTargetX is not null)
+            if (state.IsPlayerShip && (ShowingNavigation || state.Pose.NavigationTargetX is not null))
                 continue;
 
             _futureTrajectoryProjector.ProjectViewportInto(state.Pose.ToSnapshot(), _futureTrajectoryPoints, _camera, width, height,
@@ -2113,9 +2118,12 @@ public sealed partial class GameSessionScreen : IScreen
             DrawProposalLine(canvas, width, height);
             DrawMeeting(canvas, width, height);
             DrawRange(canvas, width, height);
-            DrawOrbitPath(canvas, width, height);
-            DrawPortPath(canvas, width, height);
-            DrawEscapePath(canvas, width, height);
+            if (!ShowingNavigation)
+            {
+                DrawOrbitPath(canvas, width, height);
+                DrawPortPath(canvas, width, height);
+                DrawEscapePath(canvas, width, height);
+            }
             DrawAstern(canvas, width, height);
             DrawRoutePath(canvas, width, height);
 

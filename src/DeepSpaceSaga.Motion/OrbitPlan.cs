@@ -6,7 +6,8 @@ public static class OrbitPlan
 {
     public static FlightStep Step(FlightFrame f)
     {
-        var limit = OrbitSpeedLimit.Solve(f);
+        bool pilot = f.State.Request.PilotSpeed;
+        var limit = pilot ? new OrbitSpeedLimit.Solution(f.Ship.SpeedKmS, 0, null) : OrbitSpeedLimit.Solve(f);
         if (limit.Reason != null) return RangePlan.Lost(f, limit.Reason);
         double r = f.State.Request.DistanceKm!.Value, sign = f.State.Request.Clockwise == true ? 1 : -1;
         double path = 0;
@@ -18,7 +19,7 @@ public static class OrbitPlan
             double distance = ArrivalPlan.Range(ship, t.X, t.Y), error = distance - r;
             double relative = VelocityPlan.Relative(ship, t);
             double v = limit.SpeedKmS;
-            bool brake = relative > v + 1e-5;
+            bool brake = !pilot && relative > v + 1e-5;
             bool entering = Math.Abs(error) > RangePlan.Tolerance(r);
             if (elapsed == f.DeltaMs) return new(ship, f.State with
             {
@@ -38,6 +39,13 @@ public static class OrbitPlan
             double lead = dt * .001 * speed * Math.Cos(slip) / Math.Max(.2 * r, distance);
             double angle = radial * Math.PI / 180 + sign * (Math.PI / 2 + slip + lead);
             double a = t.Direction * Math.PI / 180;
+            if (pilot)
+            {
+                // Choose the relative tangential velocity whose sum with the
+                // centre's velocity has exactly the pilot's absolute speed.
+                double along = t.SpeedKmS * Math.Cos(a - angle);
+                speed = Math.Sqrt(Math.Max(0, v * v - t.SpeedKmS * t.SpeedKmS + along * along)) - along;
+            }
             double x = t.SpeedKmS * Math.Sin(a) + speed * Math.Sin(angle);
             double y = -t.SpeedKmS * Math.Cos(a) - speed * Math.Cos(angle);
             double heading = ArrivalPlan.Bearing(x, y);

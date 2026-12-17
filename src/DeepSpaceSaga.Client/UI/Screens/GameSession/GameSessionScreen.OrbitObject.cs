@@ -32,7 +32,7 @@ public sealed partial class GameSessionScreen
     {
         string side = order.Request.Clockwise == true ? "↻" : "↺";
         string label = $"{side} {order.Request.DistanceKm:0.##} · {FlightText(order.Phase)}";
-        if (OrbitFrame(world) is not { } frame) return label;
+        if (order.Request.PilotSpeed || OrbitFrame(world) is not { } frame) return label;
         return label + " · " + string.Format(FlightText("OrbitRate"), ResidualMps(order), OrbitSpeedLimit.Solve(frame).SpeedKmS * 1000);
     }
 

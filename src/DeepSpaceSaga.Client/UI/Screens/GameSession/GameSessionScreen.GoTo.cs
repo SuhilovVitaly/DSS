@@ -13,7 +13,7 @@ public sealed partial class GameSessionScreen
 
     internal static string DraftHint(FlightRequest draft, ObjectMotionSnapshot? ship, EngineMotionLimitsSnapshot? limits) =>
         ship != null && ArrivalFrame(draft, ship, limits) is { } frame && ArrivalPlan.GoAround(frame)
-            ? "GoAroundWarning" : "RouteHint";
+            ? draft.PilotSpeed ? "BrakingDistance" : "GoAroundWarning" : "RouteHint";
 
     internal static FlightFrame? ArrivalFrame(FlightRequest? request, ObjectMotionSnapshot ship, EngineMotionLimitsSnapshot? limits)
     {

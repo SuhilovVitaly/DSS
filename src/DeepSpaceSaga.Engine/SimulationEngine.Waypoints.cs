@@ -82,6 +82,6 @@ public sealed partial class SimulationEngine
             (FlightObjective(request.ObjectiveId) is not { } goal || goal.X != request.Points[^1].X || goal.Y != request.Points[^1].Y || goal.RadiusKm != request.DistanceKm))
             return new(HoldMotion.Sample(frame.Ship, frame.DeltaMs), frame.State with { Status = FlightStatus.Cancelled, Axes = FlightAxes.None, Phase = "Cancelled", Reason = "objective_lost" },
                 frame.DeltaMs * frame.Ship.SpeedKmS / 1000, frame.DeltaMs);
-        return RoutePlan.Step(frame);
+        return request.PilotSpeed ? PilotNavigation.Step(frame) : RoutePlan.Step(frame);
     }
 }

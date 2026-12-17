@@ -7,6 +7,7 @@ public static class FlightMotion
     public static FlightStep? Step(FlightFrame frame, bool render = false)
     {
         var order = frame.State;
+        if (order.Request.PilotSpeed) return PilotNavigation.Step(frame);
         return order.Request.Mode switch
         {
             FlightModes.MatchVelocity => VelocityPlan.Step(frame with { MaxSpeedKmS = order.SpeedLimitKmS ?? frame.MaxSpeedKmS }),

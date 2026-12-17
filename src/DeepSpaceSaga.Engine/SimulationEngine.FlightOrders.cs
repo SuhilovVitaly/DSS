@@ -34,7 +34,8 @@ public sealed partial class SimulationEngine
             r.Mode is FlightModes.KeepDistance or FlightModes.Follow or FlightModes.OrbitObject ||
             r.Mode == FlightModes.Intercept && r.InterceptKind == "Match";
         bool edit = r.Mode is FlightModes.Cancel or FlightModes.Pause or FlightModes.Resume or FlightModes.EditLimit;
-        return (route || r.Points.IsDefaultOrEmpty && r.FinalMode == null) &&
+        return (!r.PilotSpeed || PilotNavigation.Supports(r)) &&
+            (route || r.Points.IsDefaultOrEmpty && r.FinalMode == null) &&
             (r.Mode == FlightModes.SetSpeed || r.SpeedMps == null) &&
             (r.Mode == FlightModes.AlignTo || r.HeadingDeg == null) &&
             (r.Mode == FlightModes.OrbitObject || r.Clockwise == null) &&
@@ -165,6 +166,7 @@ public sealed partial class SimulationEngine
         var target = FlightTarget(order.Request.Mode == FlightModes.Route ? order.Request.Points[^1].ObjectId : order.TargetId, _appliedMotionTimeMs);
         FlightFrame frame = new(order, pose, target, thrust, thrust, type.MaxSpeedMps!.Value / 1000d,
             type.AngularInertiaDegPerSec!.Value, _appliedMotionTimeMs, delta);
+        if (order.Request.Mode == FlightModes.Route && order.Request.PilotSpeed) return StepRoute(frame);
         if (order.Request.Mode == FlightModes.Route)
             return order.Request.Points.Length == 1 && order.Request.FinalMode == FlightFinal.Near
                 ? StepNear(frame) : StepRoute(frame);
@@ -235,6 +237,11 @@ public sealed partial class SimulationEngine
         }
         else if (_flight is { Status: FlightStatus.Running } active)
         {
+            if (active.Request.PilotSpeed && ManualAxis(command.CommandType) == FlightAxes.Speed)
+            {
+                _flight = active with { PilotTargetMps = null, HorizonMs = 600000 };
+                return;
+            }
             if ((active.Axes & ManualAxis(command.CommandType)) == 0 && active.Phase != "Cycle") return;
             bool pause = active.Request.Mode == FlightModes.Route && command.CommandType != ShipEngineCommandTypes.CancelAll;
             _flight = active with

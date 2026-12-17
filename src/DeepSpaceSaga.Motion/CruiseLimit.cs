@@ -5,9 +5,9 @@ namespace DeepSpaceSaga.Motion;
 public static class CruiseLimit
 {
     public static bool Automatic(FlightRequest request) => request.Mode is not
-        (FlightModes.AlignTo or FlightModes.SetSpeed) && !FixedPass(request);
+        (FlightModes.AlignTo or FlightModes.SetSpeed) && !request.PilotSpeed && !FixedPass(request) && request.InterceptKind != FlightRequest.CoastIntercept;
 
-    public static bool FixedPass(FlightRequest request) => request.Mode == FlightModes.Route &&
+    public static bool FixedPass(FlightRequest request) => !request.PilotSpeed && request.Mode == FlightModes.Route &&
         request.FinalMode == FlightFinal.Pass && !request.Points.IsDefaultOrEmpty && request.Points.Length == 1;
 
     public static double? Resolve(FlightRequest request, double maximum)

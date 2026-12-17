@@ -17,6 +17,9 @@ public static class MeetingPlan
         double angle = ArrivalPlan.Delta(f.Ship.Direction, heading);
         double rate = ms > 0 ? Math.Clamp(angle * 1000 / ms, -f.TurnDegS, f.TurnDegS) : 0;
         double cap = f.State.SpeedLimitKmS ?? f.MaxSpeedKmS;
+        if (f.State.Request.PilotSpeed && f.State.Request.Mode is
+            FlightModes.KeepDistance or FlightModes.Follow or FlightModes.OrbitObject or FlightModes.Escape)
+            speed = f.Ship.SpeedKmS;
         var plan = SpeedPlan.Create(f.Ship.SpeedKmS, Math.Clamp(speed, 0, cap) * 1000,
             f.MaxSpeedKmS, f.AccelerationKmS2, f.BrakeKmS2);
         var result = plan.Sample(f.Ship with { TurnHoldRateDegPerSec = rate }, ms);
@@ -83,6 +86,8 @@ public static class MeetingPlan
 
     public static Solution Forecast(FlightFrame f, bool danger = false, Action<ObjectMotionSnapshot>? trace = null)
     {
+        if (f.State.Request.InterceptKind == FlightRequest.CoastIntercept)
+            return CoastIntercept.Forecast(f, danger, trace);
         if (f.Target is not { } t) return new(null, null, "target_lost");
         double cap = f.State.SpeedLimitKmS ?? f.MaxSpeedKmS;
         double range = ArrivalPlan.Range(f.Ship, t.X, t.Y);
@@ -145,11 +150,14 @@ public static class MeetingPlan
     }
 
     // Rendering an already confirmed intercept needs only the elapsed portion, not a new horizon search.
-    internal static FlightStep Predict(FlightFrame frame) => frame.Target == null
+    internal static FlightStep Predict(FlightFrame frame) =>
+        frame.State.Request.InterceptKind == FlightRequest.CoastIntercept ? CoastIntercept.Step(frame) :
+        frame.Target == null
         ? RangePlan.Lost(frame, "target_lost") : Run(frame, frame.DeltaMs, false).Step;
 
     public static FlightStep Step(FlightFrame frame)
     {
+        if (frame.State.Request.InterceptKind == FlightRequest.CoastIntercept) return CoastIntercept.Step(frame);
         var solution = Forecast(frame);
         if (solution.Hit is not { } hit)
             return new(HoldMotion.Sample(frame.Ship, frame.DeltaMs), frame.State with

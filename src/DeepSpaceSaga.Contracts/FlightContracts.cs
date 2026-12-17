@@ -46,8 +46,12 @@ public sealed record FlightRequest(
     double? LimitMps = null,
     double? LimitPercent = null,
     bool SlowOnArrival = false,
-    bool PauseInZone = false)
+    bool PauseInZone = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool PilotSpeed = false)
 {
+    // Distinct from the original powered "Fast" orders in existing saves.
+    public const string CoastIntercept = "Coast";
+
     public bool HasValidRoute()
     {
         if (Points.IsDefaultOrEmpty || Points.Length > 16) return false;
@@ -81,7 +85,8 @@ public sealed record FlightState(
     long? MeetingMs = null, bool AutoDockAvailable = false, string? DockReason = null, double DockRangeKm = 200,
     long HorizonMs = 600000, double? SpeedLimitKmS = null, double TravelledKm = 0, string? DockRequestId = null,
     long EscapeRemainingMs = 60000, bool Slowed = false, bool ZoneHandled = false, string? TimeReason = null,
-    FlightState? SuspendedRoute = null, double? InterceptHeading = null, double? InterceptSpeedKmS = null);
+    FlightState? SuspendedRoute = null, double? InterceptHeading = null, double? InterceptSpeedKmS = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? PilotTargetMps = null);
 
 public sealed record FlightFrame(FlightState State, ObjectMotionSnapshot Ship, ObjectMotionSnapshot? Target,
     double AccelerationKmS2, double BrakeKmS2, double MaxSpeedKmS, double TurnDegS, long MotionTimeMs, long DeltaMs);

@@ -27,7 +27,7 @@ public sealed partial class GameSessionScreen
         if (action == "Escape") { if (ThreatVisible(_buffer.Latest?.Snapshot, id)) SubmitFlight(new(FlightModes.Escape), id); return; }
         if (ChoosePort(action, id)) return;
         if (EscortOptions.Contains(action)) EditEscort(action, id);
-        else if (action == "Fast") SubmitFlight(new(FlightModes.Intercept, InterceptKind: "Fast"), id);
+        else if (action == "Fast") SubmitFlight(new(FlightModes.Intercept, InterceptKind: FlightRequest.CoastIntercept), id);
         else if (action == "SyncBoth") SubmitFlight(new(FlightModes.MatchVelocity), id);
         else _ = _handle.SendCommandAsync(ship, PlayerEngineModuleId, SyncCommand(action), id);
     }

@@ -105,7 +105,10 @@ internal sealed class NavigationTrajectoryProjector
     {
         var points = new List<FutureTrajectoryPoint> { new(f.Ship.X, f.Ship.Y) };
         var start = f.State;
+        if (start.Request is { PilotSpeed: true, Mode: FlightModes.AlignTo }) return ProjectPilotContact(f);
         if (f.Target == null) return new(points, null, start with { MeetingX = null, MeetingY = null, MeetingMs = null });
+        if (start.Request.PilotSpeed && start.Request.InterceptKind != FlightRequest.CoastIntercept)
+            return ProjectPilotContact(f);
         if (start.Request.Mode == FlightModes.Escape)
         {
             var choice = EscapePlan.Step(f with { DeltaMs = 0 }).State;
@@ -114,7 +117,11 @@ internal sealed class NavigationTrajectoryProjector
         if (start.Request.Mode == FlightModes.Intercept && start.Request.InterceptKind != "Match")
         {
             var meeting = MeetingPlan.Forecast(f, false, p => points.Add(new(p.X, p.Y)));
-            if (meeting.Hit is not { } hit) return new(points, null, start with { Reason = meeting.Reason });
+            if (meeting.Hit is not { } hit)
+                return new([points[0]], null, start with { Reason = meeting.Reason, MeetingX = null, MeetingY = null, MeetingMs = null });
+            if (start.Request.InterceptKind == FlightRequest.CoastIntercept)
+                return new(points, null, start with { MeetingX = hit.X, MeetingY = hit.Y, MeetingMs = hit.Ms },
+                    new(f.Ship.SpeedKmS * hit.Ms / 1000, hit.Ms));
             points.Add(new(hit.X, hit.Y));
             var step = MeetingPlan.Step(f with { DeltaMs = hit.Ms });
             return new(points, null, step.State, new(step.DistanceKm, hit.Ms));
@@ -153,6 +160,38 @@ internal sealed class NavigationTrajectoryProjector
         return new(points, null, f.State);
     }
 
+    private static RouteLine ProjectPilotContact(FlightFrame frame)
+    {
+        var points = new List<FutureTrajectoryPoint> { new(frame.Ship.X, frame.Ship.Y) };
+        long elapsed = 0;
+        double distance = 0;
+        var first = PilotNavigation.Step(frame with { DeltaMs = 0 }).State;
+        frame = frame with { State = first };
+        for (int i = 0; i < 1200; i++)
+        {
+            if (frame.State.Reason != null || frame.State.Status != FlightStatus.Running) break;
+            long dt = 500;
+            if (frame.State.Request.Mode == FlightModes.AutoDock && frame.State.Phase == "PortApproach")
+                dt = (long)Math.Clamp(ArrivalPlan.Range(frame.Ship, frame.Target!.X, frame.Target.Y) * 10 / frame.MaxSpeedKmS, 500, 30000);
+            var step = PilotNavigation.Step(frame with { DeltaMs = dt });
+            if (step.State.Reason != null && step.State.Status == FlightStatus.Running) return new(points, null, step.State);
+            if (step.State.Status == FlightStatus.Completed && step.UsedMs < dt)
+                step = PilotNavigation.Step(frame with { DeltaMs = step.UsedMs });
+            distance += step.DistanceKm;
+            elapsed += step.UsedMs;
+            points.Add(new(step.Ship.X, step.Ship.Y));
+            if (first.Request.Mode == FlightModes.Escape && step.State.Status != FlightStatus.Running)
+                return new(points, null, first);
+            if (step.State.Status == FlightStatus.Completed || step.State.Phase == "PortReady")
+                return new(points, null, step.State, new(distance, elapsed));
+            if (step.State.Phase == "Holding" || step.State.Phase == "Circling" && elapsed >= 25000)
+                return new(points, elapsed, step.State);
+            frame = frame with { State = step.State, Ship = step.Ship, Target = frame.Target == null ? null : MeetingPlan.TargetAt(frame, dt),
+                MotionTimeMs = frame.MotionTimeMs + dt };
+        }
+        return new(points, null, frame.State);
+    }
+
     internal sealed record RouteLine(List<FutureTrajectoryPoint> Points, long? JoinMs, FlightState Final, FlightEstimatePlan.Leg? Leg = null, bool Zone = false);
 
     internal static RouteLine ProjectRoute(FlightFrame frame, ObjectMotionSnapshot? port = null, double radius = 0)
@@ -183,6 +222,7 @@ internal sealed class NavigationTrajectoryProjector
                 { Status = FlightStatus.Completed, Phase = "Completed", Axes = FlightAxes.None } : frame.State;
             return new(points, null, end, arrival is long ms ? new(ship.SpeedKmS * ms / 1000, ms) : null, zone);
         }
+        static FlightStep Advance(FlightFrame f) => f.State.Request.PilotSpeed ? PilotNavigation.Step(f) : RoutePlan.Step(f);
         var initial = frame;
         double km = 0;
         for (int i = 0; i < 1200; i++)
@@ -192,13 +232,14 @@ internal sealed class NavigationTrajectoryProjector
             double angle = distance > 0 ? Math.Abs(ArrivalPlan.Delta(frame.Ship.Direction, ArrivalPlan.Bearing(s.X!.Value - frame.Ship.X, s.Y!.Value - frame.Ship.Y))) : 180;
             long dt = angle < .01 ? (long)Math.Clamp(100 * distance / frame.MaxSpeedKmS, 500, 60000) : 500;
             var f = frame with { DeltaMs = dt };
-            var result = s.Request.Mode switch
+            var result = s.Request.PilotSpeed ? PilotNavigation.Step(f) : s.Request.Mode switch
             {
                 FlightModes.Follow => FormationPlan.Step(f),
                 FlightModes.AutoDock => DockPlan.Step(f),
                 _ => RoutePlan.Step(f)
             };
             var next = result.State;
+            if (s.Request.PilotSpeed && next.Reason != null) return new(points, null, next);
             long before = frame.MotionTimeMs - initial.MotionTimeMs;
             // Aurora's first boundary precedes both the station centre and the final stop.
             if (port != null && s.Request.Mode == FlightModes.Route && radius > 0 &&
@@ -208,17 +249,17 @@ internal sealed class NavigationTrajectoryProjector
                 while (high - low > 1)
                 {
                     long middle = (low + high) / 2;
-                    var probe = RoutePlan.Step(f with { DeltaMs = middle });
+                    var probe = Advance(f with { DeltaMs = middle });
                     if (ArrivalPlan.Range(probe.Ship, port.X, port.Y) <= radius + 1e-9) high = middle;
                     else low = middle;
                 }
-                var entry = RoutePlan.Step(f with { DeltaMs = high });
+                var entry = Advance(f with { DeltaMs = high });
                 points.Add(new(entry.Ship.X, entry.Ship.Y));
                 return new(points, null, entry.State, new(km + entry.DistanceKm, before + high), true);
             }
             long used = result.UsedMs;
             if (next.Status == FlightStatus.Completed && used < dt)
-                result = RoutePlan.Step(f with { DeltaMs = used });
+                result = Advance(f with { DeltaMs = used });
             km += result.DistanceKm;
             points.Add(new(result.Ship.X, result.Ship.Y));
             if (next.Phase == "PortReady" || next.Status == FlightStatus.Completed)

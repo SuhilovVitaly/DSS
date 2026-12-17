@@ -1,0 +1,215 @@
+using DeepSpaceSaga.Contracts;
+
+namespace DeepSpaceSaga.Motion;
+
+/// <summary>A maximum-rate turn followed by its tangent, flown at the current speed.</summary>
+internal static class CoastIntercept
+{
+    internal readonly record struct Path(double Rate, double TurnMs, long ArrivalMs, double? ExactMs = null)
+    {
+        internal ObjectMotionSnapshot At(ObjectMotionSnapshot start, double ms)
+        {
+            double turn = Math.Min(TurnMs, ms);
+            var arc = HoldMotion.SampleArc(start.X, start.Y, start.SpeedKmS, start.Direction, 0, Rate, turn);
+            var end = HoldMotion.SampleArc(arc.X, arc.Y, start.SpeedKmS, arc.Direction, 0, 0, ms - turn);
+            return start with { X = end.X, Y = end.Y, Direction = end.Direction };
+        }
+    }
+
+    internal static MeetingPlan.Solution Forecast(FlightFrame f, bool danger, Action<ObjectMotionSnapshot>? trace)
+    {
+        var result = Solve(f, danger, out var path);
+        if (trace == null || result.Hit is not { } hit) return result;
+
+        // Sample the physical arc at most one degree apart, including the exact tangent.
+        double turn = Math.Min(path.TurnMs, hit.Ms);
+        int count = (int)Math.Ceiling(turn * Math.Abs(path.Rate) / 1000);
+        for (int i = 1; i <= count; i++) trace(path.At(f.Ship, turn * i / count));
+        if (hit.Ms > turn) trace(path.At(f.Ship, hit.Ms));
+        return result;
+    }
+
+    internal static FlightStep Step(FlightFrame f)
+    {
+        var solution = Solve(f, false, out var path);
+        if (solution.Hit is not { } hit)
+            return RangePlan.Lost(f with
+            {
+                State = f.State with { MeetingMs = null, MeetingX = null, MeetingY = null }
+            }, solution.Reason!);
+        long used = Math.Min(hit.Ms, f.DeltaMs);
+        bool done = used == hit.Ms;
+        var pose = path.At(f.Ship, used);
+        if (done) pose = HoldMotion.Sample(pose, f.DeltaMs - used);
+        var state = f.State with
+        {
+            Status = done ? FlightStatus.Completed : FlightStatus.Running,
+            Phase = done ? "Completed" : "Intercept",
+            Axes = done ? FlightAxes.None : FlightAxes.Both,
+            MeetingX = done ? null : hit.X, MeetingY = done ? null : hit.Y,
+            MeetingMs = done ? null : hit.Ms - used,
+            HorizonMs = f.State.HorizonMs - used
+        };
+        return new(pose, state, f.Ship.SpeedKmS * f.DeltaMs / 1000, used);
+    }
+
+    private static MeetingPlan.Solution Solve(FlightFrame f, bool danger, out Path path)
+    {
+        path = default;
+        if (f.Target is not { } target) return new(null, null, "target_lost");
+        var ship = f.Ship;
+        if (ship.SpeedKmS <= 0) return new(null, null, "need_speed");
+        if (f.TurnDegS <= 0) return new(null, null, "unreachable");
+        long horizon = f.State.HorizonMs;
+        if (ArrivalPlan.Range(ship, target.X, target.Y) > .1)
+        {
+            long first = 0;
+            if (LinearMotionPredictor.IsLinear(target))
+            {
+                double a = target.Direction * Math.PI / 180;
+                double dx = target.X - ship.X, dy = target.Y - ship.Y;
+                double vx = target.SpeedKmS * Math.Sin(a), vy = -target.SpeedKmS * Math.Cos(a);
+                var earliest = LineInterceptMath.Seconds(dx / 10, dy / 10, vx, vy, ship.SpeedKmS);
+                if (earliest == null) return new(null, null, "unreachable");
+                if (earliest * 1000 > horizon + 1e-5) return new(null, null, "horizon");
+
+                first = (long)Math.Floor(1000 * earliest.Value);
+                // A straight crossing sits on the wrap between a zero and a full turn.
+                double h = ship.Direction * Math.PI / 180;
+                double ex = dx + 10 * earliest.Value * (vx - ship.SpeedKmS * Math.Sin(h));
+                double ey = dy + 10 * earliest.Value * (vy + ship.SpeedKmS * Math.Cos(h));
+                if (double.Hypot(ex, ey) < 1e-6)
+                    path = new(0, 0, Math.Min(horizon, (long)Math.Ceiling(earliest.Value * 1000)));
+            }
+            if (path.ArrivalMs == 0)
+            {
+                if (FindPath(f, first, horizon) is not { } course) return new(null, null, "horizon");
+                path = course;
+            }
+        }
+
+        long hitMs = FirstEntry(f, path, 1);
+        var hit = MeetingPlan.TargetAt(f, hitMs);
+        MeetingPlan.Contact? warning = null;
+        if (danger)
+        {
+            long early = FirstEntry(f, path, 200);
+            var at = path.At(ship, early);
+            warning = new(at.X, at.Y, early);
+        }
+        return new(new(hit.X, hit.Y, hitMs), warning, null);
+    }
+
+    // Advance by a lower bound on time to contact, including the target's motion.
+    // One world unit is the same 100 m capture radius as a powered intercept.
+    internal static long FirstEntry(FlightFrame f, Path path, double radius)
+    {
+        double closing = .01 * (f.Ship.SpeedKmS + Math.Max(f.Target!.SpeedKmS, f.Target.Orbit == null ? 0 : 20));
+        long ms = 0;
+        while (ms < path.ArrivalMs)
+        {
+            var ship = path.At(f.Ship, ms);
+            if (!LinearMotionPredictor.TryPredictLinearPosition(f.Target, ms, out double x, out double y))
+            {
+                var target = MeetingPlan.TargetAt(f, ms);
+                (x, y) = (target.X, target.Y);
+            }
+            double gap = double.Hypot(ship.X - x, ship.Y - y) - radius;
+            if (gap <= 1e-8) break;
+            ms += Math.Max(1, (long)Math.Floor(gap / closing));
+        }
+        return Math.Min(ms, path.ArrivalMs);
+    }
+
+    internal static Path? FindPath(FlightFrame f, long first, long horizon)
+    {
+        var s = f.Ship;
+        double speed = s.SpeedKmS * .01; // world units per millisecond
+        double omega = f.TurnDegS * Math.PI / 180000;
+        double radius = speed / omega;
+        double heading = s.Direction * Math.PI / 180;
+        double nx = Math.Cos(heading), ny = Math.Sin(heading);
+        Path? best = null;
+        var target = f.Target!;
+        bool linear = LinearMotionPredictor.IsLinear(target);
+        double direction = target.Direction * Math.PI / 180;
+        double vx = .01 * target.SpeedKmS * Math.Sin(direction), vy = -.01 * target.SpeedKmS * Math.Cos(direction);
+
+        // At time t the ship must have travelled exactly speed*t. For each turn
+        // direction, compute the tangent to the target at t, then solve for t.
+        (double Error, double Turn) Evaluate(int side, double ms)
+        {
+            double dx = target.X - s.X + vx * ms, dy = target.Y - s.Y + vy * ms;
+            if (!linear)
+            {
+                var t = MeetingPlan.TargetAt(f, (long)ms);
+                dx = t.X - s.X;
+                dy = t.Y - s.Y;
+                if (ms != (long)ms)
+                {
+                    var next = MeetingPlan.TargetAt(f, (long)ms + 1);
+                    dx += (next.X - t.X) * (ms - (long)ms);
+                    dy += (next.Y - t.Y) * (ms - (long)ms);
+                }
+            }
+            double forward = dx * ny - dy * nx;
+            double outward = radius - side * (dx * nx + dy * ny);
+            double tangent2 = forward * forward + outward * outward - radius * radius;
+            if (tangent2 < -1e-8) return (double.NaN, 0);
+            double tangent = Math.Sqrt(Math.Max(0, tangent2));
+            double angle = Math.Atan2(forward, outward) - Math.Atan2(tangent, radius);
+            if (angle < -1e-10) angle += Math.Tau;
+            double turn = Math.Max(0, angle) / omega;
+            return (turn + tangent / speed - ms, turn);
+        }
+
+        if (linear && target.SpeedKmS == 0)
+        {
+            foreach (int side in new[] { -1, 1 })
+            {
+                var point = Evaluate(side, 0);
+                if (point.Error >= 0 && point.Error <= horizon && point.Error < (best?.ArrivalMs ?? long.MaxValue))
+                    best = new(side * f.TurnDegS, point.Turn, (long)Math.Ceiling(point.Error), point.Error);
+            }
+            return best;
+        }
+
+        // Bound searches for remote ports. Intercepts retain the 250 ms bracket.
+        long stride = Math.Max(250, horizon / 2400);
+        double revolution = Math.Tau / omega;
+        for (int side = -1; side <= 1; side += 2)
+        {
+            var previous = Evaluate(side, first);
+            for (long start = first; start < (best?.ArrivalMs ?? horizon); start += stride)
+            {
+                long end = Math.Min(start + stride, best?.ArrivalMs ?? horizon);
+                var current = Evaluate(side, end);
+                // Across the tangent, 0 and 360 degrees are adjacent. Keep both
+                // residuals continuous while bracketing, then reject negative turns.
+                bool wraps = Math.Abs(previous.Turn - current.Turn) > revolution / 2;
+                for (int branch = 0; branch <= (wraps ? 1 : 0); branch++)
+                {
+                    double Error((double Error, double Turn) sample) =>
+                        branch == 1 && sample.Turn > revolution / 2 ? sample.Error - revolution : sample.Error;
+                    double left = Error(previous);
+                    if (!(left * Error(current) <= 0)) continue;
+                    double lo = start, hi = end;
+                    for (int i = 0; i < 32; i++)
+                    {
+                        double mid = (lo + hi) / 2;
+                        if (Error(Evaluate(side, mid)) * left > 0) lo = mid;
+                        else hi = mid;
+                    }
+                    var root = Evaluate(side, hi);
+                    if (Math.Abs(root.Error) < 1e-4)
+                    {
+                        best = new(side * f.TurnDegS, root.Turn, (long)Math.Ceiling(hi));
+                        break;
+                    }
+                }
+                previous = current;
+            }
+        }
+        return best;
+    }
+}

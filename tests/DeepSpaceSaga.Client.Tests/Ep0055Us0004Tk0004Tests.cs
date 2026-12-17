@@ -43,9 +43,12 @@ public sealed class Ep0055Us0004Tk0004Tests
         Assert.Empty(f.Commands);
         Assert.True(f.Screen.ChoosePoint(405, 410));
         var command = Assert.Single(f.Commands);
-        Assert.Equal(ShipEngineCommandTypes.Orbit, command.CommandType);
-        Assert.Equal(123456, command.TargetWorldX);
-        Assert.Equal(345678, command.TargetWorldY);
+        Assert.Equal(ShipEngineCommandTypes.FlightOrder, command.CommandType);
+        var request = Assert.IsType<FlightRequest>(command.Flight);
+        Assert.True(request.PilotSpeed);
+        Assert.Equal(FlightModes.Route, request.Mode);
+        Assert.Equal(FlightFinal.Pass, request.FinalMode);
+        Assert.Equal(new FlightPoint(123456, 345678), Assert.Single(request.Points));
         Assert.False(f.Screen.ChoosePoint(405, 410));
     }
 }
