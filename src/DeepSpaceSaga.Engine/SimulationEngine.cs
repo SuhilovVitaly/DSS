@@ -684,6 +684,8 @@ public sealed partial class SimulationEngine : IDisposable
             _stationResourceFields = gs.StationResourceFields;
             _resourceAsteroids = resourceAsteroids;
             _neutralResourceImages = neutralResourceImages;
+            _arrivalStop = null;
+            _stepPace = SimulationSpeed.Speed0;
             _flight = gs.Flight ?? RestorePass();
             RestoreLegacyPort(gs.MotionTimeMs);
             RestoreCommandJournal(gs);

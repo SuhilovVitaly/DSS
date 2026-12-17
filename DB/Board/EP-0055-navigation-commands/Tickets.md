@@ -549,3 +549,5 @@
 Исправление [EP-0055-US-0016-TK-0005-panel-compatibility](EP-0055-US-0016-panel/EP-0055-US-0016-TK-0005-panel-compatibility/EP-0055-US-0016-TK-0005-panel-compatibility.md) проверено в составе EP-0055-US-0016-TK-0001-layout.
 
 Исправление [EP-0055-US-0016-TK-0006-connected-panel](EP-0055-US-0016-panel/EP-0055-US-0016-TK-0006-connected-panel/EP-0055-US-0016-TK-0006-connected-panel.md) проверено в составе EP-0055-US-0016-TK-0001-layout.
+
+- EP-0055-US-0016 — результаты проверки истории — 6babba1a9a7d280903bb9cc6978fde66fa3661a1 ✓

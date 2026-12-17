@@ -12,6 +12,40 @@ namespace DeepSpaceSaga.Engine.Tests;
 /// </summary>
 public class SaveLoadContinuityTests
 {
+    internal static void CompareFlight(Func<SimulationEngine> create, Action<SimulationEngine> start, long split, long end)
+    {
+        using var live = create();
+        start(live);
+        var at = live.CaptureSaveStateForTests(split * 300, SimulationSpeed.Speed1, split);
+        Assert.NotNull(at.GameState.Flight);
+        var file = ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(at), allowNonZeroGameTime: true, isSave: true);
+        using var resumed = create();
+        resumed.LoadScenario(file, true);
+        AuthoritativeSnapshot To(SimulationEngine e) => e.CaptureSnapshotForTests(end * 300, SimulationSpeed.Speed1, end);
+        var a = To(live); var b = To(resumed);
+        Assert.Equal(a.MotionTimeMs, b.MotionTimeMs);
+        Assert.Equal(a.GameTimeMs, b.GameTimeMs);
+        Assert.Equal(a.PlayerCredits, b.PlayerCredits);
+        Assert.Equal(a.ActiveDialogue?.InstanceId, b.ActiveDialogue?.InstanceId);
+        Assert.Equal(a.FlightFuel, b.FlightFuel);
+        Assert.Equal(a.ActiveVoyage?.ReservedFuelKg, b.ActiveVoyage?.ReservedFuelKg);
+        Assert.Equal(a.CommandResults.Select(x => x.CommandId), b.CommandResults.Select(x => x.CommandId));
+        var x = a.Objects.Single(o => o.ObjectId == a.PlayerShipObjectId);
+        var y = b.Objects.Single(o => o.ObjectId == b.PlayerShipObjectId);
+        Assert.Equal(x.X, y.X, 6); Assert.Equal(x.Y, y.Y, 6);
+        Assert.Equal(x.SpeedKmS, y.SpeedKmS, 7); Assert.Equal(x.Direction, y.Direction, 6);
+        Assert.Equal(a.Flight!.Id, b.Flight!.Id);
+        Assert.Equal(a.Flight.Status, b.Flight.Status); Assert.Equal(a.Flight.Phase, b.Flight.Phase);
+        Assert.Equal(a.Flight.Index, b.Flight.Index); Assert.Equal(a.Flight.Axes, b.Flight.Axes);
+        Assert.Equal(a.Flight.TargetId, b.Flight.TargetId); Assert.Equal(a.Flight.DockRequestId, b.Flight.DockRequestId);
+        Assert.Equal(a.Flight.EscapeRemainingMs, b.Flight.EscapeRemainingMs); Assert.Equal(a.Flight.HorizonMs, b.Flight.HorizonMs);
+        Assert.Equal(a.Flight.TravelledKm, b.Flight.TravelledKm, 6);
+        Assert.Equal(a.Flight.Request.Points.AsSpan().ToArray(), b.Flight.Request.Points.AsSpan().ToArray());
+        Assert.Equal(a.Flight.Request with { Points = default }, b.Flight.Request with { Points = default });
+        Assert.Equal(a.Flight.ZoneHandled, b.Flight.ZoneHandled);
+        Assert.Equal(a.Flight.SuspendedRoute?.Index, b.Flight.SuspendedRoute?.Index);
+    }
+
     private const string PlayerShipId = "SHIP";
     private const string EngineModuleId = "ENGINE-1";
     private const string CargoModuleId = "CARGO-1";

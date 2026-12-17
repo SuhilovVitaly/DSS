@@ -60,7 +60,8 @@ public sealed partial class SimulationEngine
                 order.EscapeRemainingMs is < 0 or > 60000 || order.Request is not { } request)
                 throw new ScenarioException("Invalid saved flight state.");
 
-            if (order.Slowed && !request.SlowOnArrival || order.ZoneHandled && !request.PauseInZone ||
+            // During orbit entry Slowed describes physical braking, not a clock transition.
+            if (order.Slowed && request.Mode != FlightModes.OrbitObject && !request.SlowOnArrival || order.ZoneHandled && !request.PauseInZone ||
                 order.TimeReason is not (null or "TimeSlow" or "TimeZone" or "TimeFailure") ||
                 order.TimeReason == "TimeSlow" && !order.Slowed || order.TimeReason == "TimeZone" && !order.ZoneHandled)
                 throw new ScenarioException("Invalid arrival assistance state.");
