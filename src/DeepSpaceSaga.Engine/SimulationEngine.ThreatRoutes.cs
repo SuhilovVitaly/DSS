@@ -10,6 +10,24 @@ namespace DeepSpaceSaga.Engine;
 
 public sealed partial class SimulationEngine
 {
+    private FlightFuelBasis VoyageBasis(SpaceObjectRuntime ship, VoyageStateData trip)
+    {
+        decimal free = 0;
+        foreach (var tank in ship.Modules)
+            if (_registry.ModuleTypes.GetDefinition(tank.ModuleTypeIndex).FuelCapacityKg is > 0)
+                free += tank.FuelAmountKg;
+        free -= ship.RescueFuelUsedFraction ?? 0;
+        var basis = new FlightFuelBasis(free, trip.FuelEfficiencyKmPerKg, VoyageId: trip.VoyageId, DestinationId: trip.DestinationStationObjectId);
+        if (trip.FuelReservationParts == null || trip.FuelDistanceKm is not > 0)
+            return basis with { Reason = "unknown_coverage" };
+        var fuel = ProjectVoyageFuel(trip);
+        return basis with
+        {
+            ReservedKg = fuel.Reserved - fuel.Consumed,
+            CoveredKm = trip.FuelDistanceKm * (1000 - trip.ProgressPermille) / 1000
+        };
+    }
+
     private ThreatRoutesSnapshot? BuildThreatRoutes()
     {
         if (_demoCampaign.PirateWorld is null || CurrentVoyageMap() is not { } map || _voyageState is null) return null;

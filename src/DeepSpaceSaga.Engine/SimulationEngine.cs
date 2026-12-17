@@ -977,6 +977,7 @@ public sealed partial class SimulationEngine : IDisposable
                 PlayerShipObjectId: PlayerShipObjectId,
                 CommandResults: commandResults,
                 Flight: ProjectFlight(),
+                FlightFuel: ProjectFlightFuel(),
                 ShipEvents: shipEvents,
                 InstalledModules: installedModules,
                 CarrierOperations: BuildCarrierOperationsProjection(),

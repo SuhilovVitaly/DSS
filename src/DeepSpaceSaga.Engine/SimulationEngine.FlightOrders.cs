@@ -7,6 +7,15 @@ public sealed partial class SimulationEngine
 {
     private FlightState? _flight;
 
+    private FlightFuelBasis? ProjectFlightFuel()
+    {
+        var ship = _objects.FirstOrDefault(o => o.InitialMotion.ObjectId == PlayerShipObjectId && !o.IsDestroyed);
+        if (ship == null) return null;
+        if (_voyageState is { VoyageId: not null, Phase: not VoyagePhases.Docked } trip)
+            return VoyageBasis(ship, trip);
+        return RescueBasis() ?? new FlightFuelBasis(Reason: "unknown_fuel");
+    }
+
     private bool UsesFlightOrders(PlayerCommand command)
     {
         var ship = _objects.FirstOrDefault(o => o.InitialMotion.ObjectId == command.ObjectId);
