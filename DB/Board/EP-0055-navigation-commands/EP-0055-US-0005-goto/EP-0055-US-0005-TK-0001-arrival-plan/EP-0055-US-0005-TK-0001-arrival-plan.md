@@ -129,3 +129,5 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 Заход состоит из ограниченного поворота на нулевой скорости, разгона до вычисленного пика, крейсерского участка и торможения. При промахе план тормозит по фактическому курсу и возвращается. Координаты не корректируются переносом.
 
 Release DeepSpaceSaga.Motion.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0005. Игра — оператор.
+
+Проверка истории на 01aa7f28d586d65e90bf47dc83ff97b4b856ce0e — PASS для 4 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

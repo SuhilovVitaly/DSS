@@ -133,3 +133,5 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 Приказ на одну координату использует профиль активного двигателя, без привязки к ближайшему объекту. Проверяется соответствие сохранённого индекса и координаты. В тестах задействованы базовый двигатель и реальный каталог шаттла.
 
 Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0005. Игра — оператор.
+
+Проверка истории на 01aa7f28d586d65e90bf47dc83ff97b4b856ce0e — PASS для 4 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

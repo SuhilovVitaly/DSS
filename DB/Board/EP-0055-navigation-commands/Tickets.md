@@ -190,3 +190,15 @@
 - EP-0055-US-0005-TK-0002-execute-goto — Завершать заход только после полной остановки — c7e76c1fec694d434cc2875461b683bdcd81bb70 ✓
 
 - EP-0055-US-0005-TK-0003-labels — Подготовить тексты RU и EN для Go To — 8ec65f0f5ebb7a7fb13ff23a97cd6a49db118ad3 ✓
+
+- EP-0055-US-0005-TK-0004-show-goto — Предупредить о повторном заходе до отправки Go To — 01aa7f28d586d65e90bf47dc83ff97b4b856ce0e ✓
+
+## US-0005 · 01aa7f28d586d65e90bf47dc83ff97b4b856ce0e
+
+Ревью d6ebbfd78..01aa7f28d. 15/15. Измерены остановка и продолжение через минуту на двух двигателях, возврат после перелёта с сохранением, отключение при пустом баке и отказ с сохранением черновика. Дополнительная проверка расхода дробного остатка, остановки в покое и отличия от пролёта. Дополнительно на той же сборке пройдены 3/3 без пропусков и ошибок, фильтр FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0047Us0004Tk0002Tests.PreservesSubKilogramFuel|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0003Tk0002Tests.StopAtRestIsFree|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0004Tk0002Tests.OrbitPassesOnce · D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/8a4b0385a6/DeepSpaceSaga.Engine.Tests0.trx.
+
+Точные фильтры соответствуют строкам карты покрытия. Для каждого проекта выполнены `dotnet build tests/<project> -c Release --artifacts-path D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/build -m:1 -nr:false -p:NuGetAudit=false -p:IncludeSourceRevisionInInformationalVersion=false -p:EnableSourceControlManagerQueries=false -p:EnableSourceLink=false -p:RunAnalyzers=false --no-restore (при наличии project.assets.json)` и `dotnet test <Release DLL> --filter <точный список> --results-directory <каталог TRX> --logger trx;LogFileName=<имя TRX>`. Лимит 300000 мс. Проверки всех AC в пределах автоматизации. Визуальная приёмка NOT RUN, оператор.
+
+- DeepSpaceSaga.Motion.Tests — 4/4 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/1486e53ee8/DeepSpaceSaga.Motion.Tests0.trx
+- DeepSpaceSaga.Engine.Tests — 4/4 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/1486e53ee8/DeepSpaceSaga.Engine.Tests0.trx
+- DeepSpaceSaga.Client.Tests — 7/7 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/1486e53ee8/DeepSpaceSaga.Client.Tests0.trx
