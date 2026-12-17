@@ -1,4 +1,11 @@
 {
+  "Flight.KeepDistance": "Free position",
+  "Flight.RangeInput": "Distance, km",
+  "Flight.Correcting": "Adjusting",
+  "Flight.Holding": "Holding",
+  "Flight.RangeError": "{0:0.##} km · Δ {1:+0.###;-0.###;0} km",
+  "Flight.RangeLost": "Cannot maintain range",
+  "Flight.NumberHint": "Enter to apply · Esc to cancel",
   "Flight.Fast": "Fast intercept",
   "Flight.Rendezvous": "Rendezvous",
   "Flight.Horizon": "No solution within 600 s",

@@ -1,4 +1,11 @@
 {
+  "Flight.KeepDistance": "Свободное",
+  "Flight.RangeInput": "Дистанция, км",
+  "Flight.Correcting": "Коррекция",
+  "Flight.Holding": "Удержание",
+  "Flight.RangeError": "{0:0.##} км · Δ {1:+0.###;-0.###;0} км",
+  "Flight.RangeLost": "Дистанция недостижима",
+  "Flight.NumberHint": "Enter — применить · Esc — отменить",
   "Flight.Fast": "Быстрый перехват",
   "Flight.Rendezvous": "Встреча",
   "Flight.Horizon": "Нет решения в пределах 600 с",
