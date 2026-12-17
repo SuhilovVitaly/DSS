@@ -21,9 +21,9 @@ public sealed class Ep0055Us0016Tk0007Tests
     {
         var request = new FlightRequest(FlightModes.Follow, DistanceKm: 4);
         Assert.Equal(FlightModes.KeepDistance, Fallback("no_heading", request)!.Mode);
-        foreach (bool controls in new[] { false, true })
+        foreach (float top in new[] { 650f, 612f })
         {
-            var bounds = CardBounds(1280, 650, 400, controls);
+            var bounds = FlightToolsAnchor(1280, top, 400);
             var route = SKRect.Create(bounds.Left, bounds.Top - 70, 199, 32);
             var limit = SKRect.Create(bounds.Left, bounds.Top - 36, 400, 34);
             var back = SKRect.Create(bounds.Left, bounds.Top - 72, 400, 34);

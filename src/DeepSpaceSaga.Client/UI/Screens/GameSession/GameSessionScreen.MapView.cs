@@ -88,7 +88,7 @@ public sealed partial class GameSessionScreen
         _flightCard.Observe(snapshot);
         _flightSend = null; _fallback = null; _routeLine = null; _routeSnapshot = null; _estimatedWorld = null; _estimate = null;
         _draftForecast.Clear(); _liveForecast.Clear();
-        _angleInput = _speedInput = _numberInput = null; _dragRoute = -1; _routeActions.Clear();
+        _speedInput = _numberInput = null; _dragRoute = -1; _routeActions.Clear();
         _warningSnapshot = null; _earlyMs = null; _orbitSnapshot = _portSnapshot = _escapeSnapshot = null;
         _zoomTransition.Cancel(); _mapCameraInitialized = false; MapDetail = MapDetailLevel.Local;
         _mapClusters.Clear(); _mapSummaryLabels.Clear(); _visibleSummaryLabels.Clear(); _mapSummaryLabelRects.Clear();
@@ -400,7 +400,7 @@ public sealed partial class GameSessionScreen
         Add(_objectInfoPanel.CaptionRect); Add(_objectInfoPanel.BodyRect);
         if (_panelVisible) Add(_lastPanelRect);
         Add(_lastScalePanelRect); Add(_lastSpeedPanelRect); Add(_lastMechanicsPanelRect); Add(_mapToolbarRect); Add(_lastGameTimeRect);
-        Add(_speedStrip); Add(_flightBounds); Add(_routeToggle); Add(_routeEdit);
+        Add(_speedField); Add(_returnRect); Add(_limitRect); Add(_offerBounds);
         Add(_tacticalBattleEntry.Bounds);
         var hash = new HashCode(); hash.Add(_viewportW); hash.Add(_viewportH);
         foreach (var r in _mapObstacles) hash.Add(r);

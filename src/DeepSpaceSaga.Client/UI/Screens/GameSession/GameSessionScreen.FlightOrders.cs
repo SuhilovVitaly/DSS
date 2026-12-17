@@ -82,8 +82,6 @@ public sealed partial class GameSessionScreen
 
     private FlightCard _flightCard = new();
     internal FlightCard CurrentFlightCard => _flightCard;
-    private SKRect _flightBounds;
-    private SKRect _cancelFlight;
 
     internal sealed class FlightCard
     {
@@ -153,8 +151,6 @@ public sealed partial class GameSessionScreen
         _flightCard.Sent(id, request.SpeedMps, request.Mode == FlightModes.AlignTo ? request.HeadingDeg : null);
     }
 
-    private SKRect _keepHeading, _keepSpeed;
-
     private bool HandleFlightClick(float x, float y)
     {
         if (_offerBounds.Contains(x, y) && _fallback is { } old && Fallback(_flightCard.Error, old.Request) is { } free)
@@ -162,14 +158,7 @@ public sealed partial class GameSessionScreen
             SubmitFlight(free, old.Target);
             return true;
         }
-        if (ReturnClick(x, y)) return true;
-        if (ToggleRouteClick(x, y)) return true;
-        if (!_flightBounds.Contains(x, y)) return false;
-        if (_keepHeading.Contains(x, y)) FreezeAxis(true);
-        if (_keepSpeed.Contains(x, y)) FreezeAxis(false);
-        if (_cancelFlight.Contains(x, y) && _flightCard.Cancel(_buffer.Latest?.Snapshot.Flight?.Id) is { } cancel)
-            SubmitFlight(cancel);
-        return true;
+        return ReturnClick(x, y);
     }
 
     private static string FlightText(string key) => Localization.Get("Flight." + key);
@@ -184,27 +173,29 @@ public sealed partial class GameSessionScreen
     {
         float reserved = infoTop + Controls.ObjectInfoPanel.CaptionHeight + 2 * Controls.ObjectInfoPanel.RowCaptionHeight +
             Controls.CommandsPanel.MainCaptionToPanelsGap + 2 * PanelMargin;
-        float extra = world?.Flight?.Request.PilotSpeed == true && world.Flight.SuspendedRoute == null ? 36 : 72;
-        float height = MechanicsPanelBottom - FlightPanelBottom + SpeedStripHeight;
-        var player = world == null ? null : FindPlayerShipMotion(world);
-        if (world?.Flight != null || _flightCard.Pending != null || _flightCard.Error != null ||
-            player?.TurnHoldRateDegPerSec != null || player?.SpeedHoldAccelerationKmS2 != null)
-        {
-            height += FlightGap + 114 + extra;
-        }
+        ObserveFlight(world);
+        bool extras = world?.Flight?.SuspendedRoute != null || _fallback != null ||
+            world?.Flight?.Request.Mode is FlightModes.Follow or FlightModes.KeepDistance or FlightModes.OrbitObject ||
+            world?.Flight is { Request.PilotSpeed: false };
+        float height = MechanicsPanelBottom - FlightPanelBottom + (extras ? 108 : 0) + (_speedInput == null ? 0 : 36);
         float scale = Math.Clamp((MechanicsPanelBottom - reserved) / height, .4f, 1);
         _shipControlsTransform = SKMatrix.CreateScale(scale, scale, _uiViewportW - PanelMargin, MechanicsPanelBottom);
         canvas.Save();
         canvas.Concat(ref _shipControlsTransform);
         DrawMechanicsPanel(canvas);
-        DrawFlightStatus(canvas, world);
-        _routeEdit = _routeToggle = _returnRect = _offerBounds = _limitRect = SKRect.Empty;
+        _speedField = _returnRect = _offerBounds = _limitRect = SKRect.Empty;
+        float top = _lastMechanicsPanelRect.Top;
         if (world != null && _flightCard.Draft == null)
         {
-            DrawRouteToggle(canvas);
-            DrawReturn(canvas, world);
-            DrawLimit(canvas);
-            DrawEscortSummary(canvas, world);
+            DrawSpeedInput(canvas);
+            if (!_speedField.IsEmpty) top = _speedField.Top;
+            var anchor = FlightToolsAnchor(_uiViewportW, top, FlightPanelWidth);
+            var suspended = DrawReturn(canvas, world, anchor);
+            DrawLimit(canvas, anchor);
+            var escort = DrawEscortSummary(canvas, world, anchor, suspended);
+            if (!escort.IsEmpty) top = Math.Min(top, escort.Top);
+            if (!_limitRect.IsEmpty) top = Math.Min(top, _limitRect.Top);
+            if (!suspended.IsEmpty) top = Math.Min(top, suspended.Top);
         }
         canvas.Restore();
 
@@ -216,22 +207,12 @@ public sealed partial class GameSessionScreen
             _lastShipButtonRect = ShipControlRect(_lastShipButtonRect);
             _lastJournalButtonRect = ShipControlRect(_lastJournalButtonRect);
             _lastTempCharacterImageButtonRect = ShipControlRect(_lastTempCharacterImageButtonRect);
-            _speedStrip = ShipControlRect(_speedStrip);
             _speedField = ShipControlRect(_speedField);
-            _headingField = ShipControlRect(_headingField);
-            for (int i = 0; i < _presets.Length; i++) _presets[i] = ShipControlRect(_presets[i]);
-            _flightBounds = ShipControlRect(_flightBounds);
-            _cancelFlight = ShipControlRect(_cancelFlight);
-            _keepHeading = ShipControlRect(_keepHeading);
-            _keepSpeed = ShipControlRect(_keepSpeed);
-            _routeToggle = ShipControlRect(_routeToggle);
-            _routeEdit = ShipControlRect(_routeEdit);
             _limitRect = ShipControlRect(_limitRect);
             _returnRect = ShipControlRect(_returnRect);
             _offerBounds = ShipControlRect(_offerBounds);
         }
-        if (!_flightBounds.IsEmpty) return _flightBounds.Top - extra * scale;
-        return _speedStrip.IsEmpty ? _lastMechanicsPanelRect.Top : _speedStrip.Top;
+        return MechanicsPanelBottom - (MechanicsPanelBottom - top) * scale;
     }
 
     private void DrawFlightOverlays(SKCanvas canvas, AuthoritativeSnapshot? world)
@@ -239,6 +220,7 @@ public sealed partial class GameSessionScreen
         _draftBounds = SKRect.Empty;
         if (world != null)
         {
+            if (_pickRoute) canvas.DrawText(FlightText("PickRoute"), _uiViewportW / 2 - 90, 64, _panelTextPaint);
             DrawDraft(canvas, world);
             if (_flightCard.Draft != null) DrawLimit(canvas);
             _quoteBounds = SKRect.Empty;
@@ -250,91 +232,12 @@ public sealed partial class GameSessionScreen
         }
     }
 
-    private void DrawFlightStatus(SKCanvas canvas, AuthoritativeSnapshot? world)
+    private void ObserveFlight(AuthoritativeSnapshot? world)
     {
-        _keepSpeed = _keepHeading = _flightBounds = _cancelFlight = SKRect.Empty;
-        _speedStrip = SKRect.Empty;
         if (world == null) return;
         var failed = _flightSend is { IsFaulted: true } or { IsCanceled: true };
         if (failed) _ = _flightSend?.Exception;
         _flightCard.Observe(world, _flightCard.Pending is { } pending ? _buffer.FindCommandResult(pending) : null, failed);
         if (_flightCard.Pending == null) _flightSend = null;
-        if (_pickRoute) canvas.DrawText(FlightText("PickRoute"), _uiViewportW / 2 - 90, 64, _panelTextPaint);
-        if (_flightCard.Draft != null) { _headingField = SKRect.Empty; return; }
-        DrawSpeedStrip(canvas, world);
-        DrawHeading(canvas, world);
-        var active = _flightCard.Active;
-        var player = FindPlayerShipMotion(world);
-        bool manual = player?.TurnHoldRateDegPerSec != null || player?.SpeedHoldAccelerationKmS2 != null;
-        bool controls = manual || active?.Status == FlightStatus.Running;
-        if (!controls && active == null && _flightCard.Pending == null && _flightCard.Error == null) return;
-        float width = FlightPanelWidth;
-        if (width < 160) return;
-        _flightBounds = CardBounds(_uiViewportW, FlightPanelBottom, width, controls);
-        float left = _flightBounds.Left, top = _flightBounds.Top;
-        using var background = new SKPaint { Color = new SKColor(9, 22, 32, 234) };
-        canvas.DrawRoundRect(_flightBounds, 5, 5, background);
-        if (controls)
-        {
-            _keepHeading = SKRect.Create(left + 4, top + 58, width / 2 - 6, 30);
-            _keepSpeed = SKRect.Create(left + width / 2 + 2, top + 58, width / 2 - 6, 30);
-            MenuStyle.DrawButton(canvas, _keepHeading, FlightText("FreezeCourse"), ButtonState.Normal);
-            MenuStyle.DrawButton(canvas, _keepSpeed, FlightText("FreezeSpeed"), ButtonState.Normal);
-            if (active is { Status: FlightStatus.Running, Request.PilotSpeed: true })
-                canvas.DrawText(FlightText(active.Reason == null ? "PilotSpeed" : "PilotWait"), left + 8, top + 106, _panelTextPaint);
-            else if (active is { Status: FlightStatus.Running } && (active.Axes == FlightAxes.Both || active.Request.Mode == FlightModes.Route))
-                canvas.DrawText(FlightText(active.Request.Mode == FlightModes.Route ? "ManualPause" : "ManualCancel"), left + 8, top + 106, _panelTextPaint);
-        }
-        bool canCancel = _flightCard.Cancel(active?.Id) != null;
-        if (canCancel)
-        {
-            _cancelFlight = SKRect.Create(_flightBounds.Right - 100, top + 7, 94, 42);
-            MenuStyle.DrawButton(canvas, _cancelFlight, FlightText("Cancel"),
-                ShipControlRect(_cancelFlight).Contains(_uiMouseX, _uiMouseY) ? ButtonState.Hovered : ButtonState.Normal);
-        }
-        canvas.Save();
-        canvas.ClipRect(SKRect.Create(left, top, width - (canCancel ? 104 : 0), 56));
-        var mode = active?.Request.Mode;
-        var title = active != null && PilotNavigation.IsApproachTo(active.Request) ?
-            (active.PassRoute?.TargetDirection ?? active.Request.HeadingDeg) is double course ? $"ApproachTo · {course:0.#}°" : "ApproachTo" :
-            active?.Request.InterceptKind == "Match" ? FlightText("Rendezvous") : active?.Request.FinalMode == FlightFinal.Near ? FlightText("Near") : active?.Request.FinalMode == FlightFinal.Pass ? FlightText("FlyThrough") : mode == null ? FlightText("Both") : FlightText(mode);
-        var status = _flightCard.Pending != null ? FlightText("Pending") :
-            active == null ? "" : FlightText(active.Status.ToString());
-        float lineWidth = width - (canCancel ? 118 : 16);
-        FlightLine(canvas, $"{title} · {status}  {OrderTarget(active)}", left + 8, top + 21, lineWidth);
-        string detail = (_flightCard.Error ?? active?.Reason) is { } reason ?
-            reason == "escape_timeout" ? FlightText("EscapeEnd") : reason == "escape_manual" ? FlightText("EscapeManual") :
-            reason == "threat_lost" ? FlightText("EscapeLost") : reason == "encounter_captured" ? FlightText("EscapeCaptured") :
-            reason == "objective_lost" ? FlightText("ObjectiveLost") :
-            reason == "first_manual" ? FlightText("FirstManual") : reason == "port_declined" ? FlightText("PortDeclined") :
-            reason == "station_access_denied" ? FlightText("PortDenied") : reason == CommandReasonCodes.VoyageWrongDestination ? FlightText("PortWrong") :
-            reason == "orbit_impossible" ? FlightText(active?.Request.PilotSpeed == true ? "OrbitSpeed" : "OrbitImpossible") : reason == "orbit_thrust" ? FlightText("OrbitThrust") :
-            reason == "no_heading" ? FlightText("NoHeading") :
-            reason == "target_fast" && (mode == FlightModes.Follow || _fallback != null) ? FlightText("LeaderFast") :
-            reason is "horizon" or "unreachable" or "encounter_captured" ? InterceptReason(reason) :
-            reason == "bad_limit" ? FlightText("BadLimit") : reason == "fixed_pass" ? FlightText("FixedPass") : reason == "stale_flight" ? FlightText("Stale") :
-            reason == "target_fast" ? FlightText("TargetFast") : reason == "tutorial_sync" ? FlightText("TutorialSync") :
-            reason == "no_bearing" ? FlightText("NoBearing") : reason == "target_lost" ? FlightText("TargetLost") :
-            reason == "rescue_out_of_fuel" ? FlightText("OutOfFuel") :
-            reason == "braking_distance" ? FlightText("BrakingDistance") :
-            reason == "need_speed" ? FlightText("NeedSpeed") :
-            reason == "speed_range" ? string.Format(FlightText("SpeedRange"), PanelEngine?.EngineMotion?.MaxSpeedKmS * 1000) :
-            string.Format(FlightText("Error"), Localization.FlightError(reason)) :
-            active?.Request.Mode == FlightModes.Route && active.Request.Points.Length > 1 ? $"{FlightText(active.Phase)} · {active.Index + 1}/{active.Request.Points.Length} · {FlightText(active.Request.FinalMode ?? FlightFinal.Stop)}" :
-            active?.Request.FinalMode == FlightFinal.Stop ? $"{FlightText(active.Phase)} · {active.X:0}, {active.Y:0} · {FlightText("Frozen")}" :
-            active?.Request.InterceptKind == "Match" || active?.Request.FinalMode == FlightFinal.Near ? FlightText(active.Phase) + " · " + string.Format(FlightText("ReachOnce"), ResidualMps(active)) :
-            mode == FlightModes.Escape ? string.Format(FlightText(active!.Phase), active.EscapeRemainingMs / 1000d) :
-            mode == FlightModes.AutoDock ? FlightText(active!.Phase) :
-            mode == FlightModes.OrbitObject ? CircleDetail(world, active!) :
-            mode == FlightModes.Follow ? FormationDetail(active!) :
-            mode == FlightModes.KeepDistance ? EscortDetail(active!) :
-            mode == FlightModes.Intercept && active?.MeetingMs != null ? string.Format(FlightText("ExitSpeed"), active.MeetingMs / 1000d) :
-            mode == FlightModes.MatchVelocity ? string.Format(FlightText("Relative"), ResidualMps(active)) :
-            mode == FlightModes.AlignTo ? $"{FlightText("Once")} · {active?.Request.HeadingDeg ?? active?.LeaderHeading:0.#}°" :
-            mode == FlightModes.SetSpeed ? $"{active!.Request.SpeedMps:0} {FlightText("Mps")} · {FlightText(active.Phase)}" :
-            active == null ? status : $"{FlightText(active.Phase)} · {FlightText(active.Axes.ToString())}";
-        if (active?.Request.Mode == FlightModes.KeepDistance && active.Reason == "target_fast") detail = FlightText("RangeLost") + " · " + RangeText(active);
-        FlightLine(canvas, detail, left + 8, top + 44, lineWidth);
-        canvas.Restore();
     }
 }

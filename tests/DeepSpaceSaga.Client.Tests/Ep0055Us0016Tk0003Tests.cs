@@ -43,8 +43,8 @@ public sealed class Ep0055Us0016Tk0003Tests
         Assert.True(confirm.Contains(confirm.MidX, confirm.MidY)); Assert.False(cancel.Contains(confirm.MidX, confirm.MidY));
         Assert.True(cancel.Right < r.Right && confirm.Right < cancel.Left);
         Assert.True(r.Bottom + 74 + 110 <= 612 - 142);
-        var strip = SpeedBounds(1280, 612, 460); var card = CardBounds(1280, 612, 450, true);
-        Assert.True(card.Bottom < strip.Top && strip.Bottom == 612 && strip.Right == 1272 && card.Right == strip.Right);
+        var anchor = FlightToolsAnchor(1280, 612, 460);
+        Assert.True(anchor.Height == 0 && anchor.Top == 612 && anchor.Right == 1272);
     }
 
     [Fact]

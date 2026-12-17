@@ -33,11 +33,11 @@ public sealed partial class GameSessionScreen
         return SKRect.Create(card.Left, top - 35, card.Width, 33);
     }
 
-    private void DrawEscortSummary(SKCanvas canvas, AuthoritativeSnapshot world)
+    private SKRect DrawEscortSummary(SKCanvas canvas, AuthoritativeSnapshot world, SKRect anchor, SKRect suspended)
     {
         _offerBounds = SKRect.Empty;
-        if (_flightBounds.IsEmpty || _flightCard.Draft != null) return;
-        var r = EscortBounds(_flightBounds, _limitRect, _routeToggle.IsEmpty ? _returnRect : _routeToggle);
+        if (_flightCard.Draft != null) return SKRect.Empty;
+        var r = EscortBounds(anchor, _limitRect, suspended);
         if (_fallback is { } old && Fallback(_flightCard.Error, old.Request) != null)
         {
             _offerBounds = r;
@@ -50,5 +50,7 @@ public sealed partial class GameSessionScreen
             canvas.DrawRect(r, bg);
             canvas.DrawText(string.Format(FlightText("EscortLive"), ArrivalPlan.Range(p, t.X, t.Y), ResidualMps(order)), r.Left + 6, r.Top + 22, _panelTextPaint);
         }
+        else return SKRect.Empty;
+        return r;
     }
 }

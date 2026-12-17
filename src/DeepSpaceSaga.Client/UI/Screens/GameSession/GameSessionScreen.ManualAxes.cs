@@ -52,13 +52,6 @@ public sealed partial class GameSessionScreen
         _speedLatchRequested = false;
     }
 
-    private void FreezeAxis(bool heading)
-    {
-        if (heading) { _turnAxisKeys.Clear(); _heldTurn = null; }
-        else ClearManualSpeedInput();
-        SendEngineCommand(heading ? ShipEngineCommandTypes.MaintainCourse : ShipEngineCommandTypes.MaintainSpeed);
-    }
-
     private bool HandleManualAxisKey(Key key)
     {
         if (ManeuverInputs.FullSpeed.Contains(key))

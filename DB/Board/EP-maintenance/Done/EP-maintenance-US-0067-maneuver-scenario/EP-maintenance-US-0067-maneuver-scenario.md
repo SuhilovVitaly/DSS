@@ -28,3 +28,4 @@ stage: done
 - [Выбирать ранний выход на курс при равной длине ApproachTo](EP-maintenance-US-0067-TK-0020-approach-course-tie/EP-maintenance-US-0067-TK-0020-approach-course-tie.md)
 - [Вернуть кнопку снимка рядом с ApproachTo](EP-maintenance-US-0067-TK-0021-snapshot-button/EP-maintenance-US-0067-TK-0021-snapshot-button.md)
 - [Поворачивать к цели ApproachTo до появления точного прохода](EP-maintenance-US-0067-TK-0022-approach-pursuit/EP-maintenance-US-0067-TK-0022-approach-pursuit.md)
+- [Убрать старое меню управления полётом](EP-maintenance-US-0067-TK-0023-remove-flight-menu/EP-maintenance-US-0067-TK-0023-remove-flight-menu.md)

@@ -66,11 +66,11 @@ public sealed partial class GameSessionScreen
                 angle = CourseOf(target);
             }
             else if (!CanHoldCourse(player, angle)) return;
-            _angleInput = _speedInput = null;
+            _speedInput = null;
             SetCourse(angle);
             return;
         }
-        _angleInput = _speedInput = null;
+        _speedInput = null;
         if (CourseDialHit(x, y))
         {
             _navigationDrag = NavigationDrag.Course;

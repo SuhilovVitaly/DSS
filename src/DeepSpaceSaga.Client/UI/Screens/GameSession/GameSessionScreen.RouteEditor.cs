@@ -11,7 +11,6 @@ public sealed partial class GameSessionScreen
     private string? _routeObject;
     private AuroraTarget? _routeGoal;
     private FlightPoint _routeCoordinate;
-    private SKRect _routeToggle, _routeEdit;
     private string? _routeIssue;
     private readonly List<(SKRect Rect, Action Click)> _routeActions = [];
 
@@ -233,36 +232,5 @@ public sealed partial class GameSessionScreen
         var (sx, sy) = _camera.WorldToScreen(end.X, end.Y, width, height);
         canvas.DrawText(line.JoinMs is long ms ? string.Format(FlightText("JoinTime"), ms / 1000d) : FlightText(request.FinalMode ?? FlightFinal.Stop),
             (float)sx + 14, (float)sy - 10, label);
-    }
-
-    private void DrawRouteToggle(SKCanvas canvas)
-    {
-        _routeEdit = _routeToggle = SKRect.Empty;
-        if (_flightCard.Draft != null || _flightCard.Active is not { Request.Mode: FlightModes.Route, Status: FlightStatus.Running or FlightStatus.Paused } s || _flightBounds.IsEmpty) return;
-        _routeToggle = SKRect.Create(_flightBounds.Left, _flightBounds.Top - (s.Request.PilotSpeed ? 36 : 70), _flightBounds.Width / 2 - 1, 32);
-        if (!PilotNavigation.IsApproachTo(s.Request))
-        {
-            _routeEdit = SKRect.Create(_flightBounds.MidX + 1, _routeToggle.Top, _routeToggle.Width, 32);
-            MenuStyle.DrawButton(canvas, _routeEdit, FlightText("EditRoute"), ButtonState.Normal);
-        }
-        MenuStyle.DrawButton(canvas, _routeToggle, $"{FlightText(s.Status == FlightStatus.Paused ? "Resume" : "Pause")} · {s.Index + 1}/{s.Request.Points.Length}", ButtonState.Normal);
-    }
-
-    private bool ToggleRouteClick(float x, float y)
-    {
-        if (_flightCard.Active is not { } s || _flightCard.Pending != null) return false;
-        if (_routeEdit.Contains(x, y) && s.Request.Mode == FlightModes.Route)
-        {
-            _proposal = null;
-            _flightCard.Draft = s.Request with { Points = s.Request.Points.RemoveRange(0, s.Index) };
-            _routeRow = 0; _dragRoute = -1; _routeIssue = null; _routeGoal = null;
-            _routeCoordinate = s.Request.Points[^1]; _routeObject = _routeCoordinate.ObjectId;
-            if (_routeObject != null && _buffer.Latest?.Snapshot is { } world && ObservedContact(world, _routeObject) is { } p)
-                _routeCoordinate = new(p.X, p.Y);
-            return true;
-        }
-        if (!_routeToggle.Contains(x, y)) return false;
-        SubmitFlight(new(s.Status == FlightStatus.Paused ? FlightModes.Resume : FlightModes.Pause, ExpectedId: s.Id));
-        return true;
     }
 }

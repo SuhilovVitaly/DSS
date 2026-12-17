@@ -27,20 +27,21 @@ public sealed partial class GameSessionScreen
         return true;
     }
 
-    private void DrawReturn(SKCanvas canvas, AuthoritativeSnapshot world)
+    private SKRect DrawReturn(SKCanvas canvas, AuthoritativeSnapshot world, SKRect anchor)
     {
         _returnRect = SKRect.Empty;
-        if (world.Flight?.SuspendedRoute == null || _flightBounds.IsEmpty || _flightCard.Draft != null ||
-            LockedByEncounter(world.DemoCampaign?.WorldEncounter)) return;
-        var r = SKRect.Create(_flightBounds.Left, _flightBounds.Top - 72, _flightBounds.Width, 34);
+        if (world.Flight?.SuspendedRoute == null || _flightCard.Draft != null ||
+            LockedByEncounter(world.DemoCampaign?.WorldEncounter)) return SKRect.Empty;
+        var r = SKRect.Create(anchor.Left, anchor.Top - 72, anchor.Width, 34);
         if (world.Flight.Status == FlightStatus.Running)
         {
             canvas.DrawText(FlightText("RouteOnHold"), r.Left + 5, r.Top + 23, _panelTextPaint);
-            return;
+            return r;
         }
         _returnRect = r;
         MenuStyle.DrawButton(canvas, SKRect.Create(r.Left, r.Top, r.Width / 2, 34), FlightText("Resume"), ButtonState.Normal);
         MenuStyle.DrawButton(canvas, SKRect.Create(r.MidX, r.Top, r.Width / 2, 34), FlightText("Cancel"), ButtonState.Normal);
+        return r;
     }
 
     private void DrawEscapePath(SKCanvas canvas, int w, int h)

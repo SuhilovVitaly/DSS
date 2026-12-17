@@ -96,10 +96,12 @@ public class MechanicsPanelTests
     [InlineData(1280, 720, 1.5f)]
     [InlineData(1920, 1080, 1.5f)]
     [InlineData(2560, 1440, 1f)]
-    public void ActiveRouteAndMechanicsStackAboveClockAndKeepHitTargets(int width, int height, float scale)
+    [InlineData(2560, 1440, 1f, true)]
+    public void ActiveRouteLeavesOnlyMechanicsAboveTheClockAndKeepsNavigationAvailable(int width, int height, float scale, bool approach = false)
     {
         var ship = new ObjectMotionSnapshot("p", 0, 0, .7, 54, RenderObjectType: SpaceObjectType.PlayerShip);
-        var request = new FlightRequest(FlightModes.Route, Points: [new(250, -500)], FinalMode: FlightFinal.Pass, PilotSpeed: true);
+        var point = approach ? new FlightPoint(null, null, "port") : new FlightPoint(250, -500);
+        var request = new FlightRequest(FlightModes.Route, Points: [point], FinalMode: FlightFinal.Pass, PilotSpeed: true);
         var order = RoutePlan.Select(new("flight", "p", "engine", request), 0);
         var buffer = new SnapshotBuffer();
         buffer.Update(new AuthoritativeSnapshot(1, 0, SimulationSpeed.Speed0,
@@ -111,8 +113,13 @@ public class MechanicsPanelTests
         using var bitmap = new SKBitmap(width, height);
         using var canvas = new SKCanvas(bitmap);
         screen.Render(canvas, width, height);
-        var stack = new[] { screen.RouteEditRect, screen.FlightStatusRect, screen.SpeedStripRect,
-            screen.LastMechanicsPanelRect, screen.LastGameTimeRect, screen.MapToolbarRect, screen.LastSpeedPanelRect };
+        Assert.True(screen.SpeedStripRect.IsEmpty);
+        Assert.False(screen.SpeedDial.IsEmpty);
+        Assert.False(screen.CourseDial.IsEmpty);
+        Assert.False(screen.ApproachToButton.IsEmpty);
+        Assert.False(screen.NavigationSnapshotButton.IsEmpty);
+        Assert.Equal(order, screen.CurrentFlightCard.Active);
+        var stack = new[] { screen.LastMechanicsPanelRect, screen.LastGameTimeRect, screen.MapToolbarRect, screen.LastSpeedPanelRect };
         foreach (var rect in stack)
         {
             Assert.False(rect.IsEmpty);
@@ -122,18 +129,22 @@ public class MechanicsPanelTests
             Assert.False(rect.IntersectsWith(screen.CommandsPanel.BodyRect));
         }
         for (int i = 1; i < stack.Length; i++) Assert.True(stack[i - 1].Bottom < stack[i].Top);
-        Assert.Equal(screen.RouteEditRect.Top, screen.RoutePauseRect.Top);
-        Assert.Equal(screen.FlightStatusRect.Left, screen.RoutePauseRect.Left, 2);
         ScreenEvent Click(SKRect r) => screen.OnMouseDown(r.MidX * scale, r.MidY * scale);
         Assert.Equal(ScreenEvent.OpenFinance, Click(screen.LastFinanceButtonRect));
         Assert.Equal(ScreenEvent.OpenShip, Click(screen.LastShipButtonRect));
         Assert.Equal(ScreenEvent.OpenContracts, Click(screen.LastJournalButtonRect));
         if (!screen.LastTempCharacterImageButtonRect.IsEmpty)
             Assert.Equal(ScreenEvent.OpenTempCharacterImage, Click(screen.LastTempCharacterImageButtonRect));
-        Assert.Equal(ScreenEvent.None, Click(screen.RouteEditRect));
-        screen.Render(canvas, width, height);
-        Assert.True(screen.FlightStatusRect.IsEmpty);
-        Assert.True(screen.SpeedStripRect.IsEmpty);
+        if (width == 2560)
+        {
+            // The old speed presets, flight card and pause button must not consume map input.
+            foreach (float offset in new[] { 60f, 148f, 256f })
+            {
+                double before = screen.CameraPixelsPerWorldUnit;
+                screen.OnMouseWheel(width - 385, screen.LastMechanicsPanelRect.Top - offset, -1);
+                Assert.NotEqual(before, screen.CameraPixelsPerWorldUnit);
+            }
+        }
     }
 
     // ── Click opens Finance ──────────────────────────────────────

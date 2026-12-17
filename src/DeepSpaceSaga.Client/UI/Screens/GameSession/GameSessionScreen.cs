@@ -414,7 +414,7 @@ public sealed partial class GameSessionScreen : IScreen
     {
         _dragRoute = -1;
         _numberInput = null;
-        _angleInput = _speedInput = null;
+        _speedInput = null;
         _navigationDrag = NavigationDrag.None;
         CancelManeuverInput();
         _isPanningMap = _isCtrlLeftDown = _isCtrlRightDown = false;
@@ -423,7 +423,7 @@ public sealed partial class GameSessionScreen : IScreen
     public void OnDeactivated()
     {
         _numberInput = null;
-        _angleInput = _speedInput = null;
+        _speedInput = null;
         _navigationDrag = NavigationDrag.None;
         _tacticalBattleEntry.ResetInput();
         _commandsPanel.ReleasePresentationCache();
@@ -521,7 +521,6 @@ public sealed partial class GameSessionScreen : IScreen
             if (_openPort) { _openPort = false; return ScreenEvent.OpenStation; }
             return ScreenEvent.None;
         }
-        if (HeadingClick(uiX, uiY)) return ScreenEvent.None;
         if (SpeedClick(uiX, uiY)) return ScreenEvent.None;
         if (HandleMapToolbarClick(uiX, uiY)) return ScreenEvent.None;
 
@@ -735,7 +734,6 @@ public sealed partial class GameSessionScreen : IScreen
         if (key == Key.Escape && _mapPoint == null && _flightCard.Draft != null)
         { _flightCard.Draft = null; return ScreenEvent.None; }
         if (key == Key.Escape && _mapPoint != null) { _mapPoint = null; return ScreenEvent.None; }
-        if (AngleKey(key)) return ScreenEvent.None;
         if (SpeedEditorKey(key)) return ScreenEvent.None;
         if (HandleDebugKey(key)) return ScreenEvent.None;
         if (!IsCtrlDown && ActiveDockTutorial?.KeyDown(key) == true) return ScreenEvent.None;
@@ -1198,9 +1196,9 @@ public sealed partial class GameSessionScreen : IScreen
     private bool IsClickOnUiPanel(float uiX, float uiY)
     {
         if (NavigationPanelHit(uiX, uiY)) return true;
-        if (_routeToggle.Contains(uiX, uiY) || _routeEdit.Contains(uiX, uiY) || _returnRect.Contains(uiX, uiY) ||
+        if (_returnRect.Contains(uiX, uiY) ||
             _limitRect.Contains(uiX, uiY) || _offerBounds.Contains(uiX, uiY)) return true;
-        if (_quoteBounds.Contains(uiX, uiY) || _helpBounds.Contains(uiX, uiY) || _draftBounds.Contains(uiX, uiY) || _speedStrip.Contains(uiX, uiY) || _flightBounds.Contains(uiX, uiY)) return true;
+        if (_quoteBounds.Contains(uiX, uiY) || _helpBounds.Contains(uiX, uiY) || _draftBounds.Contains(uiX, uiY) || _speedField.Contains(uiX, uiY)) return true;
         if (ActiveDockTutorial?.Contains(uiX, uiY) == true) return true;
         if (_lastGameTimeRect.Contains(uiX, uiY) || RadioBounds.Contains(uiX, uiY) || _tacticalBattleEntry.Bounds.Contains(uiX, uiY) || _mapToolbarRect.Contains(uiX, uiY) || _lastScalePanelRect.Contains(uiX, uiY) ||
             _lastSpeedPanelRect.Contains(uiX, uiY) || _lastMechanicsPanelRect.Contains(uiX, uiY)) return true;

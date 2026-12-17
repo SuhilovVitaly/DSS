@@ -18,7 +18,7 @@ public sealed partial class GameSessionScreen
     private void NumberEdit(Func<double, bool> apply, string? title = null)
     {
         CancelManeuverInput();
-        _angleInput = _speedInput = null;
+        _speedInput = null;
         _numberInput = "";
         _acceptNumber = apply;
         _numberTitle = title;
@@ -75,13 +75,13 @@ public sealed partial class GameSessionScreen
         return true;
     }
 
-    private void DrawLimit(SKCanvas canvas)
+    private void DrawLimit(SKCanvas canvas, SKRect anchor = default)
     {
         _limitRect = SKRect.Empty;
         var source = _flightCard.Draft ?? (_flightCard.Active is { Status: FlightStatus.Running or FlightStatus.Paused } active ? active.Request : null);
         if (source == null || PanelEngine?.EngineMotion is not { } limits) return;
-        var anchor = _flightCard.Draft == null ? _flightBounds : _draftBounds;
-        if (anchor.IsEmpty || (!CruiseLimit.Automatic(source) && !CruiseLimit.FixedPass(source))) return;
+        if (_flightCard.Draft != null) anchor = _draftBounds;
+        if (anchor.Width <= 0 || (!CruiseLimit.Automatic(source) && !CruiseLimit.FixedPass(source))) return;
         var r = _limitRect = SKRect.Create(anchor.Left, _flightCard.Draft == null ? anchor.Top - 36 : anchor.Bottom + 2, anchor.Width, 34);
         using var bg = new SKPaint { Color = new SKColor(12, 31, 44, 246) };
         canvas.DrawRect(r, bg);

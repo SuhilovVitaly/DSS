@@ -46,7 +46,7 @@ public sealed partial class GameSessionScreen
             if (ApproachToContact() is not { } contact) return true;
             _mapPoint = null;
             _pickRoute = false;
-            _angleInput = _speedInput = null;
+            _speedInput = null;
             _flightCard.Draft = null;
             SubmitFlight(new(FlightModes.Route, Points: [new(null, null, contact.ObjectId)],
                 FinalMode: FlightFinal.Pass));
@@ -62,13 +62,13 @@ public sealed partial class GameSessionScreen
         {
             double? target = sync ? SelectedSpeedKmS(maximum) : HoldSpeedKmS(speed, maximum);
             if (target == null) return true;
-            _angleInput = _speedInput = null;
+            _speedInput = null;
             ClearManualSpeedInput();
             // Capture the displayed speed once. The pilot's throttle leaves guidance intact.
             SubmitFlight(new(FlightModes.SetSpeed, SpeedMps: target.Value * 1000));
             return true;
         }
-        _angleInput = _speedInput = null;
+        _speedInput = null;
         if (DialHit(SpeedDial, x, y))
         {
             _navigationDrag = NavigationDrag.Speed;
@@ -98,8 +98,8 @@ public sealed partial class GameSessionScreen
     private bool TryNavigationSpeed(out double speed, out double maximum)
     {
         speed = maximum = 0;
-        if (_speedStrip.IsEmpty || _buffer.Presented?.Snapshot is not { ActiveDialogue: null } world ||
-            PanelEngine?.EngineMotion is not { MaxSpeedKmS: > 0 } motor || !ManeuverEngineReady(PanelEngine) ||
+        if (_flightCard.Draft != null || _buffer.Presented?.Snapshot is not { ActiveDialogue: null } world ||
+            PanelEngine?.EngineMotion is not { AccelerationKmS2: > 0, MaxSpeedKmS: > 0 } motor || !ManeuverEngineReady(PanelEngine) ||
             FindPlayerShipMotion(world) is not { IsDocked: false, IsDestroyed: false } ship) return false;
         // Use the map's frame prediction unless a newer snapshot arrived since rendering.
         speed = FindPlayerShip(_renderStates) is { } player && ReferenceEquals(player.Source, ship)

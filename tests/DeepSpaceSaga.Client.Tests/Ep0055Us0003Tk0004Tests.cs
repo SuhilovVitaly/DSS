@@ -26,12 +26,17 @@ public sealed class Ep0055Us0003Tk0004Tests
     public async Task BrakeStillAvailable()
     {
         await using var f = new ManualManeuverInputTests.Fixture();
+        Assert.True(f.Screen.SpeedStripRect.IsEmpty);
         f.Screen.EditSpeed();
+        f.Render();
+        Assert.False(f.Screen.SpeedStripRect.IsEmpty);
         f.Down(Key.Number6); f.Down(Key.Number0); f.Up(Key.Number0); f.Down(Key.Number0);
         f.Down(Key.A); f.Up(Key.A);
         Assert.Empty(f.Commands);
         f.Down(Key.Enter);
         Assert.Equal(600, Assert.Single(f.Commands).Flight!.SpeedMps);
+        f.Render();
+        Assert.True(f.Screen.SpeedStripRect.IsEmpty);
         f.Down(Key.S);
         Assert.Equal(SpeedDirection.Brake, f.Commands[^1].SpeedDirection);
     }

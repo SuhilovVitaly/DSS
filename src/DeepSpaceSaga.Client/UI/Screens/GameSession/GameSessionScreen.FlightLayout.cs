@@ -6,20 +6,9 @@ namespace DeepSpaceSaga.Client.UI.Screens.GameSession;
 
 public sealed partial class GameSessionScreen
 {
-    private const float SpeedStripHeight = 106;
-    private const float FlightGap = 5;
-    internal static SKRect SpeedBounds(float width, float bottom, float w) =>
-        SKRect.Create(width - PanelMargin - w, bottom - SpeedStripHeight, w, SpeedStripHeight);
+    internal static SKRect FlightToolsAnchor(float width, float top, float w) =>
+        SKRect.Create(width - PanelMargin - w, top, w, 0);
 
-    internal static SKRect CardBounds(float width, float bottom, float w, bool controls)
-    {
-        float height = controls ? 114 : 56;
-        return SKRect.Create(width - PanelMargin - w, bottom - SpeedStripHeight - FlightGap - height, w, height);
-    }
-
-    internal SKRect FlightStatusRect => _flightBounds;
-    internal SKRect RoutePauseRect => _routeToggle;
-    internal SKRect RouteEditRect => _routeEdit;
     internal static SKRect EditorBounds(float width, int count) =>
         SKRect.Create((width - Math.Min(390, width - 16)) / 2, 5, Math.Min(390, width - 16), 209 + (count <= 1 ? 0 : Math.Min(3, (count + 1) / 2)) * 24);
     internal static SKRect EditorAction(SKRect r, int index, int columns, float y, float height)
