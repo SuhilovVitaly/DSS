@@ -3,11 +3,11 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0016-panel
 ticket: EP-0055-US-0016-TK-0002-forecast
 title: "Сопоставить прогноз до и после подтверждения"
-stage: approved
+stage: implemented
 layer: client
 test_project: DeepSpaceSaga.Client.Tests
 depends_on: [EP-0055-US-0016-TK-0001-layout]
-files_touched: 4
+files_touched: 10
 serves: [AC-2, AC-3, AC-4, AC-5]
 created: 2026-12-14T16:13:12Z
 previous_approval: workflow
@@ -50,6 +50,12 @@ A-1. Регистрировать действие через общий обр�
 
 | File | Current state | Allowed change |
 |---|---|---|
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.cs` | Расширение при исполнении | Общий кэш дуг, доступный до подтверждения приказа, привязка к карте, смене мира и оценке. Получать точки быстрого перехвата из того же прохода Motion. |
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.RouteEditor.cs` | Расширение при исполнении | Общий кэш дуг, доступный до подтверждения приказа, привязка к карте, смене мира и оценке. Получать точки быстрого перехвата из того же прохода Motion. |
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.GoTo.cs` | Расширение при исполнении | Общий кэш дуг, доступный до подтверждения приказа, привязка к карте, смене мира и оценке. Получать точки быстрого перехвата из того же прохода Motion. |
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.FlightEstimate.cs` | Расширение при исполнении | Общий кэш дуг, доступный до подтверждения приказа, привязка к карте, смене мира и оценке. Получать точки быстрого перехвата из того же прохода Motion. |
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.Proposal.cs` | Расширение при исполнении | Общий кэш дуг, доступный до подтверждения приказа, привязка к карте, смене мира и оценке. Получать точки быстрого перехвата из того же прохода Motion. |
+| `src/DeepSpaceSaga.Motion/MeetingPlan.cs` | Расширение при исполнении | Общий кэш дуг, доступный до подтверждения приказа, привязка к карте, смене мира и оценке. Получать точки быстрого перехвата из того же прохода Motion. |
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/NavigationTrajectoryProjector.cs` | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/NavigationTrajectoryProjector.cs:100` · Проекция траектории на карту | Использовать те же функции Motion для всех участков |
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.FlightOrders.cs` | Запланирован в `EP-0055-US-0001-TK-0005-card` | Развести прогноз черновика и подтверждённого приказа |
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.MapView.cs` | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.MapView.cs:14` · Состояние карты | Проецировать точку встречи, радиус и номера точек после изменения масштаба |
@@ -151,3 +157,9 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 ## Self-containment check
 
 Цель, исходные точки кода, разрешённые файлы, границы изменений и команды проверки перечислены выше. Входы предыдущих тикетов перечислены в зависимостях. При несовпадении базы сверить указанные символы и зафиксировать расхождение в Board.
+
+## Исполнение
+
+Прогноз разделён между принятым приказом и черновиком. Ключ включает кадр движения, ревизию и топливо. Для команд контакта до отправки показаны линия, зона и подтверждение, без ложного срока завершения удержания.
+
+Release DeepSpaceSaga.Client.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0016. Игра — оператор.

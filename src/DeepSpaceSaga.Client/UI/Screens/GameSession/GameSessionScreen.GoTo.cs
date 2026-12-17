@@ -21,13 +21,4 @@ public sealed partial class GameSessionScreen
             null, limits.AccelerationKmS2, limits.AccelerationKmS2, limits.MaxSpeedKmS, limits.TurnRateDegPerSec, 0, 0);
     }
 
-    private void DrawArrivalProjection(SKCanvas canvas, ObjectMotionSnapshot ship, int width, int height)
-    {
-        var current = _buffer.Latest?.Snapshot.Flight;
-        var request = _flightCard.Draft ?? (current?.Status == FlightStatus.Running ? current.Request : null);
-        if (ArrivalFrame(request, ship, PanelEngine?.EngineMotion) is not { } frame) return;
-        var path = NavigationTrajectoryProjector.StopPath(frame);
-        _depthRenderer.DrawNavigationTrajectory(canvas, path, _camera, width, height);
-        DrawNavigationTargetMarker(canvas, frame.State.X!.Value, frame.State.Y!.Value, width, height);
-    }
 }

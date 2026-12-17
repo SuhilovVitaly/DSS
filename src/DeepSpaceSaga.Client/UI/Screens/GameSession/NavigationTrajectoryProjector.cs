@@ -83,11 +83,76 @@ internal sealed class NavigationTrajectoryProjector
         return points;
     }
 
+    internal sealed class ForecastCache
+    {
+        private (FlightFrame Frame, FlightFuelBasis? Fuel, ulong Revision, ObjectMotionSnapshot? Port)? _key;
+        private RouteLine? _line;
+        internal int Calculations { get; private set; }
+        internal void Clear() { _key = null; _line = null; }
+        internal RouteLine Get(FlightFrame frame, FlightFuelBasis? fuel, ulong revision, ObjectMotionSnapshot? port = null)
+        {
+            var key = (frame, fuel, revision, port);
+            if (_key == key && _line != null) return _line;
+            _key = key;
+            Calculations++;
+            return _line = frame.State.Request.Mode == FlightModes.Route ?
+                ProjectRoute(frame, port, fuel?.BoundaryKm ?? 0) : ProjectContact(frame);
+        }
+    }
+
+    internal static RouteLine ProjectContact(FlightFrame f)
+    {
+        var points = new List<FutureTrajectoryPoint> { new(f.Ship.X, f.Ship.Y) };
+        var start = f.State;
+        if (f.Target == null) return new(points, null, start with { MeetingX = null, MeetingY = null, MeetingMs = null });
+        if (start.Request.Mode == FlightModes.Intercept && start.Request.InterceptKind != "Match")
+        {
+            var meeting = MeetingPlan.Forecast(f, false, p => points.Add(new(p.X, p.Y)));
+            if (meeting.Hit is not { } hit) return new(points, null, start with { Reason = meeting.Reason });
+            points.Add(new(hit.X, hit.Y));
+            var step = MeetingPlan.Step(f with { DeltaMs = hit.Ms });
+            return new(points, null, step.State, new(step.DistanceKm, hit.Ms));
+        }
+        double distance = 0;
+        long elapsed = 0;
+        for (int i = 0; i < 600; i++)
+        {
+            var next = f with { DeltaMs = 1000 };
+            var step = f.State.Request.Mode switch
+            {
+                FlightModes.Intercept => RendezvousPlan.Step(next),
+                FlightModes.AutoDock => DockPlan.Step(next),
+                FlightModes.MatchVelocity => VelocityPlan.Step(next),
+                FlightModes.Follow => FormationPlan.Step(next),
+                FlightModes.OrbitObject => OrbitPlan.Step(next),
+                FlightModes.KeepDistance => RangePlan.Step(next),
+                _ => null
+            };
+            if (step == null) break;
+            if (step.State.Status is FlightStatus.Failed or FlightStatus.Cancelled) return new(points, null, step.State);
+            if (step.State.Status == FlightStatus.Completed && step.UsedMs < 1000)
+            {
+                var final = next with { DeltaMs = step.UsedMs };
+                step = start.Request.Mode == FlightModes.Intercept ? RendezvousPlan.Step(final) : VelocityPlan.Step(final);
+            }
+            distance += step.DistanceKm;
+            elapsed += step.UsedMs;
+            points.Add(new(step.Ship.X, step.Ship.Y));
+            if (step.State.Status == FlightStatus.Completed || step.State.Phase == "PortReady")
+                return new(points, null, step.State, new(distance, elapsed));
+            if (step.State.Phase is "Holding" or "Circling")
+                return new(points, elapsed, step.State);
+            f = f with { Ship = step.Ship, State = step.State, Target = MeetingPlan.TargetAt(f, 1000), MotionTimeMs = f.MotionTimeMs + 1000 };
+        }
+        return new(points, null, f.State);
+    }
+
     internal sealed record RouteLine(List<FutureTrajectoryPoint> Points, long? JoinMs, FlightState Final, FlightEstimatePlan.Leg? Leg = null, bool Zone = false);
 
     internal static RouteLine ProjectRoute(FlightFrame frame, ObjectMotionSnapshot? port = null, double radius = 0)
     {
         var points = new List<FutureTrajectoryPoint> { new(frame.Ship.X, frame.Ship.Y) };
+        if (CruiseLimit.FixedPass(frame.State.Request) && frame.Ship.SpeedKmS <= 0) return new(points, null, frame.State);
         var initial = frame;
         double km = 0;
         for (int i = 0; i < 1200; i++)
@@ -130,7 +195,7 @@ internal sealed class NavigationTrajectoryProjector
                 return new(points, null, next, new(km, before + used));
             if (next.Status != FlightStatus.Running) return new(points, null, next);
             if (next.Request.Mode == FlightModes.Follow && !next.Correcting)
-                return new(points, before + dt, next, new(km, before + dt));
+                return new(points, before + dt, next);
             frame = frame with
             {
                 Ship = result.Ship,

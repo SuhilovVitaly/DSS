@@ -508,6 +508,7 @@ public sealed partial class GameSessionScreen : IScreen
             return ScreenEvent.None;
         }
 
+        if (ProposalClick(uiX, uiY)) return ScreenEvent.None;
         if (ArrivalClick(uiX, uiY)) return ScreenEvent.None;
         if (LimitClick(uiX, uiY)) return ScreenEvent.None;
         if (ChoosePoint(uiX, uiY))
@@ -721,6 +722,7 @@ public sealed partial class GameSessionScreen : IScreen
     {
         if (WaitingForRescue) return key == Key.Escape ? ScreenEvent.OpenGameMenu : ScreenEvent.None;
         if (NumberKey(key)) return ScreenEvent.None;
+        if (key == Key.Escape && _proposal != null) { _proposal = null; return ScreenEvent.None; }
         if (key == Key.Escape && _pickRoute) { _pickRoute = false; return ScreenEvent.None; }
         if (key == Key.Escape && _mapPoint == null && _flightCard.Draft != null)
         { _flightCard.Draft = null; return ScreenEvent.None; }
@@ -2067,7 +2069,7 @@ public sealed partial class GameSessionScreen : IScreen
     /// </summary>
     private void DrawNavigationTrajectories(SKCanvas canvas, int width, int height)
     {
-        if (!_showTrajectoryPrediction)
+        if (!_showTrajectoryPrediction && _flightCard.Draft == null && _proposal == null)
             return;
 
         foreach (var state in _renderStates)
@@ -2076,6 +2078,9 @@ public sealed partial class GameSessionScreen : IScreen
                 continue;
 
             var predicted = state.Pose.ToSnapshot();
+            if (_proposal != null) { DrawProposalLine(canvas, width, height); return; }
+            if (_flightCard.Draft != null) { DrawRoutePath(canvas, width, height); return; }
+            DrawProposalLine(canvas, width, height);
             DrawMeeting(canvas, width, height);
             DrawRange(canvas, width, height);
             DrawOrbitPath(canvas, width, height);
@@ -2083,7 +2088,7 @@ public sealed partial class GameSessionScreen : IScreen
             DrawEscapePath(canvas, width, height);
             DrawAstern(canvas, width, height);
             DrawRoutePath(canvas, width, height);
-            DrawArrivalProjection(canvas, predicted, width, height);
+
             if (predicted.NavigationTargetX is not null)
             {
                 // Draw the maneuver and its continuation as one continuous path.

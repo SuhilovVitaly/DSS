@@ -58,6 +58,7 @@ public sealed partial class GameSessionScreen
 
     private void OpenRoute(FlightPoint point, string? id)
     {
+        _proposal = null;
         _flightCard.Draft = FreezePoint(point); _routeRow = 0; _dragRoute = -1;
         _routeCoordinate = point; _routeGoal = _pointGoal; _routeObject = id; _routeIssue = null;
     }
@@ -202,16 +203,17 @@ public sealed partial class GameSessionScreen
                 canvas.DrawCircle((float)x, (float)y, (float)(radius * 10 * _camera.PixelsPerWorldUnit), ring);
             }
         }
-        if (request.Points.Length == 1 && request.FinalMode is FlightFinal.Stop or FlightFinal.Pass) return;
+        if (_flightCard.Draft == null && CruiseLimit.FixedPass(request)) return;
         if (!ReferenceEquals(world, _routeSnapshot) || _routePreview != request)
         {
             _routeSnapshot = world; _routePreview = request;
             var state = RoutePlan.Select(new("preview", player.ObjectId, "", request, SpeedLimitKmS: CruiseLimit.Resolve(request, limits.MaxSpeedKmS),
                 DockRangeKm: target?.DockingRangeKm ?? 200), current);
-            _routeLine = NavigationTrajectoryProjector.ProjectRoute(new(state, player, target, limits.AccelerationKmS2, limits.AccelerationKmS2,
+            _routeLine = Forecast(world, new(_flightCard.Draft == null ? running! : state, PreviewShip(player), target, limits.AccelerationKmS2, limits.AccelerationKmS2,
                 limits.MaxSpeedKmS, limits.TurnRateDegPerSec, world.MotionTimeMs, 0));
         }
         if (_routeLine is not { } line) return;
+        if (request.Points.Length == 1 && request.Points[0].IsCoordinate) DrawNavigationTargetMarker(canvas, request.Points[0].X!.Value, request.Points[0].Y!.Value, width, height);
         _depthRenderer.DrawNavigationTrajectory(canvas, line.Points, _camera, width, height);
         var end = line.Points[^1];
         var (sx, sy) = _camera.WorldToScreen(end.X, end.Y, width, height);

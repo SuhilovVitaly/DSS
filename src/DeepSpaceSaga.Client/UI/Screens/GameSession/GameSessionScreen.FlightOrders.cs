@@ -79,7 +79,7 @@ public sealed partial class GameSessionScreen
         canvas.DrawText(FlightText("PassHint"), _pointMenu.Left + 5, _pointMenu.Bottom - 10, _panelTextPaint);
     }
 
-    private readonly FlightCard _flightCard = new();
+    private FlightCard _flightCard = new();
     private SKRect _flightBounds;
     private SKRect _cancelFlight;
 
@@ -118,6 +118,19 @@ public sealed partial class GameSessionScreen
     }
 
     private void SubmitFlight(FlightRequest request, string? target = null, double? x = null, double? y = null)
+    {
+        if (_flightCard.Pending != null) return;
+        if (target != null && request.Mode is FlightModes.Intercept or FlightModes.Follow or FlightModes.KeepDistance or FlightModes.OrbitObject or FlightModes.AutoDock or FlightModes.MatchVelocity)
+        {
+            _flightCard.Draft = null;
+            _proposal = new(request, target);
+            return;
+        }
+        _proposal = null;
+        DispatchFlight(request, target, x, y);
+    }
+
+    private void DispatchFlight(FlightRequest request, string? target, double? x = null, double? y = null)
     {
         if (_handle == null || _buffer.Latest?.Snapshot.PlayerShipObjectId is not { } ship ||
             _flightCard.Pending != null) return;
@@ -161,6 +174,7 @@ public sealed partial class GameSessionScreen
             DrawEstimate(canvas, world);
             DrawArrivalHelp(canvas, world);
             DrawEscortSummary(canvas, world);
+            DrawProposal(canvas, world);
             DrawPointMenu(canvas, world);
             DrawNumberPrompt(canvas);
         }

@@ -81,7 +81,7 @@ public static class MeetingPlan
         return Search(0, ms, initial, Gap(ms), 0);
     }
 
-    public static Solution Forecast(FlightFrame f, bool danger = false)
+    public static Solution Forecast(FlightFrame f, bool danger = false, Action<ObjectMotionSnapshot>? trace = null)
     {
         if (f.Target is not { } t) return new(null, null, "target_lost");
         double cap = f.State.SpeedLimitKmS ?? f.MaxSpeedKmS;
@@ -92,11 +92,11 @@ public static class MeetingPlan
             return new(null, null, "unreachable");
         if (range - .1 > (Math.Max(cap, f.Ship.SpeedKmS) + 2 * t.SpeedKmS) * f.State.HorizonMs / 1000)
             return new(null, null, "horizon");
-        var (_, hit, warning) = Run(f, f.State.HorizonMs, danger);
+        var (_, hit, warning) = Run(f, f.State.HorizonMs, danger, trace);
         return new(hit, warning, hit == null ? "horizon" : null);
     }
 
-    private static (FlightStep Step, Contact? Hit, Contact? Warning) Run(FlightFrame f, long duration, bool danger)
+    private static (FlightStep Step, Contact? Hit, Contact? Warning) Run(FlightFrame f, long duration, bool danger, Action<ObjectMotionSnapshot>? trace = null)
     {
         var pose = f.Ship;
         long elapsed = 0;
@@ -125,6 +125,7 @@ public static class MeetingPlan
             }
             var next = Steer(current, angle, speed, ms);
             pose = next.Ship; distance += next.PathKm; elapsed += ms;
+            trace?.Invoke(pose);
         }
 
         return (new(pose, f.State, distance, duration), hit, warning);

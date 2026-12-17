@@ -77,6 +77,11 @@ public sealed partial class GameSessionScreen
         _mapWorldSnapshotTime = snapshot.MotionTimeMs;
         _mapWorldSnapshotSequence = snapshot.SnapshotSequence;
         if (!changed) return false;
+        _proposal = null; _mapPoint = null; _pickRoute = false; _flightCard = new();
+        _flightSend = null; _fallback = null; _routeLine = null; _routeSnapshot = null; _estimatedWorld = null; _estimate = null;
+        _draftForecast.Clear(); _liveForecast.Clear();
+        _angleInput = _speedInput = _numberInput = null; _dragRoute = -1; _routeActions.Clear();
+        _warningSnapshot = null; _earlyMs = null; _orbitSnapshot = _portSnapshot = _escapeSnapshot = null;
         _zoomTransition.Cancel(); _mapCameraInitialized = false; MapDetail = MapDetailLevel.Local;
         _mapClusters.Clear(); _mapSummaryLabels.Clear(); _visibleSummaryLabels.Clear(); _mapSummaryLabelRects.Clear();
         _clusteredObjectIds.Clear(); _clusterCells.Clear(); _clusterCellPool.Clear(); _districtOrbitMemberIds.Clear();
