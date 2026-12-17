@@ -103,7 +103,7 @@ public static class MeetingPlan
         double distance = 0;
         Contact? hit = null, warning = null;
         if (ArrivalPlan.Range(pose, f.Target!.X, f.Target.Y) <= .1)
-            return (new(HoldMotion.Sample(pose, duration), f.State, pose.SpeedKmS * duration / 1000, duration), new(f.Target.X, f.Target.Y, 0), null);
+            return (new(HoldMotion.Sample(pose, duration), f.State, pose.SpeedKmS * duration / 1000, 0), new(f.Target.X, f.Target.Y, 0), null);
         while (elapsed < duration && hit == null)
         {
             var current = f with { Ship = pose, Target = TargetAt(f, elapsed), MotionTimeMs = f.MotionTimeMs + elapsed };
@@ -128,7 +128,8 @@ public static class MeetingPlan
             trace?.Invoke(pose);
         }
 
-        return (new(pose, f.State, distance, duration), hit, warning);
+        // Distance and pose include coasting, but the completion event is the crossing.
+        return (new(pose, f.State, distance, hit?.Ms ?? duration), hit, warning);
     }
 
     public static FlightStep Step(FlightFrame frame)

@@ -636,3 +636,5 @@
 - DeepSpaceSaga.Engine.Tests — 10/10 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/600120bec1/DeepSpaceSaga.Engine.Tests0.trx
 
 Исправление [EP-0055-US-0001-TK-0006-atomic-flight-input](EP-0055-US-0001-orders/EP-0055-US-0001-TK-0006-atomic-flight-input/EP-0055-US-0001-TK-0006-atomic-flight-input.md) проверено в составе EP-0055-US-0001-TK-0003-orders.
+
+- EP-0055-US-0001 — результаты проверки истории — a4fe1bd81ca9eda0e9cbbe45c2bffa7c410b0edc ✓
