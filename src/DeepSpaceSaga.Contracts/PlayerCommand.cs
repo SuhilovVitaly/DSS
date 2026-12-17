@@ -78,4 +78,6 @@ public sealed record PlayerCommand(
     SpeedDirection? SpeedDirection = null,
     /// <summary>Accelerate until maximum speed after key release (Shift); only used by speedHold.</summary>
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    bool? Latched = null);
+    bool? Latched = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    FlightRequest? Flight = null);

@@ -75,7 +75,9 @@ public sealed record AuthoritativeSnapshot(
     /// "carrier surface unsupported", never "player owns a free ship".
     /// </summary>
     CarrierOperationsSnapshot? CarrierOperations = null,
-    DemoCampaignSnapshot? DemoCampaign = null)
+    DemoCampaignSnapshot? DemoCampaign = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    FlightState? Flight = null)
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ScenarioView? Scenario { get; init; }

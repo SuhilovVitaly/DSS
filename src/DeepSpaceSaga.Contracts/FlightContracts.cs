@@ -1,0 +1,89 @@
+using System.Collections.Immutable;
+using System.Text.Json.Serialization;
+
+namespace DeepSpaceSaga.Contracts;
+
+public static class FlightModes
+{
+    public const string SetSpeed = "SetSpeed", Route = "Route", AlignTo = "AlignTo", MatchVelocity = "MatchVelocity",
+        Intercept = "Intercept", KeepDistance = "KeepDistance", Follow = "Follow", OrbitObject = "OrbitObject",
+        AutoDock = "AutoDock", Escape = "Escape", Cancel = "Cancel", Pause = "Pause", Resume = "Resume", EditLimit = "EditLimit";
+}
+
+public static class FlightFinal
+{
+    public const string Stop = "StopAtEnd", Pass = "PassThrough", Near = "Near", Dock = "Dock", Follow = "Follow";
+}
+
+public enum FlightStatus { Pending, Running, Paused, Completed, Cancelled, Rejected, Failed }
+
+[Flags]
+public enum FlightAxes { None = 0, Speed = 1, Heading = 2, Both = Speed | Heading }
+
+/// <summary>World coordinates (100 m per unit) or a live object in the last slot.</summary>
+public readonly record struct FlightPoint(double? X, double? Y, string? ObjectId = null)
+{
+    [JsonIgnore]
+    public bool IsCoordinate => ObjectId is null && X is double x && Y is double y && double.IsFinite(x) && double.IsFinite(y);
+
+    [JsonIgnore]
+    public bool IsObject => X is null && Y is null && !string.IsNullOrWhiteSpace(ObjectId);
+}
+
+public sealed record FlightRequest(
+    string Mode,
+    double? SpeedMps = null,
+    double? DistanceKm = null,
+    bool? Clockwise = null,
+    [property: JsonConverter(typeof(ImmutableArrayDefaultJsonConverter<FlightPoint>))]
+    ImmutableArray<FlightPoint> Points = default,
+    string? FinalMode = null,
+    string? ExpectedId = null,
+    double? HeadingDeg = null,
+    string? InterceptKind = null,
+    string? RadiusSource = null,
+    string? ObjectiveId = null,
+    double? LimitMps = null,
+    double? LimitPercent = null,
+    bool SlowOnArrival = false,
+    bool PauseInZone = false)
+{
+    public bool HasValidRoute()
+    {
+        if (Points.IsDefaultOrEmpty || Points.Length > 16) return false;
+        for (int i = 0; i < Points.Length - 1; i++)
+            if (!Points[i].IsCoordinate) return false;
+        var last = Points[^1];
+        return (FinalMode ?? FlightFinal.Stop) switch
+        {
+            FlightFinal.Stop or FlightFinal.Pass => last.IsCoordinate,
+            FlightFinal.Dock => last.IsObject,
+            FlightFinal.Follow => last.IsObject && DistanceKm is > 0 and < double.PositiveInfinity,
+            FlightFinal.Near => (last.IsObject || last.IsCoordinate) && (RadiusSource switch
+            {
+                "Objective" => !string.IsNullOrWhiteSpace(ObjectiveId),
+                "Manual" => DistanceKm is > 0 and < double.PositiveInfinity,
+                _ => false
+            }),
+            _ => false
+        };
+    }
+}
+
+/// <summary>Confirmed order only. A rejected replacement belongs in CommandResults.</summary>
+public sealed record FlightState(
+    string Id, string ObjectId, string ModuleId, FlightRequest Request,
+    string? TargetId = null, double? X = null, double? Y = null,
+    FlightAxes Axes = FlightAxes.Both, FlightStatus Status = FlightStatus.Running,
+    string Phase = "Start", string? Reason = null, long RemainingMs = 0, int Index = 0,
+    double? LeaderHeading = null, double? ErrorKm = null, double? RelativeKmS = null,
+    long NoProgressMs = 0, bool Correcting = false, double? MeetingX = null, double? MeetingY = null,
+    long? MeetingMs = null, bool AutoDockAvailable = false, string? DockReason = null, double DockRangeKm = 200,
+    long HorizonMs = 600000, double? SpeedLimitKmS = null, double TravelledKm = 0, string? DockRequestId = null,
+    long EscapeRemainingMs = 60000, bool Slowed = false, bool ZoneHandled = false, string? TimeReason = null,
+    FlightState? SuspendedRoute = null);
+
+public sealed record FlightFrame(FlightState State, ObjectMotionSnapshot Ship, ObjectMotionSnapshot? Target,
+    double AccelerationKmS2, double BrakeKmS2, double MaxSpeedKmS, double TurnDegS, long MotionTimeMs, long DeltaMs);
+
+public sealed record FlightStep(ObjectMotionSnapshot Ship, FlightState State, double DistanceKm, long UsedMs);

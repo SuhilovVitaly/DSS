@@ -3,7 +3,7 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0001-orders
 ticket: EP-0055-US-0001-TK-0001-flight-dto
 title: "Связать приказ, цель и наблюдаемое состояние"
-stage: approved
+stage: implemented
 layer: contracts
 test_project: DeepSpaceSaga.Contracts.Tests
 depends_on: []
@@ -129,3 +129,9 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 ## Self-containment check
 
 Цель, исходные точки кода, разрешённые файлы, границы изменений и команды проверки перечислены выше. Первый тикет не требует других изменений. При несовпадении базы сверить указанные символы и зафиксировать расхождение в Board.
+
+## Исполнение
+
+Добавлены неизменяемые запрос, состояние и общая входная модель шага. Проверка формы различает координаты и живой объект. Изменение параметров мира остаётся за Engine.
+
+Release DeepSpaceSaga.Contracts.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0001. Игра — оператор.
