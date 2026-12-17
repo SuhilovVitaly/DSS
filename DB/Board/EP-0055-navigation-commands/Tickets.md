@@ -671,3 +671,5 @@
 Исправление [EP-0055-US-0002-TK-0003-step-time](EP-0055-US-0002-axes/EP-0055-US-0002-TK-0003-step-time/EP-0055-US-0002-TK-0003-step-time.md) проверено в составе EP-0055-US-0002-TK-0001-axes.
 
 Исправление [EP-0055-US-0002-TK-0004-repeat-latch](EP-0055-US-0002-axes/EP-0055-US-0002-TK-0004-repeat-latch/EP-0055-US-0002-TK-0004-repeat-latch.md) проверено в составе EP-0055-US-0002-TK-0002-keys.
+
+- EP-0055-US-0002 — результаты проверки истории — b276ab4a69076e52eb4905b8c9f9e0482e45005f ✓

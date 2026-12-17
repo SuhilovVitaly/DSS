@@ -26,11 +26,18 @@ public sealed partial class GameSessionScreen
     internal static string FormationDetail(FlightState s) => FlightText(s.Correcting ? "Joining" : "Holding") + " · " +
         string.Format(FlightText("AftError"), s.Request.DistanceKm, s.ErrorKm);
 
+    internal static SKRect EscortBounds(SKRect card, SKRect limit, SKRect actions)
+    {
+        float top = limit.IsEmpty ? card.Top : limit.Top;
+        if (!actions.IsEmpty) top = Math.Min(top, actions.Top);
+        return SKRect.Create(card.Left, top - 35, card.Width, 33);
+    }
+
     private void DrawEscortSummary(SKCanvas canvas, AuthoritativeSnapshot world)
     {
         _offerBounds = SKRect.Empty;
         if (_flightBounds.IsEmpty || _flightCard.Draft != null) return;
-        var r = SKRect.Create(_flightBounds.Left, _limitRect.IsEmpty ? _flightBounds.Top - 35 : _limitRect.Top - 35, _flightBounds.Width, 33);
+        var r = EscortBounds(_flightBounds, _limitRect, _routeToggle.IsEmpty ? _returnRect : _routeToggle);
         if (_fallback is { } old && Fallback(_flightCard.Error, old.Request) != null)
         {
             _offerBounds = r;

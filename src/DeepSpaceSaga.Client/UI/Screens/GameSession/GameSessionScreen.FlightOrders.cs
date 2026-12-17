@@ -16,7 +16,7 @@ public sealed partial class GameSessionScreen
         _pointGoal = null; _meetOpen = false;
         _syncOpen = _sideOpen = _escortOpen = false;
         _mapPoint = point;
-        _pointObject = objectId;
+        _pointObject = _buffer.Latest?.Snapshot is { } snapshot ? ObservedContact(snapshot, objectId)?.ObjectId : null;
         _pointMenu = SKRect.Create(Math.Clamp(x, 4, Math.Max(4, _uiViewportW - 214)),
             Math.Clamp(y, 4, Math.Max(4, _uiViewportH - PointMenuHeight - 4)), 210, PointMenuHeight);
     }
@@ -144,13 +144,13 @@ public sealed partial class GameSessionScreen
 
     private bool HandleFlightClick(float x, float y)
     {
-        if (ReturnClick(x, y)) return true;
-        if (ToggleRouteClick(x, y)) return true;
         if (_offerBounds.Contains(x, y) && _fallback is { } old && Fallback(_flightCard.Error, old.Request) is { } free)
         {
             SubmitFlight(free, old.Target);
             return true;
         }
+        if (ReturnClick(x, y)) return true;
+        if (ToggleRouteClick(x, y)) return true;
         if (!_flightBounds.Contains(x, y)) return false;
         if (_keepHeading.Contains(x, y)) FreezeAxis(true);
         if (_keepSpeed.Contains(x, y)) FreezeAxis(false);
