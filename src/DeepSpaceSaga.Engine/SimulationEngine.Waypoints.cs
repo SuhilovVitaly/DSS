@@ -13,8 +13,15 @@ public sealed partial class SimulationEngine
             return CommandStartOutcome.Rejected("stale_flight");
         if (!pause)
         {
-            if (active.Request.Points[^1].ObjectId is { } id && FlightTarget(id, time) == null) return CommandStartOutcome.Rejected("target_lost");
-            if (CruiseLimit.FixedPass(active.Request)) return StartPass(command, time, active.Request);
+            if (TutorialSyncBlocked(active.Request, active.TargetId)) return CommandStartOutcome.Rejected("tutorial_sync");
+            if (active.Request.Points[^1].ObjectId is { } id)
+            {
+                if (FlightTarget(id, time) is not { } target) return CommandStartOutcome.Rejected("target_lost");
+                var motor = _registry.ModuleTypes.GetDefinition(_objects[index].Modules[slot].ModuleTypeIndex);
+                if (target.SpeedKmS > CruiseLimit.Resolve(active.Request, motor.MaxSpeedMps!.Value / 1000d))
+                    return CommandStartOutcome.Rejected("target_fast");
+            }
+            if (CruiseLimit.FixedPass(active.Request)) return StartPass(command, time, active.Request, active);
             return BeginFlight(index, slot, time, command, active with { Status = FlightStatus.Running, Axes = FlightAxes.Both, Phase = "Leg", Reason = null });
         }
         ReleaseSteering(index, slot, time);
@@ -23,16 +30,18 @@ public sealed partial class SimulationEngine
         return CommandStartOutcome.Started;
     }
 
-    private CommandStartOutcome StartPass(PlayerCommand command, long time, FlightRequest request)
+    private CommandStartOutcome StartPass(PlayerCommand command, long time, FlightRequest request, FlightState? resume = null)
     {
         var point = request.Points[0];
-        var pass = command with { CommandType = ShipEngineCommandTypes.Orbit, TargetWorldX = point.X, TargetWorldY = point.Y, Flight = null };
+        var pass = command with { CommandId = resume?.Id ?? command.CommandId, CommandType = ShipEngineCommandTypes.Orbit, TargetWorldX = point.X, TargetWorldY = point.Y, Flight = null };
         var result = TryStartManualCommand(pass, time);
         if (result.Disposition == CommandStartDisposition.Started)
         {
             TrackManualOrder(pass);
             if (_flight is { Phase: "Cycle" } cycle)
-                _flight = cycle with { Request = request };
+                _flight = resume == null ? cycle with { Request = request } :
+                    resume with { Status = FlightStatus.Running, Phase = "Cycle", Axes = FlightAxes.Heading, Reason = null };
+            if (resume != null) RecordCommandResult(command, CommandResultStatus.Executed, time);
         }
         return result;
     }

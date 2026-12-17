@@ -130,6 +130,8 @@
   "Flight.GoTo": "Лететь сюда",
   "Flight.Centre": "До центра",
   "Flight.Frozen": "Фиксированная точка · 0 м/с",
+  "Flight.GoAroundWarning": "Не хватит пути для торможения. Корабль пройдёт точку и вернётся.",
+  "Flight.EscapeHeading": "Курс {0:0.#}° · минимальная дистанция {1:0.#} км",
   "Flight.GoAround": "Повторный заход",
   "Flight.Turn": "Разворот",
   "Flight.Cruise": "По курсу",

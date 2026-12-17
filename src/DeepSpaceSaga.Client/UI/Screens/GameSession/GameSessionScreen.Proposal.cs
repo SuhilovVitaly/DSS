@@ -16,7 +16,10 @@ public sealed partial class GameSessionScreen
     { TurnHoldRateDegPerSec = null, SpeedHoldAccelerationKmS2 = null, SpeedHoldLatched = false };
 
     private NavigationTrajectoryProjector.RouteLine Forecast(AuthoritativeSnapshot world, FlightFrame frame) =>
-        (_flightCard.Draft != null || _proposal != null ? _draftForecast : _liveForecast).Get(frame, world.FlightFuel, world.SnapshotSequence,
+        (_flightCard.Draft != null || _proposal != null ? _draftForecast : _liveForecast).Get(
+            CruiseLimit.FixedPass(frame.State.Request) && frame.State.Phase != "Cycle"
+                ? frame with { Ship = frame.Ship with { TurnStepDegrees = PanelEngine?.EngineMotion?.TurnStepDegrees ?? 1 } }
+                : frame, world.FlightFuel, world.SnapshotSequence,
             ObservedContact(world, world.FlightFuel?.BoundaryId));
 
     private NavigationTrajectoryProjector.RouteLine? ContactLine(AuthoritativeSnapshot world, FlightState? active)
@@ -24,7 +27,8 @@ public sealed partial class GameSessionScreen
         var request = _proposal?.Request ?? active?.Request;
         var target = _proposal?.Target ?? active?.TargetId;
         if (request == null || request.Mode is not (FlightModes.Intercept or FlightModes.AutoDock or FlightModes.Follow or FlightModes.KeepDistance
-            or FlightModes.OrbitObject or FlightModes.MatchVelocity) || active?.Phase == "Permit" && _proposal == null ||
+            or FlightModes.OrbitObject or FlightModes.MatchVelocity or FlightModes.Escape) || active?.Phase == "Permit" && _proposal == null ||
+            request.Mode == FlightModes.Escape && !ThreatVisible(world, target) ||
             ObservedContact(world, target) is not { } observed || FindPlayerShipMotion(world) is not { } ship ||
             PanelEngine?.EngineMotion is not { AccelerationKmS2: > 0, MaxSpeedKmS: > 0, TurnRateDegPerSec: > 0 } motor) return null;
         var state = _proposal == null ? active! : new FlightState("preview", ship.ObjectId, "", request, target,
@@ -53,14 +57,24 @@ public sealed partial class GameSessionScreen
     private bool ProposalClick(float x, float y)
     {
         if (_proposal is not { } proposal || _mapPoint != null || !_proposalRect.Contains(x, y)) return false;
+        if (HasProposalHelp(proposal.Request) && ProposalHelpBounds(_proposalRect).Contains(x, y))
+        {
+            _proposal = proposal with { Request = ToggleHelp(proposal.Request, x < _proposalRect.MidX) };
+            return true;
+        }
         if (y < _proposalRect.Bottom - 38) return true;
         if (x >= _proposalRect.MidX) { _proposal = null; return true; }
-        if (_buffer.Latest?.Snapshot is { } world && ObservedContact(world, proposal.Target) != null && _flightCard.Pending == null)
+        if (_buffer.Latest?.Snapshot is { } world && ContactLine(world, null) != null && _flightCard.Pending == null)
         {
             _proposal = null; DispatchFlight(proposal.Request, proposal.Target);
         }
         return true;
     }
+
+    internal static bool HasProposalHelp(FlightRequest request) =>
+        request.Mode is FlightModes.Intercept or FlightModes.AutoDock;
+
+    internal static SKRect ProposalHelpBounds(SKRect r) => SKRect.Create(r.Left, r.Bottom - 74, r.Width, 34);
 
     private void DrawProposal(SKCanvas canvas, AuthoritativeSnapshot world)
     {
@@ -70,15 +84,22 @@ public sealed partial class GameSessionScreen
         var request = proposal.Request;
         var mode = request.InterceptKind == "Match" ? "Rendezvous" : request.Mode;
         float w = Math.Min(410, _uiViewportW - 16);
-        var r = _proposalRect = SKRect.Create((_uiViewportW - w) / 2, 6, w, 140);
+        var r = _proposalRect = SKRect.Create((_uiViewportW - w) / 2, 6, w, HasProposalHelp(request) ? 198 : 140);
         using var bg = new SKPaint { Color = new SKColor(10, 28, 39, 246) };
         canvas.DrawRoundRect(r, 5, 5, bg);
         var rows = new List<string> { FlightText("EstimateDraft") + " · " + FlightText(mode) + " · " + proposal.Target };
-        if (line?.Leg is { } leg)
+        if (request.Mode == FlightModes.Escape && line?.Final is { LeaderHeading: double heading } choice)
         {
-            var q = FlightEstimatePlan.Quote(world.FlightFuel, leg);
+            rows.Add(string.Format(FlightText("EscapeHeading"), heading, choice.ErrorKm));
+            rows.Add(string.Format(FlightText(choice.Phase), choice.EscapeRemainingMs / 1000d));
+        }
+        else if (line?.Leg is { } leg)
+        {
+            var q = QuoteLeg(world, request, proposal.Target, leg);
             rows.Add(string.Format(FlightText("EstimateTime"), leg.Km, leg.Ms / 1000d, leg.Ms / 12000d));
             rows.Add(q.CostKg is decimal cost ? string.Format(FlightText("EstimateCost"), cost, q.FreeAfterKg) : FlightText("EstimateFuelUnknown"));
+            if (world.FlightFuel?.ReservedKg is > 0 and decimal reserved && q.ReservedAfterKg is decimal after)
+                rows.Add(string.Format(FlightText("EstimateReserve"), reserved, after));
             if (q.MissingKg > 0) rows.Add(string.Format(FlightText("EstimateShort"), q.MissingKg));
         }
         else rows.Add(line == null ? FlightText("TargetLost") : line.JoinMs is long join ? string.Format(FlightText("JoinTime"), join / 1000d) : FlightText("EstimateUnknown"));
@@ -86,6 +107,7 @@ public sealed partial class GameSessionScreen
         canvas.Save(); canvas.ClipRect(r);
         for (int i = 0; i < rows.Count; i++) FlightLine(canvas, rows[i], r.Left + 6, r.Top + 21 + 22 * i, w - 12);
         canvas.Restore();
+        if (HasProposalHelp(request)) DrawTimeToggles(canvas, request, ProposalHelpBounds(r));
         MenuStyle.DrawButton(canvas, SKRect.Create(r.Left + 3, r.Bottom - 38, w / 2 - 5, 35), FlightText(line == null ? "Unavailable" : "Start"), ButtonState.Normal);
         MenuStyle.DrawButton(canvas, SKRect.Create(r.MidX + 2, r.Bottom - 38, w / 2 - 5, 35), FlightText("Cancel"), ButtonState.Normal);
     }

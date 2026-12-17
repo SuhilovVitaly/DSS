@@ -36,7 +36,7 @@ public static class VelocityPlan
                 Axes = FlightAxes.None,
                 RelativeKmS = residual
             },
-                path + spare * ship.SpeedKmS / 1000, frame.DeltaMs);
+                path + spare * ship.SpeedKmS / 1000, elapsed);
         }
         while (true)
         {

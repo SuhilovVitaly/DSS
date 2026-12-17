@@ -22,8 +22,8 @@ public sealed partial class SimulationEngine
             while (_receiptOrder.Count > CommandReceiptLimit)
             {
                 string id = _receiptOrder.Dequeue();
-                if (_flight is { Status: FlightStatus.Running or FlightStatus.Paused } active &&
-                    (active.Id == id || active.SuspendedRoute?.Id == id))
+                if (_flight?.SuspendedRoute?.Id == id ||
+                    _flight is { Status: FlightStatus.Running or FlightStatus.Paused } active && active.Id == id)
                 {
                     _receiptOrder.Enqueue(id);
                     continue;

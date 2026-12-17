@@ -11,6 +11,10 @@ public sealed partial class GameSessionScreen
     internal static FlightRequest FreezePoint(FlightPoint point) =>
         new(FlightModes.Route, Points: [new(point.X, point.Y)], FinalMode: FlightFinal.Stop);
 
+    internal static string DraftHint(FlightRequest draft, ObjectMotionSnapshot? ship, EngineMotionLimitsSnapshot? limits) =>
+        ship != null && ArrivalFrame(draft, ship, limits) is { } frame && ArrivalPlan.GoAround(frame)
+            ? "GoAroundWarning" : "RouteHint";
+
     internal static FlightFrame? ArrivalFrame(FlightRequest? request, ObjectMotionSnapshot ship, EngineMotionLimitsSnapshot? limits)
     {
         if (request is not { Mode: FlightModes.Route, FinalMode: FlightFinal.Stop, Points.Length: 1 } ||

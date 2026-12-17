@@ -26,12 +26,40 @@ public sealed partial class GameSessionScreen
         { MotionMs = null, CalendarMs = null };
     }
 
+    internal static FlightEstimate QuoteLeg(AuthoritativeSnapshot world, FlightRequest request, string? targetId,
+        FlightEstimatePlan.Leg leg)
+    {
+        var basis = world.FlightFuel;
+        if (basis is not { VoyageId: { } voyage, DestinationId: { } destination } || leg.VoyageId != null)
+            return FlightEstimatePlan.Quote(basis, leg);
+        var station = ObservedContact(world, destination);
+        bool dock = request.Mode == FlightModes.AutoDock && targetId == destination;
+        if (request.Mode == FlightModes.Route && !request.Points.IsDefaultOrEmpty)
+        {
+            var end = request.Points[^1];
+            dock = end.ObjectId == destination && request.FinalMode == FlightFinal.Dock;
+            bool center = station != null && end.X == station.X && end.Y == station.Y &&
+                request.FinalMode is null or FlightFinal.Stop;
+            if (!dock && !center) return FlightEstimatePlan.Quote(basis, leg);
+        }
+        else if (!dock) return FlightEstimatePlan.Quote(basis, leg);
+
+        // The reservation uses the voyage edge, not the measured distance to the station sprite.
+        // Charge only an explicit detour in excess of a direct course to the same destination.
+        if (basis.CoveredKm is not >= 0 || station == null || FindPlayerShipMotion(world) is not { } ship)
+            return new(leg.Km, leg.Ms, leg.Ms * 300, Reason: "unknown_coverage");
+        double extra = !request.Points.IsDefaultOrEmpty && request.Points.Length > 1
+            ? Math.Max(0, leg.Km - ArrivalPlan.Range(ship, station.X, station.Y)) : 0;
+        var quote = FlightEstimatePlan.Quote(basis, new((double)basis.CoveredKm.Value, leg.Ms, voyage), new(extra, 0));
+        return quote with { DistanceKm = leg.Km };
+    }
+
     internal static EstimateCard EstimateRoute(AuthoritativeSnapshot world, FlightFrame frame, NavigationTrajectoryProjector.RouteLine? cached = null)
     {
         var b = world.FlightFuel;
         var port = ObservedContact(world, b?.BoundaryId);
         var line = cached ?? NavigationTrajectoryProjector.ProjectRoute(frame, port, b?.BoundaryKm ?? 0);
-        var quote = line.Leg is { } leg ? FlightEstimatePlan.Quote(b, leg) : new FlightEstimate(Reason: "unknown_end");
+        var quote = line.Leg is { } leg ? QuoteLeg(world, frame.State.Request, frame.State.TargetId, leg) : new FlightEstimate(Reason: "unknown_end");
         return new(world.SnapshotSequence, frame.State.Request, line.Zone ? "EstimateZone" : "EstimateEnd", quote);
     }
 
@@ -52,7 +80,7 @@ public sealed partial class GameSessionScreen
         }
         var empty = new EstimateCard(world.SnapshotSequence, request, "EstimateEnd", new(Reason: "unknown_end"));
         if (active != null && request.Mode != FlightModes.Route && ContactLine(world, active) is { Leg: { } leg })
-            return new(world.SnapshotSequence, request, "EstimateEnd", FlightEstimatePlan.Quote(fuel, leg));
+            return new(world.SnapshotSequence, request, "EstimateEnd", QuoteLeg(world, request, active.TargetId, leg));
         if (request.Mode != FlightModes.Route || !request.HasValidRoute() ||
             CruiseLimit.Resolve(request, motor.MaxSpeedKmS) is not double cap || motor.AccelerationKmS2 <= 0 ||
             motor.TurnRateDegPerSec <= 0 || CruiseLimit.FixedPass(request) && ship.SpeedKmS == 0) return empty;

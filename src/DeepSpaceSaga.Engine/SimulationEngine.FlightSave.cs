@@ -60,29 +60,47 @@ public sealed partial class SimulationEngine
                 order.EscapeRemainingMs is < 0 or > 60000 || order.Request is not { } request)
                 throw new ScenarioException("Invalid saved flight state.");
 
+            var expectedAxes = order.Status != FlightStatus.Running || order.Phase == "Permit" ? FlightAxes.None :
+                request.Mode == FlightModes.SetSpeed ? FlightAxes.Speed :
+                request.Mode == FlightModes.AlignTo || order.Phase == "Cycle" ? FlightAxes.Heading : FlightAxes.Both;
+            bool last = !request.Points.IsDefaultOrEmpty && order.Index == request.Points.Length - 1;
             bool phase = order.Status switch
             {
                 FlightStatus.Paused => request.Mode == FlightModes.Route && order.Phase is "Paused" or "Manual",
                 FlightStatus.Failed => order.Phase == "Failed",
                 FlightStatus.Cancelled => order.Phase is "Cancelled" or "Manual" or "Failed",
                 FlightStatus.Completed => order.Phase == "Completed" || request.Mode == FlightModes.Escape && order.Phase == "EscapeEnd",
-                _ => order.Phase == "Start" || request.Mode switch
+                _ => request.Mode switch
                 {
                     FlightModes.SetSpeed => order.Phase is "Accelerate" or "Brake",
-                    FlightModes.Route => order.Phase is "Cycle" or "Leg" or "Turn" or "GoAround" or "Cruise" or "Accelerate" or "Brake" or "Closing" or "Matching",
+                    FlightModes.Route => order.Phase switch
+                    {
+                        "Cycle" => DeepSpaceSaga.Motion.CruiseLimit.FixedPass(request),
+                        "Leg" => !request.Points.IsDefaultOrEmpty && request.Points.Length > 1 && (!last || request.FinalMode == FlightFinal.Pass),
+                        "Closing" or "Matching" => last && request.FinalMode == FlightFinal.Near,
+                        "Turn" or "GoAround" or "Cruise" or "Accelerate" or "Brake" =>
+                            last && request.FinalMode is null or FlightFinal.Stop,
+                        _ => false
+                    },
                     FlightModes.AlignTo => order.Phase == "Turn",
                     FlightModes.Follow => order.Phase is "Holding" or "Joining",
                     FlightModes.KeepDistance => order.Phase is "Holding" or "Correcting",
                     FlightModes.MatchVelocity => order.Phase == "Matching",
-                    FlightModes.Intercept => order.Phase is "Intercept" or "Closing" or "Matching",
-                    FlightModes.AutoDock => order.Phase is "PortReady" or "PortApproach" or "Matching" or "Permit",
-                    FlightModes.Escape => order.Phase is "Escaping" or "EscapeRisk",
+                    FlightModes.Intercept => order.Phase == "Start" || (request.InterceptKind == "Match"
+                        ? order.Phase is "Closing" or "Matching" : order.Phase == "Intercept"),
+                    FlightModes.AutoDock => order.Phase is "Start" or "PortReady" or "PortApproach" or "Matching" or "Permit",
+                    FlightModes.Escape => order.Phase is "Start" or "Escaping" or "EscapeRisk",
                     FlightModes.OrbitObject => order.Phase is "OrbitBrake" or "OrbitEntry" or "Circling",
                     _ => false
                 }
             };
-            if (!CompatibleFields(request) || !phase || order.Status != FlightStatus.Running && order.Axes != FlightAxes.None ||
-                order.Status == FlightStatus.Running && order.Phase != "Permit" && order.Axes == FlightAxes.None ||
+            if (!CompatibleFields(request) || !phase || order.Axes != expectedAxes ||
+                (order.InterceptHeading == null) != (order.InterceptSpeedKmS == null) ||
+                order.InterceptHeading != null && (request.Mode != FlightModes.Intercept || request.InterceptKind == "Match" ||
+                    order.InterceptHeading is < 0 or >= 360 || order.InterceptSpeedKmS < 0 ||
+                    order.SpeedLimitKmS == null || order.InterceptSpeedKmS > order.SpeedLimitKmS) ||
+                order.Status == FlightStatus.Running && order.Phase != "Cycle" &&
+                    ship.Modules!.Any(m => m.ModuleId == order.ModuleId && m.ActiveCycle != null) ||
                 order.TargetId == order.ObjectId || order.TargetId != null && string.IsNullOrWhiteSpace(order.TargetId) ||
                 request.Mode == FlightModes.MatchVelocity && order.TargetId == null ||
                 request.Mode == FlightModes.AlignTo && ((order.X == null) != (order.Y == null) ||
@@ -97,7 +115,7 @@ public sealed partial class SimulationEngine
                 order.TimeReason is not (null or "TimeSlow" or "TimeZone" or "TimeFailure") ||
                 order.TimeReason == "TimeSlow" && !order.Slowed || order.TimeReason == "TimeZone" && !order.ZoneHandled)
                 throw new ScenarioException("Invalid arrival assistance state.");
-            double?[] values = [order.X, order.Y, order.LeaderHeading, order.ErrorKm, order.RelativeKmS,
+            double?[] values = [order.X, order.Y, order.InterceptHeading, order.InterceptSpeedKmS, order.LeaderHeading, order.ErrorKm, order.RelativeKmS,
                 order.MeetingX, order.MeetingY, order.SpeedLimitKmS, order.TravelledKm, order.DockRangeKm,
                 request.SpeedMps, request.HeadingDeg, request.LimitMps, request.LimitPercent, request.DistanceKm];
             if (values.Any(x => x.HasValue && !double.IsFinite(x.Value)) ||
@@ -113,6 +131,10 @@ public sealed partial class SimulationEngine
             if (request.Mode == FlightModes.Escape && (string.IsNullOrWhiteSpace(order.TargetId) || order.TargetId == order.ObjectId ||
                 order.RemainingMs > order.EscapeRemainingMs || order.RemainingMs > 5000 || order.LeaderHeading is < 0 or >= 360))
                 throw new ScenarioException("Invalid escape interval.");
+            string? portId = request.Mode == FlightModes.AutoDock ? order.TargetId :
+                request.FinalMode == FlightFinal.Dock && !request.Points.IsDefaultOrEmpty ? request.Points[^1].ObjectId : null;
+            if (portId != null && world.SpaceObjects.Any(o => o.ObjectId == portId && o.ObjectType != "Station"))
+                throw new ScenarioException("Invalid docking target.");
             if (request.Mode == FlightModes.AutoDock && (string.IsNullOrWhiteSpace(order.TargetId) || order.DockRangeKm <= 0 ||
                 order.Status == FlightStatus.Running && (order.Phase == "Permit") != (order.DockRequestId != null)))
                 throw new ScenarioException("Invalid docking request.");

@@ -130,6 +130,8 @@
   "Flight.GoTo": "Go to",
   "Flight.Centre": "To centre",
   "Flight.Frozen": "Fixed point · 0 m/s",
+  "Flight.GoAroundWarning": "Too close to stop. The ship will overshoot and return.",
+  "Flight.EscapeHeading": "Course {0:0.#}° · closest approach {1:0.#} km",
   "Flight.GoAround": "Go around",
   "Flight.Turn": "Turning",
   "Flight.Cruise": "Cruise",

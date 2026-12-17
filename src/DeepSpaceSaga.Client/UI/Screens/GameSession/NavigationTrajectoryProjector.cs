@@ -106,6 +106,11 @@ internal sealed class NavigationTrajectoryProjector
         var points = new List<FutureTrajectoryPoint> { new(f.Ship.X, f.Ship.Y) };
         var start = f.State;
         if (f.Target == null) return new(points, null, start with { MeetingX = null, MeetingY = null, MeetingMs = null });
+        if (start.Request.Mode == FlightModes.Escape)
+        {
+            var choice = EscapePlan.Step(f with { DeltaMs = 0 }).State;
+            return new(EscapePath(f with { State = choice }), null, choice);
+        }
         if (start.Request.Mode == FlightModes.Intercept && start.Request.InterceptKind != "Match")
         {
             var meeting = MeetingPlan.Forecast(f, false, p => points.Add(new(p.X, p.Y)));
@@ -153,7 +158,31 @@ internal sealed class NavigationTrajectoryProjector
     internal static RouteLine ProjectRoute(FlightFrame frame, ObjectMotionSnapshot? port = null, double radius = 0)
     {
         var points = new List<FutureTrajectoryPoint> { new(frame.Ship.X, frame.Ship.Y) };
-        if (CruiseLimit.FixedPass(frame.State.Request) && frame.Ship.SpeedKmS <= 0) return new(points, null, frame.State);
+        if (CruiseLimit.FixedPass(frame.State.Request))
+        {
+            var ship = frame.Ship;
+            if (ship.SpeedKmS <= 0 || frame.TurnDegS <= 0) return new(points, null, frame.State);
+            var point = frame.State.Request.Points[0];
+            double x = point.X!.Value, y = point.Y!.Value;
+            if (frame.State.Phase != "Cycle")
+            {
+                int inertia = Math.Max(1, (int)frame.TurnDegS);
+                long interval = (999L + inertia) / inertia;
+                var escape = NavigationWaypointMath.InitialEscapeCourse(ship.X, ship.Y, ship.Direction, ship.SpeedKmS,
+                    x, y, inertia, interval);
+                ship = ship with
+                {
+                    NavigationPhase = escape.HasValue ? "EscapeTurn" : null, NavigationEscapeCourseDegrees = escape,
+                    NavigationRequiredDepartureDistance = null, NavigationLockedCourseDegrees = null,
+                    NavigationAngularInertiaDegPerSec = inertia, TurnStepIntervalMs = interval, TurnStepRemainingMs = interval
+                };
+            }
+            points.Clear();
+            long? arrival = TracePass(ship, x, y, points, 86400000, port, radius, out bool zone);
+            var end = arrival != null && !zone ? frame.State with
+                { Status = FlightStatus.Completed, Phase = "Completed", Axes = FlightAxes.None } : frame.State;
+            return new(points, null, end, arrival is long ms ? new(ship.SpeedKmS * ms / 1000, ms) : null, zone);
+        }
         var initial = frame;
         double km = 0;
         for (int i = 0; i < 1200; i++)
@@ -334,81 +363,55 @@ internal sealed class NavigationTrajectoryProjector
             return points;
         }
 
-        double x = predicted.X;
-        double y = predicted.Y;
-        double direction = predicted.Direction;
-        double speedKmS = predicted.SpeedKmS;
-
-        // Defensive clamps mirror the engine's invariants: TurnStepDegrees is |module|
-        // for navigation cycles, the interval is MinTurnIntervalMs (> 0).
-        int turnStepDegrees = Math.Max(1, predicted.TurnStepDegrees);
-        long intervalMs = Math.Max(1, predicted.TurnStepIntervalMs);
-        long phaseMs = Math.Max(1, predicted.TurnStepRemainingMs);
-
-        points.Add(new FutureTrajectoryPoint(x, y));
-
-        // Phase until the first cycle step: straight flight with the CURRENT course.
-        double phaseStartX = x, phaseStartY = y;
-        (x, y) = AdvanceStraight(x, y, direction, speedKmS, phaseMs);
-
-        // Check segment arrival after phase flight.
-        if (NavigationWaypointMath.FirstEntry(phaseStartX, phaseStartY, x, y, targetX, targetY) is double first)
-        {
-            points.Add(new FutureTrajectoryPoint(phaseStartX + (x - phaseStartX) * first, phaseStartY + (y - phaseStartY) * first));
-            return points;
-        }
-
-        points.Add(new FutureTrajectoryPoint(x, y));
-
-        long elapsedMs = phaseMs;
-        double? lockedCourse = predicted.NavigationLockedCourseDegrees;
-        string? navigationPhase = predicted.NavigationPhase;
-        double? escapeCourse = predicted.NavigationEscapeCourseDegrees;
-        double? requiredDepartureDistance = predicted.NavigationRequiredDepartureDistance;
-        while (elapsedMs < FutureTrajectoryHorizonMs)
-        {
-            double stepStartX = x, stepStartY = y;
-
-            var step = NavigationWaypointMath.StagedStep(
-                x,
-                y,
-                direction,
-                speedKmS,
-                targetX,
-                targetY,
-                turnStepDegrees,
-                predicted.NavigationAngularInertiaDegPerSec,
-                stepTimeMs: intervalMs,
-                phase: navigationPhase,
-                lockedCourseDegrees: lockedCourse,
-                escapeCourseDegrees: escapeCourse,
-                requiredDepartureDistance: requiredDepartureDistance);
-
-            lockedCourse = step.LockedCourseDegrees ?? lockedCourse;
-            navigationPhase = step.NextNavigationPhase ?? navigationPhase;
-            escapeCourse = step.EscapeCourseDegrees ?? escapeCourse;
-            requiredDepartureDistance = step.RequiredDepartureDistance ?? requiredDepartureDistance;
-            if (step.NextNavigationPhase == "Approach")
-            {
-                lockedCourse = null;
-            }
-
-            direction = NormalizeDirection(direction + step.TurnDeltaDegrees);
-
-            (x, y) = AdvanceStraight(x, y, direction, speedKmS, intervalMs);
-            points.Add(new FutureTrajectoryPoint(x, y));
-
-            // Check segment arrival after this advance.
-            if (NavigationWaypointMath.FirstEntry(stepStartX, stepStartY, x, y, targetX, targetY) is double entry)
-            {
-                points[^1] = new FutureTrajectoryPoint(stepStartX + (x - stepStartX) * entry, stepStartY + (y - stepStartY) * entry);
-                break;
-            }
-
-            elapsedMs += intervalMs;
-        }
-
+        TracePass(predicted, targetX, targetY, points, FutureTrajectoryHorizonMs, null, 0, out _);
         return points;
+    }
+
+    // The engine coasts up to each turn tick. Arrival belongs to the swept segment before that turn.
+    private static long? TracePass(ObjectMotionSnapshot predicted, double targetX, double targetY,
+        List<FutureTrajectoryPoint> points, long horizon, ObjectMotionSnapshot? port, double radius, out bool zone)
+    {
+        zone = false;
+        double x = predicted.X, y = predicted.Y, direction = predicted.Direction;
+        int degrees = Math.Max(1, predicted.TurnStepDegrees);
+        long interval = Math.Max(1, predicted.TurnStepIntervalMs);
+        long dt = Math.Max(1, predicted.TurnStepRemainingMs);
+        double? locked = predicted.NavigationLockedCourseDegrees;
+        string? phase = predicted.NavigationPhase;
+        double? escape = predicted.NavigationEscapeCourseDegrees, reserve = predicted.NavigationRequiredDepartureDistance;
+        points.Add(new(x, y));
+        for (long elapsed = 0; elapsed < horizon && points.Count < 20000;)
+        {
+            var (nx, ny) = AdvanceStraight(x, y, direction, predicted.SpeedKmS, dt);
+            double? entry = NavigationWaypointMath.FirstEntry(x, y, nx, ny, targetX, targetY);
+            if (port != null && radius > 0 &&
+                NavigationWaypointMath.FirstEntry(x, y, nx, ny, port.X, port.Y, radius * 10) is double boundary &&
+                (entry == null || boundary <= entry))
+            {
+                entry = boundary;
+                zone = true;
+            }
+            if (entry is double fraction)
+            {
+                points.Add(new(x + (nx - x) * fraction, y + (ny - y) * fraction));
+                return elapsed + (long)Math.Ceiling(dt * fraction - 1e-10);
+            }
+            x = nx;
+            y = ny;
+            elapsed += dt;
+            points.Add(new(x, y));
+            var step = NavigationWaypointMath.StagedStep(x, y, direction, predicted.SpeedKmS, targetX, targetY,
+                degrees, predicted.NavigationAngularInertiaDegPerSec, interval, phase, locked, escape, reserve);
+            locked = step.NextNavigationPhase == "Approach" ? null : step.LockedCourseDegrees ?? locked;
+            phase = step.NextNavigationPhase ?? phase;
+            escape = step.EscapeCourseDegrees ?? escape;
+            reserve = step.RequiredDepartureDistance ?? reserve;
+            direction = NormalizeDirection(direction + step.TurnDeltaDegrees);
+            dt = interval;
+            if (locked != null && phase is null or "Approach" && horizon > FutureTrajectoryHorizonMs)
+                dt = Math.Max(interval, horizon - elapsed);
+        }
+        return null;
     }
 
     private ApproachRouteGeometryCache GetApproachRouteCache(ApproachRoute route)

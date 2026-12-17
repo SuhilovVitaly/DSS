@@ -34,16 +34,22 @@ public sealed partial class GameSessionScreen
         return true;
     }
 
+    private void DrawTimeToggles(SKCanvas canvas, FlightRequest draft, SKRect b)
+    {
+        void Toggle(string label, bool on, float x) => MenuStyle.DrawButton(canvas, SKRect.Create(x, b.Top, b.Width / 2 - 1, 34),
+                FlightText(label) + " · " + FlightText(on ? "TimeOn" : "TimeOff"), on ? ButtonState.Hovered : ButtonState.Normal);
+        Toggle("SlowToggle", draft.SlowOnArrival, b.Left);
+        Toggle("ZoneToggle", draft.PauseInZone, b.MidX);
+    }
+
     private void DrawArrivalHelp(SKCanvas canvas, AuthoritativeSnapshot world)
     {
         _helpBounds = _continueBounds = SKRect.Empty;
+        if (_proposal != null) return;
         if (_flightCard.Draft is { } draft)
         {
             var b = _helpBounds = SKRect.Create(_draftBounds.Left, _draftBounds.Bottom + 38, _draftBounds.Width, 34);
-            void Toggle(string label, bool on, float x) => MenuStyle.DrawButton(canvas, SKRect.Create(x, b.Top, b.Width / 2 - 1, 34),
-                FlightText(label) + " · " + FlightText(on ? "TimeOn" : "TimeOff"), on ? ButtonState.Hovered : ButtonState.Normal);
-            Toggle("SlowToggle", draft.SlowOnArrival, b.Left);
-            Toggle("ZoneToggle", draft.PauseInZone, b.MidX);
+            DrawTimeToggles(canvas, draft, b);
             return;
         }
         if (PaceReason(world) is not { } reason || FindPlayerShipMotion(world) is not { } ship) return;

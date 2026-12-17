@@ -32,6 +32,7 @@ public sealed partial class GameSessionScreen : IScreen
     private readonly Dictionary<string, ObjectMotionSnapshot> _lastSnapshotBaselineObjects = new(StringComparer.Ordinal);
     private ulong _lastSnapshotBaselineSequence;
     private long _lastSnapshotBaselineGameTimeMs;
+    private AuthoritativeSnapshot? _lastFlightBaseline;
     private long _travelEstimateMotionTimeMs;
     private long _lastObservedForwardJumpMs;
     private bool _hasSnapshotBaseline;
@@ -913,6 +914,8 @@ public sealed partial class GameSessionScreen : IScreen
             case "point":
                 return false;
             case "object":
+                if (commandType is ShipEngineCommandTypes.SpeedSynchronization or ShipEngineCommandTypes.DirectionSynchronization)
+                    return snapshot != null && ObservedContact(snapshot, _selectedObjectId) != null;
                 return _selectedObjectId is not null && !IsSurveyMarker(snapshot?.DemoCampaign?.Survey,
                     snapshot?.DemoCampaign?.WreckScan, _selectedObjectId);
             case "none":
@@ -1638,7 +1641,7 @@ public sealed partial class GameSessionScreen : IScreen
 
         foreach (var obj in snapshot.Objects)
         {
-            var predicted = PredictRenderMotion(obj, ed);
+            var predicted = PredictRenderMotion(obj, ed, snapshot);
             if (obj.ObjectId == playerShipObjectId) _profilePlayerRaw = predicted;
             if (obj.ObjectId == _profileTargetId) _profileTargetRaw = predicted;
             _currentVisualObjectIds.Add(obj.ObjectId);
@@ -1676,7 +1679,7 @@ public sealed partial class GameSessionScreen : IScreen
                     long unseenForwardJump = prediction.TotalReconciliationForwardJumpMs - _lastObservedForwardJumpMs;
                     long elapsedFromPrevBaseline = targetGameTimeMs - unseenForwardJump - _lastSnapshotBaselineGameTimeMs;
                     var continuityExpected = elapsedFromPrevBaseline > 0
-                        ? PredictRenderMotion(prevBaseline, elapsedFromPrevBaseline)
+                        ? PredictRenderMotion(prevBaseline, elapsedFromPrevBaseline, _lastFlightBaseline)
                         : new RenderMotion(prevBaseline);
 
                     // Carry any unfinished correction into this rebase; otherwise a
@@ -1743,6 +1746,7 @@ public sealed partial class GameSessionScreen : IScreen
 
         _lastObservedForwardJumpMs = prediction.TotalReconciliationForwardJumpMs;
         _lastSnapshotBaselineGameTimeMs = snapshot.MotionTimeMs;
+        _lastFlightBaseline = snapshot.Flight?.Status == FlightStatus.Running ? snapshot : null;
         _lastSnapshotBaselineSequence = snapshot.SnapshotSequence;
         _hasSnapshotBaseline = true;
 
@@ -1759,13 +1763,27 @@ public sealed partial class GameSessionScreen : IScreen
 
     private RenderMotion? PausedProfilePose(string? id, long elapsedMs) =>
         id is not null && _lastSnapshotBaselineObjects.TryGetValue(id, out var source)
-            ? PredictRenderMotion(source, elapsedMs) : null;
+            ? PredictRenderMotion(source, elapsedMs, _lastFlightBaseline) : null;
 
-    private RenderMotion PredictRenderMotion(ObjectMotionSnapshot state, long elapsedMs)
+    internal static ObjectMotionSnapshot? PredictFlight(AuthoritativeSnapshot world, ObjectMotionSnapshot ship, long elapsedMs)
+    {
+        if (ship.ObjectId != world.PlayerShipObjectId || world.Flight is not
+            { Status: FlightStatus.Running, Phase: not ("Cycle" or "Permit") } order || order.ObjectId != ship.ObjectId ||
+            world.InstalledModules.IsDefaultOrEmpty ||
+            world.InstalledModules.FirstOrDefault(m => m.ModuleId == order.ModuleId)?.EngineMotion is not
+                { AccelerationKmS2: > 0, MaxSpeedKmS: > 0, TurnRateDegPerSec: > 0 } motor) return null;
+        var target = ObservedContact(world, order.Request.Mode == FlightModes.Route ? order.Request.Points[^1].ObjectId : order.TargetId);
+        return FlightMotion.Step(new(order, ship, target, motor.AccelerationKmS2, motor.AccelerationKmS2,
+            motor.MaxSpeedKmS, motor.TurnRateDegPerSec, world.MotionTimeMs, elapsedMs), render: true)?.Ship;
+    }
+
+    private RenderMotion PredictRenderMotion(ObjectMotionSnapshot state, long elapsedMs, AuthoritativeSnapshot? world = null)
     {
         if (elapsedMs == 0 && state.Orbit is null) return new(state);
         if (_predictor is LinearMotionPredictor)
         {
+            if (world != null && elapsedMs > 0 && PredictFlight(world, state, elapsedMs) is { } pose)
+                return new(pose);
             if (state.Orbit is { } orbit && state.SpeedHoldAccelerationKmS2 is null && state.TurnHoldRateDegPerSec is null)
             {
                 long time = checked((state.OrbitSampleSimulationTimeMs ?? orbit.EpochSimulationTimeMs) + elapsedMs);

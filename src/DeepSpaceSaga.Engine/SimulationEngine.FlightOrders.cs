@@ -76,6 +76,8 @@ public sealed partial class SimulationEngine
             RecordCommandResult(command, CommandResultStatus.Executed, time);
             return CommandStartOutcome.Started;
         }
+        if (TutorialSyncBlocked(request, command.TargetObjectId))
+            return CommandStartOutcome.Rejected("tutorial_sync");
         if (ship.IsDocked || !CanExecuteEngineCommand(module, type))
             return CommandStartOutcome.Rejected(CommandReasonCodes.EngineDisabled);
         if (RescueDry(ship)) return CommandStartOutcome.Rejected(OutOfRescueFuel);
@@ -110,18 +112,17 @@ public sealed partial class SimulationEngine
             return StartArrival(index, slot, time, command, request);
 
         if (request.Mode == FlightModes.Route) return StartRoute(index, slot, time, command, request, cap);
-        if (request.Mode == FlightModes.SetSpeed)
-        {
-            if (!SpeedPlan.Valid(request.SpeedMps, type.MaxSpeedMps!.Value / 1000d))
-                return CommandStartOutcome.Rejected("speed_range");
-            var order = new FlightState(command.CommandId, command.ObjectId, command.ModuleId, request, Axes: FlightAxes.Speed);
-            return BeginFlight(index, slot, time, command, order);
-        }
+        if (request.Mode == FlightModes.SetSpeed) return StartSpeed(index, slot, time, command, request, maximum);
         return CommandStartOutcome.Rejected(CommandReasonCodes.UnknownCommandType);
     }
 
     private CommandStartOutcome BeginFlight(int index, int slot, long time, PlayerCommand command, FlightState order)
     {
+        if (order.Request.Mode is FlightModes.SetSpeed or FlightModes.AlignTo)
+            order = order with { SuspendedRoute = _flight?.SuspendedRoute };
+        if ((_flight is { Status: FlightStatus.Running or FlightStatus.Paused } || _objects[index].Modules[slot].ActiveCycle != null) &&
+            PreviewFlight(_objects[index], time, order) is { State.Status: FlightStatus.Failed or FlightStatus.Cancelled } rejected)
+            return CommandStartOutcome.Rejected(rejected.State.Reason ?? "flight_payload");
         ReleaseSteering(index, slot, time, order.Axes);
         HandleThreatManualOverride(CommandStartOutcome.Started);
         _flight = order;
@@ -133,14 +134,19 @@ public sealed partial class SimulationEngine
 
     private bool HasFlight => _flight is { Status: FlightStatus.Running, Phase: not ("Cycle" or "Permit") };
 
-    private FlightStep? PreviewFlight(SpaceObjectRuntime ship, long until)
+    private FlightStep? PreviewFlight(SpaceObjectRuntime ship, long until, FlightState? candidate = null)
     {
-        if (!HasFlight || _flight is not { } order || order.ObjectId != ship.InitialMotion.ObjectId ||
+        if (candidate == null && !HasFlight || (candidate ?? _flight) is not { } order || order.ObjectId != ship.InitialMotion.ObjectId ||
             ship.StartGameTimeMs > _appliedMotionTimeMs || until < _appliedMotionTimeMs) return null;
         var module = ship.Modules.FirstOrDefault(m => m.ModuleId == order.ModuleId);
         var type = module == null ? null : _registry.ModuleTypes.GetDefinition(module.ModuleTypeIndex);
         var pose = RuntimeMotion.At(ship, _appliedMotionTimeMs);
         long delta = until - _appliedMotionTimeMs;
+        if (TutorialSyncBlocked(order.Request, order.TargetId))
+            return new(HoldMotion.Sample(pose, delta), order with
+            {
+                Status = FlightStatus.Cancelled, Axes = FlightAxes.None, Phase = "Cancelled", Reason = "tutorial_sync"
+            }, pose.SpeedKmS * delta / 1000, delta);
         if (ship.IsDestroyed || ship.IsDocked || module == null || type == null || !CanExecuteEngineCommand(module, type) ||
             RescueDry(ship) || order.Request.SpeedMps > type.MaxSpeedMps)
         {
@@ -159,23 +165,10 @@ public sealed partial class SimulationEngine
         var target = FlightTarget(order.Request.Mode == FlightModes.Route ? order.Request.Points[^1].ObjectId : order.TargetId, _appliedMotionTimeMs);
         FlightFrame frame = new(order, pose, target, thrust, thrust, type.MaxSpeedMps!.Value / 1000d,
             type.AngularInertiaDegPerSec!.Value, _appliedMotionTimeMs, delta);
-        return order.Request.Mode switch
-        {
-            FlightModes.MatchVelocity => VelocityPlan.Step(frame with { MaxSpeedKmS = order.SpeedLimitKmS ?? frame.MaxSpeedKmS }),
-            FlightModes.Escape => EscapePlan.Step(frame),
-            FlightModes.AutoDock => DockPlan.Step(frame),
-            FlightModes.OrbitObject => OrbitPlan.Step(frame),
-            FlightModes.Follow => FormationPlan.Step(frame),
-            FlightModes.KeepDistance => RangePlan.Step(frame),
-            FlightModes.Intercept when order.Request.InterceptKind == "Match" => RendezvousPlan.Step(frame),
-            FlightModes.Route when order.Request.Points.Length > 1 || order.Request.FinalMode is FlightFinal.Pass or FlightFinal.Dock or FlightFinal.Follow => StepRoute(frame),
-            FlightModes.Route when order.Request.FinalMode == FlightFinal.Near => StepNear(frame),
-            FlightModes.Intercept => MeetingPlan.Step(frame),
-            FlightModes.AlignTo => BearingPlan.Step(frame),
-            FlightModes.SetSpeed => StepSpeed(frame),
-            FlightModes.Route => ArrivalPlan.Step(frame),
-            _ => null
-        };
+        if (order.Request.Mode == FlightModes.Route)
+            return order.Request.Points.Length == 1 && order.Request.FinalMode == FlightFinal.Near
+                ? StepNear(frame) : StepRoute(frame);
+        return FlightMotion.Step(frame);
     }
 
     private void AdvanceFlight(long until)
@@ -236,7 +229,9 @@ public sealed partial class SimulationEngine
         if (command.CommandType == ShipEngineCommandTypes.Orbit)
         {
             // Idempotent repeats must keep the original active cycle's id.
-            _flight = RestorePass();
+            var pass = RestorePass();
+            if (_flight is not { Status: FlightStatus.Running, Phase: "Cycle" } current || current.Id != pass?.Id)
+                _flight = pass;
         }
         else if (_flight is { Status: FlightStatus.Running } active)
         {

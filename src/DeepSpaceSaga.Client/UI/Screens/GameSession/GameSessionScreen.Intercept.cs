@@ -11,11 +11,12 @@ public sealed partial class GameSessionScreen
     private string[] MapActions(bool lesson)
     {
         if (_pointObject == null) return _pointGoal == null ? ["PickDistance", "AppendPoint"] : ["Objective", "PickDistance", "AppendPoint"];
+        if (_buffer.Latest?.Snapshot is not { } world || ObservedContact(world, _pointObject) is not { } contact)
+            return ["AppendPoint"];
         if (!lesson && _meetOpen) return ["Fast", "Rendezvous", "PickDistance"];
         if (!lesson && _sideOpen) return ["Clockwise", "Counterclockwise"];
         if (!lesson && _escortOpen) return EscortOptions;
         if (_syncOpen) return ContactActions(lesson);
-        if (ObservedContact(_buffer.Latest!.Snapshot, _pointObject) is not { } contact) return ["AppendPoint"];
         string[] actions = ContextActions(lesson, contact.ObjectType == "Station", ThreatVisible(_buffer.Latest?.Snapshot, _pointObject));
         if (!lesson && ThreatVisible(_buffer.Latest?.Snapshot, _pointObject)) actions = [.. actions, "Escape"];
         return PortAction(_buffer.Latest?.Snapshot, _pointObject) is { } port ? [.. actions, port] : actions;

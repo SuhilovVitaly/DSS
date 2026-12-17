@@ -32,6 +32,18 @@ public static class NavigationWaypointMath
     /// <summary>Distance (world units) at or below which the ship has arrived.</summary>
     public const double ArrivalEpsilon = 1.0;
 
+    public static double? InitialEscapeCourse(double x, double y, double direction, double speedKmS,
+        double targetX, double targetY, int inertia, long intervalMs)
+    {
+        double dx = targetX - x, dy = targetY - y;
+        double reserve = RequiredDepartureDistance(speedKmS, inertia, intervalMs);
+        if (dx * dx + dy * dy >= reserve * reserve) return null;
+        double radians = direction * Math.PI / 180;
+        if (dx * Math.Sin(radians) - dy * Math.Cos(radians) > 0 &&
+            Math.Abs(dx * Math.Cos(radians) + dy * Math.Sin(radians)) <= ArrivalEpsilon) return null;
+        return BearingDegrees(-dx, -dy);
+    }
+
     /// <summary>Safety factor for the full-turn reserve distance (10% margin).</summary>
     public const double TurnReserveSafetyFactor = 1.10;
 

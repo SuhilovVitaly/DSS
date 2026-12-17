@@ -15,10 +15,16 @@ public sealed partial class SimulationEngine
         var changed = order.Request with { LimitMps = edit.LimitMps, LimitPercent = edit.LimitPercent };
         if (CruiseLimit.Resolve(changed, maximum) is not double cap)
             return CommandStartOutcome.Rejected("bad_limit");
-        if (changed.Mode is FlightModes.MatchVelocity or FlightModes.Follow or FlightModes.AutoDock or FlightModes.KeepDistance &&
-            FlightTarget(order.TargetId, time) is { } target && target.SpeedKmS > cap)
+        var proposed = order with { Request = changed, SpeedLimitKmS = cap, InterceptHeading = null, InterceptSpeedKmS = null };
+        string? targetId = changed.Mode == FlightModes.Route ? changed.Points[^1].ObjectId : order.TargetId;
+        if ((changed.Mode is FlightModes.Route or FlightModes.AutoDock or FlightModes.MatchVelocity or
+                FlightModes.KeepDistance or FlightModes.Follow || changed.InterceptKind == "Match") &&
+            FlightTarget(targetId, time) is { } target && target.SpeedKmS > cap)
             return CommandStartOutcome.Rejected("target_fast");
-        _flight = order with { Request = changed, SpeedLimitKmS = cap };
+        var ship = _objects.First(o => o.InitialMotion.ObjectId == order.ObjectId);
+        if (PreviewFlight(ship, time, proposed) is { State.Status: FlightStatus.Failed or FlightStatus.Cancelled } rejected)
+            return CommandStartOutcome.Rejected(rejected.State.Reason ?? "bad_limit");
+        _flight = proposed;
         if (order.Status == FlightStatus.Running) AdvanceFlight(time);
         RecordCommandResult(command, CommandResultStatus.Executed, time);
         return CommandStartOutcome.Started;

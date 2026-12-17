@@ -134,7 +134,7 @@ public sealed partial class GameSessionScreen
         }
         string finish = draft.FinalMode ?? FlightFinal.Stop;
         canvas.DrawText($"{FlightText("Route")} {n}/16 · {FlightText(finish)}", r.Left + 8, top + 20, _panelTextPaint);
-        var hint = _flightCard.Error is { } error ? Localization.FlightError(error) : FlightText(_flightCard.Pending == null ? _routeIssue ?? "RouteHint" : "Pending");
+        var hint = _flightCard.Error is { } error ? Localization.FlightError(error) : FlightText(_flightCard.Pending == null ? _routeIssue ?? DraftHint(draft, FindPlayerShipMotion(world), PanelEngine?.EngineMotion) : "Pending");
         FlightLine(canvas, hint, r.Left + 8, top + 43, width - 16);
         int first = (_routeRow / 6) * 6;
         if (n > 6)

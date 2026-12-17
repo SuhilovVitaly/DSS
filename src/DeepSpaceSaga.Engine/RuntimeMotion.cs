@@ -5,9 +5,6 @@ namespace DeepSpaceSaga.Engine;
 
 internal static class RuntimeMotion
 {
-    internal static (ObjectMotionSnapshot Ship, double PathKm) AtSpeed(FlightFrame frame, SpeedPlan plan) =>
-        plan.Sample(frame.Ship, frame.DeltaMs);
-
     private static readonly LinearMotionPredictor Predictor = new();
 
     internal static ObjectMotionSnapshot At(SpaceObjectRuntime obj, long gameTimeMs)

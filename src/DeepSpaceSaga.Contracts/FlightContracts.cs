@@ -81,7 +81,7 @@ public sealed record FlightState(
     long? MeetingMs = null, bool AutoDockAvailable = false, string? DockReason = null, double DockRangeKm = 200,
     long HorizonMs = 600000, double? SpeedLimitKmS = null, double TravelledKm = 0, string? DockRequestId = null,
     long EscapeRemainingMs = 60000, bool Slowed = false, bool ZoneHandled = false, string? TimeReason = null,
-    FlightState? SuspendedRoute = null);
+    FlightState? SuspendedRoute = null, double? InterceptHeading = null, double? InterceptSpeedKmS = null);
 
 public sealed record FlightFrame(FlightState State, ObjectMotionSnapshot Ship, ObjectMotionSnapshot? Target,
     double AccelerationKmS2, double BrakeKmS2, double MaxSpeedKmS, double TurnDegS, long MotionTimeMs, long DeltaMs);

@@ -102,13 +102,20 @@ public static class MeetingPlan
         long elapsed = 0;
         double distance = 0;
         Contact? hit = null, warning = null;
+        // Save the command sampled at the control boundary across snapshots and saves.
+        double? heldAngle = f.State.InterceptHeading, heldSpeed = f.State.InterceptSpeedKmS;
         if (ArrivalPlan.Range(pose, f.Target!.X, f.Target.Y) <= .1)
             return (new(HoldMotion.Sample(pose, duration), f.State, pose.SpeedKmS * duration / 1000, 0), new(f.Target.X, f.Target.Y, 0), null);
         while (elapsed < duration && hit == null)
         {
             var current = f with { Ship = pose, Target = TargetAt(f, elapsed), MotionTimeMs = f.MotionTimeMs + elapsed };
-            long ms = Math.Min(duration - elapsed, 250 - current.MotionTimeMs % 250);
-            var (angle, speed) = Aim(current);
+            long remaining = 250 - current.MotionTimeMs % 250;
+            long ms = Math.Min(duration - elapsed, remaining);
+            var (goal, speed) = heldAngle is double a && heldSpeed is double v ? (a, v) : Aim(current);
+            heldAngle = ms < remaining ? goal : null;
+            speed = Math.Min(speed, f.State.SpeedLimitKmS ?? f.MaxSpeedKmS);
+            heldSpeed = ms < remaining ? speed : null;
+            double angle = pose.Direction + ArrivalPlan.Delta(pose.Direction, goal) * ms / remaining;
             if (danger && warning == null && Entry(current, angle, speed, ms, 200) is double early)
                 warning = new(pose.X, pose.Y, elapsed + (long)Math.Ceiling(early));
             if (Entry(current, angle, speed, ms, 1) is double contact)
@@ -129,8 +136,17 @@ public static class MeetingPlan
         }
 
         // Distance and pose include coasting, but the completion event is the crossing.
-        return (new(pose, f.State, distance, hit?.Ms ?? duration), hit, warning);
+        var state = f.State with
+        {
+            InterceptHeading = hit == null ? heldAngle : null,
+            InterceptSpeedKmS = hit == null ? heldSpeed : null
+        };
+        return (new(pose, state, distance, hit?.Ms ?? duration), hit, warning);
     }
+
+    // Rendering an already confirmed intercept needs only the elapsed portion, not a new horizon search.
+    internal static FlightStep Predict(FlightFrame frame) => frame.Target == null
+        ? RangePlan.Lost(frame, "target_lost") : Run(frame, frame.DeltaMs, false).Step;
 
     public static FlightStep Step(FlightFrame frame)
     {
@@ -151,7 +167,7 @@ public static class MeetingPlan
         bool done = actual != null;
         return step with
         {
-            State = frame.State with
+            State = step.State with
             {
                 Status = done ? FlightStatus.Completed : FlightStatus.Running,
                 Phase = done ? "Completed" : "Intercept",

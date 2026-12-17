@@ -118,10 +118,14 @@ public sealed partial class GameSessionScreen
                 ? new(FlightModes.Cancel, ExpectedId: displayedId) : null;
     }
 
+    internal static bool NeedsProposal(FlightRequest request) => request.Mode is FlightModes.Intercept or
+        FlightModes.Follow or FlightModes.KeepDistance or FlightModes.OrbitObject or FlightModes.AutoDock or
+        FlightModes.MatchVelocity or FlightModes.Escape;
+
     private void SubmitFlight(FlightRequest request, string? target = null, double? x = null, double? y = null)
     {
         if (_flightCard.Pending != null) return;
-        if (target != null && request.Mode is FlightModes.Intercept or FlightModes.Follow or FlightModes.KeepDistance or FlightModes.OrbitObject or FlightModes.AutoDock or FlightModes.MatchVelocity)
+        if (target != null && NeedsProposal(request))
         {
             _flightCard.Draft = null;
             _proposal = new(request, target);

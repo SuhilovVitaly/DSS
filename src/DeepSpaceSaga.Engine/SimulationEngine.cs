@@ -1175,7 +1175,7 @@ public sealed partial class SimulationEngine : IDisposable
                 IsDestroyed: module.Destroyed,
                 EngineMotion: IsEngineCategory(moduleType) && moduleType.MaxSpeedMps is { } maxSpeed &&
                     moduleType.LinearInertiaMps2 is { } acceleration && moduleType.AngularInertiaDegPerSec is { } turnRate
-                    ? new(maxSpeed / 1000.0, acceleration / 1000.0, turnRate) : null));
+                    ? new(maxSpeed / 1000.0, acceleration / 1000.0, turnRate, moduleType.TurnStepDegrees ?? 1) : null));
         }
 
         return builder.MoveToImmutable();
@@ -3138,7 +3138,9 @@ public sealed partial class SimulationEngine : IDisposable
 
             matchTargetIndex = _objects.FindIndex(o =>
                 string.Equals(o.InitialMotion.ObjectId, command.TargetObjectId, StringComparison.Ordinal));
-            if (matchTargetIndex < 0)
+            if (matchTargetIndex < 0 || UsesFlightOrders(command) &&
+                (command.TargetObjectId == PlayerShipObjectId || !_objects[matchTargetIndex.Value].IsKnown ||
+                 _objects[matchTargetIndex.Value].IsDestroyed))
                 return CommandStartOutcome.Rejected(CommandReasonCodes.UnknownTarget);
         }
 
@@ -3197,32 +3199,11 @@ public sealed partial class SimulationEngine : IDisposable
                 return CommandStartOutcome.Rejected(CommandReasonCodes.NavigationTargetTooClose);
             }
 
-            // Determine initial navigation phase based on target proximity.
-            if (navInertia > 0 && motion.SpeedKmS > 0)
+            if (navInertia > 0)
             {
-                double speedUnitsPerSec = motion.SpeedKmS * 10.0;
-                double angularVelocity = navInertia * Math.PI / 180.0;
-                double turnR = speedUnitsPerSec / angularVelocity;
-                double dist = Math.Sqrt(
-                    (targetWorldX - motion.X) * (targetWorldX - motion.X) +
-                    (targetWorldY - motion.Y) * (targetWorldY - motion.Y));
-
-                if (dist < turnR)
-                {
-                    // Inside turn radius — check if target is straight ahead.
-                    double dx = targetWorldX - motion.X;
-                    double dy = targetWorldY - motion.Y;
-                    double dirRad = motion.Direction * Math.PI / 180.0;
-                    bool ahead = dx * Math.Sin(dirRad) - dy * Math.Cos(dirRad) > 0;
-                    double perpDist = Math.Abs(dx * Math.Cos(dirRad) + dy * Math.Sin(dirRad));
-
-                    if (!ahead || perpDist > NavigationWaypointMath.ArrivalEpsilon)
-                    {
-                        navPhase = "EscapeTurn";
-                        double escDeg = Math.Atan2(motion.X - targetWorldX, -(motion.Y - targetWorldY)) * 180.0 / Math.PI;
-                        initialEscapeCourse = escDeg < 0 ? escDeg + 360 : escDeg;
-                    }
-                }
+                initialEscapeCourse = NavigationWaypointMath.InitialEscapeCourse(motion.X, motion.Y,
+                    motion.Direction, motion.SpeedKmS, targetWorldX, targetWorldY, navInertia, MinTurnIntervalMs(navInertia));
+                if (initialEscapeCourse != null) navPhase = "EscapeTurn";
             }
         }
 
