@@ -35,7 +35,7 @@ public sealed partial class SimulationEngine : IDisposable
     private readonly List<CommandResult> _commandResults = new();
     private readonly List<ShipEvent> _shipEvents = new();
     private int _receivedCommandCount;
-    private ulong _nextSequence;
+    private ulong _nextSequence, _worldRevision;
     private ulong _nextEngineCycleId;
     private ulong _nextShipEventId;
     private TradingMapStateData? _tradingMap;
@@ -693,6 +693,7 @@ public sealed partial class SimulationEngine : IDisposable
             _neutralResourceImages = neutralResourceImages;
             _arrivalStop = null;
             _stepPace = SimulationSpeed.Speed0;
+            _worldRevision++;
             _flight = gs.Flight ?? RestorePass();
             RestoreLegacyPort(gs.MotionTimeMs);
             RestoreCommandJournal(gs);
@@ -988,6 +989,7 @@ public sealed partial class SimulationEngine : IDisposable
                 CommandResults: commandResults,
                 Flight: ProjectFlight(),
                 FlightFuel: ProjectFlightFuel(),
+                WorldRevision: _worldRevision,
                 ShipEvents: shipEvents,
                 InstalledModules: installedModules,
                 CarrierOperations: BuildCarrierOperationsProjection(),

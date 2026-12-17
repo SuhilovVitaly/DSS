@@ -59,7 +59,7 @@ public sealed partial class GameSessionScreen
     private AuthoritativeSnapshot? _mapPresentationSnapshot;
     private MapWorldIdentity? _mapWorldIdentity;
     private long _mapWorldSnapshotTime;
-    private ulong _mapWorldSnapshotSequence;
+    private ulong _mapWorldSnapshotSequence, _mapRevision;
     internal MapDetailLevel MapDetail { get; private set; } = MapDetailLevel.Local;
     private double MapReferenceSpeed => MapScalePolicy.ReferenceSpeed(_mapSettings,
         _mapPresentationSnapshot?.ClusterMap?.Geography?.ReferenceSpeedKmS ?? _mapSettings.ReferenceSpeedKmS);
@@ -67,17 +67,26 @@ public sealed partial class GameSessionScreen
     internal string RulerReferenceText(double meters) => string.Format(CultureInfo.InvariantCulture,
         Localization.Get("Map.ReferenceTime"), meters / 1000 / MapReferenceSpeed * 300 / 3600, MapReferenceSpeed);
 
-    private bool UpdateMapWorld(AuthoritativeSnapshot? snapshot)
+    internal bool UpdateMapWorld(AuthoritativeSnapshot? snapshot)
     {
         if (snapshot is null) return false;
         var identity = MapDetailPolicy.IdentifyWorld(snapshot);
         bool changed = _mapWorldIdentity is { } previous && (previous != identity ||
-            snapshot.SolarSystemMap is not null && snapshot.SnapshotSequence != _mapWorldSnapshotSequence && snapshot.MotionTimeMs < _mapWorldSnapshotTime);
+            snapshot.WorldRevision != _mapRevision || snapshot.SnapshotSequence < _mapWorldSnapshotSequence ||
+            snapshot.SnapshotSequence != _mapWorldSnapshotSequence && snapshot.MotionTimeMs < _mapWorldSnapshotTime);
+        _mapRevision = snapshot.WorldRevision;
         _mapWorldIdentity = identity;
         _mapWorldSnapshotTime = snapshot.MotionTimeMs;
         _mapWorldSnapshotSequence = snapshot.SnapshotSequence;
         if (!changed) return false;
+        CancelManeuverInput(sendReleases: false);
+        LastManeuverCommandId = ManeuverFeedback = null;
+        _maneuverSendTask = null;
+        _navigationTrajectoryProjector.Clear();
+        _pointObject = _passNotice = _routeIssue = _routeObject = null;
+        _routeGoal = null; _routeRow = 0; _routeCoordinate = default;
         _proposal = null; _mapPoint = null; _pickRoute = false; _flightCard = new();
+        _flightCard.Observe(snapshot);
         _flightSend = null; _fallback = null; _routeLine = null; _routeSnapshot = null; _estimatedWorld = null; _estimate = null;
         _draftForecast.Clear(); _liveForecast.Clear();
         _angleInput = _speedInput = _numberInput = null; _dragRoute = -1; _routeActions.Clear();

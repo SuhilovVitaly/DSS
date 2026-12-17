@@ -17,6 +17,7 @@ internal sealed class NavigationTrajectoryProjector
 {
     private readonly LinearMotionPredictor _displayPredictor = new();
     private ApproachRouteGeometryCache? _approachRouteCache;
+    internal void Clear() => _approachRouteCache = null;
     /// <summary>Same horizon as the future trajectory — never longer than the engine can fly.</summary>
     public const int FutureTrajectoryHorizonMs = FutureTrajectoryProjector.FutureTrajectoryHorizonMs;
 

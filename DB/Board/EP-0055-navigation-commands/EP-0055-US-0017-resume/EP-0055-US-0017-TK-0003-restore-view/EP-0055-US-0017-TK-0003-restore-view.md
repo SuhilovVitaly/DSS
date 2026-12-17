@@ -3,11 +3,11 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0017-resume
 ticket: EP-0055-US-0017-TK-0003-restore-view
 title: "Перестроить карту после смены сессии"
-stage: approved
+stage: implemented
 layer: client
 test_project: DeepSpaceSaga.Client.Tests
 depends_on: [EP-0055-US-0017-TK-0002-compatibility]
-files_touched: 5
+files_touched: 10
 serves: [AC-1, AC-2, AC-3, AC-4]
 created: 2026-12-14T16:13:12Z
 previous_approval: workflow
@@ -48,6 +48,11 @@ A-1. Регистрировать действие через общий обр�
 
 | File | Current state | Allowed change |
 |---|---|---|
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.MapView.cs` | Расширение при исполнении | Для смены слота с тем же seed и более поздним временем нужен счётчик установки мира в снимке. Локализация прежнего Approach для чтения. |
+| `src/DeepSpaceSaga.Contracts/AuthoritativeSnapshot.cs` | Расширение при исполнении | Для смены слота с тем же seed и более поздним временем нужен счётчик установки мира в снимке. Локализация прежнего Approach для чтения. |
+| `src/DeepSpaceSaga.Engine/SimulationEngine.cs` | Расширение при исполнении | Для смены слота с тем же seed и более поздним временем нужен счётчик установки мира в снимке. Локализация прежнего Approach для чтения. |
+| `src/DeepSpaceSaga.Client/Data/Locale/Russian.json` | Расширение при исполнении | Для смены слота с тем же seed и более поздним временем нужен счётчик установки мира в снимке. Локализация прежнего Approach для чтения. |
+| `src/DeepSpaceSaga.Client/Data/Locale/English.json` | Расширение при исполнении | Для смены слота с тем же seed и более поздним временем нужен счётчик установки мира в снимке. Локализация прежнего Approach для чтения. |
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.cs` | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.cs:812` · Доступность и адресация действий | На первой публикации нового мира заменить источник карточки и маршрута, убрать старые указатели и ожидания |
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.ManualAxes.cs` | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.ManualAxes.cs:14` · Разбор клавиш и состояний осей | Очистить локальные клавиши и защёлку Shift без отправки отпусканий предыдущей сессии |
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.FlightOrders.cs` | Запланирован в `EP-0055-US-0001-TK-0005-card` | Создать отображение из снимка |
@@ -145,3 +150,9 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 ## Self-containment check
 
 Цель, исходные точки кода, разрешённые файлы, границы изменений и команды проверки перечислены выше. Входы предыдущих тикетов перечислены в зависимостях. При несовпадении базы сверить указанные символы и зафиксировать расхождение в Board.
+
+## Исполнение
+
+Смена мира сбрасывает ввод и кэши даже при том же seed и более позднем времени. Карточка берёт из снимка паузу, ожидание порта или прежнее сближение без отправки команд.
+
+Release DeepSpaceSaga.Client.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0017. Игра — оператор.

@@ -1,4 +1,5 @@
 {
+  "Flight.LegacyApproach": "Сближение из сохранения",
   "Flight.Autopilot": "Автопилот",
   "Flight.HandControl": "Ручное управление",
   "Flight.PickRoute": "Выберите точку на карте · Esc — отмена",
