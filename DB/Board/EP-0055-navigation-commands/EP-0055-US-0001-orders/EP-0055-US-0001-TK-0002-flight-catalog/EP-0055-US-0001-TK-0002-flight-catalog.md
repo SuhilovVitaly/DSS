@@ -134,3 +134,5 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 Единый конверт зарегистрирован только для двигателя. Старые идентификаторы оставлены для совместимости, доступность новых вызовов проверяется отдельно.
 
 Release DeepSpaceSaga.Client.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0001. Игра — оператор.
+
+Проверка истории на 7f548998fa7e27719e091648dca991765016e2bf — PASS для 4 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

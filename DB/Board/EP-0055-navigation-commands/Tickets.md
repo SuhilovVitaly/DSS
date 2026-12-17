@@ -111,3 +111,15 @@
 - EP-0055-US-0001-TK-0003-orders — Сохранить активный приказ при отказе и снять его без скачка — 37ac24c72d4216b3824d56ef34a786dbaa7021c9 ✓
 
 - EP-0055-US-0001-TK-0004-persist — Сохранить подтверждённую команду вместе с миром — c5cdf8e1a9578578633d00947a74040715639978 ✓
+
+- EP-0055-US-0001-TK-0005-card — Показать активный приказ и отмену по его ID — 7f548998fa7e27719e091648dca991765016e2bf ✓
+
+## US-0001 · 7f548998fa7e27719e091648dca991765016e2bf
+
+Ревью 21959ca3d..7f548998f. 20/20 обязательных тестов. Проверены сериализация, каталоги RU/EN, привязка приказа, отказ замены, повтор ID и восстановление цикла. Дополнительно для регрессии старого формата и часов пройдены 2/2 без пропусков и ошибок в DeepSpaceSaga.Engine.Tests с фильтром FullyQualifiedName=DeepSpaceSaga.Engine.Tests.EngineCommandTests.Calendar_and_active_turn_survive_pause_and_serialized_save_without_jumps|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.EngineCommandTests.Save_without_fractional_clock_field_defaults_to_zero на той же сборке, D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/5d37a9c784/DeepSpaceSaga.Engine.Tests0.trx. На этой стадии подключены отмена и проекция существующего цикла, режимы добавляются следующими историями. Вид карточки требует осмотра.
+
+Точные фильтры соответствуют строкам карты покрытия. Для каждого проекта выполнены `dotnet build tests/<project> -c Release --artifacts-path D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/build -m:1 -nr:false -p:NuGetAudit=false -p:IncludeSourceRevisionInInformationalVersion=false --no-restore (при наличии project.assets.json)` и `dotnet test <Release DLL> --filter <точный список> --results-directory <каталог TRX> --logger trx;LogFileName=<имя TRX>`. Лимит 300000 мс. Проверки всех AC в пределах автоматизации. Визуальная приёмка NOT RUN, оператор.
+
+- DeepSpaceSaga.Contracts.Tests — 4/4 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/89ddab1a20/DeepSpaceSaga.Contracts.Tests0.trx
+- DeepSpaceSaga.Client.Tests — 8/8 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/89ddab1a20/DeepSpaceSaga.Client.Tests0.trx
+- DeepSpaceSaga.Engine.Tests — 8/8 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/89ddab1a20/DeepSpaceSaga.Engine.Tests0.trx
