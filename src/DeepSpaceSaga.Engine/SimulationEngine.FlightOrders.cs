@@ -61,6 +61,16 @@ public sealed partial class SimulationEngine
         };
     }
 
+    private static FlightAxes ManualAxis(string command) => command switch
+    {
+        ShipEngineCommandTypes.TurnHold or ShipEngineCommandTypes.MaintainCourse or
+        ShipEngineCommandTypes.TurnLeftStep or ShipEngineCommandTypes.TurnRightStep or
+        ShipEngineCommandTypes.TurnLeftUntilCancel or ShipEngineCommandTypes.TurnRightUntilCancel => FlightAxes.Heading,
+        ShipEngineCommandTypes.SpeedHold or ShipEngineCommandTypes.MaintainSpeed or
+        ShipEngineCommandTypes.Accelerate or ShipEngineCommandTypes.Brake => FlightAxes.Speed,
+        _ => FlightAxes.Both
+    };
+
     private void TrackManualOrder(PlayerCommand command)
     {
         if (command.ObjectId != PlayerShipObjectId || !UsesFlightOrders(command)) return;
@@ -72,7 +82,16 @@ public sealed partial class SimulationEngine
                 X: point.X, Y: point.Y, Phase: "Cycle", Axes: FlightAxes.Heading);
         }
         else if (_flight is { Status: FlightStatus.Running } active)
-            _flight = active with { Status = FlightStatus.Cancelled, Axes = FlightAxes.None, Phase = "Manual" };
+        {
+            if ((active.Axes & ManualAxis(command.CommandType)) == 0 && active.Phase != "Cycle") return;
+            bool pause = active.Request.Mode == FlightModes.Route && command.CommandType != ShipEngineCommandTypes.CancelAll;
+            _flight = active with
+            {
+                Status = pause ? FlightStatus.Paused : FlightStatus.Cancelled,
+                Axes = FlightAxes.None,
+                Phase = "Manual"
+            };
+        }
     }
 
     private void RefreshCycleOrder()

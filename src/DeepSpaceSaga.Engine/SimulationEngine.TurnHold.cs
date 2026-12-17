@@ -4,6 +4,8 @@ namespace DeepSpaceSaga.Engine;
 
 public sealed partial class SimulationEngine
 {
+    private ulong _turnSequence;
+
     private CommandStartOutcome TryTurnHold(PlayerCommand command, long time)
     {
         if (command.TurnDirection is not { } direction || !Enum.IsDefined(direction) || command.Active is null)
@@ -18,6 +20,11 @@ public sealed partial class SimulationEngine
         if (!IsEngineCategory(type)) return CommandStartOutcome.Rejected(CommandReasonCodes.UnknownCommandType);
         if (command.Active == false)
         {
+            if (command.ClientSequence != 0 && command.ClientSequence < _turnSequence)
+            {
+                RecordCommandResult(command, CommandResultStatus.Executed, time);
+                return CommandStartOutcome.Started;
+            }
             // A delayed release of the other key must not cancel the current direction.
             if (owner.InitialMotion.TurnHoldRateDegPerSec is { } held &&
                 (held < 0) == (direction == TurnDirection.Left)) StopTurnHold(index, time);
@@ -33,6 +40,7 @@ public sealed partial class SimulationEngine
                 SpeedHoldAccelerationKmS2 = sampled.SpeedHoldAccelerationKmS2,
                 SpeedHoldLatched = sampled.SpeedHoldLatched
             };
+            _turnSequence = command.ClientSequence;
             var modules = owner.Modules;
             for (int i = 0; i < modules.Length; i++)
             {
@@ -79,7 +87,16 @@ public sealed partial class SimulationEngine
         int index = _objects.FindIndex(o => o.InitialMotion.ObjectId == command.ObjectId);
         if (index < 0 || !HasManualHolds(_objects[index].InitialMotion)) return execute();
         var original = _objects[index];
-        StopManualHolds(index, time);
+        var pose = RuntimeMotion.At(original, time);
+        var axis = ManualAxis(command.CommandType);
+        if (axis == FlightAxes.Both) StopManualHolds(index, time);
+        else
+        {
+            var retained = axis == FlightAxes.Speed
+                ? pose with { SpeedHoldAccelerationKmS2 = null, SpeedHoldLatched = false }
+                : pose with { TurnHoldRateDegPerSec = null };
+            _objects[index] = original with { InitialMotion = retained, StartGameTimeMs = time };
+        }
         var result = execute();
         // Rejecting a replacement must leave both manual axes and their original epoch intact.
         if (result.Disposition != CommandStartDisposition.Started)

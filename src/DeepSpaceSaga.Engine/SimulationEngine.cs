@@ -2660,10 +2660,12 @@ public sealed partial class SimulationEngine : IDisposable
 
     private CommandStartOutcome TryStartManualCommand(PlayerCommand command, long gameTimeMs)
     {
-        if (command.CommandType == ShipEngineCommandTypes.TurnHold)
-            return HandleThreatManualOverride(TryTurnHold(command, gameTimeMs));
-        if (command.CommandType == ShipEngineCommandTypes.SpeedHold)
-            return HandleThreatManualOverride(TrySpeedHold(command, gameTimeMs));
+        if (command.CommandType is ShipEngineCommandTypes.TurnHold or ShipEngineCommandTypes.SpeedHold)
+        {
+            var result = command.CommandType == ShipEngineCommandTypes.TurnHold ?
+                TryTurnHold(command, gameTimeMs) : TrySpeedHold(command, gameTimeMs);
+            return command.Active == true ? HandleThreatManualOverride(result) : result;
+        }
 
         return HandleThreatManualOverride(ExecuteTurnHoldOverride(command, gameTimeMs, () => TryStartEngineCommand(command, gameTimeMs)));
     }
@@ -3243,6 +3245,14 @@ public sealed partial class SimulationEngine : IDisposable
             (PredictMotion(obj, Math.Max(0, gameTimeMs - obj.StartGameTimeMs)).SpeedKmS <= 0 ||
              moduleType.AngularInertiaDegPerSec is not > 0))
             return CommandStartOutcome.Rejected(CommandReasonCodes.NavigationRequiresMotion);
+
+        if (command.CommandType is ShipEngineCommandTypes.MaintainCourse or ShipEngineCommandTypes.MaintainSpeed)
+        {
+            if (module.ActiveCycle is { } prior && (ManualAxis(prior.CommandType) & ManualAxis(command.CommandType)) != 0)
+                ReleaseSteering(objectIndex, moduleIndex, gameTimeMs);
+            RecordCommandResult(command, CommandResultStatus.Executed, gameTimeMs);
+            return CommandStartOutcome.Started;
+        }
 
         // Angular inertia anti-spam: a step-turn command arriving sooner than
         // 1 / AngularInertiaDegPerSec seconds after the previous turn is Rejected

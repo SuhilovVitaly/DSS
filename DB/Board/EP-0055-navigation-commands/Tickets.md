@@ -123,3 +123,5 @@
 - DeepSpaceSaga.Contracts.Tests — 4/4 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/89ddab1a20/DeepSpaceSaga.Contracts.Tests0.trx
 - DeepSpaceSaga.Client.Tests — 8/8 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/89ddab1a20/DeepSpaceSaga.Client.Tests0.trx
 - DeepSpaceSaga.Engine.Tests — 8/8 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/89ddab1a20/DeepSpaceSaga.Engine.Tests0.trx
+
+- EP-0055-US-0001 — результаты проверки истории — 3c9fcb228d9898bc40597f27cf2f76b706d2313e ✓

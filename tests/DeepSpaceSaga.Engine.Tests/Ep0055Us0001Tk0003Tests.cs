@@ -96,6 +96,8 @@ public sealed class Ep0055Us0001Tk0003Tests
     {
         string[] commandIds =
         [
+            ShipEngineCommandTypes.MaintainCourse,
+            ShipEngineCommandTypes.MaintainSpeed,
             ShipEngineCommandTypes.FlightOrder,
             ShipEngineCommandTypes.Accelerate,
             ShipEngineCommandTypes.Brake,

@@ -12,6 +12,8 @@ public sealed partial class SimulationEngine
         _objects[index] = owner with { InitialMotion = ClearSteeringControls(RuntimeMotion.At(owner, time)), StartGameTimeMs = time };
     }
 
+    private ulong _speedSequence;
+
     private CommandStartOutcome TrySpeedHold(PlayerCommand command, long time)
     {
         if (command.SpeedDirection is not { } direction || !Enum.IsDefined(direction) || command.Active is null ||
@@ -27,6 +29,11 @@ public sealed partial class SimulationEngine
         var pose = RuntimeMotion.At(owner, time);
         if (command.Active == false)
         {
+            if (command.ClientSequence != 0 && command.ClientSequence < _speedSequence)
+            {
+                RecordCommandResult(command, CommandResultStatus.Executed, time);
+                return CommandStartOutcome.Started;
+            }
             if (pose.SpeedHoldAccelerationKmS2 is { } held && (held > 0) == (direction == SpeedDirection.Accelerate))
                 _objects[index] = owner with
                 {
@@ -39,6 +46,7 @@ public sealed partial class SimulationEngine
             if (RescueDry(owner)) return CommandStartOutcome.Rejected(OutOfRescueFuel);
             if (owner.IsDocked || !CanExecuteEngineCommand(module, type) || type.LinearInertiaMps2 is not > 0 || type.MaxSpeedMps is not > 0)
                 return CommandStartOutcome.Rejected(CommandReasonCodes.EngineDisabled);
+            _speedSequence = command.ClientSequence;
             var modules = owner.Modules;
             for (int i = 0; i < modules.Length; i++)
             {
