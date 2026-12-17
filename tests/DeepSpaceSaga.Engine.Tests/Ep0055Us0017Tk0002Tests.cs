@@ -24,7 +24,7 @@ public sealed class Ep0055Us0017Tk0002Tests
                 Assert.NotEmpty(migrated.GameState.SpaceObjects);
                 continue;
             }
-            var old = save with { SaveFormatVersion = version, GameState = save.GameState with { Flight = null } };
+            var old = save with { SaveFormatVersion = version, GameState = save.GameState with { Flight = null, DemoCampaign = version < 22 ? null : save.GameState.DemoCampaign } };
             var restored = ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(old), true, true);
             using var e = CreateEngine();
             e.LoadScenario(restored, true);
