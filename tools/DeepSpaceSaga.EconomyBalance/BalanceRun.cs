@@ -252,7 +252,7 @@ internal sealed class BalanceDriver : IDisposable
         _snapshot = Capture(); _ship = _snapshot.PlayerShipObjectId ?? throw new BalanceConfigurationException("scenario.playerShip: required.");
         string Module(string command) => _snapshot.InstalledModules.FirstOrDefault(m => !m.Commands.IsDefaultOrEmpty &&
             m.Commands.Any(c => c.CommandTypeId == command))?.ModuleId ?? throw new BalanceConfigurationException($"scenario.module: missing {command}.");
-        _bridge = Module(NavigationComputerCommandTypes.Dock); _engineModule = Module(NavigationComputerCommandTypes.Approach);
+        _bridge = Module(NavigationComputerCommandTypes.Dock); _engineModule = Module(ShipEngineCommandTypes.FlightOrder);
         _cargo = Module(TradeCommandTypes.Buy);
     }
     private AuthoritativeSnapshot Capture()
@@ -282,11 +282,11 @@ internal sealed class BalanceDriver : IDisposable
         }
     }
     private (PlayerCommand Command, CommandResult? Result) Send(string module, string type, string? target = null,
-        string? item = null, long? quantity = null, TradeQuoteSnapshot? quote = null)
+        string? item = null, long? quantity = null, TradeQuoteSnapshot? quote = null, FlightRequest? flight = null)
     {
         long next = ++_sequence;
         var command = new PlayerCommand($"balance-command-{next}", (ulong)next, _ship, module, type,
-            TargetObjectId: target, ItemTypeId: item, Quantity: quantity, QuoteId: quote?.QuoteId, MarketRevision: quote?.MarketRevision);
+            TargetObjectId: target, ItemTypeId: item, Quantity: quantity, QuoteId: quote?.QuoteId, MarketRevision: quote?.MarketRevision, Flight: flight);
         _engine.ReceiveCommand(command); Capture(); _pendingCommandId = command.CommandId; _pendingStartedMotionTime = _motion;
         return (command, _snapshot.CommandResults.SingleOrDefault(r => r.CommandId == command.CommandId));
     }
@@ -306,19 +306,30 @@ internal sealed class BalanceDriver : IDisposable
     {
         if (Ship.IsDocked) return Ship.DockedStationObjectId == station ? null : "already_docked_elsewhere";
         // A departing orbital station can leave a tiny nonzero drift speed. Execute a real
-        // acceleration step before Approach rather than mistaking that drift for cruise.
+        // acceleration step before fixing the cruise ceiling.
         if (_clusterRun || _snapshot.ActiveVoyage is not null || Ship.SpeedKmS <= 0.0041)
         {
             var acceleration = Send(_engineModule, ShipEngineCommandTypes.Accelerate);
             if (Rejected(acceleration.Result, "acceleration_rejected") is { } accelerationReason) return accelerationReason;
             if (Wait(() => MotionCommandCompleted && (_clusterRun ? Ship.SpeedKmS >= Ship.MaxSpeedKmS : Ship.SpeedKmS > 0), "acceleration") is { } waitReason) return waitReason;
         }
-        var approach = Send(_engineModule, NavigationComputerCommandTypes.Approach, station);
-        if (Rejected(approach.Result, "approach_rejected") is { } approachReason) return approachReason;
-        if (Wait(() => Ship.ApproachRoute is not null, "approach") is { } planReason) return planReason;
-        long duration = (long)Math.Ceiling(Ship.ApproachRoute!.DurationMs);
-        if (duration < 0 || duration > 60 * GameCalendar.DayMs) return "approach_outside_diagnostic_limit";
-        Advance(duration);
+        double cruise = Ship.SpeedKmS;
+        long start = _motion;
+        for (int leg = 0; ; leg++)
+        {
+            var port = _snapshot.Objects.Single(o => o.ObjectId == station);
+            if (double.Hypot(port.X - Ship.X, port.Y - Ship.Y) < 100) break;
+            if (leg >= 12) return "station_out_of_reach";
+            var course = Send(_engineModule, ShipEngineCommandTypes.FlightOrder, flight: new(FlightModes.Route,
+                Points: [new(port.X, port.Y)], FinalMode: FlightFinal.Stop, LimitMps: cruise * 1000));
+            if (Rejected(course.Result, "course_rejected") is { } reason) return reason;
+            while (_snapshot.Flight is { Status: FlightStatus.Running })
+            {
+                if (_motion - start > 60 * GameCalendar.DayMs) return "course_outside_diagnostic_limit";
+                Advance(10000);
+            }
+            if (_snapshot.Flight?.Status != FlightStatus.Completed) return "course_incomplete";
+        }
         var synchronize = Send(_engineModule, ShipEngineCommandTypes.SpeedSynchronization, station);
         if (Rejected(synchronize.Result, "speed_sync_rejected") is { } speedReason) return speedReason;
         if (Wait(() => MotionCommandCompleted, "speed_sync") is { } stopReason) return stopReason;

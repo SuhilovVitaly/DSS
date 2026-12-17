@@ -597,3 +597,5 @@
 Исправление [EP-0055-US-0018-TK-0005-route-regressions](EP-0055-US-0018-campaign/EP-0055-US-0018-TK-0005-route-regressions/EP-0055-US-0018-TK-0005-route-regressions.md) проверено в составе EP-0055-US-0018-TK-0004-trade-trip.
 
 Исправление [EP-0055-US-0018-TK-0006-cluster-terms](EP-0055-US-0018-campaign/EP-0055-US-0018-TK-0006-cluster-terms/EP-0055-US-0018-TK-0006-cluster-terms.md) проверено в составе EP-0055-US-0018-TK-0004-trade-trip.
+
+- EP-0055-US-0018 — результаты проверки истории — 532997b512d474e31cb71f0e1a2e9e2cf1093ed7 ✓

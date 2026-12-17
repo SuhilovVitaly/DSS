@@ -48,10 +48,10 @@ public static class V2NativeMapAcceptance
             var start = Read("start"); var approach = Read("approach"); var dock = Read("docked"); var loaded = Read("loaded"); var returned = Read("returned");
             ObjectMotionSnapshot Player(AuthoritativeSnapshot s) => s.Objects.Single(o => o.ObjectId == s.PlayerShipObjectId);
             if (Player(start).IsDocked || !Player(dock).IsDocked || !Player(loaded).IsDocked || !Player(returned).IsDocked ||
-                Player(approach).NavigationTargetObjectId is null || Player(dock).DockedStationObjectId is null || Player(dock).DockedStationObjectId != Player(loaded).DockedStationObjectId ||
+                approach.Flight is not { Request.Mode: FlightModes.AutoDock, Status: FlightStatus.Running } || Player(dock).DockedStationObjectId is null || Player(dock).DockedStationObjectId != Player(loaded).DockedStationObjectId ||
                 start.SolarSystemMap?.GeneratorVersion != 2 || start.ClusterMap?.RulesVersion != 2 || start.ClusterMap.Geography is null || loaded.SolarSystemMap?.GeneratorVersion != 2 || loaded.ClusterMap?.RulesVersion != 2 || start.SolarSystemMap.Seed != loaded.SolarSystemMap.Seed || JsonSerializer.Serialize(dock.ClusterMap) != JsonSerializer.Serialize(loaded.ClusterMap) ||
                 Player(dock).X != Player(loaded).X || Player(dock).Y != Player(loaded).Y || returned.CurrentSpeed != SimulationSpeed.Speed0)
-                throw new InvalidDataException("Route lacks observed Approach, dock, materialized load or paused return.");
+                throw new InvalidDataException("Route lacks observed Auto Dock, dock, materialized load or paused return.");
             error = ""; return true;
         }
         catch (Exception ex) { error = ex.Message; return false; }
@@ -159,12 +159,6 @@ public static class V2NativeMapAcceptance
                 screen.OnMouseUp(r.MidX * factor, r.MidY * factor);
                 if (result != ScreenEvent.None) Event(result);
             }
-            bool Command(string type)
-            {
-                var buttons = screen.CommandsPanel.AllCommandButtons.Where(b => b.CommandTypeId == type && b.Enabled).ToArray();
-                if (buttons.Length == 0) return false;
-                Click(buttons[0].Rect); Input("command button " + type); return true;
-            }
             void Next() { stage++; entered = frame; Console.WriteLine($"stage={stage} frame={frame} elapsed={watch.Elapsed.TotalSeconds:F2}"); }
             void Capture(SKSurface surface, string name, AuthoritativeSnapshot world)
             {
@@ -256,25 +250,15 @@ public static class V2NativeMapAcceptance
                             native.Size = new Vector2D<int>(width, height); Input("native resize restore"); screen.FocusStation(station);
                             Click(screen.CommandsPanel.HideShowButtonRect); Next(); break;
                         case 8:
-                            if (!Command(NavigationComputerCommandTypes.Approach)) break;
-                            Click(screen.SpeedButtonRects[1]); Next(); break;
+                            pending = Session().SendFlightAsync(player.ObjectId, screen.PlayerEngineModuleId, new(FlightModes.AutoDock), out _, station).AsTask();
+                            Input("session Auto Dock"); Next(); break;
                         case 9:
-                            if (player.NavigationTargetObjectId != station) break;
+                            if (s.Flight is not { Request.Mode: FlightModes.AutoDock, Status: FlightStatus.Running }) break;
                             Capture(surface, "approach", s); Click(screen.SpeedButtonRects[^1]); Next(); break;
                         case 10:
                             if (s.CurrentSpeed != SimulationSpeed.Speed4) break;
-                            checks["fastSpeedObserved"] = s.CurrentSpeed == SimulationSpeed.Speed4;
-                            if (!Command(ShipEngineCommandTypes.SpeedSynchronization)) break;
-                            Next(); break;
-                        case 11:
-                            if (Math.Abs(player.SpeedKmS - s.Objects.Single(o => o.ObjectId == station).SpeedKmS) > 1e-6) break;
-                            if (!Command(ShipEngineCommandTypes.DirectionSynchronization)) break;
-                            Next(); break;
-                        case 12:
-                            var target = s.Objects.Single(o => o.ObjectId == station);
-                            if (Math.Abs(player.SpeedKmS - target.SpeedKmS) > 1e-6 || Math.Abs(player.Direction - target.Direction) > .01) break;
-                            if (!Command(NavigationComputerCommandTypes.Dock)) break;
-                            Next(); break;
+                            checks["fastSpeedObserved"] = true;
+                            stage = 12; Next(); break;
                         case 13:
                             if (!player.IsDocked) break;
                             Capture(surface, "docked-running", s); checks["dockObserved"] = player.DockedStationObjectId == station;

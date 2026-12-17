@@ -171,6 +171,10 @@ bool separateCalendar = args.Contains("--calendar");
 AuthoritativeSnapshot Capture(SimulationEngine engine, long motionTime, SimulationSpeed speed) =>
     engine.CaptureSnapshotForTests(separateCalendar ? motionTime * SimulationSpeedExtensions.BaseGameSecondsPerRealSecond : motionTime,
         speed, separateCalendar ? motionTime : null);
+static FlightRequest RouteTo(ObjectMotionSnapshot point) =>
+    new(FlightModes.Route, Points: [new(point.X, point.Y)], FinalMode: FlightFinal.Stop);
+static FlightRequest BenchmarkRoute(SimulationEngine engine) =>
+    RouteTo(engine.CaptureSnapshotForTests().Objects.Single(o => o.ObjectId == "AST-0001"));
 SimulationEngine Engine()
 {
     var engine = new SimulationEngine(registry);
@@ -202,11 +206,12 @@ if (args.Contains("--stress-only"))
     RunScreen("render_x100_replan", SimulationSpeed.Speed4, true, 1, replan: true);
     using var engine = Engine();
     long time = 0;
+    var course = BenchmarkRoute(engine);
     int command = 0;
     Measure("engine_x100_replan_calendar", 200, () =>
     {
         engine.ReceiveCommand(new PlayerCommand($"stress-{++command}", (ulong)command, "SPC-0001", "MOD-PLAYER-ENGINE-01",
-            NavigationComputerCommandTypes.Approach, TargetObjectId: "AST-0001"));
+            ShipEngineCommandTypes.FlightOrder, Flight: course));
         Capture(engine, time += 100000, SimulationSpeed.Speed4);
     });
     WriteReport();
@@ -220,11 +225,12 @@ using (var engine = Engine())
 using (var engine = Engine())
 {
     long time = 0;
+    var course = BenchmarkRoute(engine);
     int command = 0;
     Measure("approach_command_and_snapshot", 100, () =>
     {
         engine.ReceiveCommand(new PlayerCommand($"perf-{++command}", (ulong)command, "SPC-0001", "MOD-PLAYER-ENGINE-01",
-            NavigationComputerCommandTypes.Approach, TargetObjectId: "AST-0001"));
+            ShipEngineCommandTypes.FlightOrder, Flight: course));
         var snapshot = engine.CaptureSnapshotForTests(time += 250, SimulationSpeed.Speed1);
         if (snapshot.CommandResults.Any(r => r.Status == CommandResultStatus.Rejected))
             throw new InvalidOperationException("Benchmark command was rejected.");
@@ -287,7 +293,7 @@ void RunScreen(string name, SimulationSpeed speed, bool approach, int? scaleInde
     var buffer = new SnapshotBuffer(() => clock);
     if (approach)
         engine.ReceiveCommand(new PlayerCommand("perf-approach", 1, "SPC-0001", "MOD-PLAYER-ENGINE-01",
-            NavigationComputerCommandTypes.Approach, TargetObjectId: "AST-0001"));
+            ShipEngineCommandTypes.FlightOrder, Flight: BenchmarkRoute(engine)));
     buffer.Update(Capture(engine, 0, speed));
     var screen = new GameSessionScreen(buffer, new LinearMotionPredictor(), timestampProvider: () => clock,
         mapSettings: TacticalMapSettings.Load(Path.Combine(root, "src/DeepSpaceSaga.Client/Settings.json")));
@@ -303,7 +309,7 @@ void RunScreen(string name, SimulationSpeed speed, bool approach, int? scaleInde
         }
     }
     var targets = buffer.Latest!.Snapshot.Objects.Where(o => o.RenderObjectType == SpaceObjectType.Asteroid)
-        .Select(o => o.ObjectId).ToArray();
+        .Select(RouteTo).ToArray();
     int frame = 0;
     if (args.Contains("--stages"))
     {
@@ -329,7 +335,7 @@ void RunScreen(string name, SimulationSpeed speed, bool approach, int? scaleInde
         {
             if (replan)
                 engine.ReceiveCommand(new PlayerCommand($"replan-{frame}", (ulong)frame, "SPC-0001", "MOD-PLAYER-ENGINE-01",
-                    NavigationComputerCommandTypes.Approach, TargetObjectId: targets[(frame / 80) % targets.Length]));
+                    ShipEngineCommandTypes.FlightOrder, Flight: targets[(frame / 80) % targets.Length]));
             buffer.Update(Capture(engine, speed == SimulationSpeed.Speed0 ? 0 : frame * 1000L * (int)speed / 80, speed));
         }
     };

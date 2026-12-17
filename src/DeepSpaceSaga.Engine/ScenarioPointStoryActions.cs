@@ -40,14 +40,14 @@ public sealed partial class SimulationEngine
         var pose = PredictMotion(ship, _processedSimulationTimeMs - ship.StartGameTimeMs);
         if (DistanceKm(pose.X - port.X, pose.Y - port.Y) - ArrivalKm > (double)shuttle.RangeKm + 1e-8)
             throw new PointException(PointFailure.NoFuel);
-        ReceiveCommand(new("point/approach", _nextSequence, PlayerShipObjectId!, "rescue-engine", NavigationComputerCommandTypes.Approach, TargetObjectId: station));
+        ReceiveCommand(new("point/approach", _nextSequence, PlayerShipObjectId!, "rescue-engine", ShipEngineCommandTypes.FlightOrder,
+            Flight: new(FlightModes.Route, Points: [new(port.X, port.Y)], FinalMode: FlightFinal.Stop, LimitMps: pose.SpeedKmS * 1000)));
         var snapshot = CaptureSnapshot();
-        if (snapshot.Objects.Single(o => o.ObjectId == PlayerShipObjectId).ApproachRoute is not { SpeedKmS: > 0 } route) throw new PointException(PointFailure.Incompatible);
+        if (snapshot.Flight is not { Id: "point/approach", Status: FlightStatus.Running } || pose.SpeedKmS <= 0) throw new PointException(PointFailure.Incompatible);
         // Probe on the private world, then replay only up to the first recorded crossing.
         var departure = CaptureSaveState();
         var start = _processedSimulationTimeMs;
-        double fuelTime = (double)shuttle.RangeKm / route.SpeedKmS * 1000;
-        double remaining = Math.Min(route.DurationMs - route.ElapsedMs, fuelTime);
+        double remaining = (double)shuttle.RangeKm / pose.SpeedKmS * 1000;
         if (!double.IsFinite(remaining) || remaining <= 0 || remaining > (long.MaxValue - _processedWorldTimeMs) / 300)
             throw new PointException(PointFailure.Incompatible);
         long limit = checked(start + (long)Math.Ceiling(remaining));
