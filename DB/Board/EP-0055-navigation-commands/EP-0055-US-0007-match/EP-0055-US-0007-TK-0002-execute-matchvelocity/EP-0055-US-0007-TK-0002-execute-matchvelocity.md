@@ -3,7 +3,7 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0007-match
 ticket: EP-0055-US-0007-TK-0002-execute-matchvelocity
 title: "Проверить полную синхронизацию по правилам Dock"
-stage: approved
+stage: implemented
 layer: engine
 test_project: DeepSpaceSaga.Engine.Tests
 depends_on: [EP-0055-US-0007-TK-0001-velocity-plan]
@@ -125,3 +125,11 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 ## Self-containment check
 
 Цель, исходные точки кода, разрешённые файлы, границы изменений и команды проверки перечислены выше. Входы предыдущих тикетов перечислены в зависимостях. При несовпадении базы сверить указанные символы и зафиксировать расхождение в Board.
+
+## Исполнение
+
+Dock и полная синхронизация используют общее условие кинематики. Без подхода и диалога. При первой стыковке Aurora полная команда отклоняется в учебной зоне, обе ручные команды остаются доступны.
+
+Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0007. Игра — оператор.
+
+Проверка истории на 05aa1a9dc9dee49d57e6e994db21aa63bb45b9d9 — PASS для 4 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

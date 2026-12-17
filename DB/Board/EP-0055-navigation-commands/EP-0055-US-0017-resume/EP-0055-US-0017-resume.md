@@ -2,7 +2,7 @@
 epic: EP-0055-navigation-commands
 story: EP-0055-US-0017-resume
 title: "Продолжить начатый манёвр после загрузки"
-stage: approved
+stage: implemented
 dependencies: [EP-0055-US-0016-panel]
 created: 2026-12-14T15:23:35Z
 source_request: "Сделай эпик для добавления недостающих команд из твоего списка и рефакторинг старых навигационных команд. Они написаны давно и наверняка не идеально"
@@ -84,6 +84,7 @@ updated: 2026-12-17T08:47:24Z
 | [TK-0001](EP-0055-US-0017-TK-0001-restore-matrix/EP-0055-US-0017-TK-0001-restore-matrix.md) | Сверить непрерывный полёт и загрузку для всех режимов | engine | [EP-0055/US-0016/TK-0004](../EP-0055-US-0016-panel/EP-0055-US-0016-TK-0004-locales/EP-0055-US-0016-TK-0004-locales.md) | AC-1, AC-3, AC-4 |
 | [TK-0002](EP-0055-US-0017-TK-0002-compatibility/EP-0055-US-0017-TK-0002-compatibility.md) | Прочитать старые слоты и отклонить повреждённую запись | engine | [EP-0055/US-0017/TK-0001](EP-0055-US-0017-TK-0001-restore-matrix/EP-0055-US-0017-TK-0001-restore-matrix.md) | AC-1, AC-2, AC-4 |
 | [TK-0003](EP-0055-US-0017-TK-0003-restore-view/EP-0055-US-0017-TK-0003-restore-view.md) | Перестроить карту после смены сессии | client | [EP-0055/US-0017/TK-0002](EP-0055-US-0017-TK-0002-compatibility/EP-0055-US-0017-TK-0002-compatibility.md) | AC-1, AC-2, AC-3, AC-4 |
+| [TK-0004](EP-0055-US-0017-TK-0004-legacy-fixture/EP-0055-US-0017-TK-0004-legacy-fixture.md) | Исключить состояние кампании Save22 из контрольных слотов Save20 и Save21 | engine | EP-0055-US-0017-TK-0002-compatibility | [AC-2] |
 
 ## Gaps and backlog
 
@@ -108,3 +109,7 @@ A-1. Для разбивки приняты общий контракт прик
 2026-12-16T07:35:30Z · «Создай все без моего утверждения и дай мне результат как саммари сторис с пояснением того что в них». Поручение относится к подготовке полного плана. Индивидуального согласования содержания не было. Карта тикетов подготовлена по автоматическому процессу.
 
 2026-12-17T08:47:24Z · D-5. «Давай переделаем эпик 55 по твоим рекомендациям. Обнови все сторисы и тикеты и проверь, что нужно изменить в эпике 56 с учетом новых команд.» Обновление по поручению, карта принята автоматически. Отдельного утверждения редакции и приёмки реализации нет.
+
+## Проверка истории
+
+225b1a1b6e30d68bb3369e60a2996a5963b6a115 · Ревью от 6babba1a9. Сверены реальные фазы планов с валидатором, контроль пути и расчётов на границе шага и внутри, сброс удержаний без отправки отпусканий и статус Permit. Разделены торможение облёта и события часов. Исправлена фикстура Save20/21 отдельным TK-0004. Исторические 18/19 проверены реальными файлами. Визуальная приёмка ожидается. Дополнительно на той же сборке пройдены 8/8 без пропусков и ошибок, фильтр FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0013Tk0003Tests.BrakeToMaximum|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0014Tk0002Tests.OnePortRequestEngine|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0022Tk0002Tests.PauseInsideStep|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0020Tk0002Tests.CaptureWins|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0019Tk0002Tests.LostContact|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0001Tk0004Tests.SaveMidTurn|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0004Tk0002Tests.RestoreLegacyOrbit|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0014Tk0005Tests.PermitAfterLoad · D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/f78fe18dc5/DeepSpaceSaga.Engine.Tests0.trx. Проверки и пути TRX в [реестре](../Tickets.md). Виза оператора открыта.

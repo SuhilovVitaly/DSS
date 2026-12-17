@@ -182,15 +182,15 @@ public sealed class DemoEp0034Us0005Tk0002Tests
             }
         }
 
-        /// <summary>Approach and dock; the docking dialogue stays open (the arrival is not confirmed yet).</summary>
+        /// <summary>Fly to the station and dock; the docking dialogue stays open (the arrival is not confirmed yet).</summary>
         public void Dock(string destination)
         {
-            Send(Engine, NavigationComputerCommandTypes.Approach, destination);
-            WaitUntil(() => Me.ApproachRoute is not null, "approach plan");
-            _motion += (long)Math.Ceiling(Me.ApproachRoute!.DurationMs);
-            Capture();
-            Send(Engine, ShipEngineCommandTypes.SpeedSynchronization, destination);
-            WaitUntil(() => Me.SpeedKmS == 0, "speed synchronization");
+            var port = Snapshot.Objects.Single(o => o.ObjectId == destination);
+            var course = new PlayerCommand($"flight-{++_next}", (ulong)_next, Ship, Engine, ShipEngineCommandTypes.FlightOrder,
+                Flight: new(FlightModes.Route, Points: [new(port.X, port.Y)], FinalMode: FlightFinal.Stop));
+            engine.ReceiveCommand(course);
+            Assert.Equal(course.CommandId, Capture().Flight?.Id);
+            WaitUntil(() => Snapshot.Flight?.Status == FlightStatus.Completed, "arrival");
             if (Math.Abs(Me.Direction) > 1e-6)
             {
                 Send(Engine, ShipEngineCommandTypes.DirectionSynchronization, destination);

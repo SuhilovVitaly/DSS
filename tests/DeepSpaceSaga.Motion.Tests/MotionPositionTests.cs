@@ -28,7 +28,6 @@ public class MotionPositionTests
     {
         var state = new ObjectMotionSnapshot("test", 0, 0, 3, 90);
         Assert.False(LinearMotionPredictor.IsLinear(state with { TurnStepDegrees = 1, TurnStepIntervalMs = 250 }));
-        Assert.False(LinearMotionPredictor.IsLinear(state with { ActiveEngineCommandType = NavigationComputerCommandTypes.Approach }));
         Assert.False(LinearMotionPredictor.IsLinear(state with { ActiveEngineCommandType = ShipEngineCommandTypes.Orbit }));
     }
 
@@ -36,7 +35,7 @@ public class MotionPositionTests
     public void Route_pose_follows_a_quarter_circle_then_continues_straight()
     {
         double radius = 20 / Math.PI;
-        var route = new ApproachRoute(0, 0, 0, 1, 90, "RSL", 10, 20, 0, 100, 0, 90, 1, 10);
+        var route = new ApproachRoute(0, 0, 0, 1, 90, "RSL", 10, 20, 0, 100, 0, 90);
         foreach (var (time, x, y, direction) in new[]
         {
             (0d, 0d, 0d, 0d),

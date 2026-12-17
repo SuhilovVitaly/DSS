@@ -20,9 +20,9 @@ public sealed class PointCombatUS0019TK0005Tests
         string root = deployed ? AppContext.BaseDirectory : Source;
         var registry = EngineContentLoader.LoadRegistryFromSettingsFile(Path.Combine(root, "Settings.json"), out _, out _);
         string[] added = [ShipEngineCommandTypes.TurnHold, ShipEngineCommandTypes.SpeedHold];
-        string[] original = ["engine.accelerate", "engine.brake", "engine.maintainSpeed", "engine.turnLeftStep", "engine.turnRightStep",
+        string[] original = [ShipEngineCommandTypes.FlightOrder, "engine.accelerate", "engine.brake", "engine.maintainSpeed", "engine.turnLeftStep", "engine.turnRightStep",
             "engine.turnLeftUntilCancel", "engine.turnRightUntilCancel", "engine.maintainCourse", "engine.speedSynchronization",
-            "engine.directionSynchronization", "engine.orbit", "navigation.approach", "trade.refuel"];
+            "engine.directionSynchronization", "engine.orbit", "trade.refuel"];
         var category = registry.ModuleCategories.GetDefinition(registry.ModuleCategories.GetIndex("module.engine"));
         Assert.Equal(original.Concat(added), category.CommandTypeIds);
         foreach (string identity in added)

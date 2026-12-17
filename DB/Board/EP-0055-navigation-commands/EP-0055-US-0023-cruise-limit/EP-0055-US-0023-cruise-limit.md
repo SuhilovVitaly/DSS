@@ -2,7 +2,7 @@
 epic: EP-0055-navigation-commands
 story: EP-0055-US-0023-cruise-limit
 title: "Ограничить скорость автопилота"
-stage: approved
+stage: implemented
 created: 2026-12-17T08:47:24Z
 revision: 1
 approval: workflow
@@ -56,6 +56,7 @@ ticket_plan_utc: 2026-12-17T08:47:24Z
 | [TK-0002](EP-0055-US-0023-TK-0002-execute/EP-0055-US-0023-TK-0002-execute.md) | Сохранить назначение при смене лимита | engine | [EP-0055/US-0023/TK-0001](EP-0055-US-0023-TK-0001-plan/EP-0055-US-0023-TK-0001-plan.md) | AC-1, AC-2, AC-3 |
 | [TK-0003](EP-0055-US-0023-TK-0003-labels/EP-0055-US-0023-TK-0003-labels.md) | Подготовить подписи и причины отказа для RU и EN | content-data | [EP-0055/US-0023/TK-0002](EP-0055-US-0023-TK-0002-execute/EP-0055-US-0023-TK-0002-execute.md) | AC-1, AC-2, AC-3 |
 | [TK-0004](EP-0055-US-0023-TK-0004-view/EP-0055-US-0023-TK-0004-view.md) | Встроить выбор потолка в карточку приказа | client | [EP-0055/US-0023/TK-0003](EP-0055-US-0023-TK-0003-labels/EP-0055-US-0023-TK-0003-labels.md) | AC-1, AC-2, AC-3 |
+| [TK-0005](EP-0055-US-0023-TK-0005-cap-phase/EP-0055-US-0023-TK-0005-cap-phase.md) | Пересчитать фазу на границе правки лимита | engine | EP-0055-US-0023-TK-0002-execute | [AC-2] |
 
 ## Gaps and backlog
 
@@ -68,3 +69,7 @@ D-5 задаёт объём пересмотра. Конкретные алго�
 ## Review log
 
 2026-12-17T08:47:24Z · D-5. «Давай переделаем эпик 55 по твоим рекомендациям. Обнови все сторисы и тикеты и проверь, что нужно изменить в эпике 56 с учетом новых команд.» Обновление по поручению, карта принята автоматически. Отдельного утверждения редакции и приёмки реализации нет.
+
+## Проверка истории
+
+aa5364452690b7e4896d63107b0220aedef94d4b · Ревью 598d34b0d..TK-0005. Подтверждены переключение MAX, абсолютный и относительный предел, сохранение цели, пересчёт при смене характеристик, немедленная фаза торможения, повтор ID и устаревшая правка. Дополнительно проверены заход с перелётом, согласование скорости и независимый ручной поворот. Дополнительно на той же сборке пройдены 3/3 без пропусков и ошибок, фильтр FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0005Tk0002Tests.HighSpeedPassIsNotArrival|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0007Tk0002Tests.MatchAtSameTime|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0003Tk0002Tests.SpeedKeepsTurn · D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/1ca2fecd99/DeepSpaceSaga.Engine.Tests0.trx. Проверки и пути TRX в [реестре](../Tickets.md). Виза оператора открыта.

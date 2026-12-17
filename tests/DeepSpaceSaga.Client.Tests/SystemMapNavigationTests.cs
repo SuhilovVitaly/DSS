@@ -19,7 +19,7 @@ public sealed class SystemMapNavigationTests
         {
             SelectedObjectId = "s1",
             Objects = source.Objects.SetItem(0, source.Objects[0] with
-            { X = 0, NavigationTargetObjectId = target.ObjectId, NavigationTargetX = target.X, NavigationTargetY = target.Y, MaxSpeedKmS = 4 }),
+            { X = 0, NavigationTargetX = target.X, NavigationTargetY = target.Y, MaxSpeedKmS = 4 }),
             SolarSystemMap = new(2, 42, 1000000, [new("belt", 650000, 750000, 42)], [], []),
             ClusterMap = source.ClusterMap! with { RulesVersion = 2, Geography = new(4, 1, 1, 3) }
         };
@@ -52,7 +52,9 @@ public sealed class SystemMapNavigationTests
         Assert.InRange(960 + (station.X - screen.CameraFocusX) * screen.CameraPixelsPerWorldUnit, free.Left, free.Right);
         Button(0);
         Assert.True(screen.IsFocusAttachedToPlayer); Assert.Equal(0, screen.CameraFocusX);
-        Assert.Equal("s2", screen.RenderStates.Single(s => s.IsPlayerShip).Pose.NavigationTargetObjectId);
+        var destination = snapshot.Objects.Single(o => o.ObjectId == "s2");
+        var player = screen.RenderStates.Single(s => s.IsPlayerShip).Pose;
+        Assert.Equal((destination.X, destination.Y), (player.NavigationTargetX, player.NavigationTargetY));
         Assert.Equal(0, connection.Actions);
         Assert.Equal(before, JsonSerializer.Serialize(snapshot));
     }

@@ -3,7 +3,7 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0011-distance
 ticket: EP-0055-US-0011-TK-0002-execute-keepdistance
 title: "Продолжать удержание после входа в диапазон"
-stage: approved
+stage: implemented
 layer: engine
 test_project: DeepSpaceSaga.Engine.Tests
 depends_on: [EP-0055-US-0011-TK-0001-range-plan]
@@ -127,3 +127,11 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 ## Self-containment check
 
 Цель, исходные точки кода, разрешённые файлы, границы изменений и команды проверки перечислены выше. Входы предыдущих тикетов перечислены в зависимостях. При несовпадении базы сверить указанные символы и зафиксировать расхождение в Board.
+
+## Исполнение
+
+Движок сохраняет цель, фазу коррекции и относительную скорость. Невыполнимый режим сообщает ошибку дистанции и причину. Отмена снимает управление.
+
+Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0011. Игра — оператор.
+
+Проверка истории на 42ea0f851b26f95fc648e9dde022975c3cf856df — PASS для 4 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

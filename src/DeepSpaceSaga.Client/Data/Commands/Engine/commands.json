@@ -1,6 +1,16 @@
 {
     "commandDefinitions": [
         {
+            "typeId": "engine.flightOrder",
+            "displayName": "Flight order",
+            "timeFactor": 1.0,
+            "complexityFactor": 1.0,
+            "consumptionFactor": 1.0,
+            "target": "none",
+            "type": "module.engine",
+            "activationEnergyCellsCost": 0
+        },
+        {
             "typeId": "engine.accelerate",
             "displayName": "Accelerate",
             "timeFactor": 0.0,
@@ -92,22 +102,12 @@
         },
         {
             "typeId": "engine.orbit",
-            "displayName": "Orbit",
+            "displayName": "Fly Through",
             "timeFactor": 1.0,
             "complexityFactor": 1.0,
             "consumptionFactor": 1.0,
             "target": "point",
             "type": "module.engine"
-        },
-        {
-            "typeId": "navigation.approach",
-            "displayName": "Approach",
-            "timeFactor": 1.0,
-            "complexityFactor": 1.0,
-            "consumptionFactor": 1.0,
-            "target": "object",
-            "type": "module.engine",
-            "trailDistanceKm": 1
         },
         {
             "typeId": "trade.refuel",

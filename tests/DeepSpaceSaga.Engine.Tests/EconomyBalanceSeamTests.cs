@@ -34,7 +34,7 @@ public sealed class EconomyBalanceSeamTests
         using var f = TradingVoyageFixture.Create(calendarRatio: 1);
         f.Send(QuotedTradeExecutionTests.BridgeModuleId, NavigationComputerCommandTypes.Undock, target: f.Destination);
         f.Send(QuotedTradeExecutionTests.EngineModuleId, ShipEngineCommandTypes.Accelerate); f.Advance(1000);
-        f.Send(QuotedTradeExecutionTests.EngineModuleId, NavigationComputerCommandTypes.Approach, target: f.Destination);
+        Assert.Equal(CommandResultStatus.Executed, f.Replay(TestFlightRoute.To(f.Snapshot, f.Destination))?.Status);
         long motion = f.MotionTime;
         var before = f.Save().GameState;
         var snapshot = f.Engine.CaptureSnapshotForTests(GameCalendar.DayMs, SimulationSpeed.Speed0, motion);

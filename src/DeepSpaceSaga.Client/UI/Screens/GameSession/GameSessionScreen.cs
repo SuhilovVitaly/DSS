@@ -32,6 +32,7 @@ public sealed partial class GameSessionScreen : IScreen
     private readonly Dictionary<string, ObjectMotionSnapshot> _lastSnapshotBaselineObjects = new(StringComparer.Ordinal);
     private ulong _lastSnapshotBaselineSequence;
     private long _lastSnapshotBaselineGameTimeMs;
+    private AuthoritativeSnapshot? _lastFlightBaseline;
     private long _travelEstimateMotionTimeMs;
     private long _lastObservedForwardJumpMs;
     private bool _hasSnapshotBaseline;
@@ -49,7 +50,7 @@ public sealed partial class GameSessionScreen : IScreen
 
     /// <summary>
     /// UI-only scale factor applied to the GameSession overlay panels (top-left
-    /// Commands Panel, top-right Object Info panel, bottom-center scale/speed
+    /// Commands Panel, top-right Object Info panel, bottom-right scale/speed
     /// panels, bottom info panels). Never
     /// affects the tactical map, camera, or hit-testing against map objects — only
     /// the UI-pass canvas transform and the UI-space mouse coordinates derived
@@ -115,7 +116,7 @@ public sealed partial class GameSessionScreen : IScreen
     private SKRect _lastScalePanelRect;
     private readonly SKRect[] _scaleButtonRects = new SKRect[ScaleLabels.Length];
 
-    // Mechanics panel (bottom-center) state — holds the Finance/Ship/... buttons
+    // Mechanics panel (bottom-right) state — holds the Finance/Ship/... buttons
     // (DB/Documentation/02-FirstRelease/Screens/Finance.md, DB/Documentation/02-FirstRelease/Screens/Ship.md)
     private SKRect _lastMechanicsPanelRect;
     private SKRect _lastGameTimeRect;
@@ -141,7 +142,7 @@ public sealed partial class GameSessionScreen : IScreen
     // Object Info Panel (top-right) — mirrors Commands Panel chrome; Player Ship + Selected/Active Object rows
     private readonly ObjectInfoPanel _objectInfoPanel;
 
-    // Mechanics panel paints (bottom-center)
+    // Mechanics panel paints (bottom-right)
     private readonly SKPaint _mechanicsBtnTextPaint;
 
     // Camera state
@@ -205,7 +206,7 @@ public sealed partial class GameSessionScreen : IScreen
     private const float ScalePanelGapFromSpeed = 4f;
     private const double ScaleSnapTolerance = 0.05;
 
-    // Mechanics panel (bottom-center) layout — one button per gameplay-mechanic
+    // Mechanics panel (bottom-right) layout — one button per gameplay-mechanic
     // window (Finance, Ship, ...), all sharing the same button size.
     private const float MechanicsPanelPadding = 6f;
     private const float MechanicsButtonWidth = 56f;
@@ -214,8 +215,9 @@ public sealed partial class GameSessionScreen : IScreen
     private const float MechanicsButtonHeight = 32f;
     private const float MechanicsButtonGap = 6f;
 
-    internal string PlayerEngineModuleId => _buffer.Latest?.Snapshot is { InstalledModules.IsDefaultOrEmpty: false } world &&
- world.InstalledModules.FirstOrDefault(m => m.ModuleTypeId.StartsWith("module.engine.", StringComparison.Ordinal)) is { } motor ?
+    internal string PlayerEngineModuleId => CurrentMotor(_buffer.Latest?.Snapshot);
+    internal static string CurrentMotor(AuthoritativeSnapshot? snapshot) => snapshot is { InstalledModules.IsDefaultOrEmpty: false } world &&
+ world.InstalledModules.Where(m => m.ModuleTypeId.StartsWith("module.engine.", StringComparison.Ordinal)).MinBy(m => m.Position) is { } motor ?
  motor.ModuleId : "MOD-PLAYER-ENGINE-01";
     private bool WaitingForRescue => _handle?.Connection.RescueStatus is RescueCheckpointStatus.Pending or RescueCheckpointStatus.Failed;
 
@@ -231,7 +233,7 @@ public sealed partial class GameSessionScreen : IScreen
         get
         {
             if (_buffer.CurrentSpeed != SimulationSpeed.Speed0) _lastNonPauseSpeed = _buffer.CurrentSpeed;
-            else if (TeachingDock(_buffer.Latest?.Snapshot)) _lastNonPauseSpeed = SimulationSpeed.Speed1;
+            else if (TeachingDock(_buffer.Latest?.Snapshot) || PaceReason(_buffer.Latest?.Snapshot) != null) _lastNonPauseSpeed = SimulationSpeed.Speed1;
             return PanelTime.EffectiveSpeed(_buffer.CurrentSpeed, _lastNonPauseSpeed);
         }
     }
@@ -408,8 +410,21 @@ public sealed partial class GameSessionScreen : IScreen
         _fieldRenderer.ReleaseClouds();
     }
 
+    public void OnInputReset()
+    {
+        _dragRoute = -1;
+        _numberInput = null;
+        _speedInput = null;
+        _navigationDrag = NavigationDrag.None;
+        CancelManeuverInput();
+        _isPanningMap = _isCtrlLeftDown = _isCtrlRightDown = false;
+    }
+
     public void OnDeactivated()
     {
+        _numberInput = null;
+        _speedInput = null;
+        _navigationDrag = NavigationDrag.None;
         _tacticalBattleEntry.ResetInput();
         _commandsPanel.ReleasePresentationCache();
         CancelManeuverInput();
@@ -454,6 +469,9 @@ public sealed partial class GameSessionScreen : IScreen
             }
         }
 
+        if (button == MouseButton.Left && NavigationPanelDown(uiX, uiY)) return ScreenEvent.None;
+        if (_flightCard.Draft != null && button == MouseButton.Left && !_limitRect.Contains(uiX, uiY) && _mapPoint == null &&
+            RouteMouseDown(x, y, uiX, uiY)) return ScreenEvent.None;
         if (button == MouseButton.Right)
         {
             // Right-click on a UI panel is not a map click — it must not reset the
@@ -465,6 +483,21 @@ public sealed partial class GameSessionScreen : IScreen
             {
                 _selectedFieldId = null; _selectedPoiId = null;
                 SetSelectedObjectId(null);
+                var (wx, wy) = _camera.ScreenToWorld(x, y, _viewportW, _viewportH);
+                if (ObjectiveAt(x, y) is { } goal)
+                {
+                    ShowPointMenu(uiX, uiY, new(goal.X, goal.Y));
+                    _pointGoal = goal;
+                    _pointMenu.Bottom = _pointMenu.Top + PointMenuHeight;
+                    return ScreenEvent.None;
+                }
+                if (GroupAt(x, y) is { } group)
+                {
+                    ShowPointMenu(uiX, uiY, new(group.X, group.Y), group.IsDetected && group.ObservationAgeMotionMs == 0 ? group.Id : null);
+                    return ScreenEvent.None;
+                }
+                var hit = FindRenderStateById(PickMapItem(x, y).Id);
+                ShowPointMenu(uiX, uiY, hit == null ? new(wx, wy) : new(hit.Value.Pose.X, hit.Value.Pose.Y), hit?.Pose.ObjectId);
             }
 
             return ScreenEvent.None;
@@ -480,6 +513,15 @@ public sealed partial class GameSessionScreen : IScreen
             return ScreenEvent.None;
         }
 
+        if (ProposalClick(uiX, uiY)) return ScreenEvent.None;
+        if (ArrivalClick(uiX, uiY)) return ScreenEvent.None;
+        if (LimitClick(uiX, uiY)) return ScreenEvent.None;
+        if (ChoosePoint(uiX, uiY))
+        {
+            if (_openPort) { _openPort = false; return ScreenEvent.OpenStation; }
+            return ScreenEvent.None;
+        }
+        if (SpeedClick(uiX, uiY)) return ScreenEvent.None;
         if (HandleMapToolbarClick(uiX, uiY)) return ScreenEvent.None;
 
         // 0. Scale panel buttons (left of speed panel — check first)
@@ -500,7 +542,7 @@ public sealed partial class GameSessionScreen : IScreen
             return ScreenEvent.None;
         }
 
-        // 1.5. Mechanics panel buttons (bottom-center)
+        // 1.5. Mechanics panel buttons (bottom-right)
         if (_lastFinanceButtonRect.Contains(uiX, uiY))
             return ScreenEvent.OpenFinance;
         if (_lastShipButtonRect.Contains(uiX, uiY))
@@ -517,13 +559,27 @@ public sealed partial class GameSessionScreen : IScreen
         }
 
         // Commands are below the entire info overlay, not just its close button.
+        if (HandleFlightClick(uiX, uiY)) return ScreenEvent.None;
         if (_commandsPanel.OnMouseDown(uiX, uiY))
+        {
+            if (_openPort) { _openPort = false; return ScreenEvent.OpenStation; }
             return ScreenEvent.None;
+        }
 
         // 5. Object Info panel (top-right) — consume clicks, don't pan
         if (_objectInfoPanel.OnMouseDown(uiX, uiY))
             return ScreenEvent.None;
         if (IsClickOnUiPanel(uiX, uiY)) return ScreenEvent.None;
+        if (_pickRoute)
+        {
+            _pickRoute = false;
+            var (rx, ry) = _camera.ScreenToWorld(x, y, _viewportW, _viewportH);
+            var target = PickMapItem(x, y).Id;
+            _pointGoal = ObjectiveAt(x, y);
+            var contact = ObservedContact(_buffer.Latest!.Snapshot, target);
+            OpenRoute(new(_pointGoal?.X ?? contact?.X ?? rx, _pointGoal?.Y ?? contact?.Y ?? ry), contact?.ObjectId);
+            return ScreenEvent.None;
+        }
         if (TryExpandMapCluster(x, y)) return ScreenEvent.None;
 
         // Stable overlap cycling precedes map panning and Ctrl+Click navigation.
@@ -602,6 +658,8 @@ public sealed partial class GameSessionScreen : IScreen
         _uiMouseX = x / _uiScale;
         _uiMouseY = y / _uiScale;
         _hasMousePosition = true;
+        if (_navigationDrag != NavigationDrag.None) return true;
+        if (DragRoute(x, y)) return true;
         if (!_tacticalBattleEntry.Bounds.Contains(_uiMouseX, _uiMouseY)) _tacticalBattleEntry.ResetInput();
 
         if (_debugTuningPanel.Contains(_uiMouseX, _uiMouseY) || ActiveDockTutorial?.Contains(_uiMouseX, _uiMouseY) == true)
@@ -635,17 +693,20 @@ public sealed partial class GameSessionScreen : IScreen
         bool commandHovered = infoOverlayHovered
             ? _commandsPanel.OnMouseMove(-1, -1) : _commandsPanel.OnMouseMove(_uiMouseX, _uiMouseY);
         bool battleHovered = CanOpenTacticalBattle && _tacticalBattleEntry.OnMouseMove(_uiMouseX, _uiMouseY);
-        return battleHovered || commandHovered || objectInfoHovered || _isFinanceButtonHovered || _isShipButtonHovered || _isJournalButtonHovered || _isTempCharacterImageButtonHovered ||
+        return NavigationPanelHit(_uiMouseX, _uiMouseY) || battleHovered || commandHovered || objectInfoHovered || _isFinanceButtonHovered || _isShipButtonHovered || _isJournalButtonHovered || _isTempCharacterImageButtonHovered ||
             _mapViewButtons.Where((_, i) => IsMapViewAvailable(i)).Any(r => r.Contains(_uiMouseX, _uiMouseY));
     }
 
     public void OnMouseUp(float x, float y)
     {
+        _dragRoute = -1;
         _mouseX = x;
         _mouseY = y;
         _uiMouseX = x / _uiScale;
         _uiMouseY = y / _uiScale;
         _isPanningMap = false;
+        ReleaseNavigationDrag(_uiMouseX, _uiMouseY);
+        EndAxisPress();
         _commandsPanel.OnMouseUp(_uiMouseX, _uiMouseY);
         _objectInfoPanel.OnMouseUp(_uiMouseX, _uiMouseY);
     }
@@ -666,6 +727,14 @@ public sealed partial class GameSessionScreen : IScreen
     public ScreenEvent OnKeyDown(Key key)
     {
         if (WaitingForRescue) return key == Key.Escape ? ScreenEvent.OpenGameMenu : ScreenEvent.None;
+        if (key == Key.Escape && _navigationDrag != NavigationDrag.None) { _navigationDrag = NavigationDrag.None; return ScreenEvent.None; }
+        if (NumberKey(key)) return ScreenEvent.None;
+        if (key == Key.Escape && _proposal != null) { _proposal = null; return ScreenEvent.None; }
+        if (key == Key.Escape && _pickRoute) { _pickRoute = false; return ScreenEvent.None; }
+        if (key == Key.Escape && _mapPoint == null && _flightCard.Draft != null)
+        { _flightCard.Draft = null; return ScreenEvent.None; }
+        if (key == Key.Escape && _mapPoint != null) { _mapPoint = null; return ScreenEvent.None; }
+        if (SpeedEditorKey(key)) return ScreenEvent.None;
         if (HandleDebugKey(key)) return ScreenEvent.None;
         if (!IsCtrlDown && ActiveDockTutorial?.KeyDown(key) == true) return ScreenEvent.None;
         if (!PublicDemoProfile.Enabled && CanOpenTacticalBattle && _tacticalBattleInputs.ShortcutAvailable && key == _tacticalBattleInputs.TacticalBattle)
@@ -819,6 +888,7 @@ public sealed partial class GameSessionScreen : IScreen
     /// </summary>
     internal bool IsModuleCommandEnabled(string commandType)
     {
+        if (IsFlightPicker(commandType)) return FlightDisabledReason(commandType) == null;
         if ((_selectedFieldId is not null || _selectedPoiId is not null) && FindCommandTarget(commandType) == "object") return false;
         var snapshot = _buffer.Presented?.Snapshot;
         if (commandType == NavigationComputerCommandTypes.Dock && AiMapPresentation.Base(snapshot, _selectedObjectId) is not null)
@@ -847,6 +917,8 @@ public sealed partial class GameSessionScreen : IScreen
             case "point":
                 return false;
             case "object":
+                if (commandType is ShipEngineCommandTypes.SpeedSynchronization or ShipEngineCommandTypes.DirectionSynchronization)
+                    return snapshot != null && ObservedContact(snapshot, _selectedObjectId) != null;
                 return _selectedObjectId is not null && !IsSurveyMarker(snapshot?.DemoCampaign?.Survey,
                     snapshot?.DemoCampaign?.WreckScan, _selectedObjectId);
             case "none":
@@ -867,6 +939,7 @@ public sealed partial class GameSessionScreen : IScreen
     /// </summary>
     private void SendCommandFromPanel(string commandType)
     {
+        if (IsFlightPicker(commandType)) { OpenFlightPicker(commandType); return; }
         if ((_selectedFieldId is not null || _selectedPoiId is not null) && FindCommandTarget(commandType) == "object") return;
         if (FindCommandTarget(commandType) == "object" && !IsModuleCommandEnabled(commandType)) return;
 
@@ -880,6 +953,12 @@ public sealed partial class GameSessionScreen : IScreen
 
         string? targetObjectId = FindCommandTarget(commandType) == "object" ? _selectedObjectId : null;
 
+        if (commandType is ShipEngineCommandTypes.TurnLeftStep or ShipEngineCommandTypes.TurnRightStep or
+            ShipEngineCommandTypes.Accelerate or ShipEngineCommandTypes.Brake)
+        {
+            BeginAxisPress(commandType, Environment.TickCount64);
+            return;
+        }
         _ = _handle.SendCommandAsync(playerShipObjectId, moduleId, commandType, targetObjectId);
     }
 
@@ -929,12 +1008,10 @@ public sealed partial class GameSessionScreen : IScreen
     }
 
     /// <summary>
-    /// Ctrl+Click navigation: send exactly one engine.orbit command with
-    /// the clicked world coordinates and remember the pending target for the AC3
-    /// preview line (drawn until the authoritative NavigationTarget* appears in a
-    /// snapshot — or the command is rejected).
+    /// Ctrl+Click and the map menu share a pilot-speed pass. Older engines
+    /// without flight orders still accept the legacy waypoint command.
     /// </summary>
-    private void SendNavigationCommand(double worldX, double worldY)
+    internal void SendNavigationCommand(double worldX, double worldY)
     {
         var buffer = _buffer.LatestPrediction;
         if (_handle is null || buffer is null)
@@ -944,6 +1021,13 @@ public sealed partial class GameSessionScreen : IScreen
         if (string.IsNullOrWhiteSpace(playerShipObjectId))
             return;
 
+        if (PanelEngine is { EngineMotion: not null } engine &&
+            engine.CommandTypeIds.Contains(ShipEngineCommandTypes.FlightOrder))
+        {
+            SubmitFlight(new(FlightModes.Route, Points: [new(worldX, worldY)], FinalMode: FlightFinal.Pass));
+            return;
+        }
+
         // Client-side precheck: predict current ship state and validate target safety.
         // Avoids sending a command the engine would reject, and prevents drawing a
         // looping pending trajectory.
@@ -951,6 +1035,8 @@ public sealed partial class GameSessionScreen : IScreen
             FindPlayerShipMotion(buffer.BufferedSnapshot.Snapshot) ?? throw new InvalidOperationException("Player ship missing"),
             buffer.EffectivePredictionDeltaMs);
 
+        _passNotice = motion.SpeedKmS <= 0 ? FlightText("NeedSpeed") : null;
+        if (_passNotice != null) return;
         // Use the active navigation angular inertia if present; otherwise fall back
         // to the engine module's known value (4 deg/sec). Without an active cycle
         // the snapshot carries 0, but the safety check needs the real value.
@@ -1109,8 +1195,12 @@ public sealed partial class GameSessionScreen : IScreen
     /// </summary>
     private bool IsClickOnUiPanel(float uiX, float uiY)
     {
+        if (NavigationPanelHit(uiX, uiY)) return true;
+        if (_returnRect.Contains(uiX, uiY) ||
+            _limitRect.Contains(uiX, uiY) || _offerBounds.Contains(uiX, uiY)) return true;
+        if (_quoteBounds.Contains(uiX, uiY) || _helpBounds.Contains(uiX, uiY) || _draftBounds.Contains(uiX, uiY) || _speedField.Contains(uiX, uiY)) return true;
         if (ActiveDockTutorial?.Contains(uiX, uiY) == true) return true;
-        if (RadioBounds.Contains(uiX, uiY) || _tacticalBattleEntry.Bounds.Contains(uiX, uiY) || _mapToolbarRect.Contains(uiX, uiY) || _lastScalePanelRect.Contains(uiX, uiY) ||
+        if (_lastGameTimeRect.Contains(uiX, uiY) || RadioBounds.Contains(uiX, uiY) || _tacticalBattleEntry.Bounds.Contains(uiX, uiY) || _mapToolbarRect.Contains(uiX, uiY) || _lastScalePanelRect.Contains(uiX, uiY) ||
             _lastSpeedPanelRect.Contains(uiX, uiY) || _lastMechanicsPanelRect.Contains(uiX, uiY)) return true;
         if (HitTestScalePanel(uiX, uiY) >= 0)
             return true;
@@ -1136,6 +1226,7 @@ public sealed partial class GameSessionScreen : IScreen
 
     public void Render(SKCanvas canvas, int width, int height)
     {
+        UpdateAxisPress(Environment.TickCount64);
         RefreshManeuverInput();
         BeginFrameProfile();
         DisplayedPlayerTrajectoryEnd = null;
@@ -1194,6 +1285,17 @@ public sealed partial class GameSessionScreen : IScreen
         _zoomTransition.Advance(_camera, deltaSeconds, _isFocusAttachedToPlayer, _mapSettings, width, height, LocalMaximumPpu);
 
         bool mapWorldChanged = UpdateMapWorld(buffered?.Snapshot);
+        if (_handle?.JournalCourse is { } course && buffered?.Snapshot is { } current && _flightCard.Pending == null)
+        {
+            _handle.JournalCourse = null;
+            if (course.World == current.WorldRevision && course.Ship == current.PlayerShipObjectId)
+            {
+                _mapPoint = null;
+                _pickRoute = false;
+                _pointGoal = course.Goal;
+                OpenRoute(new(course.Goal.X, course.Goal.Y), null);
+            }
+        }
         if (sameSnapshot && _hasSnapshotBaseline && _predictor is LinearMotionPredictor &&
             _previousRenderSpeed == SimulationSpeed.Speed0 && prediction is { CurrentSpeed: SimulationSpeed.Speed0 } &&
             _travelEstimateMotionTimeMs == GetPredictedGameTimeMs(prediction) &&
@@ -1289,7 +1391,7 @@ public sealed partial class GameSessionScreen : IScreen
             DrawFutureTrajectories(canvas, width, height);
 
             // 3.55. Navigation trajectory (Ctrl+Click) — after future trajectory,
-            // painted last so the solid Approach covers the target forecast at overlaps.
+            // painted last so the solid flight path covers the target forecast at overlaps.
             DrawNavigationTrajectories(canvas, width, height);
             CompleteRenderStage("forecasts");
 
@@ -1408,10 +1510,10 @@ public sealed partial class GameSessionScreen : IScreen
         canvas.Save();
         canvas.Scale(_uiScale);
 
-        // 4.75. Scale panel (bottom-center, left of speed panel)
+        // 4.75. Scale panel (bottom-right, left of speed panel)
         DrawScalePanel(canvas);
 
-        // 5. Speed panel (bottom-center, above the Mechanics panel)
+        // 5. Speed panel (bottom-right)
         DrawSpeedPanel(canvas);
 
 
@@ -1425,6 +1527,8 @@ public sealed partial class GameSessionScreen : IScreen
         var dockHint = CurrentDockHint(buffered?.Snapshot);
         ActiveDockTutorial = dockHint == null ? null : _dockTutorial;
         _dockTutorial?.Update(dockHint?.Key, uiTimeMs);
+        _commandsPanel.DisabledReason = FlightDisabledReason;
+        _commandsPanel.Lesson(TeachingDock(buffered?.Snapshot));
         _commandsPanel.Guide(ActiveDockTutorial?.Expanded == true ? dockHint?.Command : null);
         _commandsPanel.PresentationRevision = HashCode.Combine(buffered?.Snapshot.SnapshotSequence, _mouseX, _mouseY, _selectedObjectId);
         if (buffered?.Snapshot is { } moduleSnapshot)
@@ -1438,24 +1542,26 @@ public sealed partial class GameSessionScreen : IScreen
             buffered?.Snapshot.PlayerShipObjectId);
         CompleteRenderStage("command_panel");
 
-        float rightHudTop = ComputeScaleSpeedRowY() - 62 - (buffered?.Snapshot.AiMap is null ? 0 : 28) - 27 - 8;
+        var toolbar = LayoutMapToolbar();
 
         // 7. Info panel (bottom-left)
         if (_panelVisible)
             DrawInfoPanel(canvas, buffered);
 
         // 8. Object Info panel (top-right) — Player Ship + Selected/Active Object rows
-        // Reserve the two-row toolbar at narrow widths; overflowing details remain scrollable.
+        // Reserve the actual space occupied by the controls below the scrollable details.
         float infoTop = ActiveDockTutorial?.Arrange(_commandsPanel.CaptionRect.Right + PanelMargin,
             _uiViewportW - 2 * PanelMargin - ObjectInfoPanel.ResolveWidth(_uiViewportW, _uiViewportH),
             width, height, _uiScale, PanelMargin) ?? PanelMargin;
+        float controlTop = DrawShipControls(canvas, buffered?.Snapshot, infoTop);
         _objectInfoPanel.Render(canvas, _uiViewportW, infoTop,
-            ToObjectInfoPanelData(playerShip), SelectedOrActiveObjectInfo, _uiViewportH, Math.Max(PanelMargin, rightHudTop - 8));
+            ToObjectInfoPanelData(playerShip), SelectedOrActiveObjectInfo, _uiViewportH, Math.Max(PanelMargin, controlTop - PanelMargin));
 
-        // 9. Mechanics panel (bottom-center) — Finance/Ship buttons
-        DrawMechanicsPanel(canvas);
-        DrawMapToolbar(canvas);
+        // 9. Map tools and flight overlays.
+        DrawFlightOverlays(canvas, buffered?.Snapshot);
+        DrawMapToolbar(canvas, toolbar.LayerHeight, toolbar.WrapHeight, toolbar.Columns);
         DrawGameTime(canvas);
+        DrawNavigationPanels(canvas);
         string? checkpoint = _handle?.Connection.RescueStatus switch
         {
             RescueCheckpointStatus.Failed => Localization.Get("Aurora.Retry.Failed"),
@@ -1547,7 +1653,7 @@ public sealed partial class GameSessionScreen : IScreen
 
         foreach (var obj in snapshot.Objects)
         {
-            var predicted = PredictRenderMotion(obj, ed);
+            var predicted = PredictRenderMotion(obj, ed, snapshot);
             if (obj.ObjectId == playerShipObjectId) _profilePlayerRaw = predicted;
             if (obj.ObjectId == _profileTargetId) _profileTargetRaw = predicted;
             _currentVisualObjectIds.Add(obj.ObjectId);
@@ -1585,7 +1691,7 @@ public sealed partial class GameSessionScreen : IScreen
                     long unseenForwardJump = prediction.TotalReconciliationForwardJumpMs - _lastObservedForwardJumpMs;
                     long elapsedFromPrevBaseline = targetGameTimeMs - unseenForwardJump - _lastSnapshotBaselineGameTimeMs;
                     var continuityExpected = elapsedFromPrevBaseline > 0
-                        ? PredictRenderMotion(prevBaseline, elapsedFromPrevBaseline)
+                        ? PredictRenderMotion(prevBaseline, elapsedFromPrevBaseline, _lastFlightBaseline)
                         : new RenderMotion(prevBaseline);
 
                     // Carry any unfinished correction into this rebase; otherwise a
@@ -1652,6 +1758,7 @@ public sealed partial class GameSessionScreen : IScreen
 
         _lastObservedForwardJumpMs = prediction.TotalReconciliationForwardJumpMs;
         _lastSnapshotBaselineGameTimeMs = snapshot.MotionTimeMs;
+        _lastFlightBaseline = snapshot.Flight?.Status == FlightStatus.Running ? snapshot : null;
         _lastSnapshotBaselineSequence = snapshot.SnapshotSequence;
         _hasSnapshotBaseline = true;
 
@@ -1668,13 +1775,27 @@ public sealed partial class GameSessionScreen : IScreen
 
     private RenderMotion? PausedProfilePose(string? id, long elapsedMs) =>
         id is not null && _lastSnapshotBaselineObjects.TryGetValue(id, out var source)
-            ? PredictRenderMotion(source, elapsedMs) : null;
+            ? PredictRenderMotion(source, elapsedMs, _lastFlightBaseline) : null;
 
-    private RenderMotion PredictRenderMotion(ObjectMotionSnapshot state, long elapsedMs)
+    internal static ObjectMotionSnapshot? PredictFlight(AuthoritativeSnapshot world, ObjectMotionSnapshot ship, long elapsedMs)
+    {
+        if (ship.ObjectId != world.PlayerShipObjectId || world.Flight is not
+            { Status: FlightStatus.Running, Phase: not ("Cycle" or "Permit") } order || order.ObjectId != ship.ObjectId ||
+            world.InstalledModules.IsDefaultOrEmpty ||
+            world.InstalledModules.FirstOrDefault(m => m.ModuleId == order.ModuleId)?.EngineMotion is not
+                { AccelerationKmS2: > 0, MaxSpeedKmS: > 0, TurnRateDegPerSec: > 0 } motor) return null;
+        var target = ObservedContact(world, order.Request.Mode == FlightModes.Route ? order.Request.Points[^1].ObjectId : order.TargetId);
+        return FlightMotion.Step(new(order, ship, target, motor.AccelerationKmS2, motor.AccelerationKmS2,
+            motor.MaxSpeedKmS, motor.TurnRateDegPerSec, world.MotionTimeMs, elapsedMs), render: true)?.Ship;
+    }
+
+    private RenderMotion PredictRenderMotion(ObjectMotionSnapshot state, long elapsedMs, AuthoritativeSnapshot? world = null)
     {
         if (elapsedMs == 0 && state.Orbit is null) return new(state);
         if (_predictor is LinearMotionPredictor)
         {
+            if (world != null && elapsedMs > 0 && PredictFlight(world, state, elapsedMs) is { } pose)
+                return new(pose);
             if (state.Orbit is { } orbit && state.SpeedHoldAccelerationKmS2 is null && state.TurnHoldRateDegPerSec is null)
             {
                 long time = checked((state.OrbitSampleSimulationTimeMs ?? orbit.EpochSimulationTimeMs) + elapsedMs);
@@ -1893,7 +2014,7 @@ public sealed partial class GameSessionScreen : IScreen
     private void LimitStationCourse(RenderMotion ship, List<FutureTrajectoryPoint> points)
     {
         if (points.Count < 2) return;
-        if (ship.NavigationTargetObjectId == null && ship.NavigationTargetX is double x && ship.NavigationTargetY is double y)
+        if (ship.NavigationTargetX is double x && ship.NavigationTargetY is double y)
         {
             // A waypoint set by clicking the map may carry only coordinates.
             foreach (var state in _renderStates)
@@ -1906,14 +2027,14 @@ public sealed partial class GameSessionScreen : IScreen
             return;
         }
         // Rescue starts on course for the station without an explicit navigation target.
-        var destination = FindRenderStateById(ship.NavigationTargetObjectId ?? RecommendedStationId ?? _selectedObjectId);
+        var destination = FindRenderStateById(RecommendedStationId ?? _selectedObjectId);
         if (destination is { Pose.RenderObjectType: SpaceObjectType.Station, Source.IsDestroyed: false } station)
             TrajectoryViewportGeometry.StopAtStation(points, station.Pose.X, station.Pose.Y);
     }
 
     private void DrawExternalPlayerTrajectory(SKCanvas canvas, int width, int height)
     {
-        if (!_showTrajectoryPrediction || FindPlayerShip(_renderStates) is not { } player ||
+        if (!_showTrajectoryPrediction || ShowingNavigation || FindPlayerShip(_renderStates) is not { } player ||
             player.Source.IsDestroyed || !(player.Pose.SpeedKmS > 0)) return;
         // Guidance uses the target's instantaneous velocity, without its planned
         // maneuver. Show that assumption separately from the player's own route.
@@ -1935,14 +2056,7 @@ public sealed partial class GameSessionScreen : IScreen
             if (state.Pose.RenderObjectType == SpaceObjectType.Factory)
                 continue;
 
-            // The player ship always gets its own ballistic preview (subject to the
-            // Approach exclusion below). A non-player object only gets one when it is
-            // the current SelectedObjectId — e.g. the target of an active
-            // navigation.approach — so the player can visually cross-check where that
-            // object will actually be against the ship's own planned curve, without
-            // drawing a preview for every object in the scene.
-            bool isSelectedTarget = !state.IsPlayerShip &&
-                (state.Pose.ObjectId == _selectedObjectId || state.Pose.ObjectId == _navigationTargetId);
+            bool isSelectedTarget = !state.IsPlayerShip && state.Pose.ObjectId == _selectedObjectId;
 
             if (!state.IsPlayerShip && !isSelectedTarget)
                 continue;
@@ -1954,7 +2068,7 @@ public sealed partial class GameSessionScreen : IScreen
 
             // Active navigation has its own complete, single-color player path.
             // Do not overlay a second, finite-horizon forecast on that same course.
-            if (state.IsPlayerShip && state.Pose.NavigationTargetX is not null)
+            if (state.IsPlayerShip && (ShowingNavigation || state.Pose.NavigationTargetX is not null))
                 continue;
 
             _futureTrajectoryProjector.ProjectViewportInto(state.Pose.ToSnapshot(), _futureTrajectoryPoints, _camera, width, height,
@@ -1990,7 +2104,7 @@ public sealed partial class GameSessionScreen : IScreen
     /// </summary>
     private void DrawNavigationTrajectories(SKCanvas canvas, int width, int height)
     {
-        if (!_showTrajectoryPrediction)
+        if (!_showTrajectoryPrediction && _flightCard.Draft == null && _proposal == null)
             return;
 
         foreach (var state in _renderStates)
@@ -1999,11 +2113,25 @@ public sealed partial class GameSessionScreen : IScreen
                 continue;
 
             var predicted = state.Pose.ToSnapshot();
+            if (_proposal != null) { DrawProposalLine(canvas, width, height); return; }
+            if (_flightCard.Draft != null) { DrawRoutePath(canvas, width, height); return; }
+            DrawProposalLine(canvas, width, height);
+            DrawMeeting(canvas, width, height);
+            DrawRange(canvas, width, height);
+            if (!ShowingNavigation)
+            {
+                DrawOrbitPath(canvas, width, height);
+                DrawPortPath(canvas, width, height);
+                DrawEscapePath(canvas, width, height);
+            }
+            DrawAstern(canvas, width, height);
+            DrawRoutePath(canvas, width, height);
+
             if (predicted.NavigationTargetX is not null)
             {
                 // Draw the maneuver and its continuation as one continuous path.
                 var points = _navigationTrajectoryProjector.ProjectPlayerInto(
-                    predicted, _futureTrajectoryPoints, _camera, width, height, out bool isConfirmedIntercept, out var interceptPoint);
+                    predicted, _futureTrajectoryPoints, _camera, width, height);
                 if (points.Count >= 2)
                 {
                     LimitStationCourse(state.Pose, points);
@@ -2013,17 +2141,6 @@ public sealed partial class GameSessionScreen : IScreen
                 }
 
                 DrawNavigationTargetMarker(canvas, predicted.NavigationTargetX.Value, predicted.NavigationTargetY!.Value, width, height);
-
-                if (isConfirmedIntercept)
-                {
-                    var (ix, iy) = _camera.WorldToScreen(interceptPoint.X, interceptPoint.Y, width, height);
-                    _depthRenderer.DrawInterceptPoint(canvas, ix, iy);
-                }
-                else if (predicted.ApproachRoute is { } route)
-                {
-                    var (ix, iy) = _camera.WorldToScreen(interceptPoint.X, interceptPoint.Y, width, height);
-                    _depthRenderer.DrawCourseAlignmentPoint(canvas, ix, iy, route.TargetSpeedKmS > route.SpeedKmS);
-                }
             }
         }
     }
@@ -2074,26 +2191,18 @@ public sealed partial class GameSessionScreen : IScreen
         return Array.Empty<FutureTrajectoryPoint>();
     }
 
-    /// <summary>
-    /// Bottom-center row shared by the Scale and Speed panels: Scale sits left of
-    /// Speed (<see cref="ScalePanelGapFromSpeed"/> apart), the pair centered
-    /// horizontally and stacked directly above the Mechanics panel (Finance/Ship).
-    /// </summary>
+    private float RightControlLeft(float width) => _uiViewportW - PanelMargin - width;
+
     private float ComputeScaleSpeedRowY()
     {
-        float mechanicsPanelH = MechanicsButtonHeight + MechanicsPanelPadding * 2;
-        float rowH = SpeedPanelPadY * 2 + SpeedBtnH + SpeedIndicatorSize + 2f; // same formula as the Scale panel's height
-        return MechanicsPanelBottom() - mechanicsPanelH - PanelMargin - rowH;
+        float bottom = _tacticalBattleEntry.Bounds.IsEmpty
+            ? _uiViewportH - PanelMargin
+            : _tacticalBattleEntry.Bounds.Top - PanelMargin;
+        return bottom - (SpeedPanelPadY * 2 + SpeedBtnH + SpeedIndicatorSize + 2f);
     }
 
-    private float MechanicsPanelBottom()
-    {
-        var entry = _tacticalBattleEntry.Bounds;
-        float panelRight = BottomControlLeft(MechanicsPanelWidth) + MechanicsPanelWidth;
-        return !entry.IsEmpty && panelRight + PanelMargin > entry.Left
-            ? entry.Top - PanelMargin
-            : _uiViewportH - PanelMargin;
-    }
+    private float MechanicsPanelBottom => GameTimeTop - PanelMargin;
+    private float FlightPanelBottom => MechanicsPanelBottom - MechanicsButtonHeight - 2 * MechanicsPanelPadding - PanelMargin;
 
     private float ComputeScalePanelWidth()
     {
@@ -2107,14 +2216,11 @@ public sealed partial class GameSessionScreen : IScreen
         return SpeedPanelPadX * 2 + btnCount * SpeedBtnW + (btnCount - 1) * SpeedBtnGap;
     }
 
-    /// <summary>Left edge of the combined Scale+Speed row, centered in the viewport.</summary>
     private float ComputeScaleSpeedRowLeft()
     {
         float combinedW = ComputeScalePanelWidth() + ScalePanelGapFromSpeed + ComputeSpeedPanelWidth();
-        return BottomControlLeft(combinedW);
+        return RightControlLeft(combinedW);
     }
-
-    private float BottomControlLeft(float width) => (_uiViewportW - width) / 2f;
 
     /// <summary>Compute the speed panel rect from current viewport — used both by DrawSpeedPanel and DrawScalePanel.</summary>
     private SKRect ComputeSpeedPanelRect()
@@ -2126,15 +2232,16 @@ public sealed partial class GameSessionScreen : IScreen
         return new SKRect(panelX, panelY, panelX + totalW, panelY + panelH);
     }
 
+    internal SKRect LastGameTimeRect => _lastGameTimeRect;
+    private float GameTimeTop => _mapToolbarRect.Top - 36;
+
     private void DrawGameTime(SKCanvas canvas)
     {
         string text = GameTimeDisplay.Minutes(_buffer.Presented?.Snapshot.GameTimeMs)
             + " · " + GameTimeDisplay.Status(_buffer.CurrentSpeed);
         if (_buffer.Presented?.Snapshot.MissingRations > 0) text += " · " + Localization.Get("Demo.Port.RationsAlert");
         float width = _gameTimeTextPaint.MeasureText(text) + 24;
-        float left = BottomControlLeft(width);
-        var rect = new SKRect(left, ComputeScaleSpeedRowY() - 128,
-            left + width, ComputeScaleSpeedRowY() - 98);
+        var rect = SKRect.Create(RightControlLeft(width), GameTimeTop, width, 30);
         _lastGameTimeRect = rect;
         TabletopStyle.Field(canvas, rect);
         canvas.DrawText(text, rect.MidX, rect.Top + 20, _gameTimeTextPaint);
@@ -2639,8 +2746,8 @@ public sealed partial class GameSessionScreen : IScreen
     private void DrawMechanicsPanel(SKCanvas canvas)
     {
         float panelH = MechanicsButtonHeight + MechanicsPanelPadding * 2;
-        float panelX = BottomControlLeft(MechanicsPanelWidth);
-        float panelY = MechanicsPanelBottom() - panelH;
+        float panelX = RightControlLeft(MechanicsPanelWidth);
+        float panelY = MechanicsPanelBottom - panelH;
 
         _lastMechanicsPanelRect = new SKRect(panelX, panelY, panelX + MechanicsPanelWidth, panelY + panelH);
         TabletopStyle.Panel(canvas, _lastMechanicsPanelRect);

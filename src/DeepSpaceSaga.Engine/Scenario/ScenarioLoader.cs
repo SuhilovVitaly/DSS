@@ -71,6 +71,19 @@ public static class ScenarioLoader
         return Complete(scenario, allowNonZeroGameTime, isSave, sourcePath: null, contentRoot: null);
     }
 
+    private static void UniqueFlightFields(JsonElement value)
+    {
+        if (value.ValueKind == JsonValueKind.Array)
+            foreach (var item in value.EnumerateArray()) UniqueFlightFields(item);
+        if (value.ValueKind != JsonValueKind.Object) return;
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var field in value.EnumerateObject())
+        {
+            if (!names.Add(field.Name)) throw new ScenarioException("Duplicate flight field.");
+            UniqueFlightFields(field.Value);
+        }
+    }
+
     private static ScenarioFile Parse(string json, bool allowNonZeroGameTime, bool isSave)
     {
         ScenarioFile scenario;
@@ -84,6 +97,13 @@ public static class ScenarioLoader
             int version = root.TryGetProperty("saveFormatVersion", out var field) &&
                 field.ValueKind == JsonValueKind.Number && field.TryGetInt32(out int parsed) ? parsed : 0;
             if (isSave) RequireSupportedSaveVersion(version);
+            if (root.TryGetProperty("gameState", out var worldFields) && worldFields.ValueKind == JsonValueKind.Object &&
+               worldFields.TryGetProperty("flight", out var flight) && flight.ValueKind != JsonValueKind.Null)
+            {
+                if (version != SaveFormat.CurrentSaveFormatVersion || flight.ValueKind != JsonValueKind.Object)
+                    throw new ScenarioException("Invalid saved flight envelope.");
+                UniqueFlightFields(flight);
+            }
             if (root.TryGetProperty("gameState", out var game) && game.ValueKind == JsonValueKind.Object &&
                 game.TryGetProperty("scenarioContext", out var context))
             {
@@ -256,6 +276,7 @@ public static class ScenarioLoader
         var gs = scenario.GameState;
         if (gs.DemoCampaign is not null)
             DemoCampaignData.Validate(gs.DemoCampaign, gs.GameTimeMs);
+        SimulationEngine.ValidateSavedFlight(gs);
         var ids = gs.SpaceObjects.ToDictionary(o => o.ObjectId, o => o.ObjectId, StringComparer.OrdinalIgnoreCase);
         if ((gs.CommandReceipts?.Any(r => r is null || string.IsNullOrWhiteSpace(r.CommandId)) ?? false) ||
             (gs.PendingCommands?.Any(c => c is null || string.IsNullOrWhiteSpace(c.CommandId)) ?? false))
@@ -710,16 +731,6 @@ public static class ScenarioLoader
                 throw new ScenarioException($"Module '{module.ModuleId}' has activeCycle with negative startedGameTimeMs.");
             if (activeCycle.DurationMs < 0)
                 throw new ScenarioException($"Module '{module.ModuleId}' has activeCycle with negative durationMs.");
-            if (activeCycle.ApproachRoute is { } route &&
-                (activeCycle.CommandType != NavigationComputerCommandTypes.Approach ||
-                 route.Type is null || route.Type.Length != 3 || route.Type.Any(c => c is not ('L' or 'R' or 'S')) ||
-                 route.SpeedKmS <= 0 || route.TurnRate <= 0 || route.TargetSpeedKmS < 0 ||
-                 route.First < 0 || route.Second < 0 || route.Third < 0 || route.TrailDistance < 0 ||
-                 route.ElapsedMs < 0 || route.ElapsedMs > route.DurationMs ||
-                 new[] { route.X, route.Y, route.Direction, route.SpeedKmS, route.First, route.Second,
-                     route.Third, route.TargetX, route.TargetY, route.TargetDirection, route.TargetSpeedKmS,
-                     route.TrailDistance, route.ElapsedMs, route.DurationMs }.Any(v => !double.IsFinite(v))))
-                throw new ScenarioException($"Module '{module.ModuleId}' has an invalid Approach route.");
         }
 
         if (module.Cargo is { Count: > 0 })

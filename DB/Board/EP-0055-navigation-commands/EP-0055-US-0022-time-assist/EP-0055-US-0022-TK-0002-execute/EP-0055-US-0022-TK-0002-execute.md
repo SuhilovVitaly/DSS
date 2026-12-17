@@ -2,14 +2,14 @@
 epic: EP-0055-navigation-commands
 story: EP-0055-US-0022-time-assist
 title: "Применить темп и паузу на границе события"
-stage: approved
+stage: implemented
 created: 2026-12-17T08:47:24Z
 revision: 1
 approval: workflow
 ticket: EP-0055-US-0022-TK-0002-execute
 layer: engine
 test_project: DeepSpaceSaga.Engine.Tests
-files_touched: 5
+files_touched: 8
 depends_on: [EP-0055-US-0022-TK-0001-plan]
 serves: [AC-1, AC-2, AC-3]
 ---
@@ -40,6 +40,9 @@ serves: [AC-1, AC-2, AC-3]
 
 | File | Current state | Allowed change |
 |---|---|---|
+| `src/DeepSpaceSaga.Engine/SimulationEngine.EconomyTime.cs` | Расширение при исполнении | Передать темп фактического шага, остановить экономику на той же границе и сохранить флаги для разового пролёта. |
+| `src/DeepSpaceSaga.Engine/SimulationEngine.AuroraMotion.cs` | Расширение при исполнении | Передать темп фактического шага, остановить экономику на той же границе и сохранить флаги для разового пролёта. |
+| `src/DeepSpaceSaga.Engine/SimulationEngine.Waypoints.cs` | Расширение при исполнении | Передать темп фактического шага, остановить экономику на той же границе и сохранить флаги для разового пролёта. |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.ArrivalEvents.cs` | Новый файл в этом тикете | Сопоставить результат ArrivalEventPlan с обязательными остановками. Для включённой помощи перейти на ×1 перед финишем, на паузу в зоне. Сохранить отметки по приказу и фазе. При отказе активного режима объяснить паузу. |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.FlightOrders.cs` | План — [EP-0055-US-0001-TK-0003-orders](../../EP-0055-US-0001-orders/EP-0055-US-0001-TK-0003-orders/EP-0055-US-0001-TK-0003-orders.md) | Проверить владельца, модуль, ресурсы и параметры до замены. Применить темп и паузу на границе события. Обрабатывать отказ и повтор доставки по ID. |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.FlightSave.cs` | План — [EP-0055-US-0001-TK-0004-persist](../../EP-0055-US-0001-orders/EP-0055-US-0001-TK-0004-persist/EP-0055-US-0001-TK-0004-persist.md) | Сохранить параметры, текущую фазу и признаки однократных действий. Сверить продолжение с непрерывным проходом. |
@@ -109,3 +112,13 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 3) { throw 'Missing or s
 ## Self-containment check
 
 Входы, единицы, границы файлов, проверки и зависимости указаны выше. При отличии базы зафиксировать расхождение в Board до расширения границ.
+
+## Исполнение
+
+Границы темпа учитываются до продвижения экономики. На входе в зону сохраняется фактическое движение. Обязательные события имеют приоритет, при потере управления срабатывает защитная пауза.
+
+Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0022. Игра — оператор.
+
+Проверка истории на 6986f883d93dbc142f9541eea7e1f480503ab37d — PASS для 3 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.
+
+Проверка истории на 2cc530065b4c774cb73d305f584265b7c16c2699 — PASS для 3 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

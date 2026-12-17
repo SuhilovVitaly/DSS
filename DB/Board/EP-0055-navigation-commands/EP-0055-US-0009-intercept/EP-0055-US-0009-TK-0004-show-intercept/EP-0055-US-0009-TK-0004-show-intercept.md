@@ -3,11 +3,11 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0009-intercept
 ticket: EP-0055-US-0009-TK-0004-show-intercept
 title: "Показать точку встречи, время и предел предсказания"
-stage: approved
+stage: implemented
 layer: client
 test_project: DeepSpaceSaga.Client.Tests
 depends_on: [EP-0055-US-0009-TK-0003-labels]
-files_touched: 4
+files_touched: 7
 serves: [AC-1, AC-2, AC-3, AC-4]
 created: 2026-12-14T16:13:12Z
 previous_approval: workflow
@@ -48,6 +48,9 @@ A-1. Регистрировать действие через общий обр�
 
 | File | Current state | Allowed change |
 |---|---|---|
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.cs` | Расширение при исполнении | Выбор обнаруженной группы на карте, общий список действий контакта и правильное направление на наблюдаемую цель. |
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.MatchVelocity.cs` | Расширение при исполнении | Выбор обнаруженной группы на карте, общий список действий контакта и правильное направление на наблюдаемую цель. |
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.AlignTo.cs` | Расширение при исполнении | Выбор обнаруженной группы на карте, общий список действий контакта и правильное направление на наблюдаемую цель. |
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.FlightOrders.cs` | Запланирован в `EP-0055-US-0001-TK-0005-card` | Подключить Intercept к списку действий, обработке ввода и карточке |
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.Intercept.cs` | Новый файл в этом тикете | Показать точку и оставшееся время лишь при наличии решения |
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/NavigationTrajectoryProjector.cs` | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/NavigationTrajectoryProjector.cs:100` · Проекция траектории на карту | Получать время и позицию из MeetingPlan по наблюдаемому движению |
@@ -125,3 +128,11 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 ## Self-containment check
 
 Цель, исходные точки кода, разрешённые файлы, границы изменений и команды проверки перечислены выше. Входы предыдущих тикетов перечислены в зависимостях. При несовпадении базы сверить указанные символы и зафиксировать расхождение в Board.
+
+## Исполнение
+
+ПКМ по наблюдаемому контакту открывает действие быстрого перехвата. Клиент рисует принятую точку и время до прохода, отличает ранний риск захвата по наблюдаемым данным. Завершение и утрата контакта скрывают прогноз.
+
+Release DeepSpaceSaga.Client.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0009. Игра — оператор.
+
+Проверка истории на a81b790b68c60e5cfad2d440fff413f48e9c046f — PASS для 4 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

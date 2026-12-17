@@ -8,7 +8,6 @@ public sealed partial class SimulationEngine
     // These signals live only inside one world step. The active dialogue, engine
     // cycle and scenario context carry the state across snapshots and saves.
     private bool _incomingPortCall, _dockBoundary;
-    private PlayerCommand? _automaticRequest;
 
     private bool FinishDockStep()
     {
@@ -26,13 +25,7 @@ public sealed partial class SimulationEngine
             if (StartDialogue("arrival", AuroraRoute.StationId, officer, "aurora/arrival", stop.MotionTimeMs) is { } error)
                 throw new ScenarioException(error);
         }
-        if (_automaticRequest is { } request)
-        {
-            _automaticRequest = null;
-            var result = TryStartNavigationCommand(request, stop.MotionTimeMs);
-            if (result.Disposition != CommandStartDisposition.Started)
-                RecordCommandResult(request, CommandResultStatus.Rejected, stop.MotionTimeMs, result.ReasonCode);
-        }
+        if (_flight is { Status: FlightStatus.Running, Phase: "PortReady" }) RequestPermit(stop.MotionTimeMs);
         return true;
     }
 
@@ -46,51 +39,18 @@ public sealed partial class SimulationEngine
         bool finished = previous != null && time - previous.StartedGameTimeMs >= Math.Max(1, previous.DurationMs);
         if (!context.FirstDocked)
             return entered || finished && previous!.TargetObjectId == AuroraRoute.StationId && IsMatchEngineCommand(previous.CommandType);
-        if (!context.AutoDock) return false;
-        if (RescueDry(ChapterShip) || previous == null)
-        {
-            _scenarioContext = context with { AutoDock = false };
-            return true;
-        }
-        if (!entered && (!finished || previous.CommandType == NavigationComputerCommandTypes.Approach &&
-            ChapterShip.Modules.Any(m => m.ActiveCycle?.CommandType == NavigationComputerCommandTypes.Approach))) return false;
-
-        // From rest, keep accelerating across short client ticks until cruising speed.
-        if (!entered && previous.CommandType == ShipEngineCommandTypes.Accelerate &&
-            ChapterShip.InitialMotion.SpeedKmS < GetMaxSpeedKmS(ChapterShip) &&
-            ChapterShip.Modules.Any(m => m.ActiveCycle?.CommandType == previous.CommandType))
-            return false;
-
-        var request = new PlayerCommand($"autodock/{time}/{_dialogue.NextInstanceId}", 0,
-            PlayerShipObjectId!, "rescue-bridge", NavigationComputerCommandTypes.Dock, TargetObjectId: AuroraRoute.StationId);
-        _scenarioContext = context with { AutoDock = false };
-        var ready = TryStartNavigationCommand(request, time, validateOnly: true);
-        if (ready.Disposition == CommandStartDisposition.Started)
-        {
-            _automaticRequest = request;
-            return true;
-        }
-        if (ready.ReasonCode is not (CommandReasonCodes.DockOutOfRange or CommandReasonCodes.DockNotSynchronized)) return true;
-        return BeginAutoDock(request, time, ready.ReasonCode == CommandReasonCodes.DockOutOfRange)
-            .Disposition != CommandStartDisposition.Started;
+        return false;
     }
 
-    // Aurora is stationary. Use the ordinary engine cycles and their fuel,
-    // maneuver limits and save data. Only the final Dock can open the permit.
-    private CommandStartOutcome BeginAutoDock(PlayerCommand request, long time, bool outside)
+    private CommandStartOutcome BeginAutoDock(PlayerCommand request, long time)
     {
-        var ship = ChapterShip;
-        var motion = PredictMotion(ship, Math.Max(0, time - ship.StartGameTimeMs));
-        string type = outside
-            ? motion.SpeedKmS <= 0 ? ShipEngineCommandTypes.Accelerate : NavigationComputerCommandTypes.Approach
-            : motion.SpeedKmS > 1e-6 ? ShipEngineCommandTypes.SpeedSynchronization : ShipEngineCommandTypes.DirectionSynchronization;
-        var result = TryStartEngineCommand(request with
+        if (_flight is { Status: FlightStatus.Running, Request.Mode: FlightModes.AutoDock } active && active.TargetId == request.TargetObjectId)
+            return CommandStartOutcome.Rejected("port_pending");
+        return TryStartFlight(request with
         {
-            ModuleId = "rescue-engine", CommandType = type,
-            TargetObjectId = type == ShipEngineCommandTypes.Accelerate ? null : AuroraRoute.StationId
+            ModuleId = "rescue-engine",
+            CommandType = ShipEngineCommandTypes.FlightOrder,
+            Flight = new(FlightModes.AutoDock)
         }, time);
-        if (result.Disposition == CommandStartDisposition.Started)
-            _scenarioContext = _scenarioContext! with { AutoDock = true };
-        return result;
     }
 }

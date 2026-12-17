@@ -95,8 +95,8 @@ public sealed class VoyageLifecycleTests
         var before = voyage.Snapshot.Objects.Single(o => o.ObjectId == ShipId);
         voyage.Send(BridgeId, NavigationComputerCommandTypes.Undock, target: voyage.Destination);
         var after = voyage.Snapshot.Objects.Single(o => o.ObjectId == ShipId);
-        Assert.Equal((before.X, before.Y, before.SpeedKmS, before.Direction, before.ApproachRoute),
-            (after.X, after.Y, after.SpeedKmS, after.Direction, after.ApproachRoute));
+        Assert.Equal((before.X, before.Y, before.SpeedKmS, before.Direction),
+            (after.X, after.Y, after.SpeedKmS, after.Direction));
         var (_, denied) = voyage.Send(BridgeId, NavigationComputerCommandTypes.Dock, target: voyage.Origin);
         Assert.Equal(CommandReasonCodes.VoyageWrongDestination, denied?.ReasonCode);
         var (_, alreadyActive) = voyage.Send(BridgeId, NavigationComputerCommandTypes.Undock, target: voyage.Destination);
@@ -150,11 +150,9 @@ public sealed class VoyageLifecycleTests
         for (int i = 0; i < 10 && voyage.Snapshot.Objects.Single(o => o.ObjectId == ShipId).SpeedKmS == 0; i++)
             voyage.Advance(1000);
         Assert.True(voyage.Snapshot.Objects.Single(o => o.ObjectId == ShipId).SpeedKmS > 0);
-        voyage.Send(engineModule, NavigationComputerCommandTypes.Approach, target: voyage.Destination);
-        for (int i = 0; i < 10 && voyage.Snapshot.Objects.Single(o => o.ObjectId == ShipId).ApproachRoute is null; i++)
-            voyage.Advance(1000);
-        var route = Assert.IsType<ApproachRoute>(voyage.Snapshot.Objects.Single(o => o.ObjectId == ShipId).ApproachRoute);
-        voyage.Advance((long)Math.Ceiling(route.DurationMs / 2));
+        Assert.Equal(CommandResultStatus.Executed, voyage.Replay(TestFlightRoute.To(voyage.Snapshot, voyage.Destination))?.Status);
+        long start = voyage.MotionTime;
+        while (voyage.MotionTime - start < 10000000 && voyage.Snapshot.ActiveVoyage!.ProgressPermille < 450) voyage.Advance(1000);
         int progress = voyage.Snapshot.ActiveVoyage!.ProgressPermille;
         Assert.InRange(progress, 1, 1000);
         voyage.Send(engineModule, ShipEngineCommandTypes.CancelAll);
@@ -163,7 +161,7 @@ public sealed class VoyageLifecycleTests
         var before = voyage.Snapshot.Objects.Single(o => o.ObjectId == ShipId);
         var station = voyage.Snapshot.Objects.Single(o => o.ObjectId == voyage.Destination);
         double Distance(ObjectMotionSnapshot ship) => Math.Sqrt(Math.Pow(ship.X - station.X, 2) + Math.Pow(ship.Y - station.Y, 2));
-        voyage.Advance((long)Math.Ceiling(route.DurationMs * 4));
+        voyage.Advance((voyage.MotionTime - start) * 8);
         Assert.True(Distance(voyage.Snapshot.Objects.Single(o => o.ObjectId == ShipId)) > Distance(before));
         Assert.True(voyage.Snapshot.ActiveVoyage!.ProgressPermille >= progress);
         Assert.Equal(VoyagePhases.InTransit, voyage.Snapshot.ActiveVoyage.Phase);

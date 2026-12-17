@@ -99,7 +99,6 @@ public sealed class TacticalMapSnapshotTests
                     null,
                     null,
                     null,
-                    null,
                     new(0, 0, 1, true, false, 1),
                     new(0, 0, 1, 1, 1, 1, 1, false),
                     new(true, false, false, 0, 0),

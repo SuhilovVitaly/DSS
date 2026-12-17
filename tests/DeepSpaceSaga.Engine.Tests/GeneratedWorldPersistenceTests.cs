@@ -43,10 +43,10 @@ public sealed class GeneratedWorldPersistenceTests
         }
         else
         {
-            OrbitalSynchronizationTests.Send(original, NavigationComputerCommandTypes.Approach);
+            original.ReceiveCommand(TestFlightRoute.To(OrbitalSynchronizationTests.At(original, 0), OrbitalSynchronizationTests.Station));
             OrbitalSynchronizationTests.At(original, 0);
             time = 12345;
-            Assert.NotNull(OrbitalSynchronizationTests.Player(OrbitalSynchronizationTests.At(original, time)).ApproachRoute);
+            Assert.Equal(FlightStatus.Running, OrbitalSynchronizationTests.At(original, time).Flight?.Status);
         }
         var save = original.CaptureSaveStateForTests(time * 300, SimulationSpeed.Speed0, time);
         using var restored = new SimulationEngine(SeededWorldBootstrapTests.Registry());
@@ -70,7 +70,6 @@ public sealed class GeneratedWorldPersistenceTests
             Assert.Equal(obj.Orbit, other.Orbit);
             Assert.Equal(obj.IsDocked, other.IsDocked);
             Assert.Equal(obj.DockedStationObjectId, other.DockedStationObjectId);
-            Assert.Equal(obj.ApproachRoute, other.ApproachRoute);
         }
     }
 

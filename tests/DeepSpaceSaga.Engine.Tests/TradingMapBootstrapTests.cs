@@ -40,8 +40,8 @@ public sealed class TradingMapBootstrapTests
         var shapes = new List<string>();
         foreach (var variant in Enum.GetValues<StartingScenario>())
         {
-            using var engine = new SimulationEngine(RegistryWithApproach());
-            engine.LoadScenario(NewGameScenario(variant, withApproachModule: true));
+            using var engine = new SimulationEngine(RegistryWithEngine());
+            engine.LoadScenario(NewGameScenario(variant, withEngineModule: true));
             var save = engine.CaptureSaveState();
             shapes.Add(MapShape(save));
 
@@ -226,50 +226,19 @@ public sealed class TradingMapBootstrapTests
         Assert.Null(save.GameState.TradingMap);
     }
 
-    [Fact]
-    public void Approach_to_each_materialized_station_keeps_ship_speed()
-    {
-        using var first = new SimulationEngine(RegistryWithApproach());
-        first.LoadScenario(NewGameScenario(withApproachModule: true));
-        var stationIds = first.CaptureSnapshotForTests().Objects
-            .Where(obj => obj.ObjectType == "Station")
-            .Select(obj => obj.ObjectId)
-            .ToArray();
-
-        foreach (var stationId in stationIds)
-        {
-            using var engine = new SimulationEngine(RegistryWithApproach());
-            engine.LoadScenario(NewGameScenario(withApproachModule: true));
-            engine.SetSpeed(SimulationSpeed.Speed1);
-            engine.ReceiveCommand(new PlayerCommand(
-                "approach-" + stationId,
-                1,
-                "SPC-0001",
-                "MOD-ENGINE-01",
-                NavigationComputerCommandTypes.Approach,
-                TargetObjectId: stationId));
-
-            var snapshot = engine.CaptureSnapshotForTests();
-            var ship = snapshot.Objects.Single(obj => obj.ObjectId == "SPC-0001");
-            Assert.Equal(0.7, ship.SpeedKmS, precision: 9);
-            Assert.True(ship.ApproachRoute is not null,
-                string.Join(", ", snapshot.CommandResults.Select(result => $"{result.Status}:{result.ReasonCode}")));
-        }
-    }
-
     private static ScenarioFile NewGameScenario(
         StartingScenario variant = StartingScenario.Default,
         TradingMapGenerationData? rules = null,
-        bool withApproachModule = false)
+        bool withEngineModule = false)
     {
         bool docked = variant == StartingScenario.Docked;
         double shipSpeedMps = variant == StartingScenario.Default ? 700 : 0;
         var ship = new SpaceObjectData(
             "SPC-0001", "PlayerShip", "Permanent", "Player Ship", 10000, 10000, shipSpeedMps, 0,
             shipSpeedMps > 0 ? "Linear" : "Stationary",
-            null, null, withApproachModule ? NavigationModules() : null,
+            null, null, withEngineModule ? NavigationModules() : null,
             IsKnown: true,
-            HullLayout: withApproachModule ? new HullLayoutData(3, 3, [new HullCellCoordinate(1, 1)]) : null,
+            HullLayout: withEngineModule ? new HullLayoutData(3, 3, [new HullCellCoordinate(1, 1)]) : null,
             IsDocked: docked,
             DockedStationObjectId: docked ? "SPC-0002" : null);
         var objects = BaseObjects(ship, profiledStart: true);
@@ -363,19 +332,17 @@ public sealed class TradingMapBootstrapTests
     private static GameDataRegistry Registry() => GameDataRegistry.Create(
         [], [], Items(), [], stationMarketProfiles: Profiles());
 
-    private static GameDataRegistry RegistryWithApproach() => GameDataRegistry.Create(
+    private static GameDataRegistry RegistryWithEngine() => GameDataRegistry.Create(
         [new ModuleCategoryDefinition(
             "module.engine.basic", "Engine", 1,
-            [NavigationComputerCommandTypes.Approach])],
+            [])],
         [new ModuleTypeDefinition(
             "module.engine.basic", "Engine", 1, 5000, 100, 0,
-            [NavigationComputerCommandTypes.Approach], BaseCycleTimeMs: 1000,
+            [], BaseCycleTimeMs: 1000,
             MaxSpeedMps: 4000, TurnStepDegrees: 4, LinearInertiaMps2: 40000,
             AngularInertiaDegPerSec: 4)],
         Items(),
-        [new CommandDefinition(
-            NavigationComputerCommandTypes.Approach, "Approach", TimeFactor: 1000,
-            Target: "object", Type: "module.engine.basic", TrailDistanceKm: 200)],
+        [],
         stationMarketProfiles: Profiles());
 
     private static IReadOnlyList<ShipModuleData> NavigationModules() =>

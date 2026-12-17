@@ -37,6 +37,7 @@ internal sealed class TradingVoyageFixture : IDisposable
     internal string OutboundItem { get; }
     internal string ReturnItem { get; }
     internal long MotionTime => _motionTime;
+    internal SimulationSpeed Pace { get; set; } = SimulationSpeed.Speed0;
     internal List<string> VoyageIds { get; } = [];
     internal List<double> ApproachSpeeds { get; } = [];
     internal PlayerCommand? LastDockCommand { get; private set; }
@@ -100,7 +101,7 @@ internal sealed class TradingVoyageFixture : IDisposable
 
     internal AuthoritativeSnapshot Capture() =>
         Snapshot = Engine.CaptureSnapshotForTests(checked(_motionTime * _calendarRatio),
-            SimulationSpeed.Speed0, _motionTime);
+            Pace, _motionTime);
 
     internal AuthoritativeSnapshot Advance(long motionDeltaMs)
     {
@@ -116,7 +117,7 @@ internal sealed class TradingVoyageFixture : IDisposable
         var engine = new SimulationEngine(QuotedTradeExecutionTests.RealRegistry());
         engine.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(Save()), true), true);
         var restored = new TradingVoyageFixture(engine, Origin, Destination, OutboundItem, ReturnItem, _calendarRatio, _motionTime)
-        { _nextCommand = _nextCommand };
+        { _nextCommand = _nextCommand, Pace = Pace };
         restored.Capture();
         return restored;
     }
@@ -210,19 +211,23 @@ internal sealed class TradingVoyageFixture : IDisposable
         Xunit.Assert.NotEqual(CommandResultStatus.Rejected, acceleration?.Status);
         WaitUntil(s => Ship(s).SpeedKmS > 0, "acceleration");
         double speed = Ship(Snapshot).SpeedKmS;
-        Send(EngineId, NavigationComputerCommandTypes.Approach, target: destination);
-        WaitUntil(s => Ship(s).ApproachRoute is not null, "approach plan");
-        var route = Ship(Snapshot).ApproachRoute!;
-        long end = checked(_motionTime + (long)Math.Ceiling(route.DurationMs));
-        if (end - _motionTime > 30 * GameCalendar.DayMs / _calendarRatio)
-            throw new Xunit.Sdk.XunitException("Approach exceeds 30 calendar days.");
-        if (splitSnapshots)
+        var port = Snapshot.Objects.Single(o => o.ObjectId == destination);
+        long sequence = ++_nextCommand;
+        var command = new PlayerCommand($"voyage-command-{sequence}", (ulong)sequence, ShipId, EngineId,
+            ShipEngineCommandTypes.FlightOrder, Flight: new(FlightModes.Route, Points: [new(port.X, port.Y)],
+                FinalMode: FlightFinal.Stop, LimitMps: speed * 1000));
+        Xunit.Assert.Equal(CommandResultStatus.Executed, Replay(command)?.Status);
+        Xunit.Assert.Equal(command.CommandId, Snapshot.Flight?.Id);
+        long deadline = _motionTime + 30 * GameCalendar.DayMs / _calendarRatio;
+        while (Snapshot.Flight?.Status == FlightStatus.Running && _motionTime < deadline)
         {
-            long half = (end - _motionTime) / 2;
-            if (half > 0) Advance(half);
+            if (splitSnapshots) Advance(5000);
+            Advance(splitSnapshots ? 5000 : 10000);
+            Xunit.Assert.InRange(Ship(Snapshot).SpeedKmS, 0, speed + 1e-8);
         }
-        Advance(end - _motionTime);
-        Xunit.Assert.Equal(speed, Ship(Snapshot).SpeedKmS);
+        Xunit.Assert.Equal(FlightStatus.Completed, Snapshot.Flight?.Status);
+        Xunit.Assert.InRange(double.Hypot(Ship(Snapshot).X - port.X, Ship(Snapshot).Y - port.Y), 0, 1);
+        Xunit.Assert.Equal(0, Ship(Snapshot).SpeedKmS);
         ApproachSpeeds.Add(speed);
         Xunit.Assert.False(Ship(Snapshot).IsDocked);
 

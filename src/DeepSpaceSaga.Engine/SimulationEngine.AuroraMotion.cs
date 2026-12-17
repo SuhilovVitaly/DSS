@@ -6,8 +6,10 @@ namespace DeepSpaceSaga.Engine;
 public sealed partial class SimulationEngine
 {
     private SimulationClockState? _auroraStop;
-    private void AdvanceWorldTo(long calendar, long motion, int quarters = 0)
+    private void AdvanceWorldTo(long calendar, long motion, int quarters = 0, SimulationSpeed pace = SimulationSpeed.Speed0)
     {
+        _arrivalStop = null;
+        _stepPace = pace;
         _auroraStop = null;
         if (_demoCampaign.AuroraMotionMs is not long moved || _scenarioContext is not { } context)
         {
@@ -39,6 +41,11 @@ public sealed partial class SimulationEngine
             Math.Abs((decimal)calendar - startCalendar - (motion - from) * 300m) <= 225)
                 next = calendar - (motion - end) * 300 - quarters * 75;
             AdvanceWorldCore(next, end);
+            if (_arrivalStop != null)
+            {
+                if (moving) _demoCampaign = _demoCampaign with { AuroraMotionMs = moved + _processedSimulationTimeMs - at };
+                return;
+            }
             if (_processedSimulationTimeMs != end) return;
             if (moving) moved += end - at;
             _demoCampaign = _demoCampaign with { AuroraMotionMs = moved };

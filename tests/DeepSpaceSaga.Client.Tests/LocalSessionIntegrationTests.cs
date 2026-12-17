@@ -1170,11 +1170,12 @@ public class LocalSessionIntegrationTests
         {
             Send("MOD-PLAYER-ENGINE-01", ShipEngineCommandTypes.Accelerate);
             WaitUntil(s => s.Objects.Single(o => o.ObjectId == QuoteShipId).SpeedKmS > 0);
-            Send("MOD-PLAYER-ENGINE-01", NavigationComputerCommandTypes.Approach, destination);
-            WaitUntil(s => s.Objects.Single(o => o.ObjectId == QuoteShipId).ApproachRoute is not null);
-            Advance((long)Math.Ceiling(Capture().Objects.Single(o => o.ObjectId == QuoteShipId).ApproachRoute!.DurationMs));
-            Send("MOD-PLAYER-ENGINE-01", ShipEngineCommandTypes.SpeedSynchronization, destination);
-            WaitUntil(s => s.Objects.Single(o => o.ObjectId == QuoteShipId).SpeedKmS == 0);
+            var port = Capture().Objects.Single(o => o.ObjectId == destination);
+            var course = new PlayerCommand($"file-fixture-{++sequence}", sequence, QuoteShipId, "MOD-PLAYER-ENGINE-01", ShipEngineCommandTypes.FlightOrder,
+                Flight: new(FlightModes.Route, Points: [new(port.X, port.Y)], FinalMode: FlightFinal.Stop));
+            engine.ReceiveCommand(course);
+            Assert.Equal(course.CommandId, Capture().Flight?.Id);
+            WaitUntil(s => s.Flight?.Status == FlightStatus.Completed);
             if (Math.Abs(Capture().Objects.Single(o => o.ObjectId == QuoteShipId).Direction) > 1e-6)
             {
                 Send("MOD-PLAYER-ENGINE-01", ShipEngineCommandTypes.DirectionSynchronization, destination);

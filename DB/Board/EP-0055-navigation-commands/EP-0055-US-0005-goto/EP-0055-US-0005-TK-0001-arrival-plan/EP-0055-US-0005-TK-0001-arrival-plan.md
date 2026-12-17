@@ -3,7 +3,7 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0005-goto
 ticket: EP-0055-US-0005-TK-0001-arrival-plan
 title: "Рассчитать заход с остановкой в пределах 100 м"
-stage: approved
+stage: implemented
 layer: motion
 test_project: DeepSpaceSaga.Motion.Tests
 depends_on: [EP-0055-US-0003-TK-0004-show-setspeed, EP-0055-US-0004-TK-0004-pass-input]
@@ -123,3 +123,11 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 ## Self-containment check
 
 Цель, исходные точки кода, разрешённые файлы, границы изменений и команды проверки перечислены выше. Входы предыдущих тикетов перечислены в зависимостях. При несовпадении базы сверить указанные символы и зафиксировать расхождение в Board.
+
+## Исполнение
+
+Заход состоит из ограниченного поворота на нулевой скорости, разгона до вычисленного пика, крейсерского участка и торможения. При промахе план тормозит по фактическому курсу и возвращается. Координаты не корректируются переносом.
+
+Release DeepSpaceSaga.Motion.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0005. Игра — оператор.
+
+Проверка истории на 01aa7f28d586d65e90bf47dc83ff97b4b856ce0e — PASS для 4 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

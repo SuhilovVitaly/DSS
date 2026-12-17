@@ -45,7 +45,7 @@ public sealed class VoyageSaveLoadContinuityTests
             Json(b.GameState.SpaceObjects.Single(o => o.ObjectId == b.GameState.PlayerShipObjectId).Modules));
         Assert.Equal(Json(a.GameState.TradingEconomyContinuation), Json(b.GameState.TradingEconomyContinuation));
     }
-    private static VoyageStateData Depart(TradingVoyageFixture f)
+    internal static VoyageStateData Depart(TradingVoyageFixture f)
     {
         var (_, result) = f.Send(QuotedTradeExecutionTests.BridgeModuleId, NavigationComputerCommandTypes.Undock, target: f.Destination);
         Assert.Equal(CommandResultStatus.Executed, result!.Status);

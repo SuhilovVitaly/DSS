@@ -3,11 +3,11 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0014-dock
 ticket: EP-0055-US-0014-TK-0002-execute-autodock
 title: "Разрешить один штатный запрос Dock после подхода"
-stage: approved
+stage: implemented
 layer: engine
 test_project: DeepSpaceSaga.Engine.Tests
 depends_on: [EP-0055-US-0014-TK-0001-dock-plan]
-files_touched: 5
+files_touched: 6
 serves: [AC-1, AC-2, AC-3, AC-4]
 created: 2026-12-14T16:13:12Z
 previous_approval: workflow
@@ -48,6 +48,7 @@ A-1. Применять подтверждённую позу на времен�
 
 | File | Current state | Allowed change |
 |---|---|---|
+| `src/DeepSpaceSaga.Engine/SimulationEngine.AuroraDock.cs` | Расширение при исполнении | Передать единственный запрос после фиксации часов в существующем FinishDockStep и сохранить результат повторной проверки. |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.FlightOrders.cs` | Запланирован в `EP-0055-US-0001-TK-0003-orders` | Подключить AutoDock к проверке, прерыванию и продвижению приказа |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.AutoDock.cs` | Новый файл в этом тикете | При старте проверить запрет сценария, доступ, назначение, тип станции и готовность модулей |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.cs:2752` · Проверки Dock и открытие диалога | Разделить неизменные условия допуска и динамическую проверку дальности и синхронизации |
@@ -127,3 +128,11 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 5) { throw 'Missing or s
 ## Self-containment check
 
 Цель, исходные точки кода, разрешённые файлы, границы изменений и команды проверки перечислены выше. Входы предыдущих тикетов перечислены в зависимостях. При несовпадении базы сверить указанные символы и зафиксировать расхождение в Board.
+
+## Исполнение
+
+Разделены проверка допуска и штатный запрос при достижении зоны. Остановка в момент готовности, один ID запроса и сверка фактической стыковки после диалога.
+
+Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0014. Игра — оператор.
+
+Проверка истории на 33ca26a6635b2f3859eaac0a054f143cdddb4f8a — PASS для 5 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

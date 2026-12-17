@@ -101,6 +101,7 @@ public sealed partial class SimulationEngine
         if (group is null) return;
         var player = _objects.Single(o => o.InitialMotion.ObjectId == PlayerShipObjectId);
         var pose = PredictMotion(player, Math.Max(0, _processedSimulationTimeMs - player.StartGameTimeMs));
+        if (HasFlight) InterruptCapturedFlight();
         var candidate = AddSensorReport(EnsurePirateComposition(_demoCampaign, group.GroupId), group.GroupId, pose, _processedSimulationTimeMs);
         string encounterId = "encounter:" + group.GroupId;
         _demoCampaign = candidate with

@@ -38,7 +38,6 @@ public class DemoEp0043Us0005Tk0003Tests
         using var engine = Reveal();
         var guidance = DialogueTests.Choose(engine, "continue");
         string station = guidance.DemoCampaign!.Story!.OpeningInvestigation!.RecommendedStationId;
-        Assert.Null(guidance.Objects.Single(o => o.ObjectId == guidance.PlayerShipObjectId).ApproachRoute);
         string ship = guidance.PlayerShipObjectId!;
         const string drive = "MOD-PLAYER-ENGINE-01";
         long time = 0;
@@ -48,7 +47,7 @@ public class DemoEp0043Us0005Tk0003Tests
             engine.ReceiveCommand(new("flight-" + command, 1, ship, module, command, TargetObjectId: station));
             At();
         }
-        Send(NavigationComputerCommandTypes.Approach, drive);
+        engine.ReceiveCommand(TestFlightRoute.To(At(), station));
         bool arrived = false;
         for (; time <= 3_000_000; time += 1000)
         {
@@ -57,6 +56,7 @@ public class DemoEp0043Us0005Tk0003Tests
             var to = state.Objects.Single(o => o.ObjectId == station);
             if (Math.Sqrt(Math.Pow(from.X - to.X, 2) + Math.Pow(from.Y - to.Y, 2)) < 100)
             { arrived = true; break; }
+            if (state.Flight?.Status == FlightStatus.Completed) engine.ReceiveCommand(TestFlightRoute.To(state, station, $"leg-{time}"));
         }
         Assert.True(arrived, "The manually selected approach must reach docking range.");
         foreach (string command in new[] { ShipEngineCommandTypes.SpeedSynchronization, ShipEngineCommandTypes.DirectionSynchronization })

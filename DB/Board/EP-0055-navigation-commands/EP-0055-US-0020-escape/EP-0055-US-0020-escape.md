@@ -2,7 +2,7 @@
 epic: EP-0055-navigation-commands
 story: EP-0055-US-0020-escape
 title: "Попытаться оторваться от наблюдаемого преследователя"
-stage: approved
+stage: implemented
 created: 2026-12-17T08:47:24Z
 revision: 1
 approval: workflow
@@ -58,6 +58,8 @@ ticket_plan_utc: 2026-12-17T08:47:24Z
 | [TK-0002](EP-0055-US-0020-TK-0002-execute/EP-0055-US-0020-TK-0002-execute.md) | Выполнить ограниченную попытку отхода | engine | [EP-0055/US-0020/TK-0001](EP-0055-US-0020-TK-0001-plan/EP-0055-US-0020-TK-0001-plan.md) | AC-1, AC-2, AC-3 |
 | [TK-0003](EP-0055-US-0020-TK-0003-labels/EP-0055-US-0020-TK-0003-labels.md) | Подготовить подписи и причины отказа для RU и EN | content-data | [EP-0055/US-0020/TK-0002](EP-0055-US-0020-TK-0002-execute/EP-0055-US-0020-TK-0002-execute.md) | AC-1, AC-2, AC-3 |
 | [TK-0004](EP-0055-US-0020-TK-0004-view/EP-0055-US-0020-TK-0004-view.md) | Показать отход в меню наблюдаемой угрозы | client | [EP-0055/US-0020/TK-0003](EP-0055-US-0020-TK-0003-labels/EP-0055-US-0020-TK-0003-labels.md) | AC-1, AC-2, AC-3 |
+| [TK-0005](EP-0055-US-0020-TK-0005-separation/EP-0055-US-0020-TK-0005-separation.md) | Проверить фактический разрыв с преследователем | motion | EP-0055-US-0020-TK-0001-plan | [AC-1] |
+| [TK-0006](EP-0055-US-0020-TK-0006-restart/EP-0055-US-0020-TK-0006-restart.md) | Проверять продолжение захваченной встречи в новой сессии | engine | EP-0055-US-0020-TK-0002-execute | [AC-3] |
 
 ## Gaps and backlog
 
@@ -70,3 +72,7 @@ D-5 задаёт объём пересмотра. Конкретные алго�
 ## Review log
 
 2026-12-17T08:47:24Z · D-5. «Давай переделаем эпик 55 по твоим рекомендациям. Обнови все сторисы и тикеты и проверь, что нужно изменить в эпике 56 с учетом новых команд.» Обновление по поручению, карта принята автоматически. Отдельного утверждения редакции и приёмки реализации нет.
+
+## Проверка истории
+
+69ae068f867974d309bc6de892eb66d60349d0bc · Ревью от d072a9e5f. Проверены выбор по минимальному разрыву и независимость от будущих планов ИИ, приоритет захвата и сохранение маршрута на паузе. Регрессия соседних датчиков, захвата, паузы и перехвата. Дополнительно на той же сборке пройдены 4/4 без пропусков и ошибок, фильтр FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Demo.Ep0035Us17Tk2Tests.FastStepStopsAtSweptFirstDiscoveryAndSaveCannotAdvancePastPause|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Demo.Ep0035Us17Tk2Tests.AlreadyInsideCaptureCommitsEncounterBeforeReportCanBeDismissed|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0015Tk0002Tests.PauseSaveResume|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0009Tk0002Tests.EarlierContactEngine · D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/3f1b74a6ad/DeepSpaceSaga.Engine.Tests0.trx. Проверки и пути TRX в [реестре](../Tickets.md). Виза оператора открыта.

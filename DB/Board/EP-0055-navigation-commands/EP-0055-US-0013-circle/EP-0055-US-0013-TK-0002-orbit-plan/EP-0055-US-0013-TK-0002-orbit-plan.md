@@ -3,7 +3,7 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0013-circle
 ticket: EP-0055-US-0013-TK-0002-orbit-plan
 title: "Пройти вход на касательную и полный оборот"
-stage: approved
+stage: implemented
 layer: motion
 test_project: DeepSpaceSaga.Motion.Tests
 depends_on: [EP-0055-US-0013-TK-0001-orbit-limit]
@@ -117,3 +117,11 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 5) { throw 'Missing or s
 ## Self-containment check
 
 Цель, исходные точки кода, разрешённые файлы, границы изменений и команды проверки перечислены выше. Входы предыдущих тикетов перечислены в зависимостях. При несовпадении базы сверить указанные символы и зафиксировать расхождение в Board.
+
+## Исполнение
+
+Построен непрерывный заход по полю направлений с упреждением касательной, ограничениями двигателя и торможением при избытке скорости. Круг остаётся активным.
+
+Release DeepSpaceSaga.Motion.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0013. Игра — оператор.
+
+Проверка истории на e96b34025c2e4e99033ff96d08aa32de76e235cb — PASS для 5 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

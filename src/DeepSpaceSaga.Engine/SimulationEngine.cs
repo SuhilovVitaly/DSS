@@ -35,7 +35,7 @@ public sealed partial class SimulationEngine : IDisposable
     private readonly List<CommandResult> _commandResults = new();
     private readonly List<ShipEvent> _shipEvents = new();
     private int _receivedCommandCount;
-    private ulong _nextSequence;
+    private ulong _nextSequence, _worldRevision;
     private ulong _nextEngineCycleId;
     private ulong _nextShipEventId;
     private TradingMapStateData? _tradingMap;
@@ -164,6 +164,10 @@ public sealed partial class SimulationEngine : IDisposable
             if (_tacticalBattleCommandBlock) _tacticalBattleRefusedCommands.Add((command, _tacticalBattleCommandTimeMs));
             else _pendingCommands.Add(command);
         }
+        // Waiting for the normal 1 Hz snapshot can move the ship past the preview's
+        // first turn at high time scales. Wake the loop without taking the world lock.
+        if (command.CommandType == ShipEngineCommandTypes.FlightOrder && command.Flight is { } flight &&
+            PilotNavigation.IsApproachTo(flight)) RequestSnapshot();
     }
 
     /// <summary>Set the authoritative simulation speed (e.g. Speed0 for pause).</summary>
@@ -186,6 +190,7 @@ public sealed partial class SimulationEngine : IDisposable
             if (!Enum.IsDefined(speed)) throw new ArgumentOutOfRangeException(nameof(speed));
             if (_dialogue.Active is not null) { _dialogue.ResumeSpeed = speed; return null; }
             _clock.SetSpeed(speed);
+            if (_flight is { TimeReason: not null } current) _flight = current with { TimeReason = null };
             return null;
         }
     }
@@ -296,6 +301,13 @@ public sealed partial class SimulationEngine : IDisposable
             generation = null;
         }
         ValidateRescueShip(gs);
+        if (gs.Flight is { } flightOrder)
+        {
+            var motor = gs.SpaceObjects.Single(o => o.ObjectId == flightOrder.ObjectId).Modules!.Single(m => m.ModuleId == flightOrder.ModuleId);
+            if (!_registry.ModuleTypes.Contains(motor.ModuleTypeId) ||
+                !IsEngineCategory(_registry.ModuleTypes.GetDefinition(_registry.ModuleTypes.GetIndex(motor.ModuleTypeId))))
+                throw new ScenarioException("Invalid flight engine.");
+        }
         var context = ScenarioContext.Prepare(_catalogRegistry.Scope, scenario, isSave || scenario.SaveFormatVersion > 0);
         PlacementValidationResult? aiPlacementValidation = null;
         if ((isSave || scenario.SaveFormatVersion > 0) && gs.MarketEventCatalogFingerprint is { } eventFingerprint && eventFingerprint != _registry.StationMarketEventCatalogFingerprint)
@@ -683,6 +695,11 @@ public sealed partial class SimulationEngine : IDisposable
             _stationResourceFields = gs.StationResourceFields;
             _resourceAsteroids = resourceAsteroids;
             _neutralResourceImages = neutralResourceImages;
+            _arrivalStop = null;
+            _stepPace = SimulationSpeed.Speed0;
+            _worldRevision++;
+            _flight = gs.Flight ?? RestorePass();
+            RestoreLegacyPort(gs.MotionTimeMs);
             RestoreCommandJournal(gs);
             RestoreResourceSurveyCommandIds();
             RestorePendingEncounterBattle();
@@ -769,7 +786,7 @@ public sealed partial class SimulationEngine : IDisposable
     /// <summary>Wake the snapshot producer, coalescing requests that precede its next capture.</summary>
     public void RequestSnapshot()
     {
-        lock (_worldStateLock)
+        lock (_snapshotRequested)
         {
             if (_snapshotRequested.CurrentCount == 0) _snapshotRequested.Release();
         }
@@ -821,8 +838,8 @@ public sealed partial class SimulationEngine : IDisposable
             // snap. Completion is itself correctly gated on gameTimeMs progression already (its
             // loop condition no-ops when no time has passed), so no external speed check is
             // needed here.
-            AdvanceWorldTo(clockState.GameTimeMs, gameTimeMs, clockState.MotionQuarterRemainder);
-            if ((_auroraStop ?? _piratePauseClock) is { } pirateStop) { clockState = pirateStop; gameTimeMs = pirateStop.MotionTimeMs; }
+            AdvanceWorldTo(clockState.GameTimeMs, gameTimeMs, clockState.MotionQuarterRemainder, clockState.Speed);
+            if ((_auroraStop ?? _piratePauseClock ?? _arrivalStop) is { } pirateStop) { clockState = pirateStop; gameTimeMs = pirateStop.MotionTimeMs; }
             if (_stationSecurityStop is { } stopped)
             {
                 clockState = stopped;
@@ -835,6 +852,7 @@ public sealed partial class SimulationEngine : IDisposable
             {
                 ApplyPendingDialogueCommands(gameTimeMs);
                 ReconcileVoyageAfterDialogue();
+                ResolvePermit();
                 SynchronizeOrbitalBindings(_objects, gameTimeMs);
                 UpdateStationSecurity(gameTimeMs);
                 // A stop raised by this late pass publishes its own clock, exactly as the next
@@ -864,7 +882,7 @@ public sealed partial class SimulationEngine : IDisposable
                 // allocating a full intermediate motion snapshot for every asteroid.
                 double x = 0, y = 0;
                 bool linear = obj.InitialMotion.SpeedHoldAccelerationKmS2 is null && obj.InitialMotion.TurnHoldRateDegPerSec is null &&
-                    cycleMotion.ApproachRoute is null && _motion is LinearMotionPredictor &&
+                    _motion is LinearMotionPredictor &&
                     LinearMotionPredictor.TryPredictLinearPosition(obj.InitialMotion, elapsed, out x, out y);
                 var motion = linear ? obj.InitialMotion : PredictMotion(obj, elapsed);
                 // Render projection: the client may only see factual data
@@ -899,12 +917,7 @@ public sealed partial class SimulationEngine : IDisposable
                     NavigationPhase = cycleMotion.NavigationPhase,
                     NavigationEscapeCourseDegrees = cycleMotion.NavigationEscapeCourseDegrees,
                     NavigationRequiredDepartureDistance = cycleMotion.NavigationRequiredDepartureDistance,
-                    NavigationTargetSpeedKmS = cycleMotion.NavigationTargetSpeedKmS,
-                    NavigationTargetDirectionDegrees = cycleMotion.NavigationTargetDirectionDegrees,
-                    NavigationApproachTrailDistanceWorldUnits = cycleMotion.NavigationApproachTrailDistanceWorldUnits,
-                    ApproachRoute = cycleMotion.ApproachRoute,
-                    NavigationTargetObjectId = isPlayerShipRow ? obj.Modules
-                        .FirstOrDefault(m => m.ActiveCycle?.CommandType == NavigationComputerCommandTypes.Approach)?.ActiveCycle?.TargetObjectId : null,
+                    IsMapOnly = mapKnown && !known,
                     ObjectType = mapKnown ? obj.ObjectType : null,
                     RenderObjectType = mapKnown ? obj.ObjectType : SpaceObjectType.UnknownSpaceObject,
                     RelationToPlayer = known ? GetRelationToPlayer(obj) : null,
@@ -973,6 +986,9 @@ public sealed partial class SimulationEngine : IDisposable
                 Objects: objects.ToImmutable(),
                 PlayerShipObjectId: PlayerShipObjectId,
                 CommandResults: commandResults,
+                Flight: ProjectFlight(),
+                FlightFuel: ProjectFlightFuel(),
+                WorldRevision: _worldRevision,
                 ShipEvents: shipEvents,
                 InstalledModules: installedModules,
                 CarrierOperations: BuildCarrierOperationsProjection(),
@@ -1157,7 +1173,7 @@ public sealed partial class SimulationEngine : IDisposable
                 IsDestroyed: module.Destroyed,
                 EngineMotion: IsEngineCategory(moduleType) && moduleType.MaxSpeedMps is { } maxSpeed &&
                     moduleType.LinearInertiaMps2 is { } acceleration && moduleType.AngularInertiaDegPerSec is { } turnRate
-                    ? new(maxSpeed / 1000.0, acceleration / 1000.0, turnRate) : null));
+                    ? new(maxSpeed / 1000.0, acceleration / 1000.0, turnRate, moduleType.TurnStepDegrees ?? 1) : null));
         }
 
         return builder.MoveToImmutable();
@@ -1269,8 +1285,8 @@ public sealed partial class SimulationEngine : IDisposable
         // completion hasn't been applied yet because the 1 Hz BuildSnapshot loop hasn't
         // ticked since) would be captured stale. Idempotent: a cycle already caught up to
         // gameTimeMs is a no-op here (same guard BuildSnapshot relies on).
-        AdvanceWorldTo(clockState.GameTimeMs, gameTimeMs, clockState.MotionQuarterRemainder);
-        if ((_auroraStop ?? _piratePauseClock) is { } pirateStop) { clockState = pirateStop; gameTimeMs = pirateStop.MotionTimeMs; }
+        AdvanceWorldTo(clockState.GameTimeMs, gameTimeMs, clockState.MotionQuarterRemainder, clockState.Speed);
+        if ((_auroraStop ?? _piratePauseClock ?? _arrivalStop) is { } pirateStop) { clockState = pirateStop; gameTimeMs = pirateStop.MotionTimeMs; }
         ThrowIfStoppedByStationSecurity();
 
         // Mirror BuildSnapshot's other half: a command the player sent in the narrow
@@ -1282,6 +1298,7 @@ public sealed partial class SimulationEngine : IDisposable
         ApplyPendingCommands(gameTimeMs);
         ApplyPendingDialogueCommands(gameTimeMs);
         ReconcileVoyageAfterDialogue();
+        ResolvePermit();
         SynchronizeOrbitalBindings(_objects, gameTimeMs);
         UpdateStationSecurity(gameTimeMs);
         // A deadline armed by the commands above can destroy the ship here: never write that world.
@@ -1371,6 +1388,7 @@ public sealed partial class SimulationEngine : IDisposable
             DialogueState: _dialogue.Save(),
             CommandReceipts: CaptureCommandReceipts(),
             PendingCommands: CapturePendingCommands(),
+            Flight: ProjectFlight(),
             EconomyTime: CaptureEconomyTime(), SimulationTimeMs: gameTimeMs, MotionQuarterRemainder: clockState.MotionQuarterRemainder,
             CatalogCompatibility: _registry.CatalogCompatibility,
             TradingMap: _tradingMap,
@@ -2417,20 +2435,6 @@ public sealed partial class SimulationEngine : IDisposable
 
     internal ImmutableArray<SpaceObjectRuntime> RuntimeObjects => _objects.ToImmutableArray();
 
-    /// <summary>
-    /// Test seam: remove an object from the world (simulates it disappearing —
-    /// destroyed or otherwise no longer resolvable) without going through any real
-    /// destruction mechanic, which does not exist yet. Used to exercise navigation.approach's
-    /// target-invalid-mid-cycle cancellation path (Checkpoint 3).
-    /// </summary>
-    internal void RemoveObjectForTests(string objectId)
-    {
-        lock (_worldStateLock)
-        {
-            _objects.RemoveAll(o => string.Equals(o.InitialMotion.ObjectId, objectId, StringComparison.Ordinal));
-        }
-    }
-
     private string? GetRelationToPlayer(SpaceObjectRuntime obj)
     {
         if (IsAiBase(obj.InitialMotion.ObjectId)) return PlayerRelation.Enemy;
@@ -2640,7 +2644,12 @@ public sealed partial class SimulationEngine : IDisposable
         if (command.CommandType is TradeCommandTypes.Buy or TradeCommandTypes.Sell or TradeCommandTypes.Refuel)
             return TryStartTradeCommand(command, gameTimeMs);
 
+        if (command.CommandType == ShipEngineCommandTypes.FlightOrder)
+            return TryStartFlight(command, gameTimeMs);
+
         var manual = TryStartManualCommand(command, gameTimeMs);
+        if (manual.Disposition == CommandStartDisposition.Started && command.Active != false)
+            TrackManualOrder(command);
         if (manual.Disposition == CommandStartDisposition.Started && command.Active != false &&
             _scenarioContext is { AutoDock: true } approach && command.ObjectId == PlayerShipObjectId &&
             command.ModuleId == "rescue-engine")
@@ -2650,10 +2659,12 @@ public sealed partial class SimulationEngine : IDisposable
 
     private CommandStartOutcome TryStartManualCommand(PlayerCommand command, long gameTimeMs)
     {
-        if (command.CommandType == ShipEngineCommandTypes.TurnHold)
-            return HandleThreatManualOverride(TryTurnHold(command, gameTimeMs));
-        if (command.CommandType == ShipEngineCommandTypes.SpeedHold)
-            return HandleThreatManualOverride(TrySpeedHold(command, gameTimeMs));
+        if (command.CommandType is ShipEngineCommandTypes.TurnHold or ShipEngineCommandTypes.SpeedHold)
+        {
+            var result = command.CommandType == ShipEngineCommandTypes.TurnHold ?
+                TryTurnHold(command, gameTimeMs) : TrySpeedHold(command, gameTimeMs);
+            return command.Active == true ? HandleThreatManualOverride(result) : result;
+        }
 
         return HandleThreatManualOverride(ExecuteTurnHoldOverride(command, gameTimeMs, () => TryStartEngineCommand(command, gameTimeMs)));
     }
@@ -2683,7 +2694,7 @@ public sealed partial class SimulationEngine : IDisposable
     }
 
     /// <summary>Validate navigation.dock or navigation.undock and apply the authoritative docking transition.</summary>
-    private CommandStartOutcome TryStartNavigationCommand(PlayerCommand command, long gameTimeMs, bool validateOnly = false)
+    private CommandStartOutcome TryStartNavigationCommand(PlayerCommand command, long gameTimeMs, bool validateOnly = false, bool accessOnly = false)
     {
         if (!string.Equals(command.ObjectId, PlayerShipObjectId, StringComparison.Ordinal))
             return CommandStartOutcome.Rejected(CommandReasonCodes.UnknownObject);
@@ -2801,6 +2812,7 @@ public sealed partial class SimulationEngine : IDisposable
         if (_voyageState is { Phase: not VoyagePhases.Docked } activeVoyage &&
             command.TargetObjectId != activeVoyage.DestinationStationObjectId)
             return CommandStartOutcome.Rejected(CommandReasonCodes.VoyageWrongDestination);
+        if (accessOnly) return target.IsDestroyed || !target.IsKnown ? CommandStartOutcome.Rejected("target_lost") : CommandStartOutcome.Started;
 
         long shipElapsedMs = Math.Max(0, gameTimeMs - obj.StartGameTimeMs);
         var shipMotion = PredictMotion(obj, shipElapsedMs);
@@ -2814,28 +2826,14 @@ public sealed partial class SimulationEngine : IDisposable
         int commandIndex = _registry.CommandDefinitions.GetIndex(command.CommandType);
         var commandDef = _registry.CommandDefinitions.GetDefinition(commandIndex);
         double rangeWorldUnits = (commandDef.RangeKm ?? DefaultDockRangeKm) * WorldUnitsPerKm;
-        bool autoDock = !validateOnly && ChapterServices && command.TargetObjectId == AuroraRoute.StationId;
+        bool autoDock = !validateOnly && _flight?.DockRequestId != command.CommandId && ChapterServices && command.TargetObjectId == AuroraRoute.StationId;
         if (distanceWorldUnits > rangeWorldUnits)
-            return autoDock ? BeginAutoDock(command, gameTimeMs, outside: true)
+            return autoDock ? BeginAutoDock(command, gameTimeMs)
                 : CommandStartOutcome.Rejected(CommandReasonCodes.DockOutOfRange);
 
-        const double speedEpsilonKmS = 1e-6;
-        const double directionEpsilonDeg = 1e-6;
-        double headingDifference = Math.Abs((shipMotion.Direction - targetMotion.Direction + 540) % 360 - 180);
-        double speedDifference = shipMotion.SpeedKmS - targetMotion.SpeedKmS;
-        // An orbit's tangent changes continuously after synchronization. For orbital
-        // targets compare the full relative velocity against the same 1 mm/s budget,
-        // rather than requiring a click at the exact cycle-completion millisecond.
-        // The half-angle identity avoids cancellation for nearly parallel velocities.
-        double halfAngleSin = Math.Sin(headingDifference * Math.PI / 360);
-        double relativeVelocitySquared = speedDifference * speedDifference +
-            4 * shipMotion.SpeedKmS * targetMotion.SpeedKmS * halfAngleSin * halfAngleSin;
-        bool courseMismatch = targetMotion.Orbit is not null
-            ? relativeVelocitySquared > speedEpsilonKmS * speedEpsilonKmS
-            : headingDifference > directionEpsilonDeg;
-        if (Math.Abs(speedDifference) > speedEpsilonKmS || courseMismatch)
+        if (!VelocityPlan.Compatible(shipMotion, targetMotion))
         {
-            return autoDock ? BeginAutoDock(command, gameTimeMs, outside: false)
+            return autoDock ? BeginAutoDock(command, gameTimeMs)
                 : CommandStartOutcome.Rejected(CommandReasonCodes.DockNotSynchronized);
         }
 
@@ -3122,25 +3120,9 @@ public sealed partial class SimulationEngine : IDisposable
 
             matchTargetIndex = _objects.FindIndex(o =>
                 string.Equals(o.InitialMotion.ObjectId, command.TargetObjectId, StringComparison.Ordinal));
-            if (matchTargetIndex < 0)
-                return CommandStartOutcome.Rejected(CommandReasonCodes.UnknownTarget);
-        }
-
-        // Trailing-pursuit navigation (navigation.approach) carries an explicit,
-        // authoritative target object like the match commands above, but — unlike
-        // SpeedSynchronization/DirectionSynchronization — it never captures a scalar
-        // speed/direction at start: the target's live state is re-read fresh on every
-        // completed cycle (see ApplyApproachStep), because the aim point itself moves
-        // as the target moves.
-        int? approachTargetIndex = null;
-        if (command.CommandType == NavigationComputerCommandTypes.Approach)
-        {
-            if (string.IsNullOrWhiteSpace(command.TargetObjectId))
-                return CommandStartOutcome.Rejected(CommandReasonCodes.MissingTarget);
-
-            approachTargetIndex = _objects.FindIndex(o =>
-                string.Equals(o.InitialMotion.ObjectId, command.TargetObjectId, StringComparison.Ordinal));
-            if (approachTargetIndex < 0)
+            if (matchTargetIndex < 0 || UsesFlightOrders(command) &&
+                (command.TargetObjectId == PlayerShipObjectId || !_objects[matchTargetIndex.Value].IsKnown ||
+                 _objects[matchTargetIndex.Value].IsDestroyed))
                 return CommandStartOutcome.Rejected(CommandReasonCodes.UnknownTarget);
         }
 
@@ -3171,6 +3153,8 @@ public sealed partial class SimulationEngine : IDisposable
             // Staged maneuver: determine initial phase based on target proximity.
             long elapsed = Math.Max(0, gameTimeMs - obj.StartGameTimeMs);
             var motion = PredictMotion(obj, elapsed);
+            if (motion.SpeedKmS <= 0 && UsesFlightOrders(command))
+                return CommandStartOutcome.Rejected(CommandReasonCodes.NavigationRequiresMotion);
             int navInertia = moduleType.AngularInertiaDegPerSec ?? 0;
             if (!DeepSpaceSaga.Motion.NavigationWaypointMath.IsTargetSafe(
                     motion.X, motion.Y, motion.Direction, motion.SpeedKmS,
@@ -3179,32 +3163,11 @@ public sealed partial class SimulationEngine : IDisposable
                 return CommandStartOutcome.Rejected(CommandReasonCodes.NavigationTargetTooClose);
             }
 
-            // Determine initial navigation phase based on target proximity.
-            if (navInertia > 0 && motion.SpeedKmS > 0)
+            if (navInertia > 0)
             {
-                double speedUnitsPerSec = motion.SpeedKmS * 10.0;
-                double angularVelocity = navInertia * Math.PI / 180.0;
-                double turnR = speedUnitsPerSec / angularVelocity;
-                double dist = Math.Sqrt(
-                    (targetWorldX - motion.X) * (targetWorldX - motion.X) +
-                    (targetWorldY - motion.Y) * (targetWorldY - motion.Y));
-
-                if (dist < turnR)
-                {
-                    // Inside turn radius — check if target is straight ahead.
-                    double dx = targetWorldX - motion.X;
-                    double dy = targetWorldY - motion.Y;
-                    double dirRad = motion.Direction * Math.PI / 180.0;
-                    bool ahead = dx * Math.Sin(dirRad) - dy * Math.Cos(dirRad) > 0;
-                    double perpDist = Math.Abs(dx * Math.Cos(dirRad) + dy * Math.Sin(dirRad));
-
-                    if (!ahead || perpDist > NavigationWaypointMath.ArrivalEpsilon)
-                    {
-                        navPhase = "EscapeTurn";
-                        double escDeg = Math.Atan2(motion.X - targetWorldX, -(motion.Y - targetWorldY)) * 180.0 / Math.PI;
-                        initialEscapeCourse = escDeg < 0 ? escDeg + 360 : escDeg;
-                    }
-                }
+                initialEscapeCourse = NavigationWaypointMath.InitialEscapeCourse(motion.X, motion.Y,
+                    motion.Direction, motion.SpeedKmS, targetWorldX, targetWorldY, navInertia, MinTurnIntervalMs(navInertia));
+                if (initialEscapeCourse != null) navPhase = "EscapeTurn";
             }
         }
 
@@ -3229,10 +3192,13 @@ public sealed partial class SimulationEngine : IDisposable
         if (!CanExecuteEngineCommand(module, moduleType))
             return CommandStartOutcome.Rejected(DestroyedModuleReason(module) ?? CommandReasonCodes.ModuleUnavailable);
 
-        if (command.CommandType == NavigationComputerCommandTypes.Approach &&
-            (PredictMotion(obj, Math.Max(0, gameTimeMs - obj.StartGameTimeMs)).SpeedKmS <= 0 ||
-             moduleType.AngularInertiaDegPerSec is not > 0))
-            return CommandStartOutcome.Rejected(CommandReasonCodes.NavigationRequiresMotion);
+        if (command.CommandType is ShipEngineCommandTypes.MaintainCourse or ShipEngineCommandTypes.MaintainSpeed)
+        {
+            if (module.ActiveCycle is { } prior && (ManualAxis(prior.CommandType) & ManualAxis(command.CommandType)) != 0)
+                ReleaseSteering(objectIndex, moduleIndex, gameTimeMs);
+            RecordCommandResult(command, CommandResultStatus.Executed, gameTimeMs);
+            return CommandStartOutcome.Started;
+        }
 
         // Angular inertia anti-spam: a step-turn command arriving sooner than
         // 1 / AngularInertiaDegPerSec seconds after the previous turn is Rejected
@@ -3262,14 +3228,7 @@ public sealed partial class SimulationEngine : IDisposable
             // navigate command with a DIFFERENT target is not a no-op — it falls through
             // to the cancel-and-replace branch below (AC8: new Ctrl+Click replaces the
             // old trajectory, old cycle Cancelled + ShipEvent).
-            // navigation.approach is a THIRD, distinct case: unlike SpeedSync/
-            // DirectionSync (always idempotent) and Orbit (idempotent only same-target),
-            // a re-sent Approach ALWAYS cancels-and-restarts — regardless of whether the
-            // target is the same — because re-aiming should reset any state accumulated
-            // by the in-flight pursuit. It is excluded from this idempotent check
-            // entirely and always falls through to the cancel-and-replace branch below.
-            if (string.Equals(command.CommandType, activeCycle.CommandType, StringComparison.Ordinal) &&
-                command.CommandType != NavigationComputerCommandTypes.Approach)
+            if (string.Equals(command.CommandType, activeCycle.CommandType, StringComparison.Ordinal))
             {
                 bool sameNavigateTarget = command.CommandType != ShipEngineCommandTypes.Orbit ||
                                           (command.TargetWorldX == activeCycle.TargetWorldX &&
@@ -3305,10 +3264,6 @@ public sealed partial class SimulationEngine : IDisposable
         string? targetObjectId = null;
         double? capturedTargetSpeedKmS = null;
         double? capturedTargetCourseDegrees = null;
-        double? initialApproachTargetSpeedKmS = null;
-        double? initialApproachTargetDirectionDegrees = null;
-        double? initialApproachTrailDistanceWorldUnits = null;
-        ApproachRoute? initialApproachRoute = null;
         if (matchTargetIndex is { } targetIndex)
         {
             var target = _objects[targetIndex];
@@ -3319,48 +3274,6 @@ public sealed partial class SimulationEngine : IDisposable
                 capturedTargetSpeedKmS = targetMotion.SpeedKmS;
             else
                 capturedTargetCourseDegrees = targetMotion.Direction;
-        }
-        else if (approachTargetIndex is not null)
-        {
-            // Store the target reference AND bake an initial aim point + live target
-            // speed/direction right now — not just on first cycle completion. Without
-            // this, the snapshot sent out before the first ~1s cycle completes has
-            // ActiveEngineCommandType == navigation.approach but null navigation fields;
-            // the client's Approach-specific prediction guard (LinearMotionPredictor)
-            // then fails and falls through to the generic turn-step fallback, spinning
-            // the ship continuously in one direction. While paused this never
-            // self-corrects, since game time — and therefore the first cycle — never
-            // advances (this was a real, user-reported bug).
-            var target = _objects[approachTargetIndex.Value];
-            long targetElapsedMs = Math.Max(0, gameTimeMs - target.StartGameTimeMs);
-            var targetMotion = PredictMotion(target, targetElapsedMs);
-
-            var approachCommandDef = _registry.CommandDefinitions.GetDefinition(
-                _registry.CommandDefinitions.GetIndex(command.CommandType));
-            double configuredTrailDistanceWorldUnits =
-                (approachCommandDef.TrailDistanceKm ?? 0) * WorldUnitsPerKm;
-            long shipElapsedMs = Math.Max(0, gameTimeMs - obj.StartGameTimeMs);
-            var shipMotion = PredictMotion(obj, shipElapsedMs);
-            double trailDistanceWorldUnits = Math.Max(1, configuredTrailDistanceWorldUnits);
-            initialApproachRoute = ApproachLineCaptureMath.Plan(shipMotion, targetMotion.X, targetMotion.Y,
-                targetMotion.Direction, targetMotion.SpeedKmS, trailDistanceWorldUnits,
-                moduleType.AngularInertiaDegPerSec ?? 0);
-            if (initialApproachRoute is null)
-                return CommandStartOutcome.Rejected(CommandReasonCodes.NavigationRequiresMotion);
-            if (initialApproachRoute.Length < 1e-8)
-            {
-                _objects[objectIndex] = UpdateEngineMotion(obj, moduleIndex, gameTimeMs,
-                    current => current with { ActiveCycle = null }, motion => motion);
-                RecordCommandResult(command, CommandResultStatus.Executed, gameTimeMs);
-                return CommandStartOutcome.Started;
-            }
-            targetObjectId = command.TargetObjectId;
-            navigateTargetX = targetMotion.X;
-            navigateTargetY = targetMotion.Y;
-            navPhase = ApproachLineCaptureMath.Phase;
-            initialApproachTargetSpeedKmS = targetMotion.SpeedKmS;
-            initialApproachTargetDirectionDegrees = targetMotion.Direction;
-            initialApproachTrailDistanceWorldUnits = trailDistanceWorldUnits;
         }
 
         _objects[objectIndex] = UpdateModule(
@@ -3383,11 +3296,7 @@ public sealed partial class SimulationEngine : IDisposable
                     targetWorldY: navigateTargetY,
                     navigationPhase: navPhase,
                     navigationEscapeCourseDegrees: initialEscapeCourse,
-                    navigationRequiredDepartureDistance: initialRequiredDistance,
-                    navigationTargetSpeedKmS: initialApproachTargetSpeedKmS,
-                    navigationTargetDirectionDegrees: initialApproachTargetDirectionDegrees,
-                    navigationApproachTrailDistanceWorldUnits: initialApproachTrailDistanceWorldUnits,
-                    approachRoute: initialApproachRoute)
+                    navigationRequiredDepartureDistance: initialRequiredDistance)
             });
         return CommandStartOutcome.Started;
     }
@@ -3436,7 +3345,7 @@ public sealed partial class SimulationEngine : IDisposable
                    ShipEngineCommandTypes.TurnRightStep or ShipEngineCommandTypes.TurnLeftUntilCancel or
                    ShipEngineCommandTypes.TurnRightUntilCancel or ShipEngineCommandTypes.MaintainCourse or
                    ShipEngineCommandTypes.SpeedSynchronization or ShipEngineCommandTypes.DirectionSynchronization or
-                   ShipEngineCommandTypes.Orbit or ShipEngineCommandTypes.CancelAll or NavigationComputerCommandTypes.Approach) &&
+                   ShipEngineCommandTypes.Orbit or ShipEngineCommandTypes.CancelAll) &&
                moduleType.CommandTypeIds.Contains(commandType, StringComparer.Ordinal);
     }
 
@@ -3469,32 +3378,13 @@ public sealed partial class SimulationEngine : IDisposable
         double? targetWorldY = null,
         string? navigationPhase = null,
         double? navigationEscapeCourseDegrees = null,
-        double? navigationRequiredDepartureDistance = null,
-        double? navigationTargetSpeedKmS = null,
-        double? navigationTargetDirectionDegrees = null,
-        double? navigationApproachTrailDistanceWorldUnits = null,
-        ApproachRoute? approachRoute = null)
+        double? navigationRequiredDepartureDistance = null)
     {
         string cycleId = $"CYC-ENGINE-{++_nextEngineCycleId:D6}";
-        // Approach now shares Orbit's faster MinTurnIntervalMs (~250 ms at 4°/s) turn
-        // cadence instead of the default ComputeEffectiveCycleTimeMs (~1000 ms). This
-        // supersedes the original design (which deliberately left Approach out of this
-        // ternary to satisfy "recomputed every second" with zero new constants): with
-        // only ~1000 ms between corrections, Approach's turnStepDegrees content value
-        // (calibrated for a ~250 ms cadence, e.g. 1° per 250 ms = 4°/s matching
-        // AngularInertiaDegPerSec) only delivered 1/4 of its intended turn rate, so each
-        // straight-line segment between corrections was 4x longer than intended —
-        // producing exactly the wide, slow, non-converging arc reported by the user
-        // (story-20260827-083137.md, Post-implementation bug fix #2). Re-reading the
-        // live target state at this faster cadence still satisfies "recomputed every
-        // second" as a floor — strictly exceeded (fresher, not staler), not violated.
-        long durationMs = (commandType == ShipEngineCommandTypes.Orbit ||
-                           commandType == NavigationComputerCommandTypes.Approach) &&
+        long durationMs = commandType == ShipEngineCommandTypes.Orbit &&
                           moduleType.AngularInertiaDegPerSec is { } inertia
             ? MinTurnIntervalMs(inertia)
             : ComputeEffectiveCycleTimeMs(moduleType, commandType);
-        if (approachRoute is not null)
-            durationMs = Math.Min(durationMs, Math.Max(1, (long)Math.Ceiling(approachRoute.DurationMs - approachRoute.ElapsedMs)));
         return new ActiveCycleData(
             cycleId,
             gameTimeMs,
@@ -3511,11 +3401,7 @@ public sealed partial class SimulationEngine : IDisposable
             targetWorldY,
             NavigationPhase: navigationPhase,
             NavigationEscapeCourseDegrees: navigationEscapeCourseDegrees,
-            NavigationRequiredDepartureDistance: navigationRequiredDepartureDistance,
-            NavigationTargetSpeedKmS: navigationTargetSpeedKmS,
-            NavigationTargetDirectionDegrees: navigationTargetDirectionDegrees,
-            NavigationApproachTrailDistanceWorldUnits: navigationApproachTrailDistanceWorldUnits,
-            ApproachRoute: approachRoute);
+            NavigationRequiredDepartureDistance: navigationRequiredDepartureDistance);
     }
 
     /// <summary>
@@ -3558,8 +3444,7 @@ public sealed partial class SimulationEngine : IDisposable
         return commandType == ShipEngineCommandTypes.Accelerate ||
                commandType == ShipEngineCommandTypes.Brake ||
                IsUntilCancelTurn(commandType) ||
-               commandType == ShipEngineCommandTypes.Orbit ||
-               commandType == NavigationComputerCommandTypes.Approach;
+               commandType == ShipEngineCommandTypes.Orbit;
     }
 
     private static bool IsMatchEngineCommand(string commandType)
@@ -3662,37 +3547,6 @@ public sealed partial class SimulationEngine : IDisposable
                     NavigationRequiredDepartureDistance: cycle.NavigationRequiredDepartureDistance);
             }
 
-            if (cycle.CommandType == NavigationComputerCommandTypes.Approach)
-            {
-                // Coordinates must have the snapshot's timestamp, not the preceding
-                // cycle boundary, so prediction extrapolates the target exactly once.
-                var liveTarget = _objects.FirstOrDefault(o => o.InitialMotion.ObjectId == cycle.TargetObjectId);
-                var targetMotion = liveTarget is null ? null : PredictMotion(liveTarget,
-                    Math.Max(0, gameTimeMs - liveTarget.StartGameTimeMs));
-                long remainingMs = Math.Max(1, cycle.StartedGameTimeMs + cycle.DurationMs - gameTimeMs);
-                return new ActiveEngineCycleMotion(
-                    cycle.CommandType,
-                    Math.Abs(moduleType.TurnStepDegrees ?? 0),
-                    remainingMs,
-                    cycle.DurationMs,
-                    targetMotion?.X ?? cycle.TargetWorldX,
-                    targetMotion?.Y ?? cycle.TargetWorldY,
-                    moduleType.AngularInertiaDegPerSec ?? 0,
-                    // Reuses the Orbit-origin NavigationLockedCourseDegrees field,
-                    // cycle-scoped for Approach — see ApplyApproachStep's doc-comment.
-                    NavigationLockedCourseDegrees: cycle.NavigationLockedCourseDegrees,
-                    NavigationPhase: cycle.NavigationPhase,
-                    NavigationEscapeCourseDegrees: cycle.NavigationEscapeCourseDegrees,
-                    NavigationRequiredDepartureDistance: cycle.NavigationRequiredDepartureDistance,
-                    NavigationTargetSpeedKmS: targetMotion?.SpeedKmS ?? cycle.NavigationTargetSpeedKmS,
-                    NavigationTargetDirectionDegrees: targetMotion?.Direction ?? cycle.NavigationTargetDirectionDegrees,
-                    NavigationApproachTrailDistanceWorldUnits:
-                        cycle.NavigationApproachTrailDistanceWorldUnits,
-                    ApproachRoute: cycle.ApproachRoute is { } route
-                        ? route with { ElapsedMs = route.ElapsedMs + gameTimeMs - cycle.StartedGameTimeMs }
-                        : null);
-            }
-
             if (!IsUntilCancelTurn(cycle.CommandType))
                 return new ActiveEngineCycleMotion(cycle.CommandType, 0, 0, 0);
 
@@ -3708,14 +3562,22 @@ public sealed partial class SimulationEngine : IDisposable
         return default;
     }
 
+    private ObjectMotionSnapshot? FlightTarget(string? id, long time)
+    {
+        if (id == null || id == PlayerShipObjectId) return null;
+        var obj = _objects.FirstOrDefault(o => o.InitialMotion.ObjectId == id && !o.IsDestroyed && o.IsKnown);
+        return obj == null ? ObservedGroup(id, time) : RuntimeMotion.At(obj, time);
+    }
+
     private void AdvanceMotionTo(long gameTimeMs, Func<long, long> surveyCalendarAt)
     {
         if (IsStoppedByStationSecurity) return;
         int shuttle = FreeFlyingRescue();
-        if (shuttle < 0 && !ChapterServices && _demoCampaign.PirateWorld is null && !HasResourceSurveys && !_dialogue.Progress.SecurityIncidents.Any(i => !i.Completed))
+        if (!HasFlight && !CycleHelp && shuttle < 0 && !ChapterServices && _demoCampaign.PirateWorld is null && !HasResourceSurveys && !_dialogue.Progress.SecurityIncidents.Any(i => !i.Completed))
         {
             CompleteActiveEngineCycles(gameTimeMs);
             _appliedMotionTimeMs = gameTimeMs;
+            RefreshCycleOrder();
             return;
         }
         // Visit steering boundaries and security deadlines in time order. Predicting
@@ -3743,15 +3605,25 @@ public sealed partial class SimulationEngine : IDisposable
                     _objects.Any(o => o.InitialMotion.ObjectId == PlayerShipObjectId && !o.IsDestroyed) &&
                     _objects.Any(o => o.InitialMotion.ObjectId == incident.StationObjectId && o.SecurityZoneRadiusKm is not null))
                     next = Math.Min(next, incident.DeadlineGameTimeMs);
+            var timing = PlanArrival(next);
+            long? atEvent = timing == null ? null : _appliedMotionTimeMs + timing.Value.OffsetMs;
+            if (atEvent.HasValue) next = atEvent.Value;
             if (shuttle >= 0 && next > _appliedMotionTimeMs)
             {
                 next = LimitRescueStep(shuttle, next);
                 next = ObserveAuroraArrival(shuttle, next, surveyCalendarAt);
             }
+            next = LimitPortStep(next);
+            bool flightAtStart = HasFlight;
+            _observedAtStepStart = flightAtStart && _flight?.TargetId is { } id ? ObservedGroup(id, _appliedMotionTimeMs) : null;
             var pirateStep = AdvancePirateWorld(next);
             next = pirateStep.Time;
             if (ChapterServices && next > _appliedMotionTimeMs) ObserveDeliveryContacts(next, surveyCalendarAt);
             if (shuttle >= 0 && next > _appliedMotionTimeMs) DebitRescueFuel(shuttle, next);
+            AdvanceFlight(next);
+            _observedAtStepStart = null;
+            if (flightAtStart && pirateStep.Stopped && _demoCampaign.PirateWorld?.Groups.Any(g => !g.Retired && g.Phase == "captured") == true)
+                InterruptCapturedFlight();
             _appliedMotionTimeMs = next;
             ValidateResourceSurveys(next, surveyCalendarAt);
             UpdateStationSecurity(next);
@@ -3759,9 +3631,15 @@ public sealed partial class SimulationEngine : IDisposable
             var dockingCycle = shuttle >= 0 && _demoDefinitions.ChapterOne
                 ? _objects[shuttle].Modules.FirstOrDefault(m => m.ModuleId == "rescue-engine")?.ActiveCycle : null;
             CompleteActiveEngineCycles(next);
+            RefreshCycleOrder();
             AdvanceThreatRoute(next);
             UpdateStationSecurity(next);
             ValidateResourceSurveys(next, surveyCalendarAt);
+            if (!pirateStep.Stopped && _flight is { Status: FlightStatus.Running, Phase: "PortReady" })
+            {
+                _auroraStop = new(surveyCalendarAt(next), SimulationSpeed.Speed0, next);
+                return;
+            }
             if (shuttle >= 0 && _demoDefinitions.ChapterOne && CheckDockStep(next, dockingCycle))
             {
                 _auroraStop = new(surveyCalendarAt(next), SimulationSpeed.Speed0, next);
@@ -3772,6 +3650,7 @@ public sealed partial class SimulationEngine : IDisposable
                 _piratePauseClock = new(surveyCalendarAt(next), SimulationSpeed.Speed0, next);
                 return;
             }
+            if (ApplyArrival(next, surveyCalendarAt, flightAtStart, atEvent == next ? timing : null)) return;
             if (next >= gameTimeMs) break;
         }
     }
@@ -3789,6 +3668,26 @@ public sealed partial class SimulationEngine : IDisposable
                 while (true)
                 {
                     var module = obj.Modules[moduleIndex];
+                    if (module.ActiveCycle is
+                        {
+                            CommandType: ShipEngineCommandTypes.Orbit,
+                            TargetWorldX: double tx, TargetWorldY: double ty
+                        } pass &&
+                        gameTimeMs > pass.StartedGameTimeMs && CanExecuteEngineCommand(module, _registry.ModuleTypes.GetDefinition(module.ModuleTypeIndex)))
+                    {
+                        long from = Math.Max(pass.StartedGameTimeMs, obj.StartGameTimeMs);
+                        long to = Math.Min(gameTimeMs, pass.StartedGameTimeMs + pass.DurationMs);
+                        var start = RuntimeMotion.At(obj, from);
+                        var end = RuntimeMotion.At(obj, Math.Max(from, to));
+                        if (to >= from && NavigationWaypointMath.FirstEntry(start.X, start.Y, end.X, end.Y, tx, ty) is double fraction)
+                        {
+                            long hit = from + (long)Math.Ceiling((to - from) * fraction - 1e-10);
+                            _objects[objectIndex] = obj = UpdateEngineMotion(obj, moduleIndex, hit, m => m with { ActiveCycle = null }, m => m);
+                            RecordCommandResultFromCycle(pass, CommandResultStatus.Executed, hit);
+                            RecordShipEvent(obj.InitialMotion.ObjectId, module.ModuleId, ShipEventTypes.CommandCompleted, null, hit);
+                            break;
+                        }
+                    }
                     if (module.ActiveCycle is not { } cycle || gameTimeMs <= cycle.StartedGameTimeMs ||
                         gameTimeMs - cycle.StartedGameTimeMs < cycle.DurationMs)
                     {
@@ -3817,26 +3716,6 @@ public sealed partial class SimulationEngine : IDisposable
                         break;
                     }
 
-                    // Checkpoint 3: an Approach cycle whose target has disappeared from the
-                    // world (destroyed, or otherwise no longer resolvable) cancels the same
-                    // way the module-unavailable check above does — CommandResult(Cancelled)
-                    // + ShipEvent(CycleInterrupted), reusing CommandReasonCodes.UnknownTarget
-                    // (no new reason code invented for this).
-                    if (cycle.CommandType == NavigationComputerCommandTypes.Approach &&
-                        (cycle.TargetObjectId is null ||
-                         !_objects.Exists(o => !o.IsDestroyed && string.Equals(
-                             o.InitialMotion.ObjectId, cycle.TargetObjectId, StringComparison.Ordinal))))
-                    {
-                        RecordCommandResultFromCycle(cycle, CommandResultStatus.Cancelled, gameTimeMs,
-                            CommandReasonCodes.UnknownTarget);
-                        _objects[objectIndex] = UpdateEngineMotion(obj, moduleIndex, gameTimeMs,
-                            current => current with { ActiveCycle = null }, motion => motion);
-                        obj = _objects[objectIndex];
-                        RecordShipEvent(obj.InitialMotion.ObjectId, module.ModuleId,
-                            ShipEventTypes.CycleInterrupted, CommandReasonCodes.UnknownTarget, gameTimeMs);
-                        break;
-                    }
-
                     long completionGameTimeMs = cycle.DurationMs == 0
                         ? gameTimeMs
                         : cycle.StartedGameTimeMs + cycle.DurationMs;
@@ -3847,12 +3726,7 @@ public sealed partial class SimulationEngine : IDisposable
                             targetWorldX: cycle.TargetWorldX, targetWorldY: cycle.TargetWorldY,
                             navigationPhase: cycle.NavigationPhase,
                             navigationEscapeCourseDegrees: cycle.NavigationEscapeCourseDegrees,
-                            navigationRequiredDepartureDistance: cycle.NavigationRequiredDepartureDistance,
-                            navigationTargetSpeedKmS: cycle.NavigationTargetSpeedKmS,
-                            navigationTargetDirectionDegrees: cycle.NavigationTargetDirectionDegrees,
-                            navigationApproachTrailDistanceWorldUnits:
-                                cycle.NavigationApproachTrailDistanceWorldUnits,
-                            approachRoute: cycle.ApproachRoute)
+                            navigationRequiredDepartureDistance: cycle.NavigationRequiredDepartureDistance)
                         : null;
                     _objects[objectIndex] = ApplyCompletedEngineCommand(
                         obj,
@@ -3863,13 +3737,9 @@ public sealed partial class SimulationEngine : IDisposable
                         nextCycle);
                     obj = _objects[objectIndex];
 
-                    // Approach's steering checkpoints belong to one finite maneuver.
-                    // Publishing completion at every checkpoint floods the transport at
-                    // x100 (400 events/real second) and falsely reports unfinished work
-                    // as complete. Cancellation/interruption still report above.
-                    bool approachStillRunning = cycle.CommandType == NavigationComputerCommandTypes.Approach &&
-                        obj.Modules[moduleIndex].ActiveCycle?.CommandType == NavigationComputerCommandTypes.Approach;
-                    if (!approachStillRunning)
+                    bool navigating = cycle.CommandType == ShipEngineCommandTypes.Orbit &&
+                        obj.Modules[moduleIndex].ActiveCycle?.CommandType == cycle.CommandType;
+                    if (!navigating)
                     {
                         RecordCommandResultFromCycle(cycle, CommandResultStatus.Executed, completionGameTimeMs);
                         RecordShipEvent(obj.InitialMotion.ObjectId, module.ModuleId,
@@ -3987,90 +3857,16 @@ public sealed partial class SimulationEngine : IDisposable
 
             ShipEngineCommandTypes.Orbit => obj,
 
-            // Trailing-pursuit navigation (navigation.approach): re-aims fresh from the
-            // target's live state every completed cycle (never locks a permanent course,
-            // unlike Orbit). Target-existence was already verified by
-            // CompleteActiveEngineCycles right before calling this method, so
-            // TargetObjectId is guaranteed resolvable here; the `when` guard is a
-            // legacy-save no-op safeguard only (a cycle loaded from a save written by
-            // older code may have a null TargetObjectId).
-            NavigationComputerCommandTypes.Approach when cycle.TargetObjectId is { } approachTargetId =>
-                ApplyApproachStep(obj, moduleIndex, moduleType, approachTargetId, cycle, gameTimeMs, nextCycle),
-
-            NavigationComputerCommandTypes.Approach => obj,
-
             _ => UpdateEngineMotion(obj, moduleIndex, gameTimeMs,
                 module => module with { ActiveCycle = nextCycle }, motion => motion)
         };
     }
 
-    /// <summary>
-    /// Advance the committed route without changing speed. Replan only for a changed
-    /// target trajectory; old saved cycles migrate to a route at their next boundary.
-    /// </summary>
-    private SpaceObjectRuntime ApplyApproachStep(
-        SpaceObjectRuntime obj, int moduleIndex, ModuleTypeDefinition moduleType,
-        string targetObjectId, ActiveCycleData cycle, long gameTimeMs, ActiveCycleData? nextCycle)
-    {
-        var target = _objects.Single(o => o.InitialMotion.ObjectId == targetObjectId);
-        var targetMotion = PredictMotion(target, Math.Max(0, gameTimeMs - target.StartGameTimeMs));
-        ObjectMotionSnapshot? shipMotion = null;
-        var route = cycle.ApproachRoute;
-        bool replan = route is null || route.PlannerVersion != ApproachLineCaptureMath.PlannerVersion ||
-            ApproachLineCaptureMath.TargetChanged(route, targetMotion, cycle.DurationMs);
-        bool complete = !replan && route!.ElapsedMs + cycle.DurationMs >= route.DurationMs - 1e-7;
-        if (complete)
-        {
-            shipMotion = PredictMotion(obj, Math.Max(0, gameTimeMs - obj.StartGameTimeMs));
-            if (!ApproachLineCaptureMath.IsAlignedBehind(shipMotion, targetMotion))
-            {
-                replan = true;
-                complete = false;
-            }
-        }
-        if (replan)
-        {
-            shipMotion ??= PredictMotion(obj, Math.Max(0, gameTimeMs - obj.StartGameTimeMs));
-            route = ApproachLineCaptureMath.Plan(shipMotion, targetMotion.X, targetMotion.Y,
-                targetMotion.Direction, targetMotion.SpeedKmS,
-                cycle.NavigationApproachTrailDistanceWorldUnits ?? 10, moduleType.AngularInertiaDegPerSec ?? 0);
-            complete = route is null || route.Length < 1e-8;
-        }
-        else if (route is not null)
-            route = route with { ElapsedMs = route.ElapsedMs + cycle.DurationMs };
-        if (nextCycle is not null)
-            nextCycle = nextCycle with
-            {
-                NavigationPhase = ApproachLineCaptureMath.Phase,
-                ApproachRoute = route,
-                DurationMs = route is null ? nextCycle.DurationMs : Math.Min(nextCycle.DurationMs,
-                    Math.Max(1, (long)Math.Ceiling(route.DurationMs - route.ElapsedMs))),
-                TargetWorldX = targetMotion.X,
-                TargetWorldY = targetMotion.Y,
-                NavigationTargetSpeedKmS = targetMotion.SpeedKmS,
-                NavigationTargetDirectionDegrees = targetMotion.Direction,
-                NavigationLockedCourseDegrees = null,
-                NavigationEscapeCourseDegrees = null,
-                NavigationRequiredDepartureDistance = null
-            };
-        if (!replan && !complete && nextCycle is not null)
-        {
-            // The route predicts from its immutable origin. Rebasing the ship's
-            // motion record at every steering checkpoint only allocates another
-            // pose; the route and cycle already carry the exact elapsed time.
-            return obj with
-            {
-                Modules = obj.Modules.SetItem(moduleIndex,
-                    obj.Modules[moduleIndex] with { ActiveCycle = nextCycle })
-            };
-        }
-        return UpdateEngineMotion(obj, moduleIndex, gameTimeMs,
-            module => module with { ActiveCycle = complete ? null : nextCycle }, motion => motion);
-    }
-
     private ObjectMotionSnapshot PredictMotion(SpaceObjectRuntime obj, long elapsedMs)
     {
-        return RuntimeMotion.At(obj, obj.StartGameTimeMs + elapsedMs);
+        long until = obj.StartGameTimeMs + elapsedMs;
+        if (until > _appliedMotionTimeMs && PreviewFlight(obj, until) is { } prediction) return prediction.Ship;
+        return RuntimeMotion.At(obj, until);
     }
     private static double ComputeLinearInertiaDeltaKmS(
         SpaceObjectRuntime obj, ModuleTypeDefinition moduleType, long gameTimeMs)
@@ -4118,26 +3914,8 @@ public sealed partial class SimulationEngine : IDisposable
     {
         var cycle = obj.Modules[moduleIndex].ActiveCycle;
         long elapsedMs = Math.Max(0, gameTimeMs - obj.StartGameTimeMs);
-        var durationMs = nextCycle?.DurationMs ?? 250;
+        // First contact is checked on the elapsed segment before the turn boundary.
         var currentMotion = PredictMotion(obj, elapsedMs);
-
-        // Check segment arrival (pass-through detection).
-        long prevElapsedMs = Math.Max(0, elapsedMs - durationMs);
-        var prevMotion = prevElapsedMs == elapsedMs
-            ? obj.InitialMotion
-            : PredictMotion(obj, prevElapsedMs);
-        var segmentArrival = DeepSpaceSaga.Motion.NavigationWaypointMath.CheckSegmentArrival(
-            prevMotion.X, prevMotion.Y,
-            currentMotion.X, currentMotion.Y,
-            targetX, targetY);
-
-        if (segmentArrival.IsArrived)
-        {
-            return UpdateEngineMotion(
-                obj, moduleIndex, gameTimeMs,
-                module => module with { ActiveCycle = null },
-                motion => motion);
-        }
 
         // Staged navigation: use StagedStep for EscapeTurn / EscapeDepart / Approach.
         var stepTimeMs = MinTurnIntervalMs(moduleType.AngularInertiaDegPerSec!.Value);
@@ -4153,9 +3931,7 @@ public sealed partial class SimulationEngine : IDisposable
             escapeCourseDegrees: cycle?.NavigationEscapeCourseDegrees,
             requiredDepartureDistance: cycle?.NavigationRequiredDepartureDistance);
 
-        if (staged.IsArrived)
-            nextCycle = null;
-        else if (nextCycle is not null)
+        if (nextCycle is not null)
         {
             bool enteringApproach = string.Equals(
                 staged.NextNavigationPhase, "Approach", StringComparison.Ordinal);
@@ -4412,11 +4188,7 @@ internal readonly record struct ActiveEngineCycleMotion(
     double? NavigationLockedCourseDegrees = null,
     string? NavigationPhase = null,
     double? NavigationEscapeCourseDegrees = null,
-    double? NavigationRequiredDepartureDistance = null,
-    double? NavigationTargetSpeedKmS = null,
-    double? NavigationTargetDirectionDegrees = null,
-    double? NavigationApproachTrailDistanceWorldUnits = null,
-    ApproachRoute? ApproachRoute = null);
+    double? NavigationRequiredDepartureDistance = null);
 
 internal enum CommandStartDisposition
 {

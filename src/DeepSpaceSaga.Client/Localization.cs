@@ -26,6 +26,25 @@ public static class Localization
     internal static string StationHint(DeepSpaceSaga.Contracts.OpeningInvestigationSnapshot target) =>
         Get(target.NextStepKey).Replace("{stationName}", target.RecommendedStationName, StringComparison.Ordinal);
 
+    internal static string FlightError(string reason) => Get("Flight." + (reason switch
+    {
+        "flight_payload" or "flight_route" => "NoRoute",
+        "send_failed" => "SendFailed",
+        "target_lost" => "TargetLost",
+        "stale_flight" => "Stale",
+        "speed_range" => "BadLimit",
+        "first_manual" => "FirstManual",
+        "threat_lost" => "EscapeLost",
+        "horizon" => "Horizon",
+        "unreachable" => "Unreachable",
+        "objective_lost" => "ObjectiveLost",
+        "target_fast" => "TargetFast",
+        "no_heading" => "NoHeading",
+        "out_of_fuel" or "rescue_out_of_fuel" => "OutOfFuel",
+        "encounter_captured" => "Captured",
+        _ => "Unavailable"
+    }));
+
     internal static string WorldManeuverError(string reason)
     {
         string key = "World.Panel.Reason." + reason;

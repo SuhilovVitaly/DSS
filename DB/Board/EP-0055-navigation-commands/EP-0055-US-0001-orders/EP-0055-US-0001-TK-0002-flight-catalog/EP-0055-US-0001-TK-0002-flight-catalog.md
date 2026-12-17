@@ -3,7 +3,7 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0001-orders
 ticket: EP-0055-US-0001-TK-0002-flight-catalog
 title: "Зарегистрировать приказ на двигателе"
-stage: approved
+stage: implemented
 layer: content-data
 test_project: DeepSpaceSaga.Client.Tests
 depends_on: [EP-0055-US-0001-TK-0001-flight-dto]
@@ -128,3 +128,15 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 ## Self-containment check
 
 Цель, исходные точки кода, разрешённые файлы, границы изменений и команды проверки перечислены выше. Входы предыдущих тикетов перечислены в зависимостях. При несовпадении базы сверить указанные символы и зафиксировать расхождение в Board.
+
+## Исполнение
+
+Единый конверт зарегистрирован только для двигателя. Старые идентификаторы оставлены для совместимости, доступность новых вызовов проверяется отдельно.
+
+Release DeepSpaceSaga.Client.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0001. Игра — оператор.
+
+Проверка истории на 7f548998fa7e27719e091648dca991765016e2bf — PASS для 4 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.
+
+Проверка истории на 7e48b9578a1d1ac789d105df9eb557bdbb053323 — PASS для 4 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.
+
+Проверка истории на 59bc5f25b6c08671daa10a0e3212cf0e9a632192 — PASS для 4 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

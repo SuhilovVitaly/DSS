@@ -61,8 +61,10 @@ public sealed partial class SimulationEngine
                 var target = PlayerAtFractionalTime(player, world.LastMotionTimeMs + offset);
                 return new(pirate.X - target.X, pirate.Y - target.Y);
             }
+            // A flight may accelerate and brake within one discovery interval.
+            double ceiling = HasFlight ? GetMaxSpeedKmS(player) ?? 0 : 0;
             double speedBound = (Math.Max(plan.Origin.SpeedKmS, plan.Origin.MaxSpeedKmS ?? 0) +
-                Math.Max(Math.Max(fromPlayer.SpeedKmS, pose.SpeedKmS), fromPlayer.MaxSpeedKmS ?? 0)) * .01;
+                Math.Max(Math.Max(fromPlayer.SpeedKmS, pose.SpeedKmS), Math.Max(ceiling, fromPlayer.MaxSpeedKmS ?? 0))) * .01;
             if (!group.ReportConsumed && playerRadius > 0 &&
                 TrajectoryCircleEntry(RelativeAt, dt * 1000, speedBound, playerRadius) is { } discovered)
                 discoveries.Add((group.GroupId, world.LastMotionTimeMs + discovered));
@@ -181,14 +183,14 @@ public sealed partial class SimulationEngine
         return group with { X = next.X, Y = next.Y, Direction = next.Direction, SpeedKmS = next.SpeedKmS };
     }
 
-    private static ObjectMotionSnapshot PlayerAtFractionalTime(SpaceObjectRuntime player, double time)
+    private ObjectMotionSnapshot PlayerAtFractionalTime(SpaceObjectRuntime player, double time)
     {
-        if (player.InitialMotion.SpeedHoldAccelerationKmS2 is not null || player.InitialMotion.TurnHoldRateDegPerSec is not null)
+        if (!HasFlight && (player.InitialMotion.SpeedHoldAccelerationKmS2 is not null || player.InitialMotion.TurnHoldRateDegPerSec is not null))
             return CurrentManeuverForecast.Sample(player.InitialMotion, Math.Max(0, time - player.StartGameTimeMs));
         long whole = (long)Math.Floor(time);
-        var a = RuntimeMotion.At(player, whole);
+        var a = PredictMotion(player, whole - player.StartGameTimeMs);
         if (whole == time) return a;
-        var b = RuntimeMotion.At(player, whole + 1);
+        var b = PredictMotion(player, whole + 1 - player.StartGameTimeMs);
         double fraction = time - whole;
         return a with { X = a.X + (b.X - a.X) * fraction, Y = a.Y + (b.Y - a.Y) * fraction };
     }

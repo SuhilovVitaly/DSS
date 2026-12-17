@@ -2,7 +2,7 @@
 epic: EP-0055-navigation-commands
 story: EP-0055-US-0009-intercept
 title: "Выполнить быстрый перехват без торможения"
-stage: approved
+stage: implemented
 dependencies: [EP-0055-US-0005-goto, EP-0055-US-0023-cruise-limit]
 created: 2026-12-14T15:23:35Z
 source_request: "Сделай эпик для добавления недостающих команд из твоего списка и рефакторинг старых навигационных команд. Они написаны давно и наверняка не идеально"
@@ -68,6 +68,7 @@ updated: 2026-12-17T08:47:24Z
 | [TK-0002](EP-0055-US-0009-TK-0002-execute-intercept/EP-0055-US-0009-TK-0002-execute-intercept.md) | Завершить встречу в момент первого входа в допуск | engine | [EP-0055/US-0009/TK-0001](EP-0055-US-0009-TK-0001-meeting-plan/EP-0055-US-0009-TK-0001-meeting-plan.md) | AC-1, AC-2, AC-3, AC-4 |
 | [TK-0003](EP-0055-US-0009-TK-0003-labels/EP-0055-US-0009-TK-0003-labels.md) | Подготовить тексты RU и EN для Intercept | content-data | [EP-0055/US-0009/TK-0002](EP-0055-US-0009-TK-0002-execute-intercept/EP-0055-US-0009-TK-0002-execute-intercept.md) | AC-1, AC-2, AC-3, AC-4 |
 | [TK-0004](EP-0055-US-0009-TK-0004-show-intercept/EP-0055-US-0009-TK-0004-show-intercept.md) | Показать точку встречи, время и предел предсказания | client | [EP-0055/US-0009/TK-0003](EP-0055-US-0009-TK-0003-labels/EP-0055-US-0009-TK-0003-labels.md) | AC-1, AC-2, AC-3, AC-4 |
+| [TK-0005](EP-0055-US-0009-TK-0005-immediate-capture/EP-0055-US-0009-TK-0005-immediate-capture.md) | Прерывать полёт при захвате до первого шага | engine | EP-0055-US-0009-TK-0002-execute-intercept | [AC-4] |
 
 ## Gaps and backlog
 
@@ -92,3 +93,7 @@ A-1. Для разбивки приняты общий контракт прик
 2026-12-16T07:35:30Z · «Создай все без моего утверждения и дай мне результат как саммари сторис с пояснением того что в них». Поручение относится к подготовке полного плана. Индивидуального согласования содержания не было. Карта тикетов подготовлена по автоматическому процессу.
 
 2026-12-17T08:47:24Z · D-5. «Давай переделаем эпик 55 по твоим рекомендациям. Обнови все сторисы и тикеты и проверь, что нужно изменить в эпике 56 с учетом новых команд.» Обновление по поручению, карта принята автоматически. Отдельного утверждения редакции и приёмки реализации нет.
+
+## Проверка истории
+
+a81b790b68c60e5cfad2d440fff413f48e9c046f · Ревью b2c3d5e80..TK-0005. Проверены обе точки захвата и очистка прогноза, непрерывное пересечение, ограничение доступными наблюдениями, отсутствие автосинхронизации. Исправлен ранний контакт. Регрессия покрывает соседние захват, пролёт и согласование скоростей. Дополнительно на той же сборке пройдены 3/3 без пропусков и ошибок, фильтр FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Demo.Ep0035Us17Tk2Tests.AlreadyInsideCaptureCommitsEncounterBeforeReportCanBeDismissed|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0004Tk0002Tests.OrbitPassesOnce|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0007Tk0002Tests.MatchAtSameTime · D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/81806be338/DeepSpaceSaga.Engine.Tests0.trx. Проверки и пути TRX в [реестре](../Tickets.md). Виза оператора открыта.

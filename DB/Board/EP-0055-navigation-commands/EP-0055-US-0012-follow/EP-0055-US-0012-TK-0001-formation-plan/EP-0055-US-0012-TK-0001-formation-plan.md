@@ -3,7 +3,7 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0012-follow
 ticket: EP-0055-US-0012-TK-0001-formation-plan
 title: "Рассчитать подвижную позицию за кормой ведущего"
-stage: approved
+stage: implemented
 layer: motion
 test_project: DeepSpaceSaga.Motion.Tests
 depends_on: [EP-0055-US-0011-TK-0004-show-keepdistance]
@@ -122,3 +122,11 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 ## Self-containment check
 
 Цель, исходные точки кода, разрешённые файлы, границы изменений и команды проверки перечислены выше. Входы предыдущих тикетов перечислены в зависимостях. При несовпадении базы сверить указанные символы и зафиксировать расхождение в Board.
+
+## Исполнение
+
+Точка за кормой строится по направлению движения. На стоянке сохраняется последний наблюдавшийся курс. Слежение продолжается после выхода в допуск.
+
+Release DeepSpaceSaga.Motion.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0012. Игра — оператор.
+
+Проверка истории на 87dc4fef45041a550c726d7764c8902854f022c6 — PASS для 4 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

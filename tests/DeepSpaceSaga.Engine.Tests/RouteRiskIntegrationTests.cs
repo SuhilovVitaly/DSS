@@ -157,7 +157,6 @@ public sealed class RouteRiskIntegrationTests
         Assert.Empty(departed.TradingRoutes);
         Assert.Equal(ship.SpeedKmS, departed.Objects.Single(o => o.ObjectId == Ship).SpeedKmS);
         Assert.Equal(snapshot.SimulationTimeMs, departed.SimulationTimeMs);
-        Assert.Equal(ship.ApproachRoute, departed.Objects.Single(o => o.ObjectId == Ship).ApproachRoute);
     }
 
     [Fact]
@@ -297,15 +296,14 @@ public sealed class RouteRiskIntegrationTests
             Snapshot(engine);
             engine.ReceiveCommand(new("accelerate", 2, Ship, "MOD-PLAYER-ENGINE-01", ShipEngineCommandTypes.Accelerate));
             engine.CaptureSnapshotForTests(Hour + 1000, simulationTimeMs: 1000);
-            engine.CaptureSnapshotForTests(Hour + 60000, simulationTimeMs: 60000);
-            engine.ReceiveCommand(new("approach", 3, Ship, "MOD-PLAYER-ENGINE-01", NavigationComputerCommandTypes.Approach,
-                TargetObjectId: route.DestinationStationObjectId));
+            var underway = engine.CaptureSnapshotForTests(Hour + 60000, simulationTimeMs: 60000);
+            engine.ReceiveCommand(TestFlightRoute.To(underway, route.DestinationStationObjectId));
         }
         var actual = restricted.CaptureSnapshotForTests(Hour + 61000, simulationTimeMs: 61000);
         var expected = baseline.CaptureSnapshotForTests(Hour + 61000, simulationTimeMs: 61000);
         var ship = actual.Objects.Single(o => o.ObjectId == Ship);
         Assert.True(ship.SpeedKmS > 0);
-        Assert.NotNull(ship.ApproachRoute);
+        Assert.Equal(FlightStatus.Running, actual.Flight?.Status);
         Assert.Equal(JsonSerializer.Serialize(expected.Objects.Single(o => o.ObjectId == Ship)), JsonSerializer.Serialize(ship));
         Assert.Equal(expected.SimulationTimeMs, actual.SimulationTimeMs);
         Assert.Equal(VoyagePhases.InTransit, actual.Voyage!.Phase);

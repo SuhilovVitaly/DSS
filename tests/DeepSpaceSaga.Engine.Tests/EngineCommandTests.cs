@@ -1894,11 +1894,7 @@ public class EngineCommandTests
     [Fact]
     public void Navigate_aimed_at_target_keeps_course_and_completes_after_overshoot()
     {
-        // ТЗ-05.3 (AC5): ship aimed straight at the target (0,-20), direction 0° = up.
-        // TurnDelta stays 0 (already on course), direction never changes.
-        // Segment-based arrival detects crossing at the 250 ms step (the segment from
-        // (0,-10) to (0,-20) passes exactly through the target), so the cycle completes
-        // earlier than the old proximity-only check — Executed + CommandCompleted.
+        // EP-0055: only elapsed motion counts. Entry at 1.9 km, then coast past 2 km.
         var engine = CreateEngine(speedMps: 4000, directionDegrees: 0);
 
         engine.ReceiveCommand(Command(ShipEngineCommandTypes.Orbit, targetWorldX: 0, targetWorldY: -20));
@@ -1906,8 +1902,13 @@ public class EngineCommandTests
         Assert.Equal(0, start.Direction);
         Assert.Equal(ShipEngineCommandTypes.Orbit, start.ActiveEngineCommandType);
 
-        // 250 ms step: segment from (0,-10) to (0,-20) passes through target → arrived.
-        var mid = engine.CaptureSnapshotForTests(250, SimulationSpeed.Speed1);
+        foreach (long t in new long[] { 250, 474 })
+        {
+            var before = engine.CaptureSnapshotForTests(t, SimulationSpeed.Speed1);
+            Assert.Equal(ShipEngineCommandTypes.Orbit, PlayerShipFrom(before).ActiveEngineCommandType);
+            Assert.Empty(before.CommandResults);
+        }
+        var mid = engine.CaptureSnapshotForTests(475, SimulationSpeed.Speed1);
         var midShip = PlayerShipFrom(mid);
         Assert.Equal(0, midShip.Direction);
         Assert.Null(midShip.ActiveEngineCommandType); // cycle completed

@@ -13,6 +13,7 @@ public static class ScenarioRepository
 {
     /// <summary>scenarioId of the hidden Tutorial scenario the client starts directly.</summary>
     public const string TutorialScenarioId = "tutorial";
+    public const string ManeuverScenarioId = "default_500";
 
     public static string ResolvePlayableScenario(string scenariosDirectory, string id) =>
         Content.EngineContentLoader.ResolvePlayableScenario(scenariosDirectory, id);
@@ -35,7 +36,7 @@ public static class ScenarioRepository
             try
             {
                 var scenario = ScenarioLoader.LoadFromFile(path);
-                if (working && scenario.Metadata.ScenarioId is not ("aurora" or "demo")) continue;
+                if (working && scenario.Metadata.ScenarioId is not ("aurora" or "demo" or ManeuverScenarioId)) continue;
                 if (scenario.Metadata.Hidden == true || demoProfile && scenario.Metadata.ScenarioId != "demo")
                     continue;
                 int? crew = null;

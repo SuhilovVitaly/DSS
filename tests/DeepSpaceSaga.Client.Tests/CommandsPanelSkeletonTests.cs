@@ -19,7 +19,7 @@ public class CommandsPanelSkeletonTests
     private const string NavigationComputerModuleId = "MOD-PLAYER-NAV-COMPUTER-01";
 
     private static readonly ImmutableArray<string> PanelOrder = ImmutableArray.Create(
-        "Navigation", "Maneuver", "Engine", "Space Control");
+        "Navigation", "Engine", "Space Control");
 
     /// <summary>
     /// Display names and targets mirror Client/Data/command-definitions.json —
@@ -38,7 +38,6 @@ public class CommandsPanelSkeletonTests
         ["engine.speedSynchronization"] = ("Speed Synchronization", "object"),
         ["engine.directionSynchronization"] = ("Direction Synchronization", "object"),
         ["engine.orbit"] = ("Orbit", "point"),
-        ["navigation.approach"] = ("Approach", "object"),
         ["scanner.generalScan"] = ("General Scan", "object"),
         ["scanner.structuralScan"] = ("Structural Scan", "object"),
         ["navigation.dock"] = ("Dock", "object"),
@@ -60,7 +59,7 @@ public class CommandsPanelSkeletonTests
         "engine.turnLeftUntilCancel", "engine.turnRightUntilCancel",
         "engine.maintainCourse",
         "engine.speedSynchronization", "engine.directionSynchronization",
-        "engine.orbit", "navigation.approach");
+        "engine.orbit");
 
     private static readonly ImmutableArray<string> ScannerCommandTypeIds = ImmutableArray.Create(
         "scanner.generalScan", "scanner.structuralScan");
@@ -113,55 +112,21 @@ public class CommandsPanelSkeletonTests
     [Fact]
     public void Panels_are_declared_in_fixed_order_with_fixed_command_composition()
     {
-        Assert.Equal(4, CommandsPanel.Panels.Length);
         Assert.Equal(PanelOrder, CommandsPanel.Panels.Select(p => p.Name));
-
-        Assert.Equal(
-            new[]
-            {
-                NavigationComputerCommandTypes.Dock,
-                NavigationComputerCommandTypes.StationsList,
-                ShipEngineCommandTypes.Orbit,
-                ShipEngineCommandTypes.SpeedSynchronization,
-                ShipEngineCommandTypes.DirectionSynchronization,
-                NavigationComputerCommandTypes.Approach,
-            },
-            CommandsPanel.Panels[0].CommandTypeIds);
-
-        Assert.Equal(
-            new[]
-            {
-                ShipEngineCommandTypes.MaintainCourse,
-                ShipEngineCommandTypes.TurnLeftStep,
-                ShipEngineCommandTypes.TurnRightStep,
-                ShipEngineCommandTypes.TurnLeftUntilCancel,
-                ShipEngineCommandTypes.TurnRightUntilCancel,
-            },
-            CommandsPanel.Panels[1].CommandTypeIds);
-
-        Assert.Equal(
-            new[]
-            {
-                ShipEngineCommandTypes.Accelerate,
-                ShipEngineCommandTypes.Brake,
-                ShipEngineCommandTypes.MaintainSpeed,
-            },
-            CommandsPanel.Panels[2].CommandTypeIds);
-
-        Assert.Equal(
-            new[] { ScannerCommandTypes.GeneralScan, ScannerCommandTypes.StructuralScan },
-            CommandsPanel.Panels[3].CommandTypeIds);
+        Assert.Equal(new[] { "Route", "Intercept", "Escort", "MatchVelocity", "navigation.dock" }, CommandsPanel.Panels[0].CommandTypeIds);
+        Assert.Equal(new[] { "engine.turnLeftStep", "engine.turnRightStep", "engine.brake", "engine.accelerate", "SetSpeed" }, CommandsPanel.Panels[1].CommandTypeIds);
+        Assert.Equal(ScannerCommandTypeIds.ToArray(), CommandsPanel.Panels[2].CommandTypeIds.ToArray());
     }
 
     // ── Geometry ────────────────────────────────────────────────
 
     [Fact]
-    public void Panel_renders_top_left_with_caption_360x32_and_body_spans_all_four_panels()
+    public void Three_sections_below_360x32_caption()
     {
         var screen = CreateScreen();
         Render(screen);
 
-        float expectedBottom = 4 *
+        float expectedBottom = 3 *
             (CommandsPanel.PanelCaptionHeight + CommandsPanel.PanelBodyHeight) +
             CommandsPanel.MainCaptionToPanelsGap;
 
@@ -170,14 +135,14 @@ public class CommandsPanelSkeletonTests
     }
 
     [Fact]
-    public void Xenon_chrome_assets_are_loaded_without_changing_the_360x834_footprint()
+    public void Xenon_chrome_and_three_section_height()
     {
         var screen = CreateScreen();
         Render(screen);
 
         Assert.True(screen.CommandsPanel.HasLoadedXenonChrome);
         Assert.Equal(CommandsPanel.PanelWidth, screen.CommandsPanel.CaptionRect.Width);
-        Assert.Equal(834f, screen.CommandsPanel.CaptionRect.Height + screen.CommandsPanel.BodyRect.Height);
+        Assert.Equal(634f, screen.CommandsPanel.CaptionRect.Height + screen.CommandsPanel.BodyRect.Height);
     }
 
     [Fact]
@@ -210,19 +175,19 @@ public class CommandsPanelSkeletonTests
     }
 
     [Fact]
-    public void Five_panels_are_always_shown_regardless_of_installed_modules()
+    public void Flight_and_scanner_sections_do_not_depend_on_modules()
     {
         var withNoModules = CreateScreen(ImmutableArray<InstalledModuleSnapshot>.Empty);
         Render(withNoModules);
-        Assert.Equal(PanelOrder.Take(4), withNoModules.CommandsPanel.CommandPanelRows.Select(r => r.Name));
+        Assert.Equal(PanelOrder.Take(3), withNoModules.CommandsPanel.CommandPanelRows.Select(r => r.Name));
 
         var withOneModule = CreateScreen(OneEngineModule);
         Render(withOneModule);
-        Assert.Equal(PanelOrder.Take(4), withOneModule.CommandsPanel.CommandPanelRows.Select(r => r.Name));
+        Assert.Equal(PanelOrder.Take(3), withOneModule.CommandsPanel.CommandPanelRows.Select(r => r.Name));
 
         var withFullModule = CreateScreen(FullEngineModule);
         Render(withFullModule);
-        Assert.Equal(PanelOrder.Take(4), withFullModule.CommandsPanel.CommandPanelRows.Select(r => r.Name));
+        Assert.Equal(PanelOrder.Take(3), withFullModule.CommandsPanel.CommandPanelRows.Select(r => r.Name));
     }
 
     [Fact]
@@ -272,7 +237,7 @@ public class CommandsPanelSkeletonTests
         var row = panel.CommandPanelRows.Single(r => r.Name == "Engine");
         Assert.True(row.Opened);
         Assert.True(row.BodyRect.Height > 0);
-        Assert.Equal(3, row.Buttons.Length);
+        Assert.Equal(5, row.Buttons.Length);
 
         var gap = (row.BodyRect.Right - 4f, row.BodyRect.Top + 4f);
         Assert.True(row.BodyRect.Contains(gap.Item1, gap.Item2));
@@ -372,7 +337,7 @@ public class CommandsPanelSkeletonTests
         Render(screen);
 
         Assert.Equal(CommandsPanelState.AllPanels, panel.State);
-        Assert.Equal(4, panel.CommandPanelRows.Count);
+        Assert.Equal(3, panel.CommandPanelRows.Count);
         Assert.True(panel.BodyRect.Height > 0);
     }
 
@@ -431,7 +396,7 @@ public class CommandsPanelSkeletonTests
         Render(screen);
         var panel = screen.CommandsPanel;
 
-        foreach (var definition in CommandsPanel.Panels.Take(4))
+        foreach (var definition in CommandsPanel.Panels.Take(3))
         {
             var row = panel.CommandPanelRows.Single(r => r.Name == definition.Name);
 
@@ -469,7 +434,7 @@ public class CommandsPanelSkeletonTests
 
         // Other panels are unaffected by toggling one panel.
         Assert.True(panel.CommandPanelRows.Single(r => r.Name == "Navigation").Opened);
-        Assert.True(panel.CommandPanelRows.Single(r => r.Name == "Maneuver").Opened);
+        Assert.DoesNotContain(panel.CommandPanelRows, r => r.Name == "Maneuver");
         Assert.True(panel.CommandPanelRows.Single(r => r.Name == "Space Control").Opened);
 
         screen.OnMouseDown(engineRow.CaptionRect.MidX, engineRow.CaptionRect.MidY);
@@ -483,7 +448,7 @@ public class CommandsPanelSkeletonTests
         var screen = CreateScreen();
         Render(screen);
 
-        foreach (var definition in CommandsPanel.Panels.Take(4))
+        foreach (var definition in CommandsPanel.Panels.Take(3))
         {
             var row = screen.CommandsPanel.CommandPanelRows.Single(r => r.Name == definition.Name);
             screen.OnMouseDown(row.CaptionRect.MidX, row.CaptionRect.MidY);
@@ -504,16 +469,16 @@ public class CommandsPanelSkeletonTests
     }
 
     [Fact]
-    public void Empty_installed_modules_still_shows_all_four_panels_with_disabled_buttons()
+    public void No_modules_disables_all_three_sections()
     {
         var screen = CreateScreen(ImmutableArray<InstalledModuleSnapshot>.Empty);
         Render(screen);
         var panel = screen.CommandsPanel;
 
-        Assert.Equal(4, panel.CommandPanelRows.Count);
-        Assert.Equal(PanelOrder.Take(4), panel.CommandPanelRows.Select(r => r.Name));
+        Assert.Equal(3, panel.CommandPanelRows.Count);
+        Assert.Equal(PanelOrder.Take(3), panel.CommandPanelRows.Select(r => r.Name));
 
-        int expectedTotalButtons = CommandsPanel.Panels.Take(4).Sum(p => p.CommandTypeIds.Length);
+        int expectedTotalButtons = CommandsPanel.Panels.Take(3).Sum(p => p.CommandTypeIds.Length);
         Assert.Equal(expectedTotalButtons, panel.AllCommandButtons.Count);
         Assert.All(panel.AllCommandButtons, b => Assert.False(b.Enabled));
     }
@@ -528,9 +493,9 @@ public class CommandsPanelSkeletonTests
         var panel = screen.CommandsPanel;
 
         var engineRow = panel.CommandPanelRows.Single(r => r.Name == "Engine");
-        Assert.Equal(3, engineRow.Buttons.Length);
+        Assert.Equal(5, engineRow.Buttons.Length);
         Assert.Equal(
-            new[] { "engine.accelerate", "engine.brake", "engine.maintainSpeed" },
+            new[] { "engine.turnLeftStep", "engine.turnRightStep", "engine.brake", "engine.accelerate", "SetSpeed" },
             engineRow.Buttons.Select(b => b.CommandTypeId));
     }
 
@@ -541,12 +506,9 @@ public class CommandsPanelSkeletonTests
         Render(screen);
         var engineRow = screen.CommandsPanel.CommandPanelRows.Single(r => r.Name == "Engine");
 
-        // Engine body top = 476 (after Navigation 164 + Maneuver 164, fixed
-        // PanelBodyHeight per panel, + three 36px captions);
-        // grid origin = body + (6, 6); button 84x48, gap 4 → columns at x = 14, 102, 190.
-        Assert.Equal(new SKRect(14, 484, 98, 532), engineRow.Buttons[0].Rect);
-        Assert.Equal(new SKRect(102, 484, 186, 532), engineRow.Buttons[1].Rect);
-        Assert.Equal(new SKRect(190, 484, 274, 532), engineRow.Buttons[2].Rect);
+        Assert.Equal(new SKRect(14, 284, 98, 332), engineRow.Buttons[0].Rect);
+        Assert.Equal(new SKRect(102, 284, 186, 332), engineRow.Buttons[1].Rect);
+        Assert.Equal(new SKRect(190, 284, 274, 332), engineRow.Buttons[2].Rect);
 
         Assert.Equal(84f, engineRow.Buttons[0].Rect.Width);
         Assert.Equal(48f, engineRow.Buttons[0].Rect.Height);
@@ -564,7 +526,6 @@ public class CommandsPanelSkeletonTests
     [InlineData("engine.turnLeftUntilCancel")]
     [InlineData("engine.turnRightStep")]
     [InlineData("engine.turnRightUntilCancel")]
-    [InlineData("navigation.approach")]
     [InlineData("navigation.dock")]
     [InlineData("navigation.stationsList")]
     [InlineData("scanner.generalScan")]
@@ -580,11 +541,8 @@ public class CommandsPanelSkeletonTests
     [Fact]
     public void Existing_commands_keep_icons()
     {
-        Assert.Equal(
-            CommandsPanel.Panels.SelectMany(panel => panel.CommandTypeIds)
-                .OrderBy(k => k, StringComparer.Ordinal),
-            CommandsPanel.CommandIconFileNames.Keys.OrderBy(k => k, StringComparer.Ordinal));
-        Assert.False(CommandsPanel.CommandIconFileNames.ContainsKey("torpedo.fire"));
+        foreach (var id in new[] { "engine.turnLeftStep", "engine.turnRightStep", "engine.accelerate", "engine.brake", "navigation.dock", "scanner.structuralScan", "scanner.generalScan" }) Assert.Contains(id, CommandsPanel.CommandIconFileNames.Keys);
+        Assert.DoesNotContain("torpedo.fire", CommandsPanel.CommandIconFileNames.Keys);
     }
 
     [Fact]
@@ -608,7 +566,6 @@ public class CommandsPanelSkeletonTests
     [InlineData("engine.turnLeftUntilCancel")]
     [InlineData("engine.turnRightStep")]
     [InlineData("engine.turnRightUntilCancel")]
-    [InlineData("navigation.approach")]
     [InlineData("navigation.dock")]
     [InlineData("navigation.stationsList")]
     [InlineData("scanner.generalScan")]
@@ -667,69 +624,30 @@ public class CommandsPanelSkeletonTests
     }
 
     [Fact]
-    public void Six_command_ids_wrap_into_two_rows_of_4_and_2()
+    public void Autopilot_wraps_into_three_then_two_buttons()
     {
-        var screen = CreateScreen();
-        Render(screen);
-        var navigationRow = screen.CommandsPanel.CommandPanelRows.Single(r => r.Name == "Navigation");
-
-        Assert.Equal(6, navigationRow.Buttons.Length);
-
-        // Navigation body top = 76; row 0 (y 82..130): 4 buttons; row 1 (y 134..182): 2.
-        Assert.Equal(new SKRect(14, 84, 98, 132), navigationRow.Buttons[0].Rect);
-        Assert.Equal(new SKRect(278, 84, 362, 132), navigationRow.Buttons[3].Rect);
-        Assert.Equal(new SKRect(14, 136, 98, 184), navigationRow.Buttons[4].Rect);
-        Assert.Equal(new SKRect(102, 136, 186, 184), navigationRow.Buttons[5].Rect);
+        var screen = CreateScreen(); Render(screen);
+        var buttons = screen.CommandsPanel.CommandPanelRows.Single(r => r.Name == "Navigation").Buttons;
+        Assert.Equal(5, buttons.Length);
+        Assert.Equal(84, buttons[2].Rect.Top); Assert.Equal(136, buttons[3].Rect.Top);
+        Assert.Equal(14, buttons[3].Rect.Left); Assert.Equal(362, buttons[4].Rect.Right);
+        Assert.True(buttons[3].Rect.Right < buttons[4].Rect.Left);
     }
 
     [Fact]
-    public async Task Approach_button_requires_selection_like_scanner_commands()
+    public async Task Selecting_a_ship_sends_no_command()
     {
-        // story-20260827-083137.md, U5: navigation.approach is a real Engine command now
-        // (target: "object"), enabled/disabled exactly like SpeedSync/DirectionSync —
-        // mirrors Match_command_buttons_require_selection_like_scanner_commands.
-        await using var fixture = CreateFixture(FullEngineModule, extraObjects: [ObjAt("OBJ-1", 10060)]);
-        Render(fixture.Screen);
-        var panel = fixture.Screen.CommandsPanel;
-
-        var approach = Assert.Single(
-            panel.AllCommandButtons, b => b.CommandTypeId == NavigationComputerCommandTypes.Approach);
-
-        Assert.False(approach.Enabled);
-        fixture.Screen.OnMouseDown(approach.Rect.MidX, approach.Rect.MidY);
+        await using var fixture = CreateFixture(FullEngineModule, [ObjAt("OBJ-1", 9900)]);
+        Render(fixture.Screen); fixture.Screen.OnMouseDown(640, 260); Render(fixture.Screen);
+        Assert.Equal("OBJ-1", fixture.Screen.SelectedObjectId);
         Assert.Empty(fixture.Connection.Commands);
-
-        fixture.Screen.OnMouseDown(640, 420); // select OBJ-1
-        Render(fixture.Screen);
-
-        approach = Assert.Single(
-            panel.AllCommandButtons, b => b.CommandTypeId == NavigationComputerCommandTypes.Approach);
-        Assert.True(approach.Enabled);
-
-        fixture.Screen.OnMouseDown(approach.Rect.MidX, approach.Rect.MidY);
-
-        var command = Assert.Single(fixture.Connection.Commands);
-        Assert.Equal(NavigationComputerCommandTypes.Approach, command.CommandType);
-        Assert.Equal(EngineModuleId, command.ModuleId);
-        Assert.Equal("OBJ-1", command.TargetObjectId);
     }
 
     [Fact]
-    public async Task Approach_button_disabled_without_any_installed_module_covering_it()
+    public async Task No_engine_disables_meeting()
     {
-        // OneEngineModule does not expose navigation.approach — disabled regardless
-        // of selection, same pattern as scanner commands with no covering module.
-        await using var fixture = CreateFixture(OneEngineModule, extraObjects: [ObjAt("OBJ-1", 10060)]);
-        Render(fixture.Screen);
-        fixture.Screen.OnMouseDown(640, 420); // select OBJ-1
-        Render(fixture.Screen);
-        var panel = fixture.Screen.CommandsPanel;
-
-        var approach = Assert.Single(
-            panel.AllCommandButtons, b => b.CommandTypeId == NavigationComputerCommandTypes.Approach);
-        Assert.False(approach.Enabled);
-
-        fixture.Screen.OnMouseDown(approach.Rect.MidX, approach.Rect.MidY);
+        await using var fixture = CreateFixture([]); Render(fixture.Screen);
+        Assert.False(Assert.Single(fixture.Screen.CommandsPanel.AllCommandButtons, b => b.CommandTypeId == FlightModes.Intercept).Enabled);
         Assert.Empty(fixture.Connection.Commands);
     }
 
@@ -765,7 +683,7 @@ public class CommandsPanelSkeletonTests
         Render(fixture.Screen);
 
         var engineRow = panel.CommandPanelRows.Single(r => r.Name == "Engine");
-        Assert.Equal("Accelerate", engineRow.StatusBarText);
+        Assert.Equal(Localization.Get("Flight.SpeedUp"), engineRow.StatusBarText);
 
         // Every other panel stays silent — this is not one shared status bar.
         foreach (var row in panel.CommandPanelRows.Where(r => r.Name != "Engine"))
@@ -832,9 +750,9 @@ public class CommandsPanelSkeletonTests
         Render(fixture.Screen);
         var panel = fixture.Screen.CommandsPanel;
 
-        // Flat draw ordinal: Navigation (5) + Maneuver (5) precede Engine's
+        // Autopilot occupies the first five slots, followed by manual controls.
         // first button (engine.accelerate) at index 10.
-        int expectedIndex = CommandsPanel.Panels[0].CommandTypeIds.Length + CommandsPanel.Panels[1].CommandTypeIds.Length;
+        int expectedIndex = CommandsPanel.Panels[0].CommandTypeIds.Length + CommandsPanel.Panels[1].CommandTypeIds.IndexOf(ShipEngineCommandTypes.Accelerate);
 
         var button = Assert.Single(panel.AllCommandButtons, b => b.CommandTypeId == "engine.accelerate");
         fixture.Screen.OnMouseMove(button.Rect.MidX, button.Rect.MidY);
@@ -851,7 +769,7 @@ public class CommandsPanelSkeletonTests
         Render(fixture.Screen);
         var panel = fixture.Screen.CommandsPanel;
 
-        int expectedIndex = CommandsPanel.Panels[0].CommandTypeIds.Length + CommandsPanel.Panels[1].CommandTypeIds.Length;
+        int expectedIndex = CommandsPanel.Panels[0].CommandTypeIds.Length + CommandsPanel.Panels[1].CommandTypeIds.IndexOf(ShipEngineCommandTypes.Accelerate);
 
         var button = Assert.Single(panel.AllCommandButtons, b => b.CommandTypeId == "engine.accelerate");
         Assert.True(button.Enabled);
@@ -882,7 +800,12 @@ public class CommandsPanelSkeletonTests
         Assert.Equal(1UL, command.ClientSequence);
         Assert.Equal(PlayerShipId, command.ObjectId);
         Assert.Equal(EngineModuleId, command.ModuleId);
-        Assert.Equal("engine.accelerate", command.CommandType);
+        Assert.Equal(ShipEngineCommandTypes.SpeedHold, command.CommandType);
+        Assert.True(command.Active);
+        Assert.Equal(SpeedDirection.Accelerate, command.SpeedDirection);
+        fixture.Screen.OnMouseUp(accelerate.Rect.MidX, accelerate.Rect.MidY);
+        Assert.Equal(2, fixture.Connection.Commands.Count);
+        Assert.False(fixture.Connection.Commands[1].Active);
         Assert.Null(command.TargetObjectId);
     }
 
@@ -923,24 +846,18 @@ public class CommandsPanelSkeletonTests
         fixture.Screen.OnMouseDown(accelerate.Rect.MidX, accelerate.Rect.MidY);
 
         var command = Assert.Single(fixture.Connection.Commands);
-        Assert.Equal("engine.accelerate", command.CommandType);
+        Assert.Equal(ShipEngineCommandTypes.SpeedHold, command.CommandType);
         Assert.Equal("MOD-ENGINE-LO-POSITION", command.ModuleId);
     }
 
     // ── navigation.stationsList carve-out (new in Batch 2) ─────
 
     [Fact]
-    public async Task Stations_list_button_is_always_disabled_even_when_navigation_computer_is_installed()
+    public async Task Stations_list_is_not_a_pilot_action()
     {
-        await using var fixture = CreateFixture(EngineAndNavigationComputerModules);
-        Render(fixture.Screen);
-        var panel = fixture.Screen.CommandsPanel;
-
-        var stationsList = Assert.Single(
-            panel.AllCommandButtons, b => b.CommandTypeId == NavigationComputerCommandTypes.StationsList);
-        Assert.False(stationsList.Enabled);
-
-        fixture.Screen.OnMouseDown(stationsList.Rect.MidX, stationsList.Rect.MidY);
+        await using var fixture = CreateFixture(EngineAndNavigationComputerModules); Render(fixture.Screen);
+        Assert.DoesNotContain(fixture.Screen.CommandsPanel.AllCommandButtons, b => b.CommandTypeId == NavigationComputerCommandTypes.StationsList);
+        Assert.False(fixture.Screen.IsModuleCommandEnabled(NavigationComputerCommandTypes.StationsList));
         Assert.Empty(fixture.Connection.Commands);
     }
 
@@ -1012,30 +929,17 @@ public class CommandsPanelSkeletonTests
     }
 
     [Fact]
-    public async Task Match_command_buttons_require_selection_like_scanner_commands()
+    public async Task Sync_picker_requires_selection_and_sends_nothing_on_open()
     {
-        await using var fixture = CreateFixture(FullEngineModule, extraObjects: [ObjAt("OBJ-1", 10060)]);
-        Render(fixture.Screen);
-        var panel = fixture.Screen.CommandsPanel;
-
-        var matchSpeed = Assert.Single(panel.AllCommandButtons, b => b.CommandTypeId == "engine.speedSynchronization");
-        var matchCourse = Assert.Single(panel.AllCommandButtons, b => b.CommandTypeId == "engine.directionSynchronization");
-
-        Assert.False(matchSpeed.Enabled);
-        Assert.False(matchCourse.Enabled);
-        fixture.Screen.OnMouseDown(matchSpeed.Rect.MidX, matchSpeed.Rect.MidY);
+        var module = FullEngineModule[0] with { CommandTypeIds = FullEngineCommandTypeIds.Add(ShipEngineCommandTypes.FlightOrder), EngineMotion = new(4, 1, 4) };
+        await using var fixture = CreateFixture([module], [ObjAt("OBJ-1", 9900)]);
+        var screen = fixture.Screen; Render(screen);
+        Assert.False(screen.IsModuleCommandEnabled(FlightModes.MatchVelocity));
+        screen.OnMouseDown(640, 260); Render(screen);
+        Assert.Equal("OBJ-1", screen.SelectedObjectId);
+        var sync = Assert.Single(screen.CommandsPanel.AllCommandButtons, b => b.CommandTypeId == FlightModes.MatchVelocity);
+        Assert.True(sync.Enabled); screen.OnMouseDown(sync.Rect.MidX, sync.Rect.MidY); Render(screen);
         Assert.Empty(fixture.Connection.Commands);
-
-        fixture.Screen.OnMouseDown(640, 420); // select OBJ-1
-        Render(fixture.Screen);
-
-        matchSpeed = Assert.Single(panel.AllCommandButtons, b => b.CommandTypeId == "engine.speedSynchronization");
-        Assert.True(matchSpeed.Enabled);
-        fixture.Screen.OnMouseDown(matchSpeed.Rect.MidX, matchSpeed.Rect.MidY);
-
-        var command = Assert.Single(fixture.Connection.Commands);
-        Assert.Equal("engine.speedSynchronization", command.CommandType);
-        Assert.Equal("OBJ-1", command.TargetObjectId);
     }
 
     // ── Clicks never move the camera or change selection ──────────────────
@@ -1067,16 +971,11 @@ public class CommandsPanelSkeletonTests
     }
 
     [Fact]
-    public async Task Orbit_button_is_always_disabled()
+    public async Task Fly_through_is_a_route_finish()
     {
-        await using var fixture = CreateFixture();
-        Render(fixture.Screen);
-        var panel = fixture.Screen.CommandsPanel;
-
-        var orbit = Assert.Single(panel.AllCommandButtons, b => b.CommandTypeId == "engine.orbit");
-        Assert.False(orbit.Enabled);
-
-        fixture.Screen.OnMouseDown(orbit.Rect.MidX, orbit.Rect.MidY);
+        await using var fixture = CreateFixture(EngineAndNavigationComputerModules); Render(fixture.Screen);
+        Assert.DoesNotContain(fixture.Screen.CommandsPanel.AllCommandButtons, b => b.CommandTypeId == ShipEngineCommandTypes.Orbit);
+        Assert.False(fixture.Screen.IsModuleCommandEnabled(ShipEngineCommandTypes.Orbit));
         Assert.Empty(fixture.Connection.Commands);
     }
 
@@ -1281,7 +1180,8 @@ public class CommandsPanelSkeletonTests
             CurrentSpeed: SimulationSpeed.Speed0,
             Objects: ImmutableArray.Create(ship).AddRange(extraObjects ?? []),
             PlayerShipObjectId: PlayerShipId,
-            InstalledModules: installedModules ?? OneEngineModule));
+            InstalledModules: [..(installedModules??OneEngineModule).Select(m=>m.ModuleTypeId.StartsWith("module.engine.",StringComparison.Ordinal)?
+                m with {PowerState="On", StructurePoints=100,CommandTypeIds=m.CommandTypeIds.Add(ShipEngineCommandTypes.SpeedHold)}:m)]));
 
         var screen = new GameSessionScreen(handle.Buffer, new LinearMotionPredictor(), handle);
         // These tests click exposed command controls. Close the foreground info
@@ -1339,7 +1239,7 @@ public class CommandsPanelSkeletonTests
         public async IAsyncEnumerable<AuthoritativeSnapshot> ReadSnapshotsAsync(
             [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken = default)
         {
-            await Task.CompletedTask;
+            await Task.Delay(Timeout.Infinite, cancellationToken);
             yield break;
         }
 

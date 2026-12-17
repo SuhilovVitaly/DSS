@@ -3,7 +3,7 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0009-intercept
 ticket: EP-0055-US-0009-TK-0001-meeting-plan
 title: "Найти одновременное сближение на встречных траекториях"
-stage: approved
+stage: implemented
 layer: motion
 test_project: DeepSpaceSaga.Motion.Tests
 depends_on: [EP-0055-US-0005-TK-0004-show-goto, EP-0055-US-0023-TK-0004-view]
@@ -121,3 +121,11 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 ## Self-containment check
 
 Цель, исходные точки кода, разрешённые файлы, границы изменений и команды проверки перечислены выше. Входы предыдущих тикетов перечислены в зависимостях. При несовпадении базы сверить указанные символы и зафиксировать расхождение в Board.
+
+## Исполнение
+
+Решение на ограниченном горизонте уточняет исходный перехват по прямой с учётом тяги и поворота. Первый контакт проверяется в относительных координатах, остаток шага — по инерции. Ранний вход в опасную область выделен отдельно.
+
+Release DeepSpaceSaga.Motion.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0009. Игра — оператор.
+
+Проверка истории на a81b790b68c60e5cfad2d440fff413f48e9c046f — PASS для 4 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

@@ -73,8 +73,8 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     private bool _quickSaveLoadInFlight;
     private readonly KeyboardEdgeTracker _keyboardEdges;
     private readonly TacticalBattleInputSettings _tacticalInputs;
-    private readonly Key[] _keyboardPressedKeys = new Key[64];
-    private readonly Key[] _keyboardReleasedKeys = new Key[64];
+    private readonly Key[] _keyboardPressedKeys = new Key[128];
+    private readonly Key[] _keyboardReleasedKeys = new Key[128];
     private readonly Key[] _keyboardRepeatedKeys = new Key[4];
     private IScreen? _repeatScreen;
     private readonly Action<Key> _handleKeyboardEdge;
@@ -1020,7 +1020,8 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             var map = new GameSessionScreen(next.Buffer, new LinearMotionPredictor(), next,
             showTrajectoryPrediction: GetShowTrajectoryPrediction(), uiScale: (float)GetUiScale(),
             mapSettings: TacticalMapSettings.Load(Path.Combine(AppContext.BaseDirectory, "Settings.json")),
-            tacticalBattleInputs: _tacticalInputs, maneuverInputs: _maneuverInputs) { TutorialSettingsPath = SettingsFilePath };
+            tacticalBattleInputs: _tacticalInputs, maneuverInputs: _maneuverInputs)
+            { TutorialSettingsPath = SettingsFilePath };
             IScreen? modal = flow != null ? new BattleResultsScreen(flow, map.UiScale, CampaignHintsEnabled()) :
             next.Buffer.Latest?.Snapshot.ActiveDialogue is { } active ? new DialogueScreen(next.Buffer, next, active) : null;
             if (_closing || !context.IsCurrent) return NextDebugCommand.Rejection(PointFailure.Stale);
@@ -1390,8 +1391,10 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                 case ScreenEvent.ScenarioSelected:
                     if (!PublicDemoProfile.Enabled && payload is not null)
                     {
-                        if (_sessionFactory.OffersScenarioChoice) await StartTutorialAsync(payload);
-                        else await StartGameSessionAsync(payload);
+                        if (_sessionFactory.OffersScenarioChoice && !PublicDemoProfile.IsManeuverScenario(payload))
+                            await StartTutorialAsync(payload);
+                        else
+                            await StartGameSessionAsync(payload);
                     }
                     break;
                 case ScreenEvent.ConfirmRescueLoad:
@@ -1535,7 +1538,8 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                             _gameSessionScreen = new GameSessionScreen(_session.Buffer, new LinearMotionPredictor(), _session,
                             showTrajectoryPrediction: GetShowTrajectoryPrediction(), uiScale: (float)GetUiScale(),
                             mapSettings: TacticalMapSettings.Load(Path.Combine(AppContext.BaseDirectory, "Settings.json")),
-                            tacticalBattleInputs: _tacticalInputs, maneuverInputs: _maneuverInputs) { TutorialSettingsPath = SettingsFilePath };
+                            tacticalBattleInputs: _tacticalInputs, maneuverInputs: _maneuverInputs)
+                            { TutorialSettingsPath = SettingsFilePath };
                             _screens.Replace(_gameSessionScreen);
                         }
                         if (closedDialogue.FreeportDock && _session is { DemoCampaign.Shop.Invitation: not null } visit)
@@ -1628,7 +1632,8 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             var gameScreen = new GameSessionScreen(session.Buffer, predictor, session,
                 showTrajectoryPrediction: GetShowTrajectoryPrediction(),
                 uiScale: (float)GetUiScale(), mapSettings: TacticalMapSettings.Load(Path.Combine(AppContext.BaseDirectory, "Settings.json")),
-                tacticalBattleInputs: _tacticalInputs, maneuverInputs: _maneuverInputs) { TutorialSettingsPath = SettingsFilePath };
+                tacticalBattleInputs: _tacticalInputs, maneuverInputs: _maneuverInputs)
+            { TutorialSettingsPath = SettingsFilePath };
 
             var resources = await ScenarioResources.PrepareAsync(session);
             if (_closing || _exitRequested) { resources?.Dispose(); await session.DisposeAsync(); return; }
@@ -1715,7 +1720,8 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             var gameScreen = new GameSessionScreen(session.Buffer, new LinearMotionPredictor(), session,
                 showTrajectoryPrediction: GetShowTrajectoryPrediction(),
                 uiScale: (float)GetUiScale(), mapSettings: TacticalMapSettings.Load(Path.Combine(AppContext.BaseDirectory, "Settings.json")),
-                tacticalBattleInputs: _tacticalInputs, maneuverInputs: _maneuverInputs) { TutorialSettingsPath = SettingsFilePath };
+                tacticalBattleInputs: _tacticalInputs, maneuverInputs: _maneuverInputs)
+            { TutorialSettingsPath = SettingsFilePath };
             Localization.ApplyLanguage(Localization.ReadLanguageSetting(SettingsFilePath));
             if (StartsTutorialOnMap(session.Buffer.Latest?.Snapshot.DemoCampaign?.Opening))
             {
@@ -2586,7 +2592,8 @@ await _connectionLoader.CreateAsync(() => _sessionFactory.CreateSessionFromSave(
             newScreen = new GameSessionScreen(newSession.Buffer, predictor, newSession,
                 showTrajectoryPrediction: GetShowTrajectoryPrediction(),
                 uiScale: (float)GetUiScale(), mapSettings: TacticalMapSettings.Load(Path.Combine(AppContext.BaseDirectory, "Settings.json")),
-                tacticalBattleInputs: _tacticalInputs, maneuverInputs: _maneuverInputs) { TutorialSettingsPath = SettingsFilePath };
+                tacticalBattleInputs: _tacticalInputs, maneuverInputs: _maneuverInputs)
+            { TutorialSettingsPath = SettingsFilePath };
             await newSession.SetSpeedAsync(SimulationSpeed.Speed0);
             recoveredEncounter = await RecoverBattleFlowAsync(newSession);
             candidate = await ScenarioResources.PrepareAsync(newSession);

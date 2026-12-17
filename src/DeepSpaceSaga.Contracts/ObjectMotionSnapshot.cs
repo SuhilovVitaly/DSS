@@ -22,13 +22,7 @@ public sealed record ObjectMotionSnapshot(
     long TurnStepRemainingMs = 0,
     long TurnStepIntervalMs = 0,
     /// <summary>
-    /// World-coordinate target of the active navigation cycle. Dual meaning depending on
-    /// which command is active: for <see cref="ShipEngineCommandTypes.Orbit"/> this is a
-    /// fixed, permanently-locked world point captured once. For
-    /// <see cref="NavigationComputerCommandTypes.Approach"/> this is the target's
-    /// position at this snapshot's timestamp. When ApproachRoute is present, steering
-    /// and future target motion come from that immutable route and its elapsed time.
-    /// Older snapshots without a route retain their legacy pursuit interpretation.
+    /// Fixed world point captured at the start of the Orbit maneuver.
     /// </summary>
     double? NavigationTargetX = null,
     /// <summary>World-coordinate target of the active navigation cycle; see <see cref="NavigationTargetX"/>.</summary>
@@ -40,15 +34,7 @@ public sealed record ObjectMotionSnapshot(
     /// </summary>
     int NavigationAngularInertiaDegPerSec = 0,
     /// <summary>
-    /// Locked straight-line course for the active navigation cycle (degrees). Dual
-    /// meaning depending on which command is active, same convention as
-    /// <see cref="NavigationTargetX"/>: for <see cref="ShipEngineCommandTypes.Orbit"/>
-    /// this is a permanent lock — once non-null the ship should not re-derive the
-    /// bearing, client-side prediction must use NavigationWaypointMath instead of
-    /// generic turn steps. For <see cref="NavigationComputerCommandTypes.Approach"/>
-    /// this stores the remaining length of the third fly-through segment while
-    /// <see cref="NavigationPhase"/> starts with <c>FlyThrough:</c>. Legacy Approach
-    /// snapshots may still use the former cycle-scoped course-lock meaning.
+    /// Locked straight-line course for the active Orbit cycle, in degrees.
     /// </summary>
     double? NavigationLockedCourseDegrees = null,
     string? ObjectType = null,
@@ -57,13 +43,12 @@ public sealed record ObjectMotionSnapshot(
     string? RenderObjectType = null,
     double? MaxSpeedKmS = null,
     /// <summary>
-    /// Current staged navigation phase. New Approach cycles use <c>LineCapture</c>
-    /// with ApproachRoute; old snapshots may contain FlyThrough or pursuit phases.
+    /// Current staged navigation phase.
     /// </summary>
     string? NavigationPhase = null,
-    /// <summary>Orbit escape course, or remaining length of Approach fly-through segment 1.</summary>
+    /// <summary>Orbit escape course.</summary>
     double? NavigationEscapeCourseDegrees = null,
-    /// <summary>Orbit departure distance, or remaining length of Approach fly-through segment 2.</summary>
+    /// <summary>Orbit departure distance.</summary>
     double? NavigationRequiredDepartureDistance = null,
     /// <summary>
     /// True when this object (the player ship) is authoritatively docked to a station
@@ -74,21 +59,6 @@ public sealed record ObjectMotionSnapshot(
     bool IsDocked = false,
     /// <summary>ObjectId of the station this object is docked to. Null unless <see cref="IsDocked"/>.</summary>
     string? DockedStationObjectId = null,
-    /// <summary>
-    /// Target speed at this snapshot's timestamp; ApproachRoute separately records
-    /// the motion assumption used to plan the current route.
-    /// </summary>
-    double? NavigationTargetSpeedKmS = null,
-    /// <summary>
-    /// Target heading as of the most recently completed Approach engine cycle; see
-    /// <see cref="NavigationTargetSpeedKmS"/>. Null when no Approach cycle is active.
-    /// </summary>
-    double? NavigationTargetDirectionDegrees = null,
-    /// <summary>
-    /// Effective distance of the behind-target staging point for an active
-    /// <see cref="NavigationComputerCommandTypes.Approach"/>, in world units.
-    /// </summary>
-    double? NavigationApproachTrailDistanceWorldUnits = null,
     /// <summary>
     /// Path to this object's graphical representation, for client rendering. Null for an
     /// object the player has not yet identified (same "player may only see factual data
@@ -114,9 +84,6 @@ public sealed record ObjectMotionSnapshot(
     /// <summary>Dock operator's portrait image path; see <see cref="DockOperatorDisplayName"/>.</summary>
     string? DockOperatorPortraitImage = null,
     bool IsDestroyed = false,
-    ApproachRoute? ApproachRoute = null,
-    /// <summary>Player's confirmed navigation target identity, without revealing its unknown properties.</summary>
-    string? NavigationTargetObjectId = null,
     /// <summary>
     /// Player-visible survey knowledge for a generated resource asteroid, independent of
     /// technical motion data. Null preserves legacy snapshots and does not grant scan permission.
@@ -142,6 +109,10 @@ public sealed record ObjectMotionSnapshot(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     bool SpeedHoldLatched = false)
 {
+    /// <summary>Geography is visible, but the object is not an identified flight target.</summary>
+    [JsonPropertyName("isMapOnly"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool IsMapOnly { get; init; }
+
     /// <summary>Radius of an open station's docking zone. Independent of ship distance and synchronization.</summary>
     [JsonPropertyName("dockingRangeKm"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public double? DockingRangeKm { get; init; }

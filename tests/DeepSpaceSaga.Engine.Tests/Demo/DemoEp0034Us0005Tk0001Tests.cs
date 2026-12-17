@@ -166,10 +166,7 @@ public sealed class DemoEp0034Us0005Tk0001Tests
         /// <summary>Approach and dock; the docking dialogue is left open (the docking is not confirmed yet).</summary>
         public void Dock(string destination)
         {
-            Command(Engine, NavigationComputerCommandTypes.Approach, destination);
-            WaitUntil(() => Me.ApproachRoute is not null, "approach plan");
-            _motion += (long)Math.Ceiling(Me.ApproachRoute!.DurationMs);
-            Capture();
+            TestFlightRoute.Fly(_engine, Capture, ref _motion, destination, $"flight-{++_next}", Me.SpeedKmS);
             Command(Engine, ShipEngineCommandTypes.SpeedSynchronization, destination);
             WaitUntil(() => Me.SpeedKmS == 0, "speed synchronization");
             if (Math.Abs(Me.Direction) > 1e-6)

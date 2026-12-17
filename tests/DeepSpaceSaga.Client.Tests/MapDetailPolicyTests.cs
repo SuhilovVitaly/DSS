@@ -143,8 +143,7 @@ public sealed class MapDetailPolicyTests
     public void AggregationNeverChangesWorldIdentity()
     {
         var source = World();
-        var world = source with { SelectedObjectId = "r1", Objects = source.Objects.SetItem(0,
-            source.Objects[0] with { NavigationTargetObjectId = "s3" }) };
+        var world = source with { SelectedObjectId = "r1" };
         string before = JsonSerializer.Serialize(world);
         var buffer = new SnapshotBuffer(); buffer.Update(world);
         var screen = new GameSessionScreen(buffer, new LinearMotionPredictor());
@@ -157,7 +156,6 @@ public sealed class MapDetailPolicyTests
         Assert.Equal(2, screen.MapClusterCount);
         Assert.Contains("s1", screen.AggregatedMapObjectIds);
         Assert.Contains("s2", screen.AggregatedMapObjectIds);
-        Assert.DoesNotContain("s3", screen.AggregatedMapObjectIds);
         Assert.DoesNotContain("r1", screen.AggregatedMapObjectIds);
         Assert.DoesNotContain("PLAYER", screen.AggregatedMapObjectIds);
         Assert.Equal(before, JsonSerializer.Serialize(world));

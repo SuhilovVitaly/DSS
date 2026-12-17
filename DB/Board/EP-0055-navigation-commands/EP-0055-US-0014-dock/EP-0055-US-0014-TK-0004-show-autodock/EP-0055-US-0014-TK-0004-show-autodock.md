@@ -3,11 +3,11 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0014-dock
 ticket: EP-0055-US-0014-TK-0004-show-autodock
 title: "Передать решение об условиях порта игроку"
-stage: approved
+stage: implemented
 layer: client
 test_project: DeepSpaceSaga.Client.Tests
 depends_on: [EP-0055-US-0014-TK-0003-labels]
-files_touched: 4
+files_touched: 7
 serves: [AC-1, AC-2, AC-3, AC-4]
 created: 2026-12-14T16:13:12Z
 previous_approval: workflow
@@ -50,6 +50,9 @@ A-1. Регистрировать действие через общий обр�
 
 | File | Current state | Allowed change |
 |---|---|---|
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.cs` | Расширение при исполнении | Единое действие порта из контекстного списка, переход в станцию и траектория в слое карты. |
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.Intercept.cs` | Расширение при исполнении | Единое действие порта из контекстного списка, переход в станцию и траектория в слое карты. |
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.MatchVelocity.cs` | Расширение при исполнении | Единое действие порта из контекстного списка, переход в станцию и траектория в слое карты. |
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.FlightOrders.cs` | Запланирован в `EP-0055-US-0001-TK-0005-card` | Подключить AutoDock как автоматический режим «Стыковки» с сохранением ручного Dock. Связать ввод и карточку с выбранным действием |
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.AutoDock.cs` | Новый файл в этом тикете | Различать сближение, синхронизацию, ожидание ответа и решение капитана |
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/NavigationTrajectoryProjector.cs` | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/NavigationTrajectoryProjector.cs:100` · Проекция траектории на карту | Показать подход и точку начала синхронизации по DockPlan, убрать прогноз в диалоге |
@@ -127,3 +130,11 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 ## Self-containment check
 
 Цель, исходные точки кода, разрешённые файлы, границы изменений и команды проверки перечислены выше. Входы предыдущих тикетов перечислены в зависимостях. При несовпадении базы сверить указанные символы и зафиксировать расхождение в Board.
+
+## Исполнение
+
+Карта различает учебный визит, автоподход, готовый запрос и станцию с выбором отправления. Открытый диалог исключает повтор и скрывает прогноз.
+
+Release DeepSpaceSaga.Client.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0014. Игра — оператор.
+
+Проверка истории на 33ca26a6635b2f3859eaac0a054f143cdddb4f8a — PASS для 4 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

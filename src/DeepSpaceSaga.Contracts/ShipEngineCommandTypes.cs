@@ -9,6 +9,7 @@ public enum SpeedDirection { Accelerate, Brake }
 /// <summary>Stable command type IDs for the first player ship engine module.</summary>
 public static class ShipEngineCommandTypes
 {
+    public const string FlightOrder = "engine.flightOrder";
     public const string Accelerate = "engine.accelerate";
     public const string Brake = "engine.brake";
     public const string MaintainSpeed = "engine.maintainSpeed";

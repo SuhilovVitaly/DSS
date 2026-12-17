@@ -3,7 +3,7 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0015-waypoints
 ticket: EP-0055-US-0015-TK-0001-route-plan
 title: "Обработать точки в порядке прохождения за один шаг"
-stage: approved
+stage: implemented
 layer: motion
 test_project: DeepSpaceSaga.Motion.Tests
 depends_on: [EP-0055-US-0004-TK-0004-pass-input, EP-0055-US-0005-TK-0004-show-goto, EP-0055-US-0019-TK-0004-view, EP-0055-US-0014-TK-0005-aurora-bridge, EP-0055-US-0012-TK-0004-show-follow]
@@ -120,3 +120,11 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 ## Self-containment check
 
 Цель, исходные точки кода, разрешённые файлы, границы изменений и команды проверки перечислены выше. Входы предыдущих тикетов перечислены в зависимостях. При несовпадении базы сверить указанные символы и зафиксировать расхождение в Board.
+
+## Исполнение
+
+Поочерёдное прохождение текущей точки с выделением остатка шага. Конечное действие получает текущие позы, ограничение и остаток физического времени.
+
+Release DeepSpaceSaga.Motion.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0015. Игра — оператор.
+
+Проверка истории на 88d817d12d726193d740cec56423a8f106f698f4 — PASS для 4 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

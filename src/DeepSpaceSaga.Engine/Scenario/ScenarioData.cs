@@ -128,7 +128,9 @@ public sealed record GameStateData(
     [property: JsonPropertyName("debugTuning"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     IReadOnlyList<DeepSpaceSaga.Contracts.DebugTuningValue>? DebugTuning = null,
     [property: JsonPropertyName("demoCampaign"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    DemoCampaignData? DemoCampaign = null)
+    DemoCampaignData? DemoCampaign = null,
+    [property: JsonPropertyName("flight"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    DeepSpaceSaga.Contracts.FlightState? Flight = null)
 {
     [JsonPropertyName("auroraSystem"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public AuroraSystem? AuroraSystem { get; init; }
@@ -575,28 +577,13 @@ public sealed record ActiveCycleData(
     /// <summary>
     /// World-coordinate target of a navigation cycle, world units. Always set for
     /// navigation cycles; null for every other command type. Persisted in save and
-    /// restored on load. Dual meaning depending on <see cref="CommandType"/>:
-    /// for <see cref="DeepSpaceSaga.Contracts.ShipEngineCommandTypes.Orbit"/> this is a
-    /// fixed locked point set once and never overwritten while the maneuver runs (AC9 —
-    /// a loaded navigation cycle keeps heading for the same point); for
-    /// <see cref="DeepSpaceSaga.Contracts.NavigationComputerCommandTypes.Approach"/> this
-    /// holds the *last recomputed* aim point instead, overwritten every completed cycle
-    /// as the target moves. Null targets are tolerated as a no-op (legacy-save guard).
+    /// restored on load as a fixed point for the Orbit maneuver.
     /// </summary>
     [property: JsonPropertyName("targetWorldX")] double? TargetWorldX = null,
     /// <summary>World-coordinate target of a navigation cycle; see <see cref="TargetWorldX"/>.</summary>
     [property: JsonPropertyName("targetWorldY")] double? TargetWorldY = null,
     /// <summary>
-    /// Locked course for navigation (pure-pursuit avoidance), degrees. Null when not yet
-    /// locked. Dual meaning depending on <see cref="CommandType"/>, same convention as
-    /// <see cref="TargetWorldX"/>: for <see cref="DeepSpaceSaga.Contracts.ShipEngineCommandTypes.Orbit"/>
-    /// this is a permanent lock, set once and held until arrival. For
-    /// <see cref="DeepSpaceSaga.Contracts.NavigationComputerCommandTypes.Approach"/>
-    /// (story-20260827-083137.md, Post-implementation bug fix #2) this is instead
-    /// cycle-scoped and NOT permanent — <see cref="DeepSpaceSaga.Motion.ApproachPursuitMath.Step"/>
-    /// itself drops and re-derives it whenever the live aim point drifts meaningfully,
-    /// since (unlike Orbit's fixed point) the aim point genuinely keeps moving as the
-    /// target moves. Threaded from cycle to auto-repeat cycle every completed cycle.
+    /// Locked course in degrees for Orbit, held until arrival.
     /// </summary>
     [property: JsonPropertyName("navLockedCourseDegrees")] double? NavigationLockedCourseDegrees = null,
     /// <summary>Current phase of a staged navigation maneuver.</summary>
@@ -604,25 +591,7 @@ public sealed record ActiveCycleData(
     /// <summary>Escape course for the EscapeTurn phase: bearing from target to ship.</summary>
     [property: JsonPropertyName("navEscapeCourseDegrees")] double? NavigationEscapeCourseDegrees = null,
     /// <summary>Required departure distance before turning back (world units).</summary>
-    [property: JsonPropertyName("navRequiredDepartureDistance")] double? NavigationRequiredDepartureDistance = null,
-    /// <summary>
-    /// Target's live speed (km/s), baked in on the most recently completed cycle of a
-    /// <see cref="DeepSpaceSaga.Contracts.NavigationComputerCommandTypes.Approach"/> cycle
-    /// only. Unlike <see cref="TargetWorldX"/>/<see cref="TargetWorldY"/> (dual meaning,
-    /// see above), this field is Approach-specific and always null for every other
-    /// command type. Overwritten every completed cycle with the target's freshly re-read
-    /// value. Persisted in save and restored on load.
-    /// </summary>
-    [property: JsonPropertyName("navTargetSpeedKmS")] double? NavigationTargetSpeedKmS = null,
-    /// <summary>
-    /// Target's live heading (degrees), baked in on the most recently completed cycle of a
-    /// <see cref="DeepSpaceSaga.Contracts.NavigationComputerCommandTypes.Approach"/> cycle
-    /// only; see <see cref="NavigationTargetSpeedKmS"/>.
-    /// </summary>
-    [property: JsonPropertyName("navTargetDirectionDegrees")] double? NavigationTargetDirectionDegrees = null,
-    /// <summary>Effective behind-target staging distance for Approach, in world units.</summary>
-    [property: JsonPropertyName("navApproachTrailDistanceWorldUnits")] double? NavigationApproachTrailDistanceWorldUnits = null,
-    [property: JsonPropertyName("approachRoute")] DeepSpaceSaga.Contracts.ApproachRoute? ApproachRoute = null);
+    [property: JsonPropertyName("navRequiredDepartureDistance")] double? NavigationRequiredDepartureDistance = null);
 
 /// <summary>A stack of cargo stored inside a ship module.</summary>
 public sealed record CargoStackData(

@@ -64,8 +64,8 @@ internal static class AuroraCampaignPath
             }
             Assert.Equal(RescueCheckpointStatus.Ready, local.RescueStatus);
             var ship = e.CaptureSnapshot().PlayerShipObjectId!;
-            await local.SendCommandAsync(new("approach", 1, ship, "rescue-engine", NavigationComputerCommandTypes.Approach, TargetObjectId: "SPC-0002"));
-            Assert.NotNull(e.CaptureSnapshot().Objects.Single(o => o.ObjectId == ship).ApproachRoute);
+            await local.SendCommandAsync(TestFlightRoute.To(e.CaptureSnapshot(), "SPC-0002", "approach"));
+            Assert.Equal(FlightStatus.Running, e.CaptureSnapshot().Flight?.Status);
             var arrival = e.CaptureSaveStateForTests(300750000, SimulationSpeed.Speed0, 1002500);
             Assert.Equal(25m, arrival.GameState.ScenarioContext!.ArrivalFuelKg);
             await using var retry = await local.OpenRescueAsync();

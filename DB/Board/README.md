@@ -70,6 +70,7 @@ Board — единственное место эпиков, историй и т
 | [EP-0046](EP-0046-w10-portrait-pack/Documentation.md) Компактная поставка портретов W10 | draft | 2 | Частично, вне Board | Состав историй не утверждён, тикетов нет. На `main` уже есть упаковщик и чтение W10 из пакета (`d82265ce`, `58d2ac44`); US-0006 (объём Git) необратима и требует отдельного решения |
 | [EP-0052](EP-0052-movement-forecast/Documentation.md) Прогнозирование движения | implemented | см. реестр | Ветка эпика | [Проверки, публикации и открытая виза](EP-0052-movement-forecast/Tickets.md). 11 функциональных историй и документация, вне исторического среза от 11 декабря |
 | [EP-0053](EP-0053-aurora-chapter-one/Documentation.md) Аврора · От протокола 17б до поля обломков | implemented | 146 | Действует | 23 истории и 121 тикет. [Исполнение](EP-0053-aurora-chapter-one/Execution.md) · [Проверки](EP-0053-aurora-chapter-one/FinalValidation.md). Виза оператора открыта |
+| [EP-0055](EP-0055-navigation-commands/Documentation.md) Команды навигации | implemented | 146 | Действует | 22 истории, 115 тикетов. [Исполнение](EP-0055-navigation-commands/Tickets.md) · [Проверки](EP-0055-navigation-commands/FinalValidation.md) · Виза оператора открыта |
 | [EP-maintenance](EP-maintenance/Documentation.md) Исправления и доделки | ongoing | 35 | Постоянный | Завершённые тикеты — `EP-maintenance/Done` |
 
 ## Сверка 2026-12-11

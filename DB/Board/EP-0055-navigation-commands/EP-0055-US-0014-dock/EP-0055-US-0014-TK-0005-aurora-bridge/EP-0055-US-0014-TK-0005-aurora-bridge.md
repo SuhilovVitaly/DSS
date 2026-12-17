@@ -2,14 +2,14 @@
 epic: EP-0055-navigation-commands
 story: EP-0055-US-0014-dock
 title: "Перевести действующий автодок «Авроры» на общий подход"
-stage: approved
+stage: implemented
 created: 2026-12-17T08:47:24Z
 revision: 1
 approval: workflow
 ticket: EP-0055-US-0014-TK-0005-aurora-bridge
 layer: engine
 test_project: DeepSpaceSaga.Engine.Tests
-files_touched: 4
+files_touched: 5
 depends_on: [EP-0055-US-0014-TK-0004-show-autodock]
 serves: [AC-1, AC-2, AC-3, AC-4]
 ---
@@ -40,6 +40,7 @@ serves: [AC-1, AC-2, AC-3, AC-4]
 
 | File | Current state | Allowed change |
 |---|---|---|
+| `src/DeepSpaceSaga.Engine/SimulationEngine.cs` | Расширение при исполнении | Миграция старого автоподхода вызывается в точке загрузки после восстановления времени и объектов. |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.AuroraDock.cs` | src/DeepSpaceSaga.Engine/SimulationEngine.AuroraDock.cs:80 | Заменить внутренний выбор Approach в BeginAutoDock передачей в AutoDock. Восстановить старое ожидание оператора без повторной отправки и не держать вторую очередь. |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.AutoDock.cs` | План — [EP-0055-US-0014-TK-0002-execute-autodock](../EP-0055-US-0014-TK-0002-execute-autodock/EP-0055-US-0014-TK-0002-execute-autodock.md) | Свести сценарный и обычный старт к одному исполнителю. Проверить FirstDocked и повторную проверку готовности в зоне. |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.FlightSave.cs` | План — [EP-0055-US-0001-TK-0004-persist](../../EP-0055-US-0001-orders/EP-0055-US-0001-TK-0004-persist/EP-0055-US-0001-TK-0004-persist.md) | Дочитать прежнюю фазу автодока один раз и сохранить единственного владельца запроса. |
@@ -106,3 +107,11 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 ## Self-containment check
 
 Входы, единицы, границы файлов, проверки и зависимости указаны выше. При отличии базы зафиксировать расхождение в Board до расширения границ.
+
+## Исполнение
+
+Сценарный повторный заход использует единый режим. Старое сохранение с AutoDock переводится в один приказ с текущей позой. Первый Dock и решение в диалоге остаются ручными.
+
+Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0014. Игра — оператор.
+
+Проверка истории на 33ca26a6635b2f3859eaac0a054f143cdddb4f8a — PASS для 4 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

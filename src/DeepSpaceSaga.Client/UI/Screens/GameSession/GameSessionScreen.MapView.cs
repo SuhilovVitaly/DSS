@@ -59,7 +59,7 @@ public sealed partial class GameSessionScreen
     private AuthoritativeSnapshot? _mapPresentationSnapshot;
     private MapWorldIdentity? _mapWorldIdentity;
     private long _mapWorldSnapshotTime;
-    private ulong _mapWorldSnapshotSequence;
+    private ulong _mapWorldSnapshotSequence, _mapRevision;
     internal MapDetailLevel MapDetail { get; private set; } = MapDetailLevel.Local;
     private double MapReferenceSpeed => MapScalePolicy.ReferenceSpeed(_mapSettings,
         _mapPresentationSnapshot?.ClusterMap?.Geography?.ReferenceSpeedKmS ?? _mapSettings.ReferenceSpeedKmS);
@@ -67,21 +67,34 @@ public sealed partial class GameSessionScreen
     internal string RulerReferenceText(double meters) => string.Format(CultureInfo.InvariantCulture,
         Localization.Get("Map.ReferenceTime"), meters / 1000 / MapReferenceSpeed * 300 / 3600, MapReferenceSpeed);
 
-    private bool UpdateMapWorld(AuthoritativeSnapshot? snapshot)
+    internal bool UpdateMapWorld(AuthoritativeSnapshot? snapshot)
     {
         if (snapshot is null) return false;
         var identity = MapDetailPolicy.IdentifyWorld(snapshot);
         bool changed = _mapWorldIdentity is { } previous && (previous != identity ||
-            snapshot.SolarSystemMap is not null && snapshot.SnapshotSequence != _mapWorldSnapshotSequence && snapshot.MotionTimeMs < _mapWorldSnapshotTime);
+            snapshot.WorldRevision != _mapRevision || snapshot.SnapshotSequence < _mapWorldSnapshotSequence ||
+            snapshot.SnapshotSequence != _mapWorldSnapshotSequence && snapshot.MotionTimeMs < _mapWorldSnapshotTime);
+        _mapRevision = snapshot.WorldRevision;
         _mapWorldIdentity = identity;
         _mapWorldSnapshotTime = snapshot.MotionTimeMs;
         _mapWorldSnapshotSequence = snapshot.SnapshotSequence;
         if (!changed) return false;
+        CancelManeuverInput(sendReleases: false);
+        LastManeuverCommandId = ManeuverFeedback = null;
+        _maneuverSendTask = null;
+        _pointObject = _passNotice = _routeIssue = _routeObject = null;
+        _routeGoal = null; _routeRow = 0; _routeCoordinate = default;
+        _proposal = null; _mapPoint = null; _pickRoute = false; _flightCard = new();
+        _flightCard.Observe(snapshot);
+        _flightSend = null; _fallback = null; _routeLine = null; _routeSnapshot = null; _estimatedWorld = null; _estimate = null;
+        _draftForecast.Clear(); _liveForecast.Clear();
+        _speedInput = _numberInput = null; _dragRoute = -1; _routeActions.Clear();
+        _warningSnapshot = null; _earlyMs = null; _orbitSnapshot = _portSnapshot = _escapeSnapshot = null;
         _zoomTransition.Cancel(); _mapCameraInitialized = false; MapDetail = MapDetailLevel.Local;
         _mapClusters.Clear(); _mapSummaryLabels.Clear(); _visibleSummaryLabels.Clear(); _mapSummaryLabelRects.Clear();
         _clusteredObjectIds.Clear(); _clusterCells.Clear(); _clusterCellPool.Clear(); _districtOrbitMemberIds.Clear();
         _selectionCycle = []; _selectionCycleIndex = 0;
-        _fittedBeltId = null; _fittedClusterId = null; _navigationTargetId = null;
+        _fittedBeltId = null; _fittedClusterId = null;
         _selectedFieldId = null; _selectedPoiId = null; _selectedObjectId = snapshot.SelectedObjectId; _activeObjectId = null;
         _isPanningMap = false; _hasMousePosition = false; _isFocusAttachedToPlayer = true;
         _pausedVisualAnchors.Clear(); _visualCorrections.Clear(); _lastSnapshotBaselineObjects.Clear(); _hasSnapshotBaseline = false;
@@ -104,7 +117,6 @@ public sealed partial class GameSessionScreen
     private readonly List<SKRect> _mapObstacles = new();
     private int _freeViewportHash;
     private SKRect _freeViewport;
-    private string? _navigationTargetId;
     private ImmutableArray<ClusterStationData> _indexedStations;
     private readonly HashSet<string> _stationIds = new(StringComparer.Ordinal);
     private string? _fittedBeltId;
@@ -182,9 +194,9 @@ public sealed partial class GameSessionScreen
     private AuroraSurvey? ChapterSurvey => _mapPresentationSnapshot?.DemoCampaign?.Survey;
     private string? RecommendedStationId => ChapterSurvey?.StationSignal.Id ??
         _mapPresentationSnapshot?.DemoCampaign?.Story?.OpeningInvestigation?.RecommendedStationId;
-    private bool IsImportantMapObject(string id) => id == RecommendedStationId || id == ChapterSurvey?.LocalBeacon.Id || id == _selectedObjectId || id == _activeObjectId || id == _navigationTargetId ||
+    private bool IsImportantMapObject(string id) => id == RecommendedStationId || id == ChapterSurvey?.LocalBeacon.Id || id == _selectedObjectId || id == _activeObjectId ||
         id == _mapPresentationSnapshot?.PlayerShipObjectId;
-    private bool IsPrimaryMapLabel(string id) => id == RecommendedStationId || id == ChapterSurvey?.LocalBeacon.Id || id == _selectedObjectId || id == _navigationTargetId ||
+    private bool IsPrimaryMapLabel(string id) => id == RecommendedStationId || id == ChapterSurvey?.LocalBeacon.Id || id == _selectedObjectId ||
         id == _mapPresentationSnapshot?.PlayerShipObjectId;
     private static bool HasSelectableMapLabel(ObjectMotionSnapshot source) => ObjectLabelRenderer.HasSelectableShipLabel(source) ||
         source.RenderObjectType is SpaceObjectType.Station or SpaceObjectType.Asteroid or SpaceObjectType.Planet or SpaceObjectType.Sun;
@@ -210,7 +222,6 @@ public sealed partial class GameSessionScreen
 
     private void UpdateMapClusters()
     {
-        _navigationTargetId = FindPlayerShip(_renderStates)?.Pose.NavigationTargetObjectId;
         foreach (var cell in _clusterCells.Values)
         {
             cell.Clear();
@@ -389,6 +400,7 @@ public sealed partial class GameSessionScreen
         Add(_objectInfoPanel.CaptionRect); Add(_objectInfoPanel.BodyRect);
         if (_panelVisible) Add(_lastPanelRect);
         Add(_lastScalePanelRect); Add(_lastSpeedPanelRect); Add(_lastMechanicsPanelRect); Add(_mapToolbarRect); Add(_lastGameTimeRect);
+        Add(_speedField); Add(_returnRect); Add(_limitRect); Add(_offerBounds);
         Add(_tacticalBattleEntry.Bounds);
         var hash = new HashCode(); hash.Add(_viewportW); hash.Add(_viewportH);
         foreach (var r in _mapObstacles) hash.Add(r);
@@ -507,7 +519,7 @@ public sealed partial class GameSessionScreen
         else if (mode == MapFitMode.Route)
         {
             if (ship.NavigationTargetX is null || ship.NavigationTargetY is null) return false;
-            foreach (var p in _navigationTrajectoryProjector.ProjectInto(ship, _futureTrajectoryPoints, out _, out _)) bounds.Include(p.X, p.Y);
+            foreach (var p in _navigationTrajectoryProjector.ProjectInto(ship, _futureTrajectoryPoints)) bounds.Include(p.X, p.Y);
             bounds.Include(ship.NavigationTargetX.Value, ship.NavigationTargetY.Value);
         }
         else
@@ -579,9 +591,8 @@ public sealed partial class GameSessionScreen
         foreach (var state in _renderStates)
             if (!state.IsPlayerShip && IsImportantMapObject(state.Pose.ObjectId) && !_clusteredObjectIds.Contains(state.Pose.ObjectId))
                 Draw(state.Pose.ObjectId, state.Pose.X, state.Pose.Y, state.Pose.ObjectId == _selectedObjectId ? "Map.Selected" : "Map.Target");
-        if (ship?.NavigationTargetX is { } tx && ship.NavigationTargetY is { } ty &&
-            (_navigationTargetId is null || !_renderStates.Any(s => s.Pose.ObjectId == _navigationTargetId)))
-            Draw(_navigationTargetId ?? "navigation-point", tx, ty, "Map.Target");
+        if (ship?.NavigationTargetX is { } tx && ship.NavigationTargetY is { } ty)
+            Draw("navigation-point", tx, ty, "Map.Target");
 
         void Draw(string id, double worldX, double worldY, string labelKey, bool showDistance = true, int storyLayer = 0)
         {
@@ -678,14 +689,14 @@ public sealed partial class GameSessionScreen
         _tacticalBattleEntry.Draw(canvas);
     }
 
-    private void DrawMapToolbar(SKCanvas canvas)
+    private (float LayerHeight, float WrapHeight, int Columns) LayoutMapToolbar()
     {
         bool hasMapLayers = _mapPresentationSnapshot?.AiMap is not null;
         bool hasDetailRow = hasMapLayers || _mapPresentationSnapshot?.SolarSystemMap is not null ||
             _mapPresentationSnapshot?.ClusterMap is not null || _renderStates.Any(s => s.Pose.RenderObjectType == SpaceObjectType.Station);
         float layerRowHeight = hasDetailRow ? 28 : 0;
         float width = Math.Min(640, Math.Max(260, _uiViewportW - 16));
-        float left = (_uiViewportW - width) / 2, top = ComputeScaleSpeedRowY() - 78 - layerRowHeight;
+        float left = RightControlLeft(width), top = ComputeScaleSpeedRowY() - 78 - layerRowHeight;
         if (_commandsPanel.BodyRect.Bottom > top - 27)
         {
             left = Math.Max(left, _commandsPanel.BodyRect.Right + 8);
@@ -695,6 +706,14 @@ public sealed partial class GameSessionScreen
         float wrappedRowHeight = columns == 4 ? 27 : 0;
         top -= wrappedRowHeight;
         _mapToolbarRect = new(left, top, left + width, top + 74 + layerRowHeight + wrappedRowHeight);
+        return (layerRowHeight, wrappedRowHeight, columns);
+    }
+
+    private void DrawMapToolbar(SKCanvas canvas, float layerRowHeight, float wrappedRowHeight, int columns)
+    {
+        bool hasMapLayers = _mapPresentationSnapshot?.AiMap is not null;
+        bool hasDetailRow = layerRowHeight > 0;
+        float left = _mapToolbarRect.Left, top = _mapToolbarRect.Top, width = _mapToolbarRect.Width;
         TabletopStyle.Panel(canvas, _mapToolbarRect);
         string[] keys = ["Map.Follow", "Map.ShipTarget", "Map.Route", "Map.System", "Map.Snapshot", "Map.Orbits", "Map.Belt", "Map.Cluster"];
         float buttonWidth = (width - 12) / columns;
@@ -702,7 +721,7 @@ public sealed partial class GameSessionScreen
         {
             var r = new SKRect(left + 4 + (i % columns) * buttonWidth, top + 4 + (i / columns) * 27, left + 2 + (i % columns + 1) * buttonWidth, top + 27 + (i / columns) * 27);
             _mapViewButtons[i] = r;
-            bool enabled = i == 4 ? SnapshotSaveTask.IsCompleted && !_snapshotCaptureRequested && !_captureThisFrame : IsMapViewAvailable(i);
+            bool enabled = i == 4 ? CanCaptureSnapshot : IsMapViewAvailable(i);
             bool selected = i == 0 && _isFocusAttachedToPlayer || i == 5 && ShowOrbits && enabled;
             string label = Localization.Get(keys[i]) + (i == 4 && !enabled ? "…" : "");
             DrawMapToolbarButton(canvas, r, label, enabled, selected);

@@ -33,11 +33,18 @@ public sealed class OrbitalDockingDepartureTests
 
     internal static long ApproachAndSynchronize(SimulationEngine engine)
     {
-        Send(engine, NavigationComputerCommandTypes.Approach, "approach");
-        At(engine, 0);
         long time;
-        for (time = 1000; time <= 10 * GameCalendar.DayMs / 300; time += 1000)
-            if (Distance(At(engine, time)) < 100) break;
+        for (time = 0; time <= 10 * GameCalendar.DayMs / 300; time += 1000)
+        {
+            var current = At(engine, time);
+            if (Distance(current) < 100) break;
+            if (current.Flight?.Status == FlightStatus.Running) continue;
+            var port = Target(current);
+            engine.ReceiveCommand(new($"course-{time}", 1, Ship, EngineId, ShipEngineCommandTypes.FlightOrder,
+                Flight: new(FlightModes.Route, Points: [new(port.X, port.Y)], FinalMode: FlightFinal.Stop)));
+            var started = At(engine, time);
+            Assert.Equal(FlightStatus.Running, started.Flight?.Status);
+        }
         Assert.True(time <= 10 * GameCalendar.DayMs / 300);
         foreach (string type in new[] { ShipEngineCommandTypes.SpeedSynchronization, ShipEngineCommandTypes.DirectionSynchronization })
         {
@@ -174,6 +181,3 @@ public sealed class OrbitalDockingDepartureTests
         Assert.Contains(rejected.DialogueEvents, e => e.EventCode == CommandReasonCodes.DockNotSynchronized);
     }
 }
-
-
-

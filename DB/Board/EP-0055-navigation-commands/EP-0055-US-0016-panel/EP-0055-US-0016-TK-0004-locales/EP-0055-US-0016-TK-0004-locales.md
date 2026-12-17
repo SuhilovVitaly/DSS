@@ -3,7 +3,7 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0016-panel
 ticket: EP-0055-US-0016-TK-0004-locales
 title: "Проверить полноту словарей навигации"
-stage: approved
+stage: implemented
 layer: content-data
 test_project: DeepSpaceSaga.Client.Tests
 depends_on: [EP-0055-US-0016-TK-0003-bilingual]
@@ -149,3 +149,15 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 ## Self-containment check
 
 Цель, исходные точки кода, разрешённые файлы, границы изменений и команды проверки перечислены выше. Входы предыдущих тикетов перечислены в зависимостях. При несовпадении базы сверить указанные символы и зафиксировать расхождение в Board.
+
+## Исполнение
+
+Согласованы подписи двух блоков, подменю, редактирования и отказов. Проверяются все ключи Flight и их подстановки.
+
+Release DeepSpaceSaga.Client.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0016. Игра — оператор.
+
+Проверка истории на 64ddd2358ff3f20907b01c171f1529193be704b6 — PASS для 4 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.
+
+Проверка истории на 8cfcaf8ce4a7ba6a504aba432c1aeed3b537012a — PASS для 4 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.
+
+Проверка истории на 10c19de11ca3c7be3a2bc767b479de9a61fd7517 — PASS для 4 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

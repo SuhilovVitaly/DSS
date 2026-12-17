@@ -33,7 +33,7 @@ public sealed partial class GameSessionScreen
         _profilePlayerTrajectoryStart = null;
         _profileForecastPointCount = 0;
         _profilePlayerRaw = _profileTargetRaw = null;
-        _profileTargetId = _selectedObjectId ?? _navigationTargetId ?? _activeObjectId;
+        _profileTargetId = _selectedObjectId ?? _activeObjectId;
         _captureThisFrame = _snapshotCaptureRequested;
         _snapshotCaptureRequested = false;
         _capturedTrajectories.Clear();
@@ -127,7 +127,6 @@ public sealed partial class GameSessionScreen
         return new(pose.ObjectId, state.Source.X, state.Source.Y, state.Source.Direction,
             raw?.X ?? pose.X, raw?.Y ?? pose.Y, raw?.Direction ?? pose.Direction,
             pose.X, pose.Y, pose.Direction, pose.SpeedKmS, x, y, pose.ActiveEngineCommandType,
-            pose.ApproachRoute?.ElapsedMs, pose.ApproachRoute?.DurationMs,
             correction.OffsetX, correction.OffsetY, correction.DirectionOffset, correction.ElapsedSeconds);
     }
 

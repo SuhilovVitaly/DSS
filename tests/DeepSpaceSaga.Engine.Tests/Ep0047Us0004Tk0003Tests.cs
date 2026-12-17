@@ -28,7 +28,7 @@ public sealed class Ep0047Us0004Tk0003Tests
                 Assert.Equal(turn ? 120d : 0d, pose.Direction, 6);
                 var save = e.CaptureSaveStateForTests(3600000, SimulationSpeed.Speed0, 12000);
                 e.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(save), true), true);
-                e.ReceiveCommand(new("go", 2, "escape", "rescue-engine", NavigationComputerCommandTypes.Approach, TargetObjectId: "port"));
+                e.ReceiveCommand(new("go", 2, "escape", "rescue-engine", ShipEngineCommandTypes.FlightOrder, Flight: new(FlightModes.Route, Points: [new(0, -12000)], FinalMode: FlightFinal.Stop)));
                 var failed = At(12000);
                 Assert.Equal("rescue_out_of_fuel", failed.CommandResults.Last().ReasonCode);
                 Assert.DoesNotContain(failed.ShipEvents, ev => ev.ReasonCode == "rescue_out_of_fuel");

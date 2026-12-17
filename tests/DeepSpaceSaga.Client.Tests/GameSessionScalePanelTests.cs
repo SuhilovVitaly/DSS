@@ -74,7 +74,11 @@ public class GameSessionScalePanelTests
         var speedRect = screen.LastSpeedPanelRect;
 
         Assert.True(scaleRect.Top > ScreenHeight / 2f, "Scale panel should be in the bottom area");
-        Assert.True(scaleRect.MidX < ScreenWidth / 2f, "Scale panel should sit left of the row's horizontal center");
+        Assert.True(scaleRect.Left > ScreenWidth / 2f);
+        Assert.Equal(speedRect.Right, screen.MapToolbarRect.Right);
+        Assert.Equal(speedRect.Right, screen.LastGameTimeRect.Right);
+        Assert.True(screen.LastGameTimeRect.Bottom < screen.MapToolbarRect.Top);
+        Assert.True(screen.MapToolbarRect.Bottom < scaleRect.Top);
         Assert.True(scaleRect.Right < speedRect.Left,
             $"Scale panel right ({scaleRect.Right}) must be left of speed panel ({speedRect.Left})");
         Assert.Equal(speedRect.Top, scaleRect.Top, precision: 3);

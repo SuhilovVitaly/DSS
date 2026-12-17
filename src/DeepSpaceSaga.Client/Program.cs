@@ -83,9 +83,11 @@ public static class Program
             if (IsDemoProfile)
             {
                 string requested = Path.GetFullPath(scenarioPath);
-                string id = string.Equals(requested, PublicDemoProfile.StartPath(AppContext.BaseDirectory, true), StringComparison.OrdinalIgnoreCase) ? "demo" : "aurora";
+                string id = PublicDemoProfile.IsManeuverScenario(requested) ? ScenarioRepository.ManeuverScenarioId :
+                    string.Equals(requested, PublicDemoProfile.StartPath(AppContext.BaseDirectory, true), StringComparison.OrdinalIgnoreCase)
+                        ? "demo" : "aurora";
                 if (id == "aurora" && !string.Equals(requested, PublicDemoProfile.StartPath(AppContext.BaseDirectory, false), StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidOperationException("Only the active Aurora package can start a campaign.");
+                    throw new InvalidOperationException("This scenario is not available in the working profile.");
                 var owner = ScenarioRepository.ResolvePlayableScenario(ScenariosDirectory, id);
                 if (!string.Equals(owner, Path.GetFullPath(scenarioPath), StringComparison.OrdinalIgnoreCase))
                     throw new InvalidOperationException("Scenario owner mismatch.");

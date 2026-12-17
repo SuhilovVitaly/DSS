@@ -3,11 +3,11 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0015-waypoints
 ticket: EP-0055-US-0015-TK-0005-route-preview
 title: "Согласовать нумерацию карты, список и прогноз финиша"
-stage: approved
+stage: implemented
 layer: client
 test_project: DeepSpaceSaga.Client.Tests
 depends_on: [EP-0055-US-0015-TK-0004-labels]
-files_touched: 3
+files_touched: 4
 serves: [AC-1, AC-2, AC-3, AC-4]
 created: 2026-12-14T16:13:12Z
 previous_approval: workflow
@@ -48,6 +48,7 @@ A-1. Регистрировать действие через общий обр�
 
 | File | Current state | Allowed change |
 |---|---|---|
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.cs` | Расширение при исполнении | Вызов отрисовки прогноза и меток рядом со слоем траектории карты. |
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.RouteEditor.cs` | Запланирован в `EP-0055-US-0015-TK-0003-route` | Связать нумерацию списка и меток с одной последовательностью |
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/NavigationTrajectoryProjector.cs` | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/NavigationTrajectoryProjector.cs:100` · Проекция траектории на карту | Прогнозировать весь путь через RoutePlan с фактическим радиусом поворота |
 | `tests/DeepSpaceSaga.Client.Tests/Ep0055Us0015Tk0005Tests.cs` | Новый файл в этом тикете | Именованные тесты результата |
@@ -123,3 +124,11 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 ## Self-containment check
 
 Цель, исходные точки кода, разрешённые файлы, границы изменений и команды проверки перечислены выше. Входы предыдущих тикетов перечислены в зависимостях. При несовпадении базы сверить указанные символы и зафиксировать расхождение в Board.
+
+## Исполнение
+
+Метки и список нумеруются по одному пути. Ограниченный прогноз с текущей позы по RoutePlan обновляется на новом снимке. Для Follow выводится время входа в строй.
+
+Release DeepSpaceSaga.Client.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0015. Игра — оператор.
+
+Проверка истории на 88d817d12d726193d740cec56423a8f106f698f4 — PASS для 4 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

@@ -147,22 +147,10 @@ public sealed class CommandsPanel
     /// </summary>
     public static readonly ImmutableArray<CommandPanelDefinition> Panels = ImmutableArray.Create(
         new CommandPanelDefinition("Navigation", ImmutableArray.Create(
-            NavigationComputerCommandTypes.Dock,
-            NavigationComputerCommandTypes.StationsList,
-            ShipEngineCommandTypes.Orbit,
-            ShipEngineCommandTypes.SpeedSynchronization,
-            ShipEngineCommandTypes.DirectionSynchronization,
-            NavigationComputerCommandTypes.Approach)),
-        new CommandPanelDefinition("Maneuver", ImmutableArray.Create(
-            ShipEngineCommandTypes.MaintainCourse,
-            ShipEngineCommandTypes.TurnLeftStep,
-            ShipEngineCommandTypes.TurnRightStep,
-            ShipEngineCommandTypes.TurnLeftUntilCancel,
-            ShipEngineCommandTypes.TurnRightUntilCancel)),
+            FlightModes.Route, FlightModes.Intercept, "Escort", FlightModes.MatchVelocity, NavigationComputerCommandTypes.Dock)),
         new CommandPanelDefinition("Engine", ImmutableArray.Create(
-            ShipEngineCommandTypes.Accelerate,
-            ShipEngineCommandTypes.Brake,
-            ShipEngineCommandTypes.MaintainSpeed)),
+            ShipEngineCommandTypes.TurnLeftStep, ShipEngineCommandTypes.TurnRightStep,
+            ShipEngineCommandTypes.Brake, ShipEngineCommandTypes.Accelerate, FlightModes.SetSpeed)),
         new CommandPanelDefinition("Space Control", ImmutableArray.Create(
             ScannerCommandTypes.GeneralScan,
             ScannerCommandTypes.StructuralScan)));
@@ -195,7 +183,6 @@ public sealed class CommandsPanel
             [ShipEngineCommandTypes.SpeedSynchronization] = "engine.speedSynchronization.png",
             [ShipEngineCommandTypes.DirectionSynchronization] = "engine.directionSynchronization.png",
             [NavigationComputerCommandTypes.Dock] = "navigation.dock.png",
-            [NavigationComputerCommandTypes.Approach] = "navigation.approach.png",
             [NavigationComputerCommandTypes.StationsList] = "navigation.stationsList.png",
             [ScannerCommandTypes.GeneralScan] = "scanner.generalScan.png",
             [ScannerCommandTypes.StructuralScan] = "scanner.structuralScan.png",
@@ -238,6 +225,18 @@ public sealed class CommandsPanel
     private float _maxScroll;
     private string? _preferredOpenedPanel;
     private string? _guidedCommand;
+    internal Func<string, string?>? DisabledReason { get; set; }
+    private bool _lesson;
+    internal void Lesson(bool show)
+    {
+        if (_lesson == show) return;
+        _lesson = show;
+        ++_inputRevision;
+        if (show) _panelOpenedByName["Navigation"] = true;
+    }
+    internal static ImmutableArray<CommandPanelDefinition> ForLesson(bool lesson) => lesson ?
+        Panels.SetItem(0, new("Navigation", Panels[0].CommandTypeIds.Add(ShipEngineCommandTypes.SpeedSynchronization)
+            .Add(ShipEngineCommandTypes.DirectionSynchronization))) : Panels;
 
     internal void Guide(string? command)
     {
@@ -627,7 +626,7 @@ public sealed class CommandsPanel
             rowY += MainCaptionToPanelsGap;
             var safeModules = modules is ImmutableArray<InstalledModuleSnapshot> { IsDefault: true }
                 ? ImmutableArray<InstalledModuleSnapshot>.Empty : modules;
-            var panels = Panels;
+            var panels = ForLesson(_lesson);
             var detailPaint = _detailsPaint!;
             var details = panels.ToDictionary(p => p.Key, p => WrapDetails(
                 (_groupDetails?.Invoke(p.Name) ?? []).Concat(ModuleDetails(p.Name, safeModules, OwnModuleDiagram)).ToArray(),
@@ -709,7 +708,7 @@ public sealed class CommandsPanel
                 string? hoveredText = opened &&
                     _hoveredCommandButtonIndex >= rowStartOrdinal &&
                     _hoveredCommandButtonIndex < rowEndOrdinalExclusive
-                        ? _commandButtons[_hoveredCommandButtonIndex].Label
+                        ? DisabledReason?.Invoke(_commandButtons[_hoveredCommandButtonIndex].Button.CommandTypeId) ?? _commandButtons[_hoveredCommandButtonIndex].Label
                         : null;
                 _panelRows.Add(new CommandPanelGeometry(panel.Name, opened, captionRect, bodyRect, buttons, statusBarRect,
                     hoveredText, details[panel.Key], _groupTimeTooltip?.Invoke(panel.Name),
@@ -804,6 +803,16 @@ public sealed class CommandsPanel
     /// installed module (ordered by Position) exposing matching Commands metadata
     /// (fallback: the type id); enablement from the injected hook.
     /// </summary>
+    internal static SKRect CommandBounds(SKRect body, CommandPanelDefinition panel, int index)
+    {
+        int first = panel.Name == "Navigation" && panel.CommandTypeIds.Length == 5 ? 3 : 4;
+        int columns = index < first ? first : panel.CommandTypeIds.Length - first;
+        float width = (PanelWidth - 2 * BodyPaddingX - (columns - 1) * CommandButtonGap) / columns;
+        float x = body.Left + BodyPaddingX + (index % first) * (width + CommandButtonGap);
+        float y = body.Top + BodyPaddingY + (index / first) * (CommandButtonHeight + CommandButtonGap);
+        return SKRect.Create(x, y, width, CommandButtonHeight);
+    }
+
     private ImmutableArray<CommandButtonGeometry> BuildCommandButtons(
         CommandPanelDefinition panel, IReadOnlyList<InstalledModuleSnapshot> modules, SKRect bodyRect)
     {
@@ -812,16 +821,21 @@ public sealed class CommandsPanel
         {
             string commandTypeId = panel.CommandTypeIds[i];
             var metadata = FindCommandMetadataAcrossModules(modules, commandTypeId);
-            string label = metadata?.DisplayName ?? commandTypeId;
-
-            int col = i % (int)CommandButtonColumns;
-            int rowIdx = i / (int)CommandButtonColumns;
-            float x = bodyRect.Left + BodyPaddingX + col * (CommandButtonWidth + CommandButtonGap);
-            float y = bodyRect.Top + BodyPaddingY + rowIdx * (CommandButtonHeight + CommandButtonGap);
+            string label = commandTypeId switch
+            {
+                FlightModes.Route or FlightModes.Intercept or FlightModes.MatchVelocity or FlightModes.SetSpeed or "Escort" => Localization.Get("Flight." + commandTypeId),
+                NavigationComputerCommandTypes.Dock => Localization.Get("Flight.Dock"),
+                ShipEngineCommandTypes.SpeedSynchronization => Localization.Get("Flight.SyncSpeed"),
+                ShipEngineCommandTypes.DirectionSynchronization => Localization.Get("Flight.SyncHeading"),
+                ShipEngineCommandTypes.Brake => Localization.Get("Flight.SlowDown"),
+                ShipEngineCommandTypes.Accelerate => Localization.Get("Flight.SpeedUp"),
+                ShipEngineCommandTypes.TurnLeftStep => Localization.Get("Flight.Left"),
+                ShipEngineCommandTypes.TurnRightStep => Localization.Get("Flight.Right"),
+                _ => metadata?.DisplayName ?? commandTypeId
+            };
 
             var geometry = new CommandButtonGeometry(
-                commandTypeId,
-                new SKRect(x, y, x + CommandButtonWidth, y + CommandButtonHeight),
+                commandTypeId, CommandBounds(bodyRect, panel, i),
                 _isCommandEnabled(commandTypeId), label);
 
             builder.Add(geometry);
@@ -914,7 +928,7 @@ public sealed class CommandsPanel
 
         float textX = row.CaptionRect.Left + 40f;
         float textY = row.CaptionRect.MidY + _moduleCaptionTextPaint.TextSize / 3f + ModuleTitleOffsetY;
-        canvas.DrawText(TruncateLabel(Localization.WorldPanelCaption(row.Name), _moduleCaptionTextPaint,
+        canvas.DrawText(TruncateLabel(row.Name == "Navigation" ? Localization.Get("Flight.Autopilot") : row.Name == "Engine" ? Localization.Get("Flight.HandControl") : Localization.WorldPanelCaption(row.Name), _moduleCaptionTextPaint,
             row.CaptionRect.Right - 6 - textX), textX, textY, _moduleCaptionTextPaint);
 
         if (row.Opened && row.BodyRect.Height > 0)
@@ -929,8 +943,13 @@ public sealed class CommandsPanel
                 DrawCommandButton(canvas, _commandButtonDrawOrdinal++);
                 if (button.CommandTypeId == _guidedCommand)
                 {
-                    using var outline = new SKPaint { Style = SKPaintStyle.Stroke, StrokeWidth = 2,
-                        Color = new SKColor(255, 214, 76), IsAntialias = true };
+                    using var outline = new SKPaint
+                    {
+                        Style = SKPaintStyle.Stroke,
+                        StrokeWidth = 2,
+                        Color = new SKColor(255, 214, 76),
+                        IsAntialias = true
+                    };
                     canvas.DrawRoundRect(button.Rect, 3, 3, outline);
                 }
             }
@@ -1029,10 +1048,15 @@ public sealed class CommandsPanel
         }
 
         var textPaint = button.Enabled ? _commandBtnTextPaint : _commandBtnTextDisabledPaint;
-        string displayLabel = TruncateLabel(label, textPaint, button.Rect.Width - 8f);
-        float textY = button.Rect.MidY + textPaint.TextSize / 3f;
-        canvas.DrawText(displayLabel, button.Rect.MidX, textY, textPaint);
+        float scale = LabelScale(textPaint.MeasureText(label), button.Rect.Width);
+        canvas.Save();
+        canvas.Translate(button.Rect.MidX, button.Rect.MidY);
+        canvas.Scale(scale, 1);
+        canvas.DrawText(label, 0, textPaint.TextSize / 3f, textPaint);
+        canvas.Restore();
     }
+
+    internal static float LabelScale(float measured, float width) => Math.Min(1, (width - 8) / Math.Max(1, measured));
 
     private void DrawCommandButtonChrome(SKCanvas canvas, int index, CommandButtonGeometry button)
     {

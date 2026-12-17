@@ -171,6 +171,10 @@ bool separateCalendar = args.Contains("--calendar");
 AuthoritativeSnapshot Capture(SimulationEngine engine, long motionTime, SimulationSpeed speed) =>
     engine.CaptureSnapshotForTests(separateCalendar ? motionTime * SimulationSpeedExtensions.BaseGameSecondsPerRealSecond : motionTime,
         speed, separateCalendar ? motionTime : null);
+static FlightRequest RouteTo(ObjectMotionSnapshot point) =>
+    new(FlightModes.Route, Points: [new(point.X, point.Y)], FinalMode: FlightFinal.Stop);
+static FlightRequest BenchmarkRoute(SimulationEngine engine) =>
+    RouteTo(engine.CaptureSnapshotForTests().Objects.Single(o => o.ObjectId == "AST-0001"));
 SimulationEngine Engine()
 {
     var engine = new SimulationEngine(registry);
@@ -202,11 +206,12 @@ if (args.Contains("--stress-only"))
     RunScreen("render_x100_replan", SimulationSpeed.Speed4, true, 1, replan: true);
     using var engine = Engine();
     long time = 0;
+    var course = BenchmarkRoute(engine);
     int command = 0;
     Measure("engine_x100_replan_calendar", 200, () =>
     {
         engine.ReceiveCommand(new PlayerCommand($"stress-{++command}", (ulong)command, "SPC-0001", "MOD-PLAYER-ENGINE-01",
-            NavigationComputerCommandTypes.Approach, TargetObjectId: "AST-0001"));
+            ShipEngineCommandTypes.FlightOrder, Flight: course));
         Capture(engine, time += 100000, SimulationSpeed.Speed4);
     });
     WriteReport();
@@ -220,11 +225,12 @@ using (var engine = Engine())
 using (var engine = Engine())
 {
     long time = 0;
+    var course = BenchmarkRoute(engine);
     int command = 0;
     Measure("approach_command_and_snapshot", 100, () =>
     {
         engine.ReceiveCommand(new PlayerCommand($"perf-{++command}", (ulong)command, "SPC-0001", "MOD-PLAYER-ENGINE-01",
-            NavigationComputerCommandTypes.Approach, TargetObjectId: "AST-0001"));
+            ShipEngineCommandTypes.FlightOrder, Flight: course));
         var snapshot = engine.CaptureSnapshotForTests(time += 250, SimulationSpeed.Speed1);
         if (snapshot.CommandResults.Any(r => r.Status == CommandResultStatus.Rejected))
             throw new InvalidOperationException("Benchmark command was rejected.");
@@ -287,7 +293,7 @@ void RunScreen(string name, SimulationSpeed speed, bool approach, int? scaleInde
     var buffer = new SnapshotBuffer(() => clock);
     if (approach)
         engine.ReceiveCommand(new PlayerCommand("perf-approach", 1, "SPC-0001", "MOD-PLAYER-ENGINE-01",
-            NavigationComputerCommandTypes.Approach, TargetObjectId: "AST-0001"));
+            ShipEngineCommandTypes.FlightOrder, Flight: BenchmarkRoute(engine)));
     buffer.Update(Capture(engine, 0, speed));
     var screen = new GameSessionScreen(buffer, new LinearMotionPredictor(), timestampProvider: () => clock,
         mapSettings: TacticalMapSettings.Load(Path.Combine(root, "src/DeepSpaceSaga.Client/Settings.json")));
@@ -303,7 +309,7 @@ void RunScreen(string name, SimulationSpeed speed, bool approach, int? scaleInde
         }
     }
     var targets = buffer.Latest!.Snapshot.Objects.Where(o => o.RenderObjectType == SpaceObjectType.Asteroid)
-        .Select(o => o.ObjectId).ToArray();
+        .Select(RouteTo).ToArray();
     int frame = 0;
     if (args.Contains("--stages"))
     {
@@ -329,7 +335,7 @@ void RunScreen(string name, SimulationSpeed speed, bool approach, int? scaleInde
         {
             if (replan)
                 engine.ReceiveCommand(new PlayerCommand($"replan-{frame}", (ulong)frame, "SPC-0001", "MOD-PLAYER-ENGINE-01",
-                    NavigationComputerCommandTypes.Approach, TargetObjectId: targets[(frame / 80) % targets.Length]));
+                    ShipEngineCommandTypes.FlightOrder, Flight: targets[(frame / 80) % targets.Length]));
             buffer.Update(Capture(engine, speed == SimulationSpeed.Speed0 ? 0 : frame * 1000L * (int)speed / 80, speed));
         }
     };
@@ -404,47 +410,31 @@ void RenderTrajectoryReview()
 {
     using var engine = Engine();
     var baseline = engine.CaptureSnapshotForTests(0, SimulationSpeed.Speed0);
-    var ship = baseline.Objects.Single(o => o.ObjectId == baseline.PlayerShipObjectId) with
+    var player = baseline.Objects.Single(o => o.ObjectId == baseline.PlayerShipObjectId) with
     {
         X = -1000,
         Y = 500,
         SpeedKmS = 3,
-        Direction = 270,
-        ActiveEngineCommandType = NavigationComputerCommandTypes.Approach,
-        NavigationTargetX = 0,
-        NavigationTargetY = 0,
-        NavigationTargetSpeedKmS = 5,
-        NavigationTargetDirectionDegrees = 90,
-        NavigationTargetObjectId = "QA-TARGET"
+        Direction = 90
     };
-    ship = ship with { ApproachRoute = ApproachLineCaptureMath.Plan(ship, 0, 0, 90, 5, 10, 4) };
-    foreach (var (name, preset, approach) in new[] { ("approach", 1, true), ("approach-far", 4, true), ("straight-far", 4, false) })
+    const string name = "straight-far";
+    const int preset = 4;
+    var buffer = new SnapshotBuffer();
+    buffer.Update(baseline with
     {
-        var player = approach ? ship : ship with
-        {
-            ApproachRoute = null,
-            ActiveEngineCommandType = null,
-            NavigationTargetX = null,
-            NavigationTargetY = null,
-            Direction = 90
-        };
-        var buffer = new SnapshotBuffer();
-        buffer.Update(baseline with
-        {
-            Objects = [player, new("QA-TARGET", 0, 0, 5, 90,
+        Objects = [player, new("QA-TARGET", 0, 0, 5, 90,
             RenderObjectType: SpaceObjectType.Asteroid, DisplayName: "Faster target")]
-        });
-        var screen = new GameSessionScreen(buffer, new LinearMotionPredictor());
-        using var surface = SKSurface.Create(new SKImageInfo(1920, 1080));
-        screen.Render(surface.Canvas, 1920, 1080);
-        var button = screen.ScaleButtonRects[preset]; screen.OnMouseDown(button.MidX, button.MidY);
-        screen.Render(surface.Canvas, 1920, 1080);
-        using var picture = surface.Snapshot(); using var png = picture.Encode(SKEncodedImageFormat.Png, 100);
-        string directory = Path.Combine(root, "DSS-Images", "temp", "map-performance");
-        Directory.CreateDirectory(directory);
-        string path = Path.Combine(directory, "trajectory-review-" + name + ".png");
-        using var file = File.Create(path); png.SaveTo(file); Console.WriteLine(path);
-    }
+    });
+    var screen = new GameSessionScreen(buffer, new LinearMotionPredictor());
+    using var surface = SKSurface.Create(new SKImageInfo(1920, 1080));
+    screen.Render(surface.Canvas, 1920, 1080);
+    var button = screen.ScaleButtonRects[preset]; screen.OnMouseDown(button.MidX, button.MidY);
+    screen.Render(surface.Canvas, 1920, 1080);
+    using var picture = surface.Snapshot(); using var png = picture.Encode(SKEncodedImageFormat.Png, 100);
+    string directory = Path.Combine(root, "DSS-Images", "temp", "map-performance");
+    Directory.CreateDirectory(directory);
+    string path = Path.Combine(directory, "trajectory-review-" + name + ".png");
+    using var file = File.Create(path); png.SaveTo(file); Console.WriteLine(path);
 }
 
 void RenderMapReview()
@@ -458,8 +448,7 @@ void RenderMapReview()
         Y = 0,
         SpeedKmS = 0,
         NavigationTargetX = 1.4e9 + 10000,
-        NavigationTargetY = 10000,
-        NavigationTargetObjectId = "QA-TARGET"
+        NavigationTargetY = 10000
     };
     var objects = System.Collections.Immutable.ImmutableArray.Create(player,
         new ObjectMotionSnapshot("QA-TARGET", 1.4e9 + 10000, 10000, 0, 0, RenderObjectType: SpaceObjectType.UnknownSpaceObject),

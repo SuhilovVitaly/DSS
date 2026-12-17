@@ -2,7 +2,7 @@
 epic: EP-0055-navigation-commands
 story: EP-0055-US-0001-orders
 title: "Увидеть, какой приказ выполняет корабль"
-stage: approved
+stage: implemented
 dependencies: []
 created: 2026-12-14T15:23:35Z
 source_request: "Сделай эпик для добавления недостающих команд из твоего списка и рефакторинг старых навигационных команд. Они написаны давно и наверняка не идеально"
@@ -68,6 +68,9 @@ updated: 2026-12-17T08:47:24Z
 | [TK-0003](EP-0055-US-0001-TK-0003-orders/EP-0055-US-0001-TK-0003-orders.md) | Сохранить активный приказ при отказе и снять его без скачка | engine | [EP-0055/US-0001/TK-0002](EP-0055-US-0001-TK-0002-flight-catalog/EP-0055-US-0001-TK-0002-flight-catalog.md) | AC-1, AC-2, AC-3, AC-4 |
 | [TK-0004](EP-0055-US-0001-TK-0004-persist/EP-0055-US-0001-TK-0004-persist.md) | Сохранить подтверждённую команду вместе с миром | engine | [EP-0055/US-0001/TK-0003](EP-0055-US-0001-TK-0003-orders/EP-0055-US-0001-TK-0003-orders.md) | AC-1, AC-2, AC-3, AC-4 |
 | [TK-0005](EP-0055-US-0001-TK-0005-card/EP-0055-US-0001-TK-0005-card.md) | Показать активный приказ и отмену по его ID | client | [EP-0055/US-0001/TK-0004](EP-0055-US-0001-TK-0004-persist/EP-0055-US-0001-TK-0004-persist.md) | AC-1, AC-2, AC-3, AC-4 |
+| [TK-0006](EP-0055-US-0001-TK-0006-atomic-flight-input/EP-0055-US-0001-TK-0006-atomic-flight-input.md) | Отклонять чужие параметры и возобновлять маршрут только после проверок | engine | EP-0055-US-0001-TK-0003-orders | [AC-1, AC-3] |
+| [TK-0007](EP-0055-US-0001-TK-0007-map-only/EP-0055-US-0001-TK-0007-map-only.md) | Разделить картографические сведения и подтверждённую цель | engine | EP-0055-US-0001-TK-0003-orders | [AC-1, AC-3] |
+| [TK-0008](EP-0055-US-0001-TK-0008-cancelled-receipt/EP-0055-US-0001-TK-0008-cancelled-receipt.md) | Освободить управление после вытеснения пролёта до первого снимка | client | EP-0055-US-0001-TK-0005-card | [AC-1, AC-3] |
 
 ## Gaps and backlog
 
@@ -92,3 +95,15 @@ A-1. Для разбивки приняты общий контракт прик
 2026-12-16T07:35:30Z · «Создай все без моего утверждения и дай мне результат как саммари сторис с пояснением того что в них». Поручение относится к подготовке полного плана. Индивидуального согласования содержания не было. Карта тикетов подготовлена по автоматическому процессу.
 
 2026-12-17T08:47:24Z · D-5. «Давай переделаем эпик 55 по твоим рекомендациям. Обнови все сторисы и тикеты и проверь, что нужно изменить в эпике 56 с учетом новых команд.» Обновление по поручению, карта принята автоматически. Отдельного утверждения редакции и приёмки реализации нет.
+
+## Проверка истории
+
+7f548998fa7e27719e091648dca991765016e2bf · Ревью 21959ca3d..7f548998f. 20/20 обязательных тестов. Проверены сериализация, каталоги RU/EN, привязка приказа, отказ замены, повтор ID и восстановление цикла. Дополнительно для регрессии старого формата и часов пройдены 2/2 без пропусков и ошибок в DeepSpaceSaga.Engine.Tests с фильтром FullyQualifiedName=DeepSpaceSaga.Engine.Tests.EngineCommandTests.Calendar_and_active_turn_survive_pause_and_serialized_save_without_jumps|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.EngineCommandTests.Save_without_fractional_clock_field_defaults_to_zero на той же сборке, D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/5d37a9c784/DeepSpaceSaga.Engine.Tests0.trx. На этой стадии подключены отмена и проекция существующего цикла, режимы добавляются следующими историями. Вид карточки требует осмотра. Проверки и пути TRX в [реестре](../Tickets.md). Виза оператора открыта.
+
+## Проверка истории · 7e48b9578
+
+7e48b9578a1d1ac789d105df9eb557bdbb053323 · Ревью 661e2e6aa..7e48b9578. R1 и R5 проверены реальными отказами и повторным чтением слота. Локальная переменная кандидата больше не изменяет подтверждённый полёт при отказе. Дополнительно на той же сборке пройдены 10/10 без пропусков и ошибок, фильтр FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0013Tk0003Tests.BrakeToMaximum|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0014Tk0002Tests.OnePortRequestEngine|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0022Tk0002Tests.PauseInsideStep|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0020Tk0002Tests.CaptureWins|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0019Tk0002Tests.LostContact|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0001Tk0004Tests.SaveMidTurn|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0004Tk0002Tests.RestoreLegacyOrbit|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0014Tk0005Tests.PermitAfterLoad|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0020Tk0002Tests.RouteSuspended|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0017Tk0001Tests.TrackingAndOrbit · D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/da13095f42/DeepSpaceSaga.Engine.Tests0.trx. Проверки и пути TRX в [реестре](../Tickets.md). Виза оператора открыта.
+
+## Проверка истории · 59bc5f25b
+
+59bc5f25b6c08671daa10a0e3212cf0e9a632192 · Дополнение R6 и R7. Проверены география с IsMapOnly, замена одиночного пролёта до первого снимка и повторная доставка старой отмены. Проверки и пути TRX в [реестре](../Tickets.md). Виза оператора открыта.

@@ -67,4 +67,4 @@ public sealed record InstalledModuleSnapshot(
     /// </summary>
     int? DroneCapacity = null);
 
-public sealed record EngineMotionLimitsSnapshot(double MaxSpeedKmS, double AccelerationKmS2, double TurnRateDegPerSec);
+public sealed record EngineMotionLimitsSnapshot(double MaxSpeedKmS, double AccelerationKmS2, double TurnRateDegPerSec, int TurnStepDegrees = 1);

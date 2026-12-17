@@ -185,6 +185,7 @@ public sealed partial class SimulationEngine
 
     private string? ValidateDialogueDock(DialogueState active, long time)
     {
+        if (IsAiBase(active.StationObjectId)) return "station_access_denied";
         if (active.DialogueDefinitionId != DockDialogueId) return "dialogue_start_not_allowed";
         var ship = _objects.FirstOrDefault(o => o.InitialMotion.ObjectId == PlayerShipObjectId);
         var nav = ship?.Modules.FirstOrDefault(m => IsNavigationCommandType(

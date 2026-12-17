@@ -3,7 +3,7 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0003-speed
 ticket: EP-0055-US-0003-TK-0001-speed-plan
 title: "Ограничить разгон и торможение заданной скоростью"
-stage: approved
+stage: implemented
 layer: motion
 test_project: DeepSpaceSaga.Motion.Tests
 depends_on: [EP-0055-US-0002-TK-0002-keys]
@@ -123,3 +123,11 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 5) { throw 'Missing or s
 ## Self-containment check
 
 Цель, исходные точки кода, разрешённые файлы, границы изменений и команды проверки перечислены выше. Входы предыдущих тикетов перечислены в зависимостях. При несовпадении базы сверить указанные символы и зафиксировать расхождение в Board.
+
+## Исполнение
+
+SpeedPlan интегрирует тягу до точного момента достижения скорости, затем движение без тяги по прежней дуге. Отдельно возвращает физическое время и путь.
+
+Release DeepSpaceSaga.Motion.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0003. Игра — оператор.
+
+Проверка истории на 4578a43598c0fde14e3095d13b868395ee6c2f34 — PASS для 5 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

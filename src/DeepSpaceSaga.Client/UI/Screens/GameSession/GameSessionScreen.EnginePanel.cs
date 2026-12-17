@@ -5,7 +5,7 @@ namespace DeepSpaceSaga.Client.UI.Screens.GameSession;
 public sealed partial class GameSessionScreen
 {
     private InstalledModuleSnapshot? PanelEngine => _buffer.Presented?.Snapshot is { InstalledModules.IsDefaultOrEmpty: false } snapshot
-        ? snapshot.InstalledModules.FirstOrDefault(m => m.EngineMotion is not null) : null;
+        ? snapshot.InstalledModules.Where(m => m.EngineMotion is not null).MinBy(m => m.Position) : null;
 
     private IReadOnlyList<string> GetEnginePanelDetails(string panel)
     {

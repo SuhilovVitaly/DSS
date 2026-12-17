@@ -40,7 +40,7 @@ public static class HoldMotion
 
     // Exact integral of constant thrust and turn rate. The series keeps the
     // straight-course limit well conditioned for very small steering angles.
-    private static (double X, double Y, double SpeedKmS, double Direction) SampleArc(
+    internal static (double X, double Y, double SpeedKmS, double Direction) SampleArc(
         double x, double y, double speed, double direction, double acceleration, double rate, double elapsedMs)
     {
         double t = elapsedMs / 1000;

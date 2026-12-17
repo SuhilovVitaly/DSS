@@ -52,22 +52,13 @@ public sealed class AbsoluteOrbitMathTests
     }
 
     [Fact]
-    public void LinearAndApproachRegression()
+    public void LinearRegression()
     {
         var predictor = new LinearMotionPredictor();
         var linear = new ObjectMotionSnapshot("ship", 10, 20, 4, 90);
         var result = predictor.Predict(linear, 1000);
         Assert.Equal(50, result.X, 8); Assert.Equal(20, result.Y, 8);
         Assert.True(LinearMotionPredictor.IsLinear(linear));
-        var approach = linear with
-        {
-            ActiveEngineCommandType = NavigationComputerCommandTypes.Approach,
-            NavigationTargetX = 1000,
-            NavigationTargetY = 20,
-            NavigationAngularInertiaDegPerSec = 1
-        };
-        result = predictor.Predict(approach, 1000);
-        Assert.InRange(Math.Sqrt(Math.Pow(result.X - 10, 2) + Math.Pow(result.Y - 20, 2)), 39.99, 40.01);
         Assert.Null(result.Orbit);
     }
 }

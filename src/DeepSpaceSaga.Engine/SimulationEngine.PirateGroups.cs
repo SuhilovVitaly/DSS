@@ -127,7 +127,7 @@ public sealed partial class SimulationEngine
                     origin.MaxSpeedKmS is not { } maximum || !double.IsFinite(maximum) || maximum < 0 || maximum > world.CapturedPlayerMaxSpeedKmS * 1.1 ||
                     origin.SpeedHoldAccelerationKmS2 is not { } acceleration || !double.IsFinite(acceleration) || Math.Abs(acceleration) > world.AccelerationKmS2 ||
                     origin.TurnHoldRateDegPerSec is not { } turn || !double.IsFinite(turn) || Math.Abs(turn) > world.TurnRateDegreesPerSecond ||
-                    origin.Orbit is not null || origin.EngineManeuver is not null || origin.ApproachRoute is not null || origin.ActiveEngineCommandType is not null)
+                    origin.Orbit is not null || origin.EngineManeuver is not null || origin.ActiveEngineCommandType is not null)
                     throw new ScenarioException("Invalid saved pirate maneuver.");
                 var current = DeepSpaceSaga.Motion.HoldMotion.Sample(origin, world.LastMotionTimeMs - plan.StartMs);
                 var end = DeepSpaceSaga.Motion.HoldMotion.Sample(origin, PirateControlStepMs);

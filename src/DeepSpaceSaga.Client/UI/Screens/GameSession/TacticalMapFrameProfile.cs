@@ -14,7 +14,7 @@ internal readonly record struct TacticalMapTrackedObject(
     string ObjectId, double AuthoritativeX, double AuthoritativeY, double AuthoritativeDirection,
     double RawPredictedX, double RawPredictedY, double RawPredictedDirection, double RenderedX, double RenderedY,
     double Direction, double SpeedKmS, float ScreenX, float ScreenY,
-    string? Command, double? RouteElapsedMs, double? RouteDurationMs,
+    string? Command,
     double CorrectionX, double CorrectionY, double CorrectionDirectionDegrees, double CorrectionAgeSeconds);
 
 internal readonly record struct TacticalMapWindowTiming(

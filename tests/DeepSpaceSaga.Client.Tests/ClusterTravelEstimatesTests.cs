@@ -117,6 +117,5 @@ public sealed class ClusterTravelEstimatesTests
         Assert.Same(market, data.MarketKnowledge);
         Assert.Contains(ObjectInfoPanel.BuildLines(data), l => l.Label == "Market" && l.Value == "Unavailable / STALE");
         Assert.Null(snapshot.DockedStationTrade);
-        Assert.All(snapshot.Objects, o => Assert.Null(o.ApproachRoute));
     }
 }

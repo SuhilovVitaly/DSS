@@ -3,11 +3,11 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0003-speed
 ticket: EP-0055-US-0003-TK-0004-show-setspeed
 title: "Задать скорость в м/с и увидеть остаток торможения"
-stage: approved
+stage: implemented
 layer: client
 test_project: DeepSpaceSaga.Client.Tests
 depends_on: [EP-0055-US-0003-TK-0003-labels]
-files_touched: 3
+files_touched: 6
 serves: [AC-1, AC-2, AC-3, AC-4]
 created: 2026-12-14T16:13:12Z
 previous_approval: workflow
@@ -50,6 +50,9 @@ A-1. Регистрировать действие через общий обр�
 
 | File | Current state | Allowed change |
 |---|---|---|
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.cs` | Расширение при исполнении | Доставка всех цифр, расширение буферов и эксклюзивный захват ввода в редакторе скорости до обработки карты. |
+| `src/DeepSpaceSaga.Client/UI/KeyboardEdgeTracker.cs` | Расширение при исполнении | Доставка всех цифр, расширение буферов и эксклюзивный захват ввода в редакторе скорости до обработки карты. |
+| `src/DeepSpaceSaga.Client/UI/SkiaWindow.cs` | Расширение при исполнении | Доставка всех цифр, расширение буферов и эксклюзивный захват ввода в редакторе скорости до обработки карты. |
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.FlightOrders.cs` | Запланирован в `EP-0055-US-0001-TK-0005-card` | Подключить SetSpeed как «Задать скорость» с числовым вводом и отметками 0, 25, 50, 75 и 100%. Связать ввод и карточку с выбранным действием |
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.SetSpeed.cs` | Новый файл в этом тикете | Добавить числовой ввод в м/с, отметку Stop в нуле шкалы, предварительный остаток до остановки и причину отказа |
 | `tests/DeepSpaceSaga.Client.Tests/Ep0055Us0003Tk0004Tests.cs` | Новый файл в этом тикете | Именованные тесты результата |
@@ -125,3 +128,11 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 ## Self-containment check
 
 Цель, исходные точки кода, разрешённые файлы, границы изменений и команды проверки перечислены выше. Входы предыдущих тикетов перечислены в зависимостях. При несовпадении базы сверить указанные символы и зафиксировать расхождение в Board.
+
+## Исполнение
+
+Регулятор принимает целые м/с, Стоп, промежуточные проценты и MAX. Видны фактическая скорость, максимум и прогноз торможения. Во время набора цифр клавиши не уходят в управление кораблём.
+
+Release DeepSpaceSaga.Client.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0003. Игра — оператор.
+
+Проверка истории на 4578a43598c0fde14e3095d13b868395ee6c2f34 — PASS для 4 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

@@ -28,7 +28,7 @@ public class GameSessionDockingRequestTests
     /// <summary>Station at world (10000, 10060) — renders at screen (640, 420) when the
     /// camera focuses the player ship at (10000, 10000), mirroring CommandsPanelSkeletonTests.ObjAt.</summary>
     private static ObjectMotionSnapshot Station() =>
-        new(StationId, X: 10000, Y: 10060, SpeedKmS: 0, Direction: 0, RenderObjectType: "Station");
+        new(StationId, X: 10000, Y: 10060, SpeedKmS: 0, Direction: 0, ObjectType: "Station", RenderObjectType: "Station") { DockingRangeKm = 200 };
 
     private static ObjectMotionSnapshot Ship() =>
         new(PlayerShipId, X: 10000, Y: 10000, SpeedKmS: 0, Direction: 0);
@@ -61,6 +61,7 @@ public class GameSessionDockingRequestTests
     private static ScreenEvent SelectStationAndClickDock(GameSessionScreen screen)
     {
         Render(screen);
+        screen.OnMouseDown(screen.LastCloseRect.MidX, screen.LastCloseRect.MidY);
         screen.OnMouseDown(640, 420); // select the station
         Render(screen);
 
@@ -92,24 +93,11 @@ public class GameSessionDockingRequestTests
     }
 
     [Fact]
-    public async Task Other_command_types_are_unaffected_and_still_send_directly()
+    public async Task No_station_list_or_technical_envelope_on_panel()
     {
-        // Protect: navigation.stationsList (same module) is a "none"-target command that
-        // stays always-disabled (unrelated carve-out) — engine.accelerate from
-        // CommandsPanelSkeletonTests already covers the general "none"-target case still
-        // sending directly; this asserts Dock's own module doesn't get swept into the
-        // deferred branch for its sibling command.
-        await using var fixture = CreateFixture();
-        Render(fixture.Screen);
-
-        var stationsList = fixture.Screen.CommandsPanel.AllCommandButtons
-            .Single(b => b.CommandTypeId == NavigationComputerCommandTypes.StationsList);
-        Assert.False(stationsList.Enabled);
-
-        fixture.Screen.OnMouseDown(stationsList.Rect.MidX, stationsList.Rect.MidY);
-
+        await using var fixture = CreateFixture(); Render(fixture.Screen);
+        Assert.DoesNotContain(fixture.Screen.CommandsPanel.AllCommandButtons, b => b.CommandTypeId is NavigationComputerCommandTypes.StationsList or ShipEngineCommandTypes.FlightOrder);
         Assert.Empty(fixture.Connection.Commands);
-
     }
 
     private sealed record TestFixture(

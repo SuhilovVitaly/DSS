@@ -11,6 +11,8 @@ namespace DeepSpaceSaga.Client;
 /// </summary>
 public sealed partial class GameSessionHandle : IAsyncDisposable
 {
+    // UI thread only. Consumed once on returning from the journal to the map.
+    internal (ulong World, string Ship, AuroraTarget Goal)? JournalCourse { get; set; }
     private readonly IGameSessionConnection _connection;
     private readonly CancellationTokenSource _cts = new();
     private readonly Task _receiveTask;
@@ -152,10 +154,16 @@ public sealed partial class GameSessionHandle : IAsyncDisposable
             CommandType: commandType,
             TargetObjectId: targetObjectId);
 
-        if (commandType == NavigationComputerCommandTypes.Approach)
-            WriteDiagnostic($"APPROACH {command.CommandId}: send, ship={objectId}, target={targetObjectId}, speed={Buffer.CurrentSpeed}");
-
         return SubmitCommandAsync(command, cancellationToken);
+    }
+
+    internal ValueTask SendFlightAsync(string ship, string module, FlightRequest request, out string id,
+        string? target = null, double? x = null, double? y = null)
+    {
+        ulong sequence = (ulong)Interlocked.Increment(ref _nextClientSequence);
+        id = $"CMD-{sequence:D8}-{Guid.NewGuid():N}";
+        return SubmitCommandAsync(new PlayerCommand(id, sequence, ship, module,
+            ShipEngineCommandTypes.FlightOrder, target, x, y, Flight: request));
     }
 
     private ValueTask SubmitCommandAsync(PlayerCommand command, CancellationToken cancellationToken = default) =>
@@ -361,11 +369,6 @@ public sealed partial class GameSessionHandle : IAsyncDisposable
                 ObserveDemoCampaign(snapshot.DemoCampaign);
                 ObserveAutosave(snapshot);
                 ObserveDebugTuningFiles();
-                if (!snapshot.CommandResults.IsDefaultOrEmpty)
-                    foreach (var result in snapshot.CommandResults)
-                        if (result.CommandType == NavigationComputerCommandTypes.Approach &&
-                            result.Status is CommandResultStatus.Rejected or CommandResultStatus.Failed)
-                            WriteDiagnostic($"APPROACH {result.CommandId}: {result.Status}, reason={result.ReasonCode}, motionTimeMs={snapshot.MotionTimeMs}");
                 if (Failure is not null) Buffer.CurrentSpeed = SimulationSpeed.Speed0;
             }
             if (!ct.IsCancellationRequested) Fail(new IOException("The simulation connection closed unexpectedly."));

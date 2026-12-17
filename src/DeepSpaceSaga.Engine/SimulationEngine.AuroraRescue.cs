@@ -69,6 +69,15 @@ public sealed partial class SimulationEngine
     private RescueRoute AuroraRoute => _registry.Scope?.Manifest.Rescue is { StationId: "SPC-0002", FuelKg: 125 } route && _demoDefinitions.OpeningOnly
             ? route : throw new ScenarioException("Missing or invalid Aurora rescue route.");
 
+    private FlightFuelBasis? RescueBasis()
+    {
+        if (BuildRescueProjection() is not { } shuttle) return null;
+        var fuel = new FlightFuelBasis(shuttle.FuelKg, RescueEfficiency, 0);
+        return _scenarioContext is { ScenarioId: "aurora", ArrivalReached: false }
+            ? fuel with { BoundaryId = AuroraRoute.StationId, BoundaryKm = ArrivalKm }
+            : fuel;
+    }
+
     private double ArrivalKm => _registry.CommandDefinitions.GetDefinition(
         _registry.CommandDefinitions.GetIndex(NavigationComputerCommandTypes.Dock)).RangeKm
         ?? throw new ScenarioException("Missing docking radius.");

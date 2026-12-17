@@ -30,12 +30,10 @@ public class TurnPositionSamplingTests
         Assert.Equal(12345, state.X);
     }
 
-    [Theory]
-    [InlineData(NavigationComputerCommandTypes.Approach)]
-    [InlineData(ShipEngineCommandTypes.Orbit)]
-    public void Batch_does_not_replace_navigation_prediction(string command)
+    [Fact]
+    public void Batch_does_not_replace_navigation_prediction()
     {
-        var state = new ObjectMotionSnapshot("ship", 0, 0, 4, 0, command, 1, 250, 250);
+        var state = new ObjectMotionSnapshot("ship", 0, 0, 4, 0, ShipEngineCommandTypes.Orbit, 1, 250, 250);
         var points = new (double X, double Y)[] { (42, 43) };
         Assert.False(LinearMotionPredictor.TryPredictTurnPositions(state, 250, points, out var terminal));
         Assert.Same(state, terminal);
