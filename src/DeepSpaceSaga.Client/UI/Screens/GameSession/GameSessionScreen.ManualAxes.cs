@@ -96,7 +96,7 @@ public sealed partial class GameSessionScreen
         }
         if (_speedLatchRequested && _heldSpeed is { Latched: true } pending &&
             _buffer.FindCommandResult(pending.CommandId) is { Status: CommandResultStatus.Executed } &&
-            !ship.SpeedHoldLatched && ship.MaxSpeedKmS is { } maximum && ship.SpeedKmS >= maximum - 1e-9)
+            !ship.SpeedHoldLatched)
         { _speedLatchRequested = false; _heldSpeed = null; }
         TurnDirection? turn = _turnAxisKeys.Count == 0 ? null : ManeuverInputs.TurnLeft.Contains(_turnAxisKeys[^1]) ? TurnDirection.Left : TurnDirection.Right;
         if (_pointerHolding && _pointerAxis is ShipEngineCommandTypes.TurnLeftStep or ShipEngineCommandTypes.TurnRightStep)

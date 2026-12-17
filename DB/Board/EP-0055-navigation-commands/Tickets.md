@@ -654,3 +654,5 @@
 Исправление [EP-0055-US-0022-TK-0005-swept-zone](EP-0055-US-0022-time-assist/EP-0055-US-0022-TK-0005-swept-zone/EP-0055-US-0022-TK-0005-swept-zone.md) проверено в составе EP-0055-US-0022-TK-0002-execute.
 
 Исправление [EP-0055-US-0022-TK-0006-intercept-time](EP-0055-US-0022-time-assist/EP-0055-US-0022-TK-0006-intercept-time/EP-0055-US-0022-TK-0006-intercept-time.md) проверено в составе EP-0055-US-0022-TK-0002-execute.
+
+- EP-0055-US-0022 — результаты проверки истории — 2b23ceb4c7c707de56694f161f5ff363eeead368 ✓
