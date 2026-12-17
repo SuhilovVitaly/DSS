@@ -415,6 +415,7 @@ public sealed partial class GameSessionScreen : IScreen
         _dragRoute = -1;
         _numberInput = null;
         _angleInput = _speedInput = null;
+        CloseFineSpeed();
         CancelManeuverInput();
         _isPanningMap = _isCtrlLeftDown = _isCtrlRightDown = false;
     }
@@ -423,6 +424,7 @@ public sealed partial class GameSessionScreen : IScreen
     {
         _numberInput = null;
         _angleInput = _speedInput = null;
+        CloseFineSpeed();
         _tacticalBattleEntry.ResetInput();
         _commandsPanel.ReleasePresentationCache();
         CancelManeuverInput();
@@ -467,6 +469,7 @@ public sealed partial class GameSessionScreen : IScreen
             }
         }
 
+        if (button == MouseButton.Left && NavigationSpeedDown(uiX, uiY)) return ScreenEvent.None;
         if (_flightCard.Draft != null && button == MouseButton.Left && !_limitRect.Contains(uiX, uiY) && _mapPoint == null &&
             RouteMouseDown(x, y, uiX, uiY)) return ScreenEvent.None;
         if (button == MouseButton.Right)
@@ -656,6 +659,7 @@ public sealed partial class GameSessionScreen : IScreen
         _uiMouseX = x / _uiScale;
         _uiMouseY = y / _uiScale;
         _hasMousePosition = true;
+        if (_draggingSpeed) return true;
         if (DragRoute(x, y)) return true;
         if (!_tacticalBattleEntry.Bounds.Contains(_uiMouseX, _uiMouseY)) _tacticalBattleEntry.ResetInput();
 
@@ -690,7 +694,7 @@ public sealed partial class GameSessionScreen : IScreen
         bool commandHovered = infoOverlayHovered
             ? _commandsPanel.OnMouseMove(-1, -1) : _commandsPanel.OnMouseMove(_uiMouseX, _uiMouseY);
         bool battleHovered = CanOpenTacticalBattle && _tacticalBattleEntry.OnMouseMove(_uiMouseX, _uiMouseY);
-        return battleHovered || commandHovered || objectInfoHovered || _isFinanceButtonHovered || _isShipButtonHovered || _isJournalButtonHovered || _isTempCharacterImageButtonHovered ||
+        return NavigationSpeedHit(_uiMouseX, _uiMouseY) || battleHovered || commandHovered || objectInfoHovered || _isFinanceButtonHovered || _isShipButtonHovered || _isJournalButtonHovered || _isTempCharacterImageButtonHovered ||
             _mapViewButtons.Where((_, i) => IsMapViewAvailable(i)).Any(r => r.Contains(_uiMouseX, _uiMouseY));
     }
 
@@ -702,6 +706,7 @@ public sealed partial class GameSessionScreen : IScreen
         _uiMouseX = x / _uiScale;
         _uiMouseY = y / _uiScale;
         _isPanningMap = false;
+        ReleaseNavigationSpeed(_uiMouseX);
         EndAxisPress();
         _commandsPanel.OnMouseUp(_uiMouseX, _uiMouseY);
         _objectInfoPanel.OnMouseUp(_uiMouseX, _uiMouseY);
@@ -723,6 +728,7 @@ public sealed partial class GameSessionScreen : IScreen
     public ScreenEvent OnKeyDown(Key key)
     {
         if (WaitingForRescue) return key == Key.Escape ? ScreenEvent.OpenGameMenu : ScreenEvent.None;
+        if (key == Key.Escape && FineSpeedOpen) { CloseFineSpeed(); return ScreenEvent.None; }
         if (NumberKey(key)) return ScreenEvent.None;
         if (key == Key.Escape && _proposal != null) { _proposal = null; return ScreenEvent.None; }
         if (key == Key.Escape && _pickRoute) { _pickRoute = false; return ScreenEvent.None; }
@@ -1192,6 +1198,7 @@ public sealed partial class GameSessionScreen : IScreen
     /// </summary>
     private bool IsClickOnUiPanel(float uiX, float uiY)
     {
+        if (NavigationSpeedHit(uiX, uiY)) return true;
         if (_routeToggle.Contains(uiX, uiY) || _routeEdit.Contains(uiX, uiY) || _returnRect.Contains(uiX, uiY) ||
             _limitRect.Contains(uiX, uiY) || _offerBounds.Contains(uiX, uiY)) return true;
         if (_quoteBounds.Contains(uiX, uiY) || _helpBounds.Contains(uiX, uiY) || _draftBounds.Contains(uiX, uiY) || _speedStrip.Contains(uiX, uiY) || _flightBounds.Contains(uiX, uiY)) return true;
@@ -1557,6 +1564,7 @@ public sealed partial class GameSessionScreen : IScreen
         DrawFlightOverlays(canvas, buffered?.Snapshot);
         DrawMapToolbar(canvas, toolbar.LayerHeight, toolbar.WrapHeight, toolbar.Columns);
         DrawGameTime(canvas);
+        DrawNavigationSpeed(canvas);
         string? checkpoint = _handle?.Connection.RescueStatus switch
         {
             RescueCheckpointStatus.Failed => Localization.Get("Aurora.Retry.Failed"),

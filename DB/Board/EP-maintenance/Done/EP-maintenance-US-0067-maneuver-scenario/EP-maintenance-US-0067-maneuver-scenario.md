@@ -13,3 +13,4 @@ stage: done
 - [Согласовать прогноз быстрого перехвата с полётом на текущей скорости](EP-maintenance-US-0067-TK-0005-coast-intercept/EP-maintenance-US-0067-TK-0005-coast-intercept.md)
 - [Управлять скоростью без отмены манёвра](EP-maintenance-US-0067-TK-0006-pilot-speed/EP-maintenance-US-0067-TK-0006-pilot-speed.md)
 - [Перенести управление кораблём и кнопки механик вправо вниз](EP-maintenance-US-0067-TK-0007-ship-panels/EP-maintenance-US-0067-TK-0007-ship-panels.md)
+- [Добавить управление скоростью в нижнюю панель навигации](EP-maintenance-US-0067-TK-0008-navigation-speed/EP-maintenance-US-0067-TK-0008-navigation-speed.md)
