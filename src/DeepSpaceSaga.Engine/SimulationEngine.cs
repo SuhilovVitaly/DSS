@@ -683,6 +683,7 @@ public sealed partial class SimulationEngine : IDisposable
             _stationResourceFields = gs.StationResourceFields;
             _resourceAsteroids = resourceAsteroids;
             _neutralResourceImages = neutralResourceImages;
+            _flight = gs.Flight;
             RestoreCommandJournal(gs);
             RestoreResourceSurveyCommandIds();
             RestorePendingEncounterBattle();
@@ -1372,6 +1373,7 @@ public sealed partial class SimulationEngine : IDisposable
             DialogueState: _dialogue.Save(),
             CommandReceipts: CaptureCommandReceipts(),
             PendingCommands: CapturePendingCommands(),
+            Flight: ProjectFlight(),
             EconomyTime: CaptureEconomyTime(), SimulationTimeMs: gameTimeMs, MotionQuarterRemainder: clockState.MotionQuarterRemainder,
             CatalogCompatibility: _registry.CatalogCompatibility,
             TradingMap: _tradingMap,

@@ -256,6 +256,7 @@ public static class ScenarioLoader
         var gs = scenario.GameState;
         if (gs.DemoCampaign is not null)
             DemoCampaignData.Validate(gs.DemoCampaign, gs.GameTimeMs);
+        SimulationEngine.ValidateSavedFlight(gs);
         var ids = gs.SpaceObjects.ToDictionary(o => o.ObjectId, o => o.ObjectId, StringComparer.OrdinalIgnoreCase);
         if ((gs.CommandReceipts?.Any(r => r is null || string.IsNullOrWhiteSpace(r.CommandId)) ?? false) ||
             (gs.PendingCommands?.Any(c => c is null || string.IsNullOrWhiteSpace(c.CommandId)) ?? false))

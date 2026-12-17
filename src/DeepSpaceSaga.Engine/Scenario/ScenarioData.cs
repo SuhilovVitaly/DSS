@@ -128,7 +128,9 @@ public sealed record GameStateData(
     [property: JsonPropertyName("debugTuning"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     IReadOnlyList<DeepSpaceSaga.Contracts.DebugTuningValue>? DebugTuning = null,
     [property: JsonPropertyName("demoCampaign"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    DemoCampaignData? DemoCampaign = null)
+    DemoCampaignData? DemoCampaign = null,
+    [property: JsonPropertyName("flight"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    DeepSpaceSaga.Contracts.FlightState? Flight = null)
 {
     [JsonPropertyName("auroraSystem"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public AuroraSystem? AuroraSystem { get; init; }

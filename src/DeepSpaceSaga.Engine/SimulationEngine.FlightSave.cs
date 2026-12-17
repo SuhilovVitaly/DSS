@@ -1,0 +1,53 @@
+using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Engine.Scenario;
+
+namespace DeepSpaceSaga.Engine;
+
+public sealed partial class SimulationEngine
+{
+    internal static void ValidateSavedFlight(GameStateData world)
+    {
+        if (world.Flight is not { } flight) return;
+        Validate(flight);
+        if (flight.SuspendedRoute is { } paused)
+        {
+            if (paused.Status != FlightStatus.Paused || paused.Request?.Mode != FlightModes.Route ||
+                paused.SuspendedRoute != null || flight.Id == paused.Id)
+                throw new ScenarioException("Invalid suspended route.");
+            Validate(paused);
+        }
+
+        void Validate(FlightState order)
+        {
+            var ship = world.SpaceObjects.FirstOrDefault(o => o.ObjectId == order.ObjectId);
+            if (ship == null || order.ObjectId != world.PlayerShipObjectId ||
+                ship.Modules?.Any(m => m.ModuleId == order.ModuleId) != true ||
+                string.IsNullOrWhiteSpace(order.Id) || string.IsNullOrWhiteSpace(order.Phase) ||
+                !Enum.IsDefined(order.Status) || order.Status is FlightStatus.Pending or FlightStatus.Rejected ||
+                (order.Axes & ~FlightAxes.Both) != 0 || order.Index < 0 || order.RemainingMs < 0 ||
+                order.NoProgressMs < 0 || order.HorizonMs is < 0 or > 600000 ||
+                order.EscapeRemainingMs is < 0 or > 60000 || order.Request is not { } request)
+                throw new ScenarioException("Invalid saved flight state.");
+
+            double?[] values = [order.X, order.Y, order.LeaderHeading, order.ErrorKm, order.RelativeKmS,
+                order.MeetingX, order.MeetingY, order.SpeedLimitKmS, order.TravelledKm, order.DockRangeKm,
+                request.SpeedMps, request.HeadingDeg, request.LimitMps, request.LimitPercent, request.DistanceKm];
+            if (values.Any(x => x.HasValue && !double.IsFinite(x.Value)) ||
+                order.TravelledKm < 0 || request.SpeedMps < 0 || request.HeadingDeg is < 0 or > 360 ||
+                request.LimitMps is <= 0 || request.LimitPercent is <= 0 or > 100 ||
+                request.LimitMps != null && request.LimitPercent != null)
+                throw new ScenarioException("Invalid flight parameter.");
+
+            if (request.Mode == FlightModes.Route)
+            {
+                if (!request.HasValidRoute() || order.Index >= request.Points.Length)
+                    throw new ScenarioException("Invalid route progress.");
+            }
+            else if (order.Index != 0 || !request.Points.IsDefaultOrEmpty ||
+                request.Mode is not (FlightModes.SetSpeed or FlightModes.AlignTo or FlightModes.MatchVelocity or
+                    FlightModes.Intercept or FlightModes.KeepDistance or FlightModes.Follow or FlightModes.OrbitObject or
+                    FlightModes.AutoDock or FlightModes.Escape))
+                throw new ScenarioException("Invalid flight mode.");
+        }
+    }
+}
