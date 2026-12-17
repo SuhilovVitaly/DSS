@@ -9,6 +9,31 @@ namespace DeepSpaceSaga.Client.Tests;
 public sealed class ApproachToViewTests
 {
     [Fact]
+    public void PursuitPreviewUsesCurrentSpeedAndShowsTheActualTurnWithoutClaimingArrival()
+    {
+        var ship = new ObjectMotionSnapshot("p", 0, 0, 3.914, 264.9);
+        var target = new ObjectMotionSnapshot("AST-0011", 6350, 1950, 5.4, 98);
+        var request = new FlightRequest(FlightModes.Route, Points: [new(null, null, target.ObjectId)],
+            FinalMode: FlightFinal.Pass, PilotSpeed: true);
+        var state = RoutePlan.Select(new("pass", "p", "motor", request, PilotTargetMps: 6000), 0);
+        var frame = new FlightFrame(state, ship, target, .04, .04, 6, 4, 0, 0);
+        var line = NavigationTrajectoryProjector.ProjectRoute(frame);
+        Assert.Equal("unreachable", line.Final.Reason);
+        Assert.Equal(FlightStatus.Running, line.Final.Status);
+        Assert.Null(line.Leg);
+        Assert.Null(line.Final.MeetingMs);
+        Assert.True(line.Points.Count > 2);
+        foreach (int seconds in new[] { 1, 15, 45, 120 })
+        {
+            var at = PilotNavigation.Step(frame with
+            {
+                State = state with { PilotTargetMps = null }, DeltaMs = seconds * 1000
+            }).Ship;
+            Assert.Contains(line.Points, p => Math.Abs(p.X - at.X) < 1e-6 && Math.Abs(p.Y - at.Y) < 1e-6);
+        }
+    }
+
+    [Fact]
     public void MaximumSpeedPreviewMeetsEachMovingAsteroidOnItsCourse()
     {
         if (PublicDemoProfile.Enabled) return;

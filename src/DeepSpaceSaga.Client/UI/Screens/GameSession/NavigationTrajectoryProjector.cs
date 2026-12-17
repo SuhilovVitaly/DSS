@@ -158,18 +158,42 @@ internal sealed class NavigationTrajectoryProjector
         var points = new List<FutureTrajectoryPoint> { new(frame.Ship.X, frame.Ship.Y) };
         if (PilotNavigation.IsApproachTo(frame.State.Request))
         {
-            if (PilotNavigation.PlanApproachTo(frame) is not { } pass)
-                return new(points, null, frame.State with
+            var pass = PilotNavigation.PlanApproachTo(frame);
+            long pursuitMs = 0;
+            if (pass == null)
+            {
+                // Follow the engine's bearing changes at the displayed speed. A pending
+                // throttle preset must not produce an arrival the ship cannot yet make.
+                frame = frame with
                 {
-                    Reason = frame.State.Request.Points[0].IsObject && frame.Target == null ? "target_lost" :
-                        frame.Ship.SpeedKmS <= 0 || frame.TurnDegS < 1 ? "need_speed" : "unreachable"
-                });
+                    State = frame.State with { PilotTargetMps = null },
+                    Ship = frame.Ship with { SpeedHoldAccelerationKmS2 = null, SpeedHoldLatched = false }
+                };
+                var current = PilotNavigation.Step(frame with { DeltaMs = 0 }).State;
+                if (current.Reason != "unreachable") return new(points, null, current);
+                frame = frame with { State = current };
+                while (pass == null && pursuitMs < FutureTrajectoryHorizonMs)
+                {
+                    long dt = Math.Min(frame.State.RemainingMs, FutureTrajectoryHorizonMs - pursuitMs);
+                    if (dt <= 0) break;
+                    var step = PilotNavigation.Step(frame with { DeltaMs = dt });
+                    pursuitMs += dt;
+                    points.Add(new(step.Ship.X, step.Ship.Y));
+                    pass = step.State.PassRoute;
+                    frame = frame with
+                    {
+                        State = step.State, Ship = step.Ship, Target = MeetingPlan.TargetAt(frame, dt),
+                        MotionTimeMs = frame.MotionTimeMs + dt
+                    };
+                }
+                if (pass == null) return new(points, null, current);
+            }
             AppendPass(points, pass);
             var exit = ApproachLineCaptureMath.PredictPose(pass, pass.DurationMs + 2000);
             points.Add(new(exit.X, exit.Y));
             var final = frame.State with { Status = FlightStatus.Completed, Phase = "Completed", Axes = FlightAxes.None,
-                PassRoute = null, MeetingX = pass.TargetX, MeetingY = pass.TargetY };
-            double remainingMs = pass.DurationMs - pass.ElapsedMs;
+                Reason = null, PassRoute = null, MeetingX = pass.TargetX, MeetingY = pass.TargetY };
+            double remainingMs = pursuitMs + pass.DurationMs - pass.ElapsedMs;
             return new(points, null, final, new(pass.SpeedKmS * remainingMs / 1000, (long)Math.Ceiling(remainingMs)));
         }
         if (CruiseLimit.FixedPass(frame.State.Request))

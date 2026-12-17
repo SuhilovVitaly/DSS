@@ -178,12 +178,36 @@ public static class PilotNavigation
         return Math.Abs(at.X - target.X) < 1e-5 && Math.Abs(at.Y - target.Y) < 1e-5;
     }
 
+    // When a pass is not yet possible, fly toward the contact without declaring
+    // a meeting. Keep the bearing until the next motion second, even when the
+    // throttle integrator splits a turn into much shorter slices.
+    private static FlightStep Pursue(FlightFrame f, long untilCheck)
+    {
+        var ship = f.Ship;
+        var target = f.Target!;
+        double bearing = f.State.LeaderHeading ?? BearingPlan.Toward(ship, target.X, target.Y) ?? ship.Direction;
+        double rate = Math.Clamp(ArrivalPlan.Delta(ship.Direction, bearing) * 1000 / untilCheck, -f.TurnDegS, f.TurnDegS);
+        var pose = HoldMotion.SampleArc(ship.X, ship.Y, ship.SpeedKmS, ship.Direction, 0, rate, f.DeltaMs);
+        var state = f.State with
+        {
+            Phase = "Leg", Reason = "unreachable", PassRoute = null, MeetingMs = null, MeetingX = null, MeetingY = null,
+            RemainingMs = untilCheck - f.DeltaMs, LeaderHeading = untilCheck == f.DeltaMs ? null : bearing
+        };
+        return new(ship with { X = pose.X, Y = pose.Y, Direction = pose.Direction }, state,
+            ship.SpeedKmS * f.DeltaMs / 1000, f.DeltaMs);
+    }
+
+    private static bool HasPassTarget(FlightFrame f) =>
+        f.Target is { } t && t.ObjectId == f.State.Request.Points[0].ObjectId &&
+        double.IsFinite(t.SpeedKmS) && t.SpeedKmS >= 0 && double.IsFinite(t.Direction) &&
+        double.IsFinite(ArrivalPlan.Range(f.Ship, t.X, t.Y));
+
     private static FlightStep MovingPass(FlightFrame f)
     {
-        if (f.Target == null || f.Target.ObjectId != f.State.Request.Points[0].ObjectId)
-            return Wait(f with { State = f.State with { PassRoute = null } }, "target_lost", "Leg");
+        if (!HasPassTarget(f))
+            return Wait(f with { State = f.State with { PassRoute = null, LeaderHeading = null, RemainingMs = 0 } }, "target_lost", "Leg");
         if (f.Ship.SpeedKmS <= 0 || f.TurnDegS < 1)
-            return Wait(f with { State = f.State with { PassRoute = null } }, "need_speed", "Leg");
+            return Wait(f with { State = f.State with { PassRoute = null, LeaderHeading = null, RemainingMs = 0 } }, "need_speed", "Leg");
 
         // Split coarse ticks at physical seconds measured from the start of the
         // curve. A different snapshot cadence must not change the steering decisions.
@@ -192,11 +216,12 @@ public static class PilotNavigation
         while (true)
         {
             var route = PlanApproachTo(frame);
-            long untilCheck = PassCheckMs - (long)(route?.ElapsedMs ?? 0) % PassCheckMs;
+            long untilCheck = route == null && frame.State.RemainingMs is > 0 and <= PassCheckMs
+                ? frame.State.RemainingMs : PassCheckMs - (long)(route?.ElapsedMs ?? 0) % PassCheckMs;
             long dt = Math.Min(frame.DeltaMs, untilCheck);
             var slice = frame with { DeltaMs = dt };
             var step = route == null
-                ? Wait(slice with { State = slice.State with { PassRoute = null } }, "unreachable", "Leg")
+                ? Pursue(slice, untilCheck)
                 : FollowPass(slice, route);
             if (step.State.Status == FlightStatus.Completed)
             {
@@ -223,10 +248,8 @@ public static class PilotNavigation
         int turn = (int)f.TurnDegS;
         if (s.SpeedKmS <= 0 || turn <= 0 || !IsApproachTo(f.State.Request)) return null;
         var point = f.State.Request.Points[0];
-        if (point.IsObject && (f.Target == null || f.Target.ObjectId != point.ObjectId)) return null;
-        if (point.IsObject && f.Target is { } contact &&
-            (!double.IsFinite(contact.SpeedKmS) || contact.SpeedKmS < 0 || !double.IsFinite(contact.Direction) ||
-             !double.IsFinite(ArrivalPlan.Range(s, contact.X, contact.Y)))) return null;
+        if (point.IsObject && f.State is { LeaderHeading: not null, RemainingMs: > 0 and <= PassCheckMs }) return null;
+        if (point.IsObject && !HasPassTarget(f)) return null;
         if (f.State.PassRoute is { } current && current.SpeedKmS == s.SpeedKmS && current.TurnRate == turn &&
             (point.IsObject
                 ? OnTrack(current, f.Target!, f.DeltaMs)

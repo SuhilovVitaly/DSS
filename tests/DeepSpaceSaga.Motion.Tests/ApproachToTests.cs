@@ -52,7 +52,51 @@ public sealed class ApproachToTests
     }
 
     [Fact]
-    public void UnreachableOrderDriftsAndReacquiresWithoutChangingSpeed()
+    public void RecedingContactTurnsTheShipDuringAccelerationAndThenAllowsAnExactPass()
+    {
+        var start = Moving(3.914, 5.4);
+        start = start with
+        {
+            Ship = start.Ship with { Direction = 264.9 },
+            Target = start.Target! with { X = 6350, Y = 1950, Direction = 98 },
+            State = start.State with { PilotTargetMps = 6000 }
+        };
+        var early = Advance(start, 1000);
+        Assert.Equal("unreachable", early.State.Reason);
+        Assert.Null(early.State.PassRoute);
+        Assert.Equal(260.9, early.Ship.Direction, 6);
+        Assert.Equal(3.954, early.Ship.SpeedKmS, 6);
+        Assert.Equal(6000, early.State.PilotTargetMps);
+        var fast = Advance(early, 52000);
+        Assert.Null(fast.State.Reason);
+        Assert.Equal(6, fast.Ship.SpeedKmS);
+        var route = Assert.IsType<ApproachRoute>(fast.State.PassRoute);
+        var end = Advance(fast, (long)Math.Ceiling(route.DurationMs - route.ElapsedMs));
+        Assert.Equal(FlightStatus.Completed, end.State.Status);
+        Assert.Equal(98, end.Ship.Direction, 6);
+        Assert.InRange(ArrivalPlan.Range(end.Ship, end.Target!.X, end.Target.Y), 0, .001);
+    }
+
+    [Fact]
+    public void PursuitRechecksAtOneSecondRegardlessOfStepSize()
+    {
+        var start = Moving(1, 2);
+        start = start with { Target = start.Target! with { X = 50 } };
+        var coarse = Advance(start, 3789);
+        var fine = Advance(Advance(Advance(start, 317), 1901), 1571);
+        Assert.Equal(coarse.Ship.X, fine.Ship.X, 7);
+        Assert.Equal(coarse.Ship.Y, fine.Ship.Y, 7);
+        Assert.Equal(coarse.Ship.Direction, fine.Ship.Direction, 7);
+        Assert.InRange(fine.Ship.Direction, 2, 3);
+        Assert.Equal(1, fine.Ship.SpeedKmS);
+        var slower = fine with { Target = fine.Target! with { SpeedKmS = .5 } };
+        var before = Advance(slower, 210);
+        Assert.Null(before.State.PassRoute);
+        Assert.NotNull(Advance(before, 1).State.PassRoute);
+    }
+
+    [Fact]
+    public void AlignedPursuitReacquiresWithoutChangingSpeed()
     {
         var f = Advance(Moving(1, 2), 5000);
         Assert.Equal("unreachable", f.State.Reason);

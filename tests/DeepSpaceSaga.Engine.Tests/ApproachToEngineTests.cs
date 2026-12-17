@@ -32,6 +32,24 @@ public sealed class ApproachToEngineTests
     }
 
     [Fact]
+    public void PursuitKeepsSteeringAndAcceleratingAcrossSaveBeforeThePassBecomesFeasible()
+    {
+        using var e = Contact(1000, 0, 1200, 90, 1000, thrust: 40);
+        Send(e, Order("speed", new(FlightModes.SetSpeed, SpeedMps: 1400)));
+        Send(e, Order("live", Live));
+        var early = At(e, 375);
+        Assert.Equal(1.5, early.Objects[0].Direction, 6);
+        Assert.Equal("unreachable", early.Flight!.Reason);
+        var save = e.CaptureSaveStateForTests(early.GameTimeMs, SimulationSpeed.Speed1, 375);
+        e.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(save), true, isSave: true), true);
+        var later = At(e, 11000);
+        Assert.Equal("live", later.Flight!.Id);
+        Assert.Equal(1.4, later.Objects[0].SpeedKmS, 6);
+        Assert.NotNull(later.Flight.PassRoute);
+        Assert.Null(later.Flight.Reason);
+    }
+
+    [Fact]
     public void PilotAccelerationMakesTheSameLiveOrderFeasible()
     {
         using var e = Contact(0, -1000, 1200, 0, 1000, thrust: 40);
