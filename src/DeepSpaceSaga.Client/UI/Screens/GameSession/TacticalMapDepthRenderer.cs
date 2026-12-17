@@ -182,6 +182,26 @@ internal sealed class TacticalMapDepthRenderer
         IsAntialias = true
     };
 
+    private readonly SKPaint _dockingZonePaint = CreateDockingZonePaint();
+
+    private static SKPaint CreateDockingZonePaint()
+    {
+        var green = new SKColor(54, 222, 126);
+        using var shader = SKShader.CreateRadialGradient(SKPoint.Empty, 1,
+            [green.WithAlpha(62), green.WithAlpha(34), green.WithAlpha(14), green.WithAlpha(0)],
+            [0, .55f, .9f, 1], SKShaderTileMode.Clamp);
+        return new SKPaint { Shader = shader, IsAntialias = true };
+    }
+
+    public void DrawDockingZone(SKCanvas canvas, float x, float y, float radius)
+    {
+        canvas.Save();
+        canvas.Translate(x, y);
+        canvas.Scale(radius);
+        canvas.DrawCircle(0, 0, 1, _dockingZonePaint);
+        canvas.Restore();
+    }
+
     public void DrawStationToken(SKCanvas canvas, float x, float y, float radius, SKColor color)
     {
         // The plate spans the full 2r marker, matching the hover area; a smaller plate

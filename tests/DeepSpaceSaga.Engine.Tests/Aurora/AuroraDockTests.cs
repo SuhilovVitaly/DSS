@@ -11,6 +11,9 @@ public sealed class AuroraDockTests
     {
         using var game = ChapterFlow.Start();
         ChapterFlow.Fly(game);
+        var flight = game.CaptureSnapshot();
+        Assert.Equal(200d, flight.Objects.Single(o => o.ObjectId == Port).DockingRangeKm);
+        Assert.Null(flight.Objects.Single(o => o.ObjectId == game.PlayerShipObjectId).DockingRangeKm);
         var contact = game.CaptureSnapshotForTests(300000000, SimulationSpeed.Speed4, 1000000);
         Assert.Equal(864000, contact.MotionTimeMs);
         Assert.Equal(259200000, contact.GameTimeMs);

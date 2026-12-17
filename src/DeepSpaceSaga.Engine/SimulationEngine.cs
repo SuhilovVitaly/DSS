@@ -918,6 +918,7 @@ public sealed partial class SimulationEngine : IDisposable
                     CaptainPortraitImage = known ? obj.CaptainPortraitImage : null,
                     DockOperatorDisplayName = dockOperator?.DisplayName,
                     DockOperatorPortraitImage = dockOperator?.PortraitImage,
+                    DockingRangeKm = isKnownStation ? StationDockingRangeKm(obj) : null,
                     IsDestroyed = obj.IsDestroyed,
                     ModuleHealth = known && isPlayerShipRow &&
                         obj.ObjectType is (SpaceObjectType.PlayerShip or SpaceObjectType.NpcShip)
@@ -2663,6 +2664,21 @@ public sealed partial class SimulationEngine : IDisposable
     /// </summary>
     private const double DefaultDockRangeKm = 200.0;
 
+    private bool StationAccessDenied(string? id) =>
+        _dialogue.Progress.StationAccessStates.TryGetValue(id ?? "", out var access) && access.AccessDenied;
+
+    private double? StationDockingRangeKm(SpaceObjectRuntime station)
+    {
+        string id = station.InitialMotion.ObjectId;
+        if (station.IsDestroyed || IsAiBase(id) || StationAccessDenied(id) || DockDialogueId is null ||
+            _voyageState is { Phase: not VoyagePhases.Docked } voyage && id != voyage.DestinationStationObjectId)
+            return null;
+
+        var commands = _registry.CommandDefinitions;
+        if (!commands.Contains(NavigationComputerCommandTypes.Dock)) return null;
+        return commands.GetDefinition(commands.GetIndex(NavigationComputerCommandTypes.Dock)).RangeKm ?? DefaultDockRangeKm;
+    }
+
     /// <summary>Validate navigation.dock or navigation.undock and apply the authoritative docking transition.</summary>
     private CommandStartOutcome TryStartNavigationCommand(PlayerCommand command, long gameTimeMs, bool validateOnly = false)
     {
@@ -2765,7 +2781,7 @@ public sealed partial class SimulationEngine : IDisposable
 
         if (IsAiBase(command.TargetObjectId)) return CommandStartOutcome.Rejected("station_access_denied");
         if (obj.IsDocked) return CommandStartOutcome.Rejected("already_docked");
-        if (_dialogue.Progress.StationAccessStates.TryGetValue(command.TargetObjectId ?? "", out var access) && access.AccessDenied)
+        if (StationAccessDenied(command.TargetObjectId))
             return CommandStartOutcome.Rejected("station_access_denied");
 
         if (string.IsNullOrWhiteSpace(command.TargetObjectId))

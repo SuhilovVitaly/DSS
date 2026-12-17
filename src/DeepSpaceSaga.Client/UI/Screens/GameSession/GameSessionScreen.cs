@@ -1243,6 +1243,7 @@ public sealed partial class GameSessionScreen : IScreen
             if (MapLayers.HasFlag(MapLayerFlags.Territories)) AiMapPresentation.DrawTerritoriesIndexed(canvas, buffered.Snapshot, _mapPoses, _camera, width, height, _selectedObjectId);
             RenderStageCompleted?.Invoke("territories");
             ClusterMapPresentation.DrawIndexed(canvas, buffered.Snapshot, _mapPoses, _camera, width, height, _selectedObjectId, MapDetail);
+            DrawDockingZones(canvas, width, height);
         }
         float cx = width / 2f;
         float cy = height / 2f;
@@ -1847,6 +1848,25 @@ public sealed partial class GameSessionScreen : IScreen
     internal static SKColor GetTrailSegmentColor(float t, bool isShip, SKColor? objectColor = null) =>
         isShip ? TacticalMapPalette.Trail(objectColor ?? SpaceMapColorResolver.PlayerShipColor, t) :
             TacticalMapPalette.Trail(TacticalMapPalette.OtherTrail, t, 25);
+
+    private void DrawDockingZones(SKCanvas canvas, int width, int height)
+    {
+        if (FindPlayerShip(_renderStates) is not { Source: { IsDestroyed: false, IsDocked: false } }) return;
+
+        foreach (var state in _renderStates)
+        {
+            if (state.Source.DockingRangeKm is not double km || state.Source.IsDestroyed ||
+                state.Pose.RenderObjectType != SpaceObjectType.Station || _clusteredObjectIds.Contains(state.Pose.ObjectId))
+                continue;
+
+            float radius = (float)(km * 1000 / TacticalMapSettings.MetersPerWorldUnit * _camera.PixelsPerWorldUnit);
+            if (!float.IsFinite(radius) || radius <= 0) continue;
+            var (x, y) = _camera.WorldToScreen(state.Pose.X, state.Pose.Y, width, height);
+            // The near side of the zone may be visible even when its station is off screen.
+            if (x + radius < 0 || y + radius < 0 || x - radius > width || y - radius > height) continue;
+            _depthRenderer.DrawDockingZone(canvas, x, y, radius);
+        }
+    }
 
     // ── Future trajectory ────────────────────────────────────────
 

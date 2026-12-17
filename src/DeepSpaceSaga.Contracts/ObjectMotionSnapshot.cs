@@ -140,7 +140,12 @@ public sealed record ObjectMotionSnapshot(
     double? SpeedHoldAccelerationKmS2 = null,
     /// <summary>Own acceleration remains active after releasing Shift until the speed limit.</summary>
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    bool SpeedHoldLatched = false);
+    bool SpeedHoldLatched = false)
+{
+    /// <summary>Radius of an open station's docking zone. Independent of ship distance and synchronization.</summary>
+    [JsonPropertyName("dockingRangeKm"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double? DockingRangeKm { get; init; }
+}
 
 /// <summary>Existing discrete engine command, not a proposed command or future AI decision.
 /// Acceleration is km/s²; the first speed delta includes elapsed inertia before this snapshot.

@@ -129,6 +129,25 @@ public class DialogueTests
         Assert.Equal(SimulationSpeed.Speed2, Choose(loaded, "continue").CurrentSpeed);
     }
     [Fact]
+    public void DockingZoneDisappearsWhenStationDeniesAccess()
+    {
+        using var engine = DockCommandTests.CreateEngine(rangeKm: 125);
+        var save = engine.CaptureSaveState();
+        engine.LoadScenario(save with
+        {
+            GameState = save.GameState with
+            {
+                SpaceObjects = save.GameState.SpaceObjects.Select(o => o with { IsKnown = true }).ToArray()
+            }
+        }, isSave: true);
+        Assert.Equal(125d, engine.CaptureSnapshot().Objects.Single(o => o.ObjectId == "STATION-01").DockingRangeKm);
+        Start(engine);
+        Choose(engine, "false_id");
+        var denied = Choose(engine, "continue");
+        Assert.Null(denied.Objects.Single(o => o.ObjectId == "STATION-01").DockingRangeKm);
+    }
+
+    [Fact]
     public void False_id_denies_access_and_destroys_ship_at_deadline_after_save_load()
     {
         using var engine = DockCommandTests.CreateEngine();

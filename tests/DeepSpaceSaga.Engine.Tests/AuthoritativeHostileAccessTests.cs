@@ -23,6 +23,16 @@ public sealed class AuthoritativeHostileAccessTests
         .First(m => m.CommandTypeIds.Contains(command)).ModuleId;
 
     [Fact]
+    public void AiBasesHaveNoDockingZone()
+    {
+        using var engine = SeededAiBasesTests.Create();
+        var snapshot = engine.CaptureSnapshot();
+        Assert.NotEmpty(snapshot.AiMap!.Bases);
+        foreach (var ai in snapshot.AiMap.Bases)
+            Assert.Null(snapshot.Objects.Single(o => o.ObjectId == ai.ObjectId).DockingRangeKm);
+    }
+
+    [Fact]
     public void RawDockAndDialogueCannotBypassAiGate()
     {
         using (var engine = SeededAiBasesTests.Create())
