@@ -77,7 +77,8 @@
 ### 04-Engineering
 
 - [Базы ИИ, поля и точки интереса](04-Engineering/AiMapEnvironment.md).
-- [Approach: маршрут сближения](04-Engineering/ApproachRoutes.md).
+- [Полёт по приказу](04-Engineering/NavigationCommands.md).
+- [Урок Aurora и сохранённый Approach](04-Engineering/ApproachRoutes.md).
 - [Дебаг-консоль Ctrl+Alt+P и её команды](04-Engineering/DebugConsole.md).
 - [Демо-перевозки: доска заказов, пассажиры и груз](04-Engineering/DemoTransportContracts.md).
 - [Отладка двигателей](04-Engineering/DebugTuning.md) и [панель F12](04-Engineering/DebugTuningPanel.md).

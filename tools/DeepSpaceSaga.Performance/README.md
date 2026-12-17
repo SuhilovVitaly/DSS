@@ -72,7 +72,7 @@ does not imply native FPS. Overlay state and actual detail are recorded: cluster
 can retain System detail when the free viewport is small.
 
 Native options: `--seed`, `--viewport`, `--ui-scale`. The Default route uses production
-screen handlers/fit-focus APIs and session events, real window resize, Approach,
+screen handlers/fit-focus APIs and session events, real window resize, a session Auto Dock order,
 acknowledged fast speed, synchronization, docking dialogue, observed Dock,
 QuickSave/QuickLoad and paused follow return. Overlaps use repeat-click selection.
 Native surfaces/camera states and latest authoritative phase observations are
@@ -161,7 +161,7 @@ GC counters/pause time, GPU resource count/cache bytes, driver information and
 the source snapshot hash. Swap duration includes driver/GPU/display waiting;
 it does not measure physical scanout. Screen predictions advance from the saved
 authoritative state; trails bootstrap normally rather than restoring their exact
-historical buffers. An Approach can finish during a long probe.
+historical buffers. A route can finish during a long probe. The historical approach timing labels now measure a route to a fixed point. The synthetic trajectory comparison still covers a saved Approach.
 
 See [the September 24 investigation](https://github.com/SuhilovVitaly/DSS/blob/aa8750dbac35f25b82b3ec44cbe5011fc02740a0/Documentation/04-Engineering/Performance500/gpu-jitter-2026-09-24.md)
 for the captured failure and validation results.
