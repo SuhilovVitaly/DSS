@@ -1,4 +1,10 @@
 {
+  "Flight.Follow": "Astern",
+  "Flight.Joining": "Rejoining",
+  "Flight.LeaderFast": "Leader out of reach",
+  "Flight.NoHeading": "Unknown course · use free position?",
+  "Flight.AftError": "Offset {0:0.##} km · error {1:0.##} km",
+  "Flight.EscortLive": "Now {0:0.##} km · Δv {1:0.#} m/s",
   "Flight.KeepDistance": "Free position",
   "Flight.RangeInput": "Distance, km",
   "Flight.Correcting": "Adjusting",

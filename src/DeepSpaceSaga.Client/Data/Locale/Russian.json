@@ -1,4 +1,10 @@
 {
+  "Flight.Follow": "За кормой",
+  "Flight.Joining": "Восстановление строя",
+  "Flight.LeaderFast": "Ведущий недостижим",
+  "Flight.NoHeading": "Курс неизвестен · выбрать «Свободное»?",
+  "Flight.AftError": "Место {0:0.##} км · промах {1:0.##} км",
+  "Flight.EscortLive": "Сейчас {0:0.##} км · Δv {1:0.#} м/с",
   "Flight.KeepDistance": "Свободное",
   "Flight.RangeInput": "Дистанция, км",
   "Flight.Correcting": "Коррекция",
