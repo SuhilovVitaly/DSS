@@ -13,6 +13,7 @@ public sealed partial class GameSessionScreen
     private string? _pointObject;
     internal void ShowPointMenu(float x, float y, FlightPoint point, string? objectId = null)
     {
+        _escortOpen = false;
         _mapPoint = point;
         _pointObject = objectId;
         _pointMenu = SKRect.Create(Math.Clamp(x, 4, Math.Max(4, _uiViewportW - 214)),
@@ -35,7 +36,11 @@ public sealed partial class GameSessionScreen
         {
             var actions = MapActions(TeachingDock(_buffer.Latest?.Snapshot));
             int row = (int)((y - _pointMenu.Top - 150) / 36);
-            if (row < actions.Length) SendContactAction(actions[row], _pointObject);
+            if (row < actions.Length)
+            {
+                if (actions[row] == "Escort") { _mapPoint = point; _escortOpen = true; _pointMenu.Bottom = _pointMenu.Top + PointMenuHeight; }
+                else SendContactAction(actions[row], _pointObject);
+            }
         }
         return true;
     }
@@ -122,6 +127,7 @@ public sealed partial class GameSessionScreen
             DrawDraft(canvas, world);
             DrawLimit(canvas);
             DrawPointMenu(canvas, world);
+            DrawNumberPrompt(canvas);
         }
     }
 
@@ -176,11 +182,13 @@ public sealed partial class GameSessionScreen
             reason == "speed_range" ? string.Format(FlightText("SpeedRange"), PanelEngine?.EngineMotion?.MaxSpeedKmS * 1000) :
             string.Format(FlightText("Error"), Localization.WorldManeuverError(reason)) :
             active?.Request.FinalMode == FlightFinal.Stop ? $"{FlightText(active.Phase)} · {active.X:0}, {active.Y:0} · {FlightText("Frozen")}" :
+            mode == FlightModes.KeepDistance ? EscortDetail(active!) :
             mode == FlightModes.Intercept && active?.MeetingMs != null ? string.Format(FlightText("ExitSpeed"), active.MeetingMs / 1000d) :
             mode == FlightModes.MatchVelocity ? string.Format(FlightText("Relative"), ResidualMps(active)) :
             mode == FlightModes.AlignTo ? $"{FlightText("Once")} · {active?.Request.HeadingDeg ?? active?.LeaderHeading:0.#}°" :
             mode == FlightModes.SetSpeed ? $"{active!.Request.SpeedMps:0} {FlightText("Mps")} · {FlightText(active.Phase)}" :
             $"{active?.Phase} · {FlightText(active?.Axes.ToString() ?? "Both")} · {active?.Request.FinalMode}";
+        if (active?.Request.Mode == FlightModes.KeepDistance && active.Reason == "target_fast") detail = FlightText("RangeLost") + " · " + RangeText(active);
         canvas.DrawText(detail, left + 8, top + 44, _panelTextPaint);
         canvas.Restore();
     }

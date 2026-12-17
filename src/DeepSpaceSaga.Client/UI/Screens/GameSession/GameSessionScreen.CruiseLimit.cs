@@ -14,12 +14,14 @@ public sealed partial class GameSessionScreen
     private SKRect _limitRect;
     private bool _percent;
 
-    private void NumberEdit(Func<double, bool> apply)
+    private string? _numberTitle;
+    private void NumberEdit(Func<double, bool> apply, string? title = null)
     {
         CancelManeuverInput();
         _angleInput = _speedInput = null;
         _numberInput = "";
         _acceptNumber = apply;
+        _numberTitle = title;
     }
 
     private bool NumberKey(Key key)
@@ -28,7 +30,7 @@ public sealed partial class GameSessionScreen
         if (key == Key.Escape) _numberInput = null;
         else if (key is Key.Enter or Key.KeypadEnter)
         {
-            if (double.TryParse(_numberInput, NumberStyles.None, CultureInfo.InvariantCulture, out var value) &&
+            if (double.TryParse(_numberInput, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var value) &&
                 _acceptNumber?.Invoke(value) == true) _numberInput = null;
         }
         else if (key == Key.Backspace && _numberInput.Length > 0) _numberInput = _numberInput[..^1];
@@ -36,7 +38,7 @@ public sealed partial class GameSessionScreen
         {
             if (key is >= Key.Number0 and <= Key.Number9) _numberInput += key - Key.Number0;
             if (key is >= Key.Keypad0 and <= Key.Keypad9) _numberInput += key - Key.Keypad0;
-            if (key == Key.Minus) _numberInput += "-";
+            if (key is Key.Comma or Key.Period or Key.KeypadDecimal && !_numberInput.Contains('.')) _numberInput += ".";
         }
         return true;
     }
@@ -89,7 +91,7 @@ public sealed partial class GameSessionScreen
         }
         double? cap = CruiseLimit.Resolve(source, limits.MaxSpeedKmS);
         string label = string.Format(FlightText("CapValue"), cap * 1000);
-        if (_numberInput != null)
+        if (_numberInput != null && _numberTitle == null)
             label = _numberInput + "_ " + FlightText(_percent ? "Percent" : "Mps");
         MenuStyle.DrawButton(canvas, SKRect.Create(r.Left, r.Top, r.Width - 112, 34), label, ButtonState.Normal);
         MenuStyle.DrawButton(canvas, SKRect.Create(r.Right - 110, r.Top, 48, 34), "%", ButtonState.Normal);

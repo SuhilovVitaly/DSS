@@ -8,7 +8,7 @@ public sealed partial class GameSessionScreen
 {
     private AuthoritativeSnapshot? _warningSnapshot;
     private long? _earlyMs;
-    private string[] MapActions(bool lesson) => lesson ? ContactActions(true) : [.. ContactActions(false), "Fast"];
+    private string[] MapActions(bool lesson) => lesson ? ContactActions(true) : _escortOpen ? EscortOptions : [.. ContactActions(false), "Fast", "Escort"];
 
     internal static string InterceptReason(string code) => FlightText(code switch
     {

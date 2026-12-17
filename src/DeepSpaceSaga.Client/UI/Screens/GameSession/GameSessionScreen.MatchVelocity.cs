@@ -23,7 +23,8 @@ public sealed partial class GameSessionScreen
     private void SendContactAction(string action, string id)
     {
         if (_handle == null || _buffer.Latest?.Snapshot.PlayerShipObjectId is not { } ship) return;
-        if (action == "Fast") SubmitFlight(new(FlightModes.Intercept, InterceptKind: "Fast"), id);
+        if (EscortOptions.Contains(action)) EditEscort(action, id);
+        else if (action == "Fast") SubmitFlight(new(FlightModes.Intercept, InterceptKind: "Fast"), id);
         else if (action == "SyncBoth") SubmitFlight(new(FlightModes.MatchVelocity), id);
         else _ = _handle.SendCommandAsync(ship, PlayerEngineModuleId, SyncCommand(action), id);
     }

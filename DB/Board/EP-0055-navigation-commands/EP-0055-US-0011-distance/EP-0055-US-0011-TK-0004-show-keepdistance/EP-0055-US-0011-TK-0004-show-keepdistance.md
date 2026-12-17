@@ -3,11 +3,11 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0011-distance
 ticket: EP-0055-US-0011-TK-0004-show-keepdistance
 title: "Показать диапазон удержания без привязки к корме"
-stage: approved
+stage: implemented
 layer: client
 test_project: DeepSpaceSaga.Client.Tests
 depends_on: [EP-0055-US-0011-TK-0003-labels]
-files_touched: 3
+files_touched: 8
 serves: [AC-1, AC-2, AC-3, AC-4]
 created: 2026-12-14T16:13:12Z
 previous_approval: workflow
@@ -50,6 +50,11 @@ A-1. Регистрировать действие через общий обр�
 
 | File | Current state | Allowed change |
 |---|---|---|
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.cs` | Расширение при исполнении | Показ кольца на карте, маршрутизация подменю и дробный ввод через общий редактор числа. |
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.Intercept.cs` | Расширение при исполнении | Показ кольца на карте, маршрутизация подменю и дробный ввод через общий редактор числа. |
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.MatchVelocity.cs` | Расширение при исполнении | Показ кольца на карте, маршрутизация подменю и дробный ввод через общий редактор числа. |
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.CruiseLimit.cs` | Расширение при исполнении | Показ кольца на карте, маршрутизация подменю и дробный ввод через общий редактор числа. |
+| `src/DeepSpaceSaga.Client/UI/KeyboardEdgeTracker.cs` | Расширение при исполнении | Показ кольца на карте, маршрутизация подменю и дробный ввод через общий редактор числа. |
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.FlightOrders.cs` | Запланирован в `EP-0055-US-0001-TK-0005-card` | Подключить KeepDistance как удержание интервала в «Дистанции». Связать ввод и карточку с выбранным действием |
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.KeepDistance.cs` | Новый файл в этом тикете | Добавить выбор расстояния, кольцо вокруг выбранного объекта, текущую ошибку и состояние коррекции |
 | `tests/DeepSpaceSaga.Client.Tests/Ep0055Us0011Tk0004Tests.cs` | Новый файл в этом тикете | Именованные тесты результата |
@@ -127,3 +132,9 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 ## Self-containment check
 
 Цель, исходные точки кода, разрешённые файлы, границы изменений и команды проверки перечислены выше. Входы предыдущих тикетов перечислены в зависимостях. При несовпадении базы сверить указанные символы и зафиксировать расхождение в Board.
+
+## Исполнение
+
+Подменю сопровождения открывает ввод с десятичной точкой или запятой. Границы диапазона строятся по ID приказа, при потере цели скрываются.
+
+Release DeepSpaceSaga.Client.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0011. Игра — оператор.
