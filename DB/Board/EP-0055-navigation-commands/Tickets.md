@@ -232,3 +232,17 @@
 - EP-0055-US-0007-TK-0003-labels — Подготовить тексты RU и EN для Match Velocity — 3427c1728df5f8befc23e1b16a92d7f442570735 ✓
 
 - EP-0055-US-0007-TK-0004-show-matchvelocity — Показать остаточную относительную скорость — d5493062c4001711066f343ee1c230b36aeb8f9f ✓
+
+- EP-0055-US-0007-TK-0005-dock-regression — Достигать станции действующей командой маршрута — 05aa1a9dc9dee49d57e6e994db21aa63bb45b9d9 ✓
+
+## US-0007 · 05aa1a9dc9dee49d57e6e994db21aa63bb45b9d9
+
+Ревью fc620d0fb..TK-0005. 16/16. Сверены общая и две частичные команды, встречные скорости, изменение орбитальной касательной, ограничение двигателя, сохранённые скаляры, отказ и успешная стыковка. Урок требует последующего сквозного прогона US-0018. Повтор регрессий стыковки после замены удалённого способа подхода в подготовке. Дополнительно на той же сборке пройдены 5/5 без пропусков и ошибок, фильтр FullyQualifiedName=DeepSpaceSaga.Engine.Tests.DockCommandTests.Dock_in_range_and_synchronized_succeeds_and_snaps_ship_onto_station|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.DockCommandTests.Dock_with_unsynchronized_speed_is_rejected|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.OrbitalDockingDepartureTests.DockHeadingWrapAndValidationRace|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.EngineCommandTests.Match_cycle_captured_scalars_survive_save_load|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.OrbitalDockingDepartureTests.V2DockAndDepartureAreContinuous · D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/4feeb031b3/DeepSpaceSaga.Engine.Tests0.trx.
+
+Точные фильтры соответствуют строкам карты покрытия. Для каждого проекта выполнены `dotnet build tests/<project> -c Release --artifacts-path D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/build -m:1 -nr:false -p:NuGetAudit=false -p:IncludeSourceRevisionInInformationalVersion=false -p:EnableSourceControlManagerQueries=false -p:EnableSourceLink=false -p:RunAnalyzers=false --no-restore (при наличии project.assets.json)` и `dotnet test <Release DLL> --filter <точный список> --results-directory <каталог TRX> --logger trx;LogFileName=<имя TRX>`. Лимит 300000 мс. Проверки всех AC в пределах автоматизации. Визуальная приёмка NOT RUN, оператор.
+
+- DeepSpaceSaga.Motion.Tests — 5/5 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/e42716c3ea/DeepSpaceSaga.Motion.Tests0.trx
+- DeepSpaceSaga.Engine.Tests — 4/4 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/e42716c3ea/DeepSpaceSaga.Engine.Tests0.trx
+- DeepSpaceSaga.Client.Tests — 7/7 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/e42716c3ea/DeepSpaceSaga.Client.Tests0.trx
+
+Исправление [EP-0055-US-0007-TK-0005-dock-regression](EP-0055-US-0007-match/EP-0055-US-0007-TK-0005-dock-regression/EP-0055-US-0007-TK-0005-dock-regression.md) проверено в составе EP-0055-US-0007-TK-0002-execute-matchvelocity.

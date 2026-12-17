@@ -38,3 +38,5 @@ approval: workflow
 Тестовая подготовка достигает той же дистанции через StopAtEnd по координатам движущейся станции. Повторный заход выполняется после завершения предыдущего. Срок, частичная синхронизация и проверки диалога сохранены.
 
 Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0007. Игра — оператор.
+
+Регрессия в наборе истории на 05aa1a9dc9dee49d57e6e994db21aa63bb45b9d9 — PASS. См. [реестр](../../Tickets.md).

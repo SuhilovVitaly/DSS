@@ -131,3 +131,5 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 Действия контакта включают совместный режим по умолчанию и две отдельные оси. Учебный вариант оставляет два ручных шага. Остаток относительной скорости показан в м/с, автоматическая стыковка не вызывается.
 
 Release DeepSpaceSaga.Client.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0007. Игра — оператор.
+
+Проверка истории на 05aa1a9dc9dee49d57e6e994db21aa63bb45b9d9 — PASS для 4 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

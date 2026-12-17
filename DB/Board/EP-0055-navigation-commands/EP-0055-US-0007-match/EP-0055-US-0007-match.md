@@ -2,7 +2,7 @@
 epic: EP-0055-navigation-commands
 story: EP-0055-US-0007-match
 title: "Уравнять скорость и курс одной командой"
-stage: approved
+stage: implemented
 dependencies: [EP-0055-US-0003-speed, EP-0055-US-0006-align]
 created: 2026-12-14T15:23:35Z
 source_request: "Сделай эпик для добавления недостающих команд из твоего списка и рефакторинг старых навигационных команд. Они написаны давно и наверняка не идеально"
@@ -68,6 +68,7 @@ updated: 2026-12-17T08:47:24Z
 | [TK-0002](EP-0055-US-0007-TK-0002-execute-matchvelocity/EP-0055-US-0007-TK-0002-execute-matchvelocity.md) | Проверить полную синхронизацию по правилам Dock | engine | [EP-0055/US-0007/TK-0001](EP-0055-US-0007-TK-0001-velocity-plan/EP-0055-US-0007-TK-0001-velocity-plan.md) | AC-1, AC-2, AC-3, AC-4 |
 | [TK-0003](EP-0055-US-0007-TK-0003-labels/EP-0055-US-0007-TK-0003-labels.md) | Подготовить тексты RU и EN для Match Velocity | content-data | [EP-0055/US-0007/TK-0002](EP-0055-US-0007-TK-0002-execute-matchvelocity/EP-0055-US-0007-TK-0002-execute-matchvelocity.md) | AC-1, AC-2, AC-3, AC-4 |
 | [TK-0004](EP-0055-US-0007-TK-0004-show-matchvelocity/EP-0055-US-0007-TK-0004-show-matchvelocity.md) | Показать остаточную относительную скорость | client | [EP-0055/US-0007/TK-0003](EP-0055-US-0007-TK-0003-labels/EP-0055-US-0007-TK-0003-labels.md) | AC-1, AC-2, AC-3, AC-4 |
+| [TK-0005](EP-0055-US-0007-TK-0005-dock-regression/EP-0055-US-0007-TK-0005-dock-regression.md) | Достигать станции действующей командой маршрута | engine | EP-0055-US-0007-TK-0002-execute-matchvelocity | [AC-2] |
 
 ## Gaps and backlog
 
@@ -92,3 +93,7 @@ A-1. Для разбивки приняты общий контракт прик
 2026-12-16T07:35:30Z · «Создай все без моего утверждения и дай мне результат как саммари сторис с пояснением того что в них». Поручение относится к подготовке полного плана. Индивидуального согласования содержания не было. Карта тикетов подготовлена по автоматическому процессу.
 
 2026-12-17T08:47:24Z · D-5. «Давай переделаем эпик 55 по твоим рекомендациям. Обнови все сторисы и тикеты и проверь, что нужно изменить в эпике 56 с учетом новых команд.» Обновление по поручению, карта принята автоматически. Отдельного утверждения редакции и приёмки реализации нет.
+
+## Проверка истории
+
+05aa1a9dc9dee49d57e6e994db21aa63bb45b9d9 · Ревью fc620d0fb..TK-0005. 16/16. Сверены общая и две частичные команды, встречные скорости, изменение орбитальной касательной, ограничение двигателя, сохранённые скаляры, отказ и успешная стыковка. Урок требует последующего сквозного прогона US-0018. Повтор регрессий стыковки после замены удалённого способа подхода в подготовке. Дополнительно на той же сборке пройдены 5/5 без пропусков и ошибок, фильтр FullyQualifiedName=DeepSpaceSaga.Engine.Tests.DockCommandTests.Dock_in_range_and_synchronized_succeeds_and_snaps_ship_onto_station|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.DockCommandTests.Dock_with_unsynchronized_speed_is_rejected|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.OrbitalDockingDepartureTests.DockHeadingWrapAndValidationRace|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.EngineCommandTests.Match_cycle_captured_scalars_survive_save_load|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.OrbitalDockingDepartureTests.V2DockAndDepartureAreContinuous · D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/4feeb031b3/DeepSpaceSaga.Engine.Tests0.trx. Проверки и пути TRX в [реестре](../Tickets.md). Виза оператора открыта.
