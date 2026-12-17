@@ -1,0 +1,58 @@
+using DeepSpaceSaga.Contracts;
+
+namespace DeepSpaceSaga.Motion;
+
+public static class RangePlan
+{
+    public static double Tolerance(double km) => Math.Max(.1, km * .05);
+    public static bool Correct(double km, double error, bool active) => Math.Abs(error) > Tolerance(km) * (active ? .5 : 1);
+
+    internal static FlightStep Lost(FlightFrame f, string reason) =>
+        new(HoldMotion.Sample(f.Ship, f.DeltaMs), f.State with
+        {
+            Phase = "Failed",
+            Reason = reason,
+            Status = reason == "target_lost" ? FlightStatus.Cancelled : FlightStatus.Failed,
+            Correcting = false,
+            Axes = FlightAxes.None
+        }, f.Ship.SpeedKmS * f.DeltaMs / 1000, f.DeltaMs);
+
+    // Translate with the centre. Add only the radial correction needed to remove the error.
+    internal static (ObjectMotionSnapshot Ship, double PathKm) Track(FlightFrame f, double dx, double dy, long dt)
+    {
+        var t = f.Target!;
+        double a = t.Direction * Math.PI / 180;
+        double d = Math.Sqrt(dx * dx + dy * dy);
+        double gain = d < 1e-10 ? 0 : Math.Min(.6, Math.Sqrt(Math.Min(f.AccelerationKmS2, f.BrakeKmS2) / d));
+        double x = t.SpeedKmS * Math.Sin(a) + dx * gain, y = -t.SpeedKmS * Math.Cos(a) + dy * gain;
+        double speed = Math.Sqrt(x * x + y * y);
+        double heading = speed < 1e-9 ? f.Ship.Direction : ArrivalPlan.Bearing(x, y);
+        double angle = Math.Abs(ArrivalPlan.Delta(f.Ship.Direction, heading));
+        if (angle > 60) speed = 0;
+        return MeetingPlan.Steer(f, heading, speed, dt);
+    }
+
+    public static FlightStep Step(FlightFrame f)
+    {
+        if (f.Target == null) return Lost(f, "target_lost");
+        var ship = f.Ship;
+        double wanted = f.State.Request.DistanceKm!.Value, path = 0;
+        bool on = f.State.Correcting;
+        long elapsed = 0;
+        while (true)
+        {
+            var t = MeetingPlan.TargetAt(f, elapsed);
+            double range = ArrivalPlan.Range(ship, t.X, t.Y);
+            double error = range - wanted;
+            on = Correct(wanted, error, on);
+            var state = f.State with { Phase = on ? "Correcting" : "Holding", Correcting = on, ErrorKm = error, RelativeKmS = VelocityPlan.Relative(ship, t) };
+            if (t.Orbit == null && t.SpeedKmS > (f.State.SpeedLimitKmS ?? f.MaxSpeedKmS))
+                return Lost(f with { State = state }, "target_fast");
+            if (elapsed == f.DeltaMs) return new(ship, state, path, elapsed);
+            long dt = Math.Min(f.DeltaMs - elapsed, 100 - (f.MotionTimeMs + elapsed) % 100);
+            double bearing = (range < 1e-9 ? ship.Direction + 180 : ArrivalPlan.Bearing(t.X - ship.X, t.Y - ship.Y)) * Math.PI / 180;
+            var next = Track(f with { Ship = ship, Target = t }, on ? error * Math.Sin(bearing) : 0, on ? -error * Math.Cos(bearing) : 0, dt);
+            path += next.PathKm; ship = next.Ship; elapsed += dt;
+        }
+    }
+}

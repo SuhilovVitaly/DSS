@@ -294,3 +294,5 @@
 - DeepSpaceSaga.Client.Tests — 7/7 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/dca5dd493b/DeepSpaceSaga.Client.Tests0.trx
 
 Исправление [EP-0055-US-0009-TK-0005-immediate-capture](EP-0055-US-0009-intercept/EP-0055-US-0009-TK-0005-immediate-capture/EP-0055-US-0009-TK-0005-immediate-capture.md) проверено в составе EP-0055-US-0009-TK-0002-execute-intercept.
+
+- EP-0055-US-0009 — результаты проверки истории — e9516872f18fcfee00b50b86cf55d3a6625d6d5b ✓
