@@ -8,23 +8,28 @@ layer: engine
 test_project: DeepSpaceSaga.Engine.Tests
 depends_on: [EP-0056-US-0008-TK-0001-tracking]
 files_touched: 5
-serves: [AC-1, AC-2, AC-3]
+serves: [AC-1, AC-2, AC-3, AC-4]
 created: 2026-12-16T07:35:30Z
 approval: workflow
-revision: 1
+revision: 2
+updated: 2026-12-17T08:47:24Z
 ---
 
 # Удерживать цель без переключения режимов и скачков
 
 ## Why
 
-[US-0008](../EP-0056-US-0008-formation.md) · [EP-0056](../../Documentation.md) · Входные тикеты — [US-0008-TK-0001](../EP-0056-US-0008-TK-0001-tracking/EP-0056-US-0008-TK-0001-tracking.md). Внешняя зависимость — реализованный [EP-0055](../../../EP-0055-navigation-commands/Documentation.md).
+[US-0008](../EP-0056-US-0008-formation.md) · [EP-0056](../../Documentation.md) · Входные тикеты — [EP-0056/US-0008/TK-0001](../EP-0056-US-0008-TK-0001-tracking/EP-0056-US-0008-TK-0001-tracking.md).
 
 Как пилот, я выбираю удержание дальности с любой стороны или конкретного места за ведущим. Корабль плавно исправляет отставание и не меняет тягу на противоположную при каждой малой ошибке.
+
+Проверять достижимость нового положения до снятия старого.
 
 ## Decisions
 
 2026-12-16T07:35:30Z · «Создай все без моего утверждения и дай мне результат как саммари сторис с пояснением того что в них». Поручение относится к подготовке полного плана. Индивидуального согласования содержания не было.
+
+2026-12-17T08:47:24Z · D-5. «Давай переделаем эпик 55 по твоим рекомендациям. Обнови все сторисы и тикеты и проверь, что нужно изменить в эпике 56 с учетом новых команд.»
 
 ## Assumptions
 
@@ -53,6 +58,7 @@ No API change. Сохранить публичные сигнатуры и фо�
 3. `SimulationEngine.FlightOrders.cs` — Не переходить автоматически от Follow к KeepDistance. При потере видимости снять управление и не восстанавливать по одному факту появления цели.
 4. `SimulationEngine.FlightSave.cs` — Восстанавливать фазу коррекции, текущую тягу и последнее доступное направление без повторного входа в строй.
 5. В `Ep0056Us0008Tk0002Tests.cs` добавить указанные ниже методы [Fact] без параметров. Для каждого отдельный начальный снимок и проверка наблюдаемого результата этого слоя.
+6. В пределах перечисленных файлов выполнить проверку D-5. Проверять достижимость нового положения до снятия старого. В Ep0056Us0008Tk0002Tests.cs добавить отдельный [Fact] FormationCapEngine.
 
 ## Out of scope
 
@@ -72,7 +78,11 @@ Engine отвечает за принятый приказ, дедупликац
 - **AC-2.** `StableForSixtySeconds` — В течение 60 с после установления на прямом участке удерживать ошибку в пределах большего из 100 м и 5% задания. Для следования измерять расстояние до заданной точки за кормой. Позиция сбоку проходит только проверку дальности.
 - **AC-3.** `LostContactEndsControl` — После резкого манёвра ведущего показать восстановление позиции или потерю достижимости без телепортации и превышения нагрузки. При потере цели снять управление без самопроизвольного возврата.
 
-Будущий запуск из корня DSS в PowerShell 7. Тесты при планировании не выполнялись.
+- **AC-4.** `FormationCapEngine` — Проверять достижимость нового положения до снятия старого.
+
+**Общий сценарий.** Сменить «Свободное» на «За кормой» при лимите ниже скорости ведущего. Отклонить невозможное устойчивое следование с причиной, сохранив допустимый предыдущий приказ.
+
+Будущая проверка из корня DSS. Предел дерева процесса 300000 мс.
 
 ```powershell
 Set-Location 'D:/DeepSpaceSaga/DSS'
@@ -90,18 +100,18 @@ if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
 dotnet format tests/DeepSpaceSaga.Engine.Tests/DeepSpaceSaga.Engine.Tests.csproj --verify-no-changes --no-restore --include tests/DeepSpaceSaga.Engine.Tests/Ep0056Us0008Tk0002Tests.cs --report "$run/format-1"
 if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
 $dll = "$run/build/bin/DeepSpaceSaga.Engine.Tests/release/DeepSpaceSaga.Engine.Tests.dll"
-$filter = 'FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0056Us0008Tk0002Tests.HysteresisSurvivesReload|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0056Us0008Tk0002Tests.StableForSixtySeconds|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0056Us0008Tk0002Tests.LostContactEndsControl'
+$filter = 'FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0056Us0008Tk0002Tests.HysteresisSurvivesReload|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0056Us0008Tk0002Tests.StableForSixtySeconds|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0056Us0008Tk0002Tests.LostContactEndsControl|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0056Us0008Tk0002Tests.FormationCapEngine'
 $proc = Start-Process dotnet -WindowStyle Hidden -PassThru -ArgumentList @('test',$dll,'--filter',$filter,'--results-directory',$run,'--logger','trx;LogFileName=focused.trx')
 if (-not $proc.WaitForExit(300000)) { $proc.Kill($true); $proc.WaitForExit(); throw 'Timeout 300000 ms' }
 if ($proc.ExitCode -ne 0) { throw 'Tests failed' }
 $trx = [xml](Get-Content -Raw -LiteralPath "$run/focused.trx")
-if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 3) { throw 'Missing or skipped test' }
+if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or skipped test' }
 ```
 
 ## Definition of Done
 
 - Выполнены все шаги только в файлах из Code context. Интерфейсы и границы слоя соблюдены.
-- Для AC-1, AC-2, AC-3 зафиксированы фактический результат и путь к TRX. Обнаружены и прошли все 3 именованные проверки без пропусков.
+- Для AC-1, AC-2, AC-3, AC-4 зафиксированы фактический результат и путь к TRX. Обнаружены и прошли все 4 именованные проверки без пропусков.
 - Проверены сборка и форматирование своего слоя. Исходное падение, если оно есть, воспроизведено отдельно.
 - Нет скрытых правок или блокирующих вопросов. Нативная оценка владельцем учитывается отдельно.
 

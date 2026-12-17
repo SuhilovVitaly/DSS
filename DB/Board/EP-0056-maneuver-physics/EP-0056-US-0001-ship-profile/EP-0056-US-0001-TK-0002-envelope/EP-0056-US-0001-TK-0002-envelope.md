@@ -8,23 +8,28 @@ layer: motion
 test_project: DeepSpaceSaga.Motion.Tests
 depends_on: [EP-0056-US-0001-TK-0001-limits]
 files_touched: 3
-serves: [AC-1, AC-2, AC-3]
+serves: [AC-1, AC-2, AC-3, AC-4]
 created: 2026-12-16T07:35:30Z
 approval: workflow
-revision: 1
+revision: 2
+updated: 2026-12-17T08:47:24Z
 ---
 
 # Рассчитать возможности корабля и эталон остановки
 
 ## Why
 
-[US-0001](../EP-0056-US-0001-ship-profile.md) · [EP-0056](../../Documentation.md) · Входные тикеты — [US-0001-TK-0001](../EP-0056-US-0001-TK-0001-limits/EP-0056-US-0001-TK-0001-limits.md). Внешняя зависимость — реализованный [EP-0055](../../../EP-0055-navigation-commands/Documentation.md).
+[US-0001](../EP-0056-US-0001-ship-profile.md) · [EP-0056](../../Documentation.md) · Входные тикеты — [EP-0056/US-0001/TK-0001](../EP-0056-US-0001-TK-0001-limits/EP-0056-US-0001-TK-0001-limits.md).
 
 Как капитан, я вижу минимальный радиус своего класса, компенсацию перегрузки и доступное ускорение. При смене корабля я могу сравнить тормозные пути при одинаковой начальной скорости.
+
+Рассчитать меньший из аппаратного и выбранного пределов.
 
 ## Decisions
 
 2026-12-16T07:35:30Z · «Создай все без моего утверждения и дай мне результат как саммари сторис с пояснением того что в них». Поручение относится к подготовке полного плана. Индивидуального согласования содержания не было.
+
+2026-12-17T08:47:24Z · D-5. «Давай переделаем эпик 55 по твоим рекомендациям. Обнови все сторисы и тикеты и проверь, что нужно изменить в эпике 56 с учетом новых команд.»
 
 ## Assumptions
 
@@ -49,6 +54,7 @@ revision: 1
 1. `ManeuverLimits.cs` — Проверить конечность величин, положительные радиус, K, G и время нарастания. Для исправного двигателя выбрать минимум по A1. Вернуть радиус равномерного поворота по A2. При нуле доступной тяги новый манёвр недоступен.
 2. `ThrustCurve.cs` — Для прямого участка из установившегося движения вычислить время и путь до заданной скорости по A3. Использовать этот расчёт для сравнения кораблей. В точке смены формулы проверить непрерывность.
 3. В `Ep0056Us0001Tk0002Tests.cs` добавить указанные ниже методы [Fact] без параметров. Для каждого отдельный начальный снимок и проверка наблюдаемого результата этого слоя.
+4. В пределах перечисленных файлов выполнить проверку D-5. Рассчитать меньший из аппаратного и выбранного пределов. В Ep0056Us0001Tk0002Tests.cs добавить отдельный [Fact] LimitProfileMotion.
 
 ## Out of scope
 
@@ -68,7 +74,11 @@ revision: 1
 - **AC-2.** `EngineCapsDoubledCompensation` — На одном корпусе увеличить компенсацию вдвое. Доступное ускорение растёт только до предела установленного двигателя. Смена корабля обновляет расчёт и единицы в карточке.
 - **AC-3.** `RejectNonfiniteProfile` — Все классы, доступные на карте, имеют проверяемый профиль. Отсутствующее значение в старой записи восстанавливается по классу. Повреждённая конфигурация даёт диагностику без бесконечной тяги.
 
-Будущий запуск из корня DSS в PowerShell 7. Тесты при планировании не выполнялись.
+- **AC-4.** `LimitProfileMotion` — Рассчитать меньший из аппаратного и выбранного пределов.
+
+**Общий сценарий.** При смене корабля процентный потолок пересчитывается от нового Vmax, абсолютное задание сохраняет единицы. До подтверждения показать новое ограничение или причину недоступности.
+
+Будущая проверка из корня DSS. Предел дерева процесса 300000 мс.
 
 ```powershell
 Set-Location 'D:/DeepSpaceSaga/DSS'
@@ -86,18 +96,18 @@ if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
 dotnet format tests/DeepSpaceSaga.Motion.Tests/DeepSpaceSaga.Motion.Tests.csproj --verify-no-changes --no-restore --include tests/DeepSpaceSaga.Motion.Tests/Ep0056Us0001Tk0002Tests.cs --report "$run/format-1"
 if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
 $dll = "$run/build/bin/DeepSpaceSaga.Motion.Tests/release/DeepSpaceSaga.Motion.Tests.dll"
-$filter = 'FullyQualifiedName=DeepSpaceSaga.Motion.Tests.Ep0056Us0001Tk0002Tests.HullChangesRadiusAndStop|FullyQualifiedName=DeepSpaceSaga.Motion.Tests.Ep0056Us0001Tk0002Tests.EngineCapsDoubledCompensation|FullyQualifiedName=DeepSpaceSaga.Motion.Tests.Ep0056Us0001Tk0002Tests.RejectNonfiniteProfile'
+$filter = 'FullyQualifiedName=DeepSpaceSaga.Motion.Tests.Ep0056Us0001Tk0002Tests.HullChangesRadiusAndStop|FullyQualifiedName=DeepSpaceSaga.Motion.Tests.Ep0056Us0001Tk0002Tests.EngineCapsDoubledCompensation|FullyQualifiedName=DeepSpaceSaga.Motion.Tests.Ep0056Us0001Tk0002Tests.RejectNonfiniteProfile|FullyQualifiedName=DeepSpaceSaga.Motion.Tests.Ep0056Us0001Tk0002Tests.LimitProfileMotion'
 $proc = Start-Process dotnet -WindowStyle Hidden -PassThru -ArgumentList @('test',$dll,'--filter',$filter,'--results-directory',$run,'--logger','trx;LogFileName=focused.trx')
 if (-not $proc.WaitForExit(300000)) { $proc.Kill($true); $proc.WaitForExit(); throw 'Timeout 300000 ms' }
 if ($proc.ExitCode -ne 0) { throw 'Tests failed' }
 $trx = [xml](Get-Content -Raw -LiteralPath "$run/focused.trx")
-if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 3) { throw 'Missing or skipped test' }
+if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or skipped test' }
 ```
 
 ## Definition of Done
 
 - Выполнены все шаги только в файлах из Code context. Интерфейсы и границы слоя соблюдены.
-- Для AC-1, AC-2, AC-3 зафиксированы фактический результат и путь к TRX. Обнаружены и прошли все 3 именованные проверки без пропусков.
+- Для AC-1, AC-2, AC-3, AC-4 зафиксированы фактический результат и путь к TRX. Обнаружены и прошли все 4 именованные проверки без пропусков.
 - Проверены сборка и форматирование своего слоя. Исходное падение, если оно есть, воспроизведено отдельно.
 - Нет скрытых правок или блокирующих вопросов. Нативная оценка владельцем учитывается отдельно.
 

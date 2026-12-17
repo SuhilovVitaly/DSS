@@ -6,13 +6,15 @@ created: 2026-12-16T07:05:39Z
 source_request: "Сделай эпик 56 с физикой маневрирования и переработкой всех команд из эпика 55"
 current_review: complete
 dependencies: [EP-0055-navigation-commands]
-revision: 2
+revision: 3
 ticket_plan: approved
 ticket_plan_approval: workflow
-ticket_plan_utc: 2026-12-16T07:35:30Z
+ticket_plan_utc: 2026-12-17T08:47:24Z
 approval: workflow
 approval_basis: "Подготовка без индивидуального утверждения по поручению владельца"
-ticket_count: 39
+ticket_count: 46
+updated: 2026-12-17T08:47:24Z
+story_count: 14
 ---
 
 # Физика маневрирования на карте системы
@@ -33,6 +35,12 @@ ticket_count: 39
 
 D-1. Пять требований и охват команд заданы владельцем. Приложенных инструкций нет. Прежние расчётные примеры — материал для настройки. Допущения A1–A4 приняты как рабочие допущения для проверки. Они не означают утверждения чисел или новых механик экипажа.
 
+**D-5 · 2026-12-17T08:47:24Z**
+
+> Давай переделаем эпик 55 по твоим рекомендациям. Обнови все сторисы и тикеты и проверь, что нужно изменить в эпике 56 с учетом новых команд.
+
+Переработать движение всех режимов [EP-0055](../EP-0055-navigation-commands/Documentation.md) по D-5. Сохраняются общий предел тяги, компенсация, минимум радиуса, плавность и расчёт скорости входа в поворот.
+
 ## Grounding
 
 Срез DSS `c3815a0f0`, пути от корня. EP-0055 задаёт будущие команды. Его реализация ещё предстоит.
@@ -47,6 +55,16 @@ D-1. Пять требований и охват команд заданы вл�
 | F6 | `src/DeepSpaceSaga.Engine/SimulationEngine.AuroraDock.cs:39–95`, [урок стыковки](../EP-maintenance/Done/EP-maintenance-US-0056-aurora-docking/EP-maintenance-US-0056-aurora-docking.md). Есть ручной урок и последующий автоматический подход. | Зона связи и фактическое разрешение на стыковку различаются. |
 | F7 | `DB/Documentation/00-Process/CLAUDE.md:12–25`, `DB/Documentation/01-Requirements/EngineRequirements.md:51–80`. Общий расчёт движения, авторитетное исполнение, версии слотов и отдельный резерв рейса. | Проверять восстановление и расходы в каждой семье команд. |
 
+### Повторная сверка по D-5
+
+База DSS `b871688b5`. Пути от корня репозитория. Новые команды ниже описывают план, проверки реализации ещё предстоят.
+
+- N1. `src/DeepSpaceSaga.Client/Scenarios/AuroraV2/Quests/jobs.json:5–12` и `src/DeepSpaceSaga.Engine/SimulationEngine.AuroraDelivery.cs:19–22,65` задают радиус Пирса и отдельную передачу. Для 17б см. `DB/Documentation/04-Engineering/DemoCampaign.md:15`.
+- N2. `src/DeepSpaceSaga.Client/Data/Demo/encounters.json:14`, `src/DeepSpaceSaga.Engine/SimulationEngine.MapEvasion.cs:69–109` и `DB/Documentation/02-FirstRelease/Mechanics/DemoEncounters.md:50–56` определяют захват до 20 км с учётом сенсора и безопасной зоны. Скрытый план группы исключён из доступных пилоту данных.
+- N3. `src/DeepSpaceSaga.Engine/SimulationEngine.AuroraRescue.cs:196–201` и `src/DeepSpaceSaga.Engine/SimulationEngine.ThreatRoutes.cs:50–54` различают остаток шаттла и резерв рейса. Эталон первой границы главы см. `DB/Documentation/04-Engineering/DemoCampaign.md:9` и EP-0055 US-0018.
+- N4. `src/DeepSpaceSaga.Engine/SimulationEngine.cs:170–188` и `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.cs:767–784` показывают раздельные проверку темпа мира и ввод. Время движения и календарь определены в `DB/Documentation/01-Requirements/EngineRequirements.md:28–34`.
+- N5. `src/DeepSpaceSaga.Client/Data/Commands/Engine/commands.json:4–133` описывает старые действия. `src/DeepSpaceSaga.Engine/SimulationEngine.AuroraDock.cs:80–95` запускает Approach при автоматическом подлёте. `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.AuroraDock.cs:47–57` и `src/DeepSpaceSaga.Client/Scenarios/AuroraV2/Locale/Russian.json:76–85` требуют сначала погасить скорость. [Урок диспетчера](../EP-maintenance/Done/EP-maintenance-US-0063-aurora-comms/EP-maintenance-US-0063-aurora-comms.md) сохраняется. В EP-0056 потребуется другой порядок при ошибке курса.
+
 ## Рабочая модель и допущения
 
 **A1. Разделить параметры.** Минимальный радиус Rmin — свойство класса. Коэффициент компенсации K принадлежит кораблю, по умолчанию берётся из профиля его класса. Предел тяги, скорость и угловой темп зависят от двигателя. Для первой версии принять единый игровой предел экипажа G без навыков, усталости, травм или отдельного модуля. Ускорение по компенсации равно G × 9,81 × K в м/с². При нулевом доступном усилии возможен только полёт по инерции.
@@ -59,7 +77,26 @@ D-1. Пять требований и охват команд заданы вл�
 
 Контрольный пример Rescue на прямой с нулевым начальным и конечным ускорением. Пробные G = 2, K = 5, Rmin = 3 км. Усилие линейно растёт до 98,1 м/с² за 2 с и столько же спадает. При малом изменении скорости использовать укороченный треугольный профиль. Для 1000 м/с и дуги 5 км верхняя скорость в дуге ≈ 700,36 м/с. На прямом участке до входа в переходную кривую нужно ≈ 4,30 км и 5,05 с торможения. Полная остановка с 1000 м/с занимает ≈ 12,19 с и 6,10 км. При 100 м/с радиус не меньше 3 км. Это численный пример для заданного профиля, не универсальные нормы.
 
-**A4. Выбор скорости.** При ручном управлении, частичной синхронизации курса и фиксированном пролёте сохранять заданные ограничения игрока. В автоматическом маршруте, перехвате, удержании, орбите и подходе к станции разрешить упреждающее изменение скорости в рамках цели. Восстанавливать выбранную скорость только при наличии запаса пути. После перехвата не останавливаться. На орбите удерживать разрешённую скорость. При выходе на движение цели и в док конечную скорость задаёт цель.
+**A4. Выбор скорости.** При ручном управлении, частичной синхронизации курса и фиксированном пролёте сохранять заданные ограничения игрока. В автоматическом маршруте, перехвате, удержании, орбите и подходе к станции разрешить упреждающее изменение скорости в рамках цели. Восстанавливать выбранную скорость только при наличии запаса пути. В быстром перехвате не останавливаться. Для встречи заранее согласовать движение к моменту достижения дистанции. На орбите удерживать разрешённую скорость. При выходе на движение цели и в док конечную скорость задаёт цель.
+
+### Применение D-5
+
+- A5. У каждого автоматического манёвра есть верхний предел мировой скорости. Выбирать минимум из предела двигателя, разрешения пилота и физически допустимой скорости. На снижении лимита начинать с фактической скорости и усилия. Нельзя мгновенно обрезать вектор. При несовместимости фиксированного пролёта с лимитом отклонить конфликт до замены приказа.
+- A6. От конечного действия планировать назад через предыдущие дуги. На пролёте сохранить движение, у координаты погасить скорость, при сближении согласовать относительное движение, у порта проверить допуск и запросить разрешение, при следовании занять позицию и остаться в строю. Три режима сопровождения используют один профиль и разные геометрические ошибки.
+- A7. US-0013 проверяет одновременный допуск расстояния и скорости, US-0014 — минимальный разрыв на всей дуге отхода, в том числе между снимками. Порядок обязательных событий карты имеет приоритет. Пересчёт не продлевает попытку ухода. Прогноз цены использует длину фактической дуги, время рассчитывается до первой проверенной границы. Помощь по темпу не меняет физику.
+- A8. При несовпадающем направлении у неподвижной «Авроры» подготовить курс до остановки. При нулевой скорости и ошибке курса предложить новый заход. Исправить обе локализации реплик и порядок подсветки диспетчера. Автоматический запрос доступен лишь после первого успешного ручного.
+
+| Сценарий | EP-0055 | Физика EP-0056 |
+|---|---|---|
+| Приказ и ручные оси | 0001–0003 | 0001–0003, 0011 |
+| Маршрут, пролёт, остановка, выбор финиша | 0004, 0005, 0015 | 0004, 0005, 0013 |
+| Контекстный курс, угол, синхронизация | 0006, 0007 | 0006 |
+| Быстрый перехват и согласованная встреча | 0009, 0019 | 0007, 0013 |
+| Сопровождение и облёт | 0011–0013 | 0008, 0009 |
+| Стыковка и диспетчер | 0014, 0018 | 0006, 0010 |
+| Отход от наблюдаемой угрозы | 0020 | 0014 |
+| Время, топливо, темп и предел скорости | 0021–0023 | 0001, 0002, 0004, 0011, 0012 |
+| Два блока, сохранение, урок и рейс | 0016–0018 | 0010–0012 |
 
 ### Стартовые параметры
 
@@ -71,29 +108,31 @@ D-1. Пять требований и охват команд заданы вл�
 
 ## Порядок историй и покрытие EP-0055
 
-Внешняя зависимость — EP-0055. В последнем столбце указаны исходные истории EP-0055. Прямые зависимости внутри EP-0056 задают порядок реализации. Для каждой строки проверить сам приказ, доступные способы его вызова, отмену, прогноз, сохранение и отказ.
+14 историй, 46 тикетов. Порядок строк учитывает зависимости. Внутри истории идти по карте тикетов сверху вниз. Изменения общих файлов выполнять последовательно. До начала требуется весь EP-0055.
 
-| История | Наблюдаемый результат | Требуется | EP-0055 |
+| История | Результат | Требуется | Истории EP-0055 |
 |---|---|---|---|
-| [US-0001](EP-0056-US-0001-ship-profile/EP-0056-US-0001-ship-profile.md) | Видеть манёвренность своего корабля | EP-0055 | [US-0001](../EP-0055-navigation-commands/EP-0055-US-0001-orders/EP-0055-US-0001-orders.md), [US-0003](../EP-0055-navigation-commands/EP-0055-US-0003-speed/EP-0055-US-0003-speed.md) |
-| [US-0002](EP-0056-US-0002-thrust/EP-0056-US-0002-thrust.md) | Разгоняться и тормозить без скачков | [US-0001](EP-0056-US-0001-ship-profile/EP-0056-US-0001-ship-profile.md) | [US-0002](../EP-0055-navigation-commands/EP-0055-US-0002-axes/EP-0055-US-0002-axes.md), [US-0003](../EP-0055-navigation-commands/EP-0055-US-0003-speed/EP-0055-US-0003-speed.md) |
-| [US-0003](EP-0056-US-0003-steering/EP-0056-US-0003-steering.md) | Проходить поворот плавной дугой под тягой | [US-0002](EP-0056-US-0002-thrust/EP-0056-US-0002-thrust.md) | [US-0002](../EP-0055-navigation-commands/EP-0055-US-0002-axes/EP-0055-US-0002-axes.md) |
-| [US-0004](EP-0056-US-0004-turn-entry/EP-0056-US-0004-turn-entry.md) | Заранее выбирать скорость входа в поворот | [US-0003](EP-0056-US-0003-steering/EP-0056-US-0003-steering.md) | [US-0004](../EP-0055-navigation-commands/EP-0055-US-0004-pass/EP-0055-US-0004-pass.md), [US-0005](../EP-0055-navigation-commands/EP-0055-US-0005-goto/EP-0055-US-0005-goto.md) |
-| [US-0005](EP-0056-US-0005-route/EP-0056-US-0005-route.md) | Останавливаться в точке и проходить цепочку поворотов | [US-0004](EP-0056-US-0004-turn-entry/EP-0056-US-0004-turn-entry.md) | [US-0004](../EP-0055-navigation-commands/EP-0055-US-0004-pass/EP-0055-US-0004-pass.md), [US-0005](../EP-0055-navigation-commands/EP-0055-US-0005-goto/EP-0055-US-0005-goto.md), [US-0015](../EP-0055-navigation-commands/EP-0055-US-0015-waypoints/EP-0055-US-0015-waypoints.md) |
+| [US-0001](EP-0056-US-0001-ship-profile/EP-0056-US-0001-ship-profile.md) | Видеть манёвренность своего корабля | нет внутри эпика | [US-0001](../EP-0055-navigation-commands/EP-0055-US-0001-orders/EP-0055-US-0001-orders.md), [US-0003](../EP-0055-navigation-commands/EP-0055-US-0003-speed/EP-0055-US-0003-speed.md), [US-0023](../EP-0055-navigation-commands/EP-0055-US-0023-cruise-limit/EP-0055-US-0023-cruise-limit.md) |
+| [US-0002](EP-0056-US-0002-thrust/EP-0056-US-0002-thrust.md) | Разгоняться и тормозить без скачков | [US-0001](EP-0056-US-0001-ship-profile/EP-0056-US-0001-ship-profile.md) | [US-0002](../EP-0055-navigation-commands/EP-0055-US-0002-axes/EP-0055-US-0002-axes.md), [US-0003](../EP-0055-navigation-commands/EP-0055-US-0003-speed/EP-0055-US-0003-speed.md), [US-0023](../EP-0055-navigation-commands/EP-0055-US-0023-cruise-limit/EP-0055-US-0023-cruise-limit.md) |
+| [US-0003](EP-0056-US-0003-steering/EP-0056-US-0003-steering.md) | Проходить поворот плавной дугой под тягой | [US-0002](EP-0056-US-0002-thrust/EP-0056-US-0002-thrust.md) | [US-0002](../EP-0055-navigation-commands/EP-0055-US-0002-axes/EP-0055-US-0002-axes.md), [US-0020](../EP-0055-navigation-commands/EP-0055-US-0020-escape/EP-0055-US-0020-escape.md) |
+| [US-0004](EP-0056-US-0004-turn-entry/EP-0056-US-0004-turn-entry.md) | Заранее выбирать скорость входа в поворот | [US-0003](EP-0056-US-0003-steering/EP-0056-US-0003-steering.md) | [US-0004](../EP-0055-navigation-commands/EP-0055-US-0004-pass/EP-0055-US-0004-pass.md), [US-0005](../EP-0055-navigation-commands/EP-0055-US-0005-goto/EP-0055-US-0005-goto.md), [US-0023](../EP-0055-navigation-commands/EP-0055-US-0023-cruise-limit/EP-0055-US-0023-cruise-limit.md) |
+| [US-0005](EP-0056-US-0005-route/EP-0056-US-0005-route.md) | Останавливаться в точке и проходить цепочку поворотов | [US-0004](EP-0056-US-0004-turn-entry/EP-0056-US-0004-turn-entry.md) | [US-0004](../EP-0055-navigation-commands/EP-0055-US-0004-pass/EP-0055-US-0004-pass.md), [US-0005](../EP-0055-navigation-commands/EP-0055-US-0005-goto/EP-0055-US-0005-goto.md), [US-0015](../EP-0055-navigation-commands/EP-0055-US-0015-waypoints/EP-0055-US-0015-waypoints.md), [US-0019](../EP-0055-navigation-commands/EP-0055-US-0019-rendezvous/EP-0055-US-0019-rendezvous.md) |
 | [US-0006](EP-0056-US-0006-heading/EP-0056-US-0006-heading.md) | Взять курс и синхронизировать движение без скачка | [US-0004](EP-0056-US-0004-turn-entry/EP-0056-US-0004-turn-entry.md) | [US-0006](../EP-0055-navigation-commands/EP-0055-US-0006-align/EP-0055-US-0006-align.md), [US-0007](../EP-0055-navigation-commands/EP-0055-US-0007-match/EP-0055-US-0007-match.md) |
-| [US-0007](EP-0056-US-0007-intercept/EP-0056-US-0007-intercept.md) | Перехватить цель с учётом времени на разворот | [US-0005](EP-0056-US-0005-route/EP-0056-US-0005-route.md) | [US-0009](../EP-0055-navigation-commands/EP-0055-US-0009-intercept/EP-0055-US-0009-intercept.md) |
-| [US-0008](EP-0056-US-0008-formation/EP-0056-US-0008-formation.md) | Сохранять интервал и позицию за ведущим | [US-0006](EP-0056-US-0006-heading/EP-0056-US-0006-heading.md) | [US-0011](../EP-0055-navigation-commands/EP-0055-US-0011-distance/EP-0055-US-0011-distance.md), [US-0012](../EP-0055-navigation-commands/EP-0055-US-0012-follow/EP-0055-US-0012-follow.md) |
-| [US-0009](EP-0056-US-0009-orbit/EP-0056-US-0009-orbit.md) | Выходить на устойчивую орбиту вокруг объекта | [US-0008](EP-0056-US-0008-formation/EP-0056-US-0008-formation.md) | [US-0013](../EP-0055-navigation-commands/EP-0055-US-0013-circle/EP-0055-US-0013-circle.md) |
-| [US-0010](EP-0056-US-0010-station/EP-0056-US-0010-station.md) | Подойти к станции и состыковаться без перелёта | [US-0005](EP-0056-US-0005-route/EP-0056-US-0005-route.md), [US-0006](EP-0056-US-0006-heading/EP-0056-US-0006-heading.md) | [US-0014](../EP-0055-navigation-commands/EP-0055-US-0014-dock/EP-0055-US-0014-dock.md), [US-0018](../EP-0055-navigation-commands/EP-0055-US-0018-campaign/EP-0055-US-0018-campaign.md) |
-| [US-0011](EP-0056-US-0011-continuity/EP-0056-US-0011-continuity.md) | Отменять и продолжать манёвр с той же траектории | [US-0005](EP-0056-US-0005-route/EP-0056-US-0005-route.md), [US-0007](EP-0056-US-0007-intercept/EP-0056-US-0007-intercept.md), [US-0008](EP-0056-US-0008-formation/EP-0056-US-0008-formation.md), [US-0009](EP-0056-US-0009-orbit/EP-0056-US-0009-orbit.md), [US-0010](EP-0056-US-0010-station/EP-0056-US-0010-station.md) | [US-0001](../EP-0055-navigation-commands/EP-0055-US-0001-orders/EP-0055-US-0001-orders.md), [US-0015](../EP-0055-navigation-commands/EP-0055-US-0015-waypoints/EP-0055-US-0015-waypoints.md), [US-0017](../EP-0055-navigation-commands/EP-0055-US-0017-resume/EP-0055-US-0017-resume.md) |
-| [US-0012](EP-0056-US-0012-forecast/EP-0056-US-0012-forecast.md) | Сопоставить прогноз с полётом и пройти главу | [US-0011](EP-0056-US-0011-continuity/EP-0056-US-0011-continuity.md) | [US-0016](../EP-0055-navigation-commands/EP-0055-US-0016-panel/EP-0055-US-0016-panel.md), [US-0018](../EP-0055-navigation-commands/EP-0055-US-0018-campaign/EP-0055-US-0018-campaign.md) |
+| [US-0007](EP-0056-US-0007-intercept/EP-0056-US-0007-intercept.md) | Перехватить цель с учётом времени на разворот | [US-0005](EP-0056-US-0005-route/EP-0056-US-0005-route.md), [US-0006](EP-0056-US-0006-heading/EP-0056-US-0006-heading.md) | [US-0009](../EP-0055-navigation-commands/EP-0055-US-0009-intercept/EP-0055-US-0009-intercept.md) |
+| [US-0008](EP-0056-US-0008-formation/EP-0056-US-0008-formation.md) | Сохранять интервал и позицию за ведущим | [US-0006](EP-0056-US-0006-heading/EP-0056-US-0006-heading.md) | [US-0011](../EP-0055-navigation-commands/EP-0055-US-0011-distance/EP-0055-US-0011-distance.md), [US-0012](../EP-0055-navigation-commands/EP-0055-US-0012-follow/EP-0055-US-0012-follow.md), [US-0023](../EP-0055-navigation-commands/EP-0055-US-0023-cruise-limit/EP-0055-US-0023-cruise-limit.md) |
+| [US-0009](EP-0056-US-0009-orbit/EP-0056-US-0009-orbit.md) | Сохранять радиус в режиме облёта | [US-0008](EP-0056-US-0008-formation/EP-0056-US-0008-formation.md) | [US-0013](../EP-0055-navigation-commands/EP-0055-US-0013-circle/EP-0055-US-0013-circle.md), [US-0023](../EP-0055-navigation-commands/EP-0055-US-0023-cruise-limit/EP-0055-US-0023-cruise-limit.md) |
+| [US-0010](EP-0056-US-0010-station/EP-0056-US-0010-station.md) | Подойти к станции и состыковаться без перелёта | [US-0005](EP-0056-US-0005-route/EP-0056-US-0005-route.md), [US-0006](EP-0056-US-0006-heading/EP-0056-US-0006-heading.md) | [US-0007](../EP-0055-navigation-commands/EP-0055-US-0007-match/EP-0055-US-0007-match.md), [US-0014](../EP-0055-navigation-commands/EP-0055-US-0014-dock/EP-0055-US-0014-dock.md), [US-0015](../EP-0055-navigation-commands/EP-0055-US-0015-waypoints/EP-0055-US-0015-waypoints.md), [US-0018](../EP-0055-navigation-commands/EP-0055-US-0018-campaign/EP-0055-US-0018-campaign.md) |
+| [US-0013](EP-0056-US-0013-relative-arrival/EP-0056-US-0013-relative-arrival.md) | Погасить относительную скорость на заданной дальности | [US-0007](EP-0056-US-0007-intercept/EP-0056-US-0007-intercept.md), [US-0006](EP-0056-US-0006-heading/EP-0056-US-0006-heading.md) | [US-0009](../EP-0055-navigation-commands/EP-0055-US-0009-intercept/EP-0055-US-0009-intercept.md), [US-0015](../EP-0055-navigation-commands/EP-0055-US-0015-waypoints/EP-0055-US-0015-waypoints.md), [US-0019](../EP-0055-navigation-commands/EP-0055-US-0019-rendezvous/EP-0055-US-0019-rendezvous.md), [US-0023](../EP-0055-navigation-commands/EP-0055-US-0023-cruise-limit/EP-0055-US-0023-cruise-limit.md) |
+| [US-0014](EP-0056-US-0014-escape-arc/EP-0056-US-0014-escape-arc.md) | Оценить отрыв с учётом инерции и поворота | [US-0007](EP-0056-US-0007-intercept/EP-0056-US-0007-intercept.md), [US-0004](EP-0056-US-0004-turn-entry/EP-0056-US-0004-turn-entry.md) | [US-0020](../EP-0055-navigation-commands/EP-0055-US-0020-escape/EP-0055-US-0020-escape.md), [US-0023](../EP-0055-navigation-commands/EP-0055-US-0023-cruise-limit/EP-0055-US-0023-cruise-limit.md) |
+| [US-0011](EP-0056-US-0011-continuity/EP-0056-US-0011-continuity.md) | Отменять и продолжать манёвр с той же траектории | [US-0005](EP-0056-US-0005-route/EP-0056-US-0005-route.md), [US-0007](EP-0056-US-0007-intercept/EP-0056-US-0007-intercept.md), [US-0008](EP-0056-US-0008-formation/EP-0056-US-0008-formation.md), [US-0009](EP-0056-US-0009-orbit/EP-0056-US-0009-orbit.md), [US-0010](EP-0056-US-0010-station/EP-0056-US-0010-station.md), [US-0013](EP-0056-US-0013-relative-arrival/EP-0056-US-0013-relative-arrival.md), [US-0014](EP-0056-US-0014-escape-arc/EP-0056-US-0014-escape-arc.md) | [US-0001](../EP-0055-navigation-commands/EP-0055-US-0001-orders/EP-0055-US-0001-orders.md), [US-0015](../EP-0055-navigation-commands/EP-0055-US-0015-waypoints/EP-0055-US-0015-waypoints.md), [US-0017](../EP-0055-navigation-commands/EP-0055-US-0017-resume/EP-0055-US-0017-resume.md), [US-0019](../EP-0055-navigation-commands/EP-0055-US-0019-rendezvous/EP-0055-US-0019-rendezvous.md), [US-0020](../EP-0055-navigation-commands/EP-0055-US-0020-escape/EP-0055-US-0020-escape.md), [US-0022](../EP-0055-navigation-commands/EP-0055-US-0022-time-assist/EP-0055-US-0022-time-assist.md), [US-0023](../EP-0055-navigation-commands/EP-0055-US-0023-cruise-limit/EP-0055-US-0023-cruise-limit.md) |
+| [US-0012](EP-0056-US-0012-forecast/EP-0056-US-0012-forecast.md) | Сопоставить прогноз с полётом и пройти главу | [US-0011](EP-0056-US-0011-continuity/EP-0056-US-0011-continuity.md) | [US-0016](../EP-0055-navigation-commands/EP-0055-US-0016-panel/EP-0055-US-0016-panel.md), [US-0018](../EP-0055-navigation-commands/EP-0055-US-0018-campaign/EP-0055-US-0018-campaign.md), [US-0021](../EP-0055-navigation-commands/EP-0055-US-0021-fuel-preview/EP-0055-US-0021-fuel-preview.md), [US-0022](../EP-0055-navigation-commands/EP-0055-US-0022-time-assist/EP-0055-US-0022-time-assist.md) |
 
 ## Тикеты
 
-12 историй и 39 тикетов. Полная техническая карта и критерии приведены в историях. Группы готовности после EP-0055 — 0001 → 0002 → 0003 → 0004 → (0005, 0006) → (0007, 0008, 0010) → 0009 → 0011 → 0012. Для последовательной разработки допустим порядок по номерам. Внутри группы сверять совместные изменения файлов.
+План D-5. В таблице приведены прямые ссылки на все тикеты. Прежние численности в журналах относятся к предыдущим версиям.
 
 | История | Количество | Порядок |
-|---|---:|---|
+|---|---|---|
 | [US-0001](EP-0056-US-0001-ship-profile/EP-0056-US-0001-ship-profile.md) | 5 | [TK-0001](EP-0056-US-0001-ship-profile/EP-0056-US-0001-TK-0001-limits/EP-0056-US-0001-TK-0001-limits.md) → [TK-0002](EP-0056-US-0001-ship-profile/EP-0056-US-0001-TK-0002-envelope/EP-0056-US-0001-TK-0002-envelope.md) → [TK-0003](EP-0056-US-0001-ship-profile/EP-0056-US-0001-TK-0003-resolve/EP-0056-US-0001-TK-0003-resolve.md) → [TK-0004](EP-0056-US-0001-ship-profile/EP-0056-US-0001-TK-0004-classes/EP-0056-US-0001-TK-0004-classes.md) → [TK-0005](EP-0056-US-0001-ship-profile/EP-0056-US-0001-TK-0005-card/EP-0056-US-0001-TK-0005-card.md) |
 | [US-0002](EP-0056-US-0002-thrust/EP-0056-US-0002-thrust.md) | 3 | [TK-0001](EP-0056-US-0002-thrust/EP-0056-US-0002-TK-0001-ramp/EP-0056-US-0002-TK-0001-ramp.md) → [TK-0002](EP-0056-US-0002-thrust/EP-0056-US-0002-TK-0002-advance/EP-0056-US-0002-TK-0002-advance.md) → [TK-0003](EP-0056-US-0002-thrust/EP-0056-US-0002-TK-0003-speed-view/EP-0056-US-0002-TK-0003-speed-view.md) |
 | [US-0003](EP-0056-US-0003-steering/EP-0056-US-0003-steering.md) | 3 | [TK-0001](EP-0056-US-0003-steering/EP-0056-US-0003-TK-0001-coupling/EP-0056-US-0003-TK-0001-coupling.md) → [TK-0002](EP-0056-US-0003-steering/EP-0056-US-0003-TK-0002-axes/EP-0056-US-0003-TK-0002-axes.md) → [TK-0003](EP-0056-US-0003-steering/EP-0056-US-0003-TK-0003-steering-view/EP-0056-US-0003-TK-0003-steering-view.md) |
@@ -103,7 +142,9 @@ D-1. Пять требований и охват команд заданы вл�
 | [US-0007](EP-0056-US-0007-intercept/EP-0056-US-0007-intercept.md) | 3 | [TK-0001](EP-0056-US-0007-intercept/EP-0056-US-0007-TK-0001-meeting/EP-0056-US-0007-TK-0001-meeting.md) → [TK-0002](EP-0056-US-0007-intercept/EP-0056-US-0007-TK-0002-meeting-order/EP-0056-US-0007-TK-0002-meeting-order.md) → [TK-0003](EP-0056-US-0007-intercept/EP-0056-US-0007-TK-0003-meeting-view/EP-0056-US-0007-TK-0003-meeting-view.md) |
 | [US-0008](EP-0056-US-0008-formation/EP-0056-US-0008-formation.md) | 3 | [TK-0001](EP-0056-US-0008-formation/EP-0056-US-0008-TK-0001-tracking/EP-0056-US-0008-TK-0001-tracking.md) → [TK-0002](EP-0056-US-0008-formation/EP-0056-US-0008-TK-0002-tracking-order/EP-0056-US-0008-TK-0002-tracking-order.md) → [TK-0003](EP-0056-US-0008-formation/EP-0056-US-0008-TK-0003-tracking-view/EP-0056-US-0008-TK-0003-tracking-view.md) |
 | [US-0009](EP-0056-US-0009-orbit/EP-0056-US-0009-orbit.md) | 3 | [TK-0001](EP-0056-US-0009-orbit/EP-0056-US-0009-TK-0001-circle/EP-0056-US-0009-TK-0001-circle.md) → [TK-0002](EP-0056-US-0009-orbit/EP-0056-US-0009-TK-0002-circle-order/EP-0056-US-0009-TK-0002-circle-order.md) → [TK-0003](EP-0056-US-0009-orbit/EP-0056-US-0009-TK-0003-circle-view/EP-0056-US-0009-TK-0003-circle-view.md) |
-| [US-0010](EP-0056-US-0010-station/EP-0056-US-0010-station.md) | 3 | [TK-0001](EP-0056-US-0010-station/EP-0056-US-0010-TK-0001-rendezvous/EP-0056-US-0010-TK-0001-rendezvous.md) → [TK-0002](EP-0056-US-0010-station/EP-0056-US-0010-TK-0002-permit/EP-0056-US-0010-TK-0002-permit.md) → [TK-0003](EP-0056-US-0010-station/EP-0056-US-0010-TK-0003-port-view/EP-0056-US-0010-TK-0003-port-view.md) |
+| [US-0010](EP-0056-US-0010-station/EP-0056-US-0010-station.md) | 4 | [TK-0001](EP-0056-US-0010-station/EP-0056-US-0010-TK-0001-rendezvous/EP-0056-US-0010-TK-0001-rendezvous.md) → [TK-0002](EP-0056-US-0010-station/EP-0056-US-0010-TK-0002-permit/EP-0056-US-0010-TK-0002-permit.md) → [TK-0003](EP-0056-US-0010-station/EP-0056-US-0010-TK-0003-port-view/EP-0056-US-0010-TK-0003-port-view.md) → [TK-0004](EP-0056-US-0010-station/EP-0056-US-0010-TK-0004-operator-lines/EP-0056-US-0010-TK-0004-operator-lines.md) |
+| [US-0013](EP-0056-US-0013-relative-arrival/EP-0056-US-0013-relative-arrival.md) | 3 | [TK-0001](EP-0056-US-0013-relative-arrival/EP-0056-US-0013-TK-0001-arc/EP-0056-US-0013-TK-0001-arc.md) → [TK-0002](EP-0056-US-0013-relative-arrival/EP-0056-US-0013-TK-0002-advance/EP-0056-US-0013-TK-0002-advance.md) → [TK-0003](EP-0056-US-0013-relative-arrival/EP-0056-US-0013-TK-0003-trajectory/EP-0056-US-0013-TK-0003-trajectory.md) |
+| [US-0014](EP-0056-US-0014-escape-arc/EP-0056-US-0014-escape-arc.md) | 3 | [TK-0001](EP-0056-US-0014-escape-arc/EP-0056-US-0014-TK-0001-arc/EP-0056-US-0014-TK-0001-arc.md) → [TK-0002](EP-0056-US-0014-escape-arc/EP-0056-US-0014-TK-0002-advance/EP-0056-US-0014-TK-0002-advance.md) → [TK-0003](EP-0056-US-0014-escape-arc/EP-0056-US-0014-TK-0003-trajectory/EP-0056-US-0014-TK-0003-trajectory.md) |
 | [US-0011](EP-0056-US-0011-continuity/EP-0056-US-0011-continuity.md) | 4 | [TK-0001](EP-0056-US-0011-continuity/EP-0056-US-0011-TK-0001-legacy/EP-0056-US-0011-TK-0001-legacy.md) → [TK-0002](EP-0056-US-0011-continuity/EP-0056-US-0011-TK-0002-slot/EP-0056-US-0011-TK-0002-slot.md) → [TK-0003](EP-0056-US-0011-continuity/EP-0056-US-0011-TK-0003-handoff/EP-0056-US-0011-TK-0003-handoff.md) → [TK-0004](EP-0056-US-0011-continuity/EP-0056-US-0011-TK-0004-resume-view/EP-0056-US-0011-TK-0004-resume-view.md) |
 | [US-0012](EP-0056-US-0012-forecast/EP-0056-US-0012-forecast.md) | 3 | [TK-0001](EP-0056-US-0012-forecast/EP-0056-US-0012-TK-0001-parity/EP-0056-US-0012-TK-0001-parity.md) → [TK-0002](EP-0056-US-0012-forecast/EP-0056-US-0012-TK-0002-campaign/EP-0056-US-0012-TK-0002-campaign.md) → [TK-0003](EP-0056-US-0012-forecast/EP-0056-US-0012-TK-0003-map/EP-0056-US-0012-TK-0003-map.md) |
 
@@ -123,6 +164,8 @@ D-1. Пять требований и охват команд заданы вл�
 
 ## Review log
 
+2026-12-17T08:47:24Z · D-5. «Давай переделаем эпик 55 по твоим рекомендациям. Обнови все сторисы и тикеты и проверь, что нужно изменить в эпике 56 с учетом новых команд.» Полная переработка плана по поручению. Исторические согласования ниже относятся к прежним редакциям.
+
 2026-12-16T07:05:39Z · Составлен проект из 12 историй по запросу выше. Первая на рассмотрении — [US-0001](EP-0056-US-0001-ship-profile/EP-0056-US-0001-ship-profile.md). На тот момент индивидуальных утверждений и тикетов не было.
 
 2026-12-16T07:35:30Z · «Создай все без моего утверждения и дай мне результат как саммари сторис с пояснением того что в них». Поручение относится к подготовке полного плана. Индивидуального согласования содержания не было. Статус approved относится к плану работ.
@@ -132,3 +175,5 @@ D-1. Пять требований и охват команд заданы вл�
 2026-12-16T07:05:39Z · Согласование состава и порядка предстоит после рассмотрения историй. Реализация и приёмка не начинались.
 
 2026-12-16T07:35:30Z · Состав и разбивка готовы по поручению без отдельных согласований. EP-0055 должен быть реализован первым. Баланс и приёмка остаются открытыми.
+
+2026-12-17T08:47:24Z · D-5. 14 историй, 46 тикетов. Подготовка по автоматическому процессу, без отдельного утверждения каждой правки. Реализация, баланс, игровые проверки и приёмка открыты.

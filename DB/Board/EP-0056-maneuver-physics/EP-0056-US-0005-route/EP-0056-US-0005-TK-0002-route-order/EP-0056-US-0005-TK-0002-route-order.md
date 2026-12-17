@@ -8,23 +8,28 @@ layer: engine
 test_project: DeepSpaceSaga.Engine.Tests
 depends_on: [EP-0056-US-0005-TK-0001-legs]
 files_touched: 5
-serves: [AC-1, AC-2, AC-3]
+serves: [AC-1, AC-2, AC-3, AC-4]
 created: 2026-12-16T07:35:30Z
 approval: workflow
-revision: 1
+revision: 2
+updated: 2026-12-17T08:47:24Z
 ---
 
 # Провести одиночный и составной маршрут одним расчётом
 
 ## Why
 
-[US-0005](../EP-0056-US-0005-route.md) · [EP-0056](../../Documentation.md) · Входные тикеты — [US-0005-TK-0001](../EP-0056-US-0005-TK-0001-legs/EP-0056-US-0005-TK-0001-legs.md). Внешняя зависимость — реализованный [EP-0055](../../../EP-0055-navigation-commands/Documentation.md).
+[US-0005](../EP-0056-US-0005-route.md) · [EP-0056](../../Documentation.md) · Входные тикеты — [EP-0056/US-0005/TK-0001](../EP-0056-US-0005-TK-0001-legs/EP-0056-US-0005-TK-0001-legs.md).
 
 Как штурман, я прокладываю путь через одну или несколько точек. Предварительный просмотр показывает, где потребуется сбросить скорость и можно ли пройти соседние повороты без остановки.
+
+Сохранить фазу и остаток шага при передаче движения конечному режиму.
 
 ## Decisions
 
 2026-12-16T07:35:30Z · «Создай все без моего утверждения и дай мне результат как саммари сторис с пояснением того что в них». Поручение относится к подготовке полного плана. Индивидуального согласования содержания не было.
+
+2026-12-17T08:47:24Z · D-5. «Давай переделаем эпик 55 по твоим рекомендациям. Обнови все сторисы и тикеты и проверь, что нужно изменить в эпике 56 с учетом новых команд.»
 
 ## Assumptions
 
@@ -53,6 +58,7 @@ No API change. Сохранить публичные сигнатуры и фо�
 3. `SimulationEngine.FlightOrders.cs` — Направить старый engine.orbit и новый Route через единый план. Исключить повторное списание и повторное завершение.
 4. `SimulationEngine.FlightSave.cs` — Сохранять индекс, тип финиша, ограничения и состояние участка. Не повторять пройденную точку после загрузки.
 5. В `Ep0056Us0005Tk0002Tests.cs` добавить указанные ниже методы [Fact] без параметров. Для каждого отдельный начальный снимок и проверка наблюдаемого результата этого слоя.
+6. В пределах перечисленных файлов выполнить проверку D-5. Сохранить фазу и остаток шага при передаче движения конечному режиму. В Ep0056Us0005Tk0002Tests.cs добавить отдельный [Fact] TerminalArcEngine.
 
 ## Out of scope
 
@@ -72,7 +78,11 @@ Engine отвечает за принятый приказ, дедупликац
 - **AC-2.** `LongStepVisitsInOrder` — На маршруте из 16 точек с двумя близкими поворотами не разгоняться между ними сверх допустимого для второй дуги. Проход промежуточной точки не требует остановки. При возврате А → Б → А учитывать только текущую точку и порядок пересечений.
 - **AC-3.** `RejectAtomicAtRest` — В режиме остановки из покоя выполнить разгон. Для пролёта с нулевой скоростью сообщить о необходимости разгона. При невозможности пройти все точки указать первый проблемный участок без пропуска цели.
 
-Будущий запуск из корня DSS в PowerShell 7. Тесты при планировании не выполнялись.
+- **AC-4.** `TerminalArcEngine` — Сохранить фазу и остаток шага при передаче движения конечному режиму.
+
+**Общий сценарий.** Проверить передачу управления каждому из пяти финишей на заданных граничных условиях. Сквозную физику сближения проверить в US-0013 и общей матрице US-0012. Рассчитывать последний изгиб с учётом требуемых дальности и относительной скорости. Для следования, сближения и стыковки нет лишней остановки в центре.
+
+Будущая проверка из корня DSS. Предел дерева процесса 300000 мс.
 
 ```powershell
 Set-Location 'D:/DeepSpaceSaga/DSS'
@@ -90,18 +100,18 @@ if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
 dotnet format tests/DeepSpaceSaga.Engine.Tests/DeepSpaceSaga.Engine.Tests.csproj --verify-no-changes --no-restore --include tests/DeepSpaceSaga.Engine.Tests/Ep0056Us0005Tk0002Tests.cs --report "$run/format-1"
 if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
 $dll = "$run/build/bin/DeepSpaceSaga.Engine.Tests/release/DeepSpaceSaga.Engine.Tests.dll"
-$filter = 'FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0056Us0005Tk0002Tests.OnePointSameArrival|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0056Us0005Tk0002Tests.LongStepVisitsInOrder|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0056Us0005Tk0002Tests.RejectAtomicAtRest'
+$filter = 'FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0056Us0005Tk0002Tests.OnePointSameArrival|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0056Us0005Tk0002Tests.LongStepVisitsInOrder|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0056Us0005Tk0002Tests.RejectAtomicAtRest|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0056Us0005Tk0002Tests.TerminalArcEngine'
 $proc = Start-Process dotnet -WindowStyle Hidden -PassThru -ArgumentList @('test',$dll,'--filter',$filter,'--results-directory',$run,'--logger','trx;LogFileName=focused.trx')
 if (-not $proc.WaitForExit(300000)) { $proc.Kill($true); $proc.WaitForExit(); throw 'Timeout 300000 ms' }
 if ($proc.ExitCode -ne 0) { throw 'Tests failed' }
 $trx = [xml](Get-Content -Raw -LiteralPath "$run/focused.trx")
-if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 3) { throw 'Missing or skipped test' }
+if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or skipped test' }
 ```
 
 ## Definition of Done
 
 - Выполнены все шаги только в файлах из Code context. Интерфейсы и границы слоя соблюдены.
-- Для AC-1, AC-2, AC-3 зафиксированы фактический результат и путь к TRX. Обнаружены и прошли все 3 именованные проверки без пропусков.
+- Для AC-1, AC-2, AC-3, AC-4 зафиксированы фактический результат и путь к TRX. Обнаружены и прошли все 4 именованные проверки без пропусков.
 - Проверены сборка и форматирование своего слоя. Исходное падение, если оно есть, воспроизведено отдельно.
 - Нет скрытых правок или блокирующих вопросов. Нативная оценка владельцем учитывается отдельно.
 

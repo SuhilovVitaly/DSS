@@ -8,23 +8,28 @@ layer: engine
 test_project: DeepSpaceSaga.Engine.Tests
 depends_on: [EP-0056-US-0004-TK-0001-entry]
 files_touched: 4
-serves: [AC-1, AC-2, AC-3]
+serves: [AC-1, AC-2, AC-3, AC-4]
 created: 2026-12-16T07:35:30Z
 approval: workflow
-revision: 1
+revision: 2
+updated: 2026-12-17T08:47:24Z
 ---
 
 # Проверять выполнимость поворота до принятия приказа
 
 ## Why
 
-[US-0004](../EP-0056-US-0004-turn-entry.md) · [EP-0056](../../Documentation.md) · Входные тикеты — [US-0004-TK-0001](../EP-0056-US-0004-TK-0001-entry/EP-0056-US-0004-TK-0001-entry.md). Внешняя зависимость — реализованный [EP-0055](../../../EP-0055-navigation-commands/Documentation.md).
+[US-0004](../EP-0056-US-0004-turn-entry.md) · [EP-0056](../../Documentation.md) · Входные тикеты — [EP-0056/US-0004/TK-0001](../EP-0056-US-0004-TK-0001-entry/EP-0056-US-0004-TK-0001-entry.md).
 
 Как капитан, я вижу начало торможения до изгиба маршрута. Корабль плавно входит в дугу, проходит её и восстанавливает разрешённую скорость там, где достаточно места.
+
+Перестраивать остаток при изменении лимита до дуги.
 
 ## Decisions
 
 2026-12-16T07:35:30Z · «Создай все без моего утверждения и дай мне результат как саммари сторис с пояснением того что в них». Поручение относится к подготовке полного плана. Индивидуального согласования содержания не было.
+
+2026-12-17T08:47:24Z · D-5. «Давай переделаем эпик 55 по твоим рекомендациям. Обнови все сторисы и тикеты и проверь, что нужно изменить в эпике 56 с учетом новых команд.»
 
 ## Assumptions
 
@@ -51,6 +56,7 @@ No API change. Сохранить публичные сигнатуры и фо�
 2. `SimulationEngine.GoTo.cs` — Доводить вход, дугу и выход с сохранением положения между фазами. Передать в снимок рассчитанную скорость входа и факт повторного захода.
 3. `SimulationEngine.FlightSave.cs` — Сохранить параметры текущего входа и восстановить их без повторной активации команды. Для прежней версии пересчитать допустимый остаток.
 4. В `Ep0056Us0004Tk0002Tests.cs` добавить указанные ниже методы [Fact] без параметров. Для каждого отдельный начальный снимок и проверка наблюдаемого результата этого слоя.
+5. В пределах перечисленных файлов выполнить проверку D-5. Перестраивать остаток при изменении лимита до дуги. В Ep0056Us0004Tk0002Tests.cs добавить отдельный [Fact] CappedTurnEngine.
 
 ## Out of scope
 
@@ -70,7 +76,11 @@ Engine отвечает за принятый приказ, дедупликац
 - **AC-2.** `InfeasibleDoesNotReplace` — В сцене A3 сравнить скорость входа и начало торможения. При недостатке места построить допустимый более широкий заход или показать причину недостижимости до замены текущего приказа.
 - **AC-3.** `NoAccelerationBeforeStop` — При запрете менять скорость сохранить её, перепланировать дугу или отказать. Если приказ требует конечной остановки, запретить лишний разгон после выхода.
 
-Будущий запуск из корня DSS в PowerShell 7. Тесты при планировании не выполнялись.
+- **AC-4.** `CappedTurnEngine` — Перестраивать остаток при изменении лимита до дуги.
+
+**Общий сценарий.** Сравнить один изгиб при MAX и 50%. Восстановление скорости за поворотом ограничено потолком и следующим финишем. Если места нет, показать новый заход или отказ.
+
+Будущая проверка из корня DSS. Предел дерева процесса 300000 мс.
 
 ```powershell
 Set-Location 'D:/DeepSpaceSaga/DSS'
@@ -88,18 +98,18 @@ if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
 dotnet format tests/DeepSpaceSaga.Engine.Tests/DeepSpaceSaga.Engine.Tests.csproj --verify-no-changes --no-restore --include tests/DeepSpaceSaga.Engine.Tests/Ep0056Us0004Tk0002Tests.cs --report "$run/format-1"
 if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
 $dll = "$run/build/bin/DeepSpaceSaga.Engine.Tests/release/DeepSpaceSaga.Engine.Tests.dll"
-$filter = 'FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0056Us0004Tk0002Tests.TransitionKeepsPose|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0056Us0004Tk0002Tests.InfeasibleDoesNotReplace|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0056Us0004Tk0002Tests.NoAccelerationBeforeStop'
+$filter = 'FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0056Us0004Tk0002Tests.TransitionKeepsPose|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0056Us0004Tk0002Tests.InfeasibleDoesNotReplace|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0056Us0004Tk0002Tests.NoAccelerationBeforeStop|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0056Us0004Tk0002Tests.CappedTurnEngine'
 $proc = Start-Process dotnet -WindowStyle Hidden -PassThru -ArgumentList @('test',$dll,'--filter',$filter,'--results-directory',$run,'--logger','trx;LogFileName=focused.trx')
 if (-not $proc.WaitForExit(300000)) { $proc.Kill($true); $proc.WaitForExit(); throw 'Timeout 300000 ms' }
 if ($proc.ExitCode -ne 0) { throw 'Tests failed' }
 $trx = [xml](Get-Content -Raw -LiteralPath "$run/focused.trx")
-if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 3) { throw 'Missing or skipped test' }
+if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or skipped test' }
 ```
 
 ## Definition of Done
 
 - Выполнены все шаги только в файлах из Code context. Интерфейсы и границы слоя соблюдены.
-- Для AC-1, AC-2, AC-3 зафиксированы фактический результат и путь к TRX. Обнаружены и прошли все 3 именованные проверки без пропусков.
+- Для AC-1, AC-2, AC-3, AC-4 зафиксированы фактический результат и путь к TRX. Обнаружены и прошли все 4 именованные проверки без пропусков.
 - Проверены сборка и форматирование своего слоя. Исходное падение, если оно есть, воспроизведено отдельно.
 - Нет скрытых правок или блокирующих вопросов. Нативная оценка владельцем учитывается отдельно.
 

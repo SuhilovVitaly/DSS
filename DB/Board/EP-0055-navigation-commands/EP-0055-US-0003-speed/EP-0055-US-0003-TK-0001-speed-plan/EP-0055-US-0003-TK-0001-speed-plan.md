@@ -8,22 +8,23 @@ layer: motion
 test_project: DeepSpaceSaga.Motion.Tests
 depends_on: [EP-0055-US-0002-TK-0002-keys]
 files_touched: 3
-serves: [AC-1, AC-2, AC-3]
+serves: [AC-1, AC-2, AC-3, AC-4]
 created: 2026-12-14T16:13:12Z
 previous_approval: workflow
-revision: 3
+revision: 4
 approval: workflow
+updated: 2026-12-17T08:47:24Z
 ---
 
 # Ограничить разгон и торможение заданной скоростью
 
 ## Why
 
-[История US-0003](../EP-0055-US-0003-speed.md) · [Эпик EP-0055](../../Documentation.md) · Требуются [US-0002/TK-0002](../../EP-0055-US-0002-axes/EP-0055-US-0002-TK-0002-keys/EP-0055-US-0002-TK-0002-keys.md).
+[US-0003](../EP-0055-US-0003-speed.md) · [EP-0055](../../Documentation.md) · Входные тикеты — [EP-0055/US-0002/TK-0002](../../EP-0055-US-0002-axes/EP-0055-US-0002-TK-0002-keys/EP-0055-US-0002-TK-0002-keys.md).
 
-Как пилот, я задаю нужную скорость в м/с или выбираю нулевую отметку Stop. Корабль плавно достигает значения в пределах возможностей установленного двигателя. Я вижу остаток до остановки.
+Как пилот, я задаю нужную скорость в м/с или выбираю нулевую отметку Stop. Корабль плавно достигает значения в пределах возможностей установленного двигателя. Я вижу остаток до остановки. Стоп и MAX доступны прямо на регуляторе.
 
-Проверять геометрию и расчёт движения на чистых входных данных. Выделенная часть критерия относится к слою `motion`.
+Сравнить траектории от текущей скорости до нуля и до максимума при вводе одинаковых целей разными жестами.
 
 ## Decisions
 
@@ -33,9 +34,11 @@ approval: workflow
 
 2026-12-16T07:35:30Z · «Создай все без моего утверждения и дай мне результат как саммари сторис с пояснением того что в них». Поручение относится к подготовке полного плана. Индивидуального согласования содержания не было.
 
+2026-12-17T08:47:24Z · D-5. «Давай переделаем эпик 55 по твоим рекомендациям. Обнови все сторисы и тикеты и проверь, что нужно изменить в эпике 56 с учетом новых команд.»
+
 ## Assumptions
 
-Граница текущей истории. «Остановиться» — отметка 0 в «Задать скорость». Слово Stop обозначает этот жест во всех проверках. Не регистрировать отдельный приказ, состояние, кнопку верхнего уровня или собственный расчёт торможения.
+Граница текущей истории. «Остановиться» — быстрое действие и отметка 0 в регуляторе скорости. Слово Stop обозначает это задание во всех проверках. Не регистрировать отдельный приказ, состояние, кнопку верхнего уровня или собственный расчёт торможения.
 
 A-1. Сохранять детерминированность при одинаковых входах. Пределы брать из входного состояния, не из констант конкретного корабля. Схема данных приведена в [US-0001/TK-0001](../../EP-0055-US-0001-orders/EP-0055-US-0001-TK-0001-flight-dto/EP-0055-US-0001-TK-0001-flight-dto.md).
 
@@ -58,6 +61,7 @@ A-1. Сохранять детерминированность при одина
 1. `SpeedPlan.cs` — Проверить диапазон в м/с, перевести в км/с один раз. Вычислить момент достижения цели по доступному ускорению или торможению. Разделить шаг в этом месте, проинтегрировать путь с текущим поворотом, остаток пройти без тяги. Stop задаёт ноль. Вернуть прогноз времени и пути до остановки.
 2. `HoldMotion.cs` — Выделить общий расчёт участка с ограничением скорости. Сохранить результаты Sample при отсутствии задания.
 3. `Ep0055Us0003Tk0001Tests.cs` — Добавить проверки `ReachSixHundred`, `ThenTwoHundred`, `StopEqualsZero`, `RejectInvalidSpeed`.
+4. В пределах перечисленных файлов выполнить проверку D-5. Сравнить траектории от текущей скорости до нуля и до максимума при вводе одинаковых целей разными жестами. В Ep0055Us0003Tk0001Tests.cs добавить отдельный [Fact] StopMaxParityMotion.
 
 ## Out of scope
 
@@ -79,7 +83,11 @@ Stop означает ноль скорости на карте. Для оста
 
 Добавить отдельные методы [Fact] без параметров в `DeepSpaceSaga.Motion.Tests.Ep0055Us0003Tk0001Tests`. Сравнить один длинный интервал и его разбиение при одинаковом времени. Нулевой шаг не продвигает позу. Ограничить ошибку по критериям истории. Ориентир для тестовой среды — `tests/DeepSpaceSaga.Motion.Tests/NavigationWaypointMathTests.cs:3–12`.
 
-Будущая проверка в отдельной сессии PowerShell 7 из корня DSS. При планировании не запускалась.
+- **AC-4.** `StopMaxParityMotion` — Сравнить траектории от текущей скорости до нуля и до максимума при вводе одинаковых целей разными жестами.
+
+**Общий сценарий.** На одном регуляторе доступны ввод м/с, 0/25/50/75/100%, «Стоп» и MAX. MAX и 100% дают один и тот же действующий максимум, «Стоп» и 0% запускают одно торможение. Изменение темпа мира не меняет задание.
+
+Будущая проверка из корня DSS. Предел дерева процесса 300000 мс.
 
 ```powershell
 Set-Location 'D:/DeepSpaceSaga/DSS'
@@ -97,18 +105,18 @@ if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
 dotnet format tests/DeepSpaceSaga.Motion.Tests/DeepSpaceSaga.Motion.Tests.csproj --verify-no-changes --no-restore --include tests/DeepSpaceSaga.Motion.Tests/Ep0055Us0003Tk0001Tests.cs --report "$run/format-1"
 if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
 $dll = "$run/build/bin/DeepSpaceSaga.Motion.Tests/release/DeepSpaceSaga.Motion.Tests.dll"
-$filter = 'FullyQualifiedName=DeepSpaceSaga.Motion.Tests.Ep0055Us0003Tk0001Tests.ReachSixHundred|FullyQualifiedName=DeepSpaceSaga.Motion.Tests.Ep0055Us0003Tk0001Tests.ThenTwoHundred|FullyQualifiedName=DeepSpaceSaga.Motion.Tests.Ep0055Us0003Tk0001Tests.StopEqualsZero|FullyQualifiedName=DeepSpaceSaga.Motion.Tests.Ep0055Us0003Tk0001Tests.RejectInvalidSpeed'
+$filter = 'FullyQualifiedName=DeepSpaceSaga.Motion.Tests.Ep0055Us0003Tk0001Tests.ReachSixHundred|FullyQualifiedName=DeepSpaceSaga.Motion.Tests.Ep0055Us0003Tk0001Tests.ThenTwoHundred|FullyQualifiedName=DeepSpaceSaga.Motion.Tests.Ep0055Us0003Tk0001Tests.StopEqualsZero|FullyQualifiedName=DeepSpaceSaga.Motion.Tests.Ep0055Us0003Tk0001Tests.RejectInvalidSpeed|FullyQualifiedName=DeepSpaceSaga.Motion.Tests.Ep0055Us0003Tk0001Tests.StopMaxParityMotion'
 $proc = Start-Process dotnet -WindowStyle Hidden -PassThru -ArgumentList @('test',$dll,'--filter',$filter,'--results-directory',$run,'--logger','trx;LogFileName=focused.trx')
 if (-not $proc.WaitForExit(300000)) { $proc.Kill($true); $proc.WaitForExit(); throw 'Timeout 300000 ms' }
 if ($proc.ExitCode -ne 0) { throw 'Tests failed' }
 $trx = [xml](Get-Content -Raw -LiteralPath "$run/focused.trx")
-if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or skipped test' }
+if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 5) { throw 'Missing or skipped test' }
 ```
 
 ## Definition of Done
 
 - Изменения ограничены файлами из Code context. Выполнены все шаги, сохранены границы API и инварианты.
-- Для AC-1, AC-2, AC-3 в пределах motion зафиксированы ожидаемый и фактический результаты. Все именованные тесты обнаружены и прошли без пропусков.
+- Для AC-1, AC-2, AC-3, AC-4 в пределах motion зафиксированы ожидаемый и фактический результаты. Все именованные тесты обнаружены и прошли без пропусков.
 - Сборка и проверка форматирования проходят. Исходные сбои воспроизведены и описаны отдельно, если они есть.
 - Нет скрытых правок или открытых блокирующих решений. Приложены diff и путь к TRX. Проверка в игре оформляется отдельно владельцем.
 

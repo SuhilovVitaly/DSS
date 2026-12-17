@@ -8,22 +8,23 @@ layer: content-data
 test_project: DeepSpaceSaga.Client.Tests
 depends_on: [EP-0055-US-0004-TK-0002-legacy-pass]
 files_touched: 4
-serves: [AC-1, AC-3]
+serves: [AC-1, AC-3, AC-4]
 created: 2026-12-14T16:13:12Z
 previous_approval: workflow
-revision: 3
+revision: 4
 approval: workflow
+updated: 2026-12-17T08:47:24Z
 ---
 
 # Согласовать названия пролёта в каталоге и переводах
 
 ## Why
 
-[История US-0004](../EP-0055-US-0004-pass.md) · [Эпик EP-0055](../../Documentation.md) · Требуются [US-0004/TK-0002](../../EP-0055-US-0004-pass/EP-0055-US-0004-TK-0002-legacy-pass/EP-0055-US-0004-TK-0002-legacy-pass.md).
+[US-0004](../EP-0055-US-0004-pass.md) · [EP-0055](../../Documentation.md) · Входные тикеты — [EP-0055/US-0004/TK-0002](../EP-0055-US-0004-TK-0002-legacy-pass/EP-0055-US-0004-TK-0002-legacy-pass.md).
 
-Как капитан, я выбираю Fly Through («Пролететь через точку») через Ctrl+ЛКМ. Я вижу траекторию на карте, включая предварительный отход для разворота. При выборе новой точки корабль перестраивает маршрут с текущей позиции.
+Как капитан, я выбираю Fly Through («Пролететь через точку») через Ctrl+ЛКМ. Я вижу траекторию на карте, включая предварительный отход для разворота. При выборе новой точки корабль перестраивает маршрут с текущей позиции. Такой же пролёт доступен через меню точки.
 
-Проверять данные, подписи, идентификаторы и подстановки. Выделенная часть критерия относится к слою `content-data`.
+Развести пролёт через координату и «Облёт» на двух языках, подсказку Ctrl+ЛКМ оставить у пролёта.
 
 ## Decisions
 
@@ -32,6 +33,8 @@ approval: workflow
 [Поручение D-4](../../Documentation.md#сокращение-команд) — сократить и оптимизировать команды.
 
 2026-12-16T07:35:30Z · «Создай все без моего утверждения и дай мне результат как саммари сторис с пояснением того что в них». Поручение относится к подготовке полного плана. Индивидуального согласования содержания не было.
+
+2026-12-17T08:47:24Z · D-5. «Давай переделаем эпик 55 по твоим рекомендациям. Обнови все сторисы и тикеты и проверь, что нужно изменить в эпике 56 с учетом новых команд.»
 
 ## Assumptions
 
@@ -60,6 +63,7 @@ A-1. Для каждой подписи использовать общий кл
 2. `Russian.json` — Добавить Flight.FlyThrough и подсказку о необходимости разгона.
 3. `English.json` — Добавить эквивалентные подписи Fly Through и подсказку.
 4. `Ep0055Us0004Tk0003Tests.cs` — Добавить проверки `LegacyOrbitIdStable`, `PassLabelsDistinct`.
+5. В пределах перечисленных файлов выполнить проверку D-5. Развести пролёт через координату и «Облёт» на двух языках, подсказку Ctrl+ЛКМ оставить у пролёта. В Ep0055Us0004Tk0003Tests.cs добавить отдельный [Fact] PassEntryParityLabels.
 
 ## Out of scope
 
@@ -80,7 +84,11 @@ A-1. Для каждой подписи использовать общий кл
 
 Добавить отдельные методы [Fact] без параметров в `DeepSpaceSaga.Client.Tests.Ep0055Us0004Tk0003Tests`. Загрузить реальные JSON как данные. Проверить уникальность ключей, совпадение аргументов RU и EN и отсутствие необработанных ключей в ожидаемых строках. Ориентир для тестовой среды — `tests/DeepSpaceSaga.Client.Tests/VoyageFuelContentTests.cs:8–13`.
 
-Будущая проверка в отдельной сессии PowerShell 7 из корня DSS. При планировании не запускалась.
+- **AC-4.** `PassEntryParityLabels` — Развести пролёт через координату и «Облёт» на двух языках, подсказку Ctrl+ЛКМ оставить у пролёта.
+
+**Общий сценарий.** Ctrl+ЛКМ и «Пролететь» в меню точки дают одинаковый проход. Открытие меню не меняет курс. После пролёта нет скрытой остановки или перехода в облёт.
+
+Будущая проверка из корня DSS. Предел дерева процесса 300000 мс.
 
 ```powershell
 Set-Location 'D:/DeepSpaceSaga/DSS'
@@ -93,21 +101,24 @@ $env:TEMP = $run
 $env:TMP = $run
 dotnet build tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.Tests.csproj -c Release --artifacts-path "$run/build" -m:1 -nr:false
 if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
+Get-Content -Raw -LiteralPath 'src/DeepSpaceSaga.Client/Data/Commands/Engine/commands.json' | ConvertFrom-Json -ErrorAction Stop | Out-Null
+Get-Content -Raw -LiteralPath 'src/DeepSpaceSaga.Client/Data/Locale/Russian.json' | ConvertFrom-Json -ErrorAction Stop | Out-Null
+Get-Content -Raw -LiteralPath 'src/DeepSpaceSaga.Client/Data/Locale/English.json' | ConvertFrom-Json -ErrorAction Stop | Out-Null
 dotnet format tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.Tests.csproj --verify-no-changes --no-restore --include tests/DeepSpaceSaga.Client.Tests/Ep0055Us0004Tk0003Tests.cs --report "$run/format-1"
 if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
 $dll = "$run/build/bin/DeepSpaceSaga.Client.Tests/release/DeepSpaceSaga.Client.Tests.dll"
-$filter = 'FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0055Us0004Tk0003Tests.LegacyOrbitIdStable|FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0055Us0004Tk0003Tests.PassLabelsDistinct'
+$filter = 'FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0055Us0004Tk0003Tests.LegacyOrbitIdStable|FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0055Us0004Tk0003Tests.PassLabelsDistinct|FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0055Us0004Tk0003Tests.PassEntryParityLabels'
 $proc = Start-Process dotnet -WindowStyle Hidden -PassThru -ArgumentList @('test',$dll,'--filter',$filter,'--results-directory',$run,'--logger','trx;LogFileName=focused.trx')
 if (-not $proc.WaitForExit(300000)) { $proc.Kill($true); $proc.WaitForExit(); throw 'Timeout 300000 ms' }
 if ($proc.ExitCode -ne 0) { throw 'Tests failed' }
 $trx = [xml](Get-Content -Raw -LiteralPath "$run/focused.trx")
-if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 2) { throw 'Missing or skipped test' }
+if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 3) { throw 'Missing or skipped test' }
 ```
 
 ## Definition of Done
 
 - Изменения ограничены файлами из Code context. Выполнены все шаги, сохранены границы API и инварианты.
-- Для AC-1, AC-3 в пределах content-data зафиксированы ожидаемый и фактический результаты. Все именованные тесты обнаружены и прошли без пропусков.
+- Для AC-1, AC-3, AC-4 в пределах content-data зафиксированы ожидаемый и фактический результаты. Все именованные тесты обнаружены и прошли без пропусков.
 - Сборка и проверка форматирования проходят. Исходные сбои воспроизведены и описаны отдельно, если они есть.
 - Нет скрытых правок или открытых блокирующих решений. Приложены diff и путь к TRX. Проверка в игре оформляется отдельно владельцем.
 

@@ -8,22 +8,23 @@ layer: engine
 test_project: DeepSpaceSaga.Engine.Tests
 depends_on: [EP-0055-US-0014-TK-0001-dock-plan]
 files_touched: 5
-serves: [AC-1, AC-2, AC-3]
+serves: [AC-1, AC-2, AC-3, AC-4]
 created: 2026-12-14T16:13:12Z
 previous_approval: workflow
-revision: 3
+revision: 4
 approval: workflow
+updated: 2026-12-17T08:47:24Z
 ---
 
 # Разрешить один штатный запрос Dock после подхода
 
 ## Why
 
-[История US-0014](../EP-0055-US-0014-dock.md) · [Эпик EP-0055](../../Documentation.md) · Требуются [US-0014/TK-0001](../../EP-0055-US-0014-dock/EP-0055-US-0014-TK-0001-dock-plan/EP-0055-US-0014-TK-0001-dock-plan.md).
+[US-0014](../EP-0055-US-0014-dock.md) · [EP-0055](../../Documentation.md) · Входные тикеты — [EP-0055/US-0014/TK-0001](../EP-0055-US-0014-TK-0001-dock-plan/EP-0055-US-0014-TK-0001-dock-plan.md).
 
-Как капитан, я выбираю Auto Dock у известной станции. Корабль проверяет доступность станции, рассчитывает траекторию, самостоятельно разгоняется с места, корректирует курс и заранее тормозит. После Match Velocity он отправляет один обычный запрос Dock. Я решаю, принимать ли условия порта.
+Как капитан, я выбираю Auto Dock у известной станции. Корабль проверяет доступность станции, рассчитывает траекторию, самостоятельно разгоняется с места, корректирует курс и заранее тормозит. После Match Velocity он отправляет один обычный запрос Dock. Я решаю, принимать ли условия порта. При готовности станции я могу сразу перейти к запросу.
 
-Проверять переходы мира и авторитетный результат команды. Выделенная часть критерия относится к слою `engine`.
+Выделить общий вход AutoDock и один ID запроса для маршрута и прямого выбора. Перенос прежнего сценарного запуска завершает TK-0005.
 
 ## Decisions
 
@@ -32,6 +33,8 @@ approval: workflow
 [Поручение D-4](../../Documentation.md#сокращение-команд) — сократить и оптимизировать команды.
 
 2026-12-16T07:35:30Z · «Создай все без моего утверждения и дай мне результат как саммари сторис с пояснением того что в них». Поручение относится к подготовке полного плана. Индивидуального согласования содержания не было.
+
+2026-12-17T08:47:24Z · D-5. «Давай переделаем эпик 55 по твоим рекомендациям. Обнови все сторисы и тикеты и проверь, что нужно изменить в эпике 56 с учетом новых команд.»
 
 ## Assumptions
 
@@ -62,6 +65,7 @@ No API change. Изменения ограничены внутренней ре
 3. `SimulationEngine.cs` — Разделить неизменные условия допуска и динамическую проверку дальности и синхронизации. Вызвать TryStartNavigationCommand для модуля навигации один раз, включая старт в зоне. На границе 200 км применять действующее правило. Сохранить решение оператора, обычный Dock и движение после Undock. Передать в проекцию доступность Auto Dock, причину и дальность из определения Dock, не раскрывая скрытых станций.
 4. `SimulationEngine.FlightSave.cs` — Сохранить ID, стадию ожидания и связь с активным диалогом. Отказ или загрузка не создают повторного запроса и нового резерва.
 5. `Ep0055Us0014Tk0002Tests.cs` — Добавить проверки `InsideAndBoundary`, `WrongDestinationOrBase`, `RejectedOnce`, `OwnerConsent`.
+6. В пределах перечисленных файлов выполнить проверку D-5. Выделить общий вход AutoDock и один ID запроса для маршрута и прямого выбора. Перенос прежнего сценарного запуска завершает TK-0005. В Ep0055Us0014Tk0002Tests.cs добавить отдельный [Fact] OnePortRequestEngine.
 
 ## Out of scope
 
@@ -83,7 +87,11 @@ No API change. Изменения ограничены внутренней ре
 
 Добавить отдельные методы [Fact] без параметров в `DeepSpaceSaga.Engine.Tests.Ep0055Us0014Tk0002Tests`. Сравнить паузу, ×1 и ×100 в один момент движения. Сверить непрерывный проход с сохранением и продолжением. Проверить отсутствие двойного расхода, повторной доставки эффекта и новых управляющих импульсов отменённого приказа. Сохранить движение по инерции. Ориентир для тестовой среды — `tests/DeepSpaceSaga.Engine.Tests/EngineCommandTests.cs:197–244`.
 
-Будущая проверка в отдельной сессии PowerShell 7 из корня DSS. При планировании не запускалась.
+- **AC-4.** `OnePortRequestEngine` — Выделить общий вход AutoDock и один ID запроса для маршрута и прямого выбора. Перенос прежнего сценарного запуска завершает TK-0005.
+
+**Общий сценарий.** Открыть станцию из карты и через финиш маршрута. Первый визит требует ручных действий. После разблокировки предложить автоподход, при готовности запрос, после согласия отстыковку. Оба пути используют один запрос, в том числе при загрузке.
+
+Будущая проверка из корня DSS. Предел дерева процесса 300000 мс.
 
 ```powershell
 Set-Location 'D:/DeepSpaceSaga/DSS'
@@ -101,18 +109,18 @@ if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
 dotnet format tests/DeepSpaceSaga.Engine.Tests/DeepSpaceSaga.Engine.Tests.csproj --verify-no-changes --no-restore --include tests/DeepSpaceSaga.Engine.Tests/Ep0055Us0014Tk0002Tests.cs --report "$run/format-1"
 if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
 $dll = "$run/build/bin/DeepSpaceSaga.Engine.Tests/release/DeepSpaceSaga.Engine.Tests.dll"
-$filter = 'FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0014Tk0002Tests.InsideAndBoundary|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0014Tk0002Tests.WrongDestinationOrBase|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0014Tk0002Tests.RejectedOnce|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0014Tk0002Tests.OwnerConsent'
+$filter = 'FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0014Tk0002Tests.InsideAndBoundary|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0014Tk0002Tests.WrongDestinationOrBase|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0014Tk0002Tests.RejectedOnce|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0014Tk0002Tests.OwnerConsent|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0014Tk0002Tests.OnePortRequestEngine'
 $proc = Start-Process dotnet -WindowStyle Hidden -PassThru -ArgumentList @('test',$dll,'--filter',$filter,'--results-directory',$run,'--logger','trx;LogFileName=focused.trx')
 if (-not $proc.WaitForExit(300000)) { $proc.Kill($true); $proc.WaitForExit(); throw 'Timeout 300000 ms' }
 if ($proc.ExitCode -ne 0) { throw 'Tests failed' }
 $trx = [xml](Get-Content -Raw -LiteralPath "$run/focused.trx")
-if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or skipped test' }
+if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 5) { throw 'Missing or skipped test' }
 ```
 
 ## Definition of Done
 
 - Изменения ограничены файлами из Code context. Выполнены все шаги, сохранены границы API и инварианты.
-- Для AC-1, AC-2, AC-3 в пределах engine зафиксированы ожидаемый и фактический результаты. Все именованные тесты обнаружены и прошли без пропусков.
+- Для AC-1, AC-2, AC-3, AC-4 в пределах engine зафиксированы ожидаемый и фактический результаты. Все именованные тесты обнаружены и прошли без пропусков.
 - Сборка и проверка форматирования проходят. Исходные сбои воспроизведены и описаны отдельно, если они есть.
 - Нет скрытых правок или открытых блокирующих решений. Приложены diff и путь к TRX. Проверка в игре оформляется отдельно владельцем.
 

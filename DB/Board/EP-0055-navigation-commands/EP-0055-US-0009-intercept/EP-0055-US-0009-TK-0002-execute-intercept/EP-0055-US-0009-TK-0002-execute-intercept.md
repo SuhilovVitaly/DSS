@@ -8,22 +8,23 @@ layer: engine
 test_project: DeepSpaceSaga.Engine.Tests
 depends_on: [EP-0055-US-0009-TK-0001-meeting-plan]
 files_touched: 4
-serves: [AC-1, AC-2, AC-3]
+serves: [AC-1, AC-2, AC-3, AC-4]
 created: 2026-12-14T16:13:12Z
 previous_approval: workflow
-revision: 3
+revision: 4
 approval: workflow
+updated: 2026-12-17T08:47:24Z
 ---
 
 # Завершить встречу в момент первого входа в допуск
 
 ## Why
 
-[История US-0009](../EP-0055-US-0009-intercept.md) · [Эпик EP-0055](../../Documentation.md) · Требуются [US-0009/TK-0001](../../EP-0055-US-0009-intercept/EP-0055-US-0009-TK-0001-meeting-plan/EP-0055-US-0009-TK-0001-meeting-plan.md).
+[US-0009](../EP-0055-US-0009-intercept.md) · [EP-0055](../../Documentation.md) · Входные тикеты — [EP-0055/US-0009/TK-0001](../EP-0055-US-0009-TK-0001-meeting-plan/EP-0055-US-0009-TK-0001-meeting-plan.md).
 
-Как капитан, я выбираю Intercept и вижу, где и когда наши пути совпадут. Компьютер учитывает движение цели, собственный разгон и доступный поворот. После встречи управление возвращается мне.
+Как капитан, я выбираю быстрый перехват и вижу, где и когда наши пути совпадут. Компьютер учитывает движение цели, собственный разгон и доступный поворот. После быстрого перехвата управление возвращается мне. Я вижу риск более раннего захвата.
 
-Проверять переходы мира и авторитетный результат команды. Выделенная часть критерия относится к слою `engine`.
+Сначала разрешить обязательное событие мира. При захвате до 100 м не регистрировать успешный перехват и не тратить остаток шага повторно.
 
 ## Decisions
 
@@ -32,6 +33,8 @@ approval: workflow
 [Поручение D-4](../../Documentation.md#сокращение-команд) — сократить и оптимизировать команды.
 
 2026-12-16T07:35:30Z · «Создай все без моего утверждения и дай мне результат как саммари сторис с пояснением того что в них». Поручение относится к подготовке полного плана. Индивидуального согласования содержания не было.
+
+2026-12-17T08:47:24Z · D-5. «Давай переделаем эпик 55 по твоим рекомендациям. Обнови все сторисы и тикеты и проверь, что нужно изменить в эпике 56 с учетом новых команд.»
 
 ## Assumptions
 
@@ -60,10 +63,11 @@ No API change. Изменения ограничены внутренней ре
 2. `SimulationEngine.Intercept.cs` — Выполнить MeetingPlan из покоя и с хода. Обновлять оценку только по наблюдаемым изменениям. При первом сближении до 100 м завершить один раз и пройти остаток без торможения. Запретить переходы в Dock и Follow. При утрате цели очистить координаты.
 3. `SimulationEngine.FlightSave.cs` — Сохранить опорное время, параметры поиска, текущую точку и прогресс. Сверить загрузку непосредственно перед пересечением.
 4. `Ep0055Us0009Tk0002Tests.cs` — Добавить проверки `CrossAndSeparate`, `ReplanOnTurn`, `LossOrHorizonStops`.
+5. В пределах перечисленных файлов выполнить проверку D-5. Сначала разрешить обязательное событие мира. При захвате до 100 м не регистрировать успешный перехват и не тратить остаток шага повторно. В Ep0055Us0009Tk0002Tests.cs добавить отдельный [Fact] EarlierContactEngine.
 
 ## Out of scope
 
-Не менять правила событий встречи и не включать торможение. Не изменять файлы других слоёв и нормативные документы.
+Не менять правила событий встречи и не включать конечное торможение в быстром режиме. Не изменять файлы других слоёв и нормативные документы.
 
 ## Invariants
 
@@ -81,7 +85,11 @@ No API change. Изменения ограничены внутренней ре
 
 Добавить отдельные методы [Fact] без параметров в `DeepSpaceSaga.Engine.Tests.Ep0055Us0009Tk0002Tests`. Сравнить паузу, ×1 и ×100 в один момент движения. Сверить непрерывный проход с сохранением и продолжением. Проверить отсутствие двойного расхода, повторной доставки эффекта и новых управляющих импульсов отменённого приказа. Сохранить движение по инерции. Ориентир для тестовой среды — `tests/DeepSpaceSaga.Engine.Tests/EngineCommandTests.cs:197–244`.
 
-Будущая проверка в отдельной сессии PowerShell 7 из корня DSS. При планировании не запускалась.
+- **AC-4.** `EarlierContactEngine` — Сначала разрешить обязательное событие мира. При захвате до 100 м не регистрировать успешный перехват и не тратить остаток шага повторно.
+
+**Общий сценарий.** Быстрый перехват завершается на первом входе в 100 м без торможения. При угрозе захвата показать более раннюю возможную границу контакта по открытым данным. Подтверждённая встреча с пиратами прерывает приказ до фиксации успеха.
+
+Будущая проверка из корня DSS. Предел дерева процесса 300000 мс.
 
 ```powershell
 Set-Location 'D:/DeepSpaceSaga/DSS'
@@ -99,18 +107,18 @@ if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
 dotnet format tests/DeepSpaceSaga.Engine.Tests/DeepSpaceSaga.Engine.Tests.csproj --verify-no-changes --no-restore --include tests/DeepSpaceSaga.Engine.Tests/Ep0055Us0009Tk0002Tests.cs --report "$run/format-1"
 if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
 $dll = "$run/build/bin/DeepSpaceSaga.Engine.Tests/release/DeepSpaceSaga.Engine.Tests.dll"
-$filter = 'FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0009Tk0002Tests.CrossAndSeparate|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0009Tk0002Tests.ReplanOnTurn|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0009Tk0002Tests.LossOrHorizonStops'
+$filter = 'FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0009Tk0002Tests.CrossAndSeparate|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0009Tk0002Tests.ReplanOnTurn|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0009Tk0002Tests.LossOrHorizonStops|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0009Tk0002Tests.EarlierContactEngine'
 $proc = Start-Process dotnet -WindowStyle Hidden -PassThru -ArgumentList @('test',$dll,'--filter',$filter,'--results-directory',$run,'--logger','trx;LogFileName=focused.trx')
 if (-not $proc.WaitForExit(300000)) { $proc.Kill($true); $proc.WaitForExit(); throw 'Timeout 300000 ms' }
 if ($proc.ExitCode -ne 0) { throw 'Tests failed' }
 $trx = [xml](Get-Content -Raw -LiteralPath "$run/focused.trx")
-if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 3) { throw 'Missing or skipped test' }
+if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or skipped test' }
 ```
 
 ## Definition of Done
 
 - Изменения ограничены файлами из Code context. Выполнены все шаги, сохранены границы API и инварианты.
-- Для AC-1, AC-2, AC-3 в пределах engine зафиксированы ожидаемый и фактический результаты. Все именованные тесты обнаружены и прошли без пропусков.
+- Для AC-1, AC-2, AC-3, AC-4 в пределах engine зафиксированы ожидаемый и фактический результаты. Все именованные тесты обнаружены и прошли без пропусков.
 - Сборка и проверка форматирования проходят. Исходные сбои воспроизведены и описаны отдельно, если они есть.
 - Нет скрытых правок или открытых блокирующих решений. Приложены diff и путь к TRX. Проверка в игре оформляется отдельно владельцем.
 

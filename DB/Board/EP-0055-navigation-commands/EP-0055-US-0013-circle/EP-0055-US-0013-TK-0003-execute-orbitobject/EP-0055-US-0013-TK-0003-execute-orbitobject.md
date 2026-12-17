@@ -8,25 +8,28 @@ layer: engine
 test_project: DeepSpaceSaga.Engine.Tests
 depends_on: [EP-0055-US-0013-TK-0002-orbit-plan]
 files_touched: 4
-serves: [AC-1, AC-2, AC-3, AC-4]
+serves: [AC-1, AC-2, AC-3, AC-4, AC-5]
 created: 2026-12-14T16:13:12Z
 approval: workflow
-revision: 1
+revision: 2
+updated: 2026-12-17T08:47:24Z
 ---
 
 # Автоматически затормозить до устойчивой скорости
 
 ## Why
 
-[История US-0013](../EP-0055-US-0013-circle.md) · [Эпик EP-0055](../../Documentation.md) · Требуются [US-0013/TK-0002](../../EP-0055-US-0013-circle/EP-0055-US-0013-TK-0002-orbit-plan/EP-0055-US-0013-TK-0002-orbit-plan.md).
+[US-0013](../EP-0055-US-0013-circle.md) · [EP-0055](../../Documentation.md) · Входные тикеты — [EP-0055/US-0013/TK-0002](../EP-0055-US-0013-TK-0002-orbit-plan/EP-0055-US-0013-TK-0002-orbit-plan.md).
 
-Как пилот, я выбираю Orbit Object, радиус и сторону облёта. Компьютер рассчитывает скорость, выводит корабль на касательную и ведёт его вокруг наблюдаемого объекта. Если корабль летит слишком быстро, компьютер автоматически тормозит до максимальной скорости, при которой можно удерживать выбранный радиус. На карте видны окружность относительно цели и прогнозируемая траектория корабля.
+Как пилот, я выбираю «Сопровождение → Облёт», радиус и сторону облёта. Компьютер рассчитывает скорость, выводит корабль на касательную и ведёт его вокруг наблюдаемого объекта. Если корабль летит слишком быстро, компьютер автоматически тормозит до максимальной скорости, при которой можно удерживать выбранный радиус. На карте видны окружность относительно цели и прогнозируемая траектория корабля. Там же можно сменить режим сопровождения.
 
-Проверять переходы мира и авторитетный результат команды. Выделенная часть критерия относится к слою `engine`.
+При смене режима освобождать управление облёта без повторного захвата. Проверить сохранение стороны.
 
 ## Decisions
 
 Утверждение US-0013 от 2026-12-14T15:48:42Z — «утверждаю и добавление - если скорость корабля слишком велика для удержания орбиты ее нужно сбросить до максимально подходящей для удерживания орбиты».
+
+2026-12-17T08:47:24Z · D-5. «Давай переделаем эпик 55 по твоим рекомендациям. Обнови все сторисы и тикеты и проверь, что нужно изменить в эпике 56 с учетом новых команд.»
 
 ## Assumptions
 
@@ -53,6 +56,7 @@ No API change. Изменения ограничены внутренней ре
 2. `SimulationEngine.OrbitObject.cs` — Отличать избыток скорости от отсутствия выполнимого режима. Применять OrbitPlan к реальной позе корабля. На входе и после изменения предела затормозить до допустимого максимума без скачка и самовольного увеличения заданного радиуса. Учитывать расход по пути. Продолжать после оборота. При невозможности или потере цели снять управление с причиной.
 3. `SimulationEngine.FlightSave.cs` — Восстановить центр, сторону, выбранный радиус, фазу торможения, текущую и целевую скорости. При продолжении сверить ограничения двигателя.
 4. `Ep0055Us0013Tk0003Tests.cs` — Добавить проверки `BrakeToMaximum`, `RecheckMidOrbit`, `StillCirclingAfterLap`, `ImpossibleOrLost`.
+5. В пределах перечисленных файлов выполнить проверку D-5. При смене режима освобождать управление облёта без повторного захвата. Проверить сохранение стороны. В Ep0055Us0013Tk0003Tests.cs добавить отдельный [Fact] CircleModeEngine.
 
 ## Out of scope
 
@@ -77,7 +81,11 @@ No API change. Изменения ограничены внутренней ре
 
 Добавить отдельные методы [Fact] без параметров в `DeepSpaceSaga.Engine.Tests.Ep0055Us0013Tk0003Tests`. Сравнить паузу, ×1 и ×100 в один момент движения. Сверить непрерывный проход с сохранением и продолжением. Проверить отсутствие двойного расхода, повторной доставки эффекта и новых управляющих импульсов отменённого приказа. Сохранить движение по инерции. Ориентир для тестовой среды — `tests/DeepSpaceSaga.Engine.Tests/EngineCommandTests.cs:197–244`.
 
-Будущая проверка в отдельной сессии PowerShell 7 из корня DSS. При планировании не запускалась.
+- **AC-5.** `CircleModeEngine` — При смене режима освобождать управление облёта без повторного захвата. Проверить сохранение стороны.
+
+**Общий сценарий.** Выбрать «Сопровождение → Облёт», радиус и сторону. При смене положения силами одного приказа старые коррекции прекращаются. Нет отдельной кнопки орбиты и связи с координатным пролётом.
+
+Будущая проверка из корня DSS. Предел дерева процесса 300000 мс.
 
 ```powershell
 Set-Location 'D:/DeepSpaceSaga/DSS'
@@ -95,18 +103,18 @@ if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
 dotnet format tests/DeepSpaceSaga.Engine.Tests/DeepSpaceSaga.Engine.Tests.csproj --verify-no-changes --no-restore --include tests/DeepSpaceSaga.Engine.Tests/Ep0055Us0013Tk0003Tests.cs --report "$run/format-1"
 if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
 $dll = "$run/build/bin/DeepSpaceSaga.Engine.Tests/release/DeepSpaceSaga.Engine.Tests.dll"
-$filter = 'FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0013Tk0003Tests.BrakeToMaximum|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0013Tk0003Tests.RecheckMidOrbit|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0013Tk0003Tests.StillCirclingAfterLap|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0013Tk0003Tests.ImpossibleOrLost'
+$filter = 'FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0013Tk0003Tests.BrakeToMaximum|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0013Tk0003Tests.RecheckMidOrbit|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0013Tk0003Tests.StillCirclingAfterLap|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0013Tk0003Tests.ImpossibleOrLost|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0013Tk0003Tests.CircleModeEngine'
 $proc = Start-Process dotnet -WindowStyle Hidden -PassThru -ArgumentList @('test',$dll,'--filter',$filter,'--results-directory',$run,'--logger','trx;LogFileName=focused.trx')
 if (-not $proc.WaitForExit(300000)) { $proc.Kill($true); $proc.WaitForExit(); throw 'Timeout 300000 ms' }
 if ($proc.ExitCode -ne 0) { throw 'Tests failed' }
 $trx = [xml](Get-Content -Raw -LiteralPath "$run/focused.trx")
-if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or skipped test' }
+if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 5) { throw 'Missing or skipped test' }
 ```
 
 ## Definition of Done
 
 - Изменения ограничены файлами из Code context. Выполнены все шаги, сохранены границы API и инварианты.
-- Для AC-1, AC-2, AC-3, AC-4 в пределах engine зафиксированы ожидаемый и фактический результаты. Все именованные тесты обнаружены и прошли без пропусков.
+- Для AC-1, AC-2, AC-3, AC-4, AC-5 в пределах engine зафиксированы ожидаемый и фактический результаты. Все именованные тесты обнаружены и прошли без пропусков.
 - Сборка и проверка форматирования проходят. Исходные сбои воспроизведены и описаны отдельно, если они есть.
 - Нет скрытых правок или открытых блокирующих решений. Приложены diff и путь к TRX. Проверка в игре оформляется отдельно владельцем.
 

@@ -8,32 +8,35 @@ layer: client
 test_project: DeepSpaceSaga.Client.Tests
 depends_on: [EP-0055-US-0006-TK-0003-labels]
 files_touched: 3
-serves: [AC-1, AC-2, AC-3]
+serves: [AC-1, AC-2, AC-3, AC-4]
 created: 2026-12-14T16:13:12Z
 previous_approval: workflow
-revision: 4
+revision: 5
 approval: workflow
+updated: 2026-12-17T08:47:24Z
 ---
 
 # Развести поворот на объект и синхронизацию направления
 
 ## Why
 
-[История US-0006](../EP-0055-US-0006-align.md) · [Эпик EP-0055](../../Documentation.md) · Требуются [US-0006/TK-0003](../../EP-0055-US-0006-align/EP-0055-US-0006-TK-0003-labels/EP-0055-US-0006-TK-0003-labels.md).
+[US-0006](../EP-0055-US-0006-align.md) · [EP-0055](../../Documentation.md) · Входные тикеты — [EP-0055/US-0006/TK-0003](../EP-0055-US-0006-TK-0003-labels/EP-0055-US-0006-TK-0003-labels.md).
 
-Как пилот, я использую Align To, чтобы направить корабль на выбранный объект или точку. Если хочу лететь параллельно другому кораблю, выбираю Direction Synchronization. Оба действия сохраняют величину скорости.
+Как пилот, я использую Align To, чтобы направить корабль на выбранный объект или точку. Если хочу лететь параллельно другому кораблю, выбираю Direction Synchronization. Оба действия сохраняют величину скорости. Я могу задать угол через индикатор курса.
 
-Проверять ввод, видимое состояние и отправляемые параметры. Выделенная часть критерия относится к слою `client`.
+Поместить команду в меню объекта и точки, числовой ввод в индикатор направления. Не занимать место в основных блоках.
 
 ## Decisions
 
 Историческое утверждение US-0006 от 2026-12-14T15:39:43Z — «утверждаю».
 
-По уточнению D-4 эпика использовать [раскладку US-0016](../../EP-0055-US-0016-panel/EP-0055-US-0016-panel.md#состав-панелей).
+В редакции D-5 использовать [раскладку US-0016](../../EP-0055-US-0016-panel/EP-0055-US-0016-panel.md#состав-панелей).
 
 [Поручение D-4](../../Documentation.md#сокращение-команд) — сократить и оптимизировать команды.
 
 2026-12-16T07:35:30Z · «Создай все без моего утверждения и дай мне результат как саммари сторис с пояснением того что в них». Поручение относится к подготовке полного плана. Индивидуального согласования содержания не было.
+
+2026-12-17T08:47:24Z · D-5. «Давай переделаем эпик 55 по твоим рекомендациям. Обнови все сторисы и тикеты и проверь, что нужно изменить в эпике 56 с учетом новых команд.»
 
 ## Assumptions
 
@@ -60,6 +63,7 @@ No API change. Изменения ограничены внутренней ре
 1. `GameSessionScreen.FlightOrders.cs` — Подключить AlignTo к списку действий, обработке ввода и карточке. При отмене черновика оставить активный приказ и его прогноз.
 2. `GameSessionScreen.AlignTo.cs` — Показывать стрелку к объекту или точке отдельно от направления движения объекта. Сохранить Direction Synchronization в «Синхронизации» с прямым доступом во время первого урока стыковки. После завершения убрать автоматическое наведение и очистить прогноз при потере контакта.
 3. `Ep0055Us0006Tk0004Tests.cs` — Добавить проверки `BearingAndHeadingHaveDifferentArrows`, `UndefinedTargetReason`.
+4. В пределах перечисленных файлов выполнить проверку D-5. Поместить команду в меню объекта и точки, числовой ввод в индикатор направления. Не занимать место в основных блоках. В Ep0055Us0006Tk0004Tests.cs добавить отдельный [Fact] AngleInputView.
 
 ## Out of scope
 
@@ -81,7 +85,11 @@ No API change. Изменения ограничены внутренней ре
 
 Добавить отдельные методы [Fact] без параметров в `DeepSpaceSaga.Client.Tests.Ep0055Us0006Tk0004Tests`. В проверке без окна подать снимки и события ввода. Проверить показанное состояние и число отправок через подмену сессии. Отдельно проверить потерю цели и отмену. Ориентир для тестовой среды — `tests/DeepSpaceSaga.Client.Tests/GameSessionNavigationTests.cs:15–29`.
 
-Будущая проверка в отдельной сессии PowerShell 7 из корня DSS. При планировании не запускалась.
+- **AC-4.** `AngleInputView` — Поместить команду в меню объекта и точки, числовой ввод в индикатор направления. Не занимать место в основных блоках.
+
+**Общий сценарий.** Вызвать «Взять курс» из меню точки и объекта. Через индикатор курса задать 90° и 270° без цели. Нормализовать 360° в 0°, отклонить значения вне 0…360° и нечисловой ввод. Отдельной постоянной кнопки нет.
+
+Будущая проверка из корня DSS. Предел дерева процесса 300000 мс.
 
 ```powershell
 Set-Location 'D:/DeepSpaceSaga/DSS'
@@ -99,18 +107,18 @@ if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
 dotnet format tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.Tests.csproj --verify-no-changes --no-restore --include tests/DeepSpaceSaga.Client.Tests/Ep0055Us0006Tk0004Tests.cs --report "$run/format-1"
 if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
 $dll = "$run/build/bin/DeepSpaceSaga.Client.Tests/release/DeepSpaceSaga.Client.Tests.dll"
-$filter = 'FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0055Us0006Tk0004Tests.BearingAndHeadingHaveDifferentArrows|FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0055Us0006Tk0004Tests.UndefinedTargetReason'
+$filter = 'FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0055Us0006Tk0004Tests.BearingAndHeadingHaveDifferentArrows|FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0055Us0006Tk0004Tests.UndefinedTargetReason|FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0055Us0006Tk0004Tests.AngleInputView'
 $proc = Start-Process dotnet -WindowStyle Hidden -PassThru -ArgumentList @('test',$dll,'--filter',$filter,'--results-directory',$run,'--logger','trx;LogFileName=focused.trx')
 if (-not $proc.WaitForExit(300000)) { $proc.Kill($true); $proc.WaitForExit(); throw 'Timeout 300000 ms' }
 if ($proc.ExitCode -ne 0) { throw 'Tests failed' }
 $trx = [xml](Get-Content -Raw -LiteralPath "$run/focused.trx")
-if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 2) { throw 'Missing or skipped test' }
+if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 3) { throw 'Missing or skipped test' }
 ```
 
 ## Definition of Done
 
 - Изменения ограничены файлами из Code context. Выполнены все шаги, сохранены границы API и инварианты.
-- Для AC-1, AC-2, AC-3 в пределах client зафиксированы ожидаемый и фактический результаты. Все именованные тесты обнаружены и прошли без пропусков.
+- Для AC-1, AC-2, AC-3, AC-4 в пределах client зафиксированы ожидаемый и фактический результаты. Все именованные тесты обнаружены и прошли без пропусков.
 - Сборка и проверка форматирования проходят. Исходные сбои воспроизведены и описаны отдельно, если они есть.
 - Нет скрытых правок или открытых блокирующих решений. Приложены diff и путь к TRX. Проверка в игре оформляется отдельно владельцем.
 

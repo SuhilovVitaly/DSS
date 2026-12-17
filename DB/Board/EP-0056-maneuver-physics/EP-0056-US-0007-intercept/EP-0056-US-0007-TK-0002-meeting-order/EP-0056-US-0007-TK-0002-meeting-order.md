@@ -8,27 +8,32 @@ layer: engine
 test_project: DeepSpaceSaga.Engine.Tests
 depends_on: [EP-0056-US-0007-TK-0001-meeting]
 files_touched: 4
-serves: [AC-1, AC-2, AC-3]
+serves: [AC-1, AC-2, AC-3, AC-4]
 created: 2026-12-16T07:35:30Z
 approval: workflow
-revision: 1
+revision: 2
+updated: 2026-12-17T08:47:24Z
 ---
 
 # Засчитать первый реальный перехват и отпустить управление
 
 ## Why
 
-[US-0007](../EP-0056-US-0007-intercept.md) · [EP-0056](../../Documentation.md) · Входные тикеты — [US-0007-TK-0001](../EP-0056-US-0007-TK-0001-meeting/EP-0056-US-0007-TK-0001-meeting.md). Внешняя зависимость — реализованный [EP-0055](../../../EP-0055-navigation-commands/Documentation.md).
+[US-0007](../EP-0056-US-0007-intercept.md) · [EP-0056](../../Documentation.md) · Входные тикеты — [EP-0056/US-0007/TK-0001](../EP-0056-US-0007-TK-0001-meeting/EP-0056-US-0007-TK-0001-meeting.md).
 
 Как капитан, я вижу точку и время встречи, достижимые с моим разгоном и радиусом. Если цель меняет движение, прогноз обновляется от фактического положения корабля.
+
+Дать обязательной встрече приоритет перед успехом быстрого режима.
 
 ## Decisions
 
 2026-12-16T07:35:30Z · «Создай все без моего утверждения и дай мне результат как саммари сторис с пояснением того что в них». Поручение относится к подготовке полного плана. Индивидуального согласования содержания не было.
 
+2026-12-17T08:47:24Z · D-5. «Давай переделаем эпик 55 по твоим рекомендациям. Обнови все сторисы и тикеты и проверь, что нужно изменить в эпике 56 с учетом новых команд.»
+
 ## Assumptions
 
-Ограничение поиска 600 с движения. Встречу определяет относительное положение на общей временной оси, допуск 100 м. После встречи нет автоматического торможения.
+Ограничение поиска 600 с движения. Быстрый перехват определяет относительное положение на общей временной оси, допуск 100 м. После быстрого перехвата нет автоматического торможения.
 
 ## Code context
 
@@ -51,6 +56,7 @@ No API change. Сохранить публичные сигнатуры и фо�
 2. `SimulationEngine.FlightOrders.cs` — При изменении наблюдения обновлять только оставшийся план. После потери цели завершать с причиной без самопроизвольного возобновления.
 3. `SimulationEngine.FlightSave.cs` — Продолжить поиск со времени сохранения, не увеличивать сохранённый остаток горизонта на загрузке.
 4. В `Ep0056Us0007Tk0002Tests.cs` добавить указанные ниже методы [Fact] без параметров. Для каждого отдельный начальный снимок и проверка наблюдаемого результата этого слоя.
+5. В пределах перечисленных файлов выполнить проверку D-5. Дать обязательной встрече приоритет перед успехом быстрого режима. В Ep0056Us0007Tk0002Tests.cs добавить отдельный [Fact] FastContactEngine.
 
 ## Out of scope
 
@@ -70,7 +76,11 @@ Engine отвечает за принятый приказ, дедупликац
 - **AC-2.** `ReplanDoesNotResetThrust` — Для цели за кормой учесть время торможения и обхода. При изменении скорости цели пересчитать встречу без скачка собственного ускорения и без возврата к старому началу пути.
 - **AC-3.** `NoRetryAfterLostTarget` — Различить доказанную невозможность встречи, исчерпание горизонта 600 с и потерю наблюдения. Запрещено подменять встречу достижением прошлой позиции.
 
-Будущий запуск из корня DSS в PowerShell 7. Тесты при планировании не выполнялись.
+- **AC-4.** `FastContactEngine` — Дать обязательной встрече приоритет перед успехом быстрого режима.
+
+**Общий сценарий.** Для быстрого режима сравнить первый вход и ненулевую относительную скорость с согласованной встречей на тех же исходных данных. Не объявлять успех при более раннем захвате.
+
+Будущая проверка из корня DSS. Предел дерева процесса 300000 мс.
 
 ```powershell
 Set-Location 'D:/DeepSpaceSaga/DSS'
@@ -88,18 +98,18 @@ if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
 dotnet format tests/DeepSpaceSaga.Engine.Tests/DeepSpaceSaga.Engine.Tests.csproj --verify-no-changes --no-restore --include tests/DeepSpaceSaga.Engine.Tests/Ep0056Us0007Tk0002Tests.cs --report "$run/format-1"
 if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
 $dll = "$run/build/bin/DeepSpaceSaga.Engine.Tests/release/DeepSpaceSaga.Engine.Tests.dll"
-$filter = 'FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0056Us0007Tk0002Tests.CrossingWithinTickOnce|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0056Us0007Tk0002Tests.ReplanDoesNotResetThrust|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0056Us0007Tk0002Tests.NoRetryAfterLostTarget'
+$filter = 'FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0056Us0007Tk0002Tests.CrossingWithinTickOnce|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0056Us0007Tk0002Tests.ReplanDoesNotResetThrust|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0056Us0007Tk0002Tests.NoRetryAfterLostTarget|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0056Us0007Tk0002Tests.FastContactEngine'
 $proc = Start-Process dotnet -WindowStyle Hidden -PassThru -ArgumentList @('test',$dll,'--filter',$filter,'--results-directory',$run,'--logger','trx;LogFileName=focused.trx')
 if (-not $proc.WaitForExit(300000)) { $proc.Kill($true); $proc.WaitForExit(); throw 'Timeout 300000 ms' }
 if ($proc.ExitCode -ne 0) { throw 'Tests failed' }
 $trx = [xml](Get-Content -Raw -LiteralPath "$run/focused.trx")
-if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 3) { throw 'Missing or skipped test' }
+if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or skipped test' }
 ```
 
 ## Definition of Done
 
 - Выполнены все шаги только в файлах из Code context. Интерфейсы и границы слоя соблюдены.
-- Для AC-1, AC-2, AC-3 зафиксированы фактический результат и путь к TRX. Обнаружены и прошли все 3 именованные проверки без пропусков.
+- Для AC-1, AC-2, AC-3, AC-4 зафиксированы фактический результат и путь к TRX. Обнаружены и прошли все 4 именованные проверки без пропусков.
 - Проверены сборка и форматирование своего слоя. Исходное падение, если оно есть, воспроизведено отдельно.
 - Нет скрытых правок или блокирующих вопросов. Нативная оценка владельцем учитывается отдельно.
 

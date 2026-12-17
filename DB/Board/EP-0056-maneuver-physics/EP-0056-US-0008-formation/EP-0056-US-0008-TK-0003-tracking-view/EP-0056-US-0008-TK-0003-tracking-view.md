@@ -8,23 +8,28 @@ layer: client
 test_project: DeepSpaceSaga.Client.Tests
 depends_on: [EP-0056-US-0008-TK-0002-tracking-order]
 files_touched: 4
-serves: [AC-1, AC-2, AC-3]
+serves: [AC-1, AC-2, AC-3, AC-4]
 created: 2026-12-16T07:35:30Z
 approval: workflow
-revision: 1
+revision: 2
+updated: 2026-12-17T08:47:24Z
 ---
 
 # Объяснять поправки курса и потерю строя
 
 ## Why
 
-[US-0008](../EP-0056-US-0008-formation.md) · [EP-0056](../../Documentation.md) · Входные тикеты — [US-0008-TK-0002](../EP-0056-US-0008-TK-0002-tracking-order/EP-0056-US-0008-TK-0002-tracking-order.md). Внешняя зависимость — реализованный [EP-0055](../../../EP-0055-navigation-commands/Documentation.md).
+[US-0008](../EP-0056-US-0008-formation.md) · [EP-0056](../../Documentation.md) · Входные тикеты — [EP-0056/US-0008/TK-0002](../EP-0056-US-0008-TK-0002-tracking-order/EP-0056-US-0008-TK-0002-tracking-order.md).
 
 Как пилот, я выбираю удержание дальности с любой стороны или конкретного места за ведущим. Корабль плавно исправляет отставание и не меняет тягу на противоположную при каждой малой ошибке.
+
+В одном меню указывать причину и ошибку выбранного положения.
 
 ## Decisions
 
 2026-12-16T07:35:30Z · «Создай все без моего утверждения и дай мне результат как саммари сторис с пояснением того что в них». Поручение относится к подготовке полного плана. Индивидуального согласования содержания не было.
+
+2026-12-17T08:47:24Z · D-5. «Давай переделаем эпик 55 по твоим рекомендациям. Обнови все сторисы и тикеты и проверь, что нужно изменить в эпике 56 с учетом новых команд.»
 
 ## Assumptions
 
@@ -51,6 +56,7 @@ No API change. Сохранить публичные сигнатуры и фо�
 2. `GameSessionScreen.Follow.cs` — Показать кормовой маркер, ошибку позиции и предупреждение о недостижимости. Смена на удержание дальности возможна только после действия игрока.
 3. `NavigationTrajectoryProjector.cs` — Ограничивать длину прогноза сроком наблюдения цели и очищать устаревшие маркеры.
 4. В `Ep0056Us0008Tk0003Tests.cs` добавить указанные ниже методы [Fact] без параметров. Для каждого отдельный начальный снимок и проверка наблюдаемого результата этого слоя.
+5. В пределах перечисленных файлов выполнить проверку D-5. В одном меню указывать причину и ошибку выбранного положения. В Ep0056Us0008Tk0003Tests.cs добавить отдельный [Fact] FormationCapView.
 
 ## Out of scope
 
@@ -70,7 +76,11 @@ No API change. Сохранить публичные сигнатуры и фо�
 - **AC-2.** `AftErrorNotScalarRange` — В течение 60 с после установления на прямом участке удерживать ошибку в пределах большего из 100 м и 5% задания. Для следования измерять расстояние до заданной точки за кормой. Позиция сбоку проходит только проверку дальности.
 - **AC-3.** `LostFormationWarning` — После резкого манёвра ведущего показать восстановление позиции или потерю достижимости без телепортации и превышения нагрузки. При потере цели снять управление без самопроизвольного возврата.
 
-Будущий запуск из корня DSS в PowerShell 7. Тесты при планировании не выполнялись.
+- **AC-4.** `FormationCapView` — В одном меню указывать причину и ошибку выбранного положения.
+
+**Общий сценарий.** Сменить «Свободное» на «За кормой» при лимите ниже скорости ведущего. Отклонить невозможное устойчивое следование с причиной, сохранив допустимый предыдущий приказ.
+
+Будущая проверка из корня DSS. Предел дерева процесса 300000 мс.
 
 ```powershell
 Set-Location 'D:/DeepSpaceSaga/DSS'
@@ -88,18 +98,18 @@ if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
 dotnet format tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.Tests.csproj --verify-no-changes --no-restore --include tests/DeepSpaceSaga.Client.Tests/Ep0056Us0008Tk0003Tests.cs --report "$run/format-1"
 if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
 $dll = "$run/build/bin/DeepSpaceSaga.Client.Tests/release/DeepSpaceSaga.Client.Tests.dll"
-$filter = 'FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0056Us0008Tk0003Tests.RangeRingAndCorrection|FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0056Us0008Tk0003Tests.AftErrorNotScalarRange|FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0056Us0008Tk0003Tests.LostFormationWarning'
+$filter = 'FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0056Us0008Tk0003Tests.RangeRingAndCorrection|FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0056Us0008Tk0003Tests.AftErrorNotScalarRange|FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0056Us0008Tk0003Tests.LostFormationWarning|FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0056Us0008Tk0003Tests.FormationCapView'
 $proc = Start-Process dotnet -WindowStyle Hidden -PassThru -ArgumentList @('test',$dll,'--filter',$filter,'--results-directory',$run,'--logger','trx;LogFileName=focused.trx')
 if (-not $proc.WaitForExit(300000)) { $proc.Kill($true); $proc.WaitForExit(); throw 'Timeout 300000 ms' }
 if ($proc.ExitCode -ne 0) { throw 'Tests failed' }
 $trx = [xml](Get-Content -Raw -LiteralPath "$run/focused.trx")
-if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 3) { throw 'Missing or skipped test' }
+if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or skipped test' }
 ```
 
 ## Definition of Done
 
 - Выполнены все шаги только в файлах из Code context. Интерфейсы и границы слоя соблюдены.
-- Для AC-1, AC-2, AC-3 зафиксированы фактический результат и путь к TRX. Обнаружены и прошли все 3 именованные проверки без пропусков.
+- Для AC-1, AC-2, AC-3, AC-4 зафиксированы фактический результат и путь к TRX. Обнаружены и прошли все 4 именованные проверки без пропусков.
 - Проверены сборка и форматирование своего слоя. Исходное падение, если оно есть, воспроизведено отдельно.
 - Нет скрытых правок или блокирующих вопросов. Нативная оценка владельцем учитывается отдельно.
 

@@ -8,27 +8,32 @@ layer: engine
 test_project: DeepSpaceSaga.Engine.Tests
 depends_on: [EP-0056-US-0012-TK-0001-parity]
 files_touched: 5
-serves: [AC-1, AC-2, AC-3]
+serves: [AC-1, AC-2, AC-3, AC-4]
 created: 2026-12-16T07:35:30Z
 approval: workflow
-revision: 1
+revision: 2
+updated: 2026-12-17T08:47:24Z
 ---
 
 # Проверить главу «Авроры» и торговый рейс на общей физике
 
 ## Why
 
-[US-0012](../EP-0056-US-0012-forecast.md) · [EP-0056](../../Documentation.md) · Входные тикеты — [US-0012-TK-0001](../EP-0056-US-0012-TK-0001-parity/EP-0056-US-0012-TK-0001-parity.md). Внешняя зависимость — реализованный [EP-0055](../../../EP-0055-navigation-commands/Documentation.md).
+[US-0012](../EP-0056-US-0012-forecast.md) · [EP-0056](../../Documentation.md) · Входные тикеты — [EP-0056/US-0012/TK-0001](../EP-0056-US-0012-TK-0001-parity/EP-0056-US-0012-TK-0001-parity.md).
 
 Как капитан, я до подтверждения вижу зоны торможения, входа, выхода и повторного разгона. В самой игре могу сравнить расчёт с пройденным путём на разных скоростях времени.
+
+Пересчитать цену по фактической длине и сверить первое событие без повторного списания.
 
 ## Decisions
 
 2026-12-16T07:35:30Z · «Создай все без моего утверждения и дай мне результат как саммари сторис с пояснением того что в них». Поручение относится к подготовке полного плана. Индивидуального согласования содержания не было.
 
+2026-12-17T08:47:24Z · D-5. «Давай переделаем эпик 55 по твоим рекомендациям. Обнови все сторисы и тикеты и проверь, что нужно изменить в эпике 56 с учетом новых команд.»
+
 ## Assumptions
 
-Проверить маршрут с двумя финишами, перехват, следование, дистанцию, орбиту, стыковку, взятие курса, синхронизацию, заданную скорость и четыре ручных направления. Сравнить одинаковое время движения. Для статичной контрольной цели предел расхождения прогноза и исполнения в один момент — 1 м, 0,1 м/с и 0,1°. Режимы паузы, ×1 и ×100 сравнивать по времени движения. Ориентир до 200 км — 864 с движения, 125 кг на старте. Новый расход считать по фактическому пути.
+Проверить маршрут со всеми пятью финишами, быстрый перехват, встречу, отход, все три режима сопровождения, стыковку, взятие курса, синхронизацию, заданную скорость и четыре ручных направления. Сравнить одинаковое время движения. Для статичной контрольной цели предел расхождения прогноза и исполнения в один момент — 1 м, 0,1 м/с и 0,1°. Режимы паузы, ×1 и ×100 сравнивать по времени движения. Ориентир до 200 км — 864 с движения, 125 кг на старте. Новый расход считать по фактическому пути.
 
 ## Code context
 
@@ -53,6 +58,7 @@ No API change. Сохранить публичные сигнатуры и фо�
 3. `SimulationEngine.ThreatRoutes.cs` — Сопоставить фактический путь с единственным резервом рейса при отклонении, замене корабля, сохранении и возврате. Соблюдать приоритет захвата.
 4. `SimulationEngine.FlightOrders.cs` — Сверить состояние каждого приказа и число эффектов при одинаковом времени движения. Исправления ограничить передачей времени, позы и фактического расхода.
 5. В `Ep0056Us0012Tk0002Tests.cs` добавить указанные ниже методы [Fact] без параметров. Для каждого отдельный начальный снимок и проверка наблюдаемого результата этого слоя.
+6. В пределах перечисленных файлов выполнить проверку D-5. Пересчитать цену по фактической длине и сверить первое событие без повторного списания. В Ep0056Us0012Tk0002Tests.cs добавить отдельный [Fact] FuelAtEventEngine.
 
 ## Out of scope
 
@@ -72,7 +78,11 @@ Engine отвечает за принятый приказ, дедупликац
 - **AC-2.** `AuroraTwoVisitsAndBeacon` — В первой главе пройти участок от маяка до «Авроры», первый Dock, последующий автоматический подход, заказы Пирса 7 и возврат к маяку. Сверить длительность с ориентиром в три игровых дня и возможность пройти маршрут с запасом топлива. Отклонения времени и расхода показать владельцу до принятия баланса.
 - **AC-3.** `DiversionKeepsOneReserve` — В торговом рейсе проверить отмену, перемену корабля и восстановление с резервом. Списание соответствует реальному пути, без дублирования резерва, сдачи груза или скана. Сравнить читаемость дуг на М100 и локальном масштабе.
 
-Будущий запуск из корня DSS в PowerShell 7. Тесты при планировании не выполнялись.
+- **AC-4.** `FuelAtEventEngine` — Пересчитать цену по фактической длине и сверить первое событие без повторного списания.
+
+**Общий сценарий.** Для двух блоков, контекстных команд и пяти финишей сравнить путь, расход и остаток до первой границы. Автозамедление меняет реальное время ожидания, физика и цена на одинаковом пути совпадают.
+
+Будущая проверка из корня DSS. Предел дерева процесса 300000 мс.
 
 ```powershell
 Set-Location 'D:/DeepSpaceSaga/DSS'
@@ -90,18 +100,18 @@ if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
 dotnet format tests/DeepSpaceSaga.Engine.Tests/DeepSpaceSaga.Engine.Tests.csproj --verify-no-changes --no-restore --include tests/DeepSpaceSaga.Engine.Tests/Ep0056Us0012Tk0002Tests.cs --report "$run/format-1"
 if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
 $dll = "$run/build/bin/DeepSpaceSaga.Engine.Tests/release/DeepSpaceSaga.Engine.Tests.dll"
-$filter = 'FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0056Us0012Tk0002Tests.OrderMatrixSameMotionTime|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0056Us0012Tk0002Tests.AuroraTwoVisitsAndBeacon|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0056Us0012Tk0002Tests.DiversionKeepsOneReserve'
+$filter = 'FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0056Us0012Tk0002Tests.OrderMatrixSameMotionTime|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0056Us0012Tk0002Tests.AuroraTwoVisitsAndBeacon|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0056Us0012Tk0002Tests.DiversionKeepsOneReserve|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0056Us0012Tk0002Tests.FuelAtEventEngine'
 $proc = Start-Process dotnet -WindowStyle Hidden -PassThru -ArgumentList @('test',$dll,'--filter',$filter,'--results-directory',$run,'--logger','trx;LogFileName=focused.trx')
 if (-not $proc.WaitForExit(300000)) { $proc.Kill($true); $proc.WaitForExit(); throw 'Timeout 300000 ms' }
 if ($proc.ExitCode -ne 0) { throw 'Tests failed' }
 $trx = [xml](Get-Content -Raw -LiteralPath "$run/focused.trx")
-if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 3) { throw 'Missing or skipped test' }
+if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or skipped test' }
 ```
 
 ## Definition of Done
 
 - Выполнены все шаги только в файлах из Code context. Интерфейсы и границы слоя соблюдены.
-- Для AC-1, AC-2, AC-3 зафиксированы фактический результат и путь к TRX. Обнаружены и прошли все 3 именованные проверки без пропусков.
+- Для AC-1, AC-2, AC-3, AC-4 зафиксированы фактический результат и путь к TRX. Обнаружены и прошли все 4 именованные проверки без пропусков.
 - Проверены сборка и форматирование своего слоя. Исходное падение, если оно есть, воспроизведено отдельно.
 - Нет скрытых правок или блокирующих вопросов. Нативная оценка владельцем учитывается отдельно.
 

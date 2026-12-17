@@ -8,32 +8,35 @@ layer: client
 test_project: DeepSpaceSaga.Client.Tests
 depends_on: [EP-0055-US-0007-TK-0003-labels]
 files_touched: 3
-serves: [AC-1, AC-2, AC-3]
+serves: [AC-1, AC-2, AC-3, AC-4]
 created: 2026-12-14T16:13:12Z
 previous_approval: workflow
-revision: 4
+revision: 5
 approval: workflow
+updated: 2026-12-17T08:47:24Z
 ---
 
 # Показать остаточную относительную скорость
 
 ## Why
 
-[История US-0007](../EP-0055-US-0007-match.md) · [Эпик EP-0055](../../Documentation.md) · Требуются [US-0007/TK-0003](../../EP-0055-US-0007-match/EP-0055-US-0007-TK-0003-labels/EP-0055-US-0007-TK-0003-labels.md).
+[US-0007](../EP-0055-US-0007-match.md) · [EP-0055](../../Documentation.md) · Входные тикеты — [EP-0055/US-0007/TK-0003](../EP-0055-US-0007-TK-0003-labels/EP-0055-US-0007-TK-0003-labels.md).
 
-Как капитан, я использую Match Velocity для одновременного выравнивания скорости и направления с целью. Для частичной коррекции оставляю Speed Synchronization и Direction Synchronization. Вижу остаточную относительную скорость.
+Как капитан, я использую Match Velocity для одновременного выравнивания скорости и направления с целью. Для частичной коррекции оставляю Speed Synchronization и Direction Synchronization. Вижу остаточную относительную скорость. Диспетчер показывает каждый шаг отдельно.
 
-Проверять ввод, видимое состояние и отправляемые параметры. Выделенная часть критерия относится к слою `client`.
+По умолчанию выбрать обе составляющие. Для урока показать две цели подсветки без раскрытия меню.
 
 ## Decisions
 
 Историческое утверждение US-0007 от 2026-12-14T15:40:45Z — «утверждаю».
 
-По уточнению D-4 эпика использовать [раскладку US-0016](../../EP-0055-US-0016-panel/EP-0055-US-0016-panel.md#состав-панелей).
+В редакции D-5 использовать [раскладку US-0016](../../EP-0055-US-0016-panel/EP-0055-US-0016-panel.md#состав-панелей).
 
 [Поручение D-4](../../Documentation.md#сокращение-команд) — сократить и оптимизировать команды.
 
 2026-12-16T07:35:30Z · «Создай все без моего утверждения и дай мне результат как саммари сторис с пояснением того что в них». Поручение относится к подготовке полного плана. Индивидуального согласования содержания не было.
+
+2026-12-17T08:47:24Z · D-5. «Давай переделаем эпик 55 по твоим рекомендациям. Обнови все сторисы и тикеты и проверь, что нужно изменить в эпике 56 с учетом новых команд.»
 
 ## Assumptions
 
@@ -60,6 +63,7 @@ No API change. Изменения ограничены внутренней ре
 1. `GameSessionScreen.FlightOrders.cs` — Подключить MatchVelocity как полный режим «Синхронизации» к обработке ввода и карточке. При отмене черновика оставить активный приказ и его прогноз.
 2. `GameSessionScreen.MatchVelocity.cs` — Показать три режима в «Синхронизации», разницу скоростей как модуль разности векторов и фазу доводки. После успеха убрать коррекцию. При превышении максимума показать причину, не активировать Dock.
 3. `Ep0055Us0007Tk0004Tests.cs` — Добавить проверки `SingleAxisVersusBoth`, `ResidualChanges`, `NoDockOnCompletion`.
+4. В пределах перечисленных файлов выполнить проверку D-5. По умолчанию выбрать обе составляющие. Для урока показать две цели подсветки без раскрытия меню. В Ep0055Us0007Tk0004Tests.cs добавить отдельный [Fact] TutorialModesView.
 
 ## Out of scope
 
@@ -81,7 +85,11 @@ No API change. Изменения ограничены внутренней ре
 
 Добавить отдельные методы [Fact] без параметров в `DeepSpaceSaga.Client.Tests.Ep0055Us0007Tk0004Tests`. В проверке без окна подать снимки и события ввода. Проверить показанное состояние и число отправок через подмену сессии. Отдельно проверить потерю цели и отмену. Ориентир для тестовой среды — `tests/DeepSpaceSaga.Client.Tests/GameSessionNavigationTests.cs:15–29`.
 
-Будущая проверка в отдельной сессии PowerShell 7 из корня DSS. При планировании не запускалась.
+- **AC-4.** `TutorialModesView` — По умолчанию выбрать обе составляющие. Для урока показать две цели подсветки без раскрытия меню.
+
+**Общий сценарий.** Обычное нажатие согласует обе составляющие. В меню можно выбрать одну. В первом уроке видны оба частичных действия сразу, общая команда не пропускает учебные шаги.
+
+Будущая проверка из корня DSS. Предел дерева процесса 300000 мс.
 
 ```powershell
 Set-Location 'D:/DeepSpaceSaga/DSS'
@@ -99,18 +107,18 @@ if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
 dotnet format tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.Tests.csproj --verify-no-changes --no-restore --include tests/DeepSpaceSaga.Client.Tests/Ep0055Us0007Tk0004Tests.cs --report "$run/format-1"
 if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
 $dll = "$run/build/bin/DeepSpaceSaga.Client.Tests/release/DeepSpaceSaga.Client.Tests.dll"
-$filter = 'FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0055Us0007Tk0004Tests.SingleAxisVersusBoth|FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0055Us0007Tk0004Tests.ResidualChanges|FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0055Us0007Tk0004Tests.NoDockOnCompletion'
+$filter = 'FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0055Us0007Tk0004Tests.SingleAxisVersusBoth|FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0055Us0007Tk0004Tests.ResidualChanges|FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0055Us0007Tk0004Tests.NoDockOnCompletion|FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0055Us0007Tk0004Tests.TutorialModesView'
 $proc = Start-Process dotnet -WindowStyle Hidden -PassThru -ArgumentList @('test',$dll,'--filter',$filter,'--results-directory',$run,'--logger','trx;LogFileName=focused.trx')
 if (-not $proc.WaitForExit(300000)) { $proc.Kill($true); $proc.WaitForExit(); throw 'Timeout 300000 ms' }
 if ($proc.ExitCode -ne 0) { throw 'Tests failed' }
 $trx = [xml](Get-Content -Raw -LiteralPath "$run/focused.trx")
-if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 3) { throw 'Missing or skipped test' }
+if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or skipped test' }
 ```
 
 ## Definition of Done
 
 - Изменения ограничены файлами из Code context. Выполнены все шаги, сохранены границы API и инварианты.
-- Для AC-1, AC-2, AC-3 в пределах client зафиксированы ожидаемый и фактический результаты. Все именованные тесты обнаружены и прошли без пропусков.
+- Для AC-1, AC-2, AC-3, AC-4 в пределах client зафиксированы ожидаемый и фактический результаты. Все именованные тесты обнаружены и прошли без пропусков.
 - Сборка и проверка форматирования проходят. Исходные сбои воспроизведены и описаны отдельно, если они есть.
 - Нет скрытых правок или открытых блокирующих решений. Приложены diff и путь к TRX. Проверка в игре оформляется отдельно владельцем.
 

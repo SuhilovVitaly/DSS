@@ -8,32 +8,35 @@ layer: client
 test_project: DeepSpaceSaga.Client.Tests
 depends_on: [EP-0055-US-0018-TK-0002-chapter]
 files_touched: 4
-serves: [AC-2]
+serves: [AC-2, AC-4]
 created: 2026-12-14T16:13:12Z
 previous_approval: workflow
-revision: 4
+revision: 5
 approval: workflow
+updated: 2026-12-17T08:47:24Z
 ---
 
 # Проверить выбор курса из журнала Aurora
 
 ## Why
 
-[История US-0018](../EP-0055-US-0018-campaign.md) · [Эпик EP-0055](../../Documentation.md) · Требуются [US-0018/TK-0002](../../EP-0055-US-0018-campaign/EP-0055-US-0018-TK-0002-chapter/EP-0055-US-0018-TK-0002-chapter.md).
+[US-0018](../EP-0055-US-0018-campaign.md) · [EP-0055](../../Documentation.md) · Входные тикеты — [EP-0055/US-0018/TK-0002](../EP-0055-US-0018-TK-0002-chapter/EP-0055-US-0018-TK-0002-chapter.md).
 
-Как игрок, я прохожу первое спасение Aurora привычным способом и могу пользоваться новыми командами после обучения. В торговом рейсе я могу временно отклониться от пути и вернуться к нему без повторной оплаты.
+Как игрок, я прохожу первое спасение Aurora привычным способом и могу пользоваться новыми командами после обучения. В торговом рейсе я могу временно отклониться от пути и вернуться к нему без повторной оплаты. Я могу заранее оценить расход до границы задания.
 
-Проверять ввод, видимое состояние и отправляемые параметры. Выделенная часть критерия относится к слою `client`.
+Для назначения из журнала показать радиус задания и прогноз, сохранив явный выбор центра и остановки. Не запускать сдачу автоматически.
 
 ## Decisions
 
 Историческое утверждение US-0018 от 2026-12-14T15:59:49Z — «утверждаю».
 
-По уточнению D-4 эпика использовать [раскладку US-0016](../../EP-0055-US-0016-panel/EP-0055-US-0016-panel.md#состав-панелей).
+В редакции D-5 использовать [раскладку US-0016](../../EP-0055-US-0016-panel/EP-0055-US-0016-panel.md#состав-панелей).
 
 [Поручение D-4](../../Documentation.md#сокращение-команд) — сократить и оптимизировать команды.
 
 2026-12-16T07:35:30Z · «Создай все без моего утверждения и дай мне результат как саммари сторис с пояснением того что в них». Поручение относится к подготовке полного плана. Индивидуального согласования содержания не было.
+
+2026-12-17T08:47:24Z · D-5. «Давай переделаем эпик 55 по твоим рекомендациям. Обнови все сторисы и тикеты и проверь, что нужно изменить в эпике 56 с учетом новых команд.»
 
 ## Assumptions
 
@@ -62,6 +65,7 @@ No API change. Изменения ограничены внутренней ре
 2. `GameSessionScreen.cs` — Выбирать модуль действующего корабля по свежему снимку. Проверить отсутствие двойной отправки при возврате с экрана журнала.
 3. `GameSessionHandle.cs` — Сопоставить аргументы SendEngineCommandAsync со снимком на момент выбора заказа. Проверить идентификаторы и координаты на границе отправки.
 4. `Ep0055Us0018Tk0003Tests.cs` — Добавить проверки `PierSevenCoordinates`, `JournalDoesNotDeliver`, `NewShipModuleSelected`.
+5. В пределах перечисленных файлов выполнить проверку D-5. Для назначения из журнала показать радиус задания и прогноз, сохранив явный выбор центра и остановки. Не запускать сдачу автоматически. В Ep0055Us0018Tk0003Tests.cs добавить отдельный [Fact] CampaignLimitsView.
 
 ## Out of scope
 
@@ -81,7 +85,11 @@ No API change. Изменения ограничены внутренней ре
 
 Добавить отдельные методы [Fact] без параметров в `DeepSpaceSaga.Client.Tests.Ep0055Us0018Tk0003Tests`. В проверке без окна подать снимки и события ввода. Проверить показанное состояние и число отправок через подмену сессии. Отдельно проверить потерю цели и отмену. Ориентир для тестовой среды — `tests/DeepSpaceSaga.Client.Tests/GameSessionNavigationTests.cs:15–29`.
 
-Будущая проверка в отдельной сессии PowerShell 7 из корня DSS. При планировании не запускалась.
+- **AC-4.** `CampaignLimitsView` — Для назначения из журнала показать радиус задания и прогноз, сохранив явный выбор центра и остановки. Не запускать сдачу автоматически.
+
+**Общий сценарий.** Сопоставить расчёт до зоны и фактический остаток. После ручного отклонения или отхода возобновить рейс без второго резерва. Вход в 5 км у Пирса и 10 км у маяка позволяет выполнить действие вручную. Пауза и сам маршрут не сдают груз и не сканируют.
+
+Будущая проверка из корня DSS. Предел дерева процесса 300000 мс.
 
 ```powershell
 Set-Location 'D:/DeepSpaceSaga/DSS'
@@ -99,18 +107,18 @@ if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
 dotnet format tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.Tests.csproj --verify-no-changes --no-restore --include tests/DeepSpaceSaga.Client.Tests/Ep0055Us0018Tk0003Tests.cs --report "$run/format-1"
 if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
 $dll = "$run/build/bin/DeepSpaceSaga.Client.Tests/release/DeepSpaceSaga.Client.Tests.dll"
-$filter = 'FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0055Us0018Tk0003Tests.PierSevenCoordinates|FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0055Us0018Tk0003Tests.JournalDoesNotDeliver|FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0055Us0018Tk0003Tests.NewShipModuleSelected'
+$filter = 'FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0055Us0018Tk0003Tests.PierSevenCoordinates|FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0055Us0018Tk0003Tests.JournalDoesNotDeliver|FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0055Us0018Tk0003Tests.NewShipModuleSelected|FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0055Us0018Tk0003Tests.CampaignLimitsView'
 $proc = Start-Process dotnet -WindowStyle Hidden -PassThru -ArgumentList @('test',$dll,'--filter',$filter,'--results-directory',$run,'--logger','trx;LogFileName=focused.trx')
 if (-not $proc.WaitForExit(300000)) { $proc.Kill($true); $proc.WaitForExit(); throw 'Timeout 300000 ms' }
 if ($proc.ExitCode -ne 0) { throw 'Tests failed' }
 $trx = [xml](Get-Content -Raw -LiteralPath "$run/focused.trx")
-if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 3) { throw 'Missing or skipped test' }
+if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or skipped test' }
 ```
 
 ## Definition of Done
 
 - Изменения ограничены файлами из Code context. Выполнены все шаги, сохранены границы API и инварианты.
-- Для AC-2 в пределах client зафиксированы ожидаемый и фактический результаты. Все именованные тесты обнаружены и прошли без пропусков.
+- Для AC-2, AC-4 в пределах client зафиксированы ожидаемый и фактический результаты. Все именованные тесты обнаружены и прошли без пропусков.
 - Сборка и проверка форматирования проходят. Исходные сбои воспроизведены и описаны отдельно, если они есть.
 - Нет скрытых правок или открытых блокирующих решений. Приложены diff и путь к TRX. Проверка в игре оформляется отдельно владельцем.
 

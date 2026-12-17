@@ -8,25 +8,28 @@ layer: motion
 test_project: DeepSpaceSaga.Motion.Tests
 depends_on: [EP-0055-US-0011-TK-0004-show-keepdistance]
 files_touched: 2
-serves: [AC-2, AC-3]
+serves: [AC-2, AC-3, AC-5]
 created: 2026-12-14T16:13:12Z
 approval: workflow
-revision: 1
+revision: 2
+updated: 2026-12-17T08:47:24Z
 ---
 
 # Вычислить наибольшую устойчивую скорость облёта
 
 ## Why
 
-[История US-0013](../EP-0055-US-0013-circle.md) · [Эпик EP-0055](../../Documentation.md) · Требуются [US-0011/TK-0004](../../EP-0055-US-0011-distance/EP-0055-US-0011-TK-0004-show-keepdistance/EP-0055-US-0011-TK-0004-show-keepdistance.md).
+[US-0013](../EP-0055-US-0013-circle.md) · [EP-0055](../../Documentation.md) · Входные тикеты — [EP-0055/US-0011/TK-0004](../../EP-0055-US-0011-distance/EP-0055-US-0011-TK-0004-show-keepdistance/EP-0055-US-0011-TK-0004-show-keepdistance.md).
 
-Как пилот, я выбираю Orbit Object, радиус и сторону облёта. Компьютер рассчитывает скорость, выводит корабль на касательную и ведёт его вокруг наблюдаемого объекта. Если корабль летит слишком быстро, компьютер автоматически тормозит до максимальной скорости, при которой можно удерживать выбранный радиус. На карте видны окружность относительно цели и прогнозируемая траектория корабля.
+Как пилот, я выбираю «Сопровождение → Облёт», радиус и сторону облёта. Компьютер рассчитывает скорость, выводит корабль на касательную и ведёт его вокруг наблюдаемого объекта. Если корабль летит слишком быстро, компьютер автоматически тормозит до максимальной скорости, при которой можно удерживать выбранный радиус. На карте видны окружность относительно цели и прогнозируемая траектория корабля. Там же можно сменить режим сопровождения.
 
-Проверять геометрию и расчёт движения на чистых входных данных. Выделенная часть критерия относится к слою `motion`.
+Проверить достижимость полного оборота при заданной скорости центра. Сохранять радиус при снижении скорости.
 
 ## Decisions
 
 Утверждение US-0013 от 2026-12-14T15:48:42Z — «утверждаю и добавление - если скорость корабля слишком велика для удержания орбиты ее нужно сбросить до максимально подходящей для удерживания орбиты».
+
+2026-12-17T08:47:24Z · D-5. «Давай переделаем эпик 55 по твоим рекомендациям. Обнови все сторисы и тикеты и проверь, что нужно изменить в эпике 56 с учетом новых команд.»
 
 ## Assumptions
 
@@ -49,6 +52,7 @@ A-1. Для равномерного центра выбирать наибол�
 
 1. `OrbitSpeedLimit.cs` — Для неподвижного центра проверить ограничение скорости через радиус в км и темп поворота в рад/с. Для движущегося сложить векторы центра и касательной. Проверять на всём обороте мировые скорость, изменение модуля и угла по времени. Найти верхнюю границу выполнимого режима, проверить саму границу и следующий больший кандидат. Отличить нулевую допустимую скорость от отсутствия тяги для входа. Вернуть также тормозной путь до входа. Начальная оценка для неподвижного центра — min(vMax, R·ωMax). При движении центра учитывать модуль суммы векторов и производную направления этой суммы. Проверить встречную и попутную фазу, включая близкую к нулю мировую скорость.
 2. `Ep0055Us0013Tk0001Tests.cs` — Добавить проверки `StaticLimit`, `MovingCenterWorldBounds`, `NoFeasibleSpeed`.
+3. В пределах перечисленных файлов выполнить проверку D-5. Проверить достижимость полного оборота при заданной скорости центра. Сохранять радиус при снижении скорости. В Ep0055Us0013Tk0001Tests.cs добавить отдельный [Fact] CircleModeMotion.
 
 ## Out of scope
 
@@ -71,7 +75,11 @@ A-1. Для равномерного центра выбирать наибол�
 
 Добавить отдельные методы [Fact] без параметров в `DeepSpaceSaga.Motion.Tests.Ep0055Us0013Tk0001Tests`. Сравнить один длинный интервал и его разбиение при одинаковом времени. Нулевой шаг не продвигает позу. Ограничить ошибку по критериям истории. Ориентир для тестовой среды — `tests/DeepSpaceSaga.Motion.Tests/NavigationWaypointMathTests.cs:3–12`.
 
-Будущая проверка в отдельной сессии PowerShell 7 из корня DSS. При планировании не запускалась.
+- **AC-5.** `CircleModeMotion` — Проверить достижимость полного оборота при заданной скорости центра. Сохранять радиус при снижении скорости.
+
+**Общий сценарий.** Выбрать «Сопровождение → Облёт», радиус и сторону. При смене положения силами одного приказа старые коррекции прекращаются. Нет отдельной кнопки орбиты и связи с координатным пролётом.
+
+Будущая проверка из корня DSS. Предел дерева процесса 300000 мс.
 
 ```powershell
 Set-Location 'D:/DeepSpaceSaga/DSS'
@@ -89,18 +97,18 @@ if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
 dotnet format tests/DeepSpaceSaga.Motion.Tests/DeepSpaceSaga.Motion.Tests.csproj --verify-no-changes --no-restore --include tests/DeepSpaceSaga.Motion.Tests/Ep0055Us0013Tk0001Tests.cs --report "$run/format-1"
 if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
 $dll = "$run/build/bin/DeepSpaceSaga.Motion.Tests/release/DeepSpaceSaga.Motion.Tests.dll"
-$filter = 'FullyQualifiedName=DeepSpaceSaga.Motion.Tests.Ep0055Us0013Tk0001Tests.StaticLimit|FullyQualifiedName=DeepSpaceSaga.Motion.Tests.Ep0055Us0013Tk0001Tests.MovingCenterWorldBounds|FullyQualifiedName=DeepSpaceSaga.Motion.Tests.Ep0055Us0013Tk0001Tests.NoFeasibleSpeed'
+$filter = 'FullyQualifiedName=DeepSpaceSaga.Motion.Tests.Ep0055Us0013Tk0001Tests.StaticLimit|FullyQualifiedName=DeepSpaceSaga.Motion.Tests.Ep0055Us0013Tk0001Tests.MovingCenterWorldBounds|FullyQualifiedName=DeepSpaceSaga.Motion.Tests.Ep0055Us0013Tk0001Tests.NoFeasibleSpeed|FullyQualifiedName=DeepSpaceSaga.Motion.Tests.Ep0055Us0013Tk0001Tests.CircleModeMotion'
 $proc = Start-Process dotnet -WindowStyle Hidden -PassThru -ArgumentList @('test',$dll,'--filter',$filter,'--results-directory',$run,'--logger','trx;LogFileName=focused.trx')
 if (-not $proc.WaitForExit(300000)) { $proc.Kill($true); $proc.WaitForExit(); throw 'Timeout 300000 ms' }
 if ($proc.ExitCode -ne 0) { throw 'Tests failed' }
 $trx = [xml](Get-Content -Raw -LiteralPath "$run/focused.trx")
-if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 3) { throw 'Missing or skipped test' }
+if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or skipped test' }
 ```
 
 ## Definition of Done
 
 - Изменения ограничены файлами из Code context. Выполнены все шаги, сохранены границы API и инварианты.
-- Для AC-2, AC-3 в пределах motion зафиксированы ожидаемый и фактический результаты. Все именованные тесты обнаружены и прошли без пропусков.
+- Для AC-2, AC-3, AC-5 в пределах motion зафиксированы ожидаемый и фактический результаты. Все именованные тесты обнаружены и прошли без пропусков.
 - Сборка и проверка форматирования проходят. Исходные сбои воспроизведены и описаны отдельно, если они есть.
 - Нет скрытых правок или открытых блокирующих решений. Приложены diff и путь к TRX. Проверка в игре оформляется отдельно владельцем.
 

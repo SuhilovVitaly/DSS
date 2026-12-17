@@ -8,22 +8,23 @@ layer: client
 test_project: DeepSpaceSaga.Client.Tests
 depends_on: [EP-0055-US-0017-TK-0002-compatibility]
 files_touched: 5
-serves: [AC-1, AC-2, AC-3]
+serves: [AC-1, AC-2, AC-3, AC-4]
 created: 2026-12-14T16:13:12Z
 previous_approval: workflow
-revision: 3
+revision: 4
 approval: workflow
+updated: 2026-12-17T08:47:24Z
 ---
 
 # Перестроить карту после смены сессии
 
 ## Why
 
-[История US-0017](../EP-0055-US-0017-resume.md) · [Эпик EP-0055](../../Documentation.md) · Требуются [US-0017/TK-0002](../../EP-0055-US-0017-resume/EP-0055-US-0017-TK-0002-compatibility/EP-0055-US-0017-TK-0002-compatibility.md).
+[US-0017](../EP-0055-US-0017-resume.md) · [EP-0055](../../Documentation.md) · Входные тикеты — [EP-0055/US-0017/TK-0002](../EP-0055-US-0017-TK-0002-compatibility/EP-0055-US-0017-TK-0002-compatibility.md).
 
-Как игрок, я сохраняю рейс в повороте, при торможении, на облёте или между точками и продолжаю его после загрузки. Ранее сохранённые команды сохраняют исходный смысл. Я не получаю повторных платежей и запросов.
+Как игрок, я сохраняю рейс в повороте, при торможении, на облёте или между точками и продолжаю его после загрузки. Ранее сохранённые команды сохраняют исходный смысл. Я не получаю повторных платежей и запросов. Прерванное задание ждёт моего решения.
 
-Проверять ввод, видимое состояние и отправляемые параметры. Выделенная часть критерия относится к слою `client`.
+Восстановить карточку паузы с назначением, пройденными точками и действиями продолжения и отмены. Перестроить прогноз из принятого снимка.
 
 ## Decisions
 
@@ -32,6 +33,8 @@ approval: workflow
 [Поручение D-4](../../Documentation.md#сокращение-команд) — сократить и оптимизировать команды.
 
 2026-12-16T07:35:30Z · «Создай все без моего утверждения и дай мне результат как саммари сторис с пояснением того что в них». Поручение относится к подготовке полного плана. Индивидуального согласования содержания не было.
+
+2026-12-17T08:47:24Z · D-5. «Давай переделаем эпик 55 по твоим рекомендациям. Обнови все сторисы и тикеты и проверь, что нужно изменить в эпике 56 с учетом новых команд.»
 
 ## Assumptions
 
@@ -62,6 +65,7 @@ No API change. Изменения ограничены внутренней ре
 3. `GameSessionScreen.FlightOrders.cs` — Создать отображение из снимка. Сохранить паузу и ожидание решения Dock, не инициировать ни один приказ автоматически. Для старого Orbit вывести Fly Through.
 4. `NavigationTrajectoryProjector.cs` — Сбросить кэш маршрута и восстановить прогноз только для доступных объектов и режимов.
 5. `Ep0055Us0017Tk0003Tests.cs` — Добавить проверки `NoHeldInputAfterLoad`, `PausedRouteWaits`, `PendingDialogNotSentAgain`.
+6. В пределах перечисленных файлов выполнить проверку D-5. Восстановить карточку паузы с назначением, пройденными точками и действиями продолжения и отмены. Перестроить прогноз из принятого снимка. В Ep0055Us0017Tk0003Tests.cs добавить отдельный [Fact] RestoreOrderView.
 
 ### Состояние, восстанавливаемое после загрузки
 
@@ -76,7 +80,10 @@ No API change. Изменения ограничены внутренней ре
 | Follow | Ведущий, дистанция и состояние следования |
 | Orbit Object | Центр, радиус, скорость и направление облёта |
 | Auto Dock | Станция, этап сближения и состояние запроса |
-| Маршрут | 1–16 точек, порядок, прогресс, режим завершения и пауза |
+| Маршрут | 1–16 слотов, ID объекта финиша, способ задания дальности, порядок, прогресс, фаза и пауза |
+| Встреча или сближение | Цель, допуск, источник радиуса, остаток поиска, стадия согласования |
+| Отход | Наблюдаемый противник, остаток попытки, сохранённая пауза маршрута |
+| Общие параметры | Угол, вид и значение потолка, настройки темпа и уже обработанные события. Прогноз пересчитать |
 
 ## Out of scope
 
@@ -98,7 +105,11 @@ No API change. Изменения ограничены внутренней ре
 
 Добавить отдельные методы [Fact] без параметров в `DeepSpaceSaga.Client.Tests.Ep0055Us0017Tk0003Tests`. В проверке без окна подать снимки и события ввода. Проверить показанное состояние и число отправок через подмену сессии. Отдельно проверить потерю цели и отмену. Ориентир для тестовой среды — `tests/DeepSpaceSaga.Client.Tests/GameSessionNavigationTests.cs:15–29`.
 
-Будущая проверка в отдельной сессии PowerShell 7 из корня DSS. При планировании не запускалась.
+- **AC-4.** `RestoreOrderView` — Восстановить карточку паузы с назначением, пройденными точками и действиями продолжения и отмены. Перестроить прогноз из принятого снимка.
+
+**Общий сценарий.** Сохранить игру в одноразовом сближении, отходе и перед передачей финальному действию. Восстановить способ задания радиуса, лимит, остаток горизонта и настройку паузы. Не повторять вход в зону, резерв, предупреждение или запрос.
+
+Будущая проверка из корня DSS. Предел дерева процесса 300000 мс.
 
 ```powershell
 Set-Location 'D:/DeepSpaceSaga/DSS'
@@ -116,18 +127,18 @@ if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
 dotnet format tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.Tests.csproj --verify-no-changes --no-restore --include tests/DeepSpaceSaga.Client.Tests/Ep0055Us0017Tk0003Tests.cs --report "$run/format-1"
 if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
 $dll = "$run/build/bin/DeepSpaceSaga.Client.Tests/release/DeepSpaceSaga.Client.Tests.dll"
-$filter = 'FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0055Us0017Tk0003Tests.NoHeldInputAfterLoad|FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0055Us0017Tk0003Tests.PausedRouteWaits|FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0055Us0017Tk0003Tests.PendingDialogNotSentAgain'
+$filter = 'FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0055Us0017Tk0003Tests.NoHeldInputAfterLoad|FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0055Us0017Tk0003Tests.PausedRouteWaits|FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0055Us0017Tk0003Tests.PendingDialogNotSentAgain|FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0055Us0017Tk0003Tests.RestoreOrderView'
 $proc = Start-Process dotnet -WindowStyle Hidden -PassThru -ArgumentList @('test',$dll,'--filter',$filter,'--results-directory',$run,'--logger','trx;LogFileName=focused.trx')
 if (-not $proc.WaitForExit(300000)) { $proc.Kill($true); $proc.WaitForExit(); throw 'Timeout 300000 ms' }
 if ($proc.ExitCode -ne 0) { throw 'Tests failed' }
 $trx = [xml](Get-Content -Raw -LiteralPath "$run/focused.trx")
-if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 3) { throw 'Missing or skipped test' }
+if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or skipped test' }
 ```
 
 ## Definition of Done
 
 - Изменения ограничены файлами из Code context. Выполнены все шаги, сохранены границы API и инварианты.
-- Для AC-1, AC-2, AC-3 в пределах client зафиксированы ожидаемый и фактический результаты. Все именованные тесты обнаружены и прошли без пропусков.
+- Для AC-1, AC-2, AC-3, AC-4 в пределах client зафиксированы ожидаемый и фактический результаты. Все именованные тесты обнаружены и прошли без пропусков.
 - Сборка и проверка форматирования проходят. Исходные сбои воспроизведены и описаны отдельно, если они есть.
 - Нет скрытых правок или открытых блокирующих решений. Приложены diff и путь к TRX. Проверка в игре оформляется отдельно владельцем.
 

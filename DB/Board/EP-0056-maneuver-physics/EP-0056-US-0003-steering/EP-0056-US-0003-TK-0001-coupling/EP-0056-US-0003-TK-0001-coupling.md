@@ -8,23 +8,28 @@ layer: motion
 test_project: DeepSpaceSaga.Motion.Tests
 depends_on: [EP-0056-US-0002-TK-0003-speed-view]
 files_touched: 5
-serves: [AC-1, AC-2, AC-3]
+serves: [AC-1, AC-2, AC-3, AC-4]
 created: 2026-12-16T07:35:30Z
 approval: workflow
-revision: 1
+revision: 2
+updated: 2026-12-17T08:47:24Z
 ---
 
 # Ограничить совместное действие руля и тяги
 
 ## Why
 
-[US-0003](../EP-0056-US-0003-steering.md) · [EP-0056](../../Documentation.md) · Входные тикеты — [US-0002-TK-0003](../../EP-0056-US-0002-thrust/EP-0056-US-0002-TK-0003-speed-view/EP-0056-US-0002-TK-0003-speed-view.md). Внешняя зависимость — реализованный [EP-0055](../../../EP-0055-navigation-commands/Documentation.md).
+[US-0003](../EP-0056-US-0003-steering.md) · [EP-0056](../../Documentation.md) · Входные тикеты — [EP-0056/US-0002/TK-0003](../../EP-0056-US-0002-thrust/EP-0056-US-0002-TK-0003-speed-view/EP-0056-US-0002-TK-0003-speed-view.md).
 
 Как пилот, я поворачиваю в обе стороны шагом или удержанием. При одновременном разгоне либо торможении вижу, как меняется доступная кривизна пути. На малой скорости корабль сохраняет широкую дугу.
+
+Начать ручную дугу с прежнего бокового усилия.
 
 ## Decisions
 
 2026-12-16T07:35:30Z · «Создай все без моего утверждения и дай мне результат как саммари сторис с пояснением того что в них». Поручение относится к подготовке полного плана. Индивидуального согласования содержания не было.
+
+2026-12-17T08:47:24Z · D-5. «Давай переделаем эпик 55 по твоим рекомендациям. Обнови все сторисы и тикеты и проверь, что нужно изменить в эпике 56 с учетом новых команд.»
 
 ## Assumptions
 
@@ -53,6 +58,7 @@ revision: 1
 3. `HoldMotion.cs` — Применять совместный шаг для четырёх знаковых комбинаций поворота и тяги. При нулевой скорости сохранять направление.
 4. `CurrentManeuverForecast.cs` — Выбирать ту же позу для ручного шага, удержания и отпускания вместо поворота на границе цикла.
 5. В `Ep0056Us0003Tk0001Tests.cs` добавить указанные ниже методы [Fact] без параметров. Для каждого отдельный начальный снимок и проверка наблюдаемого результата этого слоя.
+6. В пределах перечисленных файлов выполнить проверку D-5. Начать ручную дугу с прежнего бокового усилия. В Ep0056Us0003Tk0001Tests.cs добавить отдельный [Fact] ManualHandoffMotion.
 
 ## Out of scope
 
@@ -72,7 +78,11 @@ revision: 1
 - **AC-2.** `NoPivotAtRestOrLowSpeed` — На скорости 100 м/с и при старте из покоя исключить разворот на месте. Удержание до остановки сохраняет последний курс. Повторный старт идёт по нему с плавным входом в дугу.
 - **AC-3.** `StepAndReverseCrossZero` — Короткий шаг заканчивается в пределах заданного угла. При реверсе руля кривизна проходит через ноль. Отпускание одной оси или запоздалое событие старой команды не сбрасывает вторую.
 
-Будущий запуск из корня DSS в PowerShell 7. Тесты при планировании не выполнялись.
+- **AC-4.** `ManualHandoffMotion` — Начать ручную дугу с прежнего бокового усилия.
+
+**Общий сценарий.** При уходе от угрозы вручную повернуть и дать тягу. Оба действия делят доступное ускорение с первого шага, прежнее автоматическое управление не возвращается.
+
+Будущая проверка из корня DSS. Предел дерева процесса 300000 мс.
 
 ```powershell
 Set-Location 'D:/DeepSpaceSaga/DSS'
@@ -90,18 +100,18 @@ if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
 dotnet format tests/DeepSpaceSaga.Motion.Tests/DeepSpaceSaga.Motion.Tests.csproj --verify-no-changes --no-restore --include tests/DeepSpaceSaga.Motion.Tests/Ep0056Us0003Tk0001Tests.cs --report "$run/format-1"
 if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
 $dll = "$run/build/bin/DeepSpaceSaga.Motion.Tests/release/DeepSpaceSaga.Motion.Tests.dll"
-$filter = 'FullyQualifiedName=DeepSpaceSaga.Motion.Tests.Ep0056Us0003Tk0001Tests.EightyPercentLeavesSixty|FullyQualifiedName=DeepSpaceSaga.Motion.Tests.Ep0056Us0003Tk0001Tests.NoPivotAtRestOrLowSpeed|FullyQualifiedName=DeepSpaceSaga.Motion.Tests.Ep0056Us0003Tk0001Tests.StepAndReverseCrossZero'
+$filter = 'FullyQualifiedName=DeepSpaceSaga.Motion.Tests.Ep0056Us0003Tk0001Tests.EightyPercentLeavesSixty|FullyQualifiedName=DeepSpaceSaga.Motion.Tests.Ep0056Us0003Tk0001Tests.NoPivotAtRestOrLowSpeed|FullyQualifiedName=DeepSpaceSaga.Motion.Tests.Ep0056Us0003Tk0001Tests.StepAndReverseCrossZero|FullyQualifiedName=DeepSpaceSaga.Motion.Tests.Ep0056Us0003Tk0001Tests.ManualHandoffMotion'
 $proc = Start-Process dotnet -WindowStyle Hidden -PassThru -ArgumentList @('test',$dll,'--filter',$filter,'--results-directory',$run,'--logger','trx;LogFileName=focused.trx')
 if (-not $proc.WaitForExit(300000)) { $proc.Kill($true); $proc.WaitForExit(); throw 'Timeout 300000 ms' }
 if ($proc.ExitCode -ne 0) { throw 'Tests failed' }
 $trx = [xml](Get-Content -Raw -LiteralPath "$run/focused.trx")
-if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 3) { throw 'Missing or skipped test' }
+if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or skipped test' }
 ```
 
 ## Definition of Done
 
 - Выполнены все шаги только в файлах из Code context. Интерфейсы и границы слоя соблюдены.
-- Для AC-1, AC-2, AC-3 зафиксированы фактический результат и путь к TRX. Обнаружены и прошли все 3 именованные проверки без пропусков.
+- Для AC-1, AC-2, AC-3, AC-4 зафиксированы фактический результат и путь к TRX. Обнаружены и прошли все 4 именованные проверки без пропусков.
 - Проверены сборка и форматирование своего слоя. Исходное падение, если оно есть, воспроизведено отдельно.
 - Нет скрытых правок или блокирующих вопросов. Нативная оценка владельцем учитывается отдельно.
 

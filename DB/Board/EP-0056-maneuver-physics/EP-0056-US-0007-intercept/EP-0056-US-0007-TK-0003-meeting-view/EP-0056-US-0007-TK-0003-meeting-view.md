@@ -8,27 +8,32 @@ layer: client
 test_project: DeepSpaceSaga.Client.Tests
 depends_on: [EP-0056-US-0007-TK-0002-meeting-order]
 files_touched: 3
-serves: [AC-1, AC-2, AC-3]
+serves: [AC-1, AC-2, AC-3, AC-4]
 created: 2026-12-16T07:35:30Z
 approval: workflow
-revision: 1
+revision: 2
+updated: 2026-12-17T08:47:24Z
 ---
 
 # Показать актуальные время и точку встречи
 
 ## Why
 
-[US-0007](../EP-0056-US-0007-intercept.md) · [EP-0056](../../Documentation.md) · Входные тикеты — [US-0007-TK-0002](../EP-0056-US-0007-TK-0002-meeting-order/EP-0056-US-0007-TK-0002-meeting-order.md). Внешняя зависимость — реализованный [EP-0055](../../../EP-0055-navigation-commands/Documentation.md).
+[US-0007](../EP-0056-US-0007-intercept.md) · [EP-0056](../../Documentation.md) · Входные тикеты — [EP-0056/US-0007/TK-0002](../EP-0056-US-0007-TK-0002-meeting-order/EP-0056-US-0007-TK-0002-meeting-order.md).
 
 Как капитан, я вижу точку и время встречи, достижимые с моим разгоном и радиусом. Если цель меняет движение, прогноз обновляется от фактического положения корабля.
+
+Показать выход на скорости и отдельный маркер возможного контакта.
 
 ## Decisions
 
 2026-12-16T07:35:30Z · «Создай все без моего утверждения и дай мне результат как саммари сторис с пояснением того что в них». Поручение относится к подготовке полного плана. Индивидуального согласования содержания не было.
 
+2026-12-17T08:47:24Z · D-5. «Давай переделаем эпик 55 по твоим рекомендациям. Обнови все сторисы и тикеты и проверь, что нужно изменить в эпике 56 с учетом новых команд.»
+
 ## Assumptions
 
-Ограничение поиска 600 с движения. Встречу определяет относительное положение на общей временной оси, допуск 100 м. После встречи нет автоматического торможения.
+Ограничение поиска 600 с движения. Быстрый перехват определяет относительное положение на общей временной оси, допуск 100 м. После быстрого перехвата нет автоматического торможения.
 
 ## Code context
 
@@ -49,6 +54,7 @@ No API change. Сохранить публичные сигнатуры и фо�
 1. `GameSessionScreen.Intercept.cs` — Различить ETA встречи, исчерпание горизонта, потерю цели и недостижимость. Убирать истёкший ETA.
 2. `NavigationTrajectoryProjector.cs` — Обновлять маркер и дугу после принятого изменения траектории цели. Не продлевать автоматический путь за маркер встречи.
 3. В `Ep0056Us0007Tk0003Tests.cs` добавить указанные ниже методы [Fact] без параметров. Для каждого отдельный начальный снимок и проверка наблюдаемого результата этого слоя.
+4. В пределах перечисленных файлов выполнить проверку D-5. Показать выход на скорости и отдельный маркер возможного контакта. В Ep0056Us0007Tk0003Tests.cs добавить отдельный [Fact] FastContactView.
 
 ## Out of scope
 
@@ -68,7 +74,11 @@ No API change. Сохранить публичные сигнатуры и фо�
 - **AC-2.** `MarkerFollowsChangedContact` — Для цели за кормой учесть время торможения и обхода. При изменении скорости цели пересчитать встречу без скачка собственного ускорения и без возврата к старому началу пути.
 - **AC-3.** `ClearStaleEta` — Различить доказанную невозможность встречи, исчерпание горизонта 600 с и потерю наблюдения. Запрещено подменять встречу достижением прошлой позиции.
 
-Будущий запуск из корня DSS в PowerShell 7. Тесты при планировании не выполнялись.
+- **AC-4.** `FastContactView` — Показать выход на скорости и отдельный маркер возможного контакта.
+
+**Общий сценарий.** Для быстрого режима сравнить первый вход и ненулевую относительную скорость с согласованной встречей на тех же исходных данных. Не объявлять успех при более раннем захвате.
+
+Будущая проверка из корня DSS. Предел дерева процесса 300000 мс.
 
 ```powershell
 Set-Location 'D:/DeepSpaceSaga/DSS'
@@ -86,18 +96,18 @@ if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
 dotnet format tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.Tests.csproj --verify-no-changes --no-restore --include tests/DeepSpaceSaga.Client.Tests/Ep0056Us0007Tk0003Tests.cs --report "$run/format-1"
 if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
 $dll = "$run/build/bin/DeepSpaceSaga.Client.Tests/release/DeepSpaceSaga.Client.Tests.dll"
-$filter = 'FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0056Us0007Tk0003Tests.EtaUsesJointArrival|FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0056Us0007Tk0003Tests.MarkerFollowsChangedContact|FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0056Us0007Tk0003Tests.ClearStaleEta'
+$filter = 'FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0056Us0007Tk0003Tests.EtaUsesJointArrival|FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0056Us0007Tk0003Tests.MarkerFollowsChangedContact|FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0056Us0007Tk0003Tests.ClearStaleEta|FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0056Us0007Tk0003Tests.FastContactView'
 $proc = Start-Process dotnet -WindowStyle Hidden -PassThru -ArgumentList @('test',$dll,'--filter',$filter,'--results-directory',$run,'--logger','trx;LogFileName=focused.trx')
 if (-not $proc.WaitForExit(300000)) { $proc.Kill($true); $proc.WaitForExit(); throw 'Timeout 300000 ms' }
 if ($proc.ExitCode -ne 0) { throw 'Tests failed' }
 $trx = [xml](Get-Content -Raw -LiteralPath "$run/focused.trx")
-if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 3) { throw 'Missing or skipped test' }
+if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or skipped test' }
 ```
 
 ## Definition of Done
 
 - Выполнены все шаги только в файлах из Code context. Интерфейсы и границы слоя соблюдены.
-- Для AC-1, AC-2, AC-3 зафиксированы фактический результат и путь к TRX. Обнаружены и прошли все 3 именованные проверки без пропусков.
+- Для AC-1, AC-2, AC-3, AC-4 зафиксированы фактический результат и путь к TRX. Обнаружены и прошли все 4 именованные проверки без пропусков.
 - Проверены сборка и форматирование своего слоя. Исходное падение, если оно есть, воспроизведено отдельно.
 - Нет скрытых правок или блокирующих вопросов. Нативная оценка владельцем учитывается отдельно.
 

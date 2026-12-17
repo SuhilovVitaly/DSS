@@ -8,22 +8,23 @@ layer: motion
 test_project: DeepSpaceSaga.Motion.Tests
 depends_on: [EP-0055-US-0001-TK-0005-card]
 files_touched: 3
-serves: [AC-1, AC-2]
+serves: [AC-1, AC-2, AC-4]
 created: 2026-12-14T16:13:12Z
 previous_approval: workflow
-revision: 3
+revision: 4
 approval: workflow
+updated: 2026-12-17T08:47:24Z
 ---
 
 # Найти первое пересечение допуска на участке
 
 ## Why
 
-[История US-0004](../EP-0055-US-0004-pass.md) · [Эпик EP-0055](../../Documentation.md) · Требуются [US-0001/TK-0005](../../EP-0055-US-0001-orders/EP-0055-US-0001-TK-0005-card/EP-0055-US-0001-TK-0005-card.md).
+[US-0004](../EP-0055-US-0004-pass.md) · [EP-0055](../../Documentation.md) · Входные тикеты — [EP-0055/US-0001/TK-0005](../../EP-0055-US-0001-orders/EP-0055-US-0001-TK-0005-card/EP-0055-US-0001-TK-0005-card.md).
 
-Как капитан, я выбираю Fly Through («Пролететь через точку») через Ctrl+ЛКМ. Я вижу траекторию на карте, включая предварительный отход для разворота. При выборе новой точки корабль перестраивает маршрут с текущей позиции.
+Как капитан, я выбираю Fly Through («Пролететь через точку») через Ctrl+ЛКМ. Я вижу траекторию на карте, включая предварительный отход для разворота. При выборе новой точки корабль перестраивает маршрут с текущей позиции. Такой же пролёт доступен через меню точки.
 
-Проверять геометрию и расчёт движения на чистых входных данных. Выделенная часть критерия относится к слою `motion`.
+Проверить одинаковое пересечение для быстрого и обычного пролёта, в том числе касание между снимками.
 
 ## Decisions
 
@@ -32,6 +33,8 @@ approval: workflow
 [Поручение D-4](../../Documentation.md#сокращение-команд) — сократить и оптимизировать команды.
 
 2026-12-16T07:35:30Z · «Создай все без моего утверждения и дай мне результат как саммари сторис с пояснением того что в них». Поручение относится к подготовке полного плана. Индивидуального согласования содержания не было.
+
+2026-12-17T08:47:24Z · D-5. «Давай переделаем эпик 55 по твоим рекомендациям. Обнови все сторисы и тикеты и проверь, что нужно изменить в эпике 56 с учетом новых команд.»
 
 ## Assumptions
 
@@ -58,6 +61,7 @@ A-1. Сохранять детерминированность при одина
 1. `NavigationWaypointMath.cs` — Проверить прямой и боковой заходы, предварительный отход и разворот за кормой. Для каждого пройденного участка найти первый вход в окружность радиусом ArrivalEpsilon, включая касание и нулевую длину. На дуге проверять фактический участок, не срезать поворот хордой.
 2. `LinearMotionPredictor.cs` — Использовать ту же разбивку StagedStep при прогнозе. После первого входа продолжить оставшееся время по достигнутому курсу с сохранением скорости.
 3. `Ep0055Us0004Tk0001Tests.cs` — Добавить проверки `StraightAndLateral`, `ClosePointBehind`, `TangentAndLongStep`.
+4. В пределах перечисленных файлов выполнить проверку D-5. Проверить одинаковое пересечение для быстрого и обычного пролёта, в том числе касание между снимками. В Ep0055Us0004Tk0001Tests.cs добавить отдельный [Fact] PassEntryParityMotion.
 
 ## Out of scope
 
@@ -78,7 +82,11 @@ A-1. Сохранять детерминированность при одина
 
 Добавить отдельные методы [Fact] без параметров в `DeepSpaceSaga.Motion.Tests.Ep0055Us0004Tk0001Tests`. Сравнить один длинный интервал и его разбиение при одинаковом времени. Нулевой шаг не продвигает позу. Ограничить ошибку по критериям истории. Ориентир для тестовой среды — `tests/DeepSpaceSaga.Motion.Tests/NavigationWaypointMathTests.cs:3–12`.
 
-Будущая проверка в отдельной сессии PowerShell 7 из корня DSS. При планировании не запускалась.
+- **AC-4.** `PassEntryParityMotion` — Проверить одинаковое пересечение для быстрого и обычного пролёта, в том числе касание между снимками.
+
+**Общий сценарий.** Ctrl+ЛКМ и «Пролететь» в меню точки дают одинаковый проход. Открытие меню не меняет курс. После пролёта нет скрытой остановки или перехода в облёт.
+
+Будущая проверка из корня DSS. Предел дерева процесса 300000 мс.
 
 ```powershell
 Set-Location 'D:/DeepSpaceSaga/DSS'
@@ -96,18 +104,18 @@ if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
 dotnet format tests/DeepSpaceSaga.Motion.Tests/DeepSpaceSaga.Motion.Tests.csproj --verify-no-changes --no-restore --include tests/DeepSpaceSaga.Motion.Tests/Ep0055Us0004Tk0001Tests.cs --report "$run/format-1"
 if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
 $dll = "$run/build/bin/DeepSpaceSaga.Motion.Tests/release/DeepSpaceSaga.Motion.Tests.dll"
-$filter = 'FullyQualifiedName=DeepSpaceSaga.Motion.Tests.Ep0055Us0004Tk0001Tests.StraightAndLateral|FullyQualifiedName=DeepSpaceSaga.Motion.Tests.Ep0055Us0004Tk0001Tests.ClosePointBehind|FullyQualifiedName=DeepSpaceSaga.Motion.Tests.Ep0055Us0004Tk0001Tests.TangentAndLongStep'
+$filter = 'FullyQualifiedName=DeepSpaceSaga.Motion.Tests.Ep0055Us0004Tk0001Tests.StraightAndLateral|FullyQualifiedName=DeepSpaceSaga.Motion.Tests.Ep0055Us0004Tk0001Tests.ClosePointBehind|FullyQualifiedName=DeepSpaceSaga.Motion.Tests.Ep0055Us0004Tk0001Tests.TangentAndLongStep|FullyQualifiedName=DeepSpaceSaga.Motion.Tests.Ep0055Us0004Tk0001Tests.PassEntryParityMotion'
 $proc = Start-Process dotnet -WindowStyle Hidden -PassThru -ArgumentList @('test',$dll,'--filter',$filter,'--results-directory',$run,'--logger','trx;LogFileName=focused.trx')
 if (-not $proc.WaitForExit(300000)) { $proc.Kill($true); $proc.WaitForExit(); throw 'Timeout 300000 ms' }
 if ($proc.ExitCode -ne 0) { throw 'Tests failed' }
 $trx = [xml](Get-Content -Raw -LiteralPath "$run/focused.trx")
-if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 3) { throw 'Missing or skipped test' }
+if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or skipped test' }
 ```
 
 ## Definition of Done
 
 - Изменения ограничены файлами из Code context. Выполнены все шаги, сохранены границы API и инварианты.
-- Для AC-1, AC-2 в пределах motion зафиксированы ожидаемый и фактический результаты. Все именованные тесты обнаружены и прошли без пропусков.
+- Для AC-1, AC-2, AC-4 в пределах motion зафиксированы ожидаемый и фактический результаты. Все именованные тесты обнаружены и прошли без пропусков.
 - Сборка и проверка форматирования проходят. Исходные сбои воспроизведены и описаны отдельно, если они есть.
 - Нет скрытых правок или открытых блокирующих решений. Приложены diff и путь к TRX. Проверка в игре оформляется отдельно владельцем.
 

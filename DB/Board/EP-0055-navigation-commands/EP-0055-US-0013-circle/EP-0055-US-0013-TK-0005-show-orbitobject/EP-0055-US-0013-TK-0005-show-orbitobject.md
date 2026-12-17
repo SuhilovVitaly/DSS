@@ -8,25 +8,28 @@ layer: client
 test_project: DeepSpaceSaga.Client.Tests
 depends_on: [EP-0055-US-0013-TK-0004-labels]
 files_touched: 4
-serves: [AC-1, AC-2, AC-3, AC-4]
+serves: [AC-1, AC-2, AC-3, AC-4, AC-5]
 created: 2026-12-14T16:13:12Z
 approval: workflow
-revision: 1
+revision: 2
+updated: 2026-12-17T08:47:24Z
 ---
 
 # Показать радиус, сторону и автоматическое торможение
 
 ## Why
 
-[История US-0013](../EP-0055-US-0013-circle.md) · [Эпик EP-0055](../../Documentation.md) · Требуются [US-0013/TK-0004](../../EP-0055-US-0013-circle/EP-0055-US-0013-TK-0004-labels/EP-0055-US-0013-TK-0004-labels.md).
+[US-0013](../EP-0055-US-0013-circle.md) · [EP-0055](../../Documentation.md) · Входные тикеты — [EP-0055/US-0013/TK-0004](../EP-0055-US-0013-TK-0004-labels/EP-0055-US-0013-TK-0004-labels.md).
 
-Как пилот, я выбираю Orbit Object, радиус и сторону облёта. Компьютер рассчитывает скорость, выводит корабль на касательную и ведёт его вокруг наблюдаемого объекта. Если корабль летит слишком быстро, компьютер автоматически тормозит до максимальной скорости, при которой можно удерживать выбранный радиус. На карте видны окружность относительно цели и прогнозируемая траектория корабля.
+Как пилот, я выбираю «Сопровождение → Облёт», радиус и сторону облёта. Компьютер рассчитывает скорость, выводит корабль на касательную и ведёт его вокруг наблюдаемого объекта. Если корабль летит слишком быстро, компьютер автоматически тормозит до максимальной скорости, при которой можно удерживать выбранный радиус. На карте видны окружность относительно цели и прогнозируемая траектория корабля. Там же можно сменить режим сопровождения.
 
-Проверять ввод, видимое состояние и отправляемые параметры. Выделенная часть критерия относится к слою `client`.
+Показать направление и радиус только при выборе облёта. Закрытие черновика оставляет прежнее сопровождение.
 
 ## Decisions
 
 Утверждение US-0013 от 2026-12-14T15:48:42Z — «утверждаю и добавление - если скорость корабля слишком велика для удержания орбиты ее нужно сбросить до максимально подходящей для удерживания орбиты».
+
+2026-12-17T08:47:24Z · D-5. «Давай переделаем эпик 55 по твоим рекомендациям. Обнови все сторисы и тикеты и проверь, что нужно изменить в эпике 56 с учетом новых команд.»
 
 ## Assumptions
 
@@ -53,6 +56,7 @@ No API change. Изменения ограничены внутренней ре
 2. `GameSessionScreen.OrbitObject.cs` — Принимать радиус и направление. Показать текущую и предельно допустимую скорость, фазу снижения и причину невозможности. Доступный вход с торможением не блокировать.
 3. `NavigationTrajectoryProjector.cs` — Изобразить желаемое кольцо относительно цели и отдельно траекторию в мире по OrbitPlan, включая заход. Не рисовать мгновенный переход на окружность.
 4. `Ep0055Us0013Tk0005Tests.cs` — Добавить проверки `RadiusAndSide`, `BrakingBeforeEntry`, `UnavailableOrbitClears`.
+5. В пределах перечисленных файлов выполнить проверку D-5. Показать направление и радиус только при выборе облёта. Закрытие черновика оставляет прежнее сопровождение. В Ep0055Us0013Tk0005Tests.cs добавить отдельный [Fact] CircleModeView.
 
 ## Out of scope
 
@@ -77,7 +81,11 @@ No API change. Изменения ограничены внутренней ре
 
 Добавить отдельные методы [Fact] без параметров в `DeepSpaceSaga.Client.Tests.Ep0055Us0013Tk0005Tests`. В проверке без окна подать снимки и события ввода. Проверить показанное состояние и число отправок через подмену сессии. Отдельно проверить потерю цели и отмену. Ориентир для тестовой среды — `tests/DeepSpaceSaga.Client.Tests/GameSessionNavigationTests.cs:15–29`.
 
-Будущая проверка в отдельной сессии PowerShell 7 из корня DSS. При планировании не запускалась.
+- **AC-5.** `CircleModeView` — Показать направление и радиус только при выборе облёта. Закрытие черновика оставляет прежнее сопровождение.
+
+**Общий сценарий.** Выбрать «Сопровождение → Облёт», радиус и сторону. При смене положения силами одного приказа старые коррекции прекращаются. Нет отдельной кнопки орбиты и связи с координатным пролётом.
+
+Будущая проверка из корня DSS. Предел дерева процесса 300000 мс.
 
 ```powershell
 Set-Location 'D:/DeepSpaceSaga/DSS'
@@ -95,18 +103,18 @@ if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
 dotnet format tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.Tests.csproj --verify-no-changes --no-restore --include tests/DeepSpaceSaga.Client.Tests/Ep0055Us0013Tk0005Tests.cs --report "$run/format-1"
 if ($LASTEXITCODE -ne 0) { throw 'Format failed' }
 $dll = "$run/build/bin/DeepSpaceSaga.Client.Tests/release/DeepSpaceSaga.Client.Tests.dll"
-$filter = 'FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0055Us0013Tk0005Tests.RadiusAndSide|FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0055Us0013Tk0005Tests.BrakingBeforeEntry|FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0055Us0013Tk0005Tests.UnavailableOrbitClears'
+$filter = 'FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0055Us0013Tk0005Tests.RadiusAndSide|FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0055Us0013Tk0005Tests.BrakingBeforeEntry|FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0055Us0013Tk0005Tests.UnavailableOrbitClears|FullyQualifiedName=DeepSpaceSaga.Client.Tests.Ep0055Us0013Tk0005Tests.CircleModeView'
 $proc = Start-Process dotnet -WindowStyle Hidden -PassThru -ArgumentList @('test',$dll,'--filter',$filter,'--results-directory',$run,'--logger','trx;LogFileName=focused.trx')
 if (-not $proc.WaitForExit(300000)) { $proc.Kill($true); $proc.WaitForExit(); throw 'Timeout 300000 ms' }
 if ($proc.ExitCode -ne 0) { throw 'Tests failed' }
 $trx = [xml](Get-Content -Raw -LiteralPath "$run/focused.trx")
-if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 3) { throw 'Missing or skipped test' }
+if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or skipped test' }
 ```
 
 ## Definition of Done
 
 - Изменения ограничены файлами из Code context. Выполнены все шаги, сохранены границы API и инварианты.
-- Для AC-1, AC-2, AC-3, AC-4 в пределах client зафиксированы ожидаемый и фактический результаты. Все именованные тесты обнаружены и прошли без пропусков.
+- Для AC-1, AC-2, AC-3, AC-4, AC-5 в пределах client зафиксированы ожидаемый и фактический результаты. Все именованные тесты обнаружены и прошли без пропусков.
 - Сборка и проверка форматирования проходят. Исходные сбои воспроизведены и описаны отдельно, если они есть.
 - Нет скрытых правок или открытых блокирующих решений. Приложены diff и путь к TRX. Проверка в игре оформляется отдельно владельцем.
 
