@@ -44,3 +44,5 @@ approval: workflow
 Сценарии рейса используют V2Config. На текущей карте проверено сохранение топлива при отказе резервирования. Общий проход контрактов использует ограничение скорости трёх разгонов.
 
 Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0018. Игра — оператор.
+
+Регрессия в наборе истории на bbc6e2494bbdec0ac80f1cf5d8834a141f28292e — PASS. См. [реестр](../../Tickets.md).

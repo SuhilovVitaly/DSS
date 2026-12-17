@@ -128,3 +128,5 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 Сквозной перелёт к Пирсу, две передачи, возврат, обмен, маяк и отдельный скан с загрузкой. При обмене сбрасывается приказ предыдущего судна. Подготовка боя и баланс средств для покупки изолированы в фикстурах.
 
 Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0018. Игра — оператор.
+
+Проверка истории на bbc6e2494bbdec0ac80f1cf5d8834a141f28292e — PASS для 4 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

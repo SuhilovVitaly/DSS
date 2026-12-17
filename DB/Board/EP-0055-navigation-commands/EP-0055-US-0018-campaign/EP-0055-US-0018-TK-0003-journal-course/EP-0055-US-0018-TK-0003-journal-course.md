@@ -133,3 +133,5 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 Выбор в журнале однократно открывает черновик на карте с прогнозом, центром по умолчанию и радиусом зоны. Старое судно и другой мир исключены. Старт отдельной кнопкой.
 
 Release DeepSpaceSaga.Client.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0018. Игра — оператор.
+
+Проверка истории на bbc6e2494bbdec0ac80f1cf5d8834a141f28292e — PASS для 4 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.
