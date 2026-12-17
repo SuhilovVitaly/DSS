@@ -270,3 +270,5 @@
 - DeepSpaceSaga.Client.Tests — 6/6 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/3a1ae51bf0/DeepSpaceSaga.Client.Tests0.trx
 
 Исправление [EP-0055-US-0023-TK-0005-cap-phase](EP-0055-US-0023-cruise-limit/EP-0055-US-0023-TK-0005-cap-phase/EP-0055-US-0023-TK-0005-cap-phase.md) проверено в составе EP-0055-US-0023-TK-0002-execute.
+
+- EP-0055-US-0023 — результаты проверки истории — b2c3d5e80d6f9873c4384f760a3b26877787e619 ✓
