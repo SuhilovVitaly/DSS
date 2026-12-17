@@ -551,3 +551,5 @@
 Исправление [EP-0055-US-0016-TK-0006-connected-panel](EP-0055-US-0016-panel/EP-0055-US-0016-TK-0006-connected-panel/EP-0055-US-0016-TK-0006-connected-panel.md) проверено в составе EP-0055-US-0016-TK-0001-layout.
 
 - EP-0055-US-0016 — результаты проверки истории — 6babba1a9a7d280903bb9cc6978fde66fa3661a1 ✓
+
+- EP-0055-US-0017-TK-0001-restore-matrix — Сверить непрерывный полёт и загрузку для всех режимов — 6ac2e7c86f22454924fea00563b1656804c82f50 ✓

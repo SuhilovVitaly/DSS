@@ -71,6 +71,19 @@ public static class ScenarioLoader
         return Complete(scenario, allowNonZeroGameTime, isSave, sourcePath: null, contentRoot: null);
     }
 
+    private static void UniqueFlightFields(JsonElement value)
+    {
+        if (value.ValueKind == JsonValueKind.Array)
+            foreach (var item in value.EnumerateArray()) UniqueFlightFields(item);
+        if (value.ValueKind != JsonValueKind.Object) return;
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var field in value.EnumerateObject())
+        {
+            if (!names.Add(field.Name)) throw new ScenarioException("Duplicate flight field.");
+            UniqueFlightFields(field.Value);
+        }
+    }
+
     private static ScenarioFile Parse(string json, bool allowNonZeroGameTime, bool isSave)
     {
         ScenarioFile scenario;
@@ -84,6 +97,13 @@ public static class ScenarioLoader
             int version = root.TryGetProperty("saveFormatVersion", out var field) &&
                 field.ValueKind == JsonValueKind.Number && field.TryGetInt32(out int parsed) ? parsed : 0;
             if (isSave) RequireSupportedSaveVersion(version);
+            if (root.TryGetProperty("gameState", out var worldFields) && worldFields.ValueKind == JsonValueKind.Object &&
+               worldFields.TryGetProperty("flight", out var flight) && flight.ValueKind != JsonValueKind.Null)
+            {
+                if (version != SaveFormat.CurrentSaveFormatVersion || flight.ValueKind != JsonValueKind.Object)
+                    throw new ScenarioException("Invalid saved flight envelope.");
+                UniqueFlightFields(flight);
+            }
             if (root.TryGetProperty("gameState", out var game) && game.ValueKind == JsonValueKind.Object &&
                 game.TryGetProperty("scenarioContext", out var context))
             {

@@ -297,6 +297,13 @@ public sealed partial class SimulationEngine : IDisposable
             generation = null;
         }
         ValidateRescueShip(gs);
+        if (gs.Flight is { } flightOrder)
+        {
+            var motor = gs.SpaceObjects.Single(o => o.ObjectId == flightOrder.ObjectId).Modules!.Single(m => m.ModuleId == flightOrder.ModuleId);
+            if (!_registry.ModuleTypes.Contains(motor.ModuleTypeId) ||
+                !IsEngineCategory(_registry.ModuleTypes.GetDefinition(_registry.ModuleTypes.GetIndex(motor.ModuleTypeId))))
+                throw new ScenarioException("Invalid flight engine.");
+        }
         var context = ScenarioContext.Prepare(_catalogRegistry.Scope, scenario, isSave || scenario.SaveFormatVersion > 0);
         PlacementValidationResult? aiPlacementValidation = null;
         if ((isSave || scenario.SaveFormatVersion > 0) && gs.MarketEventCatalogFingerprint is { } eventFingerprint && eventFingerprint != _registry.StationMarketEventCatalogFingerprint)

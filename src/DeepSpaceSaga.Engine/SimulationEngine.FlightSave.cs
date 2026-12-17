@@ -60,6 +60,38 @@ public sealed partial class SimulationEngine
                 order.EscapeRemainingMs is < 0 or > 60000 || order.Request is not { } request)
                 throw new ScenarioException("Invalid saved flight state.");
 
+            bool phase = order.Status switch
+            {
+                FlightStatus.Paused => request.Mode == FlightModes.Route && order.Phase is "Paused" or "Manual",
+                FlightStatus.Failed => order.Phase == "Failed",
+                FlightStatus.Cancelled => order.Phase is "Cancelled" or "Manual" or "Failed",
+                FlightStatus.Completed => order.Phase == "Completed" || request.Mode == FlightModes.Escape && order.Phase == "EscapeEnd",
+                _ => order.Phase == "Start" || request.Mode switch
+                {
+                    FlightModes.SetSpeed => order.Phase is "Accelerate" or "Brake",
+                    FlightModes.Route => order.Phase is "Cycle" or "Leg" or "Turn" or "GoAround" or "Cruise" or "Accelerate" or "Brake" or "Closing" or "Matching",
+                    FlightModes.AlignTo => order.Phase == "Turn",
+                    FlightModes.Follow => order.Phase is "Holding" or "Joining",
+                    FlightModes.KeepDistance => order.Phase is "Holding" or "Correcting",
+                    FlightModes.MatchVelocity => order.Phase == "Matching",
+                    FlightModes.Intercept => order.Phase is "Intercept" or "Closing" or "Matching",
+                    FlightModes.AutoDock => order.Phase is "PortReady" or "PortApproach" or "Matching" or "Permit",
+                    FlightModes.Escape => order.Phase is "Escaping" or "EscapeRisk",
+                    FlightModes.OrbitObject => order.Phase is "OrbitBrake" or "OrbitEntry" or "Circling",
+                    _ => false
+                }
+            };
+            if (!phase || order.Status != FlightStatus.Running && order.Axes != FlightAxes.None ||
+                order.Status == FlightStatus.Running && order.Phase != "Permit" && order.Axes == FlightAxes.None ||
+                order.TargetId == order.ObjectId || order.TargetId != null && string.IsNullOrWhiteSpace(order.TargetId) ||
+                request.Mode == FlightModes.MatchVelocity && order.TargetId == null ||
+                request.Mode == FlightModes.AlignTo && ((order.X == null) != (order.Y == null) ||
+                    (order.X != null ? 1 : 0) + (order.TargetId != null ? 1 : 0) + (request.HeadingDeg != null ? 1 : 0) != 1) ||
+                order.Phase == "Permit" && (order.DockRequestId != "port/" + order.Id || world.DialogueState?.ActiveDialogue == null) ||
+                order.Phase == "Cycle" && (!DeepSpaceSaga.Motion.CruiseLimit.FixedPass(request) ||
+                    ship.Modules?.SingleOrDefault(m => m.ModuleId == order.ModuleId)?.ActiveCycle is not { CommandType: ShipEngineCommandTypes.Orbit } cycle ||
+                    (cycle.CommandId ?? cycle.CycleId) != order.Id || cycle.TargetWorldX != order.X || cycle.TargetWorldY != order.Y))
+                throw new ScenarioException("Invalid flight continuation.");
             // During orbit entry Slowed describes physical braking, not a clock transition.
             if (order.Slowed && request.Mode != FlightModes.OrbitObject && !request.SlowOnArrival || order.ZoneHandled && !request.PauseInZone ||
                 order.TimeReason is not (null or "TimeSlow" or "TimeZone" or "TimeFailure") ||
