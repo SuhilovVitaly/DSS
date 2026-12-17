@@ -1,4 +1,12 @@
 {
+  "Flight.Escape": "Break away",
+  "Flight.Escaping": "Breaking away · {0:0} s",
+  "Flight.EscapeRisk": "Capture risk · {0:0} s",
+  "Flight.EscapeEnd": "Attempt ended",
+  "Flight.EscapeLost": "Contact lost · pursuit may continue",
+  "Flight.EscapeManual": "Manual override ended escape",
+  "Flight.RouteOnHold": "Route paused",
+  "Flight.EscapeCaptured": "Encounter took control",
   "Flight.StopAtEnd": "Stop at end",
   "Flight.PassThrough": "Fly through",
   "Flight.Dock": "Dock",

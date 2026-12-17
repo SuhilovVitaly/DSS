@@ -1,4 +1,12 @@
 {
+  "Flight.Escape": "Оторваться",
+  "Flight.Escaping": "Отход · {0:0} с",
+  "Flight.EscapeRisk": "Риск захвата · {0:0} с",
+  "Flight.EscapeEnd": "Попытка завершена",
+  "Flight.EscapeLost": "Контакт потерян · погоня возможна",
+  "Flight.EscapeManual": "Отход прерван вручную",
+  "Flight.RouteOnHold": "Маршрут на паузе",
+  "Flight.EscapeCaptured": "Управление передано встрече",
   "Flight.StopAtEnd": "Остановка",
   "Flight.PassThrough": "Пролёт",
   "Flight.Dock": "Стыковка",
