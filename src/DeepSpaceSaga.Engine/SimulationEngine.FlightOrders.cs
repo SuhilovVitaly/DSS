@@ -49,6 +49,7 @@ public sealed partial class SimulationEngine
         if (request.Mode == FlightModes.EditLimit) return ChangeLimit(command, request, maximum, time);
         if (CruiseLimit.Resolve(request, maximum) is not double cap)
             return CommandStartOutcome.Rejected(CruiseLimit.FixedPass(request) ? "fixed_pass" : "bad_limit");
+        if (request.Mode == FlightModes.Follow) return StartFollow(index, slot, time, command, request, cap);
         if (request.Mode == FlightModes.KeepDistance) return StartEscort(index, slot, time, command, request);
         if (request.Mode == FlightModes.Intercept)
             return StartIntercept(index, slot, time, command, request);
@@ -113,6 +114,7 @@ public sealed partial class SimulationEngine
         return order.Request.Mode switch
         {
             FlightModes.MatchVelocity => VelocityPlan.Step(frame with { MaxSpeedKmS = order.SpeedLimitKmS ?? frame.MaxSpeedKmS }),
+            FlightModes.Follow => FormationPlan.Step(frame),
             FlightModes.KeepDistance => RangePlan.Step(frame),
             FlightModes.Intercept => MeetingPlan.Step(frame),
             FlightModes.AlignTo => BearingPlan.Step(frame),

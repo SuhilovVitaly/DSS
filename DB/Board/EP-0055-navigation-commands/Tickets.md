@@ -316,3 +316,5 @@
 - DeepSpaceSaga.Client.Tests — 7/7 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/bfc28c2dff/DeepSpaceSaga.Client.Tests0.trx
 
 - EP-0055-US-0011 — результаты проверки истории — 44c842ad381c3d2ac2412bf76cf528b435458e9e ✓
+
+- EP-0055-US-0012-TK-0001-formation-plan — Рассчитать подвижную позицию за кормой ведущего — 5ee99e3107005704d31eb142a6ef96c3ba0f81b6 ✓
