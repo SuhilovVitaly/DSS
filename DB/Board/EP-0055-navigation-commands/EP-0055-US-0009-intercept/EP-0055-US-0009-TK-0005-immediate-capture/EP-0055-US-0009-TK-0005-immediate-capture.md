@@ -39,3 +39,5 @@ approval: workflow
 При фиксации встречи сбрасываются обе оси и прогноз активного полёта даже при отсутствии шага. Тест проверяет время и отмену.
 
 Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0009. Игра — оператор.
+
+Регрессия в наборе истории на a81b790b68c60e5cfad2d440fff413f48e9c046f — PASS. См. [реестр](../../Tickets.md).

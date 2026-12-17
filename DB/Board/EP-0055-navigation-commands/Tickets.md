@@ -280,3 +280,17 @@
 - EP-0055-US-0009-TK-0003-labels — Подготовить тексты RU и EN для Intercept — 5023b48114006033d1081e77c30288d092b40a51 ✓
 
 - EP-0055-US-0009-TK-0004-show-intercept — Показать точку встречи, время и предел предсказания — 866b3d58e1a512de8a19fb3079322c8fa50c6ebf ✓
+
+- EP-0055-US-0009-TK-0005-immediate-capture — Прерывать полёт при захвате до первого шага — a81b790b68c60e5cfad2d440fff413f48e9c046f ✓
+
+## US-0009 · a81b790b68c60e5cfad2d440fff413f48e9c046f
+
+Ревью b2c3d5e80..TK-0005. Проверены обе точки захвата и очистка прогноза, непрерывное пересечение, ограничение доступными наблюдениями, отсутствие автосинхронизации. Исправлен ранний контакт. Регрессия покрывает соседние захват, пролёт и согласование скоростей. Дополнительно на той же сборке пройдены 3/3 без пропусков и ошибок, фильтр FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Demo.Ep0035Us17Tk2Tests.AlreadyInsideCaptureCommitsEncounterBeforeReportCanBeDismissed|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0004Tk0002Tests.OrbitPassesOnce|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0007Tk0002Tests.MatchAtSameTime · D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/81806be338/DeepSpaceSaga.Engine.Tests0.trx.
+
+Точные фильтры соответствуют строкам карты покрытия. Для каждого проекта выполнены `dotnet build tests/<project> -c Release --artifacts-path D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/build -m:1 -nr:false -p:NuGetAudit=false -p:IncludeSourceRevisionInInformationalVersion=false -p:EnableSourceControlManagerQueries=false -p:EnableSourceLink=false -p:RunAnalyzers=false --no-restore (при наличии project.assets.json)` и `dotnet test <Release DLL> --filter <точный список> --results-directory <каталог TRX> --logger trx;LogFileName=<имя TRX>`. Лимит 300000 мс. Проверки всех AC в пределах автоматизации. Визуальная приёмка NOT RUN, оператор.
+
+- DeepSpaceSaga.Motion.Tests — 4/4 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/dca5dd493b/DeepSpaceSaga.Motion.Tests0.trx
+- DeepSpaceSaga.Engine.Tests — 4/4 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/dca5dd493b/DeepSpaceSaga.Engine.Tests0.trx
+- DeepSpaceSaga.Client.Tests — 7/7 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/dca5dd493b/DeepSpaceSaga.Client.Tests0.trx
+
+Исправление [EP-0055-US-0009-TK-0005-immediate-capture](EP-0055-US-0009-intercept/EP-0055-US-0009-TK-0005-immediate-capture/EP-0055-US-0009-TK-0005-immediate-capture.md) проверено в составе EP-0055-US-0009-TK-0002-execute-intercept.

@@ -127,3 +127,5 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 Решение на ограниченном горизонте уточняет исходный перехват по прямой с учётом тяги и поворота. Первый контакт проверяется в относительных координатах, остаток шага — по инерции. Ранний вход в опасную область выделен отдельно.
 
 Release DeepSpaceSaga.Motion.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0009. Игра — оператор.
+
+Проверка истории на a81b790b68c60e5cfad2d440fff413f48e9c046f — PASS для 4 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.
