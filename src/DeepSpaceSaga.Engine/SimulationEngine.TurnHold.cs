@@ -81,7 +81,9 @@ public sealed partial class SimulationEngine
         var original = _objects[index];
         StopManualHolds(index, time);
         var result = execute();
-        if (result.Disposition != CommandStartDisposition.Started) _objects[index] = original;
+        // Rejecting a replacement must leave both manual axes and their original epoch intact.
+        if (result.Disposition != CommandStartDisposition.Started)
+            _objects[index] = original;
         return result;
     }
 

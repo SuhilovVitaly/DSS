@@ -973,6 +973,7 @@ public sealed partial class SimulationEngine : IDisposable
                 Objects: objects.ToImmutable(),
                 PlayerShipObjectId: PlayerShipObjectId,
                 CommandResults: commandResults,
+                Flight: ProjectFlight(),
                 ShipEvents: shipEvents,
                 InstalledModules: installedModules,
                 CarrierOperations: BuildCarrierOperationsProjection(),
@@ -2640,7 +2641,14 @@ public sealed partial class SimulationEngine : IDisposable
         if (command.CommandType is TradeCommandTypes.Buy or TradeCommandTypes.Sell or TradeCommandTypes.Refuel)
             return TryStartTradeCommand(command, gameTimeMs);
 
+        if (command.CommandType == ShipEngineCommandTypes.FlightOrder)
+            return TryStartFlight(command, gameTimeMs);
+        if (command.CommandType == NavigationComputerCommandTypes.Approach && UsesFlightOrders(command))
+            return CommandStartOutcome.Rejected(CommandReasonCodes.UnknownCommandType);
+
         var manual = TryStartManualCommand(command, gameTimeMs);
+        if (manual.Disposition == CommandStartDisposition.Started && command.Active != false)
+            TrackManualOrder(command);
         if (manual.Disposition == CommandStartDisposition.Started && command.Active != false &&
             _scenarioContext is { AutoDock: true } approach && command.ObjectId == PlayerShipObjectId &&
             command.ModuleId == "rescue-engine")
@@ -3716,6 +3724,7 @@ public sealed partial class SimulationEngine : IDisposable
         {
             CompleteActiveEngineCycles(gameTimeMs);
             _appliedMotionTimeMs = gameTimeMs;
+            RefreshCycleOrder();
             return;
         }
         // Visit steering boundaries and security deadlines in time order. Predicting
@@ -3759,6 +3768,7 @@ public sealed partial class SimulationEngine : IDisposable
             var dockingCycle = shuttle >= 0 && _demoDefinitions.ChapterOne
                 ? _objects[shuttle].Modules.FirstOrDefault(m => m.ModuleId == "rescue-engine")?.ActiveCycle : null;
             CompleteActiveEngineCycles(next);
+            RefreshCycleOrder();
             AdvanceThreatRoute(next);
             UpdateStationSecurity(next);
             ValidateResourceSurveys(next, surveyCalendarAt);
