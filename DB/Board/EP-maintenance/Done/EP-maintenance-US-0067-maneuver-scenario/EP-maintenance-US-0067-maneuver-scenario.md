@@ -21,3 +21,4 @@ stage: done
 - [Управлять курсом из нижней панели](EP-maintenance-US-0067-TK-0013-course-panel/EP-maintenance-US-0067-TK-0013-course-panel.md)
 - [Выбирать курс на круговой шкале](EP-maintenance-US-0067-TK-0014-course-dial/EP-maintenance-US-0067-TK-0014-course-dial.md)
 - [Выбирать скорость на круговой шкале](EP-maintenance-US-0067-TK-0015-speed-dial/EP-maintenance-US-0067-TK-0015-speed-dial.md)
+- [Показать прогноз ApproachTo для выбранного объекта](EP-maintenance-US-0067-TK-0016-approach-to/EP-maintenance-US-0067-TK-0016-approach-to.md)

@@ -197,6 +197,18 @@ internal sealed class NavigationTrajectoryProjector
     internal static RouteLine ProjectRoute(FlightFrame frame, ObjectMotionSnapshot? port = null, double radius = 0)
     {
         var points = new List<FutureTrajectoryPoint> { new(frame.Ship.X, frame.Ship.Y) };
+        if (PilotNavigation.IsApproachTo(frame.State.Request))
+        {
+            if (PilotNavigation.PlanApproachTo(frame) is not { } pass)
+                return new(points, null, frame.State with { Reason = "need_speed" });
+            var curve = BuildApproachRouteCache(pass, default);
+            for (int i = 0; i < curve.SampleCount; i++) points.Add(curve.Samples[i].Point);
+            var exit = ApproachLineCaptureMath.PredictPose(pass, pass.DurationMs + 2000);
+            points.Add(new(exit.X, exit.Y));
+            var final = frame.State with { Status = FlightStatus.Completed, Phase = "Completed", Axes = FlightAxes.None,
+                MeetingX = pass.TargetX, MeetingY = pass.TargetY };
+            return new(points, null, final, new(pass.Length / 10, (long)Math.Ceiling(pass.DurationMs)));
+        }
         if (CruiseLimit.FixedPass(frame.State.Request))
         {
             var ship = frame.Ship;

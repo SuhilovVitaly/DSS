@@ -150,7 +150,7 @@ public sealed partial class GameSessionScreen
             _flightCard.Pending != null) return;
         _flightSend = _handle.SendFlightAsync(ship, PlayerEngineModuleId, request, out string id, target, x, y).AsTask();
         _fallback = request.Mode == FlightModes.Follow && target != null ? (target, request) : null;
-        _flightCard.Sent(id, request.SpeedMps, request.HeadingDeg);
+        _flightCard.Sent(id, request.SpeedMps, request.Mode == FlightModes.AlignTo ? request.HeadingDeg : null);
     }
 
     private SKRect _keepHeading, _keepSpeed;
@@ -296,7 +296,8 @@ public sealed partial class GameSessionScreen
         canvas.Save();
         canvas.ClipRect(SKRect.Create(left, top, width - (canCancel ? 104 : 0), 56));
         var mode = active?.Request.Mode;
-        var title = legacy ? FlightText("LegacyApproach") : active?.Request.InterceptKind == "Match" ? FlightText("Rendezvous") : active?.Request.FinalMode == FlightFinal.Near ? FlightText("Near") : active?.Request.FinalMode == FlightFinal.Pass ? FlightText("FlyThrough") : mode == null ? FlightText("Both") : FlightText(mode);
+        var title = active != null && PilotNavigation.IsApproachTo(active.Request) ? $"ApproachTo · {active.Request.HeadingDeg:0.#}°" :
+            legacy ? FlightText("LegacyApproach") : active?.Request.InterceptKind == "Match" ? FlightText("Rendezvous") : active?.Request.FinalMode == FlightFinal.Near ? FlightText("Near") : active?.Request.FinalMode == FlightFinal.Pass ? FlightText("FlyThrough") : mode == null ? FlightText("Both") : FlightText(mode);
         var status = _flightCard.Pending != null ? FlightText("Pending") :
             active == null ? "" : FlightText(active.Status.ToString());
         float lineWidth = width - (canCancel ? 118 : 16);

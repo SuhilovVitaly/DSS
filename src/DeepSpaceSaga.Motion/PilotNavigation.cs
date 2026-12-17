@@ -106,6 +106,7 @@ public static class PilotNavigation
     private static FlightStep Route(FlightFrame f, bool changing)
     {
         var request = f.State.Request;
+        if (IsApproachTo(request)) return DirectedPass(f);
         if (request.Points[^1].IsObject && f.Target == null) return RangePlan.Lost(f, "target_lost");
         long elapsed = 0;
         double distance = 0;
@@ -141,6 +142,53 @@ public static class PilotNavigation
                 MotionTimeMs = f.MotionTimeMs + elapsed, DeltaMs = f.DeltaMs - elapsed
             };
         }
+    }
+
+    public static bool IsApproachTo(FlightRequest request) =>
+        request is { Mode: FlightModes.Route, PilotSpeed: true, FinalMode: FlightFinal.Pass, HeadingDeg: >= 0 and < 360 } &&
+        !request.Points.IsDefaultOrEmpty && request.Points.Length == 1 && request.Points[0].IsCoordinate;
+
+    // The command stores a pose, never a live object. Replan from the actual speed after pilot input.
+    public static ApproachRoute? PlanApproachTo(FlightFrame f)
+    {
+        var s = f.Ship;
+        int turn = (int)f.TurnDegS;
+        if (s.SpeedKmS <= 0 || turn <= 0 || !IsApproachTo(f.State.Request)) return null;
+        var point = f.State.Request.Points[0];
+        double x = point.X!.Value, y = point.Y!.Value, heading = f.State.Request.HeadingDeg!.Value;
+        // On the final arc the two turning circles coincide. Computing a tangent between
+        // nearly identical centres can turn sub-millimetre roundoff into an extra lap.
+        double radius = s.SpeedKmS * 10 * 180 / (Math.PI * turn);
+        double from = s.Direction * Math.PI / 180, to = heading * Math.PI / 180;
+        double dx = radius * (Math.Cos(from) - Math.Cos(to));
+        double dy = radius * (Math.Sin(from) - Math.Sin(to));
+        for (int sign = -1; sign <= 1; sign += 2)
+        {
+            if (Math.Abs(x - s.X - sign * dx) > 1e-6 || Math.Abs(y - s.Y - sign * dy) > 1e-6) continue;
+            double degrees = (sign * (heading - s.Direction) + 360) % 360;
+            return new(s.X, s.Y, s.Direction, s.SpeedKmS, turn, sign < 0 ? "LSL" : "RSR",
+                radius * degrees * Math.PI / 180, 0, 0, x, y, heading, 0, 0);
+        }
+        var path = ApproachPursuitMath.CreateFlyThroughPlan(s.X, s.Y, s.Direction, s.SpeedKmS, x, y, heading, turn);
+        return new(s.X, s.Y, s.Direction, s.SpeedKmS, turn, path.Type, path.FirstRemainingUnits,
+            path.SecondRemainingUnits, path.ThirdRemainingUnits, x, y, heading, 0, 0);
+    }
+
+    private static FlightStep DirectedPass(FlightFrame f)
+    {
+        if (PlanApproachTo(f) is not { } route) return Wait(f, "need_speed", "Leg");
+        // PredictPose integrates any time left after crossing on the terminal heading.
+        var pose = ApproachLineCaptureMath.PredictPose(route, f.DeltaMs);
+        var ship = f.Ship with { X = pose.X, Y = pose.Y, Direction = pose.Direction };
+        bool done = f.DeltaMs + 1e-7 >= route.DurationMs;
+        var state = f.State with
+        {
+            Phase = done ? "Completed" : "Leg",
+            Status = done ? FlightStatus.Completed : FlightStatus.Running,
+            Axes = done ? FlightAxes.None : FlightAxes.Both
+        };
+        return new(ship, state, ship.SpeedKmS * f.DeltaMs / 1000,
+            done ? (long)Math.Ceiling(route.DurationMs - 1e-7) : f.DeltaMs);
     }
 
     private static FlightStep Coordinate(FlightFrame f, bool stop, bool changing)

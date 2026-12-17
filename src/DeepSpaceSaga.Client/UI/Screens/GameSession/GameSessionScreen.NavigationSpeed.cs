@@ -11,13 +11,14 @@ public sealed partial class GameSessionScreen
     internal SKRect HoldSpeedButton { get; private set; }
     internal SKRect SyncSpeedButton { get; private set; }
     internal SKRect StopButton { get; private set; }
+    internal SKRect ApproachToButton { get; private set; }
     internal double TargetSpeedFraction { get; private set; }
     internal double CurrentSpeedFraction { get; private set; }
     private enum NavigationDrag { None, Speed, Course }
     private NavigationDrag _navigationDrag;
 
     private bool NavigationPanelHit(float x, float y) =>
-        CoursePanelHit(x, y) || FullSpeedButton.Contains(x, y) || DialHit(SpeedDial, x, y) ||
+        ApproachToButton.Contains(x, y) || CoursePanelHit(x, y) || FullSpeedButton.Contains(x, y) || DialHit(SpeedDial, x, y) ||
         HoldSpeedButton.Contains(x, y) || SyncSpeedButton.Contains(x, y) || StopButton.Contains(x, y);
 
     private double? SpeedDialFraction(float x, float y)
@@ -34,6 +35,11 @@ public sealed partial class GameSessionScreen
         if (_navigationDrag != NavigationDrag.None) return true;
         if (!NavigationPanelHit(x, y)) return false;
         if (!TryNavigationSpeed(out var speed, out var maximum) || _flightCard.Pending != null) return true;
+        if (ApproachToButton.Contains(x, y))
+        {
+            if (ApproachToContact() is { } contact) PreviewApproachTo(contact);
+            return true;
+        }
         if (CoursePanelHit(x, y))
         {
             CoursePanelDown(x, y);
@@ -135,7 +141,7 @@ public sealed partial class GameSessionScreen
         {
             _navigationDrag = NavigationDrag.None;
             ClearCoursePanel();
-            FullSpeedButton = SpeedDial = HoldSpeedButton = SyncSpeedButton = StopButton = SKRect.Empty;
+            ApproachToButton = FullSpeedButton = SpeedDial = HoldSpeedButton = SyncSpeedButton = StopButton = SKRect.Empty;
             return;
         }
 
@@ -151,7 +157,8 @@ public sealed partial class GameSessionScreen
         float middle = Math.Min(_uiViewportW / 2, right - width * 1.5f - gap);
         float button = Math.Min(size, (width - gap) / 2);
         float diameter = Math.Min(164, width);
-        SyncSpeedButton = SKRect.Create(middle - width / 2, bottom - actionHeight, width, actionHeight);
+        ApproachToButton = SKRect.Create(middle - width / 2, bottom - actionHeight, width * 2 + gap, actionHeight);
+        SyncSpeedButton = SKRect.Create(ApproachToButton.Left, ApproachToButton.Top - gap - actionHeight, width, actionHeight);
         HoldSpeedButton = SKRect.Create(SyncSpeedButton.Left, SyncSpeedButton.Top - gap - actionHeight, width, actionHeight);
         SpeedDial = SKRect.Create(middle - diameter / 2, HoldSpeedButton.Top - gap - diameter, diameter, diameter);
         float y = SpeedDial.Top - gap - button;
@@ -178,6 +185,8 @@ public sealed partial class GameSessionScreen
         }
 
         bool ready = _flightCard.Pending == null && _navigationDrag == NavigationDrag.None;
+        MenuStyle.DrawButton(canvas, ApproachToButton, "ApproachTo",
+            NavigationButtonState(ApproachToButton, ready && ApproachToContact() != null));
         Arrow(FullSpeedButton, -1, ready && speed < maximum);
         Arrow(StopButton, 1, ready && speed > 0);
         MenuStyle.DrawButton(canvas, HoldSpeedButton, narrow ? "=" : FlightText("FreezeSpeed"),

@@ -37,7 +37,7 @@ public sealed partial class SimulationEngine
         return (!r.PilotSpeed || PilotNavigation.Supports(r)) &&
             (route || r.Points.IsDefaultOrEmpty && r.FinalMode == null) &&
             (r.Mode == FlightModes.SetSpeed || r.SpeedMps == null) &&
-            (r.Mode == FlightModes.AlignTo || r.HeadingDeg == null) &&
+            (r.Mode == FlightModes.AlignTo || r.HeadingDeg == null || PilotNavigation.IsApproachTo(r)) &&
             (r.Mode == FlightModes.OrbitObject || r.Clockwise == null) &&
             (r.Mode == FlightModes.Intercept || r.InterceptKind == null) &&
             (near || r.RadiusSource == null) && (r.RadiusSource == "Objective" || r.ObjectiveId == null) &&
