@@ -158,6 +158,15 @@ public sealed partial class GameSessionHandle : IAsyncDisposable
         return SubmitCommandAsync(command, cancellationToken);
     }
 
+    internal ValueTask SendFlightAsync(string ship, string module, FlightRequest request, out string id,
+        string? target = null, double? x = null, double? y = null)
+    {
+        ulong sequence = (ulong)Interlocked.Increment(ref _nextClientSequence);
+        id = $"CMD-{sequence:D8}-{Guid.NewGuid():N}";
+        return SubmitCommandAsync(new PlayerCommand(id, sequence, ship, module,
+            ShipEngineCommandTypes.FlightOrder, target, x, y, Flight: request));
+    }
+
     private ValueTask SubmitCommandAsync(PlayerCommand command, CancellationToken cancellationToken = default) =>
         PublicDemoProfile.Enabled && command.CommandType.StartsWith("debug.", StringComparison.OrdinalIgnoreCase)
             ? ValueTask.FromException(new InvalidOperationException("Debug commands are unavailable in the public demo."))

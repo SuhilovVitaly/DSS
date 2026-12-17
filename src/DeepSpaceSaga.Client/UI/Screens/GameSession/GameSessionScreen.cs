@@ -517,6 +517,7 @@ public sealed partial class GameSessionScreen : IScreen
         }
 
         // Commands are below the entire info overlay, not just its close button.
+        if (HandleFlightClick(uiX, uiY)) return ScreenEvent.None;
         if (_commandsPanel.OnMouseDown(uiX, uiY))
             return ScreenEvent.None;
 
@@ -1453,6 +1454,7 @@ public sealed partial class GameSessionScreen : IScreen
             ToObjectInfoPanelData(playerShip), SelectedOrActiveObjectInfo, _uiViewportH, Math.Max(PanelMargin, rightHudTop - 8));
 
         // 9. Mechanics panel (bottom-center) — Finance/Ship buttons
+        DrawFlightCard(canvas, buffered?.Snapshot);
         DrawMechanicsPanel(canvas);
         DrawMapToolbar(canvas);
         DrawGameTime(canvas);

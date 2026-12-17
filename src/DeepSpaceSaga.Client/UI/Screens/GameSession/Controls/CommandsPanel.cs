@@ -151,8 +151,7 @@ public sealed class CommandsPanel
             NavigationComputerCommandTypes.StationsList,
             ShipEngineCommandTypes.Orbit,
             ShipEngineCommandTypes.SpeedSynchronization,
-            ShipEngineCommandTypes.DirectionSynchronization,
-            NavigationComputerCommandTypes.Approach)),
+            ShipEngineCommandTypes.DirectionSynchronization)),
         new CommandPanelDefinition("Maneuver", ImmutableArray.Create(
             ShipEngineCommandTypes.MaintainCourse,
             ShipEngineCommandTypes.TurnLeftStep,
@@ -929,8 +928,13 @@ public sealed class CommandsPanel
                 DrawCommandButton(canvas, _commandButtonDrawOrdinal++);
                 if (button.CommandTypeId == _guidedCommand)
                 {
-                    using var outline = new SKPaint { Style = SKPaintStyle.Stroke, StrokeWidth = 2,
-                        Color = new SKColor(255, 214, 76), IsAntialias = true };
+                    using var outline = new SKPaint
+                    {
+                        Style = SKPaintStyle.Stroke,
+                        StrokeWidth = 2,
+                        Color = new SKColor(255, 214, 76),
+                        IsAntialias = true
+                    };
                     canvas.DrawRoundRect(button.Rect, 3, 3, outline);
                 }
             }

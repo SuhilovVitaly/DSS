@@ -1,0 +1,95 @@
+using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Client.UI.Controls;
+using SkiaSharp;
+
+namespace DeepSpaceSaga.Client.UI.Screens.GameSession;
+
+public sealed partial class GameSessionScreen
+{
+    private readonly FlightCard _flightCard = new();
+    private SKRect _flightBounds;
+    private SKRect _cancelFlight;
+
+    internal sealed class FlightCard
+    {
+        public FlightState? Active { get; private set; }
+        public FlightRequest? Draft { get; set; }
+        public string? Pending { get; private set; }
+        public string? Error { get; private set; }
+
+        public void Sent(string id)
+        {
+            Pending = id;
+            Error = null;
+        }
+
+        public void Observe(AuthoritativeSnapshot world)
+        {
+            Active = world.Flight;
+            if (Pending == null) return;
+            var receipt = world.CommandResults.IsDefaultOrEmpty ? null :
+                world.CommandResults.FirstOrDefault(x => x.CommandId == Pending);
+            if (receipt?.Status is CommandResultStatus.Rejected or CommandResultStatus.Failed)
+                Error = receipt.ReasonCode ?? "flight_payload";
+            else if (Active?.Id == Pending || receipt?.Status == CommandResultStatus.Executed)
+                Draft = null;
+            else return;
+            Pending = null;
+        }
+
+        public FlightRequest? Cancel(string? displayedId) =>
+            Pending == null && Active?.Id == displayedId && Active?.Status is FlightStatus.Running or FlightStatus.Paused
+                ? new(FlightModes.Cancel, ExpectedId: displayedId) : null;
+    }
+
+    private void SubmitFlight(FlightRequest request, string? target = null, double? x = null, double? y = null)
+    {
+        if (_handle == null || _buffer.Latest?.Snapshot.PlayerShipObjectId is not { } ship ||
+            _flightCard.Pending != null) return;
+        _ = _handle.SendFlightAsync(ship, PlayerEngineModuleId, request, out string id, target, x, y);
+        _flightCard.Sent(id);
+    }
+
+    private bool HandleFlightClick(float x, float y)
+    {
+        if (!_flightBounds.Contains(x, y)) return false;
+        if (_cancelFlight.Contains(x, y) && _flightCard.Cancel(_buffer.Latest?.Snapshot.Flight?.Id) is { } cancel)
+            SubmitFlight(cancel);
+        return true;
+    }
+
+    private static string FlightText(string key) => Localization.Get("Flight." + key);
+
+    private void DrawFlightCard(SKCanvas canvas, AuthoritativeSnapshot? world)
+    {
+        _flightBounds = _cancelFlight = SKRect.Empty;
+        if (world == null) return;
+        _flightCard.Observe(world);
+        var active = _flightCard.Active;
+        if (active == null && _flightCard.Pending == null && _flightCard.Error == null) return;
+        float width = Math.Min(450, _uiViewportW - 2 * (Controls.CommandsPanel.PanelWidth + PanelMargin));
+        if (width < 160) return;
+        float left = (_uiViewportW - width) / 2, top = ComputeScaleSpeedRowY() - 94;
+        _flightBounds = SKRect.Create(left, top, width, 56);
+        using var background = new SKPaint { Color = new SKColor(9, 22, 32, 234) };
+        canvas.DrawRoundRect(_flightBounds, 5, 5, background);
+        bool canCancel = _flightCard.Cancel(active?.Id) != null;
+        if (canCancel)
+        {
+            _cancelFlight = SKRect.Create(_flightBounds.Right - 100, top + 7, 94, 42);
+            MenuStyle.DrawButton(canvas, _cancelFlight, FlightText("Cancel"),
+                _cancelFlight.Contains(_uiMouseX, _uiMouseY) ? ButtonState.Hovered : ButtonState.Normal);
+        }
+        canvas.Save();
+        canvas.ClipRect(SKRect.Create(left, top, width - (canCancel ? 104 : 0), 56));
+        var mode = active?.Request.Mode;
+        var title = mode == null ? "" : FlightText(mode);
+        var status = _flightCard.Pending != null ? FlightText("Pending") :
+            active == null ? "" : FlightText(active.Status.ToString());
+        canvas.DrawText($"{title} · {status}  {active?.TargetId}", left + 8, top + 21, _panelTextPaint);
+        string detail = _flightCard.Error is { } reason ? string.Format(FlightText("Error"), reason) :
+            $"{active?.Phase} · {FlightText(active?.Axes.ToString() ?? "Both")} · {active?.Request.FinalMode}";
+        canvas.DrawText(detail, left + 8, top + 44, _panelTextPaint);
+        canvas.Restore();
+    }
+}
