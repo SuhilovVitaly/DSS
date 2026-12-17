@@ -1868,7 +1868,8 @@ public sealed partial class GameSessionScreen : IScreen
                 }
             return;
         }
-        var destination = FindRenderStateById(ship.NavigationTargetObjectId ?? _selectedObjectId ?? RecommendedStationId);
+        // Rescue starts on course for the station without an explicit navigation target.
+        var destination = FindRenderStateById(ship.NavigationTargetObjectId ?? RecommendedStationId ?? _selectedObjectId);
         if (destination is { Pose.RenderObjectType: SpaceObjectType.Station, Source.IsDestroyed: false } station)
             TrajectoryViewportGeometry.StopAtStation(points, station.Pose.X, station.Pose.Y);
     }

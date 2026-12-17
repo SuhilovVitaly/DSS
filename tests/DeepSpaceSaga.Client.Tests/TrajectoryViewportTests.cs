@@ -66,6 +66,38 @@ public class TrajectoryViewportTests
     }
 
     [Fact]
+    public void AuroraCourseSurvivesSelectionChange()
+    {
+        var ship = new ObjectMotionSnapshot("Rescue", 0, 0, 1, 90, RenderObjectType: SpaceObjectType.PlayerShip);
+        var station = new ObjectMotionSnapshot("SPC-0002", 240, 0, 0, 0, RenderObjectType: SpaceObjectType.Station);
+        var other = new ObjectMotionSnapshot("other", 0, 240, 0, 0, RenderObjectType: SpaceObjectType.NpcShip);
+        var survey = new AuroraSurvey([], new("beacon", -500, 0, SurveySource.FleetBeacon),
+            new(station.ObjectId, station.X, station.Y, SurveySource.StationEmission));
+        var buffer = new SnapshotBuffer(() => 0);
+        buffer.Update(new AuthoritativeSnapshot(1, 0, SimulationSpeed.Speed0, [ship, station, other], ship.ObjectId,
+            SelectedObjectId: station.ObjectId, DemoCampaign: new(1, 1) { Survey = survey }));
+        var screen = new GameSessionScreen(buffer, new LinearMotionPredictor(), timestampProvider: () => 0);
+        using var bitmap = new SKBitmap(Width, Height);
+        using var canvas = new SKCanvas(bitmap);
+        var port = new FutureTrajectoryPoint(station.X, station.Y);
+
+        screen.Render(canvas, Width, Height);
+        Assert.Equal(station.ObjectId, screen.SelectedObjectId);
+        Assert.Equal(port, screen.DisplayedPlayerTrajectoryEnd);
+        Assert.Equal(port, screen.ExternalPlayerTrajectory[^1]);
+        foreach (var target in new[] { ship, other })
+        {
+            screen.OnMouseDown((float)(Width / 2 + target.X * screen.CameraPixelsPerWorldUnit),
+                (float)(Height / 2 + target.Y * screen.CameraPixelsPerWorldUnit));
+            screen.Render(canvas, Width, Height);
+            Assert.Equal(target.ObjectId, screen.SelectedObjectId);
+            Assert.Equal(port, screen.DisplayedPlayerTrajectoryEnd);
+            Assert.Equal(port, screen.ExternalPlayerTrajectory[^1]);
+        }
+        screen.OnDeactivated();
+    }
+
+    [Fact]
     public void StationCapsOnlyTheForwardCourseAndKeepsTheTurn()
     {
         List<FutureTrajectoryPoint> points = [new(0, 0), new(10, 10), new(40, 10), new(200, 10)];

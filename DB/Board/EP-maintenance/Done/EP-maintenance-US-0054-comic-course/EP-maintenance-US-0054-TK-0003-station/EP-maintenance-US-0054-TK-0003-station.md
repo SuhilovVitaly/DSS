@@ -10,7 +10,7 @@ depends_on: []
 files_touched: 4
 serves: [AC3]
 created: 2026-12-15T13:00:53.292Z
-revision: 1
+revision: 2
 ---
 
 # Завершать видимое продолжение курса у станции
@@ -20,6 +20,9 @@ revision: 1
 
 ## Decisions
 Сохранить действия, переходы и физику движения. Проверить представление через Skia без нативного окна.
+
+## Уточнение AC3 от 17 декабря 2026
+При перелёте Rescue к Aurora после выбора шаттла или другого объекта пунктир проходит сквозь станцию. В `LimitStationCourse` выделение перекрывает станцию из обзора системы. При отсутствии явной навигационной цели обе линии должны по-прежнему заканчиваться у станции на курсе. Проверить смену выделения на паузе в `AuroraCourseSurvivesSelectionChange`.
 
 ## Code context
 | Файл | Область |
@@ -53,3 +56,17 @@ AC3 подтверждён тестами.
 ## Результат
 
 Выполнено. [Отчёт и контрольные кадры](D:/DeepSpaceSaga/artifacts/validation/comic-course/1797339626735/Validation.md). Прошли 234 проверки клиента и 8 проверок редактора. Проверки отрисовки выполнены без нативного окна.
+
+### Повторная проверка AC3 от 17 декабря 2026
+
+Исправлено в клиенте. Явная цель навигации сохраняет приоритет. Для начального курса Rescue карта учитывает станцию из обзора системы до выделенного объекта. Проверка пересечения траектории со станцией и физика полёта не менялись.
+
+[До исправления](D:/DeepSpaceSaga/artifacts/validation/aurora-course/20261217-0739-f319/before/tests.trx) после выбора Rescue конец прогноза смещался с X = 240 на X = 960. [После исправления](D:/DeepSpaceSaga/artifacts/validation/aurora-course/20261217-0739-f319/after/tests.trx) прошли 86 из 86 проверок. Обе линии заканчиваются на станции при выборе станции, Rescue и другого корабля. Проверка через Skia без нативного окна.
+
+```powershell
+$r = 'D:/DeepSpaceSaga/artifacts/validation/aurora-course/20261217-0739-f319'
+$env:DSS_CLIENT_OUTPUT = "$r/build/bin/DeepSpaceSaga.Client/release"
+$env:TEMP = $env:TMP = $r
+$env:DSS_VALIDATION_ROOT = "$r/after"
+dotnet test tests/DeepSpaceSaga.Client.Tests -c Release --artifacts-path "$r/build" -m:1 -nr:false -p:NuGetAudit=false --results-directory "$r/after" --filter 'FullyQualifiedName~TrajectoryViewportTests|FullyQualifiedName~ExternalPlayerTrajectoryTests|FullyQualifiedName~FutureTrajectoryTests|FullyQualifiedName~Ep0053Us0008Tk0004Tests|FullyQualifiedName~TacticalMapSnapshotTests' --logger 'trx;LogFileName=tests.trx'
+```
