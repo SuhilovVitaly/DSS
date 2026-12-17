@@ -53,6 +53,9 @@ public sealed partial class SimulationEngine
         if (request.Mode == FlightModes.OrbitObject) return StartCircle(index, slot, time, command, request, cap);
         if (request.Mode == FlightModes.Follow) return StartFollow(index, slot, time, command, request, cap);
         if (request.Mode == FlightModes.KeepDistance) return StartEscort(index, slot, time, command, request);
+        if (request.Mode == FlightModes.Intercept && request.InterceptKind == "Match" ||
+            request.Mode == FlightModes.Route && request.FinalMode == FlightFinal.Near && request.Points.Length == 1)
+            return StartMeeting(index, slot, time, command, request, cap);
         if (request.Mode == FlightModes.Intercept)
             return StartIntercept(index, slot, time, command, request);
 
@@ -121,6 +124,8 @@ public sealed partial class SimulationEngine
             FlightModes.OrbitObject => OrbitPlan.Step(frame),
             FlightModes.Follow => FormationPlan.Step(frame),
             FlightModes.KeepDistance => RangePlan.Step(frame),
+            FlightModes.Intercept when order.Request.InterceptKind == "Match" => RendezvousPlan.Step(frame),
+            FlightModes.Route when order.Request.FinalMode == FlightFinal.Near => StepNear(frame),
             FlightModes.Intercept => MeetingPlan.Step(frame),
             FlightModes.AlignTo => BearingPlan.Step(frame),
             FlightModes.SetSpeed => StepSpeed(frame),

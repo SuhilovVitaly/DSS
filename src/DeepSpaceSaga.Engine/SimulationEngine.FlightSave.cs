@@ -82,6 +82,9 @@ public sealed partial class SimulationEngine
             if (request.Mode == FlightModes.Intercept && (string.IsNullOrWhiteSpace(order.TargetId) ||
                 order.MeetingMs < 0 || order.MeetingMs > 600000 || (order.MeetingX == null) != (order.MeetingY == null) ||
                 (order.MeetingMs == null) != (order.MeetingX == null))) throw new ScenarioException("Invalid intercept marker.");
+            if (request.Mode == FlightModes.Intercept && (request.InterceptKind is not (null or "Fast" or "Match") ||
+                request.DistanceKm <= 0 || request.InterceptKind != "Match" && request.DistanceKm != null))
+                throw new ScenarioException("Invalid meeting distance.");
             if (request.Mode == FlightModes.SetSpeed && request.SpeedMps == null) throw new ScenarioException("Missing speed.");
             if (request.Mode == FlightModes.Route)
             {

@@ -392,3 +392,5 @@
 Исправление [EP-0055-US-0014-TK-0007-hostile-port](EP-0055-US-0014-dock/EP-0055-US-0014-TK-0007-hostile-port/EP-0055-US-0014-TK-0007-hostile-port.md) проверено в составе EP-0055-US-0014-TK-0002-execute-autodock.
 
 - EP-0055-US-0014 — результаты проверки истории — e5ea73534c5f476cd9f07aed4950deee85ba668a ✓
+
+- EP-0055-US-0019-TK-0001-plan — Рассчитать одновременный выход на дальность и скорость — b4b6d25544c3fc53c20b49e02fbb355dbbefb035 ✓

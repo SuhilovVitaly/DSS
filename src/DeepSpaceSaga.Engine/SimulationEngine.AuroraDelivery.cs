@@ -16,6 +16,9 @@ public sealed partial class SimulationEngine
         };
     }
 
+    private AuroraTarget? FlightObjective(string? id) => id == null ? null : _demoCampaign.Ledger?.Contracts
+        .FirstOrDefault(j => j.Status == "active" && j.ObjectiveId == id && j.Target != null)?.Target;
+
     private static bool InRange(SpaceObjectRuntime ship, AuroraTarget target, long time)
     {
         var position = RuntimeMotion.At(ship, time);
@@ -44,7 +47,7 @@ public sealed partial class SimulationEngine
             if (job.Status != "active" || job.Type is not ("cargo" or "passenger") || job.Target is not { } target) continue;
             double Gap(long at)
             {
-                var pose = RuntimeMotion.At(ship, at);
+                var pose = PredictMotion(ship, at - ship.StartGameTimeMs);
                 return DistanceKm(pose.X - target.X, pose.Y - target.Y) - target.RadiusKm;
             }
             var visit = Visit(_appliedMotionTimeMs, until, Gap, calendar, job.DeadlineGameTimeMs, job.ContactAtMs);

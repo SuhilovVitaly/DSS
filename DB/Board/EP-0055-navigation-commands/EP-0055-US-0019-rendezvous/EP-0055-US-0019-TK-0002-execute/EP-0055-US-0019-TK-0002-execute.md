@@ -2,14 +2,14 @@
 epic: EP-0055-navigation-commands
 story: EP-0055-US-0019-rendezvous
 title: "Завершить однократный подход без удержания"
-stage: approved
+stage: implemented
 created: 2026-12-17T08:47:24Z
 revision: 1
 approval: workflow
 ticket: EP-0055-US-0019-TK-0002-execute
 layer: engine
 test_project: DeepSpaceSaga.Engine.Tests
-files_touched: 5
+files_touched: 6
 depends_on: [EP-0055-US-0019-TK-0001-plan]
 serves: [AC-1, AC-2, AC-3]
 ---
@@ -40,6 +40,7 @@ serves: [AC-1, AC-2, AC-3]
 
 | File | Current state | Allowed change |
 |---|---|---|
+| `src/DeepSpaceSaga.Engine/SimulationEngine.Intercept.cs` | Расширение при исполнении | Исключить дальность для Fast до сохранения, разделить схемы двух режимов. |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.Rendezvous.cs` | Новый файл в этом тикете | Проверить ID наблюдаемой цели либо поручения и действующий радиус. Для Intercept с согласованием и финала Near использовать RendezvousPlan. После успеха отдать управление без запроса услуг. При смене контакта пересчитать остаток. |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.FlightOrders.cs` | План — [EP-0055-US-0001-TK-0003-orders](../../EP-0055-US-0001-orders/EP-0055-US-0001-TK-0003-orders/EP-0055-US-0001-TK-0003-orders.md) | Проверить владельца, модуль, ресурсы и параметры до замены. Завершить однократный подход без удержания. Обрабатывать отказ и повтор доставки по ID. |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.FlightSave.cs` | План — [EP-0055-US-0001-TK-0004-persist](../../EP-0055-US-0001-orders/EP-0055-US-0001-TK-0004-persist/EP-0055-US-0001-TK-0004-persist.md) | Сохранить параметры, текущую фазу и признаки однократных действий. Сверить продолжение с непрерывным проходом. |
@@ -109,3 +110,9 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 3) { throw 'Missing or s
 ## Self-containment check
 
 Входы, единицы, границы файлов, проверки и зависимости указаны выше. При отличии базы зафиксировать расхождение в Board до расширения границ.
+
+## Исполнение
+
+Режим Match и Near используют одну модель. Задание сверяется по ID, позиции и радиусу в движке. Контакт передачи рассчитывается по реальному пути без автоматической оплаты.
+
+Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0019. Игра — оператор.

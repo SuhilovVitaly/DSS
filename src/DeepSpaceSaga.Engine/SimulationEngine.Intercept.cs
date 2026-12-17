@@ -8,7 +8,7 @@ public sealed partial class SimulationEngine
 
     private CommandStartOutcome StartIntercept(int index, int slot, long time, PlayerCommand command, FlightRequest request)
     {
-        if (request.InterceptKind is not (null or "Fast") || !request.Points.IsDefaultOrEmpty ||
+        if (request.DistanceKm != null || request.InterceptKind is not (null or "Fast") || !request.Points.IsDefaultOrEmpty ||
             command.TargetWorldX != null || command.TargetWorldY != null) return CommandStartOutcome.Rejected("flight_payload");
         if (FlightTarget(command.TargetObjectId, time) is not { } target)
             return CommandStartOutcome.Rejected("target_lost");
