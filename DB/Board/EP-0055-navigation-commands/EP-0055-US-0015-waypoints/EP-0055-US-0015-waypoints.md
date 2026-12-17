@@ -2,7 +2,7 @@
 epic: EP-0055-navigation-commands
 story: EP-0055-US-0015-waypoints
 title: "Составить маршрут и выбрать действие по прибытии"
-stage: approved
+stage: implemented
 dependencies: [EP-0055-US-0004-pass, EP-0055-US-0005-goto, EP-0055-US-0019-rendezvous, EP-0055-US-0014-dock, EP-0055-US-0012-follow]
 created: 2026-12-14T15:23:35Z
 source_request: "Сделай эпик для добавления недостающих команд из твоего списка и рефакторинг старых навигационных команд. Они написаны давно и наверняка не идеально"
@@ -72,6 +72,7 @@ updated: 2026-12-17T08:47:24Z
 | [TK-0003](EP-0055-US-0015-TK-0003-route/EP-0055-US-0015-TK-0003-route.md) | Редактировать черновик маршрута без отправки | client | [EP-0055/US-0015/TK-0002](EP-0055-US-0015-TK-0002-execute-waypoints/EP-0055-US-0015-TK-0002-execute-waypoints.md) | AC-1, AC-3, AC-4 |
 | [TK-0004](EP-0055-US-0015-TK-0004-labels/EP-0055-US-0015-TK-0004-labels.md) | Подготовить тексты RU и EN для маршрута | content-data | [EP-0055/US-0015/TK-0003](EP-0055-US-0015-TK-0003-route/EP-0055-US-0015-TK-0003-route.md) | AC-1, AC-2, AC-3, AC-4 |
 | [TK-0005](EP-0055-US-0015-TK-0005-route-preview/EP-0055-US-0015-TK-0005-route-preview.md) | Согласовать нумерацию карты, список и прогноз финиша | client | [EP-0055/US-0015/TK-0004](EP-0055-US-0015-TK-0004-labels/EP-0055-US-0015-TK-0004-labels.md) | AC-1, AC-2, AC-3, AC-4 |
+| [TK-0006](EP-0055-US-0015-TK-0006-single-port-slot/EP-0055-US-0015-TK-0006-single-port-slot.md) | Проверить единственный источник цели для стыковочного финиша | engine | EP-0055-US-0015-TK-0002-execute-waypoints | [AC-4] |
 
 ## Gaps and backlog
 
@@ -96,3 +97,7 @@ A-1. Для разбивки приняты общий контракт прик
 2026-12-16T07:35:30Z · «Создай все без моего утверждения и дай мне результат как саммари сторис с пояснением того что в них». Поручение относится к подготовке полного плана. Индивидуального согласования содержания не было. Карта тикетов подготовлена по автоматическому процессу.
 
 2026-12-17T08:47:24Z · D-5. «Давай переделаем эпик 55 по твоим рекомендациям. Обнови все сторисы и тикеты и проверь, что нужно изменить в эпике 56 с учетом новых команд.» Обновление по поручению, карта принята автоматически. Отдельного утверждения редакции и приёмки реализации нет.
+
+## Проверка истории
+
+88d817d12d726193d740cec56423a8f106f698f4 · Ревью от aa7f4f761. Сверены проверка всего списка до старта, движение через несколько участков, выдача остатка финишу, пауза и продолжение, отдельное хранение черновика. Регрессия существующих пяти финишей. Дополнительно на той же сборке пройдены 5/5 без пропусков и ошибок, фильтр FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0004Tk0002Tests.PassEntryParityEngine|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0005Tk0002Tests.StayStoppedForMinute|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0014Tk0002Tests.OnePortRequestEngine|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0019Tk0002Tests.ObjectiveRadius|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0012Tk0002Tests.LeaderChangesSpeed · D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/47ce69a08e/DeepSpaceSaga.Engine.Tests0.trx. Проверки и пути TRX в [реестре](../Tickets.md). Виза оператора открыта.

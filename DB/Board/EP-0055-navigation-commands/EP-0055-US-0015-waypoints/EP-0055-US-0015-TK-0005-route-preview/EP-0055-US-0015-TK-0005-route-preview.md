@@ -130,3 +130,5 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 Метки и список нумеруются по одному пути. Ограниченный прогноз с текущей позы по RoutePlan обновляется на новом снимке. Для Follow выводится время входа в строй.
 
 Release DeepSpaceSaga.Client.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0015. Игра — оператор.
+
+Проверка истории на 88d817d12d726193d740cec56423a8f106f698f4 — PASS для 4 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

@@ -38,3 +38,5 @@ approval: workflow
 Сохранён негативный сценарий дублированной цели. Положительный путь отправляет только ссылку в слоте и проверяет ID единственного запроса.
 
 Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0015. Игра — оператор.
+
+Регрессия в наборе истории на 88d817d12d726193d740cec56423a8f106f698f4 — PASS. См. [реестр](../../Tickets.md).

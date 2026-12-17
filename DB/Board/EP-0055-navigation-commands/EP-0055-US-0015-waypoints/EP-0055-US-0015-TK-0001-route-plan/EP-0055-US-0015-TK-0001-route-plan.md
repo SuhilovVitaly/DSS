@@ -126,3 +126,5 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 Поочерёдное прохождение текущей точки с выделением остатка шага. Конечное действие получает текущие позы, ограничение и остаток физического времени.
 
 Release DeepSpaceSaga.Motion.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0015. Игра — оператор.
+
+Проверка истории на 88d817d12d726193d740cec56423a8f106f698f4 — PASS для 4 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

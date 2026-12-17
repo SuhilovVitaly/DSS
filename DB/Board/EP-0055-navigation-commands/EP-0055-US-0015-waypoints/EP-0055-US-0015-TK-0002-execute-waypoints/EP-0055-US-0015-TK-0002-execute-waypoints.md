@@ -136,3 +136,5 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 5) { throw 'Missing or s
 Проверка всех слотов до старта. Управление паузой адресовано по ID. Прогресс личного пути независим от рейса, финиш передаёт управление нужному режиму. Один пролёт сохраняет штатный цикл.
 
 Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0015. Игра — оператор.
+
+Проверка истории на 88d817d12d726193d740cec56423a8f106f698f4 — PASS для 5 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

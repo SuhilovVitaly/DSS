@@ -426,3 +426,17 @@
 - EP-0055-US-0015-TK-0004-labels — Подготовить тексты RU и EN для маршрута — 387c631a7b4e3560e263fc4d0a85265e14b51aa7 ✓
 
 - EP-0055-US-0015-TK-0005-route-preview — Согласовать нумерацию карты, список и прогноз финиша — 1d87e80943a3ea0cbfc947093e9c3bc65d4c5d9c ✓
+
+- EP-0055-US-0015-TK-0006-single-port-slot — Проверить единственный источник цели для стыковочного финиша — 88d817d12d726193d740cec56423a8f106f698f4 ✓
+
+## US-0015 · 88d817d12d726193d740cec56423a8f106f698f4
+
+Ревью от aa7f4f761. Сверены проверка всего списка до старта, движение через несколько участков, выдача остатка финишу, пауза и продолжение, отдельное хранение черновика. Регрессия существующих пяти финишей. Дополнительно на той же сборке пройдены 5/5 без пропусков и ошибок, фильтр FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0004Tk0002Tests.PassEntryParityEngine|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0005Tk0002Tests.StayStoppedForMinute|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0014Tk0002Tests.OnePortRequestEngine|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0019Tk0002Tests.ObjectiveRadius|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0012Tk0002Tests.LeaderChangesSpeed · D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/47ce69a08e/DeepSpaceSaga.Engine.Tests0.trx.
+
+Точные фильтры соответствуют строкам карты покрытия. Для каждого проекта выполнены `dotnet build tests/<project> -c Release --artifacts-path D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/build -m:1 -nr:false -p:NuGetAudit=false -p:IncludeSourceRevisionInInformationalVersion=false -p:EnableSourceControlManagerQueries=false -p:EnableSourceLink=false -p:RunAnalyzers=false --no-restore (при наличии project.assets.json)` и `dotnet test <Release DLL> --filter <точный список> --results-directory <каталог TRX> --logger trx;LogFileName=<имя TRX>`. Лимит 300000 мс. Проверки всех AC в пределах автоматизации. Визуальная приёмка NOT RUN, оператор.
+
+- DeepSpaceSaga.Motion.Tests — 4/4 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/007efdc8b5/DeepSpaceSaga.Motion.Tests0.trx
+- DeepSpaceSaga.Engine.Tests — 5/5 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/007efdc8b5/DeepSpaceSaga.Engine.Tests0.trx
+- DeepSpaceSaga.Client.Tests — 11/11 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/007efdc8b5/DeepSpaceSaga.Client.Tests0.trx
+
+Исправление [EP-0055-US-0015-TK-0006-single-port-slot](EP-0055-US-0015-waypoints/EP-0055-US-0015-TK-0006-single-port-slot/EP-0055-US-0015-TK-0006-single-port-slot.md) проверено в составе EP-0055-US-0015-TK-0002-execute-waypoints.
