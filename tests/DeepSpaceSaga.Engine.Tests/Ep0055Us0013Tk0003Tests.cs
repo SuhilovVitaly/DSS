@@ -31,6 +31,11 @@ public sealed class Ep0055Us0013Tk0003Tests
         Send(e, Circle);
         At(e, 60000);
         e.ReceiveCommand(Order("limit", new(FlightModes.EditLimit, ExpectedId: "c", LimitMps: 1000)));
+        var edited = At(e, 60000);
+        Assert.Equal(CommandResultStatus.Executed, Assert.Single(edited.CommandResults).Status);
+        Assert.Equal(1, edited.Flight!.SpeedLimitKmS);
+        Assert.True(edited.Flight.Slowed);
+        Assert.Equal(5 * Math.PI / 6, edited.Objects[0].SpeedKmS, 3);
         var later = At(e, 120000);
         Assert.InRange(later.Objects[0].SpeedKmS, 0, 1.00001);
         Assert.Equal(5, later.Flight!.Request.DistanceKm);
