@@ -1,4 +1,11 @@
 {
+  "Flight.SyncBoth": "Курс и скорость",
+  "Flight.SyncHeading": "Только курс",
+  "Flight.SyncSpeed": "Только скорость",
+  "Flight.Relative": "Относительная скорость {0:0.##} м/с",
+  "Flight.Matching": "Согласование",
+  "Flight.TargetFast": "Цель быстрее корабля",
+  "Flight.TutorialSync": "Сначала выполните шаги урока",
   "Flight.AlignTo": "Взять курс",
   "Flight.Angle": "Курс, °",
   "Flight.AngleRange": "Введите угол 0–360°",

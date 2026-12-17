@@ -1,4 +1,11 @@
 {
+  "Flight.SyncBoth": "Course and speed",
+  "Flight.SyncHeading": "Course only",
+  "Flight.SyncSpeed": "Speed only",
+  "Flight.Relative": "Relative speed {0:0.##} m/s",
+  "Flight.Matching": "Matching",
+  "Flight.TargetFast": "Target exceeds maximum speed",
+  "Flight.TutorialSync": "Complete the tutorial steps first",
   "Flight.AlignTo": "Align to",
   "Flight.Angle": "Heading, °",
   "Flight.AngleRange": "Enter 0–360°",
