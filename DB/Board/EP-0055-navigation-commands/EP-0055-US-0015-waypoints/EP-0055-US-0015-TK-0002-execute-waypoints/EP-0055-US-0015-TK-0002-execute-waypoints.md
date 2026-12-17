@@ -3,11 +3,11 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0015-waypoints
 ticket: EP-0055-US-0015-TK-0002-execute-waypoints
 title: "Сохранить личный маршрут и возобновить с текущей позиции"
-stage: approved
+stage: implemented
 layer: engine
 test_project: DeepSpaceSaga.Engine.Tests
 depends_on: [EP-0055-US-0015-TK-0001-route-plan]
-files_touched: 5
+files_touched: 6
 serves: [AC-1, AC-2, AC-3, AC-4]
 created: 2026-12-14T16:13:12Z
 previous_approval: workflow
@@ -48,6 +48,7 @@ A-1. Применять подтверждённую позу на времен�
 
 | File | Current state | Allowed change |
 |---|---|---|
+| `src/DeepSpaceSaga.Engine/SimulationEngine.AutoDock.cs` | Расширение при исполнении | Остановить ускоренный шаг у разрешения порта и для маршрута с Dock. |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.FlightOrders.cs` | Запланирован в `EP-0055-US-0001-TK-0003-orders` | Расширить Route до нескольких точек с единой проверкой, прерыванием и продвижением |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.Waypoints.cs` | Новый файл в этом тикете | Принимать весь подтверждённый маршрут атомарно |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.FlightSave.cs` | Запланирован в `EP-0055-US-0001-TK-0004-persist` | Различить активный и приостановленный путь, сохранить порядок, индекс и режим финиша |
@@ -129,3 +130,9 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 5) { throw 'Missing or s
 ## Self-containment check
 
 Цель, исходные точки кода, разрешённые файлы, границы изменений и команды проверки перечислены выше. Входы предыдущих тикетов перечислены в зависимостях. При несовпадении базы сверить указанные символы и зафиксировать расхождение в Board.
+
+## Исполнение
+
+Проверка всех слотов до старта. Управление паузой адресовано по ID. Прогресс личного пути независим от рейса, финиш передаёт управление нужному режиму. Один пролёт сохраняет штатный цикл.
+
+Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0015. Игра — оператор.

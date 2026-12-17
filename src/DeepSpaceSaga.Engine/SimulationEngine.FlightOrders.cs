@@ -41,6 +41,7 @@ public sealed partial class SimulationEngine
         if (ship.IsDocked || !CanExecuteEngineCommand(module, type))
             return CommandStartOutcome.Rejected(CommandReasonCodes.EngineDisabled);
         if (RescueDry(ship)) return CommandStartOutcome.Rejected(OutOfRescueFuel);
+        if (request.Mode is FlightModes.Pause or FlightModes.Resume) return ToggleRoute(index, slot, time, command, request);
         if (request.Mode == FlightModes.Route && (!request.HasValidRoute() || command.TargetWorldX != null ||
             command.TargetWorldY != null || command.TargetObjectId != null))
             return CommandStartOutcome.Rejected("flight_route");
@@ -69,6 +70,7 @@ public sealed partial class SimulationEngine
             request.FinalMode is null or FlightFinal.Stop)
             return StartArrival(index, slot, time, command, request);
 
+        if (request.Mode == FlightModes.Route) return StartRoute(index, slot, time, command, request, cap);
         if (request.Mode == FlightModes.SetSpeed)
         {
             if (!SpeedPlan.Valid(request.SpeedMps, type.MaxSpeedMps!.Value / 1000d))
@@ -82,6 +84,7 @@ public sealed partial class SimulationEngine
     private CommandStartOutcome BeginFlight(int index, int slot, long time, PlayerCommand command, FlightState order)
     {
         ReleaseSteering(index, slot, time, order.Axes);
+        HandleThreatManualOverride(CommandStartOutcome.Started);
         _flight = order;
         AdvanceFlight(time);
         if (_flight?.Phase == "PortReady") RequestPermit(time);
@@ -114,7 +117,7 @@ public sealed partial class SimulationEngine
         double thrust = type.LinearInertiaMps2!.Value / 1000d;
         if (CruiseLimit.Automatic(order.Request))
             order = order with { SpeedLimitKmS = CruiseLimit.Resolve(order.Request, type.MaxSpeedMps!.Value / 1000d) };
-        var target = FlightTarget(order.TargetId, _appliedMotionTimeMs);
+        var target = FlightTarget(order.Request.Mode == FlightModes.Route ? order.Request.Points[^1].ObjectId : order.TargetId, _appliedMotionTimeMs);
         FlightFrame frame = new(order, pose, target, thrust, thrust, type.MaxSpeedMps!.Value / 1000d,
             type.AngularInertiaDegPerSec!.Value, _appliedMotionTimeMs, delta);
         return order.Request.Mode switch
@@ -125,6 +128,7 @@ public sealed partial class SimulationEngine
             FlightModes.Follow => FormationPlan.Step(frame),
             FlightModes.KeepDistance => RangePlan.Step(frame),
             FlightModes.Intercept when order.Request.InterceptKind == "Match" => RendezvousPlan.Step(frame),
+            FlightModes.Route when order.Request.Points.Length > 1 || order.Request.FinalMode is FlightFinal.Pass or FlightFinal.Dock or FlightFinal.Follow => StepRoute(frame),
             FlightModes.Route when order.Request.FinalMode == FlightFinal.Near => StepNear(frame),
             FlightModes.Intercept => MeetingPlan.Step(frame),
             FlightModes.AlignTo => BearingPlan.Step(frame),

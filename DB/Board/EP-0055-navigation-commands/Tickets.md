@@ -416,3 +416,5 @@
 Исправление [EP-0055-US-0019-TK-0005-beacon-zone](EP-0055-US-0019-rendezvous/EP-0055-US-0019-TK-0005-beacon-zone/EP-0055-US-0019-TK-0005-beacon-zone.md) проверено в составе EP-0055-US-0019-TK-0002-execute.
 
 - EP-0055-US-0019 — результаты проверки истории — aa7f4f761bdadfd368a1c0d519636bb5e1c5ac8b ✓
+
+- EP-0055-US-0015-TK-0001-route-plan — Обработать точки в порядке прохождения за один шаг — f3572c7c0284846a7ebd250cf49269ccdf6c99ec ✓

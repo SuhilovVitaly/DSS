@@ -156,6 +156,7 @@ public sealed partial class SimulationEngine
 
     private void AdvanceThreatRoute(long time)
     {
+        if (HasFlight) return;
         if (_voyageState is not { Phase: VoyagePhases.Undocking or VoyagePhases.InTransit, ThreatRoute: { } selected } state ||
             HasCapturedEncounter || _demoCampaign.PendingSensorReport is not null || selected.Suspended ||
             selected.NextWaypoint >= selected.Option.Waypoints.Length) return;

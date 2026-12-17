@@ -36,7 +36,7 @@ public sealed partial class SimulationEngine
 
     private long LimitPortStep(long until)
     {
-        if (!HasFlight || _flight?.Request.Mode != FlightModes.AutoDock) return until;
+        if (!HasFlight || (_flight?.Request.Mode != FlightModes.AutoDock && _flight?.Request.FinalMode != FlightFinal.Dock)) return until;
         var ship = _objects.FirstOrDefault(o => o.InitialMotion.ObjectId == PlayerShipObjectId);
         return ship != null && PreviewFlight(ship, until) is { State.Phase: "PortReady" } result ?
             _appliedMotionTimeMs + result.UsedMs : until;

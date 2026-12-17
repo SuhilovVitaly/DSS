@@ -91,6 +91,9 @@ public sealed partial class SimulationEngine
                 if (!request.HasValidRoute() || order.Index >= request.Points.Length)
                     throw new ScenarioException("Invalid route progress.");
                 var point = request.Points[order.Index];
+                if (point.IsObject && (order.TargetId != point.ObjectId || order.X != null || order.Y != null) ||
+                    order.Status == FlightStatus.Paused && order.Axes != FlightAxes.None)
+                    throw new ScenarioException("Invalid active waypoint.");
                 if (point.IsCoordinate && (order.X != point.X || order.Y != point.Y || order.TargetId != null))
                     throw new ScenarioException("Route position does not match the active coordinate.");
             }
