@@ -52,7 +52,9 @@ public sealed partial class GameSessionScreen
         if (_speedStrip.IsEmpty || _buffer.Presented?.Snapshot is not { ActiveDialogue: null } world ||
             PanelEngine?.EngineMotion is not { MaxSpeedKmS: > 0 } motor || !ManeuverEngineReady(PanelEngine) ||
             FindPlayerShipMotion(world) is not { IsDocked: false, IsDestroyed: false } ship) return false;
-        speed = ship.SpeedKmS;
+        // Use the map's frame prediction unless a newer snapshot arrived since rendering.
+        speed = FindPlayerShip(_renderStates) is { } player && ReferenceEquals(player.Source, ship)
+            ? player.Pose.SpeedKmS : ship.SpeedKmS;
         maximum = motor.MaxSpeedKmS;
         return true;
     }

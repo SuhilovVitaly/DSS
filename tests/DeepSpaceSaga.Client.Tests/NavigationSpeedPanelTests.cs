@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using DeepSpaceSaga.Client.UI.Screens.GameSession;
 using DeepSpaceSaga.Motion;
 using DeepSpaceSaga.Contracts;
@@ -7,6 +8,41 @@ namespace DeepSpaceSaga.Client.Tests;
 
 public sealed class NavigationSpeedPanelTests
 {
+    [Theory]
+    [InlineData(1520)]
+    [InlineData(1480)]
+    public void CurrentMarkerFollowsMotionBetweenSnapshotsAndFreezesOnPause(int targetMps)
+    {
+        long ticks = 0;
+        var buffer = new SnapshotBuffer(() => ticks);
+        var ship = new ObjectMotionSnapshot("p", 0, 0, 1.5, 0, RenderObjectType: SpaceObjectType.PlayerShip);
+        buffer.Update(new AuthoritativeSnapshot(1, 0, SimulationSpeed.Speed1, [ship], "p",
+            InstalledModules: [new("engine", "module.engine.basic", "motor", 0,
+                [ShipEngineCommandTypes.FlightOrder], PowerState: "On", StructurePoints: 100, EngineMotion: new(6, .04, 4))],
+            Flight: new("flight", "p", "engine", new(FlightModes.SetSpeed, SpeedMps: targetMps))));
+        var screen = new GameSessionScreen(buffer, new LinearMotionPredictor());
+        using var bitmap = new SKBitmap(1280, 720);
+        using var canvas = new SKCanvas(bitmap);
+        screen.Render(canvas, 1280, 720);
+        float start = screen.CurrentSpeedX, target = screen.TargetSpeedX;
+        Assert.True(targetMps > 1500 ? target > start : target < start);
+
+        void AdvanceHalfSecond(float fraction)
+        {
+            ticks += Stopwatch.Frequency / 2;
+            screen.Render(canvas, 1280, 720);
+            Assert.Equal(target, screen.TargetSpeedX);
+            Assert.Equal(start + (target - start) * fraction, screen.CurrentSpeedX, 3);
+        }
+
+        AdvanceHalfSecond(.25f); // 5 m/s at ×1
+        buffer.CurrentSpeed = SimulationSpeed.Speed0;
+        AdvanceHalfSecond(.25f);
+        buffer.CurrentSpeed = SimulationSpeed.Speed2; // ×5 reaches the target within this frame
+        AdvanceHalfSecond(1);
+        AdvanceHalfSecond(1);
+    }
+
     [Theory]
     [InlineData(1f)]
     [InlineData(1.5f)]

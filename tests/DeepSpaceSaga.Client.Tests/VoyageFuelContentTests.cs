@@ -40,7 +40,7 @@ public sealed class VoyageFuelContentTests
         Assert.Equal(1000, engine.FuelCapacityKg);
         Assert.Equal(6000, engine.MaxSpeedMps);
         Assert.Equal(1, engine.TurnStepDegrees);
-        Assert.Equal(400, engine.LinearInertiaMps2);
+        Assert.Equal(40, engine.LinearInertiaMps2);
         Assert.Equal(4, engine.AngularInertiaDegPerSec);
         Assert.Equal(1000, engine.BaseCycleTimeMs);
         Assert.Equal(100, engine.BaseSuccessChancePercent);

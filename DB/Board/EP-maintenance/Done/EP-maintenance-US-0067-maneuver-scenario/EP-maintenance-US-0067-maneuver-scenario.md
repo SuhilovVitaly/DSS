@@ -15,3 +15,4 @@ stage: done
 - [Перенести управление кораблём и кнопки механик вправо вниз](EP-maintenance-US-0067-TK-0007-ship-panels/EP-maintenance-US-0067-TK-0007-ship-panels.md)
 - [Добавить управление скоростью в нижнюю панель навигации](EP-maintenance-US-0067-TK-0008-navigation-speed/EP-maintenance-US-0067-TK-0008-navigation-speed.md)
 - [Постоянно показывать заданную и текущую скорость на ползунке](EP-maintenance-US-0067-TK-0009-speed-markers/EP-maintenance-US-0067-TK-0009-speed-markers.md)
+- [Снизить ускорение и плавно показывать текущую скорость](EP-maintenance-US-0067-TK-0010-speed-response/EP-maintenance-US-0067-TK-0010-speed-response.md)
