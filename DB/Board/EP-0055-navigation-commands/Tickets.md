@@ -129,3 +129,16 @@
 - EP-0055-US-0002-TK-0001-axes — Разделить поворот и продольную тягу — 0cfac9fbb3c0827828e0ff0c66bd611fd9c3b397 ✓
 
 - EP-0055-US-0002-TK-0002-keys — Согласовать кнопки, Shift и потерю фокуса — 232becc45f0b12e7603b39b7ad47f02f0c6f8d00 ✓
+
+- EP-0055-US-0002-TK-0003-step-time — Проверить шаг и повтор на времени движения — a7550a62768e58a579acd4660768dd4397b29d6d ✓
+
+## US-0002 · a7550a62768e58a579acd4660768dd4397b29d6d
+
+Ревью 3c9fcb228..a7550a627. Прерывание маршрута сохраняет позицию в плане. Фиксация каждой оси, интервал шага и повтор, порядок нажатий, Shift, сброс фокуса и отсутствие лишнего шага проверены после TK-0003. Дополнительная проверка повторной синхронизации и альтернативных клавиш, 2/2 PASS без пропусков в DeepSpaceSaga.Client.Tests, FullyQualifiedName=DeepSpaceSaga.Client.Tests.ManualManeuverInputTests.Alias_edges_ten_second_holds_and_opposite_stacks_send_only_axis_state_changes|FullyQualifiedName=DeepSpaceSaga.Client.Tests.ManualManeuverInputTests.Public_disabled_module_recovery_resends_held_axes_and_focus_resync_requires_fresh_edges, D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/6763fdef69/DeepSpaceSaga.Client.Tests0.trx. На 232becc45 тот же клиентский набор вместе с 4 тестами TK-0002 также дал 6/6 PASS без пропусков, D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/3a0670a830/DeepSpaceSaga.Client.Tests0.trx. Захват фокуса числовым редактором предстоит проверить после его появления в US-0003.
+
+Точные фильтры соответствуют строкам карты покрытия. Для каждого проекта выполнены `dotnet build tests/<project> -c Release --artifacts-path D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/build -m:1 -nr:false -p:NuGetAudit=false -p:IncludeSourceRevisionInInformationalVersion=false -p:EnableSourceControlManagerQueries=false -p:EnableSourceLink=false -p:RunAnalyzers=false --no-restore (при наличии project.assets.json)` и `dotnet test <Release DLL> --filter <точный список> --results-directory <каталог TRX> --logger trx;LogFileName=<имя TRX>`. Лимит 300000 мс. Проверки всех AC в пределах автоматизации. Визуальная приёмка NOT RUN, оператор.
+
+- DeepSpaceSaga.Engine.Tests — 5/5 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/e84fe04abd/DeepSpaceSaga.Engine.Tests0.trx
+- DeepSpaceSaga.Client.Tests — 4/4 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/e84fe04abd/DeepSpaceSaga.Client.Tests0.trx
+
+Исправление [EP-0055-US-0002-TK-0003-step-time](EP-0055-US-0002-axes/EP-0055-US-0002-TK-0003-step-time/EP-0055-US-0002-TK-0003-step-time.md) проверено в составе EP-0055-US-0002-TK-0001-axes.

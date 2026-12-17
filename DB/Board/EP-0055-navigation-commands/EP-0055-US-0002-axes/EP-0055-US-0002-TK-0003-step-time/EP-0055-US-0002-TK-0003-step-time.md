@@ -38,3 +38,5 @@ approval: workflow
 Зафиксированы поза до шага, ограничение частоты и два периода удержания. Код движка не изменён.
 
 Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0002. Игра — оператор.
+
+Регрессия в наборе истории на a7550a62768e58a579acd4660768dd4397b29d6d — PASS. См. [реестр](../../Tickets.md).
