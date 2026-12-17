@@ -73,7 +73,9 @@ public sealed class Ep0055Us0009Tk0002Tests
         }, true);
         var at = At(e, 1000);
         Assert.Equal(group.GroupId, at.DemoCampaign!.WorldEncounter!.Binding.GroupId);
-        Assert.Equal("encounter_captured", at.Flight!.Reason);
+        Assert.Equal(0, e.CaptureSaveState().GameState.MotionTimeMs);
+        Assert.Equal(FlightStatus.Cancelled, at.Flight!.Status);
+        Assert.Equal("encounter_captured", at.Flight.Reason);
         Assert.Null(at.Flight.MeetingMs);
     }
 }
