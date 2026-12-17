@@ -164,6 +164,10 @@ public sealed partial class SimulationEngine : IDisposable
             if (_tacticalBattleCommandBlock) _tacticalBattleRefusedCommands.Add((command, _tacticalBattleCommandTimeMs));
             else _pendingCommands.Add(command);
         }
+        // Waiting for the normal 1 Hz snapshot can move the ship past the preview's
+        // first turn at high time scales. Wake the loop without taking the world lock.
+        if (command.CommandType == ShipEngineCommandTypes.FlightOrder && command.Flight is { } flight &&
+            PilotNavigation.IsApproachTo(flight)) RequestSnapshot();
     }
 
     /// <summary>Set the authoritative simulation speed (e.g. Speed0 for pause).</summary>
@@ -782,7 +786,7 @@ public sealed partial class SimulationEngine : IDisposable
     /// <summary>Wake the snapshot producer, coalescing requests that precede its next capture.</summary>
     public void RequestSnapshot()
     {
-        lock (_worldStateLock)
+        lock (_snapshotRequested)
         {
             if (_snapshotRequested.CurrentCount == 0) _snapshotRequested.Release();
         }

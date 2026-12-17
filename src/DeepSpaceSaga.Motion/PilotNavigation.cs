@@ -148,7 +148,8 @@ public static class PilotNavigation
         request is { Mode: FlightModes.Route, PilotSpeed: true, FinalMode: FlightFinal.Pass, HeadingDeg: >= 0 and < 360 } &&
         !request.Points.IsDefaultOrEmpty && request.Points.Length == 1 && request.Points[0].IsCoordinate;
 
-    // The command stores a pose, never a live object. Replan from the actual speed after pilot input.
+    // Stay on the original curve. Solving again from a rounded position on the middle arc
+    // can select a different tangent or even reverse the turn.
     public static ApproachRoute? PlanApproachTo(FlightFrame f)
     {
         var s = f.Ship;
@@ -156,6 +157,14 @@ public static class PilotNavigation
         if (s.SpeedKmS <= 0 || turn <= 0 || !IsApproachTo(f.State.Request)) return null;
         var point = f.State.Request.Points[0];
         double x = point.X!.Value, y = point.Y!.Value, heading = f.State.Request.HeadingDeg!.Value;
+        if (f.State.PassRoute is { } current && current.SpeedKmS == s.SpeedKmS && current.TurnRate == turn &&
+            current.TargetX == x && current.TargetY == y && current.TargetDirection == heading)
+        {
+            // A route paused while the pilot manoeuvred needs a new origin on resume.
+            var at = ApproachLineCaptureMath.PredictPose(current, current.ElapsedMs);
+            if (Math.Abs(at.X - s.X) < 1e-6 && Math.Abs(at.Y - s.Y) < 1e-6 &&
+                Math.Abs(ArrivalPlan.Delta(at.Direction, s.Direction)) < 1e-7) return current;
+        }
         // On the final arc the two turning circles coincide. Computing a tangent between
         // nearly identical centres can turn sub-millimetre roundoff into an extra lap.
         double radius = s.SpeedKmS * 10 * 180 / (Math.PI * turn);
@@ -176,19 +185,22 @@ public static class PilotNavigation
 
     private static FlightStep DirectedPass(FlightFrame f)
     {
-        if (PlanApproachTo(f) is not { } route) return Wait(f, "need_speed", "Leg");
+        if (PlanApproachTo(f) is not { } route)
+            return Wait(f with { State = f.State with { PassRoute = null } }, "need_speed", "Leg");
         // PredictPose integrates any time left after crossing on the terminal heading.
-        var pose = ApproachLineCaptureMath.PredictPose(route, f.DeltaMs);
+        double elapsed = route.ElapsedMs + f.DeltaMs;
+        var pose = ApproachLineCaptureMath.PredictPose(route, elapsed);
         var ship = f.Ship with { X = pose.X, Y = pose.Y, Direction = pose.Direction };
-        bool done = f.DeltaMs + 1e-7 >= route.DurationMs;
+        bool done = elapsed + 1e-7 >= route.DurationMs;
         var state = f.State with
         {
             Phase = done ? "Completed" : "Leg",
+            PassRoute = done ? null : route with { ElapsedMs = elapsed },
             Status = done ? FlightStatus.Completed : FlightStatus.Running,
             Axes = done ? FlightAxes.None : FlightAxes.Both
         };
         return new(ship, state, ship.SpeedKmS * f.DeltaMs / 1000,
-            done ? (long)Math.Ceiling(route.DurationMs - 1e-7) : f.DeltaMs);
+            done ? (long)Math.Ceiling(route.DurationMs - route.ElapsedMs - 1e-7) : f.DeltaMs);
     }
 
     private static FlightStep Coordinate(FlightFrame f, bool stop, bool changing)

@@ -11,16 +11,34 @@ public sealed class ApproachToEngineTests
         FinalMode: FlightFinal.Pass, HeadingDeg: 90, PilotSpeed: true);
 
     [Fact]
+    public async Task ClickWakesTheSnapshotLoopWithoutWaitingForTheNextSecond()
+    {
+        using var e = Contact(1200, -1000, 300, 90, 1000);
+        await using var snapshots = e.RunAsync().GetAsyncEnumerator();
+        Assert.True(await snapshots.MoveNextAsync());
+        e.ReceiveCommand(Order("pass", PassRequest));
+        var next = snapshots.MoveNextAsync();
+        bool immediate = next.IsCompletedSuccessfully;
+        Assert.True(await next);
+        Assert.True(immediate);
+        Assert.Equal("pass", snapshots.Current.Flight?.Id);
+        Assert.NotNull(snapshots.Current.Flight!.PassRoute);
+    }
+
+    [Fact]
     public void FixedPoseSurvivesThrottleAndSaveWithoutTrackingTheMovingObject()
     {
         using var e = Contact(1200, -1000, 300, 90, 1000);
         var order = Send(e, Order("pass", PassRequest)).Flight!;
         Assert.Null(order.TargetId);
         Send(e, Order("speed", new(FlightModes.SetSpeed, SpeedMps: 1500)));
-        At(e, 1500);
+        var curve = At(e, 1500).Flight!.PassRoute;
+        Assert.NotNull(curve);
+        Assert.Equal(1.5, curve.SpeedKmS, 6);
         e.LoadScenario(e.CaptureSaveStateForTests(450000, SimulationSpeed.Speed1, 1500), true);
         var saved = e.CaptureSnapshot().Flight!;
         Assert.Equal("pass", saved.Id);
+        Assert.Equal(curve, saved.PassRoute);
         Assert.Equal(90, saved.Request.HeadingDeg);
         Assert.Equal(new FlightPoint(1200, -1000), Assert.Single(saved.Request.Points));
         var end = At(e, 250000);

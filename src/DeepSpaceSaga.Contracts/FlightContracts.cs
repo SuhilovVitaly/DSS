@@ -86,7 +86,8 @@ public sealed record FlightState(
     long HorizonMs = 600000, double? SpeedLimitKmS = null, double TravelledKm = 0, string? DockRequestId = null,
     long EscapeRemainingMs = 60000, bool Slowed = false, bool ZoneHandled = false, string? TimeReason = null,
     FlightState? SuspendedRoute = null, double? InterceptHeading = null, double? InterceptSpeedKmS = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? PilotTargetMps = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? PilotTargetMps = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ApproachRoute? PassRoute = null);
 
 public sealed record FlightFrame(FlightState State, ObjectMotionSnapshot Ship, ObjectMotionSnapshot? Target,
     double AccelerationKmS2, double BrakeKmS2, double MaxSpeedKmS, double TurnDegS, long MotionTimeMs, long DeltaMs);

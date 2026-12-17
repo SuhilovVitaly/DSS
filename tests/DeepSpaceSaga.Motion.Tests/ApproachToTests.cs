@@ -12,6 +12,28 @@ public sealed class ApproachToTests
         return new(RoutePlan.Select(new("pass", "p", "m", request), 0), ship, null, .04, .04, 6, 4, 0, 0);
     }
 
+    [Fact]
+    public void RangePassMatchesInitialCurveAtShortUnevenTicks()
+    {
+        var random = new Random(42);
+        for (int i = 0; i < 100; i++)
+        {
+            var f = Frame(random.Next(-300, 301), random.Next(-300, 301), random.NextDouble() * 360);
+            var route = PilotNavigation.PlanApproachTo(f)!;
+            while (f.State.Status == FlightStatus.Running && f.MotionTimeMs <= route.DurationMs)
+            {
+                long dt = random.Next(4, 34);
+                var step = PilotNavigation.Step(f with { DeltaMs = dt });
+                f = f with { State = step.State, Ship = step.Ship, MotionTimeMs = f.MotionTimeMs + dt };
+                var expected = ApproachLineCaptureMath.PredictPose(route, f.MotionTimeMs);
+                double delta = Math.Abs(expected.X - f.Ship.X) + Math.Abs(expected.Y - f.Ship.Y);
+                if (delta > .001 || Math.Abs(ArrivalPlan.Delta(expected.Direction, f.Ship.Direction)) > .001)
+                    Assert.Fail($"At {f.MotionTimeMs} ms, expected {expected}, actual {(f.Ship.X, f.Ship.Y, f.Ship.Direction)}. {route} -> {PilotNavigation.PlanApproachTo(f)}");
+            }
+            Assert.Equal(FlightStatus.Completed, f.State.Status);
+        }
+    }
+
     [Theory]
     [InlineData(-268, 259, 123)]
     [InlineData(180, -110, 270)]

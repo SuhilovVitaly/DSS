@@ -12,26 +12,6 @@ public sealed partial class GameSessionScreen
     private SKRect _proposalRect;
     private readonly NavigationTrajectoryProjector.ForecastCache _liveForecast = new(), _draftForecast = new();
 
-    private RenderMotion? ApproachToContact() =>
-        PanelEngine?.EngineMotion is { TurnRateDegPerSec: > 0 } ? SelectedNavigationMotion() : null;
-
-    private static FlightRequest ApproachToRequest(RenderMotion contact, FlightRequest? previous = null)
-    {
-        var point = new FlightPoint(contact.X, contact.Y);
-        double course = NormalizeDirection(CourseOf(contact));
-        if (previous != null && previous.Points[0] == point && previous.HeadingDeg == course) return previous;
-        return new(FlightModes.Route, Points: [point], FinalMode: FlightFinal.Pass, HeadingDeg: course, PilotSpeed: true);
-    }
-
-    private void PreviewApproachTo(RenderMotion contact)
-    {
-        _mapPoint = null;
-        _pickRoute = false;
-        _angleInput = _speedInput = null;
-        _flightCard.Draft = null;
-        _proposal = new(ApproachToRequest(contact), contact.ObjectId);
-    }
-
     private static ObjectMotionSnapshot PreviewShip(ObjectMotionSnapshot ship) => ship with
     { TurnHoldRateDegPerSec = null, SpeedHoldAccelerationKmS2 = null, SpeedHoldLatched = false };
 
@@ -44,6 +24,16 @@ public sealed partial class GameSessionScreen
             long elapsed = ReferenceEquals(_buffer.Presented?.Snapshot, world)
                 ? Math.Max(0, _travelEstimateMotionTimeMs - world.MotionTimeMs) : 0;
             var ship = elapsed > 0 ? FindRenderStateById(frame.Ship.ObjectId)?.Predicted ?? frame.Ship : frame.Ship;
+            if (elapsed > 0 && frame.State.Status == FlightStatus.Running &&
+                PilotNavigation.IsApproachTo(frame.State.Request) && FindPlayerShipMotion(world) is { } player)
+            {
+                // Keep the curve cursor and the ship on the same tick between authoritative snapshots.
+                var step = PilotNavigation.Step(frame with { Ship = player, DeltaMs = elapsed });
+                if (step.State.Status == FlightStatus.Completed)
+                    return new([new(ship.X, ship.Y)], null, step.State);
+                frame = frame with { State = step.State };
+                ship = step.Ship;
+            }
             var target = frame.Target;
             if (target != null && elapsed > 0)
                 target = FindRenderStateById(target.ObjectId)?.Predicted ?? _predictor.Predict(target, elapsed);
@@ -75,19 +65,6 @@ public sealed partial class GameSessionScreen
         var request = _proposal?.Request ?? active?.Request;
         var target = _proposal?.Target ?? active?.TargetId;
         var observed = ObservedContact(world, target);
-        if (_proposal != null && request != null && PilotNavigation.IsApproachTo(request))
-        {
-            if (observed == null || FindPlayerShipMotion(world) is not { } player ||
-                PanelEngine?.EngineMotion is not { TurnRateDegPerSec: > 0 } limits) return null;
-            // Capture motion at the preview clock, without pause anchors or cosmetic map offsets.
-            long elapsed = ReferenceEquals(_buffer.Presented?.Snapshot, world)
-                ? Math.Max(0, _travelEstimateMotionTimeMs - world.MotionTimeMs) : 0;
-            var pass = ApproachToRequest(PredictRenderMotion(observed, elapsed, world), request);
-            if (!ReferenceEquals(pass, request)) _proposal = _proposal with { Request = pass };
-            var route = RoutePlan.Select(new("preview", player.ObjectId, "", pass), 0);
-            return Forecast(world, new(route, PreviewShip(player), null, limits.AccelerationKmS2, limits.AccelerationKmS2,
-                limits.MaxSpeedKmS, limits.TurnRateDegPerSec, world.MotionTimeMs, 0));
-        }
         if (request == null || request.Mode is not (FlightModes.Intercept or FlightModes.AutoDock or FlightModes.Follow or FlightModes.KeepDistance
             or FlightModes.OrbitObject or FlightModes.MatchVelocity or FlightModes.Escape or FlightModes.AlignTo) || active?.Phase == "Permit" && _proposal == null ||
             request.Mode == FlightModes.Escape && !ThreatVisible(world, target) ||
@@ -107,8 +84,7 @@ public sealed partial class GameSessionScreen
         (active.Request.PilotSpeed || active.Request.Mode == FlightModes.Intercept);
 
     internal static bool CanStartProposal(NavigationTrajectoryProjector.RouteLine? line) =>
-        line != null && (line.Leg != null || line.Final.Request.InterceptKind != FlightRequest.CoastIntercept &&
-            !PilotNavigation.IsApproachTo(line.Final.Request));
+        line != null && (line.Final.Request.InterceptKind != FlightRequest.CoastIntercept || line.Leg != null);
 
     private void DrawProposalLine(SKCanvas canvas, int width, int height)
     {
@@ -144,12 +120,9 @@ public sealed partial class GameSessionScreen
         }
         if (y < _proposalRect.Bottom - 38) return true;
         if (x >= _proposalRect.MidX) { _proposal = null; return true; }
-        if (_buffer.Latest?.Snapshot is { } world && ContactLine(world, null) is { } line &&
-            CanStartProposal(line) && _flightCard.Pending == null)
+        if (_buffer.Latest?.Snapshot is { } world && CanStartProposal(ContactLine(world, null)) && _flightCard.Pending == null)
         {
-            _proposal = null;
-            if (PilotNavigation.IsApproachTo(proposal.Request)) DispatchFlight(line.Final.Request, null);
-            else DispatchFlight(proposal.Request, proposal.Target);
+            _proposal = null; DispatchFlight(proposal.Request, proposal.Target);
         }
         return true;
     }
@@ -170,8 +143,7 @@ public sealed partial class GameSessionScreen
         var r = _proposalRect = SKRect.Create((_uiViewportW - w) / 2, 6, w, HasProposalHelp(request) ? 198 : 140);
         using var bg = new SKPaint { Color = new SKColor(10, 28, 39, 246) };
         canvas.DrawRoundRect(r, 5, 5, bg);
-        var title = PilotNavigation.IsApproachTo(request) ? $"ApproachTo · {line?.Final.Request.HeadingDeg ?? request.HeadingDeg:0.#}°" : FlightText(mode);
-        var rows = new List<string> { FlightText("EstimateDraft") + " · " + title + " · " + proposal.Target };
+        var rows = new List<string> { FlightText("EstimateDraft") + " · " + FlightText(mode) + " · " + proposal.Target };
         if (request.Mode == FlightModes.Escape && line?.Final is { LeaderHeading: double heading } choice)
         {
             rows.Add(string.Format(FlightText("EscapeHeading"), heading, choice.ErrorKm));

@@ -202,12 +202,14 @@ internal sealed class NavigationTrajectoryProjector
             if (PilotNavigation.PlanApproachTo(frame) is not { } pass)
                 return new(points, null, frame.State with { Reason = "need_speed" });
             var curve = BuildApproachRouteCache(pass, default);
-            for (int i = 0; i < curve.SampleCount; i++) points.Add(curve.Samples[i].Point);
+            for (int i = 0; i < curve.SampleCount; i++)
+                if (curve.Samples[i].TimeMs > pass.ElapsedMs) points.Add(curve.Samples[i].Point);
             var exit = ApproachLineCaptureMath.PredictPose(pass, pass.DurationMs + 2000);
             points.Add(new(exit.X, exit.Y));
             var final = frame.State with { Status = FlightStatus.Completed, Phase = "Completed", Axes = FlightAxes.None,
-                MeetingX = pass.TargetX, MeetingY = pass.TargetY };
-            return new(points, null, final, new(pass.Length / 10, (long)Math.Ceiling(pass.DurationMs)));
+                PassRoute = null, MeetingX = pass.TargetX, MeetingY = pass.TargetY };
+            double remainingMs = pass.DurationMs - pass.ElapsedMs;
+            return new(points, null, final, new(pass.SpeedKmS * remainingMs / 1000, (long)Math.Ceiling(remainingMs)));
         }
         if (CruiseLimit.FixedPass(frame.State.Request))
         {

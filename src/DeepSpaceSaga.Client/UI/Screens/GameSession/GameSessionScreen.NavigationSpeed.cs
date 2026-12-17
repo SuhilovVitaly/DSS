@@ -37,7 +37,13 @@ public sealed partial class GameSessionScreen
         if (!TryNavigationSpeed(out var speed, out var maximum) || _flightCard.Pending != null) return true;
         if (ApproachToButton.Contains(x, y))
         {
-            if (ApproachToContact() is { } contact) PreviewApproachTo(contact);
+            if (ApproachToContact() is not { } contact) return true;
+            _mapPoint = null;
+            _pickRoute = false;
+            _angleInput = _speedInput = null;
+            _flightCard.Draft = null;
+            SubmitFlight(new(FlightModes.Route, Points: [new(contact.X, contact.Y)],
+                FinalMode: FlightFinal.Pass, HeadingDeg: NormalizeDirection(CourseOf(contact))));
             return true;
         }
         if (CoursePanelHit(x, y))
@@ -127,6 +133,16 @@ public sealed partial class GameSessionScreen
             ObservedContact(world, _selectedObjectId) is not { } contact) return null;
         return FindRenderStateById(contact.ObjectId) is { } state && ReferenceEquals(state.Source, contact)
             ? state.Pose : new RenderMotion(contact);
+    }
+
+    private RenderMotion? ApproachToContact()
+    {
+        if (_selectedFieldId != null || _selectedPoiId != null ||
+            PanelEngine?.EngineMotion is not { TurnRateDegPerSec: > 0 } ||
+            _buffer.Presented?.Snapshot is not { } world ||
+            ObservedContact(world, _selectedObjectId) is not { } contact) return null;
+        // Capture the physical pose at click time, without pause anchors or visual smoothing.
+        return PredictRenderMotion(contact, Math.Max(0, _travelEstimateMotionTimeMs - world.MotionTimeMs), world);
     }
 
     private double? SelectedSpeedKmS(double maximum) =>

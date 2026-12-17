@@ -1,5 +1,6 @@
 using DeepSpaceSaga.Contracts;
 using DeepSpaceSaga.Engine.Scenario;
+using DeepSpaceSaga.Motion;
 
 namespace DeepSpaceSaga.Engine;
 
@@ -60,6 +61,20 @@ public sealed partial class SimulationEngine
                 order.NoProgressMs < 0 || order.HorizonMs is < 0 or > 600000 ||
                 order.EscapeRemainingMs is < 0 or > 60000 || order.Request is not { } request)
                 throw new ScenarioException("Invalid saved flight state.");
+
+            if (order.PassRoute is { } pass)
+            {
+                if (!PilotNavigation.IsApproachTo(request) || !double.IsFinite(pass.X) || !double.IsFinite(pass.Y) ||
+                    !double.IsFinite(pass.Direction) || !double.IsFinite(pass.SpeedKmS) || pass.SpeedKmS <= 0 ||
+                    pass.TurnRate <= 0 || !double.IsFinite(pass.DurationMs) || !double.IsFinite(pass.ElapsedMs) ||
+                    pass.ElapsedMs < 0 || pass.ElapsedMs >= pass.DurationMs)
+                    throw new ScenarioException("Invalid ApproachTo progress.");
+                var origin = new ObjectMotionSnapshot(order.ObjectId, pass.X, pass.Y, pass.SpeedKmS, pass.Direction);
+                var expected = PilotNavigation.PlanApproachTo(new(order with { PassRoute = null }, origin, null,
+                    0, 0, pass.SpeedKmS, pass.TurnRate, 0, 0));
+                if (expected != (pass with { ElapsedMs = 0 }))
+                    throw new ScenarioException("Invalid ApproachTo curve.");
+            }
 
             var expectedAxes = order.Status != FlightStatus.Running || order.Phase == "Permit" ? FlightAxes.None :
                 request.Mode == FlightModes.SetSpeed ? FlightAxes.Speed :
