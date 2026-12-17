@@ -58,12 +58,15 @@ public sealed partial class GameSessionScreen
         return true;
     }
 
-    private void ReleaseNavigationSlider(float x)
+    private void ReleaseNavigationDrag(float x, float y)
     {
         var drag = _navigationDrag;
         _navigationDrag = NavigationDrag.None;
         if (drag == NavigationDrag.None || !TryNavigationSpeed(out _, out var maximum) || _flightCard.Pending != null) return;
-        if (drag == NavigationDrag.Course) SetCourse(SliderFraction(CourseSlider, x) * 360);
+        if (drag == NavigationDrag.Course)
+        {
+            if (DialHeading(x, y) is double angle) SetCourse(angle);
+        }
         else SubmitFlight(new(FlightModes.SetSpeed, SpeedMps: maximum * 1000 * SliderFraction(SpeedSlider, x)));
     }
 

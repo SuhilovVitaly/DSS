@@ -706,7 +706,7 @@ public sealed partial class GameSessionScreen : IScreen
         _uiMouseX = x / _uiScale;
         _uiMouseY = y / _uiScale;
         _isPanningMap = false;
-        ReleaseNavigationSlider(_uiMouseX);
+        ReleaseNavigationDrag(_uiMouseX, _uiMouseY);
         EndAxisPress();
         _commandsPanel.OnMouseUp(_uiMouseX, _uiMouseY);
         _objectInfoPanel.OnMouseUp(_uiMouseX, _uiMouseY);

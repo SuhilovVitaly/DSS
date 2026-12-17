@@ -19,3 +19,4 @@ stage: done
 - [Удерживать скорость на момент нажатия](EP-maintenance-US-0067-TK-0011-hold-current-speed/EP-maintenance-US-0067-TK-0011-hold-current-speed.md)
 - [Синхронизировать скорость с целью из нижней панели](EP-maintenance-US-0067-TK-0012-target-speed/EP-maintenance-US-0067-TK-0012-target-speed.md)
 - [Управлять курсом из нижней панели](EP-maintenance-US-0067-TK-0013-course-panel/EP-maintenance-US-0067-TK-0013-course-panel.md)
+- [Выбирать курс на круговой шкале](EP-maintenance-US-0067-TK-0014-course-dial/EP-maintenance-US-0067-TK-0014-course-dial.md)

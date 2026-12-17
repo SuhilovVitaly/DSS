@@ -24,37 +24,83 @@ public sealed class NavigationCoursePanelTests
         var screen = f.Screen;
         screen.SetUiScale(scale);
         f.Render();
-        var slider = screen.CourseSlider;
-        Assert.False(slider.IsEmpty);
+        var dial = screen.CourseDial;
+        Assert.False(dial.IsEmpty);
+        Assert.Equal(dial.Width, dial.Height, 3);
+        Assert.False(screen.CourseDialHit(dial.Left, dial.Top));
         Assert.False(screen.SpeedSlider.IntersectsWith(screen.CommandsPanel.BodyRect));
         Assert.False(screen.SpeedSlider.IntersectsWith(screen.LastPanelRect));
-        Assert.True(screen.SpeedSlider.Right < slider.Left);
+        Assert.True(screen.SpeedSlider.Right < dial.Left);
         Assert.True(screen.TurnLeftButton.Right < screen.TurnRightButton.Left);
-        Assert.True(screen.TurnRightButton.Bottom < slider.Top);
-        Assert.True(slider.Bottom < screen.HoldCourseButton.Top);
+        Assert.True(screen.TurnRightButton.Bottom < dial.Top);
+        Assert.True(dial.Bottom < screen.HoldCourseButton.Top);
         Assert.True(screen.HoldCourseButton.Bottom < screen.SyncCourseButton.Top);
-        foreach (var rect in new[] { slider, screen.TurnLeftButton, screen.TurnRightButton, screen.HoldCourseButton, screen.SyncCourseButton })
+        foreach (var rect in new[] { dial, screen.TurnLeftButton, screen.TurnRightButton, screen.HoldCourseButton, screen.SyncCourseButton })
         {
+            Assert.False(rect.IntersectsWith(screen.CommandsPanel.BodyRect));
             Assert.False(rect.IntersectsWith(screen.MapToolbarRect));
             Assert.False(rect.IntersectsWith(screen.LastMechanicsPanelRect));
         }
         Click(screen, screen.HoldCourseButton, scale);
         Click(screen, screen.SyncCourseButton, scale);
         Assert.Empty(f.Commands);
-        screen.OnMouseDown(slider.Left * scale, slider.MidY * scale);
-        screen.OnMouseMove(slider.MidX * scale, slider.MidY * scale);
+        screen.OnMouseDown((dial.Left + 2) * scale, dial.MidY * scale);
+        screen.OnMouseMove(dial.MidX * scale, (dial.Bottom + 12) * scale);
         f.Render();
         Assert.Empty(f.Commands);
-        Assert.Equal(slider.MidX, screen.TargetCourseX, 3);
+        Assert.Equal(180, screen.TargetCourseDegrees, 3);
         Assert.Equal(screen.CurrentSpeedX, screen.TargetSpeedX);
         screen.OnInputReset();
         screen.OnMouseUp(0, 0);
         Assert.Empty(f.Commands);
-        Click(screen, slider, scale);
+        Click(screen, dial, scale);
+        Assert.Empty(f.Commands);
+        screen.OnMouseDown(dial.MidX * scale, (dial.Top + 3) * scale);
+        screen.OnMouseUp(dial.MidX * scale, (dial.Bottom + 12) * scale);
         var flight = Assert.Single(f.Commands).Flight!;
         Assert.Equal(FlightModes.AlignTo, flight.Mode);
         Assert.Equal(180, flight.HeadingDeg!.Value, 3);
         Assert.Null(flight.SpeedMps);
+    }
+
+    [Theory]
+    [InlineData(0, -1, 0)]
+    [InlineData(1, 0, 90)]
+    [InlineData(0, 1, 180)]
+    [InlineData(-1, 0, 270)]
+    [InlineData(1, -1, 45)]
+    [InlineData(-1, -1, 315)]
+    public async Task DialClickUsesClockwiseMapBearing(int dx, int dy, double heading)
+    {
+        await using var f = new Fixture();
+        var screen = f.Screen;
+        var dial = screen.CourseDial;
+        float x = dial.MidX + dx * dial.Width / 4, y = dial.MidY + dy * dial.Height / 4;
+        screen.OnMouseDown(x, y);
+        f.Render();
+        Assert.Empty(f.Commands);
+        Assert.Equal(heading, screen.TargetCourseDegrees, 3);
+        screen.OnMouseUp(x, y);
+        Assert.Equal(heading, Assert.Single(f.Commands).Flight!.HeadingDeg!.Value, 3);
+    }
+
+    [Fact]
+    public async Task DragAcrossNorthPreviewsThenCommitsOnlyTheFinalBearing()
+    {
+        await using var f = new Fixture();
+        var screen = f.Screen;
+        var dial = screen.CourseDial;
+        var focus = (screen.CameraFocusX, screen.CameraFocusY);
+        screen.OnMouseDown(dial.MidX - 1, dial.Top + 4);
+        f.Render();
+        Assert.InRange(screen.TargetCourseDegrees, 358, 360);
+        screen.OnMouseMove(dial.MidX + 1, dial.Top + 4);
+        f.Render();
+        Assert.InRange(screen.TargetCourseDegrees, 0, 2);
+        Assert.Empty(f.Commands);
+        Assert.Equal(focus, (screen.CameraFocusX, screen.CameraFocusY));
+        screen.OnMouseUp(dial.MidX + 1, dial.Top + 4);
+        Assert.Equal(screen.TargetCourseDegrees, Assert.Single(f.Commands).Flight!.HeadingDeg);
     }
 
     [Theory]
@@ -108,7 +154,8 @@ public sealed class NavigationCoursePanelTests
         Assert.Null(command.TargetObjectId);
         Assert.Null(command.Flight.SpeedMps);
         screen.Render(canvas, 1920, 1200);
-        Assert.True(screen.TargetCourseX < screen.CurrentCourseX);
+        Assert.Equal(350, screen.CurrentCourseDegrees, 6);
+        Assert.Equal(10, screen.TargetCourseDegrees, 6);
         Click(screen, screen.SyncCourseButton);
         Assert.Single(f.Commands);
         f.Emit();
@@ -133,7 +180,8 @@ public sealed class NavigationCoursePanelTests
         buffer.CurrentSpeed = SimulationSpeed.Speed1;
         ticks = Stopwatch.Frequency / 2;
         f.Render();
-        Assert.True(screen.CurrentCourseX < screen.TargetCourseX);
+        Assert.Equal(2.5, screen.CurrentCourseDegrees, 6);
+        Assert.Equal(90, screen.TargetCourseDegrees, 6);
         Click(screen, screen.HoldCourseButton);
         Assert.Equal(2.5, Assert.Single(f.Commands).Flight!.HeadingDeg!.Value, 6);
         f.Emit(125);
