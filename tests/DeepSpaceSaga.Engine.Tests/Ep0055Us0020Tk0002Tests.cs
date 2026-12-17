@@ -55,8 +55,12 @@ public sealed class Ep0055Us0020Tk0002Tests
         }, true);
         var hit = game.CaptureSnapshotForTests(18000000, SimulationSpeed.Speed4, 60000);
         Assert.Equal("encounter_captured", hit.Flight!.Reason);
-        game.LoadScenario(game.CaptureSaveState(), true);
-        Assert.Equal(hit.DemoCampaign!.WorldEncounter!.Binding, game.CaptureSnapshot().DemoCampaign!.WorldEncounter!.Binding);
+        var captured = game.CaptureSaveState();
+        Assert.Throws<InvalidOperationException>(() => game.LoadScenario(captured, true));
+        using var restored = Demo.DemoEp0033Us0001Tk0003Tests.Demo();
+        restored.LoadScenario(captured, true);
+        Assert.Equal("encounter_captured", restored.CaptureSnapshot().Flight!.Reason);
+        Assert.Equal(hit.DemoCampaign!.WorldEncounter!.Binding, restored.CaptureSnapshot().DemoCampaign!.WorldEncounter!.Binding);
         Assert.Null(SimulationEngine.TrajectoryCircleEntry(t => new(0, 200), 10, 1, 200, t => 0));
         Assert.NotNull(SimulationEngine.TrajectoryCircleEntry(t => new(250 - 10 * t, 0), 50, 10, 200, t => 1));
     }
