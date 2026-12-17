@@ -673,3 +673,19 @@
 Исправление [EP-0055-US-0002-TK-0004-repeat-latch](EP-0055-US-0002-axes/EP-0055-US-0002-TK-0004-repeat-latch/EP-0055-US-0002-TK-0004-repeat-latch.md) проверено в составе EP-0055-US-0002-TK-0002-keys.
 
 - EP-0055-US-0002 — результаты проверки истории — b276ab4a69076e52eb4905b8c9f9e0482e45005f ✓
+
+- EP-0055-US-0016-TK-0007-contact-controls — Разделить предложение сопровождения и действия маршрута, исключить недопустимые цели — 8cfcaf8ce4a7ba6a504aba432c1aeed3b537012a ✓
+
+## US-0016 · 8cfcaf8ce4a7ba6a504aba432c1aeed3b537012a
+
+После независимого ревью R3 и R6. Проверены взаимное расположение кнопок и выбор допустимых целей. Физический клик остаётся оператору.
+
+Точные фильтры соответствуют строкам карты покрытия. Для каждого проекта выполнены `dotnet build tests/<project> -c Release --artifacts-path D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/build -m:1 -nr:false -p:NuGetAudit=false -p:IncludeSourceRevisionInInformationalVersion=false -p:EnableSourceControlManagerQueries=false -p:EnableSourceLink=false -p:RunAnalyzers=false --no-restore (при наличии project.assets.json)` и `dotnet test <Release DLL> --filter <точный список> --results-directory <каталог TRX> --logger trx;LogFileName=<имя TRX>`. Лимит 300000 мс. Проверки всех AC в пределах автоматизации. Визуальная приёмка NOT RUN, оператор.
+
+- DeepSpaceSaga.Client.Tests — 18/18 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/41d4c42e9c/DeepSpaceSaga.Client.Tests0.trx
+
+Исправление [EP-0055-US-0016-TK-0005-panel-compatibility](EP-0055-US-0016-panel/EP-0055-US-0016-TK-0005-panel-compatibility/EP-0055-US-0016-TK-0005-panel-compatibility.md) проверено в составе EP-0055-US-0016-TK-0001-layout.
+
+Исправление [EP-0055-US-0016-TK-0006-connected-panel](EP-0055-US-0016-panel/EP-0055-US-0016-TK-0006-connected-panel/EP-0055-US-0016-TK-0006-connected-panel.md) проверено в составе EP-0055-US-0016-TK-0001-layout.
+
+Исправление [EP-0055-US-0016-TK-0007-contact-controls](EP-0055-US-0016-panel/EP-0055-US-0016-TK-0007-contact-controls/EP-0055-US-0016-TK-0007-contact-controls.md) проверено в составе EP-0055-US-0016-TK-0001-layout.
