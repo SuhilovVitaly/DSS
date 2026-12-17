@@ -118,7 +118,7 @@ public static class PilotNavigation
     private static FlightStep Route(FlightFrame f, bool changing)
     {
         var request = f.State.Request;
-        if (IsApproachTo(request)) return DirectedPass(f);
+        if (IsApproachTo(request)) return request.Points[0].IsObject ? MovingPass(f) : DirectedPass(f);
         if (request.Points[^1].IsObject && f.Target == null) return RangePlan.Lost(f, "target_lost");
         long elapsed = 0;
         double distance = 0;
@@ -157,8 +157,63 @@ public static class PilotNavigation
     }
 
     public static bool IsApproachTo(FlightRequest request) =>
-        request is { Mode: FlightModes.Route, PilotSpeed: true, FinalMode: FlightFinal.Pass, HeadingDeg: >= 0 and < 360 } &&
-        !request.Points.IsDefaultOrEmpty && request.Points.Length == 1 && request.Points[0].IsCoordinate;
+        request is { Mode: FlightModes.Route, PilotSpeed: true, FinalMode: FlightFinal.Pass } &&
+        !request.Points.IsDefaultOrEmpty && request.Points.Length == 1 &&
+        (request.Points[0].IsObject ? request.HeadingDeg == null :
+            request.Points[0].IsCoordinate && request.HeadingDeg is >= 0 and < 360);
+
+    private const long PassCheckMs = 1000;
+
+    // The target may change course between snapshots. Keep the same geometry when
+    // its measured position still agrees with the original constant-velocity track.
+    private static bool OnTrack(ApproachRoute route, ObjectMotionSnapshot target, long deltaMs)
+    {
+        if (route.Track is not { } track) return false;
+        double sinceCheck = route.ElapsedMs % PassCheckMs;
+        double sliceMs = Math.Min(deltaMs, PassCheckMs - sinceCheck);
+        if (sinceCheck != 0 && route.ElapsedMs + sliceMs < route.DurationMs) return true;
+        if (Math.Abs(track.SpeedKmS - target.SpeedKmS) > 1e-8 ||
+            Math.Abs(ArrivalPlan.Delta(route.TargetDirection, target.Direction)) > 1e-6) return false;
+        var at = LinearMotionPredictor.PredictStraightPose(track.X, track.Y, route.TargetDirection, track.SpeedKmS, route.ElapsedMs);
+        return Math.Abs(at.X - target.X) < 1e-5 && Math.Abs(at.Y - target.Y) < 1e-5;
+    }
+
+    private static FlightStep MovingPass(FlightFrame f)
+    {
+        if (f.Target == null || f.Target.ObjectId != f.State.Request.Points[0].ObjectId)
+            return Wait(f with { State = f.State with { PassRoute = null } }, "target_lost", "Leg");
+        if (f.Ship.SpeedKmS <= 0 || f.TurnDegS < 1)
+            return Wait(f with { State = f.State with { PassRoute = null } }, "need_speed", "Leg");
+
+        // Split coarse ticks at physical seconds measured from the start of the
+        // curve. A different snapshot cadence must not change the steering decisions.
+        var frame = f;
+        long spent = 0;
+        while (true)
+        {
+            var route = PlanApproachTo(frame);
+            long untilCheck = PassCheckMs - (long)(route?.ElapsedMs ?? 0) % PassCheckMs;
+            long dt = Math.Min(frame.DeltaMs, untilCheck);
+            var slice = frame with { DeltaMs = dt };
+            var step = route == null
+                ? Wait(slice with { State = slice.State with { PassRoute = null } }, "unreachable", "Leg")
+                : FollowPass(slice, route);
+            if (step.State.Status == FlightStatus.Completed)
+            {
+                long tail = frame.DeltaMs - dt;
+                return new(HoldMotion.Sample(step.Ship, tail), step.State,
+                    f.Ship.SpeedKmS * f.DeltaMs / 1000, spent + step.UsedMs);
+            }
+            spent += dt;
+            if (dt < untilCheck)
+                return step with { DistanceKm = f.Ship.SpeedKmS * spent / 1000, UsedMs = spent };
+            frame = f with
+            {
+                State = step.State, Ship = step.Ship, Target = MeetingPlan.TargetAt(f, spent),
+                MotionTimeMs = f.MotionTimeMs + spent, DeltaMs = f.DeltaMs - spent
+            };
+        }
+    }
 
     // Stay on the original curve. Solving again from a rounded position on the middle arc
     // can select a different tangent or even reverse the turn.
@@ -168,15 +223,40 @@ public static class PilotNavigation
         int turn = (int)f.TurnDegS;
         if (s.SpeedKmS <= 0 || turn <= 0 || !IsApproachTo(f.State.Request)) return null;
         var point = f.State.Request.Points[0];
-        double x = point.X!.Value, y = point.Y!.Value, heading = f.State.Request.HeadingDeg!.Value;
+        if (point.IsObject && (f.Target == null || f.Target.ObjectId != point.ObjectId)) return null;
+        if (point.IsObject && f.Target is { } contact &&
+            (!double.IsFinite(contact.SpeedKmS) || contact.SpeedKmS < 0 || !double.IsFinite(contact.Direction) ||
+             !double.IsFinite(ArrivalPlan.Range(s, contact.X, contact.Y)))) return null;
         if (f.State.PassRoute is { } current && current.SpeedKmS == s.SpeedKmS && current.TurnRate == turn &&
-            current.TargetX == x && current.TargetY == y && current.TargetDirection == heading)
+            (point.IsObject
+                ? OnTrack(current, f.Target!, f.DeltaMs)
+                : current.Track == null && current.TargetX == point.X && current.TargetY == point.Y &&
+                    current.TargetDirection == f.State.Request.HeadingDeg))
         {
             // A route paused while the pilot manoeuvred needs a new origin on resume.
             var at = ApproachLineCaptureMath.PredictPose(current, current.ElapsedMs);
             if (Math.Abs(at.X - s.X) < 1e-6 && Math.Abs(at.Y - s.Y) < 1e-6 &&
                 Math.Abs(ArrivalPlan.Delta(at.Direction, s.Direction)) < 1e-7) return current;
         }
+        if (point.IsObject)
+        {
+            var t = f.Target!;
+            var track = new ApproachTrack(t.X, t.Y, t.SpeedKmS);
+            if (t.SpeedKmS == 0)
+                return FixedPass(s, turn, t.X, t.Y, t.Direction) with { Track = track };
+            var solution = ApproachPursuitMath.SolveInterceptFlyThroughPlan(s.X, s.Y, s.Direction, s.SpeedKmS,
+                t.X, t.Y, t.Direction, t.SpeedKmS, turn);
+            if (!solution.HasIntercept) return null;
+            var path = solution.Plan;
+            return new(s.X, s.Y, s.Direction, s.SpeedKmS, turn, path.Type, path.FirstRemainingUnits,
+                path.SecondRemainingUnits, path.ThirdRemainingUnits, solution.TargetXAtIntercept,
+                solution.TargetYAtIntercept, t.Direction, Track: track);
+        }
+        return FixedPass(s, turn, point.X!.Value, point.Y!.Value, f.State.Request.HeadingDeg!.Value);
+    }
+
+    private static ApproachRoute FixedPass(ObjectMotionSnapshot s, int turn, double x, double y, double heading)
+    {
         // On the final arc the two turning circles coincide. Computing a tangent between
         // nearly identical centres can turn sub-millimetre roundoff into an extra lap.
         double radius = s.SpeedKmS * 10 * 180 / (Math.PI * turn);
@@ -199,6 +279,11 @@ public static class PilotNavigation
     {
         if (PlanApproachTo(f) is not { } route)
             return Wait(f with { State = f.State with { PassRoute = null } }, "need_speed", "Leg");
+        return FollowPass(f, route);
+    }
+
+    private static FlightStep FollowPass(FlightFrame f, ApproachRoute route)
+    {
         // PredictPose integrates any time left after crossing on the terminal heading.
         double elapsed = route.ElapsedMs + f.DeltaMs;
         var pose = ApproachLineCaptureMath.PredictPose(route, elapsed);
@@ -206,7 +291,7 @@ public static class PilotNavigation
         bool done = elapsed + 1e-7 >= route.DurationMs;
         var state = f.State with
         {
-            Phase = done ? "Completed" : "Leg",
+            Phase = done ? "Completed" : "Leg", Reason = null,
             PassRoute = done ? null : route with { ElapsedMs = elapsed },
             Status = done ? FlightStatus.Completed : FlightStatus.Running,
             Axes = done ? FlightAxes.None : FlightAxes.Both

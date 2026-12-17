@@ -295,7 +295,8 @@ public sealed partial class GameSessionScreen
         canvas.Save();
         canvas.ClipRect(SKRect.Create(left, top, width - (canCancel ? 104 : 0), 56));
         var mode = active?.Request.Mode;
-        var title = active != null && PilotNavigation.IsApproachTo(active.Request) ? $"ApproachTo · {active.Request.HeadingDeg:0.#}°" :
+        var title = active != null && PilotNavigation.IsApproachTo(active.Request) ?
+            (active.PassRoute?.TargetDirection ?? active.Request.HeadingDeg) is double course ? $"ApproachTo · {course:0.#}°" : "ApproachTo" :
             active?.Request.InterceptKind == "Match" ? FlightText("Rendezvous") : active?.Request.FinalMode == FlightFinal.Near ? FlightText("Near") : active?.Request.FinalMode == FlightFinal.Pass ? FlightText("FlyThrough") : mode == null ? FlightText("Both") : FlightText(mode);
         var status = _flightCard.Pending != null ? FlightText("Pending") :
             active == null ? "" : FlightText(active.Status.ToString());

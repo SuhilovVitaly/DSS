@@ -70,7 +70,15 @@ public sealed partial class SimulationEngine
                     pass.ElapsedMs < 0 || pass.ElapsedMs >= pass.DurationMs)
                     throw new ScenarioException("Invalid ApproachTo progress.");
                 var origin = new ObjectMotionSnapshot(order.ObjectId, pass.X, pass.Y, pass.SpeedKmS, pass.Direction);
-                var expected = PilotNavigation.PlanApproachTo(new(order with { PassRoute = null }, origin, null,
+                ObjectMotionSnapshot? target = null;
+                if (pass.Track is { } track)
+                {
+                    if (order.TargetId == null || !double.IsFinite(track.X) || !double.IsFinite(track.Y) ||
+                        !double.IsFinite(track.SpeedKmS) || track.SpeedKmS < 0 || !double.IsFinite(pass.TargetDirection))
+                        throw new ScenarioException("Invalid ApproachTo track.");
+                    target = new(order.TargetId, track.X, track.Y, track.SpeedKmS, pass.TargetDirection);
+                }
+                var expected = PilotNavigation.PlanApproachTo(new(order with { PassRoute = null }, origin, target,
                     0, 0, pass.SpeedKmS, pass.TurnRate, 0, 0));
                 if (expected != (pass with { ElapsedMs = 0 }))
                     throw new ScenarioException("Invalid ApproachTo curve.");

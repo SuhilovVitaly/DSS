@@ -1,4 +1,5 @@
 using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Engine.Scenario;
 using static DeepSpaceSaga.Engine.Tests.Ep0055Us0001Tk0003Tests;
 using static DeepSpaceSaga.Engine.Tests.Ep0055Us0005Tk0002Tests;
 using static DeepSpaceSaga.Engine.Tests.Ep0055Us0006Tk0002Tests;
@@ -7,6 +8,45 @@ namespace DeepSpaceSaga.Engine.Tests;
 
 public sealed class ApproachToEngineTests
 {
+    private static FlightRequest Live => new(FlightModes.Route, Points: [new(null, null, "OTHER")],
+        FinalMode: FlightFinal.Pass, PilotSpeed: true);
+
+    [Fact]
+    public void MovingTargetIsMetOnCourseAcrossSaveAndUnevenTimeSteps()
+    {
+        using var e = Contact(0, -1000, 1000, 0, 3000);
+        var pass = Send(e, Order("live", Live)).Flight!;
+        Assert.Equal("OTHER", pass.TargetId);
+        Assert.Equal(-1500, pass.PassRoute!.TargetY, 6);
+        var at = At(e, 7234);
+        var save = e.CaptureSaveStateForTests(at.GameTimeMs, SimulationSpeed.Speed1, 7234);
+        e.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(save), true, isSave: true), true);
+        Assert.Equal(at.Flight!.PassRoute, e.CaptureSnapshot().Flight!.PassRoute);
+        Assert.Equal(FlightStatus.Running, At(e, 49999).Flight!.Status);
+        var end = At(e, 50000);
+        Assert.Equal(FlightStatus.Completed, end.Flight!.Status);
+        Assert.Equal(-1500, end.Objects[0].Y, 6);
+        Assert.Equal(end.Objects.Single(o => o.ObjectId == "OTHER").Y, end.Objects[0].Y, 6);
+        Assert.Equal(3, end.Objects[0].SpeedKmS);
+        Assert.Equal(0, end.Objects[0].Direction, 6);
+    }
+
+    [Fact]
+    public void PilotAccelerationMakesTheSameLiveOrderFeasible()
+    {
+        using var e = Contact(0, -1000, 1200, 0, 1000, thrust: 40);
+        Assert.Equal("unreachable", Send(e, Order("live", Live)).Flight!.Reason);
+        Send(e, Order("speed", new(FlightModes.SetSpeed, SpeedMps: 1400)));
+        var early = At(e, 1000);
+        Assert.Equal(1.04, early.Objects[0].SpeedKmS, 6);
+        Assert.Equal("unreachable", early.Flight!.Reason);
+        var later = At(e, 11000);
+        Assert.Equal("live", later.Flight!.Id);
+        Assert.Equal(1.4, later.Objects[0].SpeedKmS, 6);
+        Assert.NotNull(later.Flight.PassRoute);
+        Assert.Null(later.Flight.Reason);
+    }
+
     private static FlightRequest PassRequest => new(FlightModes.Route, Points: [new(1200, -1000)],
         FinalMode: FlightFinal.Pass, HeadingDeg: 90, PilotSpeed: true);
 

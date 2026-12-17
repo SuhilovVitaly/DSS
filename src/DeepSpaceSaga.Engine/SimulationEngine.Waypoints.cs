@@ -18,10 +18,11 @@ public sealed partial class SimulationEngine
             {
                 if (FlightTarget(id, time) is not { } target) return CommandStartOutcome.Rejected("target_lost");
                 var motor = _registry.ModuleTypes.GetDefinition(_objects[index].Modules[slot].ModuleTypeIndex);
-                if (target.SpeedKmS > CruiseLimit.Resolve(active.Request, motor.MaxSpeedMps!.Value / 1000d))
+                if (!PilotNavigation.IsApproachTo(active.Request) && target.SpeedKmS > CruiseLimit.Resolve(active.Request, motor.MaxSpeedMps!.Value / 1000d))
                     return CommandStartOutcome.Rejected("target_fast");
             }
             if (CruiseLimit.FixedPass(active.Request)) return StartPass(command, time, active.Request, active);
+            if (PilotNavigation.IsApproachTo(active.Request) && active.TargetId != null) active = active with { PassRoute = null };
             return BeginFlight(index, slot, time, command, active with { Status = FlightStatus.Running, Axes = FlightAxes.Both, Phase = "Leg", Reason = null });
         }
         ReleaseSteering(index, slot, time);
@@ -63,7 +64,7 @@ public sealed partial class SimulationEngine
         if (last.IsObject)
         {
             if (FlightTarget(last.ObjectId, time) is not { } target) return CommandStartOutcome.Rejected("target_lost");
-            if (target.SpeedKmS > cap) return CommandStartOutcome.Rejected("target_fast");
+            if (!PilotNavigation.IsApproachTo(request) && target.SpeedKmS > cap) return CommandStartOutcome.Rejected("target_fast");
             if (request.FinalMode == FlightFinal.Follow && target.SpeedKmS == 0) return CommandStartOutcome.Rejected("no_heading");
         }
         if (request.FinalMode == FlightFinal.Near && request.RadiusSource == "Objective")

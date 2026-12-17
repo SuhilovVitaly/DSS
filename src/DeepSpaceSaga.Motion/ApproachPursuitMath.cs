@@ -10,7 +10,7 @@ public readonly record struct ApproachFlyThroughPlan(
         FirstRemainingUnits + SecondRemainingUnits + ThirdRemainingUnits;
 }
 
-public static class ApproachPursuitMath
+public static partial class ApproachPursuitMath
 {
     private const double UnitsPerKmS = 10.0; // 1 km/s → 10 world units/s.
 

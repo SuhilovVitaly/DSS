@@ -4,6 +4,109 @@ namespace DeepSpaceSaga.Motion.Tests;
 
 public sealed class ApproachToTests
 {
+    private static FlightFrame Moving(double speed = 3, double targetSpeed = 1)
+    {
+        var request = new FlightRequest(FlightModes.Route, Points: [new(null, null, "a")],
+            FinalMode: FlightFinal.Pass, PilotSpeed: true);
+        return new(RoutePlan.Select(new("pass", "p", "m", request), 0), new("p", 0, 0, speed, 0),
+            new("a", 0, -1000, targetSpeed, 0), .04, .04, 6, 4, 175, 0);
+    }
+
+    private static FlightFrame Advance(FlightFrame frame, long ms)
+    {
+        var step = PilotNavigation.Step(frame with { DeltaMs = ms });
+        return frame with { State = step.State, Ship = step.Ship, MotionTimeMs = frame.MotionTimeMs + ms,
+            Target = MeetingPlan.TargetAt(frame, ms) };
+    }
+
+    [Fact]
+    public void LivePassRechecksOnMotionSecondsAndKeepsUnchangedGeometry()
+    {
+        var start = Moving();
+        var f = Advance(start, 317);
+        var original = f.State.PassRoute!;
+        Assert.Equal(-1500, original.TargetY, 6);
+        Assert.Equal(50000, original.DurationMs, 5);
+        f = Advance(f, 2683);
+        Assert.Equal(original with { ElapsedMs = 3000 }, f.State.PassRoute);
+        f = Advance(f, 123);
+        f = f with { Target = f.Target! with { Direction = 95, SpeedKmS = 1.2 } };
+        var early = Advance(f, 876);
+        Assert.Equal(original with { ElapsedMs = 3999 }, early.State.PassRoute);
+        var corrected = Advance(early, 1);
+        var curve = corrected.State.PassRoute!;
+        Assert.Equal(95, curve.TargetDirection);
+        Assert.Equal(corrected.Ship.X, curve.X, 7);
+        Assert.Equal(corrected.Ship.Y, curve.Y, 7);
+        var target = corrected.Target!;
+        var meeting = LinearMotionPredictor.PredictStraightPose(target.X, target.Y, 95, 1.2, curve.DurationMs);
+        var end = ApproachLineCaptureMath.PredictPose(curve, curve.DurationMs);
+        Assert.Equal(meeting.X, end.X, 5);
+        Assert.Equal(meeting.Y, end.Y, 5);
+        Assert.Equal(95, end.Direction);
+        var coarse = Advance(f, 14000);
+        var fine = Advance(corrected, 13123);
+        Assert.Equal(fine.Ship.X, coarse.Ship.X, 6);
+        Assert.Equal(fine.Ship.Y, coarse.Ship.Y, 6);
+        Assert.Equal(3, coarse.Ship.SpeedKmS);
+    }
+
+    [Fact]
+    public void UnreachableOrderDriftsAndReacquiresWithoutChangingSpeed()
+    {
+        var f = Advance(Moving(1, 2), 5000);
+        Assert.Equal("unreachable", f.State.Reason);
+        Assert.Equal("a", f.State.TargetId);
+        Assert.Equal(FlightStatus.Running, f.State.Status);
+        Assert.Equal(-50, f.Ship.Y, 6);
+        f = Advance(f with { Target = f.Target! with { SpeedKmS = .5 } }, 1000);
+        Assert.NotNull(f.State.PassRoute);
+        Assert.Null(f.State.Reason);
+        Assert.Equal(1, f.Ship.SpeedKmS);
+        f = Advance(f with { Target = new("other", 0, 0, 0, 0) }, 500);
+        Assert.Null(f.State.PassRoute);
+        Assert.Equal("target_lost", f.State.Reason);
+    }
+
+    [Fact]
+    public void CrossingABoundaryAfterTargetTurnsCannotCompleteAtTheStalePoint()
+    {
+        var f = Advance(Moving(), 49750);
+        f = Advance(f with { Target = f.Target! with { Direction = 90 } }, 300);
+        Assert.Equal(FlightStatus.Running, f.State.Status);
+        Assert.Equal(90, f.State.PassRoute!.TargetDirection);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(1.000001)]
+    [InlineData(2)]
+    public void EqualOrFasterIncomingTargetCanBeMetWithoutThrust(double speed)
+    {
+        var start = Moving(1, speed);
+        double x = speed == 1 ? 500 : 100;
+        double y = speed == 1 ? 1 : 2000;
+        var f = start with { Target = start.Target! with { X = x, Y = y } };
+        var curve = PilotNavigation.PlanApproachTo(f)!;
+        var at = ApproachLineCaptureMath.PredictPose(curve, curve.DurationMs);
+        var target = LinearMotionPredictor.PredictStraightPose(x, y, 0, speed, curve.DurationMs);
+        Assert.Equal(target.X, at.X, 5);
+        Assert.Equal(target.Y, at.Y, 5);
+        Assert.Equal(0, at.Direction);
+        Assert.Equal(1, curve.SpeedKmS);
+    }
+
+    [Fact]
+    public void DriftingPositionAloneReplacesTheCurveAtOneSecond()
+    {
+        var f = Advance(Moving(), 600);
+        var target = f.Target! with { X = 10 };
+        var step = Advance(f with { Target = target }, 400);
+        Assert.Equal(10, step.State.PassRoute!.TargetX, 6);
+        Assert.Equal(0, step.State.PassRoute.ElapsedMs);
+        Assert.Equal(-30, step.Ship.Y, 6);
+    }
+
     private static FlightFrame Frame(double dx, double dy, double heading)
     {
         var ship = new ObjectMotionSnapshot("p", -23449072, 16082089, .7, 7);

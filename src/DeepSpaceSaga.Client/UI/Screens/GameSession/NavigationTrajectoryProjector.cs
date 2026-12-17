@@ -159,7 +159,11 @@ internal sealed class NavigationTrajectoryProjector
         if (PilotNavigation.IsApproachTo(frame.State.Request))
         {
             if (PilotNavigation.PlanApproachTo(frame) is not { } pass)
-                return new(points, null, frame.State with { Reason = "need_speed" });
+                return new(points, null, frame.State with
+                {
+                    Reason = frame.State.Request.Points[0].IsObject && frame.Target == null ? "target_lost" :
+                        frame.Ship.SpeedKmS <= 0 || frame.TurnDegS < 1 ? "need_speed" : "unreachable"
+                });
             AppendPass(points, pass);
             var exit = ApproachLineCaptureMath.PredictPose(pass, pass.DurationMs + 2000);
             points.Add(new(exit.X, exit.Y));

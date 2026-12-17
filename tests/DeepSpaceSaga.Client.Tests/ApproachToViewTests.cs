@@ -9,6 +9,38 @@ namespace DeepSpaceSaga.Client.Tests;
 public sealed class ApproachToViewTests
 {
     [Fact]
+    public void MaximumSpeedPreviewMeetsEachMovingAsteroidOnItsCourse()
+    {
+        if (PublicDemoProfile.Enabled) return;
+        var path = Path.Combine(AppContext.BaseDirectory, "Scenarios", "Default_500", "scenario.json");
+        using var engine = EngineContentLoader.CreateEngineFromScenarioFile(DefaultSystemContentTests.Settings, path, 42);
+        var world = engine.CaptureSnapshotForTests();
+        var motor = Assert.Single(world.InstalledModules, m => m.EngineMotion != null);
+        var limits = motor.EngineMotion!;
+        var ship = Assert.Single(world.Objects, o => o.ObjectId == world.PlayerShipObjectId) with { SpeedKmS = limits.MaxSpeedKmS };
+        for (int i = 1; i <= 20; i++)
+        {
+            var target = Assert.Single(world.Objects, o => o.ObjectId == $"AST-{i:0000}");
+            var request = new FlightRequest(FlightModes.Route, Points: [new(null, null, target.ObjectId)],
+                FinalMode: FlightFinal.Pass, PilotSpeed: true);
+            var state = RoutePlan.Select(new("pass", ship.ObjectId, motor.ModuleId, request), 0);
+            var frame = new FlightFrame(state, ship, target, limits.AccelerationKmS2, limits.AccelerationKmS2,
+                limits.MaxSpeedKmS, limits.TurnRateDegPerSec, 0, 0);
+            var pass = PilotNavigation.PlanApproachTo(frame)!;
+            var line = NavigationTrajectoryProjector.ProjectRoute(frame);
+            var at = LinearMotionPredictor.PredictStraightPose(target.X, target.Y, target.Direction, target.SpeedKmS, pass.DurationMs);
+            Assert.Equal(at.X, line.Points[^2].X, 4);
+            Assert.Equal(at.Y, line.Points[^2].Y, 4);
+            long duration = (long)Math.Ceiling(pass.DurationMs);
+            var result = PilotNavigation.Step(frame with { DeltaMs = duration });
+            Assert.Equal(FlightStatus.Completed, result.State.Status);
+            Assert.Equal(target.Direction, result.Ship.Direction, 5);
+            Assert.Equal(limits.MaxSpeedKmS, result.Ship.SpeedKmS);
+            Assert.InRange(ArrivalPlan.Range(result.Ship, at.X, at.Y), 0, limits.MaxSpeedKmS * .001 + .0001);
+        }
+    }
+
+    [Fact]
     public void ManeuverRangeExecutesThePreviewFromTheFirstTurnToTheExit()
     {
         if (PublicDemoProfile.Enabled) return;
@@ -46,7 +78,7 @@ public sealed class ApproachToViewTests
     }
 
     [Fact]
-    public async Task SingleClickStartsThePassAndKeepsTheCapturedPoseAfterTheTargetMoves()
+    public async Task SingleClickTracksTheObjectUsingItsAuthoritativeMotion()
     {
         await using var f = new ManualManeuverInputTests.Fixture();
         var world = f.Screen.FrameEvidenceSnapshot!;
@@ -77,27 +109,33 @@ public sealed class ApproachToViewTests
         var command = Assert.Single(f.Commands);
         Assert.Null(command.TargetObjectId);
         Assert.True(PilotNavigation.IsApproachTo(command.Flight!));
-        Assert.Equal(new FlightPoint(10200, 9600), Assert.Single(command.Flight!.Points));
-        Assert.Equal(90, command.Flight.HeadingDeg);
+        Assert.Equal(new FlightPoint(null, null, other.ObjectId), Assert.Single(command.Flight!.Points));
+        Assert.Null(command.Flight.HeadingDeg);
+        Assert.Empty(GameSessionScreen.Numbered(command.Flight));
         f.Emit();
         Render();
         Assert.Equal(FlightStatus.Running, screen.FrameEvidenceSnapshot!.Flight!.Status);
         Assert.Equal(SimulationSpeed.Speed0, screen.FrameEvidenceSnapshot.CurrentSpeed);
         var exit = screen.DisplayedPlayerTrajectoryEnd!.Value;
-        Assert.Equal(10260, exit.X, 5);
-        Assert.Equal(9600, exit.Y, 5);
+        var live = screen.FrameEvidenceSnapshot.Flight!;
+        Assert.Equal(other.ObjectId, live.TargetId);
+        var curve = live.PassRoute!;
+        var targetAtExit = LinearMotionPredictor.PredictStraightPose(other.X, other.Y, other.Direction,
+            other.SpeedKmS, curve.DurationMs);
+        var expectedExit = LinearMotionPredictor.PredictStraightPose(targetAtExit.X, targetAtExit.Y, other.Direction, 3, 2000);
+        Assert.Equal(expectedExit.X, exit.X, 5);
+        Assert.Equal(expectedExit.Y, exit.Y, 5);
         // The old in-flight estimate at the top centre must no longer intercept map input.
         double beforeZoom = screen.CameraPixelsPerWorldUnit;
         screen.OnMouseWheel(960, 32, -1);
         Assert.True(screen.CameraPixelsPerWorldUnit < beforeZoom);
         f.Emit(1000);
-        Assert.True(f.Player.Direction > 0);
-        f.Emit(60000);
+        Assert.Equal(curve with { ElapsedMs = 1000 }, screen.FrameEvidenceSnapshot!.Flight!.PassRoute);
+        f.Emit((long)Math.Ceiling(curve.DurationMs));
         Assert.Equal(FlightStatus.Completed, screen.FrameEvidenceSnapshot!.Flight!.Status);
         Assert.Equal(3, f.Player.SpeedKmS, 6);
-        Assert.Equal(90, f.Player.Direction, 6);
-        Assert.Equal(9600, f.Player.Y, 5);
-        Assert.True(f.Player.X > 10200);
+        Assert.Equal(other.Direction, f.Player.Direction, 6);
+        Assert.InRange(ArrivalPlan.Range(f.Player, targetAtExit.X, targetAtExit.Y), 0, .00301);
     }
 
     [Theory]

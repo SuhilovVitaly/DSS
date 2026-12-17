@@ -60,7 +60,8 @@ public sealed record FlightRequest(
         var last = Points[^1];
         return (FinalMode ?? FlightFinal.Stop) switch
         {
-            FlightFinal.Stop or FlightFinal.Pass => last.IsCoordinate,
+            FlightFinal.Stop => last.IsCoordinate,
+            FlightFinal.Pass => last.IsCoordinate || (PilotSpeed && Points.Length == 1 && last.IsObject && HeadingDeg == null),
             FlightFinal.Dock => last.IsObject,
             FlightFinal.Follow => last.IsObject && DistanceKm is > 0 and < double.PositiveInfinity,
             FlightFinal.Near => (last.IsObject || last.IsCoordinate) && (RadiusSource switch
