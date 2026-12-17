@@ -38,8 +38,8 @@ public sealed class Ep0055Us0016Tk0003Tests
     public void ConfirmEditCancelHitTests()
     {
         var r = EditorBounds(1280, 16);
-        var confirm = EditorAction(r, 0, 2, r.Bottom - 57, 42);
-        var cancel = EditorAction(r, 1, 2, r.Bottom - 57, 42);
+        var confirm = EditorAction(r, 0, 2, r.Bottom - 55, 42);
+        var cancel = EditorAction(r, 1, 2, r.Bottom - 55, 42);
         Assert.True(confirm.Contains(confirm.MidX, confirm.MidY)); Assert.False(cancel.Contains(confirm.MidX, confirm.MidY));
         Assert.True(cancel.Right < r.Right && confirm.Right < cancel.Left);
         Assert.True(r.Bottom + 74 + 110 <= 612 - 142);

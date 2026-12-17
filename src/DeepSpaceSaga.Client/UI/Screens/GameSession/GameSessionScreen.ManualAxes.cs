@@ -87,7 +87,7 @@ public sealed partial class GameSessionScreen
         if (snapshot.Objects.IsDefaultOrEmpty || snapshot.InstalledModules.IsDefaultOrEmpty) return;
         var ship = snapshot.Objects.FirstOrDefault(o => o.ObjectId == owner);
         if (ship is null || ship.IsDocked || ship.IsDestroyed) return;
-        var engine = snapshot.InstalledModules.FirstOrDefault(m => m.ModuleTypeId.StartsWith("module.engine.", StringComparison.Ordinal));
+        var engine = snapshot.InstalledModules.FirstOrDefault(m => m.ModuleId == PlayerEngineModuleId);
         if (!ManeuverEngineReady(engine))
         {
             _heldTurn = null; _heldSpeed = null;

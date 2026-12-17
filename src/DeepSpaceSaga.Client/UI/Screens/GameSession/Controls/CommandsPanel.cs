@@ -827,8 +827,8 @@ public sealed class CommandsPanel
                 NavigationComputerCommandTypes.Dock => Localization.Get("Flight.Dock"),
                 ShipEngineCommandTypes.SpeedSynchronization => Localization.Get("Flight.SyncSpeed"),
                 ShipEngineCommandTypes.DirectionSynchronization => Localization.Get("Flight.SyncHeading"),
-                ShipEngineCommandTypes.Brake => Localization.Get("Flight.Brake"),
-                ShipEngineCommandTypes.Accelerate => Localization.Get("Flight.Accelerate"),
+                ShipEngineCommandTypes.Brake => Localization.Get("Flight.SlowDown"),
+                ShipEngineCommandTypes.Accelerate => Localization.Get("Flight.SpeedUp"),
                 ShipEngineCommandTypes.TurnLeftStep => Localization.Get("Flight.Left"),
                 ShipEngineCommandTypes.TurnRightStep => Localization.Get("Flight.Right"),
                 _ => metadata?.DisplayName ?? commandTypeId

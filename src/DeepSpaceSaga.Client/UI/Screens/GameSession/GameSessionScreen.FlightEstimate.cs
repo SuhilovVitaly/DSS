@@ -90,7 +90,8 @@ public sealed partial class GameSessionScreen
         if (b?.ReservedKg is > 0 && q.ReservedAfterKg is decimal after) rows.Add(Fmt("EstimateReserve", b.ReservedKg.Value, after));
         if (q.MissingKg is > 0) rows.Add(FlightText("TimeDeficit") + " · " + Fmt("EstimateShort", q.MissingKg.Value));
         float w = Math.Min(390, _uiViewportW - 16), top = _draftBounds.IsEmpty ? 6 : _draftBounds.Bottom + 74;
-        var r = SKRect.Create((_uiViewportW - w) / 2, top, w, rows.Count * 20 + 10);
+        int stride = rows.Count > 5 ? 16 : 20;
+        var r = SKRect.Create((_uiViewportW - w) / 2, top, w, rows.Count * stride + 10);
         using var bg = new SKPaint { Color = new SKColor(9, 22, 32, 239) };
         _quoteBounds = r;
         canvas.DrawRoundRect(r, 5, 5, bg);
@@ -101,7 +102,7 @@ public sealed partial class GameSessionScreen
             canvas.Scale(Math.Min(1, (w - 16) / Math.Max(1, _panelTextPaint.MeasureText(row))), 1);
             canvas.DrawText(row, 0, 0, _panelTextPaint);
             canvas.Restore();
-            top += 20;
+            top += stride;
         }
     }
 }

@@ -215,7 +215,7 @@ public sealed partial class GameSessionScreen : IScreen
     private const float MechanicsButtonGap = 6f;
 
     internal string PlayerEngineModuleId => _buffer.Latest?.Snapshot is { InstalledModules.IsDefaultOrEmpty: false } world &&
- world.InstalledModules.FirstOrDefault(m => m.ModuleTypeId.StartsWith("module.engine.", StringComparison.Ordinal)) is { } motor ?
+ world.InstalledModules.Where(m => m.ModuleTypeId.StartsWith("module.engine.", StringComparison.Ordinal)).MinBy(m => m.Position) is { } motor ?
  motor.ModuleId : "MOD-PLAYER-ENGINE-01";
     private bool WaitingForRescue => _handle?.Connection.RescueStatus is RescueCheckpointStatus.Pending or RescueCheckpointStatus.Failed;
 
