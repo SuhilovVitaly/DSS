@@ -39,3 +39,5 @@ approval: workflow
 После изменения потолка активная фаза пересчитывается с нулевым интервалом до первой публикации. Регрессия проверяет Brake сразу и совпадение двух снимков.
 
 Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0023. Игра — оператор.
+
+Регрессия в наборе истории на aa5364452690b7e4896d63107b0220aedef94d4b — PASS. См. [реестр](../../Tickets.md).

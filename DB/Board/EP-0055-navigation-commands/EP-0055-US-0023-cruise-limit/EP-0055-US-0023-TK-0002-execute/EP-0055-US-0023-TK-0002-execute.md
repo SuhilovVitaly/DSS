@@ -111,3 +111,5 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 3) { throw 'Missing or s
 Потолок вычисляется перед планированием. Правка по ID меняет параметры скорости без смены назначения и прогресса. Неверное значение и конфликт со скоростью цели отклоняются до замены.
 
 Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0023. Игра — оператор.
+
+Проверка истории на aa5364452690b7e4896d63107b0220aedef94d4b — PASS для 3 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

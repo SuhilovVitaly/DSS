@@ -256,3 +256,17 @@
 - EP-0055-US-0023-TK-0003-labels — Подготовить подписи и причины отказа для RU и EN — 89cda35668bf96fba353d08f3962325aa5e7d65a ✓
 
 - EP-0055-US-0023-TK-0004-view — Встроить выбор потолка в карточку приказа — 1b61589832098dcbc13953ed2f3e229e85f9c9ea ✓
+
+- EP-0055-US-0023-TK-0005-cap-phase — Пересчитать фазу на границе правки лимита — aa5364452690b7e4896d63107b0220aedef94d4b ✓
+
+## US-0023 · aa5364452690b7e4896d63107b0220aedef94d4b
+
+Ревью 598d34b0d..TK-0005. Подтверждены переключение MAX, абсолютный и относительный предел, сохранение цели, пересчёт при смене характеристик, немедленная фаза торможения, повтор ID и устаревшая правка. Дополнительно проверены заход с перелётом, согласование скорости и независимый ручной поворот. Дополнительно на той же сборке пройдены 3/3 без пропусков и ошибок, фильтр FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0005Tk0002Tests.HighSpeedPassIsNotArrival|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0007Tk0002Tests.MatchAtSameTime|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0003Tk0002Tests.SpeedKeepsTurn · D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/1ca2fecd99/DeepSpaceSaga.Engine.Tests0.trx.
+
+Точные фильтры соответствуют строкам карты покрытия. Для каждого проекта выполнены `dotnet build tests/<project> -c Release --artifacts-path D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/build -m:1 -nr:false -p:NuGetAudit=false -p:IncludeSourceRevisionInInformationalVersion=false -p:EnableSourceControlManagerQueries=false -p:EnableSourceLink=false -p:RunAnalyzers=false --no-restore (при наличии project.assets.json)` и `dotnet test <Release DLL> --filter <точный список> --results-directory <каталог TRX> --logger trx;LogFileName=<имя TRX>`. Лимит 300000 мс. Проверки всех AC в пределах автоматизации. Визуальная приёмка NOT RUN, оператор.
+
+- DeepSpaceSaga.Motion.Tests — 3/3 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/3a1ae51bf0/DeepSpaceSaga.Motion.Tests0.trx
+- DeepSpaceSaga.Engine.Tests — 3/3 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/3a1ae51bf0/DeepSpaceSaga.Engine.Tests0.trx
+- DeepSpaceSaga.Client.Tests — 6/6 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/3a1ae51bf0/DeepSpaceSaga.Client.Tests0.trx
+
+Исправление [EP-0055-US-0023-TK-0005-cap-phase](EP-0055-US-0023-cruise-limit/EP-0055-US-0023-TK-0005-cap-phase/EP-0055-US-0023-TK-0005-cap-phase.md) проверено в составе EP-0055-US-0023-TK-0002-execute.
