@@ -165,3 +165,5 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 Размеры зоны нажатия и отрисовки вычисляются вместе. Подписи измеряются через Skia. Разведены регулятор, часы и карта, список седьмой и последующих точек листается. Доступно редактирование остатка маршрута.
 
 Release DeepSpaceSaga.Client.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0016. Игра — оператор.
+
+Проверка истории на 64ddd2358ff3f20907b01c171f1529193be704b6 — PASS для 4 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

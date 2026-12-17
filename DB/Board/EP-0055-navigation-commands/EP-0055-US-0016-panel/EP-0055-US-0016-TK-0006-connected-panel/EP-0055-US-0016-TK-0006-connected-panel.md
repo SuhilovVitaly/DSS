@@ -38,3 +38,5 @@ approval: workflow
 Тестовый поток открыт до отмены. Проверяются обе команды удержания и направление тяги.
 
 Release DeepSpaceSaga.Client.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0016. Игра — оператор.
+
+Регрессия в наборе истории на 64ddd2358ff3f20907b01c171f1529193be704b6 — PASS. См. [реестр](../../Tickets.md).
