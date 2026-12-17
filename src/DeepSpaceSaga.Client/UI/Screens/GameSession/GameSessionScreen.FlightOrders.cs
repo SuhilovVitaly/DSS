@@ -67,8 +67,10 @@ public sealed partial class GameSessionScreen
     private void DrawFlightCard(SKCanvas canvas, AuthoritativeSnapshot? world)
     {
         _keepSpeed = _keepHeading = _flightBounds = _cancelFlight = SKRect.Empty;
+        _speedStrip = SKRect.Empty;
         if (world == null) return;
         _flightCard.Observe(world);
+        DrawSpeedStrip(canvas, world);
         var active = _flightCard.Active;
         var player = FindPlayerShipMotion(world);
         bool manual = player?.TurnHoldRateDegPerSec != null || player?.SpeedHoldAccelerationKmS2 != null;
@@ -76,7 +78,7 @@ public sealed partial class GameSessionScreen
         if (!controls && active == null && _flightCard.Pending == null && _flightCard.Error == null) return;
         float width = Math.Min(450, _uiViewportW - 2 * (Controls.CommandsPanel.PanelWidth + PanelMargin));
         if (width < 160) return;
-        float left = (_uiViewportW - width) / 2, top = ComputeScaleSpeedRowY() - (controls ? 152 : 94);
+        float left = (_uiViewportW - width) / 2, top = ComputeScaleSpeedRowY() - (controls ? 274 : 216);
         _flightBounds = SKRect.Create(left, top, width, controls ? 114 : 56);
         using var background = new SKPaint { Color = new SKColor(9, 22, 32, 234) };
         canvas.DrawRoundRect(_flightBounds, 5, 5, background);
@@ -103,7 +105,10 @@ public sealed partial class GameSessionScreen
         var status = _flightCard.Pending != null ? FlightText("Pending") :
             active == null ? "" : FlightText(active.Status.ToString());
         canvas.DrawText($"{title} · {status}  {active?.TargetId}", left + 8, top + 21, _panelTextPaint);
-        string detail = _flightCard.Error is { } reason ? string.Format(FlightText("Error"), reason) :
+        string detail = (_flightCard.Error ?? active?.Reason) is { } reason ?
+            reason == "speed_range" ? string.Format(FlightText("SpeedRange"), PanelEngine?.EngineMotion?.MaxSpeedKmS * 1000) :
+            string.Format(FlightText("Error"), Localization.WorldManeuverError(reason)) :
+            mode == FlightModes.SetSpeed ? $"{active!.Request.SpeedMps:0} {FlightText("Mps")} · {FlightText(active.Phase)}" :
             $"{active?.Phase} · {FlightText(active?.Axes.ToString() ?? "Both")} · {active?.Request.FinalMode}";
         canvas.DrawText(detail, left + 8, top + 44, _panelTextPaint);
         canvas.Restore();

@@ -410,12 +410,14 @@ public sealed partial class GameSessionScreen : IScreen
 
     public void OnInputReset()
     {
+        _speedInput = null;
         CancelManeuverInput();
         _isPanningMap = _isCtrlLeftDown = _isCtrlRightDown = false;
     }
 
     public void OnDeactivated()
     {
+        _speedInput = null;
         _tacticalBattleEntry.ResetInput();
         _commandsPanel.ReleasePresentationCache();
         CancelManeuverInput();
@@ -486,6 +488,7 @@ public sealed partial class GameSessionScreen : IScreen
             return ScreenEvent.None;
         }
 
+        if (SpeedClick(uiX, uiY)) return ScreenEvent.None;
         if (HandleMapToolbarClick(uiX, uiY)) return ScreenEvent.None;
 
         // 0. Scale panel buttons (left of speed panel — check first)
@@ -674,6 +677,7 @@ public sealed partial class GameSessionScreen : IScreen
     public ScreenEvent OnKeyDown(Key key)
     {
         if (WaitingForRescue) return key == Key.Escape ? ScreenEvent.OpenGameMenu : ScreenEvent.None;
+        if (SpeedEditorKey(key)) return ScreenEvent.None;
         if (HandleDebugKey(key)) return ScreenEvent.None;
         if (!IsCtrlDown && ActiveDockTutorial?.KeyDown(key) == true) return ScreenEvent.None;
         if (!PublicDemoProfile.Enabled && CanOpenTacticalBattle && _tacticalBattleInputs.ShortcutAvailable && key == _tacticalBattleInputs.TacticalBattle)
@@ -1123,6 +1127,7 @@ public sealed partial class GameSessionScreen : IScreen
     /// </summary>
     private bool IsClickOnUiPanel(float uiX, float uiY)
     {
+        if (_speedStrip.Contains(uiX, uiY) || _flightBounds.Contains(uiX, uiY)) return true;
         if (ActiveDockTutorial?.Contains(uiX, uiY) == true) return true;
         if (RadioBounds.Contains(uiX, uiY) || _tacticalBattleEntry.Bounds.Contains(uiX, uiY) || _mapToolbarRect.Contains(uiX, uiY) || _lastScalePanelRect.Contains(uiX, uiY) ||
             _lastSpeedPanelRect.Contains(uiX, uiY) || _lastMechanicsPanelRect.Contains(uiX, uiY)) return true;

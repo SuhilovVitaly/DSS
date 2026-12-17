@@ -148,3 +148,5 @@
 - EP-0055-US-0003-TK-0001-speed-plan — Ограничить разгон и торможение заданной скоростью — e5c3b306e3792d08e9d61c0cf66949292f362699 ✓
 
 - EP-0055-US-0003-TK-0002-execute-setspeed — Исполнять Set Speed и Stop на границах движения — d0afaf616a3115c4e7a84343be72bde5c775217d ✓
+
+- EP-0055-US-0003-TK-0003-labels — Подготовить тексты RU и EN для Set Speed и Stop — c5db747825d9145b8ecce4d22a302987ff5dbd86 ✓
