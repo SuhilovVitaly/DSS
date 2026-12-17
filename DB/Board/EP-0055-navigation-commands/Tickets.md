@@ -622,3 +622,17 @@
 Исправление [EP-0055-US-0018-TK-0008-balance-registry](EP-0055-US-0018-campaign/EP-0055-US-0018-TK-0008-balance-registry/EP-0055-US-0018-TK-0008-balance-registry.md) проверено в составе EP-0055-US-0018-TK-0004-trade-trip.
 
 - EP-0055-US-0018 — результаты проверки истории — 661e2e6aaa05e99c9d77a50b19303a7d4bd7f7d9 ✓
+
+- EP-0055-US-0001-TK-0006-atomic-flight-input — Отклонять чужие параметры и возобновлять маршрут только после проверок — 7e48b9578a1d1ac789d105df9eb557bdbb053323 ✓
+
+## US-0001 · 7e48b9578a1d1ac789d105df9eb557bdbb053323
+
+Ревью 661e2e6aa..7e48b9578. R1 и R5 проверены реальными отказами и повторным чтением слота. Локальная переменная кандидата больше не изменяет подтверждённый полёт при отказе. Дополнительно на той же сборке пройдены 10/10 без пропусков и ошибок, фильтр FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0013Tk0003Tests.BrakeToMaximum|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0014Tk0002Tests.OnePortRequestEngine|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0022Tk0002Tests.PauseInsideStep|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0020Tk0002Tests.CaptureWins|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0019Tk0002Tests.LostContact|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0001Tk0004Tests.SaveMidTurn|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0004Tk0002Tests.RestoreLegacyOrbit|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0014Tk0005Tests.PermitAfterLoad|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0020Tk0002Tests.RouteSuspended|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0017Tk0001Tests.TrackingAndOrbit · D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/da13095f42/DeepSpaceSaga.Engine.Tests0.trx.
+
+Точные фильтры соответствуют строкам карты покрытия. Для каждого проекта выполнены `dotnet build tests/<project> -c Release --artifacts-path D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/build -m:1 -nr:false -p:NuGetAudit=false -p:IncludeSourceRevisionInInformationalVersion=false -p:EnableSourceControlManagerQueries=false -p:EnableSourceLink=false -p:RunAnalyzers=false --no-restore (при наличии project.assets.json)` и `dotnet test <Release DLL> --filter <точный список> --results-directory <каталог TRX> --logger trx;LogFileName=<имя TRX>`. Лимит 300000 мс. Проверки всех AC в пределах автоматизации. Визуальная приёмка NOT RUN, оператор.
+
+- DeepSpaceSaga.Contracts.Tests — 4/4 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/600120bec1/DeepSpaceSaga.Contracts.Tests0.trx
+- DeepSpaceSaga.Client.Tests — 8/8 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/600120bec1/DeepSpaceSaga.Client.Tests0.trx
+- DeepSpaceSaga.Engine.Tests — 10/10 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/600120bec1/DeepSpaceSaga.Engine.Tests0.trx
+
+Исправление [EP-0055-US-0001-TK-0006-atomic-flight-input](EP-0055-US-0001-orders/EP-0055-US-0001-TK-0006-atomic-flight-input/EP-0055-US-0001-TK-0006-atomic-flight-input.md) проверено в составе EP-0055-US-0001-TK-0003-orders.

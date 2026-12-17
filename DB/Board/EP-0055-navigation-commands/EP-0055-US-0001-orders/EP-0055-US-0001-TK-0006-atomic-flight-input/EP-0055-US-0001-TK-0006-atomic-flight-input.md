@@ -46,3 +46,5 @@ approval: workflow
 Структура параметров согласована у ввода и восстановления. При отказе после отхода не заменяется состояние приказа.
 
 Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0001. Игра — оператор.
+
+Проверка истории на 7e48b9578a1d1ac789d105df9eb557bdbb053323 — PASS для 2 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.
