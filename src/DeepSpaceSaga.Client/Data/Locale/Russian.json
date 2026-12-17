@@ -1,4 +1,12 @@
 {
+  "Flight.Closing": "Сближение",
+  "Flight.Near": "Сблизиться",
+  "Flight.PickDistance": "На расстояние…",
+  "Flight.Objective": "Зона задания · {0:0.##} км",
+  "Flight.ObjectiveLost": "Цель задания изменилась",
+  "Flight.ArrivalRange": "Прибытие · {0:0.##} км",
+  "Flight.ReachOnce": "Однократно · Δv {0:0.#} м/с",
+  "Flight.MeetMenu": "Перехват ›",
   "Flight.PortApproach": "Автоподход",
   "Flight.PortReady": "Запросить стыковку",
   "Flight.PortRelease": "Отстыковаться",

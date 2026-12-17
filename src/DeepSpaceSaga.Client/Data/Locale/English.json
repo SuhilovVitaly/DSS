@@ -1,4 +1,12 @@
 {
+  "Flight.Closing": "Closing",
+  "Flight.Near": "Close in",
+  "Flight.PickDistance": "Choose distance…",
+  "Flight.Objective": "Job zone · {0:0.##} km",
+  "Flight.ObjectiveLost": "Objective changed",
+  "Flight.ArrivalRange": "Arrival · {0:0.##} km",
+  "Flight.ReachOnce": "Once · Δv {0:0.#} m/s",
+  "Flight.MeetMenu": "Intercept ›",
   "Flight.PortApproach": "Auto approach",
   "Flight.PortReady": "Request docking",
   "Flight.PortRelease": "Undock",
