@@ -1,4 +1,8 @@
 {
+  "Flight.FlyThrough": "Fly Through",
+  "Flight.OrbitObject": "Orbit object",
+  "Flight.PassHint": "Ctrl+LMB · fly through point",
+  "Flight.NeedSpeed": "Accelerate first",
   "Flight.SetSpeed": "Set speed",
   "Flight.Stop": "Stop",
   "Flight.Max": "MAX",

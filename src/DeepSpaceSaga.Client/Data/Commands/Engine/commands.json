@@ -102,7 +102,7 @@
         },
         {
             "typeId": "engine.orbit",
-            "displayName": "Orbit",
+            "displayName": "Fly Through",
             "timeFactor": 1.0,
             "complexityFactor": 1.0,
             "consumptionFactor": 1.0,
