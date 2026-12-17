@@ -400,3 +400,17 @@
 - EP-0055-US-0019-TK-0005-beacon-zone — Различить маяк 17б и точку инспекции — 08133e0adccef2584525356353f48cc3c35658c8 ✓
 
 - EP-0055-US-0019-TK-0003-labels — Подготовить подписи и причины отказа для RU и EN — bca5d642804c00b5b9db69fc4657a9800bcb8cee ✓
+
+- EP-0055-US-0019-TK-0004-view — Дать выбор встречи и расстояния прибытия — 16aba761017ae160785f8c1e5cbe4df60d24ab0f ✓
+
+## US-0019 · 16aba761017ae160785f8c1e5cbe4df60d24ab0f
+
+Ревью e5ea73534..16aba7610. Проверены источник радиуса, непрерывный контакт задания, отказ до смены, разделение пролёта и встречи. Сверены доставка, осмотр, быстрый перехват и запрос порта. Предел поиска движущейся цели 600 с не ограничивает дальность неподвижной координаты. Дополнительно на той же сборке пройдены 4/4 без пропусков и ошибок, фильтр FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0053ChapterReviewTests.PassengerAndDeliveryContactMustAgreeWithLedger|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0053ChapterReviewTests.PaidInspectionCannotReopen|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0009Tk0002Tests.CrossAndSeparate|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0014Tk0002Tests.InsideAndBoundary · D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/2d009d86dd/DeepSpaceSaga.Engine.Tests0.trx.
+
+Точные фильтры соответствуют строкам карты покрытия. Для каждого проекта выполнены `dotnet build tests/<project> -c Release --artifacts-path D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/build -m:1 -nr:false -p:NuGetAudit=false -p:IncludeSourceRevisionInInformationalVersion=false -p:EnableSourceControlManagerQueries=false -p:EnableSourceLink=false -p:RunAnalyzers=false --no-restore (при наличии project.assets.json)` и `dotnet test <Release DLL> --filter <точный список> --results-directory <каталог TRX> --logger trx;LogFileName=<имя TRX>`. Лимит 300000 мс. Проверки всех AC в пределах автоматизации. Визуальная приёмка NOT RUN, оператор.
+
+- DeepSpaceSaga.Motion.Tests — 3/3 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/159315fce8/DeepSpaceSaga.Motion.Tests0.trx
+- DeepSpaceSaga.Engine.Tests — 3/3 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/159315fce8/DeepSpaceSaga.Engine.Tests0.trx
+- DeepSpaceSaga.Client.Tests — 6/6 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/159315fce8/DeepSpaceSaga.Client.Tests0.trx
+
+Исправление [EP-0055-US-0019-TK-0005-beacon-zone](EP-0055-US-0019-rendezvous/EP-0055-US-0019-TK-0005-beacon-zone/EP-0055-US-0019-TK-0005-beacon-zone.md) проверено в составе EP-0055-US-0019-TK-0002-execute.

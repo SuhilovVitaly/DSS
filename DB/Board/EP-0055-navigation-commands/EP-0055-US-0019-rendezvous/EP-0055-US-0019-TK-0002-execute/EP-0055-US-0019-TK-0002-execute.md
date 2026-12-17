@@ -116,3 +116,5 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 3) { throw 'Missing or s
 Режим Match и Near используют одну модель. Задание сверяется по ID, позиции и радиусу в движке. Контакт передачи рассчитывается по реальному пути без автоматической оплаты.
 
 Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0019. Игра — оператор.
+
+Проверка истории на 16aba761017ae160785f8c1e5cbe4df60d24ab0f — PASS для 3 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

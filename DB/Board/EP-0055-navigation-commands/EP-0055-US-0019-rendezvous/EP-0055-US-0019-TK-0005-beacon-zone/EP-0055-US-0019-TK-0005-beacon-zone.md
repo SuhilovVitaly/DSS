@@ -40,3 +40,5 @@ approval: workflow
 Маяк получает радиус сканера, контракты используют цель поручения. Для неподвижной координаты нет ограничения по горизонту поиска встречи.
 
 Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0019. Игра — оператор.
+
+Регрессия в наборе истории на 16aba761017ae160785f8c1e5cbe4df60d24ab0f — PASS. См. [реестр](../../Tickets.md).
