@@ -2831,21 +2831,7 @@ public sealed partial class SimulationEngine : IDisposable
             return autoDock ? BeginAutoDock(command, gameTimeMs, outside: true)
                 : CommandStartOutcome.Rejected(CommandReasonCodes.DockOutOfRange);
 
-        const double speedEpsilonKmS = 1e-6;
-        const double directionEpsilonDeg = 1e-6;
-        double headingDifference = Math.Abs((shipMotion.Direction - targetMotion.Direction + 540) % 360 - 180);
-        double speedDifference = shipMotion.SpeedKmS - targetMotion.SpeedKmS;
-        // An orbit's tangent changes continuously after synchronization. For orbital
-        // targets compare the full relative velocity against the same 1 mm/s budget,
-        // rather than requiring a click at the exact cycle-completion millisecond.
-        // The half-angle identity avoids cancellation for nearly parallel velocities.
-        double halfAngleSin = Math.Sin(headingDifference * Math.PI / 360);
-        double relativeVelocitySquared = speedDifference * speedDifference +
-            4 * shipMotion.SpeedKmS * targetMotion.SpeedKmS * halfAngleSin * halfAngleSin;
-        bool courseMismatch = targetMotion.Orbit is not null
-            ? relativeVelocitySquared > speedEpsilonKmS * speedEpsilonKmS
-            : headingDifference > directionEpsilonDeg;
-        if (Math.Abs(speedDifference) > speedEpsilonKmS || courseMismatch)
+        if (!VelocityPlan.Compatible(shipMotion, targetMotion))
         {
             return autoDock ? BeginAutoDock(command, gameTimeMs, outside: false)
                 : CommandStartOutcome.Rejected(CommandReasonCodes.DockNotSynchronized);

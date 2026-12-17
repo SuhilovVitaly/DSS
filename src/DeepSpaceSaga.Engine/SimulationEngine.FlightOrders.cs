@@ -45,6 +45,9 @@ public sealed partial class SimulationEngine
             command.TargetWorldY != null || command.TargetObjectId != null))
             return CommandStartOutcome.Rejected("flight_route");
 
+        if (request.Mode == FlightModes.MatchVelocity)
+            return StartMatch(index, slot, time, command, request, type.MaxSpeedMps!.Value / 1000d);
+
         if (request.Mode == FlightModes.AlignTo)
             return StartAlign(index, slot, time, command, request);
 
@@ -99,6 +102,7 @@ public sealed partial class SimulationEngine
             type.AngularInertiaDegPerSec!.Value, _appliedMotionTimeMs, delta);
         return order.Request.Mode switch
         {
+            FlightModes.MatchVelocity => VelocityPlan.Step(frame),
             FlightModes.AlignTo => BearingPlan.Step(frame),
             FlightModes.SetSpeed => StepSpeed(frame),
             FlightModes.Route => ArrivalPlan.Step(frame),

@@ -224,3 +224,5 @@
 - DeepSpaceSaga.Client.Tests — 6/6 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/f04c1a2845/DeepSpaceSaga.Client.Tests0.trx
 
 - EP-0055-US-0006 — результаты проверки истории — fc620d0fb9381812203c645c9dd56100666b3403 ✓
+
+- EP-0055-US-0007-TK-0001-velocity-plan — Сопоставить векторы скорости в один момент — 24f2742021d586ce1066e8d1e80abd29071070b7 ✓
