@@ -2061,6 +2061,7 @@ public sealed partial class GameSessionScreen : IScreen
             DrawOrbitPath(canvas, width, height);
             DrawPortPath(canvas, width, height);
             DrawAstern(canvas, width, height);
+            DrawRoutePath(canvas, width, height);
             DrawArrivalProjection(canvas, predicted, width, height);
             if (predicted.NavigationTargetX is not null)
             {

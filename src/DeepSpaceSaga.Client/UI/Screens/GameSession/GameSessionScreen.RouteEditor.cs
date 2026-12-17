@@ -1,4 +1,5 @@
 using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Motion;
 using DeepSpaceSaga.Client.UI.Controls;
 using SkiaSharp;
 
@@ -168,6 +169,54 @@ public sealed partial class GameSessionScreen
         y += 36;
         Button(FlightText("Start"), 0, 2, y, () => { if (ManeuverEngineReady(PanelEngine) && draft.HasValidRoute()) SubmitFlight(draft); else _routeIssue = "ArriveDenied"; }, height: 42);
         Button(FlightText("Cancel"), 1, 2, y, () => _flightCard.Draft = null, height: 42);
+    }
+
+    private AuthoritativeSnapshot? _routeSnapshot;
+    private FlightRequest? _routePreview;
+    private NavigationTrajectoryProjector.RouteLine? _routeLine;
+    internal static IEnumerable<(int Number, FlightPoint Point)> Numbered(FlightRequest r) =>
+        r.Points.Select((p, i) => (i + 1, p));
+
+    private void DrawRoutePath(SKCanvas canvas, int width, int height)
+    {
+        if (_buffer.Latest?.Snapshot is not { } world || FindPlayerShipMotion(world) is not { } player ||
+            PanelEngine?.EngineMotion is not { } limits) return;
+        var running = world.Flight is { Request.Mode: FlightModes.Route, Status: FlightStatus.Running or FlightStatus.Paused } a ? a : null;
+        var request = _flightCard.Draft ?? running?.Request;
+        if (request == null || !request.HasValidRoute()) return;
+        int current = _flightCard.Draft == null ? running!.Index : 0;
+        var target = ObservedContact(world, request.Points[^1].ObjectId);
+        if (request.Points[^1].IsObject && target == null) return;
+        using var label = new SKPaint { TextSize = 16, IsAntialias = true, Color = SKColors.White };
+        using var fill = new SKPaint { Color = new SKColor(20, 57, 76) };
+        foreach (var (number, point) in Numbered(request))
+        {
+            var (x, y) = _camera.WorldToScreen(point.X ?? target!.X, point.Y ?? target!.Y, width, height);
+            fill.Color = number == current + 1 ? new SKColor(10, 130, 120) : new SKColor(20, 57, 76);
+            canvas.DrawCircle((float)x, (float)y, 13, fill);
+            var text = number.ToString();
+            canvas.DrawText(text, (float)x - label.MeasureText(text) / 2, (float)y + 6, label);
+            if (number == request.Points.Length && request.DistanceKm is double radius)
+            {
+                using var ring = new SKPaint { Style = SKPaintStyle.Stroke, Color = SKColors.Turquoise };
+                canvas.DrawCircle((float)x, (float)y, (float)(radius * 10 * _camera.PixelsPerWorldUnit), ring);
+            }
+        }
+        if (request.Points.Length == 1 && request.FinalMode is FlightFinal.Stop or FlightFinal.Pass) return;
+        if (!ReferenceEquals(world, _routeSnapshot) || _routePreview != request)
+        {
+            _routeSnapshot = world; _routePreview = request;
+            var state = RoutePlan.Select(new("preview", player.ObjectId, "", request, SpeedLimitKmS: CruiseLimit.Resolve(request, limits.MaxSpeedKmS),
+                DockRangeKm: target?.DockingRangeKm ?? 200), current);
+            _routeLine = NavigationTrajectoryProjector.ProjectRoute(new(state, player, target, limits.AccelerationKmS2, limits.AccelerationKmS2,
+                limits.MaxSpeedKmS, limits.TurnRateDegPerSec, world.MotionTimeMs, 0));
+        }
+        if (_routeLine is not { } line) return;
+        _depthRenderer.DrawNavigationTrajectory(canvas, line.Points, _camera, width, height);
+        var end = line.Points[^1];
+        var (sx, sy) = _camera.WorldToScreen(end.X, end.Y, width, height);
+        canvas.DrawText(line.JoinMs is long ms ? string.Format(FlightText("JoinTime"), ms / 1000d) : FlightText(request.FinalMode ?? FlightFinal.Stop),
+            (float)sx + 14, (float)sy - 10, label);
     }
 
     private void DrawRouteToggle(SKCanvas canvas)

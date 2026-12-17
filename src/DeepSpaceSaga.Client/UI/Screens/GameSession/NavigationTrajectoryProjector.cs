@@ -83,6 +83,41 @@ internal sealed class NavigationTrajectoryProjector
         return points;
     }
 
+    internal sealed record RouteLine(List<FutureTrajectoryPoint> Points, long? JoinMs, FlightState Final);
+
+    internal static RouteLine ProjectRoute(FlightFrame frame)
+    {
+        var points = new List<FutureTrajectoryPoint> { new(frame.Ship.X, frame.Ship.Y) };
+        var initial = frame;
+        for (int i = 0; i < 1200; i++)
+        {
+            var s = frame.State;
+            double distance = s.X is double x && s.Y is double y ? ArrivalPlan.Range(frame.Ship, x, y) : 0;
+            double angle = distance > 0 ? Math.Abs(ArrivalPlan.Delta(frame.Ship.Direction, ArrivalPlan.Bearing(s.X!.Value - frame.Ship.X, s.Y!.Value - frame.Ship.Y))) : 180;
+            long dt = angle < .01 ? (long)Math.Clamp(100 * distance / frame.MaxSpeedKmS, 500, 60000) : 500;
+            var f = frame with { DeltaMs = dt };
+            var result = s.Request.Mode switch
+            {
+                FlightModes.Follow => FormationPlan.Step(f),
+                FlightModes.AutoDock => DockPlan.Step(f),
+                _ => RoutePlan.Step(f)
+            };
+            var next = result.State;
+            points.Add(new(result.Ship.X, result.Ship.Y));
+            if (next.Phase == "PortReady" || next.Status != FlightStatus.Running) return new(points, null, next);
+            if (next.Request.Mode == FlightModes.Follow && !next.Correcting)
+                return new(points, frame.MotionTimeMs + dt - initial.MotionTimeMs, next);
+            frame = frame with
+            {
+                Ship = result.Ship,
+                State = next,
+                MotionTimeMs = frame.MotionTimeMs + dt,
+                Target = frame.Target == null ? null : MeetingPlan.TargetAt(frame, dt)
+            };
+        }
+        return new(points, null, frame.State);
+    }
+
     internal static List<FutureTrajectoryPoint> OrbitPath(FlightFrame f)
     {
         var list = new List<FutureTrajectoryPoint>();
