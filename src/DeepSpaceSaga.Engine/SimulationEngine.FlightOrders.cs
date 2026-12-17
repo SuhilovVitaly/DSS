@@ -45,6 +45,10 @@ public sealed partial class SimulationEngine
             command.TargetWorldY != null || command.TargetObjectId != null))
             return CommandStartOutcome.Rejected("flight_route");
 
+        if (request.Mode == FlightModes.Route && request.Points.Length == 1 &&
+            request.FinalMode is null or FlightFinal.Stop)
+            return StartArrival(index, slot, time, command, request);
+
         if (request.Mode == FlightModes.SetSpeed)
         {
             if (!SpeedPlan.Valid(request.SpeedMps, type.MaxSpeedMps!.Value / 1000d))
@@ -92,6 +96,7 @@ public sealed partial class SimulationEngine
         return order.Request.Mode switch
         {
             FlightModes.SetSpeed => StepSpeed(frame),
+            FlightModes.Route => ArrivalPlan.Step(frame),
             _ => null
         };
     }

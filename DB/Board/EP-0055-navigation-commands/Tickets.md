@@ -184,3 +184,5 @@
 - DeepSpaceSaga.Client.Tests — 7/7 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/dce08dec47/DeepSpaceSaga.Client.Tests0.trx
 
 - EP-0055-US-0004 — результаты проверки истории — d6ebbfd78933dbc67bbcc7e0c00a2d88ba7025d9 ✓
+
+- EP-0055-US-0005-TK-0001-arrival-plan — Рассчитать заход с остановкой в пределах 100 м — b989149cc993096f4a73d0ec799f00fdad858e32 ✓

@@ -3,7 +3,7 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0005-goto
 ticket: EP-0055-US-0005-TK-0002-execute-goto
 title: "Завершать заход только после полной остановки"
-stage: approved
+stage: implemented
 layer: engine
 test_project: DeepSpaceSaga.Engine.Tests
 depends_on: [EP-0055-US-0005-TK-0001-arrival-plan]
@@ -127,3 +127,9 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 ## Self-containment check
 
 Цель, исходные точки кода, разрешённые файлы, границы изменений и команды проверки перечислены выше. Входы предыдущих тикетов перечислены в зависимостях. При несовпадении базы сверить указанные символы и зафиксировать расхождение в Board.
+
+## Исполнение
+
+Приказ на одну координату использует профиль активного двигателя, без привязки к ближайшему объекту. Проверяется соответствие сохранённого индекса и координаты. В тестах задействованы базовый двигатель и реальный каталог шаттла.
+
+Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0005. Игра — оператор.

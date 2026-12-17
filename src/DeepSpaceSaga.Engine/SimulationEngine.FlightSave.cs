@@ -58,6 +58,9 @@ public sealed partial class SimulationEngine
             {
                 if (!request.HasValidRoute() || order.Index >= request.Points.Length)
                     throw new ScenarioException("Invalid route progress.");
+                var point = request.Points[order.Index];
+                if (point.IsCoordinate && (order.X != point.X || order.Y != point.Y || order.TargetId != null))
+                    throw new ScenarioException("Route position does not match the active coordinate.");
             }
             else if (order.Index != 0 || !request.Points.IsDefaultOrEmpty ||
                 request.Mode is not (FlightModes.SetSpeed or FlightModes.AlignTo or FlightModes.MatchVelocity or
