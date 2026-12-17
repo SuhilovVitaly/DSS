@@ -148,3 +148,5 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 Матрица продолжения через сериализацию и новую сессию, включая границу тика и 237 мс. Разделено торможение при облёте и ограничение темпа, сброшены одношаговые часы.
 
 Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0017. Игра — оператор.
+
+Проверка истории на 225b1a1b6e30d68bb3369e60a2996a5963b6a115 — PASS для 4 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

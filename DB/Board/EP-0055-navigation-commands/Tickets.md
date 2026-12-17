@@ -557,3 +557,16 @@
 - EP-0055-US-0017-TK-0002-compatibility — Прочитать старые слоты и отклонить повреждённую запись — d3321a6f50622f16931d06405fb75639d10c36e3 ✓
 
 - EP-0055-US-0017-TK-0003-restore-view — Перестроить карту после смены сессии — 0636bba7ddb97381f9235b153906d2a387c7f454 ✓
+
+- EP-0055-US-0017-TK-0004-legacy-fixture — Исключить состояние кампании Save22 из контрольных слотов Save20 и Save21 — 225b1a1b6e30d68bb3369e60a2996a5963b6a115 ✓
+
+## US-0017 · 225b1a1b6e30d68bb3369e60a2996a5963b6a115
+
+Ревью от 6babba1a9. Сверены реальные фазы планов с валидатором, контроль пути и расчётов на границе шага и внутри, сброс удержаний без отправки отпусканий и статус Permit. Разделены торможение облёта и события часов. Исправлена фикстура Save20/21 отдельным TK-0004. Исторические 18/19 проверены реальными файлами. Визуальная приёмка ожидается. Дополнительно на той же сборке пройдены 8/8 без пропусков и ошибок, фильтр FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0013Tk0003Tests.BrakeToMaximum|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0014Tk0002Tests.OnePortRequestEngine|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0022Tk0002Tests.PauseInsideStep|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0020Tk0002Tests.CaptureWins|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0019Tk0002Tests.LostContact|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0001Tk0004Tests.SaveMidTurn|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0004Tk0002Tests.RestoreLegacyOrbit|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0014Tk0005Tests.PermitAfterLoad · D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/f78fe18dc5/DeepSpaceSaga.Engine.Tests0.trx.
+
+Точные фильтры соответствуют строкам карты покрытия. Для каждого проекта выполнены `dotnet build tests/<project> -c Release --artifacts-path D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/build -m:1 -nr:false -p:NuGetAudit=false -p:IncludeSourceRevisionInInformationalVersion=false -p:EnableSourceControlManagerQueries=false -p:EnableSourceLink=false -p:RunAnalyzers=false --no-restore (при наличии project.assets.json)` и `dotnet test <Release DLL> --filter <точный список> --results-directory <каталог TRX> --logger trx;LogFileName=<имя TRX>`. Лимит 300000 мс. Проверки всех AC в пределах автоматизации. Визуальная приёмка NOT RUN, оператор.
+
+- DeepSpaceSaga.Engine.Tests — 9/9 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/2821863791/DeepSpaceSaga.Engine.Tests0.trx
+- DeepSpaceSaga.Client.Tests — 4/4 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/2821863791/DeepSpaceSaga.Client.Tests0.trx
+
+Исправление [EP-0055-US-0017-TK-0004-legacy-fixture](EP-0055-US-0017-resume/EP-0055-US-0017-TK-0004-legacy-fixture/EP-0055-US-0017-TK-0004-legacy-fixture.md) проверено в составе EP-0055-US-0017-TK-0002-compatibility.

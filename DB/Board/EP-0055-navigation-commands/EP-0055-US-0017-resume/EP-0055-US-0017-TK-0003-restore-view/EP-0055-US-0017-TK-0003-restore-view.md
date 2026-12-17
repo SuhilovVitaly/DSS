@@ -156,3 +156,5 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 Смена мира сбрасывает ввод и кэши даже при том же seed и более позднем времени. Карточка берёт из снимка паузу, ожидание порта или прежнее сближение без отправки команд.
 
 Release DeepSpaceSaga.Client.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0017. Игра — оператор.
+
+Проверка истории на 225b1a1b6e30d68bb3369e60a2996a5963b6a115 — PASS для 4 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

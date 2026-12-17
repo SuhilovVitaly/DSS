@@ -38,3 +38,5 @@ approval: workflow
 В контрольных слотах 20 и 21 исключены сведения, введённые в 22. Защита загрузчика сохранена.
 
 Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0017. Игра — оператор.
+
+Регрессия в наборе истории на 225b1a1b6e30d68bb3369e60a2996a5963b6a115 — PASS. См. [реестр](../../Tickets.md).

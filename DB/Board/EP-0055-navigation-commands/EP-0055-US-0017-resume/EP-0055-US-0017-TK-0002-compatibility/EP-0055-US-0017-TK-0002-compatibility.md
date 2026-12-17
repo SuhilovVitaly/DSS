@@ -148,3 +148,5 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 5) { throw 'Missing or s
 Проверяются структура полёта, фаза и принадлежность цикла до установки мира. Восстановление старого пролёта сохраняет идентификатор, старый Approach заканчивается прежним алгоритмом.
 
 Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0017. Игра — оператор.
+
+Проверка истории на 225b1a1b6e30d68bb3369e60a2996a5963b6a115 — PASS для 5 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.
