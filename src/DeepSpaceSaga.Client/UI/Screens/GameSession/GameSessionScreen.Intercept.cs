@@ -10,9 +10,11 @@ public sealed partial class GameSessionScreen
     private long? _earlyMs;
     private string[] MapActions(bool lesson)
     {
+        if (_pointObject == null) return _pointGoal == null ? ["PickDistance"] : ["Objective", "PickDistance"];
+        if (!lesson && _meetOpen) return ["Fast", "Rendezvous", "PickDistance"];
         if (!lesson && _sideOpen) return ["Clockwise", "Counterclockwise"];
         if (!lesson && _escortOpen) return EscortOptions;
-        string[] actions = lesson ? ContactActions(true) : [.. ContactActions(false), "Fast", "Escort"];
+        string[] actions = lesson ? ContactActions(true) : [.. ContactActions(false), "MeetMenu", "Escort"];
         return PortAction(_buffer.Latest?.Snapshot, _pointObject) is { } port ? [.. actions, port] : actions;
     }
 

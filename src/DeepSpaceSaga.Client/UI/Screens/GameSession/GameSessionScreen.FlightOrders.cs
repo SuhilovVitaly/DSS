@@ -13,6 +13,7 @@ public sealed partial class GameSessionScreen
     private string? _pointObject;
     internal void ShowPointMenu(float x, float y, FlightPoint point, string? objectId = null)
     {
+        _pointGoal = null; _meetOpen = false;
         _sideOpen = _escortOpen = false;
         _mapPoint = point;
         _pointObject = objectId;
@@ -32,12 +33,14 @@ public sealed partial class GameSessionScreen
             if (_pointObject != null) SubmitFlight(new(FlightModes.AlignTo), _pointObject);
             else SubmitFlight(new(FlightModes.AlignTo), x: point.X, y: point.Y);
         }
-        else if (y >= _pointMenu.Top + 150 && _pointObject != null)
+        else if (y >= _pointMenu.Top + 150)
         {
             var actions = MapActions(TeachingDock(_buffer.Latest?.Snapshot));
             int row = (int)((y - _pointMenu.Top - 150) / 36);
             if (row < actions.Length)
             {
+                if (ChooseMeeting(actions[row], point)) return true;
+                if (_pointObject == null) return true;
                 if (actions[row] == "Escort") { _mapPoint = point; _escortOpen = true; _pointMenu.Bottom = _pointMenu.Top + PointMenuHeight; }
                 else if (actions[row] == FlightModes.OrbitObject) { _mapPoint = point; _sideOpen = true; _pointMenu.Bottom = _pointMenu.Top + PointMenuHeight; }
                 else if (actions[row] is "Clockwise" or "Counterclockwise") EditCircle(_pointObject, actions[row] == "Clockwise");
@@ -178,11 +181,12 @@ public sealed partial class GameSessionScreen
         canvas.Save();
         canvas.ClipRect(SKRect.Create(left, top, width - (canCancel ? 104 : 0), 56));
         var mode = active?.Request.Mode;
-        var title = active?.Request.FinalMode == FlightFinal.Pass ? FlightText("FlyThrough") : mode == null ? FlightText("Both") : FlightText(mode);
+        var title = active?.Request.InterceptKind == "Match" ? FlightText("Rendezvous") : active?.Request.FinalMode == FlightFinal.Near ? FlightText("Near") : active?.Request.FinalMode == FlightFinal.Pass ? FlightText("FlyThrough") : mode == null ? FlightText("Both") : FlightText(mode);
         var status = _flightCard.Pending != null ? FlightText("Pending") :
             active == null ? "" : FlightText(active.Status.ToString());
         canvas.DrawText($"{title} · {status}  {active?.TargetId}", left + 8, top + 21, _panelTextPaint);
         string detail = (_flightCard.Error ?? active?.Reason) is { } reason ?
+            reason == "objective_lost" ? FlightText("ObjectiveLost") :
             reason == "first_manual" ? FlightText("FirstManual") : reason == "port_declined" ? FlightText("PortDeclined") :
             reason == "station_access_denied" ? FlightText("PortDenied") : reason == CommandReasonCodes.VoyageWrongDestination ? FlightText("PortWrong") :
             reason == "orbit_impossible" ? FlightText("OrbitImpossible") : reason == "orbit_thrust" ? FlightText("OrbitThrust") :
@@ -196,6 +200,7 @@ public sealed partial class GameSessionScreen
             reason == "speed_range" ? string.Format(FlightText("SpeedRange"), PanelEngine?.EngineMotion?.MaxSpeedKmS * 1000) :
             string.Format(FlightText("Error"), Localization.WorldManeuverError(reason)) :
             active?.Request.FinalMode == FlightFinal.Stop ? $"{FlightText(active.Phase)} · {active.X:0}, {active.Y:0} · {FlightText("Frozen")}" :
+            active?.Request.InterceptKind == "Match" || active?.Request.FinalMode == FlightFinal.Near ? FlightText(active.Phase) + " · " + string.Format(FlightText("ReachOnce"), ResidualMps(active)) :
             mode == FlightModes.AutoDock ? FlightText(active!.Phase) :
             mode == FlightModes.OrbitObject ? CircleDetail(world, active!) :
             mode == FlightModes.Follow ? FormationDetail(active!) :
