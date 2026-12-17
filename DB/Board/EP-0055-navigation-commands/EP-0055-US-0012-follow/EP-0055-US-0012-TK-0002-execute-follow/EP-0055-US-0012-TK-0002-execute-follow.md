@@ -133,3 +133,5 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 Новый приказ проверяет доступность и скорость ведущего до замены. Без наблюдавшегося движения курс неизвестен. При остановке и загрузке продолжается прежнее следование.
 
 Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0012. Игра — оператор.
+
+Проверка истории на 87dc4fef45041a550c726d7764c8902854f022c6 — PASS для 4 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.
