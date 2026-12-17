@@ -49,8 +49,13 @@ public sealed class Ep0055Us0014Tk0002Tests
         v.Engine.ReceiveCommand(Auto with { TargetObjectId = v.Origin });
         Assert.Equal(CommandReasonCodes.VoyageWrongDestination, Assert.Single(v.Capture().CommandResults).ReasonCode);
         using var ai = SeededAiBasesTests.Create();
-        ai.ReceiveCommand(Auto with { TargetObjectId = ai.CaptureSnapshot().AiMap!.Bases[0].ObjectId });
-        Assert.Equal("station_access_denied", Assert.Single(ai.CaptureSnapshot().CommandResults).ReasonCode);
+        var scene = ai.CaptureSnapshot();
+        string motor = scene.InstalledModules.First(m => m.CommandTypeIds.Contains(ShipEngineCommandTypes.FlightOrder)).ModuleId;
+        ai.ReceiveCommand(Auto with { ObjectId = scene.PlayerShipObjectId!, ModuleId = motor, TargetObjectId = scene.AiMap!.Bases[0].ObjectId });
+        var blocked = ai.CaptureSnapshot();
+        Assert.Equal("station_access_denied", Assert.Single(blocked.CommandResults).ReasonCode);
+        Assert.Null(blocked.ActiveDialogue);
+        Assert.Equal(scene.PlayerCredits, blocked.PlayerCredits);
     }
 
     [Fact]
