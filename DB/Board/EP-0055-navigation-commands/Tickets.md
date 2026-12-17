@@ -246,3 +246,5 @@
 - DeepSpaceSaga.Client.Tests — 7/7 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/e42716c3ea/DeepSpaceSaga.Client.Tests0.trx
 
 Исправление [EP-0055-US-0007-TK-0005-dock-regression](EP-0055-US-0007-match/EP-0055-US-0007-TK-0005-dock-regression/EP-0055-US-0007-TK-0005-dock-regression.md) проверено в составе EP-0055-US-0007-TK-0002-execute-matchvelocity.
+
+- EP-0055-US-0007 — результаты проверки истории — 598d34b0d783209f7eea243e8455b53ddc1f85a1 ✓
