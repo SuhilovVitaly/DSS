@@ -2060,6 +2060,7 @@ public sealed partial class GameSessionScreen : IScreen
             DrawRange(canvas, width, height);
             DrawOrbitPath(canvas, width, height);
             DrawPortPath(canvas, width, height);
+            DrawEscapePath(canvas, width, height);
             DrawAstern(canvas, width, height);
             DrawRoutePath(canvas, width, height);
             DrawArrivalProjection(canvas, predicted, width, height);

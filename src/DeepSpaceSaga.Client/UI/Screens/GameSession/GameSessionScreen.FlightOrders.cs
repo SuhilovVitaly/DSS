@@ -114,6 +114,7 @@ public sealed partial class GameSessionScreen
 
     private bool HandleFlightClick(float x, float y)
     {
+        if (ReturnClick(x, y)) return true;
         if (ToggleRouteClick(x, y)) return true;
         if (_offerBounds.Contains(x, y) && _fallback is { } old && Fallback(_flightCard.Error, old.Request) is { } free)
         {
@@ -138,6 +139,7 @@ public sealed partial class GameSessionScreen
         {
             DrawDraft(canvas, world);
             DrawRouteToggle(canvas);
+            DrawReturn(canvas, world);
             DrawLimit(canvas);
             DrawEscortSummary(canvas, world);
             DrawPointMenu(canvas, world);
@@ -188,6 +190,8 @@ public sealed partial class GameSessionScreen
             active == null ? "" : FlightText(active.Status.ToString());
         canvas.DrawText($"{title} · {status}  {active?.TargetId}", left + 8, top + 21, _panelTextPaint);
         string detail = (_flightCard.Error ?? active?.Reason) is { } reason ?
+            reason == "escape_timeout" ? FlightText("EscapeEnd") : reason == "escape_manual" ? FlightText("EscapeManual") :
+            reason == "threat_lost" ? FlightText("EscapeLost") : reason == "encounter_captured" ? FlightText("EscapeCaptured") :
             reason == "objective_lost" ? FlightText("ObjectiveLost") :
             reason == "first_manual" ? FlightText("FirstManual") : reason == "port_declined" ? FlightText("PortDeclined") :
             reason == "station_access_denied" ? FlightText("PortDenied") : reason == CommandReasonCodes.VoyageWrongDestination ? FlightText("PortWrong") :
@@ -203,6 +207,7 @@ public sealed partial class GameSessionScreen
             string.Format(FlightText("Error"), Localization.WorldManeuverError(reason)) :
             active?.Request.FinalMode == FlightFinal.Stop ? $"{FlightText(active.Phase)} · {active.X:0}, {active.Y:0} · {FlightText("Frozen")}" :
             active?.Request.InterceptKind == "Match" || active?.Request.FinalMode == FlightFinal.Near ? FlightText(active.Phase) + " · " + string.Format(FlightText("ReachOnce"), ResidualMps(active)) :
+            mode == FlightModes.Escape ? string.Format(FlightText(active!.Phase), active.EscapeRemainingMs / 1000d) :
             mode == FlightModes.AutoDock ? FlightText(active!.Phase) :
             mode == FlightModes.OrbitObject ? CircleDetail(world, active!) :
             mode == FlightModes.Follow ? FormationDetail(active!) :

@@ -118,6 +118,21 @@ internal sealed class NavigationTrajectoryProjector
         return new(points, null, frame.State);
     }
 
+    internal static List<FutureTrajectoryPoint> EscapePath(FlightFrame frame)
+    {
+        var path = new List<FutureTrajectoryPoint>();
+        if (frame.Target == null || frame.State.Status != FlightStatus.Running) return path;
+        path.Add(new(frame.Ship.X, frame.Ship.Y));
+        while (frame.State.EscapeRemainingMs > 0)
+        {
+            long delta = Math.Min(1000, frame.State.EscapeRemainingMs);
+            var step = EscapePlan.Step(frame with { DeltaMs = delta });
+            path.Add(new(step.Ship.X, step.Ship.Y));
+            frame = frame with { Ship = step.Ship, State = step.State, Target = MeetingPlan.TargetAt(frame, delta), MotionTimeMs = frame.MotionTimeMs + delta };
+        }
+        return path;
+    }
+
     internal static List<FutureTrajectoryPoint> OrbitPath(FlightFrame f)
     {
         var list = new List<FutureTrajectoryPoint>();

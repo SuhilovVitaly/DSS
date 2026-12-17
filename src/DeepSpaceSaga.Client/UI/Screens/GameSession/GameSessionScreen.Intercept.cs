@@ -15,6 +15,7 @@ public sealed partial class GameSessionScreen
         if (!lesson && _sideOpen) return ["Clockwise", "Counterclockwise"];
         if (!lesson && _escortOpen) return EscortOptions;
         string[] actions = lesson ? ContactActions(true) : [.. ContactActions(false), "MeetMenu", "Escort"];
+        if (!lesson && ThreatVisible(_buffer.Latest?.Snapshot, _pointObject)) actions = [.. actions, "Escape"];
         return PortAction(_buffer.Latest?.Snapshot, _pointObject) is { } port ? [.. actions, port] : actions;
     }
 
