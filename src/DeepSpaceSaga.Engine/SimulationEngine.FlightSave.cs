@@ -5,6 +5,21 @@ namespace DeepSpaceSaga.Engine;
 
 public sealed partial class SimulationEngine
 {
+    private FlightState? RestorePass()
+    {
+        var player = _objects.FirstOrDefault(o => o.InitialMotion.ObjectId == PlayerShipObjectId);
+        if (player == null) return null;
+        foreach (var module in player.Modules)
+        {
+            if (module.ActiveCycle is not { CommandType: ShipEngineCommandTypes.Orbit, TargetWorldX: double x, TargetWorldY: double y } cycle)
+                continue;
+            return new(cycle.CommandId ?? cycle.CycleId, player.InitialMotion.ObjectId, module.ModuleId,
+                new(FlightModes.Route, Points: [new(x, y)], FinalMode: FlightFinal.Pass),
+                X: x, Y: y, Axes: FlightAxes.Heading, Phase: "Cycle");
+        }
+        return null;
+    }
+
     internal static void ValidateSavedFlight(GameStateData world)
     {
         if (world.Flight is not { } flight) return;

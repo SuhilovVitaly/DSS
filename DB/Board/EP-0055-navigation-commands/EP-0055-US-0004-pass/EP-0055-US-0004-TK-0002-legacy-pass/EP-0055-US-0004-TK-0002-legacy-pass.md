@@ -3,11 +3,11 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0004-pass
 ticket: EP-0055-US-0004-TK-0002-legacy-pass
 title: "Завершать engine.orbit один раз без торможения"
-stage: approved
+stage: implemented
 layer: engine
 test_project: DeepSpaceSaga.Engine.Tests
 depends_on: [EP-0055-US-0004-TK-0001-passage]
-files_touched: 4
+files_touched: 5
 serves: [AC-1, AC-2, AC-3, AC-4]
 created: 2026-12-14T16:13:12Z
 previous_approval: workflow
@@ -48,6 +48,7 @@ A-1. Применять подтверждённую позу на времен�
 
 | File | Current state | Allowed change |
 |---|---|---|
+| `tests/DeepSpaceSaga.Engine.Tests/EngineCommandTests.cs` | Расширение при исполнении | AC-2 меняет момент завершения с прогнозируемого пересечения на фактический вход. Проверить 250, 474 и 475 мс при 4 км/с и цели в 2 км. |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.cs` | `src/DeepSpaceSaga.Engine/SimulationEngine.cs:4056` · Переход к координатам | В ApplyNavigationStep применить первый вход на фактической траектории |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.FlightOrders.cs` | Запланирован в `EP-0055-US-0001-TK-0003-orders` | Сопоставлять engine.orbit режиму пролёта и сохранять этап отхода |
 | `src/DeepSpaceSaga.Engine/SimulationEngine.FlightSave.cs` | Запланирован в `EP-0055-US-0001-TK-0004-persist` | Перенести из старой записи координаты и фазу |
@@ -125,3 +126,9 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 ## Self-containment check
 
 Цель, исходные точки кода, разрешённые файлы, границы изменений и команды проверки перечислены выше. Входы предыдущих тикетов перечислены в зависимостях. При несовпадении базы сверить указанные символы и зафиксировать расхождение в Board.
+
+## Исполнение
+
+engine.orbit завершается на первом фактическом входе. Промежуточные циклы больше не подтверждают выполнение. Старая запись восстанавливается из модуля, фазы отхода остаются в его цикле. Повтор той же точки сохраняет ID.
+
+Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0004. Игра — оператор.

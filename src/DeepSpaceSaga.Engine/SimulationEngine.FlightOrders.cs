@@ -153,10 +153,8 @@ public sealed partial class SimulationEngine
         if (command.ObjectId != PlayerShipObjectId || !UsesFlightOrders(command)) return;
         if (command.CommandType == ShipEngineCommandTypes.Orbit)
         {
-            var point = new FlightPoint(command.TargetWorldX, command.TargetWorldY);
-            _flight = new(command.CommandId, command.ObjectId, command.ModuleId,
-                new(FlightModes.Route, Points: [point], FinalMode: FlightFinal.Pass),
-                X: point.X, Y: point.Y, Phase: "Cycle", Axes: FlightAxes.Heading);
+            // Idempotent repeats must keep the original active cycle's id.
+            _flight = RestorePass();
         }
         else if (_flight is { Status: FlightStatus.Running } active)
         {
@@ -175,7 +173,7 @@ public sealed partial class SimulationEngine
     {
         if (_flight is not { Status: FlightStatus.Running, Phase: "Cycle" } active) return;
         var ship = _objects.FirstOrDefault(o => o.InitialMotion.ObjectId == active.ObjectId);
-        if (ship?.Modules.Any(m => m.ActiveCycle?.CommandId == active.Id) == true) return;
+        if (ship?.Modules.Any(m => (m.ActiveCycle?.CommandId ?? m.ActiveCycle?.CycleId) == active.Id) == true) return;
         bool arrived = _commandReceipts.TryGetValue(active.Id, out var receipt) && receipt.Status == CommandResultStatus.Executed;
         _flight = active with
         {

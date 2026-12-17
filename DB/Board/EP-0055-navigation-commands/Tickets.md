@@ -164,3 +164,5 @@
 - DeepSpaceSaga.Client.Tests — 7/7 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/7333ea9807/DeepSpaceSaga.Client.Tests0.trx
 
 - EP-0055-US-0003 — результаты проверки истории — f8dd99c13a9bfe68ccbee1d1aeb39e19a8427a9e ✓
+
+- EP-0055-US-0004-TK-0001-passage — Найти первое пересечение допуска на участке — b0fd0841b84d02991ac6ab0a9684a53cba47b306 ✓

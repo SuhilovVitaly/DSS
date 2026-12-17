@@ -683,7 +683,7 @@ public sealed partial class SimulationEngine : IDisposable
             _stationResourceFields = gs.StationResourceFields;
             _resourceAsteroids = resourceAsteroids;
             _neutralResourceImages = neutralResourceImages;
-            _flight = gs.Flight;
+            _flight = gs.Flight ?? RestorePass();
             RestoreCommandJournal(gs);
             RestoreResourceSurveyCommandIds();
             RestorePendingEncounterBattle();
@@ -3183,6 +3183,8 @@ public sealed partial class SimulationEngine : IDisposable
             // Staged maneuver: determine initial phase based on target proximity.
             long elapsed = Math.Max(0, gameTimeMs - obj.StartGameTimeMs);
             var motion = PredictMotion(obj, elapsed);
+            if (motion.SpeedKmS <= 0 && UsesFlightOrders(command))
+                return CommandStartOutcome.Rejected(CommandReasonCodes.NavigationRequiresMotion);
             int navInertia = moduleType.AngularInertiaDegPerSec ?? 0;
             if (!DeepSpaceSaga.Motion.NavigationWaypointMath.IsTargetSafe(
                     motion.X, motion.Y, motion.Direction, motion.SpeedKmS,
@@ -3812,6 +3814,26 @@ public sealed partial class SimulationEngine : IDisposable
                 while (true)
                 {
                     var module = obj.Modules[moduleIndex];
+                    if (module.ActiveCycle is
+                        {
+                            CommandType: ShipEngineCommandTypes.Orbit,
+                            TargetWorldX: double tx, TargetWorldY: double ty
+                        } pass &&
+                        gameTimeMs > pass.StartedGameTimeMs && CanExecuteEngineCommand(module, _registry.ModuleTypes.GetDefinition(module.ModuleTypeIndex)))
+                    {
+                        long from = Math.Max(pass.StartedGameTimeMs, obj.StartGameTimeMs);
+                        long to = Math.Min(gameTimeMs, pass.StartedGameTimeMs + pass.DurationMs);
+                        var start = RuntimeMotion.At(obj, from);
+                        var end = RuntimeMotion.At(obj, Math.Max(from, to));
+                        if (to >= from && NavigationWaypointMath.FirstEntry(start.X, start.Y, end.X, end.Y, tx, ty) is double fraction)
+                        {
+                            long hit = from + (long)Math.Ceiling((to - from) * fraction - 1e-10);
+                            _objects[objectIndex] = obj = UpdateEngineMotion(obj, moduleIndex, hit, m => m with { ActiveCycle = null }, m => m);
+                            RecordCommandResultFromCycle(pass, CommandResultStatus.Executed, hit);
+                            RecordShipEvent(obj.InitialMotion.ObjectId, module.ModuleId, ShipEventTypes.CommandCompleted, null, hit);
+                            break;
+                        }
+                    }
                     if (module.ActiveCycle is not { } cycle || gameTimeMs <= cycle.StartedGameTimeMs ||
                         gameTimeMs - cycle.StartedGameTimeMs < cycle.DurationMs)
                     {
@@ -3890,9 +3912,9 @@ public sealed partial class SimulationEngine : IDisposable
                     // Publishing completion at every checkpoint floods the transport at
                     // x100 (400 events/real second) and falsely reports unfinished work
                     // as complete. Cancellation/interruption still report above.
-                    bool approachStillRunning = cycle.CommandType == NavigationComputerCommandTypes.Approach &&
-                        obj.Modules[moduleIndex].ActiveCycle?.CommandType == NavigationComputerCommandTypes.Approach;
-                    if (!approachStillRunning)
+                    bool navigating = cycle.CommandType is NavigationComputerCommandTypes.Approach or ShipEngineCommandTypes.Orbit &&
+                        obj.Modules[moduleIndex].ActiveCycle?.CommandType == cycle.CommandType;
+                    if (!navigating)
                     {
                         RecordCommandResultFromCycle(cycle, CommandResultStatus.Executed, completionGameTimeMs);
                         RecordShipEvent(obj.InitialMotion.ObjectId, module.ModuleId,
@@ -4143,26 +4165,8 @@ public sealed partial class SimulationEngine : IDisposable
     {
         var cycle = obj.Modules[moduleIndex].ActiveCycle;
         long elapsedMs = Math.Max(0, gameTimeMs - obj.StartGameTimeMs);
-        var durationMs = nextCycle?.DurationMs ?? 250;
+        // First contact is checked on the elapsed segment before the turn boundary.
         var currentMotion = PredictMotion(obj, elapsedMs);
-
-        // Check segment arrival (pass-through detection).
-        long prevElapsedMs = Math.Max(0, elapsedMs - durationMs);
-        var prevMotion = prevElapsedMs == elapsedMs
-            ? obj.InitialMotion
-            : PredictMotion(obj, prevElapsedMs);
-        var segmentArrival = DeepSpaceSaga.Motion.NavigationWaypointMath.CheckSegmentArrival(
-            prevMotion.X, prevMotion.Y,
-            currentMotion.X, currentMotion.Y,
-            targetX, targetY);
-
-        if (segmentArrival.IsArrived)
-        {
-            return UpdateEngineMotion(
-                obj, moduleIndex, gameTimeMs,
-                module => module with { ActiveCycle = null },
-                motion => motion);
-        }
 
         // Staged navigation: use StagedStep for EscapeTurn / EscapeDepart / Approach.
         var stepTimeMs = MinTurnIntervalMs(moduleType.AngularInertiaDegPerSec!.Value);
@@ -4178,9 +4182,7 @@ public sealed partial class SimulationEngine : IDisposable
             escapeCourseDegrees: cycle?.NavigationEscapeCourseDegrees,
             requiredDepartureDistance: cycle?.NavigationRequiredDepartureDistance);
 
-        if (staged.IsArrived)
-            nextCycle = null;
-        else if (nextCycle is not null)
+        if (nextCycle is not null)
         {
             bool enteringApproach = string.Equals(
                 staged.NextNavigationPhase, "Approach", StringComparison.Ordinal);
