@@ -25,8 +25,7 @@ public sealed partial class GameSessionScreen
     {
         if (DialAngle(SpeedDial, x, y) is not double angle) return null;
         if (angle > 180) angle -= 360;
-        // Allow a small overshoot at each end. Releasing in the gap cancels the adjustment.
-        if (Math.Abs(angle) > SpeedHalfArc + 6) return null;
+        if (Math.Abs(angle) > SpeedHalfArc) return 1;
         return Math.Clamp((angle + SpeedHalfArc) / (2 * SpeedHalfArc), 0, 1);
     }
 

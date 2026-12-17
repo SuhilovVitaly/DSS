@@ -301,19 +301,37 @@ public sealed class NavigationSpeedPanelTests
     }
 
     [Fact]
-    public async Task SpeedDialCentreAndGapDoNotSendOrders()
+    public async Task SpeedDialCentreIsInertAndDraggingIntoGapSelectsMaximum()
     {
         await using var f = new ManualManeuverInputTests.Fixture();
         var screen = f.Screen;
         var dial = screen.SpeedDial;
         screen.OnMouseDown(dial.MidX, dial.MidY);
         screen.OnMouseUp(dial.MidX, dial.MidY);
-        screen.OnMouseDown(dial.MidX + 30, dial.MidY + 30);
+        Assert.Empty(f.Commands);
+        screen.OnMouseDown(dial.MidX, dial.Top + 4);
         screen.OnMouseMove(dial.MidX, dial.Bottom - 4);
         f.Render();
-        Assert.Equal(screen.CurrentSpeedFraction, screen.TargetSpeedFraction);
-        screen.OnMouseUp(dial.MidX, dial.Bottom - 4);
+        Assert.Equal(1, screen.TargetSpeedFraction);
         Assert.Empty(f.Commands);
+        screen.OnMouseUp(dial.MidX, dial.Bottom - 4);
+        Assert.Equal(5000, Assert.Single(f.Commands).Flight!.SpeedMps);
+    }
+
+    [Theory]
+    [InlineData(-39)]
+    [InlineData(0)]
+    [InlineData(39)]
+    public async Task EntireGapBetweenMinAndMaxSelectsFullSpeed(int offset)
+    {
+        await using var f = new ManualManeuverInputTests.Fixture();
+        var dial = f.Screen.SpeedDial;
+        float x = dial.MidX + offset, y = dial.MidY + 40;
+        f.Screen.OnMouseDown(x, y);
+        f.Render();
+        Assert.Equal(1, f.Screen.TargetSpeedFraction);
+        f.Screen.OnMouseUp(x, y);
+        Assert.Equal(5000, Assert.Single(f.Commands).Flight!.SpeedMps);
     }
 
     [Fact]

@@ -24,3 +24,4 @@ stage: done
 - [Показать прогноз ApproachTo для выбранного объекта](EP-maintenance-US-0067-TK-0016-approach-to/EP-maintenance-US-0067-TK-0016-approach-to.md)
 - [Удалить navigation.approach и скрыть маркеры ApproachTo](EP-maintenance-US-0067-TK-0017-remove-legacy-approach/EP-maintenance-US-0067-TK-0017-remove-legacy-approach.md)
 - [Динамический ApproachTo с ежесекундной проверкой](EP-maintenance-US-0067-TK-0018-dynamic-approach/EP-maintenance-US-0067-TK-0018-dynamic-approach.md)
+- [Выбирать полный ход между MIN и MAX](EP-maintenance-US-0067-TK-0019-speed-dial-gap/EP-maintenance-US-0067-TK-0019-speed-dial-gap.md)
