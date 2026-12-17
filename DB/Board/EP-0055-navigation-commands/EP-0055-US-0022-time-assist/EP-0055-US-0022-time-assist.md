@@ -2,7 +2,7 @@
 epic: EP-0055-navigation-commands
 story: EP-0055-US-0022-time-assist
 title: "Успеть отреагировать на прибытие и потерю управления"
-stage: approved
+stage: implemented
 created: 2026-12-17T08:47:24Z
 revision: 1
 approval: workflow
@@ -56,6 +56,7 @@ ticket_plan_utc: 2026-12-17T08:47:24Z
 | [TK-0002](EP-0055-US-0022-TK-0002-execute/EP-0055-US-0022-TK-0002-execute.md) | Применить темп и паузу на границе события | engine | [EP-0055/US-0022/TK-0001](EP-0055-US-0022-TK-0001-plan/EP-0055-US-0022-TK-0001-plan.md) | AC-1, AC-2, AC-3 |
 | [TK-0003](EP-0055-US-0022-TK-0003-labels/EP-0055-US-0022-TK-0003-labels.md) | Подготовить подписи и причины отказа для RU и EN | content-data | [EP-0055/US-0022/TK-0002](EP-0055-US-0022-TK-0002-execute/EP-0055-US-0022-TK-0002-execute.md) | AC-1, AC-2, AC-3 |
 | [TK-0004](EP-0055-US-0022-TK-0004-view/EP-0055-US-0022-TK-0004-view.md) | Показать раздельные настройки и причину смены темпа | client | [EP-0055/US-0022/TK-0003](EP-0055-US-0022-TK-0003-labels/EP-0055-US-0022-TK-0003-labels.md) | AC-1, AC-2, AC-3 |
+| [TK-0005](EP-0055-US-0022-TK-0005-swept-zone/EP-0055-US-0022-TK-0005-swept-zone.md) | Найти первый вход при перелёте зоны | engine | EP-0055-US-0022-TK-0002-execute | [AC-2] |
 
 ## Gaps and backlog
 
@@ -68,3 +69,7 @@ D-5 задаёт объём пересмотра. Конкретные алго�
 ## Review log
 
 2026-12-17T08:47:24Z · D-5. «Давай переделаем эпик 55 по твоим рекомендациям. Обнови все сторисы и тикеты и проверь, что нужно изменить в эпике 56 с учетом новых команд.» Обновление по поручению, карта принята автоматически. Отдельного утверждения редакции и приёмки реализации нет.
+
+## Проверка истории
+
+6986f883d93dbc142f9541eea7e1f480503ab37d · Ревью от d0406c166. Прослежено продвижение обоих часов при сохранении и в снимке, приоритет диалога и датчика, сброс сообщения. Найден и устранён пропуск пролёта между концами шага, проверен вход на 232 мс. Смежные сценарии потери управления, прибытия и захвата. Дополнительно на той же сборке пройдены 6/6 без пропусков и ошибок, фильтр FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0005Tk0002Tests.HighSpeedPassIsNotArrival|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0005Tk0002Tests.ShuttleRunsDry|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0014Tk0002Tests.InsideAndBoundary|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0019Tk0002Tests.LostContact|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0020Tk0002Tests.CaptureWins|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Demo.Ep0035Us17Tk2Tests.FastStepStopsAtSweptFirstDiscoveryAndSaveCannotAdvancePastPause · D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/f7fcd20ba6/DeepSpaceSaga.Engine.Tests0.trx. Проверки и пути TRX в [реестре](../Tickets.md). Виза оператора открыта.

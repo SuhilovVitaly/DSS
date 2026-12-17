@@ -509,3 +509,17 @@
 - EP-0055-US-0022-TK-0003-labels — Подготовить подписи и причины отказа для RU и EN — 4b7fa49d86d886eefc099a5c3a7ffe021f82b62b ✓
 
 - EP-0055-US-0022-TK-0004-view — Показать раздельные настройки и причину смены темпа — bf6220101c14997340971fd71bd7413682aa200d ✓
+
+- EP-0055-US-0022-TK-0005-swept-zone — Найти первый вход при перелёте зоны — 6986f883d93dbc142f9541eea7e1f480503ab37d ✓
+
+## US-0022 · 6986f883d93dbc142f9541eea7e1f480503ab37d
+
+Ревью от d0406c166. Прослежено продвижение обоих часов при сохранении и в снимке, приоритет диалога и датчика, сброс сообщения. Найден и устранён пропуск пролёта между концами шага, проверен вход на 232 мс. Смежные сценарии потери управления, прибытия и захвата. Дополнительно на той же сборке пройдены 6/6 без пропусков и ошибок, фильтр FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0005Tk0002Tests.HighSpeedPassIsNotArrival|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0005Tk0002Tests.ShuttleRunsDry|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0014Tk0002Tests.InsideAndBoundary|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0019Tk0002Tests.LostContact|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0020Tk0002Tests.CaptureWins|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Demo.Ep0035Us17Tk2Tests.FastStepStopsAtSweptFirstDiscoveryAndSaveCannotAdvancePastPause · D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/f7fcd20ba6/DeepSpaceSaga.Engine.Tests0.trx.
+
+Точные фильтры соответствуют строкам карты покрытия. Для каждого проекта выполнены `dotnet build tests/<project> -c Release --artifacts-path D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/build -m:1 -nr:false -p:NuGetAudit=false -p:IncludeSourceRevisionInInformationalVersion=false -p:EnableSourceControlManagerQueries=false -p:EnableSourceLink=false -p:RunAnalyzers=false --no-restore (при наличии project.assets.json)` и `dotnet test <Release DLL> --filter <точный список> --results-directory <каталог TRX> --logger trx;LogFileName=<имя TRX>`. Лимит 300000 мс. Проверки всех AC в пределах автоматизации. Визуальная приёмка NOT RUN, оператор.
+
+- DeepSpaceSaga.Motion.Tests — 3/3 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/11d87c699e/DeepSpaceSaga.Motion.Tests0.trx
+- DeepSpaceSaga.Engine.Tests — 3/3 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/11d87c699e/DeepSpaceSaga.Engine.Tests0.trx
+- DeepSpaceSaga.Client.Tests — 6/6 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/11d87c699e/DeepSpaceSaga.Client.Tests0.trx
+
+Исправление [EP-0055-US-0022-TK-0005-swept-zone](EP-0055-US-0022-time-assist/EP-0055-US-0022-TK-0005-swept-zone/EP-0055-US-0022-TK-0005-swept-zone.md) проверено в составе EP-0055-US-0022-TK-0002-execute.

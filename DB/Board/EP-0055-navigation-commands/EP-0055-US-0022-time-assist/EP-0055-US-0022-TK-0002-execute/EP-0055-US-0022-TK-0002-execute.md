@@ -118,3 +118,5 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 3) { throw 'Missing or s
 Границы темпа учитываются до продвижения экономики. На входе в зону сохраняется фактическое движение. Обязательные события имеют приоритет, при потере управления срабатывает защитная пауза.
 
 Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0022. Игра — оператор.
+
+Проверка истории на 6986f883d93dbc142f9541eea7e1f480503ab37d — PASS для 3 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

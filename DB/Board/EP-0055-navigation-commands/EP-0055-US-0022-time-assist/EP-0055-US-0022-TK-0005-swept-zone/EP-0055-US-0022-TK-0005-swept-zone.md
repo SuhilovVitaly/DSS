@@ -40,3 +40,5 @@ approval: workflow
 Поиск по достижимому расстоянию на интервале с приоритетом ранней границы. Ручное изменение темпа снимает старое сообщение, сохраняя отметку события.
 
 Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0022. Игра — оператор.
+
+Регрессия в наборе истории на 6986f883d93dbc142f9541eea7e1f480503ab37d — PASS. См. [реестр](../../Tickets.md).
