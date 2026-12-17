@@ -3,11 +3,11 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0006-align
 ticket: EP-0055-US-0006-TK-0004-show-alignto
 title: "Развести поворот на объект и синхронизацию направления"
-stage: approved
+stage: implemented
 layer: client
 test_project: DeepSpaceSaga.Client.Tests
 depends_on: [EP-0055-US-0006-TK-0003-labels]
-files_touched: 3
+files_touched: 4
 serves: [AC-1, AC-2, AC-3, AC-4]
 created: 2026-12-14T16:13:12Z
 previous_approval: workflow
@@ -50,6 +50,7 @@ A-1. Регистрировать действие через общий обр�
 
 | File | Current state | Allowed change |
 |---|---|---|
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.cs` | Расширение при исполнении | Индикатор курса получает щелчки и клавиши до регулятора скорости, при сбросе фокуса ввод отменяется. |
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.FlightOrders.cs` | Запланирован в `EP-0055-US-0001-TK-0005-card` | Подключить AlignTo к списку действий, обработке ввода и карточке |
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.AlignTo.cs` | Новый файл в этом тикете | Показывать стрелку к объекту или точке отдельно от направления движения объекта |
 | `tests/DeepSpaceSaga.Client.Tests/Ep0055Us0006Tk0004Tests.cs` | Новый файл в этом тикете | Именованные тесты результата |
@@ -125,3 +126,9 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 3) { throw 'Missing or s
 ## Self-containment check
 
 Цель, исходные точки кода, разрешённые файлы, границы изменений и команды проверки перечислены выше. Входы предыдущих тикетов перечислены в зависимостях. При несовпадении базы сверить указанные символы и зафиксировать расхождение в Board.
+
+## Исполнение
+
+Контекстное действие принимает объект или точку. Индикатор направления позволяет ввести градусы с клавиатуры. В меню разведены стрелки на объект и по его курсу, отказ при отсутствии пеленга показан отдельно.
+
+Release DeepSpaceSaga.Client.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0006. Игра — оператор.

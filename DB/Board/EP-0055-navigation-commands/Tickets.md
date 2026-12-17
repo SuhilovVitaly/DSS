@@ -208,3 +208,5 @@
 - EP-0055-US-0006-TK-0001-bearing-plan — Различить направление на цель и её собственный курс — 8c693554c3f61fbb22bfd009e2d4db4d54403756 ✓
 
 - EP-0055-US-0006-TK-0002-execute-alignto — Снять поворот при первом выравнивании — c26bcabb6f923c7608680fd13dbe2ef63968d4fd ✓
+
+- EP-0055-US-0006-TK-0003-labels — Подготовить тексты RU и EN для Align To — bb125ce0d0cc1fff652a404c5703cd4557c50abb ✓

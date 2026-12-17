@@ -410,14 +410,14 @@ public sealed partial class GameSessionScreen : IScreen
 
     public void OnInputReset()
     {
-        _speedInput = null;
+        _angleInput = _speedInput = null;
         CancelManeuverInput();
         _isPanningMap = _isCtrlLeftDown = _isCtrlRightDown = false;
     }
 
     public void OnDeactivated()
     {
-        _speedInput = null;
+        _angleInput = _speedInput = null;
         _tacticalBattleEntry.ResetInput();
         _commandsPanel.ReleasePresentationCache();
         CancelManeuverInput();
@@ -492,6 +492,7 @@ public sealed partial class GameSessionScreen : IScreen
         }
 
         if (ChoosePoint(uiX, uiY)) return ScreenEvent.None;
+        if (HeadingClick(uiX, uiY)) return ScreenEvent.None;
         if (SpeedClick(uiX, uiY)) return ScreenEvent.None;
         if (HandleMapToolbarClick(uiX, uiY)) return ScreenEvent.None;
 
@@ -684,6 +685,7 @@ public sealed partial class GameSessionScreen : IScreen
         if (key == Key.Escape && _mapPoint == null && _flightCard.Draft != null)
         { _flightCard.Draft = null; return ScreenEvent.None; }
         if (key == Key.Escape && _mapPoint != null) { _mapPoint = null; return ScreenEvent.None; }
+        if (AngleKey(key)) return ScreenEvent.None;
         if (SpeedEditorKey(key)) return ScreenEvent.None;
         if (HandleDebugKey(key)) return ScreenEvent.None;
         if (!IsCtrlDown && ActiveDockTutorial?.KeyDown(key) == true) return ScreenEvent.None;

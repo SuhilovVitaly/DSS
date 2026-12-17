@@ -16,7 +16,7 @@ public sealed partial class GameSessionScreen
         _mapPoint = point;
         _pointObject = objectId;
         _pointMenu = SKRect.Create(Math.Clamp(x, 4, Math.Max(4, _uiViewportW - 214)),
-            Math.Clamp(y, 4, Math.Max(4, _uiViewportH - 114)), 210, 110);
+            Math.Clamp(y, 4, Math.Max(4, _uiViewportH - 192)), 210, 188);
     }
 
     internal bool ChoosePoint(float x, float y)
@@ -26,6 +26,11 @@ public sealed partial class GameSessionScreen
         if (!_pointMenu.Contains(x, y)) return false;
         if (y < _pointMenu.Top + 40 && point.IsCoordinate) SendNavigationCommand(point.X!.Value, point.Y!.Value);
         else if (y < _pointMenu.Top + 80 && point.IsCoordinate) _flightCard.Draft = FreezePoint(point);
+        else if (y < _pointMenu.Top + 120 && point.IsCoordinate)
+        {
+            if (_pointObject != null) SubmitFlight(new(FlightModes.AlignTo), _pointObject);
+            else SubmitFlight(new(FlightModes.AlignTo), x: point.X, y: point.Y);
+        }
         return true;
     }
 
@@ -39,6 +44,7 @@ public sealed partial class GameSessionScreen
         MenuStyle.DrawButton(canvas, SKRect.Create(_pointMenu.Left, _pointMenu.Top, 210, 40), FlightText("FlyThrough"), ButtonState.Normal);
         MenuStyle.DrawButton(canvas, SKRect.Create(_pointMenu.Left, _pointMenu.Top + 40, 210, 40),
             FlightText(_pointObject == null ? "GoTo" : "Centre"), ButtonState.Normal);
+        DrawBearingMenu(canvas, world);
         canvas.DrawText(FlightText("PassHint"), _pointMenu.Left + 5, _pointMenu.Bottom - 10, _panelTextPaint);
     }
 
@@ -118,6 +124,7 @@ public sealed partial class GameSessionScreen
         if (world == null) return;
         _flightCard.Observe(world);
         DrawSpeedStrip(canvas, world);
+        DrawHeading(canvas, world);
         var active = _flightCard.Active;
         var player = FindPlayerShipMotion(world);
         bool manual = player?.TurnHoldRateDegPerSec != null || player?.SpeedHoldAccelerationKmS2 != null;
@@ -153,10 +160,12 @@ public sealed partial class GameSessionScreen
             active == null ? "" : FlightText(active.Status.ToString());
         canvas.DrawText($"{title} · {status}  {active?.TargetId}", left + 8, top + 21, _panelTextPaint);
         string detail = (_flightCard.Error ?? active?.Reason) is { } reason ?
+            reason == "no_bearing" ? FlightText("NoBearing") : reason == "target_lost" ? FlightText("TargetLost") :
             reason == "rescue_out_of_fuel" ? FlightText("OutOfFuel") :
             reason == "speed_range" ? string.Format(FlightText("SpeedRange"), PanelEngine?.EngineMotion?.MaxSpeedKmS * 1000) :
             string.Format(FlightText("Error"), Localization.WorldManeuverError(reason)) :
             active?.Request.FinalMode == FlightFinal.Stop ? $"{FlightText(active.Phase)} · {active.X:0}, {active.Y:0} · {FlightText("Frozen")}" :
+            mode == FlightModes.AlignTo ? $"{FlightText("Once")} · {active?.Request.HeadingDeg ?? active?.LeaderHeading:0.#}°" :
             mode == FlightModes.SetSpeed ? $"{active!.Request.SpeedMps:0} {FlightText("Mps")} · {FlightText(active.Phase)}" :
             $"{active?.Phase} · {FlightText(active?.Axes.ToString() ?? "Both")} · {active?.Request.FinalMode}";
         canvas.DrawText(detail, left + 8, top + 44, _panelTextPaint);
