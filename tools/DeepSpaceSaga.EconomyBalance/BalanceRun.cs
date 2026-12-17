@@ -92,7 +92,10 @@ internal sealed class EconomyBalanceRunner
         var cases = ImmutableArray.CreateBuilder<BalanceCaseEvidence>();
         foreach (ulong seed in matrix.Seeds.Order())
         {
-            using var passive = Create(settingsPath, scenarioPath, scenario, seed);
+            // A controlled economy case, its midpoint and the strategy clones all use
+            // the same unscoped registry and the same explicit seed.
+            using var passive = new SimulationEngine(registry);
+            passive.LoadScenario(scenario with { GameState = scenario.GameState with { MasterSeed = seed } }, generation: null);
             var samples = ImmutableArray.CreateBuilder<BalanceHourlySample>();
             var checkpoints = new SortedDictionary<long, ScenarioFile>();
             SimulationEngine? reload = null;
@@ -117,7 +120,7 @@ internal sealed class EconomyBalanceRunner
                     if (time == matrix.SaveLoadCheckpointGameTimeMs)
                     {
                         reload = new SimulationEngine(registry);
-                        reload.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(save), true), true);
+                        reload.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(save), true, isSave: true), true);
                     }
                     if (reload is not null)
                     {
@@ -159,19 +162,6 @@ internal sealed class EconomyBalanceRunner
             finally { reload?.Dispose(); }
         }
         return cases.ToImmutable();
-    }
-
-    private static SimulationEngine Create(string settings, string scenarioPath, ScenarioFile scenario, ulong seed)
-    {
-        // Bootstrap once through the shipped loader so resource/portrait configuration is retained.
-        var engine = EngineContentLoader.CreateEngineFromScenarioFile(settings, scenarioPath);
-        try
-        {
-            engine.LoadScenario(scenario with { GameState = scenario.GameState with { MasterSeed = seed } },
-                generation: null);
-            return engine;
-        }
-        catch { engine.Dispose(); throw; }
     }
 
     internal static ImmutableArray<string> InfluencedItems(StationEventData evt, IEnumerable<(string ItemId, string Category)> inventory)
