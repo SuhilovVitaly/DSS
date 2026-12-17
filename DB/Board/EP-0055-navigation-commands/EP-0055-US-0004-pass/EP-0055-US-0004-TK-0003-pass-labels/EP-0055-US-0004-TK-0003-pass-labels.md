@@ -131,3 +131,5 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 3) { throw 'Missing or s
 Название Fly Through отделено от облёта объекта без смены ключа engine.orbit и его параметров. Подсказки указывают Ctrl+ЛКМ и требование ненулевой скорости.
 
 Release DeepSpaceSaga.Client.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0004. Игра — оператор.
+
+Проверка истории на a09370bbea19104021b57240b45b866d24270190 — PASS для 3 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

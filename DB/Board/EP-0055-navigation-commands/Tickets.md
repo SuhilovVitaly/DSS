@@ -170,3 +170,15 @@
 - EP-0055-US-0004-TK-0002-legacy-pass — Завершать engine.orbit один раз без торможения — 4bba3ad64cfc2c865e4c0b018cf49b885d4c348a ✓
 
 - EP-0055-US-0004-TK-0003-pass-labels — Согласовать названия пролёта в каталоге и переводах — 7f4c9e33fdddfe221e0ae5612cb14963285863a8 ✓
+
+- EP-0055-US-0004-TK-0004-pass-input — Показать Fly Through на карте и сохранить Ctrl+ЛКМ — a09370bbea19104021b57240b45b866d24270190 ✓
+
+## US-0004 · a09370bbea19104021b57240b45b866d24270190
+
+Ревью f8dd99c13..a09370bbe. 15/15, включая обе точки входа на карте, захват Ctrl+ЛКМ панелями, прежнюю запись без flight, выход из допуска по инерции и смену цели. Дополнительное покрытие старой навигации проверяет момент входа, разворот, дискретный курс и отмену. Команда журнала проверена до границы отправки, исполнение остановки следует в US-0005. Дополнительно на той же сборке пройдены 4/4 без пропусков и ошибок, фильтр FullyQualifiedName=DeepSpaceSaga.Engine.Tests.EngineCommandTests.Navigate_aimed_at_target_keeps_course_and_completes_after_overshoot|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.EngineCommandTests.Navigate_with_target_inside_turn_radius_starts_escape_turn_phase|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.EngineCommandTests.Navigate_turns_increments_only_on_cycle_steps_when_r_ge_R|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0001Tk0003Tests.CancelMidTurn · D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/bcfcd2713a/DeepSpaceSaga.Engine.Tests0.trx.
+
+Точные фильтры соответствуют строкам карты покрытия. Для каждого проекта выполнены `dotnet build tests/<project> -c Release --artifacts-path D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/build -m:1 -nr:false -p:NuGetAudit=false -p:IncludeSourceRevisionInInformationalVersion=false -p:EnableSourceControlManagerQueries=false -p:EnableSourceLink=false -p:RunAnalyzers=false --no-restore (при наличии project.assets.json)` и `dotnet test <Release DLL> --filter <точный список> --results-directory <каталог TRX> --logger trx;LogFileName=<имя TRX>`. Лимит 300000 мс. Проверки всех AC в пределах автоматизации. Визуальная приёмка NOT RUN, оператор.
+
+- DeepSpaceSaga.Motion.Tests — 4/4 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/dce08dec47/DeepSpaceSaga.Motion.Tests0.trx
+- DeepSpaceSaga.Engine.Tests — 4/4 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/dce08dec47/DeepSpaceSaga.Engine.Tests0.trx
+- DeepSpaceSaga.Client.Tests — 7/7 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/dce08dec47/DeepSpaceSaga.Client.Tests0.trx

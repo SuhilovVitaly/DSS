@@ -132,3 +132,5 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 engine.orbit завершается на первом фактическом входе. Промежуточные циклы больше не подтверждают выполнение. Старая запись восстанавливается из модуля, фазы отхода остаются в его цикле. Повтор той же точки сохраняет ID.
 
 Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0004. Игра — оператор.
+
+Проверка истории на a09370bbea19104021b57240b45b866d24270190 — PASS для 4 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

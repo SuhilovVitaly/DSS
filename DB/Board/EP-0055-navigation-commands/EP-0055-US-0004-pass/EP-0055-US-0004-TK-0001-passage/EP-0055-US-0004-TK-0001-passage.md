@@ -128,3 +128,5 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 Добавлены первое пересечение отрезка и ориентированной дуги, касание и вырожденный участок. Прогноз пошагового поворота прекращает наведение по факту пересечения и проходит остаток времени с прежней скоростью.
 
 Release DeepSpaceSaga.Motion.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0004. Игра — оператор.
+
+Проверка истории на a09370bbea19104021b57240b45b866d24270190 — PASS для 4 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

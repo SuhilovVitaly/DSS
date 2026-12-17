@@ -136,3 +136,5 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 Пролёт из меню ПКМ и Ctrl+ЛКМ передаёт мировую координату через один обработчик. Прогноз заканчивается на входе. В журнале по D-5 формируется Route со StopAtEnd, поддержка этого режима движком следует в US-0005.
 
 Release DeepSpaceSaga.Client.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0004. Игра — оператор.
+
+Проверка истории на a09370bbea19104021b57240b45b866d24270190 — PASS для 4 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.
