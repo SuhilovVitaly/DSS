@@ -67,6 +67,22 @@ internal sealed class NavigationTrajectoryProjector
     internal static MeetingPlan.Solution PredictMeeting(FlightFrame frame, bool danger) =>
         MeetingPlan.Forecast(frame, danger);
 
+    internal static List<FutureTrajectoryPoint> PortPath(FlightFrame f)
+    {
+        var points = new List<FutureTrajectoryPoint>();
+        if (f.State.Phase != "PortApproach" || f.Target == null || f.State.Status != FlightStatus.Running) return points;
+        points.Add(new(f.Ship.X, f.Ship.Y));
+        long stride = (long)Math.Clamp(ArrivalPlan.Range(f.Ship, f.Target.X, f.Target.Y) * 20 / (f.State.SpeedLimitKmS ?? f.MaxSpeedKmS), 250, 30000);
+        for (int i = 0; i < 80; i++)
+        {
+            var step = DockPlan.Step(f with { DeltaMs = stride });
+            points.Add(new(step.Ship.X, step.Ship.Y));
+            if (step.State.Phase != "PortApproach") break;
+            f = f with { State = step.State, Ship = step.Ship, Target = MeetingPlan.TargetAt(f, stride), MotionTimeMs = f.MotionTimeMs + stride };
+        }
+        return points;
+    }
+
     internal static List<FutureTrajectoryPoint> OrbitPath(FlightFrame f)
     {
         var list = new List<FutureTrajectoryPoint>();

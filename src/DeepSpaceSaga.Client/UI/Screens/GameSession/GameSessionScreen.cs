@@ -499,7 +499,11 @@ public sealed partial class GameSessionScreen : IScreen
         }
 
         if (LimitClick(uiX, uiY)) return ScreenEvent.None;
-        if (ChoosePoint(uiX, uiY)) return ScreenEvent.None;
+        if (ChoosePoint(uiX, uiY))
+        {
+            if (_openPort) { _openPort = false; return ScreenEvent.OpenStation; }
+            return ScreenEvent.None;
+        }
         if (HeadingClick(uiX, uiY)) return ScreenEvent.None;
         if (SpeedClick(uiX, uiY)) return ScreenEvent.None;
         if (HandleMapToolbarClick(uiX, uiY)) return ScreenEvent.None;
@@ -2043,6 +2047,7 @@ public sealed partial class GameSessionScreen : IScreen
             DrawMeeting(canvas, width, height);
             DrawRange(canvas, width, height);
             DrawOrbitPath(canvas, width, height);
+            DrawPortPath(canvas, width, height);
             DrawAstern(canvas, width, height);
             DrawArrivalProjection(canvas, predicted, width, height);
             if (predicted.NavigationTargetX is not null)

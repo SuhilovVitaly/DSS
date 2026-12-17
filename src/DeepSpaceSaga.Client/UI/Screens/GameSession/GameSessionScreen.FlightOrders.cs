@@ -94,7 +94,7 @@ public sealed partial class GameSessionScreen
         }
 
         public FlightRequest? Cancel(string? displayedId) =>
-            Pending == null && Active?.Id == displayedId && Active?.Status is FlightStatus.Running or FlightStatus.Paused
+            Pending == null && Active?.Phase != "Permit" && Active?.Id == displayedId && Active?.Status is FlightStatus.Running or FlightStatus.Paused
                 ? new(FlightModes.Cancel, ExpectedId: displayedId) : null;
     }
 
@@ -183,6 +183,8 @@ public sealed partial class GameSessionScreen
             active == null ? "" : FlightText(active.Status.ToString());
         canvas.DrawText($"{title} · {status}  {active?.TargetId}", left + 8, top + 21, _panelTextPaint);
         string detail = (_flightCard.Error ?? active?.Reason) is { } reason ?
+            reason == "first_manual" ? FlightText("FirstManual") : reason == "port_declined" ? FlightText("PortDeclined") :
+            reason == "station_access_denied" ? FlightText("PortDenied") : reason == CommandReasonCodes.VoyageWrongDestination ? FlightText("PortWrong") :
             reason == "orbit_impossible" ? FlightText("OrbitImpossible") : reason == "orbit_thrust" ? FlightText("OrbitThrust") :
             reason == "no_heading" ? FlightText("NoHeading") :
             reason == "target_fast" && (mode == FlightModes.Follow || _fallback != null) ? FlightText("LeaderFast") :
@@ -194,6 +196,7 @@ public sealed partial class GameSessionScreen
             reason == "speed_range" ? string.Format(FlightText("SpeedRange"), PanelEngine?.EngineMotion?.MaxSpeedKmS * 1000) :
             string.Format(FlightText("Error"), Localization.WorldManeuverError(reason)) :
             active?.Request.FinalMode == FlightFinal.Stop ? $"{FlightText(active.Phase)} · {active.X:0}, {active.Y:0} · {FlightText("Frozen")}" :
+            mode == FlightModes.AutoDock ? FlightText(active!.Phase) :
             mode == FlightModes.OrbitObject ? CircleDetail(world, active!) :
             mode == FlightModes.Follow ? FormationDetail(active!) :
             mode == FlightModes.KeepDistance ? EscortDetail(active!) :
