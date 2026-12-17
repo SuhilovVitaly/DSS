@@ -61,7 +61,9 @@ public sealed class AuthoritativeHostileAccessTests
                 }
             }, isSave: true);
             var before = dialogueEngine.CaptureSnapshot();
-            Assert.Equal("station_access_denied", Assert.Single(before.ActiveDialogue!.Choices).DisabledReasonKey);
+            var blocked = Assert.Single(before.ActiveDialogue!.Choices);
+            Assert.False(blocked.Enabled);
+            Assert.Equal("station_access_denied", blocked.DisabledReasonKey);
             var after = DialogueTests.Choose(dialogueEngine, "choose");
             Assert.Equal(before.PlayerCredits, after.PlayerCredits);
             Assert.False(after.Objects.Single(o => o.ObjectId == after.PlayerShipObjectId).IsDocked);
