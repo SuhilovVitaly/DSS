@@ -121,3 +121,5 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 Верхняя граница получена из экстремумов полной окружности. Обе области по разные стороны скорости центра проверяются отдельно. Рассчитан путь снижения относительной скорости.
 
 Release DeepSpaceSaga.Motion.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0013. Игра — оператор.
+
+Проверка истории на e96b34025c2e4e99033ff96d08aa32de76e235cb — PASS для 4 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

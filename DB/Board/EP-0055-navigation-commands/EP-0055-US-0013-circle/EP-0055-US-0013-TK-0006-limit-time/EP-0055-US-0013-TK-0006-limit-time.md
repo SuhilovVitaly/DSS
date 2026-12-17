@@ -38,3 +38,5 @@ approval: workflow
 Добавлена фиксация команды в 60 с и проверка непрерывности, квитанции и фазы торможения. Проверки в 120 с сохранены.
 
 Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0013. Игра — оператор.
+
+Регрессия в наборе истории на e96b34025c2e4e99033ff96d08aa32de76e235cb — PASS. См. [реестр](../../Tickets.md).

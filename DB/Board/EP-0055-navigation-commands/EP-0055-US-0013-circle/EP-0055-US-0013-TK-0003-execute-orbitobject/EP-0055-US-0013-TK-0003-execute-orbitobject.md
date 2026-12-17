@@ -127,3 +127,5 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 5) { throw 'Missing or s
 Добавлены проверка стороны, восстановление торможения и пересчёт доступной скорости при изменении лимита. Расход учитывает путь по дуге.
 
 Release DeepSpaceSaga.Engine.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0013. Игра — оператор.
+
+Проверка истории на e96b34025c2e4e99033ff96d08aa32de76e235cb — PASS для 5 именованных методов. См. [реестр](../../Tickets.md). Игровая проверка открыта.

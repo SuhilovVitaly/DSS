@@ -2,7 +2,7 @@
 epic: EP-0055-navigation-commands
 story: EP-0055-US-0013-circle
 title: "Выбрать облёт внутри сопровождения"
-stage: approved
+stage: implemented
 story_approval: "утверждаю и добавление - если скорость корабля слишком велика для удержания орбиты ее нужно сбросить до максимально подходящей для удерживания орбиты"
 story_approval_utc: 2026-12-14T15:48:42Z
 dependencies: [EP-0055-US-0011-distance]
@@ -71,6 +71,7 @@ updated: 2026-12-17T08:47:24Z
 | [TK-0003](EP-0055-US-0013-TK-0003-execute-orbitobject/EP-0055-US-0013-TK-0003-execute-orbitobject.md) | Автоматически затормозить до устойчивой скорости | engine | [EP-0055/US-0013/TK-0002](EP-0055-US-0013-TK-0002-orbit-plan/EP-0055-US-0013-TK-0002-orbit-plan.md) | AC-1, AC-2, AC-3, AC-4, AC-5 |
 | [TK-0004](EP-0055-US-0013-TK-0004-labels/EP-0055-US-0013-TK-0004-labels.md) | Локализовать режим «Облёт» в сопровождении | content-data | [EP-0055/US-0013/TK-0003](EP-0055-US-0013-TK-0003-execute-orbitobject/EP-0055-US-0013-TK-0003-execute-orbitobject.md) | AC-1, AC-2, AC-3, AC-4, AC-5 |
 | [TK-0005](EP-0055-US-0013-TK-0005-show-orbitobject/EP-0055-US-0013-TK-0005-show-orbitobject.md) | Показать радиус, сторону и автоматическое торможение | client | [EP-0055/US-0013/TK-0004](EP-0055-US-0013-TK-0004-labels/EP-0055-US-0013-TK-0004-labels.md) | AC-1, AC-2, AC-3, AC-4, AC-5 |
+| [TK-0006](EP-0055-US-0013-TK-0006-limit-time/EP-0055-US-0013-TK-0006-limit-time.md) | Зафиксировать момент изменения лимита на круге | engine | EP-0055-US-0013-TK-0003-execute-orbitobject | [AC-3] |
 
 ## Gaps and backlog
 
@@ -91,3 +92,7 @@ A-1. Для разбивки приняты общий контракт прик
 2026-12-14T16:13:12Z · Карта из 5 тикетов принята автоматически по правилам epic-writer. Пользователь отдельно не утверждал техническое разбиение. Реализация и проверки предстоят.
 
 2026-12-17T08:47:24Z · D-5. «Давай переделаем эпик 55 по твоим рекомендациям. Обнови все сторисы и тикеты и проверь, что нужно изменить в эпике 56 с учетом новых команд.» Обновление по поручению, карта принята автоматически. Отдельного утверждения редакции и приёмки реализации нет.
+
+## Проверка истории
+
+e96b34025c2e4e99033ff96d08aa32de76e235cb · Ревью b62e30e4e..TK-0006. Проверены две области достижимой скорости, оба направления, отсутствие скачка на входе, границы ускорения и устойчивость полного оборота. Исправлено время приёма лимита в тесте. Регрессия соседних режимов сопровождения и изменения лимита. Дополнительно на той же сборке пройдены 3/3 без пропусков и ошибок, фильтр FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0011Tk0002Tests.MovingCenter|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0012Tk0002Tests.AsternSwitchEngine|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0023Tk0002Tests.PreservedIntent · D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/802a741927/DeepSpaceSaga.Engine.Tests0.trx. Проверки и пути TRX в [реестре](../Tickets.md). Виза оператора открыта.

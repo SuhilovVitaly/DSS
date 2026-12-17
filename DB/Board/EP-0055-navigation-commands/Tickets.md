@@ -346,3 +346,17 @@
 - EP-0055-US-0013-TK-0004-labels — Локализовать режим «Облёт» в сопровождении — 823975e793437af40fc2fe94d84f4ee6a4e8a889 ✓
 
 - EP-0055-US-0013-TK-0005-show-orbitobject — Показать радиус, сторону и автоматическое торможение — fb64037a165b39ba40e67aee76cd27eb2965151a ✓
+
+- EP-0055-US-0013-TK-0006-limit-time — Зафиксировать момент изменения лимита на круге — e96b34025c2e4e99033ff96d08aa32de76e235cb ✓
+
+## US-0013 · e96b34025c2e4e99033ff96d08aa32de76e235cb
+
+Ревью b62e30e4e..TK-0006. Проверены две области достижимой скорости, оба направления, отсутствие скачка на входе, границы ускорения и устойчивость полного оборота. Исправлено время приёма лимита в тесте. Регрессия соседних режимов сопровождения и изменения лимита. Дополнительно на той же сборке пройдены 3/3 без пропусков и ошибок, фильтр FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0011Tk0002Tests.MovingCenter|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0012Tk0002Tests.AsternSwitchEngine|FullyQualifiedName=DeepSpaceSaga.Engine.Tests.Ep0055Us0023Tk0002Tests.PreservedIntent · D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/802a741927/DeepSpaceSaga.Engine.Tests0.trx.
+
+Точные фильтры соответствуют строкам карты покрытия. Для каждого проекта выполнены `dotnet build tests/<project> -c Release --artifacts-path D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/build -m:1 -nr:false -p:NuGetAudit=false -p:IncludeSourceRevisionInInformationalVersion=false -p:EnableSourceControlManagerQueries=false -p:EnableSourceLink=false -p:RunAnalyzers=false --no-restore (при наличии project.assets.json)` и `dotnet test <Release DLL> --filter <точный список> --results-directory <каталог TRX> --logger trx;LogFileName=<имя TRX>`. Лимит 300000 мс. Проверки всех AC в пределах автоматизации. Визуальная приёмка NOT RUN, оператор.
+
+- DeepSpaceSaga.Motion.Tests — 9/9 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/8bb1215c52/DeepSpaceSaga.Motion.Tests0.trx
+- DeepSpaceSaga.Engine.Tests — 5/5 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/8bb1215c52/DeepSpaceSaga.Engine.Tests0.trx
+- DeepSpaceSaga.Client.Tests — 7/7 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/8bb1215c52/DeepSpaceSaga.Client.Tests0.trx
+
+Исправление [EP-0055-US-0013-TK-0006-limit-time](EP-0055-US-0013-circle/EP-0055-US-0013-TK-0006-limit-time/EP-0055-US-0013-TK-0006-limit-time.md) проверено в составе EP-0055-US-0013-TK-0003-execute-orbitobject.
