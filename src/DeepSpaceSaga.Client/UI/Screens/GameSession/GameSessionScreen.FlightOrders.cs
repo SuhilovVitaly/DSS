@@ -120,6 +120,7 @@ public sealed partial class GameSessionScreen
         if (world != null)
         {
             DrawDraft(canvas, world);
+            DrawLimit(canvas);
             DrawPointMenu(canvas, world);
         }
     }
@@ -167,6 +168,7 @@ public sealed partial class GameSessionScreen
             active == null ? "" : FlightText(active.Status.ToString());
         canvas.DrawText($"{title} · {status}  {active?.TargetId}", left + 8, top + 21, _panelTextPaint);
         string detail = (_flightCard.Error ?? active?.Reason) is { } reason ?
+            reason == "bad_limit" ? FlightText("BadLimit") : reason == "fixed_pass" ? FlightText("FixedPass") : reason == "stale_flight" ? FlightText("Stale") :
             reason == "target_fast" ? FlightText("TargetFast") : reason == "tutorial_sync" ? FlightText("TutorialSync") :
             reason == "no_bearing" ? FlightText("NoBearing") : reason == "target_lost" ? FlightText("TargetLost") :
             reason == "rescue_out_of_fuel" ? FlightText("OutOfFuel") :

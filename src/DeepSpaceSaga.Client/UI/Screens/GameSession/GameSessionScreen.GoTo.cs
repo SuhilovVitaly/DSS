@@ -16,7 +16,7 @@ public sealed partial class GameSessionScreen
         if (request is not { Mode: FlightModes.Route, FinalMode: FlightFinal.Stop, Points.Length: 1 } ||
             !request.Points[0].IsCoordinate || limits is not { AccelerationKmS2: > 0, MaxSpeedKmS: > 0, TurnRateDegPerSec: > 0 }) return null;
         var point = request.Points[0];
-        var order = new FlightState("preview", ship.ObjectId, "", request, X: point.X, Y: point.Y);
+        var order = new FlightState("preview", ship.ObjectId, "", request, X: point.X, Y: point.Y, SpeedLimitKmS: CruiseLimit.Resolve(request, limits.MaxSpeedKmS));
         return new(order, ship with { TurnHoldRateDegPerSec = null, SpeedHoldAccelerationKmS2 = null, SpeedHoldLatched = false },
             null, limits.AccelerationKmS2, limits.AccelerationKmS2, limits.MaxSpeedKmS, limits.TurnRateDegPerSec, 0, 0);
     }

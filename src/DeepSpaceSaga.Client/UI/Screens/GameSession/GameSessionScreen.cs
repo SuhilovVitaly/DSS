@@ -410,6 +410,7 @@ public sealed partial class GameSessionScreen : IScreen
 
     public void OnInputReset()
     {
+        _numberInput = null;
         _angleInput = _speedInput = null;
         CancelManeuverInput();
         _isPanningMap = _isCtrlLeftDown = _isCtrlRightDown = false;
@@ -417,6 +418,7 @@ public sealed partial class GameSessionScreen : IScreen
 
     public void OnDeactivated()
     {
+        _numberInput = null;
         _angleInput = _speedInput = null;
         _tacticalBattleEntry.ResetInput();
         _commandsPanel.ReleasePresentationCache();
@@ -491,6 +493,7 @@ public sealed partial class GameSessionScreen : IScreen
             return ScreenEvent.None;
         }
 
+        if (LimitClick(uiX, uiY)) return ScreenEvent.None;
         if (ChoosePoint(uiX, uiY)) return ScreenEvent.None;
         if (HeadingClick(uiX, uiY)) return ScreenEvent.None;
         if (SpeedClick(uiX, uiY)) return ScreenEvent.None;
@@ -682,6 +685,7 @@ public sealed partial class GameSessionScreen : IScreen
     public ScreenEvent OnKeyDown(Key key)
     {
         if (WaitingForRescue) return key == Key.Escape ? ScreenEvent.OpenGameMenu : ScreenEvent.None;
+        if (NumberKey(key)) return ScreenEvent.None;
         if (key == Key.Escape && _mapPoint == null && _flightCard.Draft != null)
         { _flightCard.Draft = null; return ScreenEvent.None; }
         if (key == Key.Escape && _mapPoint != null) { _mapPoint = null; return ScreenEvent.None; }
