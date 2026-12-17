@@ -1,0 +1,42 @@
+using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Client.UI.Controls;
+using SkiaSharp;
+
+namespace DeepSpaceSaga.Client.UI.Screens.GameSession;
+
+public sealed partial class GameSessionScreen
+{
+    private float PointMenuHeight => 188 + (_pointObject == null ? 0 : 36 * ContactActions(TeachingDock(_buffer.Latest?.Snapshot)).Length);
+
+    internal static string[] ContactActions(bool lesson) => lesson
+        ? ["SyncHeading", "SyncSpeed"]
+        : ["SyncBoth", "SyncHeading", "SyncSpeed"];
+
+    internal static string SyncCommand(string action) => action switch
+    {
+        "SyncHeading" => ShipEngineCommandTypes.DirectionSynchronization,
+        "SyncSpeed" => ShipEngineCommandTypes.SpeedSynchronization,
+        "SyncBoth" => ShipEngineCommandTypes.FlightOrder,
+        _ => throw new ArgumentException(nameof(action))
+    };
+
+    private void SendContactAction(string action, string id)
+    {
+        if (_handle == null || _buffer.Latest?.Snapshot.PlayerShipObjectId is not { } ship) return;
+        if (action == "SyncBoth") SubmitFlight(new(FlightModes.MatchVelocity), id);
+        else _ = _handle.SendCommandAsync(ship, PlayerEngineModuleId, SyncCommand(action), id);
+    }
+
+    internal static double? ResidualMps(FlightState? order) => order?.RelativeKmS * 1000;
+
+    private void DrawContactActions(SKCanvas canvas, AuthoritativeSnapshot world)
+    {
+        if (_pointObject == null) return;
+        int i = 0;
+        foreach (var key in ContactActions(TeachingDock(world)))
+        {
+            var rect = SKRect.Create(_pointMenu.Left, _pointMenu.Top + 150 + i++ * 36, 210, 34);
+            MenuStyle.DrawButton(canvas, rect, FlightText(key), rect.Contains(_uiMouseX, _uiMouseY) ? ButtonState.Hovered : ButtonState.Normal);
+        }
+    }
+}

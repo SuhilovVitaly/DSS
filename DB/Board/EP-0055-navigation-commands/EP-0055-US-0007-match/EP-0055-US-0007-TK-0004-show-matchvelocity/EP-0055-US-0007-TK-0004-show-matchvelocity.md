@@ -3,7 +3,7 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0007-match
 ticket: EP-0055-US-0007-TK-0004-show-matchvelocity
 title: "Показать остаточную относительную скорость"
-stage: approved
+stage: implemented
 layer: client
 test_project: DeepSpaceSaga.Client.Tests
 depends_on: [EP-0055-US-0007-TK-0003-labels]
@@ -125,3 +125,9 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 ## Self-containment check
 
 Цель, исходные точки кода, разрешённые файлы, границы изменений и команды проверки перечислены выше. Входы предыдущих тикетов перечислены в зависимостях. При несовпадении базы сверить указанные символы и зафиксировать расхождение в Board.
+
+## Исполнение
+
+Действия контакта включают совместный режим по умолчанию и две отдельные оси. Учебный вариант оставляет два ручных шага. Остаток относительной скорости показан в м/с, автоматическая стыковка не вызывается.
+
+Release DeepSpaceSaga.Client.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0007. Игра — оператор.

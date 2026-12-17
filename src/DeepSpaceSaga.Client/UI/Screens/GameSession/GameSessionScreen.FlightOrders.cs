@@ -16,7 +16,7 @@ public sealed partial class GameSessionScreen
         _mapPoint = point;
         _pointObject = objectId;
         _pointMenu = SKRect.Create(Math.Clamp(x, 4, Math.Max(4, _uiViewportW - 214)),
-            Math.Clamp(y, 4, Math.Max(4, _uiViewportH - 192)), 210, 188);
+            Math.Clamp(y, 4, Math.Max(4, _uiViewportH - PointMenuHeight - 4)), 210, PointMenuHeight);
     }
 
     internal bool ChoosePoint(float x, float y)
@@ -30,6 +30,12 @@ public sealed partial class GameSessionScreen
         {
             if (_pointObject != null) SubmitFlight(new(FlightModes.AlignTo), _pointObject);
             else SubmitFlight(new(FlightModes.AlignTo), x: point.X, y: point.Y);
+        }
+        else if (y >= _pointMenu.Top + 150 && _pointObject != null)
+        {
+            var actions = ContactActions(TeachingDock(_buffer.Latest?.Snapshot));
+            int row = (int)((y - _pointMenu.Top - 150) / 36);
+            if (row < actions.Length) SendContactAction(actions[row], _pointObject);
         }
         return true;
     }
@@ -45,6 +51,7 @@ public sealed partial class GameSessionScreen
         MenuStyle.DrawButton(canvas, SKRect.Create(_pointMenu.Left, _pointMenu.Top + 40, 210, 40),
             FlightText(_pointObject == null ? "GoTo" : "Centre"), ButtonState.Normal);
         DrawBearingMenu(canvas, world);
+        DrawContactActions(canvas, world);
         canvas.DrawText(FlightText("PassHint"), _pointMenu.Left + 5, _pointMenu.Bottom - 10, _panelTextPaint);
     }
 
@@ -160,11 +167,13 @@ public sealed partial class GameSessionScreen
             active == null ? "" : FlightText(active.Status.ToString());
         canvas.DrawText($"{title} · {status}  {active?.TargetId}", left + 8, top + 21, _panelTextPaint);
         string detail = (_flightCard.Error ?? active?.Reason) is { } reason ?
+            reason == "target_fast" ? FlightText("TargetFast") : reason == "tutorial_sync" ? FlightText("TutorialSync") :
             reason == "no_bearing" ? FlightText("NoBearing") : reason == "target_lost" ? FlightText("TargetLost") :
             reason == "rescue_out_of_fuel" ? FlightText("OutOfFuel") :
             reason == "speed_range" ? string.Format(FlightText("SpeedRange"), PanelEngine?.EngineMotion?.MaxSpeedKmS * 1000) :
             string.Format(FlightText("Error"), Localization.WorldManeuverError(reason)) :
             active?.Request.FinalMode == FlightFinal.Stop ? $"{FlightText(active.Phase)} · {active.X:0}, {active.Y:0} · {FlightText("Frozen")}" :
+            mode == FlightModes.MatchVelocity ? string.Format(FlightText("Relative"), ResidualMps(active)) :
             mode == FlightModes.AlignTo ? $"{FlightText("Once")} · {active?.Request.HeadingDeg ?? active?.LeaderHeading:0.#}°" :
             mode == FlightModes.SetSpeed ? $"{active!.Request.SpeedMps:0} {FlightText("Mps")} · {FlightText(active.Phase)}" :
             $"{active?.Phase} · {FlightText(active?.Axes.ToString() ?? "Both")} · {active?.Request.FinalMode}";
