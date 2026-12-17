@@ -638,3 +638,19 @@
 Исправление [EP-0055-US-0001-TK-0006-atomic-flight-input](EP-0055-US-0001-orders/EP-0055-US-0001-TK-0006-atomic-flight-input/EP-0055-US-0001-TK-0006-atomic-flight-input.md) проверено в составе EP-0055-US-0001-TK-0003-orders.
 
 - EP-0055-US-0001 — результаты проверки истории — a4fe1bd81ca9eda0e9cbbe45c2bffa7c410b0edc ✓
+
+- EP-0055-US-0022-TK-0006-intercept-time — Считать замедление от времени контакта внутри шага — 2cc530065b4c774cb73d305f584265b7c16c2699 ✓
+
+## US-0022 · 2cc530065b4c774cb73d305f584265b7c16c2699
+
+После независимого ревью R4. Сверены исходный контакт и вход внутри длинного шага. Проверены оба результата, событие за 5 секунд и движение по инерции до конца запрошенного интервала.
+
+Точные фильтры соответствуют строкам карты покрытия. Для каждого проекта выполнены `dotnet build tests/<project> -c Release --artifacts-path D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/build -m:1 -nr:false -p:NuGetAudit=false -p:IncludeSourceRevisionInInformationalVersion=false -p:EnableSourceControlManagerQueries=false -p:EnableSourceLink=false -p:RunAnalyzers=false --no-restore (при наличии project.assets.json)` и `dotnet test <Release DLL> --filter <точный список> --results-directory <каталог TRX> --logger trx;LogFileName=<имя TRX>`. Лимит 300000 мс. Проверки всех AC в пределах автоматизации. Визуальная приёмка NOT RUN, оператор.
+
+- DeepSpaceSaga.Motion.Tests — 3/3 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/e57e0e1a4a/DeepSpaceSaga.Motion.Tests0.trx
+- DeepSpaceSaga.Engine.Tests — 5/5 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/e57e0e1a4a/DeepSpaceSaga.Engine.Tests0.trx
+- DeepSpaceSaga.Client.Tests — 6/6 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/e57e0e1a4a/DeepSpaceSaga.Client.Tests0.trx
+
+Исправление [EP-0055-US-0022-TK-0005-swept-zone](EP-0055-US-0022-time-assist/EP-0055-US-0022-TK-0005-swept-zone/EP-0055-US-0022-TK-0005-swept-zone.md) проверено в составе EP-0055-US-0022-TK-0002-execute.
+
+Исправление [EP-0055-US-0022-TK-0006-intercept-time](EP-0055-US-0022-time-assist/EP-0055-US-0022-TK-0006-intercept-time/EP-0055-US-0022-TK-0006-intercept-time.md) проверено в составе EP-0055-US-0022-TK-0002-execute.
