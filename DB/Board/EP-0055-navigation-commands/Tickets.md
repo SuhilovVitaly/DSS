@@ -570,3 +570,5 @@
 - DeepSpaceSaga.Client.Tests — 4/4 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/2821863791/DeepSpaceSaga.Client.Tests0.trx
 
 Исправление [EP-0055-US-0017-TK-0004-legacy-fixture](EP-0055-US-0017-resume/EP-0055-US-0017-TK-0004-legacy-fixture/EP-0055-US-0017-TK-0004-legacy-fixture.md) проверено в составе EP-0055-US-0017-TK-0002-compatibility.
+
+- EP-0055-US-0017 — результаты проверки истории — cdf12f911ed7ed13222c48722f15a42519fb5007 ✓
