@@ -90,21 +90,25 @@ internal sealed class ClusterVoyageFixture : IDisposable
         Send(EngineModule, ShipEngineCommandTypes.Accelerate);
         for (int step = 0; Player.SpeedKmS < Player.MaxSpeedKmS && step < 5000; step++) Advance(1000);
         Assert.Equal(Player.MaxSpeedKmS, Player.SpeedKmS);
-        Send(EngineModule, NavigationComputerCommandTypes.Approach, destination);
-        for (int step = 0; Player.ApproachRoute is null && step < 5000; step++) Advance(1000);
-        var route = Assert.IsType<ApproachRoute>(Player.ApproachRoute);
-        double speed = Player.SpeedKmS;
-        long remaining = (long)Math.Ceiling(route.DurationMs - route.ElapsedMs);
-        Assert.InRange(remaining, 1, 1000 * 288000L);
-        Advance(remaining / 2); midpoint?.Invoke(this); FinishFlightTo(destination);
+        Engine.ReceiveCommand(TestFlightRoute.To(Snapshot, destination, $"leg-{++_id}"));
+        Assert.Equal(FlightStatus.Running, Capture().Flight?.Status);
+        Advance((long)(_straightDays * 144000)); midpoint?.Invoke(this); FinishFlightTo(destination);
     }
 
     internal void FinishFlightTo(string destination)
     {
-        var route = Assert.IsType<ApproachRoute>(Player.ApproachRoute);
-        double speed = Player.SpeedKmS;
-        Advance((long)Math.Ceiling(route.DurationMs - route.ElapsedMs));
-        Assert.Equal(speed, Player.SpeedKmS);
+        for (int step = 0; step < 30000; step++)
+        {
+            var target = Snapshot.Objects.Single(o => o.ObjectId == destination);
+            if (double.Hypot(Player.X - target.X, Player.Y - target.Y) < 100) break;
+            if (Snapshot.Flight?.Status == FlightStatus.Completed)
+            {
+                Engine.ReceiveCommand(TestFlightRoute.To(Snapshot, destination, $"leg-{++_id}"));
+                Capture();
+            }
+            Assert.Equal(FlightStatus.Running, Snapshot.Flight?.Status);
+            Advance(10000);
+        }
         foreach (string command in new[] { ShipEngineCommandTypes.SpeedSynchronization, ShipEngineCommandTypes.DirectionSynchronization })
         {
             Send(EngineModule, command, destination);
@@ -212,12 +216,12 @@ public sealed class ClusterVoyageIntegrationTests
     [Fact]
     public void OrbitVoyagePreservesApproachAndLedger()
     {
-        using var voyage = new ClusterVoyageFixture(42, true);
+        using var voyage = new ClusterVoyageFixture(42, true, 1000000, GenerationInputSchemaTests.V2Config());
         voyage.Trade(TradeCommandTypes.Buy, voyage.OutboundItem);
         voyage.FlyTo(voyage.Destination, v =>
         {
             Assert.Equal(6, v.Player.SpeedKmS);
-            Assert.NotNull(v.Player.ApproachRoute); Assert.False(v.Player.IsDocked);
+            Assert.Equal(FlightStatus.Running, v.Snapshot.Flight?.Status); Assert.False(v.Player.IsDocked);
             Assert.Equal(v.Destination, v.Snapshot.ActiveVoyage!.DestinationStationObjectId);
         });
         var flight = Assert.Single(voyage.Flights);

@@ -57,13 +57,14 @@ public sealed class OrbitalSynchronizationTests
         var initial = At(engine, 0);
         double speed = Player(initial).SpeedKmS;
         long budget = (long)Math.Max(2 * Distance(initial) / (speed * 10) * 1000, 10 * GameCalendar.DayMs / 300);
-        Send(engine, NavigationComputerCommandTypes.Approach);
+        engine.ReceiveCommand(TestFlightRoute.To(initial, Station, cap: speed));
         At(engine, 0);
         AuthoritativeSnapshot snapshot = initial;
         for (long time = 1000; time <= budget; time += 1000)
         {
             snapshot = At(engine, time);
-            Assert.Equal(speed, Player(snapshot).SpeedKmS);
+            Assert.InRange(Player(snapshot).SpeedKmS, 0, speed + 1e-7);
+            if (snapshot.Flight?.Status == FlightStatus.Completed && Distance(snapshot) > 100) engine.ReceiveCommand(TestFlightRoute.To(snapshot, Station, $"leg-{time}", speed));
             if (Distance(snapshot) <= 100) return;
         }
         Assert.Fail($"seed={seed}, budget={budget}, distance={Distance(snapshot)}, ship={Player(snapshot)}");
@@ -73,20 +74,20 @@ public sealed class OrbitalSynchronizationTests
     public void CancelRepeatAndUnreachableTarget()
     {
         using var engine = Create(42);
-        Send(engine, NavigationComputerCommandTypes.Approach);
+        engine.ReceiveCommand(TestFlightRoute.To(At(engine, 0), Station));
         var first = At(engine, 0);
         var moving = At(engine, 1000);
         Send(engine, ShipEngineCommandTypes.MaintainCourse, "cancel");
         var cancelled = At(engine, 1000);
         Assert.Equal(Player(moving).X, Player(cancelled).X);
         Assert.Equal(Player(moving).Y, Player(cancelled).Y);
-        Assert.Null(Player(cancelled).ApproachRoute);
+        Assert.Equal(FlightStatus.Paused, cancelled.Flight?.Status);
         cancelled = At(engine, 3000);
-        Send(engine, NavigationComputerCommandTypes.Approach, "repeat");
+        engine.ReceiveCommand(TestFlightRoute.To(cancelled, Station, "repeat"));
         var repeated = At(engine, 3000);
         Assert.Equal(Player(cancelled).X, Player(repeated).X);
-        Assert.True(Player(repeated).ApproachRoute is not null, string.Join("; ", repeated.CommandResults));
-        Assert.Equal(Player(first).SpeedKmS, Player(repeated).SpeedKmS);
+        Assert.True(repeated.Flight is { Id: "repeat", Status: FlightStatus.Running }, string.Join("; ", repeated.CommandResults));
+        Assert.Equal(Player(cancelled).SpeedKmS, Player(repeated).SpeedKmS);
 
         // Faster target moving away: the unchanged planner chooses a finite fallback,
         // not a false rendezvous. Its endpoint differs from the future target pose.
@@ -98,4 +99,3 @@ public sealed class OrbitalSynchronizationTests
         Assert.Equal(1, endpoint.SpeedKmS);
     }
 }
-

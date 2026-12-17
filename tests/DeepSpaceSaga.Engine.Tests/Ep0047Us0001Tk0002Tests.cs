@@ -22,9 +22,9 @@ public sealed class Ep0047Us0001Tk0002Tests
         foreach (double speed in new[] { 1001d, 1e40, double.NaN, -1 })
             Assert.Throws<ScenarioException>(() => engine.LoadScenario(RescueFixture.World(ship with { SpeedMps = speed })));
         engine.LoadScenario(RescueFixture.World(ship));
-        engine.ReceiveCommand(new PlayerCommand("go", 1, ship.ObjectId, "rescue-engine", NavigationComputerCommandTypes.Approach, TargetObjectId: "port"));
+        engine.ReceiveCommand(new PlayerCommand("go", 1, ship.ObjectId, "rescue-engine", ShipEngineCommandTypes.FlightOrder, Flight: new(FlightModes.Route, Points: [new(0, -12000)], FinalMode: FlightFinal.Stop)));
         var start = engine.CaptureSnapshotForTests();
-        Assert.Equal("port", start.Objects.Single(o => o.ObjectId == ship.ObjectId).NavigationTargetObjectId);
+        Assert.Equal(-12000, start.Flight!.Y); Assert.Equal(FlightStatus.Running, start.Flight.Status);
         var row = engine.CaptureSnapshotForTests(300000, SimulationSpeed.Speed1, 1000).Objects.Single(o => o.ObjectId == ship.ObjectId);
         Assert.Equal(-10, row.Y, 6);
         Assert.Null(row.Image);

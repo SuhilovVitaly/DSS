@@ -11,7 +11,7 @@ public sealed class Ep0047Us0005Tk0003Tests
     {
         using var engine = RescueFixture.Create();
         engine.LoadScenario(RescueFixture.World(RescueFixture.Ship(engine)));
-        engine.ReceiveCommand(new("north", 1, "escape", "rescue-engine", NavigationComputerCommandTypes.Approach, TargetObjectId: "port"));
+        engine.ReceiveCommand(new("north", 1, "escape", "rescue-engine", ShipEngineCommandTypes.FlightOrder, Flight: new(FlightModes.Route, Points: [new(0, -12000)], FinalMode: FlightFinal.Stop)));
         engine.CaptureSnapshotForTests();
         var dir = Directory.CreateTempSubdirectory("rescue-journey-");
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));

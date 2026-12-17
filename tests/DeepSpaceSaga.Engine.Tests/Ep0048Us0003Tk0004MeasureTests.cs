@@ -24,10 +24,10 @@ public sealed class Ep0048Us0003Tk0004MeasureTests
             var clock = new SimulationClock(SimulationSpeed.Speed4, () => now);
             clock.Reset(750000, SimulationSpeed.Speed4, 2500);
             await using var local = new DeepSpaceSaga.Engine.LocalClient.LocalGameSessionConnection(e);
-            await local.SendCommandAsync(new("north", 1, old.ObjectId, "rescue-engine", NavigationComputerCommandTypes.Approach, TargetObjectId: "SPC-0002"));
+            await local.SendCommandAsync(TestFlightRoute.To(e.CaptureSnapshotForTests(750000, SimulationSpeed.Speed0, 2500), "SPC-0002", "north"));
             var accepted = e.CaptureSnapshotForTests(750000, SimulationSpeed.Speed0, 2500);
             Assert.DoesNotContain(accepted.CommandResults, c => c.Status == CommandResultStatus.Rejected);
-            Assert.NotNull(accepted.Objects.Single(o => o.ObjectId == old.ObjectId).ApproachRoute);
+            Assert.Equal(FlightStatus.Running, accepted.Flight?.Status);
             int active = 0;
             while (active < 40000)
             {

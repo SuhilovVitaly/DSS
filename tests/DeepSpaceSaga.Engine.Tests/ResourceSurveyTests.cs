@@ -465,12 +465,12 @@ public sealed class ResourceSurveyTests
         foreach (var world in new[] { engine, control })
         {
             MovePlayer(world, target, 600, speed: .7, heading: 90);
-            world.ReceiveCommand(new("approach", 0, Player, EngineModule, NavigationComputerCommandTypes.Approach, target));
-            Assert.Empty(world.CaptureSnapshotForTests().CommandResults);
+            world.ReceiveCommand(TestFlightRoute.To(world.CaptureSnapshotForTests(), target));
+            Assert.Equal(FlightStatus.Running, world.CaptureSnapshotForTests().Flight?.Status);
         }
         Start(engine, target);
         var save = RoundTrip(Save(engine, 30000, 500));
-        Assert.NotNull(save.GameState.SpaceObjects.Single(o => o.ObjectId == Player).Modules!.Single(m => m.ModuleId == EngineModule).ActiveCycle!.ApproachRoute);
+        Assert.Equal(FlightStatus.Running, save.GameState.Flight?.Status);
         using var restored = Restore(save);
         var resumed = restored.CaptureSnapshotForTests(60000, simulationTimeMs: 1000);
         var continuous = engine.CaptureSnapshotForTests(60000, simulationTimeMs: 1000);
