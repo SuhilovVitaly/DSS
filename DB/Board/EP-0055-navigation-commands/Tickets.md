@@ -368,3 +368,5 @@
 - EP-0055-US-0014-TK-0002-execute-autodock — Разрешить один штатный запрос Dock после подхода — 0ccf2333f5f145c0c0c8a63d81335acb4bea2b14 ✓
 
 - EP-0055-US-0014-TK-0003-labels — Подготовить тексты RU и EN для Auto Dock — 50d8a1233aec83cdfe099122344672d84395d0be ✓
+
+- EP-0055-US-0014-TK-0004-show-autodock — Передать решение об условиях порта игроку — 02977ce76cd409239c7b43d7ab7ee17b56799f3a ✓

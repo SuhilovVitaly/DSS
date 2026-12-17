@@ -5,6 +5,22 @@ namespace DeepSpaceSaga.Engine;
 
 public sealed partial class SimulationEngine
 {
+    private void RestoreLegacyPort(long time)
+    {
+        if (_scenarioContext is not { AutoDock: true, FirstDocked: true } || _flight is { Request.Mode: FlightModes.AutoDock }) return;
+        int index = _objects.FindIndex(o => o.InitialMotion.ObjectId == PlayerShipObjectId);
+        if (index < 0) return;
+        var ship = _objects[index];
+        int slot = FindModuleIndex(ship.Modules, "rescue-engine");
+        if (slot < 0) return;
+        var motor = ship.Modules[slot];
+        string id = motor.ActiveCycle?.CommandId ?? $"restored-port/{time}";
+        var pose = ClearSteeringControls(RuntimeMotion.At(ship, time));
+        _objects[index] = ship with { InitialMotion = pose, StartGameTimeMs = time, Modules = ship.Modules.SetItem(slot, motor with { ActiveCycle = null }) };
+        _flight = new(id, ship.InitialMotion.ObjectId, motor.ModuleId, new(FlightModes.AutoDock), AuroraRoute.StationId,
+            DockRangeKm: StationDockingRangeKm(_objects.Single(o => o.InitialMotion.ObjectId == AuroraRoute.StationId)) ?? DefaultDockRangeKm);
+    }
+
     private FlightState? RestorePass()
     {
         var player = _objects.FirstOrDefault(o => o.InitialMotion.ObjectId == PlayerShipObjectId);

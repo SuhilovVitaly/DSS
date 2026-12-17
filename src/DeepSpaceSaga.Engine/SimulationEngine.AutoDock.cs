@@ -54,6 +54,11 @@ public sealed partial class SimulationEngine
 
     private void ResolvePermit()
     {
+        if (ChapterServices && _scenarioContext is { } context)
+        {
+            bool approaching = HasFlight && _flight?.Request.Mode == FlightModes.AutoDock && _flight.TargetId == AuroraRoute.StationId;
+            if (context.AutoDock != approaching) _scenarioContext = context with { AutoDock = approaching };
+        }
         if (_flight is not { Status: FlightStatus.Running, Phase: "Permit" } order || _dialogue.Active != null) return;
         bool docked = _objects.Any(o => o.InitialMotion.ObjectId == order.ObjectId && o.IsDocked && o.DockedStationObjectId == order.TargetId);
         _flight = order with { Status = docked ? FlightStatus.Completed : FlightStatus.Cancelled, Phase = docked ? "Completed" : "Cancelled", Reason = docked ? null : "port_declined" };

@@ -684,6 +684,7 @@ public sealed partial class SimulationEngine : IDisposable
             _resourceAsteroids = resourceAsteroids;
             _neutralResourceImages = neutralResourceImages;
             _flight = gs.Flight ?? RestorePass();
+            RestoreLegacyPort(gs.MotionTimeMs);
             RestoreCommandJournal(gs);
             RestoreResourceSurveyCommandIds();
             RestorePendingEncounterBattle();
@@ -2831,12 +2832,12 @@ public sealed partial class SimulationEngine : IDisposable
         double rangeWorldUnits = (commandDef.RangeKm ?? DefaultDockRangeKm) * WorldUnitsPerKm;
         bool autoDock = !validateOnly && _flight?.DockRequestId != command.CommandId && ChapterServices && command.TargetObjectId == AuroraRoute.StationId;
         if (distanceWorldUnits > rangeWorldUnits)
-            return autoDock ? BeginAutoDock(command, gameTimeMs, outside: true)
+            return autoDock ? BeginAutoDock(command, gameTimeMs)
                 : CommandStartOutcome.Rejected(CommandReasonCodes.DockOutOfRange);
 
         if (!VelocityPlan.Compatible(shipMotion, targetMotion))
         {
-            return autoDock ? BeginAutoDock(command, gameTimeMs, outside: false)
+            return autoDock ? BeginAutoDock(command, gameTimeMs)
                 : CommandStartOutcome.Rejected(CommandReasonCodes.DockNotSynchronized);
         }
 
