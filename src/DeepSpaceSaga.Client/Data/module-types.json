@@ -21,6 +21,7 @@
       "displayName": "Engine",
       "slotSize": 1,
       "commandTypeIds": [
+        "engine.flightOrder",
         "engine.accelerate",
         "engine.brake",
         "engine.maintainSpeed",
