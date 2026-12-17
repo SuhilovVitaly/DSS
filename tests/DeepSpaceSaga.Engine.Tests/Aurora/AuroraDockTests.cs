@@ -1,10 +1,44 @@
 using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Engine.Scenario;
 
 namespace DeepSpaceSaga.Engine.Tests;
 
 public sealed class AuroraDockTests
 {
     private const string Port = "SPC-0002";
+
+    [Theory]
+    [InlineData(true, "asset:officer", "Rafael Ibarra")]
+    [InlineData(true, "Images/Persons/M10/Whole/Etienne_Morel/OXBLOODAEGIS/portrait/indifference.png", "Rafael Ibarra")]
+    [InlineData(false, "Images/Persons/W10/Whole/Marina_Ayala/IVORYFLIGHT/portrait/indifference.png", "Marina Ayala")]
+    public void PreviousFreeportPortraitRestoresWithoutRelaxingFrameChecks(bool security, string old, string name)
+    {
+        using var game = ChapterFlow.Start();
+        if (security) ChapterFlow.Dock(game);
+        else ChapterFlow.Fly(game);
+        var save = security ? game.CaptureSaveState() : game.CaptureSaveStateForTests(259200000, SimulationSpeed.Speed0, 864000);
+        var world = save.GameState;
+        var dialogue = world.DialogueState!;
+        var current = dialogue.ActiveDialogue!;
+        Assert.Equal(name, current.SpeakerDisplayName);
+        Assert.Equal(security ? "asset:officer" : "Images/Persons/W10/Whole/Marina_Ayala/OXBLOODAEGIS/portrait/indifference.png",
+            current.SpeakerPortraitImage);
+        var legacy = current with { SpeakerPortraitImage = old, Frame = current.Frame! with { Portrait = old } };
+        var objects = world.SpaceObjects.Select(o => o.ObjectId == Port && !security
+            ? o with { StationCrew = [.. o.StationCrew!.Select(c => c.CrewId == "CHR-0003" ? c with { PortraitImage = old } : c)] }
+            : o).ToList();
+        void Load(DialogueState state) => game.LoadScenario(save with
+        {
+            GameState = world with { SpaceObjects = objects, DialogueState = dialogue with { ActiveDialogue = state } }
+        }, true);
+        Assert.Throws<ScenarioException>(() => Load(legacy with { SpeakerDisplayName = "changed" }));
+        Load(legacy);
+        var restored = game.CaptureSnapshot().ActiveDialogue!;
+        Assert.Equal(current.SpeakerPortraitImage, restored.Frame!.Portrait);
+        Assert.Equal(current.SpeakerPortraitImage, restored.SpeakerPortraitImage);
+        Assert.Equal(current.CurrentNodeId, restored.CurrentNodeId);
+        Assert.Equal(security ? "evidence" : "protocol", ChapterFlow.Choose(game, security ? "passage" : "identify").ActiveDialogue?.CurrentNodeId);
+    }
 
     [Fact]
     public void FastFlightStopsAtFirstContactAndEachManualStep()

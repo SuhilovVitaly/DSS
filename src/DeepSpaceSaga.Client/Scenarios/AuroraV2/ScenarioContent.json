@@ -37,11 +37,11 @@
     "reserve": "shared:Images/Persons/W10/Whole/Ada_Ferrer/IVORYFLIGHT/portrait/indifference.png",
     "shuttle": "Images/shuttle.png",
     "officer": "Images/officer.png",
-    "dispatch": "shared:Images/Persons/W10/Whole/Marina_Ayala/IVORYFLIGHT/portrait/indifference.png",
+    "dispatch": "shared:Images/Persons/W10/Whole/Marina_Ayala/OXBLOODAEGIS/portrait/indifference.png",
     "office": "Images/office.png",
     "generation": "Images/generation.png",
-    "buyer": "shared:Images/Persons/W10/Whole/Abril_Cervantes/IVORYFLIGHT/portrait/indifference.png",
-    "collector": "shared:Images/Persons/W10/Whole/Aiko_Fujisawa/IVORYFLIGHT/portrait/indifference.png"
+    "buyer": "shared:Images/Persons/W10/Whole/Abril_Cervantes/OXBLOODAEGIS/portrait/indifference.png",
+    "collector": "shared:Images/Persons/W10/Whole/Aiko_Fujisawa/OXBLOODAEGIS/portrait/indifference.png"
   },
   "speakers": [
     {

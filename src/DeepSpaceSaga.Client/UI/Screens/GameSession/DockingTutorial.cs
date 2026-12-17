@@ -1,0 +1,146 @@
+using DeepSpaceSaga.Client.UI.Portraits;
+using DeepSpaceSaga.Client.UI.Screens.TacticalBattle;
+using DeepSpaceSaga.Client.UI.Screens.Tutorial;
+using Silk.NET.Input;
+using SkiaSharp;
+
+namespace DeepSpaceSaga.Client.UI.Screens.GameSession;
+
+/// <summary>The map uses the battle comms controls, but actual flight state drives the lesson.</summary>
+internal sealed class DockingTutorial : IDisposable
+{
+    private readonly TutorialScript _script = TutorialScriptLoader.Load(AppContext.BaseDirectory);
+    private readonly TutorialCommsPanel _panel = new();
+    private readonly TutorialJournal _journal = new();
+    private readonly BattleLayout _layout = new();
+    private readonly List<TutorialStep> _heard = [];
+    private readonly string? _settings;
+    private readonly SKBitmap? _portrait;
+    private TutorialLine? _line;
+    private long _now;
+    private bool _collapsed;
+    private float _left, _top, _scale = 1;
+    private const float PanelTop = TutorialCommsPanel.Bottom - TutorialCommsPanel.Height;
+    private const float JournalShift = TutorialCommsPanel.Height + TutorialJournal.Height + 12;
+
+    internal DockingTutorial(string? settings)
+    {
+        _settings = settings;
+        if (_script.Officer is { } officer)
+            _portrait = DialoguePortraitComposer.Compose(officer.Portrait,
+                DialoguePortraitComposer.SexFor(officer.Portrait), officer.PortraitKey);
+        RefreshPreference();
+    }
+
+    internal void RefreshPreference()
+    {
+        if (_settings != null) Enabled = TutorialHintsPreference.Read(_settings);
+    }
+
+    internal bool Enabled { get; private set; } = true;
+    internal bool Expanded => _line != null && Enabled && !_collapsed;
+    internal bool JournalOpen => _journal.IsOpen;
+    internal string? Step => _line?.Step.Id;
+    internal SKRect Bounds(string key)
+    {
+        if (!_layout.Rects.TryGetValue("tutorial:" + key, out var r)) return SKRect.Empty;
+        if (key is "highlight" or "arrow") return r;
+        if (key is "journal" or "journal-close") r.Offset(0, JournalShift);
+        return SKRect.Create(_left + (r.Left - TutorialCommsPanel.Left) * _scale,
+            _top + (r.Top - PanelTop) * _scale, r.Width * _scale, r.Height * _scale);
+    }
+
+    internal void Update(string? key, long now)
+    {
+        _now = now;
+        if (key == null || !Enabled)
+        {
+            if (key == null) _journal.Close();
+            _line = null;
+            return;
+        }
+        if (_line?.Step.Id == key)
+        {
+            if (now - _line.ShownAtMs >= _script.Limits.AutoCollapseMs) _collapsed = true;
+            return;
+        }
+        var step = new TutorialStep(key, "Aurora.Dock." + key, new("Dock", null, null, null, TutorialSignal.None),
+            TutorialCompletion.Acknowledged, null, 0);
+        _line = new(step, now);
+        _collapsed = false;
+        if (_heard.Count == 64) _heard.RemoveAt(0);
+        _heard.Add(step);
+    }
+
+    // When the middle column is too narrow, stack comms above the scrollable object card.
+    internal float Arrange(float left, float right, float width, float height, float margin)
+    {
+        float available = Math.Min((width - left - margin) / TutorialCommsPanel.Width, (height - 20) / JournalShift);
+        _scale = Math.Max(.01f, Math.Min(available, Math.Clamp((right - left) / TutorialCommsPanel.Width, .72f, 1)));
+        float panelWidth = TutorialCommsPanel.Width * _scale;
+        _top = margin - (Expanded ? 0 : TutorialCommsPanel.Height - TutorialCommsPanel.ChipHeight) * _scale;
+        _left = Math.Max(left, (left + right - panelWidth) / 2);
+        return _left + panelWidth > right + .01f ? _top + TutorialCommsPanel.Height * _scale + margin : margin;
+    }
+
+    internal void Draw(SKCanvas canvas, SKRect target)
+    {
+        _layout.Rects.Clear();
+        if (Expanded && !target.IsEmpty) TutorialHighlight.Draw(canvas, _layout, target, _now);
+        // Place the log below the panel on the map, leaving the speed and scale controls clear.
+        canvas.Save();
+        canvas.Translate(_left, _top);
+        canvas.Scale(_scale);
+        canvas.Translate(-TutorialCommsPanel.Left, -PanelTop);
+        _panel.Draw(canvas, _layout, 1280, Expanded ? _line : null, Enabled, _portrait, _script.Officer);
+        canvas.Translate(0, JournalShift);
+        _journal.Draw(canvas, _layout, 1280, _heard);
+        canvas.Restore();
+    }
+
+    private SKPoint Point(float x, float y) =>
+        new((x - _left) / _scale + TutorialCommsPanel.Left, (y - _top) / _scale + PanelTop);
+
+    internal bool Contains(float x, float y)
+    {
+        var p = Point(x, y);
+        return _panel.Contains(p) || _journal.Bounds.Contains(p.X, p.Y - JournalShift);
+    }
+
+    internal bool Click(float x, float y)
+    {
+        var p = Point(x, y);
+        if (_journal.OnMouseDown(new(p.X, p.Y - JournalShift))) return true;
+        if (!_panel.Contains(p)) return false;
+        switch (_panel.Hit(p))
+        {
+            case "ack": _collapsed = true; break;
+            case "hints-on":
+            case "hints-off":
+                Enabled = !Enabled;
+                if (_settings != null) TutorialHintsPreference.TryWrite(_settings, Enabled, InterfaceLog.Write);
+                break;
+            case null when _collapsed && _line != null:
+                _collapsed = false;
+                _line = _line with { ShownAtMs = _now };
+                break;
+        }
+        return true;
+    }
+
+    internal bool Wheel(float x, float y, float delta)
+    {
+        var p = Point(x, y);
+        return _journal.OnMouseWheel(new(p.X, p.Y - JournalShift), delta) || _panel.Contains(p);
+    }
+
+    internal bool KeyDown(Key key)
+    {
+        if (key == Key.H) _journal.Toggle();
+        else if (key == Key.Escape && _journal.IsOpen) _journal.Close();
+        else return false;
+        return true;
+    }
+
+    public void Dispose() => _portrait?.Dispose();
+}

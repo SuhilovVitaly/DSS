@@ -432,7 +432,7 @@ public sealed partial class SimulationEngine : IDisposable
                 ? ResolveShipCrew(obj, resolvedMasterSeed)
                 : ImmutableArray<CrewMemberRuntime>.Empty;
             var stationCrew = isStation
-                ? ResolveStationCrew(obj, resolvedMasterSeed)
+                ? ResolveStationCrew(obj, resolvedMasterSeed, loadingSave)
                 : ImmutableArray<StationCrewMemberRuntime>.Empty;
             string? captainDisplayName = isShip
                 ? obj.CaptainDisplayName ?? ResolveCaptainDisplayName(obj.ObjectId, resolvedMasterSeed)
@@ -536,9 +536,10 @@ public sealed partial class SimulationEngine : IDisposable
         var restoredKnowledge = InitializeOrLoadMarketKnowledge(gs, runtimeObjects, scenario.SaveFormatVersion, loadingSave);
         ValidateCarrierStateForLoad(gs, runtimeObjects);
         var restoredDemoCampaign = DemoCampaignData.Validate(gs.DemoCampaign, gs.GameTimeMs);
-        if (loadingSave && _demoDefinitions.ChapterOne && gs.DialogueState is { ActiveDialogue: { } opening })
+        if (loadingSave && _demoDefinitions.ChapterOne && gs.DialogueState is { ActiveDialogue: { } active })
         {
-            var updated = RestoreOpeningFrame(opening, runtimeObjects, gs.PlayerShipObjectId, restoredDemoCampaign);
+            var updated = RestoreOpeningFrame(active, runtimeObjects, gs.PlayerShipObjectId, restoredDemoCampaign)
+                ?? RestoreFreeportFrame(active);
             if (updated != null) gs = gs with { DialogueState = gs.DialogueState with { ActiveDialogue = updated } };
         }
         ValidateDialogueState(gs.DialogueState, runtimeObjects, gs.PlayerShipObjectId, restoredDemoCampaign);
@@ -2170,7 +2171,7 @@ public sealed partial class SimulationEngine : IDisposable
     /// Missing/empty scenario data resolves to an empty list (the common case for every
     /// station without named crew, and for every scenario/save predating this field).
     /// </summary>
-    private ImmutableArray<StationCrewMemberRuntime> ResolveStationCrew(SpaceObjectData obj, ulong masterSeed)
+    private ImmutableArray<StationCrewMemberRuntime> ResolveStationCrew(SpaceObjectData obj, ulong masterSeed, bool loadingSave)
     {
         if (obj.StationCrew is not { Count: > 0 } stationCrew)
             return ImmutableArray<StationCrewMemberRuntime>.Empty;
@@ -2186,6 +2187,8 @@ public sealed partial class SimulationEngine : IDisposable
 
             var displayName = member.DisplayName ?? ResolveStationCrewMemberName(obj.ObjectId, member.CrewId, masterSeed);
             var portraitImage = member.PortraitImage ?? ResolveStationCrewMemberPortrait(obj.ObjectId, member.CrewId, masterSeed);
+            if (loadingSave && _demoDefinitions.ChapterOne && obj.ObjectId == "SPC-0002" && member.CrewId == "CHR-0003")
+                portraitImage = UpdatedFreeportPortrait(member.CrewId, portraitImage) ?? portraitImage;
             result.Add(new StationCrewMemberRuntime(member.CrewId, member.Role, displayName, portraitImage));
         }
 

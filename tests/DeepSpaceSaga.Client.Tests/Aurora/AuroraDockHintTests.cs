@@ -1,10 +1,28 @@
 using DeepSpaceSaga.Client.UI.Screens.GameSession;
+using DeepSpaceSaga.Client.UI.Screens.Tutorial;
 using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Engine.Content;
 
 namespace DeepSpaceSaga.Client.Tests;
 
 public sealed class AuroraDockHintTests
 {
+    [Fact]
+    public void DockingLinesFitTheBattleCommsPanel()
+    {
+        var scope = ScenarioContent.Load(Path.Combine(TestPaths.ClientOutput, "Scenarios/AuroraV2/scenario.json"), "aurora")!;
+        foreach (var locale in new[] { scope.Russian, scope.English })
+        {
+            Assert.Contains("100×", locale["Aurora.Dock.Approach"]);
+            Assert.Contains("1×", locale["Aurora.Dock.Resume"]);
+            foreach (var key in new[] { "Approach", "Cruise", "Select", "Speed", "Direction", "Resume", "Wait", "Request", "Return", "Auto", "Running" })
+            {
+                var text = locale["Aurora.Dock." + key];
+                Assert.True(TutorialCommsPanel.Wrap(text).Length <= 2, text);
+            }
+        }
+    }
+
     [Fact]
     public void PauseAfterOneTickSupersedesPendingResume()
     {

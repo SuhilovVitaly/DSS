@@ -79,6 +79,31 @@ public sealed partial class SimulationEngine
         return next == null ? null : DialogueRuntime.Bind(active, next, FrameParticipant(active, next, objects, player, campaign));
     }
 
+    // The old save stores the portrait twice. Migrate only matching pairs before normal frame validation.
+    private DialogueState? RestoreFreeportFrame(DialogueState active)
+    {
+        if (active.Frame is not { } frame || active.SpeakerPortraitImage != frame.Portrait ||
+            UpdatedFreeportPortrait(frame.ParticipantId, frame.Portrait) is not { } current)
+            return null;
+        return active with { SpeakerPortraitImage = current, Frame = frame with { Portrait = current } };
+    }
+
+    private string? UpdatedFreeportPortrait(string id, string? previous)
+    {
+        // Early local saves referenced the standalone officer frame through the M10 catalogue.
+        if (id == "AR-SECURITY" && previous == "Images/Persons/M10/Whole/Etienne_Morel/OXBLOODAEGIS/portrait/indifference.png")
+            return "asset:officer";
+        string? alias = (id, previous) switch
+        {
+            ("CHR-0003", "Images/Persons/W10/Whole/Marina_Ayala/IVORYFLIGHT/portrait/indifference.png") => "dispatch",
+            ("AR-BUYER", "Images/Persons/W10/Whole/Abril_Cervantes/IVORYFLIGHT/portrait/indifference.png") => "buyer",
+            ("AR-COLLECTOR", "Images/Persons/W10/Whole/Aiko_Fujisawa/IVORYFLIGHT/portrait/indifference.png") => "collector",
+            _ => null
+        };
+        return alias != null && _registry.Scope?.Manifest.Assets?.TryGetValue(alias, out var path) == true &&
+            path.StartsWith("shared:", StringComparison.Ordinal) ? path[7..] : null;
+    }
+
     private static bool MatchesFrame(DialogueState active, DialogueState expected) =>
         active.Frame is { } frame && !frame.Choices.IsDefault && !active.Choices.IsDefault &&
         active with { Frame = expected.Frame, Choices = expected.Choices } == expected &&

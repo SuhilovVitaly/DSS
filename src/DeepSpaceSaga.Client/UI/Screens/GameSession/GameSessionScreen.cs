@@ -395,13 +395,18 @@ public sealed partial class GameSessionScreen : IScreen
 
     public void OnActivated()
     {
+        PrepareDockTutorial();
         // Wait for a fresh MouseMove before hit-testing again — the position we had
         // before this screen was last deactivated (e.g. under a since-closed modal) is
         // stale and must not silently reactivate an object under it.
         _hasMousePosition = false;
     }
 
-    public void OnRemoved() => _fieldRenderer.ReleaseClouds();
+    public void OnRemoved()
+    {
+        _dockTutorial?.Dispose();
+        _fieldRenderer.ReleaseClouds();
+    }
 
     public void OnDeactivated()
     {
@@ -430,6 +435,8 @@ public sealed partial class GameSessionScreen : IScreen
 
         if (button == MouseButton.Left)
         {
+            if (ActiveDockTutorial?.Click(uiX, uiY) == true)
+                return ScreenEvent.None;
             if (RadioBounds.Contains(uiX, uiY))
             {
                 if (_radioRequest is not { IsCompleted: false } && _handle?.DemoCampaign is { Story: { } story } campaign &&
@@ -597,7 +604,7 @@ public sealed partial class GameSessionScreen : IScreen
         _hasMousePosition = true;
         if (!_tacticalBattleEntry.Bounds.Contains(_uiMouseX, _uiMouseY)) _tacticalBattleEntry.ResetInput();
 
-        if (_debugTuningPanel.Contains(_uiMouseX, _uiMouseY))
+        if (_debugTuningPanel.Contains(_uiMouseX, _uiMouseY) || ActiveDockTutorial?.Contains(_uiMouseX, _uiMouseY) == true)
         {
             _panLastScreenX = x; _panLastScreenY = y;
             _commandsPanel.OnMouseMove(-1, -1); _objectInfoPanel.OnMouseMove(-1, -1);
@@ -646,6 +653,7 @@ public sealed partial class GameSessionScreen : IScreen
     public ScreenEvent OnMouseWheel(float x, float y, float delta)
     {
         if (HandleDebugMouse(x, y, null, delta)) return ScreenEvent.None;
+        if (ActiveDockTutorial?.Wheel(x / _uiScale, y / _uiScale, delta) == true) return ScreenEvent.None;
         if (_objectInfoPanel.Scroll(x / _uiScale, y / _uiScale, delta)) return ScreenEvent.None;
         if (_commandsPanel.OnMouseWheel(x / _uiScale, y / _uiScale, delta)) return ScreenEvent.None;
         if (!float.IsFinite(delta) || delta == 0 || _viewportW <= 0 || _viewportH <= 0 ||
@@ -659,6 +667,7 @@ public sealed partial class GameSessionScreen : IScreen
     {
         if (WaitingForRescue) return key == Key.Escape ? ScreenEvent.OpenGameMenu : ScreenEvent.None;
         if (HandleDebugKey(key)) return ScreenEvent.None;
+        if (!IsCtrlDown && ActiveDockTutorial?.KeyDown(key) == true) return ScreenEvent.None;
         if (!PublicDemoProfile.Enabled && CanOpenTacticalBattle && _tacticalBattleInputs.ShortcutAvailable && key == _tacticalBattleInputs.TacticalBattle)
             return ScreenEvent.OpenTacticalBattle;
         if (HandleManeuverKey(key)) return ScreenEvent.None;
@@ -1056,7 +1065,8 @@ public sealed partial class GameSessionScreen : IScreen
             _mouseX >= 0 && _mouseX <= _viewportW &&
             _mouseY >= 0 && _mouseY <= _viewportH;
 
-        string? candidate = cursorInViewport && !_debugTuningPanel.Contains(_uiMouseX, _uiMouseY)
+        string? candidate = cursorInViewport && !_debugTuningPanel.Contains(_uiMouseX, _uiMouseY) &&
+            ActiveDockTutorial?.Contains(_uiMouseX, _uiMouseY) != true
             ? FindNearestObjectId(_mouseX, _mouseY) : null;
         SetActiveObjectId(candidate);
     }
@@ -1099,6 +1109,7 @@ public sealed partial class GameSessionScreen : IScreen
     /// </summary>
     private bool IsClickOnUiPanel(float uiX, float uiY)
     {
+        if (ActiveDockTutorial?.Contains(uiX, uiY) == true) return true;
         if (RadioBounds.Contains(uiX, uiY) || _tacticalBattleEntry.Bounds.Contains(uiX, uiY) || _mapToolbarRect.Contains(uiX, uiY) || _lastScalePanelRect.Contains(uiX, uiY) ||
             _lastSpeedPanelRect.Contains(uiX, uiY) || _lastMechanicsPanelRect.Contains(uiX, uiY)) return true;
         if (HitTestScalePanel(uiX, uiY) >= 0)
@@ -1412,7 +1423,9 @@ public sealed partial class GameSessionScreen : IScreen
             commandsBottom = Math.Min(commandsBottom, _tacticalBattleEntry.Bounds.Top - PanelMargin);
         var playerShip = FindPlayerShip(_renderStates);
         var dockHint = CurrentDockHint(buffered?.Snapshot);
-        _commandsPanel.Guide(dockHint?.Command);
+        ActiveDockTutorial = dockHint == null ? null : _dockTutorial;
+        _dockTutorial?.Update(dockHint?.Key, uiTimeMs);
+        _commandsPanel.Guide(ActiveDockTutorial?.Expanded == true ? dockHint?.Command : null);
         _commandsPanel.PresentationRevision = HashCode.Combine(buffered?.Snapshot.SnapshotSequence, _mouseX, _mouseY, _selectedObjectId);
         if (buffered?.Snapshot is { } moduleSnapshot)
         {
@@ -1433,7 +1446,10 @@ public sealed partial class GameSessionScreen : IScreen
 
         // 8. Object Info panel (top-right) — Player Ship + Selected/Active Object rows
         // Reserve the two-row toolbar at narrow widths; overflowing details remain scrollable.
-        _objectInfoPanel.Render(canvas, _uiViewportW, PanelMargin,
+        float infoTop = ActiveDockTutorial?.Arrange(_commandsPanel.CaptionRect.Right + PanelMargin,
+            _uiViewportW - 2 * PanelMargin - ObjectInfoPanel.ResolveWidth(_uiViewportW, _uiViewportH),
+            _uiViewportW, _uiViewportH, PanelMargin) ?? PanelMargin;
+        _objectInfoPanel.Render(canvas, _uiViewportW, infoTop,
             ToObjectInfoPanelData(playerShip), SelectedOrActiveObjectInfo, _uiViewportH, Math.Max(PanelMargin, rightHudTop - 8));
 
         // 9. Mechanics panel (bottom-center) — Finance/Ship buttons
@@ -1471,7 +1487,8 @@ public sealed partial class GameSessionScreen : IScreen
         }
         if (!_debugTuningPanel.Contains(_uiMouseX, _uiMouseY))
             _tacticalBattleEntry.DrawTooltip(canvas, new SKRect(0, 0, _uiViewportW, _uiViewportH));
-        if (dockHint is { } hint) DrawDockHint(canvas, hint);
+        if (dockHint is { } hint)
+            ActiveDockTutorial?.Draw(canvas, DockTarget(hint));
         RenderDebugTuning(canvas);
         CompleteRenderStage("info_panels");
 
@@ -2160,7 +2177,7 @@ public sealed partial class GameSessionScreen : IScreen
             float textY = btnY + SpeedBtnH / 2f + _speedBtnTextPaint.TextSize / 3f;
             canvas.DrawText(labels[i], btnX + SpeedBtnW / 2f, textY, _speedBtnTextPaint);
 
-            if (values[i] == SimulationSpeed.Speed4 && ShowFlightHint(_buffer.Latest?.Snapshot))
+            if (_dockTutorial == null && values[i] == SimulationSpeed.Speed4 && ShowFlightHint(_buffer.Latest?.Snapshot))
             {
                 using var hint = new SKPaint { Color = TacticalMapPalette.Target, IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = 2 };
                 canvas.DrawRoundRect(btnRect, 3, 3, hint);
