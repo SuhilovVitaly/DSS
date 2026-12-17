@@ -57,7 +57,8 @@ public sealed partial class SimulationEngine
                 throw new ScenarioException("Invalid cruise ceiling.");
             if (request.Mode == FlightModes.Follow && order.Status == FlightStatus.Running && order.LeaderHeading is null or < 0 or >= 360)
                 throw new ScenarioException("Missing leader heading.");
-            if (request.Mode is FlightModes.KeepDistance or FlightModes.Follow && (request.DistanceKm is not > 0 || order.RelativeKmS < 0 ||
+            if (request.Mode == FlightModes.OrbitObject && request.Clockwise == null) throw new ScenarioException("Missing orbit direction.");
+            if (request.Mode is FlightModes.KeepDistance or FlightModes.Follow or FlightModes.OrbitObject && (request.DistanceKm is not > 0 || order.RelativeKmS < 0 ||
                 string.IsNullOrWhiteSpace(order.TargetId) || order.TargetId == order.ObjectId)) throw new ScenarioException("Invalid escort.");
             if (request.Mode == FlightModes.Intercept && (string.IsNullOrWhiteSpace(order.TargetId) ||
                 order.MeetingMs < 0 || order.MeetingMs > 600000 || (order.MeetingX == null) != (order.MeetingY == null) ||
