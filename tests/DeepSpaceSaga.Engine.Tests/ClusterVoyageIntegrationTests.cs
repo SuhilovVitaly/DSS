@@ -187,7 +187,19 @@ public sealed class ClusterVoyageIntegrationTests
 
     private static void RoundTrip(ulong seed, bool intercluster)
     {
-        using var voyage = new ClusterVoyageFixture(seed, intercluster);
+        using var original = new ClusterVoyageFixture(seed, intercluster);
+        original.Trade(TradeCommandTypes.Buy, original.OutboundItem);
+        var offer = original.Snapshot.Voyage!.RouteOptions.Single(x => x.DestinationStationObjectId == original.Destination);
+        if (offer.BlockReasonCode == CommandReasonCodes.InsufficientVoyageFuel)
+        {
+            var before = original.Save().GameState.SpaceObjects.Single(o => o.ObjectId == ClusterVoyageFixture.Ship).Modules!.Sum(m => m.FuelAmountKg ?? 0);
+            original.Engine.ReceiveCommand(VoyageLifecycleTests.Undock("no-credit", original.Destination));
+            var denied = original.Capture();
+            Assert.Contains(denied.CommandResults, x => x.CommandId == "no-credit" && x.ReasonCode == CommandReasonCodes.InsufficientVoyageFuel);
+            Assert.Null(denied.ActiveVoyage); Assert.True(original.Player.IsDocked);
+            Assert.Equal(before, original.Save().GameState.SpaceObjects.Single(o => o.ObjectId == ClusterVoyageFixture.Ship).Modules!.Sum(m => m.FuelAmountKg ?? 0));
+        }
+        using var voyage = new ClusterVoyageFixture(seed, intercluster, 1_000_000, GenerationInputSchemaTests.V2Config());
         voyage.Trade(TradeCommandTypes.Buy, voyage.OutboundItem);
         voyage.FlyTo(voyage.Destination);
         voyage.Trade(TradeCommandTypes.Sell, voyage.OutboundItem);

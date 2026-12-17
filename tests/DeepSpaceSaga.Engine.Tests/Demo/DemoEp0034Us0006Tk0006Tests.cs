@@ -96,16 +96,7 @@ public sealed class DemoEp0034Us0006Tk0006Tests(ITestOutputHelper output)
                 Assert.NotEqual(CommandResultStatus.Rejected, Send(Engine, ShipEngineCommandTypes.Accelerate)?.Status);
                 WaitUntil(() => Me.SpeedKmS > before, "acceleration");
             }
-            var course = TestFlightRoute.To(Snapshot, destination, $"flight-{++_next}", Me.SpeedKmS);
-            engine.ReceiveCommand(course);
-            Capture();
-            Assert.Equal(course.CommandId, Snapshot.Flight?.Id);
-            for (int leg = 0; leg < 5000 && Snapshot.Flight?.Status == FlightStatus.Running; leg++)
-            {
-                _motion += 10000;
-                Capture();
-            }
-            Assert.Equal(FlightStatus.Completed, Snapshot.Flight?.Status);
+            TestFlightRoute.Fly(engine, Capture, ref _motion, destination, $"flight-{++_next}", Me.SpeedKmS);
             Send(Engine, ShipEngineCommandTypes.SpeedSynchronization, destination);
             WaitUntil(() => Me.SpeedKmS == 0, "speed synchronization");
             if (Math.Abs(Me.Direction) > 1e-6)
