@@ -91,6 +91,7 @@ public sealed class ManualManeuverInputTests
         private readonly ProbeConnection _connection;
         private long _time;
         internal readonly GameSessionScreen Screen;
+        internal GameSessionHandle Session => _handle;
         internal bool Disabled;
         internal List<PlayerCommand> Commands => _connection.Commands;
         internal ObjectMotionSnapshot Player => _buffer.Latest!.Snapshot.Objects.Single(o => o.ObjectId == _buffer.Latest.Snapshot.PlayerShipObjectId);

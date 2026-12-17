@@ -11,6 +11,8 @@ namespace DeepSpaceSaga.Client;
 /// </summary>
 public sealed partial class GameSessionHandle : IAsyncDisposable
 {
+    // UI thread only. Consumed once on returning from the journal to the map.
+    internal (ulong World, string Ship, AuroraTarget Goal)? JournalCourse { get; set; }
     private readonly IGameSessionConnection _connection;
     private readonly CancellationTokenSource _cts = new();
     private readonly Task _receiveTask;

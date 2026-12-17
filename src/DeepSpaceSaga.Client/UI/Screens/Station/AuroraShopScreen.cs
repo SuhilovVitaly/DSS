@@ -51,7 +51,7 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
                 var command = ScanCommand(scan, snapshot.DemoCampaign.Revision);
                 if (scan.Blocker == "distance" && snapshot.DemoCampaign.Survey?.LocalBeacon is { } signal)
                     Button(canvas, SKRect.Create(x + 672, y + 58, 316, 46), L("Job.course") + " · 17b",
-                        () => Course(snapshot, signal.X, signal.Y),
+                        () => Course(snapshot, new(signal.Id, "beacon", "", signal.X, signal.Y, scan.RadiusKm)),
                         snapshot.Objects.Any(o => o.ObjectId == snapshot.PlayerShipObjectId && !o.IsDocked && !o.IsDestroyed));
                 else
                     Button(canvas, SKRect.Create(x + 672, y + 58, 316, 46),
@@ -135,11 +135,11 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
     internal static FlightRequest JournalPoint(double x, double y) =>
         new(FlightModes.Route, Points: [new(x, y)], FinalMode: FlightFinal.Stop);
 
-    private void Course(AuthoritativeSnapshot snapshot, double x, double y)
+    private void Course(AuthoritativeSnapshot snapshot, AuroraTarget target)
     {
-        string? motor = snapshot.InstalledModules.FirstOrDefault(m => m.CommandTypeIds.Contains(ShipEngineCommandTypes.FlightOrder))?.ModuleId;
-        if (motor != null && snapshot.PlayerShipObjectId != null)
-            _ = session.SendFlightAsync(snapshot.PlayerShipObjectId, motor, JournalPoint(x, y), out _);
+        if (snapshot.PlayerShipObjectId is not { } ship || _close) return;
+        session.JournalCourse = (snapshot.WorldRevision, ship, target);
+        _close = true;
     }
 
     internal static bool CanInspect(JobObligation job) =>
@@ -193,7 +193,7 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
                 Row(text, L("Job.inspect"), () => Submit(new InspectPointCommand(Id(), revision, job.ContractId, target.Id)), true, job);
             else if (CanDeliver(job))
                 Row(text, L("Job.handoff"), () => Submit(new HandoffCommand(Id(), revision, job.ContractId, target.Id)), true, job);
-            else Row(text, L("Job.course"), () => Course(snapshot, target.X, target.Y), board.DockedStationId == null, job);
+            else Row(text, L("Job.course"), () => Course(snapshot, target), board.DockedStationId == null, job);
         }
         foreach (var offer in board.Offers)
         {

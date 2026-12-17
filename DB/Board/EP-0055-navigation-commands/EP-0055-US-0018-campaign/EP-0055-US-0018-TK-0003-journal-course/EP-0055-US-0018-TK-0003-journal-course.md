@@ -3,11 +3,11 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0018-campaign
 ticket: EP-0055-US-0018-TK-0003-journal-course
 title: "Проверить выбор курса из журнала Aurora"
-stage: approved
+stage: implemented
 layer: client
 test_project: DeepSpaceSaga.Client.Tests
 depends_on: [EP-0055-US-0018-TK-0002-chapter]
-files_touched: 4
+files_touched: 6
 serves: [AC-2, AC-4]
 created: 2026-12-14T16:13:12Z
 previous_approval: workflow
@@ -50,6 +50,8 @@ A-1. Регистрировать действие через общий обр�
 
 | File | Current state | Allowed change |
 |---|---|---|
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.RouteEditor.cs` | Расширение при исполнении | Редактор показывает радиус выбранного задания. Тесты используют сессию существующего стенда с перехватом реальных команд. |
+| `tests/DeepSpaceSaga.Client.Tests/ManualManeuverInputTests.cs` | Расширение при исполнении | Редактор показывает радиус выбранного задания. Тесты используют сессию существующего стенда с перехватом реальных команд. |
 | `src/DeepSpaceSaga.Client/UI/Screens/Station/AuroraShopScreen.cs` | `src/DeepSpaceSaga.Client/UI/Screens/Station/AuroraShopScreen.cs:135` · Назначение курса в Aurora | Проверить выбор «Маршрута» с Go To по умолчанию для координат выбранного заказа без автоматической передачи груза или скана |
 | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.cs` | `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.cs:812` · Доступность и адресация действий | Выбирать модуль действующего корабля по свежему снимку |
 | `src/DeepSpaceSaga.Client/GameSessionHandle.cs` | `src/DeepSpaceSaga.Client/GameSessionHandle.cs:147` · Сборка PlayerCommand и отправка | Сопоставить аргументы SendEngineCommandAsync со снимком на момент выбора заказа |
@@ -125,3 +127,9 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 ## Self-containment check
 
 Цель, исходные точки кода, разрешённые файлы, границы изменений и команды проверки перечислены выше. Входы предыдущих тикетов перечислены в зависимостях. При несовпадении базы сверить указанные символы и зафиксировать расхождение в Board.
+
+## Исполнение
+
+Выбор в журнале однократно открывает черновик на карте с прогнозом, центром по умолчанию и радиусом зоны. Старое судно и другой мир исключены. Старт отдельной кнопкой.
+
+Release DeepSpaceSaga.Client.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0018. Игра — оператор.

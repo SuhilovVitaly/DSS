@@ -172,7 +172,8 @@ public sealed partial class GameSessionScreen
         y += 34;
         Button(FlightText("Dock"), 0, 3, y, () => Finish(FlightFinal.Dock));
         Button(FlightText("Follow"), 1, 3, y, () => Finish(FlightFinal.Follow));
-        if (_routeGoal is { } goal) Button(FlightText("Zone"), 2, 3, y, () => _flightCard.Draft = FinishRoute(draft, FlightFinal.Near, _routeCoordinate, objective: goal));
+        if (_routeGoal is { } goal) Button(string.Format(FlightText("Objective"), goal.RadiusKm), 2, 3, y,
+            () => _flightCard.Draft = FinishRoute(draft, FlightFinal.Near, _routeCoordinate, objective: goal), draft.RadiusSource == "Objective");
         y += 36;
         Button(FlightText("Start"), 0, 2, y, () => { if (ManeuverEngineReady(PanelEngine) && draft.HasValidRoute()) SubmitFlight(draft); else _routeIssue = "ArriveDenied"; }, height: 42);
         Button(FlightText("Cancel"), 1, 2, y, () => _flightCard.Draft = null, height: 42);

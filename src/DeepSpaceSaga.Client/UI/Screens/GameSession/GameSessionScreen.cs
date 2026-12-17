@@ -214,7 +214,8 @@ public sealed partial class GameSessionScreen : IScreen
     private const float MechanicsButtonHeight = 32f;
     private const float MechanicsButtonGap = 6f;
 
-    internal string PlayerEngineModuleId => _buffer.Latest?.Snapshot is { InstalledModules.IsDefaultOrEmpty: false } world &&
+    internal string PlayerEngineModuleId => CurrentMotor(_buffer.Latest?.Snapshot);
+    internal static string CurrentMotor(AuthoritativeSnapshot? snapshot) => snapshot is { InstalledModules.IsDefaultOrEmpty: false } world &&
  world.InstalledModules.Where(m => m.ModuleTypeId.StartsWith("module.engine.", StringComparison.Ordinal)).MinBy(m => m.Position) is { } motor ?
  motor.ModuleId : "MOD-PLAYER-ENGINE-01";
     private bool WaitingForRescue => _handle?.Connection.RescueStatus is RescueCheckpointStatus.Pending or RescueCheckpointStatus.Failed;
@@ -1270,6 +1271,17 @@ public sealed partial class GameSessionScreen : IScreen
         _zoomTransition.Advance(_camera, deltaSeconds, _isFocusAttachedToPlayer, _mapSettings, width, height, LocalMaximumPpu);
 
         bool mapWorldChanged = UpdateMapWorld(buffered?.Snapshot);
+        if (_handle?.JournalCourse is { } course && buffered?.Snapshot is { } current && _flightCard.Pending == null)
+        {
+            _handle.JournalCourse = null;
+            if (course.World == current.WorldRevision && course.Ship == current.PlayerShipObjectId)
+            {
+                _mapPoint = null;
+                _pickRoute = false;
+                _pointGoal = course.Goal;
+                OpenRoute(new(course.Goal.X, course.Goal.Y), null);
+            }
+        }
         if (sameSnapshot && _hasSnapshotBaseline && _predictor is LinearMotionPredictor &&
             _previousRenderSpeed == SimulationSpeed.Speed0 && prediction is { CurrentSpeed: SimulationSpeed.Speed0 } &&
             _travelEstimateMotionTimeMs == GetPredictedGameTimeMs(prediction) &&
