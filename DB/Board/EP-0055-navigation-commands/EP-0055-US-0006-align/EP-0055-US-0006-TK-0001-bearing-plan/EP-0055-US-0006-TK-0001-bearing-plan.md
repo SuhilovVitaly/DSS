@@ -3,7 +3,7 @@ epic: EP-0055-navigation-commands
 story: EP-0055-US-0006-align
 ticket: EP-0055-US-0006-TK-0001-bearing-plan
 title: "Различить направление на цель и её собственный курс"
-stage: approved
+stage: implemented
 layer: motion
 test_project: DeepSpaceSaga.Motion.Tests
 depends_on: [EP-0055-US-0002-TK-0002-keys]
@@ -121,3 +121,9 @@ if ([int]$trx.TestRun.ResultSummary.Counters.passed -ne 4) { throw 'Missing or s
 ## Self-containment check
 
 Цель, исходные точки кода, разрешённые файлы, границы изменений и команды проверки перечислены выше. Входы предыдущих тикетов перечислены в зависимостях. При несовпадении базы сверить указанные символы и зафиксировать расхождение в Board.
+
+## Исполнение
+
+Пеленг рассчитывается от положения корабля, а не от направления цели. Угол 360° приведён к нулю, разворот ровно на 180° идёт влево, после первого выравнивания остаётся инерционное движение с независимой тягой.
+
+Release DeepSpaceSaga.Motion.Tests, dotnet format whitespace --folder --include (изменённые C#), git diff --check — PASS. Тесты NOT RUN до общего прогона US-0006. Игра — оператор.
