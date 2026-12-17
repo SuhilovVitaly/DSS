@@ -50,9 +50,13 @@ public sealed partial class GameSessionScreen
         _flightCard.Sent(id);
     }
 
+    private SKRect _keepHeading, _keepSpeed;
+
     private bool HandleFlightClick(float x, float y)
     {
         if (!_flightBounds.Contains(x, y)) return false;
+        if (_keepHeading.Contains(x, y)) FreezeAxis(true);
+        if (_keepSpeed.Contains(x, y)) FreezeAxis(false);
         if (_cancelFlight.Contains(x, y) && _flightCard.Cancel(_buffer.Latest?.Snapshot.Flight?.Id) is { } cancel)
             SubmitFlight(cancel);
         return true;
@@ -62,17 +66,29 @@ public sealed partial class GameSessionScreen
 
     private void DrawFlightCard(SKCanvas canvas, AuthoritativeSnapshot? world)
     {
-        _flightBounds = _cancelFlight = SKRect.Empty;
+        _keepSpeed = _keepHeading = _flightBounds = _cancelFlight = SKRect.Empty;
         if (world == null) return;
         _flightCard.Observe(world);
         var active = _flightCard.Active;
-        if (active == null && _flightCard.Pending == null && _flightCard.Error == null) return;
+        var player = FindPlayerShipMotion(world);
+        bool manual = player?.TurnHoldRateDegPerSec != null || player?.SpeedHoldAccelerationKmS2 != null;
+        bool controls = manual || active?.Status == FlightStatus.Running;
+        if (!controls && active == null && _flightCard.Pending == null && _flightCard.Error == null) return;
         float width = Math.Min(450, _uiViewportW - 2 * (Controls.CommandsPanel.PanelWidth + PanelMargin));
         if (width < 160) return;
-        float left = (_uiViewportW - width) / 2, top = ComputeScaleSpeedRowY() - 94;
-        _flightBounds = SKRect.Create(left, top, width, 56);
+        float left = (_uiViewportW - width) / 2, top = ComputeScaleSpeedRowY() - (controls ? 152 : 94);
+        _flightBounds = SKRect.Create(left, top, width, controls ? 114 : 56);
         using var background = new SKPaint { Color = new SKColor(9, 22, 32, 234) };
         canvas.DrawRoundRect(_flightBounds, 5, 5, background);
+        if (controls)
+        {
+            _keepHeading = SKRect.Create(left + 4, top + 58, width / 2 - 6, 30);
+            _keepSpeed = SKRect.Create(left + width / 2 + 2, top + 58, width / 2 - 6, 30);
+            MenuStyle.DrawButton(canvas, _keepHeading, FlightText("FreezeCourse"), ButtonState.Normal);
+            MenuStyle.DrawButton(canvas, _keepSpeed, FlightText("FreezeSpeed"), ButtonState.Normal);
+            if (active is { Status: FlightStatus.Running } && (active.Axes == FlightAxes.Both || active.Request.Mode == FlightModes.Route))
+                canvas.DrawText(FlightText(active.Request.Mode == FlightModes.Route ? "ManualPause" : "ManualCancel"), left + 8, top + 106, _panelTextPaint);
+        }
         bool canCancel = _flightCard.Cancel(active?.Id) != null;
         if (canCancel)
         {
@@ -83,7 +99,7 @@ public sealed partial class GameSessionScreen
         canvas.Save();
         canvas.ClipRect(SKRect.Create(left, top, width - (canCancel ? 104 : 0), 56));
         var mode = active?.Request.Mode;
-        var title = mode == null ? "" : FlightText(mode);
+        var title = mode == null ? FlightText("Both") : FlightText(mode);
         var status = _flightCard.Pending != null ? FlightText("Pending") :
             active == null ? "" : FlightText(active.Status.ToString());
         canvas.DrawText($"{title} · {status}  {active?.TargetId}", left + 8, top + 21, _panelTextPaint);

@@ -7,7 +7,7 @@ public sealed partial class GameSessionScreen
 {
     internal string? LastManeuverCommandId { get; private set; }
     internal string? ManeuverFeedback { get; private set; }
-    private (string Owner, string Module, TurnDirection Direction)? _heldTurn;
+    private (string Owner, string Module, TurnDirection Direction, string CommandId)? _heldTurn;
     private readonly HashSet<Key> _heldFullSpeed = [];
     private Task? _maneuverSendTask;
 
@@ -61,18 +61,21 @@ public sealed partial class GameSessionScreen
         {
             _maneuverSendTask = _handle.SendTurnHoldAsync(owner, module, direction, active, out var id).AsTask();
             LastManeuverCommandId = id;
+            if (active) _heldTurn = (owner, module, direction, id);
         }
         catch (Exception) { ManeuverFeedback = ManeuverError("send_failed"); }
     }
 
     private void CancelManeuverInput(bool sendReleases = true)
     {
+        _pointerAxis = null;
+        _pointerHolding = false;
         _heldFullSpeed.Clear();
         _turnAxisKeys.Clear();
         _speedAxisKeys.Clear();
         _speedLatchRequested = false;
         if (_heldTurn is { } turn && sendReleases) SendHeldTurn(turn.Owner, turn.Module, turn.Direction, false);
-        if (_heldSpeed is { } speed && sendReleases) SendHeldSpeed(speed.Owner, speed.Module, speed.Direction, false, false);
+        if (_heldSpeed is { Latched: false } speed && sendReleases) SendHeldSpeed(speed.Owner, speed.Module, speed.Direction, false, false);
         _heldTurn = null;
         _heldSpeed = null;
     }

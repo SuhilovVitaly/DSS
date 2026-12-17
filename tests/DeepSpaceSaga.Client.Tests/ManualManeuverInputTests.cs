@@ -78,7 +78,7 @@ public sealed class ManualManeuverInputTests
         f.Down(Key.A); f.Down(Key.W); Assert.Equal(8, f.Commands.Count);
     }
 
-    private sealed class Fixture : IAsyncDisposable
+    internal sealed class Fixture : IAsyncDisposable
     {
         private readonly string _directory = Path.Combine(Environment.GetEnvironmentVariable("DSS_VALIDATION_ROOT") ?? Path.GetTempPath(), "manual-input-fixtures", Guid.NewGuid().ToString("N"));
         private readonly SimulationEngine _engine;

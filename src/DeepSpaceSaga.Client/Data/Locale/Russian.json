@@ -1,4 +1,10 @@
 {
+  "Flight.Left": "Влево",
+  "Flight.Right": "Вправо",
+  "Flight.FreezeCourse": "Держать курс",
+  "Flight.FreezeSpeed": "Держать скорость",
+  "Flight.ManualPause": "Ручной ввод приостановит маршрут",
+  "Flight.ManualCancel": "Ручной ввод отменит манёвр",
   "Flight.Pending": "Ожидание",
   "Flight.Running": "Выполняется",
   "Flight.Paused": "Приостановлен",

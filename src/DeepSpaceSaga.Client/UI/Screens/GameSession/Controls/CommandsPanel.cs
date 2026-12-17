@@ -152,16 +152,11 @@ public sealed class CommandsPanel
             ShipEngineCommandTypes.Orbit,
             ShipEngineCommandTypes.SpeedSynchronization,
             ShipEngineCommandTypes.DirectionSynchronization)),
-        new CommandPanelDefinition("Maneuver", ImmutableArray.Create(
-            ShipEngineCommandTypes.MaintainCourse,
+        new CommandPanelDefinition("Engine", ImmutableArray.Create(
             ShipEngineCommandTypes.TurnLeftStep,
             ShipEngineCommandTypes.TurnRightStep,
-            ShipEngineCommandTypes.TurnLeftUntilCancel,
-            ShipEngineCommandTypes.TurnRightUntilCancel)),
-        new CommandPanelDefinition("Engine", ImmutableArray.Create(
             ShipEngineCommandTypes.Accelerate,
-            ShipEngineCommandTypes.Brake,
-            ShipEngineCommandTypes.MaintainSpeed)),
+            ShipEngineCommandTypes.Brake)),
         new CommandPanelDefinition("Space Control", ImmutableArray.Create(
             ScannerCommandTypes.GeneralScan,
             ScannerCommandTypes.StructuralScan)));
@@ -811,7 +806,12 @@ public sealed class CommandsPanel
         {
             string commandTypeId = panel.CommandTypeIds[i];
             var metadata = FindCommandMetadataAcrossModules(modules, commandTypeId);
-            string label = metadata?.DisplayName ?? commandTypeId;
+            string label = commandTypeId switch
+            {
+                ShipEngineCommandTypes.TurnLeftStep => Localization.Get("Flight.Left"),
+                ShipEngineCommandTypes.TurnRightStep => Localization.Get("Flight.Right"),
+                _ => metadata?.DisplayName ?? commandTypeId
+            };
 
             int col = i % (int)CommandButtonColumns;
             int rowIdx = i / (int)CommandButtonColumns;

@@ -125,3 +125,5 @@
 - DeepSpaceSaga.Engine.Tests — 8/8 PASS, 0 ошибок, 0 пропусков. D:/DeepSpaceSaga/artifacts/validation/ep-0055/20261217-impl-3a0fdc754/89ddab1a20/DeepSpaceSaga.Engine.Tests0.trx
 
 - EP-0055-US-0001 — результаты проверки истории — 3c9fcb228d9898bc40597f27cf2f76b706d2313e ✓
+
+- EP-0055-US-0002-TK-0001-axes — Разделить поворот и продольную тягу — 0cfac9fbb3c0827828e0ff0c66bd611fd9c3b397 ✓

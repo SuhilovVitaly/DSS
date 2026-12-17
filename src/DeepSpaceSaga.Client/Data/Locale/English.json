@@ -1,4 +1,10 @@
 {
+  "Flight.Left": "Left",
+  "Flight.Right": "Right",
+  "Flight.FreezeCourse": "Hold course",
+  "Flight.FreezeSpeed": "Hold speed",
+  "Flight.ManualPause": "Manual input will pause route",
+  "Flight.ManualCancel": "Manual input will cancel maneuver",
   "Flight.Pending": "Pending",
   "Flight.Running": "Running",
   "Flight.Paused": "Paused",

@@ -408,6 +408,12 @@ public sealed partial class GameSessionScreen : IScreen
         _fieldRenderer.ReleaseClouds();
     }
 
+    public void OnInputReset()
+    {
+        CancelManeuverInput();
+        _isPanningMap = _isCtrlLeftDown = _isCtrlRightDown = false;
+    }
+
     public void OnDeactivated()
     {
         _tacticalBattleEntry.ResetInput();
@@ -647,6 +653,7 @@ public sealed partial class GameSessionScreen : IScreen
         _uiMouseX = x / _uiScale;
         _uiMouseY = y / _uiScale;
         _isPanningMap = false;
+        EndAxisPress();
         _commandsPanel.OnMouseUp(_uiMouseX, _uiMouseY);
         _objectInfoPanel.OnMouseUp(_uiMouseX, _uiMouseY);
     }
@@ -881,6 +888,12 @@ public sealed partial class GameSessionScreen : IScreen
 
         string? targetObjectId = FindCommandTarget(commandType) == "object" ? _selectedObjectId : null;
 
+        if (commandType is ShipEngineCommandTypes.TurnLeftStep or ShipEngineCommandTypes.TurnRightStep or
+            ShipEngineCommandTypes.Accelerate or ShipEngineCommandTypes.Brake)
+        {
+            BeginAxisPress(commandType, Environment.TickCount64);
+            return;
+        }
         _ = _handle.SendCommandAsync(playerShipObjectId, moduleId, commandType, targetObjectId);
     }
 
@@ -1137,6 +1150,7 @@ public sealed partial class GameSessionScreen : IScreen
 
     public void Render(SKCanvas canvas, int width, int height)
     {
+        UpdateAxisPress(Environment.TickCount64);
         RefreshManeuverInput();
         BeginFrameProfile();
         DisplayedPlayerTrajectoryEnd = null;
