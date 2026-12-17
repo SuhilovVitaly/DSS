@@ -64,7 +64,7 @@ public sealed partial class GameSessionScreen
     private void DrawBearingMenu(SKCanvas canvas, AuthoritativeSnapshot world)
     {
         if (_mapPoint is not { } point || FindPlayerShipMotion(world) is not { } ship) return;
-        var target = world.Objects.FirstOrDefault(o => o.ObjectId == _pointObject && !o.IsDestroyed);
+        var target = ObservedContact(world, _pointObject);
         var angles = Arrows(ship, point, target);
         MenuStyle.DrawButton(canvas, SKRect.Create(_pointMenu.Left, _pointMenu.Top + 80, 210, 40), FlightText("AlignTo"), ButtonState.Normal);
         string text = _pointObject != null && target == null ? FlightText("TargetLost") :

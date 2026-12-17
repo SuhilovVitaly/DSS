@@ -6,7 +6,7 @@ namespace DeepSpaceSaga.Client.UI.Screens.GameSession;
 
 public sealed partial class GameSessionScreen
 {
-    private float PointMenuHeight => 188 + (_pointObject == null ? 0 : 36 * ContactActions(TeachingDock(_buffer.Latest?.Snapshot)).Length);
+    private float PointMenuHeight => 188 + (_pointObject == null ? 0 : 36 * MapActions(TeachingDock(_buffer.Latest?.Snapshot)).Length);
 
     internal static string[] ContactActions(bool lesson) => lesson
         ? ["SyncHeading", "SyncSpeed"]
@@ -23,7 +23,8 @@ public sealed partial class GameSessionScreen
     private void SendContactAction(string action, string id)
     {
         if (_handle == null || _buffer.Latest?.Snapshot.PlayerShipObjectId is not { } ship) return;
-        if (action == "SyncBoth") SubmitFlight(new(FlightModes.MatchVelocity), id);
+        if (action == "Fast") SubmitFlight(new(FlightModes.Intercept, InterceptKind: "Fast"), id);
+        else if (action == "SyncBoth") SubmitFlight(new(FlightModes.MatchVelocity), id);
         else _ = _handle.SendCommandAsync(ship, PlayerEngineModuleId, SyncCommand(action), id);
     }
 
@@ -33,7 +34,7 @@ public sealed partial class GameSessionScreen
     {
         if (_pointObject == null) return;
         int i = 0;
-        foreach (var key in ContactActions(TeachingDock(world)))
+        foreach (var key in MapActions(TeachingDock(world)))
         {
             var rect = SKRect.Create(_pointMenu.Left, _pointMenu.Top + 150 + i++ * 36, 210, 34);
             MenuStyle.DrawButton(canvas, rect, FlightText(key), rect.Contains(_uiMouseX, _uiMouseY) ? ButtonState.Hovered : ButtonState.Normal);

@@ -476,6 +476,11 @@ public sealed partial class GameSessionScreen : IScreen
                 _selectedFieldId = null; _selectedPoiId = null;
                 SetSelectedObjectId(null);
                 var (wx, wy) = _camera.ScreenToWorld(x, y, _viewportW, _viewportH);
+                if (GroupAt(x, y) is { } group)
+                {
+                    ShowPointMenu(uiX, uiY, new(group.X, group.Y), group.Id);
+                    return ScreenEvent.None;
+                }
                 var hit = FindRenderStateById(PickMapItem(x, y).Id);
                 ShowPointMenu(uiX, uiY, hit == null ? new(wx, wy) : new(hit.Value.Pose.X, hit.Value.Pose.Y), hit?.Pose.ObjectId);
             }
@@ -2035,6 +2040,7 @@ public sealed partial class GameSessionScreen : IScreen
                 continue;
 
             var predicted = state.Pose.ToSnapshot();
+            DrawMeeting(canvas, width, height);
             DrawArrivalProjection(canvas, predicted, width, height);
             if (predicted.NavigationTargetX is not null)
             {

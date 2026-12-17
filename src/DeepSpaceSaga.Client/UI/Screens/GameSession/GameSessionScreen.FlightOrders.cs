@@ -33,7 +33,7 @@ public sealed partial class GameSessionScreen
         }
         else if (y >= _pointMenu.Top + 150 && _pointObject != null)
         {
-            var actions = ContactActions(TeachingDock(_buffer.Latest?.Snapshot));
+            var actions = MapActions(TeachingDock(_buffer.Latest?.Snapshot));
             int row = (int)((y - _pointMenu.Top - 150) / 36);
             if (row < actions.Length) SendContactAction(actions[row], _pointObject);
         }
@@ -168,6 +168,7 @@ public sealed partial class GameSessionScreen
             active == null ? "" : FlightText(active.Status.ToString());
         canvas.DrawText($"{title} · {status}  {active?.TargetId}", left + 8, top + 21, _panelTextPaint);
         string detail = (_flightCard.Error ?? active?.Reason) is { } reason ?
+            reason is "horizon" or "unreachable" or "encounter_captured" ? InterceptReason(reason) :
             reason == "bad_limit" ? FlightText("BadLimit") : reason == "fixed_pass" ? FlightText("FixedPass") : reason == "stale_flight" ? FlightText("Stale") :
             reason == "target_fast" ? FlightText("TargetFast") : reason == "tutorial_sync" ? FlightText("TutorialSync") :
             reason == "no_bearing" ? FlightText("NoBearing") : reason == "target_lost" ? FlightText("TargetLost") :
@@ -175,6 +176,7 @@ public sealed partial class GameSessionScreen
             reason == "speed_range" ? string.Format(FlightText("SpeedRange"), PanelEngine?.EngineMotion?.MaxSpeedKmS * 1000) :
             string.Format(FlightText("Error"), Localization.WorldManeuverError(reason)) :
             active?.Request.FinalMode == FlightFinal.Stop ? $"{FlightText(active.Phase)} · {active.X:0}, {active.Y:0} · {FlightText("Frozen")}" :
+            mode == FlightModes.Intercept && active?.MeetingMs != null ? string.Format(FlightText("ExitSpeed"), active.MeetingMs / 1000d) :
             mode == FlightModes.MatchVelocity ? string.Format(FlightText("Relative"), ResidualMps(active)) :
             mode == FlightModes.AlignTo ? $"{FlightText("Once")} · {active?.Request.HeadingDeg ?? active?.LeaderHeading:0.#}°" :
             mode == FlightModes.SetSpeed ? $"{active!.Request.SpeedMps:0} {FlightText("Mps")} · {FlightText(active.Phase)}" :

@@ -64,6 +64,9 @@ internal sealed class NavigationTrajectoryProjector
     /// cycle, starting from the current predicted state. Empty when the snapshot does
     /// not carry an authoritative navigation target (no active navigate cycle).
     /// </summary>
+    internal static MeetingPlan.Solution PredictMeeting(FlightFrame frame, bool danger) =>
+        MeetingPlan.Forecast(frame, danger);
+
     internal static List<FutureTrajectoryPoint> StopPath(FlightFrame frame)
     {
         var list = new List<FutureTrajectoryPoint> { new(frame.Ship.X, frame.Ship.Y) };
