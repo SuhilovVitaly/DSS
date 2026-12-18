@@ -71,6 +71,17 @@ public sealed partial class SimulationEngine
                  order.Status == FlightStatus.Running && (order.MeetingMs is not > 0 || order.MeetingMs > course.ContactMs)))
                 throw new ScenarioException("Invalid intercept course.");
 
+            if (order.CoastCourse is { Curve: { } curve } compound &&
+                (!compound.LinearTarget || curve.TurnRate != compound.TurnDegS || curve.SpeedKmS != compound.SpeedKmS ||
+                 curve.Type is not ("LSL" or "RSR" or "LSR" or "RSL" or "LRL" or "RLR") ||
+                 curve.ElapsedMs != 0 || curve.Track != null || !double.IsFinite(curve.Direction) ||
+                 !double.IsFinite(curve.X) || !double.IsFinite(curve.Y) || !double.IsFinite(curve.TargetDirection) ||
+                 !double.IsFinite(curve.TargetX) || !double.IsFinite(curve.TargetY) ||
+                 curve.First < 0 || curve.Second < 0 || curve.Third < 0 || !double.IsFinite(curve.DurationMs) ||
+                 curve.DurationMs > 600000 || compound.ContactMs > Math.Ceiling(curve.DurationMs) ||
+                 PilotNavigation.IsDynamicMeeting(request) && compound.ContactMs != Math.Ceiling(curve.DurationMs)))
+                throw new ScenarioException("Invalid compound intercept curve.");
+
             if (order.PassRoute is { } pass)
             {
                 if (!PilotNavigation.IsApproachTo(request) || !double.IsFinite(pass.X) || !double.IsFinite(pass.Y) ||

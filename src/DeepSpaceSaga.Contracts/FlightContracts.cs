@@ -75,9 +75,11 @@ public sealed record FlightRequest(
     }
 }
 
-/// <summary>Turn and tangent for a pilot-speed intercept. MeetingMs counts down from ContactMs.</summary>
+/// <summary>MeetingMs counts down from ContactMs to capture or the start of final matching.
+/// A compound curve is sampled from its original pose across ticks and save/load.</summary>
 public sealed record InterceptCourse(double Rate, double TurnMs, long ContactMs, double SpeedKmS,
-    double TurnDegS, double TargetDirection, double TargetSpeedKmS, bool LinearTarget);
+    double TurnDegS, double TargetDirection, double TargetSpeedKmS, bool LinearTarget,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ApproachRoute? Curve = null);
 
 /// <summary>Confirmed order only. A rejected replacement belongs in CommandResults.</summary>
 public sealed record FlightState(

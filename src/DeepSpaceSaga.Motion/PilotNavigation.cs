@@ -279,21 +279,22 @@ public static class PilotNavigation
             if (Math.Abs(at.X - s.X) < 1e-6 && Math.Abs(at.Y - s.Y) < 1e-6 &&
                 Math.Abs(ArrivalPlan.Delta(at.Direction, s.Direction)) < 1e-7) return current;
         }
-        if (point.IsObject)
-        {
-            var t = f.Target!;
-            var track = new ApproachTrack(t.X, t.Y, t.SpeedKmS);
-            if (t.SpeedKmS == 0)
-                return FixedPass(s, turn, t.X, t.Y, t.Direction) with { Track = track };
-            var solution = ApproachPursuitMath.SolveInterceptFlyThroughPlan(s.X, s.Y, s.Direction, s.SpeedKmS,
-                t.X, t.Y, t.Direction, t.SpeedKmS, turn);
-            if (!solution.HasIntercept) return null;
-            var path = solution.Plan;
-            return new(s.X, s.Y, s.Direction, s.SpeedKmS, turn, path.Type, path.FirstRemainingUnits,
-                path.SecondRemainingUnits, path.ThirdRemainingUnits, solution.TargetXAtIntercept,
-                solution.TargetYAtIntercept, t.Direction, Track: track);
-        }
+        if (point.IsObject) return AlignedPass(s, f.Target!, turn);
         return FixedPass(s, turn, point.X!.Value, point.Y!.Value, f.State.Request.HeadingDeg!.Value);
+    }
+
+    internal static ApproachRoute? AlignedPass(ObjectMotionSnapshot s, ObjectMotionSnapshot t, int turn)
+    {
+        var track = new ApproachTrack(t.X, t.Y, t.SpeedKmS);
+        if (t.SpeedKmS == 0)
+            return FixedPass(s, turn, t.X, t.Y, t.Direction) with { Track = track };
+        var solution = ApproachPursuitMath.SolveInterceptFlyThroughPlan(s.X, s.Y, s.Direction, s.SpeedKmS,
+            t.X, t.Y, t.Direction, t.SpeedKmS, turn);
+        if (!solution.HasIntercept) return null;
+        var path = solution.Plan;
+        return new(s.X, s.Y, s.Direction, s.SpeedKmS, turn, path.Type, path.FirstRemainingUnits,
+            path.SecondRemainingUnits, path.ThirdRemainingUnits, solution.TargetXAtIntercept,
+            solution.TargetYAtIntercept, t.Direction, Track: track);
     }
 
     private static ApproachRoute FixedPass(ObjectMotionSnapshot s, int turn, double x, double y, double heading)

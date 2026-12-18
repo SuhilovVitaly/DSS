@@ -58,6 +58,61 @@ public sealed class CoastInterceptTests
         Assert.Equal(3, coarse.Ship.SpeedKmS);
     }
 
+    [Theory]
+    [InlineData(50, FlightRequest.CoastIntercept)]
+    [InlineData(-50, FlightRequest.CoastIntercept)]
+    [InlineData(50, "Match")]
+    [InlineData(-50, "Match")]
+    public void ParallelContactAvoidsFullTurnOnEitherSide(double x, string kind)
+    {
+        // Speeds from snapshot 245, parallel tracks 5 km apart.
+        var start = Live(new("t", x, 0, .6581401992273264, 0), .98244);
+        start = start with { AccelerationKmS2 = .04, BrakeKmS2 = .04,
+            State = start.State with { Request = start.State.Request with { InterceptKind = kind } } };
+        bool match = kind == "Match";
+        var end = PilotNavigation.Step(start with { DeltaMs = 100000 });
+        Assert.Equal(FlightStatus.Completed, end.State.Status);
+        Assert.InRange(end.UsedMs, 1, match ? 95200 : 57000);
+        var part = Advance(start, 17321);
+        Assert.Equal(start.Ship.SpeedKmS, part.Ship.SpeedKmS);
+        var at = Advance(part, end.UsedMs - 17321);
+        Assert.Equal(FlightStatus.Completed, at.State.Status);
+        Assert.InRange(ArrivalPlan.Range(at.Ship, at.Target!.X, at.Target.Y), 0, .100001);
+        if (match)
+        {
+            Assert.True(VelocityPlan.Compatible(at.Ship, at.Target));
+            Assert.Equal(at.Target.SpeedKmS, at.Ship.SpeedKmS, 6);
+        }
+        else
+        {
+            Assert.Equal(start.Ship.SpeedKmS, at.Ship.SpeedKmS);
+            Assert.True(Math.Abs(ArrivalPlan.Delta(at.Ship.Direction, at.Target.Direction)) > 60);
+            Assert.Equal(end.UsedMs, MeetingPlan.Forecast(start).Hit!.Value.Ms);
+        }
+    }
+
+    [Theory]
+    [InlineData(1, FlightRequest.CoastIntercept, 26742)]
+    [InlineData(1, "Match", 42800)]
+    [InlineData(20, FlightRequest.CoastIntercept, 62284)]
+    [InlineData(20, "Match", 53600)]
+    public void Snapshot245KeepsTheFasterFinishForEachOrder(int asteroid, string kind, long limit)
+    {
+        var target = asteroid == 1
+            ? new ObjectMotionSnapshot("t", -33354219.16396427, 338133.17870510404, .6581401992273264, 46.88479879613355)
+            : new ObjectMotionSnapshot("t", -33354158.453177527, 338205.01108330395, 2.708379828298708, 21.838917186244373);
+        var f = Live(target, asteroid == 1 ? .9824399999999998 : 3.5);
+        f = f with { AccelerationKmS2 = .04, BrakeKmS2 = .04,
+            Ship = f.Ship with { X = -33354052.320120223, Y = 338272.7365167193, Direction = 9.407999999999504 },
+            State = f.State with { Request = f.State.Request with { InterceptKind = kind } } };
+        var step = PilotNavigation.Step(f with { DeltaMs = limit });
+        Assert.Equal(FlightStatus.Completed, step.State.Status);
+        var at = Advance(f, step.UsedMs);
+        Assert.InRange(ArrivalPlan.Range(at.Ship, at.Target!.X, at.Target.Y), 0, .100001);
+        if (kind == "Match") Assert.True(VelocityPlan.Compatible(at.Ship, at.Target));
+        else Assert.Equal(f.Ship.SpeedKmS, at.Ship.SpeedKmS);
+    }
+
     [Fact]
     public void MeetingBrakesAndMatchesInsteadOfFlyingThroughTheContact()
     {

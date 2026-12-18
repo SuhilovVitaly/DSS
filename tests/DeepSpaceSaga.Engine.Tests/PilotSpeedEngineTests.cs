@@ -27,6 +27,31 @@ public sealed class PilotSpeedEngineTests
         Assert.Equal(preset / 1000, At(e, 13000).Objects[0].SpeedKmS, 6);
     }
 
+    [Theory]
+    [InlineData(FlightRequest.CoastIntercept)]
+    [InlineData("Match")]
+    public void OppositeTurnsResumeFromSavedProgress(string kind)
+    {
+        using var e = Contact(50, 0, 600, 0, 1000, thrust: 40);
+        var command = Order("parallel", new(FlightModes.Intercept, InterceptKind: kind, PilotSpeed: true))
+            with { TargetObjectId = "OTHER" };
+        Send(e, command);
+        var mid = At(e, 32123);
+        Assert.NotNull(mid.Flight!.CoastCourse?.Curve);
+        var save = e.CaptureSaveStateForTests(mid.GameTimeMs, SimulationSpeed.Speed1, 32123);
+        var expected = At(e, 110000);
+        Assert.Equal(FlightStatus.Completed, expected.Flight!.Status);
+        e.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(save), true, isSave: true), true);
+        var loaded = e.CaptureSnapshot().Flight!;
+        Assert.Equal(mid.Flight.CoastCourse, loaded.CoastCourse);
+        Assert.Equal(mid.Flight.MeetingMs, loaded.MeetingMs);
+        var end = At(e, 110000);
+        Assert.Equal(FlightStatus.Completed, end.Flight!.Status);
+        Assert.Equal(expected.Objects[0].X, end.Objects[0].X, 5);
+        Assert.Equal(expected.Objects[0].Y, end.Objects[0].Y, 5);
+        Assert.Equal(kind == "Match" ? .6 : 1, end.Objects[0].SpeedKmS, 6);
+    }
+
     [Fact]
     public void MeetingTracksAnObjectAboveEngineLimitWithoutTryingToMatchIt()
     {

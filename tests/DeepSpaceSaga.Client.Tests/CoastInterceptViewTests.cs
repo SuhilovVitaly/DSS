@@ -177,6 +177,32 @@ public sealed class CoastInterceptViewTests
         Assert.Equal(end.Ship.Y, line.Points[^1].Y, 6);
     }
 
+    [Theory]
+    [InlineData(FlightRequest.CoastIntercept)]
+    [InlineData("Match")]
+    public void ParallelContactPreviewFollowsBothTurnsAcrossCourseChecks(string kind)
+    {
+        var initial = Frame;
+        var f = initial with
+        {
+            Ship = initial.Ship with { Direction = 0, SpeedKmS = .98244 },
+            Target = new("t", 50, 0, .6581401992273264, 0),
+            AccelerationKmS2 = .04, BrakeKmS2 = .04,
+            State = initial.State with { Request = initial.State.Request with { PilotSpeed = true, InterceptKind = kind } }
+        };
+        var mid = PilotNavigation.Step(f with { DeltaMs = 11321 });
+        var frame = f with { State = mid.State, Ship = mid.Ship, MotionTimeMs = 11321, Target = MeetingPlan.TargetAt(f, 11321) };
+        var line = NavigationTrajectoryProjector.ProjectContact(frame);
+        long ms = line.Leg!.Value.Ms;
+        Assert.InRange(ms + 11321, 1, kind == "Match" ? 95200 : 57000);
+        Assert.True(line.Points.Count > 80);
+        var end = PilotNavigation.Step(frame with { DeltaMs = ms });
+        Assert.Equal(FlightStatus.Completed, end.State.Status);
+        Assert.Equal(end.Ship.X, line.Points[^1].X, 6);
+        Assert.Equal(end.Ship.Y, line.Points[^1].Y, 6);
+        Assert.Equal(kind == "Match" ? f.Target.SpeedKmS : f.Ship.SpeedKmS, end.Ship.SpeedKmS, 6);
+    }
+
     [Fact]
     public void PreviewShowsShipPositionsAndEndsAtMovingContact()
     {

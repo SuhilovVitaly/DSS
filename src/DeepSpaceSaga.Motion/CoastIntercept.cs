@@ -2,13 +2,19 @@ using DeepSpaceSaga.Contracts;
 
 namespace DeepSpaceSaga.Motion;
 
-/// <summary>A maximum-rate turn followed by its tangent, flown at the current speed.</summary>
-internal static class CoastIntercept
+/// <summary>Constant-speed contact paths shared by the pilot and the map forecast.</summary>
+internal static partial class CoastIntercept
 {
-    internal readonly record struct Path(double Rate, double TurnMs, long ArrivalMs, double? ExactMs = null)
+    internal readonly record struct Path(double Rate, double TurnMs, long ArrivalMs, double? ExactMs = null,
+        ApproachRoute? Curve = null, long ElapsedMs = 0)
     {
         internal ObjectMotionSnapshot At(ObjectMotionSnapshot start, double ms)
         {
+            if (Curve is { } curve)
+            {
+                var pose = ApproachLineCaptureMath.PredictPose(curve, ElapsedMs + ms);
+                return start with { X = pose.X, Y = pose.Y, Direction = pose.Direction };
+            }
             double turn = Math.Min(TurnMs, ms);
             var arc = HoldMotion.SampleArc(start.X, start.Y, start.SpeedKmS, start.Direction, 0, Rate, turn);
             var end = HoldMotion.SampleArc(arc.X, arc.Y, start.SpeedKmS, arc.Direction, 0, 0, ms - turn);
@@ -21,8 +27,8 @@ internal static class CoastIntercept
         var result = Plan(f, danger, out var path, out _);
         if (trace == null || result.Hit is not { } hit) return result;
 
-        // Sample the physical arc at most one degree apart, including the exact tangent.
-        double turn = Math.Min(path.TurnMs, hit.Ms);
+        // Sample both turns at most one degree apart.
+        double turn = path.Curve == null ? Math.Min(path.TurnMs, hit.Ms) : hit.Ms;
         int count = (int)Math.Ceiling(turn * Math.Abs(path.Rate) / 1000);
         for (int i = 1; i <= count; i++) trace(path.At(f.Ship, turn * i / count));
         if (hit.Ms > turn) trace(path.At(f.Ship, hit.Ms));
@@ -54,9 +60,7 @@ internal static class CoastIntercept
             {
                 // The incoming heading is fixed along the planned tangent. Using the
                 // instantaneous heading mid-turn would make braking depend on tick size.
-                var incoming = f with { Ship = path.At(f.Ship, hit.Ms), Target = MeetingPlan.TargetAt(f, hit.Ms) };
-                var segment = path with { ArrivalMs = Math.Min(hit.Ms, f.DeltaMs + 1) };
-                long entry = FirstEntry(f, segment, 10 * PilotNavigation.MatchingRadius(incoming));
+                long entry = MatchingEntry(f, path, hit.Ms, f.DeltaMs + 1);
                 if (entry <= f.DeltaMs)
                     return new(path.At(f.Ship, entry), f.State with { Phase = "Matching" },
                         f.Ship.SpeedKmS * entry / 1000, entry);
@@ -100,7 +104,7 @@ internal static class CoastIntercept
             state.MeetingX is double x && state.MeetingY is double y)
         {
             double turn = Math.Max(0, cached.TurnMs - (cached.ContactMs - ms));
-            path = new(cached.Rate, turn, ms);
+            path = new(cached.Rate, turn, ms, Curve: cached.Curve, ElapsedMs: cached.ContactMs - ms);
             if (state.RemainingMs > 0 && ms > f.DeltaMs || StillOnCourse(f, cached, path, x, y))
             {
                 course = cached;
@@ -109,9 +113,23 @@ internal static class CoastIntercept
         }
 
         var solution = Solve(f, danger, out path);
+        if (LinearMotionPredictor.IsLinear(f.Target) && f.TurnDegS is >= 1 and <= int.MaxValue &&
+            f.TurnDegS == (int)f.TurnDegS && f.Ship.SpeedKmS > 0 && solution.Hit?.Ms != 0 &&
+            solution.Reason != "unreachable")
+        {
+            var alternative = PilotNavigation.IsDynamicMeeting(state.Request)
+                ? AlignedMeeting(f, path, solution.Hit)
+                : FreeIntercept(f, solution.Hit?.Ms ?? state.HorizonMs);
+            if (alternative is { } shorter)
+            {
+                path = shorter;
+                var at = MeetingPlan.TargetAt(f, path.ArrivalMs);
+                solution = new(new(at.X, at.Y, path.ArrivalMs), danger ? Warning(f, path) : null, null);
+            }
+        }
         if (solution.Hit is { } hit)
             course = new(path.Rate, path.TurnMs, hit.Ms, f.Ship.SpeedKmS, f.TurnDegS,
-                f.Target.Direction, f.Target.SpeedKmS, LinearMotionPredictor.IsLinear(f.Target));
+                f.Target.Direction, f.Target.SpeedKmS, LinearMotionPredictor.IsLinear(f.Target), path.Curve);
         return solution;
     }
 
@@ -123,6 +141,14 @@ internal static class CoastIntercept
             Math.Abs(ArrivalPlan.Delta(course.TargetDirection, target.Direction)) > 1e-6)) return false;
         var at = MeetingPlan.TargetAt(f, path.ArrivalMs);
         if (double.Hypot(at.X - x, at.Y - y) > 1e-5) return false;
+        if (path.Curve != null)
+        {
+            var expected = path.At(f.Ship, 0);
+            if (ArrivalPlan.Range(f.Ship, expected.X, expected.Y) > 1e-6 ||
+                Math.Abs(ArrivalPlan.Delta(f.Ship.Direction, expected.Direction)) > 1e-6) return false;
+            // The aligned curve ends behind the target, at the braking point.
+            if (PilotNavigation.IsDynamicMeeting(f.State.Request)) return true;
+        }
         // Never finish on an obsolete marker, even within the last check interval.
         return ArrivalPlan.Range(path.At(f.Ship, path.ArrivalMs), x, y) <= .100001;
     }
