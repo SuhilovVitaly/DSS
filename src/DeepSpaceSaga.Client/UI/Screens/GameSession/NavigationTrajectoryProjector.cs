@@ -199,6 +199,7 @@ internal sealed class NavigationTrajectoryProjector
 
     internal static RouteLine ProjectRoute(FlightFrame frame, ObjectMotionSnapshot? port = null, double radius = 0)
     {
+        if (ApproachThrottleForecast.Applies(frame)) return ApproachThrottleForecast.Project(frame);
         var points = new List<FutureTrajectoryPoint> { new(frame.Ship.X, frame.Ship.Y) };
         if (PilotNavigation.IsApproachTo(frame.State.Request))
         {

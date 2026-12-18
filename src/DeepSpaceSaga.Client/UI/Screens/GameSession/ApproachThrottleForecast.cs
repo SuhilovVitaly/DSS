@@ -1,0 +1,82 @@
+using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Motion;
+using static DeepSpaceSaga.Client.UI.Screens.GameSession.NavigationTrajectoryProjector;
+
+namespace DeepSpaceSaga.Client.UI.Screens.GameSession;
+
+// Only the changing-speed prefix needs numerical playback. After the preset
+// is reached, use the normal analytic pass from the resulting pose.
+internal static class ApproachThrottleForecast
+{
+    internal const int SampleMs = FutureTrajectoryProjector.FutureTrajectorySampleIntervalMs;
+
+    internal static bool Applies(FlightFrame f) =>
+        f.State.PilotTargetMps is double preset && PilotNavigation.IsApproachTo(f.State.Request) &&
+        f.AccelerationKmS2 > 0 && f.BrakeKmS2 > 0 && f.MaxSpeedKmS > 0 &&
+        Math.Abs(f.Ship.SpeedKmS - Math.Min(f.MaxSpeedKmS, preset / 1000)) > 1e-10;
+
+    internal static SpeedPlan Throttle(FlightFrame f) => SpeedPlan.Create(f.Ship.SpeedKmS,
+        Math.Min(f.State.PilotTargetMps!.Value, f.MaxSpeedKmS * 1000), f.MaxSpeedKmS, f.AccelerationKmS2, f.BrakeKmS2);
+
+    internal static RouteLine Project(FlightFrame start, CancellationToken token = default)
+    {
+        var points = new List<FutureTrajectoryPoint> { new(start.Ship.X, start.Ship.Y) };
+        var plan = Throttle(start);
+        var frame = start;
+        long time = 0;
+        long limit = (long)Math.Min(Math.Ceiling(plan.DurationMs), FutureTrajectoryHorizonMs);
+        while (time < limit)
+        {
+            token.ThrowIfCancellationRequested();
+            long dt = Math.Min(SampleMs, limit - time);
+            var step = PilotNavigation.Step(frame with { DeltaMs = dt });
+            if (Passed(step))
+            {
+                // A pass can hand off to SetSpeed inside this sample. UsedMs
+                // includes the throttle-only tail, so isolate the crossing.
+                long lo = 0, hi = dt;
+                while (hi - lo > 1)
+                {
+                    long mid = (lo + hi) / 2;
+                    if (Passed(PilotNavigation.Step(frame with { DeltaMs = mid }))) hi = mid;
+                    else lo = mid;
+                }
+                time += hi;
+                var target = start.Target == null ? null : MeetingPlan.TargetAt(start, time);
+                double x = target?.X ?? start.State.Request.Points[0].X!.Value;
+                double y = target?.Y ?? start.State.Request.Points[0].Y!.Value;
+                double heading = (target?.Direction ?? start.State.Request.HeadingDeg!.Value) * Math.PI / 180;
+                double km = plan.Sample(start.Ship, time).PathKm;
+                double exit = (plan.Sample(start.Ship, time + 2000).PathKm - km) * 10;
+                points.Add(new(x, y));
+                points.Add(new(x + exit * Math.Sin(heading), y - exit * Math.Cos(heading)));
+                var final = frame.State with
+                {
+                    Status = FlightStatus.Completed, Phase = "Completed", Axes = FlightAxes.None,
+                    Reason = null, PassRoute = null, LeaderHeading = null, RemainingMs = 0, MeetingX = x, MeetingY = y
+                };
+                return new(points, null, final, new(km, time));
+            }
+            time += dt;
+            points.Add(new(step.Ship.X, step.Ship.Y));
+            if (step.State.Status != FlightStatus.Running) return new(points, null, step.State);
+            frame = frame with
+            {
+                State = step.State, Ship = step.Ship, MotionTimeMs = start.MotionTimeMs + time,
+                Target = start.Target == null ? null : MeetingPlan.TargetAt(start, time)
+            };
+        }
+        if (time < plan.DurationMs || frame.Ship.SpeedKmS == 0)
+            return new(points, null, frame.State);
+        var rest = ProjectRoute(frame with { State = frame.State with { PilotTargetMps = null } });
+        points.AddRange(rest.Points.Skip(1));
+        return rest with
+        {
+            Points = points,
+            Leg = rest.Leg is { } leg ? new(plan.DistanceKm + leg.Km, time + leg.Ms) : null
+        };
+    }
+
+    private static bool Passed(FlightStep step) =>
+        step.State.Status == FlightStatus.Completed || step.State.Request.Mode == FlightModes.SetSpeed;
+}

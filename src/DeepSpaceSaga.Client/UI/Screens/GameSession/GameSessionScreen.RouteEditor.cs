@@ -215,7 +215,8 @@ public sealed partial class GameSessionScreen
             _routeSnapshot = world; _routePreview = request;
             var state = RoutePlan.Select(new("preview", player.ObjectId, "", request, SpeedLimitKmS: CruiseLimit.Resolve(request, limits.MaxSpeedKmS),
                 DockRangeKm: target?.DockingRangeKm ?? 200), current);
-            _routeLine = Forecast(world, new(_flightCard.Draft == null ? running! : state, PreviewShip(player), target, limits.AccelerationKmS2, limits.AccelerationKmS2,
+            var ship = _flightCard.Draft == null && PilotNavigation.IsApproachTo(request) ? player : PreviewShip(player);
+            _routeLine = Forecast(world, new(_flightCard.Draft == null ? running! : state, ship, target, limits.AccelerationKmS2, limits.AccelerationKmS2,
                 limits.MaxSpeedKmS, limits.TurnRateDegPerSec, world.MotionTimeMs, 0));
         }
         if (_routeLine is not { } line) return;

@@ -15,7 +15,7 @@ public sealed class ApproachToViewTests
         var target = new ObjectMotionSnapshot("AST-0011", 6350, 1950, 5.4, 98);
         var request = new FlightRequest(FlightModes.Route, Points: [new(null, null, target.ObjectId)],
             FinalMode: FlightFinal.Pass, PilotSpeed: true);
-        var state = RoutePlan.Select(new("pass", "p", "motor", request, PilotTargetMps: 6000), 0);
+        var state = RoutePlan.Select(new("pass", "p", "motor", request), 0);
         var frame = new FlightFrame(state, ship, target, .04, .04, 6, 4, 0, 0);
         var line = NavigationTrajectoryProjector.ProjectRoute(frame);
         Assert.Equal("unreachable", line.Final.Reason);
@@ -248,7 +248,7 @@ public sealed class ApproachToViewTests
             PilotSpeed: true, HeadingDeg: 270);
         Assert.Empty(GameSessionScreen.Numbered(request));
         Assert.Single(GameSessionScreen.Numbered(request with { HeadingDeg = null }));
-        var order = RoutePlan.Select(new("pass", "p", "m", request, PilotTargetMps: 6000), 0);
+        var order = RoutePlan.Select(new("pass", "p", "m", request), 0);
         var frame = new FlightFrame(order, new("p", 0, 0, .7, 7), null, .04, .04, 6, 4, 0, 0);
         var line = NavigationTrajectoryProjector.ProjectRoute(frame);
         Assert.NotNull(line.Leg);

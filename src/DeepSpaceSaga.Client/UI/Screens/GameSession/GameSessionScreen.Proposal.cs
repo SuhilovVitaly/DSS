@@ -11,6 +11,7 @@ public sealed partial class GameSessionScreen
     private Proposal? _proposal;
     private SKRect _proposalRect;
     private readonly NavigationTrajectoryProjector.ForecastCache _liveForecast = new(), _draftForecast = new();
+    private readonly ApproachForecastCache _approachForecast = new();
 
     private static ObjectMotionSnapshot PreviewShip(ObjectMotionSnapshot ship) => ship with
     { TurnHoldRateDegPerSec = null, SpeedHoldAccelerationKmS2 = null, SpeedHoldLatched = false };
@@ -19,8 +20,8 @@ public sealed partial class GameSessionScreen
     {
         if (frame.State.Request.PilotSpeed || frame.State.Request.InterceptKind == FlightRequest.CoastIntercept)
         {
-            // Use the displayed ship and target at the same time. A pending preset
-            // does not replace the current speed in a constant-speed preview.
+            // Start from the displayed pose. Only ApproachTo replays a pending burn.
+            bool approach = PilotNavigation.IsApproachTo(frame.State.Request);
             long elapsed = ReferenceEquals(_buffer.Presented?.Snapshot, world)
                 ? Math.Max(0, _travelEstimateMotionTimeMs - world.MotionTimeMs) : 0;
             var ship = elapsed > 0 ? FindRenderStateById(frame.Ship.ObjectId)?.Predicted ?? frame.Ship : frame.Ship;
@@ -29,7 +30,7 @@ public sealed partial class GameSessionScreen
             {
                 // Keep the curve cursor and the ship on the same tick between authoritative snapshots.
                 var step = PilotNavigation.Step(frame with { Ship = player, DeltaMs = elapsed });
-                if (step.State.Status == FlightStatus.Completed)
+                if (step.State.Status == FlightStatus.Completed || approach && step.State.Request.Mode == FlightModes.SetSpeed)
                     return new([new(ship.X, ship.Y)], null, step.State);
                 frame = frame with { State = step.State };
                 ship = step.Ship;
@@ -37,15 +38,20 @@ public sealed partial class GameSessionScreen
             var target = frame.Target;
             if (target != null && elapsed > 0)
                 target = FindRenderStateById(target.ObjectId)?.Predicted ?? _predictor.Predict(target, elapsed);
+            double? preset = approach ? frame.State.PilotTargetMps : null;
+            if (approach && ship.SpeedHoldAccelerationKmS2 is double thrust)
+                preset = thrust > 0 ? frame.MaxSpeedKmS * 1000 : 0;
             frame = frame with
             {
                 Ship = PreviewShip(ship), Target = target, MotionTimeMs = world.MotionTimeMs + elapsed,
-                State = frame.State with { PilotTargetMps = null, Reason = null,
+                State = frame.State with { PilotTargetMps = preset, Reason = null,
                     HorizonMs = _proposal == null && !PilotNavigation.UsesInterceptCourse(frame.State.Request)
                         ? Math.Max(0, frame.State.HorizonMs - elapsed) : frame.State.HorizonMs }
             };
         }
         bool draft = _flightCard.Draft != null || _proposal != null;
+        if (!draft && ApproachThrottleForecast.Applies(frame)) return _approachForecast.Get(frame);
+        _approachForecast.Clear();
         var line = (draft ? _draftForecast : _liveForecast).Get(
             CruiseLimit.FixedPass(frame.State.Request) && frame.State.Phase != "Cycle"
                 ? frame with { Ship = frame.Ship with { TurnStepDegrees = PanelEngine?.EngineMotion?.TurnStepDegrees ?? 1 } }

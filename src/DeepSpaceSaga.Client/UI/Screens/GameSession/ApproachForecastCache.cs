@@ -1,0 +1,100 @@
+using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Motion;
+using static DeepSpaceSaga.Client.UI.Screens.GameSession.NavigationTrajectoryProjector;
+
+namespace DeepSpaceSaga.Client.UI.Screens.GameSession;
+
+// Replaying a full burn can take thousands of guidance decisions. Run once
+// off the draw thread and trim the flown prefix while observations agree.
+internal sealed class ApproachForecastCache
+{
+    private FlightFrame? _origin;
+    private CancellationTokenSource? _cancel;
+    private Task<RouteLine>? _pending;
+
+    internal void Clear()
+    {
+        _cancel?.Cancel();
+        _cancel?.Dispose();
+        _pending = null;
+        _cancel = null;
+        _origin = null;
+    }
+
+    internal RouteLine Get(FlightFrame frame)
+    {
+        if (_origin != null && SameBurn(_origin, frame))
+        {
+            if (_pending!.IsCompletedSuccessfully)
+            {
+                var line = Remaining(_origin, frame, _pending.Result);
+                if (line != null) return line;
+            }
+            else if (!_pending.IsCompleted) return FirstStep(frame);
+            else if (_pending.IsFaulted)
+            {
+                _ = _pending.Exception;
+                return new([new(frame.Ship.X, frame.Ship.Y)], null, frame.State);
+            }
+        }
+        Clear();
+        _origin = frame;
+        _cancel = new();
+        var token = _cancel.Token;
+        _pending = Task.Run(() => ApproachThrottleForecast.Project(frame, token), token);
+        return FirstStep(frame);
+    }
+
+    private static RouteLine FirstStep(FlightFrame frame)
+    {
+        var step = PilotNavigation.Step(frame with { DeltaMs = ApproachThrottleForecast.SampleMs });
+        return new([new(frame.Ship.X, frame.Ship.Y), new(step.Ship.X, step.Ship.Y)], null, frame.State);
+    }
+
+    private static bool SameBurn(FlightFrame first, FlightFrame now)
+    {
+        long dt = now.MotionTimeMs - first.MotionTimeMs;
+        if (dt < 0 || first.State.Id != now.State.Id || first.State.TargetId != now.State.TargetId ||
+            first.State.PilotTargetMps != now.State.PilotTargetMps || first.State.Status != now.State.Status ||
+            first.State.Request.Points[0] != now.State.Request.Points[0] ||
+            first.State.Request.HeadingDeg != now.State.Request.HeadingDeg ||
+            first.AccelerationKmS2 != now.AccelerationKmS2 || first.BrakeKmS2 != now.BrakeKmS2 ||
+            first.MaxSpeedKmS != now.MaxSpeedKmS || first.TurnDegS != now.TurnDegS) return false;
+        if (first.Target == null || now.Target == null) return first.Target == now.Target;
+        var target = MeetingPlan.TargetAt(first, dt);
+        return target.ObjectId == now.Target.ObjectId && target.SpeedKmS == now.Target.SpeedKmS &&
+            Math.Abs(ArrivalPlan.Delta(target.Direction, now.Target.Direction)) < 1e-6 &&
+            ArrivalPlan.Range(now.Target, target.X, target.Y) < .001;
+    }
+
+    private static RouteLine? Remaining(FlightFrame first, FlightFrame now, RouteLine line)
+    {
+        long dt = now.MotionTimeMs - first.MotionTimeMs;
+        var throttle = ApproachThrottleForecast.Throttle(first);
+        var at = throttle.Sample(first.Ship, dt);
+        if (Math.Abs(at.Ship.SpeedKmS - now.Ship.SpeedKmS) > 1e-6 || line.Leg?.Ms <= dt) return null;
+        const int stride = ApproachThrottleForecast.SampleMs;
+        int i = (int)(dt / stride);
+        if (i + 1 >= line.Points.Count) return null;
+        var a = line.Points[i];
+        var b = line.Points[i + 1];
+        long end = Math.Min((long)Math.Ceiling(throttle.DurationMs), line.Leg?.Ms ?? long.MaxValue);
+        long interval = Math.Min(stride, end - i * stride);
+        if (dt >= end) return null;
+        double u = (double)(dt % stride) / interval;
+        // A quarter-second chord at 6 km/s and 4 deg/s departs from the arc
+        // by at most 3.3 m. Invalidate instead of drawing a stale branch.
+        if (ArrivalPlan.Range(now.Ship, a.X + (b.X - a.X) * u, a.Y + (b.Y - a.Y) * u) > .01 ||
+            Math.Abs(ArrivalPlan.Delta(now.Ship.Direction, dt == 0 ? first.Ship.Direction :
+                ArrivalPlan.Bearing(b.X - a.X, b.Y - a.Y))) >
+                first.TurnDegS * stride / 1000 + .1) return null;
+        if (dt == 0) return line;
+        var points = new List<FutureTrajectoryPoint>(line.Points.Count - i) { new(now.Ship.X, now.Ship.Y) };
+        points.AddRange(line.Points.Skip(i + 1));
+        return line with
+        {
+            Points = points,
+            Leg = line.Leg is { } leg ? new(Math.Max(0, leg.Km - at.PathKm), leg.Ms - dt) : null
+        };
+    }
+}
