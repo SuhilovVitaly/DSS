@@ -19,48 +19,86 @@ public static class PilotNavigation
 
     public static bool PreservesThrottle(FlightRequest request) => IsApproachTo(request) || UsesInterceptCourse(request);
 
+    private static double? PilotPreset(FlightFrame f) => f.Ship.SpeedHoldAccelerationKmS2 is double thrust
+        ? thrust > 0 ? f.MaxSpeedKmS * 1000 : 0 : f.State.PilotTargetMps;
+
     public static FlightStep Step(FlightFrame f)
+    {
+        if (f.State.Slice is not { } slice) return Integrate(f);
+        if (f.DeltaMs == 0) return new(f.Ship, f.State, 0, 0);
+        f = f with { State = f.State with { Slice = null } };
+        if (!PreservesThrottle(f.State.Request) || GuidanceSampling.Resume(f, slice, PilotPreset(f)) is not { } origin)
+            return Integrate(f);
+        var step = Integrate(origin, slice.PreviousTurn);
+        return step with
+        {
+            DistanceKm = Math.Max(0, step.DistanceKm - slice.DistanceKm),
+            UsedMs = Math.Max(0, step.UsedMs - slice.ElapsedMs)
+        };
+    }
+
+    private static FlightStep Integrate(FlightFrame f, MeetingTurnLock? priorTurn = null)
     {
         var ship = f.Ship;
         double? held = ship.SpeedHoldAccelerationKmS2;
-        double? wanted = held is double thrust ? thrust > 0 ? f.MaxSpeedKmS * 1000 : 0 : f.State.PilotTargetMps;
+        double? wanted = PilotPreset(f);
         if (wanted == null) return Guide(f);
-        var plan = SpeedPlan.Create(ship.SpeedKmS, Math.Min(wanted.Value, f.MaxSpeedKmS * 1000),
+        var preset = Math.Min(wanted.Value, f.MaxSpeedKmS * 1000);
+        var plan = SpeedPlan.Create(ship.SpeedKmS, preset,
             f.MaxSpeedKmS, f.AccelerationKmS2, f.BrakeKmS2);
         ship = ship with { SpeedHoldAccelerationKmS2 = null, SpeedHoldLatched = false };
         long elapsed = 0;
         double distance = 0;
         var order = f.State;
-        // Integrate the pilot's acceleration only during execution. Each steering sample
-        // uses the speed actually travelled over that slice, never the requested preset.
+        bool tracking = PreservesThrottle(order.Request);
+        // Keep burn boundaries and the steering speed independent of the caller's frame.
         while (true)
         {
-            long dt = Math.Min(f.DeltaMs - elapsed, 50 - (f.MotionTimeMs + elapsed) % 50);
-            if (elapsed >= plan.DurationMs) dt = f.DeltaMs - elapsed;
-            var next = plan.Sample(f.Ship, elapsed + dt);
-            double mean = dt == 0 ? ship.SpeedKmS : (next.PathKm - distance) * 1000 / dt;
-            bool changing = elapsed < plan.DurationMs;
+            var sample = tracking && elapsed > 0 ? SpeedPlan.Create(ship.SpeedKmS, preset,
+                f.MaxSpeedKmS, f.AccelerationKmS2, f.BrakeKmS2) : plan;
+            long offset = tracking ? 0 : elapsed;
+            bool changing = sample.DurationMs - offset > (tracking ? 1e-6 : 0);
+            long interval = 50 - (f.MotionTimeMs + elapsed) % 50;
+            if (tracking && changing) interval = Math.Min(interval, (long)Math.Ceiling(sample.DurationMs - 1e-6));
+            long dt = changing ? Math.Min(f.DeltaMs - elapsed, interval) : f.DeltaMs - elapsed;
+            var next = sample.Sample(tracking ? ship : f.Ship, offset + dt);
+            double mean = dt == 0 ? ship.SpeedKmS : (next.PathKm - (tracking ? 0 : distance)) * 1000 / dt;
+            bool partial = tracking && changing && dt > 0 && dt < interval;
+            if (partial) mean = sample.Sample(ship, interval).PathKm * 1000 / interval;
             var frame = f with
             {
                 Ship = ship with { SpeedKmS = changing ? Math.Clamp(mean, 0, f.MaxSpeedKmS) : ship.SpeedKmS },
                 Target = f.Target == null ? null : MeetingPlan.TargetAt(f, elapsed),
                 State = order with { PilotTargetMps = null }, DeltaMs = dt, MotionTimeMs = f.MotionTimeMs + elapsed
             };
-            var step = Guide(frame, changing);
+            var step = Guide(frame, changing, priorTurn, partial ? interval : dt);
             if (changing && plan.Acceleration > 0 && dt > 0 && IsApproachTo(order.Request) &&
                 step.State.PassRoute is { Track: not null } pass && pass.ElapsedMs == dt)
                 step = LeadPassTurn(frame, step, pass, plan);
-            bool reached = elapsed + dt >= plan.DurationMs;
+            bool reached = offset + dt >= sample.DurationMs - (tracking ? 1e-6 : 0);
             bool release = reached && f.Ship.SpeedHoldLatched;
+            var before = ship;
+            var previous = order;
             ship = step.Ship with
             {
-                SpeedKmS = changing ? next.Ship.SpeedKmS : step.Ship.SpeedKmS,
+                SpeedKmS = changing ? (reached ? sample.TargetKmS : next.Ship.SpeedKmS) : step.Ship.SpeedKmS,
                 SpeedHoldAccelerationKmS2 = release ? null : held,
                 SpeedHoldLatched = !release && f.Ship.SpeedHoldLatched
             };
             order = step.State with { PilotTargetMps = reached || step.State.Status != FlightStatus.Running ? null : f.State.PilotTargetMps };
+            if (partial)
+            {
+                ship = GuidanceSampling.PartialPose(before, ship, order, step.DistanceKm, next.PathKm, dt, interval);
+                step = step with { DistanceKm = next.PathKm };
+                if (order.Status == FlightStatus.Running)
+                {
+                    var slice = GuidanceSampling.Capture(frame with { Ship = before, State = previous }, ship, step.DistanceKm, wanted);
+                    order = order with { Slice = priorTurn == null ? slice : slice with { PreviousTurn = priorTurn } };
+                }
+            }
+            priorTurn = null;
             distance += step.DistanceKm;
-            if (!reached && step.State.Status == FlightStatus.Completed && PreservesThrottle(f.State.Request))
+            if (!reached && step.State.Status == FlightStatus.Completed && tracking)
             {
                 // A short pass can finish before the throttle reaches its setpoint.
                 // Continue straight through the remainder of the tick and keep the speed order alive.
@@ -78,11 +116,11 @@ public static class PilotNavigation
         }
     }
 
-    private static FlightStep Guide(FlightFrame f, bool changing = false)
+    private static FlightStep Guide(FlightFrame f, bool changing = false, MeetingTurnLock? previous = null, long sampleMs = 0)
     {
         var order = f.State;
         var request = order.Request;
-        if (UsesInterceptCourse(request)) return TrackContact(f, intercept: true, changing);
+        if (UsesInterceptCourse(request)) return TrackContact(f, intercept: true, changing, previous, sampleMs);
         f = f with { State = order with { Reason = null } };
         if (request.Mode == FlightModes.AlignTo) return BearingPlan.Step(f);
         if (request.Mode == FlightModes.Route) return Route(f, changing);
@@ -214,7 +252,8 @@ public static class PilotNavigation
         double.IsFinite(t.SpeedKmS) && t.SpeedKmS >= 0 && double.IsFinite(t.Direction) &&
         double.IsFinite(ArrivalPlan.Range(f.Ship, t.X, t.Y));
 
-    private static FlightStep TrackContact(FlightFrame f, bool intercept, bool changing = false)
+    private static FlightStep TrackContact(FlightFrame f, bool intercept, bool changing = false,
+        MeetingTurnLock? expired = null, long sampleMs = 0)
     {
         string? id = intercept ? f.State.TargetId : f.State.Request.Points[0].ObjectId;
         bool visible = HasTarget(f, id);
@@ -233,7 +272,6 @@ public static class PilotNavigation
         // curve. A different snapshot cadence must not change the steering decisions.
         var frame = f;
         long spent = 0;
-        MeetingTurnLock? expired = null;
         while (true)
         {
             var route = intercept ? null : PlanApproachTo(frame);
@@ -243,7 +281,7 @@ public static class PilotNavigation
             if (meeting && frame.State.TurnLock is { } held) dt = Math.Min(dt, held.RemainingMs);
             var slice = frame with { DeltaMs = dt };
             var step = tooFast ? Pursue(slice, untilCheck) :
-                intercept ? CoastIntercept.Step(slice, untilCheck, changing) :
+                intercept ? CoastIntercept.Step(slice, untilCheck, changing, sampleMs - spent) :
                 route == null ? Pursue(slice, untilCheck) : FollowPass(slice, route);
             if (meeting && step.State.Phase == "Matching")
                 return FinishApproach(f, step.Ship, spent + step.UsedMs);

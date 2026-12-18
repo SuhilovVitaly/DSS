@@ -88,7 +88,7 @@ public sealed partial class GameSessionScreen
         _flightCard.Observe(snapshot);
         _flightSend = null; _fallback = null; _routeLine = null; _routeSnapshot = null; _estimatedWorld = null; _estimate = null;
         _draftForecast.Clear(); _liveForecast.Clear();
-        _approachForecast.Clear();
+        _maneuverForecast.Clear();
         _speedInput = _numberInput = null; _dragRoute = -1; _routeActions.Clear();
         _warningSnapshot = null; _earlyMs = null; _orbitSnapshot = _portSnapshot = _escapeSnapshot = null;
         _zoomTransition.Cancel(); _mapCameraInitialized = false; MapDetail = MapDetailLevel.Local;

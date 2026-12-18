@@ -6,7 +6,7 @@ namespace DeepSpaceSaga.Client.UI.Screens.GameSession;
 
 // Replaying a full burn can take thousands of guidance decisions. Run once
 // off the draw thread and trim the flown prefix while observations agree.
-internal sealed class ApproachForecastCache
+internal sealed class ManeuverForecastCache
 {
     private FlightFrame? _origin;
     private CancellationTokenSource? _cancel;
@@ -41,13 +41,13 @@ internal sealed class ApproachForecastCache
         _origin = frame;
         _cancel = new();
         var token = _cancel.Token;
-        _pending = Task.Run(() => ApproachThrottleForecast.Project(frame, token), token);
+        _pending = Task.Run(() => ManeuverThrottleForecast.Project(frame, token), token);
         return FirstStep(frame);
     }
 
     private static RouteLine FirstStep(FlightFrame frame)
     {
-        var step = PilotNavigation.Step(frame with { DeltaMs = ApproachThrottleForecast.SampleMs });
+        var step = PilotNavigation.Step(frame with { DeltaMs = ManeuverThrottleForecast.SampleMs });
         return new([new(frame.Ship.X, frame.Ship.Y), new(step.Ship.X, step.Ship.Y)], null, frame.State);
     }
 
@@ -56,7 +56,11 @@ internal sealed class ApproachForecastCache
         long dt = now.MotionTimeMs - first.MotionTimeMs;
         if (dt < 0 || first.State.Id != now.State.Id || first.State.TargetId != now.State.TargetId ||
             first.State.PilotTargetMps != now.State.PilotTargetMps || first.State.Status != now.State.Status ||
-            first.State.Request.Points[0] != now.State.Request.Points[0] ||
+            first.State.Request.Mode != now.State.Request.Mode ||
+            first.State.Request.InterceptKind != now.State.Request.InterceptKind ||
+            first.State.Request.DistanceKm != now.State.Request.DistanceKm ||
+            first.State.SpeedLimitKmS != now.State.SpeedLimitKmS ||
+            first.State.Request.Mode == FlightModes.Route && first.State.Request.Points[0] != now.State.Request.Points[0] ||
             first.State.Request.HeadingDeg != now.State.Request.HeadingDeg ||
             first.AccelerationKmS2 != now.AccelerationKmS2 || first.BrakeKmS2 != now.BrakeKmS2 ||
             first.MaxSpeedKmS != now.MaxSpeedKmS || first.TurnDegS != now.TurnDegS) return false;
@@ -70,10 +74,10 @@ internal sealed class ApproachForecastCache
     private static RouteLine? Remaining(FlightFrame first, FlightFrame now, RouteLine line)
     {
         long dt = now.MotionTimeMs - first.MotionTimeMs;
-        var throttle = ApproachThrottleForecast.Throttle(first);
+        var throttle = ManeuverThrottleForecast.Throttle(first);
         var at = throttle.Sample(first.Ship, dt);
         if (Math.Abs(at.Ship.SpeedKmS - now.Ship.SpeedKmS) > 1e-6 || line.Leg?.Ms <= dt) return null;
-        const int stride = ApproachThrottleForecast.SampleMs;
+        const int stride = ManeuverThrottleForecast.SampleMs;
         int i = (int)(dt / stride);
         if (i + 1 >= line.Points.Count) return null;
         var a = line.Points[i];

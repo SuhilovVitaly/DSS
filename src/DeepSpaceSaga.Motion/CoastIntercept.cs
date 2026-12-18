@@ -35,7 +35,7 @@ internal static partial class CoastIntercept
         return result;
     }
 
-    internal static FlightStep Step(FlightFrame f, long? untilCheck = null, bool changing = false)
+    internal static FlightStep Step(FlightFrame f, long? untilCheck = null, bool changing = false, long sampleMs = 0)
     {
         if (untilCheck == null && PilotNavigation.UsesInterceptCourse(f.State.Request))
             return PilotNavigation.Step(f);
@@ -67,7 +67,7 @@ internal static partial class CoastIntercept
         {
             // A meeting ends with matched velocity. Hand off at the braking boundary,
             // even if it lies between two course checks. A pilot preset takes priority.
-            if (changing && hit.Ms <= f.DeltaMs)
+            if (changing && hit.Ms <= Math.Max(f.DeltaMs, Math.Min(sampleMs, checkMs)))
                 return PilotNavigation.Pursue(f, checkMs, "unreachable");
             if (!changing)
             {

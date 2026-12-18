@@ -62,12 +62,31 @@ public sealed partial class SimulationEngine
                 order.EscapeRemainingMs is < 0 or > 60000 || order.Request is not { } request)
                 throw new ScenarioException("Invalid saved flight state.");
 
-            if (order.TurnLock is { } turnLock &&
+            bool InvalidTurn(MeetingTurnLock? turnLock) => turnLock != null &&
                 (!PilotNavigation.IsDynamicMeeting(request) || turnLock.Direction is not (-1 or 1) ||
                  turnLock.RemainingMs is <= 0 or > MeetingTurnLock.DurationMs ||
                  turnLock.CurveType is not (null or "LSL" or "LSR" or "LRL" or "RSR" or "RSL" or "RLR") ||
-                 turnLock.CurveType is { } type && type[0] != (turnLock.Direction < 0 ? 'L' : 'R')))
+                 turnLock.CurveType is { } type && type[0] != (turnLock.Direction < 0 ? 'L' : 'R'));
+            if (InvalidTurn(order.TurnLock))
                 throw new ScenarioException("Invalid meeting turn lock.");
+
+            if (order.Slice is { } slice)
+            {
+                static bool ValidPose(GuidancePose p) => double.IsFinite(p.X) && double.IsFinite(p.Y) &&
+                    double.IsFinite(p.Heading) && p.Speed is >= 0 and < double.PositiveInfinity;
+                int interval = slice.PresetMps == null ? 100 : 50;
+                if (!PilotNavigation.PreservesThrottle(request) || slice.StartMs < 0 || slice.ElapsedMs <= 0 ||
+                    slice.ElapsedMs >= interval - slice.StartMs % interval || slice.RemainingMs is < 0 or > 1000 ||
+                    slice.PresetMps == null && !PilotNavigation.IsDynamicMeeting(request) ||
+                    slice.PresetMps is double preset && (!double.IsFinite(preset) || preset < 0) ||
+                    slice.Bearing is double bearing && !double.IsFinite(bearing) ||
+                    InvalidTurn(slice.TurnLock) || InvalidTurn(slice.PreviousTurn) ||
+                    !ValidPose(slice.Ship) || !ValidPose(slice.End) || slice.Target is { } targetPose && !ValidPose(targetPose) ||
+                    !double.IsFinite(slice.DistanceKm) || slice.DistanceKm < 0 ||
+                    slice.DistanceKm > Math.Max(slice.Ship.Speed, slice.MaxSpeed) * slice.ElapsedMs / 1000 + 1e-6 ||
+                    double.Hypot(slice.End.X - slice.Ship.X, slice.End.Y - slice.Ship.Y) > 10 * slice.DistanceKm + 1e-5)
+                    throw new ScenarioException("Invalid steering sample.");
+            }
 
             if (order.CoastCourse is { } course &&
                 (!PilotNavigation.UsesInterceptCourse(request) || order.RemainingMs > 1000 ||

@@ -43,3 +43,4 @@ stage: done
 - [Стабилизация захода «Встречи» после смены направления](EP-maintenance-US-0067-TK-0033-meeting-turn-lock/EP-maintenance-US-0067-TK-0033-meeting-turn-lock.md)
 - [Короткий заход ApproachTo при разгоне](EP-maintenance-US-0067-TK-0037-approach-acceleration/EP-maintenance-US-0067-TK-0037-approach-acceleration.md)
 - [Прогноз ApproachTo с разгоном и торможением](EP-maintenance-US-0067-TK-0038-approach-throttle-forecast/EP-maintenance-US-0067-TK-0038-approach-throttle-forecast.md)
+- [Шаг симуляции и прогноз трёх манёвров с тягой](EP-maintenance-US-0067-TK-0039-maneuver-cadence/EP-maintenance-US-0067-TK-0039-maneuver-cadence.md)

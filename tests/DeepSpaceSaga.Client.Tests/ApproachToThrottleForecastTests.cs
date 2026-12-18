@@ -120,7 +120,7 @@ public sealed class ApproachToThrottleForecastTests
     public async Task CachedPassAdvancesWithFlightAndDropsTheOldEndpointOnTargetTurn()
     {
         var frame = Straight(120, 2000);
-        var cache = new ApproachForecastCache();
+        var cache = new ManeuverForecastCache();
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
         while (cache.Get(frame).Leg == null) await Task.Delay(10, timeout.Token);
         var step = PilotNavigation.Step(frame with { DeltaMs = 17323 });

@@ -66,6 +66,7 @@ internal sealed class NavigationTrajectoryProjector
         var start = f.State;
         if (start.Request is { PilotSpeed: true, Mode: FlightModes.AlignTo }) return ProjectPilotContact(f);
         if (f.Target == null) return new(points, null, start with { MeetingX = null, MeetingY = null, MeetingMs = null });
+        if (ManeuverThrottleForecast.Applies(f)) return ManeuverThrottleForecast.Project(f);
         if (start.Request.PilotSpeed && start.Request.InterceptKind != FlightRequest.CoastIntercept)
             return ProjectPilotContact(f);
         if (start.Request.Mode == FlightModes.Escape)
@@ -199,7 +200,7 @@ internal sealed class NavigationTrajectoryProjector
 
     internal static RouteLine ProjectRoute(FlightFrame frame, ObjectMotionSnapshot? port = null, double radius = 0)
     {
-        if (ApproachThrottleForecast.Applies(frame)) return ApproachThrottleForecast.Project(frame);
+        if (ManeuverThrottleForecast.Applies(frame)) return ManeuverThrottleForecast.Project(frame);
         var points = new List<FutureTrajectoryPoint> { new(frame.Ship.X, frame.Ship.Y) };
         if (PilotNavigation.IsApproachTo(frame.State.Request))
         {

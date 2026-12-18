@@ -5,13 +5,13 @@ using static DeepSpaceSaga.Client.UI.Screens.GameSession.NavigationTrajectoryPro
 namespace DeepSpaceSaga.Client.UI.Screens.GameSession;
 
 // Only the changing-speed prefix needs numerical playback. After the preset
-// is reached, use the normal analytic pass from the resulting pose.
-internal static class ApproachThrottleForecast
+// is reached, continue the corresponding maneuver from the resulting pose.
+internal static class ManeuverThrottleForecast
 {
     internal const int SampleMs = FutureTrajectoryProjector.FutureTrajectorySampleIntervalMs;
 
     internal static bool Applies(FlightFrame f) =>
-        f.State.PilotTargetMps is double preset && PilotNavigation.IsApproachTo(f.State.Request) &&
+        f.State.PilotTargetMps is double preset && PilotNavigation.PreservesThrottle(f.State.Request) &&
         f.AccelerationKmS2 > 0 && f.BrakeKmS2 > 0 && f.MaxSpeedKmS > 0 &&
         Math.Abs(f.Ship.SpeedKmS - Math.Min(f.MaxSpeedKmS, preset / 1000)) > 1e-10;
 
@@ -43,6 +43,18 @@ internal static class ApproachThrottleForecast
                 }
                 time += hi;
                 var target = start.Target == null ? null : MeetingPlan.TargetAt(start, time);
+                if (PilotNavigation.UsesInterceptCourse(start.State.Request))
+                {
+                    var contact = PilotNavigation.Step(frame with { DeltaMs = hi });
+                    points.Add(new(contact.Ship.X, contact.Ship.Y));
+                    var end = frame.State with
+                    {
+                        Status = FlightStatus.Completed, Phase = "Completed", Axes = FlightAxes.None,
+                        Reason = null, CoastCourse = null, TurnLock = null, Slice = null,
+                        LeaderHeading = null, RemainingMs = 0, MeetingX = target!.X, MeetingY = target.Y, MeetingMs = time
+                    };
+                    return new(points, null, end, new(plan.Sample(start.Ship, time).PathKm, time));
+                }
                 double x = target?.X ?? start.State.Request.Points[0].X!.Value;
                 double y = target?.Y ?? start.State.Request.Points[0].Y!.Value;
                 double heading = (target?.Direction ?? start.State.Request.HeadingDeg!.Value) * Math.PI / 180;
@@ -53,7 +65,7 @@ internal static class ApproachThrottleForecast
                 var final = frame.State with
                 {
                     Status = FlightStatus.Completed, Phase = "Completed", Axes = FlightAxes.None,
-                    Reason = null, PassRoute = null, LeaderHeading = null, RemainingMs = 0, MeetingX = x, MeetingY = y
+                    Reason = null, PassRoute = null, Slice = null, LeaderHeading = null, RemainingMs = 0, MeetingX = x, MeetingY = y
                 };
                 return new(points, null, final, new(km, time));
             }
@@ -68,11 +80,13 @@ internal static class ApproachThrottleForecast
         }
         if (time < plan.DurationMs || frame.Ship.SpeedKmS == 0)
             return new(points, null, frame.State);
-        var rest = ProjectRoute(frame with { State = frame.State with { PilotTargetMps = null } });
+        frame = frame with { State = frame.State with { PilotTargetMps = null } };
+        var rest = PilotNavigation.UsesInterceptCourse(frame.State.Request) ? ProjectContact(frame) : ProjectRoute(frame);
         points.AddRange(rest.Points.Skip(1));
         return rest with
         {
             Points = points,
+            Final = rest.Final.MeetingMs is long ms ? rest.Final with { MeetingMs = time + ms } : rest.Final,
             Leg = rest.Leg is { } leg ? new(plan.DistanceKm + leg.Km, time + leg.Ms) : null
         };
     }
