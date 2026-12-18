@@ -40,8 +40,8 @@ public sealed class M10PortraitTests
         var men = W10PortraitStore.For(root, PortraitEdition.M10)!;
         Assert.Same(original, W10PortraitStore.For(root));
         Assert.Same(men, W10PortraitStore.For(root, PortraitEdition.M10));
-        Assert.True(original.Catalog.TryGetFrame(CharacterPortraits.PlayerCaptain, out var previous));
-        Assert.True(catalog.TryGetFrame(CharacterPortraits.PlayerCaptain.Replace("/W10/", "/M10/"), out var current));
+        Assert.True(original.Catalog.TryGetFrame(CharacterPortraits.LegacyCaptain, out var previous));
+        Assert.True(catalog.TryGetFrame(CharacterPortraits.LegacyCaptain.Replace("/W10/", "/M10/"), out var current));
         Assert.NotEqual(previous.Pixels, current.Pixels);
         Assert.False(original.Contains(current.Id));
         Assert.False(men.Contains(previous.Id));
@@ -81,8 +81,8 @@ public sealed class M10PortraitTests
         }
         Assert.Equal(options.Portraits[0], form.Validate()!.PortraitId);
         foreach (string person in People)
-            Assert.Contains($"Images/Persons/M10/Whole/{person}/IVORYFLIGHT/portrait/indifference.png", seen);
+            Assert.Contains($"Images/Persons/M11/Whole/{person}/IVORYFLIGHT/portrait/indifference.png", seen);
         foreach (string person in new[] { "Astrid_Lind", "Vera_Lisova", "Ada_Ferrer" })
-            Assert.Contains($"Images/Persons/W10/Whole/{person}/IVORYFLIGHT/portrait/indifference.png", seen);
+            Assert.Contains($"Images/Persons/W11/Whole/{person}/IVORYFLIGHT/portrait/indifference.png", seen);
     }
 }

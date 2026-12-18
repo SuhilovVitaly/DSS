@@ -3,9 +3,9 @@ using System.Text.Json;
 
 namespace DeepSpaceSaga.Contracts;
 
-public enum PortraitEdition { W10, M10 }
+public enum PortraitEdition { W10, M10, W11, M11 }
 
-/// <summary>One per-character archive of the packed W10 or M10 bust portraits.</summary>
+/// <summary>One per-character archive of the packed portrait frames.</summary>
 public sealed record PackedPortraitPack(string File, long Bytes, string Sha256);
 
 /// <summary>
@@ -18,7 +18,7 @@ public sealed record PackedPortraitFrame(string Id, string Pack, string Kind, st
 public sealed record PackedPortraitManifest(string Format, int Version, PackedPortraitPack[] Packs, PackedPortraitFrame[] Frames);
 
 /// <summary>
-/// Reads the catalog of the packed W10 bust portraits. It holds only names, pack hashes and pixel hashes,
+/// Reads the catalog of the packed portraits. It holds only names, pack hashes and pixel hashes,
 /// so the engine can validate content references without graphics libraries.
 /// </summary>
 public sealed class PackedPortraitCatalog
@@ -29,10 +29,14 @@ public sealed class PackedPortraitCatalog
     {
         PortraitEdition.W10 => Folder,
         PortraitEdition.M10 => MaleFolder,
+        PortraitEdition.W11 => "Images/Persons/W11.pack",
+        PortraitEdition.M11 => "Images/Persons/M11.pack",
         _ => throw new ArgumentOutOfRangeException(nameof(edition))
     };
 
     public static PortraitEdition? EditionFor(string id) =>
+        id.StartsWith("Images/Persons/W11/", StringComparison.Ordinal) ? PortraitEdition.W11 :
+        id.StartsWith("Images/Persons/M11/", StringComparison.Ordinal) ? PortraitEdition.M11 :
         id.StartsWith("Images/Persons/M10/", StringComparison.Ordinal) ? PortraitEdition.M10 :
         id.StartsWith("Images/Persons/W10/", StringComparison.Ordinal) ? PortraitEdition.W10 : null;
 
@@ -123,6 +127,16 @@ public sealed class PackedPortraitCatalog
             if (!packs.Contains(frame.Pack)) throw new InvalidDataException($"Portrait '{frame.Id}' refers to unknown pack '{frame.Pack}'.");
             if (frame.Width is <= 0 or > MaxDimension || frame.Height is <= 0 or > MaxDimension)
                 throw new InvalidDataException($"Invalid size of packed portrait '{frame.Id}'.");
+            if (edition is PortraitEdition.W11 or PortraitEdition.M11)
+            {
+                bool valid = frame.Id.Split('/') switch
+                {
+                    [_, _, _, "Whole", _, _, "full", _] => frame is { Width: 1024, Height: 2048 },
+                    [_, _, _, "Whole", _, _, "portrait", _] => frame is { Width: 512, Height: 512 },
+                    _ => false
+                };
+                if (!valid) throw new InvalidDataException($"Invalid registered frame '{frame.Id}'.");
+            }
             if (frame.Pixels is not { Length: 64 } || !frame.Pixels.All(Uri.IsHexDigit))
                 throw new InvalidDataException($"Invalid pixel hash of packed portrait '{frame.Id}'.");
             if (frame.Kind == FullKind ? frame.Base is not null : frame.Kind != DiffKind || frame.Base is null)

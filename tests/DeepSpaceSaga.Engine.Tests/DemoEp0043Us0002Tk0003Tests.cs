@@ -19,10 +19,10 @@ public class DemoEp0043Us0002Tk0003Tests
         Assert.Equal(SimulationSpeed.Speed0, first.CurrentSpeed);
         Assert.Equal(DemoOpeningPhase.Intro, first.DemoCampaign!.Opening!.Phase);
         Assert.Equal("Astrid Lind", first.ActiveDialogue!.SpeakerDisplayName);
-        Assert.Equal("Images/Persons/W10/Whole/Astrid_Lind/IVORYFLIGHT/portrait/indifference.png", first.ActiveDialogue.SpeakerPortraitImage);
+        Assert.Equal("Images/Persons/W11/Whole/Astrid_Lind/IVORYFLIGHT/portrait/indifference.png", first.ActiveDialogue.SpeakerPortraitImage);
         var second = DialogueTests.Choose(engine, "continue");
         Assert.Equal("Vera Lisova", second.ActiveDialogue!.SpeakerDisplayName);
-        Assert.Equal("Images/Persons/W10/Whole/Vera_Lisova/IVORYFLIGHT/portrait/indifference.png", second.ActiveDialogue.SpeakerPortraitImage);
+        Assert.Equal("Images/Persons/W11/Whole/Vera_Lisova/IVORYFLIGHT/portrait/indifference.png", second.ActiveDialogue.SpeakerPortraitImage);
         Assert.Equal("Astrid Lind", second.ActiveDialogue.PreviousUtterance!.SpeakerDisplayName);
         Assert.Equal(first.ActiveDialogue.SpeakerPortraitImage, second.ActiveDialogue.PreviousUtterance.SpeakerPortraitImage);
     }

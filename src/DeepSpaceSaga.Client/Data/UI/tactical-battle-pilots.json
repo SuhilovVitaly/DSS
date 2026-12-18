@@ -1,9 +1,9 @@
 {
   "version": 1,
   "pilots": {
-    "vera": { "portrait": "W10/Whole/Eleanor_Pike/IVORYFLIGHT/portrait/indifference", "female": true },
-    "yun": { "portrait": "W10/Whole/Haruka_Senda/ONYXWING/portrait/indifference", "female": true },
-    "marta": { "portrait": "W10/Whole/Milagros_Vidal/IVORYFLIGHT/portrait/indifference", "female": true },
-    "oleg": { "portrait": "W10/Whole/Eleanor_Pike/OXBLOODAEGIS/portrait/indifference", "female": true }
+    "vera": { "portrait": "W11/Whole/Eleanor_Pike/IVORYFLIGHT/portrait/indifference", "female": true },
+    "yun": { "portrait": "W11/Whole/Haruka_Senda/ONYXWING/portrait/indifference", "female": true },
+    "marta": { "portrait": "W11/Whole/Milagros_Vidal/IVORYFLIGHT/portrait/indifference", "female": true },
+    "oleg": { "portrait": "W11/Whole/Eleanor_Pike/OXBLOODAEGIS/portrait/indifference", "female": true }
   }
 }

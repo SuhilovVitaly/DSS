@@ -23,7 +23,7 @@
         "persistenceType": "Permanent",
         "name": "Longley",
         "captainDisplayName": "Marek Havel",
-        "captainPortraitImage": "Images/Persons/M10/Whole/Marek_Havel/IVORYFLIGHT/portrait/indifference.png",
+        "captainPortraitImage": "Images/Persons/M11/Whole/Marek_Havel/IVORYFLIGHT/portrait/indifference.png",
         "positionX": 160000,
         "positionY": 490240,
         "speedMps": 0,
@@ -38,7 +38,7 @@
             "crewId": "CHR-0003",
             "role": "Dock Operator",
             "displayName": "Marina Ayala",
-            "portraitImage": "Images/Persons/W10/Whole/Marina_Ayala/OXBLOODAEGIS/portrait/indifference.png"
+            "portraitImage": "Images/Persons/W11/Whole/Marina_Ayala/OXBLOODAEGIS/portrait/indifference.png"
           }
         ],
         "objectType": "Station",

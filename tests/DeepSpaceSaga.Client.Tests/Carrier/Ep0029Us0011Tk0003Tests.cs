@@ -166,7 +166,7 @@ public sealed class Ep0029Us0011Tk0003Tests
         Assert.Equal("Tutorial.Officer.Role", officer.GetProperty("roleKey").GetString());
         Assert.Equal("tutorial.officer", officer.GetProperty("portraitKey").GetString());
         string portrait = officer.GetProperty("portrait").GetString()!;
-        Assert.Equal("Images/Persons/W10/Whole/Vera_Lisova/IVORYFLIGHT/portrait/indifference.png", portrait);
+        Assert.Equal("Images/Persons/W11/Whole/Vera_Lisova/IVORYFLIGHT/portrait/indifference.png", portrait);
 
         // Vera is the same crew member in the shared starter manifest and stays distinct from the
         // four pilot portraits (she is not a fifth pilot).

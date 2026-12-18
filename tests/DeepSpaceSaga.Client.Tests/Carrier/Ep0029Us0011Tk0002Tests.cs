@@ -203,11 +203,11 @@ public sealed class Ep0029Us0011Tk0002Tests
 
         var approved = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["CHR-PLAYER-DEFENSE"] = "Images/Persons/W10/Whole/Vera_Lisova/IVORYFLIGHT/portrait/indifference.png",
-            ["CHR-PLAYER-EVELYN"] = "Images/Persons/W10/Whole/Eleanor_Pike/IVORYFLIGHT/portrait/indifference.png",
-            ["CHR-PLAYER-AUDREY"] = "Images/Persons/W10/Whole/Haruka_Senda/ONYXWING/portrait/indifference.png",
-            ["CHR-PLAYER-CLAIRE"] = "Images/Persons/W10/Whole/Milagros_Vidal/IVORYFLIGHT/portrait/indifference.png",
-            ["CHR-PLAYER-RACHEL"] = "Images/Persons/W10/Whole/Eleanor_Pike/OXBLOODAEGIS/portrait/indifference.png",
+            ["CHR-PLAYER-DEFENSE"] = "Images/Persons/W11/Whole/Vera_Lisova/IVORYFLIGHT/portrait/indifference.png",
+            ["CHR-PLAYER-EVELYN"] = "Images/Persons/W11/Whole/Eleanor_Pike/IVORYFLIGHT/portrait/indifference.png",
+            ["CHR-PLAYER-AUDREY"] = "Images/Persons/W11/Whole/Haruka_Senda/ONYXWING/portrait/indifference.png",
+            ["CHR-PLAYER-CLAIRE"] = "Images/Persons/W11/Whole/Milagros_Vidal/IVORYFLIGHT/portrait/indifference.png",
+            ["CHR-PLAYER-RACHEL"] = "Images/Persons/W11/Whole/Eleanor_Pike/OXBLOODAEGIS/portrait/indifference.png",
         };
         foreach (var member in crew)
         {

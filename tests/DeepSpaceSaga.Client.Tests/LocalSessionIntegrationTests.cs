@@ -611,13 +611,13 @@ public class LocalSessionIntegrationTests
     }
 
     [Fact]
-    public void Default_500_remains_the_existing_502_object_stress_scenario()
+    public void Default_500_contains_ship_station_and_twenty_maneuver_targets()
     {
         string path = Path.GetFullPath(Path.Combine(
             Path.GetDirectoryName(ResolveRealSettingsPath())!, "Scenarios", "Default_500", "scenario.json"));
         var scenario = ScenarioLoader.LoadFromFile(path);
 
-        Assert.Equal(502, scenario.GameState.SpaceObjects.Count);
+        Assert.Equal(22, scenario.GameState.SpaceObjects.Count);
         Assert.Null(scenario.GameState.TradingMapGeneration);
         Assert.Null(scenario.GameState.TradingMap);
     }

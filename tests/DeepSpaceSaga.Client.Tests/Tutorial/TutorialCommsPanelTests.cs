@@ -13,7 +13,7 @@ namespace DeepSpaceSaga.Client.Tests.Tutorial;
 [Collection("Battle localization")]
 public sealed class TutorialCommsPanelTests
 {
-    internal const string OfficerPortrait = "Images/Persons/W10/Whole/Vera_Lisova/IVORYFLIGHT/portrait/indifference.png";
+    internal const string OfficerPortrait = "Images/Persons/W11/Whole/Vera_Lisova/IVORYFLIGHT/portrait/indifference.png";
 
     // Existing UI keys stand in for the officer/lesson keys that US-0003 adds; the panel must resolve whatever keys the script names.
     internal static TutorialOfficer Officer(string portrait = OfficerPortrait) =>

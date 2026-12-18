@@ -27,14 +27,7 @@ public sealed partial class SimulationEngine
         bool opening = _demoCampaign.Opening is { Phase: DemoOpeningPhase.Ambush } intro && intro.BattleId == session.Id;
         string? captivePortrait = null;
         if (opening && _demoDefinitions.ChapterOne)
-        {
-            captivePortrait = ChapterCaptivePortrait();
-            if (ChapterSurvivor(frozen.Units.Where(u => u.Side != frozen.PlayerSide)) is { } survivor)
-            {
-                var build = survivor.Build! with { PilotName = ChapterPilotName(captivePortrait), PilotPortraitAssetId = captivePortrait };
-                frozen = frozen with { Units = frozen.Units.Replace(survivor, survivor with { Build = build }) };
-            }
-        }
+            frozen = IdentifyAmbushPilots(frozen, out captivePortrait);
         bool scenarioSortie = debugSortie || opening;
         if (scenarioSortie) frozen = frozen with { SourceShipId = _tacticalBattleSourceShipId };
         var scenarioEnemy = scenarioSortie ? session.Battle.Catalog.Scenarios[session.Battle.ScenarioId].Sides

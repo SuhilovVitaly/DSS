@@ -388,7 +388,7 @@ public sealed partial class SimulationEngine : IDisposable
             if (generation.PoiTemplates is { } templates)
                 gs = PointOfInterestGenerator.Generate(gs with { ClusterMap = clusterMap }, templates, resolvedMasterSeed);
             if (geographyV2)
-                gs = SolarSystemGenerator.BindScenarioAsteroidOrbits(scenario.GameState, gs, generation, _registry);
+                gs = SolarSystemGenerator.BindScenarioAsteroidMotion(scenario, gs, generation, _registry, resolvedMasterSeed);
         }
         if (geographyV2)
         {

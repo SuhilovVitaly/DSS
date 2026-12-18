@@ -23,7 +23,7 @@
   "assets": {
     "bridge": "shared:Images/Persons/Background/Tetrarch-Comic/bridge.png",
     "scanner": "shared:Images/Persons/Background/Tetrarch-Comic/scanner.png",
-    "astrid": "shared:Images/Persons/W10/Whole/Astrid_Lind/IVORYFLIGHT/portrait/indifference.png",
-    "vera": "shared:Images/Persons/W10/Whole/Vera_Lisova/IVORYFLIGHT/portrait/fear.png"
+    "astrid": "shared:Images/Persons/W11/Whole/Astrid_Lind/IVORYFLIGHT/portrait/indifference.png",
+    "vera": "shared:Images/Persons/W11/Whole/Vera_Lisova/IVORYFLIGHT/portrait/fear.png"
   }
 }

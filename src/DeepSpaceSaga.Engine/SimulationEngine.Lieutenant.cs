@@ -14,9 +14,14 @@ public sealed partial class SimulationEngine
     private bool ValidLieutenant(LieutenantProfile profile, bool restoring = false) =>
         _registry.Scope?.Manifest.Lieutenant is { } options && profile.Age >= options.MinAge && profile.Age <= options.MaxAge &&
         (options.Portraits.Contains(profile.PortraitId) ||
-         // Pre-M10 saves still reference the original captain's shipped W10 archive.
-         (restoring && profile.PortraitId == CharacterPortraits.PlayerCaptain &&
-          options.Portraits.Contains("Images/Persons/M10/Whole/Marek_Havel/IVORYFLIGHT/portrait/indifference.png"))) &&
+         // Old saves retain the exact shipped image. Only an equivalent current choice may authorize it.
+         (restoring && profile.PortraitId is { } previous && options.Portraits.Contains(previous switch
+         {
+             CharacterPortraits.LegacyCaptain => CharacterPortraits.PlayerCaptain,
+             _ when previous.StartsWith("Images/Persons/W10/", StringComparison.Ordinal) => "Images/Persons/W11/" + previous["Images/Persons/W10/".Length..],
+             _ when previous.StartsWith("Images/Persons/M10/", StringComparison.Ordinal) => "Images/Persons/M11/" + previous["Images/Persons/M10/".Length..],
+             _ => previous
+         }))) &&
         Enum.IsDefined(profile.Specialty) &&
         PersonName(profile.FirstName) && PersonName(profile.LastName);
 
@@ -43,8 +48,8 @@ public sealed partial class SimulationEngine
                 PortraitAssetId = profile.PortraitId,
                 Gender = PackedPortraitCatalog.EditionFor(profile.PortraitId) switch
                 {
-                    PortraitEdition.M10 => "Male",
-                    PortraitEdition.W10 => "Female",
+                    PortraitEdition.M10 or PortraitEdition.M11 => "Male",
+                    PortraitEdition.W10 or PortraitEdition.W11 => "Female",
                     _ => leader.Gender
                 }
             }],

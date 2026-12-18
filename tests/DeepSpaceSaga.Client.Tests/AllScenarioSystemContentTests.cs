@@ -144,9 +144,13 @@ public sealed class AllScenarioSystemContentTests
             string name = Path.GetFileName(Path.GetDirectoryName(scenario.ScenarioPath))!;
             var sourceAsteroids = ScenarioLoader.LoadFromFile(scenario.ScenarioPath).GameState.SpaceObjects
                 .Where(o => o.ObjectType == SpaceObjectType.Asteroid).ToArray();
-            if (name == "Default_500") Assert.Equal(500, sourceAsteroids.Length);
+            if (name == "Default_500") Assert.Equal(20, sourceAsteroids.Length);
             foreach (var asteroid in sourceAsteroids)
-                Assert.NotNull(snapshot.Objects.Single(o => o.ObjectId == asteroid.ObjectId).Orbit);
+            {
+                var target = snapshot.Objects.Single(o => o.ObjectId == asteroid.ObjectId);
+                if (name == "Default_500") Assert.Null(target.Orbit);
+                else Assert.NotNull(target.Orbit);
+            }
             Assert.InRange(snapshot.ClusterMap!.Clusters.Single(c => c.Id == snapshot.ClusterMap.StartClusterId).StationIds.Length, 10, 12);
             Assert.Equal(name == "Docked", ship.IsDocked);
         }

@@ -118,7 +118,7 @@ public sealed partial class SimulationEngine
         var hired = ship with
         {
             Crew = ship.Crew.Add(new(ChapterPilot, "Alma Castaneda", 57, 62, "Female",
-                "Images/Persons/W10/Whole/Alma_Castaneda/IVORYFLIGHT/portrait/indifference.png", "Pilot", 60))
+                "Images/Persons/W11/Whole/Alma_Castaneda/IVORYFLIGHT/portrait/indifference.png", "Pilot", 60))
         };
         var wing = AssignChapterWing(hired, GetOwnedWing(shop.ShipId));
         OwnedWingValidator.Validate(hired, _registry, wing);

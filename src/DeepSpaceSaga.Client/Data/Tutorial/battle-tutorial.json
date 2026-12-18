@@ -4,7 +4,7 @@
     "nameKey": "Tutorial.Officer.Name",
     "roleKey": "Tutorial.Officer.Role",
     "crewId": "CHR-PLAYER-DEFENSE",
-    "portrait": "Images/Persons/W10/Whole/Vera_Lisova/IVORYFLIGHT/portrait/indifference.png",
+    "portrait": "Images/Persons/W11/Whole/Vera_Lisova/IVORYFLIGHT/portrait/indifference.png",
     "portraitKey": "tutorial.officer"
   },
   "limits": { "minGapMs": 2500, "autoCollapseMs": 15000, "maxLinesPerPhase": 3 },

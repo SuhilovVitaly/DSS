@@ -9,7 +9,9 @@ stage: done
 Пилот выбирает существующий сценарий Default_500 и сразу видит карту с целями для проверки навигации. Обычная новая игра по-прежнему открывает Аврору.
 
 - [Вернуть полигон в рабочий каталог](EP-maintenance-US-0067-TK-0001-default-500/EP-maintenance-US-0067-TK-0001-default-500.md)
+- [Сделать все 500 астероидов известными](EP-maintenance-US-0067-TK-0002-known-asteroids/EP-maintenance-US-0067-TK-0002-known-asteroids.md)
 - [Перенести панели карты и времени вправо вниз](EP-maintenance-US-0067-TK-0003-bottom-right-toolbars/EP-maintenance-US-0067-TK-0003-bottom-right-toolbars.md)
+- [Оставить на полигоне 20 известных движущихся целей](EP-maintenance-US-0067-TK-0004-twenty-moving-targets/EP-maintenance-US-0067-TK-0004-twenty-moving-targets.md)
 - [Согласовать прогноз быстрого перехвата с полётом на текущей скорости](EP-maintenance-US-0067-TK-0005-coast-intercept/EP-maintenance-US-0067-TK-0005-coast-intercept.md)
 - [Управлять скоростью без отмены манёвра](EP-maintenance-US-0067-TK-0006-pilot-speed/EP-maintenance-US-0067-TK-0006-pilot-speed.md)
 - [Перенести управление кораблём и кнопки механик вправо вниз](EP-maintenance-US-0067-TK-0007-ship-panels/EP-maintenance-US-0067-TK-0007-ship-panels.md)
