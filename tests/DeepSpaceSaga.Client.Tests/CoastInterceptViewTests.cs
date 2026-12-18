@@ -1,6 +1,7 @@
 using DeepSpaceSaga.Client.UI.Controls;
 using DeepSpaceSaga.Client.UI.Screens.GameSession;
 using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Engine.Content;
 using DeepSpaceSaga.Motion;
 using SkiaSharp;
 
@@ -59,6 +60,54 @@ public sealed class CoastInterceptViewTests
         Assert.Equal(target.ObjectId, screen.CurrentFlightCard.Active.TargetId);
         Assert.NotEqual(ButtonState.Disabled, screen.CancelManeuverState);
         Assert.Equal(3, f.Player.SpeedKmS);
+    }
+
+    [Theory]
+    [InlineData(FlightRequest.CoastIntercept)]
+    [InlineData("Match")]
+    public async Task DashboardCanInterceptOrMeetStartStationOutsideDockLesson(string kind)
+    {
+        if (PublicDemoProfile.Enabled) return;
+        var path = Path.Combine(AppContext.BaseDirectory, "Scenarios", "Default_500", "scenario.json");
+        using var engine = EngineContentLoader.CreateEngineFromScenarioFile(DefaultSystemContentTests.Settings, path, 42);
+        var connection = new ManualManeuverInputTests.ProbeConnection(engine);
+        await using var session = new GameSessionHandle(connection, deferDebugTuningWrites: true);
+        var world = engine.CaptureSnapshotForTests() with { SelectedObjectId = "SPC-0002" };
+        var station = GameSessionScreen.ObservedContact(world, world.SelectedObjectId);
+        Assert.Equal(SpaceObjectType.Station, station?.ObjectType);
+        Assert.Equal("Unavailable", GameSessionScreen.PickerReason(FlightModes.Intercept, true, true, true, false, false));
+        Assert.Equal("Unavailable", GameSessionScreen.PickerReason("Escort", true, true, true, false, false));
+
+        using var surface = SKSurface.Create(new SKImageInfo(1920, 1080));
+        void Click(AuthoritativeSnapshot snapshot, bool lesson)
+        {
+            session.Buffer.Update(snapshot);
+            var screen = new GameSessionScreen(session.Buffer, new LinearMotionPredictor(), session);
+            screen.Render(surface.Canvas, 1920, 1080);
+            var button = kind == "Match" ? screen.RendezvousButton : screen.InterceptButton;
+            Assert.False(button.IsEmpty);
+            screen.OnMouseMove(button.MidX, button.MidY);
+            screen.Render(surface.Canvas, 1920, 1080);
+            var state = kind == "Match" ? screen.RendezvousButtonState : screen.InterceptButtonState;
+            Assert.Equal(lesson ? ButtonState.Disabled : ButtonState.Hovered, state);
+            if (lesson) Assert.Equal(Localization.Get("Flight.Unavailable"), screen.NavigationHint.Detail);
+            else Assert.Contains(Localization.Get(kind == "Match" ? "Flight.NavMatch" : "Flight.NavCatch"), screen.NavigationHint.Detail);
+            Assert.Empty(connection.Commands);
+            screen.OnMouseDown(button.MidX, button.MidY);
+            screen.OnMouseUp(button.MidX, button.MidY);
+        }
+
+        Click(world with { DemoCampaign = new(0, 0) { Aurora = new("rescued", world.SelectedObjectId, ArrivalReached: true) } }, true);
+        Assert.Empty(connection.Commands);
+        Click(world with { SnapshotSequence = world.SnapshotSequence + 1 }, false);
+        var command = Assert.Single(connection.Commands);
+        Assert.Equal(world.SelectedObjectId, command.TargetObjectId);
+        var flight = engine.CaptureSnapshotForTests().Flight;
+        Assert.Equal(FlightStatus.Running, flight?.Status);
+        Assert.Equal(world.SelectedObjectId, flight!.TargetId);
+        Assert.Equal(FlightModes.Intercept, flight.Request.Mode);
+        Assert.Equal(kind, flight.Request.InterceptKind);
+        Assert.True(flight.Request.PilotSpeed);
     }
 
     [Theory]

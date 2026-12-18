@@ -71,7 +71,7 @@ public sealed partial class GameSessionScreen
                 return contact.SpeedKmS > maximum ? Hint(action, FlightText("TargetFast")) : Throttle(action, contact.SpeedKmS);
             if (motor.TurnRateDegPerSec <= 0) return Hint(action, FlightText("Unavailable"));
             if (action == "TargetCourse") return Turn(action, CourseOf(contact));
-            if (action != "ApproachTo" && FlightDisabledReason(FlightModes.Intercept) is { } reason) return Hint(action, reason);
+            if (action != "ApproachTo" && NavigationInterceptDisabledReason is { } reason) return Hint(action, reason);
             return Hint(action, action switch
             {
                 "ApproachTo" => $"{FlightText("NavPass")}  ·  {Degrees(CourseOf(contact))}",

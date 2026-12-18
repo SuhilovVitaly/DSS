@@ -38,7 +38,7 @@ public sealed partial class GameSessionScreen
         _navigationDrag == NavigationDrag.None && _flightCard.CanCancel(LatestCancellableId));
 
     private bool CanIntercept => _navigationDrag == NavigationDrag.None &&
-        PanelEngine?.EngineMotion is { TurnRateDegPerSec: > 0 } && FlightDisabledReason(FlightModes.Intercept) == null;
+        PanelEngine?.EngineMotion is { TurnRateDegPerSec: > 0 } && NavigationInterceptDisabledReason == null;
     internal ButtonState InterceptButtonState => NavigationButtonState(InterceptButton, CanIntercept);
     internal ButtonState RendezvousButtonState => NavigationButtonState(RendezvousButton, CanIntercept);
 

@@ -42,17 +42,23 @@ public sealed partial class GameSessionScreen
         threat ? ["MeetMenu", FlightModes.KeepDistance, "ObjectInfo"] :
         ["MeetMenu", "Escort", "SyncMenu", "ObjectInfo"];
 
-    internal static string? PickerReason(string action, bool ready, bool observed, bool station, bool docked, bool lesson)
+    internal static string? PickerReason(string action, bool ready, bool observed, bool station, bool docked, bool lesson,
+        bool allowStationIntercept = false)
     {
         if (action == NavigationComputerCommandTypes.Dock) return station || docked ? null : "NeedPort";
         if (!ready || docked) return "Unavailable";
         if (action is FlightModes.Route or FlightModes.SetSpeed) return null;
         if (!observed) return "NeedObject";
-        if (action is FlightModes.Intercept or "Escort" && (station || lesson)) return "Unavailable";
+        if (action == FlightModes.Intercept && (lesson || station && !allowStationIntercept)) return "Unavailable";
+        if (action == "Escort" && (station || lesson)) return "Unavailable";
         return null;
     }
 
-    private string? FlightDisabledReason(string action)
+    private string? FlightDisabledReason(string action) => FlightDisabledReason(action, allowStationIntercept: false);
+
+    private string? NavigationInterceptDisabledReason => FlightDisabledReason(FlightModes.Intercept, allowStationIntercept: true);
+
+    private string? FlightDisabledReason(string action, bool allowStationIntercept)
     {
         if (!IsFlightPicker(action)) return IsModuleCommandEnabled(action) ? null : FlightText("Unavailable");
         if (_buffer.Presented?.Snapshot is not { } world || FindPlayerShipMotion(world) is not { IsDestroyed: false } ship ||
@@ -62,7 +68,7 @@ public sealed partial class GameSessionScreen
         bool dock = action == NavigationComputerCommandTypes.Dock;
         bool station = contact?.ObjectType == "Station";
         var reason = PickerReason(action, ManeuverEngineReady(PanelEngine) && ResolveModuleId(OwnerAction(action)) != null,
-            contact != null, station, ship.IsDocked, TeachingDock(world));
+            contact != null, station, ship.IsDocked, TeachingDock(world), allowStationIntercept);
         if (reason != null) return FlightText(reason);
         if (dock && !ship.IsDocked)
         {

@@ -37,3 +37,4 @@ stage: done
 - [Динамическая «Встреча» на панели навигации](EP-maintenance-US-0067-TK-0027-dynamic-rendezvous/EP-maintenance-US-0067-TK-0027-dynamic-rendezvous.md)
 - [Перенос снимка и кнопок синхронизации](EP-maintenance-US-0067-TK-0028-navigation-buttons/EP-maintenance-US-0067-TK-0028-navigation-buttons.md)
 - [Низкая панель навигации и подсказки при наведении](EP-maintenance-US-0067-TK-0029-navigation-dashboard/EP-maintenance-US-0067-TK-0029-navigation-dashboard.md)
+- [«Интерсепт» и «Встреча» со станцией на новой панели](EP-maintenance-US-0067-TK-0030-station-intercept/EP-maintenance-US-0067-TK-0030-station-intercept.md)
