@@ -47,6 +47,9 @@ public static class PilotNavigation
                 State = order with { PilotTargetMps = null }, DeltaMs = dt, MotionTimeMs = f.MotionTimeMs + elapsed
             };
             var step = Guide(frame, changing);
+            if (changing && plan.Acceleration > 0 && dt > 0 && IsApproachTo(order.Request) &&
+                step.State.PassRoute is { Track: not null } pass && pass.ElapsedMs == dt)
+                step = LeadPassTurn(frame, step, pass, plan);
             bool reached = elapsed + dt >= plan.DurationMs;
             bool release = reached && f.Ship.SpeedHoldLatched;
             ship = step.Ship with
@@ -324,6 +327,49 @@ public static class PilotNavigation
         var path = ApproachPursuitMath.CreateFlyThroughPlan(s.X, s.Y, s.Direction, s.SpeedKmS, x, y, heading, turn);
         return new(s.X, s.Y, s.Direction, s.SpeedKmS, turn, path.Type, path.FirstRemainingUnits,
             path.SecondRemainingUnits, path.ThirdRemainingUnits, x, y, heading);
+    }
+
+    // The radius grows under thrust. Following the instantaneous tangent until
+    // the very last turn can leave no room to reach the target heading.
+    private static FlightStep LeadPassTurn(FlightFrame f, FlightStep step, ApproachRoute pass, SpeedPlan throttle)
+    {
+        var target = f.Target!;
+        var ship = f.Ship;
+        // Only assist a final tangent within half a turn of contact. Once inside
+        // the margin, follow the exact pass all the way through the crossing.
+        const double marginMs = PassCheckMs / 2.0;
+        double halfTurnMs = 180.0 / pass.TurnRate * 1000;
+        if (pass.Type[1] != 'S' || pass.DurationMs <= marginMs || pass.DurationMs >= halfTurnMs ||
+            target.SpeedKmS >= ship.SpeedKmS || target.SpeedKmS == 0) return step;
+
+        // Aim to join the track half a check early at the projected turn radius.
+        // This is only a steering reference. Leave the actual crossing, speed
+        // and constant-speed preview to the ordinary pass solver.
+        double speed = Math.Min(throttle.TargetKmS, ship.SpeedKmS + throttle.Acceleration * pass.DurationMs / 1000);
+        double offset = (speed - target.SpeedKmS) * (marginMs / 1000) * 10;
+        double heading = target.Direction * Math.PI / 180;
+        var behind = target with
+        {
+            X = target.X - offset * Math.Sin(heading),
+            Y = target.Y + offset * Math.Cos(heading)
+        };
+        var lead = AlignedPass(ship with { SpeedKmS = speed }, behind, pass.TurnRate);
+        if (lead == null || lead.DurationMs >= pass.DurationMs || lead.DurationMs <= f.DeltaMs) return step;
+
+        // Apply only the turn over this slice, travelling the true integrated
+        // distance. Never persist the virtual target as an active pass.
+        var pose = ApproachLineCaptureMath.PredictPose(lead, f.DeltaMs);
+        double scale = ship.SpeedKmS / speed;
+        return step with
+        {
+            Ship = ship with
+            {
+                X = ship.X + (pose.X - ship.X) * scale,
+                Y = ship.Y + (pose.Y - ship.Y) * scale,
+                Direction = pose.Direction
+            },
+            State = step.State with { PassRoute = null }
+        };
     }
 
     private static FlightStep DirectedPass(FlightFrame f)

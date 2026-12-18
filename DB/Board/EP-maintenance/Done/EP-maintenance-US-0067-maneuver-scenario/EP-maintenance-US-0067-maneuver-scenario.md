@@ -41,3 +41,4 @@ stage: done
 - [Короткие дуги ApproachTo для движущихся целей](EP-maintenance-US-0067-TK-0031-approach-short-arcs/EP-maintenance-US-0067-TK-0031-approach-short-arcs.md)
 - [Короткие траектории перехвата и встречи](EP-maintenance-US-0067-TK-0032-short-contact-routes/EP-maintenance-US-0067-TK-0032-short-contact-routes.md)
 - [Стабилизация захода «Встречи» после смены направления](EP-maintenance-US-0067-TK-0033-meeting-turn-lock/EP-maintenance-US-0067-TK-0033-meeting-turn-lock.md)
+- [Короткий заход ApproachTo при разгоне](EP-maintenance-US-0067-TK-0037-approach-acceleration/EP-maintenance-US-0067-TK-0037-approach-acceleration.md)
