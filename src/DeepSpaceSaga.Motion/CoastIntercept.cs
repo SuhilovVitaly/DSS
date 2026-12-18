@@ -40,6 +40,19 @@ internal static partial class CoastIntercept
         if (untilCheck == null && PilotNavigation.UsesInterceptCourse(f.State.Request))
             return PilotNavigation.Step(f);
         var solution = Plan(f, false, out var path, out var course);
+        // A target can cross inside the committed turning circle during thrust.
+        // Fly the short remaining turn at the live speed, without publishing
+        // an obsolete contact or treating the opposite side as unreachable.
+        if (f.State.TurnLock is { } held && untilCheck is long check &&
+            (solution.Reason == "horizon" || held.CurveType != null && course?.Curve == null && solution.Hit?.Ms > 0))
+        {
+            var turn = new Path(held.Direction * f.TurnDegS, f.DeltaMs, f.DeltaMs);
+            return new(turn.At(f.Ship, f.DeltaMs), f.State with
+            {
+                CoastCourse = null, MeetingMs = null, MeetingX = null, MeetingY = null,
+                RemainingMs = check - f.DeltaMs, LeaderHeading = null, Phase = "Closing", Reason = null
+            }, f.Ship.SpeedKmS * f.DeltaMs / 1000, f.DeltaMs);
+        }
         if (solution.Hit is not { } hit)
         {
             if (untilCheck is long interval)
@@ -78,7 +91,7 @@ internal static partial class CoastIntercept
             MeetingX = done ? null : hit.X, MeetingY = done ? null : hit.Y,
             MeetingMs = done ? null : hit.Ms - used,
             Reason = null, CoastCourse = done ? null : course,
-            RemainingMs = !done && untilCheck is long check ? check - used : 0,
+            RemainingMs = !done && untilCheck is long intervalMs ? intervalMs - used : 0,
             LeaderHeading = null,
             HorizonMs = untilCheck == null ? f.State.HorizonMs - used : f.State.HorizonMs
         };
@@ -223,6 +236,7 @@ internal static partial class CoastIntercept
 
     internal static Path? FindPath(FlightFrame f, long first, long horizon)
     {
+        int requiredSide = f.State.TurnLock?.Direction ?? 0;
         var s = f.Ship;
         double speed = s.SpeedKmS * .01; // world units per millisecond
         double omega = f.TurnDegS * Math.PI / 180000;
@@ -267,6 +281,7 @@ internal static partial class CoastIntercept
         {
             foreach (int side in new[] { -1, 1 })
             {
+                if (requiredSide != 0 && side != requiredSide) continue;
                 var point = Evaluate(side, 0);
                 if (point.Error >= 0 && point.Error <= horizon && point.Error < (best?.ArrivalMs ?? long.MaxValue))
                     best = new(side * f.TurnDegS, point.Turn, (long)Math.Ceiling(point.Error), point.Error);
@@ -279,6 +294,7 @@ internal static partial class CoastIntercept
         double revolution = Math.Tau / omega;
         for (int side = -1; side <= 1; side += 2)
         {
+            if (requiredSide != 0 && side != requiredSide) continue;
             var previous = Evaluate(side, first);
             for (long start = first; start < (best?.ArrivalMs ?? horizon); start += stride)
             {

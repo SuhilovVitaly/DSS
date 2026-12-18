@@ -81,6 +81,13 @@ public sealed record InterceptCourse(double Rate, double TurnMs, long ContactMs,
     double TurnDegS, double TargetDirection, double TargetSpeedKmS, bool LinearTarget,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ApproachRoute? Curve = null);
 
+/// <summary>Committed meeting approach. Direction is -1 for left, +1 for right.
+/// A null curve type denotes a turn followed by a tangent.</summary>
+public sealed record MeetingTurnLock(int Direction, string? CurveType, long RemainingMs)
+{
+    public const long DurationMs = 5000;
+}
+
 /// <summary>Confirmed order only. A rejected replacement belongs in CommandResults.</summary>
 public sealed record FlightState(
     string Id, string ObjectId, string ModuleId, FlightRequest Request,
@@ -95,7 +102,8 @@ public sealed record FlightState(
     FlightState? SuspendedRoute = null, double? InterceptHeading = null, double? InterceptSpeedKmS = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? PilotTargetMps = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ApproachRoute? PassRoute = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] InterceptCourse? CoastCourse = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] InterceptCourse? CoastCourse = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MeetingTurnLock? TurnLock = null);
 
 public sealed record FlightFrame(FlightState State, ObjectMotionSnapshot Ship, ObjectMotionSnapshot? Target,
     double AccelerationKmS2, double BrakeKmS2, double MaxSpeedKmS, double TurnDegS, long MotionTimeMs, long DeltaMs);

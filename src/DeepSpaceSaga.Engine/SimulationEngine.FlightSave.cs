@@ -62,6 +62,13 @@ public sealed partial class SimulationEngine
                 order.EscapeRemainingMs is < 0 or > 60000 || order.Request is not { } request)
                 throw new ScenarioException("Invalid saved flight state.");
 
+            if (order.TurnLock is { } turnLock &&
+                (!PilotNavigation.IsDynamicMeeting(request) || turnLock.Direction is not (-1 or 1) ||
+                 turnLock.RemainingMs is <= 0 or > MeetingTurnLock.DurationMs ||
+                 turnLock.CurveType is not (null or "LSL" or "LSR" or "LRL" or "RSR" or "RSL" or "RLR") ||
+                 turnLock.CurveType is { } type && type[0] != (turnLock.Direction < 0 ? 'L' : 'R')))
+                throw new ScenarioException("Invalid meeting turn lock.");
+
             if (order.CoastCourse is { } course &&
                 (!PilotNavigation.UsesInterceptCourse(request) || order.RemainingMs > 1000 ||
                  course.ContactMs is <= 0 or > 600000 || !double.IsFinite(course.TurnMs) || course.TurnMs < 0 ||

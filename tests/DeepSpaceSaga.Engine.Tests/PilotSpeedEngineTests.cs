@@ -53,6 +53,31 @@ public sealed class PilotSpeedEngineTests
     }
 
     [Fact]
+    public void MeetingRestoresRemainingTurnLockAndRejectsInvalidDuration()
+    {
+        using var e = Contact(-500, -1000, playerSpeed: 1000, thrust: 40);
+        var command = Order("meeting", new(FlightModes.Intercept, InterceptKind: "Match", PilotSpeed: true))
+            with { TargetObjectId = "OTHER" };
+        Send(e, command);
+        var start = At(e, 100);
+        var initial = e.CaptureSaveStateForTests(start.GameTimeMs, SimulationSpeed.Speed1, 100);
+        var moved = initial.GameState.SpaceObjects.Select(o => o.ObjectId == "OTHER"
+            ? o with { PositionX = 500 } : o).ToArray();
+        e.LoadScenario(initial with { GameState = initial.GameState with { SpaceObjects = moved } }, true);
+        var mid = At(e, 2317);
+        var held = Assert.IsType<MeetingTurnLock>(mid.Flight!.TurnLock);
+        Assert.Equal(3683, held.RemainingMs);
+        var save = e.CaptureSaveStateForTests(mid.GameTimeMs, SimulationSpeed.Speed1, 2317);
+        e.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(save), true, isSave: true), true);
+        Assert.Equal(held, e.CaptureSnapshot().Flight!.TurnLock);
+        Assert.Equal(1, At(e, 5999).Flight!.TurnLock!.RemainingMs);
+        Assert.Null(At(e, 6000).Flight!.TurnLock);
+        var invalid = save.GameState.Flight! with { TurnLock = held with { RemainingMs = 5001 } };
+        Assert.Throws<ScenarioException>(() => e.LoadScenario(save with
+            { GameState = save.GameState with { Flight = invalid } }, true));
+    }
+
+    [Fact]
     public void MeetingTracksAnObjectAboveEngineLimitWithoutTryingToMatchIt()
     {
         using var e = Contact(700, 0, 9000, 90, 1000, thrust: 40);

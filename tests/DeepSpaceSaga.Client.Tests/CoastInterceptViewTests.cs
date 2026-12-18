@@ -204,6 +204,29 @@ public sealed class CoastInterceptViewTests
     }
 
     [Fact]
+    public void MeetingPreviewFollowsTheLockedTurnUntilTheOtherSideReopens()
+    {
+        // Snapshot 245, 25.7 s into acceleration. No exact right tangent exists
+        // at this speed. The forecast must fly the remaining commitment first.
+        var f = new FlightFrame(new("meet", "p", "engine",
+            new(FlightModes.Intercept, InterceptKind: "Match", PilotSpeed: true), "t",
+            Phase: "Closing", RemainingMs: 300, TurnLock: new(1, null, 4400)),
+            new("p", -33354239.023536824, 337955.5826569233, 2.01044, 301.9961495968246),
+            new("t", -33354095.693500124, 338017.5756290093, .6581401992273264, 46.88479879613355),
+            .04, .04, 6, 4, 25700, 0);
+        var line = NavigationTrajectoryProjector.ProjectContact(f);
+        var turn = PilotNavigation.Step(f with { DeltaMs = 4000 });
+        Assert.Equal(f.Ship.Direction + 16, turn.Ship.Direction, 6);
+        Assert.Equal(turn.Ship.X, line.Points[8].X, 6);
+        Assert.Equal(turn.Ship.Y, line.Points[8].Y, 6);
+        var end = PilotNavigation.Step(f with { DeltaMs = line.Leg!.Value.Ms });
+        Assert.Equal(FlightStatus.Completed, end.State.Status);
+        Assert.Null(end.State.TurnLock);
+        // Compare physical separation (0.1 mm), independent of coordinate rounding.
+        Assert.InRange(ArrivalPlan.Range(end.Ship, line.Points[^1].X, line.Points[^1].Y), 0, 1e-7);
+    }
+
+    [Fact]
     public void PreviewShowsShipPositionsAndEndsAtMovingContact()
     {
         var f = Frame;

@@ -193,6 +193,7 @@ public static class PilotNavigation
         var target = f.Target!;
         double bearing = f.State.LeaderHeading ?? BearingPlan.Toward(ship, target.X, target.Y) ?? ship.Direction;
         double rate = Math.Clamp(ArrivalPlan.Delta(ship.Direction, bearing) * 1000 / untilCheck, -f.TurnDegS, f.TurnDegS);
+        if (f.State.TurnLock is { } held && rate * held.Direction < 0) rate = 0;
         var pose = HoldMotion.SampleArc(ship.X, ship.Y, ship.SpeedKmS, ship.Direction, 0, rate, f.DeltaMs);
         var state = f.State with
         {
@@ -222,25 +223,28 @@ public static class PilotNavigation
         if (!visible || f.Ship.SpeedKmS <= 0 || f.TurnDegS < 1)
             return Wait(f with { State = f.State with
             {
-                PassRoute = null, CoastCourse = null, LeaderHeading = null, RemainingMs = 0
+                PassRoute = null, CoastCourse = null, LeaderHeading = null, RemainingMs = 0, TurnLock = null
             } }, visible ? "need_speed" : "target_lost", meeting ? "Closing" : intercept ? "Intercept" : "Leg");
 
         // Split coarse ticks at physical seconds measured from the start of the
         // curve. A different snapshot cadence must not change the steering decisions.
         var frame = f;
         long spent = 0;
+        MeetingTurnLock? expired = null;
         while (true)
         {
             var route = intercept ? null : PlanApproachTo(frame);
             long untilCheck = route == null && frame.State.RemainingMs is > 0 and <= PassCheckMs
                 ? frame.State.RemainingMs : PassCheckMs - (long)(route?.ElapsedMs ?? 0) % PassCheckMs;
             long dt = Math.Min(frame.DeltaMs, untilCheck);
+            if (meeting && frame.State.TurnLock is { } held) dt = Math.Min(dt, held.RemainingMs);
             var slice = frame with { DeltaMs = dt };
             var step = tooFast ? Pursue(slice, untilCheck) :
                 intercept ? CoastIntercept.Step(slice, untilCheck, changing) :
                 route == null ? Pursue(slice, untilCheck) : FollowPass(slice, route);
             if (meeting && step.State.Phase == "Matching")
                 return FinishApproach(f, step.Ship, spent + step.UsedMs);
+            if (meeting) step = CoastIntercept.AdvanceTurnLock(frame.State, step, expired);
             if (step.State.Status == FlightStatus.Completed)
             {
                 long tail = frame.DeltaMs - dt;
@@ -248,7 +252,12 @@ public static class PilotNavigation
                     f.Ship.SpeedKmS * f.DeltaMs / 1000, spent + step.UsedMs);
             }
             spent += dt;
-            if (dt < untilCheck)
+            // Reconsider both sides exactly at expiry, including at the end of a
+            // tick. Remember the old side even if the locked tangent disappeared.
+            expired = frame.State.TurnLock is { } previous && previous.RemainingMs == dt ? previous : null;
+            if (expired != null)
+                step = step with { State = step.State with { CoastCourse = null, LeaderHeading = null } };
+            if (expired == null && dt < untilCheck)
                 return step with { DistanceKm = f.Ship.SpeedKmS * spent / 1000, UsedMs = spent };
             frame = f with
             {
@@ -283,13 +292,13 @@ public static class PilotNavigation
         return FixedPass(s, turn, point.X!.Value, point.Y!.Value, f.State.Request.HeadingDeg!.Value);
     }
 
-    internal static ApproachRoute? AlignedPass(ObjectMotionSnapshot s, ObjectMotionSnapshot t, int turn)
+    internal static ApproachRoute? AlignedPass(ObjectMotionSnapshot s, ObjectMotionSnapshot t, int turn, string? curveType = null)
     {
         var track = new ApproachTrack(t.X, t.Y, t.SpeedKmS);
         if (t.SpeedKmS == 0)
             return FixedPass(s, turn, t.X, t.Y, t.Direction) with { Track = track };
         var solution = ApproachPursuitMath.SolveInterceptFlyThroughPlan(s.X, s.Y, s.Direction, s.SpeedKmS,
-            t.X, t.Y, t.Direction, t.SpeedKmS, turn);
+            t.X, t.Y, t.Direction, t.SpeedKmS, turn, curveType);
         if (!solution.HasIntercept) return null;
         var path = solution.Plan;
         return new(s.X, s.Y, s.Direction, s.SpeedKmS, turn, path.Type, path.FirstRemainingUnits,
@@ -424,7 +433,7 @@ public static class PilotNavigation
         if (IsDynamicMeeting(f.State.Request))
             f = f with { State = f.State with
             {
-                Reason = null, CoastCourse = null, RemainingMs = 0, LeaderHeading = null,
+                Reason = null, CoastCourse = null, RemainingMs = 0, LeaderHeading = null, TurnLock = null,
                 MeetingMs = null, MeetingX = null, MeetingY = null
             } };
         var final = f with

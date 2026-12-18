@@ -164,7 +164,7 @@ public static partial class ApproachPursuitMath
     internal static ApproachInterceptSolution SolveInterceptFlyThroughPlan(
         double shipX, double shipY, double shipDirectionDegrees, double shipSpeedKmS,
         double targetX, double targetY, double targetDirectionDegrees,
-        double targetSpeedKmS, int angularInertiaDegPerSec)
+        double targetSpeedKmS, int angularInertiaDegPerSec, string? curveType = null)
     {
         if (shipSpeedKmS <= 0 || angularInertiaDegPerSec <= 0 || targetSpeedKmS <= 0)
             return ApproachInterceptSolution.None;
@@ -204,6 +204,7 @@ public static partial class ApproachPursuitMath
 
         foreach (string type in AllCurveTypes)
         {
+            if (curveType != null && type != curveType) continue;
             Search(new(type));
             // A moving target requires simultaneous arrival. The short middle arc
             // can meet that constraint even when a fixed-endpoint path arrives early.
