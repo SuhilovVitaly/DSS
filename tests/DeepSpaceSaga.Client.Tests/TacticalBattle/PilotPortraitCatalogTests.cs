@@ -18,7 +18,7 @@ public sealed class PilotPortraitCatalogTests
         })
         {
             Assert.True(c.TryGet(id, out var image));
-            using var expected = ContentImages.Decode(AppContext.BaseDirectory, $"Images/Persons/W10/Whole/{outfit}/portrait/indifference.png")!;
+            using var expected = ContentImages.Decode(AppContext.BaseDirectory, $"Images/Persons/W11/Whole/{outfit}/portrait/indifference.png")!;
             Assert.NotNull(expected);
             Assert.Equal(expected.Bytes, image.Bytes);
             Assert.Equal(new SKRect(85, 35, 427, 377), PilotPortraitCatalog.SourceRect(image));

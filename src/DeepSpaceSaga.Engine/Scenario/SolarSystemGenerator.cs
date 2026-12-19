@@ -169,20 +169,33 @@ internal static class SolarSystemGenerator
         }
     }
 
-    internal static GameStateData BindScenarioAsteroidOrbits(GameStateData source, GameStateData world,
-        SolarSystemGenerationConfig config, GameDataRegistry registry)
+    internal static GameStateData BindScenarioAsteroidMotion(ScenarioFile scenario, GameStateData world,
+        SolarSystemGenerationConfig config, GameDataRegistry registry, ulong masterSeed)
     {
-        var asteroidIds = source.SpaceObjects.Where(o => o.ObjectType == SpaceObjectType.Asteroid)
+        var asteroidIds = scenario.GameState.SpaceObjects.Where(o => o.ObjectType == SpaceObjectType.Asteroid)
             .Select(o => o.ObjectId).ToHashSet(StringComparer.Ordinal);
         if (asteroidIds.Count == 0) return world;
 
         var system = world.SolarSystem!;
         var orbits = system.Orbits.ToBuilder();
         var player = world.SpaceObjects.Single(o => o.ObjectId == world.PlayerShipObjectId);
-        double defaultSpeed = OperationalMaxSpeedKmS(player, registry)!.Value * config.OrbitSpeedFraction;
+        double maxSpeed = OperationalMaxSpeedKmS(player, registry)!.Value;
+        double defaultSpeed = maxSpeed * config.OrbitSpeedFraction;
         var objects = world.SpaceObjects.Select(obj =>
         {
             if (!asteroidIds.Contains(obj.ObjectId) || obj.Orbit is not null) return obj;
+            // Only the range's authored targets fly freely. A stream per ID keeps their courses
+            // independent of procedural generation order and reproducible from the world seed.
+            if (scenario.Metadata.ScenarioId == "default_500")
+            {
+                var rng = GeographyRng(masterSeed, $"maneuvers/{obj.ObjectId}", 0);
+                return obj with
+                {
+                    MovementType = "Linear",
+                    DirectionDegrees = rng.NextDouble() * 360,
+                    SpeedMps = maxSpeed * 1000 * (0.1 + 0.8 * rng.NextDouble())
+                };
+            }
             double radius = double.Hypot(obj.PositionX, obj.PositionY);
             if (radius == 0) return obj;
             double phase = (Math.Atan2(obj.PositionX, -obj.PositionY) * 180 / Math.PI + 360) % 360;

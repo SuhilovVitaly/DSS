@@ -10,34 +10,46 @@ public sealed partial class SimulationEngine
     internal static string LootPilotIdentity(string battle, string drone, string pilot) => battle + "/" + drone + "/pilot/" + pilot;
     internal const string ChapterPodId = "escape-pod/auxiliary";
     internal const string ReservePilot = "Ada Ferrer";
-    internal const string ReservePortrait = "Images/Persons/W10/Whole/Ada_Ferrer/IVORYFLIGHT/portrait/indifference.png";
+    internal const string ReservePortrait = "Images/Persons/W11/Whole/Ada_Ferrer/IVORYFLIGHT/portrait/indifference.png";
+    private const string LegacyReservePortrait = "Images/Persons/W10/Whole/Ada_Ferrer/IVORYFLIGHT/portrait/indifference.png";
 
     internal static TacticalUnitSnapshot? ChapterSurvivor(IEnumerable<TacticalUnitSnapshot> enemies) =>
         enemies.Where(u => u.Kind == TacticalUnitKind.Drone && u.State == TacticalUnitState.Disabled &&
-            u.Build is { PilotGender: CrewGender.Female, PilotPortraitAssetId.Length: > 0 })
-            .MinBy(u => u.Id, StringComparer.Ordinal);
+            // Old M4 opponents never replaced the auxiliary pod in saved chapter victories.
+            (u.Build is { PilotGender: CrewGender.Female } ||
+             u.Build is { PilotGender: CrewGender.Male } male && EventPortraits.Includes(CrewGender.Male, male.PilotPortraitAssetId)))
+            .OrderBy(u => u.Build!.PilotGender != CrewGender.Female)
+            .ThenBy(u => u.Id, StringComparer.Ordinal).FirstOrDefault();
 
-    private string ChapterCaptivePortrait()
+    private TacticalBattleSnapshot IdentifyAmbushPilots(TacticalBattleSnapshot map, out string podPortrait)
     {
-        var scope = _registry.Scope!;
-        var crew = _objects.Single(o => o.InitialMotion.ObjectId == PlayerShipObjectId).Crew;
-        // Exclude a person across outfits and expressions, including the future lieutenant.
-        var reserved = crew.Select(c => c.PortraitAssetId).Concat(scope.Manifest.Assets!.Values)
-            .Concat(scope.Manifest.Lieutenant!.Portraits)
-            .Select(path => path?.Replace('\\', '/').Split('/') is [.., var person, _, "portrait", _] ? person : null)
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var catalog = PackedPortraitCatalog.Load(scope.ContentRoot) ?? throw new ScenarioException("Missing W10 portraits.");
-        var choices = catalog.Frames.Select(f => f.Id).Where(id =>
-            id.StartsWith("Images/Persons/W10/Whole/", StringComparison.Ordinal) &&
-            id.EndsWith("/ONYXWING/portrait/indifference.png", StringComparison.Ordinal) &&
-            !reserved.Contains(id.Split('/')[4])).Order(StringComparer.Ordinal).ToArray();
-        if (choices.Length == 0) throw new ScenarioException("No available W10 captive.");
         var seed = RngStreamSeedDerivation.DeriveStreamSeed(_auroraSystem!.Seed, "aurora/captive/" + _scenarioContext!.CampaignRunId);
-        return choices[RngStreamNames.CreateDeterministicRandom(seed).Next(choices.Length)];
+        var faces = new EventPortraits(seed);
+        var units = map.Units.ToBuilder();
+        foreach (var unit in map.Units.Where(u => u.Side != map.PlayerSide && u.Kind == TacticalUnitKind.Drone &&
+                     u.State == TacticalUnitState.Disabled).OrderBy(u => u.Id, StringComparer.Ordinal))
+        {
+            if (unit.Build is not { PilotGender: { } gender } pilot) continue;
+            var (name, portrait) = faces.Draw(gender);
+            if (!PackedPortraitCatalog.ContentImageExists(_registry.Scope!.ContentRoot, portrait))
+                throw new ScenarioException($"Missing event portrait: {portrait}");
+            units[map.Units.IndexOf(unit)] = unit with
+            {
+                Build = pilot with { PilotName = name, PilotPortraitAssetId = portrait }
+            };
+        }
+        // The auxiliary pilot has no drone. She gets the same first draw on a replay with no disabled units.
+        podPortrait = faces.Draw(CrewGender.Female).Portrait;
+        if (ChapterSurvivor(units.Where(u => u.Side != map.PlayerSide)) == null &&
+            !PackedPortraitCatalog.ContentImageExists(_registry.Scope!.ContentRoot, podPortrait))
+            throw new ScenarioException($"Missing auxiliary portrait: {podPortrait}");
+        return map with { Units = units.ToImmutable() };
     }
 
-    private static string ChapterPilotName(string portrait) => portrait == ReservePortrait ? ReservePilot :
-        portrait.Split('/') is ["Images", "Persons", "W10", "Whole", var person, "ONYXWING", "portrait", "indifference.png"]
+    private static string ChapterPilotName(string portrait) =>
+        portrait is ReservePortrait or LegacyReservePortrait ? ReservePilot :
+        portrait.Split('/') is ["Images", "Persons", "W10" or "W11", "Whole", var person, "ONYXWING", "portrait", "indifference.png"] &&
+        (PackedPortraitCatalog.EditionFor(portrait) == PortraitEdition.W10 || EventPortraits.Includes(CrewGender.Female, portrait))
             ? person.Replace('_', ' ') : throw new ScenarioException("Invalid captive portrait.");
 
     private static LootSourceData? ChapterPod(TacticalBattleSnapshot map, string portrait)

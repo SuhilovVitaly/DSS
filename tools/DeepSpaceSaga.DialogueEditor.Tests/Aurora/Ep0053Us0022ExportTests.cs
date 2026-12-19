@@ -13,7 +13,7 @@ public sealed class Ep0053Us0022ExportTests
         var temp = Directory.CreateTempSubdirectory();
         try
         {
-            foreach (var folder in new[] { "Scenarios/AuroraV2", "Scenarios/_Shared", "Images/Persons/Background/Tetrarch-Comic", "Images/Persons/W10.pack", "Images/Persons/M10.pack" })
+            foreach (var folder in new[] { "Scenarios/AuroraV2", "Scenarios/_Shared", "Images/Persons/Background/Tetrarch-Comic", "Images/Persons/W10.pack", "Images/Persons/M10.pack", "Images/Persons/W11.pack", "Images/Persons/M11.pack" })
             {
                 var src = Path.Combine(source, folder);
                 if (!Directory.Exists(src)) continue;

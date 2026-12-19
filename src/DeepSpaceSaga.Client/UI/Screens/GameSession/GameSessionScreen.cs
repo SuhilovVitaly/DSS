@@ -211,7 +211,7 @@ public sealed partial class GameSessionScreen : IScreen
     private const float MechanicsPanelPadding = 6f;
     private const float MechanicsButtonWidth = 56f;
     private const float PortraitButtonWidth = 188f;
-    private const float MechanicsPanelWidth = (MechanicsButtonWidth + MechanicsButtonGap + MechanicsPanelPadding) * 3 + PortraitButtonWidth;
+    private const float SnapshotButtonWidth = 84f;
     private const float MechanicsButtonHeight = 32f;
     private const float MechanicsButtonGap = 6f;
 
@@ -1230,13 +1230,14 @@ public sealed partial class GameSessionScreen : IScreen
         RefreshManeuverInput();
         BeginFrameProfile();
         DisplayedPlayerTrajectoryEnd = null;
+        _dashboardLine = null;
+        _dashboardDrift.Clear();
         _externalPlayerTrajectoryPoints.Clear();
         RenderStageCompleted?.Invoke("begin");
         _viewportW = width;
         _viewportH = height;
         _uiViewportW = width / _uiScale;
         _uiViewportH = height / _uiScale;
-        LayoutTacticalBattleEntry();
         var prediction = _buffer.LatestPrediction;
         var buffered = prediction?.BufferedSnapshot;
         if (buffered?.Snapshot.DemoCampaign?.Shop?.LightCarrier == true &&
@@ -1310,6 +1311,8 @@ public sealed partial class GameSessionScreen : IScreen
             UpdateObjectRenderStates(prediction, deltaSeconds);
             _mapPoses.Update(_renderStates, buffered?.Snapshot.ClusterMap is not null, buffered?.Snapshot.AiMap is not null);
         }
+        LayoutDashboard();
+        LayoutTacticalBattleEntry();
         if (!_mapCameraInitialized && FindPlayerShip(_renderStates) is not null)
         {
             _mapCameraInitialized = true;
@@ -1520,7 +1523,7 @@ public sealed partial class GameSessionScreen : IScreen
         // 6. Commands Panel (top-left)
         if (_panelVisible) LayoutInfoPanel(buffered);
         float commandsBottom = _panelVisible && _lastPanelRect.Left < CommandsPanel.PanelWidth + PanelMargin
-            ? _lastPanelRect.Top - PanelMargin : _uiViewportH;
+            ? _lastPanelRect.Top - PanelMargin : _uiViewportH - _dashboardInset;
         if (!_tacticalBattleEntry.Bounds.IsEmpty && _tacticalBattleEntry.Bounds.Left < CommandsPanel.PanelWidth + PanelMargin)
             commandsBottom = Math.Min(commandsBottom, _tacticalBattleEntry.Bounds.Top - PanelMargin);
         var playerShip = FindPlayerShip(_renderStates);
@@ -2082,6 +2085,8 @@ public sealed partial class GameSessionScreen : IScreen
             if (state.IsPlayerShip)
             {
                 DisplayedPlayerTrajectoryEnd = points[^1];
+                // The projector reuses its list for the next contact.
+                _dashboardDrift.AddRange(points);
                 _depthRenderer.DrawFutureTrajectory(canvas, points, _camera, width, height);
             }
             else
@@ -2137,6 +2142,8 @@ public sealed partial class GameSessionScreen : IScreen
                     LimitStationCourse(state.Pose, points);
                     CaptureDrawnTrajectory(state.Pose.ObjectId, "navigation", points, isPlayer: true);
                     DisplayedPlayerTrajectoryEnd = points[^1];
+                    _dashboardDrift.Clear();
+                    _dashboardDrift.AddRange(points);
                     _depthRenderer.DrawNavigationTrajectory(canvas, points, _camera, width, height);
                 }
 
@@ -2198,7 +2205,8 @@ public sealed partial class GameSessionScreen : IScreen
         float bottom = _tacticalBattleEntry.Bounds.IsEmpty
             ? _uiViewportH - PanelMargin
             : _tacticalBattleEntry.Bounds.Top - PanelMargin;
-        return bottom - (SpeedPanelPadY * 2 + SpeedBtnH + SpeedIndicatorSize + 2f);
+        return Math.Min(bottom, _uiViewportH - PanelMargin - _dashboardInset)
+            - (SpeedPanelPadY * 2 + SpeedBtnH + SpeedIndicatorSize + 2f);
     }
 
     private float MechanicsPanelBottom => GameTimeTop - PanelMargin;
@@ -2582,7 +2590,7 @@ public sealed partial class GameSessionScreen : IScreen
         float panelH = PanelPaddingY * 2 + lines.Count * PanelLineHeight;
 
         float panelX = PanelMargin;
-        float panelY = _uiViewportH - panelH - PanelMargin;
+        float panelY = _uiViewportH - panelH - PanelMargin - _dashboardInset;
         var entry = _tacticalBattleEntry.Bounds;
         if (!entry.IsEmpty && panelX + panelW + PanelMargin > entry.Left)
             panelY = Math.Max(PanelMargin, entry.Top - PanelMargin - panelH);
@@ -2736,7 +2744,7 @@ public sealed partial class GameSessionScreen : IScreen
     }
 
     /// <summary>
-    /// Bottom-center panel holding one button per gameplay-mechanic window — "F"
+    /// Bottom-right panel holding the snapshot and gameplay-mechanic buttons — "F"
     /// opens Finance (DB/Documentation/02-FirstRelease/Screens/Finance.md), "S" opens Ship
     /// (DB/Documentation/02-FirstRelease/Screens/Ship.md). Ctrl+F / Ctrl+S open the same overlays
     /// without needing the buttons (see OnKeyDown). Clicking pushes
@@ -2746,14 +2754,27 @@ public sealed partial class GameSessionScreen : IScreen
     private void DrawMechanicsPanel(SKCanvas canvas)
     {
         float panelH = MechanicsButtonHeight + MechanicsPanelPadding * 2;
-        float panelX = RightControlLeft(MechanicsPanelWidth);
+        bool showSnapshot = TryNavigationSpeed(out _, out _);
+        float panelWidth = 2 * MechanicsPanelPadding + 3 * MechanicsButtonWidth + 2 * MechanicsButtonGap +
+            (PublicDemoProfile.Enabled ? 0 : PortraitButtonWidth + MechanicsButtonGap) +
+            (showSnapshot ? SnapshotButtonWidth + MechanicsButtonGap : 0);
+        float panelX = RightControlLeft(panelWidth);
         float panelY = MechanicsPanelBottom - panelH;
 
-        _lastMechanicsPanelRect = new SKRect(panelX, panelY, panelX + MechanicsPanelWidth, panelY + panelH);
+        _lastMechanicsPanelRect = SKRect.Create(panelX, panelY, panelWidth, panelH);
         TabletopStyle.Panel(canvas, _lastMechanicsPanelRect);
 
         float btnX = panelX + MechanicsPanelPadding;
         float btnY = panelY + MechanicsPanelPadding;
+        NavigationSnapshotButton = SKRect.Empty;
+        if (showSnapshot)
+        {
+            var snapshot = SKRect.Create(_lastMechanicsPanelRect.Right - MechanicsPanelPadding - SnapshotButtonWidth,
+                btnY, SnapshotButtonWidth, MechanicsButtonHeight);
+            NavigationSnapshotButton = ShipControlRect(snapshot);
+            MenuStyle.DrawButton(canvas, snapshot, Localization.Get("Map.Snapshot"),
+                NavigationButtonState(NavigationSnapshotButton, CanCaptureSnapshot));
+        }
 
         _lastFinanceButtonRect = new SKRect(btnX, btnY, btnX + MechanicsButtonWidth, btnY + MechanicsButtonHeight);
         DrawMechanicsButton(canvas, _lastFinanceButtonRect, "F", _isFinanceButtonHovered);

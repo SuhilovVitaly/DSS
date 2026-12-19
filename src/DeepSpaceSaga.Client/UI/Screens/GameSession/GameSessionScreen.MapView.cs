@@ -88,6 +88,7 @@ public sealed partial class GameSessionScreen
         _flightCard.Observe(snapshot);
         _flightSend = null; _fallback = null; _routeLine = null; _routeSnapshot = null; _estimatedWorld = null; _estimate = null;
         _draftForecast.Clear(); _liveForecast.Clear();
+        _maneuverForecast.Clear();
         _speedInput = _numberInput = null; _dragRoute = -1; _routeActions.Clear();
         _warningSnapshot = null; _earlyMs = null; _orbitSnapshot = _portSnapshot = _escapeSnapshot = null;
         _zoomTransition.Cancel(); _mapCameraInitialized = false; MapDetail = MapDetailLevel.Local;
@@ -397,6 +398,7 @@ public sealed partial class GameSessionScreen
             if (r.Width > 0 && r.Height > 0) _mapObstacles.Add(new(r.Left * _uiScale, r.Top * _uiScale, r.Right * _uiScale, r.Bottom * _uiScale));
         }
         Add(_commandsPanel.CaptionRect); Add(_commandsPanel.BodyRect);
+        Add(NavigationBounds);
         Add(_objectInfoPanel.CaptionRect); Add(_objectInfoPanel.BodyRect);
         if (_panelVisible) Add(_lastPanelRect);
         Add(_lastScalePanelRect); Add(_lastSpeedPanelRect); Add(_lastMechanicsPanelRect); Add(_mapToolbarRect); Add(_lastGameTimeRect);
@@ -675,7 +677,7 @@ public sealed partial class GameSessionScreen
         float height = Math.Min(26, _uiViewportH - 2 * PanelMargin);
         _tacticalBattleEntry.Enabled = CanOpenTacticalBattle;
         _tacticalBattleEntry.Bounds = CanOpenTacticalBattle && width > 0 && height > 0
-            ? SKRect.Create(_uiViewportW - PanelMargin - width, _uiViewportH - PanelMargin - height, width, height)
+            ? SKRect.Create(_uiViewportW - PanelMargin - width, _uiViewportH - PanelMargin - height - _dashboardInset, width, height)
             : SKRect.Empty;
         if (!_tacticalBattleEntry.Bounds.Contains(_uiMouseX, _uiMouseY))
             _tacticalBattleEntry.ResetInput();

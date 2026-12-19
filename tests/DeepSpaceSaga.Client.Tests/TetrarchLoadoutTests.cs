@@ -115,7 +115,7 @@ public sealed class TetrarchLoadoutTests
         Assert.Equal(expectedMotion, (player.PositionX, player.PositionY, player.SpeedMps));
         Assert.Equal("CHR-0001", player.Crew![0].CrewId);
         if (name == "Default_500")
-            Assert.Equal(500, scenario.GameState.SpaceObjects.Count(o => o.ObjectType == SpaceObjectType.Asteroid));
+            Assert.Equal(20, scenario.GameState.SpaceObjects.Count(o => o.ObjectType == SpaceObjectType.Asteroid));
     }
 
     [Theory]

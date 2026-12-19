@@ -370,7 +370,7 @@ public class DialogueScreenTests
         void CheckBust(string who, string emotion, bool right, int? split = null)
         {
             if (width != 1600) return;
-            using var sprite = ContentImages.Decode(root, $"Images/Persons/W10/Whole/{who}/IVORYFLIGHT/portrait/{emotion}.png")!;
+            using var sprite = ContentImages.Decode(root, $"Images/Persons/{(who == "Marek_Havel" ? "M11" : "W11")}/Whole/{who}/IVORYFLIGHT/portrait/{emotion}.png")!;
             using var scaled = sprite.Resize(new SKImageInfo(624, 624), SKFilterQuality.None);
             int checkedPixels = 0;
             // Sample above the captain's nameplate in the shorter, three-choice shot.
@@ -384,7 +384,7 @@ public class DialogueScreenTests
                         if (right ? portraitX < divider + 16 : portraitX > divider - 3) continue;
                     }
                     var pixel = scaled.GetPixel(right ? 623 - x : x, y);
-                    // W10 exports include near-opaque pixels (Vera's fear frame has alpha 253).
+                    // Portrait edges can include near-opaque pixels.
                     if (pixel.Alpha < 253) continue;
                     var actual = bitmap.GetPixel(100 + portraitX, 50 + 82 + y);
                     int tolerance = 255 - pixel.Alpha + 1;

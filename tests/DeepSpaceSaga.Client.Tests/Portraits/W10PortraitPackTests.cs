@@ -21,6 +21,43 @@ public sealed class W10PortraitPackTests : IDisposable
         if (Directory.Exists(_root)) Directory.Delete(_root, true);
     }
 
+    [Theory]
+    [InlineData(PortraitEdition.W11)]
+    [InlineData(PortraitEdition.M11)]
+    public void RegisteredMastersProduceBothViewsAndRejectIncompleteUpdates(PortraitEdition edition)
+    {
+        string source = Path.Combine(_root, "library");
+        string content = Path.Combine(_root, "release");
+        string full = Path.Combine(source, edition.ToString(), "Whole", "Pilot", "Flight", "full");
+        Directory.CreateDirectory(full);
+        using var bitmap = new SKBitmap(1024, 2048);
+        bitmap.Erase(SKColors.Transparent);
+        foreach (var (name, color) in new[] { ("indifference", SKColors.Red), ("fear", SKColors.Blue), ("rage", SKColors.Green) })
+        {
+            bitmap.SetPixel(241, 247, color);
+            bitmap.SetPixel(752, 758, color);
+            bitmap.SetPixel(511, 1800, SKColors.White);
+            using var png = bitmap.Encode(SKEncodedImageFormat.Png, 100);
+            File.WriteAllBytes(Path.Combine(full, name + ".png"), png.ToArray());
+        }
+        var report = W10PortraitPackBuilder.Build(source, content, edition: edition);
+        Assert.Equal(6, report.Frames);
+        Assert.Equal(0, report.Mismatches);
+        string path = PackedPortraitCatalog.ManifestPath(content, edition);
+        byte[] original = File.ReadAllBytes(path);
+        string id = $"Images/Persons/{edition}/Whole/Pilot/Flight/portrait/fear.png";
+        using var crop = ContentImages.Decode(content, id);
+        Assert.NotNull(crop);
+        Assert.Equal(SKColors.Blue, crop.GetPixel(0, 0));
+        Assert.Equal(SKColors.Blue, crop.GetPixel(511, 511));
+        using var master = ContentImages.Decode(content, id.Replace("/portrait/", "/full/"));
+        Assert.NotNull(master);
+        Assert.Equal(SKColors.White, master.GetPixel(511, 1800));
+        File.Delete(Path.Combine(full, "rage.png"));
+        Assert.Throws<InvalidDataException>(() => W10PortraitPackBuilder.Build(source, content, edition: edition));
+        Assert.Equal(original, File.ReadAllBytes(path));
+    }
+
     [Fact]
     public void Pack_restores_every_frame_exactly_and_picks_the_smaller_encoding()
     {
@@ -208,8 +245,9 @@ public sealed class W10PortraitPackTests : IDisposable
         Directory.CreateDirectory(Path.Combine(content, "Data", "Demo"));
         foreach (string file in Directory.EnumerateFiles(Path.Combine(AppContext.BaseDirectory, "Data", "Demo")))
             File.Copy(file, Path.Combine(content, "Data", "Demo", Path.GetFileName(file)));
-        string shipped = Path.Combine(AppContext.BaseDirectory, PackedPortraitCatalog.Folder);
-        string packs = Path.Combine(content, PackedPortraitCatalog.Folder);
+        string folder = PackedPortraitCatalog.FolderFor(PortraitEdition.W11);
+        string shipped = Path.Combine(AppContext.BaseDirectory, folder);
+        string packs = Path.Combine(content, folder);
         foreach (string file in Directory.EnumerateFiles(shipped, "*", SearchOption.AllDirectories))
         {
             string target = Path.Combine(packs, Path.GetRelativePath(shipped, file));
@@ -217,7 +255,7 @@ public sealed class W10PortraitPackTests : IDisposable
             File.Copy(file, target);
         }
         // Only the archive carries the portraits: no PNG of a recruitment candidate is present.
-        Assert.False(Directory.Exists(Path.Combine(content, "Images", "Persons", "W10")));
+        Assert.False(Directory.Exists(Path.Combine(content, "Images", "Persons", "W11")));
         var definitions = DemoCampaignDefinitions.Load(content);
         Assert.All(definitions.Services!.Recruitment!.Portraits, p => Assert.True(PackedPortraitCatalog.ContentImageExists(content, p), p));
 
@@ -240,7 +278,7 @@ public sealed class W10PortraitPackTests : IDisposable
         foreach (var frame in catalog!.Frames)
             Assert.Equal(frame.Pixels, W10PortraitCodec.PixelHash(store.Pixels(frame)));
         // Every portrait reference of the shipped data resolves to a packed frame.
-        foreach (string id in new[] { CharacterPortraits.PlayerCaptain,
+        foreach (string id in new[] { CharacterPortraits.LegacyCaptain,
                      "Images/Persons/W10/Whole/Astrid_Lind/IVORYFLIGHT/portrait/indifference.png",
                      "Images/Persons/W10/Whole/Vera_Lisova/IVORYFLIGHT/portrait/fear.png" })
             Assert.True(catalog.IsAvailable(id), id);

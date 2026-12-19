@@ -4,20 +4,24 @@
     * W9 never ships; its source files may stay in or leave the working tree.
     * W10 and M10 bust frames (W10/<branch>/<character>/<costume>/portrait/*.png) ship only inside the pinned
       per-character archives of Images/Persons/W10.pack and M10.pack. The individual PNGs stay artist sources.
+    * W11 and M11 archives contain both full-length masters and their registered dialogue crops.
     * The build verifies the pinned archives (packs.sha256) and never reads the artist library;
       tools/DeepSpaceSaga.W10PortraitPacker rebuilds the archives from an explicitly passed source folder.
   -->
   <PropertyGroup>
     <M10PortraitPackFolder>$(MSBuildThisFileDirectory)Images/Persons/M10.pack/</M10PortraitPackFolder>
+    <W11PortraitPackFolder>$(MSBuildThisFileDirectory)Images/Persons/W11.pack/</W11PortraitPackFolder>
+    <M11PortraitPackFolder>$(MSBuildThisFileDirectory)Images/Persons/M11.pack/</M11PortraitPackFolder>
     <W10PortraitPackFolder>$(MSBuildThisFileDirectory)Images/Persons/W10.pack/</W10PortraitPackFolder>
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Images/Persons/W11/**;Images/Persons/M11/**;Images/Persons/W11.pack*/**;Images/Persons/M11.pack*/**" />
     <None Remove="Images/Persons/W9/**;Images/Persons/M10/*/*/*/portrait/**;Images/Persons/M10.pack.*/**;Images/Persons/M10.pack/**" />
     <None Remove="Images/Persons/W10/*/*/*/portrait/**" />
     <None Remove="Images/Persons/W10.pack.*/**" />
     <None Remove="Images/Persons/W10.pack/**" />
-    <None Include="Images/Persons/W10.pack/manifest.json;Images/Persons/W10.pack/*/*.zip;Images/Persons/M10.pack/manifest.json;Images/Persons/M10.pack/*/*.zip">
+    <None Include="Images/Persons/W10.pack/manifest.json;Images/Persons/W10.pack/*/*.zip;Images/Persons/M10.pack/manifest.json;Images/Persons/M10.pack/*/*.zip;Images/Persons/W11.pack/manifest.json;Images/Persons/W11.pack/*/*.zip;Images/Persons/M11.pack/manifest.json;Images/Persons/M11.pack/*/*.zip">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>
@@ -79,6 +83,8 @@
 
   <Target Name="VerifyW10PortraitPacks" BeforeTargets="PrepareForBuild" Condition="'$(SkipW10PortraitPackCheck)' != 'true'">
     <VerifyW10PortraitPacks Folder="$([System.IO.Path]::GetFullPath('$(M10PortraitPackFolder)'))" PinFile="packs.sha256" />
+    <VerifyW10PortraitPacks Folder="$([System.IO.Path]::GetFullPath('$(W11PortraitPackFolder)'))" PinFile="packs.sha256" />
+    <VerifyW10PortraitPacks Folder="$([System.IO.Path]::GetFullPath('$(M11PortraitPackFolder)'))" PinFile="packs.sha256" />
     <VerifyW10PortraitPacks Folder="$([System.IO.Path]::GetFullPath('$(W10PortraitPackFolder)'))" PinFile="packs.sha256" />
   </Target>
 
@@ -106,9 +112,13 @@
     </PropertyGroup>
     <ItemGroup>
       <_DssOutM10 Include="$(_DssOut)Images/Persons/M10.pack/**" />
+      <_DssOutW11 Include="$(_DssOut)Images/Persons/W11.pack/**" />
+      <_DssOutM11 Include="$(_DssOut)Images/Persons/M11.pack/**" />
       <_DssStalePortrait Include="@(_DssOutM10)" Condition="!Exists('$(M10PortraitPackFolder)%(RecursiveDir)%(Filename)%(Extension)') Or '%(Extension)' == '.sha256'" />
+      <_DssStalePortrait Include="@(_DssOutW11)" Condition="!Exists('$(W11PortraitPackFolder)%(RecursiveDir)%(Filename)%(Extension)') Or '%(Extension)' == '.sha256'" />
+      <_DssStalePortrait Include="@(_DssOutM11)" Condition="!Exists('$(M11PortraitPackFolder)%(RecursiveDir)%(Filename)%(Extension)') Or '%(Extension)' == '.sha256'" />
       <_DssOutPack Include="$(_DssOut)Images/Persons/W10.pack/**" />
-      <_DssStalePortrait Include="$(_DssOut)Images/Persons/W9/**;$(_DssOut)Images/Persons/M10/*/*/*/portrait/**;$(_DssOut)Images/Persons/W10/*/*/*/portrait/**" />
+      <_DssStalePortrait Include="$(_DssOut)Images/Persons/W11/**;$(_DssOut)Images/Persons/M11/**;$(_DssOut)Images/Persons/W9/**;$(_DssOut)Images/Persons/M10/*/*/*/portrait/**;$(_DssOut)Images/Persons/W10/*/*/*/portrait/**" />
       <_DssStalePortrait Include="@(_DssOutPack)" Condition="!Exists('$(W10PortraitPackFolder)%(RecursiveDir)%(Filename)%(Extension)') Or '%(Extension)' == '.sha256'" />
     </ItemGroup>
     <Delete Files="@(_DssStalePortrait)" />
@@ -120,9 +130,13 @@
     </PropertyGroup>
     <ItemGroup>
       <_DssPubM10 Include="$(_DssPub)Images/Persons/M10.pack/**" />
+      <_DssPubW11 Include="$(_DssPub)Images/Persons/W11.pack/**" />
+      <_DssPubM11 Include="$(_DssPub)Images/Persons/M11.pack/**" />
       <_DssStalePublished Include="@(_DssPubM10)" Condition="!Exists('$(M10PortraitPackFolder)%(RecursiveDir)%(Filename)%(Extension)') Or '%(Extension)' == '.sha256'" />
+      <_DssStalePublished Include="@(_DssPubW11)" Condition="!Exists('$(W11PortraitPackFolder)%(RecursiveDir)%(Filename)%(Extension)') Or '%(Extension)' == '.sha256'" />
+      <_DssStalePublished Include="@(_DssPubM11)" Condition="!Exists('$(M11PortraitPackFolder)%(RecursiveDir)%(Filename)%(Extension)') Or '%(Extension)' == '.sha256'" />
       <_DssPubPack Include="$(_DssPub)Images/Persons/W10.pack/**" />
-      <_DssStalePublished Include="$(_DssPub)Images/Persons/W9/**;$(_DssPub)Images/Persons/M10/*/*/*/portrait/**;$(_DssPub)Images/Persons/W10/*/*/*/portrait/**" />
+      <_DssStalePublished Include="$(_DssPub)Images/Persons/W11/**;$(_DssPub)Images/Persons/M11/**;$(_DssPub)Images/Persons/W9/**;$(_DssPub)Images/Persons/M10/*/*/*/portrait/**;$(_DssPub)Images/Persons/W10/*/*/*/portrait/**" />
       <_DssStalePublished Include="@(_DssPubPack)" Condition="!Exists('$(W10PortraitPackFolder)%(RecursiveDir)%(Filename)%(Extension)') Or '%(Extension)' == '.sha256'" />
     </ItemGroup>
     <Delete Files="@(_DssStalePublished)" />

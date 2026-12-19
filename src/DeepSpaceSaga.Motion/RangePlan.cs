@@ -22,14 +22,22 @@ public static class RangePlan
     {
         var t = f.Target!;
         double a = t.Direction * Math.PI / 180;
+        var command = TrackingCommand(f.Ship.Direction, t.SpeedKmS * Math.Sin(a), -t.SpeedKmS * Math.Cos(a),
+            dx, dy, Math.Min(f.AccelerationKmS2, f.BrakeKmS2));
+        return MeetingPlan.Steer(f, command.Heading, command.Speed, dt);
+    }
+
+    internal static (double Heading, double Speed) TrackingCommand(double direction, double vx, double vy,
+        double dx, double dy, double acceleration)
+    {
         double d = Math.Sqrt(dx * dx + dy * dy);
-        double gain = d < 1e-10 ? 0 : Math.Min(.6, Math.Sqrt(Math.Min(f.AccelerationKmS2, f.BrakeKmS2) / d));
-        double x = t.SpeedKmS * Math.Sin(a) + dx * gain, y = -t.SpeedKmS * Math.Cos(a) + dy * gain;
+        double gain = d < 1e-10 ? 0 : Math.Min(.6, Math.Sqrt(acceleration / d));
+        double x = vx + dx * gain, y = vy + dy * gain;
         double speed = Math.Sqrt(x * x + y * y);
-        double heading = speed < 1e-9 ? f.Ship.Direction : ArrivalPlan.Bearing(x, y);
-        double angle = Math.Abs(ArrivalPlan.Delta(f.Ship.Direction, heading));
+        double heading = speed < 1e-9 ? direction : ArrivalPlan.Bearing(x, y);
+        double angle = Math.Abs(ArrivalPlan.Delta(direction, heading));
         if (angle > 60) speed = 0;
-        return MeetingPlan.Steer(f, heading, speed, dt);
+        return (heading, speed);
     }
 
     public static FlightStep Step(FlightFrame f)

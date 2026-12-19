@@ -81,7 +81,7 @@ public sealed partial class SimulationEngine
         string portrait = pods.FirstOrDefault()?.Pilot?.PortraitAssetId ?? ReservePortrait;
         var expectedPod = !opening ? null : _demoDefinitions.ChapterOne ? ChapterPod(loot.Map, portrait) : OpeningEscapePod(loot.Map);
         if (expectedPod != null && _demoDefinitions.ChapterOne && portrait != ReservePortrait)
-            Require(PackedPortraitCatalog.Load(_registry.Scope!.ContentRoot)?.TryGetFrame(portrait, out _) == true);
+            Require(PackedPortraitCatalog.ContentImageExists(_registry.Scope!.ContentRoot, portrait));
         if (opening && _demoDefinitions.ChapterOne && campaign.AuroraRescue == null)
         {
             var drones = loot.Map.Units.Where(u => u.Side != loot.Map.PlayerSide && u.Kind == TacticalUnitKind.Drone);

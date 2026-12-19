@@ -19,45 +19,88 @@ public static class PilotNavigation
 
     public static bool PreservesThrottle(FlightRequest request) => IsApproachTo(request) || UsesInterceptCourse(request);
 
-    public static FlightStep Step(FlightFrame f)
+    private static double? PilotPreset(FlightFrame f) => f.Ship.SpeedHoldAccelerationKmS2 is double thrust
+        ? thrust > 0 ? f.MaxSpeedKmS * 1000 : 0 : f.State.PilotTargetMps;
+
+    public static FlightStep Step(FlightFrame f) => Step(f, null);
+
+    internal static FlightStep Step(FlightFrame f, MeetingForecast.Batch? batch)
+    {
+        if (f.State.Slice is not { } slice) return Integrate(f, batch);
+        if (f.DeltaMs == 0) return new(f.Ship, f.State, 0, 0);
+        f = f with { State = f.State with { Slice = null } };
+        if (!PreservesThrottle(f.State.Request) || GuidanceSampling.Resume(f, slice, PilotPreset(f)) is not { } origin)
+            return Integrate(f, batch);
+        var step = Integrate(origin, batch, slice.PreviousTurn);
+        return step with
+        {
+            DistanceKm = Math.Max(0, step.DistanceKm - slice.DistanceKm),
+            UsedMs = Math.Max(0, step.UsedMs - slice.ElapsedMs)
+        };
+    }
+
+    private static FlightStep Integrate(FlightFrame f, MeetingForecast.Batch? batch, MeetingTurnLock? priorTurn = null)
     {
         var ship = f.Ship;
         double? held = ship.SpeedHoldAccelerationKmS2;
-        double? wanted = held is double thrust ? thrust > 0 ? f.MaxSpeedKmS * 1000 : 0 : f.State.PilotTargetMps;
+        double? wanted = PilotPreset(f);
         if (wanted == null) return Guide(f);
-        var plan = SpeedPlan.Create(ship.SpeedKmS, Math.Min(wanted.Value, f.MaxSpeedKmS * 1000),
+        var preset = Math.Min(wanted.Value, f.MaxSpeedKmS * 1000);
+        var plan = SpeedPlan.Create(ship.SpeedKmS, preset,
             f.MaxSpeedKmS, f.AccelerationKmS2, f.BrakeKmS2);
         ship = ship with { SpeedHoldAccelerationKmS2 = null, SpeedHoldLatched = false };
         long elapsed = 0;
         double distance = 0;
         var order = f.State;
-        // Integrate the pilot's acceleration only during execution. Each steering sample
-        // uses the speed actually travelled over that slice, never the requested preset.
+        bool tracking = PreservesThrottle(order.Request);
+        // Keep burn boundaries and the steering speed independent of the caller's frame.
         while (true)
         {
-            long dt = Math.Min(f.DeltaMs - elapsed, 50 - (f.MotionTimeMs + elapsed) % 50);
-            if (elapsed >= plan.DurationMs) dt = f.DeltaMs - elapsed;
-            var next = plan.Sample(f.Ship, elapsed + dt);
-            double mean = dt == 0 ? ship.SpeedKmS : (next.PathKm - distance) * 1000 / dt;
-            bool changing = elapsed < plan.DurationMs;
+            var sample = tracking && elapsed > 0 ? SpeedPlan.Create(ship.SpeedKmS, preset,
+                f.MaxSpeedKmS, f.AccelerationKmS2, f.BrakeKmS2) : plan;
+            long offset = tracking ? 0 : elapsed;
+            bool changing = sample.DurationMs - offset > (tracking ? 1e-6 : 0);
+            long interval = 50 - (f.MotionTimeMs + elapsed) % 50;
+            if (tracking && changing) interval = Math.Min(interval, (long)Math.Ceiling(sample.DurationMs - 1e-6));
+            long dt = changing ? Math.Min(f.DeltaMs - elapsed, interval) : f.DeltaMs - elapsed;
+            var next = sample.Sample(tracking ? ship : f.Ship, offset + dt);
+            double mean = dt == 0 ? ship.SpeedKmS : (next.PathKm - (tracking ? 0 : distance)) * 1000 / dt;
+            bool partial = tracking && changing && dt > 0 && dt < interval;
+            if (partial) mean = sample.Sample(ship, interval).PathKm * 1000 / interval;
             var frame = f with
             {
                 Ship = ship with { SpeedKmS = changing ? Math.Clamp(mean, 0, f.MaxSpeedKmS) : ship.SpeedKmS },
                 Target = f.Target == null ? null : MeetingPlan.TargetAt(f, elapsed),
                 State = order with { PilotTargetMps = null }, DeltaMs = dt, MotionTimeMs = f.MotionTimeMs + elapsed
             };
-            var step = Guide(frame, changing);
-            bool reached = elapsed + dt >= plan.DurationMs;
+            var step = Guide(frame, changing, priorTurn, partial ? interval : dt, batch);
+            if (changing && plan.Acceleration > 0 && dt > 0 && IsApproachTo(order.Request) &&
+                step.State.PassRoute is { Track: not null } pass && pass.ElapsedMs == dt)
+                step = LeadPassTurn(frame, step, pass, plan);
+            bool reached = offset + dt >= sample.DurationMs - (tracking ? 1e-6 : 0);
             bool release = reached && f.Ship.SpeedHoldLatched;
+            var before = ship;
+            var previous = order;
             ship = step.Ship with
             {
-                SpeedKmS = changing ? next.Ship.SpeedKmS : step.Ship.SpeedKmS,
+                SpeedKmS = changing ? (reached ? sample.TargetKmS : next.Ship.SpeedKmS) : step.Ship.SpeedKmS,
                 SpeedHoldAccelerationKmS2 = release ? null : held,
                 SpeedHoldLatched = !release && f.Ship.SpeedHoldLatched
             };
             order = step.State with { PilotTargetMps = reached || step.State.Status != FlightStatus.Running ? null : f.State.PilotTargetMps };
+            if (partial)
+            {
+                ship = GuidanceSampling.PartialPose(before, ship, order, step.DistanceKm, next.PathKm, dt, interval);
+                step = step with { DistanceKm = next.PathKm };
+                if (order.Status == FlightStatus.Running)
+                {
+                    var slice = GuidanceSampling.Capture(frame with { Ship = before, State = previous }, ship, step.DistanceKm, wanted);
+                    order = order with { Slice = priorTurn == null ? slice : slice with { PreviousTurn = priorTurn } };
+                }
+            }
+            priorTurn = null;
             distance += step.DistanceKm;
-            if (!reached && step.State.Status == FlightStatus.Completed && PreservesThrottle(f.State.Request))
+            if (!reached && step.State.Status == FlightStatus.Completed && tracking)
             {
                 // A short pass can finish before the throttle reaches its setpoint.
                 // Continue straight through the remainder of the tick and keep the speed order alive.
@@ -75,11 +118,12 @@ public static class PilotNavigation
         }
     }
 
-    private static FlightStep Guide(FlightFrame f, bool changing = false)
+    private static FlightStep Guide(FlightFrame f, bool changing = false, MeetingTurnLock? previous = null,
+        long sampleMs = 0, MeetingForecast.Batch? batch = null)
     {
         var order = f.State;
         var request = order.Request;
-        if (UsesInterceptCourse(request)) return TrackContact(f, intercept: true, changing);
+        if (UsesInterceptCourse(request)) return TrackContact(f, intercept: true, changing, previous, sampleMs, batch);
         f = f with { State = order with { Reason = null } };
         if (request.Mode == FlightModes.AlignTo) return BearingPlan.Step(f);
         if (request.Mode == FlightModes.Route) return Route(f, changing);
@@ -193,6 +237,7 @@ public static class PilotNavigation
         var target = f.Target!;
         double bearing = f.State.LeaderHeading ?? BearingPlan.Toward(ship, target.X, target.Y) ?? ship.Direction;
         double rate = Math.Clamp(ArrivalPlan.Delta(ship.Direction, bearing) * 1000 / untilCheck, -f.TurnDegS, f.TurnDegS);
+        if (f.State.TurnLock is { } held && rate * held.Direction < 0) rate = 0;
         var pose = HoldMotion.SampleArc(ship.X, ship.Y, ship.SpeedKmS, ship.Direction, 0, rate, f.DeltaMs);
         var state = f.State with
         {
@@ -210,7 +255,8 @@ public static class PilotNavigation
         double.IsFinite(t.SpeedKmS) && t.SpeedKmS >= 0 && double.IsFinite(t.Direction) &&
         double.IsFinite(ArrivalPlan.Range(f.Ship, t.X, t.Y));
 
-    private static FlightStep TrackContact(FlightFrame f, bool intercept, bool changing = false)
+    private static FlightStep TrackContact(FlightFrame f, bool intercept, bool changing = false,
+        MeetingTurnLock? expired = null, long sampleMs = 0, MeetingForecast.Batch? batch = null)
     {
         string? id = intercept ? f.State.TargetId : f.State.Request.Points[0].ObjectId;
         bool visible = HasTarget(f, id);
@@ -222,7 +268,7 @@ public static class PilotNavigation
         if (!visible || f.Ship.SpeedKmS <= 0 || f.TurnDegS < 1)
             return Wait(f with { State = f.State with
             {
-                PassRoute = null, CoastCourse = null, LeaderHeading = null, RemainingMs = 0
+                PassRoute = null, CoastCourse = null, LeaderHeading = null, RemainingMs = 0, TurnLock = null
             } }, visible ? "need_speed" : "target_lost", meeting ? "Closing" : intercept ? "Intercept" : "Leg");
 
         // Split coarse ticks at physical seconds measured from the start of the
@@ -235,12 +281,14 @@ public static class PilotNavigation
             long untilCheck = route == null && frame.State.RemainingMs is > 0 and <= PassCheckMs
                 ? frame.State.RemainingMs : PassCheckMs - (long)(route?.ElapsedMs ?? 0) % PassCheckMs;
             long dt = Math.Min(frame.DeltaMs, untilCheck);
+            if (meeting && frame.State.TurnLock is { } held) dt = Math.Min(dt, held.RemainingMs);
             var slice = frame with { DeltaMs = dt };
             var step = tooFast ? Pursue(slice, untilCheck) :
-                intercept ? CoastIntercept.Step(slice, untilCheck, changing) :
+                intercept ? CoastIntercept.Step(slice, untilCheck, changing, sampleMs - spent, batch) :
                 route == null ? Pursue(slice, untilCheck) : FollowPass(slice, route);
             if (meeting && step.State.Phase == "Matching")
                 return FinishApproach(f, step.Ship, spent + step.UsedMs);
+            if (meeting) step = CoastIntercept.AdvanceTurnLock(frame.State, step, expired);
             if (step.State.Status == FlightStatus.Completed)
             {
                 long tail = frame.DeltaMs - dt;
@@ -248,7 +296,12 @@ public static class PilotNavigation
                     f.Ship.SpeedKmS * f.DeltaMs / 1000, spent + step.UsedMs);
             }
             spent += dt;
-            if (dt < untilCheck)
+            // Reconsider both sides exactly at expiry, including at the end of a
+            // tick. Remember the old side even if the locked tangent disappeared.
+            expired = frame.State.TurnLock is { } previous && previous.RemainingMs == dt ? previous : null;
+            if (expired != null)
+                step = step with { State = step.State with { CoastCourse = null, LeaderHeading = null } };
+            if (expired == null && dt < untilCheck)
                 return step with { DistanceKm = f.Ship.SpeedKmS * spent / 1000, UsedMs = spent };
             frame = f with
             {
@@ -279,21 +332,22 @@ public static class PilotNavigation
             if (Math.Abs(at.X - s.X) < 1e-6 && Math.Abs(at.Y - s.Y) < 1e-6 &&
                 Math.Abs(ArrivalPlan.Delta(at.Direction, s.Direction)) < 1e-7) return current;
         }
-        if (point.IsObject)
-        {
-            var t = f.Target!;
-            var track = new ApproachTrack(t.X, t.Y, t.SpeedKmS);
-            if (t.SpeedKmS == 0)
-                return FixedPass(s, turn, t.X, t.Y, t.Direction) with { Track = track };
-            var solution = ApproachPursuitMath.SolveInterceptFlyThroughPlan(s.X, s.Y, s.Direction, s.SpeedKmS,
-                t.X, t.Y, t.Direction, t.SpeedKmS, turn);
-            if (!solution.HasIntercept) return null;
-            var path = solution.Plan;
-            return new(s.X, s.Y, s.Direction, s.SpeedKmS, turn, path.Type, path.FirstRemainingUnits,
-                path.SecondRemainingUnits, path.ThirdRemainingUnits, solution.TargetXAtIntercept,
-                solution.TargetYAtIntercept, t.Direction, Track: track);
-        }
+        if (point.IsObject) return AlignedPass(s, f.Target!, turn);
         return FixedPass(s, turn, point.X!.Value, point.Y!.Value, f.State.Request.HeadingDeg!.Value);
+    }
+
+    internal static ApproachRoute? AlignedPass(ObjectMotionSnapshot s, ObjectMotionSnapshot t, int turn, string? curveType = null)
+    {
+        var track = new ApproachTrack(t.X, t.Y, t.SpeedKmS);
+        if (t.SpeedKmS == 0)
+            return FixedPass(s, turn, t.X, t.Y, t.Direction) with { Track = track };
+        var solution = ApproachPursuitMath.SolveInterceptFlyThroughPlan(s.X, s.Y, s.Direction, s.SpeedKmS,
+            t.X, t.Y, t.Direction, t.SpeedKmS, turn, curveType);
+        if (!solution.HasIntercept) return null;
+        var path = solution.Plan;
+        return new(s.X, s.Y, s.Direction, s.SpeedKmS, turn, path.Type, path.FirstRemainingUnits,
+            path.SecondRemainingUnits, path.ThirdRemainingUnits, solution.TargetXAtIntercept,
+            solution.TargetYAtIntercept, t.Direction, Track: track);
     }
 
     private static ApproachRoute FixedPass(ObjectMotionSnapshot s, int turn, double x, double y, double heading)
@@ -314,6 +368,49 @@ public static class PilotNavigation
         var path = ApproachPursuitMath.CreateFlyThroughPlan(s.X, s.Y, s.Direction, s.SpeedKmS, x, y, heading, turn);
         return new(s.X, s.Y, s.Direction, s.SpeedKmS, turn, path.Type, path.FirstRemainingUnits,
             path.SecondRemainingUnits, path.ThirdRemainingUnits, x, y, heading);
+    }
+
+    // The radius grows under thrust. Following the instantaneous tangent until
+    // the very last turn can leave no room to reach the target heading.
+    private static FlightStep LeadPassTurn(FlightFrame f, FlightStep step, ApproachRoute pass, SpeedPlan throttle)
+    {
+        var target = f.Target!;
+        var ship = f.Ship;
+        // Only assist a final tangent within half a turn of contact. Once inside
+        // the margin, follow the exact pass all the way through the crossing.
+        const double marginMs = PassCheckMs / 2.0;
+        double halfTurnMs = 180.0 / pass.TurnRate * 1000;
+        if (pass.Type[1] != 'S' || pass.DurationMs <= marginMs || pass.DurationMs >= halfTurnMs ||
+            target.SpeedKmS >= ship.SpeedKmS || target.SpeedKmS == 0) return step;
+
+        // Aim to join the track half a check early at the projected turn radius.
+        // This is only a steering reference. Leave the actual crossing, speed
+        // and constant-speed preview to the ordinary pass solver.
+        double speed = Math.Min(throttle.TargetKmS, ship.SpeedKmS + throttle.Acceleration * pass.DurationMs / 1000);
+        double offset = (speed - target.SpeedKmS) * (marginMs / 1000) * 10;
+        double heading = target.Direction * Math.PI / 180;
+        var behind = target with
+        {
+            X = target.X - offset * Math.Sin(heading),
+            Y = target.Y + offset * Math.Cos(heading)
+        };
+        var lead = AlignedPass(ship with { SpeedKmS = speed }, behind, pass.TurnRate);
+        if (lead == null || lead.DurationMs >= pass.DurationMs || lead.DurationMs <= f.DeltaMs) return step;
+
+        // Apply only the turn over this slice, travelling the true integrated
+        // distance. Never persist the virtual target as an active pass.
+        var pose = ApproachLineCaptureMath.PredictPose(lead, f.DeltaMs);
+        double scale = ship.SpeedKmS / speed;
+        return step with
+        {
+            Ship = ship with
+            {
+                X = ship.X + (pose.X - ship.X) * scale,
+                Y = ship.Y + (pose.Y - ship.Y) * scale,
+                Direction = pose.Direction
+            },
+            State = step.State with { PassRoute = null }
+        };
     }
 
     private static FlightStep DirectedPass(FlightFrame f)
@@ -423,7 +520,7 @@ public static class PilotNavigation
         if (IsDynamicMeeting(f.State.Request))
             f = f with { State = f.State with
             {
-                Reason = null, CoastCourse = null, RemainingMs = 0, LeaderHeading = null,
+                Reason = null, CoastCourse = null, RemainingMs = 0, LeaderHeading = null, TurnLock = null,
                 MeetingMs = null, MeetingX = null, MeetingY = null
             } };
         var final = f with

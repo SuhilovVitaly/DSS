@@ -22,10 +22,7 @@ public sealed partial class GameSessionScreen
     private NavigationDrag _navigationDrag;
 
     private bool NavigationPanelHit(float x, float y) =>
-        CancelManeuverButton.Contains(x, y) || NavigationSnapshotButton.Contains(x, y) ||
-        ApproachToButton.Contains(x, y) || InterceptButton.Contains(x, y) || RendezvousButton.Contains(x, y) ||
-        CoursePanelHit(x, y) || FullSpeedButton.Contains(x, y) || DialHit(SpeedDial, x, y) ||
-        HoldSpeedButton.Contains(x, y) || SyncSpeedButton.Contains(x, y) || StopButton.Contains(x, y);
+        NavigationBounds.Contains(x, y) || NavigationSnapshotButton.Contains(x, y);
 
     private double? SpeedDialFraction(float x, float y)
     {
@@ -41,7 +38,7 @@ public sealed partial class GameSessionScreen
         _navigationDrag == NavigationDrag.None && _flightCard.CanCancel(LatestCancellableId));
 
     private bool CanIntercept => _navigationDrag == NavigationDrag.None &&
-        PanelEngine?.EngineMotion is { TurnRateDegPerSec: > 0 } && FlightDisabledReason(FlightModes.Intercept) == null;
+        PanelEngine?.EngineMotion is { TurnRateDegPerSec: > 0 } && NavigationInterceptDisabledReason == null;
     internal ButtonState InterceptButtonState => NavigationButtonState(InterceptButton, CanIntercept);
     internal ButtonState RendezvousButtonState => NavigationButtonState(RendezvousButton, CanIntercept);
 
@@ -100,6 +97,8 @@ public sealed partial class GameSessionScreen
             SubmitFlight(new(FlightModes.SetSpeed, SpeedMps: target.Value * 1000));
             return true;
         }
+        bool full = FullSpeedButton.Contains(x, y);
+        if (!full && !StopButton.Contains(x, y) && !DialHit(SpeedDial, x, y)) return true;
         _speedInput = null;
         if (DialHit(SpeedDial, x, y))
         {
@@ -108,7 +107,6 @@ public sealed partial class GameSessionScreen
             _uiMouseY = y;
             return true;
         }
-        bool full = FullSpeedButton.Contains(x, y);
         if (full ? speed < maximum : speed > 0)
             SubmitFlight(SpeedPreset(full ? 4 : 0, maximum));
         return true;
@@ -190,39 +188,17 @@ public sealed partial class GameSessionScreen
 
     private void DrawNavigationPanels(SKCanvas canvas)
     {
-        if (!TryNavigationSpeed(out var speed, out var maximum))
+        if (NavigationBounds.IsEmpty || !TryNavigationSpeed(out var speed, out var maximum))
         {
+            NavigationBounds = SKRect.Empty;
             _navigationDrag = NavigationDrag.None;
             ClearCoursePanel();
-            CancelManeuverButton = NavigationSnapshotButton = ApproachToButton = InterceptButton = RendezvousButton = SKRect.Empty;
+            CancelManeuverButton = ApproachToButton = InterceptButton = RendezvousButton = SKRect.Empty;
             FullSpeedButton = SpeedDial = HoldSpeedButton = SyncSpeedButton = StopButton = SKRect.Empty;
             return;
         }
 
-        const float size = 52, gap = 6, actionHeight = 30;
-        float left = _panelVisible ? _lastPanelRect.Right + PanelMargin : PanelMargin;
-        float right = Math.Min(_mapToolbarRect.Left, _lastScalePanelRect.Left) - PanelMargin;
-        float bottom = _uiViewportH - PanelMargin;
-        float commandsRight = _commandsPanel.BodyRect.Right + PanelMargin;
-        if (right - commandsRight >= 2 * 48 + gap)
-            left = Math.Max(left, commandsRight);
-        float width = Math.Clamp((right - left - gap) / 2, 48, 182);
-        bool narrow = width < 130;
-        float middle = Math.Min(_uiViewportW / 2, right - width * 1.5f - gap);
-        float button = Math.Min(size, (width - gap) / 2);
-        float diameter = Math.Min(164, width);
-        RendezvousButton = SKRect.Create(middle - width / 2, bottom - actionHeight, 2 * width + gap, actionHeight);
-        InterceptButton = SKRect.Create(RendezvousButton.Left, RendezvousButton.Top - gap - actionHeight, width, actionHeight);
-        CancelManeuverButton = SKRect.Create(InterceptButton.Right + gap, InterceptButton.Top, width, actionHeight);
-        ApproachToButton = SKRect.Create(InterceptButton.Left, InterceptButton.Top - gap - actionHeight, width, actionHeight);
-        NavigationSnapshotButton = SKRect.Create(CancelManeuverButton.Left, ApproachToButton.Top, width, actionHeight);
-        SyncSpeedButton = SKRect.Create(ApproachToButton.Left, ApproachToButton.Top - gap - actionHeight, width, actionHeight);
-        HoldSpeedButton = SKRect.Create(SyncSpeedButton.Left, SyncSpeedButton.Top - gap - actionHeight, width, actionHeight);
-        SpeedDial = SKRect.Create(middle - diameter / 2, HoldSpeedButton.Top - gap - diameter, diameter, diameter);
-        float y = SpeedDial.Top - gap - button;
-        StopButton = SKRect.Create(middle - gap / 2 - button, y, button, button);
-        FullSpeedButton = SKRect.Create(middle + gap / 2, y, button, button);
-
+        DrawDashboard(canvas, speed, maximum);
         using var paint = new SKPaint
         {
             IsAntialias = true, StrokeCap = SKStrokeCap.Round,
@@ -231,8 +207,7 @@ public sealed partial class GameSessionScreen
         void Arrow(SKRect r, int direction, bool enabled)
         {
             var state = NavigationButtonState(r, enabled);
-            TabletopStyle.Button(canvas, r, state);
-            paint.Color = TabletopStyle.ButtonInk(state);
+            paint.Color = DashboardButton(canvas, r, state);
             float x = r.MidX, y = r.MidY, u = r.Width / 14;
             float tip = y + direction * 2.2f * u;
             float bar = y + direction * 3.4f * u;
@@ -243,25 +218,31 @@ public sealed partial class GameSessionScreen
         }
 
         bool ready = _flightCard.Pending == null && _navigationDrag == NavigationDrag.None;
-        MenuStyle.DrawButton(canvas, ApproachToButton, "ApproachTo",
-            NavigationButtonState(ApproachToButton, ready && SelectedManeuverContact() != null));
-        MenuStyle.DrawButton(canvas, InterceptButton, FlightText("NavigationIntercept"), InterceptButtonState);
-        MenuStyle.DrawButton(canvas, RendezvousButton, FlightText("Rendezvous"), RendezvousButtonState);
-        MenuStyle.DrawButton(canvas, CancelManeuverButton, FlightText("Cancel"), CancelManeuverState);
-        MenuStyle.DrawButton(canvas, NavigationSnapshotButton, Localization.Get("Map.Snapshot"),
-            NavigationButtonState(NavigationSnapshotButton, CanCaptureSnapshot));
+        var active = ActiveNavigation;
+        DashboardButton(canvas, ApproachToButton, NavigationButtonState(ApproachToButton, ready && SelectedManeuverContact() != null),
+            FlightText("ApproachTo"), active == "ApproachTo");
+        DashboardButton(canvas, InterceptButton, InterceptButtonState, FlightText("NavigationIntercept"), active == "NavigationIntercept");
+        DashboardButton(canvas, RendezvousButton, RendezvousButtonState, FlightText("Rendezvous"), active == "Rendezvous");
+        DashboardButton(canvas, CancelManeuverButton, CancelManeuverState, FlightText("Cancel"));
         Arrow(FullSpeedButton, -1, ready && speed < maximum);
         Arrow(StopButton, 1, ready && speed > 0);
-        MenuStyle.DrawButton(canvas, HoldSpeedButton, narrow ? "=" : FlightText("FreezeSpeed"),
-            NavigationButtonState(HoldSpeedButton, ready && HoldSpeedKmS(speed, maximum) != null));
-        MenuStyle.DrawButton(canvas, SyncSpeedButton, FlightText(narrow ? "SyncCompact" : "MatchTargetSpeed"),
-            NavigationButtonState(SyncSpeedButton, ready && SelectedSpeedKmS(maximum) != null));
+        DashboardButton(canvas, HoldSpeedButton, NavigationButtonState(HoldSpeedButton,
+            ready && HoldSpeedKmS(speed, maximum) != null), FlightText("FreezeSpeed"));
+        var sync = NavigationButtonState(SyncSpeedButton, ready && SelectedSpeedKmS(maximum) != null);
+        paint.Color = DashboardButton(canvas, SyncSpeedButton, sync);
+        float u = SyncSpeedButton.Width / 14, cy = SyncSpeedButton.MidY, middle = SyncSpeedButton.MidX;
+        paint.StrokeWidth = Math.Min(2, u);
+        canvas.DrawArc(new(middle - 4 * u, cy - 4 * u, middle + 4 * u, cy + 4 * u), 170, 200, false, paint);
+        canvas.DrawLine(middle, cy, middle + 2 * u, cy - 2 * u, paint);
+        canvas.DrawCircle(middle, cy, .45f * u, paint);
+        canvas.DrawLine(middle - 2 * u, cy + 2 * u, middle + 2 * u, cy + 2 * u, paint);
+        canvas.DrawLine(middle - 2 * u, cy + 3.5f * u, middle + 2 * u, cy + 3.5f * u, paint);
         double target = TargetSpeedKmS(speed, maximum);
         CurrentSpeedFraction = Math.Clamp(speed / maximum, 0, 1);
         TargetSpeedFraction = Math.Clamp(target / maximum, 0, 1);
         static double Angle(double fraction) => (2 * fraction - 1) * SpeedHalfArc;
         DrawNavigationDial(canvas, SpeedDial, NavigationDrag.Speed, Angle(CurrentSpeedFraction), Angle(TargetSpeedFraction),
-            $"{speed * 1000:0}", $"{target * 1000:0}");
-        DrawCoursePanel(canvas, gap, ready);
+            SpeedNumber(speed), SpeedNumber(target));
+        DrawCoursePanel(canvas, ready);
     }
 }

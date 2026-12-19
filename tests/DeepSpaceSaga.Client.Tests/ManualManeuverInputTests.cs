@@ -148,7 +148,7 @@ public sealed class ManualManeuverInputTests
         }
     }
 
-    private sealed class ProbeConnection(SimulationEngine engine) : IGameSessionConnection
+    internal sealed class ProbeConnection(SimulationEngine engine) : IGameSessionConnection
     {
         private readonly Channel<AuthoritativeSnapshot> _snapshots = Channel.CreateUnbounded<AuthoritativeSnapshot>();
         internal readonly List<PlayerCommand> Commands = [];

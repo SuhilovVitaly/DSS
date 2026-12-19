@@ -157,7 +157,7 @@
       "accuracySkill": 0,
       "maneuverabilitySkill": 0,
       "gender": "Female",
-      "portraitAssetId": "Images/Persons/W10/Whole/Vera_Lisova/IVORYFLIGHT/portrait/indifference.png",
+      "portraitAssetId": "Images/Persons/W11/Whole/Vera_Lisova/IVORYFLIGHT/portrait/indifference.png",
       "role": "Officer",
       "initiative": 0
     },
@@ -167,7 +167,7 @@
       "accuracySkill": 55,
       "maneuverabilitySkill": 52,
       "gender": "Female",
-      "portraitAssetId": "Images/Persons/W10/Whole/Eleanor_Pike/IVORYFLIGHT/portrait/indifference.png",
+      "portraitAssetId": "Images/Persons/W11/Whole/Eleanor_Pike/IVORYFLIGHT/portrait/indifference.png",
       "role": "Pilot",
       "initiative": 55
     },
@@ -177,7 +177,7 @@
       "accuracySkill": 53,
       "maneuverabilitySkill": 55,
       "gender": "Female",
-      "portraitAssetId": "Images/Persons/W10/Whole/Haruka_Senda/ONYXWING/portrait/indifference.png",
+      "portraitAssetId": "Images/Persons/W11/Whole/Haruka_Senda/ONYXWING/portrait/indifference.png",
       "role": "Pilot",
       "initiative": 53
     },
@@ -187,7 +187,7 @@
       "accuracySkill": 59,
       "maneuverabilitySkill": 54,
       "gender": "Female",
-      "portraitAssetId": "Images/Persons/W10/Whole/Milagros_Vidal/IVORYFLIGHT/portrait/indifference.png",
+      "portraitAssetId": "Images/Persons/W11/Whole/Milagros_Vidal/IVORYFLIGHT/portrait/indifference.png",
       "role": "Pilot",
       "initiative": 59
     },
@@ -197,7 +197,7 @@
       "accuracySkill": 50,
       "maneuverabilitySkill": 51,
       "gender": "Female",
-      "portraitAssetId": "Images/Persons/W10/Whole/Eleanor_Pike/OXBLOODAEGIS/portrait/indifference.png",
+      "portraitAssetId": "Images/Persons/W11/Whole/Eleanor_Pike/OXBLOODAEGIS/portrait/indifference.png",
       "role": "Pilot",
       "initiative": 50
     }

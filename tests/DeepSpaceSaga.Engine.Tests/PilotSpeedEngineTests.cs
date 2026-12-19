@@ -27,6 +27,56 @@ public sealed class PilotSpeedEngineTests
         Assert.Equal(preset / 1000, At(e, 13000).Objects[0].SpeedKmS, 6);
     }
 
+    [Theory]
+    [InlineData(FlightRequest.CoastIntercept)]
+    [InlineData("Match")]
+    public void OppositeTurnsResumeFromSavedProgress(string kind)
+    {
+        using var e = Contact(50, 0, 600, 0, 1000, thrust: 40);
+        var command = Order("parallel", new(FlightModes.Intercept, InterceptKind: kind, PilotSpeed: true))
+            with { TargetObjectId = "OTHER" };
+        Send(e, command);
+        var mid = At(e, 32123);
+        Assert.NotNull(mid.Flight!.CoastCourse?.Curve);
+        var save = e.CaptureSaveStateForTests(mid.GameTimeMs, SimulationSpeed.Speed1, 32123);
+        var expected = At(e, 110000);
+        Assert.Equal(FlightStatus.Completed, expected.Flight!.Status);
+        e.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(save), true, isSave: true), true);
+        var loaded = e.CaptureSnapshot().Flight!;
+        Assert.Equal(mid.Flight.CoastCourse, loaded.CoastCourse);
+        Assert.Equal(mid.Flight.MeetingMs, loaded.MeetingMs);
+        var end = At(e, 110000);
+        Assert.Equal(FlightStatus.Completed, end.Flight!.Status);
+        Assert.Equal(expected.Objects[0].X, end.Objects[0].X, 5);
+        Assert.Equal(expected.Objects[0].Y, end.Objects[0].Y, 5);
+        Assert.Equal(kind == "Match" ? .6 : 1, end.Objects[0].SpeedKmS, 6);
+    }
+
+    [Fact]
+    public void MeetingRestoresRemainingTurnLockAndRejectsInvalidDuration()
+    {
+        using var e = Contact(-500, -1000, playerSpeed: 1000, thrust: 40);
+        var command = Order("meeting", new(FlightModes.Intercept, InterceptKind: "Match", PilotSpeed: true))
+            with { TargetObjectId = "OTHER" };
+        Send(e, command);
+        var start = At(e, 100);
+        var initial = e.CaptureSaveStateForTests(start.GameTimeMs, SimulationSpeed.Speed1, 100);
+        var moved = initial.GameState.SpaceObjects.Select(o => o.ObjectId == "OTHER"
+            ? o with { PositionX = 500 } : o).ToArray();
+        e.LoadScenario(initial with { GameState = initial.GameState with { SpaceObjects = moved } }, true);
+        var mid = At(e, 2317);
+        var held = Assert.IsType<MeetingTurnLock>(mid.Flight!.TurnLock);
+        Assert.Equal(3683, held.RemainingMs);
+        var save = e.CaptureSaveStateForTests(mid.GameTimeMs, SimulationSpeed.Speed1, 2317);
+        e.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(save), true, isSave: true), true);
+        Assert.Equal(held, e.CaptureSnapshot().Flight!.TurnLock);
+        Assert.Equal(1, At(e, 5999).Flight!.TurnLock!.RemainingMs);
+        Assert.Null(At(e, 6000).Flight!.TurnLock);
+        var invalid = save.GameState.Flight! with { TurnLock = held with { RemainingMs = 5001 } };
+        Assert.Throws<ScenarioException>(() => e.LoadScenario(save with
+            { GameState = save.GameState with { Flight = invalid } }, true));
+    }
+
     [Fact]
     public void MeetingTracksAnObjectAboveEngineLimitWithoutTryingToMatchIt()
     {
@@ -39,6 +89,32 @@ public sealed class PilotSpeedEngineTests
         Assert.Equal("unreachable", pursuit.Flight.Reason);
         Assert.Equal(5.5, pursuit.Objects[0].Direction, 6);
         Assert.Equal(1, pursuit.Objects[0].SpeedKmS);
+    }
+
+    [Theory]
+    [InlineData(FlightRequest.CoastIntercept)]
+    [InlineData("Match")]
+    public void RestoreInsideSteeringSamplePreservesThrustAndTurn(string kind)
+    {
+        using var e = Contact(700, 0, 1200, 90, 1000, thrust: 40);
+        Send(e, Order("throttle", new(FlightModes.SetSpeed, SpeedMps: 2000)));
+        Send(e, Order("track", new(FlightModes.Intercept, InterceptKind: kind, PilotSpeed: true))
+            with { TargetObjectId = "OTHER" });
+        var mid = At(e, 7317);
+        var slice = Assert.IsType<GuidanceSlice>(mid.Flight!.Slice);
+        Assert.Equal(17, slice.ElapsedMs);
+        var save = e.CaptureSaveStateForTests(mid.GameTimeMs, SimulationSpeed.Speed1, 7317);
+        var expected = At(e, 20000);
+        e.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(save), true, isSave: true), true);
+        Assert.Equal(slice, e.CaptureSnapshot().Flight!.Slice);
+        var actual = At(e, 20000);
+        Assert.Equal(expected.Objects[0].X, actual.Objects[0].X, 7);
+        Assert.Equal(expected.Objects[0].Y, actual.Objects[0].Y, 7);
+        Assert.Equal(expected.Objects[0].Direction, actual.Objects[0].Direction, 7);
+        Assert.Equal(expected.Objects[0].SpeedKmS, actual.Objects[0].SpeedKmS, 7);
+        var bad = save.GameState.Flight! with { Slice = slice with { ElapsedMs = 50 } };
+        Assert.Throws<ScenarioException>(() => e.LoadScenario(save with
+            { GameState = save.GameState with { Flight = bad } }, true));
     }
 
     [Fact]

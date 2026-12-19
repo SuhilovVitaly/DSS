@@ -19,6 +19,44 @@ public sealed class ApproachToTests
             Target = MeetingPlan.TargetAt(frame, ms) };
     }
 
+    [Theory]
+    [InlineData(false, "LRL")]
+    [InlineData(true, "RLR")]
+    public void Snapshot245MeetsAsteroidOnShortMiddleArc(bool mirror, string family)
+    {
+        // Default_500, tactical-map-20261218-082004-740-seq245. Replan from the
+        // observed poses, without importing the old 267.617 s detour from the save.
+        double Heading(double degrees) => mirror ? 360 - degrees : degrees;
+        double sign = mirror ? -1 : 1;
+        var ship = new ObjectMotionSnapshot("SPC-0001", sign * -33354052.320120223, 338272.7365167193,
+            .9824399999999998, Heading(9.407999999999504));
+        var target = new ObjectMotionSnapshot("AST-0001", sign * -33354219.16396427, 338133.17870510404,
+            .6581401992273264, Heading(46.88479879613355));
+        var request = new FlightRequest(FlightModes.Route, Points: [new(null, null, target.ObjectId)],
+            FinalMode: FlightFinal.Pass, PilotSpeed: true);
+        var frame = new FlightFrame(RoutePlan.Select(new("pass", ship.ObjectId, "motor", request), 0),
+            ship, target, .04, .04, 6, 4, 0, 0);
+
+        var route = Assert.IsType<ApproachRoute>(PilotNavigation.PlanApproachTo(frame));
+        Assert.InRange(route.DurationMs, 64027, 64028);
+        Assert.InRange(route.Length / 10, 62.903, 62.904);
+        Assert.Equal(family, route.Type);
+        Assert.True(route.Second < Math.PI * 10 * ship.SpeedKmS / (4 * Math.PI / 180));
+        var predicted = ApproachLineCaptureMath.PredictPose(route, route.DurationMs);
+        var crossing = LinearMotionPredictor.PredictStraightPose(target.X, target.Y, target.Direction,
+            target.SpeedKmS, route.DurationMs);
+        Assert.Equal(crossing.X, predicted.X, 5);
+        Assert.Equal(crossing.Y, predicted.Y, 5);
+
+        var underway = Advance(frame, 32000);
+        Assert.Equal(route with { ElapsedMs = 32000 }, underway.State.PassRoute);
+        var end = Advance(underway, 32028);
+        Assert.Equal(FlightStatus.Completed, end.State.Status);
+        Assert.Equal(ship.SpeedKmS, end.Ship.SpeedKmS);
+        Assert.Equal(target.Direction, end.Ship.Direction, 6);
+        Assert.InRange(ArrivalPlan.Range(end.Ship, end.Target!.X, end.Target.Y), 0, .001);
+    }
+
     [Fact]
     public void LivePassRechecksOnMotionSecondsAndKeepsUnchangedGeometry()
     {

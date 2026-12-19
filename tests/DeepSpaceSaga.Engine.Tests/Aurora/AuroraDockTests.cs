@@ -10,6 +10,7 @@ public sealed class AuroraDockTests
     [Theory]
     [InlineData(true, "asset:officer", "Rafael Ibarra")]
     [InlineData(true, "Images/Persons/M10/Whole/Etienne_Morel/OXBLOODAEGIS/portrait/indifference.png", "Rafael Ibarra")]
+    [InlineData(false, "Images/Persons/W10/Whole/Marina_Ayala/OXBLOODAEGIS/portrait/indifference.png", "Marina Ayala")]
     [InlineData(false, "Images/Persons/W10/Whole/Marina_Ayala/IVORYFLIGHT/portrait/indifference.png", "Marina Ayala")]
     public void PreviousFreeportPortraitRestoresWithoutRelaxingFrameChecks(bool security, string old, string name)
     {
@@ -21,7 +22,7 @@ public sealed class AuroraDockTests
         var dialogue = world.DialogueState!;
         var current = dialogue.ActiveDialogue!;
         Assert.Equal(name, current.SpeakerDisplayName);
-        Assert.Equal(security ? "asset:officer" : "Images/Persons/W10/Whole/Marina_Ayala/OXBLOODAEGIS/portrait/indifference.png",
+        Assert.Equal(security ? "asset:officer" : "Images/Persons/W11/Whole/Marina_Ayala/OXBLOODAEGIS/portrait/indifference.png",
             current.SpeakerPortraitImage);
         var legacy = current with { SpeakerPortraitImage = old, Frame = current.Frame! with { Portrait = old } };
         var objects = world.SpaceObjects.Select(o => o.ObjectId == Port && !security
@@ -55,7 +56,7 @@ public sealed class AuroraDockTests
         Assert.Equal("arrival", contact.ActiveDialogue?.DialogueDefinitionId);
         Assert.Equal("Ева Ли", contact.ActiveDialogue!.Parameters["lieutenant"]);
         Assert.Equal("Marina Ayala", contact.ActiveDialogue.SpeakerDisplayName);
-        Assert.Contains("W10/Whole/Marina_Ayala/", contact.ActiveDialogue.SpeakerPortraitImage);
+        Assert.Contains("W11/Whole/Marina_Ayala/", contact.ActiveDialogue.SpeakerPortraitImage);
         ChapterFlow.Choose(game, "identify");
         ChapterFlow.Choose(game, "help");
         game.LoadScenario(game.CaptureSaveState(), true);

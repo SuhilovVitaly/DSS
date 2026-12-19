@@ -138,7 +138,7 @@ public sealed class ObjectInfoPanel
         _showPressedImage = LoadImage($"{XenonAssetsPath}/expand-pressed.png");
     }
 
-    private static SKBitmap? LoadImage(string path)
+    internal static SKBitmap? LoadImage(string path)
     {
         try { return File.Exists(path) ? SKBitmap.Decode(path) : null; }
         catch { return null; }
@@ -467,7 +467,7 @@ public sealed class ObjectInfoPanel
     /// (<see cref="ObjectInfoPanelData.Image"/>) when present and loadable, otherwise the
     /// generic per-type icon, otherwise null (caller draws the placeholder rect).
     /// </summary>
-    private SKBitmap? ResolveObjectImage(ObjectInfoPanelData data)
+    internal SKBitmap? ResolveObjectImage(ObjectInfoPanelData data)
     {
         if (data.Image is { Length: > 0 } imagePath)
         {

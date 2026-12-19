@@ -12,13 +12,15 @@ public static partial class ApproachPursuitMath
         public static readonly ApproachInterceptSolution None = new(false, 0, 0, default);
     }
 
+    private readonly record struct CurveBranch(string Type, bool ShortMiddle = false);
+
     private static bool TryCreateLineCurvePlan(
         double along,
         double cross,
         double headingRadians,
         double turnRadius,
         double endpoint,
-        string curveType,
+        CurveBranch branch,
         out ApproachFlyThroughPlan plan)
     {
         plan = default;
@@ -31,12 +33,12 @@ public static partial class ApproachPursuitMath
         double theta = Mod2Pi(Math.Atan2(dy, dx));
         double alpha = Mod2Pi(headingRadians - theta);
         double beta = Mod2Pi(-theta);
-        if (!TryEvaluateCurveType(curveType, alpha, beta, normalizedDistance,
-                out double first, out double second, out double third))
+        if (!TryEvaluateCurveType(branch.Type, alpha, beta, normalizedDistance,
+                out double first, out double second, out double third, branch.ShortMiddle))
             return false;
 
         plan = new ApproachFlyThroughPlan(
-            curveType,
+            branch.Type,
             first * turnRadius,
             second * turnRadius,
             third * turnRadius);
@@ -50,8 +52,9 @@ public static partial class ApproachPursuitMath
     // Between these points the length formulas are smooth.
     private static int GetCurveBreakpoints(
         double along, double cross, double headingRadians, double radius,
-        string type, double lower, double upper, double weight, Span<double> points)
+        CurveBranch branch, double lower, double upper, double weight, Span<double> points)
     {
+        string type = branch.Type;
         int count = 0;
         AddPoint(points, ref count, lower, lower, upper);
         AddPoint(points, ref count, upper, lower, upper);
@@ -88,8 +91,8 @@ public static partial class ApproachPursuitMath
             // A zero last turn places it opposite the end circle.
             AddCircleCrossings(points, ref count, cx, -e - cy, 2, radius, lower, upper);
 
-            // With u=x-cx, d²=u²+v², L'=-4u/(d*sqrt(16-d²)).
-            // weight*L'=1 reduces to a quadratic in z=u², with u<0.
+            // With u=x-cx, d²=u²+v², L'=±4u/(d*sqrt(16-d²)).
+            // weight*L'=1 requires u>0 for a short middle arc, u<0 for a long one.
             double v2 = v * v;
             if (v2 <= 16)
             {
@@ -99,7 +102,7 @@ public static partial class ApproachPursuitMath
                 double sqrt = Math.Sqrt(Math.Max(0, discriminant));
                 double z = b >= 0 && b + sqrt > 0 ? -2 * c / (b + sqrt) : (-b + sqrt) / 2;
                 if (z >= 0)
-                    AddPoint(points, ref count, (cx - Math.Sqrt(z)) * radius, lower, upper);
+                    AddPoint(points, ref count, (cx + (branch.ShortMiddle ? 1 : -1) * Math.Sqrt(z)) * radius, lower, upper);
             }
         }
 
@@ -161,7 +164,7 @@ public static partial class ApproachPursuitMath
     internal static ApproachInterceptSolution SolveInterceptFlyThroughPlan(
         double shipX, double shipY, double shipDirectionDegrees, double shipSpeedKmS,
         double targetX, double targetY, double targetDirectionDegrees,
-        double targetSpeedKmS, int angularInertiaDegPerSec)
+        double targetSpeedKmS, int angularInertiaDegPerSec, string? curveType = null)
     {
         if (shipSpeedKmS <= 0 || angularInertiaDegPerSec <= 0 || targetSpeedKmS <= 0)
             return ApproachInterceptSolution.None;
@@ -196,26 +199,34 @@ public static partial class ApproachPursuitMath
                 return ApproachInterceptSolution.None;
             horizon = a < 0 ? (-dot + Math.Sqrt(discriminant)) / -a : double.PositiveInfinity;
         }
-        double upper = targetSpeed * horizon;
         var best = ApproachInterceptSolution.None;
         const double tolerance = 1e-6;
-        Span<double> points = stackalloc double[32];
 
         foreach (string type in AllCurveTypes)
         {
-            if (a == 0)
-                upper = EqualSpeedUpper(type);
-            int count = GetCurveBreakpoints(along, cross, heading, radius, type, 0, upper, ratio, points);
+            if (curveType != null && type != curveType) continue;
+            Search(new(type));
+            // A moving target requires simultaneous arrival. The short middle arc
+            // can meet that constraint even when a fixed-endpoint path arrives early.
+            if (type[1] != 'S') Search(new(type, ShortMiddle: true));
+        }
+        return best;
+
+        void Search(CurveBranch branch)
+        {
+            Span<double> points = stackalloc double[32];
+            double upper = a == 0 ? EqualSpeedUpper(branch) : targetSpeed * horizon;
+            int count = GetCurveBreakpoints(along, cross, heading, radius, branch, 0, upper, ratio, points);
             for (int i = 0; i < count; i++)
             {
-                Check(type, points[i]);
+                Check(branch, points[i]);
                 if (i == 0)
                     continue;
                 double lo = InsideBoundary(points[i - 1], points[i], radius);
                 double hi = InsideBoundary(points[i], points[i - 1], radius);
-                Check(type, lo);
-                Check(type, hi);
-                if (!Curve(type, lo, out var low) || !Curve(type, hi, out var high))
+                Check(branch, lo);
+                Check(branch, hi);
+                if (!Curve(branch, lo, out var low) || !Curve(branch, hi, out var high))
                     continue;
                 double lowResidual = Residual(low, lo);
                 double highResidual = Residual(high, hi);
@@ -224,7 +235,7 @@ public static partial class ApproachPursuitMath
                 for (int iteration = 0; iteration < 100; iteration++)
                 {
                     double mid = lo + (hi - lo) / 2;
-                    if (mid == lo || mid == hi || !Curve(type, mid, out var candidate))
+                    if (mid == lo || mid == hi || !Curve(branch, mid, out var candidate))
                         break;
                     double residual = Residual(candidate, mid);
                     // Near equal speeds amplify a small residual into a large
@@ -232,7 +243,7 @@ public static partial class ApproachPursuitMath
                     // the residual tolerance is only an acceptance check.
                     if (residual == 0)
                     {
-                        Check(type, mid);
+                        Check(branch, mid);
                         break;
                     }
                     if (Math.Sign(residual) == Math.Sign(lowResidual))
@@ -243,21 +254,21 @@ public static partial class ApproachPursuitMath
                     else
                         hi = mid;
                 }
-                Check(type, lo + (hi - lo) / 2);
+                Check(branch, lo + (hi - lo) / 2);
             }
         }
-        return best;
 
-        bool Curve(string type, double x, out ApproachFlyThroughPlan plan) =>
-            TryCreateLineCurvePlan(along, cross, heading, radius, x, type, out plan);
+        bool Curve(CurveBranch branch, double x, out ApproachFlyThroughPlan plan) =>
+            TryCreateLineCurvePlan(along, cross, heading, radius, x, branch, out plan);
 
-        double EqualSpeedUpper(string type)
+        double EqualSpeedUpper(CurveBranch branch)
         {
+            string type = branch.Type;
             // All finite domain/wrap boundaries are analytic. Beyond the last one,
             // a CSC residual L(x)-x decreases monotonically to its asymptote; CCC
             // curves have a bounded domain. No arbitrary flight-duration cap.
             Span<double> boundaries = stackalloc double[32];
-            int count = GetCurveBreakpoints(along, cross, heading, radius, type,
+            int count = GetCurveBreakpoints(along, cross, heading, radius, branch,
                 0, double.MaxValue, 1, boundaries);
             double end = Math.Max(Math.Abs(along) + Math.Abs(cross) + 16 * radius,
                 boundaries[count - 2] + radius);
@@ -274,7 +285,7 @@ public static partial class ApproachPursuitMath
             double limit = radius * (first + last) - cx;
             if (limit >= 0)
                 return end;
-            while (Curve(type, end, out var plan) && Residual(plan, end) > 0)
+            while (Curve(branch, end, out var plan) && Residual(plan, end) > 0)
             {
                 double next = end * 2;
                 if (!double.IsFinite(next))
@@ -290,9 +301,9 @@ public static partial class ApproachPursuitMath
         double Residual(ApproachFlyThroughPlan plan, double x) =>
             plan.RemainingUnits - speed * (x / targetSpeed);
 
-        void Check(string type, double x)
+        void Check(CurveBranch branch, double x)
         {
-            if (!Curve(type, x, out var plan))
+            if (!Curve(branch, x, out var plan))
                 return;
             double time = x / targetSpeed;
             double travelled = speed * time;

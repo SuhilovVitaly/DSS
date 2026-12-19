@@ -21,6 +21,8 @@ public static class RendezvousPlan
         long elapsed = 0, budget = coordinate ? long.MaxValue : f.State.HorizonMs;
         var ship = f.Ship;
         double path = 0;
+        GuidanceSlice? slice = null;
+        bool dynamicMeeting = PilotNavigation.IsDynamicMeeting(request);
         while (true)
         {
             var t = MeetingPlan.TargetAt(f, elapsed);
@@ -28,7 +30,7 @@ public static class RendezvousPlan
             bool inside = range >= inner && range <= outer;
             double relative = VelocityPlan.Relative(ship, t);
             bool matched = coordinate ? ship.SpeedKmS == 0 : VelocityPlan.Compatible(ship, t);
-            bool done = inside && matched;
+            bool done = inside && matched && slice == null;
             bool late = !done && (elapsed >= budget || (range - outer) > (Math.Max(ship.SpeedKmS, cap) + 2 * t.SpeedKmS) * (budget - elapsed) / 1000);
             if (done || late || elapsed == f.DeltaMs)
             {
@@ -41,12 +43,14 @@ public static class RendezvousPlan
                     Axes = done || late ? FlightAxes.None : FlightAxes.Both,
                     ErrorKm = range - km,
                     RelativeKmS = relative,
-                    HorizonMs = coordinate ? f.State.HorizonMs : budget - elapsed
+                    HorizonMs = coordinate ? f.State.HorizonMs : budget - elapsed,
+                    Slice = late ? null : slice
                 },
                     path + spare * ship.SpeedKmS / 1000, elapsed);
             }
             long dt = Math.Min(Math.Min(budget, f.DeltaMs) - elapsed, 100 - (f.MotionTimeMs + elapsed) % 100);
             var current = f with { Ship = ship, Target = t, DeltaMs = dt, MotionTimeMs = f.MotionTimeMs + elapsed };
+            double before = path;
             if (inside)
             {
                 if (coordinate) current = current with { Target = t with { Direction = ship.Direction } };
@@ -69,6 +73,8 @@ public static class RendezvousPlan
                     ship = leg.Ship; path += leg.PathKm;
                 }
             }
+            if (dynamicMeeting && dt < 100 - current.MotionTimeMs % 100 && elapsed + dt < budget)
+                slice = GuidanceSampling.Capture(current, ship, path - before, null);
             elapsed += dt;
         }
     }

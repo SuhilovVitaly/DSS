@@ -62,11 +62,21 @@ public sealed partial class GameSessionScreen
 
     private void DrawMeeting(SKCanvas canvas, int width, int height)
     {
-        if (_buffer.Latest?.Snapshot is not { } world || MeetingMarker(world) is not { } marker) return;
+        if (_buffer.Latest?.Snapshot is not { Flight: { } order } world) return;
+        var contact = MeetingMarker(world);
+        bool dynamicIntercept = PilotNavigation.IsDynamicIntercept(order.Request);
+        if (dynamicIntercept)
+        {
+            // The engine's current tangent can end far from the projected powered intercept.
+            if (_dashboardLine is not { Leg: { } leg, Final: { MeetingX: double mx, MeetingY: double my } end } ||
+                end.Id != order.Id || end.TargetId != order.TargetId || order.Status != FlightStatus.Running) return;
+            contact = new(mx, my, leg.Ms);
+        }
+        if (contact is not { } marker) return;
         DrawNavigationTargetMarker(canvas, marker.X, marker.Y, width, height);
         var (x, y) = _camera.WorldToScreen(marker.X, marker.Y, width, height);
         canvas.DrawText(string.Format(FlightText("ExitSpeed"), marker.Ms / 1000d), (float)x + 10, (float)y - 10, _panelTextPaint);
-        var order = world.Flight!;
+        if (dynamicIntercept && (order.PilotTargetMps != null || FindPlayerShipMotion(world)?.SpeedHoldAccelerationKmS2 != null)) return;
         if (!ReferenceEquals(world, _warningSnapshot))
         {
             _warningSnapshot = world;

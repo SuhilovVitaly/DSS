@@ -17,7 +17,7 @@ internal sealed record W10PortraitPackReport(
 }
 
 /// <summary>
-/// Packs the artist's individual W10 bust PNGs (<c>W10/&lt;branch&gt;/&lt;character&gt;/&lt;costume&gt;/portrait/*.png</c>)
+/// Packs W10/M10 busts or W11/M11 full-length masters and their registered dialogue crops
 /// into one stored ZIP per character plus <c>manifest.json</c>. The neutral <c>indifference.png</c> of every costume
 /// is a full frame; every other emotion keeps the smaller of a full frame and a diff against that neutral frame.
 /// The previous packs are replaced only after every frame of the new set has been read back exactly.
@@ -39,7 +39,7 @@ internal static class W10PortraitPackBuilder
         string folder = PackedPortraitCatalog.FolderFor(edition);
         string source = Path.Combine(Path.GetFullPath(sourceRoot), edition.ToString());
         var groups = Discover(source, edition);
-        if (groups.Count == 0) throw new InvalidDataException($"No {edition} bust portraits found under {source}.");
+        if (groups.Count == 0) throw new InvalidDataException($"No {edition} portraits found under {source}.");
         string target = Path.GetFullPath(Path.Combine(contentRoot, folder));
         // The staging folder mirrors a content root, so the game reader verifies it unchanged.
         string stagingRoot = target + ".staging";
@@ -51,7 +51,7 @@ internal static class W10PortraitPackBuilder
             var results = new ConcurrentBag<PackResult>();
             try
             {
-                Parallel.ForEach(groups, new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount },
+                Parallel.ForEach(groups, new ParallelOptions { MaxDegreeOfParallelism = edition is PortraitEdition.W11 or PortraitEdition.M11 ? 2 : Environment.ProcessorCount },
                     group => results.Add(BuildPack(group.Key, group.Value, staging)));
             }
             catch (AggregateException error)
@@ -101,7 +101,14 @@ internal static class W10PortraitPackBuilder
             var frames = new List<SourceFrame>();
             foreach (string costume in Directory.EnumerateDirectories(character).Order(StringComparer.Ordinal))
             {
-                string portrait = Path.Combine(costume, "portrait");
+                bool master = edition is PortraitEdition.W11 or PortraitEdition.M11;
+                string portrait = Path.Combine(costume, master ? "full" : "portrait");
+                if (master)
+                {
+                    foreach (string required in new[] { NeutralFrame, "rage.png", "fear.png" })
+                        if (!File.Exists(Path.Combine(portrait, required)))
+                            throw new InvalidDataException($"Missing master {required} in {portrait}.");
+                }
                 if (!Directory.Exists(portrait)) continue;
                 foreach (string file in Directory.EnumerateFiles(portrait).Order(StringComparer.Ordinal))
                 {
@@ -113,6 +120,12 @@ internal static class W10PortraitPackBuilder
                     string id = $"Images/Persons/{edition}/{parts[0]}/{parts[1]}/{parts[2]}/portrait/{name}";
                     if (!ids.Add(id)) throw new InvalidDataException($"Ambiguous portrait ID {id}: {file}");
                     frames.Add(new SourceFrame(id, file, parts[2], name));
+                    if (master)
+                    {
+                        string full = $"Images/Persons/{edition}/{parts[0]}/{parts[1]}/{parts[2]}/full/{name}";
+                        if (!ids.Add(full)) throw new InvalidDataException($"Ambiguous master {full}.");
+                        frames.Add(new SourceFrame(full, file, parts[2] + "/full", name));
+                    }
                 }
             }
             if (frames.Count > 0) groups[$"{Path.GetFileName(branch)}/{Path.GetFileName(character)}.zip"] = frames.ToArray();
@@ -127,7 +140,8 @@ internal static class W10PortraitPackBuilder
         foreach (var costume in sources.GroupBy(s => s.Costume, StringComparer.Ordinal))
         {
             var decoded = costume.ToDictionary(s => s.FileName, s => Read(s), StringComparer.Ordinal);
-            pngBytes += costume.Sum(s => new FileInfo(s.Path).Length);
+            if (!costume.Key.EndsWith("/full", StringComparison.Ordinal))
+                pngBytes += costume.Sum(s => new FileInfo(s.Path).Length);
             var neutral = costume.FirstOrDefault(s => s.FileName == NeutralFrame);
             var basePixels = neutral is null ? default : decoded[neutral.FileName];
             foreach (var source in costume)
@@ -193,6 +207,12 @@ internal static class W10PortraitPackBuilder
         foreach (var frame in order)
         {
             string relative = frame.Id["Images/Persons/".Length..];
+            if (edition is PortraitEdition.W11 or PortraitEdition.M11)
+            {
+                var parts = relative.Split('/');
+                parts[4] = "full";
+                relative = string.Join('/', parts);
+            }
             var (expected, _, _) = Read(new SourceFrame(frame.Id, Path.Combine(sourceRoot, relative), "", ""));
             if (!store.Pixels(frame).AsSpan().SequenceEqual(expected)) mismatches++;
         }
@@ -202,6 +222,18 @@ internal static class W10PortraitPackBuilder
     private static (byte[] Pixels, int Width, int Height) Read(SourceFrame source)
     {
         using var bitmap = SKBitmap.Decode(source.Path) ?? throw new InvalidDataException($"Unreadable PNG: {source.Path}");
+        if (PackedPortraitCatalog.EditionFor(source.Id) is PortraitEdition.W11 or PortraitEdition.M11)
+        {
+            if (bitmap.Width != 1024 || bitmap.Height != 2048)
+                throw new InvalidDataException($"Expected 1024 x 2048 master: {source.Path}");
+            if (source.Id.Split('/')[6] == "portrait")
+            {
+                using var crop = new SKBitmap();
+                if (!bitmap.ExtractSubset(crop, SKRectI.Create(241, 247, 512, 512)))
+                    throw new InvalidDataException($"Cannot extract portrait: {source.Path}");
+                return (W10PortraitCodec.PixelsOf(crop), crop.Width, crop.Height);
+            }
+        }
         return (W10PortraitCodec.PixelsOf(bitmap), bitmap.Width, bitmap.Height);
     }
 

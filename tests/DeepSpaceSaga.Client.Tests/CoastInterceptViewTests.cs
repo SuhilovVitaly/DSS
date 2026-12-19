@@ -1,6 +1,7 @@
 using DeepSpaceSaga.Client.UI.Controls;
 using DeepSpaceSaga.Client.UI.Screens.GameSession;
 using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Engine.Content;
 using DeepSpaceSaga.Motion;
 using SkiaSharp;
 
@@ -30,9 +31,10 @@ public sealed class CoastInterceptViewTests
         screen.Render(surface.Canvas, width, height);
         var button = kind == "Match" ? screen.RendezvousButton : screen.InterceptButton;
         Assert.False(button.IsEmpty);
-        Assert.True(button.Top > screen.ApproachToButton.Bottom);
-        Assert.True(screen.InterceptButton.Right < screen.CancelManeuverButton.Left);
-        Assert.True(screen.RendezvousButton.Top > screen.CancelManeuverButton.Bottom);
+        Assert.Equal(screen.ApproachToButton.Top, button.Top);
+        Assert.True(screen.ApproachToButton.Right < screen.InterceptButton.Left);
+        Assert.True(screen.InterceptButton.Right < screen.RendezvousButton.Left);
+        Assert.True(screen.RendezvousButton.Right < screen.CancelManeuverButton.Left);
         Assert.True(screen.StopButton.Top >= 0);
         Assert.False(button.IntersectsWith(screen.MapToolbarRect));
         Assert.InRange(button.Bottom, 0, height / scale);
@@ -58,6 +60,54 @@ public sealed class CoastInterceptViewTests
         Assert.Equal(target.ObjectId, screen.CurrentFlightCard.Active.TargetId);
         Assert.NotEqual(ButtonState.Disabled, screen.CancelManeuverState);
         Assert.Equal(3, f.Player.SpeedKmS);
+    }
+
+    [Theory]
+    [InlineData(FlightRequest.CoastIntercept)]
+    [InlineData("Match")]
+    public async Task DashboardCanInterceptOrMeetStartStationOutsideDockLesson(string kind)
+    {
+        if (PublicDemoProfile.Enabled) return;
+        var path = Path.Combine(AppContext.BaseDirectory, "Scenarios", "Default_500", "scenario.json");
+        using var engine = EngineContentLoader.CreateEngineFromScenarioFile(DefaultSystemContentTests.Settings, path, 42);
+        var connection = new ManualManeuverInputTests.ProbeConnection(engine);
+        await using var session = new GameSessionHandle(connection, deferDebugTuningWrites: true);
+        var world = engine.CaptureSnapshotForTests() with { SelectedObjectId = "SPC-0002" };
+        var station = GameSessionScreen.ObservedContact(world, world.SelectedObjectId);
+        Assert.Equal(SpaceObjectType.Station, station?.ObjectType);
+        Assert.Equal("Unavailable", GameSessionScreen.PickerReason(FlightModes.Intercept, true, true, true, false, false));
+        Assert.Equal("Unavailable", GameSessionScreen.PickerReason("Escort", true, true, true, false, false));
+
+        using var surface = SKSurface.Create(new SKImageInfo(1920, 1080));
+        void Click(AuthoritativeSnapshot snapshot, bool lesson)
+        {
+            session.Buffer.Update(snapshot);
+            var screen = new GameSessionScreen(session.Buffer, new LinearMotionPredictor(), session);
+            screen.Render(surface.Canvas, 1920, 1080);
+            var button = kind == "Match" ? screen.RendezvousButton : screen.InterceptButton;
+            Assert.False(button.IsEmpty);
+            screen.OnMouseMove(button.MidX, button.MidY);
+            screen.Render(surface.Canvas, 1920, 1080);
+            var state = kind == "Match" ? screen.RendezvousButtonState : screen.InterceptButtonState;
+            Assert.Equal(lesson ? ButtonState.Disabled : ButtonState.Hovered, state);
+            if (lesson) Assert.Equal(Localization.Get("Flight.Unavailable"), screen.NavigationHint.Detail);
+            else Assert.Contains(Localization.Get(kind == "Match" ? "Flight.NavMatch" : "Flight.NavCatch"), screen.NavigationHint.Detail);
+            Assert.Empty(connection.Commands);
+            screen.OnMouseDown(button.MidX, button.MidY);
+            screen.OnMouseUp(button.MidX, button.MidY);
+        }
+
+        Click(world with { DemoCampaign = new(0, 0) { Aurora = new("rescued", world.SelectedObjectId, ArrivalReached: true) } }, true);
+        Assert.Empty(connection.Commands);
+        Click(world with { SnapshotSequence = world.SnapshotSequence + 1 }, false);
+        var command = Assert.Single(connection.Commands);
+        Assert.Equal(world.SelectedObjectId, command.TargetObjectId);
+        var flight = engine.CaptureSnapshotForTests().Flight;
+        Assert.Equal(FlightStatus.Running, flight?.Status);
+        Assert.Equal(world.SelectedObjectId, flight!.TargetId);
+        Assert.Equal(FlightModes.Intercept, flight.Request.Mode);
+        Assert.Equal(kind, flight.Request.InterceptKind);
+        Assert.True(flight.Request.PilotSpeed);
     }
 
     [Theory]
@@ -125,6 +175,55 @@ public sealed class CoastInterceptViewTests
         Assert.Equal(.5, end.Ship.SpeedKmS, 6);
         Assert.Equal(end.Ship.X, line.Points[^1].X, 6);
         Assert.Equal(end.Ship.Y, line.Points[^1].Y, 6);
+    }
+
+    [Theory]
+    [InlineData(FlightRequest.CoastIntercept)]
+    [InlineData("Match")]
+    public void ParallelContactPreviewFollowsBothTurnsAcrossCourseChecks(string kind)
+    {
+        var initial = Frame;
+        var f = initial with
+        {
+            Ship = initial.Ship with { Direction = 0, SpeedKmS = .98244 },
+            Target = new("t", 50, 0, .6581401992273264, 0),
+            AccelerationKmS2 = .04, BrakeKmS2 = .04,
+            State = initial.State with { Request = initial.State.Request with { PilotSpeed = true, InterceptKind = kind } }
+        };
+        var mid = PilotNavigation.Step(f with { DeltaMs = 11321 });
+        var frame = f with { State = mid.State, Ship = mid.Ship, MotionTimeMs = 11321, Target = MeetingPlan.TargetAt(f, 11321) };
+        var line = NavigationTrajectoryProjector.ProjectContact(frame);
+        long ms = line.Leg!.Value.Ms;
+        Assert.InRange(ms + 11321, 1, kind == "Match" ? 95200 : 57000);
+        Assert.True(line.Points.Count > 80);
+        var end = PilotNavigation.Step(frame with { DeltaMs = ms });
+        Assert.Equal(FlightStatus.Completed, end.State.Status);
+        Assert.Equal(end.Ship.X, line.Points[^1].X, 6);
+        Assert.Equal(end.Ship.Y, line.Points[^1].Y, 6);
+        Assert.Equal(kind == "Match" ? f.Target.SpeedKmS : f.Ship.SpeedKmS, end.Ship.SpeedKmS, 6);
+    }
+
+    [Fact]
+    public void MeetingPreviewFollowsTheLockedTurnUntilTheOtherSideReopens()
+    {
+        // Snapshot 245, 25.7 s into acceleration. No exact right tangent exists
+        // at this speed. The forecast must fly the remaining commitment first.
+        var f = new FlightFrame(new("meet", "p", "engine",
+            new(FlightModes.Intercept, InterceptKind: "Match", PilotSpeed: true), "t",
+            Phase: "Closing", RemainingMs: 300, TurnLock: new(1, null, 4400)),
+            new("p", -33354239.023536824, 337955.5826569233, 2.01044, 301.9961495968246),
+            new("t", -33354095.693500124, 338017.5756290093, .6581401992273264, 46.88479879613355),
+            .04, .04, 6, 4, 25700, 0);
+        var line = NavigationTrajectoryProjector.ProjectContact(f);
+        var turn = PilotNavigation.Step(f with { DeltaMs = 4000 });
+        Assert.Equal(f.Ship.Direction + 16, turn.Ship.Direction, 6);
+        Assert.Equal(turn.Ship.X, line.Points[8].X, 6);
+        Assert.Equal(turn.Ship.Y, line.Points[8].Y, 6);
+        var end = PilotNavigation.Step(f with { DeltaMs = line.Leg!.Value.Ms });
+        Assert.Equal(FlightStatus.Completed, end.State.Status);
+        Assert.Null(end.State.TurnLock);
+        // Compare physical separation (0.1 mm), independent of coordinate rounding.
+        Assert.InRange(ArrivalPlan.Range(end.Ship, line.Points[^1].X, line.Points[^1].Y), 0, 1e-7);
     }
 
     [Fact]

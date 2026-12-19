@@ -28,7 +28,7 @@ public sealed class Ep0053Us0006Tk0001Tests
             var survivor = Assert.Single(result.Company!.Prisoners!.Prisoners);
             Assert.Equal(CrewGender.Female, survivor.Gender);
             Assert.NotNull(survivor.PortraitAssetId);
-            Assert.StartsWith("Images/Persons/W10/Whole/", survivor.PortraitAssetId);
+            Assert.StartsWith("Images/Persons/W11/Whole/", survivor.PortraitAssetId);
             Assert.True(PackedPortraitCatalog.ContentImageExists(AuroraFlow.Root, survivor.PortraitAssetId));
             var person = survivor.PortraitAssetId.Split('/')[4];
             Assert.DoesNotContain(person, new[] { "Marek_Havel", "Astrid_Lind", "Vera_Lisova", "Ada_Ferrer",

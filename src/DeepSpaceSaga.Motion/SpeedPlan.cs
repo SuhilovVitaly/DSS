@@ -23,15 +23,8 @@ public readonly record struct SpeedPlan(double TargetKmS, double Acceleration, d
     public (ObjectMotionSnapshot Ship, double PathKm) Sample(ObjectMotionSnapshot start, double elapsedMs)
     {
         if (!double.IsFinite(elapsedMs) || elapsedMs < 0) throw new ArgumentOutOfRangeException(nameof(elapsedMs));
-        double ms = Math.Min(elapsedMs, DurationMs);
-        double rate = start.TurnHoldRateDegPerSec ?? 0;
-        var arc = HoldMotion.SampleArc(start.X, start.Y, start.SpeedKmS, start.Direction, Acceleration, rate, ms);
-        double path = (arc.SpeedKmS + start.SpeedKmS) * ms / 2000;
-        if (elapsedMs >= DurationMs)
-        {
-            arc = HoldMotion.SampleArc(arc.X, arc.Y, TargetKmS, arc.Direction, 0, rate, elapsedMs - ms);
-            path = DistanceKm + TargetKmS * (elapsedMs - ms) / 1000;
-        }
+        var arc = SampleArc(start.X, start.Y, start.SpeedKmS, start.Direction,
+            start.TurnHoldRateDegPerSec ?? 0, elapsedMs, out double path);
         return (start with
         {
             X = arc.X,
@@ -41,5 +34,16 @@ public readonly record struct SpeedPlan(double TargetKmS, double Acceleration, d
             SpeedHoldLatched = false,
             SpeedHoldAccelerationKmS2 = null
         }, path);
+    }
+
+    internal (double X, double Y, double SpeedKmS, double Direction) SampleArc(
+        double x, double y, double speed, double heading, double rate, double elapsedMs, out double path)
+    {
+        double ms = Math.Min(elapsedMs, DurationMs);
+        var arc = HoldMotion.SampleArc(x, y, speed, heading, Acceleration, rate, ms);
+        path = (arc.SpeedKmS + speed) * ms / 2000;
+        if (elapsedMs < DurationMs) return arc;
+        path = DistanceKm + TargetKmS * (elapsedMs - ms) / 1000;
+        return HoldMotion.SampleArc(arc.X, arc.Y, TargetKmS, arc.Direction, 0, rate, elapsedMs - ms);
     }
 }

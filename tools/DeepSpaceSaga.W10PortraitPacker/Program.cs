@@ -2,8 +2,8 @@ using System.Text.Json;
 using DeepSpaceSaga.Contracts;
 using DeepSpaceSaga.Client.Portraits.Packed;
 
-// Packs the artist's W10 or M10 bust PNGs into the versioned per-character archives of the client.
-// Usage: dotnet run --project tools/DeepSpaceSaga.W10PortraitPacker -- --source D:/BackUp/Characters [--output src/DeepSpaceSaga.Client] [--report <dir>] [--edition W10|M10]
+// Packs the artist's W10, M10, W11 or M11 portrait or full-length PNGs into the versioned per-character archives of the client.
+// Usage: dotnet run --project tools/DeepSpaceSaga.W10PortraitPacker -- --source D:/BackUp/Characters [--output src/DeepSpaceSaga.Client] [--report <dir>] [--edition W10|M10|W11|M11]
 var edition = PortraitEdition.W10;
 string? source = null, output = null, report = null;
 for (int i = 0; i < args.Length; i++)
@@ -13,7 +13,7 @@ for (int i = 0; i < args.Length; i++)
     {
         case "--edition":
             string value = Value();
-            if (value is not ("W10" or "M10")) { Console.Error.WriteLine("Expected W10 or M10."); return 2; }
+            if (value is not ("W10" or "M10" or "W11" or "M11")) { Console.Error.WriteLine("Expected W10, M10, W11 or M11."); return 2; }
             edition = Enum.Parse<PortraitEdition>(value);
             break;
         case "--source": source = Value(); break;
@@ -26,7 +26,7 @@ for (int i = 0; i < args.Length; i++)
 }
 if (source is null)
 {
-    Console.Error.WriteLine("--source <artist folder containing W10 or M10> is required; the packer has no implicit artist path.");
+    Console.Error.WriteLine("--source <artist folder containing W10, M10, W11 or M11> is required; the packer has no implicit artist path.");
     return 2;
 }
 output ??= Path.Combine(FindRepository(), "src", "DeepSpaceSaga.Client");
@@ -35,7 +35,7 @@ try
     var started = DateTime.UtcNow;
     var result = W10PortraitPackBuilder.Build(source, output, Console.Out, edition);
     var text = $"""
-        {edition} bust portrait pack
+        {edition} portrait pack
         source: {Path.GetFullPath(source)}
         output: {Path.GetFullPath(Path.Combine(output, PackedPortraitCatalog.FolderFor(edition)))}
         frames: {result.Frames} (full {result.FullFrames}, diff {result.DiffFrames}, diffs with erased pixels {result.DiffsWithErase})

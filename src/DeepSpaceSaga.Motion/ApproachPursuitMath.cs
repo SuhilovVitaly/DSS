@@ -73,7 +73,7 @@ public static partial class ApproachPursuitMath
 
     private static bool TryEvaluateCurveType(
         string curveType, double alpha, double beta, double normalizedDistance,
-        out double first, out double second, out double third)
+        out double first, out double second, out double third, bool shortMiddle = false)
     {
         var candidate = curveType switch
         {
@@ -81,8 +81,8 @@ public static partial class ApproachPursuitMath
             "RSR" => EvaluateRsr(alpha, beta, normalizedDistance),
             "LSR" => EvaluateLsr(alpha, beta, normalizedDistance),
             "RSL" => EvaluateRsl(alpha, beta, normalizedDistance),
-            "RLR" => EvaluateRlr(alpha, beta, normalizedDistance),
-            "LRL" => EvaluateLrl(alpha, beta, normalizedDistance),
+            "RLR" => EvaluateRlr(alpha, beta, normalizedDistance, shortMiddle),
+            "LRL" => EvaluateLrl(alpha, beta, normalizedDistance, shortMiddle),
             _ => throw new ArgumentOutOfRangeException(nameof(curveType), curveType, "Unknown Dubins curve type.")
         };
         if (candidate is null)
@@ -131,24 +131,30 @@ public static partial class ApproachPursuitMath
         return (Mod2Pi(a - x), p, Mod2Pi(b - x));
     }
 
-    private static (double First, double Second, double Third)? EvaluateRlr(double a, double b, double d)
+    private static double MiddleArc(double distance, bool shortMiddle)
+    {
+        // The two possible middle-circle centres give complementary sweeps.
+        // asin retains the small angle near coincident circles.
+        double angle = 2 * Math.Asin(Math.Min(1, distance / 4));
+        return Mod2Pi(shortMiddle ? angle : 2 * Math.PI - angle);
+    }
+
+    private static (double First, double Second, double Third)? EvaluateRlr(double a, double b, double d, bool shortMiddle)
     {
         double dx = d - Math.Sin(a) + Math.Sin(b), dy = Math.Cos(a) - Math.Cos(b);
         double distance = Math.Sqrt(dx * dx + dy * dy);
         if (distance > 4 + 1e-12) return null;
-        // acos(1-distance²/8) loses the small angle near coincident circles.
-        // The equivalent 2*asin(distance/4) retains it for one-sided boundaries.
-        double p = Mod2Pi(2 * Math.PI - 2 * Math.Asin(Math.Min(1, distance / 4)));
+        double p = MiddleArc(distance, shortMiddle);
         double t = Mod2Pi(a - Math.Atan2(Math.Cos(a) - Math.Cos(b), d - Math.Sin(a) + Math.Sin(b)) + p / 2);
         return (t, p, Mod2Pi(a - b - t + p));
     }
 
-    private static (double First, double Second, double Third)? EvaluateLrl(double a, double b, double d)
+    private static (double First, double Second, double Third)? EvaluateLrl(double a, double b, double d, bool shortMiddle)
     {
         double dx = d + Math.Sin(a) - Math.Sin(b), dy = Math.Cos(b) - Math.Cos(a);
         double distance = Math.Sqrt(dx * dx + dy * dy);
         if (distance > 4 + 1e-12) return null;
-        double p = Mod2Pi(2 * Math.PI - 2 * Math.Asin(Math.Min(1, distance / 4)));
+        double p = MiddleArc(distance, shortMiddle);
         double t = Mod2Pi(-a - Math.Atan2(Math.Cos(a) - Math.Cos(b), d + Math.Sin(a) - Math.Sin(b)) + p / 2);
         return (t, p, Mod2Pi(Mod2Pi(b) - a - t + Mod2Pi(p)));
     }

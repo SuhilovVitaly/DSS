@@ -96,8 +96,11 @@ public sealed partial class SimulationEngine
         string? alias = (id, previous) switch
         {
             ("CHR-0003", "Images/Persons/W10/Whole/Marina_Ayala/IVORYFLIGHT/portrait/indifference.png") => "dispatch",
+            ("CHR-0003", "Images/Persons/W10/Whole/Marina_Ayala/OXBLOODAEGIS/portrait/indifference.png") => "dispatch",
             ("AR-BUYER", "Images/Persons/W10/Whole/Abril_Cervantes/IVORYFLIGHT/portrait/indifference.png") => "buyer",
+            ("AR-BUYER", "Images/Persons/W10/Whole/Abril_Cervantes/OXBLOODAEGIS/portrait/indifference.png") => "buyer",
             ("AR-COLLECTOR", "Images/Persons/W10/Whole/Aiko_Fujisawa/IVORYFLIGHT/portrait/indifference.png") => "collector",
+            ("AR-COLLECTOR", "Images/Persons/W10/Whole/Aiko_Fujisawa/OXBLOODAEGIS/portrait/indifference.png") => "collector",
             _ => null
         };
         return alias != null && _registry.Scope?.Manifest.Assets?.TryGetValue(alias, out var path) == true &&

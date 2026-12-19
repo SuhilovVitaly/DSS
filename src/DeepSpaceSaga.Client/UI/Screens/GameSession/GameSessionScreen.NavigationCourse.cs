@@ -82,7 +82,7 @@ public sealed partial class GameSessionScreen
             ShipEngineCommandTypes.TurnRightStep, Environment.TickCount64);
     }
 
-    private void DrawCoursePanel(SKCanvas canvas, float gap, bool ready)
+    private void DrawCoursePanel(SKCanvas canvas, bool ready)
     {
         if (PanelEngine?.EngineMotion is not { TurnRateDegPerSec: > 0 } || FindPlayerShip(_renderStates) is not { } player)
         {
@@ -91,22 +91,14 @@ public sealed partial class GameSessionScreen
             return;
         }
 
-        float width = HoldSpeedButton.Width;
-        SKRect Beside(SKRect rect) => SKRect.Create(rect.Left + width + gap, rect.Top, rect.Width, rect.Height);
-        SyncCourseButton = Beside(SyncSpeedButton);
-        HoldCourseButton = Beside(HoldSpeedButton);
-        CourseDial = Beside(SpeedDial);
-        TurnLeftButton = Beside(StopButton);
-        TurnRightButton = Beside(FullSpeedButton);
         float size = TurnLeftButton.Width;
 
         void TurnArrow(SKRect rect, int side)
         {
             var state = NavigationButtonState(rect, ready);
-            TabletopStyle.Button(canvas, rect, state);
             using var paint = new SKPaint
             {
-                Color = TabletopStyle.ButtonInk(state), IsAntialias = true, Style = SKPaintStyle.Stroke,
+                Color = DashboardButton(canvas, rect, state), IsAntialias = true, Style = SKPaintStyle.Stroke,
                 StrokeWidth = 2, StrokeCap = SKStrokeCap.Round, StrokeJoin = SKStrokeJoin.Round
             };
             float x = rect.MidX, top = rect.MidY - size / 7, u = size / 14;
@@ -124,14 +116,25 @@ public sealed partial class GameSessionScreen
         TurnArrow(TurnLeftButton, -1);
         TurnArrow(TurnRightButton, 1);
         double current = CourseOf(player.Pose);
-        bool narrow = width < 130;
-        MenuStyle.DrawButton(canvas, HoldCourseButton, narrow ? "=" : FlightText("FreezeCourse"),
-            NavigationButtonState(HoldCourseButton, ready && CanHoldCourse(player, current)));
-        MenuStyle.DrawButton(canvas, SyncCourseButton, FlightText(narrow ? "SyncCompact" : "HeadingSync"),
-            NavigationButtonState(SyncCourseButton, ready && SelectedNavigationMotion() != null));
+        DashboardButton(canvas, HoldCourseButton, NavigationButtonState(HoldCourseButton,
+            ready && CanHoldCourse(player, current)), FlightText("FreezeCourse"));
+        var sync = NavigationButtonState(SyncCourseButton, ready && SelectedNavigationMotion() != null);
+        float unit = size / 14;
+        using var ink = new SKPaint
+        {
+            Color = DashboardButton(canvas, SyncCourseButton, sync), IsAntialias = true, Style = SKPaintStyle.Stroke,
+            StrokeWidth = Math.Min(2, unit), StrokeCap = SKStrokeCap.Round
+        };
+        for (int side = -1; side <= 1; side += 2)
+        {
+            float x = SyncCourseButton.MidX + side * 1.6f * unit;
+            float y = SyncCourseButton.MidY + side * 1.6f * unit;
+            canvas.DrawLine(x - 2.5f * unit, y + 2.5f * unit, x + 2.5f * unit, y - 2.5f * unit, ink);
+            canvas.DrawLine(x, y - 2.5f * unit, x + 2.5f * unit, y - 2.5f * unit, ink);
+            canvas.DrawLine(x + 2.5f * unit, y, x + 2.5f * unit, y - 2.5f * unit, ink);
+        }
         CurrentCourseDegrees = current;
         TargetCourseDegrees = TargetCourse(current);
-        static string Degrees(double angle) => $"{Math.Round(angle, 1) % 360:0.#}°";
         DrawNavigationDial(canvas, CourseDial, NavigationDrag.Course, current, TargetCourseDegrees,
             Degrees(current), Degrees(TargetCourseDegrees));
     }

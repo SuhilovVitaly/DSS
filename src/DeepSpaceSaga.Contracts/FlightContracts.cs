@@ -75,9 +75,18 @@ public sealed record FlightRequest(
     }
 }
 
-/// <summary>Turn and tangent for a pilot-speed intercept. MeetingMs counts down from ContactMs.</summary>
+/// <summary>MeetingMs counts down from ContactMs to capture or the start of final matching.
+/// A compound curve is sampled from its original pose across ticks and save/load.</summary>
 public sealed record InterceptCourse(double Rate, double TurnMs, long ContactMs, double SpeedKmS,
-    double TurnDegS, double TargetDirection, double TargetSpeedKmS, bool LinearTarget);
+    double TurnDegS, double TargetDirection, double TargetSpeedKmS, bool LinearTarget,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ApproachRoute? Curve = null);
+
+/// <summary>Committed meeting approach. Direction is -1 for left, +1 for right.
+/// A null curve type denotes a turn followed by a tangent.</summary>
+public sealed record MeetingTurnLock(int Direction, string? CurveType, long RemainingMs)
+{
+    public const long DurationMs = 5000;
+}
 
 /// <summary>Confirmed order only. A rejected replacement belongs in CommandResults.</summary>
 public sealed record FlightState(
@@ -93,7 +102,17 @@ public sealed record FlightState(
     FlightState? SuspendedRoute = null, double? InterceptHeading = null, double? InterceptSpeedKmS = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? PilotTargetMps = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ApproachRoute? PassRoute = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] InterceptCourse? CoastCourse = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] InterceptCourse? CoastCourse = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MeetingTurnLock? TurnLock = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] GuidanceSlice? Slice = null);
+
+/// <summary>Origin of an unfinished physical steering sample, independent of presentation ticks.</summary>
+public sealed record GuidanceSlice(long StartMs, long ElapsedMs, double DistanceKm,
+    GuidancePose Ship, GuidancePose End, GuidancePose? Target, double? PresetMps,
+    long RemainingMs, double? Bearing, MeetingTurnLock? TurnLock, MeetingTurnLock? PreviousTurn,
+    double Acceleration, double Brake, double MaxSpeed, double TurnRate);
+
+public readonly record struct GuidancePose(double X, double Y, double Speed, double Heading);
 
 public sealed record FlightFrame(FlightState State, ObjectMotionSnapshot Ship, ObjectMotionSnapshot? Target,
     double AccelerationKmS2, double BrakeKmS2, double MaxSpeedKmS, double TurnDegS, long MotionTimeMs, long DeltaMs);

@@ -211,10 +211,10 @@ public sealed class StationResourceFieldContentTests
     }
 
     [Fact]
-    public void Stress_and_legacy_worlds_without_maps_preserve_authored_data()
+    public void Maneuver_and_legacy_worlds_without_maps_preserve_authored_data()
     {
-        // The approved world-only stress fixture retains its authored asteroid, station and module layout.
-        const string baselineHash = "27D3FECEB3319FF393AF9FF2C6EDBE4C95980FF514EC10CA96AC2432947FF9AE";
+        // The maneuver range retains its authored asteroid, station and module layout.
+        const string baselineHash = "BFFDD147A2247028DAA472FF9DEB8C3D5FF08851958BE51C9919C56D7CE31378";
         Assert.Equal(baselineHash, Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(File.ReadAllText(ScenarioPath("Default_500")).Replace("\r\n", "\n")))));
         using var enabled = new ContentFixture();
         using var disabled = new ContentFixture(enabled: false);
@@ -228,7 +228,7 @@ public sealed class StationResourceFieldContentTests
             var state = Save(first);
             Assert.Null(state.StationResourceFields);
             Assert.Equal(source.GameState.SpaceObjects.Count, state.SpaceObjects.Count);
-            if (name == "Default_500") Assert.Equal(502, state.SpaceObjects.Count);
+            if (name == "Default_500") Assert.Equal(22, state.SpaceObjects.Count);
             Assert.Equal(Json(Save(second)), Json(state));
         }
         Assert.Equal(baselineHash, Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(File.ReadAllText(ScenarioPath("Default_500")).Replace("\r\n", "\n")))));

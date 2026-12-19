@@ -17,10 +17,11 @@ internal static class OwnedBattleAssembly
     public static TacticalBattle Create(TacticalBattleCatalog catalog, string shipId, int hullCurrent, int maneuver,
         ImmutableArray<OwnedDroneData> wing, ImmutableArray<CrewMemberRuntime> crew, BattleScenario encounter,
         string scenarioId, long seed, string playerSide = "A",
-        ImmutableHashSet<string>? deployableDroneIds = null, bool openingAmbush = false)
+        ImmutableHashSet<string>? deployableDroneIds = null, bool anonymousAmbush = false)
     {
         encounter = TacticalBattleContentLoader.NormalizeScenario(encounter);
         var random = new Mulberry32(seed);
+        var faces = new EventPortraits(unchecked((ulong)seed));
         var drones = ImmutableArray.CreateBuilder<TacticalDrone>();
         var carriers = ImmutableArray.CreateBuilder<TacticalCarrier>();
         var selectedTactics = ImmutableArray.CreateBuilder<string>();
@@ -63,7 +64,7 @@ internal static class OwnedBattleAssembly
                         carrierFrame.Hull, catalog.Armor[layout.Armor].Armor, carrierFrame.Maneuver!.Value));
                 }
                 foreach (var start in side.Drones)
-                    drones.Add(BuildScenarioDrone(catalog, start, side.Id, random, openingAmbush));
+                    drones.Add(BuildScenarioDrone(catalog, start, side.Id, random, faces, anonymousAmbush));
             }
         }
 
@@ -184,7 +185,8 @@ internal static class OwnedBattleAssembly
             ? null
             : Enum.TryParse<CrewRole>(value, ignoreCase: true, out var role) ? role : null;
 
-    private static TacticalDrone BuildScenarioDrone(TacticalBattleCatalog catalog, BattleDroneStart start, string side, Mulberry32 random, bool openingAmbush)
+    private static TacticalDrone BuildScenarioDrone(TacticalBattleCatalog catalog, BattleDroneStart start, string side, Mulberry32 random,
+        EventPortraits faces, bool anonymousAmbush)
     {
         var layout = catalog.Layouts[start.Layout];
         var frame = catalog.Frames[layout.Class];
@@ -200,6 +202,13 @@ internal static class OwnedBattleAssembly
         double speed = PyMath.Clamp(start.Speed, limits.MinSpeed, limits.MaxSpeed);
         var pilot = catalog.Pilots[start.Pilot];
         int accuracy = Skill(pilot.Accuracy), maneuver = Skill(pilot.Maneuver);
+        // Chapter one reveals the survivor only at rescue, independently of the rescue source.
+        string? name = null, portrait = pilot.PortraitAssetId;
+        if (pilot.Gender is { } gender && EventPortraits.Includes(gender, portrait))
+        {
+            if (anonymousAmbush) portrait = null;
+            else (name, portrait) = faces.Draw(gender);
+        }
         return new(start.Id, side, new(start.X, start.Y, start.Course), layout.Hull ?? frame.Hull,
             armor.Armor, maneuver, accuracy, start.Pilot, layout, frame, weapon, armor, shield, shieldCount, engines, speed, decoy)
         {
@@ -207,8 +216,9 @@ internal static class OwnedBattleAssembly
             AmmoCapacity = frame.AmmoCapacity,
             AmmoUnitMassKg = 1.0,
             OriginCarrierId = start.OriginCarrierId,
-            PilotGender = openingAmbush ? pilot.Gender : null,
-            PilotPortraitAssetId = openingAmbush ? pilot.PortraitAssetId : null,
+            PilotName = name,
+            PilotGender = pilot.Gender,
+            PilotPortraitAssetId = portrait,
         };
 
         int Skill(PilotSkill skill) => skill.IsRange ? random.RandInt(skill.Minimum, skill.Maximum) : skill.Minimum;
