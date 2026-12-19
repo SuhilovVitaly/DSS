@@ -7,18 +7,43 @@ public sealed class MeetingForecast(FlightFrame origin)
 {
     public const int BatchSize = 16;
     private const int MaxWorkers = 4;
-    // Share the ceiling even while a cancelled forecast is winding down.
+    // One producer builds poses while at most three workers verify them.
+    // Share both limits across forecasts, including cancelled jobs winding down.
+    private static readonly SemaphoreSlim Producer = new(1, 1);
     private static readonly TaskScheduler Scheduler =
-        new ConcurrentExclusiveSchedulerPair(TaskScheduler.Default, MaxWorkers).ConcurrentScheduler;
+        new ConcurrentExclusiveSchedulerPair(TaskScheduler.Default, MaxWorkers - 1).ConcurrentScheduler;
     private bool _preferAligned;
 
     internal readonly record struct Plan(FlightFrame Frame, CoastIntercept.Path Path,
         InterceptCourse? Course, MeetingPlan.Solution Solution);
 
-    internal sealed class Batch(bool preferAligned)
+    internal sealed class Batch(bool preferAligned, CancellationToken cancellation = default)
     {
         internal bool PreferAligned => preferAligned;
-        internal List<Func<bool>> Checks { get; } = [];
+        private readonly List<Task> _checks = [];
+        private int _firstMismatch = int.MaxValue;
+        internal int Count => _checks.Count;
+        internal bool Failed => Volatile.Read(ref _firstMismatch) != int.MaxValue;
+
+        internal void Submit(Func<bool> chooseAligned)
+        {
+            int index = Count;
+            _checks.Add(Task.Factory.StartNew(() =>
+            {
+                if (cancellation.IsCancellationRequested || index >= Volatile.Read(ref _firstMismatch)) return;
+                if (chooseAligned() == PreferAligned) return;
+
+                // Completion order is irrelevant. Earlier choices must still run.
+                int first = Volatile.Read(ref _firstMismatch);
+                while (index < first)
+                {
+                    int observed = Interlocked.CompareExchange(ref _firstMismatch, index, first);
+                    if (observed == first) break;
+                    first = observed;
+                }
+            }, CancellationToken.None, TaskCreationOptions.DenyChildAttach, Scheduler));
+        }
+
         internal Plan? Previous { get; set; }
 
         // GuidanceSampling.Resume replays the unfinished 50 ms interval with
@@ -41,16 +66,9 @@ public sealed class MeetingForecast(FlightFrame origin)
 
         internal int FirstMismatch(CancellationToken token)
         {
-            if (Checks.Count == 0) return -1;
-            var options = new ParallelOptions
-            {
-                CancellationToken = token, MaxDegreeOfParallelism = MaxWorkers, TaskScheduler = Scheduler
-            };
-            var result = Parallel.For(0, Checks.Count, options, (i, loop) =>
-            {
-                if (Checks[i]() != PreferAligned) loop.Break();
-            });
-            return (int)(result.LowestBreakIteration ?? -1);
+            if (Count != 0) Task.WhenAll(_checks).GetAwaiter().GetResult();
+            token.ThrowIfCancellationRequested();
+            return Failed ? _firstMismatch : -1;
         }
     }
 
@@ -61,16 +79,29 @@ public sealed class MeetingForecast(FlightFrame origin)
         if (!PilotNavigation.IsDynamicMeeting(frame.State.Request) || frame.DeltaMs <= 0)
             throw new ArgumentException("Expected a meeting with a positive sample interval.", nameof(frame));
 
-        var batch = new Batch(_preferAligned);
+        Producer.Wait(token);
+        try
+        {
+            return Build(frame, count, token);
+        }
+        finally
+        {
+            Producer.Release();
+        }
+    }
+
+    private IReadOnlyList<FlightStep> Build(FlightFrame frame, int count, CancellationToken token)
+    {
+        var batch = new Batch(_preferAligned, token);
         var samples = new List<FlightStep>(count);
         var inputs = new (FlightFrame Frame, int End)[count];
         for (int i = 0; i < count; i++)
         {
-            token.ThrowIfCancellationRequested();
+            if (token.IsCancellationRequested) break;
             var step = PilotNavigation.Step(frame, batch);
-            inputs[i] = (frame, batch.Checks.Count);
+            inputs[i] = (frame, batch.Count);
             samples.Add(step);
-            if (i + 1 == count || step.State.PilotTargetMps == null || step.State.Status != FlightStatus.Running ||
+            if (batch.Failed || i + 1 == count || step.State.PilotTargetMps == null || step.State.Status != FlightStatus.Running ||
                 step.State.Request.Mode == FlightModes.SetSpeed) break;
             long next = frame.MotionTimeMs + frame.DeltaMs;
             frame = frame with
@@ -81,7 +112,6 @@ public sealed class MeetingForecast(FlightFrame origin)
         }
 
         int mismatch = batch.FirstMismatch(token);
-        token.ThrowIfCancellationRequested();
         if (mismatch < 0) return samples;
 
         // Every subsequent pose depends on the first bad choice. Replay the

@@ -47,6 +47,7 @@ public sealed class MeetingForecastTests
         var f = Snapshot();
         var batch = new MeetingForecast.Batch(false);
         PilotNavigation.Step(f, batch);
+        batch.FirstMismatch(default);
         var plan = Assert.IsType<MeetingForecast.Plan>(batch.Previous);
         var same = plan.Frame with { DeltaMs = 50 };
         Assert.True(batch.TryReuse(same, out var reused));
@@ -74,7 +75,7 @@ public sealed class MeetingForecastTests
         for (int i = 0; i < 80; i++)
         {
             int index = i;
-            batch.Checks.Add(() =>
+            batch.Submit(() =>
             {
                 int workers = Interlocked.Increment(ref active);
                 lock (batch) peak = Math.Max(peak, workers);
@@ -84,8 +85,33 @@ public sealed class MeetingForecastTests
             });
         }
         Assert.Equal(7, batch.FirstMismatch(default));
-        Assert.InRange(peak, 1, 4);
+        Assert.InRange(peak, 1, 3);
         Assert.Equal(0, active);
+    }
+
+    [Fact]
+    public void DecisionsRunBeforeBatchEndsAndEarliestMismatchWinsEvenIfItFinishesLast()
+    {
+        using var started = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        var batch = new MeetingForecast.Batch(true);
+        batch.Submit(() =>
+        {
+            started.Set();
+            Assert.True(release.Wait(TimeSpan.FromSeconds(10)));
+            return false;
+        });
+        try
+        {
+            Assert.True(started.Wait(TimeSpan.FromSeconds(5)));
+            batch.Submit(() => false);
+            Assert.True(SpinWait.SpinUntil(() => batch.Failed, TimeSpan.FromSeconds(5)));
+        }
+        finally
+        {
+            release.Set();
+        }
+        Assert.Equal(0, batch.FirstMismatch(default));
     }
 
     [Fact]
@@ -93,7 +119,7 @@ public sealed class MeetingForecastTests
     {
         using var cancel = new CancellationTokenSource();
         var batch = new MeetingForecast.Batch(false);
-        batch.Checks.Add(() => { cancel.Cancel(); return false; });
+        batch.Submit(() => { cancel.Cancel(); return false; });
         Assert.ThrowsAny<OperationCanceledException>(() => batch.FirstMismatch(cancel.Token));
         var f = Snapshot();
         Assert.ThrowsAny<OperationCanceledException>(() => new MeetingForecast(f).ProjectBatch(f, 16, cancel.Token));

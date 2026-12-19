@@ -46,3 +46,4 @@ stage: done
 - [Шаг симуляции и прогноз трёх манёвров с тягой](EP-maintenance-US-0067-TK-0039-maneuver-cadence/EP-maintenance-US-0067-TK-0039-maneuver-cadence.md)
 - [Ускорение прогноза встречи](EP-maintenance-US-0067-TK-0040-meeting-performance/EP-maintenance-US-0067-TK-0040-meeting-performance.md)
 - [Поэтапный прогноз встречи](EP-maintenance-US-0067-TK-0041-meeting-batches/EP-maintenance-US-0067-TK-0041-meeting-batches.md)
+- [Ускорение поиска и проверки вариантов встречи](EP-maintenance-US-0067-TK-0042-meeting-bounds/EP-maintenance-US-0067-TK-0042-meeting-bounds.md)

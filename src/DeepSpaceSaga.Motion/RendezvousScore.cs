@@ -27,6 +27,9 @@ internal static class RendezvousScore
         double vx = target.SpeedKmS * sin, vy = -target.SpeedKmS * cos;
         double gainLimit = Math.Min(f.AccelerationKmS2, f.BrakeKmS2);
         double x = f.Ship.X, y = f.Ship.Y, v = f.Ship.SpeedKmS, heading = f.Ship.Direction;
+        bool canSaturate = km == 0 && gainLimit > 0 && cap <= f.MaxSpeedKmS && cap <= 100 &&
+            f.TurnDegS is >= 1 and <= 90 && f.AccelerationKmS2 <= 100 && f.BrakeKmS2 <= 100;
+        bool tryLimit = canSaturate;
         long elapsed = 0;
         while (true)
         {
@@ -45,6 +48,17 @@ internal static class RendezvousScore
                 CannotFinish(f, target, v, heading, dx, dy, vx, vy, outer, limit - elapsed)) return null;
 
             long dt = Math.Min(limit - elapsed, 100 - now % 100);
+            if (canSaturate && !inside && dt == 100 && (tryLimit || now % 1000 == 0))
+            {
+                tryLimit = AtLimits(f, heading, v, dx, dy, vx, vy, range, gainLimit, cap,
+                    out double thrust, out double turn);
+                if (tryLimit)
+                {
+                    (x, y, v, heading) = HoldMotion.SampleArc(x, y, v, heading, thrust, turn, dt);
+                    elapsed += dt;
+                    continue;
+                }
+            }
             double desired = target.SpeedKmS, course = target.Direction;
             if (!inside)
             {
@@ -58,6 +72,31 @@ internal static class RendezvousScore
             (x, y, v, heading) = speed.SampleArc(x, y, v, heading, rate, dt, out _);
             elapsed += dt;
         }
+    }
+
+    // For a zero stand-off distance TrackingCommand's correction vector
+    // is collinear with the displacement. Use it only to prove both controls
+    // saturate for the entire 100 ms. Near any threshold use the normal path.
+    private static bool AtLimits(FlightFrame f, double heading, double speed, double dx, double dy,
+        double vx, double vy, double range, double gainLimit, double cap, out double thrust, out double turn)
+    {
+        thrust = turn = 0;
+        if (range >= 100_000 || speed <= 0 || heading is < 0 or >= 360) return false;
+        double gain = .1 * Math.Min(.6, Math.Sqrt(gainLimit / range));
+        double sx = vx + dx * gain, sy = vy + dy * gain;
+        double length = Math.Sqrt(sx * sx + sy * sy);
+        double angle = heading * Math.PI / 180;
+        double sin = Math.Sin(angle), cos = Math.Cos(angle);
+        double dot = sin * sx - cos * sy, cross = sin * sy + cos * sx;
+        // |sin(delta)| <= |delta| in radians. The dot product tests the
+        // controller's 60 degree cut-off. Leave room for polar round trips.
+        const double guard = 1e-7;
+        if (Math.Abs(cross) <= length * (f.TurnDegS * Math.PI / 1800) + guard ||
+            Math.Abs(dot - .5 * length) <= guard) return false;
+        double wanted = dot < .5 * length ? 0 : Math.Min(length, cap);
+        thrust = wanted < speed ? -f.BrakeKmS2 : f.AccelerationKmS2;
+        turn = Math.CopySign(f.TurnDegS, cross);
+        return Math.Abs(wanted - speed) > .1 * Math.Abs(thrust) + guard;
     }
 
     private static bool CannotFinish(FlightFrame f, ObjectMotionSnapshot target, double speed, double heading,
