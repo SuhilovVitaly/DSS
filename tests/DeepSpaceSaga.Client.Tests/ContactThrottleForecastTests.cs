@@ -42,6 +42,90 @@ public sealed class ContactThrottleForecastTests
         }
     }
 
+    [Theory]
+    [InlineData(4, 3500)]
+    [InlineData(3, 3601)]
+    public void EveryPublishedMeetingPrefixIsFrozenAndFollowsSequentialFlight(double speed, double preset)
+    {
+        var start = Contact("Match", speed, preset) with
+        {
+            Ship = new("p", 0, 0, speed, 305),
+            Target = new("rock", 400, 220, 1, 110)
+        };
+        var first = PilotNavigation.Step(start with { DeltaMs = 250 });
+        var published = new List<NavigationTrajectoryProjector.RouteLine>();
+        var line = ManeuverThrottleForecast.Project(start, firstSample: first, publish: published.Add);
+        Assert.True(published.Count >= 3);
+        int length = 2;
+        foreach (var prefix in published)
+        {
+            Assert.Null(prefix.Leg);
+            Assert.Equal(start.State, prefix.Final);
+            Assert.InRange(prefix.Points.Count - length, 1, MeetingForecast.BatchSize);
+            Assert.Equal(line.Points.Take(prefix.Points.Count), prefix.Points);
+            length = prefix.Points.Count;
+        }
+
+        var frame = start;
+        long duration = (long)Math.Ceiling(ManeuverThrottleForecast.Throttle(start).DurationMs);
+        int index = 0;
+        for (long elapsed = 0; elapsed < duration;)
+        {
+            long dt = Math.Min(250, duration - elapsed);
+            var step = PilotNavigation.Step(frame with { DeltaMs = dt });
+            Assert.Equal(new FutureTrajectoryPoint(step.Ship.X, step.Ship.Y), line.Points[++index]);
+            elapsed += dt;
+            frame = frame with
+            {
+                Ship = step.Ship, State = step.State, MotionTimeMs = start.MotionTimeMs + elapsed,
+                Target = MeetingPlan.TargetAt(start, elapsed)
+            };
+        }
+        Assert.Equal(1 + duration / 250, length);
+    }
+
+    [Fact]
+    public void CancellingAfterFirstPrefixStopsFurtherPublication()
+    {
+        using var cancellation = new CancellationTokenSource();
+        int published = 0;
+        Assert.ThrowsAny<OperationCanceledException>(() => ManeuverThrottleForecast.Project(
+            Contact("Match", 6, 3500), cancellation.Token, publish: prefix =>
+            {
+                Assert.Null(prefix.Leg);
+                published++;
+                cancellation.Cancel();
+            }));
+        Assert.Equal(1, published);
+    }
+
+    [Fact]
+    public async Task ReplacingAnInFlightMeetingCannotPublishTheOldTargetsLine()
+    {
+        var cache = new ManeuverForecastCache();
+        var original = Contact("Match", 6, 3500);
+        var replacement = Contact("Match", 6, 3500, 600) with
+        {
+            Target = new("second", 0, -6000, 1, 0),
+            State = original.State with { TargetId = "second" }
+        };
+        var expected = NavigationTrajectoryProjector.ProjectContact(replacement);
+        Assert.NotNull(expected.Leg);
+        cache.Get(original);
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        var line = cache.Get(replacement);
+        while (line.Leg == null)
+        {
+            Assert.Equal(replacement.State, line.Final);
+            Assert.Equal(expected.Points.Take(line.Points.Count), line.Points);
+            await Task.Delay(2, deadline.Token);
+            line = cache.Get(replacement);
+        }
+        Assert.Equal(expected.Points, line.Points);
+        Assert.Equal(expected.Leg, line.Leg);
+        cache.Clear();
+    }
+
     [Fact]
     public void PendingPreviewReusesOnlyTheSameObservation()
     {

@@ -8,6 +8,14 @@ namespace DeepSpaceSaga.Client.UI.Screens.GameSession;
 // off the draw thread and trim the flown prefix while observations agree.
 internal sealed class ManeuverForecastCache
 {
+    // A cancelled worker can only write to its own detached progress slot.
+    private sealed class Progress
+    {
+        internal RouteLine? Latest;
+        internal void Publish(RouteLine line) => Volatile.Write(ref Latest, line);
+    }
+
+    private Progress? _progress;
     private FlightFrame? _origin;
     private CancellationTokenSource? _cancel;
     private Task<RouteLine>? _pending;
@@ -19,6 +27,7 @@ internal sealed class ManeuverForecastCache
         _cancel?.Cancel();
         _cancel?.Dispose();
         _pending = null;
+        _progress = null;
         _cancel = null;
         _origin = null;
         _previewFrame = null;
@@ -34,7 +43,11 @@ internal sealed class ManeuverForecastCache
                 var line = Remaining(_origin, frame, _pending.Result);
                 if (line != null) return line;
             }
-            else if (!_pending.IsCompleted) return FirstStep(frame);
+            else if (!_pending.IsCompleted)
+            {
+                var prefix = Volatile.Read(ref _progress!.Latest);
+                return prefix == null ? FirstStep(frame) : Remaining(_origin, frame, prefix) ?? FirstStep(frame);
+            }
             else if (_pending.IsFaulted)
             {
                 _ = _pending.Exception;
@@ -46,7 +59,8 @@ internal sealed class ManeuverForecastCache
         _origin = frame;
         _cancel = new();
         var token = _cancel.Token;
-        _pending = Task.Run(() => ManeuverThrottleForecast.Project(frame, token, step), token);
+        var progress = _progress = new Progress();
+        _pending = Task.Run(() => ManeuverThrottleForecast.Project(frame, token, step, progress.Publish), token);
         return Remember(frame, step);
     }
 
@@ -67,6 +81,7 @@ internal sealed class ManeuverForecastCache
     private static bool SameBurn(FlightFrame first, FlightFrame now)
     {
         long dt = now.MotionTimeMs - first.MotionTimeMs;
+        if (dt == 0 && PilotNavigation.IsDynamicMeeting(first.State.Request)) return first == now;
         if (dt < 0 || first.State.Id != now.State.Id || first.State.TargetId != now.State.TargetId ||
             first.State.PilotTargetMps != now.State.PilotTargetMps || first.State.Status != now.State.Status ||
             first.State.Request.Mode != now.State.Request.Mode ||

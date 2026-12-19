@@ -18,19 +18,38 @@ internal static class ManeuverThrottleForecast
     internal static SpeedPlan Throttle(FlightFrame f) => SpeedPlan.Create(f.Ship.SpeedKmS,
         Math.Min(f.State.PilotTargetMps!.Value, f.MaxSpeedKmS * 1000), f.MaxSpeedKmS, f.AccelerationKmS2, f.BrakeKmS2);
 
-    internal static RouteLine Project(FlightFrame start, CancellationToken token = default, FlightStep? firstSample = null)
+    internal static RouteLine Project(FlightFrame start, CancellationToken token = default,
+        FlightStep? firstSample = null, Action<RouteLine>? publish = null)
     {
         var points = new List<FutureTrajectoryPoint> { new(start.Ship.X, start.Ship.Y) };
         var plan = Throttle(start);
         var frame = start;
         long time = 0;
         long limit = (long)Math.Min(Math.Ceiling(plan.DurationMs), FutureTrajectoryHorizonMs);
+        var meeting = PilotNavigation.IsDynamicMeeting(start.State.Request) &&
+            start.Target is { SpeedKmS: > 0 } moving && LinearMotionPredictor.IsLinear(moving) &&
+            start.State.Request.RadiusSource != "Objective" ? new MeetingForecast(start) : null;
+        IReadOnlyList<FlightStep>? batch = null;
+        int cursor = 0;
         while (time < limit)
         {
             token.ThrowIfCancellationRequested();
             long dt = Math.Min(SampleMs, limit - time);
-            var step = time == 0 && dt == SampleMs && firstSample != null
-                ? firstSample : PilotNavigation.Step(frame with { DeltaMs = dt });
+            FlightStep step;
+            if (time == 0 && dt == SampleMs && firstSample != null)
+                step = firstSample;
+            else if (meeting != null && dt == SampleMs)
+            {
+                if (batch == null || cursor == batch.Count)
+                {
+                    int count = (int)Math.Min(MeetingForecast.BatchSize, (limit - time) / SampleMs);
+                    if (time == SampleMs && firstSample != null) count = Math.Min(count, MeetingForecast.BatchSize - 1);
+                    batch = meeting.ProjectBatch(frame with { DeltaMs = dt }, count, token);
+                    cursor = 0;
+                }
+                step = batch[cursor++];
+            }
+            else step = PilotNavigation.Step(frame with { DeltaMs = dt });
             if (Passed(step))
             {
                 // A pass can hand off to SetSpeed inside this sample. UsedMs
@@ -73,6 +92,12 @@ internal static class ManeuverThrottleForecast
             time += dt;
             points.Add(new(step.Ship.X, step.Ship.Y));
             if (step.State.Status != FlightStatus.Running) return new(points, null, step.State);
+            // Freeze a separate list. The UI can trim it while the next batch is being verified.
+            if (publish != null && batch != null && cursor == batch.Count && dt == SampleMs)
+            {
+                token.ThrowIfCancellationRequested();
+                publish(new([.. points], null, start.State));
+            }
             frame = frame with
             {
                 State = step.State, Ship = step.Ship, MotionTimeMs = start.MotionTimeMs + time,

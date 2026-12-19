@@ -45,7 +45,7 @@ internal static partial class CoastIntercept
         return FirstEntry(f, path with { ArrivalMs = Math.Min(hit, limit) }, 10 * PilotNavigation.MatchingRadius(incoming));
     }
 
-    private static Path? AlignedMeeting(FlightFrame f, Path current, MeetingPlan.Contact? hit)
+    private static Path? AlignedMeeting(FlightFrame f, Path current, MeetingPlan.Contact? hit, MeetingForecast.Batch? batch)
     {
         var held = f.State.TurnLock;
         if (held is { CurveType: null }) return null;
@@ -66,7 +66,20 @@ internal static partial class CoastIntercept
         if (route == null || !(route.DurationMs > 0 && route.DurationMs <= f.State.HorizonMs)) return null;
         var candidate = FromCurve(route with { Track = null });
         if (held != null) return route.Type == held.CurveType ? candidate : null;
+        if (batch != null)
+        {
+            batch.Checks.Add(DeferredChoice(f, current, hit, candidate));
+            return batch.PreferAligned ? candidate : null;
+        }
+        return SelectMeeting(f, current, hit, candidate);
+    }
 
+    // Keep closure allocation off the ordinary flight path.
+    private static Func<bool> DeferredChoice(FlightFrame f, Path current, MeetingPlan.Contact? hit, Path candidate) =>
+        () => SelectMeeting(f, current, hit, candidate) != null;
+
+    private static Path? SelectMeeting(FlightFrame f, Path current, MeetingPlan.Contact? hit, Path candidate)
+    {
         // A tangent may enter braking early and finish before the aligned path.
         // Compare actual synchronization times using the same controller as flight.
         long horizon = f.State.HorizonMs;

@@ -35,11 +35,12 @@ internal static partial class CoastIntercept
         return result;
     }
 
-    internal static FlightStep Step(FlightFrame f, long? untilCheck = null, bool changing = false, long sampleMs = 0)
+    internal static FlightStep Step(FlightFrame f, long? untilCheck = null, bool changing = false,
+        long sampleMs = 0, MeetingForecast.Batch? batch = null)
     {
         if (untilCheck == null && PilotNavigation.UsesInterceptCourse(f.State.Request))
             return PilotNavigation.Step(f);
-        var solution = Plan(f, false, out var path, out var course);
+        var solution = Plan(f, false, out var path, out var course, batch);
         // A target can cross inside the committed turning circle during thrust.
         // Fly the short remaining turn at the live speed, without publishing
         // an obsolete contact or treating the opposite side as unreachable.
@@ -98,7 +99,8 @@ internal static partial class CoastIntercept
         return new(pose, state, f.Ship.SpeedKmS * f.DeltaMs / 1000, used);
     }
 
-    private static MeetingPlan.Solution Plan(FlightFrame f, bool danger, out Path path, out InterceptCourse? course)
+    private static MeetingPlan.Solution Plan(FlightFrame f, bool danger, out Path path, out InterceptCourse? course,
+        MeetingForecast.Batch? batch = null)
     {
         course = null;
         if (!PilotNavigation.UsesInterceptCourse(f.State.Request) || f.Target == null)
@@ -125,13 +127,19 @@ internal static partial class CoastIntercept
             }
         }
 
+        if (batch != null && batch.TryReuse(f, out var previous))
+        {
+            path = previous.Path;
+            course = previous.Course;
+            return previous.Solution;
+        }
         var solution = Solve(f, danger, out path);
         if (LinearMotionPredictor.IsLinear(f.Target) && f.TurnDegS is >= 1 and <= int.MaxValue &&
             f.TurnDegS == (int)f.TurnDegS && f.Ship.SpeedKmS > 0 && solution.Hit?.Ms != 0 &&
             solution.Reason != "unreachable")
         {
             var alternative = PilotNavigation.IsDynamicMeeting(state.Request)
-                ? AlignedMeeting(f, path, solution.Hit)
+                ? AlignedMeeting(f, path, solution.Hit, batch)
                 : FreeIntercept(f, solution.Hit?.Ms ?? state.HorizonMs);
             if (alternative is { } shorter)
             {
@@ -143,6 +151,7 @@ internal static partial class CoastIntercept
         if (solution.Hit is { } hit)
             course = new(path.Rate, path.TurnMs, hit.Ms, f.Ship.SpeedKmS, f.TurnDegS,
                 f.Target.Direction, f.Target.SpeedKmS, LinearMotionPredictor.IsLinear(f.Target), path.Curve);
+        if (batch != null) batch.Previous = new(f, path, course, solution);
         return solution;
     }
 

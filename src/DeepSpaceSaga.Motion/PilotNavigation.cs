@@ -22,14 +22,16 @@ public static class PilotNavigation
     private static double? PilotPreset(FlightFrame f) => f.Ship.SpeedHoldAccelerationKmS2 is double thrust
         ? thrust > 0 ? f.MaxSpeedKmS * 1000 : 0 : f.State.PilotTargetMps;
 
-    public static FlightStep Step(FlightFrame f)
+    public static FlightStep Step(FlightFrame f) => Step(f, null);
+
+    internal static FlightStep Step(FlightFrame f, MeetingForecast.Batch? batch)
     {
-        if (f.State.Slice is not { } slice) return Integrate(f);
+        if (f.State.Slice is not { } slice) return Integrate(f, batch);
         if (f.DeltaMs == 0) return new(f.Ship, f.State, 0, 0);
         f = f with { State = f.State with { Slice = null } };
         if (!PreservesThrottle(f.State.Request) || GuidanceSampling.Resume(f, slice, PilotPreset(f)) is not { } origin)
-            return Integrate(f);
-        var step = Integrate(origin, slice.PreviousTurn);
+            return Integrate(f, batch);
+        var step = Integrate(origin, batch, slice.PreviousTurn);
         return step with
         {
             DistanceKm = Math.Max(0, step.DistanceKm - slice.DistanceKm),
@@ -37,7 +39,7 @@ public static class PilotNavigation
         };
     }
 
-    private static FlightStep Integrate(FlightFrame f, MeetingTurnLock? priorTurn = null)
+    private static FlightStep Integrate(FlightFrame f, MeetingForecast.Batch? batch, MeetingTurnLock? priorTurn = null)
     {
         var ship = f.Ship;
         double? held = ship.SpeedHoldAccelerationKmS2;
@@ -71,7 +73,7 @@ public static class PilotNavigation
                 Target = f.Target == null ? null : MeetingPlan.TargetAt(f, elapsed),
                 State = order with { PilotTargetMps = null }, DeltaMs = dt, MotionTimeMs = f.MotionTimeMs + elapsed
             };
-            var step = Guide(frame, changing, priorTurn, partial ? interval : dt);
+            var step = Guide(frame, changing, priorTurn, partial ? interval : dt, batch);
             if (changing && plan.Acceleration > 0 && dt > 0 && IsApproachTo(order.Request) &&
                 step.State.PassRoute is { Track: not null } pass && pass.ElapsedMs == dt)
                 step = LeadPassTurn(frame, step, pass, plan);
@@ -116,11 +118,12 @@ public static class PilotNavigation
         }
     }
 
-    private static FlightStep Guide(FlightFrame f, bool changing = false, MeetingTurnLock? previous = null, long sampleMs = 0)
+    private static FlightStep Guide(FlightFrame f, bool changing = false, MeetingTurnLock? previous = null,
+        long sampleMs = 0, MeetingForecast.Batch? batch = null)
     {
         var order = f.State;
         var request = order.Request;
-        if (UsesInterceptCourse(request)) return TrackContact(f, intercept: true, changing, previous, sampleMs);
+        if (UsesInterceptCourse(request)) return TrackContact(f, intercept: true, changing, previous, sampleMs, batch);
         f = f with { State = order with { Reason = null } };
         if (request.Mode == FlightModes.AlignTo) return BearingPlan.Step(f);
         if (request.Mode == FlightModes.Route) return Route(f, changing);
@@ -253,7 +256,7 @@ public static class PilotNavigation
         double.IsFinite(ArrivalPlan.Range(f.Ship, t.X, t.Y));
 
     private static FlightStep TrackContact(FlightFrame f, bool intercept, bool changing = false,
-        MeetingTurnLock? expired = null, long sampleMs = 0)
+        MeetingTurnLock? expired = null, long sampleMs = 0, MeetingForecast.Batch? batch = null)
     {
         string? id = intercept ? f.State.TargetId : f.State.Request.Points[0].ObjectId;
         bool visible = HasTarget(f, id);
@@ -281,7 +284,7 @@ public static class PilotNavigation
             if (meeting && frame.State.TurnLock is { } held) dt = Math.Min(dt, held.RemainingMs);
             var slice = frame with { DeltaMs = dt };
             var step = tooFast ? Pursue(slice, untilCheck) :
-                intercept ? CoastIntercept.Step(slice, untilCheck, changing, sampleMs - spent) :
+                intercept ? CoastIntercept.Step(slice, untilCheck, changing, sampleMs - spent, batch) :
                 route == null ? Pursue(slice, untilCheck) : FollowPass(slice, route);
             if (meeting && step.State.Phase == "Matching")
                 return FinishApproach(f, step.Ship, spent + step.UsedMs);
