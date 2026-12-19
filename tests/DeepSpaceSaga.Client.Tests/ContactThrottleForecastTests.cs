@@ -14,6 +14,90 @@ public sealed class ContactThrottleForecastTests
             .04, .04, 6, 4, 13740, 0);
     }
 
+    [Fact]
+    public void Snapshot50AsteroidSevenRetainsTheOriginalBrakingTrajectory()
+    {
+        // Reference points from the full controller at cdccab42e, including both turns
+        // and the hand-off from the pilot's preset to automatic synchronization.
+        var frame = Contact("Match", 6, 3500) with
+        {
+            Ship = new("p", 27467432.970672578, -16308995.509497104, 6, 305.0399999999879),
+            Target = new("rock", 27467434.76852249, -16308993.261704508, .7298319422640667, 110.21302485391277)
+        };
+        var line = NavigationTrajectoryProjector.ProjectContact(frame);
+        Assert.Equal(FlightStatus.Completed, line.Final.Status);
+        Assert.Equal(188560, line.Leg!.Value.Ms);
+        Assert.Equal(469.5281826494287, line.Leg.Value.Km, 6);
+        Assert.Equal(504, line.Points.Count);
+        Check(63, 27467086.10584922, -16309772.614624105);
+        Check(178, 27468119.9932087, -16310297.763129735);
+        Check(250, 27468364.6810113, -16309695.45976096);
+        Check(416, 27468556.98092609, -16308556.077207489);
+        Check(503, 27468726.67367591, -16308518.191262035);
+
+        void Check(int index, double x, double y)
+        {
+            Assert.InRange(Math.Abs(line.Points[index].X - x), 0, 1e-5);
+            Assert.InRange(Math.Abs(line.Points[index].Y - y), 0, 1e-5);
+        }
+    }
+
+    [Fact]
+    public void PendingPreviewReusesOnlyTheSameObservation()
+    {
+        var cache = new ManeuverForecastCache();
+        var frame = Contact("Match", 4, 2000);
+        var first = cache.FirstStep(frame);
+        Assert.Same(first, cache.FirstStep(frame with { Ship = frame.Ship with { } }));
+        Assert.Null(first.Leg);
+        foreach (var changed in new[]
+        {
+            frame with { MotionTimeMs = frame.MotionTimeMs + 1 },
+            frame with { Ship = frame.Ship with { Direction = 90 } },
+            frame with { Ship = frame.Ship with { SpeedKmS = 3 } },
+            frame with { Target = frame.Target! with { Direction = 90 } },
+            frame with { State = frame.State with { PilotTargetMps = 5000 } },
+            frame with { State = frame.State with { TurnLock = new(-1, null, 5000) } },
+            frame with { BrakeKmS2 = .1 }
+        })
+        {
+            var previous = cache.FirstStep(frame);
+            var line = cache.FirstStep(changed);
+            Assert.NotSame(previous, line);
+            Assert.Same(line, cache.FirstStep(changed));
+            var expected = PilotNavigation.Step(changed with { DeltaMs = ManeuverThrottleForecast.SampleMs });
+            Assert.Equal(new FutureTrajectoryPoint(expected.Ship.X, expected.Ship.Y), line.Points[^1]);
+        }
+        var last = cache.FirstStep(frame);
+        cache.Clear();
+        Assert.NotSame(last, cache.FirstStep(frame));
+    }
+
+    [Theory]
+    [InlineData("Match", 2000, 250)]
+    [InlineData("Match", 3999, 250)]
+    [InlineData(FlightRequest.CoastIntercept, 5000, .4)]
+    public async Task SharingTheInitialSamplePreservesEveryPointIncludingShortBurnsAndEarlyContact(
+        string kind, double preset, double range)
+    {
+        var frame = Contact(kind, 4, preset, range);
+        var expected = NavigationTrajectoryProjector.ProjectContact(frame);
+        Assert.NotNull(expected.Leg);
+        var cache = new ManeuverForecastCache();
+        var preview = cache.Get(frame);
+        Assert.Same(preview, cache.FirstStep(frame));
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        while (preview.Leg == null)
+        {
+            await Task.Delay(10, deadline.Token);
+            preview = cache.Get(frame);
+        }
+        Assert.Equal(expected.Points, preview.Points);
+        Assert.Equal(expected.Leg, preview.Leg);
+        Assert.Equal(expected.Final, preview.Final);
+        cache.Clear();
+    }
+
     [Theory]
     [InlineData(FlightRequest.CoastIntercept, 0, 4000)]
     [InlineData("Match", 0, 4000)]

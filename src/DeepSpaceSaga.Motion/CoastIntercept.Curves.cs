@@ -69,23 +69,31 @@ internal static partial class CoastIntercept
 
         // A tangent may enter braking early and finish before the aligned path.
         // Compare actual synchronization times using the same controller as flight.
-        long best = long.MaxValue;
-        if (hit is { } contact)
+        long horizon = f.State.HorizonMs;
+        if (hit is not { } contact)
+            return Finish(candidate, candidate.ArrivalMs, horizon) < long.MaxValue ? candidate : null;
+
+        long entry = MatchingEntry(f, current, contact.Ms, contact.Ms);
+        // Score the aligned arrival first when the two braking windows are close.
+        // This only orders the work. A tie always belongs to the tangent.
+        if (candidate.ArrivalMs <= entry + 30000)
         {
-            long entry = MatchingEntry(f, current, contact.Ms, contact.Ms);
-            best = Finish(current, entry, f.State.HorizonMs);
-            if (candidate.ArrivalMs >= best) return null;
+            long aligned = Finish(candidate, candidate.ArrivalMs, horizon);
+            if (aligned == long.MaxValue) return null;
+            return entry > aligned || Finish(current, entry, aligned) > aligned ? candidate : null;
         }
-        return Finish(candidate, candidate.ArrivalMs, Math.Min(best, f.State.HorizonMs)) < best ? candidate : null;
+        long best = Finish(current, entry, horizon);
+        return candidate.ArrivalMs < best && Finish(candidate, candidate.ArrivalMs, Math.Min(best, horizon)) < best
+            ? candidate : null;
 
         long Finish(Path path, long entry, long limit)
         {
-            var result = RendezvousPlan.Step(f with
+            var arrival = f with
             {
                 Ship = path.At(f.Ship, entry), Target = MeetingPlan.TargetAt(f, entry),
                 MotionTimeMs = f.MotionTimeMs + entry, DeltaMs = limit - entry
-            });
-            return result.State.Status == FlightStatus.Completed ? entry + result.UsedMs : long.MaxValue;
+            };
+            return RendezvousScore.CompletionMs(arrival) is long ms ? entry + ms : long.MaxValue;
         }
     }
 }

@@ -44,3 +44,4 @@ stage: done
 - [Короткий заход ApproachTo при разгоне](EP-maintenance-US-0067-TK-0037-approach-acceleration/EP-maintenance-US-0067-TK-0037-approach-acceleration.md)
 - [Прогноз ApproachTo с разгоном и торможением](EP-maintenance-US-0067-TK-0038-approach-throttle-forecast/EP-maintenance-US-0067-TK-0038-approach-throttle-forecast.md)
 - [Шаг симуляции и прогноз трёх манёвров с тягой](EP-maintenance-US-0067-TK-0039-maneuver-cadence/EP-maintenance-US-0067-TK-0039-maneuver-cadence.md)
+- [Ускорение прогноза встречи](EP-maintenance-US-0067-TK-0040-meeting-performance/EP-maintenance-US-0067-TK-0040-meeting-performance.md)

@@ -11,6 +11,8 @@ internal sealed class ManeuverForecastCache
     private FlightFrame? _origin;
     private CancellationTokenSource? _cancel;
     private Task<RouteLine>? _pending;
+    private FlightFrame? _previewFrame;
+    private RouteLine? _preview;
 
     internal void Clear()
     {
@@ -19,6 +21,8 @@ internal sealed class ManeuverForecastCache
         _pending = null;
         _cancel = null;
         _origin = null;
+        _previewFrame = null;
+        _preview = null;
     }
 
     internal RouteLine Get(FlightFrame frame)
@@ -38,17 +42,26 @@ internal sealed class ManeuverForecastCache
             }
         }
         Clear();
+        var step = PilotNavigation.Step(frame with { DeltaMs = ManeuverThrottleForecast.SampleMs });
         _origin = frame;
         _cancel = new();
         var token = _cancel.Token;
-        _pending = Task.Run(() => ManeuverThrottleForecast.Project(frame, token), token);
-        return FirstStep(frame);
+        _pending = Task.Run(() => ManeuverThrottleForecast.Project(frame, token, step), token);
+        return Remember(frame, step);
     }
 
-    private static RouteLine FirstStep(FlightFrame frame)
+    internal RouteLine FirstStep(FlightFrame frame)
     {
-        var step = PilotNavigation.Step(frame with { DeltaMs = ManeuverThrottleForecast.SampleMs });
-        return new([new(frame.Ship.X, frame.Ship.Y), new(step.Ship.X, step.Ship.Y)], null, frame.State);
+        // SameBurn allows motion along the predicted track. A short preview
+        // can only be reused at the very same pose, time and guidance state.
+        if (_previewFrame == frame) return _preview!;
+        return Remember(frame, PilotNavigation.Step(frame with { DeltaMs = ManeuverThrottleForecast.SampleMs }));
+    }
+
+    private RouteLine Remember(FlightFrame frame, FlightStep step)
+    {
+        _previewFrame = frame;
+        return _preview = new([new(frame.Ship.X, frame.Ship.Y), new(step.Ship.X, step.Ship.Y)], null, frame.State);
     }
 
     private static bool SameBurn(FlightFrame first, FlightFrame now)

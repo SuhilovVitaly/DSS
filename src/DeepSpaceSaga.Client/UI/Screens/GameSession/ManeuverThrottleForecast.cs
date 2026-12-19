@@ -18,7 +18,7 @@ internal static class ManeuverThrottleForecast
     internal static SpeedPlan Throttle(FlightFrame f) => SpeedPlan.Create(f.Ship.SpeedKmS,
         Math.Min(f.State.PilotTargetMps!.Value, f.MaxSpeedKmS * 1000), f.MaxSpeedKmS, f.AccelerationKmS2, f.BrakeKmS2);
 
-    internal static RouteLine Project(FlightFrame start, CancellationToken token = default)
+    internal static RouteLine Project(FlightFrame start, CancellationToken token = default, FlightStep? firstSample = null)
     {
         var points = new List<FutureTrajectoryPoint> { new(start.Ship.X, start.Ship.Y) };
         var plan = Throttle(start);
@@ -29,7 +29,8 @@ internal static class ManeuverThrottleForecast
         {
             token.ThrowIfCancellationRequested();
             long dt = Math.Min(SampleMs, limit - time);
-            var step = PilotNavigation.Step(frame with { DeltaMs = dt });
+            var step = time == 0 && dt == SampleMs && firstSample != null
+                ? firstSample : PilotNavigation.Step(frame with { DeltaMs = dt });
             if (Passed(step))
             {
                 // A pass can hand off to SetSpeed inside this sample. UsedMs

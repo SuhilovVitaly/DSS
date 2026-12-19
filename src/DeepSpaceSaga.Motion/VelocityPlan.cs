@@ -12,8 +12,11 @@ public static class VelocityPlan
     }
 
     public static bool Compatible(ObjectMotionSnapshot a, ObjectMotionSnapshot b) =>
-        Math.Abs(a.SpeedKmS - b.SpeedKmS) <= 1e-6 && (b.Orbit != null
-            ? Relative(a, b) <= 1e-6 : Math.Abs(ArrivalPlan.Delta(a.Direction, b.Direction)) <= 1e-6);
+        b.Orbit != null ? Math.Abs(a.SpeedKmS - b.SpeedKmS) <= 1e-6 && Relative(a, b) <= 1e-6 :
+            CompatibleLinear(a.SpeedKmS, a.Direction, b);
+
+    internal static bool CompatibleLinear(double speed, double direction, ObjectMotionSnapshot target) =>
+        Math.Abs(speed - target.SpeedKmS) <= 1e-6 && Math.Abs(ArrivalPlan.Delta(direction, target.Direction)) <= 1e-6;
 
     public static FlightStep Step(FlightFrame frame)
     {
