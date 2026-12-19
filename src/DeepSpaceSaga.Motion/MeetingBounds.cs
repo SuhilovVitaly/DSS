@@ -62,7 +62,7 @@ internal readonly record struct MeetingBounds(long Earliest, long Latest)
     private static bool IsBrakingLine(FlightFrame f, ObjectMotionSnapshot target, double excess)
     {
         var ship = f.Ship;
-        if (ship.Direction != target.Direction || target.SpeedKmS < 1 || excess <= 0 ||
+        if (ship.Direction != target.Direction || target.SpeedKmS < .7 || excess <= 0 ||
             f.BrakeKmS2 is < .01 or > .1) return false;
 
         double theta = target.Direction * Math.PI / 180;
@@ -72,12 +72,13 @@ internal readonly record struct MeetingBounds(long Earliest, long Latest)
 
         // At full braking the ideal gap D = excess² / (2b) is invariant up
         // to the shrinking excess. Allow 6.1 m for the rounded entry time.
-        // For lateral error <= .0005 km the tracking correction is <= .00031
-        // rad (gain <= .6, target speed >= 1). Even a sign change can carry
-        // the ship past the line for at most two 100 ms steps: 2*.6*.00031
-        // km, plus < .0001 km roundoff over 6001 ticks at these coordinates.
-        // All other steps steer back toward the line. Along-track loss is
-        // <= 3600 * .00031² / 2 km, so range stays within .01 km of D.
+        // With lateral error <= .00075 km and target speed >= .7 km/s
+        // the correction is <= .6 * .00075 / .7 < .00065 rad outside the disk
+        // (positive along gap). Even a reversal fits one full tick at 1 deg/s.
+        // At a crossing allow one tick at that angle, then at most half
+        // the lateral travel as the heading ramps back to zero or beyond.
+        // 1.5 * .6 * .00065 + .0001 (roundoff over 6001 ticks) < .00075 km.
+        // Along-track loss <= 3600 * .00065² / 2 km keeps range within .01 of D.
         // Outside .1 km, D >= .09 and requested excess <= sqrt(b*(D+.01))
         // < .75 * excess. The speed gap exceeds b*.1, hence braking stays
         // saturated. Inside, the controller directly matches velocity.

@@ -9,6 +9,10 @@ public sealed class MeetingBoundsTests
         new("p", 0, 0, 6, 0), new("t", 0, -2000, 2, 0), .04, .04, 6, 4, 13740, 600000);
 
     [Theory]
+    [InlineData(0, .7, .01, .00609, 44.9)]
+    [InlineData(99, .7, .1, -.00609, 359.99999999)]
+    [InlineData(40, .7298319422640667, .04, -.00609, 110.21302485391277)]
+    [InlineData(1, .999999, .04, .00609, 270)]
     [InlineData(0, 1, .01, .00609, 0)]
     [InlineData(99, 1, .1, -.00609, 359.99999999)]
     [InlineData(1, 2.3, .04, .00609, 180)]
@@ -51,6 +55,74 @@ public sealed class MeetingBoundsTests
             f with { State = f.State with { Request = f.State.Request with { DistanceKm = 1 } } }
         })
             Assert.Equal(long.MaxValue, MeetingBounds.Estimate(changed).Latest);
+    }
+
+    [Fact]
+    public void SlowLineRequiresBothTheSpeedFloorAndTheLateralCorridor()
+    {
+        var f = Frame() with { Target = new("t", 0, -3511.25, .7, 0) };
+        Assert.True(MeetingBounds.Estimate(f).Latest < f.DeltaMs);
+        foreach (var target in new[]
+        {
+            f.Target! with { SpeedKmS = Math.BitDecrement(.7) },
+            f.Target! with { X = .000010001 },
+            f.Target! with { Y = -3511.312 }
+        })
+            Assert.Equal(long.MaxValue, MeetingBounds.Estimate(f with { Target = target }).Latest);
+    }
+
+    [Fact]
+    public void TangentCanFinishExactlyAtCompetingDeadline()
+    {
+        var f = Frame() with { Target = new("t", 5, -2000, 2, 0) };
+        Assert.Equal(long.MaxValue, MeetingBounds.Estimate(f).Latest);
+        var result = RendezvousPlan.Step(f);
+        Assert.Equal(FlightStatus.Completed, result.State.Status);
+        Assert.True(result.UsedMs > 30000);
+        Assert.Equal(result.UsedMs, RendezvousScore.CompletionMs(f with { DeltaMs = result.UsedMs }));
+        Assert.Null(RendezvousScore.CompletionMs(f with { DeltaMs = result.UsedMs - 1 }));
+    }
+
+    [Theory]
+    [InlineData(0, 0, 5.999)]
+    [InlineData(1, 4, 5)]
+    [InlineData(150, -4, 5.9999)]
+    [InlineData(1250, 4, 2)]
+    public void FirstContactMatchesEveryMillisecondAcrossTheTurn(double turnMs, double rate, double targetSpeed)
+    {
+        var f = Frame();
+        var path = new CoastIntercept.Path(rate, turnMs, 5000);
+        var at = path.At(f.Ship, 3300);
+        double angle = at.Direction * Math.PI / 180;
+        var target = new ObjectMotionSnapshot("t", at.X - 33 * targetSpeed * Math.Sin(angle),
+            at.Y + 33 * targetSpeed * Math.Cos(angle), targetSpeed, at.Direction);
+        f = f with { Target = target };
+        foreach (double radius in new[] { .0001, .01, 1.0 })
+        {
+            long first = 0;
+            for (; first < path.ArrivalMs; first++)
+            {
+                var ship = path.At(f.Ship, first);
+                var t = MeetingPlan.TargetAt(f, first);
+                if (double.Hypot(ship.X - t.X, ship.Y - t.Y) - radius <= 1e-8) break;
+            }
+            Assert.Equal(first, CoastIntercept.FirstEntry(f, path, radius));
+        }
+    }
+
+    [Fact]
+    public void FastRemainderKeepsSignedZeroAndExactWraps()
+    {
+        foreach (double angle in new[] { -720d, -1, -0d, 0, 180, 360, 540, 720, 1080, 1e15 })
+        foreach (double a in new[] { Math.BitDecrement(angle), angle, Math.BitIncrement(angle) })
+        {
+            Assert.Equal(BitConverter.DoubleToInt64Bits(a % 360),
+                BitConverter.DoubleToInt64Bits(ArrivalPlan.Remainder360(a)));
+            var pose = HoldMotion.SampleArc(10, -20, 3, a, 0, 0, 100);
+            Assert.Equal((a % 360 + 360) % 360, pose.Direction);
+            Assert.Equal(10 + 10 * (.1 * 3 * Math.Sin(a * Math.PI / 180)), pose.X);
+            Assert.Equal(-20 - 10 * (.1 * 3 * Math.Cos(a * Math.PI / 180)), pose.Y);
+        }
     }
 
     [Fact]

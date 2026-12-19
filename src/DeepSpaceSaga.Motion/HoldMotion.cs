@@ -45,13 +45,13 @@ public static class HoldMotion
     {
         double t = elapsedMs / 1000;
         double h = rate * Math.PI / 180 * t / 2;
-        double sinc = Math.Abs(h) < 1e-4 ? 1 - h * h / 6 + Math.Pow(h, 4) / 120 : Math.Sin(h) / h;
+        double sinc = h == 0 ? 1 : Math.Abs(h) < 1e-4 ? 1 - h * h / 6 + Math.Pow(h, 4) / 120 : Math.Sin(h) / h;
         double slope = Math.Abs(h) < 1e-4 ? h / 3 - h * h * h / 30 : (Math.Sin(h) - h * Math.Cos(h)) / (h * h);
         double mid = direction * Math.PI / 180 + h;
         double forward = t * (speed + acceleration * t / 2) * sinc;
         double lateral = acceleration * t * t / 2 * slope;
         return (x + 10 * (forward * Math.Sin(mid) + lateral * Math.Cos(mid)),
             y + 10 * (-forward * Math.Cos(mid) + lateral * Math.Sin(mid)), speed + acceleration * t,
-            ((direction + rate * t) % 360 + 360) % 360);
+            ArrivalPlan.Remainder360(ArrivalPlan.Remainder360(direction + rate * t) + 360));
     }
 }

@@ -105,7 +105,10 @@ internal static partial class CoastIntercept
             if (end == long.MaxValue) return null;
             return Finish(tangent, t, entry, end) > end ? candidate : null;
         }
-        long best = Finish(tangent, t, entry, horizon);
+        // A guaranteed aligned finish bounds the tangent even when its entry
+        // is much earlier. Include the deadline itself so ties stay tangent.
+        long deadline = a.Latest == long.MaxValue ? horizon : Math.Min(horizon, alignedEntry + a.Latest);
+        long best = Finish(tangent, t, entry, deadline);
         return alignedEntry + a.Earliest < best &&
             Finish(aligned, a, alignedEntry, Math.Min(best, horizon)) < best ? candidate : null;
 

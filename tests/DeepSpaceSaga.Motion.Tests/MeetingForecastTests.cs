@@ -85,7 +85,7 @@ public sealed class MeetingForecastTests
             });
         }
         Assert.Equal(7, batch.FirstMismatch(default));
-        Assert.InRange(peak, 1, 3);
+        Assert.InRange(peak, 1, 4);
         Assert.Equal(0, active);
     }
 
@@ -112,6 +112,64 @@ public sealed class MeetingForecastTests
             release.Set();
         }
         Assert.Equal(0, batch.FirstMismatch(default));
+    }
+
+    [Fact]
+    public void ProducerClaimsPendingChecksExactlyOnceWhileWorkersAreBusy()
+    {
+        using var release = new ManualResetEventSlim();
+        var batch = new MeetingForecast.Batch(false);
+        int producer = Environment.CurrentManagedThreadId;
+        int[] calls = new int[64];
+        int helped = 0;
+        for (int i = 0; i < calls.Length; i++)
+        {
+            int index = i;
+            batch.Submit(() =>
+            {
+                Interlocked.Increment(ref calls[index]);
+                if (Environment.CurrentManagedThreadId == producer)
+                {
+                    helped++;
+                    release.Set();
+                }
+                else Assert.True(release.Wait(TimeSpan.FromSeconds(10)));
+                return false;
+            });
+        }
+        Assert.Equal(-1, batch.FirstMismatch(default));
+        Assert.True(helped > 0);
+        Assert.All(calls, count => Assert.Equal(1, count));
+    }
+
+    [Fact]
+    public void AcceleratingTowardSnapshot50AsteroidSevenMatchesEverySerialDecision()
+    {
+        var f = Snapshot();
+        var origin = f with
+        {
+            Ship = f.Ship with { SpeedKmS = 1.2495999999999998 },
+            Target = new("t", 27467434.76852249, -16308993.261704508, .7298319422640667, 110.21302485391277),
+            State = f.State with { PilotTargetMps = 6000 }
+        };
+        var projection = new MeetingForecast(origin);
+        f = origin;
+        for (int left = 475; left > 0;)
+        {
+            var steps = projection.ProjectBatch(f, Math.Min(left, MeetingForecast.BatchSize), default);
+            Assert.NotEmpty(steps);
+            foreach (var step in steps)
+            {
+                Assert.Equal(PilotNavigation.Step(f), step);
+                long next = f.MotionTimeMs + f.DeltaMs;
+                f = f with
+                {
+                    State = step.State, Ship = step.Ship, MotionTimeMs = next,
+                    Target = MeetingPlan.TargetAt(origin, next - origin.MotionTimeMs)
+                };
+                left--;
+            }
+        }
     }
 
     [Fact]

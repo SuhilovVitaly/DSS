@@ -227,6 +227,13 @@ internal static partial class CoastIntercept
     internal static long FirstEntry(FlightFrame f, Path path, double radius)
     {
         double closing = .01 * (f.Ship.SpeedKmS + Math.Max(f.Target!.SpeedKmS, f.Target.Orbit == null ? 0 : 20));
+        // Once both headings are fixed, separation cannot decrease faster
+        // than relative speed. Keep the general bound on arcs and orbits.
+        bool straight = path.Curve == null && path.ArrivalMs <= 600_000 &&
+            LinearMotionPredictor.IsLinear(f.Target) && f.Target.Direction is >= 0 and < 360 &&
+            f.Ship.SpeedKmS is >= 0 and <= 6 && f.Target.SpeedKmS is >= 0 and <= 6 &&
+            Math.Abs(f.Ship.X) <= 50_000_000 && Math.Abs(f.Ship.Y) <= 50_000_000 &&
+            Math.Abs(f.Target.X) <= 50_000_000 && Math.Abs(f.Target.Y) <= 50_000_000;
         long ms = 0;
         while (ms < path.ArrivalMs)
         {
@@ -238,6 +245,13 @@ internal static partial class CoastIntercept
             }
             double gap = double.Hypot(ship.X - x, ship.Y - y) - radius;
             if (gap <= 1e-8) break;
+            if (straight && ms >= path.TurnMs)
+            {
+                // Allow more than the contact tolerance plus coordinate roundoff
+                // even for a single millisecond. Never enlarge the old bound.
+                closing = Math.Min(closing, .01 * VelocityPlan.Relative(ship, f.Target) + 1e-6);
+                straight = false;
+            }
             ms += Math.Max(1, (long)Math.Floor(gap / closing));
         }
         return Math.Min(ms, path.ArrivalMs);

@@ -21,6 +21,7 @@ public sealed class MeetingForecast(FlightFrame origin)
     {
         internal bool PreferAligned => preferAligned;
         private readonly List<Task> _checks = [];
+        private readonly List<Action> _pending = [];
         private int _firstMismatch = int.MaxValue;
         internal int Count => _checks.Count;
         internal bool Failed => Volatile.Read(ref _firstMismatch) != int.MaxValue;
@@ -28,8 +29,10 @@ public sealed class MeetingForecast(FlightFrame origin)
         internal void Submit(Func<bool> chooseAligned)
         {
             int index = Count;
-            _checks.Add(Task.Factory.StartNew(() =>
+            int claimed = 0;
+            void Check()
             {
+                if (Interlocked.Exchange(ref claimed, 1) != 0) return;
                 if (cancellation.IsCancellationRequested || index >= Volatile.Read(ref _firstMismatch)) return;
                 if (chooseAligned() == PreferAligned) return;
 
@@ -41,7 +44,12 @@ public sealed class MeetingForecast(FlightFrame origin)
                     if (observed == first) break;
                     first = observed;
                 }
-            }, CancellationToken.None, TaskCreationOptions.DenyChildAttach, Scheduler));
+            }
+
+            Action check = Check;
+            _pending.Add(check);
+            _checks.Add(Task.Factory.StartNew(check, CancellationToken.None,
+                TaskCreationOptions.DenyChildAttach, Scheduler));
         }
 
         internal Plan? Previous { get; set; }
@@ -66,7 +74,19 @@ public sealed class MeetingForecast(FlightFrame origin)
 
         internal int FirstMismatch(CancellationToken token)
         {
-            if (Count != 0) Task.WhenAll(_checks).GetAwaiter().GetResult();
+            // The producer still holds its slot. Claim pending work in time order
+            // while the three scheduler slots finish their own checks.
+            if (Count != 0)
+            {
+                try
+                {
+                    foreach (var check in _pending) check();
+                }
+                finally
+                {
+                    Task.WhenAll(_checks).GetAwaiter().GetResult();
+                }
+            }
             token.ThrowIfCancellationRequested();
             return Failed ? _firstMismatch : -1;
         }
