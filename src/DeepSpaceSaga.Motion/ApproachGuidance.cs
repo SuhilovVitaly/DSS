@@ -48,6 +48,9 @@ public static partial class PilotNavigation
         if (point.IsObject ? !HasTarget(f, point.ObjectId) || !SameTrack(current, f.Target!) :
             current.Track != null || current.TargetX != point.X || current.TargetY != point.Y ||
                 current.TargetDirection != request.HeadingDeg) return false;
+        // Reconsider a pre-alignment save once from the current pose. Never
+        // spend another one percent of the remaining time on successive ticks.
+        if (current is { AlignmentMs: null, Track: { Orbit: null, SpeedKmS: > 0 } }) return false;
         return OnCurve(f.Ship, current);
     }
 
@@ -62,7 +65,7 @@ public static partial class PilotNavigation
     // saturation and save/load. Never continue a curve after a manual manoeuvre.
     public static ApproachRoute? PlanApproachTo(FlightFrame f) => PlanApproachTo(f, originalSearch: false);
 
-    private static ApproachRoute? PlanApproachTo(FlightFrame f, bool originalSearch)
+    private static ApproachRoute? PlanApproachTo(FlightFrame f, bool originalSearch, bool align = true)
     {
         var s = f.Ship;
         int turn = (int)f.TurnDegS;
@@ -76,18 +79,20 @@ public static partial class PilotNavigation
         var target = point.IsObject ? f.Target! :
             new ObjectMotionSnapshot("point", point.X!.Value, point.Y!.Value, 0, request.HeadingDeg!.Value);
         if (f.State.PassRoute is { } current && CanContinueApproach(f, current)) return current;
-        if (drive.Acceleration != 0 || target.Orbit != null)
-            return ApproachPlanner.Solve(s, target, turn, drive, point.IsObject, originalSearch);
-        if (point.IsObject) return AlignedPass(s, target, turn);
-        return FixedPass(s, turn, target.X, target.Y, target.Direction);
+        var fastest = drive.Acceleration != 0 || target.Orbit != null
+            ? ApproachPlanner.Solve(s, target, turn, drive, point.IsObject, originalSearch)
+            : point.IsObject ? AlignedPass(s, target, turn) : FixedPass(s, turn, target.X, target.Y, target.Direction);
+        return align && fastest?.Track is { Orbit: null, SpeedKmS: > 0 }
+            ? ApproachAlignment.Prefer(fastest, drive) : fastest;
     }
 
     public static bool MatchesSavedApproach(FlightFrame origin, ApproachRoute pass)
     {
         var saved = pass with { ElapsedMs = 0 };
         origin = origin with { State = origin.State with { PassRoute = null } };
-        return PlanApproachTo(origin) == saved ||
-            pass.Profile != null && PlanApproachTo(origin, originalSearch: true) == saved;
+        return PlanApproachTo(origin, originalSearch: false, align: pass.AlignmentMs != null) == saved ||
+            pass.AlignmentMs == null && pass.Profile != null &&
+            PlanApproachTo(origin, originalSearch: true, align: false) == saved;
     }
 
     // A changed track takes effect at the next guidance check. If the

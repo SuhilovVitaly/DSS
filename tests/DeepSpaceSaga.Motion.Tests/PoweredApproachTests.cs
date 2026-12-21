@@ -145,8 +145,13 @@ public sealed class PoweredApproachTests
             SpeedKmS = targetSpeed, Direction = end.Direction
         };
         f = f with { Ship = ship, Target = target, State = f.State with { PilotTargetMps = preset * 1000 } };
+        var driveAtStart = new ApproachKinematics(speed, preset, Math.CopySign(.04, preset - speed));
+        var fastest = Assert.IsType<ApproachRoute>(ApproachPlanner.Solve(ship, target, 4, driveAtStart, true));
+        Assert.InRange(fastest.DurationMs, 0, time * 1000 + .001);
         var plan = Assert.IsType<ApproachRoute>(PilotNavigation.PlanApproachTo(f));
-        Assert.InRange(plan.DurationMs, 0, time * 1000 + .001);
+        Assert.InRange(plan.DurationMs, 0, fastest.DurationMs * 1.01);
+        if (plan.DurationMs > fastest.DurationMs)
+            Assert.True(plan.AlignmentMs < fastest.DurationMs);
         var point = ApproachLineCaptureMath.PredictPose(plan, plan.DurationMs);
         Assert.Equal(plan.TargetX, point.X, 5);
         Assert.Equal(plan.TargetY, point.Y, 5);

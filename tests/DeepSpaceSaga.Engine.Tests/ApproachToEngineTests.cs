@@ -36,6 +36,31 @@ public sealed class ApproachToEngineTests
     }
 
     [Fact]
+    public void StraightOvertakeSurvivesSaveAndRejectsChangedTurnBoundary()
+    {
+        using var e = Contact(300, -2400, 1000, 0, 3000);
+        var pass = Send(e, Order("live", Live)).Flight!.PassRoute!;
+        long joined = (long)Math.Ceiling(pass.AlignmentMs!.Value);
+        Assert.InRange(joined, 1, (long)pass.DurationMs - 2000);
+        var at = At(e, joined);
+        Assert.Equal(300, at.Objects[0].X, 5);
+        var save = e.CaptureSaveStateForTests(at.GameTimeMs, SimulationSpeed.Speed1, joined);
+        var flight = at.Flight!;
+        foreach (double ms in new[] { pass.AlignmentMs.Value + 1, pass.DurationMs + 1 })
+        {
+            var altered = flight with { PassRoute = flight.PassRoute! with { AlignmentMs = ms } };
+            var corrupt = save with { GameState = save.GameState with { Flight = altered } };
+            Assert.Throws<ScenarioException>(() =>
+                ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(corrupt), true, isSave: true));
+        }
+        e.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(save), true, isSave: true), true);
+        var next = At(e, joined + 1234);
+        Assert.Equal(pass with { ElapsedMs = joined + 1234 }, next.Flight!.PassRoute);
+        Assert.Equal(300, next.Objects[0].X, 5);
+        Assert.Equal(FlightStatus.Completed, At(e, (long)Math.Ceiling(pass.DurationMs)).Flight!.Status);
+    }
+
+    [Fact]
     public void MovingTargetIsMetOnCourseAcrossSaveAndUnevenTimeSteps()
     {
         using var e = Contact(0, -1000, 1000, 0, 3000);

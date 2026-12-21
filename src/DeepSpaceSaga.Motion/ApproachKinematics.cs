@@ -46,7 +46,8 @@ internal readonly record struct ApproachKinematics(double Initial, double Cruise
         var pose = new Pose(route.X, route.Y, route.Direction);
         pose = Advance(pose, 0, Math.Min(p.FirstEndMs, elapsed), Sign(route.Type[0]) * route.TurnRate);
         pose = Advance(pose, p.FirstEndMs, Math.Min(p.SecondEndMs, elapsed), Sign(route.Type[1]) * route.TurnRate);
-        pose = Advance(pose, p.SecondEndMs, Math.Min(p.EndMs, elapsed), Sign(route.Type[2]) * route.TurnRate);
-        return Advance(pose, p.EndMs, elapsed, 0);
+        double aligned = route.AlignmentMs ?? p.EndMs;
+        pose = Advance(pose, p.SecondEndMs, Math.Min(aligned, elapsed), Sign(route.Type[2]) * route.TurnRate);
+        return Advance(pose, aligned, elapsed, 0);
     }
 }

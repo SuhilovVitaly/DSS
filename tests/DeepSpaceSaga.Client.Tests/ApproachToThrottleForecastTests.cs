@@ -26,7 +26,13 @@ public sealed class ApproachToThrottleForecastTests
         var frame = Snapshot50();
         var line = NavigationTrajectoryProjector.ProjectRoute(frame);
         var leg = Assert.IsType<FlightEstimatePlan.Leg>(line.Leg);
-        Assert.Equal(140351, leg.Ms);
+        // The initial 260 ms pursuit is committed. Apply the allowance only
+        // to the remaining pass, previously completed in 140091 ms.
+        Assert.Equal(141751, leg.Ms);
+        Assert.True(leg.Ms - 260 <= 140091 * 1.01);
+        var pass = PilotNavigation.Step(frame with { DeltaMs = 260 }).State.PassRoute!;
+        Assert.True(pass.AlignmentMs < pass.DurationMs);
+        Assert.Equal(leg.Ms, 260 + (long)Math.Ceiling(pass.DurationMs));
         Assert.Null(line.Final.Reason);
         Assert.Equal(FlightStatus.Completed, line.Final.Status);
         foreach (long ms in new long[] { 10000, 48000, 60000, 100000 })
@@ -105,7 +111,7 @@ public sealed class ApproachToThrottleForecastTests
             screen.Render(surface.Canvas, 1920, 1200);
             if (screen.NavigationEtaMs == null) await Task.Delay(20, timeout.Token);
         } while (screen.NavigationEtaMs == null);
-        Assert.Equal(140351, screen.NavigationEtaMs.Value);
+        Assert.Equal(141751, screen.NavigationEtaMs.Value);
         buffer.Update(snapshot with
         {
             SnapshotSequence = snapshot.SnapshotSequence + 1,
@@ -134,6 +140,23 @@ public sealed class ApproachToThrottleForecastTests
         Assert.Equal(step.Ship.Y, line.Points[0].Y);
         Assert.Null(cache.Get(moving with { Target = moving.Target! with { Direction = 75 } }).Leg);
         cache.Clear();
+    }
+
+    [Fact]
+    public void ProjectionEndsItsLastTurnAtTheStartOfTheStraightOvertake()
+    {
+        var frame = Straight(240, 4000);
+        frame = frame with { Target = frame.Target! with { X = 300 } };
+        var pass = PilotNavigation.PlanApproachTo(frame)!;
+        double aligned = pass.AlignmentMs!.Value;
+        Assert.InRange(aligned, 1, pass.DurationMs - 1000);
+        var line = NavigationTrajectoryProjector.ProjectRoute(frame);
+        var at = ApproachLineCaptureMath.PredictPose(pass, aligned);
+        Assert.Equal(at.X, line.Points[^3].X, 5);
+        Assert.Equal(at.Y, line.Points[^3].Y, 5);
+        Assert.Equal(300, line.Points[^2].X, 5);
+        Assert.Equal(pass.TargetY, line.Points[^2].Y, 5);
+        Assert.Equal((long)Math.Ceiling(pass.DurationMs), line.Leg!.Value.Ms);
     }
 
     [Fact]

@@ -507,7 +507,7 @@ internal sealed class NavigationTrajectoryProjector
                 ? lengths[segment] / (route.SpeedKmS * 10) * 1000
                 : 0;
             double endMs = route.Profile is { } p
-                ? segment == 0 ? p.FirstEndMs : segment == 1 ? p.SecondEndMs : p.EndMs
+                ? segment == 0 ? p.FirstEndMs : segment == 1 ? p.SecondEndMs : route.AlignmentMs ?? p.EndMs
                 : Math.Min(route.DurationMs, boundaryMs + segmentDurationMs);
             boundaryMs = Math.Max(boundaryMs, sampledMs);
             if (endMs <= boundaryMs)

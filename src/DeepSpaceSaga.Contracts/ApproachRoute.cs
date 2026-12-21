@@ -17,6 +17,9 @@ public sealed record ApproachProfile(double AccelerationKmS2, double CruiseKmS,
 /// Immutable pass. SpeedKmS is the initial speed. Distances are world units;
 /// headings use the map convention. ElapsedMs is relative to the route's origin.
 /// A missing profile denotes the original constant-speed representation.
+/// AlignmentMs is the end of steering for a scored linear pursuit. The third
+/// distance includes straight travel from alignment to contact. Null preserves
+/// the original three-segment format for legacy and non-pursuit routes.
 /// </summary>
 public sealed record ApproachRoute(
     double X, double Y, double Direction, double SpeedKmS, int TurnRate,
@@ -24,7 +27,8 @@ public sealed record ApproachRoute(
     double TargetX, double TargetY, double TargetDirection,
     double ElapsedMs = 0,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ApproachTrack? Track = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ApproachProfile? Profile = null)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ApproachProfile? Profile = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? AlignmentMs = null)
 {
     public double Length => First + Second + Third;
     public double DurationMs => Profile?.EndMs ?? (SpeedKmS > 0 ? Length / (SpeedKmS * 10) * 1000 : 0);

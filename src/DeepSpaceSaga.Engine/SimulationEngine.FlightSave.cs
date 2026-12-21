@@ -124,7 +124,8 @@ public sealed partial class SimulationEngine
                 if (!PilotNavigation.IsApproachTo(request) || !double.IsFinite(pass.X) || !double.IsFinite(pass.Y) ||
                     !double.IsFinite(pass.Direction) || !double.IsFinite(pass.SpeedKmS) || pass.SpeedKmS < 0 || pass.SpeedKmS == 0 && pass.Profile == null ||
                     pass.TurnRate <= 0 || !double.IsFinite(pass.DurationMs) || !double.IsFinite(pass.ElapsedMs) ||
-                    pass.ElapsedMs < 0 || pass.ElapsedMs >= pass.DurationMs)
+                    pass.ElapsedMs < 0 || pass.ElapsedMs >= pass.DurationMs ||
+                    pass.AlignmentMs is double aligned && !(aligned >= 0 && aligned <= pass.DurationMs))
                     throw new ScenarioException("Invalid ApproachTo progress.");
                 var origin = new ObjectMotionSnapshot(order.ObjectId, pass.X, pass.Y, pass.SpeedKmS, pass.Direction);
                 ObjectMotionSnapshot? target = null;
@@ -162,7 +163,9 @@ public sealed partial class SimulationEngine
                 double thrust = Math.Abs(profile?.AccelerationKmS2 ?? 0);
                 var initialFrame = new FlightFrame(order with
                 {
-                    PassRoute = null, PilotTargetMps = profile?.CruiseKmS * 1000
+                    // This frame caps the drive at the saved cruise speed. Round
+                    // the synthetic preset up so unit conversion cannot lower it by one ULP.
+                    PassRoute = null, PilotTargetMps = profile == null ? null : Math.Ceiling(profile.CruiseKmS * 1000)
                 }, origin, target, thrust, thrust, profile?.CruiseKmS ?? pass.SpeedKmS, pass.TurnRate, 0, 0);
                 if (!PilotNavigation.MatchesSavedApproach(initialFrame, pass))
                     throw new ScenarioException("Invalid ApproachTo curve.");
