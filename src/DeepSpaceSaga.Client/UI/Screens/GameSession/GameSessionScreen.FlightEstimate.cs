@@ -84,10 +84,10 @@ public sealed partial class GameSessionScreen
             motor.TurnRateDegPerSec <= 0 || CruiseLimit.FixedPass(request) && ship.SpeedKmS == 0) return empty;
         var target = ObservedContact(world, request.Points[^1].ObjectId);
         if (request.Points[^1].IsObject && target == null) return empty;
-        var state = RoutePlan.Select(new("preview", ship.ObjectId, "", request, SpeedLimitKmS: cap, DockRangeKm: target?.DockingRangeKm ?? 200), 0);
-        var frame = new FlightFrame(state, PreviewShip(ship), target, motor.AccelerationKmS2, motor.AccelerationKmS2, motor.MaxSpeedKmS,
+        var state = RoutePlan.Select(new("preview", ship.ObjectId, PlayerEngineModuleId, request, SpeedLimitKmS: cap, DockRangeKm: target?.DockingRangeKm ?? 200), 0);
+        var frame = new FlightFrame(state, request.PilotSpeed ? ship : PreviewShip(ship), target, motor.AccelerationKmS2, motor.AccelerationKmS2, motor.MaxSpeedKmS,
             motor.TurnRateDegPerSec, world.MotionTimeMs, 0);
-        return EstimateRoute(world, frame, Forecast(world, frame));
+        return EstimateRoute(world, frame, _dashboardLine ?? Forecast(world, frame));
     }
 
     private void DrawEstimate(SKCanvas canvas, AuthoritativeSnapshot world)

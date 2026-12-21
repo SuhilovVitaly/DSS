@@ -48,7 +48,8 @@ public sealed partial class GameSessionScreen
         {
             using var bg = new SKPaint { Color = new SKColor(12, 31, 44, 245) };
             canvas.DrawRect(r, bg);
-            canvas.DrawText(string.Format(FlightText("EscortLive"), ArrivalPlan.Range(p, t.X, t.Y), ResidualMps(order)), r.Left + 6, r.Top + 22, _panelTextPaint);
+            FlightLine(canvas, string.Format(FlightText("EscortLive"), ArrivalPlan.Range(p, t.X, t.Y),
+                ResidualMps(order), order.Request.DistanceKm), r.Left + 6, r.Top + 22, r.Width - 12);
         }
         else return SKRect.Empty;
         return r;

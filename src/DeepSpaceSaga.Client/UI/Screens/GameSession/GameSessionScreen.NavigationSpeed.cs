@@ -1,4 +1,5 @@
 using DeepSpaceSaga.Client.UI.Controls;
+using DeepSpaceSaga.Client.UI.Screens.GameSession.Controls;
 using DeepSpaceSaga.Contracts;
 using SkiaSharp;
 
@@ -20,6 +21,7 @@ public sealed partial class GameSessionScreen
     internal double CurrentSpeedFraction { get; private set; }
     private enum NavigationDrag { None, Speed, Course }
     private NavigationDrag _navigationDrag;
+    private SKPoint? _navigationPress;
 
     private bool NavigationPanelHit(float x, float y) =>
         NavigationBounds.Contains(x, y) || NavigationSnapshotButton.Contains(x, y);
@@ -52,6 +54,7 @@ public sealed partial class GameSessionScreen
             return true;
         }
         if (!TryNavigationSpeed(out var speed, out var maximum) || _flightCard.Pending != null) return true;
+        _navigationPress = new SKPoint(x, y);
         if (CancelManeuverButton.Contains(x, y))
         {
             if (_flightCard.Cancel(LatestCancellableId) is { } cancel)
@@ -114,6 +117,7 @@ public sealed partial class GameSessionScreen
 
     private void ReleaseNavigationDrag(float x, float y)
     {
+        _navigationPress = null;
         var drag = _navigationDrag;
         _navigationDrag = NavigationDrag.None;
         if (drag == NavigationDrag.None || !TryNavigationSpeed(out _, out var maximum) || _flightCard.Pending != null) return;
@@ -183,14 +187,20 @@ public sealed partial class GameSessionScreen
     private double? SelectedSpeedKmS(double maximum) =>
         SelectedNavigationMotion() is { SpeedKmS: >= 0 } motion && motion.SpeedKmS <= maximum ? motion.SpeedKmS : null;
 
-    private ButtonState NavigationButtonState(SKRect rect, bool enabled) => !enabled ? ButtonState.Disabled :
-        rect.Contains(_uiMouseX, _uiMouseY) ? ButtonState.Hovered : ButtonState.Normal;
+    private ButtonState NavigationButtonState(SKRect rect, bool enabled)
+    {
+        if (!enabled) return ButtonState.Disabled;
+        if (!rect.Contains(_uiMouseX, _uiMouseY)) return ButtonState.Normal;
+        return _navigationPress is { } start && rect.Contains(start.X, start.Y)
+            ? ButtonState.Pressed : ButtonState.Hovered;
+    }
 
-    private void DrawNavigationPanels(SKCanvas canvas)
+    private void DrawNavigationPanels(SKCanvas canvas, long uiTimeMs)
     {
         if (NavigationBounds.IsEmpty || !TryNavigationSpeed(out var speed, out var maximum))
         {
             NavigationBounds = SKRect.Empty;
+            _navigationPress = null;
             _navigationDrag = NavigationDrag.None;
             ClearCoursePanel();
             CancelManeuverButton = ApproachToButton = InterceptButton = RendezvousButton = SKRect.Empty;
@@ -198,45 +208,24 @@ public sealed partial class GameSessionScreen
             return;
         }
 
-        DrawDashboard(canvas, speed, maximum);
-        using var paint = new SKPaint
-        {
-            IsAntialias = true, StrokeCap = SKStrokeCap.Round,
-            Style = SKPaintStyle.Stroke, StrokeWidth = 2
-        };
-        void Arrow(SKRect r, int direction, bool enabled)
-        {
-            var state = NavigationButtonState(r, enabled);
-            paint.Color = DashboardButton(canvas, r, state);
-            float x = r.MidX, y = r.MidY, u = r.Width / 14;
-            float tip = y + direction * 2.2f * u;
-            float bar = y + direction * 3.4f * u;
-            canvas.DrawLine(x - 3.5f * u, bar, x + 3.5f * u, bar, paint);
-            canvas.DrawLine(x, y - direction * 3 * u, x, tip, paint);
-            canvas.DrawLine(x - 2 * u, tip - direction * 2 * u, x, tip, paint);
-            canvas.DrawLine(x + 2 * u, tip - direction * 2 * u, x, tip, paint);
-        }
-
+        DrawDashboard(canvas, speed, maximum, uiTimeMs);
         bool ready = _flightCard.Pending == null && _navigationDrag == NavigationDrag.None;
         var active = ActiveNavigation;
-        DashboardButton(canvas, ApproachToButton, NavigationButtonState(ApproachToButton, ready && SelectedManeuverContact() != null),
-            FlightText("ApproachTo"), active == "ApproachTo");
-        DashboardButton(canvas, InterceptButton, InterceptButtonState, FlightText("NavigationIntercept"), active == "NavigationIntercept");
-        DashboardButton(canvas, RendezvousButton, RendezvousButtonState, FlightText("Rendezvous"), active == "Rendezvous");
-        DashboardButton(canvas, CancelManeuverButton, CancelManeuverState, FlightText("Cancel"));
-        Arrow(FullSpeedButton, -1, ready && speed < maximum);
-        Arrow(StopButton, 1, ready && speed > 0);
-        DashboardButton(canvas, HoldSpeedButton, NavigationButtonState(HoldSpeedButton,
-            ready && HoldSpeedKmS(speed, maximum) != null), FlightText("FreezeSpeed"));
-        var sync = NavigationButtonState(SyncSpeedButton, ready && SelectedSpeedKmS(maximum) != null);
-        paint.Color = DashboardButton(canvas, SyncSpeedButton, sync);
-        float u = SyncSpeedButton.Width / 14, cy = SyncSpeedButton.MidY, middle = SyncSpeedButton.MidX;
-        paint.StrokeWidth = Math.Min(2, u);
-        canvas.DrawArc(new(middle - 4 * u, cy - 4 * u, middle + 4 * u, cy + 4 * u), 170, 200, false, paint);
-        canvas.DrawLine(middle, cy, middle + 2 * u, cy - 2 * u, paint);
-        canvas.DrawCircle(middle, cy, .45f * u, paint);
-        canvas.DrawLine(middle - 2 * u, cy + 2 * u, middle + 2 * u, cy + 2 * u, paint);
-        canvas.DrawLine(middle - 2 * u, cy + 3.5f * u, middle + 2 * u, cy + 3.5f * u, paint);
+        DashboardButton(canvas, ApproachToButton, NavigationIcon.Approach,
+            NavigationButtonState(ApproachToButton, ready && SelectedManeuverContact() != null), "ApproachTo", active == "ApproachTo");
+        DashboardButton(canvas, InterceptButton, NavigationIcon.Intercept, InterceptButtonState,
+            "NavigationIntercept", active == "NavigationIntercept");
+        DashboardButton(canvas, RendezvousButton, NavigationIcon.Rendezvous, RendezvousButtonState,
+            "Rendezvous", active == "Rendezvous");
+        DashboardButton(canvas, CancelManeuverButton, NavigationIcon.Cancel, CancelManeuverState, "Cancel");
+        DashboardButton(canvas, FullSpeedButton, NavigationIcon.FullSpeed,
+            NavigationButtonState(FullSpeedButton, ready && speed < maximum), "FullSpeed");
+        DashboardButton(canvas, StopButton, NavigationIcon.Stop,
+            NavigationButtonState(StopButton, ready && speed > 0), "Stop");
+        DashboardButton(canvas, HoldSpeedButton, NavigationIcon.HoldSpeed,
+            NavigationButtonState(HoldSpeedButton, ready && HoldSpeedKmS(speed, maximum) != null), "FreezeSpeed");
+        DashboardButton(canvas, SyncSpeedButton, NavigationIcon.MatchSpeed,
+            NavigationButtonState(SyncSpeedButton, ready && SelectedSpeedKmS(maximum) != null), "MatchTargetSpeed");
         double target = TargetSpeedKmS(speed, maximum);
         CurrentSpeedFraction = Math.Clamp(speed / maximum, 0, 1);
         TargetSpeedFraction = Math.Clamp(target / maximum, 0, 1);

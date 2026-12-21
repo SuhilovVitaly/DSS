@@ -810,6 +810,8 @@ public sealed class CommandsPanel
         float width = (PanelWidth - 2 * BodyPaddingX - (columns - 1) * CommandButtonGap) / columns;
         float x = body.Left + BodyPaddingX + (index % first) * (width + CommandButtonGap);
         float y = body.Top + BodyPaddingY + (index / first) * (CommandButtonHeight + CommandButtonGap);
+        if (NavigationButtons.ForCommand(panel.CommandTypeIds[index]) != null)
+            return SKRect.Create(MathF.Round(x + (width - CommandButtonHeight) / 2), y, CommandButtonHeight, CommandButtonHeight);
         return SKRect.Create(x, y, width, CommandButtonHeight);
     }
 
@@ -995,6 +997,14 @@ public sealed class CommandsPanel
     private void DrawCommandButton(SKCanvas canvas, int index)
     {
         var (label, button) = _commandButtons[index];
+
+        if (NavigationButtons.ForCommand(button.CommandTypeId) is { } navigation)
+        {
+            var state = !button.Enabled ? ButtonState.Disabled :
+                index != _hoveredCommandButtonIndex ? ButtonState.Normal :
+                index == _pressedCommandButtonIndex ? ButtonState.Pressed : ButtonState.Hovered;
+            if (NavigationButtons.TryDraw(canvas, button.Rect, navigation, state)) return;
+        }
 
         var iconPair = _commandIcons.GetValueOrDefault(button.CommandTypeId);
         var icon = iconPair.Normal;

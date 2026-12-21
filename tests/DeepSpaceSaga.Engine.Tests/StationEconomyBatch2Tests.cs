@@ -679,7 +679,6 @@ public class StationEconomyBatch2Tests
         var engine = SimulationEngine.CreateFromScenarioFile(settingsPath, dockedScenarioPath);
 
         var stationBefore = engine.RuntimeObjects.Single(o => o.InitialMotion.ObjectId == "SPC-0002");
-        var registry = EngineContentLoader.LoadRegistryFromSettingsFile(settingsPath, out _, out _);
         var inventoryBefore = stationBefore.Inventory
             .OrderBy(i => i.ItemTypeIndex)
             .Select(i => (i.ItemTypeIndex, i.StockQuantity))
@@ -695,8 +694,8 @@ public class StationEconomyBatch2Tests
 
         var save = engine.CaptureSaveStateForTests(0, SimulationSpeed.Speed0);
 
-        var reloadedEngine = new SimulationEngine(registry);
-        reloadedEngine.LoadScenario(save);
+        using var reloadedEngine = SimulationEngine.CreateFromScenarioFile(settingsPath, dockedScenarioPath);
+        reloadedEngine.LoadScenario(save, true);
 
         var stationAfter = reloadedEngine.RuntimeObjects.Single(o => o.InitialMotion.ObjectId == "SPC-0002");
         Assert.Equal(stationBefore.StationSize, stationAfter.StationSize);

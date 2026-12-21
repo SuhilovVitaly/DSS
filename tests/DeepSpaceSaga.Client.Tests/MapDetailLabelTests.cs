@@ -18,8 +18,9 @@ public sealed class MapDetailLabelTests
 {
     private static AuthoritativeSnapshot World(string name = "Docked")
     {
-        using var engine = SimulationEngine.CreateFromSettingsFile(DefaultSystemContentTests.Settings);
-        var scenario = ScenarioLoader.LoadFromFile(Path.Combine(AppContext.BaseDirectory, "Scenarios", name, "scenario.json"));
+        string path = Path.Combine(AppContext.BaseDirectory, "Scenarios", name, "scenario.json");
+        using var engine = SimulationEngine.CreateFromScenarioFile(DefaultSystemContentTests.Settings, path);
+        var scenario = ScenarioLoader.LoadFromFile(path);
         engine.LoadScenario(scenario with { GameState = scenario.GameState with { MasterSeed = 42 } },
             generation: EngineContentLoader.LoadSolarSystemGenerationConfig(DefaultSystemContentTests.Settings));
         return engine.CaptureSnapshot();
@@ -46,6 +47,7 @@ public sealed class MapDetailLabelTests
             screen.OnMouseMove(label.PlaqueRect.MidX, label.PlaqueRect.MidY);
             Assert.Equal(selected, screen.ActiveObjectId);
             screen.OnMouseDown(label.PlaqueRect.MidX, label.PlaqueRect.MidY, MouseButton.Right);
+            screen.OnKeyDown(Silk.NET.Input.Key.Escape); // Close the context menu before selecting the plaque.
             Assert.Null(screen.SelectedObjectId);
             screen.OnMouseDown(label.PlaqueRect.MidX, label.PlaqueRect.MidY, MouseButton.Left);
             Assert.Equal(selected, screen.SelectedObjectId);

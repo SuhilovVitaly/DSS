@@ -126,7 +126,7 @@ public sealed class EnvironmentFieldRenderingTests
         Assert.Equal(105, own.X, 6); Assert.Equal(-2, own.Y, 6);
 
         var mapSnapshot = new AuthoritativeSnapshot(1, 0, SimulationSpeed.Speed0,
-            [new("ship", 0, 0, 0, 0, RenderObjectType: "PlayerShip"), new("station", 300, 0, 0, 0, RenderObjectType: "Station")], "ship",
+            [new("ship", 0, 0, 0, 0, RenderObjectType: "PlayerShip"), new("station", 300, 0, 0, 0, RenderObjectType: "Station", ObjectType: "Station") { DockingRangeKm = 50 }], "ship",
             AiMap: new(1, [], Fields: [Field()]));
         var buffer = new SnapshotBuffer(); buffer.Update(mapSnapshot); var screen = new GameSessionScreen(buffer, new LinearMotionPredictor());
         using var bitmap = new SKBitmap(1920, 1080); using var canvas = new SKCanvas(bitmap);

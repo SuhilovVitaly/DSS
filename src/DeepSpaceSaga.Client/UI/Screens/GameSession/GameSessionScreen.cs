@@ -416,6 +416,7 @@ public sealed partial class GameSessionScreen : IScreen
         _numberInput = null;
         _speedInput = null;
         _navigationDrag = NavigationDrag.None;
+        _navigationPress = null;
         CancelManeuverInput();
         _isPanningMap = _isCtrlLeftDown = _isCtrlRightDown = false;
     }
@@ -425,6 +426,7 @@ public sealed partial class GameSessionScreen : IScreen
         _numberInput = null;
         _speedInput = null;
         _navigationDrag = NavigationDrag.None;
+        _navigationPress = null;
         _tacticalBattleEntry.ResetInput();
         _commandsPanel.ReleasePresentationCache();
         CancelManeuverInput();
@@ -452,6 +454,14 @@ public sealed partial class GameSessionScreen : IScreen
         {
             if (ActiveDockTutorial?.Click(uiX, uiY) == true)
                 return ScreenEvent.None;
+            if (_numberInput != null && _numberTitle != null) return ScreenEvent.None;
+            if (_mapPoint != null && ChoosePoint(uiX, uiY))
+            {
+                if (_openPort) { _openPort = false; return ScreenEvent.OpenStation; }
+                return ScreenEvent.None;
+            }
+            if (ProposalClick(uiX, uiY) || _flightCard.Draft != null &&
+                (ArrivalClick(uiX, uiY) || LimitClick(uiX, uiY) || ChooseDraft(uiX, uiY))) return ScreenEvent.None;
             if (RadioBounds.Contains(uiX, uiY))
             {
                 if (_radioRequest is not { IsCompleted: false } && _handle?.DemoCampaign is { Story: { } story } campaign &&
@@ -462,6 +472,7 @@ public sealed partial class GameSessionScreen : IScreen
                 }
                 return ScreenEvent.None;
             }
+            if (_flightCard.Draft == null && (ArrivalClick(uiX, uiY) || LimitClick(uiX, uiY))) return ScreenEvent.None;
             if (CanOpenTacticalBattle && _tacticalBattleEntry.OnMouseDown(uiX, uiY, button))
             {
                 _tacticalBattleEntry.HasFocus = false;
@@ -513,14 +524,6 @@ public sealed partial class GameSessionScreen : IScreen
             return ScreenEvent.None;
         }
 
-        if (ProposalClick(uiX, uiY)) return ScreenEvent.None;
-        if (ArrivalClick(uiX, uiY)) return ScreenEvent.None;
-        if (LimitClick(uiX, uiY)) return ScreenEvent.None;
-        if (ChoosePoint(uiX, uiY))
-        {
-            if (_openPort) { _openPort = false; return ScreenEvent.OpenStation; }
-            return ScreenEvent.None;
-        }
         if (SpeedClick(uiX, uiY)) return ScreenEvent.None;
         if (HandleMapToolbarClick(uiX, uiY)) return ScreenEvent.None;
 
@@ -715,6 +718,8 @@ public sealed partial class GameSessionScreen : IScreen
     {
         if (HandleDebugMouse(x, y, null, delta)) return ScreenEvent.None;
         if (ActiveDockTutorial?.Wheel(x / _uiScale, y / _uiScale, delta) == true) return ScreenEvent.None;
+        if (_numberInput != null || _mapPoint != null && _pointMenu.Contains(x / _uiScale, y / _uiScale) ||
+            _proposal != null && _proposalRect.Contains(x / _uiScale, y / _uiScale)) return ScreenEvent.None;
         if (_objectInfoPanel.Scroll(x / _uiScale, y / _uiScale, delta)) return ScreenEvent.None;
         if (_commandsPanel.OnMouseWheel(x / _uiScale, y / _uiScale, delta)) return ScreenEvent.None;
         if (!float.IsFinite(delta) || delta == 0 || _viewportW <= 0 || _viewportH <= 0 ||
@@ -1329,6 +1334,9 @@ public sealed partial class GameSessionScreen : IScreen
             : [];
         if (_selectedPoiId is not null && !_poiGeometry.Any(p => p.Data.ObjectId == _selectedPoiId)) _selectedPoiId = null;
 
+        // On first paint or resize there are no current HUD hit boxes yet.
+        // Resolve the toolbar before anchoring the ship, including its wrapped row.
+        if (viewportResized || mapWorldChanged) LayoutMapToolbar();
         UpdateCameraFocusFromPlayer(_renderStates);
         UpdateMapClusters();
 
@@ -1561,10 +1569,9 @@ public sealed partial class GameSessionScreen : IScreen
             ToObjectInfoPanelData(playerShip), SelectedOrActiveObjectInfo, _uiViewportH, Math.Max(PanelMargin, controlTop - PanelMargin));
 
         // 9. Map tools and flight overlays.
-        DrawFlightOverlays(canvas, buffered?.Snapshot);
         DrawMapToolbar(canvas, toolbar.LayerHeight, toolbar.WrapHeight, toolbar.Columns);
         DrawGameTime(canvas);
-        DrawNavigationPanels(canvas);
+        DrawNavigationPanels(canvas, uiTimeMs);
         string? checkpoint = _handle?.Connection.RescueStatus switch
         {
             RescueCheckpointStatus.Failed => Localization.Get("Aurora.Retry.Failed"),
@@ -1574,6 +1581,8 @@ public sealed partial class GameSessionScreen : IScreen
         if ((checkpoint ?? DriftStatus(buffered?.Snapshot)) is string drift)
             canvas.DrawText(drift, _uiViewportW / 2f, 138, MenuStyle.TextStatus);
         DrawTacticalBattleEntry(canvas);
+        bool editingRoute = _flightCard.Draft != null;
+        if (!editingRoute) DrawFlightOverlays(canvas, buffered?.Snapshot);
         RadioBounds = SKRect.Empty;
         if (_radioRequest?.IsCompleted == true)
         {
@@ -1596,6 +1605,13 @@ public sealed partial class GameSessionScreen : IScreen
         }
         if (!_debugTuningPanel.Contains(_uiMouseX, _uiMouseY))
             _tacticalBattleEntry.DrawTooltip(canvas, new SKRect(0, 0, _uiViewportW, _uiViewportH));
+        if (editingRoute) DrawFlightOverlays(canvas, buffered?.Snapshot);
+        if (buffered?.Snapshot is { } overlayWorld)
+        {
+            DrawProposal(canvas, overlayWorld);
+            DrawPointMenu(canvas, overlayWorld);
+            DrawNumberPrompt(canvas);
+        }
         if (dockHint is { } hint)
             ActiveDockTutorial?.Draw(canvas, DockTarget(hint));
         RenderDebugTuning(canvas);
@@ -1902,6 +1918,17 @@ public sealed partial class GameSessionScreen : IScreen
             if (!state.IsPlayerShip)
                 continue;
 
+            float cx = _viewportW / 2f, cy = _viewportH / 2f;
+            if (_viewportW > 0 && _viewportH > 0 && IsClickOnUiPanel(cx / _uiScale, cy / _uiScale))
+            {
+                var free = AvailableMapRect();
+                if (!free.IsEmpty)
+                {
+                    double scale = _camera.PixelsPerWorldUnit;
+                    _camera.SetFocus(state.Pose.X - (free.MidX - cx) / scale, state.Pose.Y - (free.MidY - cy) / scale);
+                    return;
+                }
+            }
             _camera.SetFocus(state.Pose.X, state.Pose.Y);
             return;
         }

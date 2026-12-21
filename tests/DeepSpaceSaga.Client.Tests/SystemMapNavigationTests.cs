@@ -152,8 +152,9 @@ public sealed class SystemMapNavigationTests
     [Fact]
     public void MapClustersDoNotPaintOverSelectedPlaque()
     {
-        using var engine = SimulationEngine.CreateFromSettingsFile(DefaultSystemContentTests.Settings);
-        var source = ScenarioLoader.LoadFromFile(Path.Combine(AppContext.BaseDirectory, "Scenarios", "Default_500", "scenario.json"));
+        string path = Path.Combine(AppContext.BaseDirectory, "Scenarios", "Default_500", "scenario.json");
+        using var engine = SimulationEngine.CreateFromScenarioFile(DefaultSystemContentTests.Settings, path);
+        var source = ScenarioLoader.LoadFromFile(path);
         var config = DeepSpaceSaga.Engine.Content.EngineContentLoader.LoadSolarSystemGenerationConfig(DefaultSystemContentTests.Settings)! with
         { MinPlanets = 7, MaxPlanets = 7, MinBelts = 5, MaxBelts = 5, StartMinDays = 75, StartMaxDays = 75 };
         engine.LoadScenario(source with { GameState = source.GameState with { MasterSeed = 1, CurrentSpeed = "Speed0" } }, generation: config);

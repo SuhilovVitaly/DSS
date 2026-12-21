@@ -19,19 +19,33 @@ public static class PilotNavigation
 
     public static bool PreservesThrottle(FlightRequest request) => IsApproachTo(request) || UsesInterceptCourse(request);
 
+    // Steering orders share the pilot's throttle. Only moving-contact guidance
+    // needs the resumable curve sampling used by PreservesThrottle above.
+    public static double? InheritedThrottle(FlightState? previous, FlightState next)
+    {
+        if (!next.Request.PilotSpeed || previous is not { Status: FlightStatus.Running } ||
+            previous.ObjectId != next.ObjectId || previous.ModuleId != next.ModuleId)
+            return next.PilotTargetMps;
+        return previous.Request.Mode == FlightModes.SetSpeed ? previous.Request.SpeedMps : previous.PilotTargetMps;
+    }
+
     private static double? PilotPreset(FlightFrame f) => f.Ship.SpeedHoldAccelerationKmS2 is double thrust
         ? thrust > 0 ? f.MaxSpeedKmS * 1000 : 0 : f.State.PilotTargetMps;
 
     public static FlightStep Step(FlightFrame f) => Step(f, null);
 
-    internal static FlightStep Step(FlightFrame f, MeetingForecast.Batch? batch)
+    // A forecast of the leg ends at the waypoint, even if the pilot's speed
+    // order continues afterwards. Execution also integrates the remaining time.
+    public static FlightStep ProjectGuidance(FlightFrame f) => Step(f, null, guidanceOnly: true);
+
+    internal static FlightStep Step(FlightFrame f, MeetingForecast.Batch? batch, bool guidanceOnly = false)
     {
-        if (f.State.Slice is not { } slice) return Integrate(f, batch);
+        if (f.State.Slice is not { } slice) return Integrate(f, batch, guidanceOnly);
         if (f.DeltaMs == 0) return new(f.Ship, f.State, 0, 0);
         f = f with { State = f.State with { Slice = null } };
         if (!PreservesThrottle(f.State.Request) || GuidanceSampling.Resume(f, slice, PilotPreset(f)) is not { } origin)
-            return Integrate(f, batch);
-        var step = Integrate(origin, batch, slice.PreviousTurn);
+            return Integrate(f, batch, guidanceOnly);
+        var step = Integrate(origin, batch, guidanceOnly, slice.PreviousTurn);
         return step with
         {
             DistanceKm = Math.Max(0, step.DistanceKm - slice.DistanceKm),
@@ -39,7 +53,7 @@ public static class PilotNavigation
         };
     }
 
-    private static FlightStep Integrate(FlightFrame f, MeetingForecast.Batch? batch, MeetingTurnLock? priorTurn = null)
+    private static FlightStep Integrate(FlightFrame f, MeetingForecast.Batch? batch, bool guidanceOnly, MeetingTurnLock? priorTurn = null)
     {
         var ship = f.Ship;
         double? held = ship.SpeedHoldAccelerationKmS2;
@@ -100,7 +114,7 @@ public static class PilotNavigation
             }
             priorTurn = null;
             distance += step.DistanceKm;
-            if (!reached && step.State.Status == FlightStatus.Completed && tracking)
+            if (!guidanceOnly && !reached && step.State.Status == FlightStatus.Completed)
             {
                 // A short pass can finish before the throttle reaches its setpoint.
                 // Continue straight through the remainder of the tick and keep the speed order alive.
@@ -108,7 +122,8 @@ public static class PilotNavigation
                 if (held != null)
                     return new(HoldMotion.Sample(ship, remaining), order, plan.Sample(f.Ship, f.DeltaMs).PathKm, elapsed + step.UsedMs);
                 var throttle = new FlightState(order.Id, order.ObjectId, order.ModuleId,
-                    new(FlightModes.SetSpeed, SpeedMps: plan.TargetKmS * 1000), Axes: FlightAxes.Speed);
+                    new(FlightModes.SetSpeed, SpeedMps: plan.TargetKmS * 1000), Axes: FlightAxes.Speed,
+                    SuspendedRoute: order.SuspendedRoute);
                 var tail = FlightMotion.Step(f with { Ship = ship, State = throttle, DeltaMs = remaining })!;
                 return tail with { DistanceKm = distance + tail.DistanceKm, UsedMs = f.DeltaMs };
             }
@@ -130,7 +145,7 @@ public static class PilotNavigation
         if (f.Target == null) return RangePlan.Lost(f, "target_lost");
         if (request.Mode is FlightModes.Intercept or FlightModes.AutoDock) return Approach(f, changing);
         if (request.Mode == FlightModes.Escape)
-            return f.Ship.SpeedKmS == 0 ? Wait(f, "need_speed", "Start") : EscapePlan.Step(f);
+            return EscapePlan.Step(f);
         if (request.Mode == FlightModes.Follow)
         {
             double heading = f.Target.SpeedKmS > 0 ? f.Target.Direction : order.LeaderHeading ?? f.Target.Direction;
@@ -259,17 +274,22 @@ public static class PilotNavigation
         MeetingTurnLock? expired = null, long sampleMs = 0, MeetingForecast.Batch? batch = null)
     {
         string? id = intercept ? f.State.TargetId : f.State.Request.Points[0].ObjectId;
-        bool visible = HasTarget(f, id);
+        if (!HasTarget(f, id))
+            return RangePlan.Lost(f with { State = f.State with
+            {
+                PassRoute = null, CoastCourse = null, LeaderHeading = null, RemainingMs = 0, TurnLock = null,
+                MeetingMs = null, MeetingX = null, MeetingY = null
+            } }, "target_lost");
         bool meeting = IsDynamicMeeting(f.State.Request);
         bool tooFast = meeting && f.Target is { Orbit: null } contact && contact.SpeedKmS > (f.State.SpeedLimitKmS ?? f.MaxSpeedKmS);
-        if (meeting && visible && !changing && !tooFast && (f.State.Phase == "Matching" ||
+        if (meeting && !changing && !tooFast && (f.State.Phase == "Matching" ||
             ArrivalPlan.Range(f.Ship, f.Target!.X, f.Target.Y) <= (f.State.Request.DistanceKm ?? 0) + .1))
             return FinishApproach(f, f.Ship, 0);
-        if (!visible || f.Ship.SpeedKmS <= 0 || f.TurnDegS < 1)
+        if (f.Ship.SpeedKmS <= 0 || f.TurnDegS < 1)
             return Wait(f with { State = f.State with
             {
                 PassRoute = null, CoastCourse = null, LeaderHeading = null, RemainingMs = 0, TurnLock = null
-            } }, visible ? "need_speed" : "target_lost", meeting ? "Closing" : intercept ? "Intercept" : "Leg");
+            } }, "need_speed", meeting ? "Closing" : intercept ? "Intercept" : "Leg");
 
         // Split coarse ticks at physical seconds measured from the start of the
         // curve. A different snapshot cadence must not change the steering decisions.
@@ -448,12 +468,22 @@ public static class PilotNavigation
         double radius = near ? state.Request.DistanceKm!.Value : 0;
         double range = ArrivalPlan.Range(s, x, y);
         double v = s.SpeedKmS;
-        if (v == 0 && range > radius + .1) return Wait(f, "need_speed", phase);
+        bool manual = near && state.Request.RadiusSource == "Manual";
+        bool inRange = manual ? Math.Abs(range - radius) <= RangePlan.Tolerance(radius) + 1e-9 : range <= radius + .1;
+        if (v == 0 && !inRange) return Wait(f, "need_speed", phase);
         var target = new ObjectMotionSnapshot("point", x, y, 0, 0);
         var path = v == 0 || range <= radius + .000001 ? default(CoastIntercept.Path) :
             CoastIntercept.FindPath(f with { Target = target }, 0, long.MaxValue);
         if (path == null) return Wait(f, "horizon", phase);
         double km = Math.Max(0, (path.Value.ExactMs ?? path.Value.ArrivalMs) * v / 1000 - radius);
+        if (manual && range < radius && v > 0)
+        {
+            // From inside the requested circle, coast to the forward intersection
+            // of the current heading and the circle, braking before the exit.
+            double angle = s.Direction * Math.PI / 180;
+            double along = ((x - s.X) * Math.Sin(angle) - (y - s.Y) * Math.Cos(angle)) / 10;
+            km = along + Math.Sqrt(along * along + (radius - range) * (radius + range));
+        }
         double braking = stop && !changing ? v * v / (2 * f.BrakeKmS2) : 0;
         // Pilot thrust takes priority. Never pin a moving ship to a stop waypoint
         // or discard part of its travel while the throttle is changing.
@@ -470,11 +500,17 @@ public static class PilotNavigation
             SpeedKmS = slowing > 0 ? Math.Max(0, v - f.BrakeKmS2 * slowing) : v
         };
         bool done = used + 1e-7 >= duration && (!stop || !changing);
-        if (done && stop) ship = ship with { SpeedKmS = 0 };
+        if (done && stop)
+        {
+            ship = ship with { SpeedKmS = 0 };
+            if (manual && Math.Abs(ArrivalPlan.Range(ship, x, y) - radius) > RangePlan.Tolerance(radius) + 1e-9)
+                return new(ship, state with { Phase = phase, Reason = "need_speed" }, travelled, used);
+        }
         if (done && !stop && state.Index == state.Request.Points.Length - 1)
         {
-            ship = HoldMotion.Sample(ship, f.DeltaMs - used);
-            travelled += v * (f.DeltaMs - used) / 1000;
+            double remainder = Math.Max(0, f.DeltaMs - duration);
+            ship = HoldMotion.Sample(ship, remainder);
+            travelled += v * remainder / 1000;
         }
         return new(ship, state with
         {

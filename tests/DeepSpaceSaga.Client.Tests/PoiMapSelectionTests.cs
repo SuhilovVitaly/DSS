@@ -56,7 +56,7 @@ public sealed class PoiMapSelectionTests
     }
 
     private static AuthoritativeSnapshot Snapshot() => new(1, 0, SimulationSpeed.Speed0,
-        [new("ship", 0, 0, 0, 0, RenderObjectType: "PlayerShip"), new("station", 200, 0, 0, 0, RenderObjectType: "Station")], "ship",
+        [new("ship", 0, 0, 0, 0, RenderObjectType: "PlayerShip"), new("station", 200, 0, 0, 0, RenderObjectType: "Station", ObjectType: "Station") { DockingRangeKm = 50 }], "ship",
         InstalledModules: [new("nav", "nav", "Navigation", 0, [NavigationComputerCommandTypes.Dock], "On", "Ready", 100,
             Commands: [new(NavigationComputerCommandTypes.Dock, "Dock", "object")])],
         AiMap: new(1, [], Fields: [new("field", "Debris", .5, "Parent", "station", null, 0, 0, 0, 300, 0, 360, 1)],

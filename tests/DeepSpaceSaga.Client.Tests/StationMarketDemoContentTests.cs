@@ -224,8 +224,7 @@ public sealed class StationMarketDemoContentTests
             o.ObjectId == PlayerId ? o with { PositionX = station.PositionX + 1, PositionY = station.PositionY + 1 } : o).ToArray()
             }
         };
-        var registry = EngineContentLoader.LoadRegistryFromSettingsFile(SettingsPath, out _, out _);
-        var engine = new SimulationEngine(registry);
+        var engine = SimulationEngine.CreateFromScenarioFile(SettingsPath, DemoScenarioPath);
         engine.LoadScenario(nearStation, true);
         await using IGameSessionConnection connection = new LocalGameSessionConnection(engine);
         await using var snapshots = connection.ReadSnapshotsAsync(timeout.Token)

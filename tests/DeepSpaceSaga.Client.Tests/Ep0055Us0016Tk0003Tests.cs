@@ -57,7 +57,7 @@ public sealed class Ep0055Us0016Tk0003Tests
             foreach (var a in list)
             {
                 Assert.True(body.Contains(a.MidX, a.MidY));
-                Assert.Single(list.Where(b => b.Contains(a.MidX, a.MidY))); Assert.True(a.Bottom <= body.Bottom - 36);
+                Assert.Single(list, b => b.Contains(a.MidX, a.MidY)); Assert.True(a.Bottom <= body.Bottom - 36);
             }
         }
     }

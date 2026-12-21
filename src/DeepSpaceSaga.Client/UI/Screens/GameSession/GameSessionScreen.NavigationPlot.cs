@@ -17,7 +17,30 @@ public sealed partial class GameSessionScreen
         _flightCard.Active?.Status != FlightStatus.Paused
         ? _dashboardLine.Leg?.Ms ?? _dashboardLine.JoinMs : null;
 
-    private void DrawDashboardPlot(SKCanvas canvas, SKPaint text, RenderMotion ship, RenderMotion? target, SKBitmap? targetImage)
+    private SKShader? DrawPlotSweep(SKCanvas canvas, SKRect plot, long uiTimeMs)
+    {
+        const int passMs = 2000, pauseMs = 2000;
+        long elapsed = uiTimeMs % (passMs + pauseMs);
+        if (elapsed >= passMs || _buffer.CurrentSpeed == SimulationSpeed.Speed0) return null;
+
+        float x = plot.Left + plot.Width * elapsed / passMs;
+        var cyan = new SKColor(0x72, 0xE5, 0xFF);
+        using var glow = SKShader.CreateLinearGradient(new(x - 24, 0), new(x, 0),
+            [cyan.WithAlpha(0), cyan.WithAlpha(52)], null, SKShaderTileMode.Clamp);
+        using var beam = new SKPaint { Shader = glow, IsAntialias = true };
+        canvas.DrawRect(x - 24, plot.Top, 24, plot.Height, beam);
+        beam.Shader = null;
+        beam.Color = cyan.WithAlpha(205);
+        beam.StrokeWidth = 1.3f;
+        canvas.DrawLine(x, plot.Top, x, plot.Bottom, beam);
+
+        return SKShader.CreateLinearGradient(new(x - plot.Width, 0), new(x, 0),
+            [NavigationBlue.WithAlpha(100), NavigationBlue, new SKColor(0xE0, 0xFA, 0xFF)],
+            [0, .88f, 1], SKShaderTileMode.Repeat);
+    }
+
+    private void DrawDashboardPlot(SKCanvas canvas, SKPaint text, RenderMotion ship, RenderMotion? target,
+        SKBitmap? targetImage, long uiTimeMs)
     {
         var plot = SKRect.Create(408, 8, 218, 72);
         TabletopStyle.Field(canvas, plot);
@@ -60,7 +83,10 @@ public sealed partial class GameSessionScreen
         using var path = new SKPath();
         path.MoveTo(origin);
         foreach (var p in points) path.LineTo(Project(p.X, p.Y));
+        using var sweep = meeting.HasValue ? DrawPlotSweep(canvas, plot, uiTimeMs) : null;
+        ink.Shader = sweep;
         canvas.DrawPath(path, ink);
+        ink.Shader = null;
 
         ink.Color = NavigationGold;
         ink.StrokeWidth = 1.4f;

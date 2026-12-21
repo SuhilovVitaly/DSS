@@ -506,12 +506,20 @@ public class CommandsPanelSkeletonTests
         Render(screen);
         var engineRow = screen.CommandsPanel.CommandPanelRows.Single(r => r.Name == "Engine");
 
-        Assert.Equal(new SKRect(14, 284, 98, 332), engineRow.Buttons[0].Rect);
-        Assert.Equal(new SKRect(102, 284, 186, 332), engineRow.Buttons[1].Rect);
-        Assert.Equal(new SKRect(190, 284, 274, 332), engineRow.Buttons[2].Rect);
+        Assert.Equal(new SKRect(32, 284, 80, 332), engineRow.Buttons[0].Rect);
+        Assert.Equal(new SKRect(120, 284, 168, 332), engineRow.Buttons[1].Rect);
+        Assert.Equal(new SKRect(208, 284, 256, 332), engineRow.Buttons[2].Rect);
 
-        Assert.Equal(84f, engineRow.Buttons[0].Rect.Width);
-        Assert.Equal(48f, engineRow.Buttons[0].Rect.Height);
+        foreach (var row in screen.CommandsPanel.CommandPanelRows.Where(r => r.Name is "Engine" or "Navigation"))
+        {
+            Assert.Equal(5, row.Buttons.Length);
+            Assert.All(row.Buttons, button =>
+            {
+                Assert.Equal(48f, button.Rect.Width);
+                Assert.Equal(button.Rect.Width, button.Rect.Height);
+                Assert.True(row.BodyRect.Contains(button.Rect));
+            });
+        }
     }
 
     [Theory]
@@ -591,7 +599,7 @@ public class CommandsPanelSkeletonTests
     }
 
     [Fact]
-    public async Task Icon_commands_render_bare_without_button_chrome_but_keep_the_clickable_rect()
+    public async Task Engine_icon_hit_area_matches_the_square_tile()
     {
         await using var fixture = CreateFixture(FullEngineModule);
         var screen = fixture.Screen;
@@ -602,9 +610,7 @@ public class CommandsPanelSkeletonTests
 
         Assert.True(accelerateButton.Enabled);
 
-        // Same 84×32 clickable/hover/cursor area as a regular button — only the
-        // drawn chrome (fill/border) is skipped for icon commands.
-        Assert.Equal(CommandsPanel.CommandButtonWidth, accelerateButton.Rect.Width);
+        Assert.Equal(CommandsPanel.CommandButtonHeight, accelerateButton.Rect.Width);
         Assert.Equal(CommandsPanel.CommandButtonHeight, accelerateButton.Rect.Height);
 
         bool overInteractive = screen.OnMouseMove(accelerateButton.Rect.MidX, accelerateButton.Rect.MidY);
@@ -630,7 +636,7 @@ public class CommandsPanelSkeletonTests
         var buttons = screen.CommandsPanel.CommandPanelRows.Single(r => r.Name == "Navigation").Buttons;
         Assert.Equal(5, buttons.Length);
         Assert.Equal(84, buttons[2].Rect.Top); Assert.Equal(136, buttons[3].Rect.Top);
-        Assert.Equal(14, buttons[3].Rect.Left); Assert.Equal(362, buttons[4].Rect.Right);
+        Assert.Equal(76, buttons[3].Rect.Left); Assert.Equal(300, buttons[4].Rect.Right);
         Assert.True(buttons[3].Rect.Right < buttons[4].Rect.Left);
     }
 

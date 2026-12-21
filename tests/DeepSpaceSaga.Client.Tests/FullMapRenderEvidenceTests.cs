@@ -26,8 +26,9 @@ public sealed class FullMapRenderEvidenceTests(Xunit.Abstractions.ITestOutputHel
             Clusters = config.Clusters! with { MinClusters = 5, MaxClusters = 5, MinStations = 12, MaxStations = 12 },
             Ai = config.Ai! with { MinBases = 4, MaxBases = 4 }
         };
-        using var engine = SimulationEngine.CreateFromSettingsFile(DefaultSystemContentTests.Settings);
-        var source = ScenarioLoader.LoadFromFile(Path.Combine(AppContext.BaseDirectory, "Scenarios/Default_500/scenario.json"));
+        string path = Path.Combine(AppContext.BaseDirectory, "Scenarios/Default_500/scenario.json");
+        using var engine = SimulationEngine.CreateFromScenarioFile(DefaultSystemContentTests.Settings, path);
+        var source = ScenarioLoader.LoadFromFile(path);
         engine.LoadScenario(source with { GameState = source.GameState with { MasterSeed = 1, CurrentSpeed = "Speed0" } }, generation: config);
         return engine.CaptureSnapshot();
     }
@@ -159,7 +160,11 @@ public sealed class FullMapRenderEvidenceTests(Xunit.Abstractions.ITestOutputHel
             var station = screen.RenderStates.First(s => s.Pose.ObjectId == stationId).Pose;
             Pick(station.X, station.Y, () => screen.SelectedObjectId == stationId);
             Assert.False(screen.MapToolbarRect.IntersectsWith(screen.ObjectInfoPanel.BodyRect), $"Toolbar/info overlap: {width}, UI{scale}");
-            var body = screen.ObjectInfoPanel.RowBodyRects[1]; double beforeZoom = screen.CameraPixelsPerWorldUnit;
+            var body = screen.ObjectInfoPanel.RowBodyRects[1];
+            // At large UI scales only the caption fits. A zero-height body ends outside the panel.
+            if (body.Height <= 0) body = screen.ObjectInfoPanel.RowCaptionRects[1];
+            Assert.True(body.Height > 0 && body.Width > 0);
+            double beforeZoom = screen.CameraPixelsPerWorldUnit;
             screen.OnMouseWheel(body.MidX * scale, body.MidY * scale, -1);
             // Current point NPC info is compact; long-content scrolling is covered by HostileSelectedInfoTests.
             Assert.True(beforeZoom == screen.CameraPixelsPerWorldUnit,
