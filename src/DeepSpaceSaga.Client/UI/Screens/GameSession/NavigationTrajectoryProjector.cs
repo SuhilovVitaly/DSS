@@ -214,6 +214,23 @@ internal sealed class NavigationTrajectoryProjector
         var points = new List<FutureTrajectoryPoint> { new(frame.Ship.X, frame.Ship.Y) };
         if (PilotNavigation.IsApproachTo(frame.State.Request))
         {
+            long committed = PilotNavigation.CommittedApproachMs(frame);
+            if (committed > 0)
+            {
+                var route = frame.State.PassRoute!;
+                for (long ms = ManeuverThrottleForecast.SampleMs; ms < committed; ms += ManeuverThrottleForecast.SampleMs)
+                {
+                    var at = ApproachLineCaptureMath.PredictPose(route, route.ElapsedMs + ms);
+                    points.Add(new(at.X, at.Y));
+                }
+                var step = PilotNavigation.ProjectGuidance(frame with { DeltaMs = committed });
+                points.Add(new(step.Ship.X, step.Ship.Y));
+                frame = frame with
+                {
+                    Ship = step.Ship, State = step.State, Target = MeetingPlan.TargetAt(frame, committed),
+                    MotionTimeMs = frame.MotionTimeMs + committed
+                };
+            }
             var pass = PilotNavigation.PlanApproachTo(frame);
             long pursuitMs = 0;
             if (pass == null)
@@ -222,7 +239,7 @@ internal sealed class NavigationTrajectoryProjector
                 pass = frame.State.PassRoute;
                 if (pass == null) return new(points, null, current);
             }
-            return ProjectPass(frame, pass, points, pursuitMs);
+            return ProjectPass(frame, pass, points, committed + pursuitMs);
         }
         if (CruiseLimit.FixedPass(frame.State.Request))
         {
@@ -431,7 +448,6 @@ internal sealed class NavigationTrajectoryProjector
 
     private static double AppendPass(List<FutureTrajectoryPoint> points, ApproachRoute route)
     {
-        int start = points.Count;
         double boundaryMs = 0;
         double sampledMs = route.ElapsedMs;
         if (route.Profile != null)
@@ -447,6 +463,8 @@ internal sealed class NavigationTrajectoryProjector
                 points.Add(new(sample.X, sample.Y));
             }
         }
+        // A full 200 s prefix still needs a separate budget for the turn at arrival.
+        int start = points.Count;
         ReadOnlySpan<double> lengths = stackalloc double[] { route.First, route.Second, route.Third };
 
         for (int segment = 0; segment < 3 && points.Count - start < FutureTrajectoryProjector.MaxSamplePoints; segment++)

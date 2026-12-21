@@ -31,7 +31,8 @@ internal static class ManeuverThrottleForecast
     {
         if (token.IsCancellationRequested) return null;
         var points = new List<FutureTrajectoryPoint> { new(start.Ship.X, start.Ship.Y) };
-        if (PilotNavigation.IsApproachTo(start.State.Request))
+        bool approach = PilotNavigation.IsApproachTo(start.State.Request);
+        if (approach)
         {
             var pass = firstSample?.State.PassRoute is { Profile: not null } next && next.ElapsedMs >= SampleMs
                 ? next with { ElapsedMs = next.ElapsedMs - SampleMs }
@@ -143,6 +144,13 @@ internal static class ManeuverThrottleForecast
                 State = step.State, Ship = step.Ship, MotionTimeMs = start.MotionTimeMs + time,
                 Target = start.Target == null ? null : MeetingPlan.TargetAt(start, time)
             };
+            if (approach && frame.State.PassRoute is { Profile: not null } known &&
+                PilotNavigation.CanContinueApproach(frame, known))
+            {
+                var tail = ProjectPass(frame, known, points);
+                var remaining = tail.Leg!.Value;
+                return tail with { Leg = new(plan.Sample(start.Ship, time).PathKm + remaining.Km, time + remaining.Ms) };
+            }
         }
         if (token.IsCancellationRequested) return null;
         if (time < plan.DurationMs || frame.Ship.SpeedKmS == 0 && frame.State.Request.Mode != FlightModes.AutoDock)

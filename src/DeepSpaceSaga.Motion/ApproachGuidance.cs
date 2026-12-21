@@ -80,6 +80,18 @@ public static partial class PilotNavigation
         return FixedPass(s, turn, target.X, target.Y, target.Direction);
     }
 
+    // A changed track takes effect at the next guidance check. If the
+    // crossing would happen first, the new track must be used immediately.
+    public static long CommittedApproachMs(FlightFrame frame)
+    {
+        if (frame.State.PassRoute is not { } old || old.ElapsedMs % PassCheckMs == 0 ||
+            !IsApproachTo(frame.State.Request) || frame.State.Request.Points[0] is not { IsObject: true } point ||
+            !HasTarget(frame, point.ObjectId) || old.TurnRate != (int)frame.TurnDegS) return 0;
+        long boundary = PassCheckMs - (long)old.ElapsedMs % PassCheckMs;
+        return old.ElapsedMs + boundary < old.DurationMs && SameDrive(old, Drive(frame)) &&
+            !SameTrack(old, frame.Target!) && OnCurve(frame.Ship, old) ? boundary : 0;
+    }
+
     private static FlightStep StepApproach(FlightFrame f, bool guidanceOnly)
     {
         var point = f.State.Request.Points[0];
@@ -104,14 +116,11 @@ public static partial class PilotNavigation
             // crossing if sooner. Unchanged tracks need no per-second loop.
             long dt = frame.DeltaMs;
             ApproachRoute? route;
-            if (point.IsObject && frame.State.PassRoute is { } old && old.ElapsedMs % PassCheckMs != 0 &&
-                SameDrive(old, drive) && old.TurnRate == (int)frame.TurnDegS &&
-                old.ElapsedMs + (PassCheckMs - old.ElapsedMs % PassCheckMs) < old.DurationMs &&
-                !SameTrack(old, frame.Target!) && OnCurve(frame.Ship, old))
+            long boundary = CommittedApproachMs(frame);
+            if (boundary > 0)
             {
-                long boundary = PassCheckMs - (long)old.ElapsedMs % PassCheckMs;
                 dt = Math.Min(dt, boundary);
-                route = old;
+                route = frame.State.PassRoute!;
                 if (dt < boundary)
                 {
                     var prefix = FollowPass(frame, route, guidanceOnly);

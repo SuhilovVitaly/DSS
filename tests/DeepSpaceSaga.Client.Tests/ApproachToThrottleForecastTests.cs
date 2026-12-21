@@ -171,6 +171,42 @@ public sealed class ApproachToThrottleForecastTests
         cache.Clear();
     }
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData(6000.0)]
+    public void TurnBetweenChecksKeepsTheCommittedArcUntilTheNextDecision(double? preset)
+    {
+        var start = Straight(100, 6000);
+        start = start with { State = start.State with { PilotTargetMps = preset },
+            Ship = start.Ship with { SpeedKmS = 3 }, MotionTimeMs = 175 };
+        var at = PilotNavigation.Step(start with { DeltaMs = 3123 });
+        var frame = start with { Ship = at.Ship, State = at.State, MotionTimeMs = 3298,
+            Target = MeetingPlan.TargetAt(start, 3123) with { Direction = 95, SpeedKmS = 1.2 } };
+        var line = NavigationTrajectoryProjector.ProjectRoute(frame);
+        var actual = PilotNavigation.ProjectGuidance(frame with { DeltaMs = 500000 });
+        Assert.Equal(FlightStatus.Completed, actual.State.Status);
+        Assert.Equal(actual.UsedMs, line.Leg!.Value.Ms);
+        Assert.InRange(Math.Abs(actual.DistanceKm - line.Leg.Value.Km), 0, .0061);
+        Assert.InRange(ArrivalPlan.Range(actual.Ship, line.Points[^2].X, line.Points[^2].Y), 0, .0061);
+        Assert.Equal(0, line.Points[1].X, 7);
+        Assert.Equal(0, line.Points[3].X, 7);
+    }
+
+    [Fact]
+    public void BurnLongerThanPreviewHorizonKeepsTheTerminalTurn()
+    {
+        var frame = Straight(2500, 6000);
+        frame = frame with { AccelerationKmS2 = .02, Ship = frame.Ship with { SpeedKmS = 0 },
+            Target = frame.Target! with { SpeedKmS = 0, Direction = 180 } };
+        var pass = Assert.IsType<ApproachRoute>(PilotNavigation.PlanApproachTo(frame));
+        var line = NavigationTrajectoryProjector.ProjectRoute(frame);
+        Assert.True(pass.DurationMs > 300000);
+        // The last 20 seconds are a turn of 80 degrees at cruise speed.
+        var nearEnd = ApproachLineCaptureMath.PredictPose(pass, pass.DurationMs - 20000);
+        Assert.Contains(line.Points, p => Math.Abs(p.X - nearEnd.X) < 16 && Math.Abs(p.Y - nearEnd.Y) < 16);
+        Assert.InRange(line.Points.Count, 810, 1605);
+    }
+
     [Fact]
     public void AccelerationFromRestProducesAReachablePass()
     {

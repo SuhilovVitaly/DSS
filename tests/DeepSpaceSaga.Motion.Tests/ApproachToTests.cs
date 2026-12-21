@@ -69,9 +69,12 @@ public sealed class ApproachToTests
         Assert.Equal(original with { ElapsedMs = 3000 }, f.State.PassRoute);
         f = Advance(f, 123);
         f = f with { Target = f.Target! with { Direction = 95, SpeedKmS = 1.2 } };
+        Assert.Equal(877, PilotNavigation.CommittedApproachMs(f));
         var early = Advance(f, 876);
+        Assert.Equal(1, PilotNavigation.CommittedApproachMs(early));
         Assert.Equal(original with { ElapsedMs = 3999 }, early.State.PassRoute);
         var corrected = Advance(early, 1);
+        Assert.Equal(0, PilotNavigation.CommittedApproachMs(corrected));
         var curve = corrected.State.PassRoute!;
         Assert.Equal(95, curve.TargetDirection);
         Assert.Equal(corrected.Ship.X, curve.X, 7);
