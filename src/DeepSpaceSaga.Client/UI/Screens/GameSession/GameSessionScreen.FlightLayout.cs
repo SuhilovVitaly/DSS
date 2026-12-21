@@ -95,7 +95,9 @@ public sealed partial class GameSessionScreen
         if (action == FlightModes.Route)
         {
             _pointGoal = null;
-            if (contact == null || contact.ObjectId == world.PlayerShipObjectId || _selectedFieldId != null || _selectedPoiId != null) _pickRoute = true;
+            if (world.Flight is { Status: FlightStatus.Paused, Request.Mode: FlightModes.Route } paused)
+                EditRemainingRoute(paused);
+            else if (contact == null || contact.ObjectId == world.PlayerShipObjectId || _selectedFieldId != null || _selectedPoiId != null) _pickRoute = true;
             else OpenRoute(new(contact.X, contact.Y), contact.ObjectId);
             return;
         }

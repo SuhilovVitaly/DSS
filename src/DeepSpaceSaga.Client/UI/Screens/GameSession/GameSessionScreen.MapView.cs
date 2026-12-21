@@ -83,7 +83,7 @@ public sealed partial class GameSessionScreen
         LastManeuverCommandId = ManeuverFeedback = null;
         _maneuverSendTask = null;
         _pointObject = _passNotice = _routeIssue = _routeObject = null;
-        _routeGoal = null; _routeRow = 0; _routeCoordinate = default;
+        _pausedDraft = null; _routeGoal = null; _routeRow = 0; _routeCoordinate = default;
         _proposal = null; _mapPoint = null; _pickRoute = false; _flightCard = new();
         _flightCard.Observe(snapshot);
         _flightSend = null; _fallback = null; _routeLine = null; _routeSnapshot = null; _estimatedWorld = null; _estimate = null;
@@ -404,6 +404,7 @@ public sealed partial class GameSessionScreen
         Add(_lastScalePanelRect); Add(_lastSpeedPanelRect); Add(_lastMechanicsPanelRect); Add(_mapToolbarRect); Add(_lastGameTimeRect);
         Add(_speedField); Add(_returnRect); Add(_limitRect); Add(_offerBounds);
         Add(_tacticalBattleEntry.Bounds);
+        if (_flightCard.Draft != null) { Add(_draftBounds); Add(_quoteBounds); Add(_helpBounds); }
         var hash = new HashCode(); hash.Add(_viewportW); hash.Add(_viewportH);
         foreach (var r in _mapObstacles) hash.Add(r);
         int value = hash.ToHashCode();
@@ -486,6 +487,23 @@ public sealed partial class GameSessionScreen
         FitCluster(map.Clusters[(index + 1) % map.Clusters.Length].Id);
     }
 
+    private (FlightRequest Request, int Index)? MapRoute
+    {
+        get
+        {
+            if (_flightCard.Draft is { Points.IsDefaultOrEmpty: false } draft) return (draft, 0);
+            return _buffer.Latest?.Snapshot.Flight is
+                { Status: FlightStatus.Running or FlightStatus.Paused, Request.Mode: FlightModes.Route } route &&
+                (uint)route.Index < (uint)route.Request.Points.Length ? (route.Request, route.Index) : null;
+        }
+    }
+
+    private (double X, double Y)? RoutePosition(FlightPoint point)
+    {
+        if (point.X is double x && point.Y is double y) return (x, y);
+        return FindRenderStateById(point.ObjectId)?.Predicted is { } target ? (target.X, target.Y) : null;
+    }
+
     internal bool FitMapView(MapFitMode mode)
     {
         var ship = FindPlayerShip(_renderStates)?.Predicted;
@@ -520,14 +538,26 @@ public sealed partial class GameSessionScreen
         }
         else if (mode == MapFitMode.Route)
         {
-            if (ship.NavigationTargetX is null || ship.NavigationTargetY is null) return false;
-            foreach (var p in _navigationTrajectoryProjector.ProjectInto(ship, _futureTrajectoryPoints)) bounds.Include(p.X, p.Y);
-            bounds.Include(ship.NavigationTargetX.Value, ship.NavigationTargetY.Value);
+            if (MapRoute is { } route)
+            {
+                foreach (var point in route.Request.Points.AsSpan(route.Index..))
+                    if (RoutePosition(point) is { } position) bounds.Include(position.X, position.Y);
+                if (_dashboardLine is { } line && _proposal == null)
+                    foreach (var p in line.Points) bounds.Include(p.X, p.Y);
+            }
+            else
+            {
+                if (ship.NavigationTargetX is null || ship.NavigationTargetY is null) return false;
+                foreach (var p in _navigationTrajectoryProjector.ProjectInto(ship, _futureTrajectoryPoints)) bounds.Include(p.X, p.Y);
+                bounds.Include(ship.NavigationTargetX.Value, ship.NavigationTargetY.Value);
+            }
         }
         else
         {
             var target = _renderStates.FirstOrDefault(s => s.Pose.ObjectId == _selectedObjectId).Predicted;
             if (target is not null && target.ObjectId != ship.ObjectId) bounds.Include(target.X, target.Y);
+            else if (MapRoute is { } route && RoutePosition(route.Request.Points[route.Index]) is { } next)
+                bounds.Include(next.X, next.Y);
             else if (ship.NavigationTargetX is { } x && ship.NavigationTargetY is { } y) bounds.Include(x, y);
             else return false;
         }
@@ -593,7 +623,9 @@ public sealed partial class GameSessionScreen
         foreach (var state in _renderStates)
             if (!state.IsPlayerShip && IsImportantMapObject(state.Pose.ObjectId) && !_clusteredObjectIds.Contains(state.Pose.ObjectId))
                 Draw(state.Pose.ObjectId, state.Pose.X, state.Pose.Y, state.Pose.ObjectId == _selectedObjectId ? "Map.Selected" : "Map.Target");
-        if (ship?.NavigationTargetX is { } tx && ship.NavigationTargetY is { } ty)
+        if (MapRoute is { } route && RoutePosition(route.Request.Points[route.Index]) is { } next)
+            Draw(route.Request.Points[route.Index].ObjectId ?? "navigation-point", next.X, next.Y, "Map.Target");
+        else if (ship?.NavigationTargetX is { } tx && ship.NavigationTargetY is { } ty)
             Draw("navigation-point", tx, ty, "Map.Target");
 
         void Draw(string id, double worldX, double worldY, string labelKey, bool showDistance = true, int storyLayer = 0)
@@ -728,7 +760,7 @@ public sealed partial class GameSessionScreen
             string label = Localization.Get(keys[i]) + (i == 4 && !enabled ? "…" : "");
             DrawMapToolbarButton(canvas, r, label, enabled, selected);
         }
-        string[] layers = ["Territories", "Fields", "POI", Localization.Get("Map.StationLocal")];
+        string[] layers = [Localization.Get("Map.Territories"), Localization.Get("Map.Fields"), "POI", Localization.Get("Map.StationLocal")];
         Array.Clear(_mapViewButtons, 8, 4);
         for (int i = 0; hasDetailRow && i < layers.Length; i++)
         {
@@ -781,8 +813,8 @@ public sealed partial class GameSessionScreen
         if (ship is null) return false;
         return index switch
         {
-            1 => (_selectedObjectId is not null && _selectedObjectId != ship.ObjectId) || ship.NavigationTargetX is not null,
-            2 => ship.NavigationTargetX is not null,
+            1 => (_selectedObjectId is not null && _selectedObjectId != ship.ObjectId) || MapRoute != null || ship.NavigationTargetX is not null,
+            2 => MapRoute != null || ship.NavigationTargetX is not null,
             5 => _mapPresentationSnapshot?.SolarSystemMap is not null || _renderStates.Any(s =>
                 s.Source.Orbit is not null && s.Pose.RenderObjectType != SpaceObjectType.Factory),
             6 => _mapPresentationSnapshot?.SolarSystemMap?.Belts.Length > 0,

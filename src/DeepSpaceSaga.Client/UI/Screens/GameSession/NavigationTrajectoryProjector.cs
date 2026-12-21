@@ -135,7 +135,7 @@ internal sealed class NavigationTrajectoryProjector
         var points = new List<FutureTrajectoryPoint> { new(frame.Ship.X, frame.Ship.Y) };
         long elapsed = 0;
         double distance = 0;
-        var first = PilotNavigation.Step(frame with { DeltaMs = 0 }).State;
+        var first = PilotNavigation.ProjectGuidance(frame with { DeltaMs = 0 }).State;
         frame = frame with { State = first };
         if (PilotNavigation.IsDynamicMeeting(first.Request) && first.LeaderHeading != null)
         {
@@ -149,10 +149,10 @@ internal sealed class NavigationTrajectoryProjector
             long dt = 500;
             if (frame.State.Request.Mode == FlightModes.AutoDock && frame.State.Phase == "PortApproach")
                 dt = (long)Math.Clamp(ArrivalPlan.Range(frame.Ship, frame.Target!.X, frame.Target.Y) * 10 / frame.MaxSpeedKmS, 500, 30000);
-            var step = PilotNavigation.Step(frame with { DeltaMs = dt });
+            var step = PilotNavigation.ProjectGuidance(frame with { DeltaMs = dt });
             if (step.State.Reason != null && step.State.Status == FlightStatus.Running) return new(points, null, step.State);
             if (step.State.Status == FlightStatus.Completed && step.UsedMs < dt)
-                step = PilotNavigation.Step(frame with { DeltaMs = step.UsedMs });
+                step = PilotNavigation.ProjectGuidance(frame with { DeltaMs = step.UsedMs });
             distance += step.DistanceKm;
             elapsed += step.UsedMs;
             points.Add(new(step.Ship.X, step.Ship.Y));
@@ -245,7 +245,7 @@ internal sealed class NavigationTrajectoryProjector
                 { Status = FlightStatus.Completed, Phase = "Completed", Axes = FlightAxes.None } : frame.State;
             return new(points, null, end, arrival is long ms ? new(ship.SpeedKmS * ms / 1000, ms) : null, zone);
         }
-        static FlightStep Advance(FlightFrame f) => f.State.Request.PilotSpeed ? PilotNavigation.Step(f) : RoutePlan.Step(f);
+        static FlightStep Advance(FlightFrame f) => f.State.Request.PilotSpeed ? PilotNavigation.ProjectGuidance(f) : RoutePlan.Step(f);
         var initial = frame;
         double km = 0;
         for (int i = 0; i < 1200; i++)
@@ -255,7 +255,7 @@ internal sealed class NavigationTrajectoryProjector
             double angle = distance > 0 ? Math.Abs(ArrivalPlan.Delta(frame.Ship.Direction, ArrivalPlan.Bearing(s.X!.Value - frame.Ship.X, s.Y!.Value - frame.Ship.Y))) : 180;
             long dt = angle < .01 ? (long)Math.Clamp(100 * distance / frame.MaxSpeedKmS, 500, 60000) : 500;
             var f = frame with { DeltaMs = dt };
-            var result = s.Request.PilotSpeed ? PilotNavigation.Step(f) : s.Request.Mode switch
+            var result = s.Request.PilotSpeed ? PilotNavigation.ProjectGuidance(f) : s.Request.Mode switch
             {
                 FlightModes.Follow => FormationPlan.Step(f),
                 FlightModes.AutoDock => DockPlan.Step(f),

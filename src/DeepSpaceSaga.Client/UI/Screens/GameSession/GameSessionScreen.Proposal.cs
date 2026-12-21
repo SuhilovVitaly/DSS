@@ -7,6 +7,14 @@ namespace DeepSpaceSaga.Client.UI.Screens.GameSession;
 
 public sealed partial class GameSessionScreen
 {
+    private static string GuidanceReason(string reason) => reason switch
+    {
+        "need_speed" => FlightText("NeedSpeed"),
+        "orbit_impossible" => FlightText("OrbitSpeed"),
+        "braking_distance" => FlightText("BrakingDistance"),
+        _ => Localization.FlightError(reason)
+    };
+
     private sealed record Proposal(FlightRequest Request, string Target);
     private Proposal? _proposal;
     private SKRect _proposalRect;
@@ -20,12 +28,19 @@ public sealed partial class GameSessionScreen
     {
         if (frame.State.Request.PilotSpeed || frame.State.Request.InterceptKind == FlightRequest.CoastIntercept)
         {
-            bool tracking = PilotNavigation.PreservesThrottle(frame.State.Request);
+            bool pilot = frame.State.Request.PilotSpeed;
+            if (pilot && (_proposal != null || _flightCard.Draft != null))
+            {
+                frame = frame with { State = frame.State with
+                {
+                    PilotTargetMps = PilotNavigation.InheritedThrottle(world.Flight, frame.State)
+                } };
+            }
             long elapsed = ReferenceEquals(_buffer.Presented?.Snapshot, world)
                 ? Math.Max(0, _travelEstimateMotionTimeMs - world.MotionTimeMs) : 0;
             var ship = elapsed > 0 ? FindRenderStateById(frame.Ship.ObjectId)?.Predicted ?? frame.Ship : frame.Ship;
             if (elapsed > 0 && frame.State.Status == FlightStatus.Running &&
-                tracking && FindPlayerShipMotion(world) is { } player)
+                pilot && FindPlayerShipMotion(world) is { } player)
             {
                 // Keep the curve cursor and the ship on the same tick between authoritative snapshots.
                 var step = PilotNavigation.Step(frame with { Ship = player, DeltaMs = elapsed });
@@ -37,8 +52,8 @@ public sealed partial class GameSessionScreen
             var target = frame.Target;
             if (target != null && elapsed > 0)
                 target = FindRenderStateById(target.ObjectId)?.Predicted ?? _predictor.Predict(target, elapsed);
-            double? preset = tracking ? frame.State.PilotTargetMps : null;
-            if (tracking && ship.SpeedHoldAccelerationKmS2 is double thrust)
+            double? preset = pilot ? frame.State.PilotTargetMps : null;
+            if (pilot && ship.SpeedHoldAccelerationKmS2 is double thrust)
                 preset = thrust > 0 ? frame.MaxSpeedKmS * 1000 : 0;
             frame = frame with
             {
@@ -49,7 +64,7 @@ public sealed partial class GameSessionScreen
             };
         }
         bool draft = _flightCard.Draft != null || _proposal != null;
-        if (!draft && ManeuverThrottleForecast.Applies(frame)) return _maneuverForecast.Get(frame);
+        if (ManeuverThrottleForecast.Applies(frame)) return _maneuverForecast.Get(frame);
         _maneuverForecast.Clear();
         var line = (draft ? _draftForecast : _liveForecast).Get(
             CruiseLimit.FixedPass(frame.State.Request) && frame.State.Phase != "Cycle"
@@ -77,9 +92,9 @@ public sealed partial class GameSessionScreen
             observed == null && !(request is { PilotSpeed: true, Mode: FlightModes.AlignTo } && target == null) ||
             FindPlayerShipMotion(world) is not { } ship ||
             PanelEngine?.EngineMotion is not { AccelerationKmS2: > 0, MaxSpeedKmS: > 0, TurnRateDegPerSec: > 0 } motor) return null;
-        var state = _proposal == null ? active! : new FlightState("preview", ship.ObjectId, "", request, target,
+        var state = _proposal == null ? active! : new FlightState("preview", ship.ObjectId, PlayerEngineModuleId, request, target,
             DockRangeKm: observed?.DockingRangeKm ?? 200, SpeedLimitKmS: CruiseLimit.Resolve(request, motor.MaxSpeedKmS));
-        var start = _proposal == null && PilotNavigation.UsesInterceptCourse(request) ? ship : PreviewShip(ship);
+        var start = request.PilotSpeed ? ship : PreviewShip(ship);
         return Forecast(world, new(state, start, observed, motor.AccelerationKmS2, motor.AccelerationKmS2,
             motor.MaxSpeedKmS, motor.TurnRateDegPerSec, world.MotionTimeMs, 0));
     }
@@ -167,14 +182,7 @@ public sealed partial class GameSessionScreen
             if (q.MissingKg > 0) rows.Add(string.Format(FlightText("EstimateShort"), q.MissingKg));
         }
         else if (request.PilotSpeed && line?.Final.Reason is { } reason)
-            rows.Add(reason switch
-            {
-                "need_speed" => FlightText("NeedSpeed"),
-                "orbit_impossible" => FlightText("OrbitSpeed"),
-                "target_fast" => FlightText("TargetFast"),
-                "horizon" or "unreachable" => InterceptReason(reason),
-                _ => FlightText("Unavailable")
-            });
+            rows.Add(GuidanceReason(reason));
         else rows.Add(line == null ? FlightText("TargetLost") : line.JoinMs is long join ? string.Format(FlightText("JoinTime"), join / 1000d) : FlightText("EstimateUnknown"));
         if (request.DistanceKm is double km && rows.Count < 4) rows.Add(FlightText("RangeInput") + " " + km.ToString("0.###"));
         canvas.Save(); canvas.ClipRect(r);

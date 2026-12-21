@@ -21,8 +21,8 @@ public sealed partial class GameSessionScreen
         var angles = Arrows(ship, point, target);
         MenuStyle.DrawButton(canvas, SKRect.Create(_pointMenu.Left, _pointMenu.Top + 80, 210, 40), FlightText("AlignTo"), ButtonState.Normal);
         string text = _pointObject != null && target == null ? FlightText("TargetLost") :
-            angles.Bearing == null ? FlightText("NoBearing") : $"↗ {angles.Bearing:0.#}°";
-        if (angles.Heading != null) text += $"   → {angles.Heading:0.#}°";
-        canvas.DrawText(text, _pointMenu.Left + 7, _pointMenu.Top + 143, _panelTextPaint);
+            angles.Bearing == null ? FlightText("NoBearing") : $"{FlightText("Azimuth")} {angles.Bearing:0.#}°";
+        if (angles.Heading != null) text += $" · {FlightText("Heading")} {angles.Heading:0.#}°";
+        FlightLine(canvas, text, _pointMenu.Left + 7, _pointMenu.Top + 143, _pointMenu.Width - 14);
     }
 }

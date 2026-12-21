@@ -8,8 +8,14 @@ public static class ArrivalPlan
     public static double Range(ObjectMotionSnapshot ship, double x, double y) =>
         Math.Sqrt((x - ship.X) * (x - ship.X) + (y - ship.Y) * (y - ship.Y)) / 10;
 
-    public static double Bearing(double dx, double dy) => (Math.Atan2(dx, -dy) * 180 / Math.PI + 360) % 360;
-    public static double Delta(double heading, double target) => (target - heading + 540) % 360 - 180;
+    // In this range subtracting the whole turns is exact. Keep the signed
+    // remainder for negative angles and arbitrary accumulated rotations.
+    internal static double Remainder360(double angle) => angle is >= 0 and < 1080
+        ? angle < 360 ? angle : angle < 720 ? angle - 360 : angle - 720
+        : angle % 360;
+
+    public static double Bearing(double dx, double dy) => Remainder360(Math.Atan2(dx, -dy) * 180 / Math.PI + 360);
+    public static double Delta(double heading, double target) => Remainder360(target - heading + 540) - 180;
 
     public static bool GoAround(FlightFrame f) =>
         f.Ship.SpeedKmS * f.Ship.SpeedKmS / (2 * f.BrakeKmS2) > Range(f.Ship, f.State.X!.Value, f.State.Y!.Value) + 1e-9;

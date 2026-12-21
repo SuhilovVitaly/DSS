@@ -8,6 +8,48 @@ namespace DeepSpaceSaga.Engine.Tests;
 
 public sealed class PilotSpeedEngineTests
 {
+    [Theory]
+    [InlineData(FlightModes.AlignTo)]
+    [InlineData(FlightModes.Route)]
+    [InlineData(FlightModes.Follow)]
+    [InlineData(FlightModes.KeepDistance)]
+    [InlineData(FlightModes.OrbitObject)]
+    public void ChangingGuidanceDoesNotDiscardPreset(string mode)
+    {
+        using var e = Contact(0, -2000, 500, 90, 1000, thrust: 40);
+        Send(e, Order("throttle", new(FlightModes.SetSpeed, SpeedMps: 2000)));
+        FlightRequest request = mode switch
+        {
+            FlightModes.AlignTo => new(mode, HeadingDeg: 90),
+            FlightModes.Route => new(mode, Points: [new(0, -2000)], FinalMode: FlightFinal.Stop),
+            FlightModes.OrbitObject => new(mode, DistanceKm: 100, Clockwise: true),
+            _ => new(mode, DistanceKm: 20)
+        };
+        var command = Order("pilot", request with { PilotSpeed = true });
+        if (mode is not (FlightModes.Route or FlightModes.AlignTo)) command = command with { TargetObjectId = "OTHER" };
+        var issued = Send(e, command);
+        Assert.Equal(2000, issued.Flight!.PilotTargetMps);
+        Assert.Equal(1.08, At(e, 2000).Objects[0].SpeedKmS, 6);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void StopSurvivesShortFlightAndReload(bool turn)
+    {
+        using var e = Contact(playerSpeed: 1000, thrust: 40);
+        FlightRequest request = turn ? new(FlightModes.AlignTo, HeadingDeg: 4) :
+            new(FlightModes.Route, Points: [new(0, -5)], FinalMode: FlightFinal.Pass);
+        Send(e, Order("short", request with { PilotSpeed = true }));
+        Send(e, Order("stop", new(FlightModes.SetSpeed, SpeedMps: 0)));
+        var mid = At(e, 2000);
+        Assert.Equal(.92, mid.Objects[0].SpeedKmS, 6);
+        var save = e.CaptureSaveStateForTests(mid.GameTimeMs, SimulationSpeed.Speed1, 2000);
+        e.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(save), true, isSave: true), true);
+        Assert.Equal(0, At(e, 30000).Objects[0].SpeedKmS);
+        Assert.Equal(0, At(e, 65000).Objects[0].SpeedKmS);
+    }
+
     private static PlayerCommand Catch => Order("catch", new(FlightModes.Intercept,
         InterceptKind: FlightRequest.CoastIntercept, PilotSpeed: true)) with { TargetObjectId = "OTHER" };
 

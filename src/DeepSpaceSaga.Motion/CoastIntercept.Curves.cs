@@ -68,7 +68,7 @@ internal static partial class CoastIntercept
         if (held != null) return route.Type == held.CurveType ? candidate : null;
         if (batch != null)
         {
-            batch.Checks.Add(DeferredChoice(f, current, hit, candidate));
+            batch.Submit(DeferredChoice(f, current, hit, candidate));
             return batch.PreferAligned ? candidate : null;
         }
         return SelectMeeting(f, current, hit, candidate);
@@ -80,33 +80,50 @@ internal static partial class CoastIntercept
 
     private static Path? SelectMeeting(FlightFrame f, Path current, MeetingPlan.Contact? hit, Path candidate)
     {
-        // A tangent may enter braking early and finish before the aligned path.
-        // Compare actual synchronization times using the same controller as flight.
         long horizon = f.State.HorizonMs;
+        long alignedEntry = candidate.ArrivalMs;
+        var aligned = Arrival(candidate, alignedEntry);
+        var a = MeetingBounds.Estimate(aligned);
         if (hit is not { } contact)
-            return Finish(candidate, candidate.ArrivalMs, horizon) < long.MaxValue ? candidate : null;
+            return a.Latest != long.MaxValue || Finish(aligned, a, alignedEntry, horizon) != long.MaxValue
+                ? candidate : null;
 
         long entry = MatchingEntry(f, current, contact.Ms, contact.Ms);
-        // Score the aligned arrival first when the two braking windows are close.
-        // This only orders the work. A tie always belongs to the tangent.
-        if (candidate.ArrivalMs <= entry + 30000)
-        {
-            long aligned = Finish(candidate, candidate.ArrivalMs, horizon);
-            if (aligned == long.MaxValue) return null;
-            return entry > aligned || Finish(current, entry, aligned) > aligned ? candidate : null;
-        }
-        long best = Finish(current, entry, horizon);
-        return candidate.ArrivalMs < best && Finish(candidate, candidate.ArrivalMs, Math.Min(best, horizon)) < best
-            ? candidate : null;
+        var tangent = Arrival(current, entry);
+        var t = MeetingBounds.Estimate(tangent);
 
-        long Finish(Path path, long entry, long limit)
+        // Compare absolute finish windows. Only a confirmed upper bound can
+        // win without simulation, and ties always belong to the tangent.
+        if (t.Latest != long.MaxValue && entry + t.Latest <= alignedEntry + a.Earliest) return null;
+        if (a.Latest != long.MaxValue && alignedEntry + a.Latest < entry + t.Earliest) return candidate;
+
+        // An exact finish tightens the other candidate's deadline. Preserve
+        // the original scoring order when neither window settles the choice.
+        if (alignedEntry <= entry + 30000)
         {
-            var arrival = f with
-            {
-                Ship = path.At(f.Ship, entry), Target = MeetingPlan.TargetAt(f, entry),
-                MotionTimeMs = f.MotionTimeMs + entry, DeltaMs = limit - entry
-            };
-            return RendezvousScore.CompletionMs(arrival) is long ms ? entry + ms : long.MaxValue;
+            long end = Finish(aligned, a, alignedEntry, horizon);
+            if (end == long.MaxValue) return null;
+            return Finish(tangent, t, entry, end) > end ? candidate : null;
+        }
+        // A guaranteed aligned finish bounds the tangent even when its entry
+        // is much earlier. Include the deadline itself so ties stay tangent.
+        long deadline = a.Latest == long.MaxValue ? horizon : Math.Min(horizon, alignedEntry + a.Latest);
+        long best = Finish(tangent, t, entry, deadline);
+        return alignedEntry + a.Earliest < best &&
+            Finish(aligned, a, alignedEntry, Math.Min(best, horizon)) < best ? candidate : null;
+
+        FlightFrame Arrival(Path path, long start) => f with
+        {
+            Ship = path.At(f.Ship, start), Target = MeetingPlan.TargetAt(f, start),
+            MotionTimeMs = f.MotionTimeMs + start, DeltaMs = horizon - start
+        };
+
+        static long Finish(FlightFrame arrival, MeetingBounds bounds, long start, long limit)
+        {
+            if (start + bounds.Earliest > limit) return long.MaxValue;
+            if (bounds.Latest == bounds.Earliest) return start + bounds.Latest;
+            if (arrival.DeltaMs > limit - start) arrival = arrival with { DeltaMs = limit - start };
+            return RendezvousScore.CompletionMs(arrival) is long ms ? start + ms : long.MaxValue;
         }
     }
 }

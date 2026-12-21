@@ -94,6 +94,7 @@ public class TacticalMapSmoothnessTests
         Assert.InRange(label.Right, 0, 1280); Assert.InRange(label.Bottom, 0, 720);
         screen.OnMouseMove(label.MidX, label.MidY); Assert.Equal("station", screen.ActiveObjectId);
         screen.OnMouseDown(label.MidX, label.MidY, Silk.NET.Input.MouseButton.Right);
+        screen.OnKeyDown(Silk.NET.Input.Key.Escape); // Close the context menu before selecting the plaque.
         screen.OnMouseDown(label.MidX, label.MidY, Silk.NET.Input.MouseButton.Left);
         Assert.Equal("station", screen.SelectedObjectId);
     }

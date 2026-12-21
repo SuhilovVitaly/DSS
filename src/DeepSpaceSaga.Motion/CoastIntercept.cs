@@ -227,6 +227,13 @@ internal static partial class CoastIntercept
     internal static long FirstEntry(FlightFrame f, Path path, double radius)
     {
         double closing = .01 * (f.Ship.SpeedKmS + Math.Max(f.Target!.SpeedKmS, f.Target.Orbit == null ? 0 : 20));
+        // Once both headings are fixed, separation cannot decrease faster
+        // than relative speed. Keep the general bound on arcs and orbits.
+        bool straight = path.Curve == null && path.ArrivalMs <= 600_000 &&
+            LinearMotionPredictor.IsLinear(f.Target) && f.Target.Direction is >= 0 and < 360 &&
+            f.Ship.SpeedKmS is >= 0 and <= 6 && f.Target.SpeedKmS is >= 0 and <= 6 &&
+            Math.Abs(f.Ship.X) <= 50_000_000 && Math.Abs(f.Ship.Y) <= 50_000_000 &&
+            Math.Abs(f.Target.X) <= 50_000_000 && Math.Abs(f.Target.Y) <= 50_000_000;
         long ms = 0;
         while (ms < path.ArrivalMs)
         {
@@ -238,6 +245,13 @@ internal static partial class CoastIntercept
             }
             double gap = double.Hypot(ship.X - x, ship.Y - y) - radius;
             if (gap <= 1e-8) break;
+            if (straight && ms >= path.TurnMs)
+            {
+                // Allow more than the contact tolerance plus coordinate roundoff
+                // even for a single millisecond. Never enlarge the old bound.
+                closing = Math.Min(closing, .01 * VelocityPlan.Relative(ship, f.Target) + 1e-6);
+                straight = false;
+            }
             ms += Math.Max(1, (long)Math.Floor(gap / closing));
         }
         return Math.Min(ms, path.ArrivalMs);
@@ -298,6 +312,35 @@ internal static partial class CoastIntercept
             return best;
         }
 
+        // Along a continuous tangent the derivative of path length with respect
+        // to the endpoint is its unit tangent. Thus the time residual changes
+        // by at most (1 + target speed / ship speed) per millisecond. Stop before
+        // crossing the turn circle or the 0/360 seam, and keep the original grid.
+        bool adaptive = linear && PilotNavigation.IsDynamicMeeting(f.State.Request) &&
+            horizon <= 1_000_000 && s.SpeedKmS is > .01 and <= 100 &&
+            target.SpeedKmS is > 0 and <= 100 && f.TurnDegS is >= 1 and <= 90 &&
+            Math.Abs(target.X - s.X) < 100_000 && Math.Abs(target.Y - s.Y) < 100_000;
+        double drift = .01 * target.SpeedKmS;
+        double normalSpeed = vx * nx + vy * ny;
+        double residualRate = 1 + drift / speed;
+
+        double SafeInterval(int side, long start, double error)
+        {
+            double dx = target.X - s.X + vx * start, dy = target.Y - s.Y + vy * start;
+            double lateral = dx * nx + dy * ny, forward = dx * ny - dy * nx;
+            double offset = radius - side * lateral;
+            double center = Math.Sqrt(forward * forward + offset * offset);
+            // Guard both the tangent² tolerance and the small negative angle
+            // accepted at the seam. Inside the circle no tangent exists.
+            const double guard = .001;
+            double safe = (Math.Abs(center - radius) - guard) / drift;
+            if (double.IsNaN(error)) return safe;
+            if (Math.Abs(lateral) <= guard) return 0;
+            if (lateral * normalSpeed < 0)
+                safe = Math.Min(safe, (Math.Abs(lateral) - guard) / Math.Abs(normalSpeed));
+            return Math.Min(safe, (Math.Abs(error) - .01) / residualRate);
+        }
+
         // Bound searches for remote ports. Intercepts retain the 250 ms bracket.
         long stride = Math.Max(250, horizon / 2400);
         double revolution = Math.Tau / omega;
@@ -307,7 +350,17 @@ internal static partial class CoastIntercept
             var previous = Evaluate(side, first);
             for (long start = first; start < (best?.ArrivalMs ?? horizon); start += stride)
             {
-                long end = Math.Min(start + stride, best?.ArrivalMs ?? horizon);
+                long limit = best?.ArrivalMs ?? horizon;
+                if (adaptive && start + stride < limit)
+                {
+                    double safe = Math.Min(SafeInterval(side, start, previous.Error), limit - start - stride);
+                    if (safe >= stride)
+                    {
+                        start += (long)(safe / stride) * stride;
+                        previous = Evaluate(side, start);
+                    }
+                }
+                long end = Math.Min(start + stride, limit);
                 var current = Evaluate(side, end);
                 // Across the tangent, 0 and 360 degrees are adjacent. Keep both
                 // residuals continuous while bracketing, then reject negative turns.

@@ -1,4 +1,4 @@
-using DeepSpaceSaga.Client.UI.Controls;
+using DeepSpaceSaga.Client.UI.Screens.GameSession.Controls;
 using DeepSpaceSaga.Contracts;
 using DeepSpaceSaga.Motion;
 using SkiaSharp;
@@ -91,48 +91,13 @@ public sealed partial class GameSessionScreen
             return;
         }
 
-        float size = TurnLeftButton.Width;
-
-        void TurnArrow(SKRect rect, int side)
-        {
-            var state = NavigationButtonState(rect, ready);
-            using var paint = new SKPaint
-            {
-                Color = DashboardButton(canvas, rect, state), IsAntialias = true, Style = SKPaintStyle.Stroke,
-                StrokeWidth = 2, StrokeCap = SKStrokeCap.Round, StrokeJoin = SKStrokeJoin.Round
-            };
-            float x = rect.MidX, top = rect.MidY - size / 7, u = size / 14;
-            using var path = new SKPath();
-            path.MoveTo(x - side * 3 * u, top + 6 * u);
-            path.LineTo(x - side * 3 * u, top + 2 * u);
-            path.QuadTo(x - side * 3 * u, top, x - side * u, top);
-            path.LineTo(x + side * 3 * u, top);
-            path.LineTo(x + side * u, top - 2 * u);
-            path.MoveTo(x + side * 3 * u, top);
-            path.LineTo(x + side * u, top + 2 * u);
-            canvas.DrawPath(path, paint);
-        }
-
-        TurnArrow(TurnLeftButton, -1);
-        TurnArrow(TurnRightButton, 1);
         double current = CourseOf(player.Pose);
-        DashboardButton(canvas, HoldCourseButton, NavigationButtonState(HoldCourseButton,
-            ready && CanHoldCourse(player, current)), FlightText("FreezeCourse"));
-        var sync = NavigationButtonState(SyncCourseButton, ready && SelectedNavigationMotion() != null);
-        float unit = size / 14;
-        using var ink = new SKPaint
-        {
-            Color = DashboardButton(canvas, SyncCourseButton, sync), IsAntialias = true, Style = SKPaintStyle.Stroke,
-            StrokeWidth = Math.Min(2, unit), StrokeCap = SKStrokeCap.Round
-        };
-        for (int side = -1; side <= 1; side += 2)
-        {
-            float x = SyncCourseButton.MidX + side * 1.6f * unit;
-            float y = SyncCourseButton.MidY + side * 1.6f * unit;
-            canvas.DrawLine(x - 2.5f * unit, y + 2.5f * unit, x + 2.5f * unit, y - 2.5f * unit, ink);
-            canvas.DrawLine(x, y - 2.5f * unit, x + 2.5f * unit, y - 2.5f * unit, ink);
-            canvas.DrawLine(x + 2.5f * unit, y, x + 2.5f * unit, y - 2.5f * unit, ink);
-        }
+        DashboardButton(canvas, TurnLeftButton, NavigationIcon.Left, NavigationButtonState(TurnLeftButton, ready), "TurnLeft");
+        DashboardButton(canvas, TurnRightButton, NavigationIcon.Right, NavigationButtonState(TurnRightButton, ready), "TurnRight");
+        DashboardButton(canvas, HoldCourseButton, NavigationIcon.HoldCourse,
+            NavigationButtonState(HoldCourseButton, ready && CanHoldCourse(player, current)), "FreezeCourse");
+        DashboardButton(canvas, SyncCourseButton, NavigationIcon.MatchCourse,
+            NavigationButtonState(SyncCourseButton, ready && SelectedNavigationMotion() != null), "TargetCourse");
         CurrentCourseDegrees = current;
         TargetCourseDegrees = TargetCourse(current);
         DrawNavigationDial(canvas, CourseDial, NavigationDrag.Course, current, TargetCourseDegrees,

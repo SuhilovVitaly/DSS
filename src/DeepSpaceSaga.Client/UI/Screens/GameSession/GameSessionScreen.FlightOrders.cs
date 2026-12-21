@@ -45,8 +45,7 @@ public sealed partial class GameSessionScreen
                     if (_flightCard.Draft != null) ChangeRoute("add", point);
                     else if (_flightCard.Active is { Request.Mode: FlightModes.Route, Status: FlightStatus.Running or FlightStatus.Paused } route)
                     {
-                        _flightCard.Draft = route.Request with { Points = route.Request.Points.RemoveRange(0, route.Index) };
-                        _routeRow = 0; _routeCoordinate = _flightCard.Draft.Points[^1]; _routeObject = _routeCoordinate.ObjectId; _routeGoal = null;
+                        EditRemainingRoute(route);
                         ChangeRoute("add", point);
                     }
                     else OpenRoute(point, _pointObject);
@@ -70,6 +69,8 @@ public sealed partial class GameSessionScreen
         if (_passNotice != null && FindPlayerShipMotion(world)?.SpeedKmS > 0) _passNotice = null;
         if (_passNotice != null) canvas.DrawText(_passNotice, _uiViewportW / 2 - 90, 90, _panelTextPaint);
         if (_mapPoint == null) return;
+        _pointMenu = SKRect.Create(Math.Clamp(_pointMenu.Left, 4, Math.Max(4, _uiViewportW - 214)),
+            Math.Clamp(_pointMenu.Top, 4, Math.Max(4, _uiViewportH - PointMenuHeight - 4)), 210, PointMenuHeight);
         using var bg = new SKPaint { Color = new SKColor(9, 22, 32, 248) };
         canvas.DrawRect(_pointMenu, bg);
         MenuStyle.DrawButton(canvas, SKRect.Create(_pointMenu.Left, _pointMenu.Top, 210, 40), FlightText("FlyThrough"), ButtonState.Normal);
@@ -231,9 +232,6 @@ public sealed partial class GameSessionScreen
             _quoteBounds = SKRect.Empty;
             DrawEstimate(canvas, world);
             DrawArrivalHelp(canvas, world);
-            DrawProposal(canvas, world);
-            DrawPointMenu(canvas, world);
-            DrawNumberPrompt(canvas);
         }
     }
 

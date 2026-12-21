@@ -79,6 +79,11 @@ public sealed partial class GameSessionScreen
                 _ => $"{FlightText("NavCatch")}  ·  {distance}"
             });
         }
+        if (_flightCard.Error is { } error) return Hint("Rejected", Localization.FlightError(error));
+        if (_flightCard.Active is { Status: FlightStatus.Running, Reason: { } reasonCode })
+            return Hint(active, GuidanceReason(reasonCode));
+        if (_flightCard.Active is { Status: FlightStatus.Cancelled or FlightStatus.Failed, Reason: "target_lost" })
+            return Hint("Cancelled", FlightText("TargetLost"));
         if (active == "None") return Hint("PilotSpeed", $"{SpeedWithUnit(speed)}  ·  {Degrees(heading)}");
         string status = _flightCard.Active?.Status == FlightStatus.Paused ? "Paused" :
             _dashboardLine is { Leg: null } && active is "NavigationIntercept" or "Rendezvous" or "ApproachTo" ? "NavWaiting" : "Running";

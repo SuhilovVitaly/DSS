@@ -438,6 +438,7 @@ public sealed class ResourceSurveyTests
             Assert.Equal(FlightStatus.Running, world.CaptureSnapshotForTests().Flight?.Status);
         }
         Start(engine, target);
+        control.CaptureSnapshotForTests(30000, simulationTimeMs: 500);
         var save = RoundTrip(Save(engine, 30000, 500));
         Assert.Equal(FlightStatus.Running, save.GameState.Flight?.Status);
         using var restored = Restore(save);
@@ -445,6 +446,8 @@ public sealed class ResourceSurveyTests
         var continuous = engine.CaptureSnapshotForTests(60000, simulationTimeMs: 1000);
         var comparison = control.CaptureSnapshotForTests(60000, simulationTimeMs: 1000);
         Assert.Equal(Json(WorldMotion(continuous)), Json(WorldMotion(resumed)));
+        // The control must also cross the save tick. Different integration steps
+        // can round the final coordinate by one ULP independently of scanning.
         Assert.Equal(Json(WorldMotion(comparison)), Json(WorldMotion(resumed)));
         Assert.Equal(CommandResultStatus.Executed, resumed.CommandResults.Single(r => r.CommandId == "scan").Status);
 

@@ -29,7 +29,22 @@ public sealed partial class GameSessionScreen
         if (EscortOptions.Contains(action)) EditEscort(action, id);
         else if (action == "Fast") SubmitFlight(new(FlightModes.Intercept, InterceptKind: FlightRequest.CoastIntercept), id);
         else if (action == "SyncBoth") SubmitFlight(new(FlightModes.MatchVelocity), id);
-        else _ = _handle.SendCommandAsync(ship, PlayerEngineModuleId, SyncCommand(action), id);
+        else if (TeachingDock(_buffer.Latest?.Snapshot))
+            _ = _handle.SendCommandAsync(ship, PlayerEngineModuleId, SyncCommand(action), id);
+        else if (_buffer.Latest?.Snapshot is { } world && ObservedContact(world, id) is { } target)
+        {
+            if (action == "SyncHeading")
+            {
+                _speedInput = null;
+                SetCourse(target.Direction);
+            }
+            else if (action == "SyncSpeed" && TryNavigationSpeed(out _, out var maximum) && target.SpeedKmS <= maximum)
+            {
+                _speedInput = null;
+                ClearManualSpeedInput();
+                SubmitFlight(new(FlightModes.SetSpeed, SpeedMps: target.SpeedKmS * 1000));
+            }
+        }
     }
 
     internal static double? ResidualMps(FlightState? order) => order?.RelativeKmS * 1000;

@@ -55,9 +55,34 @@ public sealed partial class GameSessionScreen
         return changed.HasValidRoute() ? changed : null;
     }
 
+    private (string Id, FlightRequest Draft)? _pausedDraft;
+
+    private void EditRemainingRoute(FlightState route)
+    {
+        _proposal = null;
+        var draft = route.Request with { Points = route.Request.Points.RemoveRange(0, route.Index) };
+        _flightCard.Draft = draft;
+        _pausedDraft = route.Status == FlightStatus.Paused ? (route.Id, draft) : null;
+        _routeRow = 0;
+        _dragRoute = -1;
+        _routeCoordinate = draft.Points[^1];
+        _routeObject = _routeCoordinate.ObjectId;
+        _routeIssue = null;
+        _routeGoal = null;
+    }
+
+    private void StartDraft(FlightRequest draft)
+    {
+        if (!ManeuverEngineReady(PanelEngine) || !draft.HasValidRoute()) { _routeIssue = "ArriveDenied"; return; }
+        if (_pausedDraft is { } paused && ReferenceEquals(draft, paused.Draft))
+            SubmitFlight(new(FlightModes.Resume, ExpectedId: paused.Id));
+        else SubmitFlight(draft);
+    }
+
     private void OpenRoute(FlightPoint point, string? id)
     {
         _proposal = null;
+        _pausedDraft = null;
         _flightCard.Draft = FreezePoint(point) with { PilotSpeed = true }; _routeRow = 0; _dragRoute = -1;
         _routeCoordinate = point; _routeGoal = _pointGoal; _routeObject = id; _routeIssue = null;
     }
@@ -129,7 +154,16 @@ public sealed partial class GameSessionScreen
         {
             var rect = EditorAction(r, i, count, y, height);
             _routeActions.Add((rect, click));
-            MenuStyle.DrawButton(canvas, rect, label, selected || rect.Contains(_uiMouseX, _uiMouseY) ? ButtonState.Hovered : ButtonState.Normal);
+            bool arrow = label is "↑" or "↓";
+            MenuStyle.DrawButton(canvas, rect, arrow ? "" : label, selected || rect.Contains(_uiMouseX, _uiMouseY) ? ButtonState.Hovered : ButtonState.Normal);
+            if (arrow)
+            {
+                using var pen = new SKPaint { Color = SKColors.White, StrokeWidth = 2, IsAntialias = true };
+                float x = rect.MidX, tip = rect.MidY + (label == "↑" ? -7 : 7);
+                canvas.DrawLine(x, tip, x, 2 * rect.MidY - tip, pen);
+                canvas.DrawLine(x, tip, x - 6, rect.MidY, pen);
+                canvas.DrawLine(x, tip, x + 6, rect.MidY, pen);
+            }
         }
         string finish = draft.FinalMode ?? FlightFinal.Stop;
         canvas.DrawText($"{FlightText("Route")} {n}/16 · {FlightText(finish)}", r.Left + 8, top + 20, _panelTextPaint);
@@ -140,7 +174,7 @@ public sealed partial class GameSessionScreen
         {
             var pager = SKRect.Create(r.Right - 88, top + 1, 84, 23);
             _routeActions.Add((pager, () => _routeRow = first + 6 < n ? first + 6 : 0));
-            MenuStyle.DrawButton(canvas, pager, $"{first / 6 + 1}/{(n + 5) / 6}  →", ButtonState.Normal);
+            MenuStyle.DrawButton(canvas, pager, $"{first / 6 + 1}/{(n + 5) / 6}  >", ButtonState.Normal);
         }
         float y = top + 50;
         if (rows > 0) for (int k = first; k < Math.Min(first + 6, n); k++)
@@ -174,7 +208,7 @@ public sealed partial class GameSessionScreen
         if (_routeGoal is { } goal) Button(string.Format(FlightText("Objective"), goal.RadiusKm), 2, 3, y,
             () => _flightCard.Draft = FinishRoute(draft, FlightFinal.Near, _routeCoordinate, objective: goal), draft.RadiusSource == "Objective");
         y += 36;
-        Button(FlightText("Start"), 0, 2, y, () => { if (ManeuverEngineReady(PanelEngine) && draft.HasValidRoute()) SubmitFlight(draft); else _routeIssue = "ArriveDenied"; }, height: 42);
+        Button(FlightText("Start"), 0, 2, y, () => StartDraft(draft), height: 42);
         Button(FlightText("Cancel"), 1, 2, y, () => _flightCard.Draft = null, height: 42);
     }
 
@@ -209,13 +243,29 @@ public sealed partial class GameSessionScreen
                 canvas.DrawCircle((float)x, (float)y, (float)(radius * 10 * _camera.PixelsPerWorldUnit), ring);
             }
         }
+        if (_flightCard.Draft == null && running?.Status == FlightStatus.Paused)
+        {
+            // Waypoints describe the suspended plan. Keep the live drift as the only prediction.
+            _routeLine = null;
+            _routeSnapshot = null;
+            using var dash = SKPathEffect.CreateDash([5, 7], 0);
+            using var pen = new SKPaint { Color = new SKColor(137, 166, 181, 140), StrokeWidth = 1.5f, PathEffect = dash };
+            var from = _camera.WorldToScreen(player.X, player.Y, width, height);
+            foreach (var point in request.Points.AsSpan(current..))
+            {
+                var to = _camera.WorldToScreen(point.X ?? target!.X, point.Y ?? target!.Y, width, height);
+                canvas.DrawLine((float)from.Item1, (float)from.Item2, (float)to.Item1, (float)to.Item2, pen);
+                from = to;
+            }
+            return;
+        }
         if (_flightCard.Draft == null && CruiseLimit.FixedPass(request)) return;
         if (request.PilotSpeed || !ReferenceEquals(world, _routeSnapshot) || _routePreview != request)
         {
             _routeSnapshot = world; _routePreview = request;
-            var state = RoutePlan.Select(new("preview", player.ObjectId, "", request, SpeedLimitKmS: CruiseLimit.Resolve(request, limits.MaxSpeedKmS),
+            var state = RoutePlan.Select(new("preview", player.ObjectId, PlayerEngineModuleId, request, SpeedLimitKmS: CruiseLimit.Resolve(request, limits.MaxSpeedKmS),
                 DockRangeKm: target?.DockingRangeKm ?? 200), current);
-            var ship = _flightCard.Draft == null && PilotNavigation.IsApproachTo(request) ? player : PreviewShip(player);
+            var ship = request.PilotSpeed ? player : PreviewShip(player);
             _routeLine = Forecast(world, new(_flightCard.Draft == null ? running! : state, ship, target, limits.AccelerationKmS2, limits.AccelerationKmS2,
                 limits.MaxSpeedKmS, limits.TurnRateDegPerSec, world.MotionTimeMs, 0));
         }

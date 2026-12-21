@@ -55,7 +55,17 @@ public static class EscapePlan
         var ship = f.Ship; var order = f.State;
         double cap = order.SpeedLimitKmS ?? f.MaxSpeedKmS, path = 0;
         long elapsed = 0;
-        while (order.EscapeRemainingMs > 0)
+        bool stopped = order.Request.PilotSpeed && ship.SpeedKmS == 0;
+        if (stopped)
+        {
+            elapsed = Math.Min(order.EscapeRemainingMs, f.DeltaMs);
+            order = order with
+            {
+                EscapeRemainingMs = order.EscapeRemainingMs - elapsed, RemainingMs = 0,
+                LeaderHeading = null, Phase = "Start", Reason = "need_speed"
+            };
+        }
+        while (!stopped && order.EscapeRemainingMs > 0)
         {
             var current = f with { State = order, Ship = ship, Target = MeetingPlan.TargetAt(f, elapsed) };
             if (order.LeaderHeading == null || order.RemainingMs == 0)

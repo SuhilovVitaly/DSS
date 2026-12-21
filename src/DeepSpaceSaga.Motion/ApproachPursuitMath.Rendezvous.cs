@@ -212,6 +212,11 @@ public static partial class ApproachPursuitMath
         }
         return best;
 
+        // At a root the travelled length is speed * time. Retain ties,
+        // the residual tolerance and a generous margin for representable spacing.
+        bool TooLate(double length) => best.HasIntercept &&
+            length > best.Plan.RemainingUnits + Math.Max(.001, length * 1e-12);
+
         void Search(CurveBranch branch)
         {
             Span<double> points = stackalloc double[32];
@@ -219,21 +224,28 @@ public static partial class ApproachPursuitMath
             int count = GetCurveBreakpoints(along, cross, heading, radius, branch, 0, upper, ratio, points);
             for (int i = 0; i < count; i++)
             {
+                if (i > 0 && TooLate(speed * (points[i - 1] / targetSpeed))) break;
                 Check(branch, points[i]);
                 if (i == 0)
                     continue;
                 double lo = InsideBoundary(points[i - 1], points[i], radius);
                 double hi = InsideBoundary(points[i], points[i - 1], radius);
-                Check(branch, lo);
-                Check(branch, hi);
-                if (!Curve(branch, lo, out var low) || !Curve(branch, hi, out var high))
-                    continue;
+                bool hasLow = Curve(branch, lo, out var low);
+                bool hasHigh = Curve(branch, hi, out var high);
+                if (hasLow) CheckPlan(lo, low);
+                if (hasHigh) CheckPlan(hi, high);
+                if (!hasLow || !hasHigh) continue;
                 double lowResidual = Residual(low, lo);
                 double highResidual = Residual(high, hi);
                 if (Math.Sign(lowResidual) == Math.Sign(highResidual))
                     continue;
+                // On a straight middle segment |L'(x)| <= 1 between breakpoints.
+                // Even closing at the sum of both speeds cannot beat this bound.
+                if (branch.Type[1] == 'S' && lowResidual > 0 &&
+                    TooLate(speed * (lo / targetSpeed + lowResidual / (speed + targetSpeed)))) continue;
                 for (int iteration = 0; iteration < 100; iteration++)
                 {
+                    if (iteration == 5 && TooLate(speed * (lo / targetSpeed))) break;
                     double mid = lo + (hi - lo) / 2;
                     if (mid == lo || mid == hi || !Curve(branch, mid, out var candidate))
                         break;
@@ -303,8 +315,11 @@ public static partial class ApproachPursuitMath
 
         void Check(CurveBranch branch, double x)
         {
-            if (!Curve(branch, x, out var plan))
-                return;
+            if (Curve(branch, x, out var plan)) CheckPlan(x, plan);
+        }
+
+        void CheckPlan(double x, ApproachFlyThroughPlan plan)
+        {
             double time = x / targetSpeed;
             double travelled = speed * time;
             double length = plan.RemainingUnits;
