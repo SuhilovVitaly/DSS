@@ -7,6 +7,7 @@ public sealed partial class LocalGameSessionConnection
 {
     private volatile RescueCheckpointStatus _rescueStatus;
     private ScenarioFile? _pendingRescue;
+    public RescueCheckpointStatus RescueWriteStatus => _rescueStatus;
     public RescueCheckpointStatus RescueStatus => _engine.RescueOrigin?.FirstDocked == true
         ? RescueCheckpointStatus.Unavailable : _rescueStatus;
     private string? RescueFile => _debugStorage != null ? (_engine.RescueOrigin != null ? _debugStorage.Rescue : null) : _saveDirectory != null && _engine.RescueOrigin is { BranchKind: "normal", ScenarioId: "aurora" } owner &&

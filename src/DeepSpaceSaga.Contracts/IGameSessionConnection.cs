@@ -17,6 +17,9 @@ ValueTask.FromCanceled<ScenarioPointResult>(token) : ValueTask.FromResult(Scenar
     ValueTask.FromCanceled<ScenarioPointList>(token) : ValueTask.FromResult(ScenarioPointList.Unavailable());
 
     RescueCheckpointStatus RescueStatus => RescueCheckpointStatus.Unavailable;
+    /// <summary>Write progress for the HUD. This must never wait for a world update.
+    /// Use RescueStatus when checking whether a checkpoint can be opened.</summary>
+    RescueCheckpointStatus RescueWriteStatus => RescueStatus;
     ValueTask RetryRescueWriteAsync(CancellationToken token = default) => token.IsCancellationRequested ?
      ValueTask.FromCanceled(token) : ValueTask.FromException(new NotSupportedException());
     ValueTask<IGameSessionConnection> OpenRescueAsync(CancellationToken token = default) => token.IsCancellationRequested ?

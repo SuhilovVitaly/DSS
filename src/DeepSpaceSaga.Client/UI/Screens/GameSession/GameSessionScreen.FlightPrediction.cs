@@ -7,8 +7,8 @@ public sealed partial class GameSessionScreen
 {
     // Reconciliation also samples the previous world. Keep its cursor separate
     // so it cannot displace the one used for this frame's ship, line and ETA.
-    private readonly FlightPrediction _prediction = new();
-    private readonly FlightPrediction _previousPrediction = new();
+    private FlightPrediction _prediction = new();
+    private FlightPrediction _previousPrediction = new();
 
     internal sealed class FlightPrediction
     {
@@ -18,6 +18,10 @@ public sealed partial class GameSessionScreen
         private FlightStep? _sample;
         private long _elapsed;
         internal int Calculations { get; private set; }
+        internal long IntegratedMs { get; private set; }
+
+        private static bool CanAdvance(FlightRequest request) => PilotNavigation.UsesInterceptCourse(request) ||
+            ManeuverThrottleForecast.Tracking(request) || request is { Mode: FlightModes.AutoDock, PilotSpeed: true };
 
         internal FlightStep? At(AuthoritativeSnapshot world, ObjectMotionSnapshot ship, long elapsed)
         {
@@ -33,11 +37,10 @@ public sealed partial class GameSessionScreen
             if (_sample != null && _elapsed == elapsed) return _sample;
 
             var next = _frame with { DeltaMs = elapsed };
-            // Throttled intercepts preserve partial 50 ms steering slices. Play
-            // just the new interval instead of the entire burn on each paint.
+            // The 50 ms burn and 100 ms matching controllers both preserve
+            // partial samples. Reaching the preset must not restart the burn.
             if (_sample is { State.Status: FlightStatus.Running } last && elapsed > _elapsed &&
-                last.State.Request == _frame.State.Request && PilotNavigation.UsesInterceptCourse(last.State.Request) &&
-                last.State.Phase != "Matching" && (last.State.PilotTargetMps != null || last.Ship.SpeedHoldAccelerationKmS2 != null))
+                last.State.Request == _frame.State.Request && CanAdvance(last.State.Request))
             {
                 next = next with
                 {
@@ -47,8 +50,12 @@ public sealed partial class GameSessionScreen
                 };
             }
             _elapsed = elapsed;
+            IntegratedMs += next.DeltaMs;
             Calculations++;
-            return _sample = FlightMotion.Step(next, render: true);
+            var step = FlightMotion.Step(next, render: true);
+            if (step != null && _sample != null && next.DeltaMs != elapsed)
+                step = step with { DistanceKm = _sample.DistanceKm + step.DistanceKm, UsedMs = _sample.UsedMs + step.UsedMs };
+            return _sample = step;
         }
     }
 }

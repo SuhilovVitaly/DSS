@@ -219,7 +219,7 @@ public sealed partial class GameSessionScreen : IScreen
     internal static string CurrentMotor(AuthoritativeSnapshot? snapshot) => snapshot is { InstalledModules.IsDefaultOrEmpty: false } world &&
  world.InstalledModules.Where(m => m.ModuleTypeId.StartsWith("module.engine.", StringComparison.Ordinal)).MinBy(m => m.Position) is { } motor ?
  motor.ModuleId : "MOD-PLAYER-ENGINE-01";
-    private bool WaitingForRescue => _handle?.Connection.RescueStatus is RescueCheckpointStatus.Pending or RescueCheckpointStatus.Failed;
+    private bool WaitingForRescue => _handle?.Connection.RescueWriteStatus is RescueCheckpointStatus.Pending or RescueCheckpointStatus.Failed;
 
     /// <summary>
     /// Fixed screen-space hit-test radius for ActiveObjectId/SelectedObjectId (ТЗ §54):
@@ -1255,7 +1255,13 @@ public sealed partial class GameSessionScreen : IScreen
         }
         bool sameSnapshot = ReferenceEquals(_mapPresentationSnapshot, buffered?.Snapshot);
         _mapPresentationSnapshot = buffered?.Snapshot;
-        if (!sameSnapshot) UpdateChapterScale();
+        if (!sameSnapshot)
+        {
+            // Reconciliation advances the old observation to the new display
+            // time. Keep its last integrated pose, including unfinished burns.
+            (_prediction, _previousPrediction) = (_previousPrediction, _prediction);
+            UpdateChapterScale();
+        }
 
         // Frame timing for label smoothing.
         long now = _timestampProvider();
@@ -1572,7 +1578,7 @@ public sealed partial class GameSessionScreen : IScreen
         DrawMapToolbar(canvas, toolbar.LayerHeight, toolbar.WrapHeight, toolbar.Columns);
         DrawGameTime(canvas);
         DrawNavigationPanels(canvas, uiTimeMs);
-        string? checkpoint = _handle?.Connection.RescueStatus switch
+        string? checkpoint = _handle?.Connection.RescueWriteStatus switch
         {
             RescueCheckpointStatus.Failed => Localization.Get("Aurora.Retry.Failed"),
             RescueCheckpointStatus.Pending => Localization.Get("Aurora.Retry.Pending"),
