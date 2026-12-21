@@ -190,9 +190,18 @@ internal static partial class CoastIntercept
         if (ship.SpeedKmS <= 0) return new(null, null, "need_speed");
         if (f.TurnDegS <= 0) return new(null, null, "unreachable");
         long horizon = f.State.HorizonMs;
-        if (ArrivalPlan.Range(ship, target.X, target.Y) > .1)
+        double range = ArrivalPlan.Range(ship, target.X, target.Y);
+        if (range > .1)
         {
             long first = 0;
+            if (target.Orbit != null)
+            {
+                // A tangent cannot arrive before a head-on encounter at the
+                // maximum closing speed. Preserve the original 250 ms grid.
+                double earliest = (range - .1) * 1000 / (ship.SpeedKmS + MaxTargetSpeed(target));
+                if (earliest > horizon) return new(null, null, "horizon");
+                first = Math.Max(0, (long)(earliest / 250) - 1) * 250;
+            }
             if (LinearMotionPredictor.IsLinear(target))
             {
                 double a = target.Direction * Math.PI / 180;
@@ -366,17 +375,24 @@ internal static partial class CoastIntercept
         // to the endpoint is its unit tangent. Thus the time residual changes
         // by at most (1 + target speed / ship speed) per millisecond. Stop before
         // crossing the turn circle or the 0/360 seam, and keep the original grid.
-        bool adaptive = linear && PilotNavigation.IsDynamicMeeting(f.State.Request) &&
+        double maxSpeed = MaxTargetSpeed(target);
+        bool adaptive = (linear && PilotNavigation.IsDynamicMeeting(f.State.Request) || target.Orbit != null) &&
             horizon <= 1_000_000 && s.SpeedKmS is > .01 and <= 100 &&
-            target.SpeedKmS is > 0 and <= 100 && f.TurnDegS is >= 1 and <= 90 &&
+            maxSpeed is > 0 and <= 100 && f.TurnDegS is >= 1 and <= 90 &&
             Math.Abs(target.X - s.X) < 100_000 && Math.Abs(target.Y - s.Y) < 100_000;
-        double drift = .01 * target.SpeedKmS;
+        double drift = .01 * maxSpeed;
         double normalSpeed = vx * nx + vy * ny;
         double residualRate = 1 + drift / speed;
 
         double SafeInterval(int side, long start, double error)
         {
             double dx = target.X - s.X + vx * start, dy = target.Y - s.Y + vy * start;
+            if (!linear)
+            {
+                var sample = MeetingPlan.TargetAt(f, start);
+                dx = sample.X - s.X;
+                dy = sample.Y - s.Y;
+            }
             double lateral = dx * nx + dy * ny, forward = dx * ny - dy * nx;
             double offset = radius - side * lateral;
             double center = Math.Sqrt(forward * forward + offset * offset);
@@ -386,8 +402,8 @@ internal static partial class CoastIntercept
             double safe = (Math.Abs(center - radius) - guard) / drift;
             if (double.IsNaN(error)) return safe;
             if (Math.Abs(lateral) <= guard) return 0;
-            if (lateral * normalSpeed < 0)
-                safe = Math.Min(safe, (Math.Abs(lateral) - guard) / Math.Abs(normalSpeed));
+            if (!linear || lateral * normalSpeed < 0)
+                safe = Math.Min(safe, (Math.Abs(lateral) - guard) / (linear ? Math.Abs(normalSpeed) : drift));
             return Math.Min(safe, (Math.Abs(error) - .01) / residualRate);
         }
 
