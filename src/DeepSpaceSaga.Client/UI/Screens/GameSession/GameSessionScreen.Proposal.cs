@@ -18,7 +18,7 @@ public sealed partial class GameSessionScreen
     private sealed record Proposal(FlightRequest Request, string Target);
     private Proposal? _proposal;
     private SKRect _proposalRect;
-    private readonly NavigationTrajectoryProjector.ForecastCache _liveForecast = new(), _draftForecast = new();
+    private readonly NavigationTrajectoryProjector.ForecastCache _liveForecast = new(showDrift: true), _draftForecast = new();
     private readonly ManeuverForecastCache _maneuverForecast = new();
 
     private static ObjectMotionSnapshot PreviewShip(ObjectMotionSnapshot ship) => ship with
@@ -66,19 +66,11 @@ public sealed partial class GameSessionScreen
         }
         if (ManeuverThrottleForecast.Applies(frame)) return _maneuverForecast.Get(frame);
         _maneuverForecast.Clear();
-        var line = (draft ? _draftForecast : _liveForecast).Get(
+        return (draft ? _draftForecast : _liveForecast).Get(
             CruiseLimit.FixedPass(frame.State.Request) && frame.State.Phase != "Cycle"
                 ? frame with { Ship = frame.Ship with { TurnStepDegrees = PanelEngine?.EngineMotion?.TurnStepDegrees ?? 1 } }
-                : frame, world.FlightFuel, world.SnapshotSequence,
+                : frame, world.FlightFuel, world.CurrentSpeed == SimulationSpeed.Speed0 ? null : world.SnapshotSequence,
             ObservedContact(world, world.FlightFuel?.BoundaryId));
-        // A waiting order still moves. Show the drift without inventing an arrival or a contact.
-        if (!draft && frame.State.Request.PilotSpeed && frame.Ship.SpeedKmS > 0 &&
-            line is { Points.Count: 1, Final.Reason: not null, Final.Status: FlightStatus.Running })
-        {
-            var end = HoldMotion.Sample(frame.Ship, NavigationTrajectoryProjector.FutureTrajectoryHorizonMs);
-            return line with { Points = [line.Points[0], new(end.X, end.Y)] };
-        }
-        return line;
     }
 
     private NavigationTrajectoryProjector.RouteLine? ContactLine(AuthoritativeSnapshot world, FlightState? active)
@@ -174,7 +166,9 @@ public sealed partial class GameSessionScreen
     {
         _proposalRect = SKRect.Empty;
         if (_proposal is not { } proposal) return;
-        var line = ContactLine(world, null);
+        // A worker can finish between drawing the map and its overlay.
+        // Present the same forecast (including the ETA) for the entire frame.
+        var line = _dashboardLine ?? ContactLine(world, null);
         var request = proposal.Request;
         var mode = request.InterceptKind == "Match" ? "Rendezvous" : request.Mode;
         float w = Math.Min(410, _uiViewportW - 16);

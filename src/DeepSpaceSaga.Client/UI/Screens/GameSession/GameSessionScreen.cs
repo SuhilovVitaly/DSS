@@ -26,6 +26,7 @@ public sealed partial class GameSessionScreen : IScreen
     private readonly List<ObjectRenderState> _renderStates = new();
     private readonly FrameMapPoses _mapPoses = new();
     private readonly List<FutureTrajectoryPoint> _futureTrajectoryPoints = new(FutureTrajectoryProjector.MaxSamplePoints);
+    private readonly PausedPath _pausedPlayerPath = new(), _pausedTargetPath = new();
     private readonly SolarSystemLayerRenderer _solarSystemLayer = new();
     private readonly Dictionary<string, RenderMotion> _pausedVisualAnchors = new(StringComparer.Ordinal);
     private readonly Dictionary<string, VisualCorrection> _visualCorrections = new(StringComparer.Ordinal);
@@ -2089,6 +2090,44 @@ public sealed partial class GameSessionScreen : IScreen
         CaptureDrawnTrajectory(player.Pose.ObjectId, "external-linear", _externalPlayerTrajectoryPoints, isPlayer: true);
     }
 
+    // The drift and manual steering paths extend to the viewport edge.
+    // Store the unclipped points so station selection can change independently.
+    private sealed class PausedPath
+    {
+        internal ObjectMotionSnapshot? Motion;
+        internal (long Time, double X, double Y, double Scale, int Width, int Height, double Rate, bool Navigate) View;
+        internal readonly List<FutureTrajectoryPoint> Points = new();
+    }
+
+    private List<FutureTrajectoryPoint> ViewportPath(ObjectMotionSnapshot motion, bool player,
+        int width, int height, double rate = 0, bool navigate = false)
+    {
+        var saved = player ? _pausedPlayerPath : _pausedTargetPath;
+        var points = _futureTrajectoryPoints;
+        bool paused = _mapPresentationSnapshot?.CurrentSpeed == SimulationSpeed.Speed0;
+        var view = (_mapPresentationSnapshot?.MotionTimeMs ?? 0, _camera.FocusX, _camera.FocusY,
+            _camera.PixelsPerWorldUnit, width, height, rate, navigate);
+        if (paused && saved.View == view && NavigationTrajectoryProjector.SameMotion(saved.Motion, motion))
+        {
+            points.Clear();
+            points.AddRange(saved.Points);
+            return points;
+        }
+
+        if (navigate)
+            _navigationTrajectoryProjector.ProjectPlayerInto(motion, points, _camera, width, height);
+        else
+            _futureTrajectoryProjector.ProjectViewportInto(motion, points, _camera, width, height, rate);
+        saved.Motion = paused ? motion : null;
+        if (paused)
+        {
+            saved.View = view;
+            saved.Points.Clear();
+            saved.Points.AddRange(points);
+        }
+        return points;
+    }
+
     private void DrawFutureTrajectories(SKCanvas canvas, int width, int height)
     {
         if (!_showTrajectoryPrediction)
@@ -2114,9 +2153,8 @@ public sealed partial class GameSessionScreen : IScreen
             if (state.IsPlayerShip && (ShowingNavigation || state.Pose.NavigationTargetX is not null))
                 continue;
 
-            _futureTrajectoryProjector.ProjectViewportInto(state.Pose.ToSnapshot(), _futureTrajectoryPoints, _camera, width, height,
+            var points = ViewportPath(state.Pose.ToSnapshot(), state.IsPlayerShip, width, height,
                 _buffer.GetNpcObservedTurnRate(state.Pose.ObjectId));
-            var points = _futureTrajectoryPoints;
             if (points.Count < 2)
                 continue;
 
@@ -2175,8 +2213,7 @@ public sealed partial class GameSessionScreen : IScreen
             if (predicted.NavigationTargetX is not null)
             {
                 // Draw the maneuver and its continuation as one continuous path.
-                var points = _navigationTrajectoryProjector.ProjectPlayerInto(
-                    predicted, _futureTrajectoryPoints, _camera, width, height);
+                var points = ViewportPath(predicted, true, width, height, navigate: true);
                 if (points.Count >= 2)
                 {
                     LimitStationCourse(state.Pose, points);

@@ -21,6 +21,7 @@ internal sealed class ManeuverForecastCache
     private Task<RouteLine?>? _pending;
     private FlightFrame? _previewFrame;
     private RouteLine? _preview;
+    private (FlightFrame Frame, RouteLine Line)? _settled;
 
     internal void Clear()
     {
@@ -32,16 +33,24 @@ internal sealed class ManeuverForecastCache
         _origin = null;
         _previewFrame = null;
         _preview = null;
+        _settled = null;
     }
 
     internal RouteLine Get(FlightFrame frame)
     {
-        if (_origin != null && SameBurn(_origin, frame))
+        // Pausing mid-burn can leave the origin several seconds behind.
+        // Reuse the settled, already trimmed line only at the exact observation.
+        if (_settled is { } last && SameObservation(last.Frame, frame)) return last.Line;
+        if (_origin != null && _settled?.Frame.MotionTimeMs != frame.MotionTimeMs && SameBurn(_origin, frame))
         {
             if (_pending!.IsCompletedSuccessfully && _pending.Result is { } completed)
             {
-                var line = Remaining(_origin, frame, completed);
-                if (line != null) return line;
+                var line = _origin.MotionTimeMs == frame.MotionTimeMs ? completed : Remaining(_origin, frame, completed);
+                if (line != null)
+                {
+                    _settled = (frame, line);
+                    return line;
+                }
             }
             else if (!_pending.IsCompleted)
             {
@@ -74,7 +83,7 @@ internal sealed class ManeuverForecastCache
     {
         // SameBurn allows motion along the predicted track. A short preview
         // can only be reused at the very same pose, time and guidance state.
-        if (_previewFrame == frame) return _preview!;
+        if (_previewFrame != null && SameObservation(_previewFrame, frame)) return _preview!;
         return Remember(frame, PilotNavigation.Step(frame with { DeltaMs = ManeuverThrottleForecast.SampleMs }));
     }
 
@@ -87,8 +96,7 @@ internal sealed class ManeuverForecastCache
     private static bool SameBurn(FlightFrame first, FlightFrame now)
     {
         long dt = now.MotionTimeMs - first.MotionTimeMs;
-        if (dt == 0 && (PilotNavigation.IsDynamicMeeting(first.State.Request) ||
-            ManeuverThrottleForecast.Tracking(first.State.Request))) return first == now;
+        if (dt == 0) return SameObservation(first, now);
         if (dt < 0 || first.State.Id != now.State.Id || first.State.TargetId != now.State.TargetId ||
             first.State.PilotTargetMps != now.State.PilotTargetMps || first.State.Status != now.State.Status ||
             first.State.Request.Mode != now.State.Request.Mode ||

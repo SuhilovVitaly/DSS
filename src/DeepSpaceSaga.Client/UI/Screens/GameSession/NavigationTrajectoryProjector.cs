@@ -43,9 +43,42 @@ internal sealed class NavigationTrajectoryProjector
         return points;
     }
 
-    internal sealed class ForecastCache
+    // A new snapshot can rebuild ModuleHealth and survey resources without
+    // changing any input to motion. Engine performance is supplied separately
+    // by the frame. Keep the exact orbit, control cycles and world offsets.
+    internal static bool SameMotion(ObjectMotionSnapshot? a, ObjectMotionSnapshot? b) =>
+        ReferenceEquals(a, b) || a != null && b != null &&
+        a.ObjectId == b.ObjectId && a.X == b.X && a.Y == b.Y &&
+        a.SpeedKmS == b.SpeedKmS && a.Direction == b.Direction && a.MaxSpeedKmS == b.MaxSpeedKmS &&
+        a.ObjectType == b.ObjectType && a.RenderObjectType == b.RenderObjectType &&
+        a.IsDestroyed == b.IsDestroyed && a.IsMapOnly == b.IsMapOnly &&
+        a.IsDocked == b.IsDocked && a.DockedStationObjectId == b.DockedStationObjectId &&
+        a.DockingRangeKm == b.DockingRangeKm && a.ActiveEngineCommandType == b.ActiveEngineCommandType &&
+        a.TurnStepDegrees == b.TurnStepDegrees && a.TurnStepRemainingMs == b.TurnStepRemainingMs &&
+        a.TurnStepIntervalMs == b.TurnStepIntervalMs && a.EngineManeuver == b.EngineManeuver &&
+        a.TurnHoldRateDegPerSec == b.TurnHoldRateDegPerSec &&
+        a.SpeedHoldAccelerationKmS2 == b.SpeedHoldAccelerationKmS2 && a.SpeedHoldLatched == b.SpeedHoldLatched &&
+        a.NavigationTargetX == b.NavigationTargetX && a.NavigationTargetY == b.NavigationTargetY &&
+        a.NavigationAngularInertiaDegPerSec == b.NavigationAngularInertiaDegPerSec &&
+        a.NavigationLockedCourseDegrees == b.NavigationLockedCourseDegrees && a.NavigationPhase == b.NavigationPhase &&
+        a.NavigationEscapeCourseDegrees == b.NavigationEscapeCourseDegrees &&
+        a.NavigationRequiredDepartureDistance == b.NavigationRequiredDepartureDistance &&
+        a.Orbit == b.Orbit && a.OrbitSampleSimulationTimeMs == b.OrbitSampleSimulationTimeMs &&
+        a.WorldOffsetX == b.WorldOffsetX && a.WorldOffsetY == b.WorldOffsetY;
+
+    internal static bool SameObservation(FlightFrame a, FlightFrame b) =>
+        ReferenceEquals(a, b) || a.MotionTimeMs == b.MotionTimeMs && a.DeltaMs == b.DeltaMs &&
+        a.AccelerationKmS2 == b.AccelerationKmS2 && a.BrakeKmS2 == b.BrakeKmS2 &&
+        a.MaxSpeedKmS == b.MaxSpeedKmS && a.TurnDegS == b.TurnDegS &&
+        SameMotion(a.Ship, b.Ship) && SameMotion(a.Target, b.Target) &&
+        (a.State == b.State || a.State.Request.Points != b.State.Request.Points &&
+            a.State.Request.Points.AsSpan().SequenceEqual(b.State.Request.Points.AsSpan()) &&
+            a.State.Request with { Points = b.State.Request.Points } == b.State.Request &&
+            a.State with { Request = b.State.Request } == b.State);
+
+    internal sealed class ForecastCache(bool showDrift = false)
     {
-        private (FlightFrame Frame, FlightFuelBasis? Fuel, ulong Revision, ObjectMotionSnapshot? Port)? _key;
+        private (FlightFrame Frame, FlightFuelBasis? Fuel, ulong? Revision, ObjectMotionSnapshot? Port)? _key;
         private RouteLine? _line;
         internal int Calculations { get; private set; }
         internal void Clear() { _key = null; _line = null; }
@@ -57,7 +90,7 @@ internal sealed class NavigationTrajectoryProjector
             long dt = now.MotionTimeMs - before.MotionTimeMs;
             var order = before.State;
             if (order is not { LeaderHeading: not null, PassRoute: null, PilotTargetMps: null, RemainingMs: > 0 and <= 1000 } ||
-                !PilotNavigation.IsApproachTo(order.Request) || dt < 0 || dt >= order.RemainingMs ||
+                !PilotNavigation.IsApproachTo(order.Request) || dt <= 0 || dt >= order.RemainingMs ||
                 now.State != (order with { RemainingMs = order.RemainingMs - dt,
                     TravelledKm = now.State.TravelledKm, HorizonMs = now.State.HorizonMs }) ||
                 before.Ship.SpeedHoldAccelerationKmS2 != null || now.Ship.SpeedHoldAccelerationKmS2 != null ||
@@ -73,10 +106,15 @@ internal sealed class NavigationTrajectoryProjector
                 Math.Abs(ArrivalPlan.Delta(now.Ship.Direction, ship.Direction)) < 1e-7;
         }
 
-        internal RouteLine Get(FlightFrame frame, FlightFuelBasis? fuel, ulong revision, ObjectMotionSnapshot? port = null)
+        internal RouteLine Get(FlightFrame frame, FlightFuelBasis? fuel, ulong? revision, ObjectMotionSnapshot? port = null)
         {
             var key = (frame, fuel, revision, port);
-            if (_key == key && _line != null) return _line;
+            // A paused frame has no publication revision. A changing fuel quote
+            // only affects geometry if the flight boundary itself moves.
+            if (_key is { } saved && _line != null && saved.Revision == revision &&
+                (revision == null ? saved.Fuel?.BoundaryKm == fuel?.BoundaryKm : saved.Fuel == fuel) &&
+                SameMotion(saved.Port, port) && SameObservation(saved.Frame, frame))
+                return _line;
             if (_key is { } previous && _line is { Leg: null, Final.Reason: "unreachable", Points.Count: > 1 } pursuit &&
                 SamePursuit(previous.Frame, frame))
             {
@@ -89,8 +127,16 @@ internal sealed class NavigationTrajectoryProjector
             }
             _key = key;
             Calculations++;
-            return _line = frame.State.Request.Mode == FlightModes.Route ?
+            var line = frame.State.Request.Mode == FlightModes.Route ?
                 ProjectRoute(frame, port, fuel?.BoundaryKm ?? 0) : ProjectContact(frame);
+            // A waiting order still moves. Cache its drift without inventing an arrival.
+            if (showDrift && frame.State.Request.PilotSpeed && frame.Ship.SpeedKmS > 0 &&
+                line is { Points.Count: 1, Final.Reason: not null, Final.Status: FlightStatus.Running })
+            {
+                var end = HoldMotion.Sample(frame.Ship, FutureTrajectoryHorizonMs);
+                line = line with { Points = [line.Points[0], new(end.X, end.Y)] };
+            }
+            return _line = line;
         }
     }
 
