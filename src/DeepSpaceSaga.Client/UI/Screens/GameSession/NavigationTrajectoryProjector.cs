@@ -135,6 +135,16 @@ internal sealed class NavigationTrajectoryProjector
         var points = new List<FutureTrajectoryPoint> { new(frame.Ship.X, frame.Ship.Y) };
         long elapsed = 0;
         double distance = 0;
+        if (PilotNavigation.ProjectPortEntry(frame, ship => points.Add(new(ship.X, ship.Y))) is { } entry)
+        {
+            elapsed = entry.UsedMs;
+            distance = entry.DistanceKm;
+            frame = frame with
+            {
+                Ship = entry.Ship, State = entry.State, Target = MeetingPlan.TargetAt(frame, elapsed),
+                MotionTimeMs = frame.MotionTimeMs + elapsed
+            };
+        }
         var first = PilotNavigation.ProjectGuidance(frame with { DeltaMs = 0 }).State;
         frame = frame with { State = first };
         if (PilotNavigation.IsDynamicMeeting(first.Request) && first.LeaderHeading != null)
@@ -147,8 +157,8 @@ internal sealed class NavigationTrajectoryProjector
         {
             if (frame.State.Reason != null || frame.State.Status != FlightStatus.Running) break;
             long dt = 500;
-            if (frame.State.Request.Mode == FlightModes.AutoDock && frame.State.Phase == "PortApproach")
-                dt = (long)Math.Clamp(ArrivalPlan.Range(frame.Ship, frame.Target!.X, frame.Target.Y) * 10 / frame.MaxSpeedKmS, 500, 30000);
+            if (frame.State.Request.Mode == FlightModes.AutoDock)
+                dt = 1000 - frame.MotionTimeMs % 100;
             var step = PilotNavigation.ProjectGuidance(frame with { DeltaMs = dt });
             if (step.State.Reason != null && step.State.Status == FlightStatus.Running) return new(points, null, step.State);
             if (step.State.Status == FlightStatus.Completed && step.UsedMs < dt)

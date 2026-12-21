@@ -78,8 +78,9 @@ public sealed partial class SimulationEngine
                 int interval = slice.PresetMps != null || request.Mode == FlightModes.OrbitObject ? 50 : 100;
                 if (!(continuous || PilotNavigation.PreservesThrottle(request)) || slice.StartMs < 0 || slice.ElapsedMs <= 0 ||
                     slice.ElapsedMs >= interval - slice.StartMs % interval || slice.RemainingMs is < 0 or > 1000 ||
-                    slice.PresetMps == null && !continuous && !PilotNavigation.IsDynamicMeeting(request) ||
-                    continuous && slice.Target == null ||
+                    slice.PresetMps == null && !continuous && !PilotNavigation.IsDynamicMeeting(request) &&
+                        !(request.Mode == FlightModes.AutoDock && order.Phase == "Matching") ||
+                    (continuous || request.Mode == FlightModes.AutoDock) && slice.Target == null ||
                     slice.PresetMps is double preset && (!double.IsFinite(preset) || preset < 0) ||
                     slice.Bearing is double bearing && !double.IsFinite(bearing) ||
                     InvalidTurn(slice.TurnLock) || InvalidTurn(slice.PreviousTurn) ||

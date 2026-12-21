@@ -226,19 +226,20 @@ internal static partial class CoastIntercept
     // One world unit is the same 100 m capture radius as a powered intercept.
     internal static long FirstEntry(FlightFrame f, Path path, double radius)
     {
-        double closing = .01 * (f.Ship.SpeedKmS + Math.Max(f.Target!.SpeedKmS, f.Target.Orbit == null ? 0 : 20));
+        var observed = f.Target!;
+        double closing = .01 * (f.Ship.SpeedKmS + MaxTargetSpeed(observed));
         // Once both headings are fixed, separation cannot decrease faster
         // than relative speed. Keep the general bound on arcs and orbits.
         bool straight = path.Curve == null && path.ArrivalMs <= 600_000 &&
-            LinearMotionPredictor.IsLinear(f.Target) && f.Target.Direction is >= 0 and < 360 &&
-            f.Ship.SpeedKmS is >= 0 and <= 6 && f.Target.SpeedKmS is >= 0 and <= 6 &&
+            LinearMotionPredictor.IsLinear(observed) && observed.Direction is >= 0 and < 360 &&
+            f.Ship.SpeedKmS is >= 0 and <= 6 && observed.SpeedKmS is >= 0 and <= 6 &&
             Math.Abs(f.Ship.X) <= 50_000_000 && Math.Abs(f.Ship.Y) <= 50_000_000 &&
-            Math.Abs(f.Target.X) <= 50_000_000 && Math.Abs(f.Target.Y) <= 50_000_000;
+            Math.Abs(observed.X) <= 50_000_000 && Math.Abs(observed.Y) <= 50_000_000;
         long ms = 0;
         while (ms < path.ArrivalMs)
         {
             var ship = path.At(f.Ship, ms);
-            if (!LinearMotionPredictor.TryPredictLinearPosition(f.Target, ms, out double x, out double y))
+            if (!LinearMotionPredictor.TryPredictLinearPosition(observed, ms, out double x, out double y))
             {
                 var target = MeetingPlan.TargetAt(f, ms);
                 (x, y) = (target.X, target.Y);
@@ -249,13 +250,19 @@ internal static partial class CoastIntercept
             {
                 // Allow more than the contact tolerance plus coordinate roundoff
                 // even for a single millisecond. Never enlarge the old bound.
-                closing = Math.Min(closing, .01 * VelocityPlan.Relative(ship, f.Target) + 1e-6);
+                closing = Math.Min(closing, .01 * VelocityPlan.Relative(ship, observed) + 1e-6);
                 straight = false;
             }
             ms += Math.Max(1, (long)Math.Floor(gap / closing));
         }
         return Math.Min(ms, path.ArrivalMs);
     }
+
+    // Bound the derivative of both coordinates by the larger semi-axis.
+    internal static double MaxTargetSpeed(ObjectMotionSnapshot target) =>
+        target.Orbit is { } o ? Math.Max(target.SpeedKmS,
+            Math.Tau * 100 * SimulationSpeedExtensions.BaseGameSecondsPerRealSecond * o.SemiMajorAxis / o.OrbitalPeriodMs)
+            : target.SpeedKmS;
 
     internal static Path? FindPath(FlightFrame f, long first, long horizon)
     {
@@ -310,6 +317,49 @@ internal static partial class CoastIntercept
                     best = new(side * f.TurnDegS, point.Turn, (long)Math.Ceiling(point.Error), point.Error);
             }
             return best;
+        }
+
+        if (f.State.Request.Mode == FlightModes.AutoDock)
+        {
+            double distance = ArrivalPlan.Range(s, target.X, target.Y);
+            double portSpeed = MaxTargetSpeed(target);
+            if (distance > (s.SpeedKmS + portSpeed) * horizon / 1000 + 1e-6) return null;
+            // For a slower station, the tangent travel time is a contraction
+            // on each continuous branch. Verify the residual on both sides.
+            if (s.SpeedKmS > 2 * portSpeed)
+            {
+                // Start at the straight-line interception time. Starting at
+                // today's range can put an already aligned ship on the far
+                // side of the 0/360 seam and add a spurious full circle.
+                double seed = distance * 1000 / s.SpeedKmS;
+                for (int i = 0; i < 24 && seed <= horizon; i++)
+                {
+                    var t0 = MeetingPlan.TargetAt(f, (long)seed);
+                    var t1 = MeetingPlan.TargetAt(f, (long)seed + 1);
+                    double u = seed - (long)seed;
+                    double next = ArrivalPlan.Range(s, t0.X + (t1.X - t0.X) * u, t0.Y + (t1.Y - t0.Y) * u)
+                        * 1000 / s.SpeedKmS;
+                    if (Math.Abs(next - seed) < 1e-5) break;
+                    seed = next;
+                }
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    if (requiredSide != 0 && requiredSide != side) continue;
+                    double t = seed;
+                    for (int i = 0; i < 24 && t >= first && t <= horizon; i++)
+                    {
+                        var point = Evaluate(side, t);
+                        if (Math.Abs(point.Error) < 1e-5)
+                        {
+                            if (best == null || t < best.Value.ExactMs)
+                                best = new(side * f.TurnDegS, point.Turn, (long)Math.Ceiling(t), t);
+                            break;
+                        }
+                        t += point.Error;
+                    }
+                }
+                if (best != null) return best;
+            }
         }
 
         // Along a continuous tangent the derivative of path length with respect

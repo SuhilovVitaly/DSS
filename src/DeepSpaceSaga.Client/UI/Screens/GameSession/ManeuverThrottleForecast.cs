@@ -121,10 +121,10 @@ internal static class ManeuverThrottleForecast
             };
         }
         if (token.IsCancellationRequested) return null;
-        if (time < plan.DurationMs || frame.Ship.SpeedKmS == 0)
+        if (time < plan.DurationMs || frame.Ship.SpeedKmS == 0 && frame.State.Request.Mode != FlightModes.AutoDock)
             return new(points, null, frame.State);
         frame = frame with { State = frame.State with { PilotTargetMps = null } };
-        var rest = PilotNavigation.UsesInterceptCourse(frame.State.Request) ? ProjectContact(frame) : ProjectRoute(frame);
+        var rest = frame.State.Request.Mode == FlightModes.Route ? ProjectRoute(frame) : ProjectContact(frame);
         if (token.IsCancellationRequested) return null;
         points.AddRange(rest.Points.Skip(1));
         return rest with

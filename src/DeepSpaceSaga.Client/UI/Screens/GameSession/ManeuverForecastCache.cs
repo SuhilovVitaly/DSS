@@ -93,7 +93,7 @@ internal sealed class ManeuverForecastCache
             first.State.Request.Mode != now.State.Request.Mode ||
             first.State.Request.InterceptKind != now.State.Request.InterceptKind ||
             first.State.Request.DistanceKm != now.State.Request.DistanceKm ||
-            first.State.SpeedLimitKmS != now.State.SpeedLimitKmS ||
+            first.State.SpeedLimitKmS != now.State.SpeedLimitKmS || first.State.DockRangeKm != now.State.DockRangeKm ||
             first.State.Request.Mode == FlightModes.Route && first.State.Request.Points[0] != now.State.Request.Points[0] ||
             first.State.Request.HeadingDeg != now.State.Request.HeadingDeg ||
             first.AccelerationKmS2 != now.AccelerationKmS2 || first.BrakeKmS2 != now.BrakeKmS2 ||

@@ -30,7 +30,8 @@ public static class DockPlan
             };
             if (ready || elapsed == f.DeltaMs) return new(ship, state, path, elapsed);
             if (t.SpeedKmS > cap) return RangePlan.Lost(f with { State = state }, "target_fast");
-            long dt = Math.Min(f.DeltaMs - elapsed, 100 - (f.MotionTimeMs + elapsed) % 100);
+            long interval = 100 - (f.MotionTimeMs + elapsed) % 100;
+            long dt = Math.Min(f.DeltaMs - elapsed, interval);
             FlightStep next;
             if (inside)
             {
@@ -49,6 +50,13 @@ public static class DockPlan
                 dt = Math.Min(f.DeltaMs - elapsed, Math.Max(dt, (long)Math.Min(60000, (distance - state.DockRangeKm) * 1000 / closing)));
                 next = ArrivalPlan.Step(f with { State = state, Ship = ship, Target = t, MotionTimeMs = f.MotionTimeMs + elapsed, DeltaMs = dt });
                 if (next.State.Status == FlightStatus.Completed) state = state with { X = null, Y = null };
+            }
+            // An observation between controller samples must not trigger an
+            // early change of mode or a permit before the verified sample.
+            if (state.Request.PilotSpeed && dt < interval)
+            {
+                var slice = GuidanceSampling.Tail(f, elapsed, dt, interval, ship, t, next.Ship, next.DistanceKm, state.Correcting);
+                return new(next.Ship, state with { Slice = slice }, path + next.DistanceKm, elapsed + dt);
             }
             ship = next.Ship;
             path += next.DistanceKm;

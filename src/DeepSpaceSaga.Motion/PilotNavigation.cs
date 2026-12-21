@@ -17,7 +17,8 @@ public static partial class PilotNavigation
 
     public static bool UsesInterceptCourse(FlightRequest request) => IsDynamicIntercept(request) || IsDynamicMeeting(request);
 
-    public static bool PreservesThrottle(FlightRequest request) => IsApproachTo(request) || UsesInterceptCourse(request);
+    public static bool PreservesThrottle(FlightRequest request) =>
+        IsApproachTo(request) || UsesInterceptCourse(request) || request is { Mode: FlightModes.AutoDock, PilotSpeed: true };
 
     // Steering orders share the pilot's throttle. Only moving-contact guidance
     // needs the resumable curve sampling used by PreservesThrottle above.
@@ -435,7 +436,7 @@ public static partial class PilotNavigation
         if (changing || f.State.Phase != "Matching" && ArrivalPlan.Range(ship, target.X, target.Y) > radius)
         {
             if (v == 0) return Wait(f, "need_speed", phase);
-            long horizon = dock ? Math.Max(600000, (long)Math.Min(86400000, 3000 * ArrivalPlan.Range(ship, target.X, target.Y) / v)) : 600000;
+            long horizon = dock ? PortHorizonMs(f) : 600000;
             var path = CoastIntercept.FindPath(f, 0, horizon);
             if (path == null) return Wait(f, "unreachable", phase);
             long entry = changing ? long.MaxValue : CoastIntercept.FirstEntry(f, path.Value, 10 * radius);
