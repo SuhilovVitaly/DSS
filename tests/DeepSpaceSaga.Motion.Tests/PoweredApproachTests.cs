@@ -22,6 +22,64 @@ public sealed class PoweredApproachTests
     }
 
     [Theory]
+    [InlineData(.001, 43563677.40972826, "clockwise")]
+    [InlineData(.005, 43563677.40972826, "clockwise")]
+    [InlineData(.001, 42100000.0, "counterclockwise")]
+    [InlineData(.005, 42100000.0, "counterclockwise")]
+    public void SlowShipMeetsFasterStationWhenItReturns(double speed, double minor, string direction)
+    {
+        var start = Start(true);
+        var orbit = new OrbitalElements(43563677.40972826, minor, 1324405309648328, 351,
+            .6992635813641073, 0, direction);
+        var station = OrbitalMotionMath.At(new(start.Target!.ObjectId, 0, 0, 0, 0), orbit, start.MotionTimeMs);
+        var frame = start with { Ship = start.Ship with { SpeedKmS = speed }, Target = station,
+            State = start.State with { PilotTargetMps = null } };
+        var pass = Assert.IsType<ApproachRoute>(PilotNavigation.PlanApproachTo(frame));
+        long ms = (long)Math.Ceiling(pass.DurationMs);
+        var future = MeetingPlan.TargetAt(frame, ms);
+        var actual = PilotNavigation.Step(frame with { DeltaMs = ms });
+        Assert.Equal(FlightStatus.Completed, actual.State.Status);
+        Assert.InRange(ArrivalPlan.Range(actual.Ship, future.X, future.Y), 0, .00002);
+        Assert.InRange(Math.Abs(ArrivalPlan.Delta(future.Direction, actual.Ship.Direction)), 0, .00001);
+        Assert.InRange(actual.DistanceKm - ArrivalPlan.Range(frame.Ship, future.X, future.Y), -.00002, 180 * speed);
+    }
+
+    [Fact]
+    public void StationBeyondTravelLimitKeepsPursuitWithoutAnArrival()
+    {
+        var start = Start(true);
+        var orbit = new OrbitalElements(43563677.40972826, 43563677.40972826, 1324405309648328, 351,
+            .6992635813641073, 0, "clockwise");
+        var target = OrbitalMotionMath.At(new(start.Target!.ObjectId, 0, 0, 0, 0), orbit, start.MotionTimeMs);
+        var frame = start with { Ship = start.Ship with { SpeedKmS = .00001 }, Target = target,
+            State = start.State with { PilotTargetMps = null }, DeltaMs = 250 };
+        var actual = PilotNavigation.Step(frame);
+        Assert.Null(actual.State.PassRoute);
+        Assert.Equal("unreachable", actual.State.Reason);
+        Assert.Equal(750, actual.State.RemainingMs);
+    }
+
+    [Fact]
+    public void RemotePassRetainsTheShorterTurnAndReadsPreviousSwitchTimes()
+    {
+        var start = Start(true);
+        var orbit = new OrbitalElements(55051789.29363361, 55051789.29363361, 1730096560175424,
+            47, .1848928731117212, 0, "clockwise");
+        var target = OrbitalMotionMath.At(start.Target! with { WorldOffsetX = 138.22574628144503,
+            WorldOffsetY = -1132.8696496337652 }, orbit, start.MotionTimeMs);
+        var frame = start with { Ship = start.Ship with { SpeedKmS = .005 }, Target = target,
+            State = start.State with { PilotTargetMps = null } };
+        var pass = Assert.IsType<ApproachRoute>(PilotNavigation.PlanApproachTo(frame));
+        Assert.Equal("RSR", pass.Type);
+        Assert.InRange(pass.DurationMs, 1941006280494d, 1941006280495d);
+        var old = Assert.IsType<ApproachRoute>(ApproachPlanner.Solve(frame.Ship, target, 4,
+            new(.005, .005, 0), true, originalSearch: true));
+        Assert.NotEqual(pass, old);
+        Assert.True(PilotNavigation.MatchesSavedApproach(frame, old with { ElapsedMs = 1050 }));
+        Assert.False(PilotNavigation.MatchesSavedApproach(frame, old with { TargetX = old.TargetX + .001 }));
+    }
+
+    [Theory]
     [InlineData(false, 90000)]
     [InlineData(true, 110000)]
     public void PassFollowsItsInitialPredictionWithoutAnotherLap(bool orbit, long deadline)

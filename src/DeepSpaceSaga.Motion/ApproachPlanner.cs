@@ -17,10 +17,14 @@ internal sealed class ApproachPlanner
     private readonly Pose _origin;
     private readonly double _vx, _vy;
     private ApproachRoute? _best;
+    // Earlier saves store the exact switch times, including floating-point
+    // rounding. Only validation of an existing save can request that search.
+    private readonly bool _originalSearch;
 
     private ApproachPlanner(ObjectMotionSnapshot ship, ObjectMotionSnapshot target, int turn,
-        ApproachKinematics drive, bool live)
+        ApproachKinematics drive, bool live, bool originalSearch)
     {
+        _originalSearch = originalSearch;
         _ship = ship;
         _origin = new(ship.X, ship.Y, ship.Direction);
         _target = target;
@@ -60,13 +64,46 @@ internal sealed class ApproachPlanner
     }
 
     internal static ApproachRoute? Solve(ObjectMotionSnapshot ship, ObjectMotionSnapshot target,
-        int turn, ApproachKinematics drive, bool live) =>
-        new ApproachPlanner(ship, target, turn, drive, live).Search();
+        int turn, ApproachKinematics drive, bool live, bool originalSearch = false) =>
+        new ApproachPlanner(ship, target, turn, drive, live, originalSearch).Search();
 
     private double Gap(double seconds)
     {
         var goal = At(seconds);
         return ArrivalPlan.Range(_ship, goal.X, goal.Y) - _drive.DistanceKm(seconds * 1000);
+    }
+
+    // A faster station can return to the ship even if its current tangent
+    // points away. Advance by a lower bound on the time to the reachable
+    // disk, without skipping an earlier crossing on the same orbit.
+    private double? OrbitalCatch(double time, double limit, double maxTargetSpeed)
+    {
+        var orbit = _target.Orbit!;
+        double radius = double.Hypot(_ship.X - _target.WorldOffsetX, _ship.Y - _target.WorldOffsetY);
+        double gapToOrbit = Math.Max(radius - orbit.SemiMajorAxis, orbit.SemiMinorAxis - radius) / 10;
+        if (gapToOrbit > _drive.DistanceKm(limit * 1000)) return double.PositiveInfinity;
+        time = Math.Max(time, gapToOrbit / Math.Max(_drive.Initial, _drive.Cruise));
+        double acceleration = Math.Tau * 1000 * SimulationSpeedExtensions.BaseGameSecondsPerRealSecond
+            / orbit.OrbitalPeriodMs * maxTargetSpeed;
+        for (int i = 0; i < 96 && time <= limit; i++)
+        {
+            var goal = At(time);
+            double dx = goal.X - _ship.X, dy = goal.Y - _ship.Y;
+            double range = double.Hypot(dx, dy);
+            double gap = range / 10 - _drive.DistanceKm(time * 1000);
+            if (gap <= 1e-8) return time;
+            double speed = Math.Max(_drive.Speed(time * 1000), _drive.Cruise);
+            // Project onto the current line of sight. Even at the largest
+            // possible inward acceleration the gap cannot close before dt.
+            double closing = speed - (dx * goal.Vx + dy * goal.Vy) / (10 * range);
+            double root = Math.Sqrt(closing * closing + 2 * gap * acceleration);
+            double dt = closing < 0 ? (root - closing) / acceleration : 2 * gap / (root + closing);
+            double next = time + Math.Max(dt, gap / (speed + maxTargetSpeed));
+            if (next > limit) return double.PositiveInfinity;
+            if (next == time) return time;
+            time = next;
+        }
+        return null;
     }
 
     private ApproachRoute? Search()
@@ -85,7 +122,8 @@ internal sealed class ApproachPlanner
 
         // Seed the search near the first straight-line catch. The turn overhead
         // may be very long for almost equally fast receding targets.
-        double min = distance / (max + _target.SpeedKmS);
+        double maxTargetSpeed = _originalSearch ? _target.SpeedKmS : CoastIntercept.MaxTargetSpeed(_target);
+        double min = distance / (max + maxTargetSpeed);
         double burn = _drive.BurnMs / 1000;
         double high = closing > 0
             ? burn + (distance + _target.SpeedKmS * burn) / closing
@@ -95,7 +133,13 @@ internal sealed class ApproachPlanner
         if (min > limit || !double.IsFinite(high)) return null;
         high = Math.Min(high, limit);
         double low = min;
-        if (Gap(high) <= 0)
+        if (!_originalSearch && _target.Orbit != null && _drive.Cruise > 0 && _drive.Cruise <= maxTargetSpeed &&
+            OrbitalCatch(min, limit, maxTargetSpeed) is double catchTime)
+        {
+            if (catchTime > limit) return null;
+            high = catchTime;
+        }
+        else if (Gap(high) <= 0)
         {
             for (int i = 0; i < 40; i++)
             {
@@ -295,7 +339,12 @@ internal sealed class ApproachPlanner
             var end = _drive.Advance(q, y * 1000, t * 1000, c * _turn);
             double rx = end.X - goal.X, ry = end.Y - goal.Y;
             double error = rx * rx + ry * ry;
-            if (error <= 1e-14)
+            // An ulp in the intermediate heading is magnified by the
+            // whole straight leg. At solar-system scale that can exceed
+            // the absolute 10 micrometre convergence threshold.
+            double span = Math.Max(Math.Abs(q.X - p.X), Math.Abs(q.Y - p.Y));
+            double tolerance = Math.Clamp(span * 5e-15, 1e-7, 1e-6);
+            if (error <= (_originalSearch ? 1e-14 : tolerance * tolerance))
             {
                 Accept(type, x, y, t, goal);
                 return;

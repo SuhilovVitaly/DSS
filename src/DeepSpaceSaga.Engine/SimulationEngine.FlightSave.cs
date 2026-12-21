@@ -160,11 +160,11 @@ public sealed partial class SimulationEngine
                       profile.SecondEndMs <= profile.EndMs)))
                     throw new ScenarioException("Invalid ApproachTo throttle profile.");
                 double thrust = Math.Abs(profile?.AccelerationKmS2 ?? 0);
-                var expected = PilotNavigation.PlanApproachTo(new(order with
+                var initialFrame = new FlightFrame(order with
                 {
                     PassRoute = null, PilotTargetMps = profile?.CruiseKmS * 1000
-                }, origin, target, thrust, thrust, profile?.CruiseKmS ?? pass.SpeedKmS, pass.TurnRate, 0, 0));
-                if (expected != (pass with { ElapsedMs = 0 }))
+                }, origin, target, thrust, thrust, profile?.CruiseKmS ?? pass.SpeedKmS, pass.TurnRate, 0, 0);
+                if (!PilotNavigation.MatchesSavedApproach(initialFrame, pass))
                     throw new ScenarioException("Invalid ApproachTo curve.");
             }
 

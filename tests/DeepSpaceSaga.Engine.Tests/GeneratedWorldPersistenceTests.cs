@@ -22,11 +22,19 @@ public sealed class GeneratedWorldPersistenceTests
         var before = original.CaptureSnapshotForTests(GameCalendar.DayMs + 12345, SimulationSpeed.Speed0, 12345);
         var save = original.CaptureSaveStateForTests(before.GameTimeMs, SimulationSpeed.Speed0, before.SimulationTimeMs);
         Assert.Equal(SaveFormat.CurrentSaveFormatVersion, save.SaveFormatVersion);
-        using var restored = new SimulationEngine(SeededWorldBootstrapTests.Registry());
-        restored.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(save), true), isSave: true);
-        EqualWorld(before, restored.CaptureSnapshot());
-        EqualWorld(original.CaptureSnapshotForTests(GameCalendar.DayMs + 3333333, SimulationSpeed.Speed4, 13345),
-            restored.CaptureSnapshotForTests(GameCalendar.DayMs + 3333333, SimulationSpeed.Speed4, 13345));
+        // Packaged scenarios need their own catalog and scenario context
+        // on restore, just as they do when the player loads a slot.
+        string path = Path.Combine(Path.GetTempPath(), $"map-{Guid.NewGuid():N}.json");
+        try
+        {
+            File.WriteAllText(path, ScenarioLoader.Serialize(save));
+            using var restored = SimulationEngine.CreateFromSaveFile(
+                Path.Combine(SeededWorldBootstrapTests.ClientRoot, "Settings.json"), path);
+            EqualWorld(before, restored.CaptureSnapshot());
+            EqualWorld(original.CaptureSnapshotForTests(GameCalendar.DayMs + 3333333, SimulationSpeed.Speed4, 13345),
+                restored.CaptureSnapshotForTests(GameCalendar.DayMs + 3333333, SimulationSpeed.Speed4, 13345));
+        }
+        finally { File.Delete(path); }
     }
 
     [Theory]
@@ -50,7 +58,7 @@ public sealed class GeneratedWorldPersistenceTests
         }
         var save = original.CaptureSaveStateForTests(time * 300, SimulationSpeed.Speed0, time);
         using var restored = new SimulationEngine(SeededWorldBootstrapTests.Registry());
-        restored.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(save), true), isSave: true);
+        restored.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(save), true, isSave: true), isSave: true);
         EqualWorld(OrbitalSynchronizationTests.At(original, time + 1577), OrbitalSynchronizationTests.At(restored, time + 1577));
     }
 
@@ -82,7 +90,7 @@ public sealed class GeneratedWorldPersistenceTests
         var retired = TradingEconomySaveSchemaTests.WithoutNewContinuation(save, 11);
         using var loaded = new SimulationEngine(SeededWorldBootstrapTests.Registry());
         Assert.Contains("incompatible_save_version", Assert.Throws<ScenarioException>(() => loaded.LoadScenario(retired, isSave: true)).Message);
-        loaded.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(save), true),
+        loaded.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(save), true, isSave: true),
             isSave: true, generation: GenerationInputSchemaTests.Config()); // Current saves must not regenerate geography.
         Assert.Null(loaded.CaptureSnapshot().SolarSystemMap);
         Assert.Equal(save.GameState.SpaceObjects.Select(o => o.ObjectId), loaded.CaptureSnapshot().Objects.Select(o => o.ObjectId));

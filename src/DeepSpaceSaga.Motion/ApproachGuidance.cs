@@ -60,7 +60,9 @@ public static partial class PilotNavigation
 
     // Preserve the switches from the original solution across ticks, speed
     // saturation and save/load. Never continue a curve after a manual manoeuvre.
-    public static ApproachRoute? PlanApproachTo(FlightFrame f)
+    public static ApproachRoute? PlanApproachTo(FlightFrame f) => PlanApproachTo(f, originalSearch: false);
+
+    private static ApproachRoute? PlanApproachTo(FlightFrame f, bool originalSearch)
     {
         var s = f.Ship;
         int turn = (int)f.TurnDegS;
@@ -75,9 +77,17 @@ public static partial class PilotNavigation
             new ObjectMotionSnapshot("point", point.X!.Value, point.Y!.Value, 0, request.HeadingDeg!.Value);
         if (f.State.PassRoute is { } current && CanContinueApproach(f, current)) return current;
         if (drive.Acceleration != 0 || target.Orbit != null)
-            return ApproachPlanner.Solve(s, target, turn, drive, point.IsObject);
+            return ApproachPlanner.Solve(s, target, turn, drive, point.IsObject, originalSearch);
         if (point.IsObject) return AlignedPass(s, target, turn);
         return FixedPass(s, turn, target.X, target.Y, target.Direction);
+    }
+
+    public static bool MatchesSavedApproach(FlightFrame origin, ApproachRoute pass)
+    {
+        var saved = pass with { ElapsedMs = 0 };
+        origin = origin with { State = origin.State with { PassRoute = null } };
+        return PlanApproachTo(origin) == saved ||
+            pass.Profile != null && PlanApproachTo(origin, originalSearch: true) == saved;
     }
 
     // A changed track takes effect at the next guidance check. If the

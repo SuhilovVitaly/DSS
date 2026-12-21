@@ -11,6 +11,30 @@ public sealed class ApproachToEngineTests
     private static FlightRequest Live => new(FlightModes.Route, Points: [new(null, null, "OTHER")],
         FinalMode: FlightFinal.Pass, PilotSpeed: true);
 
+    [Theory]
+    [InlineData(1)]
+    [InlineData(5)]
+    public void SlowApproachToGeneratedStationSurvivesSave(int speedMps)
+    {
+        using var e = OrbitalSynchronizationTests.Create(1);
+        const string station = OrbitalSynchronizationTests.Station;
+        PlayerCommand Command(string id, FlightRequest request) => Order(id, request) with
+        {
+            ObjectId = OrbitalSynchronizationTests.Ship, ModuleId = OrbitalSynchronizationTests.EngineId
+        };
+        Send(e, Command("slow", new(FlightModes.SetSpeed, SpeedMps: speedMps)));
+        var slow = At(e, 30000);
+        Assert.Equal(speedMps / 1000d, OrbitalSynchronizationTests.Player(slow).SpeedKmS, 8);
+        Send(e, Command("pass", Live with { Points = [new(null, null, station)] }));
+        var before = At(e, 30273);
+        var pass = Assert.IsType<ApproachRoute>(before.Flight!.PassRoute);
+        Assert.NotNull(pass.Track!.Orbit);
+        var save = e.CaptureSaveStateForTests(before.GameTimeMs, SimulationSpeed.Speed1, 30273);
+        e.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(save), true, isSave: true), true);
+        var resumed = At(e, 31111);
+        Assert.Equal(pass with { ElapsedMs = pass.ElapsedMs + 838 }, resumed.Flight!.PassRoute);
+    }
+
     [Fact]
     public void MovingTargetIsMetOnCourseAcrossSaveAndUnevenTimeSteps()
     {

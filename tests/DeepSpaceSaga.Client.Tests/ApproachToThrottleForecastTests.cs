@@ -249,6 +249,28 @@ public sealed class ApproachToThrottleForecastTests
         }
     }
 
+    [Theory]
+    [InlineData(.001)]
+    [InlineData(.005)]
+    public void SlowPassHasAnEtaBeyondTheCurrentOrbitalArc(double speed)
+    {
+        var start = Straight(100, 6000);
+        var orbit = new OrbitalElements(43563677.40972826, 43563677.40972826, 1324405309648328, 351,
+            .6992635813641073, 0, "clockwise");
+        var frame = start with
+        {
+            Ship = start.Ship with { X = -3738220.6188383815, Y = -41990071.66455408, SpeedKmS = speed },
+            State = start.State with { PilotTargetMps = null },
+            Target = OrbitalMotionMath.At(start.Target!, orbit, 13355), MotionTimeMs = 13355
+        };
+        var line = NavigationTrajectoryProjector.ProjectRoute(frame);
+        var leg = Assert.IsType<FlightEstimatePlan.Leg>(line.Leg);
+        var target = MeetingPlan.TargetAt(frame, leg.Ms);
+        Assert.InRange(ArrivalPlan.Range(target, line.Points[^2].X, line.Points[^2].Y), 0, .00001);
+        Assert.InRange(Math.Abs(leg.Km - speed * leg.Ms / 1000), 0, .00001);
+        Assert.Null(line.Final.Reason);
+    }
+
     [Fact]
     public void AccelerationFromRestProducesAReachablePass()
     {
