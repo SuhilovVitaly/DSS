@@ -100,15 +100,17 @@ public sealed class ApproachToTests
             State = start.State with { PilotTargetMps = 6000 }
         };
         var early = Advance(start, 1000);
-        Assert.Equal("unreachable", early.State.Reason);
-        Assert.Null(early.State.PassRoute);
-        Assert.Equal(260.9, early.Ship.Direction, 6);
+        Assert.Null(early.State.Reason);
+        var initial = Assert.IsType<ApproachRoute>(early.State.PassRoute);
+        Assert.Equal(1000, initial.ElapsedMs);
+        Assert.Equal(4, Math.Abs(early.Ship.Direction - start.Ship.Direction), 6);
         Assert.Equal(3.954, early.Ship.SpeedKmS, 6);
         Assert.Equal(6000, early.State.PilotTargetMps);
         var fast = Advance(early, 52000);
         Assert.Null(fast.State.Reason);
         Assert.Equal(6, fast.Ship.SpeedKmS);
         var route = Assert.IsType<ApproachRoute>(fast.State.PassRoute);
+        Assert.Equal(initial with { ElapsedMs = 53000 }, route);
         var end = Advance(fast, (long)Math.Ceiling(route.DurationMs - route.ElapsedMs));
         Assert.Equal(FlightStatus.Completed, end.State.Status);
         Assert.Equal(98, end.Ship.Direction, 6);

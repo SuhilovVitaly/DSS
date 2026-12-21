@@ -1,21 +1,31 @@
+using System.Text.Json.Serialization;
+
 namespace DeepSpaceSaga.Contracts;
 
-/// <summary>Observed target at the origin of a moving pass. The course is ApproachRoute.TargetDirection.</summary>
-public sealed record ApproachTrack(double X, double Y, double SpeedKmS);
+/// <summary>Orbit at the beginning of a pass. Epoch and observation time use the motion clock.</summary>
+public sealed record ApproachOrbit(OrbitalElements Elements, long SampleMs, double OffsetX, double OffsetY);
+
+/// <summary>Observed target at the origin. Linear tracks use the final course throughout the pass.</summary>
+public sealed record ApproachTrack(double X, double Y, double SpeedKmS,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ApproachOrbit? Orbit = null);
+
+/// <summary>Signed thrust up to CruiseKmS and absolute segment boundaries relative to the start.</summary>
+public sealed record ApproachProfile(double AccelerationKmS2, double CruiseKmS,
+    double FirstEndMs, double SecondEndMs, double EndMs);
 
 /// <summary>
-/// Immutable constant-speed path through a fixed point. Distances are world
-/// units; headings use the map convention. ElapsedMs is relative to the route's
-/// origin and is persisted, so a save resumes the same curve without replanning.
+/// Immutable pass. SpeedKmS is the initial speed. Distances are world units;
+/// headings use the map convention. ElapsedMs is relative to the route's origin.
+/// A missing profile denotes the original constant-speed representation.
 /// </summary>
 public sealed record ApproachRoute(
     double X, double Y, double Direction, double SpeedKmS, int TurnRate,
     string Type, double First, double Second, double Third,
     double TargetX, double TargetY, double TargetDirection,
     double ElapsedMs = 0,
-    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    ApproachTrack? Track = null)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ApproachTrack? Track = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ApproachProfile? Profile = null)
 {
     public double Length => First + Second + Third;
-    public double DurationMs => SpeedKmS > 0 ? Length / (SpeedKmS * 10) * 1000 : 0;
+    public double DurationMs => Profile?.EndMs ?? (SpeedKmS > 0 ? Length / (SpeedKmS * 10) * 1000 : 0);
 }

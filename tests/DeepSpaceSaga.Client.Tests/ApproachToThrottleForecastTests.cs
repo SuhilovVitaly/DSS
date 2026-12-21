@@ -26,7 +26,7 @@ public sealed class ApproachToThrottleForecastTests
         var frame = Snapshot50();
         var line = NavigationTrajectoryProjector.ProjectRoute(frame);
         var leg = Assert.IsType<FlightEstimatePlan.Leg>(line.Leg);
-        Assert.InRange(leg.Ms, 140400, 140410);
+        Assert.Equal(140351, leg.Ms);
         Assert.Null(line.Final.Reason);
         Assert.Equal(FlightStatus.Completed, line.Final.Status);
         foreach (long ms in new long[] { 10000, 48000, 60000, 100000 })
@@ -105,7 +105,7 @@ public sealed class ApproachToThrottleForecastTests
             screen.Render(surface.Canvas, 1920, 1200);
             if (screen.NavigationEtaMs == null) await Task.Delay(20, timeout.Token);
         } while (screen.NavigationEtaMs == null);
-        Assert.InRange(screen.NavigationEtaMs.Value, 140400, 140410);
+        Assert.Equal(140351, screen.NavigationEtaMs.Value);
         buffer.Update(snapshot with
         {
             SnapshotSequence = snapshot.SnapshotSequence + 1,
@@ -133,6 +133,41 @@ public sealed class ApproachToThrottleForecastTests
         Assert.Equal(step.Ship.X, line.Points[0].X);
         Assert.Equal(step.Ship.Y, line.Points[0].Y);
         Assert.Null(cache.Get(moving with { Target = moving.Target! with { Direction = 75 } }).Leg);
+        cache.Clear();
+    }
+
+    [Fact]
+    public void LegacyPreviewUsesTheExactCrossingEvenBetweenMilliseconds()
+    {
+        var start = Straight(32.12345, 6000);
+        var coast = PilotNavigation.PlanApproachTo(start with { State = start.State with { PilotTargetMps = null } });
+        start = start with { State = start.State with { PassRoute = coast } };
+        var route = PilotNavigation.PlanApproachTo(start)!;
+        var line = NavigationTrajectoryProjector.ProjectRoute(start);
+        Assert.Equal(route.Length / 10, line.Leg!.Value.Km, 8);
+        Assert.Equal(route.TargetY, line.Points[^2].Y, 6);
+        Assert.Equal((long)Math.Ceiling(route.DurationMs), line.Leg.Value.Ms);
+    }
+
+    [Fact]
+    public void AcceptedCurveIsAvailableImmediatelyAndPreservesEtaAfterThrottleStops()
+    {
+        var start = Straight(120, 2000);
+        var cache = new ManeuverForecastCache();
+        foreach (long ms in new long[] { 0, 17323, 49999, 50000, 50001, 69999 })
+        {
+            var step = PilotNavigation.Step(start with { DeltaMs = ms });
+            var current = start with
+            {
+                State = step.State, Ship = step.Ship, MotionTimeMs = ms, Target = MeetingPlan.TargetAt(start, ms)
+            };
+            var line = ManeuverThrottleForecast.Applies(current)
+                ? cache.Get(current) : NavigationTrajectoryProjector.ProjectRoute(current);
+            Assert.Equal(70000 - ms, line.Leg!.Value.Ms);
+            Assert.Equal(190, line.Leg.Value.Km + step.DistanceKm, 7);
+            Assert.Equal(-1900, line.Points[^2].Y, 6);
+            Assert.Equal(-1940, line.Points[^1].Y, 6);
+        }
         cache.Clear();
     }
 

@@ -28,6 +28,15 @@ internal static class ManeuverThrottleForecast
     {
         if (token.IsCancellationRequested) return null;
         var points = new List<FutureTrajectoryPoint> { new(start.Ship.X, start.Ship.Y) };
+        if (PilotNavigation.IsApproachTo(start.State.Request))
+        {
+            var pass = firstSample?.State.PassRoute is { Profile: not null } next && next.ElapsedMs >= SampleMs
+                ? next with { ElapsedMs = next.ElapsedMs - SampleMs }
+                : firstSample == null || Passed(firstSample)
+                    ? PilotNavigation.Step(start with { DeltaMs = 0 }).State.PassRoute : null;
+            if (pass != null && PilotNavigation.CanContinueApproach(start, pass))
+                return ProjectPass(start, pass, points);
+        }
         var plan = Throttle(start);
         var frame = start;
         long time = 0;

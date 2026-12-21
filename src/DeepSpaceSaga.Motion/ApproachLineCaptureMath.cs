@@ -4,9 +4,19 @@ namespace DeepSpaceSaga.Motion;
 
 public static class ApproachLineCaptureMath
 {
+    public static double BurnMs(ApproachRoute route) => ApproachKinematics.From(route).BurnMs;
+
+    public static double RemainingKm(ApproachRoute route) =>
+        Math.Max(0, route.Length / 10 - ApproachKinematics.From(route).DistanceKm(route.ElapsedMs));
+
     /// <summary>Allocation-free pose at absolute route time, shared by simulation and map previews.</summary>
     public static (double X, double Y, double Direction) PredictPose(ApproachRoute route, double elapsed)
     {
+        if (route.Profile != null)
+        {
+            var pose = ApproachKinematics.From(route).Sample(route, elapsed);
+            return (pose.X, pose.Y, pose.Direction);
+        }
         double travel = elapsed / 1000 * route.SpeedKmS * 10;
         double x = route.X, y = route.Y, heading = route.Direction * Math.PI / 180;
         double radius = route.SpeedKmS * 10 / (route.TurnRate * Math.PI / 180);

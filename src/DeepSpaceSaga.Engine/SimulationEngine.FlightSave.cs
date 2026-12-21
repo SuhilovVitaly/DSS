@@ -100,7 +100,7 @@ public sealed partial class SimulationEngine
             if (order.CoastCourse is { Curve: { } curve } compound &&
                 (!compound.LinearTarget || curve.TurnRate != compound.TurnDegS || curve.SpeedKmS != compound.SpeedKmS ||
                  curve.Type is not ("LSL" or "RSR" or "LSR" or "RSL" or "LRL" or "RLR") ||
-                 curve.ElapsedMs != 0 || curve.Track != null || !double.IsFinite(curve.Direction) ||
+                 curve.ElapsedMs != 0 || curve.Track != null || curve.Profile != null || !double.IsFinite(curve.Direction) ||
                  !double.IsFinite(curve.X) || !double.IsFinite(curve.Y) || !double.IsFinite(curve.TargetDirection) ||
                  !double.IsFinite(curve.TargetX) || !double.IsFinite(curve.TargetY) ||
                  curve.First < 0 || curve.Second < 0 || curve.Third < 0 || !double.IsFinite(curve.DurationMs) ||
@@ -111,7 +111,7 @@ public sealed partial class SimulationEngine
             if (order.PassRoute is { } pass)
             {
                 if (!PilotNavigation.IsApproachTo(request) || !double.IsFinite(pass.X) || !double.IsFinite(pass.Y) ||
-                    !double.IsFinite(pass.Direction) || !double.IsFinite(pass.SpeedKmS) || pass.SpeedKmS <= 0 ||
+                    !double.IsFinite(pass.Direction) || !double.IsFinite(pass.SpeedKmS) || pass.SpeedKmS < 0 || pass.SpeedKmS == 0 && pass.Profile == null ||
                     pass.TurnRate <= 0 || !double.IsFinite(pass.DurationMs) || !double.IsFinite(pass.ElapsedMs) ||
                     pass.ElapsedMs < 0 || pass.ElapsedMs >= pass.DurationMs)
                     throw new ScenarioException("Invalid ApproachTo progress.");
@@ -124,8 +124,35 @@ public sealed partial class SimulationEngine
                         throw new ScenarioException("Invalid ApproachTo track.");
                     target = new(order.TargetId, track.X, track.Y, track.SpeedKmS, pass.TargetDirection);
                 }
-                var expected = PilotNavigation.PlanApproachTo(new(order with { PassRoute = null }, origin, target,
-                    0, 0, pass.SpeedKmS, pass.TurnRate, 0, 0));
+                if (pass.Track?.Orbit is { } orbit)
+                {
+                    if (pass.Profile == null || orbit.Elements == null || orbit.SampleMs < 0 ||
+                        pass.DurationMs > (long.MaxValue - orbit.SampleMs) - 1000)
+                        throw new ScenarioException("Invalid ApproachTo orbit.");
+                    try
+                    {
+                        target = OrbitalMotionMath.At(target! with
+                        {
+                            WorldOffsetX = orbit.OffsetX, WorldOffsetY = orbit.OffsetY
+                        }, orbit.Elements, orbit.SampleMs);
+                    }
+                    catch (ArgumentOutOfRangeException)
+                    {
+                        throw new ScenarioException("Invalid ApproachTo orbital elements.");
+                    }
+                }
+                var profile = pass.Profile;
+                if (profile != null && (!double.IsFinite(profile.AccelerationKmS2) || !double.IsFinite(profile.CruiseKmS) ||
+                    profile.CruiseKmS < 0 || profile.EndMs > 1e13 ||
+                    Math.Sign(profile.AccelerationKmS2) != Math.Sign(profile.CruiseKmS - pass.SpeedKmS) ||
+                    !(0 <= profile.FirstEndMs && profile.FirstEndMs <= profile.SecondEndMs &&
+                      profile.SecondEndMs <= profile.EndMs)))
+                    throw new ScenarioException("Invalid ApproachTo throttle profile.");
+                double thrust = Math.Abs(profile?.AccelerationKmS2 ?? 0);
+                var expected = PilotNavigation.PlanApproachTo(new(order with
+                {
+                    PassRoute = null, PilotTargetMps = profile?.CruiseKmS * 1000
+                }, origin, target, thrust, thrust, profile?.CruiseKmS ?? pass.SpeedKmS, pass.TurnRate, 0, 0));
                 if (expected != (pass with { ElapsedMs = 0 }))
                     throw new ScenarioException("Invalid ApproachTo curve.");
             }

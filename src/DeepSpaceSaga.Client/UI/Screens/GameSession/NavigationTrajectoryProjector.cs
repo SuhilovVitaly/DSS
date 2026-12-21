@@ -212,13 +212,7 @@ internal sealed class NavigationTrajectoryProjector
                 pass = frame.State.PassRoute;
                 if (pass == null) return new(points, null, current);
             }
-            AppendPass(points, pass);
-            var exit = ApproachLineCaptureMath.PredictPose(pass, pass.DurationMs + 2000);
-            points.Add(new(exit.X, exit.Y));
-            var final = frame.State with { Status = FlightStatus.Completed, Phase = "Completed", Axes = FlightAxes.None,
-                Reason = null, PassRoute = null, MeetingX = pass.TargetX, MeetingY = pass.TargetY };
-            double remainingMs = pursuitMs + pass.DurationMs - pass.ElapsedMs;
-            return new(points, null, final, new(pass.SpeedKmS * remainingMs / 1000, (long)Math.Ceiling(remainingMs)));
+            return ProjectPass(frame, pass, points, pursuitMs);
         }
         if (CruiseLimit.FixedPass(frame.State.Request))
         {
@@ -409,10 +403,40 @@ internal sealed class NavigationTrajectoryProjector
         return null;
     }
 
-    private static void AppendPass(List<FutureTrajectoryPoint> points, ApproachRoute route)
+    internal static RouteLine ProjectPass(FlightFrame frame, ApproachRoute pass,
+        List<FutureTrajectoryPoint> points, long pursuitMs = 0)
+    {
+        double distance = pass.SpeedKmS * pursuitMs / 1000 + AppendPass(points, pass);
+        var exit = ApproachLineCaptureMath.PredictPose(pass, pass.DurationMs + 2000);
+        points.Add(new(exit.X, exit.Y));
+        var final = frame.State with
+        {
+            Status = FlightStatus.Completed, Phase = "Completed", Axes = FlightAxes.None,
+            Reason = null, PassRoute = null, PilotTargetMps = null, LeaderHeading = null, RemainingMs = 0,
+            Slice = null, MeetingX = pass.TargetX, MeetingY = pass.TargetY
+        };
+        double remainingMs = pursuitMs + pass.DurationMs - pass.ElapsedMs;
+        return new(points, null, final, new(distance, (long)Math.Ceiling(remainingMs - 1e-7)));
+    }
+
+    private static double AppendPass(List<FutureTrajectoryPoint> points, ApproachRoute route)
     {
         int start = points.Count;
         double boundaryMs = 0;
+        double sampledMs = route.ElapsedMs;
+        if (route.Profile != null)
+        {
+            // Cached burn prefixes are indexed in equal motion-time intervals.
+            double burn = ApproachLineCaptureMath.BurnMs(route);
+            double prefix = Math.Min(route.DurationMs, Math.Min(Math.Ceiling(burn), route.ElapsedMs + FutureTrajectoryHorizonMs));
+            while (sampledMs < prefix)
+            {
+                sampledMs = Math.Min(prefix, sampledMs + ManeuverThrottleForecast.SampleMs);
+                if (sampledMs >= route.DurationMs) break;
+                var sample = ApproachLineCaptureMath.PredictPose(route, sampledMs);
+                points.Add(new(sample.X, sample.Y));
+            }
+        }
         ReadOnlySpan<double> lengths = stackalloc double[] { route.First, route.Second, route.Third };
 
         for (int segment = 0; segment < 3 && points.Count - start < FutureTrajectoryProjector.MaxSamplePoints; segment++)
@@ -420,7 +444,10 @@ internal sealed class NavigationTrajectoryProjector
             double segmentDurationMs = route.SpeedKmS > 0
                 ? lengths[segment] / (route.SpeedKmS * 10) * 1000
                 : 0;
-            double endMs = Math.Min(route.DurationMs, boundaryMs + segmentDurationMs);
+            double endMs = route.Profile is { } p
+                ? segment == 0 ? p.FirstEndMs : segment == 1 ? p.SecondEndMs : p.EndMs
+                : Math.Min(route.DurationMs, boundaryMs + segmentDurationMs);
+            boundaryMs = Math.Max(boundaryMs, sampledMs);
             if (endMs <= boundaryMs)
             {
                 boundaryMs = endMs;
@@ -435,7 +462,7 @@ internal sealed class NavigationTrajectoryProjector
             for (int i = 1; i <= count; i++)
             {
                 double timeMs = boundaryMs + (endMs - boundaryMs) * i / count;
-                if (timeMs <= route.ElapsedMs || timeMs >= route.DurationMs) continue;
+                if (timeMs <= sampledMs || timeMs >= route.DurationMs) continue;
                 var pose = ApproachLineCaptureMath.PredictPose(route, timeMs);
                 points.Add(new(pose.X, pose.Y));
             }
@@ -445,6 +472,7 @@ internal sealed class NavigationTrajectoryProjector
 
         var endpointPose = ApproachLineCaptureMath.PredictPose(route, route.DurationMs);
         points.Add(new(endpointPose.X, endpointPose.Y));
+        return ApproachLineCaptureMath.RemainingKm(route);
     }
 
     /// <summary>

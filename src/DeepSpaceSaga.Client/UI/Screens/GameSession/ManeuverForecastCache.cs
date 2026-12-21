@@ -55,8 +55,14 @@ internal sealed class ManeuverForecastCache
             }
         }
         Clear();
-        var step = PilotNavigation.Step(frame with { DeltaMs = ManeuverThrottleForecast.SampleMs });
         _origin = frame;
+        if (frame.State.PassRoute is { Profile: not null } route && PilotNavigation.CanContinueApproach(frame, route))
+        {
+            var known = ProjectPass(frame, route, [new(frame.Ship.X, frame.Ship.Y)]);
+            _pending = Task.FromResult<RouteLine?>(known);
+            return known;
+        }
+        var step = PilotNavigation.Step(frame with { DeltaMs = ManeuverThrottleForecast.SampleMs });
         _cancel = new();
         var token = _cancel.Token;
         var progress = _progress = new Progress();
@@ -92,9 +98,12 @@ internal sealed class ManeuverForecastCache
             first.State.Request.HeadingDeg != now.State.Request.HeadingDeg ||
             first.AccelerationKmS2 != now.AccelerationKmS2 || first.BrakeKmS2 != now.BrakeKmS2 ||
             first.MaxSpeedKmS != now.MaxSpeedKmS || first.TurnDegS != now.TurnDegS) return false;
+        if (now.State.PassRoute is { } actual && first.State.PassRoute is { } planned &&
+            (actual.ElapsedMs != planned.ElapsedMs + dt || actual != (planned with { ElapsedMs = actual.ElapsedMs }))) return false;
         if (first.Target == null || now.Target == null) return first.Target == now.Target;
         var target = MeetingPlan.TargetAt(first, dt);
-        return target.ObjectId == now.Target.ObjectId && target.SpeedKmS == now.Target.SpeedKmS &&
+        return target.ObjectId == now.Target.ObjectId && target.Orbit == now.Target.Orbit &&
+            Math.Abs(target.SpeedKmS - now.Target.SpeedKmS) < 1e-8 &&
             Math.Abs(ArrivalPlan.Delta(target.Direction, now.Target.Direction)) < 1e-6 &&
             ArrivalPlan.Range(now.Target, target.X, target.Y) < .001;
     }

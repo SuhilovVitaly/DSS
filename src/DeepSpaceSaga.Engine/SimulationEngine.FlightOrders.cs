@@ -123,9 +123,14 @@ public sealed partial class SimulationEngine
         order = order with { PilotTargetMps = PilotNavigation.InheritedThrottle(_flight, order) };
         if (order.Request.Mode is FlightModes.SetSpeed or FlightModes.AlignTo)
             order = order with { SuspendedRoute = _flight?.SuspendedRoute };
-        if ((_flight is { Status: FlightStatus.Running or FlightStatus.Paused } || _objects[index].Modules[slot].ActiveCycle != null) &&
-            PreviewFlight(_objects[index], time, order) is { State.Status: FlightStatus.Failed or FlightStatus.Cancelled } rejected)
-            return CommandStartOutcome.Rejected(rejected.State.Reason ?? "flight_payload");
+        if (_flight is { Status: FlightStatus.Running or FlightStatus.Paused } || _objects[index].Modules[slot].ActiveCycle != null)
+        {
+            var preview = PreviewFlight(_objects[index], time, order);
+            if (preview is { State.Status: FlightStatus.Failed or FlightStatus.Cancelled })
+                return CommandStartOutcome.Rejected(preview.State.Reason ?? "flight_payload");
+            if (preview?.State.PassRoute is { ElapsedMs: 0 } pass)
+                order = order with { PassRoute = pass };
+        }
         ReleaseSteering(index, slot, time, preserveThrottle ? FlightAxes.Heading : order.Axes);
         HandleThreatManualOverride(CommandStartOutcome.Started);
         _flight = order;
@@ -241,6 +246,8 @@ public sealed partial class SimulationEngine
         {
             if (active.Request.PilotSpeed && ManualAxis(command.CommandType) == FlightAxes.Speed)
             {
+                if (PilotNavigation.IsApproachTo(active.Request))
+                    active = active with { LeaderHeading = null, RemainingMs = 0 };
                 _flight = active with { PilotTargetMps = null, HorizonMs = 600000 };
                 return;
             }
