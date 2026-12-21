@@ -92,6 +92,10 @@ ValueTask.FromCanceled<ScenarioPointResult>(token) : ValueTask.FromResult(Scenar
         SimulationSpeed speed,
         CancellationToken cancellationToken = default);
 
+    /// <summary>Effective pace after a speed request when the transport knows it synchronously.
+    /// A story event or encounter may have kept the simulation paused.</summary>
+    SimulationSpeed? EffectiveSimulationSpeed => null;
+
     /// <summary>
     /// Report the client's current tactical-map ActiveObjectId (hover) and
     /// SelectedObjectId (click) so the engine can hold them as authoritative state.

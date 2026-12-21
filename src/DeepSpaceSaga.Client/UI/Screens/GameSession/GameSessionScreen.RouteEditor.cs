@@ -220,7 +220,7 @@ public sealed partial class GameSessionScreen
 
     private void DrawRoutePath(SKCanvas canvas, int width, int height)
     {
-        if (_buffer.Latest?.Snapshot is not { } world || FindPlayerShipMotion(world) is not { } player ||
+        if (_mapPresentationSnapshot is not { } world || FindPlayerShipMotion(world) is not { } player ||
             PanelEngine?.EngineMotion is not { } limits) return;
         var running = world.Flight is { Request.Mode: FlightModes.Route, Status: FlightStatus.Running or FlightStatus.Paused } a ? a : null;
         var request = _flightCard.Draft ?? running?.Request;

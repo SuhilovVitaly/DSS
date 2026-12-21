@@ -18,6 +18,17 @@ public class TimeSessionContinuityTests
     }
 
     [Fact]
+    public async Task RefusedResumeKeepsMotionPaused()
+    {
+        var connection = new DelayedTravelConnection { EffectiveSimulationSpeed = SimulationSpeed.Speed0 };
+        await using var session = new GameSessionHandle(connection);
+        session.Buffer.Update(new(2, 0, SimulationSpeed.Speed0, []));
+        await session.SetSpeedAsync(SimulationSpeed.Speed4);
+        Assert.Equal(SimulationSpeed.Speed0, session.Buffer.CurrentSpeed);
+        Assert.Equal(0, session.Buffer.LatestPrediction!.EffectivePredictionDeltaMs);
+    }
+
+    [Fact]
     public async Task Pending_travel_blocks_double_send_without_changing_time_locally()
     {
         var connection = new DelayedTravelConnection();
@@ -53,6 +64,7 @@ public class TimeSessionContinuityTests
 
     private sealed class DelayedTravelConnection : IGameSessionConnection
     {
+        public SimulationSpeed? EffectiveSimulationSpeed { get; init; }
         public int CallCount;
         public TaskCompletionSource<StationTravelResult> Reply { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public ValueTask<StationTravelResult> TravelStationAsync(StationTravelCommand command, CancellationToken cancellationToken = default)

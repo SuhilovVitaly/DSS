@@ -8,6 +8,17 @@ namespace DeepSpaceSaga.Client.Tests;
 public class SnapshotBufferTests
 {
     [Fact]
+    public void SpeedAcknowledgedBeforeCommandReturnsDoesNotMaskNextAutoPause()
+    {
+        var buffer = new SnapshotBuffer(() => 0);
+        buffer.Update(new(1, 0, SimulationSpeed.Speed0, []));
+        buffer.Update(new(2, 0, SimulationSpeed.Speed4, []));
+        buffer.CurrentSpeed = SimulationSpeed.Speed4;
+        buffer.Update(new(3, 500, SimulationSpeed.Speed0, []));
+        Assert.Equal(SimulationSpeed.Speed0, buffer.CurrentSpeed);
+    }
+
+    [Fact]
     public void Update_replaces_previous_snapshot()
     {
         var buffer = new SnapshotBuffer();

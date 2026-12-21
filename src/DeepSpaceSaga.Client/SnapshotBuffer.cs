@@ -242,8 +242,8 @@ public sealed class SnapshotBuffer
 
         lock (_sync)
         {
-            _pendingConfirmedSpeed = speed;
-
+            // A local reply can reach the receive loop before the sender returns.
+            // A second confirmation would mask a subsequent automatic pause.
             if (speed == _currentSpeed)
             {
                 if (PauseResumeDiagnostics.Enabled)
@@ -251,6 +251,7 @@ public sealed class SnapshotBuffer
                 return;
             }
 
+            _pendingConfirmedSpeed = speed;
             if (PauseResumeDiagnostics.Enabled)
             {
                 long frozenAccumMs = _accumulatedPredictionGameTimeMs + RealTicksToGameMs(

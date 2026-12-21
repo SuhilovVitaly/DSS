@@ -28,6 +28,15 @@ public class DemoEp0043Us0002Tk0003Tests
     }
 
     [Fact]
+    public async Task LocalSpeedReflectsTheOpeningBlock()
+    {
+        using var engine = DemoEp0033Us0001Tk0003Tests.Demo();
+        await using IGameSessionConnection local = new LocalClient.LocalGameSessionConnection(engine);
+        await local.SetSimulationSpeedAsync(SimulationSpeed.Speed4);
+        Assert.Equal(SimulationSpeed.Speed0, local.EffectiveSimulationSpeed);
+    }
+
+    [Fact]
     public void OnlyFinalChoiceArmsSingleAmbush()
     {
         using var engine = DemoEp0033Us0001Tk0003Tests.Demo();

@@ -1796,7 +1796,10 @@ public sealed partial class GameSessionScreen : IScreen
         id is not null && _lastSnapshotBaselineObjects.TryGetValue(id, out var source)
             ? PredictRenderMotion(source, elapsedMs, _lastFlightBaseline) : null;
 
-    internal static ObjectMotionSnapshot? PredictFlight(AuthoritativeSnapshot world, ObjectMotionSnapshot ship, long elapsedMs)
+    internal static ObjectMotionSnapshot? PredictFlight(AuthoritativeSnapshot world, ObjectMotionSnapshot ship, long elapsedMs) =>
+        PlayerFrame(world, ship) is { } frame ? FlightMotion.Step(frame with { DeltaMs = elapsedMs }, render: true)?.Ship : null;
+
+    private static FlightFrame? PlayerFrame(AuthoritativeSnapshot world, ObjectMotionSnapshot ship)
     {
         if (ship.ObjectId != world.PlayerShipObjectId || world.Flight is not
             { Status: FlightStatus.Running, Phase: not ("Cycle" or "Permit") } order || order.ObjectId != ship.ObjectId ||
@@ -1804,8 +1807,8 @@ public sealed partial class GameSessionScreen : IScreen
             world.InstalledModules.FirstOrDefault(m => m.ModuleId == order.ModuleId)?.EngineMotion is not
                 { AccelerationKmS2: > 0, MaxSpeedKmS: > 0, TurnRateDegPerSec: > 0 } motor) return null;
         var target = ObservedContact(world, order.Request.Mode == FlightModes.Route ? order.Request.Points[^1].ObjectId : order.TargetId);
-        return FlightMotion.Step(new(order, ship, target, motor.AccelerationKmS2, motor.AccelerationKmS2,
-            motor.MaxSpeedKmS, motor.TurnRateDegPerSec, world.MotionTimeMs, elapsedMs), render: true)?.Ship;
+        return new(order, ship, target, motor.AccelerationKmS2, motor.AccelerationKmS2,
+            motor.MaxSpeedKmS, motor.TurnRateDegPerSec, world.MotionTimeMs, 0);
     }
 
     private RenderMotion PredictRenderMotion(ObjectMotionSnapshot state, long elapsedMs, AuthoritativeSnapshot? world = null)
@@ -1813,8 +1816,9 @@ public sealed partial class GameSessionScreen : IScreen
         if (elapsedMs == 0 && state.Orbit is null) return new(state);
         if (_predictor is LinearMotionPredictor)
         {
-            if (world != null && elapsedMs > 0 && PredictFlight(world, state, elapsedMs) is { } pose)
-                return new(pose);
+            var cursor = ReferenceEquals(world, _mapPresentationSnapshot) ? _prediction : _previousPrediction;
+            if (world != null && elapsedMs > 0 && cursor.At(world, state, elapsedMs) is { } step)
+                return new(step.Ship);
             if (state.Orbit is { } orbit && state.SpeedHoldAccelerationKmS2 is null && state.TurnHoldRateDegPerSec is null)
             {
                 long time = checked((state.OrbitSampleSimulationTimeMs ?? orbit.EpochSimulationTimeMs) + elapsedMs);

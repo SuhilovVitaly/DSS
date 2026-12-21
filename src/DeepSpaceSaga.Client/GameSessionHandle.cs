@@ -334,7 +334,7 @@ public sealed partial class GameSessionHandle : IAsyncDisposable
     {
         if (IsPlayerShipDestroyed) { Buffer.CurrentSpeed = SimulationSpeed.Speed0; return; }
         await _connection.SetSimulationSpeedAsync(speed);
-        Buffer.CurrentSpeed = Failure is null ? speed : SimulationSpeed.Speed0;
+        Buffer.CurrentSpeed = Failure is null ? _connection.EffectiveSimulationSpeed ?? speed : SimulationSpeed.Speed0;
     }
 
     /// <summary>Capture and persist the current authoritative world state into the given save slot.</summary>

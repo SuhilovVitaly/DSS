@@ -1,0 +1,68 @@
+using System.Diagnostics;
+using DeepSpaceSaga.Client.UI.Screens.GameSession;
+using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Motion;
+
+namespace DeepSpaceSaga.Client.Tests;
+
+public sealed class NavigationTimingTests
+{
+    [Theory]
+    [InlineData("Match")]
+    [InlineData(FlightRequest.CoastIntercept)]
+    public async Task SharedPredictionMatchesFullReplayAndResetsOnNewSnapshot(string kind)
+    {
+        await using var fixture = new ManualManeuverInputTests.Fixture();
+        var world = fixture.Screen.FrameEvidenceSnapshot!;
+        var ship = fixture.Player with { X = 0, Y = 0, SpeedKmS = 1.2, Direction = 305 };
+        var target = world.Objects.Single(o => o.ObjectId != ship.ObjectId) with
+        {
+            X = 50, Y = 900, SpeedKmS = .8, Direction = 121
+        };
+        var motor = world.InstalledModules.First(m => m.EngineMotion != null);
+        var order = new FlightState("track", ship.ObjectId, motor.ModuleId,
+            new(FlightModes.Intercept, InterceptKind: kind, PilotSpeed: true), target.ObjectId, PilotTargetMps: 5000);
+        world = world with { Objects = [ship, target], Flight = order, SimulationTimeMs = 13740 };
+        var prediction = new GameSessionScreen.FlightPrediction();
+        int count = 0;
+        foreach (long t in new long[] { 11, 59, 117, 256, 1009, 3491, 11029, 24512, 701 })
+        {
+            var step = prediction.At(world, ship, t)!;
+            Assert.Same(step, prediction.At(world, ship, t));
+            Assert.Equal(++count, prediction.Calculations);
+            var full = GameSessionScreen.PredictFlight(world, ship, t)!;
+            Assert.InRange(ArrivalPlan.Range(step.Ship, full.X, full.Y), 0, .00001);
+            Assert.InRange(Math.Abs(ArrivalPlan.Delta(full.Direction, step.Ship.Direction)), 0, .00001);
+            Assert.Equal(full.SpeedKmS, step.Ship.SpeedKmS, 8);
+        }
+        var updated = world with { Flight = order with { PilotTargetMps = 0 } };
+        var replacement = prediction.At(updated, ship, 701)!;
+        Assert.Equal(++count, prediction.Calculations);
+        Assert.True(replacement.Ship.SpeedKmS < ship.SpeedKmS);
+    }
+
+    [Fact]
+    public async Task UnsentPassStartsAtCurrentShipInsteadOfFlyingRetroactively()
+    {
+        long now = 0;
+        var buffer = new SnapshotBuffer(() => now);
+        await using var fixture = new ManualManeuverInputTests.Fixture(buffer);
+        var world = buffer.Latest!.Snapshot;
+        var ship = fixture.Player;
+        buffer.Update(world with { CurrentSpeed = SimulationSpeed.Speed4, SnapshotSequence = world.SnapshotSequence + 1 });
+        fixture.Render();
+        now += Stopwatch.Frequency / 5;
+        var request = new FlightRequest(FlightModes.Route, Points: [new(ship.X + 900, ship.Y + 350)],
+            PilotSpeed: true, HeadingDeg: 90, FinalMode: FlightFinal.Pass);
+        fixture.Screen.CurrentFlightCard.Draft = request;
+        fixture.Render();
+        var at = new LinearMotionPredictor().Predict(ship, 5000);
+        var motor = world.InstalledModules.First(m => m.EngineMotion != null);
+        var order = RoutePlan.Select(new("preview", ship.ObjectId, motor.ModuleId, request), 0);
+        var limits = motor.EngineMotion!;
+        var route = PilotNavigation.PlanApproachTo(new(order, at, null, limits.AccelerationKmS2, limits.AccelerationKmS2,
+            limits.MaxSpeedKmS, limits.TurnRateDegPerSec, 5000, 0))!;
+        Assert.Equal((long)Math.Ceiling(route.DurationMs), fixture.Screen.NavigationEtaMs);
+        Assert.Empty(fixture.Commands);
+    }
+}
