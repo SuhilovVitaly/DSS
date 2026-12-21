@@ -254,6 +254,9 @@ public sealed partial class GameSessionScreen : IScreen
 
     internal bool IsPanelVisible => _panelVisible;
     internal AuthoritativeSnapshot? FrameEvidenceSnapshot => _buffer.Presented?.Snapshot;
+    // A speed acknowledgement may arrive between drawing and the swap.
+    // Measure the frame against the snapshot that supplied its poses.
+    internal AuthoritativeSnapshot? RenderedFrameSnapshot => _mapPresentationSnapshot;
     internal double CameraFocusX => _camera.FocusX;
     internal double CameraFocusY => _camera.FocusY;
     internal double CameraPixelsPerWorldUnit => _camera.PixelsPerWorldUnit;

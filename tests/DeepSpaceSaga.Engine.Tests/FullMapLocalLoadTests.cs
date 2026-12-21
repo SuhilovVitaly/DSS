@@ -16,7 +16,9 @@ public sealed class FullMapLocalLoadTests
     public async Task LocalFullMapResumeMatrix(string state)
     {
         string directory = Path.Combine(Path.GetTempPath(), "dss-full-map-" + Guid.NewGuid().ToString("N"));
-        using var continuous = new ClusterVoyageFixture(42, true, 1000000);
+        // Keep all environment layers and a route within the starting fuel budget.
+        var config = V2FullSystemPlacementTests.Config() with { DistanceScale = 1 };
+        using var continuous = new ClusterVoyageFixture(42, true, 1000000, config);
         ClusterVoyageFixture? captured = null;
         try
         {

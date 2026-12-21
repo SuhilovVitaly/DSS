@@ -100,6 +100,24 @@ public sealed class NavigationTimingTests
     }
 
     [Fact]
+    public async Task PauseConfirmationDuringPresentDoesNotRelabelTheDrawnFrame()
+    {
+        await using var fixture = new ManualManeuverInputTests.Fixture();
+        var buffer = fixture.Session.Buffer;
+        var initial = buffer.Latest!.Snapshot;
+        var moving = initial with { CurrentSpeed = SimulationSpeed.Speed4, SnapshotSequence = initial.SnapshotSequence + 1 };
+        buffer.Update(moving);
+        fixture.Render();
+        var paused = moving with { CurrentSpeed = SimulationSpeed.Speed0, SnapshotSequence = moving.SnapshotSequence + 1,
+            SimulationTimeMs = moving.MotionTimeMs + 10 };
+        buffer.Update(paused);
+        Assert.Same(paused, buffer.Latest!.Snapshot);
+        Assert.Same(moving, fixture.Screen.RenderedFrameSnapshot);
+        fixture.Render();
+        Assert.Same(paused, fixture.Screen.RenderedFrameSnapshot);
+    }
+
+    [Fact]
     public async Task UnsentPassStartsAtCurrentShipInsteadOfFlyingRetroactively()
     {
         long now = 0;

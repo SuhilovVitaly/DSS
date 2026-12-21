@@ -493,7 +493,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         }
         if (_mapFrameEvidence is { Completed: false } evidence && profiledScreen is not null && (MapEvidenceReady?.Invoke() ?? true))
         {
-            var snapshot = profiledScreen.FrameEvidenceSnapshot;
+            var snapshot = profiledScreen.RenderedFrameSnapshot;
             var map = snapshot?.SolarSystemMap;
             evidence.Record(Stopwatch.GetTimestamp(), Stopwatch.GetElapsedTime(callbackStart, presentStart).TotalMilliseconds,
                 new(fbSize.X, fbSize.Y, _window.VSync, _monitorRefreshHz, _graphicsRenderer, _graphicsVersion,
