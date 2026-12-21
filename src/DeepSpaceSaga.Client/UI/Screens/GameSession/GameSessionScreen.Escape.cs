@@ -46,7 +46,7 @@ public sealed partial class GameSessionScreen
 
     private void DrawEscapePath(SKCanvas canvas, int w, int h)
     {
-        if (_buffer.Latest?.Snapshot is not { Flight: { Status: FlightStatus.Running, Request.Mode: FlightModes.Escape } s } world ||
+        if (_mapPresentationSnapshot is not { Flight: { Status: FlightStatus.Running, Request.Mode: FlightModes.Escape } s } world ||
             !ThreatVisible(world, s.TargetId) || FindPlayerShipMotion(world) is not { } p || PanelEngine?.EngineMotion is not { } l) return;
         if (!ReferenceEquals(_escapeSnapshot, world))
         {

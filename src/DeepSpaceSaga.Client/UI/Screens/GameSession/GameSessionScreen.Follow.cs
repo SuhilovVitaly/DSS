@@ -13,13 +13,18 @@ public sealed partial class GameSessionScreen
     internal static FlightRequest? Fallback(string? error, FlightRequest request) =>
         error == "no_heading" && request.Mode == FlightModes.Follow ? request with { Mode = FlightModes.KeepDistance } : null;
 
-    internal static FlightPoint? AftMarker(AuthoritativeSnapshot world) =>
-        world.Flight is { Status: FlightStatus.Running, Request.Mode: FlightModes.Follow, LeaderHeading: double a, Request.DistanceKm: double km } s &&
-        ObservedContact(world, s.TargetId) is { } t ? FormationPlan.Astern(t, a, km) : null;
+    internal static FlightPoint? AftMarker(AuthoritativeSnapshot world, ObjectMotionSnapshot? displayed = null)
+    {
+        if (world.Flight is not { Status: FlightStatus.Running, Request.Mode: FlightModes.Follow, LeaderHeading: double a,
+            Request.DistanceKm: double km } s || ObservedContact(world, s.TargetId) is not { } t) return null;
+        if (displayed != null && displayed.ObjectId == t.ObjectId) t = displayed;
+        return FormationPlan.Astern(t, t.SpeedKmS > 0 ? t.Direction : a, km);
+    }
 
     private void DrawAstern(SKCanvas canvas, int w, int h)
     {
-        if (_buffer.Latest?.Snapshot is { } world && AftMarker(world) is { } p)
+        if (_mapPresentationSnapshot is { Flight.Request.Mode: FlightModes.Follow } world &&
+            AftMarker(world, DrawnContact(world.Flight.TargetId)) is { } p)
             DrawNavigationTargetMarker(canvas, p.X!.Value, p.Y!.Value, w, h);
     }
 

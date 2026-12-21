@@ -52,6 +52,16 @@ public sealed partial class GameSessionScreen
         return new(id, group.X, group.Y, Math.Sqrt(vx * vx + vy * vy) / 10, ArrivalPlan.Bearing(vx, vy));
     }
 
+    // Overlays share the rendered contact, including visual reconciliation
+    // and paused anchors. Never promote a stale pose to a visible contact.
+    private ObjectMotionSnapshot? DrawnContact(string? id)
+    {
+        if (_mapPresentationSnapshot is not { } world || ObservedContact(world, id) is not { } observed) return null;
+        if (FindRenderStateById(id) is { } state) return state.Predicted;
+        long elapsed = _travelEstimateMotionTimeMs - world.MotionTimeMs;
+        return elapsed > 0 ? _predictor.Predict(observed, elapsed) : observed;
+    }
+
     internal static MeetingPlan.Contact? MeetingMarker(AuthoritativeSnapshot world) =>
         world.Flight is
         {
@@ -62,7 +72,7 @@ public sealed partial class GameSessionScreen
 
     private void DrawMeeting(SKCanvas canvas, int width, int height)
     {
-        if (_buffer.Latest?.Snapshot is not { Flight: { } order } world) return;
+        if (_mapPresentationSnapshot is not { Flight: { } order } world) return;
         var contact = MeetingMarker(world);
         bool dynamicIntercept = PilotNavigation.IsDynamicIntercept(order.Request);
         if (dynamicIntercept)

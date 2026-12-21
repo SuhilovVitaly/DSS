@@ -32,17 +32,19 @@ public sealed partial class GameSessionScreen
     internal static string RangeText(FlightState s) => string.Format(FlightText("RangeError"), s.Request.DistanceKm, s.ErrorKm);
     internal static string EscortDetail(FlightState s) => FlightText(s.Correcting ? "Correcting" : "Holding") + " · " + RangeText(s);
 
-    internal static (double X, double Y, double Inner, double Outer)? RangeBand(AuthoritativeSnapshot world)
+    internal static (double X, double Y, double Inner, double Outer)? RangeBand(AuthoritativeSnapshot world, ObjectMotionSnapshot? displayed = null)
     {
         if (world.Flight is not { Status: FlightStatus.Running, Request.Mode: FlightModes.KeepDistance or FlightModes.OrbitObject, Request.DistanceKm: double d } s ||
             ObservedContact(world, s.TargetId) is not { } t) return null;
+        if (displayed != null && displayed.ObjectId == t.ObjectId) t = displayed;
         double tolerance = RangePlan.Tolerance(d);
         return (t.X, t.Y, Math.Max(0, d - tolerance), d + tolerance);
     }
 
     private void DrawRange(SKCanvas canvas, int w, int h)
     {
-        if (_buffer.Latest?.Snapshot is not { } world || RangeBand(world) is not { } band) return;
+        if (_mapPresentationSnapshot is not { Flight.Request.Mode: FlightModes.KeepDistance or FlightModes.OrbitObject } world ||
+            RangeBand(world, DrawnContact(world.Flight.TargetId)) is not { } band) return;
         var (x, y) = _camera.WorldToScreen(band.X, band.Y, w, h);
         using var line = new SKPaint { Style = SKPaintStyle.Stroke, IsAntialias = true, Color = new SKColor(80, 220, 198, 165), StrokeWidth = 1.5f };
         foreach (double km in new[] { band.Inner, band.Outer })

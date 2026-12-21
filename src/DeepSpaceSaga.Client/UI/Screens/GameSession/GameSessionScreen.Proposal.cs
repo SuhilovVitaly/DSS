@@ -101,12 +101,33 @@ public sealed partial class GameSessionScreen
 
     private bool ShowingNavigation => _proposal?.Request.PilotSpeed == true || _flightCard.Draft?.PilotSpeed == true ||
         _proposal?.Request.Mode == FlightModes.Intercept ||
-        _proposal == null && _flightCard.Draft == null && _buffer.Latest?.Snapshot.Flight is
+        _proposal == null && _flightCard.Draft == null && _mapPresentationSnapshot?.Flight is
             { Status: FlightStatus.Running, Phase: not "Permit" } active &&
         (active.Request.PilotSpeed || active.Request.Mode == FlightModes.Intercept);
 
     internal static bool CanStartProposal(NavigationTrajectoryProjector.RouteLine? line) =>
         line != null && (line.Final.Request.InterceptKind != FlightRequest.CoastIntercept || line.Leg != null);
+
+    internal static List<FutureTrajectoryPoint> AnchorLine(List<FutureTrajectoryPoint> points, RenderMotion ship, double scale)
+    {
+        // The forecast belongs to the physical pose. Only the drawn copy
+        // may move with the ship's screen-space correction.
+        if (points.Count < 2 || double.Hypot(points[0].X - ship.X, points[0].Y - ship.Y) * scale < .25)
+            return points;
+        var anchored = new List<FutureTrajectoryPoint>(points) { [0] = new(ship.X, ship.Y) };
+        return anchored;
+    }
+
+    private void DrawProjectedLine(SKCanvas canvas, NavigationTrajectoryProjector.RouteLine line, int w, int h)
+    {
+        _dashboardLine = line;
+        if (line.Points.Count < 2) return;
+        var points = FindPlayerShip(_renderStates) is { } ship
+            ? AnchorLine(line.Points, ship.Pose, _camera.PixelsPerWorldUnit) : line.Points;
+        CaptureDrawnTrajectory(line.Final.ObjectId, "navigation", points, isPlayer: true);
+        DisplayedPlayerTrajectoryEnd = points[^1];
+        _depthRenderer.DrawNavigationTrajectory(canvas, points, _camera, w, h);
+    }
 
     private void DrawProposalLine(SKCanvas canvas, int width, int height)
     {
@@ -114,18 +135,12 @@ public sealed partial class GameSessionScreen
         var order = world.Flight is { Status: FlightStatus.Running } running ? running : null;
         if (_proposal == null && order?.Request.PilotSpeed != true && order?.Request.Mode is not (FlightModes.Intercept or FlightModes.MatchVelocity or FlightModes.KeepDistance or FlightModes.Follow)) return;
         if (ContactLine(world, order) is not { } line) return;
-        _dashboardLine = line;
-        if (line.Points.Count > 1)
-        {
-            CaptureDrawnTrajectory(line.Final.ObjectId, "navigation", line.Points, isPlayer: true);
-            DisplayedPlayerTrajectoryEnd = line.Points[^1];
-            _depthRenderer.DrawNavigationTrajectory(canvas, line.Points, _camera, width, height);
-        }
+        DrawProjectedLine(canvas, line, width, height);
         if (_proposal == null) return;
         var end = line.Points[^1];
         if (line.Leg != null || line.JoinMs != null)
             DrawNavigationTargetMarker(canvas, line.Final.MeetingX ?? end.X, line.Final.MeetingY ?? end.Y, width, height);
-        if (_proposal.Request.DistanceKm is double radius && ObservedContact(world, _proposal.Target) is { } target)
+        if (_proposal.Request.DistanceKm is double radius && DrawnContact(_proposal.Target) is { } target)
         {
             var (x, y) = _camera.WorldToScreen(target.X, target.Y, width, height);
             using var ring = new SKPaint { Style = SKPaintStyle.Stroke, Color = SKColors.Turquoise, IsAntialias = true };

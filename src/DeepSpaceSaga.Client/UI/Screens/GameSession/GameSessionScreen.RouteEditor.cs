@@ -230,9 +230,10 @@ public sealed partial class GameSessionScreen
         if (request.Points[^1].IsObject && target == null) return;
         using var label = new SKPaint { TextSize = 16, IsAntialias = true, Color = SKColors.White };
         using var fill = new SKPaint { Color = new SKColor(20, 57, 76) };
+        var marker = target == null || PilotNavigation.IsApproachTo(request) ? target : DrawnContact(target.ObjectId) ?? target;
         foreach (var (number, point) in Numbered(request))
         {
-            var (x, y) = _camera.WorldToScreen(point.X ?? target!.X, point.Y ?? target!.Y, width, height);
+            var (x, y) = _camera.WorldToScreen(point.X ?? marker!.X, point.Y ?? marker!.Y, width, height);
             fill.Color = number == current + 1 ? new SKColor(10, 130, 120) : new SKColor(20, 57, 76);
             canvas.DrawCircle((float)x, (float)y, 13, fill);
             var text = number.ToString();
@@ -250,10 +251,11 @@ public sealed partial class GameSessionScreen
             _routeSnapshot = null;
             using var dash = SKPathEffect.CreateDash([5, 7], 0);
             using var pen = new SKPaint { Color = new SKColor(137, 166, 181, 140), StrokeWidth = 1.5f, PathEffect = dash };
-            var from = _camera.WorldToScreen(player.X, player.Y, width, height);
+            var origin = FindPlayerShip(_renderStates)?.Pose ?? new RenderMotion(player);
+            var from = _camera.WorldToScreen(origin.X, origin.Y, width, height);
             foreach (var point in request.Points.AsSpan(current..))
             {
-                var to = _camera.WorldToScreen(point.X ?? target!.X, point.Y ?? target!.Y, width, height);
+                var to = _camera.WorldToScreen(point.X ?? marker!.X, point.Y ?? marker!.Y, width, height);
                 canvas.DrawLine((float)from.Item1, (float)from.Item2, (float)to.Item1, (float)to.Item2, pen);
                 from = to;
             }
@@ -270,15 +272,9 @@ public sealed partial class GameSessionScreen
                 limits.MaxSpeedKmS, limits.TurnRateDegPerSec, world.MotionTimeMs, 0));
         }
         if (_routeLine is not { } line) return;
-        _dashboardLine = line;
+        DrawProjectedLine(canvas, line, width, height);
         bool approachTo = PilotNavigation.IsApproachTo(request);
         if (!approachTo && request.Points.Length == 1 && request.Points[0].IsCoordinate) DrawNavigationTargetMarker(canvas, request.Points[0].X!.Value, request.Points[0].Y!.Value, width, height);
-        if (line.Points.Count > 1)
-        {
-            CaptureDrawnTrajectory(player.ObjectId, "navigation", line.Points, isPlayer: true);
-            DisplayedPlayerTrajectoryEnd = line.Points[^1];
-            _depthRenderer.DrawNavigationTrajectory(canvas, line.Points, _camera, width, height);
-        }
         if (approachTo || (request.PilotSpeed && line.Final.Reason != null)) return;
         var end = line.Points[^1];
         var (sx, sy) = _camera.WorldToScreen(end.X, end.Y, width, height);
