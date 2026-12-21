@@ -87,12 +87,15 @@ internal sealed class ManeuverForecastCache
     private static bool SameBurn(FlightFrame first, FlightFrame now)
     {
         long dt = now.MotionTimeMs - first.MotionTimeMs;
-        if (dt == 0 && PilotNavigation.IsDynamicMeeting(first.State.Request)) return first == now;
+        if (dt == 0 && (PilotNavigation.IsDynamicMeeting(first.State.Request) ||
+            ManeuverThrottleForecast.Tracking(first.State.Request))) return first == now;
         if (dt < 0 || first.State.Id != now.State.Id || first.State.TargetId != now.State.TargetId ||
             first.State.PilotTargetMps != now.State.PilotTargetMps || first.State.Status != now.State.Status ||
             first.State.Request.Mode != now.State.Request.Mode ||
             first.State.Request.InterceptKind != now.State.Request.InterceptKind ||
             first.State.Request.DistanceKm != now.State.Request.DistanceKm ||
+            first.State.Request.Clockwise != now.State.Request.Clockwise ||
+            first.State.Request.Mode == FlightModes.Escape && first.State.EscapeRemainingMs - dt != now.State.EscapeRemainingMs ||
             first.State.SpeedLimitKmS != now.State.SpeedLimitKmS || first.State.DockRangeKm != now.State.DockRangeKm ||
             first.State.Request.Mode == FlightModes.Route && first.State.Request.Points[0] != now.State.Request.Points[0] ||
             first.State.Request.HeadingDeg != now.State.Request.HeadingDeg ||
@@ -113,7 +116,7 @@ internal sealed class ManeuverForecastCache
         long dt = now.MotionTimeMs - first.MotionTimeMs;
         var throttle = ManeuverThrottleForecast.Throttle(first);
         var at = throttle.Sample(first.Ship, dt);
-        if (Math.Abs(at.Ship.SpeedKmS - now.Ship.SpeedKmS) > 1e-6 || line.Leg?.Ms <= dt) return null;
+        if (Math.Abs(at.Ship.SpeedKmS - now.Ship.SpeedKmS) > 1e-6 || line.Leg?.Ms <= dt || line.JoinMs <= dt) return null;
         const int stride = ManeuverThrottleForecast.SampleMs;
         int i = (int)(dt / stride);
         if (i + 1 >= line.Points.Count) return null;
@@ -135,6 +138,8 @@ internal sealed class ManeuverForecastCache
         return line with
         {
             Points = points,
+            JoinMs = line.JoinMs - dt,
+            Final = now.State.Request.Mode == FlightModes.Escape ? now.State : line.Final,
             Leg = line.Leg is { } leg ? new(Math.Max(0, leg.Km - at.PathKm), leg.Ms - dt) : null
         };
     }

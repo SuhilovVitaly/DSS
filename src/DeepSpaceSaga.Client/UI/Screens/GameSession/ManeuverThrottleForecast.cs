@@ -10,8 +10,11 @@ internal static class ManeuverThrottleForecast
 {
     internal const int SampleMs = FutureTrajectoryProjector.FutureTrajectorySampleIntervalMs;
 
+    internal static bool Tracking(FlightRequest request) => request.PilotSpeed &&
+        request.Mode is FlightModes.KeepDistance or FlightModes.Follow or FlightModes.OrbitObject or FlightModes.Escape;
+
     internal static bool Applies(FlightFrame f) =>
-        f.State.PilotTargetMps is double preset && PilotNavigation.PreservesThrottle(f.State.Request) &&
+        f.State.PilotTargetMps is double preset && (PilotNavigation.PreservesThrottle(f.State.Request) || Tracking(f.State.Request)) &&
         f.AccelerationKmS2 > 0 && f.BrakeKmS2 > 0 && f.MaxSpeedKmS > 0 &&
         Math.Abs(f.Ship.SpeedKmS - Math.Min(f.MaxSpeedKmS, preset / 1000)) > 1e-10;
 
@@ -39,6 +42,9 @@ internal static class ManeuverThrottleForecast
         }
         var plan = Throttle(start);
         var frame = start;
+        bool tracking = Tracking(start.State.Request);
+        bool escape = start.State.Request.Mode == FlightModes.Escape;
+        FlightState? choice = null;
         long time = 0;
         long limit = (long)Math.Min(Math.Ceiling(plan.DurationMs), FutureTrajectoryHorizonMs);
         var meeting = PilotNavigation.IsDynamicMeeting(start.State.Request) &&
@@ -50,8 +56,9 @@ internal static class ManeuverThrottleForecast
         {
             if (token.IsCancellationRequested) return null;
             long dt = Math.Min(SampleMs, limit - time);
+            if (escape) dt = Math.Min(dt, frame.State.EscapeRemainingMs);
             FlightStep step;
-            if (time == 0 && dt == SampleMs && firstSample != null)
+            if (time == 0 && dt == SampleMs && firstSample != null && (!escape || !Passed(firstSample)))
                 step = firstSample;
             else if (meeting != null && dt == SampleMs)
             {
@@ -65,9 +72,21 @@ internal static class ManeuverThrottleForecast
                 }
                 step = batch[cursor++];
             }
-            else step = PilotNavigation.Step(frame with { DeltaMs = dt });
+            else step = escape ? PilotNavigation.ProjectGuidance(frame with { DeltaMs = dt }) :
+                PilotNavigation.Step(frame with { DeltaMs = dt });
             if (token.IsCancellationRequested) return null;
-            if (Passed(step))
+            if (escape)
+            {
+                // Escape has a timeout, not a meeting. The proposal describes
+                // the initial evasive heading, even if propulsion continues.
+                choice ??= step.State with { EscapeRemainingMs = start.State.EscapeRemainingMs };
+                if (step.State.Status == FlightStatus.Completed || dt == 0)
+                {
+                    points.Add(new(step.Ship.X, step.Ship.Y));
+                    return new(points, null, choice);
+                }
+            }
+            else if (Passed(step))
             {
                 // A pass can hand off to SetSpeed inside this sample. UsedMs
                 // includes the throttle-only tail, so isolate the crossing.
@@ -109,6 +128,11 @@ internal static class ManeuverThrottleForecast
             time += dt;
             points.Add(new(step.Ship.X, step.Ship.Y));
             if (step.State.Status != FlightStatus.Running) return new(points, null, step.State);
+            // A transient speed constraint during a burn can clear on the
+            // next sample. Continue until acquisition or the settled preset.
+            if (tracking && step.State.Reason == null &&
+                (step.State.Phase == "Holding" || step.State.Phase == "Circling" && time >= 25000))
+                return new(points, time, step.State);
             // Freeze a separate list. The UI can trim it while the next batch is being verified.
             if (publish != null && batch != null && cursor == batch.Count && dt == SampleMs)
             {
@@ -122,7 +146,7 @@ internal static class ManeuverThrottleForecast
         }
         if (token.IsCancellationRequested) return null;
         if (time < plan.DurationMs || frame.Ship.SpeedKmS == 0 && frame.State.Request.Mode != FlightModes.AutoDock)
-            return new(points, null, frame.State);
+            return new(points, null, choice ?? frame.State);
         frame = frame with { State = frame.State with { PilotTargetMps = null } };
         var rest = frame.State.Request.Mode == FlightModes.Route ? ProjectRoute(frame) : ProjectContact(frame);
         if (token.IsCancellationRequested) return null;
@@ -130,7 +154,8 @@ internal static class ManeuverThrottleForecast
         return rest with
         {
             Points = points,
-            Final = rest.Final.MeetingMs is long ms ? rest.Final with { MeetingMs = time + ms } : rest.Final,
+            JoinMs = rest.JoinMs is long join ? time + join : null,
+            Final = choice ?? (rest.Final.MeetingMs is long ms ? rest.Final with { MeetingMs = time + ms } : rest.Final),
             Leg = rest.Leg is { } leg ? new(plan.DistanceKm + leg.Km, time + leg.Ms) : null
         };
     }

@@ -18,7 +18,7 @@ public static partial class PilotNavigation
     public static bool UsesInterceptCourse(FlightRequest request) => IsDynamicIntercept(request) || IsDynamicMeeting(request);
 
     public static bool PreservesThrottle(FlightRequest request) =>
-        IsApproachTo(request) || UsesInterceptCourse(request) || request is { Mode: FlightModes.AutoDock, PilotSpeed: true };
+        IsApproachTo(request) || UsesInterceptCourse(request) || request is { Mode: FlightModes.AutoDock or FlightModes.Escape, PilotSpeed: true };
 
     // Steering orders share the pilot's throttle. Only moving-contact guidance
     // needs the resumable curve sampling used by PreservesThrottle above.
