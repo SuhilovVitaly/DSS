@@ -358,6 +358,8 @@ public static partial class PilotNavigation
     private static FlightStep Coordinate(FlightFrame f, bool stop, bool changing)
     {
         var s = f.Ship;
+        var previous = f.State.BrakeArc;
+        if (previous != null) f = f with { State = f.State with { BrakeArc = null } };
         var state = f.State;
         double x = state.X!.Value, y = state.Y!.Value;
         bool near = stop && state.Request.FinalMode == FlightFinal.Near;
@@ -368,12 +370,13 @@ public static partial class PilotNavigation
         bool manual = near && state.Request.RadiusSource == "Manual";
         bool inRange = manual ? Math.Abs(range - radius) <= RangePlan.Tolerance(radius) + 1e-9 : range <= radius + .1;
         if (v == 0 && !inRange) return Wait(f, "need_speed", phase);
-        var target = new ObjectMotionSnapshot("point", x, y, 0, 0);
-        var path = v == 0 || range <= radius + .000001 ? default(CoastIntercept.Path) :
-            CoastIntercept.FindPath(f with { Target = target }, 0, long.MaxValue);
+        double braking = stop && !changing ? v * v / (2 * f.BrakeKmS2) : 0;
+        var arc = stop && !changing ? ContinueStop(f, previous, radius) : null;
+        var path = arc ?? (v == 0 || range <= radius + .000001 ? default(CoastIntercept.Path) :
+            CoastIntercept.FindPath(f with { Target = new("point", x, y, 0, 0) }, 0, long.MaxValue));
         if (path == null) return Wait(f, "horizon", phase);
-        double km = Math.Max(0, (path.Value.ExactMs ?? path.Value.ArrivalMs) * v / 1000 - radius);
-        if (manual && range < radius && v > 0)
+        double km = arc != null ? previous!.DistanceKm : WaypointDistance(s, path.Value, x, y, radius);
+        if (arc == null && manual && range < radius && v > 0)
         {
             // From inside the requested circle, coast to the forward intersection
             // of the current heading and the circle, braking before the exit.
@@ -381,7 +384,15 @@ public static partial class PilotNavigation
             double along = ((x - s.X) * Math.Sin(angle) - (y - s.Y) * Math.Cos(angle)) / 10;
             km = along + Math.Sqrt(along * along + (radius - range) * (radius + range));
         }
-        double braking = stop && !changing ? v * v / (2 * f.BrakeKmS2) : 0;
+        // A mission accepts the entire zone. The boundary may be too close
+        // to stop on it while full braking still leaves us safely inside.
+        if (near && braking > km)
+        {
+            var end = path.Value.At(s, 1000 * braking / v);
+            double error = ArrivalPlan.Range(end, x, y) - radius;
+            if (manual ? Math.Abs(error) <= RangePlan.Tolerance(radius) : error <= 0)
+                km = braking;
+        }
         // Pilot thrust takes priority. Never pin a moving ship to a stop waypoint
         // or discard part of its travel while the throttle is changing.
         if (braking > km + .1 || stop && changing && v * f.DeltaMs / 1000 > km + 1e-9)
@@ -414,7 +425,10 @@ public static partial class PilotNavigation
             Status = done ? FlightStatus.Completed : FlightStatus.Running,
             Phase = done ? "Completed" : slowing > 0 && !near ? "Brake" : phase,
             Axes = done ? FlightAxes.None : FlightAxes.Both,
-            ErrorKm = range - radius
+            ErrorKm = range - radius,
+            BrakeArc = stop && !done && !changing && v > 0 && (arc != null || path.Value.TurnMs > 0)
+                ? new(path.Value.Rate / v, Math.Max(0, Math.Min(km, path.Value.TurnMs * v / 1000) - travelled),
+                    Math.Max(0, km - travelled)) : null
         }, travelled, used);
     }
 

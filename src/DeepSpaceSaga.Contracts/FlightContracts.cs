@@ -104,7 +104,11 @@ public sealed record FlightState(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ApproachRoute? PassRoute = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] InterceptCourse? CoastCourse = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MeetingTurnLock? TurnLock = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] GuidanceSlice? Slice = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] GuidanceSlice? Slice = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] WaypointBrakeArc? BrakeArc = null);
+
+/// <summary>Approach turn and remaining path to a coordinate stop. Angular speed falls during braking.</summary>
+public sealed record WaypointBrakeArc(double DegreesPerKm, double TurnKm, double DistanceKm);
 
 /// <summary>Origin of an unfinished physical steering sample, independent of presentation ticks.</summary>
 public sealed record GuidanceSlice(long StartMs, long ElapsedMs, double DistanceKm,
