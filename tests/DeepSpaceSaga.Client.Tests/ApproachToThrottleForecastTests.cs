@@ -208,6 +208,48 @@ public sealed class ApproachToThrottleForecastTests
     }
 
     [Fact]
+    public void PursuitPreviewReusesOnlyTheSameDecisionAndTrack()
+    {
+        var start = Straight(100, 6000);
+        start = start with { State = start.State with { PilotTargetMps = null },
+            Ship = start.Ship with { Direction = 50 }, Target = start.Target! with { SpeedKmS = 5 } };
+        FlightFrame At(long ms)
+        {
+            var step = PilotNavigation.Step(start with { DeltaMs = ms });
+            return start with { State = step.State, Ship = step.Ship, MotionTimeMs = ms,
+                Target = MeetingPlan.TargetAt(start, ms) };
+        }
+
+        var cache = new NavigationTrajectoryProjector.ForecastCache();
+        var end = At(1000);
+        foreach (long ms in new long[] { 0, 17, 400, 999 })
+        {
+            var frame = At(ms);
+            var line = cache.Get(frame, null, (ulong)ms);
+            Assert.Same(line, cache.Get(frame, null, (ulong)ms));
+            Assert.Null(line.Leg);
+            Assert.Equal("unreachable", line.Final.Reason);
+            Assert.Equal(1000 - ms, line.Final.RemainingMs);
+            Assert.Equal(frame.Ship.X, line.Points[0].X);
+            Assert.Equal(end.Ship.X, line.Points[1].X, 7);
+            Assert.Equal(1, cache.Calculations);
+        }
+        cache.Get(end, null, 1000);
+        Assert.Equal(2, cache.Calculations);
+        var next = At(1010);
+        foreach (var changed in new[] { next with { Target = next.Target! with { Direction = 37 } },
+            next with { Ship = next.Ship with { SpeedKmS = 3 } },
+            next with { Ship = next.Ship with { X = next.Ship.X + .01 } } })
+        {
+            cache.Clear();
+            cache.Get(end, null, 1000);
+            int before = cache.Calculations;
+            cache.Get(changed, null, 1010);
+            Assert.Equal(before + 1, cache.Calculations);
+        }
+    }
+
+    [Fact]
     public void AccelerationFromRestProducesAReachablePass()
     {
         var frame = Straight(100, 6000);

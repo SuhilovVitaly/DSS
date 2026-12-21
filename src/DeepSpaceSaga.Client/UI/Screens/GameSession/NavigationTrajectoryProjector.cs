@@ -49,10 +49,44 @@ internal sealed class NavigationTrajectoryProjector
         private RouteLine? _line;
         internal int Calculations { get; private set; }
         internal void Clear() { _key = null; _line = null; }
+
+        // Before the next bearing decision the first point moves, while all
+        // subsequent samples still belong to the same motion-time boundaries.
+        private static bool SamePursuit(FlightFrame before, FlightFrame now)
+        {
+            long dt = now.MotionTimeMs - before.MotionTimeMs;
+            var order = before.State;
+            if (order is not { LeaderHeading: not null, PassRoute: null, PilotTargetMps: null, RemainingMs: > 0 and <= 1000 } ||
+                !PilotNavigation.IsApproachTo(order.Request) || dt < 0 || dt >= order.RemainingMs ||
+                now.State != (order with { RemainingMs = order.RemainingMs - dt,
+                    TravelledKm = now.State.TravelledKm, HorizonMs = now.State.HorizonMs }) ||
+                before.Ship.SpeedHoldAccelerationKmS2 != null || now.Ship.SpeedHoldAccelerationKmS2 != null ||
+                before.TurnDegS != now.TurnDegS || before.Ship.SpeedKmS != now.Ship.SpeedKmS ||
+                before.Target is not { } target || now.Target is not { } contact ||
+                !LinearMotionPredictor.IsLinear(target) || !LinearMotionPredictor.IsLinear(contact) ||
+                target.ObjectId != contact.ObjectId || target.SpeedKmS != contact.SpeedKmS ||
+                target.Direction != contact.Direction) return false;
+            var expected = MeetingPlan.TargetAt(before, dt);
+            if (ArrivalPlan.Range(contact, expected.X, expected.Y) > 1e-7) return false;
+            var ship = PilotNavigation.ProjectGuidance(before with { DeltaMs = dt }).Ship;
+            return ArrivalPlan.Range(now.Ship, ship.X, ship.Y) < 1e-7 &&
+                Math.Abs(ArrivalPlan.Delta(now.Ship.Direction, ship.Direction)) < 1e-7;
+        }
+
         internal RouteLine Get(FlightFrame frame, FlightFuelBasis? fuel, ulong revision, ObjectMotionSnapshot? port = null)
         {
             var key = (frame, fuel, revision, port);
             if (_key == key && _line != null) return _line;
+            if (_key is { } previous && _line is { Leg: null, Final.Reason: "unreachable", Points.Count: > 1 } pursuit &&
+                SamePursuit(previous.Frame, frame))
+            {
+                _key = key;
+                return _line = pursuit with
+                {
+                    Points = new List<FutureTrajectoryPoint>(pursuit.Points) { [0] = new(frame.Ship.X, frame.Ship.Y) },
+                    Final = frame.State with { Reason = "unreachable" }
+                };
+            }
             _key = key;
             Calculations++;
             return _line = frame.State.Request.Mode == FlightModes.Route ?

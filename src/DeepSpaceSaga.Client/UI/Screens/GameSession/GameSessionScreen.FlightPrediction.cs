@@ -21,7 +21,8 @@ public sealed partial class GameSessionScreen
         internal long IntegratedMs { get; private set; }
 
         private static bool CanAdvance(FlightRequest request) => PilotNavigation.UsesInterceptCourse(request) ||
-            ManeuverThrottleForecast.Tracking(request) || request is { Mode: FlightModes.AutoDock, PilotSpeed: true };
+            PilotNavigation.IsApproachTo(request) || ManeuverThrottleForecast.Tracking(request) ||
+            request is { Mode: FlightModes.AutoDock, PilotSpeed: true };
 
         internal FlightStep? At(AuthoritativeSnapshot world, ObjectMotionSnapshot ship, long elapsed)
         {

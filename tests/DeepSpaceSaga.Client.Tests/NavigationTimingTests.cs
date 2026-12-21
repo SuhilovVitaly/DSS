@@ -70,6 +70,35 @@ public sealed class NavigationTimingTests
         }
     }
 
+    [Theory]
+    [InlineData(1.0, 6000.0)]
+    [InlineData(5.0, null)]
+    public async Task ApproachBetweenSnapshotsAdvancesOnlyByNewMotionTime(double speed, double? preset)
+    {
+        await using var fixture = new ManualManeuverInputTests.Fixture();
+        var world = fixture.Screen.FrameEvidenceSnapshot!;
+        var motor = world.InstalledModules.First(m => m.EngineMotion != null);
+        var ship = fixture.Player with { X = 0, Y = 0, SpeedKmS = 1, Direction = 7 };
+        var target = new ObjectMotionSnapshot("other", 200, -1900, speed, 0);
+        var request = new FlightRequest(FlightModes.Route, Points: [new(null, null, target.ObjectId)],
+            FinalMode: FlightFinal.Pass, PilotSpeed: true);
+        var order = RoutePlan.Select(new("pass", ship.ObjectId, motor.ModuleId, request, PilotTargetMps: preset), 0);
+        var limits = motor.EngineMotion! with { AccelerationKmS2 = .04, MaxSpeedKmS = 6, TurnRateDegPerSec = 4 };
+        world = world with { Objects = [ship, target], Flight = order, SimulationTimeMs = 13355,
+            InstalledModules = [motor with { EngineMotion = limits }] };
+        var prediction = new GameSessionScreen.FlightPrediction();
+        foreach (long t in new long[] { 17, 128, 941, 1029, 2340, 19178, 37005 })
+        {
+            var step = prediction.At(world, ship, t)!;
+            var full = GameSessionScreen.PredictFlight(world, ship, t)!;
+            Assert.InRange(ArrivalPlan.Range(step.Ship, full.X, full.Y), 0, 1e-7);
+            Assert.Equal(full.Direction, step.Ship.Direction, 7);
+            Assert.Equal(full.SpeedKmS, step.Ship.SpeedKmS, 8);
+            Assert.Equal(t, prediction.IntegratedMs);
+            Assert.Equal(t, step.UsedMs);
+        }
+    }
+
     [Fact]
     public async Task UnsentPassStartsAtCurrentShipInsteadOfFlyingRetroactively()
     {
