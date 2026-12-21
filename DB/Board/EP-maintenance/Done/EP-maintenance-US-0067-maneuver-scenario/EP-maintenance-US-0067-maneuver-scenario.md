@@ -51,3 +51,4 @@ stage: done
 - [Поэтапный прогноз встречи](EP-maintenance-US-0067-TK-0041-meeting-batches/EP-maintenance-US-0067-TK-0041-meeting-batches.md)
 - [Ускорение поиска и проверки вариантов встречи](EP-maintenance-US-0067-TK-0042-meeting-bounds/EP-maintenance-US-0067-TK-0042-meeting-bounds.md)
 - [Сокращение задержки прогноза встречи](EP-maintenance-US-0067-TK-0043-meeting-latency/EP-maintenance-US-0067-TK-0043-meeting-latency.md)
+- [Отмена прогноза после снятия паузы](EP-maintenance-US-0067-TK-0044-resume-forecast/EP-maintenance-US-0067-TK-0044-resume-forecast.md)

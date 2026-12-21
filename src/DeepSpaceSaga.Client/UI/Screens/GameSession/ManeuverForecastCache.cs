@@ -18,7 +18,7 @@ internal sealed class ManeuverForecastCache
     private Progress? _progress;
     private FlightFrame? _origin;
     private CancellationTokenSource? _cancel;
-    private Task<RouteLine>? _pending;
+    private Task<RouteLine?>? _pending;
     private FlightFrame? _previewFrame;
     private RouteLine? _preview;
 
@@ -38,9 +38,9 @@ internal sealed class ManeuverForecastCache
     {
         if (_origin != null && SameBurn(_origin, frame))
         {
-            if (_pending!.IsCompletedSuccessfully)
+            if (_pending!.IsCompletedSuccessfully && _pending.Result is { } completed)
             {
-                var line = Remaining(_origin, frame, _pending.Result);
+                var line = Remaining(_origin, frame, completed);
                 if (line != null) return line;
             }
             else if (!_pending.IsCompleted)
@@ -60,7 +60,7 @@ internal sealed class ManeuverForecastCache
         _cancel = new();
         var token = _cancel.Token;
         var progress = _progress = new Progress();
-        _pending = Task.Run(() => ManeuverThrottleForecast.Project(frame, token, step, progress.Publish), token);
+        _pending = Task.Run(() => ManeuverThrottleForecast.Project(frame, token, step, progress.Publish));
         return Remember(frame, step);
     }
 

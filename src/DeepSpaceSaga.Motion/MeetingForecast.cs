@@ -72,7 +72,7 @@ public sealed class MeetingForecast(FlightFrame origin)
                 p.MaxSpeedKmS == f.MaxSpeedKmS;
         }
 
-        internal int FirstMismatch(CancellationToken token)
+        internal int? FirstMismatch(CancellationToken token)
         {
             // The producer still holds its slot. Claim pending work in time order
             // while the three scheduler slots finish their own checks.
@@ -87,19 +87,26 @@ public sealed class MeetingForecast(FlightFrame origin)
                     Task.WhenAll(_checks).GetAwaiter().GetResult();
                 }
             }
-            token.ThrowIfCancellationRequested();
+            if (token.IsCancellationRequested) return null;
             return Failed ? _firstMismatch : -1;
         }
     }
 
     /// <summary>Project up to count equal samples from frame, relative to the original target observation.</summary>
-    public IReadOnlyList<FlightStep> ProjectBatch(FlightFrame frame, int count, CancellationToken token)
+    public IReadOnlyList<FlightStep> ProjectBatch(FlightFrame frame, int count, CancellationToken token) =>
+        ProjectBatchOrNull(frame, count, token) ?? throw new OperationCanceledException(token);
+
+    /// <summary>Return null when a new observation supersedes the batch, including while waiting for a producer.</summary>
+    public IReadOnlyList<FlightStep>? ProjectBatchOrNull(FlightFrame frame, int count, CancellationToken token)
     {
         if (count is < 1 or > BatchSize) throw new ArgumentOutOfRangeException(nameof(count));
         if (!PilotNavigation.IsDynamicMeeting(frame.State.Request) || frame.DeltaMs <= 0)
             throw new ArgumentException("Expected a meeting with a positive sample interval.", nameof(frame));
 
-        Producer.Wait(token);
+        // A cancelled preview must leave the queue without throwing from Wait(token).
+        if (token.IsCancellationRequested) return null;
+        while (!Producer.Wait(10))
+            if (token.IsCancellationRequested) return null;
         try
         {
             return Build(frame, count, token);
@@ -110,7 +117,7 @@ public sealed class MeetingForecast(FlightFrame origin)
         }
     }
 
-    private IReadOnlyList<FlightStep> Build(FlightFrame frame, int count, CancellationToken token)
+    private IReadOnlyList<FlightStep>? Build(FlightFrame frame, int count, CancellationToken token)
     {
         var batch = new Batch(_preferAligned, token);
         var samples = new List<FlightStep>(count);
@@ -131,7 +138,7 @@ public sealed class MeetingForecast(FlightFrame origin)
             };
         }
 
-        int mismatch = batch.FirstMismatch(token);
+        if (batch.FirstMismatch(token) is not int mismatch) return null;
         if (mismatch < 0) return samples;
 
         // Every subsequent pose depends on the first bad choice. Replay the

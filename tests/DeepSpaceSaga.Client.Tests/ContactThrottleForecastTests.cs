@@ -1,5 +1,6 @@
 using DeepSpaceSaga.Client.UI.Screens.GameSession;
 using DeepSpaceSaga.Contracts;
+using Silk.NET.Input;
 using DeepSpaceSaga.Motion;
 
 namespace DeepSpaceSaga.Client.Tests;
@@ -85,11 +86,42 @@ public sealed class ContactThrottleForecastTests
     }
 
     [Fact]
+    public void SpaceResumeAtAsteroidTwentyDiscardsStaleAccelerationForecastWithoutThrowing()
+    {
+        // Debug session on Default_500. The next observation was 205 ms later.
+        var ship = new ObjectMotionSnapshot("p", 32747788.555339, 19007361.652025, .700160, 359.984);
+        var target = new ObjectMotionSnapshot("AST-0020", 32747647.932994, 19007729.368380, 1.242241, 136.756828);
+        var request = new FlightRequest(FlightModes.Route, Points: [new(null, null, target.ObjectId)],
+            FinalMode: FlightFinal.Pass, PilotSpeed: true);
+        var state = RoutePlan.Select(new("pass", ship.ObjectId, "motor", request, PilotTargetMps: 6000), 0);
+        var frame = new FlightFrame(state, ship, target, .04, .04, 6, 4, 11989, 0);
+        var buffer = new SnapshotBuffer();
+        buffer.Update(new AuthoritativeSnapshot(1, 0, SimulationSpeed.Speed3, [ship, target]) { Flight = state });
+        var screen = new GameSessionScreen(buffer, new LinearMotionPredictor());
+        screen.OnKeyDown(Key.Space);
+        Assert.Equal(SimulationSpeed.Speed0, buffer.CurrentSpeed);
+        using var stop = new CancellationTokenSource();
+        var first = PilotNavigation.Step(frame with { DeltaMs = ManeuverThrottleForecast.SampleMs });
+        screen.OnKeyDown(Key.Space);
+        Assert.Equal(SimulationSpeed.Speed3, buffer.CurrentSpeed);
+        stop.Cancel();
+        Assert.Null(ManeuverThrottleForecast.Project(frame, stop.Token, first));
+        var resumed = frame with
+        {
+            Ship = ship with { X = 32747788.544586, Y = 19007360.208344, SpeedKmS = .708360, Direction = 359.164 },
+            Target = MeetingPlan.TargetAt(frame, 205), MotionTimeMs = 12194
+        };
+        var line = ManeuverThrottleForecast.Project(resumed);
+        Assert.Equal(new FutureTrajectoryPoint(resumed.Ship.X, resumed.Ship.Y), line.Points[0]);
+        Assert.True(line.Points.Count > 2);
+    }
+
+    [Fact]
     public void CancellingAfterFirstPrefixStopsFurtherPublication()
     {
         using var cancellation = new CancellationTokenSource();
         int published = 0;
-        Assert.ThrowsAny<OperationCanceledException>(() => ManeuverThrottleForecast.Project(
+        Assert.Null(ManeuverThrottleForecast.Project(
             Contact("Match", 6, 3500), cancellation.Token, publish: prefix =>
             {
                 Assert.Null(prefix.Leg);
