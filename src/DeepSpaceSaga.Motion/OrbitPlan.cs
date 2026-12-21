@@ -4,8 +4,11 @@ namespace DeepSpaceSaga.Motion;
 
 public static class OrbitPlan
 {
-    public static FlightStep Step(FlightFrame f)
+    public static FlightStep Step(FlightFrame f) => GuidanceSampling.Track(f, Integrate);
+
+    private static FlightStep Integrate(FlightFrame f)
     {
+        GuidanceSlice? slice = null;
         bool pilot = f.State.Request.PilotSpeed;
         var limit = pilot ? new OrbitSpeedLimit.Solution(f.Ship.SpeedKmS, 0, null) : OrbitSpeedLimit.Solve(f);
         if (limit.Reason != null) return RangePlan.Lost(f, limit.Reason);
@@ -23,20 +26,21 @@ public static class OrbitPlan
             bool entering = Math.Abs(error) > RangePlan.Tolerance(r);
             if (elapsed == f.DeltaMs) return new(ship, f.State with
             {
-                Phase = brake ? "OrbitBrake" : entering ? "OrbitEntry" : "Circling",
+                Slice = slice, Phase = brake ? "OrbitBrake" : entering ? "OrbitEntry" : "Circling",
                 Correcting = entering,
                 ErrorKm = error,
                 RelativeKmS = relative,
                 Slowed = brake
             }, path, elapsed);
 
-            long dt = Math.Min(50 - (f.MotionTimeMs + elapsed) % 50, f.DeltaMs - elapsed);
+            long interval = 50 - (f.MotionTimeMs + elapsed) % 50;
+            long dt = Math.Min(interval, f.DeltaMs - elapsed);
             double radial = distance < 1e-9 ? ship.Direction : ArrivalPlan.Bearing(ship.X - t.X, ship.Y - t.Y);
             // Aim across the radial error. Leave turn authority during acquisition and
             // advance the tangent by one physical step to avoid cutting a steady circle.
             double slip = Math.Atan2(2 * error, r);
             double speed = v / (1 + 3 * Math.Abs(slip));
-            double lead = dt * .001 * speed * Math.Cos(slip) / Math.Max(.2 * r, distance);
+            double lead = interval * .001 * speed * Math.Cos(slip) / Math.Max(.2 * r, distance);
             double angle = radial * Math.PI / 180 + sign * (Math.PI / 2 + slip + lead);
             double a = t.Direction * Math.PI / 180;
             if (pilot)
@@ -52,7 +56,8 @@ public static class OrbitPlan
             double misalignment = Math.Abs(ArrivalPlan.Delta(ship.Direction, heading));
             double desired = Math.Sqrt(x * x + y * y);
             if (misalignment > 15) desired *= Math.Clamp((55 - misalignment) / 40, 0, 1);
-            var next = MeetingPlan.Steer(f with { Ship = ship }, heading, desired, dt);
+            var next = MeetingPlan.Steer(f with { Ship = ship }, heading, desired, dt, interval);
+            slice = GuidanceSampling.Tail(f, elapsed, dt, interval, ship, t, next.Ship, next.PathKm, f.State.Correcting);
             ship = next.Ship;
             path += next.PathKm;
             elapsed += dt;

@@ -110,7 +110,8 @@ public sealed record FlightState(
 public sealed record GuidanceSlice(long StartMs, long ElapsedMs, double DistanceKm,
     GuidancePose Ship, GuidancePose End, GuidancePose? Target, double? PresetMps,
     long RemainingMs, double? Bearing, MeetingTurnLock? TurnLock, MeetingTurnLock? PreviousTurn,
-    double Acceleration, double Brake, double MaxSpeed, double TurnRate);
+    double Acceleration, double Brake, double MaxSpeed, double TurnRate,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool WasCorrecting = false);
 
 public readonly record struct GuidancePose(double X, double Y, double Speed, double Heading);
 

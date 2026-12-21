@@ -74,10 +74,12 @@ public sealed partial class SimulationEngine
             {
                 static bool ValidPose(GuidancePose p) => double.IsFinite(p.X) && double.IsFinite(p.Y) &&
                     double.IsFinite(p.Heading) && p.Speed is >= 0 and < double.PositiveInfinity;
-                int interval = slice.PresetMps == null ? 100 : 50;
-                if (!PilotNavigation.PreservesThrottle(request) || slice.StartMs < 0 || slice.ElapsedMs <= 0 ||
+                bool continuous = request.Mode is FlightModes.Follow or FlightModes.KeepDistance or FlightModes.OrbitObject;
+                int interval = slice.PresetMps != null || request.Mode == FlightModes.OrbitObject ? 50 : 100;
+                if (!(continuous || PilotNavigation.PreservesThrottle(request)) || slice.StartMs < 0 || slice.ElapsedMs <= 0 ||
                     slice.ElapsedMs >= interval - slice.StartMs % interval || slice.RemainingMs is < 0 or > 1000 ||
-                    slice.PresetMps == null && !PilotNavigation.IsDynamicMeeting(request) ||
+                    slice.PresetMps == null && !continuous && !PilotNavigation.IsDynamicMeeting(request) ||
+                    continuous && slice.Target == null ||
                     slice.PresetMps is double preset && (!double.IsFinite(preset) || preset < 0) ||
                     slice.Bearing is double bearing && !double.IsFinite(bearing) ||
                     InvalidTurn(slice.TurnLock) || InvalidTurn(slice.PreviousTurn) ||

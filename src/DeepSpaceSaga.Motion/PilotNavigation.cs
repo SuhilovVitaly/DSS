@@ -45,7 +45,8 @@ public static partial class PilotNavigation
         if (f.State.Slice is not { } slice) return Integrate(f, batch, guidanceOnly);
         if (f.DeltaMs == 0) return new(f.Ship, f.State, 0, 0);
         f = f with { State = f.State with { Slice = null } };
-        if (!PreservesThrottle(f.State.Request) || GuidanceSampling.Resume(f, slice, PilotPreset(f)) is not { } origin)
+        if (!(PreservesThrottle(f.State.Request) || GuidanceSampling.Continuous(f.State.Request)) ||
+            GuidanceSampling.Resume(f, slice, PilotPreset(f)) is not { } origin)
             return Integrate(f, batch, guidanceOnly);
         var step = Integrate(origin, batch, guidanceOnly, slice.PreviousTurn);
         return step with
@@ -68,7 +69,7 @@ public static partial class PilotNavigation
         long elapsed = 0;
         double distance = 0;
         var order = f.State;
-        bool tracking = PreservesThrottle(order.Request);
+        bool tracking = PreservesThrottle(order.Request) || GuidanceSampling.Continuous(order.Request);
         // Keep burn boundaries and the steering speed independent of the caller's frame.
         while (true)
         {
@@ -100,7 +101,13 @@ public static partial class PilotNavigation
                 SpeedHoldAccelerationKmS2 = release ? null : held,
                 SpeedHoldLatched = !release && f.Ship.SpeedHoldLatched
             };
-            order = step.State with { PilotTargetMps = reached || step.State.Status != FlightStatus.Running ? null : f.State.PilotTargetMps };
+            order = step.State with
+            {
+                PilotTargetMps = reached || step.State.Status != FlightStatus.Running ? null : f.State.PilotTargetMps,
+                // During a burn the 50 ms integrator owns the sample, including
+                // a potentially shorter interval ending at the speed setpoint.
+                Slice = changing && GuidanceSampling.Continuous(order.Request) ? null : step.State.Slice
+            };
             if (partial)
             {
                 ship = GuidanceSampling.PartialPose(before, ship, order, step.DistanceKm, next.PathKm, dt, interval);
