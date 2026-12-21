@@ -2,6 +2,7 @@ using DeepSpaceSaga.Contracts;
 using DeepSpaceSaga.Engine.LocalClient;
 using DeepSpaceSaga.Client.UI;
 using DeepSpaceSaga.Client.UI.Screens.MainMenu;
+using DeepSpaceSaga.Client.UI.Screens.ScenarioSelect;
 
 namespace DeepSpaceSaga.Client;
 
@@ -28,6 +29,10 @@ public static class Program
                 $"STARTUP DIAG: OS process start to Main() entry — {beforeMain.TotalMilliseconds:F0} ms (.NET host/runtime init)");
         }
 
+        var factory = new LocalGameSessionFactory();
+        bool offersChoice = factory.OffersScenarioChoice;
+        if (offersChoice) _ = ScenarioSelectScreen.LoadAsync(factory);
+
         try
         {
             if (!PublicDemoProfile.Enabled) WriteDebugTuningDefaults(Path.Combine(AppContext.BaseDirectory, "Settings.json"),
@@ -38,8 +43,7 @@ public static class Program
             InterfaceLog.Write("Debug tuning catalog reference export failed: " + error.Message);
         }
 
-        var factory = new LocalGameSessionFactory();
-        var mainMenu = new MainMenuScreen(factory.IsDemoProfile, factory.OffersScenarioChoice);
+        var mainMenu = new MainMenuScreen(factory.IsDemoProfile, offersChoice);
 
         using var window = new SkiaWindow(mainMenu, factory, startupStopwatch);
         window.Run();
@@ -95,9 +99,12 @@ public static class Program
             return LocalGameSessionConnection.CreateFromScenarioFile(SettingsPath, scenarioPath, SaveDirectory, DebugTuningPath, InterfaceLog.Write, enableScenarioDebug: !PublicDemoProfile.Enabled);
         }
 
+        private readonly WorkingScenarioCatalog _catalog = new(ScenariosDirectory);
+
         public ScenarioInfo[] ListScenarios()
         {
-            return PublicDemoProfile.Enabled ? [] : ScenarioRepository.ListScenarios(ScenariosDirectory, working: OffersScenarioChoice);
+            if (PublicDemoProfile.Enabled) return [];
+            return OffersScenarioChoice ? _catalog.List() : ScenarioRepository.ListScenarios(ScenariosDirectory);
         }
 
         public string? GetTutorialScenarioPath()

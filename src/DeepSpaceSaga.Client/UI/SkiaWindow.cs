@@ -1602,7 +1602,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     /// </summary>
     private void OpenScenarioSelect()
     {
-        var screen = new ScenarioSelectScreen(() => _sessionFactory.ListScenarios());
+        var screen = new ScenarioSelectScreen(_sessionFactory);
         _screens.Replace(screen);
     }
 
@@ -1783,7 +1783,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             _savedSpeed = SimulationSpeed.Speed1;
             if (!_closing)
                 _screens.ReplaceAll(fallBackToScenarioSelect
-                    ? new ScenarioSelectScreen(() => _sessionFactory.ListScenarios())
+                    ? new ScenarioSelectScreen(_sessionFactory)
                     : new MainMenuScreen(_sessionFactory.IsDemoProfile, _sessionFactory.OffersScenarioChoice));
             if (_screens.Current is MainMenuScreen menu && _sessionFactory.OffersScenarioChoice) menu.ShowStatus("ScenarioSelect.Unavailable");
             if (session is not null)
