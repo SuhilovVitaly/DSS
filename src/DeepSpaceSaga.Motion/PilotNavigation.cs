@@ -43,6 +43,11 @@ public static partial class PilotNavigation
     {
         if (IsApproachTo(f.State.Request))
             return StepApproach(f.State.Slice == null ? f : f with { State = f.State with { Slice = null } }, guidanceOnly);
+        if (IsDynamicMeeting(f.State.Request) && (f.State.PassRoute != null || f.State.PilotTargetMps != null))
+        {
+            f = PrepareMeeting(f);
+            if (f.State.PassRoute is { } entry) return FlyMeetingEntry(f, entry);
+        }
         if (f.State.Slice is not { } slice) return Integrate(f, batch, guidanceOnly);
         if (f.DeltaMs == 0) return new(f.Ship, f.State, 0, 0);
         f = f with { State = f.State with { Slice = null } };
@@ -463,7 +468,7 @@ public static partial class PilotNavigation
         return FinishApproach(f, ship, used);
     }
 
-    private static FlightStep FinishApproach(FlightFrame f, ObjectMotionSnapshot ship, long used)
+    private static FlightStep FinishApproach(FlightFrame f, ObjectMotionSnapshot ship, long used, double? prefixKm = null)
     {
         bool dock = f.State.Request.Mode == FlightModes.AutoDock;
         if (IsDynamicMeeting(f.State.Request))
@@ -483,7 +488,7 @@ public static partial class PilotNavigation
         {
             State = result.State.Status == FlightStatus.Running && result.State.Phase != "PortReady"
                 ? result.State with { Phase = "Matching" } : result.State,
-            DistanceKm = f.Ship.SpeedKmS * used / 1000 + result.DistanceKm, UsedMs = used + result.UsedMs
+            DistanceKm = (prefixKm ?? f.Ship.SpeedKmS * used / 1000) + result.DistanceKm, UsedMs = used + result.UsedMs
         };
     }
 }

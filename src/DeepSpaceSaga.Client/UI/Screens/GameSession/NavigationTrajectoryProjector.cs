@@ -260,7 +260,7 @@ internal sealed class NavigationTrajectoryProjector
         return new(points, null, f.State);
     }
 
-    private static RouteLine ProjectPilotContact(FlightFrame frame)
+    internal static RouteLine ProjectPilotContact(FlightFrame frame, CancellationToken token = default)
     {
         var points = new List<FutureTrajectoryPoint> { new(frame.Ship.X, frame.Ship.Y) };
         long elapsed = 0;
@@ -283,12 +283,17 @@ internal sealed class NavigationTrajectoryProjector
             if (frame.State.LeaderHeading != null) return new(points, null, pursuit);
             distance = frame.Ship.SpeedKmS * elapsed / 1000;
         }
-        for (int i = 0; i < 1200; i++)
+        // A committed entry uses quarter-second samples. Preserve the full ten-minute meeting horizon.
+        bool meeting = PilotNavigation.IsDynamicMeeting(first.Request);
+        int samples = meeting ? 600_000 / ManeuverThrottleForecast.SampleMs : 1200;
+        for (int i = 0; i < samples; i++)
         {
-            if (frame.State.Reason != null || frame.State.Status != FlightStatus.Running) break;
-            long dt = 500;
+            if (token.IsCancellationRequested || frame.State.Reason != null || frame.State.Status != FlightStatus.Running) break;
+            long dt = frame.State.PassRoute != null ? ManeuverThrottleForecast.SampleMs : 500;
             if (frame.State.Request.Mode == FlightModes.AutoDock)
                 dt = 1000 - frame.MotionTimeMs % 100;
+            if (meeting) dt = Math.Min(dt, 600_000 - elapsed);
+            if (dt <= 0) break;
             var step = PilotNavigation.ProjectGuidance(frame with { DeltaMs = dt });
             if (step.State.Reason != null && step.State.Status == FlightStatus.Running) return new(points, null, step.State);
             // Guidance may coast through the rest of the last sample. Locate
@@ -317,6 +322,7 @@ internal sealed class NavigationTrajectoryProjector
                 return new(points, null, first);
             if (step.State.Status == FlightStatus.Completed || step.State.Phase == "PortReady")
                 return new(points, null, step.State, new(distance, elapsed));
+            if (step.UsedMs <= 0) break;
             if (step.State.Phase == "Holding" || step.State.Phase == "Circling" && elapsed >= 25000)
                 return new(points, elapsed, step.State);
             frame = frame with { State = step.State, Ship = step.Ship, Target = frame.Target == null ? null : MeetingPlan.TargetAt(frame, dt),

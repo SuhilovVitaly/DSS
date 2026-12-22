@@ -16,7 +16,7 @@ public static partial class PilotNavigation
     private static bool SameDrive(ApproachRoute route, ApproachKinematics drive)
     {
         var saved = ApproachKinematics.From(route);
-        return saved.Cruise == drive.Cruise &&
+        return Math.Abs(saved.Cruise - drive.Cruise) < 1e-10 &&
             Math.Abs(saved.Speed(route.ElapsedMs) - drive.Initial) < 1e-9 &&
             (route.ElapsedMs >= saved.BurnMs || saved.Acceleration == drive.Acceleration);
     }

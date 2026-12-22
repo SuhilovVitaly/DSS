@@ -44,16 +44,17 @@ public sealed class ContactThrottleForecastTests
     }
 
     [Theory]
-    [InlineData(4, 3500)]
-    [InlineData(3, 3601)]
-    public void EveryPublishedMeetingPrefixIsFrozenAndFollowsSequentialFlight(double speed, double preset)
+    [InlineData(4, 3500, 400)]
+    [InlineData(3, 3601, 2000)]
+    public void EveryPublishedMeetingPrefixIsFrozenAndFollowsSequentialFlight(double speed, double preset, double x)
     {
         var start = Contact("Match", speed, preset) with
         {
             Ship = new("p", 0, 0, speed, 305),
-            Target = new("rock", 400, 220, 1, 110)
+            Target = new("rock", x, 220, 1, 110)
         };
         var first = PilotNavigation.Step(start with { DeltaMs = 250 });
+        Assert.Equal(preset, first.State.PilotTargetMps);
         var published = new List<NavigationTrajectoryProjector.RouteLine>();
         var line = ManeuverThrottleForecast.Project(start, firstSample: first, publish: published.Add);
         Assert.True(published.Count >= 3);
@@ -83,6 +84,31 @@ public sealed class ContactThrottleForecastTests
             };
         }
         Assert.Equal(1 + duration / 250, length);
+    }
+
+    [Fact]
+    public void CommittedMeetingDoesNotPublishAnAbandonedAcceleration()
+    {
+        var start = Contact("Match", 3, 3601) with
+        {
+            Ship = new("p", 0, 0, 3, 305),
+            Target = new("rock", 400, 220, 1, 110)
+        };
+        var first = PilotNavigation.Step(start with { DeltaMs = 250 });
+        Assert.Null(first.State.PilotTargetMps);
+        Assert.NotNull(first.State.PassRoute);
+        var published = new List<NavigationTrajectoryProjector.RouteLine>();
+        var line = ManeuverThrottleForecast.Project(start, firstSample: first, publish: published.Add);
+        Assert.Empty(published);
+        var end = PilotNavigation.Step(start with { DeltaMs = line.Leg!.Value.Ms });
+        Assert.Equal(FlightStatus.Completed, end.State.Status);
+        Assert.Equal(end.UsedMs, line.Leg.Value.Ms);
+        Assert.Equal(end.DistanceKm, line.Leg.Value.Km, 6);
+        for (int i = 1; i <= 60; i++)
+        {
+            var step = PilotNavigation.Step(start with { DeltaMs = i * 250 });
+            Assert.Equal(new FutureTrajectoryPoint(step.Ship.X, step.Ship.Y), line.Points[i]);
+        }
     }
 
     [Fact]

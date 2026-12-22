@@ -126,7 +126,8 @@ public sealed partial class SimulationEngine
 
             if (order.PassRoute is { } pass)
             {
-                if (!PilotNavigation.IsApproachTo(request) || !double.IsFinite(pass.X) || !double.IsFinite(pass.Y) ||
+                bool meeting = PilotNavigation.IsDynamicMeeting(request);
+                if ((!meeting && !PilotNavigation.IsApproachTo(request)) || !double.IsFinite(pass.X) || !double.IsFinite(pass.Y) ||
                     !double.IsFinite(pass.Direction) || !double.IsFinite(pass.SpeedKmS) || pass.SpeedKmS < 0 || pass.SpeedKmS == 0 && pass.Profile == null ||
                     pass.TurnRate <= 0 || !double.IsFinite(pass.DurationMs) || !double.IsFinite(pass.ElapsedMs) ||
                     pass.ElapsedMs < 0 || pass.ElapsedMs >= pass.DurationMs ||
@@ -172,7 +173,8 @@ public sealed partial class SimulationEngine
                     // the synthetic preset up so unit conversion cannot lower it by one ULP.
                     PassRoute = null, PilotTargetMps = profile == null ? null : Math.Ceiling(profile.CruiseKmS * 1000)
                 }, origin, target, thrust, thrust, profile?.CruiseKmS ?? pass.SpeedKmS, pass.TurnRate, 0, 0);
-                if (!PilotNavigation.MatchesSavedApproach(initialFrame, pass))
+                if (meeting ? !PilotNavigation.MatchesSavedMeeting(initialFrame, pass)
+                            : !PilotNavigation.MatchesSavedApproach(initialFrame, pass))
                     throw new ScenarioException("Invalid ApproachTo curve.");
             }
 

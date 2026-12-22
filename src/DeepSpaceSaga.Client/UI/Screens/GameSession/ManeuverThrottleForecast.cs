@@ -41,6 +41,17 @@ internal static class ManeuverThrottleForecast
             if (pass != null && PilotNavigation.CanContinueApproach(start, pass))
                 return ProjectPass(start, pass, points);
         }
+        // A meeting can release the preset immediately or commit a shorter burn.
+        // Sample its actual guidance through synchronization, including the new speed profile.
+        if (PilotNavigation.IsDynamicMeeting(start.State.Request))
+        {
+            var prepared = PilotNavigation.ProjectGuidance(start with { DeltaMs = 0 });
+            if (prepared.State.PassRoute != null || prepared.State.PilotTargetMps == null)
+            {
+                var line = ProjectPilotContact(start with { State = prepared.State }, token);
+                return token.IsCancellationRequested ? null : line;
+            }
+        }
         var plan = Throttle(start);
         var frame = start;
         bool tracking = Tracking(start.State.Request);
