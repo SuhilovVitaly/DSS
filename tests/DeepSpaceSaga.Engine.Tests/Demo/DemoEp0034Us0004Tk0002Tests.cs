@@ -204,12 +204,14 @@ public sealed class DemoEp0034Us0004Tk0002Tests
                 new("exact", "exact", Effects: [new("RemoveCargoItem", ItemTypeId: ore, Quantity: 2),
                     new("AddCargoItem", ItemTypeId: ore, Quantity: 7), new("EndDialogue")])])], AllowManualStart: true);
         var data = EngineContentLoader.LoadRegistryFromSettingsFile(Settings, out _, out _);
+        var demo = ScenarioContent.Load(DemoScenario, "demo");
+        Assert.NotNull(demo);
         static IEnumerable<T> All<T>(TypeRegistry<T> registry) where T : ITypeDefinition =>
             Enumerable.Range(0, registry.Count).Select(registry.GetDefinition);
         var registry = GameDataRegistry.Create(All(data.ModuleCategories), All(data.ModuleTypes), All(data.ItemTypes),
-            All(data.CommandDefinitions), All(data.FactoryTypes), All(data.Recipes), All(data.Dialogues).Append(grant),
-            All(data.Quests), data.CatalogVersion, data.LegacyCatalogFingerprint, All(data.StationMarketProfiles),
-            All(data.ShipClasses), All(data.StationMarketEvents), tacticalBattle: data.TacticalBattle);
+            All(data.CommandDefinitions), All(data.FactoryTypes), All(data.Recipes), demo.Dialogues.Add(grant),
+            demo.Quests, data.CatalogVersion, data.LegacyCatalogFingerprint, All(data.StationMarketProfiles),
+            All(data.ShipClasses), All(data.StationMarketEvents), scope: demo, tacticalBattle: data.TacticalBattle);
         var engine = new SimulationEngine(registry);
         engine.ConfigureDemoCampaign(DemoCampaignDefinitions.Load(Root()));
         engine.LoadScenario(source.CaptureSaveStateForTests(0, SimulationSpeed.Speed0, 0), isSave: true);
@@ -325,7 +327,12 @@ public sealed class DemoEp0034Us0004Tk0002Tests
             var twinFlight = new Flight(twin);
             twinFlight.Undock(offer.DestinationStationId);
             twinFlight.Arrive(offer.DestinationStationId);
-            Assert.Equal(twinFlight.Snapshot.PlayerCredits + offer.Payout, docked.PlayerCredits);
+            // Both voyages incur the same fee. Only the paid contract may leave enough cash to settle it.
+            var actual = engine.VoyageFinancesForTests[^1];
+            var control = twin.VoyageFinancesForTests[^1];
+            Assert.Equal(control.PortFeesAssessedCredits, actual.PortFeesAssessedCredits);
+            Assert.Equal(twinFlight.Snapshot.PlayerCredits - control.OutstandingPortFeeDebtCredits + offer.Payout,
+                docked.PlayerCredits - actual.OutstandingPortFeeDebtCredits);
         }
 
         // Repeated snapshots never pay again.

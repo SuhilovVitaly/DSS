@@ -1876,19 +1876,20 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     private TacticalBattleModalScreen CreateTacticalSetupView(TacticalBattleFlow flow) =>
         flow.IsCampaign ? new CapturedEncounterScreen(flow, _gameSessionScreen?.UiScale ?? 1, CampaignHintsEnabled())
         : new TacticalBattleSetupScreen(flow, _gameSessionScreen?.UiScale ?? 1) { LaunchKey = _tacticalInputs.TacticalBattle, WorldDebugKey = _maneuverInputs.DebugPanel };
-    /// <summary>
-    /// Seed of the tutorial battle (scenario «initial», default loadout). Pinned by <c>TutorialBattleWinnabilityTests</c>: on this seed the
-    /// player's side wins both by Enter only and by following the officer's lessons (EP-0028-US-0005-TK-0002).
-    /// </summary>
+
+    // The campaign validates the ambush seed both on entry and when restoring loot.
+    private const long OpeningBattleSeed = 1;
+
     internal static bool StartsTutorialOnMap(DemoOpeningSnapshot? opening) => opening?.Phase == DemoOpeningPhase.Intro;
 
     internal static StartTacticalBattleRequest? OpeningBattleRequest(DemoOpeningSnapshot? opening, CarrierOperationsSnapshot wing, int attempt = 0) =>
         opening?.Phase == DemoOpeningPhase.ReadyForAmbush
-            ? new($"demo-opening/{wing.ShipId}/{wing.Revision}/{attempt}", TutorialBattleSeed, TutorialBattleScenarioId)
+            ? new($"demo-opening/{wing.ShipId}/{wing.Revision}/{attempt}", OpeningBattleSeed, TutorialBattleScenarioId)
             { SourceShipId = wing.ShipId, ExpectedCarrierRevision = wing.Revision, RequireBattleResults = true }
             : null;
 
-    internal const long TutorialBattleSeed = 1;
+    // TutorialBattleWinnabilityTests checks both Enter-only and guided play within 60 turns.
+    internal const long TutorialBattleSeed = 2;
 
     /// <summary>The tutorial always launches the owned wing into the canonical first encounter.</summary>
     internal const string TutorialBattleScenarioId = "initial";

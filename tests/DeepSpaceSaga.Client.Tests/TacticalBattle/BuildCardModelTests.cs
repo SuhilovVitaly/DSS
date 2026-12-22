@@ -14,23 +14,26 @@ public sealed class BuildCardModelTests
     {
         await using var s = await Ep0019Scenes.Create("2-fire");
         var f = s.Screen.CaptureFrame(1920, 1080)!;
-        Assert.Equal("Вера", BuildCardModel.From(f.Battle, "Вера", "Марта")!.Unit.Id);
-        Assert.Equal("Марта", BuildCardModel.From(f.Battle, null, "Марта")!.Unit.Id);
-        Assert.True(BuildCardModel.From(f.Battle, "Вера", "Марта")!.Hovered);
-        Assert.Null(BuildCardModel.From(f.Battle with { Phase = TacticalBattlePhase.Over }, "Вера", "Марта"));
+        var hovered = s.OwnedDroneId("Вера");
+        var selected = s.OwnedDroneId("Марта");
+        var card = BuildCardModel.From(f.Battle, hovered, selected)!;
+        Assert.Equal(hovered, card.Unit.Id);
+        Assert.True(card.Hovered);
+        Assert.Equal(selected, BuildCardModel.From(f.Battle, null, selected)!.Unit.Id);
+        Assert.Null(BuildCardModel.From(f.Battle with { Phase = TacticalBattlePhase.Over }, hovered, selected));
     }
     [Fact]
     public async Task Enemy_hover_keeps_old_card()
     {
         await using var s = await Ep0019Scenes.Create("2-fire"); var b = s.Screen.Flow.State!;
         foreach (var u in b.Units.Where(u => u.Side != b.PlayerSide || u.Kind == TacticalUnitKind.Carrier))
-            Assert.Null(BuildCardModel.From(b, u.Id, "Марта"));
+            Assert.Null(BuildCardModel.From(b, u.Id, s.OwnedDroneId("Марта")));
     }
     [Fact]
     public async Task Cells_and_texts_follow_slots()
     {
         await using var s = await Ep0019Scenes.Create("2-fire"); using var locale = Localization.UseLocaleForTests("Russian"); var b = s.Screen.Flow.State!;
-        var model = BuildCardModel.From(b, null, "Марта")!;
+        var model = BuildCardModel.From(b, null, s.OwnedDroneId("Марта"))!;
         Assert.Equal("ПИЛОТ И СБОРКА", model.Heading);
         Assert.Contains("50–75", model.Cells.Single(c => c.Kind == TacticalSlotKind.Weapon).Detail);
         Assert.True(model.Cells.Single(c => c.Kind == TacticalSlotKind.Shield && c.Index == 1).NoSlot);
@@ -44,7 +47,10 @@ public sealed class BuildCardModelTests
     [Fact]
     public async Task Damaged_slots_are_alerts()
     {
-        await using var s = await Ep0019Scenes.Create("2-fire"); using var locale = Localization.UseLocaleForTests("Russian"); var b = s.Screen.Flow.State!; var u = b.Units.Single(u => u.Id == "Марта");
+        await using var s = await Ep0019Scenes.Create("2-fire");
+        using var locale = Localization.UseLocaleForTests("Russian");
+        var b = s.Screen.Flow.State!;
+        var u = b.Units.Single(u => u.Id == s.OwnedDroneId("Марта"));
         var changed = u with
         {
             Slots = u.Slots.Select(slot => slot.Kind == TacticalSlotKind.Weapon ? slot with { State = TacticalSlotState.Jammed }
@@ -63,16 +69,18 @@ public sealed class BuildCardModelTests
     public async Task Flight_enemy_falls_back_and_results_build_requires_hover()
     {
         await using var s = await Ep0019Scenes.Create("3-salvo-flight");
-        var f = s.Screen.CaptureFrame(1920, 1080)! with { HoverUnitId = null, HoverPoint = null, LastSelectedDroneId = "Марта" };
+        var selected = s.OwnedDroneId("Марта");
+        var shooter = s.OwnedDroneId("Олег");
+        var f = s.Screen.CaptureFrame(1920, 1080)! with { HoverUnitId = null, HoverPoint = null, LastSelectedDroneId = selected };
         var enemy = f.Battle.Units.First(u => u.Side != f.Battle.PlayerSide && u.Kind == TacticalUnitKind.Drone);
         var shot = f.Salvo!.Flights[0].Shot with { ShooterId = enemy.Id };
         var enemyFlight = f with { Salvo = f.Salvo with { Flights = [new(shot, 0, 0, 100)] } };
-        Assert.Equal("Марта", BuildCardModel.From(enemyFlight)!.Unit.Id);
-        var ownShot = shot with { ShooterId = "Олег" };
+        Assert.Equal(selected, BuildCardModel.From(enemyFlight)!.Unit.Id);
+        var ownShot = shot with { ShooterId = shooter };
         var results = f with { Salvo = f.Salvo with { InFlight = false, Flights = [new(ownShot, 0, 0, 2000)] } };
         Assert.Null(BuildCardModel.From(results));
-        Assert.Equal("Олег", BuildCardModel.From(results with { HoverUnitId = "Олег" })!.Unit.Id);
-        Assert.Equal("Марта", f.LastSelectedDroneId);
+        Assert.Equal(shooter, BuildCardModel.From(results with { HoverUnitId = shooter })!.Unit.Id);
+        Assert.Equal(selected, f.LastSelectedDroneId);
     }
     [Fact]
     public async Task Results_report_lists_shots_and_returns_after_unit_hover()
@@ -146,7 +154,7 @@ public sealed class BuildCardModelTests
     public async Task Locale_is_complete(string language, string number, string heading)
     {
         await using var s = await Ep0019Scenes.Create("2-fire"); using var locale = Localization.UseLocaleForTests(language);
-        var model = BuildCardModel.From(s.Screen.Flow.State!, null, "Вера")!;
+        var model = BuildCardModel.From(s.Screen.Flow.State!, null, s.OwnedDroneId("Вера"))!;
         Assert.Equal(heading, model.Heading); Assert.Equal(number, BuildCardModel.Number(32.5));
         Assert.DoesNotContain("TacticalBattle.", string.Join(" ", model.Cells.Select(c => c.Detail + c.Name)) + model.Frame + model.Mass + model.Motion);
     }

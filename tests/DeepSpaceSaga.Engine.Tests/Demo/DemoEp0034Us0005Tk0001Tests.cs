@@ -420,12 +420,23 @@ public sealed class DemoEp0034Us0005Tk0001Tests
             Assert.Equal(urgentOffer.Payout + ordinaryOffer.Payout + sealedOffer.Payout,
                 inFlight.VoyageFinancesForTests.Sum(v => v.PassengerPayoutCredits));
 
-            // Own goods of the sealed item type stayed the player's: exactly those 3 units can be sold.
-            Assert.Equal(3, inFlight.GetTradeQuote(new("sell-own", Ship, Hold, TradeCommandTypes.Sell, sealedOffer.ItemTypeId!, 3)).ExecutableQuantity);
-            Assert.Equal(0, inFlight.GetTradeQuote(new("sell-more", Ship, Hold, TradeCommandTypes.Sell, sealedOffer.ItemTypeId!, 4)).ExecutableQuantity);
-
-            // Checkpoint: the finished voyage.
+            // Preserve the unmodified arrival checkpoint, even if the destination warehouse filled in transit.
+            string item = sealedOffer.ItemTypeId!;
+            Assert.Equal(3, lastLedger.UnsoldCargo.Single(c => c.ItemTypeId == item).Quantity);
             using (RoundTrip(inFlight, directory, resumed.GameTime, "voyage finished")) { }
+
+            // Give the buyer room in a separate save without touching the player's hold.
+            using var buyer = Reload(inFlight, directory, resumed.GameTime, save =>
+            {
+                var station = save["gameState"]!["spaceObjects"]!.AsArray()
+                    .Single(o => (string?)o!["objectId"] == sealedOffer.DestinationStationId)!;
+                var stock = station["inventory"]!.AsArray().Single(s => (string?)s!["itemTypeId"] == item)!;
+                stock["quantity"] = Math.Max(0, (long)stock["quantity"]! - 3);
+            });
+            Assert.Equal(3, buyer.GetTradeQuote(new("sell-own", Ship, Hold, TradeCommandTypes.Sell, item, 3)).ExecutableQuantity);
+            var excess = buyer.GetTradeQuote(new("sell-more", Ship, Hold, TradeCommandTypes.Sell, item, 4));
+            Assert.Equal(0, excess.ExecutableQuantity);
+            Assert.Equal(CommandReasonCodes.InsufficientCargoQuantity, excess.DisabledReason);
         }
         finally { Directory.Delete(directory, true); }
     }

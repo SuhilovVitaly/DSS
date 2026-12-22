@@ -64,7 +64,7 @@ public sealed class BattleEndTests
     }
 
     [Fact]
-    public async Task TerminalEscapeReturnsDirectlyAndDrawCanDescribeBothTypedReasons()
+    public async Task TerminalEscapeCannotSkipResultsAndDrawCanDescribeBothTypedReasons()
     {
         await using var fixture = await BattleNavigationTests.Fixture.Create();
         await fixture.Route(ScreenEvent.OpenTacticalBattle);
@@ -91,10 +91,18 @@ public sealed class BattleEndTests
         Assert.Equal(BattleFormat.Localize("Outcome.Draw"), drawHeader.Outcome);
         Assert.Contains("carrier-one", drawHeader.Reason);
         Assert.Contains("carrier-two", drawHeader.Reason);
-        Assert.Equal(ScreenEvent.CloseTacticalBattle, battle.OnKeyDown(Key.Escape));
+        Assert.True(battle.CanOpenBattleResults);
+        Assert.Equal(ScreenEvent.None, battle.OnKeyDown(Key.Escape));
         Assert.False(battle.ConfirmExit);
         await fixture.Route(ScreenEvent.CloseTacticalBattle);
-        Assert.Same(fixture.Game, fixture.Screens.Current);
+        Assert.Same(battle, fixture.Screens.Current);
+        // Settlement has already released the live session. The result remains on screen.
         Assert.False(fixture.Engine.IsTacticalBattleActive);
+
+        var action = battle.OnKeyDown(Key.Enter);
+        Assert.Equal(ScreenEvent.OpenBattleResults, action);
+        await fixture.Route(action);
+        var results = Assert.IsType<BattleResultsScreen>(fixture.Screens.Current);
+        Assert.Equal(final.Battle.BattleId, results.Flow.State?.BattleId);
     }
 }

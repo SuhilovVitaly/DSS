@@ -37,7 +37,9 @@ public sealed class PilotCardSalvoBlockTests
             var shot = PilotCardModel.ResultShot(frame)!;
             Assert.True(shot.Decoyed); Assert.False(shot.Hit);
             Assert.Contains(layout.Texts, t => t.Text == "ПРОМАХ" && t.Color == SKColor.Parse("#C8D4EC"));
-            Assert.Contains(layout.Texts, t => t.Text == BattleDesign.M("Panel.ResultLine", shot.TargetId, BattleDesign.Pct(shot.Chance), 0));
+            var target = frame.Battle.Units.Single(unit => unit.Id == shot.TargetId);
+            var targetName = target.Build?.PilotName ?? target.Id;
+            Assert.Contains(layout.Texts, t => t.Text == BattleDesign.M("Panel.ResultLine", targetName, BattleDesign.Pct(shot.Chance), 0));
             Assert.Contains(layout.Texts, t => t.Text.StartsWith("ловушка цели:", StringComparison.Ordinal));
             Assert.Contains(layout.Texts, t => t.Text.Contains("Точность", StringComparison.Ordinal));
             Assert.DoesNotContain("pilot-damage-armor:" + scene.OwnedDroneId("Юн"), layout.Rects.Keys);

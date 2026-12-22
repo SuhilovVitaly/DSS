@@ -37,8 +37,13 @@ public sealed class DemoEp0034Us0004Tk0003Tests
         };
         engine.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(save with
         {
-            GameState = save.GameState with { SpaceObjects = save.GameState.SpaceObjects.Select(s => s.ObjectId == Ship ? ship : s).ToArray() }
-        }), true), isSave: true);
+            GameState = save.GameState with
+            {
+                DemoCampaign = save.GameState.DemoCampaign! with { Opening = null },
+                DialogueState = null,
+                SpaceObjects = save.GameState.SpaceObjects.Select(s => s.ObjectId == Ship ? ship : s).ToArray()
+            }
+        }), allowNonZeroGameTime: true, isSave: true), isSave: true);
         engine.SetSpeed(SimulationSpeed.Speed0);
         return engine;
     }
