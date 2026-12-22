@@ -7,6 +7,29 @@ namespace DeepSpaceSaga.Client.Tests;
 
 public sealed class NavigationTimingTests
 {
+    [Fact]
+    public async Task PendingApproachPauseHoldsLastRenderedTimeUntilTheStoppedSnapshot()
+    {
+        await using var fixture = new ManualManeuverInputTests.Fixture();
+        var world = fixture.Screen.FrameEvidenceSnapshot!;
+        var flight = new FlightState("track", world.PlayerShipObjectId!, "motor",
+            new(FlightModes.Route, Points: [new(null, null, "rock")], FinalMode: FlightFinal.Pass, PilotSpeed: true), "rock");
+        world = world with { Flight = flight, CurrentSpeed = SimulationSpeed.Speed1 };
+        var pending = new SnapshotPrediction(new(world, 0), 3109, SimulationSpeed.Speed0, 0);
+        long displayed = world.MotionTimeMs + 2800;
+        Assert.Equal(2800, GameSessionScreen.HoldPendingApproachPause(pending, world, displayed)!.EffectivePredictionDeltaMs);
+        var confirmed = pending with
+        {
+            BufferedSnapshot = new(world with { CurrentSpeed = SimulationSpeed.Speed0,
+                SimulationTimeMs = world.SimulationTimeMs + 3100 }, 0), EffectivePredictionDeltaMs = 0
+        };
+        Assert.Same(confirmed, GameSessionScreen.HoldPendingApproachPause(confirmed, world, displayed));
+        var resume = pending with { CurrentSpeed = SimulationSpeed.Speed1 };
+        Assert.Same(resume, GameSessionScreen.HoldPendingApproachPause(resume, world, displayed));
+        Assert.Same(pending, GameSessionScreen.HoldPendingApproachPause(pending,
+            world with { Flight = flight with { Id = "other" } }, displayed));
+    }
+
     [Theory]
     [InlineData("Match")]
     [InlineData(FlightRequest.CoastIntercept)]

@@ -42,7 +42,8 @@ internal sealed class ManeuverForecastCache
     {
         // Pausing mid-burn can leave the origin several seconds behind.
         // Reuse the settled, already trimmed line only at the exact observation.
-        if (_settled is { } last && SameObservation(last.Frame, frame)) return last.Line;
+        if (_settled is { } last && (SameObservation(last.Frame, frame) ||
+            last.Frame.MotionTimeMs == frame.MotionTimeMs && SameApproach(last.Frame, frame))) return last.Line;
         // The predicted frame and the server snapshot at pause can have
         // identical motion time but different accumulated distance. Check
         // both against the original timed path before scheduling another job.
@@ -78,6 +79,7 @@ internal sealed class ManeuverForecastCache
         if (frame.State.PassRoute is { Profile: not null } route && PilotNavigation.CanContinueApproach(frame, route))
         {
             var known = ProjectPass(frame, route, [new(frame.Ship.X, frame.Ship.Y)]);
+            _settled = (frame, known);
             _pending = Task.FromResult<RouteLine?>(known);
             return known;
         }

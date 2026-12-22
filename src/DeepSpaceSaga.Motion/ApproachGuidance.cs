@@ -90,9 +90,14 @@ public static partial class PilotNavigation
     {
         var saved = pass with { ElapsedMs = 0 };
         origin = origin with { State = origin.State with { PassRoute = null } };
-        return PlanApproachTo(origin, originalSearch: false, align: pass.AlignmentMs != null) == saved ||
-            pass.AlignmentMs == null && pass.Profile != null &&
-            PlanApproachTo(origin, originalSearch: true, align: false) == saved;
+        var fastest = PlanApproachTo(origin, originalSearch: false, align: false);
+        if (pass.AlignmentMs == null)
+            return fastest == saved || pass.Profile != null &&
+                PlanApproachTo(origin, originalSearch: true, align: false) == saved;
+        if (fastest?.Track is not { Orbit: null, SpeedKmS: > 0 }) return false;
+        var drive = Drive(origin);
+        return ApproachAlignment.Prefer(fastest, drive) == saved ||
+            ApproachAlignment.Prefer(fastest, drive, legacy: true) == saved;
     }
 
     // A changed track takes effect at the next guidance check. If the

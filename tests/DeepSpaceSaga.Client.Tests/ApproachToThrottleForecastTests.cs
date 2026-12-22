@@ -123,6 +123,58 @@ public sealed class ApproachToThrottleForecastTests
     }
 
     [Fact]
+    public void PublishedDistanceAtTheSameTimeKeepsTheVerifiedBurn()
+    {
+        var frame = Straight(120, 2000);
+        var cache = new ManeuverForecastCache();
+        var origin = frame with { State = PilotNavigation.Step(frame).State };
+        Assert.NotNull(cache.Get(origin).Leg);
+        var step = PilotNavigation.Step(origin with { DeltaMs = 1530 });
+        var predicted = origin with
+        {
+            State = step.State, Ship = step.Ship, MotionTimeMs = 1530, Target = MeetingPlan.TargetAt(origin, 1530)
+        };
+        var line = cache.Get(predicted);
+        var published = predicted with { State = step.State with { TravelledKm = step.DistanceKm } };
+        Assert.NotEqual(predicted.State.TravelledKm, published.State.TravelledKm);
+        Assert.Same(line, cache.Get(published));
+        Assert.False(NavigationTrajectoryProjector.SameApproach(predicted, published with
+            { Ship = step.Ship with { Direction = 20 } }));
+        Assert.False(NavigationTrajectoryProjector.SameApproach(predicted, published with
+            { State = step.State with { PilotTargetMps = 4500 } }));
+        Assert.Null(cache.Get(published with { Target = published.Target! with { Direction = 75 } }).Leg);
+        cache.Clear();
+    }
+
+    [Fact]
+    public async Task CoastReusesThePassAcrossPublicationsPauseAndResume()
+    {
+        await using var fixture = new ManualManeuverInputTests.Fixture();
+        var world = fixture.Screen.FrameEvidenceSnapshot!;
+        var frame = Straight(240, 4000);
+        frame = frame with { Target = frame.Target! with { X = 300 }, State = frame.State with { PilotTargetMps = null } };
+        var cache = new NavigationTrajectoryProjector.ForecastCache();
+        var origin = frame with { State = PilotNavigation.Step(frame).State };
+        var line = cache.Get(origin, null, 1, source: world);
+        Assert.NotNull(origin.State.PassRoute);
+        var step = PilotNavigation.Step(origin with { DeltaMs = 1530 });
+        var current = origin with
+        {
+            Ship = step.Ship, State = step.State, MotionTimeMs = 1530, Target = MeetingPlan.TargetAt(origin, 1530)
+        };
+        var moving = cache.Get(current, null, 2, source: world with { SimulationTimeMs = 1530 });
+        Assert.Equal(line.Leg!.Value.Ms - 1530, moving.Leg!.Value.Ms);
+        Assert.Equal(line.Leg.Value.Km - step.DistanceKm, moving.Leg.Value.Km, 7);
+        Assert.Equal(step.Ship.X, moving.Points[0].X);
+        Assert.Equal(line.Points[^2], moving.Points[^2]);
+        Assert.Same(moving, cache.Get(current, null, null, source: world with { CurrentSpeed = SimulationSpeed.Speed0 }));
+        Assert.Same(moving, cache.Get(current, null, 3, source: world));
+        Assert.Equal(1, cache.Calculations);
+        cache.Get(current with { Target = current.Target! with { Direction = 70 } }, null, 4, source: world with { });
+        Assert.Equal(2, cache.Calculations);
+    }
+
+    [Fact]
     public async Task CachedPassAdvancesWithFlightAndDropsTheOldEndpointOnTargetTurn()
     {
         var frame = Straight(120, 2000);

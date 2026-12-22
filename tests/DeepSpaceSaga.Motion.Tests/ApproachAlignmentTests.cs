@@ -13,6 +13,34 @@ public sealed class ApproachAlignmentTests
     }
 
     [Theory]
+    [InlineData(-240, 22, 1.3312711571090823, 18.299561751588502, 111258, 118871)]
+    [InlineData(13, -149, 1.0615609745534513, 338.9677702284597, 106598, 115681)]
+    public void AlmostParallelCoursesCanJoinAfterAFullTurn(double x, double y, double speed,
+        double course, long join, long end)
+    {
+        var frame = Frame(new("p", 0, 0, 3.917, 0), new("rock", x, y, speed, course), 5900);
+        var drive = new ApproachKinematics(3.917, 5.9, .04);
+        var fastest = ApproachPlanner.Solve(frame.Ship, frame.Target!, 4, drive, true)!;
+        var previous = fastest with { AlignmentMs = fastest.DurationMs };
+        Assert.True(PilotNavigation.MatchesSavedApproach(frame, previous));
+        var pass = PilotNavigation.PlanApproachTo(frame)!;
+        Assert.InRange(pass.AlignmentMs!.Value, join, join + 1);
+        Assert.Equal(end, (long)Math.Ceiling(pass.DurationMs - 1e-7));
+        Assert.True(pass.DurationMs <= fastest.DurationMs * 1.01);
+        Assert.True(end <= Math.Floor(Math.Ceiling(fastest.DurationMs) * 1.01));
+        Assert.True(PilotNavigation.MatchesSavedApproach(frame, pass));
+        Assert.False(PilotNavigation.MatchesSavedApproach(frame, pass with { AlignmentMs = join - 1 }));
+        var aligned = ApproachLineCaptureMath.PredictPose(pass, join + 1);
+        Assert.Equal(course, aligned.Direction, 6);
+        var goal = MeetingPlan.TargetAt(frame, join + 1);
+        Assert.InRange(ArrivalPlan.Range(goal, aligned.X, aligned.Y), 30, 45);
+        Assert.Equal(course, ArrivalPlan.Bearing(goal.X - aligned.X, goal.Y - aligned.Y), 6);
+        var final = PilotNavigation.Step(frame with { DeltaMs = end });
+        Assert.Equal(FlightStatus.Completed, final.State.Status);
+        Assert.InRange(ArrivalPlan.Range(final.Ship, pass.TargetX, pass.TargetY), 0, .006);
+    }
+
+    [Theory]
     [InlineData(1, "LSR")]
     [InlineData(-1, "RSL")]
     public void Snapshot79JoinsBehindAsteroidAndKeepsTheSamePlan(int side, string family)

@@ -1248,7 +1248,7 @@ public sealed partial class GameSessionScreen : IScreen
         _viewportH = height;
         _uiViewportW = width / _uiScale;
         _uiViewportH = height / _uiScale;
-        var prediction = _buffer.LatestPrediction;
+        var prediction = HoldPendingApproachPause(_buffer.LatestPrediction, _mapPresentationSnapshot, _travelEstimateMotionTimeMs);
         var buffered = prediction?.BufferedSnapshot;
         if (buffered?.Snapshot.DemoCampaign?.Shop?.LightCarrier == true &&
             (BoundToRescue || _mapPresentationSnapshot != null && _mapPresentationSnapshot.PlayerShipObjectId != buffered.Snapshot.PlayerShipObjectId))
@@ -1949,6 +1949,22 @@ public sealed partial class GameSessionScreen : IScreen
             _camera.SetFocus(state.Pose.X, state.Pose.Y);
             return;
         }
+    }
+
+    // The speed acknowledgement can precede the paused world. Extrapolating
+    // that last running snapshot again can overrun the actual stop by a frame.
+    internal static SnapshotPrediction? HoldPendingApproachPause(SnapshotPrediction? prediction,
+        AuthoritativeSnapshot? previous, long displayedMs)
+    {
+        if (prediction is not { CurrentSpeed: SimulationSpeed.Speed0 } ||
+            prediction.BufferedSnapshot.Snapshot is not
+                { CurrentSpeed: not SimulationSpeed.Speed0, Flight: { Status: FlightStatus.Running } flight } world ||
+            previous?.Flight?.Id != flight.Id || previous.PlayerShipObjectId != world.PlayerShipObjectId ||
+            !PilotNavigation.IsApproachTo(flight.Request)) return prediction;
+
+        long hold = Math.Max(0, displayedMs - world.MotionTimeMs);
+        return hold < prediction.EffectivePredictionDeltaMs
+            ? prediction with { EffectivePredictionDeltaMs = hold } : prediction;
     }
 
     private static long GetPredictedGameTimeMs(SnapshotPrediction prediction)

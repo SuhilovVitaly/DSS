@@ -76,6 +76,26 @@ internal sealed class NavigationTrajectoryProjector
             a.State.Request with { Points = b.State.Request.Points } == b.State.Request &&
             a.State with { Request = b.State.Request } == b.State);
 
+    // A publication may replace the distance counter or horizon without
+    // changing the committed curve. Validate both observations on that curve.
+    internal static bool SameApproach(FlightFrame first, FlightFrame now)
+    {
+        long dt = now.MotionTimeMs - first.MotionTimeMs;
+        var a = first.State;
+        var b = now.State;
+        return dt >= 0 && a.PassRoute is { } start && b.PassRoute is { } current &&
+            a.Id == b.Id && a.ObjectId == b.ObjectId && a.ModuleId == b.ModuleId &&
+            a.Status == FlightStatus.Running && b.Status == a.Status && a.TargetId == b.TargetId &&
+            a.PilotTargetMps == b.PilotTargetMps && a.SpeedLimitKmS == b.SpeedLimitKmS &&
+            first.AccelerationKmS2 == now.AccelerationKmS2 && first.BrakeKmS2 == now.BrakeKmS2 &&
+            first.MaxSpeedKmS == now.MaxSpeedKmS && first.TurnDegS == now.TurnDegS &&
+            first.Ship.SpeedHoldAccelerationKmS2 == now.Ship.SpeedHoldAccelerationKmS2 &&
+            current.ElapsedMs == start.ElapsedMs + dt && current == start with { ElapsedMs = current.ElapsedMs } &&
+            (a.Request == b.Request || a.Request.Points.AsSpan().SequenceEqual(b.Request.Points.AsSpan()) &&
+                a.Request with { Points = b.Request.Points } == b.Request) &&
+            PilotNavigation.CanContinueApproach(first, start) && PilotNavigation.CanContinueApproach(now, current);
+    }
+
     internal sealed class ForecastCache(bool showDrift = false)
     {
         private (FlightFrame Frame, FlightFuelBasis? Fuel, ulong? Revision, ObjectMotionSnapshot? Port)? _key;
@@ -85,8 +105,7 @@ internal sealed class NavigationTrajectoryProjector
         private double _startKm;
         internal void Clear() { _key = null; _line = null; _source = null; }
 
-        // Only a live prediction advanced from this very snapshot can consume
-        // the prefix. Drafts, new observations and course changes start afresh.
+        // Consume a prefix only within a live snapshot or on a verified pass.
         // Walk in travel order so crossing one's own track cannot skip a turn.
         internal static RouteLine? Trim(RouteLine line, FlightFrame frame, long dt, double km)
         {
@@ -113,7 +132,9 @@ internal sealed class NavigationTrajectoryProjector
                 }
                 remaining -= length;
             }
-            if (index == line.Points.Count) return null;
+            // A pass includes a display-only extension beyond contact.
+            if (index == line.Points.Count || index == line.Points.Count - 1 &&
+                PilotNavigation.IsApproachTo(frame.State.Request)) return null;
             var points = new List<FutureTrajectoryPoint>(line.Points.Count - index + 1) { new(ship.X, ship.Y) };
             for (; index < line.Points.Count; index++) points.Add(line.Points[index]);
             return line with
@@ -163,6 +184,22 @@ internal sealed class NavigationTrajectoryProjector
                 origin.Frame.State.PilotTargetMps == frame.State.PilotTargetMps &&
                 Trim(_line, frame, frame.MotionTimeMs - origin.Frame.MotionTimeMs, travelledKm - _startKm) is { } trimmed)
                 return trimmed;
+            if (source != null && _source != null && _key is { } prior && _line != null &&
+                prior.Fuel?.BoundaryKm == fuel?.BoundaryKm && SameMotion(prior.Port, port) &&
+                SameApproach(prior.Frame, frame))
+            {
+                long dt = frame.MotionTimeMs - prior.Frame.MotionTimeMs;
+                double km = ApproachLineCaptureMath.RemainingKm(prior.Frame.State.PassRoute!) -
+                    ApproachLineCaptureMath.RemainingKm(frame.State.PassRoute!);
+                var remaining = dt == 0 ? _line : Trim(_line, frame, dt, km);
+                if (remaining != null)
+                {
+                    _source = source;
+                    _startKm = travelledKm;
+                    _key = key;
+                    return _line = remaining;
+                }
+            }
             _source = source;
             _startKm = travelledKm;
             if (_key is { } previous && _line is { Leg: null, Final.Reason: "unreachable", Points.Count: > 1 } pursuit &&
