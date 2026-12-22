@@ -36,6 +36,7 @@ public sealed partial class GameSessionScreen : IScreen
     private AuthoritativeSnapshot? _lastFlightBaseline;
     private long _travelEstimateMotionTimeMs;
     private long _lastObservedForwardJumpMs;
+    private long _lastObservedBackwardMs;
     private bool _hasSnapshotBaseline;
     private bool _diagInterestingFrame;
     private readonly HashSet<string> _currentVisualObjectIds = new(StringComparer.Ordinal);
@@ -1718,7 +1719,8 @@ public sealed partial class GameSessionScreen : IScreen
                          _lastSnapshotBaselineObjects.TryGetValue(obj.ObjectId, out var prevBaseline))
                 {
                     long unseenForwardJump = prediction.TotalReconciliationForwardJumpMs - _lastObservedForwardJumpMs;
-                    long elapsedFromPrevBaseline = targetGameTimeMs - unseenForwardJump - _lastSnapshotBaselineGameTimeMs;
+                    long unseenBackward = prediction.TotalReconciliationBackwardMs - _lastObservedBackwardMs;
+                    long elapsedFromPrevBaseline = targetGameTimeMs - unseenForwardJump + unseenBackward - _lastSnapshotBaselineGameTimeMs;
                     var continuityExpected = elapsedFromPrevBaseline > 0
                         ? PredictRenderMotion(prevBaseline, elapsedFromPrevBaseline, _lastFlightBaseline)
                         : new RenderMotion(prevBaseline);
@@ -1786,6 +1788,7 @@ public sealed partial class GameSessionScreen : IScreen
             _pausedVisualAnchors.Clear();
 
         _lastObservedForwardJumpMs = prediction.TotalReconciliationForwardJumpMs;
+        _lastObservedBackwardMs = prediction.TotalReconciliationBackwardMs;
         _lastSnapshotBaselineGameTimeMs = snapshot.MotionTimeMs;
         _lastFlightBaseline = snapshot.Flight?.Status == FlightStatus.Running ? snapshot : null;
         _lastSnapshotBaselineSequence = snapshot.SnapshotSequence;

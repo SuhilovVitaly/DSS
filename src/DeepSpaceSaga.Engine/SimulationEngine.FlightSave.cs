@@ -83,10 +83,15 @@ public sealed partial class SimulationEngine
                 static bool ValidPose(GuidancePose p) => double.IsFinite(p.X) && double.IsFinite(p.Y) &&
                     double.IsFinite(p.Heading) && p.Speed is >= 0 and < double.PositiveInfinity;
                 bool continuous = request.Mode is FlightModes.Follow or FlightModes.KeepDistance or FlightModes.OrbitObject;
+                bool matching = slice.PresetMps == null && slice.Target != null && order.TargetId != null &&
+                    order.Phase is "Matching" or "Closing" &&
+                    (request is { Mode: FlightModes.Intercept, InterceptKind: "Match" } ||
+                        request is { Mode: FlightModes.Route, FinalMode: FlightFinal.Near } &&
+                        !request.Points.IsDefaultOrEmpty && order.Index == request.Points.Length - 1 && request.Points[^1].IsObject);
                 int interval = slice.PresetMps != null || request.Mode == FlightModes.OrbitObject ? 50 : 100;
-                if (!(continuous || PilotNavigation.PreservesThrottle(request)) || slice.StartMs < 0 || slice.ElapsedMs <= 0 ||
+                if (!(continuous || matching || PilotNavigation.PreservesThrottle(request)) || slice.StartMs < 0 || slice.ElapsedMs <= 0 ||
                     slice.ElapsedMs >= interval - slice.StartMs % interval || slice.RemainingMs is < 0 or > 1000 ||
-                    slice.PresetMps == null && !continuous && !PilotNavigation.IsDynamicMeeting(request) &&
+                    slice.PresetMps == null && !continuous && !matching && !PilotNavigation.IsDynamicMeeting(request) &&
                         !(request.Mode == FlightModes.AutoDock && order.Phase == "Matching") ||
                     (continuous || request.Mode == FlightModes.AutoDock) && slice.Target == null ||
                     slice.PresetMps is double preset && (!double.IsFinite(preset) || preset < 0) ||

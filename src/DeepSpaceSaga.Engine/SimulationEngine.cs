@@ -3578,13 +3578,13 @@ public sealed partial class SimulationEngine : IDisposable
         return obj == null ? ObservedGroup(id, time) : RuntimeMotion.At(obj, time);
     }
 
-    private void AdvanceMotionTo(long gameTimeMs, Func<long, long> surveyCalendarAt)
+    private void AdvanceMotionTo(long gameTimeMs, Func<long, long> surveyCalendarAt, bool observation = true)
     {
         if (IsStoppedByStationSecurity) return;
         int shuttle = FreeFlyingRescue();
         if (!HasFlight && !CycleHelp && shuttle < 0 && !ChapterServices && _demoCampaign.PirateWorld is null && !HasResourceSurveys && !_dialogue.Progress.SecurityIncidents.Any(i => !i.Completed))
         {
-            CompleteActiveEngineCycles(gameTimeMs);
+            CompleteActiveEngineCycles(gameTimeMs, observation);
             _appliedMotionTimeMs = gameTimeMs;
             RefreshCycleOrder();
             return;
@@ -3639,7 +3639,7 @@ public sealed partial class SimulationEngine : IDisposable
             if (IsStoppedByStationSecurity) return;
             var dockingCycle = shuttle >= 0 && _demoDefinitions.ChapterOne
                 ? _objects[shuttle].Modules.FirstOrDefault(m => m.ModuleId == "rescue-engine")?.ActiveCycle : null;
-            CompleteActiveEngineCycles(next);
+            CompleteActiveEngineCycles(next, observation || dockingCycle != null);
             RefreshCycleOrder();
             AdvanceThreatRoute(next);
             UpdateStationSecurity(next);
@@ -3664,7 +3664,7 @@ public sealed partial class SimulationEngine : IDisposable
         }
     }
 
-    private void CompleteActiveEngineCycles(long gameTimeMs)
+    private void CompleteActiveEngineCycles(long gameTimeMs, bool observation = true)
     {
         for (int objectIndex = 0; objectIndex < _objects.Count; objectIndex++)
         {
@@ -3698,7 +3698,8 @@ public sealed partial class SimulationEngine : IDisposable
                         }
                     }
                     if (module.ActiveCycle is not { } cycle || gameTimeMs <= cycle.StartedGameTimeMs ||
-                        gameTimeMs - cycle.StartedGameTimeMs < cycle.DurationMs)
+                        gameTimeMs - cycle.StartedGameTimeMs < cycle.DurationMs ||
+                        !observation && cycle.DurationMs == 0)
                     {
                         break;
                     }

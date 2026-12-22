@@ -589,7 +589,7 @@ public class EconomyTimeContinuityTests
             GameState = gs with
             {
                 TradingEconomyContinuation = null, // A fresh scenario has no continuation manifest.
-                // Recreate a fresh scenario rather than importing a current combat continuation.
+                ScenarioContext = null, // The synthetic market does not load a story package.
 
                 MarketKnowledge = null, // New fixture profile gets its own initial observation.
                 TradingMap = null,

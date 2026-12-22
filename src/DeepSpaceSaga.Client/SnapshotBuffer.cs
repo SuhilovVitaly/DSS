@@ -9,7 +9,8 @@ public sealed record SnapshotPrediction(
     long EffectivePredictionDeltaMs,
     SimulationSpeed CurrentSpeed,
     long ReconciliationForwardJumpMs,
-    long TotalReconciliationForwardJumpMs = 0);
+    long TotalReconciliationForwardJumpMs = 0,
+    long TotalReconciliationBackwardMs = 0);
 
 /// <summary>
 /// Thread-safe holder for the latest authoritative snapshot.
@@ -59,6 +60,7 @@ public sealed class SnapshotBuffer
     private long _accumulatedPredictionGameTimeMs;
     private long _lastReconciliationForwardJumpMs;
     private long _totalReconciliationForwardJumpMs;
+    private long _totalReconciliationBackwardMs;
     private bool _awaitingFirstSnapshotAfterResume;
 
     public SnapshotBuffer()
@@ -113,6 +115,7 @@ public sealed class SnapshotBuffer
                 _pendingConfirmedSpeed = null;
                 _awaitingFirstSnapshotAfterResume = false;
                 _totalReconciliationForwardJumpMs = 0;
+                _totalReconciliationBackwardMs = 0;
             }
             else if (_latest is not null)
             {
@@ -132,11 +135,22 @@ public sealed class SnapshotBuffer
                 _pendingConfirmedSpeed = null;
                 previousPredictedGameTimeMs = snapshot.MotionTimeMs;
             }
+            bool slowing = _latest != null && (int)snapshot.CurrentSpeed < (int)_latest.Snapshot.CurrentSpeed;
             _latest = value;
             ObserveNpcScene(snapshot, snapshot.MotionTimeMs);
             _events.Receive(snapshot);
 
-            // A newer authoritative baseline must not make visual game time run backward.
+            // An explicit stopped motion clock is authoritative. The renderer holds the
+            // last visual pose and blends on resume. Do not carry packet latency into
+            // future guidance. Legacy snapshots have only the display clock.
+            if (snapshot.SimulationTimeMs.HasValue && (snapshot.CurrentSpeed == SimulationSpeed.Speed0 || slowing) &&
+                (_pendingConfirmedSpeed == null || _pendingConfirmedSpeed == snapshot.CurrentSpeed) &&
+                previousPredictedGameTimeMs > snapshot.MotionTimeMs)
+            {
+                _totalReconciliationBackwardMs += previousPredictedGameTimeMs - snapshot.MotionTimeMs;
+                previousPredictedGameTimeMs = snapshot.MotionTimeMs;
+            }
+
             long rawDeltaMs = previousPredictedGameTimeMs - snapshot.MotionTimeMs;
             _accumulatedPredictionGameTimeMs = Math.Max(0, rawDeltaMs);
 
@@ -217,7 +231,8 @@ public sealed class SnapshotBuffer
                 long effectiveDelta = _accumulatedPredictionGameTimeMs
                     + RealTicksToGameMs(now - _predictionSegmentStartedAtTimestamp, _currentSpeed);
 
-                return new SnapshotPrediction(_latest, effectiveDelta, _currentSpeed, _lastReconciliationForwardJumpMs, _totalReconciliationForwardJumpMs);
+                return new SnapshotPrediction(_latest, effectiveDelta, _currentSpeed, _lastReconciliationForwardJumpMs,
+                    _totalReconciliationForwardJumpMs, _totalReconciliationBackwardMs);
             }
         }
     }

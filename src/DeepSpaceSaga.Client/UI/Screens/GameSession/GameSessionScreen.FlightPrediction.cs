@@ -22,7 +22,12 @@ public sealed partial class GameSessionScreen
 
         private static bool CanAdvance(FlightRequest request) => PilotNavigation.UsesInterceptCourse(request) ||
             PilotNavigation.IsApproachTo(request) || ManeuverThrottleForecast.Tracking(request) ||
-            request is { Mode: FlightModes.AutoDock, PilotSpeed: true };
+            request is { Mode: FlightModes.AutoDock, PilotSpeed: true } ||
+            request.Mode is FlightModes.MatchVelocity or FlightModes.SetSpeed ||
+            request is { Mode: FlightModes.Intercept, InterceptKind: "Match" } ||
+            request.Mode == FlightModes.AlignTo && request.HeadingDeg != null ||
+            request.Mode == FlightModes.Route && (request.FinalMode is FlightFinal.Stop or FlightFinal.Pass ||
+                request.FinalMode == FlightFinal.Near && !request.Points.IsDefaultOrEmpty && request.Points[^1].IsObject);
 
         internal FlightStep? At(AuthoritativeSnapshot world, ObjectMotionSnapshot ship, long elapsed)
         {
@@ -36,6 +41,19 @@ public sealed partial class GameSessionScreen
             }
             if (_frame == null) return null;
             if (_sample != null && _elapsed == elapsed) return _sample;
+
+            if (_sample is { State.Status: FlightStatus.Completed } finished && elapsed > _elapsed)
+            {
+                long drift = elapsed - _elapsed;
+                _elapsed = elapsed;
+                IntegratedMs += drift;
+                Calculations++;
+                return _sample = finished with
+                {
+                    Ship = HoldMotion.Sample(finished.Ship, drift),
+                    DistanceKm = finished.DistanceKm + drift * finished.Ship.SpeedKmS / 1000
+                };
+            }
 
             var next = _frame with { DeltaMs = elapsed };
             // The 50 ms burn and 100 ms matching controllers both preserve

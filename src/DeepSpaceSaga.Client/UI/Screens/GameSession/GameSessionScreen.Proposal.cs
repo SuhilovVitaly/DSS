@@ -27,7 +27,8 @@ public sealed partial class GameSessionScreen
     private NavigationTrajectoryProjector.RouteLine Forecast(AuthoritativeSnapshot world, FlightFrame frame)
     {
         bool draft = _flightCard.Draft != null || _proposal != null;
-        if (frame.State.Request.PilotSpeed || frame.State.Request.InterceptKind == FlightRequest.CoastIntercept)
+        double travelled = 0;
+        if (!draft || frame.State.Request.PilotSpeed || frame.State.Request.InterceptKind == FlightRequest.CoastIntercept)
         {
             bool pilot = frame.State.Request.PilotSpeed;
             if (pilot && draft)
@@ -43,9 +44,11 @@ public sealed partial class GameSessionScreen
             // A draft starts at the observed pose. It was not in force during
             // the elapsed portion of the current snapshot.
             if (!draft && elapsed > 0 && frame.State.Status == FlightStatus.Running &&
-                pilot && FindPlayerShipMotion(world) is { } player && _prediction.At(world, player, elapsed) is { } step)
+                FindPlayerShipMotion(world) is { } player && _prediction.At(world, player, elapsed) is { } step)
             {
-                if (step.State.Status != FlightStatus.Running || step.State.Request.Mode == FlightModes.SetSpeed)
+                travelled = step.DistanceKm;
+                if (step.State.Status != FlightStatus.Running || step.State.Request.Mode == FlightModes.SetSpeed ||
+                    step.State.Phase == "PortReady")
                     return new([new(step.Ship.X, step.Ship.Y)], null, step.State);
                 frame = frame with { State = step.State };
                 ship = step.Ship;
@@ -60,7 +63,7 @@ public sealed partial class GameSessionScreen
             {
                 Ship = PreviewShip(ship), Target = target, MotionTimeMs = world.MotionTimeMs + elapsed,
                 State = frame.State with { PilotTargetMps = preset, Reason = null,
-                    HorizonMs = _proposal == null && !PilotNavigation.UsesInterceptCourse(frame.State.Request)
+                    HorizonMs = pilot && _proposal == null && !PilotNavigation.UsesInterceptCourse(frame.State.Request)
                         ? Math.Max(0, frame.State.HorizonMs - elapsed) : frame.State.HorizonMs }
             };
         }
@@ -70,7 +73,7 @@ public sealed partial class GameSessionScreen
             CruiseLimit.FixedPass(frame.State.Request) && frame.State.Phase != "Cycle"
                 ? frame with { Ship = frame.Ship with { TurnStepDegrees = PanelEngine?.EngineMotion?.TurnStepDegrees ?? 1 } }
                 : frame, world.FlightFuel, world.CurrentSpeed == SimulationSpeed.Speed0 ? null : world.SnapshotSequence,
-            ObservedContact(world, world.FlightFuel?.BoundaryId));
+            ObservedContact(world, world.FlightFuel?.BoundaryId), draft ? null : world, travelled);
     }
 
     private NavigationTrajectoryProjector.RouteLine? ContactLine(AuthoritativeSnapshot world, FlightState? active)

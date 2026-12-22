@@ -18,7 +18,9 @@ public static class DockPlan
         {
             var t = Target(elapsed);
             double distance = ArrivalPlan.Range(ship, t.X, t.Y);
-            bool inside = distance <= state.DockRangeKm;
+            // FirstEntry measures world units (10 per km). Do not switch back to
+            // acceleration on a rounding residual at the very same boundary.
+            bool inside = distance <= state.DockRangeKm + CoastIntercept.EntryTolerance / 10;
             bool ready = inside && VelocityPlan.Compatible(ship, t);
             state = state with
             {

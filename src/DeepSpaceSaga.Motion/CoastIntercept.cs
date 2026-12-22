@@ -233,6 +233,8 @@ internal static partial class CoastIntercept
 
     // Advance by a lower bound on time to contact, including the target's motion.
     // One world unit is the same 100 m capture radius as a powered intercept.
+    internal const double EntryTolerance = 1e-8;
+
     internal static long FirstEntry(FlightFrame f, Path path, double radius)
     {
         var observed = f.Target!;
@@ -254,7 +256,7 @@ internal static partial class CoastIntercept
                 (x, y) = (target.X, target.Y);
             }
             double gap = double.Hypot(ship.X - x, ship.Y - y) - radius;
-            if (gap <= 1e-8) break;
+            if (gap <= EntryTolerance) break;
             if (straight && ms >= path.TurnMs)
             {
                 // Allow more than the contact tolerance plus coordinate roundoff

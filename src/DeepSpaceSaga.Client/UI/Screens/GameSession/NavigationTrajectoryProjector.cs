@@ -81,7 +81,49 @@ internal sealed class NavigationTrajectoryProjector
         private (FlightFrame Frame, FlightFuelBasis? Fuel, ulong? Revision, ObjectMotionSnapshot? Port)? _key;
         private RouteLine? _line;
         internal int Calculations { get; private set; }
-        internal void Clear() { _key = null; _line = null; }
+        private AuthoritativeSnapshot? _source;
+        private double _startKm;
+        internal void Clear() { _key = null; _line = null; _source = null; }
+
+        // Only a live prediction advanced from this very snapshot can consume
+        // the prefix. Drafts, new observations and course changes start afresh.
+        // Walk in travel order so crossing one's own track cannot skip a turn.
+        private static RouteLine? Trim(RouteLine line, FlightFrame frame, long dt, double km)
+        {
+            if (dt <= 0 || km < 0 || line.Points.Count < 2 || line.Leg?.Ms <= dt || line.JoinMs <= dt ||
+                line.Leg == null && line.JoinMs == null && frame.State.Request.Mode != FlightModes.Escape)
+                return null;
+
+            var ship = frame.Ship;
+            double remaining = km;
+            int index = 1;
+            for (; index < line.Points.Count; index++)
+            {
+                var a = line.Points[index - 1];
+                var b = line.Points[index];
+                double length = double.Hypot(b.X - a.X, b.Y - a.Y) / 10;
+                if (length > remaining)
+                {
+                    // A chord can be shorter than the arc. If this pose is off
+                    // the planned segment, rebuild instead of joining branches.
+                    double u = remaining / length;
+                    if (ArrivalPlan.Range(ship, a.X + u * (b.X - a.X), a.Y + u * (b.Y - a.Y)) > .05)
+                        return null;
+                    break;
+                }
+                remaining -= length;
+            }
+            if (index == line.Points.Count) return null;
+            var points = new List<FutureTrajectoryPoint>(line.Points.Count - index + 1) { new(ship.X, ship.Y) };
+            for (; index < line.Points.Count; index++) points.Add(line.Points[index]);
+            return line with
+            {
+                Points = points,
+                JoinMs = line.JoinMs - dt,
+                Leg = line.Leg is { } leg ? leg with { Ms = leg.Ms - dt, Km = Math.Max(0, leg.Km - km) } : null,
+                Final = line.Final.MeetingMs is long meet ? line.Final with { MeetingMs = Math.Max(0, meet - dt) } : line.Final
+            };
+        }
 
         // Before the next bearing decision the first point moves, while all
         // subsequent samples still belong to the same motion-time boundaries.
@@ -106,7 +148,8 @@ internal sealed class NavigationTrajectoryProjector
                 Math.Abs(ArrivalPlan.Delta(now.Ship.Direction, ship.Direction)) < 1e-7;
         }
 
-        internal RouteLine Get(FlightFrame frame, FlightFuelBasis? fuel, ulong? revision, ObjectMotionSnapshot? port = null)
+        internal RouteLine Get(FlightFrame frame, FlightFuelBasis? fuel, ulong? revision, ObjectMotionSnapshot? port = null,
+            AuthoritativeSnapshot? source = null, double travelledKm = 0)
         {
             var key = (frame, fuel, revision, port);
             // A paused frame has no publication revision. A changing fuel quote
@@ -115,6 +158,13 @@ internal sealed class NavigationTrajectoryProjector
                 (revision == null ? saved.Fuel?.BoundaryKm == fuel?.BoundaryKm : saved.Fuel == fuel) &&
                 SameMotion(saved.Port, port) && SameObservation(saved.Frame, frame))
                 return _line;
+            if (source != null && ReferenceEquals(source, _source) && _key is { } origin && _line != null &&
+                origin.Frame.State.Id == frame.State.Id && origin.Frame.State.Request == frame.State.Request &&
+                origin.Frame.State.PilotTargetMps == frame.State.PilotTargetMps &&
+                Trim(_line, frame, frame.MotionTimeMs - origin.Frame.MotionTimeMs, travelledKm - _startKm) is { } trimmed)
+                return trimmed;
+            _source = source;
+            _startKm = travelledKm;
             if (_key is { } previous && _line is { Leg: null, Final.Reason: "unreachable", Points.Count: > 1 } pursuit &&
                 SamePursuit(previous.Frame, frame))
             {
@@ -241,7 +291,24 @@ internal sealed class NavigationTrajectoryProjector
                 dt = 1000 - frame.MotionTimeMs % 100;
             var step = PilotNavigation.ProjectGuidance(frame with { DeltaMs = dt });
             if (step.State.Reason != null && step.State.Status == FlightStatus.Running) return new(points, null, step.State);
-            if (step.State.Status == FlightStatus.Completed && step.UsedMs < dt)
+            // Guidance may coast through the rest of the last sample. Locate
+            // the first millisecond of the terminal phase, not the sample end.
+            bool reachedBand = step.State.Phase is "Holding" or "Circling" && frame.State.Phase != step.State.Phase;
+            if (reachedBand || step.State.Status == FlightStatus.Completed && first.Request.Mode == FlightModes.AlignTo)
+            {
+                long low = 0, high = dt;
+                while (high - low > 1)
+                {
+                    long mid = (low + high) / 2;
+                    var sample = PilotNavigation.ProjectGuidance(frame with { DeltaMs = mid });
+                    if (reachedBand ? sample.State.Phase == step.State.Phase : sample.State.Status == FlightStatus.Completed)
+                        high = mid;
+                    else low = mid;
+                }
+                step = PilotNavigation.ProjectGuidance(frame with { DeltaMs = high });
+                dt = high;
+            }
+            else if (step.State.Status == FlightStatus.Completed && step.UsedMs < dt)
                 step = PilotNavigation.ProjectGuidance(frame with { DeltaMs = step.UsedMs });
             distance += step.DistanceKm;
             elapsed += step.UsedMs;

@@ -46,7 +46,9 @@ public static partial class PilotNavigation
         if (f.State.Slice is not { } slice) return Integrate(f, batch, guidanceOnly);
         if (f.DeltaMs == 0) return new(f.Ship, f.State, 0, 0);
         f = f with { State = f.State with { Slice = null } };
-        if (!(PreservesThrottle(f.State.Request) || GuidanceSampling.Continuous(f.State.Request)) ||
+        bool near = f.State.Request is { Mode: FlightModes.Route, FinalMode: FlightFinal.Near } &&
+            f.State.Phase == "Matching" && slice.PresetMps == null;
+        if (!(near || PreservesThrottle(f.State.Request) || GuidanceSampling.Continuous(f.State.Request)) ||
             GuidanceSampling.Resume(f, slice, PilotPreset(f)) is not { } origin)
             return Integrate(f, batch, guidanceOnly);
         var step = Integrate(origin, batch, guidanceOnly, slice.PreviousTurn);

@@ -102,7 +102,9 @@ internal static class GuidanceSampling
             {
                 Correcting = slice.WasCorrecting,
                 RemainingMs = slice.RemainingMs, LeaderHeading = slice.Bearing, TurnLock = slice.TurnLock,
-                HorizonMs = f.State.HorizonMs + (matching ? ms : 0),
+                HorizonMs = f.State.HorizonMs + (slice.PresetMps == null &&
+                    (f.State.Request is { Mode: FlightModes.Intercept, InterceptKind: "Match" } or
+                        { Mode: FlightModes.Route, FinalMode: FlightFinal.Near }) ? ms : 0),
                 EscapeRemainingMs = f.State.EscapeRemainingMs + (f.State.Request.Mode == FlightModes.Escape ? ms : 0),
                 CoastCourse = null, PassRoute = null, MeetingMs = null, MeetingX = null, MeetingY = null
             }

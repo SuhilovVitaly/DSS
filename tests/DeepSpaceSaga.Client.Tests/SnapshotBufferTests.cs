@@ -7,6 +7,35 @@ namespace DeepSpaceSaga.Client.Tests;
 
 public class SnapshotBufferTests
 {
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(5)]
+    [InlineData(10)]
+    [InlineData(20)]
+    [InlineData(100)]
+    public void DelayedPauseDoesNotAdvanceMotionAfterResume(int rate)
+    {
+        var speed = (SimulationSpeed)rate;
+        long now = 0;
+        var buffer = new SnapshotBuffer(() => now * Stopwatch.Frequency / 1000);
+        void Publish(ulong seq, long ms, SimulationSpeed pace) =>
+            buffer.Update(new(seq, ms * 300, pace, [], SimulationTimeMs: ms));
+        Publish(1, 0, speed);
+        now = 1040;
+        buffer.CurrentSpeed = SimulationSpeed.Speed0;
+        Publish(2, 250 * rate, SimulationSpeed.Speed0);
+        Assert.Equal(0, buffer.EffectivePredictionDeltaMs);
+        now += 1000;
+        Publish(3, 250 * rate, SimulationSpeed.Speed0);
+        buffer.CurrentSpeed = speed;
+        Publish(4, 250 * rate, speed);
+        now += 1000;
+        Assert.Equal(250 * rate, buffer.EffectivePredictionDeltaMs);
+        Publish(5, 500 * rate, speed);
+        Assert.Equal(0, buffer.EffectivePredictionDeltaMs);
+    }
+
     [Fact]
     public void SpeedAcknowledgedBeforeCommandReturnsDoesNotMaskNextAutoPause()
     {
@@ -16,6 +45,21 @@ public class SnapshotBufferTests
         buffer.CurrentSpeed = SimulationSpeed.Speed4;
         buffer.Update(new(3, 500, SimulationSpeed.Speed0, []));
         Assert.Equal(SimulationSpeed.Speed0, buffer.CurrentSpeed);
+    }
+
+    [Fact]
+    public void ConfirmedSlowdownRebasesMotionAndPreservesVisualCorrection()
+    {
+        long now = 0;
+        var buffer = new SnapshotBuffer(() => now * Stopwatch.Frequency / 1000);
+        buffer.Update(new(1, 0, SimulationSpeed.Speed4, [], SimulationTimeMs: 0));
+        now = 1040;
+        buffer.CurrentSpeed = SimulationSpeed.Speed1;
+        buffer.Update(new(2, 7500000, SimulationSpeed.Speed1, [], SimulationTimeMs: 25000));
+        Assert.Equal(0, buffer.EffectivePredictionDeltaMs);
+        Assert.Equal(1000, buffer.LatestPrediction!.TotalReconciliationBackwardMs);
+        now += 1000;
+        Assert.Equal(250, buffer.EffectivePredictionDeltaMs);
     }
 
     [Fact]

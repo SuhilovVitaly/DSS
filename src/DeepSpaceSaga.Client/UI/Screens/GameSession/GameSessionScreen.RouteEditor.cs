@@ -262,7 +262,7 @@ public sealed partial class GameSessionScreen
             return;
         }
         if (_flightCard.Draft == null && CruiseLimit.FixedPass(request)) return;
-        if (request.PilotSpeed || !ReferenceEquals(world, _routeSnapshot) || _routePreview != request)
+        if (_flightCard.Draft == null || request.PilotSpeed || !ReferenceEquals(world, _routeSnapshot) || _routePreview != request)
         {
             _routeSnapshot = world; _routePreview = request;
             var state = RoutePlan.Select(new("preview", player.ObjectId, PlayerEngineModuleId, request, SpeedLimitKmS: CruiseLimit.Resolve(request, limits.MaxSpeedKmS),
