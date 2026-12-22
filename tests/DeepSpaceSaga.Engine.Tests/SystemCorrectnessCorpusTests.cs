@@ -16,7 +16,7 @@ public sealed class SystemCorrectnessCorpusTests(ITestOutputHelper output)
     internal static GameDataRegistry V2Registry(ulong seed) => ((seed - 1) & 32) == 0 ? Speed2.Value : Speed4.Value;
     internal static SolarSystemGenerationConfig LegacyConfig() => EngineContentLoader.LoadSolarSystemGenerationConfig(
         Path.Combine(SeededWorldBootstrapTests.ClientRoot, "Settings.json"))! with
-    { GeneratorVersion = 1, BeltWidthFraction = .08, Clusters = new(3, 5, 10, 12, .5, 2, 3, 7, 15, 35) };
+    { GeneratorVersion = 1, DistanceScale = 1, BeltWidthFraction = .08, Clusters = new(3, 5, 10, 12, .5, 2, 3, 7, 15, 35) };
 
     public static IEnumerable<object[]> V2Ranges()
     {

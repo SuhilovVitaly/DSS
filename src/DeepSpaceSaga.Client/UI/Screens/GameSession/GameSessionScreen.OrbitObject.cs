@@ -38,7 +38,7 @@ public sealed partial class GameSessionScreen
 
     private void DrawOrbitPath(SKCanvas canvas, int w, int h)
     {
-        if (_buffer.Latest?.Snapshot is not { } world || OrbitFrame(world) is not { } frame) return;
+        if (_mapPresentationSnapshot is not { } world || OrbitFrame(world) is not { } frame) return;
         if (!ReferenceEquals(world, _orbitSnapshot))
         {
             _orbitSnapshot = world;

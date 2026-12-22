@@ -13,7 +13,10 @@ public sealed class ClusterInteractionEvidenceTests
     private static SimulationEngine Create(int generatorVersion = 2)
     {
         string settings = DefaultSystemContentTests.Settings, client = Path.GetDirectoryName(settings)!;
-        var engine = SimulationEngine.CreateFromSettingsFile(settings);
+        // Select the generated cluster scenario explicitly. The default startup
+        // package may instead enforce Aurora's single-station rules.
+        string path = Path.Combine(client, "Scenarios/Default_500/scenario.json");
+        var engine = SimulationEngine.CreateFromScenarioFile(settings, path);
         var config = EngineContentLoader.LoadSolarSystemGenerationConfig(settings)!;
         if (generatorVersion == 1)
             config = config with
@@ -31,7 +34,7 @@ public sealed class ClusterInteractionEvidenceTests
                     InterclusterMaxDays = 35
                 }
             };
-        var source = ScenarioLoader.LoadFromFile(Path.Combine(client, "Scenarios/Default_500/scenario.json"));
+        var source = ScenarioLoader.LoadFromFile(path);
         engine.LoadScenario(source with { GameState = source.GameState with { MasterSeed = 1, CurrentSpeed = "Speed0" } }, generation: config with
         { MinPlanets = 7, MaxPlanets = 7, MinBelts = 5, MaxBelts = 5, Clusters = config.Clusters! with { MinClusters = 5, MaxClusters = 5, MinStations = 12, MaxStations = 12 } });
         return engine;

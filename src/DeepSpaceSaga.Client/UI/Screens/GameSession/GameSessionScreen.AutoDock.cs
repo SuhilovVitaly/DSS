@@ -16,7 +16,9 @@ public sealed partial class GameSessionScreen
             ObservedContact(world, id) is not { } station || station.ObjectType != "Station") return null;
         if (p.IsDocked) return p.DockedStationObjectId == id ? "PortRelease" : null;
         if (world.Flight is { Request.Mode: FlightModes.AutoDock, Status: FlightStatus.Running }) return "PortWait";
-        if (station.DockingRangeKm is not double radius) return "PortDenied";
+        if (station.DockingRangeKm is not double radius || world.InstalledModules.IsDefaultOrEmpty ||
+            !ManeuverEngineReady(world.InstalledModules.FirstOrDefault(m => !m.CommandTypeIds.IsDefaultOrEmpty &&
+                m.CommandTypeIds.Contains(NavigationComputerCommandTypes.Dock)))) return "PortDenied";
         return PortStep(world.DemoCampaign?.Aurora?.Phase == "rescued",
             ArrivalPlan.Range(p, station.X, station.Y) <= radius && VelocityPlan.Compatible(p, station));
     }
@@ -37,7 +39,7 @@ public sealed partial class GameSessionScreen
 
     private void DrawPortPath(SKCanvas canvas, int w, int h)
     {
-        if (_buffer.Latest?.Snapshot is not { ActiveDialogue: null, Flight: { Status: FlightStatus.Running, Request.Mode: FlightModes.AutoDock, Phase: "PortApproach" } s } world ||
+        if (_mapPresentationSnapshot is not { ActiveDialogue: null, Flight: { Status: FlightStatus.Running, Request.Mode: FlightModes.AutoDock, Phase: "PortApproach" } s } world ||
             PanelEngine?.EngineMotion is not { } l || FindPlayerShipMotion(world) is not { } p || ObservedContact(world, s.TargetId) is not { } port) return;
         if (!ReferenceEquals(world, _portSnapshot))
         {

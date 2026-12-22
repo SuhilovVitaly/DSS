@@ -178,8 +178,11 @@ public sealed class MeetingForecastTests
         using var cancel = new CancellationTokenSource();
         var batch = new MeetingForecast.Batch(false);
         batch.Submit(() => { cancel.Cancel(); return false; });
-        Assert.ThrowsAny<OperationCanceledException>(() => batch.FirstMismatch(cancel.Token));
+        Assert.Null(batch.FirstMismatch(cancel.Token));
         var f = Snapshot();
-        Assert.ThrowsAny<OperationCanceledException>(() => new MeetingForecast(f).ProjectBatch(f, 16, cancel.Token));
+        var forecast = new MeetingForecast(f);
+        Assert.Null(forecast.ProjectBatchOrNull(f, 16, cancel.Token));
+        Assert.ThrowsAny<OperationCanceledException>(() => forecast.ProjectBatch(f, 16, cancel.Token));
+        Assert.Equal(PilotNavigation.Step(f), Assert.Single(forecast.ProjectBatchOrNull(f, 1, default)!));
     }
 }

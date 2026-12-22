@@ -45,7 +45,7 @@ public sealed class DemoEp0034Us0002Tk0003Tests
                 DialogueState = null,
                 SpaceObjects = save.GameState.SpaceObjects.Select(s => s.ObjectId == Ship ? ship : s).ToArray()
             }
-        }), true), isSave: true);
+        }), allowNonZeroGameTime: true, isSave: true), isSave: true);
         engine.SetSpeed(SimulationSpeed.Speed0);
         return engine;
     }

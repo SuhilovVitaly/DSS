@@ -30,33 +30,27 @@ public static class ScenarioRepository
         if (!Directory.Exists(scenariosDirectory))
             return Array.Empty<ScenarioInfo>();
 
+        if (working)
+            return ListWorkingScenarios(scenariosDirectory, demoProfile);
+
         var result = new List<ScenarioInfo>();
         foreach (var path in Directory.EnumerateFiles(scenariosDirectory, "scenario.json", SearchOption.AllDirectories))
         {
             try
             {
                 var scenario = ScenarioLoader.LoadFromFile(path);
-                if (working && scenario.Metadata.ScenarioId is not ("aurora" or "demo" or ManeuverScenarioId)) continue;
                 if (scenario.Metadata.Hidden == true || demoProfile && scenario.Metadata.ScenarioId != "demo")
                     continue;
-                int? crew = null;
                 // Versions kept for Continue must never appear as separate New Game choices.
-                if ((working || scenario.Metadata.ScenarioId == "aurora") &&
+                if (scenario.Metadata.ScenarioId == "aurora" &&
                     !String.Equals(Path.GetFullPath(path),
                         ResolvePlayableScenario(scenariosDirectory, scenario.Metadata.ScenarioId),
                         StringComparison.OrdinalIgnoreCase)) continue;
-                if (working)
-                {
-                    using var probe = Content.EngineContentLoader.CreateEngineFromScenarioFile(
-                        Path.Combine(scenariosDirectory, "..", "Settings.json"), path);
-                    crew = probe.CaptureSnapshot().CarrierOperations?.Crew.Length;
-                }
                 result.Add(new ScenarioInfo(
                     ScenarioPath: path,
                     ScenarioId: scenario.Metadata.ScenarioId,
                     Name: scenario.Metadata.Name,
-                    Description: scenario.Metadata.Description ?? string.Empty)
-                { CrewCount = crew });
+                    Description: scenario.Metadata.Description ?? string.Empty));
             }
             catch (Exception error) when (error is Content.ContentException or ScenarioException or IOException or UnauthorizedAccessException or InvalidDataException or System.Text.Json.JsonException)
             {
@@ -64,10 +58,26 @@ public static class ScenarioRepository
             }
         }
 
-        if (working)
-            return result.GroupBy(item => item.ScenarioId, StringComparer.OrdinalIgnoreCase)
-                .Where(group => group.Count() == 1).Select(group => group.Single()).OrderBy(item => item.ScenarioId).ToArray();
         return result.OrderBy(s => s.ScenarioId, StringComparer.Ordinal).ToArray();
+    }
+
+    internal static ScenarioInfo[] ListWorkingScenarios(string directory, bool demoProfile, Action<string>? onStarter = null)
+    {
+        var choices = new List<ScenarioInfo>();
+        foreach (string id in new[] { "aurora", ManeuverScenarioId, "demo" })
+        {
+            if (demoProfile && id != "demo") continue;
+            try
+            {
+                choices.Add(Content.EngineContentLoader.ReadPlayableScenarioInfo(directory, id, onStarter));
+            }
+            catch (Exception error) when (error is Content.ContentException or ScenarioException or IOException or
+                UnauthorizedAccessException or InvalidDataException or System.Text.Json.JsonException)
+            {
+                // A broken package must not hide its playable siblings.
+            }
+        }
+        return choices.ToArray();
     }
 
     /// <summary>

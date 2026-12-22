@@ -36,7 +36,7 @@ public sealed class DemoEp0034Us0006Tk0005Tests
     internal static readonly string[] ScreenKeys =
     [
         "Title", "Journal", "BoardEmpty", "JournalEmpty", "Unavailable", "InFlight", "Accept", "Pending", "Accepted",
-        "Rejected", "OfferPassengers", "OfferCargo", "OfferTerms", "OfferPayout", "ObligationLine", "Duration", "Time",
+        "Rejected", "OfferPassengers", "OfferCargo", "OfferTerms", "ReservedTerms", "ScrollOffers", "OfferPayout", "ObligationLine", "Duration", "Time",
     ];
 
     internal static IEnumerable<string> AllKeys() => ScreenKeys
@@ -81,7 +81,7 @@ public sealed class DemoEp0034Us0006Tk0005Tests
         var expected = new Dictionary<string, int>
         {
             ["OfferPassengers"] = 2, ["OfferCargo"] = 2, ["OfferTerms"] = 3, ["OfferPayout"] = 6,
-            ["ObligationLine"] = 6, ["Duration"] = 2, ["Time"] = 3,
+            ["ReservedTerms"] = 2, ["ScrollOffers"] = 3, ["ObligationLine"] = 6, ["Duration"] = 2, ["Time"] = 3,
         };
         foreach (var (key, count) in expected)
             foreach (var dictionary in new[] { en, ru })

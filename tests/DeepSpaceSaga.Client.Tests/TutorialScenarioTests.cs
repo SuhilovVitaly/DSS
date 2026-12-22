@@ -87,7 +87,7 @@ public sealed class TutorialScenarioTests
 
         var listed = ScenarioRepository.ListScenarios(ScenariosDirectory);
         Assert.DoesNotContain(listed, s => s.ScenarioId == ScenarioRepository.TutorialScenarioId);
-        Assert.Equal(["default", "default_500", "docked", "market-profiles", "player_ship_only", "undocked"],
+        Assert.Equal(["aurora", "default", "default_500", "demo", "docked", "market-profiles", "player_ship_only", "undocked"],
             listed.Select(s => s.ScenarioId).ToArray());
     }
 
@@ -122,8 +122,14 @@ public sealed class TutorialScenarioTests
     {
         IGameSessionFactory factory = new Program.LocalGameSessionFactory();
 
-        Assert.Equal(ExpectedTutorialPath, factory.GetTutorialScenarioPath());
-        Assert.DoesNotContain(factory.ListScenarios(), s => s.ScenarioId == ScenarioRepository.TutorialScenarioId);
+        // The direct start is profile-specific. Only development uses the hidden tutorial.
+        string folder = PublicDemoProfile.Enabled ? "Demo" : factory.IsDemoProfile ? "AuroraV2" : "Tutorial";
+        Assert.Equal(Path.Combine(ScenariosDirectory, folder, "scenario.json"), factory.GetTutorialScenarioPath());
+        var choices = factory.ListScenarios();
+        Assert.DoesNotContain(choices, s => s.ScenarioId == ScenarioRepository.TutorialScenarioId);
+        if (PublicDemoProfile.Enabled) Assert.Empty(choices);
+        else if (factory.OffersScenarioChoice)
+            Assert.Equal(["aurora", "default_500", "demo"], choices.Select(s => s.ScenarioId).ToArray());
     }
 
     [Fact]

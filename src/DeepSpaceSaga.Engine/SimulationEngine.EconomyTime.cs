@@ -59,7 +59,9 @@ public sealed partial class SimulationEngine
 
             // Keep equal-time effects ordered: start above, motion, completion, market hour,
             // pending unload, meal, fee, deadline, then commit the calendar cursor.
-            AdvanceMotionTo(MotionAt(next), SurveyCalendarAt);
+            // A market or meal boundary is not a new motion observation. Pending
+            // one-shot inputs belong to the end of the requested world update.
+            AdvanceMotionTo(MotionAt(next), SurveyCalendarAt, next == gameTimeMs);
             if (ApplyStationSecurityStop()) return;
             if ((_auroraStop ?? _piratePauseClock ?? _arrivalStop) is { } interrupted) next = interrupted.GameTimeMs;
             CompleteResourceSurveys(next);

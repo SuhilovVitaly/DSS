@@ -11,6 +11,55 @@ public sealed class ApproachToEngineTests
     private static FlightRequest Live => new(FlightModes.Route, Points: [new(null, null, "OTHER")],
         FinalMode: FlightFinal.Pass, PilotSpeed: true);
 
+    [Theory]
+    [InlineData(1)]
+    [InlineData(5)]
+    public void SlowApproachToGeneratedStationSurvivesSave(int speedMps)
+    {
+        using var e = OrbitalSynchronizationTests.Create(1);
+        const string station = OrbitalSynchronizationTests.Station;
+        PlayerCommand Command(string id, FlightRequest request) => Order(id, request) with
+        {
+            ObjectId = OrbitalSynchronizationTests.Ship, ModuleId = OrbitalSynchronizationTests.EngineId
+        };
+        Send(e, Command("slow", new(FlightModes.SetSpeed, SpeedMps: speedMps)));
+        var slow = At(e, 30000);
+        Assert.Equal(speedMps / 1000d, OrbitalSynchronizationTests.Player(slow).SpeedKmS, 8);
+        Send(e, Command("pass", Live with { Points = [new(null, null, station)] }));
+        var before = At(e, 30273);
+        var pass = Assert.IsType<ApproachRoute>(before.Flight!.PassRoute);
+        Assert.NotNull(pass.Track!.Orbit);
+        var save = e.CaptureSaveStateForTests(before.GameTimeMs, SimulationSpeed.Speed1, 30273);
+        e.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(save), true, isSave: true), true);
+        var resumed = At(e, 31111);
+        Assert.Equal(pass with { ElapsedMs = pass.ElapsedMs + 838 }, resumed.Flight!.PassRoute);
+    }
+
+    [Fact]
+    public void StraightOvertakeSurvivesSaveAndRejectsChangedTurnBoundary()
+    {
+        using var e = Contact(300, -2400, 1000, 0, 3000);
+        var pass = Send(e, Order("live", Live)).Flight!.PassRoute!;
+        long joined = (long)Math.Ceiling(pass.AlignmentMs!.Value);
+        Assert.InRange(joined, 1, (long)pass.DurationMs - 2000);
+        var at = At(e, joined);
+        Assert.Equal(300, at.Objects[0].X, 5);
+        var save = e.CaptureSaveStateForTests(at.GameTimeMs, SimulationSpeed.Speed1, joined);
+        var flight = at.Flight!;
+        foreach (double ms in new[] { pass.AlignmentMs.Value + 1, pass.DurationMs + 1 })
+        {
+            var altered = flight with { PassRoute = flight.PassRoute! with { AlignmentMs = ms } };
+            var corrupt = save with { GameState = save.GameState with { Flight = altered } };
+            Assert.Throws<ScenarioException>(() =>
+                ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(corrupt), true, isSave: true));
+        }
+        e.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(save), true, isSave: true), true);
+        var next = At(e, joined + 1234);
+        Assert.Equal(pass with { ElapsedMs = joined + 1234 }, next.Flight!.PassRoute);
+        Assert.Equal(300, next.Objects[0].X, 5);
+        Assert.Equal(FlightStatus.Completed, At(e, (long)Math.Ceiling(pass.DurationMs)).Flight!.Status);
+    }
+
     [Fact]
     public void MovingTargetIsMetOnCourseAcrossSaveAndUnevenTimeSteps()
     {
@@ -32,20 +81,25 @@ public sealed class ApproachToEngineTests
     }
 
     [Fact]
-    public void PursuitKeepsSteeringAndAcceleratingAcrossSaveBeforeThePassBecomesFeasible()
+    public void PassUsesFutureSpeedAcrossSaveBeforeTheShipOvertakesItsTarget()
     {
         using var e = Contact(1000, 0, 1200, 90, 1000, thrust: 40);
         Send(e, Order("speed", new(FlightModes.SetSpeed, SpeedMps: 1400)));
         Send(e, Order("live", Live));
         var early = At(e, 375);
         Assert.Equal(1.5, early.Objects[0].Direction, 6);
-        Assert.Equal("unreachable", early.Flight!.Reason);
+        Assert.Null(early.Flight!.Reason);
+        var planned = Assert.IsType<ApproachRoute>(early.Flight.PassRoute);
         var save = e.CaptureSaveStateForTests(early.GameTimeMs, SimulationSpeed.Speed1, 375);
+        var forged = planned with { Profile = planned.Profile! with { EndMs = planned.DurationMs + 1 } };
+        var corrupt = save with { GameState = save.GameState with { Flight = early.Flight with { PassRoute = forged } } };
+        Assert.Throws<ScenarioException>(() =>
+            ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(corrupt), true, isSave: true));
         e.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(save), true, isSave: true), true);
         var later = At(e, 11000);
         Assert.Equal("live", later.Flight!.Id);
         Assert.Equal(1.4, later.Objects[0].SpeedKmS, 6);
-        Assert.NotNull(later.Flight.PassRoute);
+        Assert.Equal(planned with { ElapsedMs = 11000 }, later.Flight.PassRoute);
         Assert.Null(later.Flight.Reason);
     }
 
@@ -57,7 +111,8 @@ public sealed class ApproachToEngineTests
         Send(e, Order("speed", new(FlightModes.SetSpeed, SpeedMps: 1400)));
         var early = At(e, 1000);
         Assert.Equal(1.04, early.Objects[0].SpeedKmS, 6);
-        Assert.Equal("unreachable", early.Flight!.Reason);
+        Assert.Null(early.Flight!.Reason);
+        Assert.Equal(510000, early.Flight.PassRoute!.DurationMs, 5);
         var later = At(e, 11000);
         Assert.Equal("live", later.Flight!.Id);
         Assert.Equal(1.4, later.Objects[0].SpeedKmS, 6);
@@ -153,7 +208,9 @@ public sealed class ApproachToEngineTests
         Send(e, Order("speed", new(FlightModes.SetSpeed, SpeedMps: 1500)));
         var curve = At(e, 1500).Flight!.PassRoute;
         Assert.NotNull(curve);
-        Assert.Equal(1.5, curve.SpeedKmS, 6);
+        Assert.Equal(1, curve.SpeedKmS, 6);
+        Assert.Equal(1.5, curve.Profile!.CruiseKmS, 6);
+        Assert.Equal(1500, curve.ElapsedMs);
         e.LoadScenario(e.CaptureSaveStateForTests(450000, SimulationSpeed.Speed1, 1500), true);
         var saved = e.CaptureSnapshot().Flight!;
         Assert.Equal("pass", saved.Id);

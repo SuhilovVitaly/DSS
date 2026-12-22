@@ -29,7 +29,12 @@ public sealed class Ep0048Us0001Tk0001CatalogTests
         finally { temp.Delete(true); }
         var choices = ScenarioRepository.ListScenarios(dir, working: true);
         Assert.Equal(new[] { "aurora", "default_500", "demo" }, choices.Select(c => c.ScenarioId));
-        Assert.All(choices.Where(c => c.ScenarioId != "default_500"), item => Assert.Equal(7, item.CrewCount));
+        Assert.Equal(new int?[] { 7, 2, 7 }, choices.Select(c => c.CrewCount));
+        foreach (var item in choices)
+        {
+            using var engine = EngineContentLoader.CreateEngineFromScenarioFile(Path.Combine(dir, "..", "Settings.json"), item.ScenarioPath);
+            Assert.Equal(engine.CaptureSnapshot().CarrierOperations!.Crew.Length, item.CrewCount);
+        }
         Assert.Equal(choices[0].ScenarioPath, ScenarioRepository.FindTutorialScenarioPath(dir, working: true));
         Assert.Equal(choices.Single(c => c.ScenarioId == "demo").ScenarioPath, ScenarioRepository.FindTutorialScenarioPath(dir, true));
         Assert.True(ScenarioRepository.ListScenarios(dir).Length > 2);

@@ -9,7 +9,10 @@ public sealed class WorldGuardTests
     private static SimulationEngine Engine()
     {
         string root = TestPaths.Repository;
-        var engine = SimulationEngine.CreateFromSettingsFile(Path.Combine(root, "src/DeepSpaceSaga.Client/Settings.json"));
+        // The campaign introduction rejects direct battles before checking the clock.
+        string client = Path.Combine(root, "src/DeepSpaceSaga.Client");
+        var engine = SimulationEngine.CreateFromScenarioFile(
+            Path.Combine(client, "Settings.json"), Path.Combine(client, "Scenarios/Default_500/scenario.json"));
         engine.SetSpeed(SimulationSpeed.Speed0);
         return engine;
     }

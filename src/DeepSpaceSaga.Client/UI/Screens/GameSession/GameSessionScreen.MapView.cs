@@ -48,7 +48,7 @@ public sealed partial class GameSessionScreen
         double right = Math.Max(survey.LocalBeacon.X, survey.StationSignal.X) * ppu;
         double bottom = Math.Max(survey.LocalBeacon.Y, survey.StationSignal.Y) * ppu;
         double sunX = Math.Min(free.MidX, free.Right - right - 48);
-        double sunY = Math.Min(free.MidY - bottom / 2, free.Bottom - bottom - 64);
+        double sunY = Math.Min(free.MidY - bottom / 2 - 64, free.Bottom - bottom - 64);
         _camera.SetFocus((_viewportW / 2d - sunX) / ppu, (_viewportH / 2d - sunY) / ppu);
         UpdateMapClusters();
         RecomputeActiveObjectId();

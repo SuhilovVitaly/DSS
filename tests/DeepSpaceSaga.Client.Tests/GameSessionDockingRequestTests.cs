@@ -21,6 +21,7 @@ public class GameSessionDockingRequestTests
             NavigationComputerModuleId, "module.bridge.navigation.computer.basic", "Navigation Computer",
             Position: 0,
             ImmutableArray.Create(NavigationComputerCommandTypes.Dock, NavigationComputerCommandTypes.StationsList),
+            PowerState: "On", StructurePoints: 100,
             Commands: ImmutableArray.Create(
                 new ModuleCommandSnapshot(NavigationComputerCommandTypes.Dock, "Dock", "object"),
                 new ModuleCommandSnapshot(NavigationComputerCommandTypes.StationsList, "Stations List", "none"))));
@@ -33,7 +34,7 @@ public class GameSessionDockingRequestTests
     private static ObjectMotionSnapshot Ship() =>
         new(PlayerShipId, X: 10000, Y: 10000, SpeedKmS: 0, Direction: 0);
 
-    private static TestFixture CreateFixture()
+    private static TestFixture CreateFixture(string power = "On", bool destroyed = false)
     {
         var connection = new RecordingConnection();
         var handle = new GameSessionHandle(connection);
@@ -43,7 +44,7 @@ public class GameSessionDockingRequestTests
             CurrentSpeed: SimulationSpeed.Speed0,
             Objects: ImmutableArray.Create(Ship(), Station()),
             PlayerShipObjectId: PlayerShipId,
-            InstalledModules: NavigationComputerModule));
+            InstalledModules: [NavigationComputerModule[0] with { PowerState = power, IsDestroyed = destroyed }]));
 
         var screen = new GameSessionScreen(handle.Buffer, new LinearMotionPredictor(), handle);
         return new TestFixture(connection, handle, screen);
@@ -58,7 +59,7 @@ public class GameSessionDockingRequestTests
 
     /// <summary>Selects the station (screen (640, 420)) then clicks the Dock button
     /// (Navigation panel's first command button) — returns the click's ScreenEvent.</summary>
-    private static ScreenEvent SelectStationAndClickDock(GameSessionScreen screen)
+    private static ScreenEvent SelectStationAndClickDock(GameSessionScreen screen, bool expectedEnabled = true)
     {
         Render(screen);
         screen.OnMouseDown(screen.LastCloseRect.MidX, screen.LastCloseRect.MidY);
@@ -67,7 +68,7 @@ public class GameSessionDockingRequestTests
 
         var dock = screen.CommandsPanel.AllCommandButtons
             .Single(b => b.CommandTypeId == NavigationComputerCommandTypes.Dock);
-        Assert.True(dock.Enabled);
+        Assert.Equal(expectedEnabled, dock.Enabled);
 
         return screen.OnMouseDown(dock.Rect.MidX, dock.Rect.MidY);
     }
@@ -90,6 +91,16 @@ public class GameSessionDockingRequestTests
         var result = SelectStationAndClickDock(fixture.Screen);
 
         Assert.Equal(ScreenEvent.None, result);
+    }
+
+    [Theory]
+    [InlineData("Off", false)]
+    [InlineData("On", true)]
+    public async Task Dock_does_not_send_with_unavailable_navigation_computer(string power, bool destroyed)
+    {
+        await using var fixture = CreateFixture(power, destroyed);
+        SelectStationAndClickDock(fixture.Screen, expectedEnabled: false);
+        Assert.Empty(fixture.Connection.Commands);
     }
 
     [Fact]

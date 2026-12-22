@@ -80,7 +80,9 @@ public sealed partial class GameSessionScreen
             });
         }
         if (_flightCard.Error is { } error) return Hint("Rejected", Localization.FlightError(error));
-        if (_flightCard.Active is { Status: FlightStatus.Running, Reason: { } reasonCode })
+        if (_flightCard.Active is { Status: FlightStatus.Running, Reason: { } reasonCode } order &&
+            !(reasonCode == "unreachable" && _dashboardLine is { Leg: not null, Final.Reason: null } projected &&
+                projected.Final.Id == order.Id && _proposal == null && _flightCard.Draft == null))
             return Hint(active, GuidanceReason(reasonCode));
         if (_flightCard.Active is { Status: FlightStatus.Cancelled or FlightStatus.Failed, Reason: "target_lost" })
             return Hint("Cancelled", FlightText("TargetLost"));

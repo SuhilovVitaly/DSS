@@ -145,7 +145,13 @@ public class PauseSimulationTests
         // Resume Speed1
         engine.SetSpeed(SimulationSpeed.Speed1);
         var s3 = await ReadNextAsync(reader, cts.Token);
-        Assert.True(s3.GameTimeMs > pausedGameTimeMs, "GameTime should advance after resume");
+        Assert.Equal(SimulationSpeed.Speed1, s3.CurrentSpeed);
+        Assert.True(s3.GameTimeMs >= pausedGameTimeMs);
+        // The immediate speed acknowledgement can land in the very same millisecond.
+        var running = await ReadNextAsync(reader, cts.Token);
+        Assert.Equal(SimulationSpeed.Speed1, running.CurrentSpeed);
+        Assert.True(running.GameTimeMs > s3.GameTimeMs, "GameTime should advance after resume");
+        Assert.True(running.MotionTimeMs > s3.MotionTimeMs);
 
         cts.Cancel();
         try { await loop; } catch { }

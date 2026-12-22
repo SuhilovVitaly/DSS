@@ -27,6 +27,44 @@ public static class EngineContentLoader
         return Path.GetFullPath(file);
     }
 
+    // The picker only needs the initial player ship. Deserializing ScenarioFile here
+    // also builds the serializer graph for every save version, campaign and battle.
+    private sealed record Preview(ScenarioMetadata ScenarioMetadata, PreviewWorld GameState, int SaveFormatVersion);
+    private sealed record PreviewWorld(long? GameTimeMs, string PlayerShipObjectId, PreviewObject[] SpaceObjects);
+    private sealed record PreviewObject(string ObjectId, string ObjectType, string? ShipClassId, ShipCrewMemberData[]? Crew,
+        JsonElement? HullLayout, JsonElement[]? Modules, JsonElement? CarrierState);
+    private static readonly JsonSerializerOptions PreviewOptions = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+
+    /// <summary>Read the active package and its initial crew. Full content validation runs at game start.</summary>
+    public static ScenarioInfo ReadPlayableScenarioInfo(string directory, string id, Action<string>? onStarter = null)
+    {
+        string path = ScenarioContent.ResolveUniquePath(directory, id);
+        var preview = JsonSerializer.Deserialize<Preview>(File.ReadAllText(path), PreviewOptions);
+        if (preview is not { SaveFormatVersion: 0, ScenarioMetadata: { } metadata,
+            GameState: { GameTimeMs: 0, SpaceObjects: not null } world } || metadata.Hidden == true ||
+            metadata.ScenarioId != id || string.IsNullOrWhiteSpace(metadata.Name) || string.IsNullOrWhiteSpace(world.PlayerShipObjectId))
+            throw new ContentException("Scenario unavailable: " + id);
+
+        ScenarioContent.ReadManifest(path, id);
+        var ships = world.SpaceObjects.Where(o => o != null &&
+            string.Equals(o.ObjectId, world.PlayerShipObjectId, StringComparison.OrdinalIgnoreCase)).Take(2).ToArray();
+        if (ships.Length != 1 || !string.Equals(ships[0].ObjectType, "PlayerShip", StringComparison.OrdinalIgnoreCase))
+            throw new ContentException("Invalid scenario player ship: " + id);
+        var player = ships[0];
+        int? crew = player.Crew?.Length;
+        if (metadata.StarterCarrierManifest is { } declared)
+        {
+            string starter = ScenarioLoader.ResolveManifestPath(Path.Combine(directory, ".."), declared);
+            onStarter?.Invoke(starter);
+            var manifest = StarterCarrierManifest.Load(starter);
+            if (manifest.ShipClassId != null && manifest.ShipClassId != player.ShipClassId ||
+                player.HullLayout != null || player.Modules is { Length: > 0 } || crew > 0 || player.CarrierState != null)
+                throw new ContentException("Conflicting starter ship: " + id);
+            crew = manifest.Crew!.Count;
+        }
+        return new ScenarioInfo(path, id, metadata.Name, metadata.Description ?? string.Empty) { CrewCount = crew };
+    }
+
     public static SimulationEngine CreateEngineFromSettingsFile(string settingsPath)
     {
         var loaded = LoadFromSettingsFile(settingsPath);

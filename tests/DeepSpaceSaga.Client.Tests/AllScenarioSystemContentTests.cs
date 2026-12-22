@@ -73,17 +73,21 @@ public sealed class AllScenarioSystemContentTests
         Assert.Equal(station.Direction, companion.Direction);
     }
 
+    private static SimulationEngine GeneratedSystem() =>
+        SimulationEngine.CreateFromScenarioFile(DefaultSystemContentTests.Settings,
+            Path.Combine(AppContext.BaseDirectory, "Scenarios", "Default_500", "scenario.json"));
+
     [Fact]
     public void StationFormationsRoundTripThroughSave20()
     {
-        using var engine = SimulationEngine.CreateFromSettingsFile(DefaultSystemContentTests.Settings);
+        using var engine = GeneratedSystem();
         AssertGeography(Reload(engine.CaptureSaveState()));
     }
 
     [Fact]
     public void EarlyFormationSavesKeepTheirOriginalFactoryRadius()
     {
-        using var engine = SimulationEngine.CreateFromSettingsFile(DefaultSystemContentTests.Settings);
+        using var engine = GeneratedSystem();
         var save = engine.CaptureSaveState();
         var state = save.GameState;
         var fields = state.StationResourceFields!;
@@ -114,8 +118,7 @@ public sealed class AllScenarioSystemContentTests
     private static AuthoritativeSnapshot Reload(ScenarioFile source)
     {
         var save = ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(source), allowNonZeroGameTime: true, isSave: true);
-        var registry = EngineContentLoader.LoadRegistryFromSettingsFile(DefaultSystemContentTests.Settings, out _, out _);
-        using var restored = new SimulationEngine(registry);
+        using var restored = GeneratedSystem();
         restored.LoadScenario(save, isSave: true);
         return restored.CaptureSnapshot();
     }

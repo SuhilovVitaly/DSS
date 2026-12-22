@@ -213,11 +213,17 @@ public sealed class DemoEp0034Us0002Tk0002Tests
 
         // Repeated snapshots and time at the station never pay again.
         long paid = arrived.PlayerCredits;
-        string ledgerJson = JsonSerializer.Serialize(engine.VoyageFinancesForTests[^1]);
+        int voyages = engine.VoyageFinancesForTests.Length;
         flight.Capture();
+        Assert.Equal(ledger, engine.VoyageFinancesForTests[^1]);
         flight.AdvanceGame(GameCalendar.HourMs);
         Assert.Equal(paid, flight.Snapshot.PlayerCredits);
-        Assert.Equal(ledgerJson, JsonSerializer.Serialize(engine.VoyageFinancesForTests[^1]));
+        Assert.Equal(voyages, engine.VoyageFinancesForTests.Length);
+        // A scheduled meal may change unsold supplies, but never the voyage's financial postings.
+        var later = engine.VoyageFinancesForTests[^1];
+        Assert.Equal(ledger with { UnsoldCargo = default }, later with { UnsoldCargo = default });
+        Assert.Equal(ledger.UnsoldCargo.Where(c => c.ItemTypeId != Rations), later.UnsoldCargo.Where(c => c.ItemTypeId != Rations));
+        Assert.Equal(RationsAboard(flight.Snapshot), later.UnsoldCargo.Where(c => c.ItemTypeId == Rations).Sum(c => c.Quantity));
     }
 
     [Fact]

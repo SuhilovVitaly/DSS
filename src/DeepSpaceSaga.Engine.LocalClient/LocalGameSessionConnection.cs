@@ -522,6 +522,8 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
         return ValueTask.FromResult(_engine.TravelStation(command));
     }
 
+    public SimulationSpeed? EffectiveSimulationSpeed => _engine.CurrentSpeed;
+
     public ValueTask SetSimulationSpeedAsync(
         SimulationSpeed speed,
         CancellationToken cancellationToken = default)

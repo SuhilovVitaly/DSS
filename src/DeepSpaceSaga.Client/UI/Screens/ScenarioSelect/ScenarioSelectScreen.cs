@@ -32,7 +32,9 @@ namespace DeepSpaceSaga.Client.UI.Screens.ScenarioSelect;
 /// </summary>
 public sealed class ScenarioSelectScreen : IScreen
 {
-    private readonly Func<IReadOnlyList<ScenarioInfo>> _listScenarios;
+    private readonly Func<Task<IReadOnlyList<ScenarioInfo>>> _listScenarios;
+    private Task<IReadOnlyList<ScenarioInfo>>? _pending;
+    private bool _activated;
 
     private IReadOnlyList<ScenarioInfo> _scenarios = Array.Empty<ScenarioInfo>();
     private int _scrollOffset;
@@ -170,8 +172,24 @@ public sealed class ScenarioSelectScreen : IScreen
         public ScenarioSelectLayout.VisibleRow ToLayoutRow() => new(AbsoluteIndex, Y, Height);
     }
 
-    /// <param name="listScenarios">Enumerates every playable scenario found on disk. Called at construction and on every activation.</param>
+    /// <param name="listScenarios">Enumerates every playable scenario found on disk. Called once on opening and once on each return.</param>
     public ScenarioSelectScreen(Func<IReadOnlyList<ScenarioInfo>> listScenarios)
+        : this(() => Task.FromResult(listScenarios())) { }
+
+    internal ScenarioSelectScreen(IGameSessionFactory factory) : this(() => LoadAsync(factory)) { }
+
+    internal static Task<IReadOnlyList<ScenarioInfo>> LoadAsync(IGameSessionFactory factory) =>
+        Task.Run<IReadOnlyList<ScenarioInfo>>(() =>
+        {
+            try { return factory.ListScenarios(); }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException)
+            {
+                InterfaceLog.Write($"Scenario catalog unavailable: {error.Message}");
+                return [];
+            }
+        });
+
+    internal ScenarioSelectScreen(Func<Task<IReadOnlyList<ScenarioInfo>>> listScenarios)
     {
         GenericWindowTypeA.Preload();
         GenericButtonTypeA.Preload();
@@ -183,7 +201,8 @@ public sealed class ScenarioSelectScreen : IScreen
     {
         _hoveredZone = ScenarioSelectZone.None;
         _hoveredScenarioIndex = -1;
-        RefreshScenarios();
+        if (_activated) RefreshScenarios();
+        _activated = true;
     }
 
     public void OnDeactivated() { }
@@ -273,7 +292,12 @@ public sealed class ScenarioSelectScreen : IScreen
             pl + ScenarioSelectLayout.ContentPanelX + ScenarioSelectLayout.ContentPanelWidth,
             pt + ScenarioSelectLayout.ContentPanelY + ScenarioSelectLayout.ContentPanelHeight));
 
+        ApplyCompletedList();
         var visibleRows = ComputeVisibleRows();
+        if (_scenarios.Count == 0)
+            canvas.DrawText(Localization.Get(_pending != null ? "ScenarioSelect.Loading" : "ScenarioSelect.Empty"),
+                pl + ScenarioSelectLayout.ListLeft + RowTextInset,
+                pt + ScenarioSelectLayout.ListTop + ScenarioSelectLayout.RowNameBaselineY, _rowDescriptionPaint);
         DrawScenarioList(canvas, pl, pt, visibleRows);
 
         bool hasOverflow = _scrollOffset > 0 || _scrollOffset + visibleRows.Count < _scenarios.Count;
@@ -454,7 +478,21 @@ public sealed class ScenarioSelectScreen : IScreen
 
     private void RefreshScenarios()
     {
-        _scenarios = _listScenarios() ?? Array.Empty<ScenarioInfo>();
+        _scenarios = [];
+        _selectedIndex = -1;
+        LastSelectedScenarioPath = null;
+        _pending = _listScenarios();
+        ApplyCompletedList();
+    }
+
+    // Only publish rows on the UI thread. Back remains available while loading,
+    // and an abandoned screen never receives a callback from a previous request.
+    private void ApplyCompletedList()
+    {
+        if (_pending is not { IsCompleted: true } ready) return;
+        _pending = null;
+        if (ready.IsFaulted) InterfaceLog.Write($"Scenario catalog failed: {ready.Exception!.GetBaseException().Message}");
+        _scenarios = ready.IsCompletedSuccessfully ? ready.Result ?? [] : [];
         _scrollOffset = Math.Clamp(_scrollOffset, 0, Math.Max(0, _scenarios.Count - 1));
         _selectedIndex = _scenarios.Count > 0 ? 0 : -1;
     }

@@ -5,7 +5,9 @@ namespace DeepSpaceSaga.Motion;
 /// <summary>One-shot entry into a zone or a band with matched velocity.</summary>
 public static class RendezvousPlan
 {
-    public static FlightStep Step(FlightFrame f)
+    public static FlightStep Step(FlightFrame f) => GuidanceSampling.Track(f, Integrate);
+
+    private static FlightStep Integrate(FlightFrame f)
     {
         var request = f.State.Request;
         var coordinate = f.State.TargetId == null;
@@ -22,7 +24,10 @@ public static class RendezvousPlan
         var ship = f.Ship;
         double path = 0;
         GuidanceSlice? slice = null;
-        bool dynamicMeeting = PilotNavigation.IsDynamicMeeting(request);
+        // Finish the same 100 ms control interval after a publication, including
+        // legacy matching orders and a route's final live-object range leg.
+        bool sampled = !coordinate && (request.Mode == FlightModes.Intercept ||
+            request is { Mode: FlightModes.Route, FinalMode: FlightFinal.Near });
         while (true)
         {
             var t = MeetingPlan.TargetAt(f, elapsed);
@@ -73,7 +78,7 @@ public static class RendezvousPlan
                     ship = leg.Ship; path += leg.PathKm;
                 }
             }
-            if (dynamicMeeting && dt < 100 - current.MotionTimeMs % 100 && elapsed + dt < budget)
+            if (sampled && dt < 100 - current.MotionTimeMs % 100 && elapsed + dt < budget)
                 slice = GuidanceSampling.Capture(current, ship, path - before, null);
             elapsed += dt;
         }

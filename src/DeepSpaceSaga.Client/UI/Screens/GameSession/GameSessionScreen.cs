@@ -26,6 +26,7 @@ public sealed partial class GameSessionScreen : IScreen
     private readonly List<ObjectRenderState> _renderStates = new();
     private readonly FrameMapPoses _mapPoses = new();
     private readonly List<FutureTrajectoryPoint> _futureTrajectoryPoints = new(FutureTrajectoryProjector.MaxSamplePoints);
+    private readonly PausedPath _pausedPlayerPath = new(), _pausedTargetPath = new();
     private readonly SolarSystemLayerRenderer _solarSystemLayer = new();
     private readonly Dictionary<string, RenderMotion> _pausedVisualAnchors = new(StringComparer.Ordinal);
     private readonly Dictionary<string, VisualCorrection> _visualCorrections = new(StringComparer.Ordinal);
@@ -35,6 +36,7 @@ public sealed partial class GameSessionScreen : IScreen
     private AuthoritativeSnapshot? _lastFlightBaseline;
     private long _travelEstimateMotionTimeMs;
     private long _lastObservedForwardJumpMs;
+    private long _lastObservedBackwardMs;
     private bool _hasSnapshotBaseline;
     private bool _diagInterestingFrame;
     private readonly HashSet<string> _currentVisualObjectIds = new(StringComparer.Ordinal);
@@ -219,7 +221,7 @@ public sealed partial class GameSessionScreen : IScreen
     internal static string CurrentMotor(AuthoritativeSnapshot? snapshot) => snapshot is { InstalledModules.IsDefaultOrEmpty: false } world &&
  world.InstalledModules.Where(m => m.ModuleTypeId.StartsWith("module.engine.", StringComparison.Ordinal)).MinBy(m => m.Position) is { } motor ?
  motor.ModuleId : "MOD-PLAYER-ENGINE-01";
-    private bool WaitingForRescue => _handle?.Connection.RescueStatus is RescueCheckpointStatus.Pending or RescueCheckpointStatus.Failed;
+    private bool WaitingForRescue => _handle?.Connection.RescueWriteStatus is RescueCheckpointStatus.Pending or RescueCheckpointStatus.Failed;
 
     /// <summary>
     /// Fixed screen-space hit-test radius for ActiveObjectId/SelectedObjectId (ТЗ §54):
@@ -254,6 +256,9 @@ public sealed partial class GameSessionScreen : IScreen
 
     internal bool IsPanelVisible => _panelVisible;
     internal AuthoritativeSnapshot? FrameEvidenceSnapshot => _buffer.Presented?.Snapshot;
+    // A speed acknowledgement may arrive between drawing and the swap.
+    // Measure the frame against the snapshot that supplied its poses.
+    internal AuthoritativeSnapshot? RenderedFrameSnapshot => _mapPresentationSnapshot;
     internal double CameraFocusX => _camera.FocusX;
     internal double CameraFocusY => _camera.FocusY;
     internal double CameraPixelsPerWorldUnit => _camera.PixelsPerWorldUnit;
@@ -1255,7 +1260,13 @@ public sealed partial class GameSessionScreen : IScreen
         }
         bool sameSnapshot = ReferenceEquals(_mapPresentationSnapshot, buffered?.Snapshot);
         _mapPresentationSnapshot = buffered?.Snapshot;
-        if (!sameSnapshot) UpdateChapterScale();
+        if (!sameSnapshot)
+        {
+            // Reconciliation advances the old observation to the new display
+            // time. Keep its last integrated pose, including unfinished burns.
+            (_prediction, _previousPrediction) = (_previousPrediction, _prediction);
+            UpdateChapterScale();
+        }
 
         // Frame timing for label smoothing.
         long now = _timestampProvider();
@@ -1572,7 +1583,7 @@ public sealed partial class GameSessionScreen : IScreen
         DrawMapToolbar(canvas, toolbar.LayerHeight, toolbar.WrapHeight, toolbar.Columns);
         DrawGameTime(canvas);
         DrawNavigationPanels(canvas, uiTimeMs);
-        string? checkpoint = _handle?.Connection.RescueStatus switch
+        string? checkpoint = _handle?.Connection.RescueWriteStatus switch
         {
             RescueCheckpointStatus.Failed => Localization.Get("Aurora.Retry.Failed"),
             RescueCheckpointStatus.Pending => Localization.Get("Aurora.Retry.Pending"),
@@ -1708,7 +1719,8 @@ public sealed partial class GameSessionScreen : IScreen
                          _lastSnapshotBaselineObjects.TryGetValue(obj.ObjectId, out var prevBaseline))
                 {
                     long unseenForwardJump = prediction.TotalReconciliationForwardJumpMs - _lastObservedForwardJumpMs;
-                    long elapsedFromPrevBaseline = targetGameTimeMs - unseenForwardJump - _lastSnapshotBaselineGameTimeMs;
+                    long unseenBackward = prediction.TotalReconciliationBackwardMs - _lastObservedBackwardMs;
+                    long elapsedFromPrevBaseline = targetGameTimeMs - unseenForwardJump + unseenBackward - _lastSnapshotBaselineGameTimeMs;
                     var continuityExpected = elapsedFromPrevBaseline > 0
                         ? PredictRenderMotion(prevBaseline, elapsedFromPrevBaseline, _lastFlightBaseline)
                         : new RenderMotion(prevBaseline);
@@ -1776,6 +1788,7 @@ public sealed partial class GameSessionScreen : IScreen
             _pausedVisualAnchors.Clear();
 
         _lastObservedForwardJumpMs = prediction.TotalReconciliationForwardJumpMs;
+        _lastObservedBackwardMs = prediction.TotalReconciliationBackwardMs;
         _lastSnapshotBaselineGameTimeMs = snapshot.MotionTimeMs;
         _lastFlightBaseline = snapshot.Flight?.Status == FlightStatus.Running ? snapshot : null;
         _lastSnapshotBaselineSequence = snapshot.SnapshotSequence;
@@ -1796,7 +1809,10 @@ public sealed partial class GameSessionScreen : IScreen
         id is not null && _lastSnapshotBaselineObjects.TryGetValue(id, out var source)
             ? PredictRenderMotion(source, elapsedMs, _lastFlightBaseline) : null;
 
-    internal static ObjectMotionSnapshot? PredictFlight(AuthoritativeSnapshot world, ObjectMotionSnapshot ship, long elapsedMs)
+    internal static ObjectMotionSnapshot? PredictFlight(AuthoritativeSnapshot world, ObjectMotionSnapshot ship, long elapsedMs) =>
+        PlayerFrame(world, ship) is { } frame ? FlightMotion.Step(frame with { DeltaMs = elapsedMs }, render: true)?.Ship : null;
+
+    private static FlightFrame? PlayerFrame(AuthoritativeSnapshot world, ObjectMotionSnapshot ship)
     {
         if (ship.ObjectId != world.PlayerShipObjectId || world.Flight is not
             { Status: FlightStatus.Running, Phase: not ("Cycle" or "Permit") } order || order.ObjectId != ship.ObjectId ||
@@ -1804,8 +1820,8 @@ public sealed partial class GameSessionScreen : IScreen
             world.InstalledModules.FirstOrDefault(m => m.ModuleId == order.ModuleId)?.EngineMotion is not
                 { AccelerationKmS2: > 0, MaxSpeedKmS: > 0, TurnRateDegPerSec: > 0 } motor) return null;
         var target = ObservedContact(world, order.Request.Mode == FlightModes.Route ? order.Request.Points[^1].ObjectId : order.TargetId);
-        return FlightMotion.Step(new(order, ship, target, motor.AccelerationKmS2, motor.AccelerationKmS2,
-            motor.MaxSpeedKmS, motor.TurnRateDegPerSec, world.MotionTimeMs, elapsedMs), render: true)?.Ship;
+        return new(order, ship, target, motor.AccelerationKmS2, motor.AccelerationKmS2,
+            motor.MaxSpeedKmS, motor.TurnRateDegPerSec, world.MotionTimeMs, 0);
     }
 
     private RenderMotion PredictRenderMotion(ObjectMotionSnapshot state, long elapsedMs, AuthoritativeSnapshot? world = null)
@@ -1813,8 +1829,9 @@ public sealed partial class GameSessionScreen : IScreen
         if (elapsedMs == 0 && state.Orbit is null) return new(state);
         if (_predictor is LinearMotionPredictor)
         {
-            if (world != null && elapsedMs > 0 && PredictFlight(world, state, elapsedMs) is { } pose)
-                return new(pose);
+            var cursor = ReferenceEquals(world, _mapPresentationSnapshot) ? _prediction : _previousPrediction;
+            if (world != null && elapsedMs > 0 && cursor.At(world, state, elapsedMs) is { } step)
+                return new(step.Ship);
             if (state.Orbit is { } orbit && state.SpeedHoldAccelerationKmS2 is null && state.TurnHoldRateDegPerSec is null)
             {
                 long time = checked((state.OrbitSampleSimulationTimeMs ?? orbit.EpochSimulationTimeMs) + elapsedMs);
@@ -2076,6 +2093,44 @@ public sealed partial class GameSessionScreen : IScreen
         CaptureDrawnTrajectory(player.Pose.ObjectId, "external-linear", _externalPlayerTrajectoryPoints, isPlayer: true);
     }
 
+    // The drift and manual steering paths extend to the viewport edge.
+    // Store the unclipped points so station selection can change independently.
+    private sealed class PausedPath
+    {
+        internal ObjectMotionSnapshot? Motion;
+        internal (long Time, double X, double Y, double Scale, int Width, int Height, double Rate, bool Navigate) View;
+        internal readonly List<FutureTrajectoryPoint> Points = new();
+    }
+
+    private List<FutureTrajectoryPoint> ViewportPath(ObjectMotionSnapshot motion, bool player,
+        int width, int height, double rate = 0, bool navigate = false)
+    {
+        var saved = player ? _pausedPlayerPath : _pausedTargetPath;
+        var points = _futureTrajectoryPoints;
+        bool paused = _mapPresentationSnapshot?.CurrentSpeed == SimulationSpeed.Speed0;
+        var view = (_mapPresentationSnapshot?.MotionTimeMs ?? 0, _camera.FocusX, _camera.FocusY,
+            _camera.PixelsPerWorldUnit, width, height, rate, navigate);
+        if (paused && saved.View == view && NavigationTrajectoryProjector.SameMotion(saved.Motion, motion))
+        {
+            points.Clear();
+            points.AddRange(saved.Points);
+            return points;
+        }
+
+        if (navigate)
+            _navigationTrajectoryProjector.ProjectPlayerInto(motion, points, _camera, width, height);
+        else
+            _futureTrajectoryProjector.ProjectViewportInto(motion, points, _camera, width, height, rate);
+        saved.Motion = paused ? motion : null;
+        if (paused)
+        {
+            saved.View = view;
+            saved.Points.Clear();
+            saved.Points.AddRange(points);
+        }
+        return points;
+    }
+
     private void DrawFutureTrajectories(SKCanvas canvas, int width, int height)
     {
         if (!_showTrajectoryPrediction)
@@ -2101,9 +2156,8 @@ public sealed partial class GameSessionScreen : IScreen
             if (state.IsPlayerShip && (ShowingNavigation || state.Pose.NavigationTargetX is not null))
                 continue;
 
-            _futureTrajectoryProjector.ProjectViewportInto(state.Pose.ToSnapshot(), _futureTrajectoryPoints, _camera, width, height,
+            var points = ViewportPath(state.Pose.ToSnapshot(), state.IsPlayerShip, width, height,
                 _buffer.GetNpcObservedTurnRate(state.Pose.ObjectId));
-            var points = _futureTrajectoryPoints;
             if (points.Count < 2)
                 continue;
 
@@ -2162,8 +2216,7 @@ public sealed partial class GameSessionScreen : IScreen
             if (predicted.NavigationTargetX is not null)
             {
                 // Draw the maneuver and its continuation as one continuous path.
-                var points = _navigationTrajectoryProjector.ProjectPlayerInto(
-                    predicted, _futureTrajectoryPoints, _camera, width, height);
+                var points = ViewportPath(predicted, true, width, height, navigate: true);
                 if (points.Count >= 2)
                 {
                     LimitStationCourse(state.Pose, points);

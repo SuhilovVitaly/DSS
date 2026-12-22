@@ -31,18 +31,31 @@ public class ThrottleCadenceTests
     {
         var origin = Start(id);
         var prefix = PilotNavigation.Step(origin with { DeltaMs = 173 });
-        Assert.NotNull(prefix.State.Slice);
+        bool approach = PilotNavigation.IsApproachTo(origin.State.Request);
+        if (approach)
+        {
+            Assert.Null(prefix.State.Slice);
+            Assert.NotNull(prefix.State.PassRoute!.Profile);
+        }
+        else Assert.NotNull(prefix.State.Slice);
         var frame = origin with
         {
             State = prefix.State, Ship = prefix.Ship, Target = MeetingPlan.TargetAt(origin, 173),
             MotionTimeMs = origin.MotionTimeMs + 173, DeltaMs = 127
         };
         Check(frame with { State = frame.State with { PilotTargetMps = 6000 } });
-        Check(frame with { Target = frame.Target! with { Direction = 120 } });
+        var turned = frame with { Target = frame.Target! with { Direction = 120 } };
+        if (approach)
+        {
+            var checkedAtBoundary = PilotNavigation.Step(turned with { DeltaMs = 827 });
+            Assert.Equal(120, checkedAtBoundary.State.PassRoute!.TargetDirection);
+            Assert.Equal(0, checkedAtBoundary.State.PassRoute.ElapsedMs);
+        }
+        else Check(turned);
         Check(frame with { BrakeKmS2 = .08 });
         static void Check(FlightFrame changed)
         {
-            var fresh = PilotNavigation.Step(changed with { State = changed.State with { Slice = null } });
+            var fresh = PilotNavigation.Step(changed with { State = changed.State with { Slice = null, PassRoute = null } });
             Assert.Equal(fresh, PilotNavigation.Step(changed));
         }
     }

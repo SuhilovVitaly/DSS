@@ -43,20 +43,150 @@ internal sealed class NavigationTrajectoryProjector
         return points;
     }
 
-    internal sealed class ForecastCache
+    // A new snapshot can rebuild ModuleHealth and survey resources without
+    // changing any input to motion. Engine performance is supplied separately
+    // by the frame. Keep the exact orbit, control cycles and world offsets.
+    internal static bool SameMotion(ObjectMotionSnapshot? a, ObjectMotionSnapshot? b) =>
+        ReferenceEquals(a, b) || a != null && b != null &&
+        a.ObjectId == b.ObjectId && a.X == b.X && a.Y == b.Y &&
+        a.SpeedKmS == b.SpeedKmS && a.Direction == b.Direction && a.MaxSpeedKmS == b.MaxSpeedKmS &&
+        a.ObjectType == b.ObjectType && a.RenderObjectType == b.RenderObjectType &&
+        a.IsDestroyed == b.IsDestroyed && a.IsMapOnly == b.IsMapOnly &&
+        a.IsDocked == b.IsDocked && a.DockedStationObjectId == b.DockedStationObjectId &&
+        a.DockingRangeKm == b.DockingRangeKm && a.ActiveEngineCommandType == b.ActiveEngineCommandType &&
+        a.TurnStepDegrees == b.TurnStepDegrees && a.TurnStepRemainingMs == b.TurnStepRemainingMs &&
+        a.TurnStepIntervalMs == b.TurnStepIntervalMs && a.EngineManeuver == b.EngineManeuver &&
+        a.TurnHoldRateDegPerSec == b.TurnHoldRateDegPerSec &&
+        a.SpeedHoldAccelerationKmS2 == b.SpeedHoldAccelerationKmS2 && a.SpeedHoldLatched == b.SpeedHoldLatched &&
+        a.NavigationTargetX == b.NavigationTargetX && a.NavigationTargetY == b.NavigationTargetY &&
+        a.NavigationAngularInertiaDegPerSec == b.NavigationAngularInertiaDegPerSec &&
+        a.NavigationLockedCourseDegrees == b.NavigationLockedCourseDegrees && a.NavigationPhase == b.NavigationPhase &&
+        a.NavigationEscapeCourseDegrees == b.NavigationEscapeCourseDegrees &&
+        a.NavigationRequiredDepartureDistance == b.NavigationRequiredDepartureDistance &&
+        a.Orbit == b.Orbit && a.OrbitSampleSimulationTimeMs == b.OrbitSampleSimulationTimeMs &&
+        a.WorldOffsetX == b.WorldOffsetX && a.WorldOffsetY == b.WorldOffsetY;
+
+    internal static bool SameObservation(FlightFrame a, FlightFrame b) =>
+        ReferenceEquals(a, b) || a.MotionTimeMs == b.MotionTimeMs && a.DeltaMs == b.DeltaMs &&
+        a.AccelerationKmS2 == b.AccelerationKmS2 && a.BrakeKmS2 == b.BrakeKmS2 &&
+        a.MaxSpeedKmS == b.MaxSpeedKmS && a.TurnDegS == b.TurnDegS &&
+        SameMotion(a.Ship, b.Ship) && SameMotion(a.Target, b.Target) &&
+        (a.State == b.State || a.State.Request.Points != b.State.Request.Points &&
+            a.State.Request.Points.AsSpan().SequenceEqual(b.State.Request.Points.AsSpan()) &&
+            a.State.Request with { Points = b.State.Request.Points } == b.State.Request &&
+            a.State with { Request = b.State.Request } == b.State);
+
+    internal sealed class ForecastCache(bool showDrift = false)
     {
-        private (FlightFrame Frame, FlightFuelBasis? Fuel, ulong Revision, ObjectMotionSnapshot? Port)? _key;
+        private (FlightFrame Frame, FlightFuelBasis? Fuel, ulong? Revision, ObjectMotionSnapshot? Port)? _key;
         private RouteLine? _line;
         internal int Calculations { get; private set; }
-        internal void Clear() { _key = null; _line = null; }
-        internal RouteLine Get(FlightFrame frame, FlightFuelBasis? fuel, ulong revision, ObjectMotionSnapshot? port = null)
+        private AuthoritativeSnapshot? _source;
+        private double _startKm;
+        internal void Clear() { _key = null; _line = null; _source = null; }
+
+        // Only a live prediction advanced from this very snapshot can consume
+        // the prefix. Drafts, new observations and course changes start afresh.
+        // Walk in travel order so crossing one's own track cannot skip a turn.
+        private static RouteLine? Trim(RouteLine line, FlightFrame frame, long dt, double km)
+        {
+            if (dt <= 0 || km < 0 || line.Points.Count < 2 || line.Leg?.Ms <= dt || line.JoinMs <= dt ||
+                line.Leg == null && line.JoinMs == null && frame.State.Request.Mode != FlightModes.Escape)
+                return null;
+
+            var ship = frame.Ship;
+            double remaining = km;
+            int index = 1;
+            for (; index < line.Points.Count; index++)
+            {
+                var a = line.Points[index - 1];
+                var b = line.Points[index];
+                double length = double.Hypot(b.X - a.X, b.Y - a.Y) / 10;
+                if (length > remaining)
+                {
+                    // A chord can be shorter than the arc. If this pose is off
+                    // the planned segment, rebuild instead of joining branches.
+                    double u = remaining / length;
+                    if (ArrivalPlan.Range(ship, a.X + u * (b.X - a.X), a.Y + u * (b.Y - a.Y)) > .05)
+                        return null;
+                    break;
+                }
+                remaining -= length;
+            }
+            if (index == line.Points.Count) return null;
+            var points = new List<FutureTrajectoryPoint>(line.Points.Count - index + 1) { new(ship.X, ship.Y) };
+            for (; index < line.Points.Count; index++) points.Add(line.Points[index]);
+            return line with
+            {
+                Points = points,
+                JoinMs = line.JoinMs - dt,
+                Leg = line.Leg is { } leg ? leg with { Ms = leg.Ms - dt, Km = Math.Max(0, leg.Km - km) } : null,
+                Final = line.Final.MeetingMs is long meet ? line.Final with { MeetingMs = Math.Max(0, meet - dt) } : line.Final
+            };
+        }
+
+        // Before the next bearing decision the first point moves, while all
+        // subsequent samples still belong to the same motion-time boundaries.
+        private static bool SamePursuit(FlightFrame before, FlightFrame now)
+        {
+            long dt = now.MotionTimeMs - before.MotionTimeMs;
+            var order = before.State;
+            if (order is not { LeaderHeading: not null, PassRoute: null, PilotTargetMps: null, RemainingMs: > 0 and <= 1000 } ||
+                !PilotNavigation.IsApproachTo(order.Request) || dt <= 0 || dt >= order.RemainingMs ||
+                now.State != (order with { RemainingMs = order.RemainingMs - dt,
+                    TravelledKm = now.State.TravelledKm, HorizonMs = now.State.HorizonMs }) ||
+                before.Ship.SpeedHoldAccelerationKmS2 != null || now.Ship.SpeedHoldAccelerationKmS2 != null ||
+                before.TurnDegS != now.TurnDegS || before.Ship.SpeedKmS != now.Ship.SpeedKmS ||
+                before.Target is not { } target || now.Target is not { } contact ||
+                !LinearMotionPredictor.IsLinear(target) || !LinearMotionPredictor.IsLinear(contact) ||
+                target.ObjectId != contact.ObjectId || target.SpeedKmS != contact.SpeedKmS ||
+                target.Direction != contact.Direction) return false;
+            var expected = MeetingPlan.TargetAt(before, dt);
+            if (ArrivalPlan.Range(contact, expected.X, expected.Y) > 1e-7) return false;
+            var ship = PilotNavigation.ProjectGuidance(before with { DeltaMs = dt }).Ship;
+            return ArrivalPlan.Range(now.Ship, ship.X, ship.Y) < 1e-7 &&
+                Math.Abs(ArrivalPlan.Delta(now.Ship.Direction, ship.Direction)) < 1e-7;
+        }
+
+        internal RouteLine Get(FlightFrame frame, FlightFuelBasis? fuel, ulong? revision, ObjectMotionSnapshot? port = null,
+            AuthoritativeSnapshot? source = null, double travelledKm = 0)
         {
             var key = (frame, fuel, revision, port);
-            if (_key == key && _line != null) return _line;
+            // A paused frame has no publication revision. A changing fuel quote
+            // only affects geometry if the flight boundary itself moves.
+            if (_key is { } saved && _line != null && saved.Revision == revision &&
+                (revision == null ? saved.Fuel?.BoundaryKm == fuel?.BoundaryKm : saved.Fuel == fuel) &&
+                SameMotion(saved.Port, port) && SameObservation(saved.Frame, frame))
+                return _line;
+            if (source != null && ReferenceEquals(source, _source) && _key is { } origin && _line != null &&
+                origin.Frame.State.Id == frame.State.Id && origin.Frame.State.Request == frame.State.Request &&
+                origin.Frame.State.PilotTargetMps == frame.State.PilotTargetMps &&
+                Trim(_line, frame, frame.MotionTimeMs - origin.Frame.MotionTimeMs, travelledKm - _startKm) is { } trimmed)
+                return trimmed;
+            _source = source;
+            _startKm = travelledKm;
+            if (_key is { } previous && _line is { Leg: null, Final.Reason: "unreachable", Points.Count: > 1 } pursuit &&
+                SamePursuit(previous.Frame, frame))
+            {
+                _key = key;
+                return _line = pursuit with
+                {
+                    Points = new List<FutureTrajectoryPoint>(pursuit.Points) { [0] = new(frame.Ship.X, frame.Ship.Y) },
+                    Final = frame.State with { Reason = "unreachable" }
+                };
+            }
             _key = key;
             Calculations++;
-            return _line = frame.State.Request.Mode == FlightModes.Route ?
+            var line = frame.State.Request.Mode == FlightModes.Route ?
                 ProjectRoute(frame, port, fuel?.BoundaryKm ?? 0) : ProjectContact(frame);
+            // A waiting order still moves. Cache its drift without inventing an arrival.
+            if (showDrift && frame.State.Request.PilotSpeed && frame.Ship.SpeedKmS > 0 &&
+                line is { Points.Count: 1, Final.Reason: not null, Final.Status: FlightStatus.Running })
+            {
+                var end = HoldMotion.Sample(frame.Ship, FutureTrajectoryHorizonMs);
+                line = line with { Points = [line.Points[0], new(end.X, end.Y)] };
+            }
+            return _line = line;
         }
     }
 
@@ -135,6 +265,16 @@ internal sealed class NavigationTrajectoryProjector
         var points = new List<FutureTrajectoryPoint> { new(frame.Ship.X, frame.Ship.Y) };
         long elapsed = 0;
         double distance = 0;
+        if (PilotNavigation.ProjectPortEntry(frame, ship => points.Add(new(ship.X, ship.Y))) is { } entry)
+        {
+            elapsed = entry.UsedMs;
+            distance = entry.DistanceKm;
+            frame = frame with
+            {
+                Ship = entry.Ship, State = entry.State, Target = MeetingPlan.TargetAt(frame, elapsed),
+                MotionTimeMs = frame.MotionTimeMs + elapsed
+            };
+        }
         var first = PilotNavigation.ProjectGuidance(frame with { DeltaMs = 0 }).State;
         frame = frame with { State = first };
         if (PilotNavigation.IsDynamicMeeting(first.Request) && first.LeaderHeading != null)
@@ -147,11 +287,28 @@ internal sealed class NavigationTrajectoryProjector
         {
             if (frame.State.Reason != null || frame.State.Status != FlightStatus.Running) break;
             long dt = 500;
-            if (frame.State.Request.Mode == FlightModes.AutoDock && frame.State.Phase == "PortApproach")
-                dt = (long)Math.Clamp(ArrivalPlan.Range(frame.Ship, frame.Target!.X, frame.Target.Y) * 10 / frame.MaxSpeedKmS, 500, 30000);
+            if (frame.State.Request.Mode == FlightModes.AutoDock)
+                dt = 1000 - frame.MotionTimeMs % 100;
             var step = PilotNavigation.ProjectGuidance(frame with { DeltaMs = dt });
             if (step.State.Reason != null && step.State.Status == FlightStatus.Running) return new(points, null, step.State);
-            if (step.State.Status == FlightStatus.Completed && step.UsedMs < dt)
+            // Guidance may coast through the rest of the last sample. Locate
+            // the first millisecond of the terminal phase, not the sample end.
+            bool reachedBand = step.State.Phase is "Holding" or "Circling" && frame.State.Phase != step.State.Phase;
+            if (reachedBand || step.State.Status == FlightStatus.Completed && first.Request.Mode == FlightModes.AlignTo)
+            {
+                long low = 0, high = dt;
+                while (high - low > 1)
+                {
+                    long mid = (low + high) / 2;
+                    var sample = PilotNavigation.ProjectGuidance(frame with { DeltaMs = mid });
+                    if (reachedBand ? sample.State.Phase == step.State.Phase : sample.State.Status == FlightStatus.Completed)
+                        high = mid;
+                    else low = mid;
+                }
+                step = PilotNavigation.ProjectGuidance(frame with { DeltaMs = high });
+                dt = high;
+            }
+            else if (step.State.Status == FlightStatus.Completed && step.UsedMs < dt)
                 step = PilotNavigation.ProjectGuidance(frame with { DeltaMs = step.UsedMs });
             distance += step.DistanceKm;
             elapsed += step.UsedMs;
@@ -204,6 +361,23 @@ internal sealed class NavigationTrajectoryProjector
         var points = new List<FutureTrajectoryPoint> { new(frame.Ship.X, frame.Ship.Y) };
         if (PilotNavigation.IsApproachTo(frame.State.Request))
         {
+            long committed = PilotNavigation.CommittedApproachMs(frame);
+            if (committed > 0)
+            {
+                var route = frame.State.PassRoute!;
+                for (long ms = ManeuverThrottleForecast.SampleMs; ms < committed; ms += ManeuverThrottleForecast.SampleMs)
+                {
+                    var at = ApproachLineCaptureMath.PredictPose(route, route.ElapsedMs + ms);
+                    points.Add(new(at.X, at.Y));
+                }
+                var step = PilotNavigation.ProjectGuidance(frame with { DeltaMs = committed });
+                points.Add(new(step.Ship.X, step.Ship.Y));
+                frame = frame with
+                {
+                    Ship = step.Ship, State = step.State, Target = MeetingPlan.TargetAt(frame, committed),
+                    MotionTimeMs = frame.MotionTimeMs + committed
+                };
+            }
             var pass = PilotNavigation.PlanApproachTo(frame);
             long pursuitMs = 0;
             if (pass == null)
@@ -212,13 +386,7 @@ internal sealed class NavigationTrajectoryProjector
                 pass = frame.State.PassRoute;
                 if (pass == null) return new(points, null, current);
             }
-            AppendPass(points, pass);
-            var exit = ApproachLineCaptureMath.PredictPose(pass, pass.DurationMs + 2000);
-            points.Add(new(exit.X, exit.Y));
-            var final = frame.State with { Status = FlightStatus.Completed, Phase = "Completed", Axes = FlightAxes.None,
-                Reason = null, PassRoute = null, MeetingX = pass.TargetX, MeetingY = pass.TargetY };
-            double remainingMs = pursuitMs + pass.DurationMs - pass.ElapsedMs;
-            return new(points, null, final, new(pass.SpeedKmS * remainingMs / 1000, (long)Math.Ceiling(remainingMs)));
+            return ProjectPass(frame, pass, points, committed + pursuitMs);
         }
         if (CruiseLimit.FixedPass(frame.State.Request))
         {
@@ -409,10 +577,41 @@ internal sealed class NavigationTrajectoryProjector
         return null;
     }
 
-    private static void AppendPass(List<FutureTrajectoryPoint> points, ApproachRoute route)
+    internal static RouteLine ProjectPass(FlightFrame frame, ApproachRoute pass,
+        List<FutureTrajectoryPoint> points, long pursuitMs = 0)
     {
-        int start = points.Count;
+        double distance = pass.SpeedKmS * pursuitMs / 1000 + AppendPass(points, pass);
+        var exit = ApproachLineCaptureMath.PredictPose(pass, pass.DurationMs + 2000);
+        points.Add(new(exit.X, exit.Y));
+        var final = frame.State with
+        {
+            Status = FlightStatus.Completed, Phase = "Completed", Axes = FlightAxes.None,
+            Reason = null, PassRoute = null, PilotTargetMps = null, LeaderHeading = null, RemainingMs = 0,
+            Slice = null, MeetingX = pass.TargetX, MeetingY = pass.TargetY
+        };
+        double remainingMs = pursuitMs + pass.DurationMs - pass.ElapsedMs;
+        return new(points, null, final, new(distance, (long)Math.Ceiling(remainingMs - 1e-7)));
+    }
+
+    private static double AppendPass(List<FutureTrajectoryPoint> points, ApproachRoute route)
+    {
         double boundaryMs = 0;
+        double sampledMs = route.ElapsedMs;
+        if (route.Profile != null)
+        {
+            // Cached burn prefixes are indexed in equal motion-time intervals.
+            double burn = ApproachLineCaptureMath.BurnMs(route);
+            double prefix = Math.Min(route.DurationMs, Math.Min(Math.Ceiling(burn), route.ElapsedMs + FutureTrajectoryHorizonMs));
+            while (sampledMs < prefix)
+            {
+                sampledMs = Math.Min(prefix, sampledMs + ManeuverThrottleForecast.SampleMs);
+                if (sampledMs >= route.DurationMs) break;
+                var sample = ApproachLineCaptureMath.PredictPose(route, sampledMs);
+                points.Add(new(sample.X, sample.Y));
+            }
+        }
+        // A full 200 s prefix still needs a separate budget for the turn at arrival.
+        int start = points.Count;
         ReadOnlySpan<double> lengths = stackalloc double[] { route.First, route.Second, route.Third };
 
         for (int segment = 0; segment < 3 && points.Count - start < FutureTrajectoryProjector.MaxSamplePoints; segment++)
@@ -420,7 +619,10 @@ internal sealed class NavigationTrajectoryProjector
             double segmentDurationMs = route.SpeedKmS > 0
                 ? lengths[segment] / (route.SpeedKmS * 10) * 1000
                 : 0;
-            double endMs = Math.Min(route.DurationMs, boundaryMs + segmentDurationMs);
+            double endMs = route.Profile is { } p
+                ? segment == 0 ? p.FirstEndMs : segment == 1 ? p.SecondEndMs : route.AlignmentMs ?? p.EndMs
+                : Math.Min(route.DurationMs, boundaryMs + segmentDurationMs);
+            boundaryMs = Math.Max(boundaryMs, sampledMs);
             if (endMs <= boundaryMs)
             {
                 boundaryMs = endMs;
@@ -435,7 +637,7 @@ internal sealed class NavigationTrajectoryProjector
             for (int i = 1; i <= count; i++)
             {
                 double timeMs = boundaryMs + (endMs - boundaryMs) * i / count;
-                if (timeMs <= route.ElapsedMs || timeMs >= route.DurationMs) continue;
+                if (timeMs <= sampledMs || timeMs >= route.DurationMs) continue;
                 var pose = ApproachLineCaptureMath.PredictPose(route, timeMs);
                 points.Add(new(pose.X, pose.Y));
             }
@@ -445,6 +647,7 @@ internal sealed class NavigationTrajectoryProjector
 
         var endpointPose = ApproachLineCaptureMath.PredictPose(route, route.DurationMs);
         points.Add(new(endpointPose.X, endpointPose.Y));
+        return ApproachLineCaptureMath.RemainingKm(route);
     }
 
     /// <summary>

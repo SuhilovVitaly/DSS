@@ -96,7 +96,7 @@ public sealed class FullMapCorrectnessCorpusTests
                 foreach (long epoch in new long[] { 0, 86400000, 7 * 86400000L, 30 * 86400000L, 100 * 86400000L, 365 * 86400000L }.Concat(proof.CriticalEpochs).Distinct())
                     CheckGeometry(save, epoch / 300);
                 var saved = engine.CaptureSaveStateForTests(300000, SimulationSpeed.Speed0, 1000);
-                using var loaded = new SimulationEngine(SeededWorldBootstrapTests.Registry()); loaded.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(saved), true), true);
+                using var loaded = new SimulationEngine(SeededWorldBootstrapTests.Registry()); loaded.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(saved), true, isSave: true), true);
                 MapEnvironmentSaveTests.SameMap(saved, loaded.CaptureSaveState());
                 var expected = engine.CaptureSnapshotForTests(600000, SimulationSpeed.Speed0, 2000);
                 GeneratedWorldPersistenceTests.EqualWorld(expected,

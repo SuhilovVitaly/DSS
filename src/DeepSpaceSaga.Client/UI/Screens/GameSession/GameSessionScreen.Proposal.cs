@@ -18,7 +18,7 @@ public sealed partial class GameSessionScreen
     private sealed record Proposal(FlightRequest Request, string Target);
     private Proposal? _proposal;
     private SKRect _proposalRect;
-    private readonly NavigationTrajectoryProjector.ForecastCache _liveForecast = new(), _draftForecast = new();
+    private readonly NavigationTrajectoryProjector.ForecastCache _liveForecast = new(showDrift: true), _draftForecast = new();
     private readonly ManeuverForecastCache _maneuverForecast = new();
 
     private static ObjectMotionSnapshot PreviewShip(ObjectMotionSnapshot ship) => ship with
@@ -26,32 +26,36 @@ public sealed partial class GameSessionScreen
 
     private NavigationTrajectoryProjector.RouteLine Forecast(AuthoritativeSnapshot world, FlightFrame frame)
     {
-        if (frame.State.Request.PilotSpeed || frame.State.Request.InterceptKind == FlightRequest.CoastIntercept)
+        bool draft = _flightCard.Draft != null || _proposal != null;
+        double travelled = 0;
+        if (!draft || frame.State.Request.PilotSpeed || frame.State.Request.InterceptKind == FlightRequest.CoastIntercept)
         {
             bool pilot = frame.State.Request.PilotSpeed;
-            if (pilot && (_proposal != null || _flightCard.Draft != null))
+            if (pilot && draft)
             {
                 frame = frame with { State = frame.State with
                 {
                     PilotTargetMps = PilotNavigation.InheritedThrottle(world.Flight, frame.State)
                 } };
             }
-            long elapsed = ReferenceEquals(_buffer.Presented?.Snapshot, world)
+            long elapsed = ReferenceEquals(_mapPresentationSnapshot, world)
                 ? Math.Max(0, _travelEstimateMotionTimeMs - world.MotionTimeMs) : 0;
             var ship = elapsed > 0 ? FindRenderStateById(frame.Ship.ObjectId)?.Predicted ?? frame.Ship : frame.Ship;
-            if (elapsed > 0 && frame.State.Status == FlightStatus.Running &&
-                pilot && FindPlayerShipMotion(world) is { } player)
+            // A draft starts at the observed pose. It was not in force during
+            // the elapsed portion of the current snapshot.
+            if (!draft && elapsed > 0 && frame.State.Status == FlightStatus.Running &&
+                FindPlayerShipMotion(world) is { } player && _prediction.At(world, player, elapsed) is { } step)
             {
-                // Keep the curve cursor and the ship on the same tick between authoritative snapshots.
-                var step = PilotNavigation.Step(frame with { Ship = player, DeltaMs = elapsed });
-                if (step.State.Status == FlightStatus.Completed || step.State.Request.Mode == FlightModes.SetSpeed)
-                    return new([new(ship.X, ship.Y)], null, step.State);
+                travelled = step.DistanceKm;
+                if (step.State.Status != FlightStatus.Running || step.State.Request.Mode == FlightModes.SetSpeed ||
+                    step.State.Phase == "PortReady")
+                    return new([new(step.Ship.X, step.Ship.Y)], null, step.State);
                 frame = frame with { State = step.State };
                 ship = step.Ship;
             }
             var target = frame.Target;
             if (target != null && elapsed > 0)
-                target = FindRenderStateById(target.ObjectId)?.Predicted ?? _predictor.Predict(target, elapsed);
+                target = _predictor.Predict(target, elapsed);
             double? preset = pilot ? frame.State.PilotTargetMps : null;
             if (pilot && ship.SpeedHoldAccelerationKmS2 is double thrust)
                 preset = thrust > 0 ? frame.MaxSpeedKmS * 1000 : 0;
@@ -59,26 +63,17 @@ public sealed partial class GameSessionScreen
             {
                 Ship = PreviewShip(ship), Target = target, MotionTimeMs = world.MotionTimeMs + elapsed,
                 State = frame.State with { PilotTargetMps = preset, Reason = null,
-                    HorizonMs = _proposal == null && !PilotNavigation.UsesInterceptCourse(frame.State.Request)
+                    HorizonMs = pilot && _proposal == null && !PilotNavigation.UsesInterceptCourse(frame.State.Request)
                         ? Math.Max(0, frame.State.HorizonMs - elapsed) : frame.State.HorizonMs }
             };
         }
-        bool draft = _flightCard.Draft != null || _proposal != null;
         if (ManeuverThrottleForecast.Applies(frame)) return _maneuverForecast.Get(frame);
         _maneuverForecast.Clear();
-        var line = (draft ? _draftForecast : _liveForecast).Get(
+        return (draft ? _draftForecast : _liveForecast).Get(
             CruiseLimit.FixedPass(frame.State.Request) && frame.State.Phase != "Cycle"
                 ? frame with { Ship = frame.Ship with { TurnStepDegrees = PanelEngine?.EngineMotion?.TurnStepDegrees ?? 1 } }
-                : frame, world.FlightFuel, world.SnapshotSequence,
-            ObservedContact(world, world.FlightFuel?.BoundaryId));
-        // A waiting order still moves. Show the drift without inventing an arrival or a contact.
-        if (!draft && frame.State.Request.PilotSpeed && frame.Ship.SpeedKmS > 0 &&
-            line is { Points.Count: 1, Final.Reason: not null, Final.Status: FlightStatus.Running })
-        {
-            var end = HoldMotion.Sample(frame.Ship, NavigationTrajectoryProjector.FutureTrajectoryHorizonMs);
-            return line with { Points = [line.Points[0], new(end.X, end.Y)] };
-        }
-        return line;
+                : frame, world.FlightFuel, world.CurrentSpeed == SimulationSpeed.Speed0 ? null : world.SnapshotSequence,
+            ObservedContact(world, world.FlightFuel?.BoundaryId), draft ? null : world, travelled);
     }
 
     private NavigationTrajectoryProjector.RouteLine? ContactLine(AuthoritativeSnapshot world, FlightState? active)
@@ -101,31 +96,46 @@ public sealed partial class GameSessionScreen
 
     private bool ShowingNavigation => _proposal?.Request.PilotSpeed == true || _flightCard.Draft?.PilotSpeed == true ||
         _proposal?.Request.Mode == FlightModes.Intercept ||
-        _proposal == null && _flightCard.Draft == null && _buffer.Latest?.Snapshot.Flight is
+        _proposal == null && _flightCard.Draft == null && _mapPresentationSnapshot?.Flight is
             { Status: FlightStatus.Running, Phase: not "Permit" } active &&
         (active.Request.PilotSpeed || active.Request.Mode == FlightModes.Intercept);
 
     internal static bool CanStartProposal(NavigationTrajectoryProjector.RouteLine? line) =>
         line != null && (line.Final.Request.InterceptKind != FlightRequest.CoastIntercept || line.Leg != null);
 
+    internal static List<FutureTrajectoryPoint> AnchorLine(List<FutureTrajectoryPoint> points, RenderMotion ship, double scale)
+    {
+        // The forecast belongs to the physical pose. Only the drawn copy
+        // may move with the ship's screen-space correction.
+        if (points.Count < 2 || double.Hypot(points[0].X - ship.X, points[0].Y - ship.Y) * scale < .25)
+            return points;
+        var anchored = new List<FutureTrajectoryPoint>(points) { [0] = new(ship.X, ship.Y) };
+        return anchored;
+    }
+
+    private void DrawProjectedLine(SKCanvas canvas, NavigationTrajectoryProjector.RouteLine line, int w, int h)
+    {
+        _dashboardLine = line;
+        if (line.Points.Count < 2) return;
+        var points = FindPlayerShip(_renderStates) is { } ship
+            ? AnchorLine(line.Points, ship.Pose, _camera.PixelsPerWorldUnit) : line.Points;
+        CaptureDrawnTrajectory(line.Final.ObjectId, "navigation", points, isPlayer: true);
+        DisplayedPlayerTrajectoryEnd = points[^1];
+        _depthRenderer.DrawNavigationTrajectory(canvas, points, _camera, w, h);
+    }
+
     private void DrawProposalLine(SKCanvas canvas, int width, int height)
     {
-        if (_buffer.Latest?.Snapshot is not { } world) return;
+        if (_mapPresentationSnapshot is not { } world) return;
         var order = world.Flight is { Status: FlightStatus.Running } running ? running : null;
         if (_proposal == null && order?.Request.PilotSpeed != true && order?.Request.Mode is not (FlightModes.Intercept or FlightModes.MatchVelocity or FlightModes.KeepDistance or FlightModes.Follow)) return;
         if (ContactLine(world, order) is not { } line) return;
-        _dashboardLine = line;
-        if (line.Points.Count > 1)
-        {
-            CaptureDrawnTrajectory(line.Final.ObjectId, "navigation", line.Points, isPlayer: true);
-            DisplayedPlayerTrajectoryEnd = line.Points[^1];
-            _depthRenderer.DrawNavigationTrajectory(canvas, line.Points, _camera, width, height);
-        }
+        DrawProjectedLine(canvas, line, width, height);
         if (_proposal == null) return;
         var end = line.Points[^1];
         if (line.Leg != null || line.JoinMs != null)
             DrawNavigationTargetMarker(canvas, line.Final.MeetingX ?? end.X, line.Final.MeetingY ?? end.Y, width, height);
-        if (_proposal.Request.DistanceKm is double radius && ObservedContact(world, _proposal.Target) is { } target)
+        if (_proposal.Request.DistanceKm is double radius && DrawnContact(_proposal.Target) is { } target)
         {
             var (x, y) = _camera.WorldToScreen(target.X, target.Y, width, height);
             using var ring = new SKPaint { Style = SKPaintStyle.Stroke, Color = SKColors.Turquoise, IsAntialias = true };
@@ -159,7 +169,9 @@ public sealed partial class GameSessionScreen
     {
         _proposalRect = SKRect.Empty;
         if (_proposal is not { } proposal) return;
-        var line = ContactLine(world, null);
+        // A worker can finish between drawing the map and its overlay.
+        // Present the same forecast (including the ETA) for the entire frame.
+        var line = _dashboardLine ?? ContactLine(world, null);
         var request = proposal.Request;
         var mode = request.InterceptKind == "Match" ? "Rendezvous" : request.Mode;
         float w = Math.Min(410, _uiViewportW - 16);

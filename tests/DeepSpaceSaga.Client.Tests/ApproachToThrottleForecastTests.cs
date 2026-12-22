@@ -26,7 +26,13 @@ public sealed class ApproachToThrottleForecastTests
         var frame = Snapshot50();
         var line = NavigationTrajectoryProjector.ProjectRoute(frame);
         var leg = Assert.IsType<FlightEstimatePlan.Leg>(line.Leg);
-        Assert.InRange(leg.Ms, 140400, 140410);
+        // The initial 260 ms pursuit is committed. Apply the allowance only
+        // to the remaining pass, previously completed in 140091 ms.
+        Assert.Equal(141751, leg.Ms);
+        Assert.True(leg.Ms - 260 <= 140091 * 1.01);
+        var pass = PilotNavigation.Step(frame with { DeltaMs = 260 }).State.PassRoute!;
+        Assert.True(pass.AlignmentMs < pass.DurationMs);
+        Assert.Equal(leg.Ms, 260 + (long)Math.Ceiling(pass.DurationMs));
         Assert.Null(line.Final.Reason);
         Assert.Equal(FlightStatus.Completed, line.Final.Status);
         foreach (long ms in new long[] { 10000, 48000, 60000, 100000 })
@@ -105,7 +111,7 @@ public sealed class ApproachToThrottleForecastTests
             screen.Render(surface.Canvas, 1920, 1200);
             if (screen.NavigationEtaMs == null) await Task.Delay(20, timeout.Token);
         } while (screen.NavigationEtaMs == null);
-        Assert.InRange(screen.NavigationEtaMs.Value, 140400, 140410);
+        Assert.Equal(141751, screen.NavigationEtaMs.Value);
         buffer.Update(snapshot with
         {
             SnapshotSequence = snapshot.SnapshotSequence + 1,
@@ -134,6 +140,158 @@ public sealed class ApproachToThrottleForecastTests
         Assert.Equal(step.Ship.Y, line.Points[0].Y);
         Assert.Null(cache.Get(moving with { Target = moving.Target! with { Direction = 75 } }).Leg);
         cache.Clear();
+    }
+
+    [Fact]
+    public void ProjectionEndsItsLastTurnAtTheStartOfTheStraightOvertake()
+    {
+        var frame = Straight(240, 4000);
+        frame = frame with { Target = frame.Target! with { X = 300 } };
+        var pass = PilotNavigation.PlanApproachTo(frame)!;
+        double aligned = pass.AlignmentMs!.Value;
+        Assert.InRange(aligned, 1, pass.DurationMs - 1000);
+        var line = NavigationTrajectoryProjector.ProjectRoute(frame);
+        var at = ApproachLineCaptureMath.PredictPose(pass, aligned);
+        Assert.Equal(at.X, line.Points[^3].X, 5);
+        Assert.Equal(at.Y, line.Points[^3].Y, 5);
+        Assert.Equal(300, line.Points[^2].X, 5);
+        Assert.Equal(pass.TargetY, line.Points[^2].Y, 5);
+        Assert.Equal((long)Math.Ceiling(pass.DurationMs), line.Leg!.Value.Ms);
+    }
+
+    [Fact]
+    public void LegacyPreviewUsesTheExactCrossingEvenBetweenMilliseconds()
+    {
+        var start = Straight(32.12345, 6000);
+        var coast = PilotNavigation.PlanApproachTo(start with { State = start.State with { PilotTargetMps = null } });
+        start = start with { State = start.State with { PassRoute = coast } };
+        var route = PilotNavigation.PlanApproachTo(start)!;
+        var line = NavigationTrajectoryProjector.ProjectRoute(start);
+        Assert.Equal(route.Length / 10, line.Leg!.Value.Km, 8);
+        Assert.Equal(route.TargetY, line.Points[^2].Y, 6);
+        Assert.Equal((long)Math.Ceiling(route.DurationMs), line.Leg.Value.Ms);
+    }
+
+    [Fact]
+    public void AcceptedCurveIsAvailableImmediatelyAndPreservesEtaAfterThrottleStops()
+    {
+        var start = Straight(120, 2000);
+        var cache = new ManeuverForecastCache();
+        foreach (long ms in new long[] { 0, 17323, 49999, 50000, 50001, 69999 })
+        {
+            var step = PilotNavigation.Step(start with { DeltaMs = ms });
+            var current = start with
+            {
+                State = step.State, Ship = step.Ship, MotionTimeMs = ms, Target = MeetingPlan.TargetAt(start, ms)
+            };
+            var line = ManeuverThrottleForecast.Applies(current)
+                ? cache.Get(current) : NavigationTrajectoryProjector.ProjectRoute(current);
+            Assert.Equal(70000 - ms, line.Leg!.Value.Ms);
+            Assert.Equal(190, line.Leg.Value.Km + step.DistanceKm, 7);
+            Assert.Equal(-1900, line.Points[^2].Y, 6);
+            Assert.Equal(-1940, line.Points[^1].Y, 6);
+        }
+        cache.Clear();
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(6000.0)]
+    public void TurnBetweenChecksKeepsTheCommittedArcUntilTheNextDecision(double? preset)
+    {
+        var start = Straight(100, 6000);
+        start = start with { State = start.State with { PilotTargetMps = preset },
+            Ship = start.Ship with { SpeedKmS = 3 }, MotionTimeMs = 175 };
+        var at = PilotNavigation.Step(start with { DeltaMs = 3123 });
+        var frame = start with { Ship = at.Ship, State = at.State, MotionTimeMs = 3298,
+            Target = MeetingPlan.TargetAt(start, 3123) with { Direction = 95, SpeedKmS = 1.2 } };
+        var line = NavigationTrajectoryProjector.ProjectRoute(frame);
+        var actual = PilotNavigation.ProjectGuidance(frame with { DeltaMs = 500000 });
+        Assert.Equal(FlightStatus.Completed, actual.State.Status);
+        Assert.Equal(actual.UsedMs, line.Leg!.Value.Ms);
+        Assert.InRange(Math.Abs(actual.DistanceKm - line.Leg.Value.Km), 0, .0061);
+        Assert.InRange(ArrivalPlan.Range(actual.Ship, line.Points[^2].X, line.Points[^2].Y), 0, .0061);
+        Assert.Equal(0, line.Points[1].X, 7);
+        Assert.Equal(0, line.Points[3].X, 7);
+    }
+
+    [Fact]
+    public void BurnLongerThanPreviewHorizonKeepsTheTerminalTurn()
+    {
+        var frame = Straight(2500, 6000);
+        frame = frame with { AccelerationKmS2 = .02, Ship = frame.Ship with { SpeedKmS = 0 },
+            Target = frame.Target! with { SpeedKmS = 0, Direction = 180 } };
+        var pass = Assert.IsType<ApproachRoute>(PilotNavigation.PlanApproachTo(frame));
+        var line = NavigationTrajectoryProjector.ProjectRoute(frame);
+        Assert.True(pass.DurationMs > 300000);
+        // The last 20 seconds are a turn of 80 degrees at cruise speed.
+        var nearEnd = ApproachLineCaptureMath.PredictPose(pass, pass.DurationMs - 20000);
+        Assert.Contains(line.Points, p => Math.Abs(p.X - nearEnd.X) < 16 && Math.Abs(p.Y - nearEnd.Y) < 16);
+        Assert.InRange(line.Points.Count, 810, 1605);
+    }
+
+    [Fact]
+    public void PursuitPreviewReusesOnlyTheSameDecisionAndTrack()
+    {
+        var start = Straight(100, 6000);
+        start = start with { State = start.State with { PilotTargetMps = null },
+            Ship = start.Ship with { Direction = 50 }, Target = start.Target! with { SpeedKmS = 5 } };
+        FlightFrame At(long ms)
+        {
+            var step = PilotNavigation.Step(start with { DeltaMs = ms });
+            return start with { State = step.State, Ship = step.Ship, MotionTimeMs = ms,
+                Target = MeetingPlan.TargetAt(start, ms) };
+        }
+
+        var cache = new NavigationTrajectoryProjector.ForecastCache();
+        var end = At(1000);
+        foreach (long ms in new long[] { 0, 17, 400, 999 })
+        {
+            var frame = At(ms);
+            var line = cache.Get(frame, null, (ulong)ms);
+            Assert.Same(line, cache.Get(frame, null, (ulong)ms));
+            Assert.Null(line.Leg);
+            Assert.Equal("unreachable", line.Final.Reason);
+            Assert.Equal(1000 - ms, line.Final.RemainingMs);
+            Assert.Equal(frame.Ship.X, line.Points[0].X);
+            Assert.Equal(end.Ship.X, line.Points[1].X, 7);
+            Assert.Equal(1, cache.Calculations);
+        }
+        cache.Get(end, null, 1000);
+        Assert.Equal(2, cache.Calculations);
+        var next = At(1010);
+        foreach (var changed in new[] { next with { Target = next.Target! with { Direction = 37 } },
+            next with { Ship = next.Ship with { SpeedKmS = 3 } },
+            next with { Ship = next.Ship with { X = next.Ship.X + .01 } } })
+        {
+            cache.Clear();
+            cache.Get(end, null, 1000);
+            int before = cache.Calculations;
+            cache.Get(changed, null, 1010);
+            Assert.Equal(before + 1, cache.Calculations);
+        }
+    }
+
+    [Theory]
+    [InlineData(.001)]
+    [InlineData(.005)]
+    public void SlowPassHasAnEtaBeyondTheCurrentOrbitalArc(double speed)
+    {
+        var start = Straight(100, 6000);
+        var orbit = new OrbitalElements(43563677.40972826, 43563677.40972826, 1324405309648328, 351,
+            .6992635813641073, 0, "clockwise");
+        var frame = start with
+        {
+            Ship = start.Ship with { X = -3738220.6188383815, Y = -41990071.66455408, SpeedKmS = speed },
+            State = start.State with { PilotTargetMps = null },
+            Target = OrbitalMotionMath.At(start.Target!, orbit, 13355), MotionTimeMs = 13355
+        };
+        var line = NavigationTrajectoryProjector.ProjectRoute(frame);
+        var leg = Assert.IsType<FlightEstimatePlan.Leg>(line.Leg);
+        var target = MeetingPlan.TargetAt(frame, leg.Ms);
+        Assert.InRange(ArrivalPlan.Range(target, line.Points[^2].X, line.Points[^2].Y), 0, .00001);
+        Assert.InRange(Math.Abs(leg.Km - speed * leg.Ms / 1000), 0, .00001);
+        Assert.Null(line.Final.Reason);
     }
 
     [Fact]

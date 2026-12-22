@@ -12,10 +12,10 @@ public static class MeetingPlan
     public static ObjectMotionSnapshot TargetAt(FlightFrame f, long elapsed) =>
         Prediction.Predict(f.Target!, elapsed);
 
-    public static (ObjectMotionSnapshot Ship, double PathKm) Steer(FlightFrame f, double heading, double speed, double ms)
+    public static (ObjectMotionSnapshot Ship, double PathKm) Steer(FlightFrame f, double heading, double speed, double ms, long? interval = null)
     {
         double angle = ArrivalPlan.Delta(f.Ship.Direction, heading);
-        double rate = ms > 0 ? Math.Clamp(angle * 1000 / ms, -f.TurnDegS, f.TurnDegS) : 0;
+        double rate = ms > 0 ? Math.Clamp(angle * 1000 / (interval ?? ms), -f.TurnDegS, f.TurnDegS) : 0;
         double cap = f.State.SpeedLimitKmS ?? f.MaxSpeedKmS;
         if (f.State.Request.PilotSpeed && f.State.Request.Mode is
             FlightModes.KeepDistance or FlightModes.Follow or FlightModes.OrbitObject or FlightModes.Escape)

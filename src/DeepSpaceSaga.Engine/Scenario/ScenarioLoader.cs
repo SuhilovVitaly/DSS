@@ -234,7 +234,7 @@ public static class ScenarioLoader
             $"starterCarrierManifest file not found: {declared} (no ancestor directory of {scenarioPath} contains it).");
     }
 
-    private static string ResolveManifestPath(string root, string declared)
+    internal static string ResolveManifestPath(string root, string declared)
     {
         string relative = NormalizeManifestRelativePath(declared);
         string rootFull = Path.GetFullPath(root);

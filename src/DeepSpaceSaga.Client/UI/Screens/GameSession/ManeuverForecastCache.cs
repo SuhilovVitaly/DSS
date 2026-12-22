@@ -18,9 +18,10 @@ internal sealed class ManeuverForecastCache
     private Progress? _progress;
     private FlightFrame? _origin;
     private CancellationTokenSource? _cancel;
-    private Task<RouteLine>? _pending;
+    private Task<RouteLine?>? _pending;
     private FlightFrame? _previewFrame;
     private RouteLine? _preview;
+    private (FlightFrame Frame, RouteLine Line)? _settled;
 
     internal void Clear()
     {
@@ -32,16 +33,24 @@ internal sealed class ManeuverForecastCache
         _origin = null;
         _previewFrame = null;
         _preview = null;
+        _settled = null;
     }
 
     internal RouteLine Get(FlightFrame frame)
     {
-        if (_origin != null && SameBurn(_origin, frame))
+        // Pausing mid-burn can leave the origin several seconds behind.
+        // Reuse the settled, already trimmed line only at the exact observation.
+        if (_settled is { } last && SameObservation(last.Frame, frame)) return last.Line;
+        if (_origin != null && _settled?.Frame.MotionTimeMs != frame.MotionTimeMs && SameBurn(_origin, frame))
         {
-            if (_pending!.IsCompletedSuccessfully)
+            if (_pending!.IsCompletedSuccessfully && _pending.Result is { } completed)
             {
-                var line = Remaining(_origin, frame, _pending.Result);
-                if (line != null) return line;
+                var line = _origin.MotionTimeMs == frame.MotionTimeMs ? completed : Remaining(_origin, frame, completed);
+                if (line != null)
+                {
+                    _settled = (frame, line);
+                    return line;
+                }
             }
             else if (!_pending.IsCompleted)
             {
@@ -55,12 +64,18 @@ internal sealed class ManeuverForecastCache
             }
         }
         Clear();
-        var step = PilotNavigation.Step(frame with { DeltaMs = ManeuverThrottleForecast.SampleMs });
         _origin = frame;
+        if (frame.State.PassRoute is { Profile: not null } route && PilotNavigation.CanContinueApproach(frame, route))
+        {
+            var known = ProjectPass(frame, route, [new(frame.Ship.X, frame.Ship.Y)]);
+            _pending = Task.FromResult<RouteLine?>(known);
+            return known;
+        }
+        var step = PilotNavigation.Step(frame with { DeltaMs = ManeuverThrottleForecast.SampleMs });
         _cancel = new();
         var token = _cancel.Token;
         var progress = _progress = new Progress();
-        _pending = Task.Run(() => ManeuverThrottleForecast.Project(frame, token, step, progress.Publish), token);
+        _pending = Task.Run(() => ManeuverThrottleForecast.Project(frame, token, step, progress.Publish));
         return Remember(frame, step);
     }
 
@@ -68,7 +83,7 @@ internal sealed class ManeuverForecastCache
     {
         // SameBurn allows motion along the predicted track. A short preview
         // can only be reused at the very same pose, time and guidance state.
-        if (_previewFrame == frame) return _preview!;
+        if (_previewFrame != null && SameObservation(_previewFrame, frame)) return _preview!;
         return Remember(frame, PilotNavigation.Step(frame with { DeltaMs = ManeuverThrottleForecast.SampleMs }));
     }
 
@@ -81,20 +96,25 @@ internal sealed class ManeuverForecastCache
     private static bool SameBurn(FlightFrame first, FlightFrame now)
     {
         long dt = now.MotionTimeMs - first.MotionTimeMs;
-        if (dt == 0 && PilotNavigation.IsDynamicMeeting(first.State.Request)) return first == now;
+        if (dt == 0) return SameObservation(first, now);
         if (dt < 0 || first.State.Id != now.State.Id || first.State.TargetId != now.State.TargetId ||
             first.State.PilotTargetMps != now.State.PilotTargetMps || first.State.Status != now.State.Status ||
             first.State.Request.Mode != now.State.Request.Mode ||
             first.State.Request.InterceptKind != now.State.Request.InterceptKind ||
             first.State.Request.DistanceKm != now.State.Request.DistanceKm ||
-            first.State.SpeedLimitKmS != now.State.SpeedLimitKmS ||
+            first.State.Request.Clockwise != now.State.Request.Clockwise ||
+            first.State.Request.Mode == FlightModes.Escape && first.State.EscapeRemainingMs - dt != now.State.EscapeRemainingMs ||
+            first.State.SpeedLimitKmS != now.State.SpeedLimitKmS || first.State.DockRangeKm != now.State.DockRangeKm ||
             first.State.Request.Mode == FlightModes.Route && first.State.Request.Points[0] != now.State.Request.Points[0] ||
             first.State.Request.HeadingDeg != now.State.Request.HeadingDeg ||
             first.AccelerationKmS2 != now.AccelerationKmS2 || first.BrakeKmS2 != now.BrakeKmS2 ||
             first.MaxSpeedKmS != now.MaxSpeedKmS || first.TurnDegS != now.TurnDegS) return false;
+        if (now.State.PassRoute is { } actual && first.State.PassRoute is { } planned &&
+            (actual.ElapsedMs != planned.ElapsedMs + dt || actual != (planned with { ElapsedMs = actual.ElapsedMs }))) return false;
         if (first.Target == null || now.Target == null) return first.Target == now.Target;
         var target = MeetingPlan.TargetAt(first, dt);
-        return target.ObjectId == now.Target.ObjectId && target.SpeedKmS == now.Target.SpeedKmS &&
+        return target.ObjectId == now.Target.ObjectId && target.Orbit == now.Target.Orbit &&
+            Math.Abs(target.SpeedKmS - now.Target.SpeedKmS) < 1e-8 &&
             Math.Abs(ArrivalPlan.Delta(target.Direction, now.Target.Direction)) < 1e-6 &&
             ArrivalPlan.Range(now.Target, target.X, target.Y) < .001;
     }
@@ -104,7 +124,7 @@ internal sealed class ManeuverForecastCache
         long dt = now.MotionTimeMs - first.MotionTimeMs;
         var throttle = ManeuverThrottleForecast.Throttle(first);
         var at = throttle.Sample(first.Ship, dt);
-        if (Math.Abs(at.Ship.SpeedKmS - now.Ship.SpeedKmS) > 1e-6 || line.Leg?.Ms <= dt) return null;
+        if (Math.Abs(at.Ship.SpeedKmS - now.Ship.SpeedKmS) > 1e-6 || line.Leg?.Ms <= dt || line.JoinMs <= dt) return null;
         const int stride = ManeuverThrottleForecast.SampleMs;
         int i = (int)(dt / stride);
         if (i + 1 >= line.Points.Count) return null;
@@ -126,6 +146,8 @@ internal sealed class ManeuverForecastCache
         return line with
         {
             Points = points,
+            JoinMs = line.JoinMs - dt,
+            Final = now.State.Request.Mode == FlightModes.Escape ? now.State : line.Final,
             Leg = line.Leg is { } leg ? new(Math.Max(0, leg.Km - at.PathKm), leg.Ms - dt) : null
         };
     }

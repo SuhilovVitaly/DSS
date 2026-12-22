@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using DeepSpaceSaga.Client.UI.Controls;
 using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Engine.Content;
 
 namespace DeepSpaceSaga.Client.Tests.Demo;
 
@@ -18,7 +19,16 @@ public sealed class DemoEp0040Us0005Tk0001Tests
     {
         var en = ReadLocale("English");
         var ru = ReadLocale("Russian");
+        var scenarios = Path.Combine(AppContext.BaseDirectory, "Scenarios");
+        var demo = ScenarioContent.Load(Path.Combine(scenarios, "Demo", "scenario.json"), "demo");
+        Assert.NotNull(demo);
         Assert.Equal(en.Keys.Order(), ru.Keys.Order());
+        Assert.Equal(demo.English.Keys.Order(), demo.Russian.Keys.Order());
+        foreach (var (key, text) in demo.English)
+        {
+            en.Add(key, text);
+            ru.Add(key, demo.Russian[key]);
+        }
         foreach (var (key, value) in en)
         {
             Assert.False(string.IsNullOrWhiteSpace(value) || string.IsNullOrWhiteSpace(ru[key]), key);
@@ -38,16 +48,18 @@ public sealed class DemoEp0040Us0005Tk0001Tests
                 else foreach (var id in Keys(property.Value)) yield return id;
             }
         }
-        var data = Path.Combine(AppContext.BaseDirectory, "Data");
-        foreach (var dir in new[] { "Demo", "Dialogues", "Quests" })
+        var common = Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "Data", "Demo"), "*.json", SearchOption.AllDirectories);
+        Assert.NotEmpty(common);
+        Assert.NotEmpty(demo.Manifest.Dialogues);
+        Assert.NotEmpty(demo.Manifest.Quests);
+        var imports = demo.Manifest.Dialogues.Concat(demo.Manifest.Quests).Select(name =>
+            name.StartsWith("shared:", StringComparison.Ordinal)
+                ? Path.Combine(scenarios, "_Shared", name["shared:".Length..])
+                : Path.Combine(demo.Root, name));
+        foreach (string file in common.Concat(imports))
         {
-            var files = Directory.GetFiles(Path.Combine(data, dir), "*.json", SearchOption.AllDirectories);
-            Assert.NotEmpty(files);
-            foreach (string file in files)
-            {
-                using var doc = JsonDocument.Parse(File.ReadAllText(file));
-                foreach (string id in Keys(doc.RootElement)) Assert.True(en.ContainsKey(id) && ru.ContainsKey(id), id);
-            }
+            using var doc = JsonDocument.Parse(File.ReadAllText(file));
+            foreach (string id in Keys(doc.RootElement)) Assert.True(en.ContainsKey(id) && ru.ContainsKey(id), id);
         }
     }
 

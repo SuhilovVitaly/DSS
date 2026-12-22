@@ -493,7 +493,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         }
         if (_mapFrameEvidence is { Completed: false } evidence && profiledScreen is not null && (MapEvidenceReady?.Invoke() ?? true))
         {
-            var snapshot = profiledScreen.FrameEvidenceSnapshot;
+            var snapshot = profiledScreen.RenderedFrameSnapshot;
             var map = snapshot?.SolarSystemMap;
             evidence.Record(Stopwatch.GetTimestamp(), Stopwatch.GetElapsedTime(callbackStart, presentStart).TotalMilliseconds,
                 new(fbSize.X, fbSize.Y, _window.VSync, _monitorRefreshHz, _graphicsRenderer, _graphicsVersion,
@@ -1602,7 +1602,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     /// </summary>
     private void OpenScenarioSelect()
     {
-        var screen = new ScenarioSelectScreen(() => _sessionFactory.ListScenarios());
+        var screen = new ScenarioSelectScreen(_sessionFactory);
         _screens.Replace(screen);
     }
 
@@ -1783,7 +1783,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             _savedSpeed = SimulationSpeed.Speed1;
             if (!_closing)
                 _screens.ReplaceAll(fallBackToScenarioSelect
-                    ? new ScenarioSelectScreen(() => _sessionFactory.ListScenarios())
+                    ? new ScenarioSelectScreen(_sessionFactory)
                     : new MainMenuScreen(_sessionFactory.IsDemoProfile, _sessionFactory.OffersScenarioChoice));
             if (_screens.Current is MainMenuScreen menu && _sessionFactory.OffersScenarioChoice) menu.ShowStatus("ScenarioSelect.Unavailable");
             if (session is not null)
@@ -1876,19 +1876,20 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     private TacticalBattleModalScreen CreateTacticalSetupView(TacticalBattleFlow flow) =>
         flow.IsCampaign ? new CapturedEncounterScreen(flow, _gameSessionScreen?.UiScale ?? 1, CampaignHintsEnabled())
         : new TacticalBattleSetupScreen(flow, _gameSessionScreen?.UiScale ?? 1) { LaunchKey = _tacticalInputs.TacticalBattle, WorldDebugKey = _maneuverInputs.DebugPanel };
-    /// <summary>
-    /// Seed of the tutorial battle (scenario «initial», default loadout). Pinned by <c>TutorialBattleWinnabilityTests</c>: on this seed the
-    /// player's side wins both by Enter only and by following the officer's lessons (EP-0028-US-0005-TK-0002).
-    /// </summary>
+
+    // The campaign validates the ambush seed both on entry and when restoring loot.
+    private const long OpeningBattleSeed = 1;
+
     internal static bool StartsTutorialOnMap(DemoOpeningSnapshot? opening) => opening?.Phase == DemoOpeningPhase.Intro;
 
     internal static StartTacticalBattleRequest? OpeningBattleRequest(DemoOpeningSnapshot? opening, CarrierOperationsSnapshot wing, int attempt = 0) =>
         opening?.Phase == DemoOpeningPhase.ReadyForAmbush
-            ? new($"demo-opening/{wing.ShipId}/{wing.Revision}/{attempt}", TutorialBattleSeed, TutorialBattleScenarioId)
+            ? new($"demo-opening/{wing.ShipId}/{wing.Revision}/{attempt}", OpeningBattleSeed, TutorialBattleScenarioId)
             { SourceShipId = wing.ShipId, ExpectedCarrierRevision = wing.Revision, RequireBattleResults = true }
             : null;
 
-    internal const long TutorialBattleSeed = 1;
+    // TutorialBattleWinnabilityTests checks both Enter-only and guided play within 60 turns.
+    internal const long TutorialBattleSeed = 2;
 
     /// <summary>The tutorial always launches the owned wing into the canonical first encounter.</summary>
     internal const string TutorialBattleScenarioId = "initial";

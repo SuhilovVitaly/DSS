@@ -18,13 +18,13 @@ public static class RangePlan
         }, f.Ship.SpeedKmS * f.DeltaMs / 1000, f.DeltaMs);
 
     // Translate with the centre. Add only the radial correction needed to remove the error.
-    internal static (ObjectMotionSnapshot Ship, double PathKm) Track(FlightFrame f, double dx, double dy, long dt)
+    internal static (ObjectMotionSnapshot Ship, double PathKm) Track(FlightFrame f, double dx, double dy, long dt, long? interval = null)
     {
         var t = f.Target!;
         double a = t.Direction * Math.PI / 180;
         var command = TrackingCommand(f.Ship.Direction, t.SpeedKmS * Math.Sin(a), -t.SpeedKmS * Math.Cos(a),
             dx, dy, Math.Min(f.AccelerationKmS2, f.BrakeKmS2));
-        return MeetingPlan.Steer(f, command.Heading, command.Speed, dt);
+        return MeetingPlan.Steer(f, command.Heading, command.Speed, dt, interval);
     }
 
     internal static (double Heading, double Speed) TrackingCommand(double direction, double vx, double vy,
@@ -40,8 +40,11 @@ public static class RangePlan
         return (heading, speed);
     }
 
-    public static FlightStep Step(FlightFrame f)
+    public static FlightStep Step(FlightFrame f) => GuidanceSampling.Track(f, Integrate);
+
+    private static FlightStep Integrate(FlightFrame f)
     {
+        GuidanceSlice? slice = null;
         if (f.Target == null) return Lost(f, "target_lost");
         var ship = f.Ship;
         double wanted = f.State.Request.DistanceKm!.Value, path = 0;
@@ -53,13 +56,15 @@ public static class RangePlan
             double range = ArrivalPlan.Range(ship, t.X, t.Y);
             double error = range - wanted;
             on = Correct(wanted, error, on);
-            var state = f.State with { Phase = on ? "Correcting" : "Holding", Correcting = on, ErrorKm = error, RelativeKmS = VelocityPlan.Relative(ship, t) };
+            var state = f.State with { Slice = slice, Phase = on ? "Correcting" : "Holding", Correcting = on, ErrorKm = error, RelativeKmS = VelocityPlan.Relative(ship, t) };
             if (t.Orbit == null && t.SpeedKmS > (f.State.SpeedLimitKmS ?? f.MaxSpeedKmS))
                 return Lost(f with { State = state }, "target_fast");
             if (elapsed == f.DeltaMs) return new(ship, state, path, elapsed);
-            long dt = Math.Min(f.DeltaMs - elapsed, 100 - (f.MotionTimeMs + elapsed) % 100);
+            long interval = 100 - (f.MotionTimeMs + elapsed) % 100;
+            long dt = Math.Min(interval, f.DeltaMs - elapsed);
             double bearing = (range < 1e-9 ? ship.Direction + 180 : ArrivalPlan.Bearing(t.X - ship.X, t.Y - ship.Y)) * Math.PI / 180;
-            var next = Track(f with { Ship = ship, Target = t }, on ? error * Math.Sin(bearing) : 0, on ? -error * Math.Cos(bearing) : 0, dt);
+            var next = Track(f with { Ship = ship, Target = t }, on ? error * Math.Sin(bearing) : 0, on ? -error * Math.Cos(bearing) : 0, dt, interval);
+            slice = GuidanceSampling.Tail(f, elapsed, dt, interval, ship, t, next.Ship, next.PathKm, on);
             path += next.PathKm; ship = next.Ship; elapsed += dt;
         }
     }

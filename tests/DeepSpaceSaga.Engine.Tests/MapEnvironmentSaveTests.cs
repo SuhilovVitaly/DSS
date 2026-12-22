@@ -17,7 +17,9 @@ public sealed class MapEnvironmentSaveTests
     [Fact]
     public void AiEnvironmentJsonContinuation()
     {
-        using var continuous = new ClusterVoyageFixture(42, true, 1000000);
+        // Keep all environment layers and a route within the starting fuel budget.
+        var config = V2FullSystemPlacementTests.Config() with { DistanceScale = 1 };
+        using var continuous = new ClusterVoyageFixture(42, true, 1000000, config);
         Assert.NotEmpty(continuous.Snapshot.AiMap!.Fields); Assert.NotEmpty(continuous.Snapshot.AiMap.PointsOfInterest);
         continuous.Trade(TradeCommandTypes.Buy, continuous.OutboundItem);
         ClusterVoyageFixture? resumed = null;

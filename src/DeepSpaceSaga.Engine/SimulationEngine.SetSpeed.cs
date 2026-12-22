@@ -20,6 +20,8 @@ public sealed partial class SimulationEngine
                 InitialMotion = pose with { SpeedHoldAccelerationKmS2 = null, SpeedHoldLatched = false },
                 StartGameTimeMs = time
             };
+            if (PilotNavigation.IsApproachTo(active.Request) && active.PilotTargetMps != request.SpeedMps)
+                active = active with { LeaderHeading = null, RemainingMs = 0 };
             _flight = active with { PilotTargetMps = request.SpeedMps, HorizonMs = 600000 };
             AdvanceFlight(time);
             RecordCommandResult(command, CommandResultStatus.Executed, time);

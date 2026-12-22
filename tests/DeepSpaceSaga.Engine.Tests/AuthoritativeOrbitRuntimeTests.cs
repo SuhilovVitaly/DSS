@@ -74,7 +74,7 @@ public sealed class AuthoritativeOrbitRuntimeTests
         Assert.Equal(a.Objects.ToArray(), b.Objects.ToArray());
         var save = split.CaptureSaveStateForTests(3333300, SimulationSpeed.Speed1, 11111);
         using var restored = new SimulationEngine();
-        restored.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(save), true), isSave: true);
+        restored.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(save), true, isSave: true), isSave: true);
         var resumed = restored.CaptureSnapshotForTests(3600000, SimulationSpeed.Speed1, 12000);
         Assert.Equal(direct.CaptureSnapshotForTests(3600000, SimulationSpeed.Speed1, 12000).Objects.ToArray(), resumed.Objects.ToArray());
     }

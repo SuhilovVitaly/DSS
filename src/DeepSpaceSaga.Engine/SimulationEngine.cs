@@ -166,8 +166,13 @@ public sealed partial class SimulationEngine : IDisposable
         }
         // Waiting for the normal 1 Hz snapshot can move the ship past the preview's
         // first turn at high time scales. Wake the loop without taking the world lock.
-        if (command.CommandType == ShipEngineCommandTypes.FlightOrder && command.Flight is { } flight &&
-            PilotNavigation.IsApproachTo(flight)) RequestSnapshot();
+        if (command.CommandType is ShipEngineCommandTypes.FlightOrder or ShipEngineCommandTypes.SpeedHold or
+            ShipEngineCommandTypes.TurnHold or ShipEngineCommandTypes.Accelerate or ShipEngineCommandTypes.Brake or
+            ShipEngineCommandTypes.MaintainSpeed or ShipEngineCommandTypes.MaintainCourse or ShipEngineCommandTypes.Orbit or
+            ShipEngineCommandTypes.TurnLeftStep or ShipEngineCommandTypes.TurnRightStep or ShipEngineCommandTypes.CancelAll or
+            ShipEngineCommandTypes.TurnLeftUntilCancel or ShipEngineCommandTypes.TurnRightUntilCancel or
+            ShipEngineCommandTypes.SpeedSynchronization or ShipEngineCommandTypes.DirectionSynchronization)
+            RequestSnapshot();
     }
 
     /// <summary>Set the authoritative simulation speed (e.g. Speed0 for pause).</summary>
@@ -189,7 +194,9 @@ public sealed partial class SimulationEngine : IDisposable
             if (IsStoppedByStationSecurity) return StationSecurityStoppedReason;
             if (!Enum.IsDefined(speed)) throw new ArgumentOutOfRangeException(nameof(speed));
             if (_dialogue.Active is not null) { _dialogue.ResumeSpeed = speed; return null; }
+            bool changed = _clock.Speed != speed;
             _clock.SetSpeed(speed);
+            if (changed) RequestSnapshot();
             if (_flight is { TimeReason: not null } current) _flight = current with { TimeReason = null };
             return null;
         }
@@ -798,6 +805,8 @@ public sealed partial class SimulationEngine : IDisposable
         // Discard time while the application/loop was stopped. Object baselines
         // already come from LoadScenario and must survive pre-loop time commands.
         lock (_worldStateLock) _clock.ResetRealBaseline();
+        // Anything requested before the initial capture is included in it.
+        _snapshotRequested.Wait(0);
         // Yield the initial snapshot immediately (before any delay).
         // Capture atomically — no time has passed, so we read without advancing.
         yield return CaptureSnapshot(advanceClock: false);
@@ -3569,13 +3578,13 @@ public sealed partial class SimulationEngine : IDisposable
         return obj == null ? ObservedGroup(id, time) : RuntimeMotion.At(obj, time);
     }
 
-    private void AdvanceMotionTo(long gameTimeMs, Func<long, long> surveyCalendarAt)
+    private void AdvanceMotionTo(long gameTimeMs, Func<long, long> surveyCalendarAt, bool observation = true)
     {
         if (IsStoppedByStationSecurity) return;
         int shuttle = FreeFlyingRescue();
         if (!HasFlight && !CycleHelp && shuttle < 0 && !ChapterServices && _demoCampaign.PirateWorld is null && !HasResourceSurveys && !_dialogue.Progress.SecurityIncidents.Any(i => !i.Completed))
         {
-            CompleteActiveEngineCycles(gameTimeMs);
+            CompleteActiveEngineCycles(gameTimeMs, observation);
             _appliedMotionTimeMs = gameTimeMs;
             RefreshCycleOrder();
             return;
@@ -3630,7 +3639,7 @@ public sealed partial class SimulationEngine : IDisposable
             if (IsStoppedByStationSecurity) return;
             var dockingCycle = shuttle >= 0 && _demoDefinitions.ChapterOne
                 ? _objects[shuttle].Modules.FirstOrDefault(m => m.ModuleId == "rescue-engine")?.ActiveCycle : null;
-            CompleteActiveEngineCycles(next);
+            CompleteActiveEngineCycles(next, observation || dockingCycle != null);
             RefreshCycleOrder();
             AdvanceThreatRoute(next);
             UpdateStationSecurity(next);
@@ -3655,7 +3664,7 @@ public sealed partial class SimulationEngine : IDisposable
         }
     }
 
-    private void CompleteActiveEngineCycles(long gameTimeMs)
+    private void CompleteActiveEngineCycles(long gameTimeMs, bool observation = true)
     {
         for (int objectIndex = 0; objectIndex < _objects.Count; objectIndex++)
         {
@@ -3689,7 +3698,8 @@ public sealed partial class SimulationEngine : IDisposable
                         }
                     }
                     if (module.ActiveCycle is not { } cycle || gameTimeMs <= cycle.StartedGameTimeMs ||
-                        gameTimeMs - cycle.StartedGameTimeMs < cycle.DurationMs)
+                        gameTimeMs - cycle.StartedGameTimeMs < cycle.DurationMs ||
+                        !observation && cycle.DurationMs == 0)
                     {
                         break;
                     }

@@ -80,8 +80,9 @@ public static class EscapePlan
                 };
             }
             if (elapsed == f.DeltaMs) break;
-            long dt = Math.Min(Math.Min(250, order.RemainingMs), f.DeltaMs - elapsed);
-            var step = MeetingPlan.Steer(current, order.LeaderHeading!.Value, cap, dt);
+            long interval = (order.RemainingMs - 1) % 250 + 1;
+            long dt = Math.Min(interval, f.DeltaMs - elapsed);
+            var step = MeetingPlan.Steer(current, order.LeaderHeading!.Value, cap, dt, interval);
             elapsed += dt; ship = step.Ship; path += step.PathKm;
             order = order with { RemainingMs = order.RemainingMs - dt, EscapeRemainingMs = order.EscapeRemainingMs - dt };
         }
