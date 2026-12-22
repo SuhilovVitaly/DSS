@@ -43,7 +43,8 @@ public static partial class PilotNavigation
     {
         if (IsApproachTo(f.State.Request))
             return StepApproach(f.State.Slice == null ? f : f with { State = f.State with { Slice = null } }, guidanceOnly);
-        if (IsDynamicMeeting(f.State.Request) && (f.State.PassRoute != null || f.State.PilotTargetMps != null))
+        if (IsDynamicMeeting(f.State.Request) && (f.State.PassRoute != null ||
+            f.State.PilotTargetMps != null && (f.State.Phase == "Start" || f.MotionTimeMs % PassCheckMs == 0)))
         {
             f = PrepareMeeting(f);
             if (f.State.PassRoute is { } entry) return FlyMeetingEntry(f, entry);
@@ -81,6 +82,22 @@ public static partial class PilotNavigation
         // Keep burn boundaries and the steering speed independent of the caller's frame.
         while (true)
         {
+            // Retry an uncommitted burn on the same physical seconds in a
+            // single long update and across many short updates.
+            if (elapsed > 0 && held == null && order.PilotTargetMps != null && IsDynamicMeeting(order.Request) &&
+                (f.MotionTimeMs + elapsed) % PassCheckMs == 0 && f.Target != null)
+            {
+                var current = PrepareMeeting(f with
+                {
+                    State = order, Ship = ship, Target = MeetingPlan.TargetAt(f, elapsed),
+                    MotionTimeMs = f.MotionTimeMs + elapsed, DeltaMs = f.DeltaMs - elapsed
+                });
+                if (current.State.PassRoute != null || current.State.PilotTargetMps == null)
+                {
+                    var tail = current.State.PassRoute is { } curve ? FlyMeetingEntry(current, curve) : Guide(current);
+                    return tail with { UsedMs = elapsed + tail.UsedMs, DistanceKm = distance + tail.DistanceKm };
+                }
+            }
             var sample = tracking && elapsed > 0 ? SpeedPlan.Create(ship.SpeedKmS, preset,
                 f.MaxSpeedKmS, f.AccelerationKmS2, f.BrakeKmS2) : plan;
             long offset = tracking ? 0 : elapsed;

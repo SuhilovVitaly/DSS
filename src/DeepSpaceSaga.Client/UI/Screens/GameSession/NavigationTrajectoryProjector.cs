@@ -88,7 +88,7 @@ internal sealed class NavigationTrajectoryProjector
         // Only a live prediction advanced from this very snapshot can consume
         // the prefix. Drafts, new observations and course changes start afresh.
         // Walk in travel order so crossing one's own track cannot skip a turn.
-        private static RouteLine? Trim(RouteLine line, FlightFrame frame, long dt, double km)
+        internal static RouteLine? Trim(RouteLine line, FlightFrame frame, long dt, double km)
         {
             if (dt <= 0 || km < 0 || line.Points.Count < 2 || line.Leg?.Ms <= dt || line.JoinMs <= dt ||
                 line.Leg == null && line.JoinMs == null && frame.State.Request.Mode != FlightModes.Escape)

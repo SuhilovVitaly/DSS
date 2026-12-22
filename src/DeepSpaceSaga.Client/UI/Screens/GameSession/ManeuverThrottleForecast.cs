@@ -87,6 +87,35 @@ internal static class ManeuverThrottleForecast
             else step = escape ? PilotNavigation.ProjectGuidance(frame with { DeltaMs = dt }) :
                 PilotNavigation.Step(frame with { DeltaMs = dt });
             if (token.IsCancellationRequested) return null;
+            // An initially uncommitted burn can acquire a shorter entry on
+            // a later guidance tick. The original throttle no longer predicts
+            // either its duration or the distance to the meeting.
+            if (meeting != null && (step.State.PassRoute != null ||
+                step.State.PilotTargetMps == null && time + dt < limit))
+            {
+                // Continue from the accepted sample. The previous frame
+                // can still say "unreachable" at its lower speed.
+                if (step.State.Status == FlightStatus.Completed && step.UsedMs < dt)
+                    step = PilotNavigation.ProjectGuidance(frame with { DeltaMs = step.UsedMs });
+                double travelled = plan.Sample(start.Ship, time).PathKm + step.DistanceKm;
+                time += step.UsedMs;
+                points.Add(new(step.Ship.X, step.Ship.Y));
+                if (step.State.Status == FlightStatus.Completed)
+                    return new(points, null, step.State, new(travelled, time));
+                var tail = ProjectPilotContact(frame with
+                {
+                    State = step.State, Ship = step.Ship, MotionTimeMs = start.MotionTimeMs + time,
+                    Target = MeetingPlan.TargetAt(start, time)
+                }, token);
+                if (token.IsCancellationRequested) return null;
+                points.AddRange(tail.Points.Skip(1));
+                return tail with
+                {
+                    Points = points,
+                    Final = tail.Final.MeetingMs is long matchTime ? tail.Final with { MeetingMs = time + matchTime } : tail.Final,
+                    Leg = tail.Leg is { } part ? new(travelled + part.Km, time + part.Ms) : null
+                };
+            }
             if (escape)
             {
                 // Escape has a timeout, not a meeting. The proposal describes

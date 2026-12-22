@@ -25,6 +25,17 @@ internal sealed class KeyboardEdgeTracker
     internal int RepeatDelayMilliseconds { get; set; } = 400;
     internal int RepeatPeriodMilliseconds { get; set; } = 80;
     internal KeyModifiers Modifiers { get; private set; }
+    private bool _spaceDown;
+    private bool _pendingSpace;
+
+    // Native events and polling run on the window thread. A complete tap
+    // can arrive between two frames, including while the simulation is paused.
+    internal void ObserveSpace(bool down)
+    {
+        if (down && !_spaceDown) _pendingSpace = true;
+        _spaceDown = down;
+    }
+
     private IKeyboard? _keyboard;
     private Func<Key, bool>? _reader;
 
@@ -61,12 +72,18 @@ internal sealed class KeyboardEdgeTracker
         {
             bool down = Down(key, isKeyPressed, control || captureBareI);
             bool previous = _previous.GetValueOrDefault(key);
-            if (down && !previous)
+            bool tapped = key == Key.Space && _pendingSpace;
+            if (key == Key.Space)
+            {
+                _pendingSpace = false;
+                _spaceDown = down;
+            }
+            if (tapped || down && !previous)
             {
                 pressed[p++] = key;
                 if (IsArrow(key)) _nextRepeat[key] = now + RepeatDelayMilliseconds;
             }
-            else if (!down && previous) released[r++] = key;
+            if (!down && (previous || tapped)) released[r++] = key;
             if (!down) _nextRepeat.Remove(key);
             _previous[key] = down;
         }
@@ -121,6 +138,7 @@ internal sealed class KeyboardEdgeTracker
     public void ResyncToCurrentState(IKeyboard? keyboard, bool captureBareI = false)
     {
         ResetRepeats();
+        _pendingSpace = _spaceDown = false;
         if (keyboard is not null) ResyncToCurrentState(Reader(keyboard), captureBareI);
     }
     internal void ResyncToCurrentState(Func<Key, bool> isKeyPressed, bool captureBareI = false)
@@ -129,5 +147,7 @@ internal sealed class KeyboardEdgeTracker
         Modifiers = ReadModifiers(isKeyPressed);
         bool control = isKeyPressed(Key.ControlLeft) || isKeyPressed(Key.ControlRight);
         foreach (var key in _keys) _previous[key] = Down(key, isKeyPressed, control || captureBareI);
+        _pendingSpace = false;
+        _spaceDown = _previous[Key.Space];
     }
 }

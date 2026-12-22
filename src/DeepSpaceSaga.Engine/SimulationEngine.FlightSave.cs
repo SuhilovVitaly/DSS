@@ -127,6 +127,9 @@ public sealed partial class SimulationEngine
             if (order.PassRoute is { } pass)
             {
                 bool meeting = PilotNavigation.IsDynamicMeeting(request);
+                if (meeting && (order.RemainingMs + pass.ElapsedMs >= pass.DurationMs ||
+                    order.Slice != null || order.CoastCourse != null || order.TurnLock != null))
+                    throw new ScenarioException("Invalid meeting entry progress.");
                 if ((!meeting && !PilotNavigation.IsApproachTo(request)) || !double.IsFinite(pass.X) || !double.IsFinite(pass.Y) ||
                     !double.IsFinite(pass.Direction) || !double.IsFinite(pass.SpeedKmS) || pass.SpeedKmS < 0 || pass.SpeedKmS == 0 && pass.Profile == null ||
                     pass.TurnRate <= 0 || !double.IsFinite(pass.DurationMs) || !double.IsFinite(pass.ElapsedMs) ||

@@ -15,6 +15,33 @@ public sealed class ContactThrottleForecastTests
             .04, .04, 6, 4, 13740, 0);
     }
 
+    [Theory]
+    [InlineData(.7, -190, -64, 1.220487426888526, 347.5059144714721, 62760)]
+    [InlineData(3.917, -242, 176, 4.727848487271299, 1.4583474299805843, 34760)]
+    public void BurnAlreadyInProgressAcquiresAtNextPhysicalSecond(double speed, double x, double y,
+        double targetSpeed, double direction, long eta)
+    {
+        var frame = Contact("Match", speed, 5900);
+        frame = frame with
+        {
+            State = frame.State with { Phase = "Closing" },
+            Target = new("rock", x, y, targetSpeed, direction)
+        };
+        // From 13740 ms the next decision is 260 ms away, inside the second forecast sample.
+        var before = PilotNavigation.Step(frame with { DeltaMs = 259 });
+        Assert.Null(before.State.PassRoute);
+        Assert.Equal(5900, before.State.PilotTargetMps);
+        var after = PilotNavigation.Step(frame with { DeltaMs = 261 });
+        Assert.True(after.State.PassRoute != null || after.State.Phase == "Matching");
+        var line = ManeuverThrottleForecast.Project(frame);
+        var flight = PilotNavigation.Step(frame with { DeltaMs = eta });
+        Assert.Equal(FlightStatus.Completed, flight.State.Status);
+        Assert.Equal(eta, flight.UsedMs);
+        Assert.Equal(eta, line.Leg?.Ms);
+        Assert.Equal(flight.DistanceKm, line.Leg!.Value.Km, 6);
+        Assert.InRange(ArrivalPlan.Range(flight.Ship, line.Points[^1].X, line.Points[^1].Y), 0, .00001);
+    }
+
     [Fact]
     public void Snapshot50AsteroidSevenRetainsTheOriginalBrakingTrajectory()
     {

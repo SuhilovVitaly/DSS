@@ -47,10 +47,12 @@ public sealed class NavigationTimingTests
         await using var fixture = new ManualManeuverInputTests.Fixture();
         var world = fixture.Screen.FrameEvidenceSnapshot!;
         var motor = world.InstalledModules.First(m => m.EngineMotion != null);
-        var ship = fixture.Player with { X = 0, Y = 0, SpeedKmS = 5.2, Direction = 0 };
-        var target = new ObjectMotionSnapshot("other", 0, -1900, .5, 0);
+        // Exactly 20 seconds of acceleration to 1.8 km/s, then matching.
+        // A high initial speed can now select a coasting turn instead.
+        var ship = fixture.Player with { X = 0, Y = 0, SpeedKmS = 1, Direction = 0 };
+        var target = new ObjectMotionSnapshot("other", 0, -391.25, .5, 0);
         var order = new FlightState("track", ship.ObjectId, motor.ModuleId,
-            new(FlightModes.Intercept, InterceptKind: "Match", PilotSpeed: true), target.ObjectId, PilotTargetMps: 6000);
+            new(FlightModes.Intercept, InterceptKind: "Match", PilotSpeed: true), target.ObjectId, PilotTargetMps: 2000);
         var limits = motor.EngineMotion! with { AccelerationKmS2 = .04, MaxSpeedKmS = 6, TurnRateDegPerSec = 4 };
         world = world with
         {
@@ -61,7 +63,8 @@ public sealed class NavigationTimingTests
         foreach (long t in new long[] { 65, 18125, 19951, 20105, 20787, 22755, 25333 })
         {
             var step = prediction.At(world, ship, t)!;
-            if (t >= 20105) Assert.Equal("Matching", step.State.Phase);
+            if (t < 20000) Assert.Equal(1800, step.State.PilotTargetMps!.Value, 6);
+            else Assert.Equal("Matching", step.State.Phase);
             Assert.Equal(t, prediction.IntegratedMs);
             var full = GameSessionScreen.PredictFlight(world, ship, t)!;
             Assert.InRange(ArrivalPlan.Range(step.Ship, full.X, full.Y), 0, .00001);

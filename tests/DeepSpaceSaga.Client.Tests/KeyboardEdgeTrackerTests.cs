@@ -7,6 +7,36 @@ namespace DeepSpaceSaga.Client.Tests;
 public class KeyboardEdgeTrackerTests
 {
     [Fact]
+    public void SpaceTapBetweenFramesIsDeliveredOnceAndResyncDropsPendingInput()
+    {
+        var tracker = new KeyboardEdgeTracker();
+        var pressed = new Key[4];
+        var released = new Key[4];
+        (int, int) PollSpace(bool down) => tracker.PollBoth(k => k == Key.Space && down, pressed, released);
+
+        tracker.ObserveSpace(true);
+        tracker.ObserveSpace(false);
+        Assert.Equal((1, 1), PollSpace(false));
+        Assert.Equal(Key.Space, pressed[0]);
+        Assert.Equal(Key.Space, released[0]);
+        Assert.Equal((0, 0), PollSpace(false));
+        tracker.ObserveSpace(true);
+        Assert.Equal((1, 0), PollSpace(true));
+        tracker.ObserveSpace(true);
+        Assert.Equal((0, 0), PollSpace(true));
+        tracker.ObserveSpace(false);
+        Assert.Equal((0, 1), PollSpace(false));
+        tracker.ObserveSpace(true);
+        tracker.ResyncToCurrentState(k => k == Key.Space);
+        Assert.Equal((0, 0), PollSpace(true));
+        tracker.ObserveSpace(false);
+        tracker.ObserveSpace(true);
+        tracker.ObserveSpace(false);
+        tracker.ResyncToCurrentState(_ => false);
+        Assert.Equal((0, 0), PollSpace(false));
+    }
+
+    [Fact]
     public void Arrow_keys_are_reported_on_press_edge()
     {
         var tracker = new KeyboardEdgeTracker();

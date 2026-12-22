@@ -49,6 +49,51 @@ public sealed class PausedForecastTests
     }
 
     [Fact]
+    public async Task MeetingKeepsVerifiedTailDuringRefreshButDropsItForNewCourse()
+    {
+        var start = Start(new(FlightModes.Intercept, PilotSpeed: true, InterceptKind: "Match"));
+        start = start with
+        {
+            Ship = start.Ship with { SpeedKmS = 3.917 },
+            Target = new("rock", -242, 176, 4.727848487271299, 1.4583474299805843),
+            State = start.State with { PilotTargetMps = 5900 }
+        };
+        var cache = new ManeuverForecastCache();
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        var line = cache.Get(start);
+        while (line.Leg == null)
+        {
+            await Task.Delay(5, timeout.Token);
+            line = cache.Get(start);
+        }
+        // A 15 m discrepancy forces the 10 m sample check to refresh.
+        // The previous curve still passes the 50 m segment check.
+        var step = PilotNavigation.Step(start with { DeltaMs = 250 });
+        var next = start with
+        {
+            Ship = step.Ship with { X = step.Ship.X + .15 }, State = step.State,
+            MotionTimeMs = start.MotionTimeMs + 250, Target = MeetingPlan.TargetAt(start, 250)
+        };
+        var sample = PilotNavigation.Step(start with { DeltaMs = 100 });
+        var predicted = start with
+        {
+            Ship = sample.Ship, State = sample.State, MotionTimeMs = start.MotionTimeMs + 100,
+            Target = MeetingPlan.TargetAt(start, 100)
+        };
+        var first = cache.Get(predicted);
+        var paused = predicted with { State = sample.State with { TravelledKm = sample.DistanceKm } };
+        Assert.Equal(line.Leg.Value.Ms - 100, cache.Get(paused).Leg?.Ms);
+        Assert.Equal(first.Points, cache.Get(paused).Points);
+        var carried = cache.Get(next);
+        Assert.Equal(line.Leg.Value.Ms - 250, carried.Leg?.Ms);
+        Assert.Equal(line.Points[^1], carried.Points[^1]);
+        Assert.Same(carried, cache.FirstStep(next));
+        var changed = next with { Target = next.Target! with { Direction = 90 } };
+        Assert.Null(cache.Get(changed).Leg);
+        cache.Clear();
+    }
+
+    [Fact]
     public void RebuiltWaypointsReuseTheLineButNewGuidanceAndMotionInvalidateIt()
     {
         var f = Start(new(FlightModes.Route, Points: [new(0, -2000)], FinalMode: FlightFinal.Stop));
