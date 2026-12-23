@@ -210,7 +210,8 @@ public sealed class KeyboardRoutingTests
         protected override object? Invoke(MethodInfo? method, object?[]? args) => method!.Name switch
         {
             "IsKeyPressed" => Down.Contains((Key)args![0]!),
-            "add_KeyChar" or "remove_KeyChar" => null,
+            "add_KeyChar" or "remove_KeyChar" or "add_KeyDown" or "remove_KeyDown"
+                or "add_KeyUp" or "remove_KeyUp" => null,
             _ => throw new NotSupportedException(method.Name)
         };
     }

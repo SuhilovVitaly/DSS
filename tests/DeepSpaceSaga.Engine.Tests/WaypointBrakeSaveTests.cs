@@ -7,6 +7,28 @@ namespace DeepSpaceSaga.Engine.Tests;
 
 public sealed class WaypointBrakeSaveTests
 {
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ReloadDuringPassKeepsCurrentLeg(bool intermediate)
+    {
+        using var engine = CreateEngine(3917, 0, linearInertiaMps2: 40);
+        var request = new FlightRequest(FlightModes.Route, PilotSpeed: true,
+            Points: intermediate ? [new(-242, 176), new(0, 2000)] : [new(-242, 176)],
+            FinalMode: intermediate ? FlightFinal.Stop : FlightFinal.Pass);
+        Send(engine, Order("pass", request));
+        var mid = At(engine, 5017);
+        Assert.NotNull(mid.Flight!.BrakeArc);
+        var save = engine.CaptureSaveStateForTests(mid.GameTimeMs, SimulationSpeed.Speed1, 5017);
+        var whole = At(engine, 25000);
+        engine.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(save), true, isSave: true), true);
+        Assert.Equal(mid.Flight.BrakeArc, engine.CaptureSnapshot().Flight!.BrakeArc);
+        At(engine, 11037);
+        var resumed = At(engine, 25000);
+        Assert.Equal(whole.Objects[0].X, resumed.Objects[0].X, 5);
+        Assert.Equal(whole.Objects[0].Y, resumed.Objects[0].Y, 5);
+    }
+
     [Fact]
     public void ReloadWhileBrakingKeepsCurveAndValidatesGeometry()
     {

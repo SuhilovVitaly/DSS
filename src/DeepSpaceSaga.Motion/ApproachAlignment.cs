@@ -10,23 +10,34 @@ internal static class ApproachAlignment
     private const double Rad = Math.PI / 180;
     private readonly record struct Join(double FirstMs, double SecondMs, double Course, double Along);
 
-    internal static ApproachRoute Prefer(ApproachRoute fastest, ApproachKinematics drive)
+    internal static ApproachRoute Prefer(ApproachRoute fastest, ApproachKinematics drive, bool legacy = false)
     {
         var fallback = fastest with { AlignmentMs = fastest.DurationMs };
         if (Math.Max(drive.Initial, drive.Cruise) <= fastest.Track!.SpeedKmS ||
             fastest.Type[1] == 'S' && fastest.Third <= 1e-7) return fallback;
 
         double heading = ArrivalPlan.Delta(fastest.TargetDirection, fastest.Direction);
-        var best = Find(fastest, drive, heading, Deadline(fastest.DurationMs)) ?? fallback;
-        // When facing away, either turn can reach a forward crossing course.
-        // Unwrap the initial heading on the other side of the 180 degree seam.
-        if (Math.Abs(heading) <= 90) return best;
-        double other = heading - Math.CopySign(360, heading);
-        var alternate = Find(fastest, drive, other, Deadline(Math.Min(best.DurationMs, fastest.DurationMs)));
-        if (alternate == null) return best;
-        if (best.DurationMs > Deadline(alternate.DurationMs)) return alternate;
-        return alternate.AlignmentMs < best.AlignmentMs ||
-            alternate.AlignmentMs == best.AlignmentMs && alternate.DurationMs < best.DurationMs ? alternate : best;
+        double minimum = fastest.DurationMs;
+        var best = Find(fastest, drive, heading, Deadline(minimum)) ?? fallback;
+        minimum = Math.Min(minimum, best.DurationMs);
+
+        // A nearby target inside the turning circle may require a full
+        // revolution even when the initial courses are almost parallel.
+        // The old search is retained only for validating existing saves.
+        double revolution = Math.CopySign(360, heading);
+        if (!legacy || Math.Abs(heading) > 90) Consider(heading - revolution);
+        if (!legacy) Consider(heading + revolution);
+        return best;
+
+        void Consider(double angle)
+        {
+            var candidate = Find(fastest, drive, angle, Deadline(minimum));
+            if (candidate == null) return;
+            minimum = Math.Min(minimum, candidate.DurationMs);
+            if (best.DurationMs > Deadline(minimum) || candidate.AlignmentMs < best.AlignmentMs ||
+                candidate.AlignmentMs == best.AlignmentMs && candidate.DurationMs < best.DurationMs)
+                best = candidate;
+        }
     }
 
     private static double Deadline(double ms)

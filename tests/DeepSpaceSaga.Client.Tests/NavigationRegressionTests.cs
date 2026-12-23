@@ -81,10 +81,19 @@ public sealed class NavigationRegressionTests
         }
         long preview = await Estimate(new("speed", f.Player.ObjectId, motor,
             new(FlightModes.SetSpeed, SpeedMps: 5000), Axes: FlightAxes.Speed), true);
-        long active = await Estimate(new("active", f.Player.ObjectId, motor,
-            new(FlightModes.Intercept, InterceptKind: kind, PilotSpeed: true), scene.SelectedObjectId, PilotTargetMps: 5000), false);
+        var order = new FlightState("active", f.Player.ObjectId, motor,
+            new(FlightModes.Intercept, InterceptKind: kind, PilotSpeed: true), scene.SelectedObjectId, PilotTargetMps: 5000);
+        long active = await Estimate(order, false);
         Assert.Equal(active, preview);
-        Assert.True(active > 80000);
+        if (kind == "Match")
+        {
+            var actual = PilotNavigation.Step(new(order, scene.Objects[0], scene.Objects[1],
+                .04, .04, 6, 4, scene.MotionTimeMs, 80000));
+            Assert.Equal(FlightStatus.Completed, actual.State.Status);
+            Assert.Equal(actual.UsedMs, active);
+            Assert.InRange(active, 64600, 64800);
+        }
+        else Assert.True(active > 80000);
     }
 
     [Theory]

@@ -158,7 +158,7 @@ public sealed class CoastInterceptTests
         int lastSide = 0, changes = 0;
         long lastSwitch = -5000;
         long? forecast = null;
-        while (f.MotionTimeMs < 45000)
+        while (f.MotionTimeMs < 46000 && f.State.Status == FlightStatus.Running)
         {
             var next = Advance(f, 50);
             // At a check boundary the next plan may already be attached to
@@ -173,20 +173,20 @@ public sealed class CoastInterceptTests
             }
             if (side != 0) lastSide = side;
             f = next;
-            if (f.MotionTimeMs is 41000 or 42000 or 43000)
+            if (f.MotionTimeMs is 1000 or 2000 or 3000)
             {
-                var preview = PilotNavigation.Step(f with
-                {
-                    State = f.State with { PilotTargetMps = null, Reason = null }, DeltaMs = 600000
-                });
+                var preview = PilotNavigation.Step(f with { DeltaMs = 600000 });
                 Assert.Equal(FlightStatus.Completed, preview.State.Status);
-                if (forecast is long previous) Assert.InRange(Math.Abs(preview.UsedMs - previous), 0, 2000);
-                forecast = preview.UsedMs;
+                forecast ??= preview.UsedMs + f.MotionTimeMs;
+                Assert.Equal(forecast, preview.UsedMs + f.MotionTimeMs);
             }
         }
         Assert.True(changes > 0);
-        Assert.Equal(2.78244, f.Ship.SpeedKmS, 6);
-        Assert.Equal(6000, f.State.PilotTargetMps);
+        Assert.Equal(forecast, f.MotionTimeMs);
+        Assert.Equal(FlightStatus.Completed, f.State.Status);
+        Assert.Null(f.State.PilotTargetMps);
+        Assert.True(VelocityPlan.Compatible(f.Ship, f.Target!));
+        Assert.InRange(ArrivalPlan.Range(f.Ship, f.Target!.X, f.Target.Y), 0, .100001);
     }
 
     [Fact]

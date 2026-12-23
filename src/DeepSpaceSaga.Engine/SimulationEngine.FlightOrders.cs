@@ -128,7 +128,10 @@ public sealed partial class SimulationEngine
             var preview = PreviewFlight(_objects[index], time, order);
             if (preview is { State.Status: FlightStatus.Failed or FlightStatus.Cancelled })
                 return CommandStartOutcome.Rejected(preview.State.Reason ?? "flight_payload");
-            if (preview?.State.PassRoute is { ElapsedMs: 0 } pass)
+            if (preview is { UsedMs: 0 } && PilotNavigation.IsDynamicMeeting(order.Request) &&
+                (preview.State.PassRoute != null || preview.State.Phase == "Matching"))
+                order = preview.State;
+            else if (preview?.State.PassRoute is { ElapsedMs: 0 } pass)
                 order = order with { PassRoute = pass };
         }
         ReleaseSteering(index, slot, time, preserveThrottle ? FlightAxes.Heading : order.Axes);

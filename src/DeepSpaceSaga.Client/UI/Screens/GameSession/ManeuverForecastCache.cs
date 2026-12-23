@@ -22,6 +22,7 @@ internal sealed class ManeuverForecastCache
     private FlightFrame? _previewFrame;
     private RouteLine? _preview;
     private (FlightFrame Frame, RouteLine Line)? _settled;
+    private (FlightFrame Frame, RouteLine Line)? _fallback;
 
     internal void Clear()
     {
@@ -34,26 +35,34 @@ internal sealed class ManeuverForecastCache
         _previewFrame = null;
         _preview = null;
         _settled = null;
+        _fallback = null;
     }
 
     internal RouteLine Get(FlightFrame frame)
     {
         // Pausing mid-burn can leave the origin several seconds behind.
         // Reuse the settled, already trimmed line only at the exact observation.
-        if (_settled is { } last && SameObservation(last.Frame, frame)) return last.Line;
-        if (_origin != null && _settled?.Frame.MotionTimeMs != frame.MotionTimeMs && SameBurn(_origin, frame))
+        if (_settled is { } last && (SameObservation(last.Frame, frame) ||
+            last.Frame.MotionTimeMs == frame.MotionTimeMs && SameApproach(last.Frame, frame))) return last.Line;
+        // The predicted frame and the server snapshot at pause can have
+        // identical motion time but different accumulated distance. Check
+        // both against the original timed path before scheduling another job.
+        if (_origin != null && (_settled?.Frame.MotionTimeMs != frame.MotionTimeMs ||
+            PilotNavigation.UsesInterceptCourse(frame.State.Request)) && SameBurn(_origin, frame))
         {
             if (_pending!.IsCompletedSuccessfully && _pending.Result is { } completed)
             {
                 var line = _origin.MotionTimeMs == frame.MotionTimeMs ? completed : Remaining(_origin, frame, completed);
                 if (line != null)
                 {
+                    _fallback = null;
                     _settled = (frame, line);
                     return line;
                 }
             }
             else if (!_pending.IsCompleted)
             {
+                if (CarryForward(frame) is { } carried) return carried;
                 var prefix = Volatile.Read(ref _progress!.Latest);
                 return prefix == null ? FirstStep(frame) : Remaining(_origin, frame, prefix) ?? FirstStep(frame);
             }
@@ -63,11 +72,14 @@ internal sealed class ManeuverForecastCache
                 return new([new(frame.Ship.X, frame.Ship.Y)], null, frame.State);
             }
         }
+        var previous = CarryForward(frame);
         Clear();
+        if (previous != null) _fallback = (frame, previous);
         _origin = frame;
         if (frame.State.PassRoute is { Profile: not null } route && PilotNavigation.CanContinueApproach(frame, route))
         {
             var known = ProjectPass(frame, route, [new(frame.Ship.X, frame.Ship.Y)]);
+            _settled = (frame, known);
             _pending = Task.FromResult<RouteLine?>(known);
             return known;
         }
@@ -76,13 +88,30 @@ internal sealed class ManeuverForecastCache
         var token = _cancel.Token;
         var progress = _progress = new Progress();
         _pending = Task.Run(() => ManeuverThrottleForecast.Project(frame, token, step, progress.Publish));
-        return Remember(frame, step);
+        return previous ?? Remember(frame, step);
+    }
+
+    // While a fresh projection is being computed, keep the last complete
+    // meeting only if the current observation still lies on that path.
+    private RouteLine? CarryForward(FlightFrame frame)
+    {
+        if (!PilotNavigation.UsesInterceptCourse(frame.State.Request) ||
+            (_settled ?? _fallback) is not { } prior || prior.Line.Leg == null ||
+            !SameBurn(prior.Frame, frame)) return null;
+        long dt = frame.MotionTimeMs - prior.Frame.MotionTimeMs;
+        if (dt == 0) return prior.Line;
+        var at = ManeuverThrottleForecast.Throttle(prior.Frame).Sample(prior.Frame.Ship, dt);
+        if (Math.Abs(at.Ship.SpeedKmS - frame.Ship.SpeedKmS) > 1e-6 ||
+            Math.Abs(ArrivalPlan.Delta(frame.Ship.Direction, prior.Frame.Ship.Direction)) >
+                frame.TurnDegS * dt / 1000d + 1e-6) return null;
+        return ForecastCache.Trim(prior.Line, frame, dt, at.PathKm);
     }
 
     internal RouteLine FirstStep(FlightFrame frame)
     {
         // SameBurn allows motion along the predicted track. A short preview
         // can only be reused at the very same pose, time and guidance state.
+        if (_fallback is { } previous && SameObservation(previous.Frame, frame)) return previous.Line;
         if (_previewFrame != null && SameObservation(_previewFrame, frame)) return _preview!;
         return Remember(frame, PilotNavigation.Step(frame with { DeltaMs = ManeuverThrottleForecast.SampleMs }));
     }
@@ -96,7 +125,16 @@ internal sealed class ManeuverForecastCache
     private static bool SameBurn(FlightFrame first, FlightFrame now)
     {
         long dt = now.MotionTimeMs - first.MotionTimeMs;
-        if (dt == 0) return SameObservation(first, now);
+        if (dt == 0)
+        {
+            if (SameObservation(first, now)) return true;
+            // The authoritative distance counter can differ from the predicted
+            // one at the same instant. Do not discard a verified intercept.
+            return PilotNavigation.IsDynamicIntercept(first.State.Request) && SameObservation(first, now with
+            {
+                State = now.State with { TravelledKm = first.State.TravelledKm, HorizonMs = first.State.HorizonMs }
+            });
+        }
         if (dt < 0 || first.State.Id != now.State.Id || first.State.TargetId != now.State.TargetId ||
             first.State.PilotTargetMps != now.State.PilotTargetMps || first.State.Status != now.State.Status ||
             first.State.Request.Mode != now.State.Request.Mode ||
@@ -109,8 +147,11 @@ internal sealed class ManeuverForecastCache
             first.State.Request.HeadingDeg != now.State.Request.HeadingDeg ||
             first.AccelerationKmS2 != now.AccelerationKmS2 || first.BrakeKmS2 != now.BrakeKmS2 ||
             first.MaxSpeedKmS != now.MaxSpeedKmS || first.TurnDegS != now.TurnDegS) return false;
-        if (now.State.PassRoute is { } actual && first.State.PassRoute is { } planned &&
-            (actual.ElapsedMs != planned.ElapsedMs + dt || actual != (planned with { ElapsedMs = actual.ElapsedMs }))) return false;
+        if (first.State.PassRoute is { } planned &&
+            (now.State.PassRoute is not { } actual || actual.ElapsedMs != planned.ElapsedMs + dt ||
+             actual != (planned with { ElapsedMs = actual.ElapsedMs }) ||
+             PilotNavigation.IsDynamicMeeting(first.State.Request) &&
+             Math.Max(0, first.State.RemainingMs - dt) != now.State.RemainingMs)) return false;
         if (first.Target == null || now.Target == null) return first.Target == now.Target;
         var target = MeetingPlan.TargetAt(first, dt);
         return target.ObjectId == now.Target.ObjectId && target.Orbit == now.Target.Orbit &&

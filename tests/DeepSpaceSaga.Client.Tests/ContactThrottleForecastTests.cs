@@ -15,6 +15,33 @@ public sealed class ContactThrottleForecastTests
             .04, .04, 6, 4, 13740, 0);
     }
 
+    [Theory]
+    [InlineData(.7, -190, -64, 1.220487426888526, 347.5059144714721, 62760)]
+    [InlineData(3.917, -242, 176, 4.727848487271299, 1.4583474299805843, 34760)]
+    public void BurnAlreadyInProgressAcquiresAtNextPhysicalSecond(double speed, double x, double y,
+        double targetSpeed, double direction, long eta)
+    {
+        var frame = Contact("Match", speed, 5900);
+        frame = frame with
+        {
+            State = frame.State with { Phase = "Closing" },
+            Target = new("rock", x, y, targetSpeed, direction)
+        };
+        // From 13740 ms the next decision is 260 ms away, inside the second forecast sample.
+        var before = PilotNavigation.Step(frame with { DeltaMs = 259 });
+        Assert.Null(before.State.PassRoute);
+        Assert.Equal(5900, before.State.PilotTargetMps);
+        var after = PilotNavigation.Step(frame with { DeltaMs = 261 });
+        Assert.True(after.State.PassRoute != null || after.State.Phase == "Matching");
+        var line = ManeuverThrottleForecast.Project(frame);
+        var flight = PilotNavigation.Step(frame with { DeltaMs = eta });
+        Assert.Equal(FlightStatus.Completed, flight.State.Status);
+        Assert.Equal(eta, flight.UsedMs);
+        Assert.Equal(eta, line.Leg?.Ms);
+        Assert.Equal(flight.DistanceKm, line.Leg!.Value.Km, 6);
+        Assert.InRange(ArrivalPlan.Range(flight.Ship, line.Points[^1].X, line.Points[^1].Y), 0, .00001);
+    }
+
     [Fact]
     public void Snapshot50AsteroidSevenRetainsTheOriginalBrakingTrajectory()
     {
@@ -44,16 +71,17 @@ public sealed class ContactThrottleForecastTests
     }
 
     [Theory]
-    [InlineData(4, 3500)]
-    [InlineData(3, 3601)]
-    public void EveryPublishedMeetingPrefixIsFrozenAndFollowsSequentialFlight(double speed, double preset)
+    [InlineData(4, 3500, 400)]
+    [InlineData(3, 3601, 2000)]
+    public void EveryPublishedMeetingPrefixIsFrozenAndFollowsSequentialFlight(double speed, double preset, double x)
     {
         var start = Contact("Match", speed, preset) with
         {
             Ship = new("p", 0, 0, speed, 305),
-            Target = new("rock", 400, 220, 1, 110)
+            Target = new("rock", x, 220, 1, 110)
         };
         var first = PilotNavigation.Step(start with { DeltaMs = 250 });
+        Assert.Equal(preset, first.State.PilotTargetMps);
         var published = new List<NavigationTrajectoryProjector.RouteLine>();
         var line = ManeuverThrottleForecast.Project(start, firstSample: first, publish: published.Add);
         Assert.True(published.Count >= 3);
@@ -83,6 +111,31 @@ public sealed class ContactThrottleForecastTests
             };
         }
         Assert.Equal(1 + duration / 250, length);
+    }
+
+    [Fact]
+    public void CommittedMeetingDoesNotPublishAnAbandonedAcceleration()
+    {
+        var start = Contact("Match", 3, 3601) with
+        {
+            Ship = new("p", 0, 0, 3, 305),
+            Target = new("rock", 400, 220, 1, 110)
+        };
+        var first = PilotNavigation.Step(start with { DeltaMs = 250 });
+        Assert.Null(first.State.PilotTargetMps);
+        Assert.NotNull(first.State.PassRoute);
+        var published = new List<NavigationTrajectoryProjector.RouteLine>();
+        var line = ManeuverThrottleForecast.Project(start, firstSample: first, publish: published.Add);
+        Assert.Empty(published);
+        var end = PilotNavigation.Step(start with { DeltaMs = line.Leg!.Value.Ms });
+        Assert.Equal(FlightStatus.Completed, end.State.Status);
+        Assert.Equal(end.UsedMs, line.Leg.Value.Ms);
+        Assert.Equal(end.DistanceKm, line.Leg.Value.Km, 6);
+        for (int i = 1; i <= 60; i++)
+        {
+            var step = PilotNavigation.Step(start with { DeltaMs = i * 250 });
+            Assert.Equal(new FutureTrajectoryPoint(step.Ship.X, step.Ship.Y), line.Points[i]);
+        }
     }
 
     [Fact]

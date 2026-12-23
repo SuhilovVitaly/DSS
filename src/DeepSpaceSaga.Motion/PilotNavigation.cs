@@ -43,14 +43,23 @@ public static partial class PilotNavigation
     {
         if (IsApproachTo(f.State.Request))
             return StepApproach(f.State.Slice == null ? f : f with { State = f.State with { Slice = null } }, guidanceOnly);
+        if (IsDynamicMeeting(f.State.Request) && (f.State.PassRoute != null ||
+            f.State.PilotTargetMps != null && (f.State.Phase == "Start" || f.MotionTimeMs % PassCheckMs == 0)))
+        {
+            f = PrepareMeeting(f);
+            if (f.State.PassRoute is { } entry) return FlyMeetingEntry(f, entry);
+        }
         if (f.State.Slice is not { } slice) return Integrate(f, batch, guidanceOnly);
         if (f.DeltaMs == 0) return new(f.Ship, f.State, 0, 0);
         f = f with { State = f.State with { Slice = null } };
         bool near = f.State.Request is { Mode: FlightModes.Route, FinalMode: FlightFinal.Near } &&
-            f.State.Phase == "Matching" && slice.PresetMps == null;
+            f.State.Phase is "Matching" or "Closing" && slice.PresetMps == null;
         if (!(near || PreservesThrottle(f.State.Request) || GuidanceSampling.Continuous(f.State.Request)) ||
             GuidanceSampling.Resume(f, slice, PilotPreset(f)) is not { } origin)
             return Integrate(f, batch, guidanceOnly);
+        // Closing samples precede the matching budget. Only matching consumes it.
+        if (near && f.State.Phase == "Closing")
+            origin = origin with { State = origin.State with { HorizonMs = f.State.HorizonMs } };
         var step = Integrate(origin, batch, guidanceOnly, slice.PreviousTurn);
         return step with
         {
@@ -76,6 +85,22 @@ public static partial class PilotNavigation
         // Keep burn boundaries and the steering speed independent of the caller's frame.
         while (true)
         {
+            // Retry an uncommitted burn on the same physical seconds in a
+            // single long update and across many short updates.
+            if (elapsed > 0 && held == null && order.PilotTargetMps != null && IsDynamicMeeting(order.Request) &&
+                (f.MotionTimeMs + elapsed) % PassCheckMs == 0 && f.Target != null)
+            {
+                var current = PrepareMeeting(f with
+                {
+                    State = order, Ship = ship, Target = MeetingPlan.TargetAt(f, elapsed),
+                    MotionTimeMs = f.MotionTimeMs + elapsed, DeltaMs = f.DeltaMs - elapsed
+                });
+                if (current.State.PassRoute != null || current.State.PilotTargetMps == null)
+                {
+                    var tail = current.State.PassRoute is { } curve ? FlyMeetingEntry(current, curve) : Guide(current);
+                    return tail with { UsedMs = elapsed + tail.UsedMs, DistanceKm = distance + tail.DistanceKm };
+                }
+            }
             var sample = tracking && elapsed > 0 ? SpeedPlan.Create(ship.SpeedKmS, preset,
                 f.MaxSpeedKmS, f.AccelerationKmS2, f.BrakeKmS2) : plan;
             long offset = tracking ? 0 : elapsed;
@@ -148,9 +173,9 @@ public static partial class PilotNavigation
         var order = f.State;
         var request = order.Request;
         if (UsesInterceptCourse(request)) return TrackContact(f, changing, previous, sampleMs, batch);
+        if (request.Mode == FlightModes.Route) return Route(f, changing);
         f = f with { State = order with { Reason = null } };
         if (request.Mode == FlightModes.AlignTo) return BearingPlan.Step(f);
-        if (request.Mode == FlightModes.Route) return Route(f, changing);
         if (f.Target == null) return RangePlan.Lost(f, "target_lost");
         if (request.Mode is FlightModes.Intercept or FlightModes.AutoDock) return Approach(f, changing);
         if (request.Mode == FlightModes.Escape)
@@ -175,11 +200,40 @@ public static partial class PilotNavigation
                 return Wait(f, "orbit_impossible", phase);
             return OrbitPlan.Step(f);
         }
-        double bearing = ArrivalPlan.Bearing(f.Target.X - f.Ship.X, f.Target.Y - f.Ship.Y);
-        double recession = c * Math.Cos((f.Target.Direction - bearing) * Math.PI / 180);
-        if (recession > v && f.Target.Orbit == null && ArrivalPlan.Range(f.Ship, f.Target.X, f.Target.Y) > request.DistanceKm)
-            return Wait(f, "target_fast", phase);
+        if (c > v && f.Target.Orbit == null) return TrackFasterTarget(f, phase);
         return request.Mode == FlightModes.Follow ? FormationPlan.Step(f) : RangePlan.Step(f);
+    }
+
+    // Recession can change sign during a turn. Decide on controller boundaries
+    // and replay a partial observation from the same starting pose.
+    private static FlightStep TrackFasterTarget(FlightFrame f, string phase)
+    {
+        long elapsed = 0;
+        double distance = 0;
+        var current = f;
+        while (true)
+        {
+            var t = current.Target!;
+            var ship = current.Ship;
+            double bearing = ArrivalPlan.Bearing(t.X - ship.X, t.Y - ship.Y);
+            double recession = t.SpeedKmS * Math.Cos((t.Direction - bearing) * Math.PI / 180);
+            long interval = 100 - current.MotionTimeMs % 100;
+            long dt = Math.Min(interval, f.DeltaMs - elapsed);
+            var sample = current with { DeltaMs = dt };
+            var step = recession > ship.SpeedKmS && ArrivalPlan.Range(ship, t.X, t.Y) > f.State.Request.DistanceKm
+                ? Wait(sample, "target_fast", phase)
+                : f.State.Request.Mode == FlightModes.Follow ? FormationPlan.Step(sample) : RangePlan.Step(sample);
+            distance += step.DistanceKm;
+            elapsed += step.UsedMs;
+            if (elapsed == f.DeltaMs || step.State.Status != FlightStatus.Running)
+            {
+                if (dt > 0 && dt < interval && step.State.Reason == "target_fast" && step.State.Status == FlightStatus.Running)
+                    step = step with { State = step.State with { Slice = GuidanceSampling.Capture(sample, step.Ship, step.DistanceKm, null) } };
+                return step with { UsedMs = elapsed, DistanceKm = distance };
+            }
+            current = current with { State = step.State with { Reason = null }, Ship = step.Ship,
+                Target = MeetingPlan.TargetAt(f, elapsed), MotionTimeMs = f.MotionTimeMs + elapsed };
+        }
     }
 
     private static FlightStep Wait(FlightFrame f, string reason, string phase) =>
@@ -213,7 +267,7 @@ public static partial class PilotNavigation
                     };
                     step = Guide(leg with { State = state with { Index = 0, Request = next, Phase = "Start" } }, changing);
                 }
-                else step = Approach(leg, changing);
+                else step = ApproachRange(leg with { State = state with { Reason = null } }, changing);
             }
             else step = Coordinate(leg, last && request.FinalMode != FlightFinal.Pass, changing);
             distance += step.DistanceKm;
@@ -222,7 +276,7 @@ public static partial class PilotNavigation
                 return step with { DistanceKm = distance, UsedMs = elapsed };
             leg = f with
             {
-                State = RoutePlan.Select(state, state.Index + 1), Ship = step.Ship,
+                State = RoutePlan.Select(state with { BrakeArc = null, Reason = null }, state.Index + 1), Ship = step.Ship,
                 Target = f.Target == null ? null : MeetingPlan.TargetAt(f, elapsed),
                 MotionTimeMs = f.MotionTimeMs + elapsed, DeltaMs = f.DeltaMs - elapsed
             };
@@ -359,6 +413,27 @@ public static partial class PilotNavigation
 
     private static FlightStep Coordinate(FlightFrame f, bool stop, bool changing)
     {
+        // A missed braking point is temporary. Coast only until the next
+        // physical check, even when a fast-forward frame spans many checks.
+        long elapsed = 0;
+        var current = f;
+        while (true)
+        {
+            long interval = 100 - current.MotionTimeMs % 100;
+            var sample = current with { State = current.State with { Reason = null } };
+            bool waiting = !changing && current.State.Reason == "braking_distance" && interval < 100;
+            var step = waiting ? Wait(sample, "braking_distance", current.State.Phase) : FlyCoordinate(sample, stop, changing);
+            if (changing || step.State.Reason != "braking_distance" || current.DeltaMs <= interval)
+                return step with { UsedMs = elapsed + step.UsedMs,
+                    DistanceKm = f.Ship.SpeedKmS * elapsed / 1000 + step.DistanceKm };
+            elapsed += interval;
+            current = f with { Ship = HoldMotion.Sample(f.Ship, elapsed), State = step.State,
+                MotionTimeMs = f.MotionTimeMs + elapsed, DeltaMs = f.DeltaMs - elapsed };
+        }
+    }
+
+    private static FlightStep FlyCoordinate(FlightFrame f, bool stop, bool changing)
+    {
         var s = f.Ship;
         var previous = f.State.BrakeArc;
         if (previous != null) f = f with { State = f.State with { BrakeArc = null } };
@@ -373,9 +448,9 @@ public static partial class PilotNavigation
         bool inRange = manual ? Math.Abs(range - radius) <= RangePlan.Tolerance(radius) + 1e-9 : range <= radius + .1;
         if (v == 0 && !inRange) return Wait(f, "need_speed", phase);
         double braking = stop && !changing ? v * v / (2 * f.BrakeKmS2) : 0;
-        var arc = stop && !changing ? ContinueStop(f, previous, radius) : null;
+        var arc = !changing ? ContinueStop(f, previous, radius) : null;
         var path = arc ?? (v == 0 || range <= radius + .000001 ? default(CoastIntercept.Path) :
-            CoastIntercept.FindPath(f with { Target = new("point", x, y, 0, 0) }, 0, long.MaxValue));
+            CoordinatePath(f, x, y, !stop && !changing));
         if (path == null) return Wait(f, "horizon", phase);
         double km = arc != null ? previous!.DistanceKm : WaypointDistance(s, path.Value, x, y, radius);
         if (arc == null && manual && range < radius && v > 0)
@@ -428,9 +503,8 @@ public static partial class PilotNavigation
             Phase = done ? "Completed" : slowing > 0 && !near ? "Brake" : phase,
             Axes = done ? FlightAxes.None : FlightAxes.Both,
             ErrorKm = range - radius,
-            BrakeArc = stop && !done && !changing && v > 0 && (arc != null || path.Value.TurnMs > 0)
-                ? new(path.Value.Rate / v, Math.Max(0, Math.Min(km, path.Value.TurnMs * v / 1000) - travelled),
-                    Math.Max(0, km - travelled)) : null
+            BrakeArc = !done && !changing && v > 0 && (arc != null || path.Value.TurnMs > 0)
+                ? RemainingArc(path.Value, v, km, travelled) : null
         }, travelled, used);
     }
 
@@ -438,6 +512,36 @@ public static partial class PilotNavigation
     {
         double relative = VelocityPlan.Relative(f.Ship, f.Target!);
         return (f.State.Request.DistanceKm ?? 0) + Math.Max(.1, relative * relative / (2 * f.BrakeKmS2));
+    }
+
+    private static FlightStep ApproachRange(FlightFrame f, bool changing)
+    {
+        if (changing || f.State.Phase == "Matching") return Approach(f, changing);
+        long elapsed = 0;
+        double distance = 0;
+        var current = f;
+        while (true)
+        {
+            long interval = 100 - current.MotionTimeMs % 100;
+            long dt = Math.Min(interval, f.DeltaMs - elapsed);
+            var sample = current with { DeltaMs = dt };
+            var step = Approach(sample, false);
+            if (step.State.Reason != null || step.State.Phase != "Closing")
+            {
+                // Matching has its own sampling and uses the exact entry time.
+                if (current.DeltaMs > dt) step = Approach(current, false);
+                return step with { UsedMs = elapsed + step.UsedMs, DistanceKm = distance + step.DistanceKm };
+            }
+            distance += step.DistanceKm;
+            elapsed += dt;
+            if (elapsed == f.DeltaMs)
+            {
+                var slice = dt > 0 && dt < interval ? GuidanceSampling.Capture(sample, step.Ship, step.DistanceKm, null) : null;
+                return step with { State = step.State with { Slice = slice }, UsedMs = elapsed, DistanceKm = distance };
+            }
+            current = f with { State = step.State, Ship = step.Ship, Target = MeetingPlan.TargetAt(f, elapsed),
+                MotionTimeMs = f.MotionTimeMs + elapsed, DeltaMs = f.DeltaMs - elapsed };
+        }
     }
 
     private static FlightStep Approach(FlightFrame f, bool changing)
@@ -463,7 +567,7 @@ public static partial class PilotNavigation
         return FinishApproach(f, ship, used);
     }
 
-    private static FlightStep FinishApproach(FlightFrame f, ObjectMotionSnapshot ship, long used)
+    private static FlightStep FinishApproach(FlightFrame f, ObjectMotionSnapshot ship, long used, double? prefixKm = null)
     {
         bool dock = f.State.Request.Mode == FlightModes.AutoDock;
         if (IsDynamicMeeting(f.State.Request))
@@ -483,7 +587,7 @@ public static partial class PilotNavigation
         {
             State = result.State.Status == FlightStatus.Running && result.State.Phase != "PortReady"
                 ? result.State with { Phase = "Matching" } : result.State,
-            DistanceKm = f.Ship.SpeedKmS * used / 1000 + result.DistanceKm, UsedMs = used + result.UsedMs
+            DistanceKm = (prefixKm ?? f.Ship.SpeedKmS * used / 1000) + result.DistanceKm, UsedMs = used + result.UsedMs
         };
     }
 }

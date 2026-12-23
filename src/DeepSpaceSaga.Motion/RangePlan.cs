@@ -56,7 +56,17 @@ public static class RangePlan
             double range = ArrivalPlan.Range(ship, t.X, t.Y);
             double error = range - wanted;
             on = Correct(wanted, error, on);
-            var state = f.State with { Slice = slice, Phase = on ? "Correcting" : "Holding", Correcting = on, ErrorKm = error, RelativeKmS = VelocityPlan.Relative(ship, t) };
+            // Passing through the band is not station keeping. Require the
+            // relative drift over the next second to stay inside the band.
+            bool holding = !on;
+            if (holding && f.State.Request.PilotSpeed)
+            {
+                var nextShip = HoldMotion.Sample(ship, 1000);
+                var nextTarget = MeetingPlan.TargetAt(f, elapsed + 1000);
+                holding = Math.Abs(ArrivalPlan.Range(nextShip, nextTarget.X, nextTarget.Y) - wanted) <= Tolerance(wanted);
+            }
+            var state = f.State with { Slice = slice, Phase = holding ? "Holding" : "Correcting", Correcting = on,
+                ErrorKm = error, RelativeKmS = VelocityPlan.Relative(ship, t) };
             if (t.Orbit == null && t.SpeedKmS > (f.State.SpeedLimitKmS ?? f.MaxSpeedKmS))
                 return Lost(f with { State = state }, "target_fast");
             if (elapsed == f.DeltaMs) return new(ship, state, path, elapsed);

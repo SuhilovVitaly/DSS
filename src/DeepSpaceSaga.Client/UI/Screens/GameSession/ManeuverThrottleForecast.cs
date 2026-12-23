@@ -41,6 +41,17 @@ internal static class ManeuverThrottleForecast
             if (pass != null && PilotNavigation.CanContinueApproach(start, pass))
                 return ProjectPass(start, pass, points);
         }
+        // A meeting can release the preset immediately or commit a shorter burn.
+        // Sample its actual guidance through synchronization, including the new speed profile.
+        if (PilotNavigation.IsDynamicMeeting(start.State.Request))
+        {
+            var prepared = PilotNavigation.ProjectGuidance(start with { DeltaMs = 0 });
+            if (prepared.State.PassRoute != null || prepared.State.PilotTargetMps == null)
+            {
+                var line = ProjectPilotContact(start with { State = prepared.State }, token);
+                return token.IsCancellationRequested ? null : line;
+            }
+        }
         var plan = Throttle(start);
         var frame = start;
         bool tracking = Tracking(start.State.Request);
@@ -58,6 +69,11 @@ internal static class ManeuverThrottleForecast
             if (token.IsCancellationRequested) return null;
             long dt = Math.Min(SampleMs, limit - time);
             if (escape) dt = Math.Min(dt, frame.State.EscapeRemainingMs);
+            if (tracking && BandEntry(frame, dt) is { } joined)
+            {
+                points.Add(new(joined.Ship.X, joined.Ship.Y));
+                return new(points, time + joined.UsedMs, joined.State);
+            }
             FlightStep step;
             if (time == 0 && dt == SampleMs && firstSample != null && (!escape || !Passed(firstSample)))
                 step = firstSample;
@@ -76,6 +92,35 @@ internal static class ManeuverThrottleForecast
             else step = escape ? PilotNavigation.ProjectGuidance(frame with { DeltaMs = dt }) :
                 PilotNavigation.Step(frame with { DeltaMs = dt });
             if (token.IsCancellationRequested) return null;
+            // An initially uncommitted burn can acquire a shorter entry on
+            // a later guidance tick. The original throttle no longer predicts
+            // either its duration or the distance to the meeting.
+            if (meeting != null && (step.State.PassRoute != null ||
+                step.State.PilotTargetMps == null && time + dt < limit))
+            {
+                // Continue from the accepted sample. The previous frame
+                // can still say "unreachable" at its lower speed.
+                if (step.State.Status == FlightStatus.Completed && step.UsedMs < dt)
+                    step = PilotNavigation.ProjectGuidance(frame with { DeltaMs = step.UsedMs });
+                double travelled = plan.Sample(start.Ship, time).PathKm + step.DistanceKm;
+                time += step.UsedMs;
+                points.Add(new(step.Ship.X, step.Ship.Y));
+                if (step.State.Status == FlightStatus.Completed)
+                    return new(points, null, step.State, new(travelled, time));
+                var tail = ProjectPilotContact(frame with
+                {
+                    State = step.State, Ship = step.Ship, MotionTimeMs = start.MotionTimeMs + time,
+                    Target = MeetingPlan.TargetAt(start, time)
+                }, token);
+                if (token.IsCancellationRequested) return null;
+                points.AddRange(tail.Points.Skip(1));
+                return tail with
+                {
+                    Points = points,
+                    Final = tail.Final.MeetingMs is long matchTime ? tail.Final with { MeetingMs = time + matchTime } : tail.Final,
+                    Leg = tail.Leg is { } part ? new(travelled + part.Km, time + part.Ms) : null
+                };
+            }
             if (escape)
             {
                 // Escape has a timeout, not a meeting. The proposal describes
@@ -129,11 +174,6 @@ internal static class ManeuverThrottleForecast
             time += dt;
             points.Add(new(step.Ship.X, step.Ship.Y));
             if (step.State.Status != FlightStatus.Running) return new(points, null, step.State);
-            // A transient speed constraint during a burn can clear on the
-            // next sample. Continue until acquisition or the settled preset.
-            if (tracking && step.State.Reason == null &&
-                (step.State.Phase == "Holding" || step.State.Phase == "Circling" && time >= 25000))
-                return new(points, time, step.State);
             // Freeze a separate list. The UI can trim it while the next batch is being verified.
             if (publish != null && batch != null && cursor == batch.Count && dt == SampleMs)
             {

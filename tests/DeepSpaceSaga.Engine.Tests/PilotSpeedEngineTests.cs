@@ -160,6 +160,57 @@ public sealed class PilotSpeedEngineTests
     }
 
     [Fact]
+    public void MeetingRestoresEarlyTransitionDuringTurn()
+    {
+        // Scale the crossing encounter to this fixture's 4 km/s engine.
+        using var e = Contact(-121, 88, 2363.9242436356495, 1.4583474299805843, 1958, thrust: 20);
+        Send(e, Order("throttle", new(FlightModes.SetSpeed, SpeedMps: 2950)));
+        Send(e, Order("meet", new(FlightModes.Intercept, InterceptKind: "Match", PilotSpeed: true))
+            with { TargetObjectId = "OTHER" });
+        var mid = At(e, 1111);
+        var entry = Assert.IsType<ApproachRoute>(mid.Flight!.PassRoute);
+        Assert.InRange(mid.Flight.RemainingMs, 1, 10000);
+        var save = e.CaptureSaveStateForTests(mid.GameTimeMs, SimulationSpeed.Speed1, 1111);
+        var expected = At(e, 37000);
+        Assert.Equal(FlightStatus.Completed, expected.Flight!.Status);
+        e.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(save), true, isSave: true), true);
+        Assert.Equal(mid.Flight.RemainingMs, e.CaptureSnapshot().Flight!.RemainingMs);
+        var actual = At(e, 37000);
+        Assert.Equal(expected.Flight.Status, actual.Flight!.Status);
+        Assert.Equal(expected.Objects[0].X, actual.Objects[0].X, 7);
+        Assert.Equal(expected.Objects[0].Y, actual.Objects[0].Y, 7);
+        var invalid = save.GameState.Flight! with { RemainingMs = (long)Math.Ceiling(entry.DurationMs) };
+        Assert.Throws<ScenarioException>(() => e.LoadScenario(save with
+            { GameState = save.GameState with { Flight = invalid } }, true));
+    }
+
+    [Fact]
+    public void MeetingRestoresShortenedBurnAndCompletesOnTheSameTick()
+    {
+        using var e = Contact(0, -400, 500, 0, 1000, thrust: 40);
+        Send(e, Order("throttle", new(FlightModes.SetSpeed, SpeedMps: 2000)));
+        Send(e, Order("meet", new(FlightModes.Intercept, InterceptKind: "Match", PilotSpeed: true))
+            with { TargetObjectId = "OTHER" });
+        var mid = At(e, 7317);
+        var entry = Assert.IsType<ApproachRoute>(mid.Flight!.PassRoute);
+        Assert.Equal(7317, entry.ElapsedMs);
+        Assert.InRange(mid.Flight.PilotTargetMps!.Value, 1813, 1814);
+        var save = e.CaptureSaveStateForTests(mid.GameTimeMs, SimulationSpeed.Speed1, 7317);
+        var expected = At(e, 53200);
+        Assert.Equal(FlightStatus.Completed, expected.Flight!.Status);
+        e.LoadScenario(ScenarioLoader.LoadFromJson(ScenarioLoader.Serialize(save), true, isSave: true), true);
+        Assert.Equal(entry, e.CaptureSnapshot().Flight!.PassRoute);
+        Assert.Equal(FlightStatus.Running, At(e, 53199).Flight!.Status);
+        var actual = At(e, 53200);
+        Assert.Equal(expected.Flight.Status, actual.Flight!.Status);
+        Assert.Equal(expected.Objects[0].Y, actual.Objects[0].Y, 7);
+        Assert.Equal(.5, actual.Objects[0].SpeedKmS, 6);
+        var invalid = save.GameState.Flight! with { PassRoute = entry with { TargetDirection = 90 } };
+        Assert.Throws<ScenarioException>(() => e.LoadScenario(save with
+            { GameState = save.GameState with { Flight = invalid } }, true));
+    }
+
+    [Fact]
     public void MeetingPreservesPilotThrustReacquiresAndRestoresCourse()
     {
         using var e = Contact(700, 0, 1200, 90, 1000, thrust: 40);

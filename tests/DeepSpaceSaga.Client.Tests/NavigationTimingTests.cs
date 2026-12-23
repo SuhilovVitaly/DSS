@@ -8,6 +8,75 @@ namespace DeepSpaceSaga.Client.Tests;
 public sealed class NavigationTimingTests
 {
     [Theory]
+    [InlineData(FlightModes.Route)]
+    [InlineData(FlightModes.Intercept)]
+    [InlineData(FlightModes.AlignTo)]
+    [InlineData(FlightModes.Follow)]
+    [InlineData(FlightModes.KeepDistance)]
+    [InlineData(FlightModes.OrbitObject)]
+    [InlineData(FlightModes.MatchVelocity)]
+    [InlineData(FlightModes.AutoDock)]
+    public async Task PendingPauseHoldsLastRenderedTimeUntilTheStoppedSnapshot(string mode)
+    {
+        await using var fixture = new ManualManeuverInputTests.Fixture();
+        var world = fixture.Screen.FrameEvidenceSnapshot!;
+        var flight = new FlightState("track", world.PlayerShipObjectId!, "motor",
+            mode == FlightModes.Route ? new(mode, Points: [new(null, null, "rock")], FinalMode: FlightFinal.Pass, PilotSpeed: true)
+                : new(mode, PilotSpeed: true), "rock");
+        world = world with { Flight = flight, CurrentSpeed = SimulationSpeed.Speed1 };
+        var pending = new SnapshotPrediction(new(world, 0), 3109, SimulationSpeed.Speed0, 0);
+        long displayed = world.MotionTimeMs + 2800;
+        Assert.Equal(2800, GameSessionScreen.HoldPendingFlightPause(pending, world, displayed)!.EffectivePredictionDeltaMs);
+        var confirmed = pending with
+        {
+            BufferedSnapshot = new(world with { CurrentSpeed = SimulationSpeed.Speed0,
+                SimulationTimeMs = world.SimulationTimeMs + 3100 }, 0), EffectivePredictionDeltaMs = 0
+        };
+        Assert.Same(confirmed, GameSessionScreen.HoldPendingFlightPause(confirmed, world, displayed));
+        var resume = pending with { CurrentSpeed = SimulationSpeed.Speed1 };
+        Assert.Same(resume, GameSessionScreen.HoldPendingFlightPause(resume, world, displayed));
+        Assert.Same(pending, GameSessionScreen.HoldPendingFlightPause(pending,
+            world with { Flight = flight with { Id = "other" } }, displayed));
+    }
+
+    [Theory]
+    [InlineData(false, 53392, 78437)]
+    [InlineData(true, 52461, 77268)]
+    public async Task PortReadyCapsPredictionAtPhysicalStop(bool route, long current, long displayed)
+    {
+        await using var fixture = new ManualManeuverInputTests.Fixture();
+        var world = fixture.Screen.FrameEvidenceSnapshot!;
+        var flight = new FlightState("dock", fixture.Player.ObjectId, "motor",
+            route ? new(FlightModes.Route, Points: [new(null, null, "port")], FinalMode: FlightFinal.Dock)
+                : new(FlightModes.AutoDock), "port", Phase: "PortReady");
+        var prediction = new SnapshotPrediction(new(world, 0), displayed - current, SimulationSpeed.Speed4, 0);
+        var ready = new FlightStep(fixture.Player, flight, 0, 63500 - current);
+        Assert.Equal(63500, current + GameSessionScreen.LimitPortPrediction(prediction, ready).EffectivePredictionDeltaMs);
+        Assert.Same(prediction, GameSessionScreen.LimitPortPrediction(prediction, ready with
+            { State = flight with { Phase = "Matching" } }));
+    }
+
+    [Fact]
+    public async Task FastInterceptKeepsEtaAcrossPausedDistancePublication()
+    {
+        var start = new FlightFrame(new("fast", "p", "motor", new(FlightModes.Intercept,
+            InterceptKind: FlightRequest.CoastIntercept, PilotSpeed: true), "rock", PilotTargetMps: 5900),
+            new("p", 0, 0, 3.917, 0), new("rock", -240, 22, 1.331271157, 18.29956175), .04, .04, 6, 4, 0, 0);
+        var cache = new ManeuverForecastCache();
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        var planned = cache.Get(start);
+        while (planned.Leg == null)
+        {
+            await Task.Delay(5, timeout.Token);
+            planned = cache.Get(start);
+        }
+        var confirmed = start with { State = start.State with { TravelledKm = 1 } };
+        Assert.Same(planned, cache.Get(confirmed));
+        Assert.NotSame(planned, cache.Get(confirmed with { Ship = start.Ship with { Direction = 180 } }));
+        cache.Clear();
+    }
+
+    [Theory]
     [InlineData("Match")]
     [InlineData(FlightRequest.CoastIntercept)]
     public async Task SharedPredictionMatchesFullReplayAndResetsOnNewSnapshot(string kind)
@@ -47,10 +116,12 @@ public sealed class NavigationTimingTests
         await using var fixture = new ManualManeuverInputTests.Fixture();
         var world = fixture.Screen.FrameEvidenceSnapshot!;
         var motor = world.InstalledModules.First(m => m.EngineMotion != null);
-        var ship = fixture.Player with { X = 0, Y = 0, SpeedKmS = 5.2, Direction = 0 };
-        var target = new ObjectMotionSnapshot("other", 0, -1900, .5, 0);
+        // Exactly 20 seconds of acceleration to 1.8 km/s, then matching.
+        // A high initial speed can now select a coasting turn instead.
+        var ship = fixture.Player with { X = 0, Y = 0, SpeedKmS = 1, Direction = 0 };
+        var target = new ObjectMotionSnapshot("other", 0, -391.25, .5, 0);
         var order = new FlightState("track", ship.ObjectId, motor.ModuleId,
-            new(FlightModes.Intercept, InterceptKind: "Match", PilotSpeed: true), target.ObjectId, PilotTargetMps: 6000);
+            new(FlightModes.Intercept, InterceptKind: "Match", PilotSpeed: true), target.ObjectId, PilotTargetMps: 2000);
         var limits = motor.EngineMotion! with { AccelerationKmS2 = .04, MaxSpeedKmS = 6, TurnRateDegPerSec = 4 };
         world = world with
         {
@@ -61,7 +132,8 @@ public sealed class NavigationTimingTests
         foreach (long t in new long[] { 65, 18125, 19951, 20105, 20787, 22755, 25333 })
         {
             var step = prediction.At(world, ship, t)!;
-            if (t >= 20105) Assert.Equal("Matching", step.State.Phase);
+            if (t < 20000) Assert.Equal(1800, step.State.PilotTargetMps!.Value, 6);
+            else Assert.Equal("Matching", step.State.Phase);
             Assert.Equal(t, prediction.IntegratedMs);
             var full = GameSessionScreen.PredictFlight(world, ship, t)!;
             Assert.InRange(ArrivalPlan.Range(step.Ship, full.X, full.Y), 0, .00001);

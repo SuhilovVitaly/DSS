@@ -288,7 +288,11 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
 
         _keyboard = _input.Keyboards.FirstOrDefault();
         if (_keyboard is not null)
+        {
             _keyboard.KeyChar += OnKeyChar;
+            _keyboard.KeyDown += OnNativeKeyDown;
+            _keyboard.KeyUp += OnNativeKeyUp;
+        }
 
         // TEMP DIAG — startup timing investigation, remove once resolved.
         if (_startupStopwatch is not null)
@@ -314,7 +318,11 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         }
 
         if (_keyboard is not null)
+        {
             _keyboard.KeyChar -= OnKeyChar;
+            _keyboard.KeyDown -= OnNativeKeyDown;
+            _keyboard.KeyUp -= OnNativeKeyUp;
+        }
 
         _input?.Dispose();
         _input = null;
@@ -840,6 +848,16 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             _screens.Current.UsesBrowserWheelDelta ? MouseWheelInput.NormalizeSilk(scroll.Y) : scroll.Y);
 
         _ = HandleScreenEvent(screenEvent);
+    }
+
+    private void OnNativeKeyDown(IKeyboard keyboard, Key key, int code)
+    {
+        if (key == Key.Space && _isFocused && !_closing) _keyboardEdges.ObserveSpace(true);
+    }
+
+    private void OnNativeKeyUp(IKeyboard keyboard, Key key, int code)
+    {
+        if (key == Key.Space && _isFocused && !_closing) _keyboardEdges.ObserveSpace(false);
     }
 
     private void OnKeyChar(IKeyboard keyboard, char c)
@@ -2715,7 +2733,11 @@ await _connectionLoader.CreateAsync(() => _sessionFactory.CreateSessionFromSave(
             }
 
             if (_keyboard is not null)
+            {
                 _keyboard.KeyChar -= OnKeyChar;
+                _keyboard.KeyDown -= OnNativeKeyDown;
+                _keyboard.KeyUp -= OnNativeKeyUp;
+            }
 
             _input?.Dispose();
             _input = null;

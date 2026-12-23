@@ -2,18 +2,25 @@ using DeepSpaceSaga.Contracts;
 
 namespace DeepSpaceSaga.Motion;
 
-// A candidate needs only the time at which RendezvousPlan would complete.
+// Score time, distance and changes of turn direction through synchronization.
 // Keep the same physical clock and controller without materializing a ship,
 // target and flight state for every trial tick.
 internal static class RendezvousScore
 {
-    internal static long? CompletionMs(FlightFrame f)
+    internal static long? CompletionMs(FlightFrame f) => CompletionMs(f, out _, out _);
+
+    internal static long? CompletionMs(FlightFrame f, out double distanceKm, out int turns, double speedLimit = double.PositiveInfinity)
     {
+        distanceKm = 0;
+        turns = 0;
+        int side = 0;
         if (f.Target is not { SpeedKmS: > 0 } target || !LinearMotionPredictor.IsLinear(target) ||
             f.State.TargetId == null || f.State.Request.RadiusSource == "Objective" ||
             !PilotNavigation.IsDynamicMeeting(f.State.Request))
         {
             var result = RendezvousPlan.Step(f);
+            // Step coasts after completion when the caller gave it spare time.
+            distanceKm = result.DistanceKm - (f.DeltaMs - result.UsedMs) * result.Ship.SpeedKmS / 1000;
             return result.State.Status == FlightStatus.Completed ? result.UsedMs : null;
         }
 
@@ -33,6 +40,7 @@ internal static class RendezvousScore
         long elapsed = 0;
         while (true)
         {
+            if (v > speedLimit + 1e-9) return null;
             // Same multiplication order as LinearMotionPredictor.AdvanceStraight.
             double distance = target.SpeedKmS * (elapsed / 1000d) * 10;
             double dx = (target.X + distance * sin) - x, dy = (target.Y - distance * cos) - y;
@@ -54,6 +62,9 @@ internal static class RendezvousScore
                     out double thrust, out double turn);
                 if (tryLimit)
                 {
+                    if (Math.Sign(turn) != side) turns++;
+                    side = Math.Sign(turn);
+                    distanceKm += (v + thrust * dt / 2000) * dt / 1000;
                     (x, y, v, heading) = HoldMotion.SampleArc(x, y, v, heading, thrust, turn, dt);
                     elapsed += dt;
                     continue;
@@ -69,7 +80,11 @@ internal static class RendezvousScore
             }
             double rate = Math.Clamp(ArrivalPlan.Delta(heading, course) * 1000 / dt, -f.TurnDegS, f.TurnDegS);
             var speed = SpeedPlan.Create(v, desired * 1000, inside ? cap : f.MaxSpeedKmS, f.AccelerationKmS2, f.BrakeKmS2);
-            (x, y, v, heading) = speed.SampleArc(x, y, v, heading, rate, dt, out _);
+            int direction = Math.Abs(rate) < 1e-7 ? 0 : Math.Sign(rate);
+            if (direction != 0 && direction != side) turns++;
+            side = direction;
+            (x, y, v, heading) = speed.SampleArc(x, y, v, heading, rate, dt, out double path);
+            distanceKm += path;
             elapsed += dt;
         }
     }
