@@ -48,7 +48,7 @@ internal sealed class ManeuverForecastCache
         // identical motion time but different accumulated distance. Check
         // both against the original timed path before scheduling another job.
         if (_origin != null && (_settled?.Frame.MotionTimeMs != frame.MotionTimeMs ||
-            PilotNavigation.IsDynamicMeeting(frame.State.Request)) && SameBurn(_origin, frame))
+            PilotNavigation.UsesInterceptCourse(frame.State.Request)) && SameBurn(_origin, frame))
         {
             if (_pending!.IsCompletedSuccessfully && _pending.Result is { } completed)
             {
@@ -95,7 +95,7 @@ internal sealed class ManeuverForecastCache
     // meeting only if the current observation still lies on that path.
     private RouteLine? CarryForward(FlightFrame frame)
     {
-        if (!PilotNavigation.IsDynamicMeeting(frame.State.Request) ||
+        if (!PilotNavigation.UsesInterceptCourse(frame.State.Request) ||
             (_settled ?? _fallback) is not { } prior || prior.Line.Leg == null ||
             !SameBurn(prior.Frame, frame)) return null;
         long dt = frame.MotionTimeMs - prior.Frame.MotionTimeMs;
@@ -125,7 +125,16 @@ internal sealed class ManeuverForecastCache
     private static bool SameBurn(FlightFrame first, FlightFrame now)
     {
         long dt = now.MotionTimeMs - first.MotionTimeMs;
-        if (dt == 0) return SameObservation(first, now);
+        if (dt == 0)
+        {
+            if (SameObservation(first, now)) return true;
+            // The authoritative distance counter can differ from the predicted
+            // one at the same instant. Do not discard a verified intercept.
+            return PilotNavigation.IsDynamicIntercept(first.State.Request) && SameObservation(first, now with
+            {
+                State = now.State with { TravelledKm = first.State.TravelledKm, HorizonMs = first.State.HorizonMs }
+            });
+        }
         if (dt < 0 || first.State.Id != now.State.Id || first.State.TargetId != now.State.TargetId ||
             first.State.PilotTargetMps != now.State.PilotTargetMps || first.State.Status != now.State.Status ||
             first.State.Request.Mode != now.State.Request.Mode ||

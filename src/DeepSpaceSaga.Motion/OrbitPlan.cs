@@ -24,14 +24,6 @@ public static class OrbitPlan
             double v = limit.SpeedKmS;
             bool brake = !pilot && relative > v + 1e-5;
             bool entering = Math.Abs(error) > RangePlan.Tolerance(r);
-            if (elapsed == f.DeltaMs) return new(ship, f.State with
-            {
-                Slice = slice, Phase = brake ? "OrbitBrake" : entering ? "OrbitEntry" : "Circling",
-                Correcting = entering,
-                ErrorKm = error,
-                RelativeKmS = relative,
-                Slowed = brake
-            }, path, elapsed);
 
             long interval = 50 - (f.MotionTimeMs + elapsed) % 50;
             long dt = Math.Min(interval, f.DeltaMs - elapsed);
@@ -54,6 +46,17 @@ public static class OrbitPlan
             double y = -t.SpeedKmS * Math.Cos(a) - speed * Math.Cos(angle);
             double heading = ArrivalPlan.Bearing(x, y);
             double misalignment = Math.Abs(ArrivalPlan.Delta(ship.Direction, heading));
+            // A radial crossing only counts once the ship can track the
+            // requested tangent and sense of rotation within a control tick.
+            entering |= pilot && misalignment > f.TurnDegS * .05 + 1e-6;
+            if (elapsed == f.DeltaMs) return new(ship, f.State with
+            {
+                Slice = slice, Phase = brake ? "OrbitBrake" : entering ? "OrbitEntry" : "Circling",
+                Correcting = entering,
+                ErrorKm = error,
+                RelativeKmS = relative,
+                Slowed = brake
+            }, path, elapsed);
             double desired = Math.Sqrt(x * x + y * y);
             if (misalignment > 15) desired *= Math.Clamp((55 - misalignment) / 40, 0, 1);
             var next = MeetingPlan.Steer(f with { Ship = ship }, heading, desired, dt, interval);

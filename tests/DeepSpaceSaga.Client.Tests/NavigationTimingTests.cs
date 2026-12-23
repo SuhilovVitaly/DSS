@@ -7,27 +7,73 @@ namespace DeepSpaceSaga.Client.Tests;
 
 public sealed class NavigationTimingTests
 {
-    [Fact]
-    public async Task PendingApproachPauseHoldsLastRenderedTimeUntilTheStoppedSnapshot()
+    [Theory]
+    [InlineData(FlightModes.Route)]
+    [InlineData(FlightModes.Intercept)]
+    [InlineData(FlightModes.AlignTo)]
+    [InlineData(FlightModes.Follow)]
+    [InlineData(FlightModes.KeepDistance)]
+    [InlineData(FlightModes.OrbitObject)]
+    [InlineData(FlightModes.MatchVelocity)]
+    [InlineData(FlightModes.AutoDock)]
+    public async Task PendingPauseHoldsLastRenderedTimeUntilTheStoppedSnapshot(string mode)
     {
         await using var fixture = new ManualManeuverInputTests.Fixture();
         var world = fixture.Screen.FrameEvidenceSnapshot!;
         var flight = new FlightState("track", world.PlayerShipObjectId!, "motor",
-            new(FlightModes.Route, Points: [new(null, null, "rock")], FinalMode: FlightFinal.Pass, PilotSpeed: true), "rock");
+            mode == FlightModes.Route ? new(mode, Points: [new(null, null, "rock")], FinalMode: FlightFinal.Pass, PilotSpeed: true)
+                : new(mode, PilotSpeed: true), "rock");
         world = world with { Flight = flight, CurrentSpeed = SimulationSpeed.Speed1 };
         var pending = new SnapshotPrediction(new(world, 0), 3109, SimulationSpeed.Speed0, 0);
         long displayed = world.MotionTimeMs + 2800;
-        Assert.Equal(2800, GameSessionScreen.HoldPendingApproachPause(pending, world, displayed)!.EffectivePredictionDeltaMs);
+        Assert.Equal(2800, GameSessionScreen.HoldPendingFlightPause(pending, world, displayed)!.EffectivePredictionDeltaMs);
         var confirmed = pending with
         {
             BufferedSnapshot = new(world with { CurrentSpeed = SimulationSpeed.Speed0,
                 SimulationTimeMs = world.SimulationTimeMs + 3100 }, 0), EffectivePredictionDeltaMs = 0
         };
-        Assert.Same(confirmed, GameSessionScreen.HoldPendingApproachPause(confirmed, world, displayed));
+        Assert.Same(confirmed, GameSessionScreen.HoldPendingFlightPause(confirmed, world, displayed));
         var resume = pending with { CurrentSpeed = SimulationSpeed.Speed1 };
-        Assert.Same(resume, GameSessionScreen.HoldPendingApproachPause(resume, world, displayed));
-        Assert.Same(pending, GameSessionScreen.HoldPendingApproachPause(pending,
+        Assert.Same(resume, GameSessionScreen.HoldPendingFlightPause(resume, world, displayed));
+        Assert.Same(pending, GameSessionScreen.HoldPendingFlightPause(pending,
             world with { Flight = flight with { Id = "other" } }, displayed));
+    }
+
+    [Theory]
+    [InlineData(false, 53392, 78437)]
+    [InlineData(true, 52461, 77268)]
+    public async Task PortReadyCapsPredictionAtPhysicalStop(bool route, long current, long displayed)
+    {
+        await using var fixture = new ManualManeuverInputTests.Fixture();
+        var world = fixture.Screen.FrameEvidenceSnapshot!;
+        var flight = new FlightState("dock", fixture.Player.ObjectId, "motor",
+            route ? new(FlightModes.Route, Points: [new(null, null, "port")], FinalMode: FlightFinal.Dock)
+                : new(FlightModes.AutoDock), "port", Phase: "PortReady");
+        var prediction = new SnapshotPrediction(new(world, 0), displayed - current, SimulationSpeed.Speed4, 0);
+        var ready = new FlightStep(fixture.Player, flight, 0, 63500 - current);
+        Assert.Equal(63500, current + GameSessionScreen.LimitPortPrediction(prediction, ready).EffectivePredictionDeltaMs);
+        Assert.Same(prediction, GameSessionScreen.LimitPortPrediction(prediction, ready with
+            { State = flight with { Phase = "Matching" } }));
+    }
+
+    [Fact]
+    public async Task FastInterceptKeepsEtaAcrossPausedDistancePublication()
+    {
+        var start = new FlightFrame(new("fast", "p", "motor", new(FlightModes.Intercept,
+            InterceptKind: FlightRequest.CoastIntercept, PilotSpeed: true), "rock", PilotTargetMps: 5900),
+            new("p", 0, 0, 3.917, 0), new("rock", -240, 22, 1.331271157, 18.29956175), .04, .04, 6, 4, 0, 0);
+        var cache = new ManeuverForecastCache();
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        var planned = cache.Get(start);
+        while (planned.Leg == null)
+        {
+            await Task.Delay(5, timeout.Token);
+            planned = cache.Get(start);
+        }
+        var confirmed = start with { State = start.State with { TravelledKm = 1 } };
+        Assert.Same(planned, cache.Get(confirmed));
+        Assert.NotSame(planned, cache.Get(confirmed with { Ship = start.Ship with { Direction = 180 } }));
+        cache.Clear();
     }
 
     [Theory]

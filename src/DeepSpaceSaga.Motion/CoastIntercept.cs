@@ -6,7 +6,7 @@ namespace DeepSpaceSaga.Motion;
 internal static partial class CoastIntercept
 {
     internal readonly record struct Path(double Rate, double TurnMs, long ArrivalMs, double? ExactMs = null,
-        ApproachRoute? Curve = null, long ElapsedMs = 0)
+        ApproachRoute? Curve = null, long ElapsedMs = 0, bool Reverse = false)
     {
         internal ObjectMotionSnapshot At(ObjectMotionSnapshot start, double ms)
         {
@@ -17,7 +17,7 @@ internal static partial class CoastIntercept
             }
             double turn = Math.Min(TurnMs, ms);
             var arc = HoldMotion.SampleArc(start.X, start.Y, start.SpeedKmS, start.Direction, 0, Rate, turn);
-            var end = HoldMotion.SampleArc(arc.X, arc.Y, start.SpeedKmS, arc.Direction, 0, 0, ms - turn);
+            var end = HoldMotion.SampleArc(arc.X, arc.Y, start.SpeedKmS, arc.Direction, 0, Reverse ? -Rate : 0, ms - turn);
             return start with { X = end.X, Y = end.Y, Direction = end.Direction };
         }
     }
@@ -324,8 +324,21 @@ internal static partial class CoastIntercept
             {
                 if (requiredSide != 0 && side != requiredSide) continue;
                 var point = Evaluate(side, 0);
-                if (point.Error >= 0 && point.Error <= horizon && point.Error < (best?.ArrivalMs ?? long.MaxValue))
-                    best = new(side * f.TurnDegS, point.Turn, (long)Math.Ceiling(point.Error), point.Error);
+                if (!(point.Error >= 0 && point.Error <= horizon)) continue;
+                if (f.State.Request.Mode == FlightModes.AlignTo && f.State is
+                    { Phase: "Turn", LeaderHeading: double headingGoal, RemainingMs: > 0 } &&
+                    Math.Abs(point.Turn - f.State.RemainingMs) <= 1.0001 &&
+                    Math.Abs(ArrivalPlan.Delta(s.Direction + side * f.TurnDegS * point.Turn / 1000, headingGoal)) < 1e-5)
+                    return new(side * f.TurnDegS, point.Turn, (long)Math.Ceiling(point.Error), point.Error);
+                if (best is { } prior)
+                {
+                    // Alignment ends at tangency. Within 1% prefer the turn
+                    // leaving less total travel to the point.
+                    bool align = f.State.Request.Mode == FlightModes.AlignTo;
+                    bool tied = align && Math.Max(point.Turn, prior.TurnMs) <= 1.01 * Math.Min(point.Turn, prior.TurnMs);
+                    if (align && !tied ? point.Turn >= prior.TurnMs : point.Error >= prior.ExactMs) continue;
+                }
+                best = new(side * f.TurnDegS, point.Turn, (long)Math.Ceiling(point.Error), point.Error);
             }
             return best;
         }

@@ -63,8 +63,17 @@ public sealed class WaypointBrakeTests
         }
         else
         {
-            Assert.Equal("braking_distance", step.State.Reason);
-            Assert.Equal(speed, step.Ship.SpeedKmS);
+            // The initial pass is too fast. A long update can include a
+            // second approach once there is room to brake.
+            var first = PilotNavigation.Step(f with { DeltaMs = 45 });
+            Assert.Equal("braking_distance", first.State.Reason);
+            Assert.Equal(speed, first.Ship.SpeedKmS);
+            var resumed = PilotNavigation.Step(f with { State = first.State, Ship = first.Ship,
+                MotionTimeMs = f.MotionTimeMs + 45, DeltaMs = 160000 - 45 });
+            Assert.Equal(step.State.Phase, resumed.State.Phase);
+            Assert.Equal(step.Ship.SpeedKmS, resumed.Ship.SpeedKmS, 7);
+            Assert.InRange(ArrivalPlan.Range(step.Ship, resumed.Ship.X, resumed.Ship.Y), 0, .00001);
+            Assert.True(step.Ship.SpeedKmS < speed);
         }
     }
 

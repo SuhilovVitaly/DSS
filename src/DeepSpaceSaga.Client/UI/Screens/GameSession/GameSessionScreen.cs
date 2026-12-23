@@ -1248,7 +1248,7 @@ public sealed partial class GameSessionScreen : IScreen
         _viewportH = height;
         _uiViewportW = width / _uiScale;
         _uiViewportH = height / _uiScale;
-        var prediction = HoldPendingApproachPause(_buffer.LatestPrediction, _mapPresentationSnapshot, _travelEstimateMotionTimeMs);
+        var prediction = HoldPendingFlightPause(_buffer.LatestPrediction, _mapPresentationSnapshot, _travelEstimateMotionTimeMs);
         var buffered = prediction?.BufferedSnapshot;
         if (buffered?.Snapshot.DemoCampaign?.Shop?.LightCarrier == true &&
             (BoundToRescue || _mapPresentationSnapshot != null && _mapPresentationSnapshot.PlayerShipObjectId != buffered.Snapshot.PlayerShipObjectId))
@@ -1267,6 +1267,14 @@ public sealed partial class GameSessionScreen : IScreen
             (_prediction, _previousPrediction) = (_previousPrediction, _prediction);
             UpdateChapterScale();
         }
+
+        // Docking stops the world for the port dialogue. Never extrapolate
+        // map objects or the estimate clock beyond that physical event.
+        if (prediction is { EffectivePredictionDeltaMs: > 0 } moving &&
+            buffered?.Snapshot is { Flight: { Status: FlightStatus.Running } active } worldAtPort &&
+            (active.Request.Mode == FlightModes.AutoDock || active.Request.FinalMode == FlightFinal.Dock) &&
+            FindPlayerShipMotion(worldAtPort) is { } playerAtPort)
+            prediction = LimitPortPrediction(moving, _prediction.At(worldAtPort, playerAtPort, moving.EffectivePredictionDeltaMs));
 
         // Frame timing for label smoothing.
         long now = _timestampProvider();
@@ -1951,16 +1959,20 @@ public sealed partial class GameSessionScreen : IScreen
         }
     }
 
+    internal static SnapshotPrediction LimitPortPrediction(SnapshotPrediction prediction, FlightStep? step) =>
+        step is { State.Phase: "PortReady", UsedMs: >= 0 } && step.UsedMs < prediction.EffectivePredictionDeltaMs
+            ? prediction with { EffectivePredictionDeltaMs = step.UsedMs } : prediction;
+
     // The speed acknowledgement can precede the paused world. Extrapolating
     // that last running snapshot again can overrun the actual stop by a frame.
-    internal static SnapshotPrediction? HoldPendingApproachPause(SnapshotPrediction? prediction,
+    internal static SnapshotPrediction? HoldPendingFlightPause(SnapshotPrediction? prediction,
         AuthoritativeSnapshot? previous, long displayedMs)
     {
         if (prediction is not { CurrentSpeed: SimulationSpeed.Speed0 } ||
             prediction.BufferedSnapshot.Snapshot is not
                 { CurrentSpeed: not SimulationSpeed.Speed0, Flight: { Status: FlightStatus.Running } flight } world ||
-            previous?.Flight?.Id != flight.Id || previous.PlayerShipObjectId != world.PlayerShipObjectId ||
-            !PilotNavigation.IsApproachTo(flight.Request)) return prediction;
+            previous?.Flight?.Id != flight.Id || previous.PlayerShipObjectId != world.PlayerShipObjectId)
+            return prediction;
 
         long hold = Math.Max(0, displayedMs - world.MotionTimeMs);
         return hold < prediction.EffectivePredictionDeltaMs

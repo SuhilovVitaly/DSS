@@ -28,6 +28,13 @@ public static class FormationPlan
             var point = Astern(t, last.Value, km);
             double x = point.X!.Value, y = point.Y!.Value, error = ArrivalPlan.Range(ship, x, y);
             bool correcting = error > RangePlan.Tolerance(km);
+            if (!correcting && f.State.Request.PilotSpeed)
+            {
+                var leader = MeetingPlan.TargetAt(f, elapsed + 1000);
+                var astern = Astern(leader, leader.SpeedKmS > 0 ? leader.Direction : last.Value, km);
+                correcting = ArrivalPlan.Range(HoldMotion.Sample(ship, 1000), astern.X!.Value, astern.Y!.Value) >
+                    RangePlan.Tolerance(km);
+            }
             var s = f.State with
             {
                 Slice = slice, LeaderHeading = last,

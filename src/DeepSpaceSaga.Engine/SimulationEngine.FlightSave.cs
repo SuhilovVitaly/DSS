@@ -71,11 +71,14 @@ public sealed partial class SimulationEngine
                 throw new ScenarioException("Invalid meeting turn lock.");
 
             if (order.BrakeArc is { } arc &&
-                (request is not { Mode: FlightModes.Route, PilotSpeed: true, FinalMode: FlightFinal.Stop or FlightFinal.Near } ||
-                 request.Points.IsDefaultOrEmpty || order.Index != request.Points.Length - 1 || !request.Points[^1].IsCoordinate ||
+                (request is not { Mode: FlightModes.Route, PilotSpeed: true } ||
+                 request.Points.IsDefaultOrEmpty || order.Index >= request.Points.Length || !request.Points[order.Index].IsCoordinate ||
+                 PilotNavigation.IsApproachTo(request) ||
                  !double.IsFinite(arc.DegreesPerKm) || !double.IsFinite(arc.TurnKm) || arc.TurnKm < 0 ||
                  !double.IsFinite(arc.DistanceKm) || arc.DistanceKm < arc.TurnKm ||
-                 Math.Abs(arc.DegreesPerKm * arc.TurnKm) > 360.000001))
+                 Math.Abs(arc.DegreesPerKm * arc.TurnKm) > 360.000001 ||
+                 arc.Reverse && (order.Index == request.Points.Length - 1 && request.FinalMode != FlightFinal.Pass ||
+                    Math.Abs(arc.DegreesPerKm * (arc.DistanceKm - arc.TurnKm)) > 360.000001)))
                 throw new ScenarioException("Invalid waypoint braking arc.");
 
             if (order.Slice is { } slice)

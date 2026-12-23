@@ -69,6 +69,11 @@ internal static class ManeuverThrottleForecast
             if (token.IsCancellationRequested) return null;
             long dt = Math.Min(SampleMs, limit - time);
             if (escape) dt = Math.Min(dt, frame.State.EscapeRemainingMs);
+            if (tracking && BandEntry(frame, dt) is { } joined)
+            {
+                points.Add(new(joined.Ship.X, joined.Ship.Y));
+                return new(points, time + joined.UsedMs, joined.State);
+            }
             FlightStep step;
             if (time == 0 && dt == SampleMs && firstSample != null && (!escape || !Passed(firstSample)))
                 step = firstSample;
@@ -169,11 +174,6 @@ internal static class ManeuverThrottleForecast
             time += dt;
             points.Add(new(step.Ship.X, step.Ship.Y));
             if (step.State.Status != FlightStatus.Running) return new(points, null, step.State);
-            // A transient speed constraint during a burn can clear on the
-            // next sample. Continue until acquisition or the settled preset.
-            if (tracking && step.State.Reason == null &&
-                (step.State.Phase == "Holding" || step.State.Phase == "Circling" && time >= 25000))
-                return new(points, time, step.State);
             // Freeze a separate list. The UI can trim it while the next batch is being verified.
             if (publish != null && batch != null && cursor == batch.Count && dt == SampleMs)
             {

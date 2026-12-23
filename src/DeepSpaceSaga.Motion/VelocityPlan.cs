@@ -52,9 +52,23 @@ public static class VelocityPlan
             var next = At(elapsed + dt)!;
             if (next.SpeedKmS > frame.MaxSpeedKmS) return End("target_fast");
             double delta = ArrivalPlan.Delta(ship.Direction, next.Direction);
-            double rate = Math.Clamp(delta * 1000 / dt, -frame.TurnDegS, frame.TurnDegS);
             var speed = SpeedPlan.Create(ship.SpeedKmS, next.SpeedKmS * 1000, frame.MaxSpeedKmS,
                 frame.AccelerationKmS2, frame.BrakeKmS2);
+            if (state.Request.Mode == FlightModes.MatchVelocity && LinearMotionPredictor.IsLinear(target))
+            {
+                // Both axes run concurrently. Stop at the first millisecond
+                // when the slower axis is in tolerance, then coast the tail.
+                double angleMs = Math.Max(0, Math.Abs(delta) - 1e-6) * 1000 / frame.TurnDegS;
+                double speedMs = speed.Acceleration == 0 ? 0 :
+                    speed.DurationMs - .001 / Math.Abs(speed.Acceleration);
+                dt = Math.Min(dt, Math.Max(1, (long)Math.Ceiling(Math.Max(angleMs, speedMs))));
+                // Turn at full authority up to the last millisecond, even
+                // when the throttle needs several more seconds.
+                long turn = (long)Math.Ceiling(Math.Abs(delta) * 1000 / frame.TurnDegS);
+                if (turn > 1) dt = Math.Min(dt, turn - 1);
+                else if (turn == 1) dt = 1;
+            }
+            double rate = Math.Clamp(delta * 1000 / dt, -frame.TurnDegS, frame.TurnDegS);
             var step = speed.Sample(ship with { TurnHoldRateDegPerSec = rate }, dt);
             path += step.PathKm;
             ship = step.Ship with { TurnHoldRateDegPerSec = null };
