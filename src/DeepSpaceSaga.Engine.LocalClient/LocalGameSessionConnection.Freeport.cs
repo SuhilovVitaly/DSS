@@ -52,7 +52,8 @@ public sealed partial class LocalGameSessionConnection : IFreeportRecovery
         try
         {
             if (!candidate.CanReturnToFreeport(requireFirstVisit: true) ||
-                candidate.PointOwner!.CampaignRunId != _engine.PointOwner!.CampaignRunId)
+                candidate.PointOwner!.CampaignRunId != _engine.PointOwner!.CampaignRunId ||
+                candidate.RescueIdentity != _engine.RescueIdentity)
                 throw new InvalidDataException("Invalid first visit.");
             return candidate;
         }

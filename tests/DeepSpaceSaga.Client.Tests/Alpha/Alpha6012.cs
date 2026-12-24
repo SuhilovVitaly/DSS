@@ -72,9 +72,14 @@ public class Alpha6012
         internal string Slot => Path.Combine(Root.FullName, SaveSlotNaming.ToFileName(SaveSlotNaming.ContinuationSlotId));
         internal string Pin => Path.Combine(Root.FullName, "Freeport", Game.PointOwner!.CampaignRunId + ".json");
 
+        internal readonly ScenarioFile BeforeProfile;
+        internal readonly ConfirmLieutenantCommand Pilot;
+
         internal Visit(bool enabled = true)
         {
-            Assert.True(Game.ExecuteDemoCampaign(Profile(Game)).Applied);
+            Pilot = Profile(Game);
+            BeforeProfile = Game.CaptureSaveState();
+            Assert.True(Game.ExecuteDemoCampaign(Pilot).Applied);
             Arrive(Game);
             Choose(Game, "accept_fee", "passage", "origin", "home");
             Local = new(Game, Root.FullName, true);
@@ -123,6 +128,31 @@ public class Alpha6012
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
         while (local.FreeportStatus == RescueCheckpointStatus.Pending) await Task.Delay(10, timeout.Token);
+    }
+
+    [Fact]
+    public async Task SameRunDifferentPilot()
+    {
+        await using var v = new Visit();
+        await v.Enter();
+        var bytes = File.ReadAllBytes(v.Pin);
+        var early = Path.Combine(v.Root.FullName, "early.json");
+        File.WriteAllText(early, ScenarioLoader.Serialize(v.BeforeProfile));
+        var fork = SimulationEngine.CreateFromSaveFile(Settings, early);
+        await using var owner = new LocalGameSessionConnection(fork, v.Root.FullName);
+        owner.EnableFreeportRecovery();
+        var other = v.Pilot with { Profile = v.Pilot.Profile with { FirstName = "Мира" } };
+        Assert.True(fork.ExecuteDemoCampaign(other).Applied);
+        Arrive(fork);
+        Choose(fork, "accept_fee", "passage", "origin", "home");
+        var scene = fork.CaptureSnapshot().ActiveDialogue!;
+        await owner.SendDialogueCommandAsync(new("fork", DialogueAction.Choose, scene.InstanceId, scene.Revision, "shop"));
+        Assert.Equal(v.Game.PointOwner!.CampaignRunId, fork.PointOwner!.CampaignRunId);
+        Assert.NotEqual(v.Game.RescueIdentity, fork.RescueIdentity);
+        Assert.Equal(RescueCheckpointStatus.Failed, owner.FreeportStatus);
+        Assert.Equal(bytes, File.ReadAllBytes(v.Pin));
+        using var current = SimulationEngine.CreateFromSaveFile(Settings, v.Slot);
+        Assert.Equal(fork.RescueIdentity, current.RescueIdentity);
     }
 
     [Fact]

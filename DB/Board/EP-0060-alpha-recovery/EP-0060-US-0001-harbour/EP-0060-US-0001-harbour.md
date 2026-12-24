@@ -71,6 +71,7 @@ ticket_plan_approval: workflow
 | [TK-0002 · Сохранить неизменяемое состояние первого визита](EP-0060-US-0001-TK-0002-pin/EP-0060-US-0001-TK-0002-pin.md) | local-client | [EP-0060-US-0001-TK-0001](EP-0060-US-0001-TK-0001-boundary/EP-0060-US-0001-TK-0001-boundary.md) | AC-02 |
 | [TK-0003 · Предупредить о цене возврата](EP-0060-US-0001-TK-0003-return/EP-0060-US-0001-TK-0003-return.md) | content-data | [EP-0060-US-0001-TK-0002](EP-0060-US-0001-TK-0002-pin/EP-0060-US-0001-TK-0002-pin.md) | AC-03 |
 | [TK-0004 · Спросить согласие на возврат и принять только проверенный мир](EP-0060-US-0001-TK-0004-decision/EP-0060-US-0001-TK-0004-decision.md) | client | [EP-0060-US-0001-TK-0003](EP-0060-US-0001-TK-0003-return/EP-0060-US-0001-TK-0003-return.md) | AC-04 |
+| [TK-0005 · Проверить личность в пределах одного запуска](EP-0060-US-0001-TK-0005-pilot/EP-0060-US-0001-TK-0005-pilot.md) | client | [EP-0060-US-0001-TK-0002](EP-0060-US-0001-TK-0002-pin/EP-0060-US-0001-TK-0002-pin.md) | AC-02 |
 
 ## Gaps and backlog
 
