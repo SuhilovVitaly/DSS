@@ -484,9 +484,19 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
             BlockDuringRescue();
             bool final = _engine.IsRescueDeparture(command);
             if (final) _rescueStatus = RescueCheckpointStatus.Pending;
+            bool atSecurity = _freeportEnabled && _engine.PointOwner is { FirstDocked: true, FreeportSection: null };
             if (_engine.QueueDialogueCommand(command))
             {
                 _pendingDialogueCheckpoint = command;
+                if (atSecurity)
+                {
+                    var capture = _engine.CaptureSaveState();
+                    if (capture.GameState.ScenarioContext?.FreeportSection != null)
+                    {
+                        _freeportStatus = RescueCheckpointStatus.Pending;
+                        _pendingFreeport = capture;
+                    }
+                }
                 await FlushDialogueCheckpointAsync(cancellationToken).ConfigureAwait(false);
             }
             else { if (final) _rescueStatus = RescueCheckpointStatus.Unavailable; _engine.RequestSnapshot(); }
@@ -508,7 +518,13 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
             _pendingRescue = null;
             _rescueStatus = RescueCheckpointStatus.Unavailable;
         }
-        await WriteSaveAsync(SaveSlotNaming.ContinuationSlotId, null, token).ConfigureAwait(false);
+        if (_pendingFreeport is { } first)
+        {
+            await WriteSaveAsync(SaveSlotNaming.ContinuationSlotId, null, token, () => first).ConfigureAwait(false);
+            _pendingFreeport = null;
+            await PublishFreeportAsync(first).ConfigureAwait(false);
+        }
+        else await WriteSaveAsync(SaveSlotNaming.ContinuationSlotId, null, token).ConfigureAwait(false);
         _pendingDialogueCheckpoint = null;
         _engine.RequestSnapshot();
     }
@@ -626,6 +642,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
                 await File.WriteAllTextAsync(tempPath, json, cancellationToken).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
             SaveStageForTests?.Invoke("before_replace");
+            cancellationToken.ThrowIfCancellationRequested();
             if (_debugStorage != null) _debugStorage.Replace(tempPath, targetPath); else File.Move(tempPath, targetPath, overwrite: true);
             afterWrite?.Invoke(saveState);
         }
