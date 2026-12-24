@@ -1,4 +1,11 @@
 {
+  "Aurora.Alpha.helm.role": "Экипаж пропал без вести. Вы командуете шаттлом. Специальность пока не даёт бонусов.",
+  "Aurora.Alpha.helm.age": "Введите возраст от {min} до {max} лет.",
+  "Aurora.Alpha.helm.resume": "Манёвр задан. Нажмите пробел для продолжения на 1×.",
+  "Aurora.Alpha.helm.retryDock": "Запросите стыковку. После отказа можно подать запрос снова.",
+  "Aurora.Alpha.helm.noThrust": "Нет тяги. Проверьте запас топлива и состояние двигателя.",
+  "Aurora.Alpha.helm.first": "Проверьте имя лейтенанта.",
+  "Aurora.Alpha.helm.last": "Проверьте фамилию лейтенанта.",
   "Aurora.Alpha.ambush.interrogate": "К допросу",
   "Aurora.Alpha.ambush.menu": "В главное меню",
   "Aurora.Alpha.ambush.stakes": "Поражение завершит этот запуск.",

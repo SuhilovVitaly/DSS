@@ -12,6 +12,7 @@
 | US-0001 / AC-02 | [EP-0058-US-0001-TK-0002-turn](EP-0058-US-0001-ambush/EP-0058-US-0001-TK-0002-turn/EP-0058-US-0001-TK-0002-turn.md) | Alpha5812 | Привязать подсказку к фактической фазе засады |
 | US-0001 / AC-03 | [EP-0058-US-0001-TK-0003-outcome](EP-0058-US-0001-ambush/EP-0058-US-0001-TK-0003-outcome/EP-0058-US-0001-TK-0003-outcome.md) | Alpha5813 | Показать цену исхода до выхода из результатов |
 | US-0002 / AC-01 | [EP-0058-US-0002-TK-0001-helm](EP-0058-US-0002-freeport/EP-0058-US-0002-TK-0001-helm/EP-0058-US-0002-TK-0001-helm.md) | Alpha5821 | Развести роль героя и состояние полёта |
+| US-0002 / AC-01 | [EP-0058-US-0002-TK-0004-helm-content](EP-0058-US-0002-freeport/EP-0058-US-0002-TK-0004-helm-content/EP-0058-US-0002-TK-0004-helm-content.md) | Alpha5821 и Alpha5824 | Переводы и размер строк |
 | US-0002 / AC-02 | [EP-0058-US-0002-TK-0002-pilot](EP-0058-US-0002-freeport/EP-0058-US-0002-TK-0002-pilot/EP-0058-US-0002-TK-0002-pilot.md) | Alpha5822 | Исправить данные без повторного выбора героя |
 | US-0002 / AC-03 | [EP-0058-US-0002-TK-0003-dock](EP-0058-US-0002-freeport/EP-0058-US-0002-TK-0003-dock/EP-0058-US-0002-TK-0003-dock.md) | Alpha5823 | Вернуть понятное действие после паузы и отказа |
 | US-0003 / AC-01 | [EP-0058-US-0003-TK-0001-journal](EP-0058-US-0003-journal/EP-0058-US-0003-TK-0001-journal/EP-0058-US-0003-TK-0001-journal.md) | Alpha5831 | Сформулировать шаги рейса |

@@ -1,4 +1,11 @@
 {
+  "Aurora.Alpha.helm.role": "The crew is missing. You command the shuttle. Your specialty grants no bonuses yet.",
+  "Aurora.Alpha.helm.age": "Enter an age between {min} and {max}.",
+  "Aurora.Alpha.helm.resume": "Maneuver set. Press Space to resume at 1×.",
+  "Aurora.Alpha.helm.retryDock": "Request docking. If you decline, you can ask again.",
+  "Aurora.Alpha.helm.noThrust": "No thrust. Check fuel and engine status.",
+  "Aurora.Alpha.helm.first": "Check the lieutenant’s first name.",
+  "Aurora.Alpha.helm.last": "Check the lieutenant’s last name.",
   "Aurora.Alpha.ambush.interrogate": "Interrogation",
   "Aurora.Alpha.ambush.menu": "Main menu",
   "Aurora.Alpha.ambush.stakes": "Defeat ends this run.",
