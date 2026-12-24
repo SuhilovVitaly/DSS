@@ -94,15 +94,31 @@ internal static class PublicDemoProfile
             FileMode.CreateNew, FileAccess.Write, FileShare.None, 1, FileOptions.DeleteOnClose);
     }
 
-    internal static async Task VerifyAlpha(string install, string output)
+    internal static string VerificationPath(string install, string output)
     {
         if (!Path.IsPathFullyQualified(output)) throw new InvalidDataException("Absolute verification path required.");
         string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        string profile = ResolveAlphaRoot(output, local, install);
-        if (Directory.Exists(profile) || File.Exists(profile) || Overlaps(profile, ResolveAlphaRoot(null, local, install)))
+        string path = ResolveAlphaRoot(output, local, install);
+        foreach (string? protectedRoot in new[] { Path.Combine(local, "DeepSpaceSaga", "AuroraAlpha"),
+            Environment.GetEnvironmentVariable("DSS_ALPHA_PROFILE_ROOT"), Environment.GetEnvironmentVariable("DSS_DEMO_PROFILE_ROOT") })
+            if (protectedRoot != null && Path.IsPathFullyQualified(protectedRoot) && Overlaps(path, protectedRoot))
+                throw new InvalidDataException("Verification output overlaps a player profile.");
+        return path;
+    }
+
+    internal static async Task VerifyAlpha(string install, string output, bool isolatedProcess = false)
+    {
+        string profile = VerificationPath(install, output);
+        if (Directory.Exists(profile) || File.Exists(profile))
             throw new InvalidDataException("Use a new verification profile outside the personal profile.");
         if (Revision.Length != 40 || !Revision.All(Uri.IsHexDigit)) throw new InvalidDataException("Missing build SHA.");
         ReserveVerificationDirectory(profile);
+        if (isolatedProcess)
+        {
+            Environment.SetEnvironmentVariable("DSS_ALPHA_PROFILE_ROOT", profile);
+            Environment.SetEnvironmentVariable("DSS_VALIDATION_ROOT", null);
+            Environment.SetEnvironmentVariable("DSS_DEMO_PROFILE_ROOT", null);
+        }
         PrepareAlpha(install, profile);
         var factory = new Program.LocalGameSessionFactory(install, profile, alpha: true);
         ScenarioView owner;

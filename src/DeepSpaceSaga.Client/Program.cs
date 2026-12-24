@@ -68,11 +68,7 @@ public static class Program
             if (PublicDemoProfile.IsAlpha)
             {
                 if (args is not ["--verify-aurora-alpha", var profile]) return false;
-                // The verifier is a one-shot process. Never inherit another run's writable paths.
-                Environment.SetEnvironmentVariable("DSS_ALPHA_PROFILE_ROOT", profile);
-                Environment.SetEnvironmentVariable("DSS_VALIDATION_ROOT", null);
-                Environment.SetEnvironmentVariable("DSS_DEMO_PROFILE_ROOT", null);
-                PublicDemoProfile.VerifyAlpha(AppContext.BaseDirectory, profile).GetAwaiter().GetResult();
+                PublicDemoProfile.VerifyAlpha(AppContext.BaseDirectory, profile, isolatedProcess: true).GetAwaiter().GetResult();
             }
             else
             {
