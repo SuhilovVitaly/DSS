@@ -3,7 +3,7 @@ epic: EP-0057-alpha-build
 story: EP-0057-US-0002-surface
 ticket: EP-0057-US-0002-TK-0003-diagnostics
 title: "Закрыть служебную выгрузку карты"
-stage: implemented
+stage: verified
 approval_kind: workflow
 layer: client
 depends_on: ["EP-0057-US-0002-TK-0001-controls"]
