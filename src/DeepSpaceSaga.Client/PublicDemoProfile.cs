@@ -1,3 +1,7 @@
+using System.Text.Json;
+using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Engine.LocalClient;
+
 namespace DeepSpaceSaga.Client;
 
 internal static class PublicDemoProfile
@@ -88,6 +92,71 @@ internal static class PublicDemoProfile
         string saves = Directory.CreateDirectory(Path.Combine(profile, "Saves")).FullName;
         using var probe = new FileStream(Path.Combine(saves, Guid.NewGuid().ToString("N") + ".tmp"),
             FileMode.CreateNew, FileAccess.Write, FileShare.None, 1, FileOptions.DeleteOnClose);
+    }
+
+    internal static async Task VerifyAlpha(string install, string output)
+    {
+        if (!Path.IsPathFullyQualified(output)) throw new InvalidDataException("Absolute verification path required.");
+        string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        string profile = ResolveAlphaRoot(output, local, install);
+        if (Directory.Exists(profile) || File.Exists(profile) || Overlaps(profile, ResolveAlphaRoot(null, local, install)))
+            throw new InvalidDataException("Use a new verification profile outside the personal profile.");
+        if (Revision.Length != 40 || !Revision.All(Uri.IsHexDigit)) throw new InvalidDataException("Missing build SHA.");
+        ReserveVerificationDirectory(profile);
+        PrepareAlpha(install, profile);
+        var factory = new Program.LocalGameSessionFactory(install, profile, alpha: true);
+        ScenarioView owner;
+        await using (var game = factory.CreateSession())
+        {
+            owner = await VerifyJournal(game);
+            await game.SaveAsync("control");
+        }
+        string saves = Path.Combine(profile, "Saves");
+        string continuation = Path.Combine(saves, SaveSlotNaming.ToFileName(SaveSlotNaming.ContinuationSlotId));
+        await using (var stream = new FileStream(continuation, FileMode.CreateNew, FileAccess.Write))
+            await stream.WriteAsync("{"u8.ToArray());
+        File.SetLastWriteTimeUtc(Path.Combine(saves, "control.json"), DateTime.UtcNow.AddMinutes(-1));
+        if (factory.ListSaveSlots().First().SlotId != SaveSlotNaming.ContinuationSlotId)
+            throw new InvalidDataException("Continuation must be the newest candidate.");
+        var valid = factory.GetLatestValidSave();
+        if (valid?.SlotId != "control") throw new InvalidDataException("No fallback to the control slot.");
+        await using (var restored = factory.CreateSessionFromSave(valid.SlotId))
+        {
+            if (await VerifyJournal(restored) != owner) throw new InvalidDataException("Fallback owner changed.");
+            await restored.SaveAsync("verified");
+        }
+        await using (var reopened = factory.CreateSessionFromSave("verified"))
+            if (await VerifyJournal(reopened) != owner) throw new InvalidDataException("Second load owner changed.");
+
+        await using var report = new FileStream(Path.Combine(profile, "verification.json"), FileMode.CreateNew, FileAccess.Write);
+        await JsonSerializer.SerializeAsync(report, new
+        {
+            commit = Revision,
+            owner = new { scenarioId = owner.ScenarioId, storyVersion = owner.StoryVersion },
+            runId = owner.CampaignRunId,
+            slot = valid.SlotId,
+            checks = new { journal = true, paused = true, locales = true, resources = true, fallback = true, secondLoad = true },
+            status = "PASS"
+        });
+    }
+
+    private static async Task<ScenarioView> VerifyJournal(IGameSessionConnection game)
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        await using var snapshots = game.ReadSnapshotsAsync(timeout.Token).GetAsyncEnumerator();
+        if (!await snapshots.MoveNextAsync()) throw new InvalidDataException("Missing first snapshot.");
+        var snapshot = snapshots.Current;
+        Program.LocalGameSessionFactory.RequireAlpha(snapshot.Scenario);
+        if (snapshot.CurrentSpeed != SimulationSpeed.Speed0 || snapshot.ActiveDialogue?.TextKey != "Aurora.passage.bridge" ||
+            snapshot.DemoCampaign?.Opening?.Phase != DemoOpeningPhase.Intro ||
+            game is not IScenarioResourceSource { ScenarioResources: { } view } || view.Owner != snapshot.Scenario ||
+            !Guid.TryParseExact(view.Owner.CampaignRunId, "N", out var run) || run == Guid.Empty)
+            throw new InvalidDataException("Expected the paused Aurora journal and a matching run.");
+        using var resources = new ScenarioResources(view);
+        foreach (string language in new[] { "English", "Russian" })
+            if (string.IsNullOrWhiteSpace(resources.Text(snapshot.ActiveDialogue.TextKey, language)))
+                throw new InvalidDataException("Missing journal translation: " + language);
+        return view.Owner;
     }
 
     internal static async Task VerifyInstallation(string output)

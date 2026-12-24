@@ -62,10 +62,30 @@ public static class Program
 
     internal static bool TryVerify(string[] args)
     {
-        if (args is not ["--verify-demo-profile", var output] || PublicDemoProfile.IsAlpha || !PublicDemoProfile.Enabled)
+        try
+        {
+            if (!PublicDemoProfile.Enabled) return false;
+            if (PublicDemoProfile.IsAlpha)
+            {
+                if (args is not ["--verify-aurora-alpha", var profile]) return false;
+                // The verifier is a one-shot process. Never inherit another run's writable paths.
+                Environment.SetEnvironmentVariable("DSS_ALPHA_PROFILE_ROOT", profile);
+                Environment.SetEnvironmentVariable("DSS_VALIDATION_ROOT", null);
+                Environment.SetEnvironmentVariable("DSS_DEMO_PROFILE_ROOT", null);
+                PublicDemoProfile.VerifyAlpha(AppContext.BaseDirectory, profile).GetAwaiter().GetResult();
+            }
+            else
+            {
+                if (args is not ["--verify-demo-profile", var output]) return false;
+                PublicDemoProfile.VerifyInstallation(output).GetAwaiter().GetResult();
+            }
+            return true;
+        }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        {
+            Console.Error.WriteLine(error.Message);
             return false;
-        PublicDemoProfile.VerifyInstallation(output).GetAwaiter().GetResult();
-        return true;
+        }
     }
 
     internal static void WriteDebugTuningDefaults(string settingsPath, string directory) =>
