@@ -234,7 +234,12 @@ public sealed partial class GameSessionScreen
         _routeActions.Clear();
         if (_flightCard.Draft is not { } draft) return;
         int n = draft.Points.Length;
-        var r = _draftBounds = EditorBounds(_uiViewportW, n);
+        var r = EditorBounds(_uiViewportW, n);
+        var beacon = world.DemoCampaign?.Survey?.LocalBeacon;
+        bool viaBeacon = beacon != null && draft.Points.Any(p => p.ObjectId == beacon.Id ||
+            p.X == beacon.X && p.Y == beacon.Y);
+        if (viaBeacon) r.Bottom += 80;
+        _draftBounds = r;
         float width = r.Width, top = r.Top;
         int rows = n <= 1 ? 0 : Math.Min(3, (n + 1) / 2);
         using var fill = new SKPaint { Color = new SKColor(9, 22, 32, 248) };
@@ -304,6 +309,11 @@ public sealed partial class GameSessionScreen
         y += 36;
         Button(FlightText("Start"), 0, 2, y, () => StartDraft(draft), height: 42);
         Button(journal == null ? FlightText("Cancel") : Station.ChapterAction.Text("clear"), 1, 2, y, ClearDraft, height: 42);
+        if (viaBeacon)
+        {
+            var reserve = Station.BeaconReserveView.Create(world.DemoCampaign?.Shop?.BeaconRange, Localization.Get);
+            reserve.Draw(canvas, r.Left + 8, r.Bottom - 68, width - 16);
+        }
     }
 
     private AuthoritativeSnapshot? _routeSnapshot;

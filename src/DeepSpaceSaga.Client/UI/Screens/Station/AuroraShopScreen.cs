@@ -58,7 +58,14 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
             _message = "Alpha.cancel.changed";
         }
         bool writing = _pending != null && _submitted is ScanWrecksCommand || _failed is ScanWrecksCommand;
-        if (Finished(alpha, state, writing))
+        if (_section == "shop" && state?.Shop is { LightCarrier: true } carrier && !writing)
+        {
+            var reserve = BeaconReserveView.Create(carrier.BeaconRange, Localization.Get);
+            TripSummary.Print(canvas, reserve.Values, x + 30, y + 72, 950,
+                reserve.Shortfall ? TabletopStyle.Danger : TabletopStyle.Gold);
+            TripSummary.Print(canvas, reserve.Note, x + 30, y + 102, 950, TabletopStyle.Ink);
+        }
+        else if (Finished(alpha, state, writing))
         {
             Label(50, L("Alpha.ending.title") + " · " + L("Alpha.ending.summary"));
             Label(84, L("Alpha.ending.later"));
@@ -222,11 +229,18 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
         int row = 0;
         int count = board.Obligations.Length + board.Offers.Length;
         var summary = TripSummary.Lines(board, Localization.Get);
+        bool warning = board.TripEstimate?.Reason != null;
+        if (summary.Length == 0 && snapshot.DemoCampaign.Shop is { LightCarrier: true } carrier)
+        {
+            var reserve = BeaconReserveView.Create(carrier.BeaconRange, Localization.Get);
+            summary = [reserve.Values, reserve.Note];
+            warning = reserve.Shortfall;
+        }
         int visible = TripSummary.Rows(summary.Length);
         _scroll = Math.Clamp(_scroll, 0, Math.Max(0, count - visible));
         for (int i = 0; i < summary.Length; i++)
             TripSummary.Print(canvas, summary[i], x + 26, y + 172 + i * 22, 956,
-                i == 0 && board.TripEstimate?.Reason != null ? TabletopStyle.Danger : TabletopStyle.Gold);
+                i == 0 && warning ? TabletopStyle.Danger : TabletopStyle.Gold);
         TabletopStyle.Label(canvas, SKRect.Create(x + 25, y + 122, 960, 30),
             next.Totals(board) + $"   ·   {L("Job.free")} {board.FreeHoldKg} {L("Job.kg")} · {snapshot.DemoCampaign.Transport?.PassengerCapacity?.FreeCabins} {L("Job.seats")}" +
             $" · {L("Job.debt")} {board.Debt} ₮ · {L("Job.loyalty")} {board.Loyalty}  ·  {Math.Min(count, _scroll + 1)}–{Math.Min(_scroll + visible, count)} / {count}", MenuStyle.TextStatus);
