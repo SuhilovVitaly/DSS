@@ -3,7 +3,7 @@ epic: EP-0059-alpha-voyage
 story: EP-0059-US-0005-return-range
 ticket: EP-0059-US-0005-TK-0002-estimate
 title: "Вычислить потребность для двух плеч без списания"
-stage: implemented
+stage: verified
 approval_kind: workflow
 layer: engine
 depends_on: ["EP-0059-US-0005-TK-0001-range"]

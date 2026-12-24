@@ -3,7 +3,7 @@ epic: EP-0059-alpha-voyage
 story: EP-0059-US-0005-return-range
 ticket: EP-0059-US-0005-TK-0004-warning
 title: "Показать дефицит до выхода из магазина и перед курсом"
-stage: implemented
+stage: verified
 approval_kind: workflow
 layer: client
 depends_on: ["EP-0059-US-0005-TK-0003-reserve"]

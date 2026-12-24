@@ -3,7 +3,7 @@ epic: EP-0059-alpha-voyage
 story: EP-0059-US-0005-return-range
 ticket: EP-0059-US-0005-TK-0003-reserve
 title: "Объяснить разницу между сканом и обратным рейсом"
-stage: implemented
+stage: verified
 approval_kind: workflow
 layer: content-data
 depends_on: ["EP-0059-US-0005-TK-0002-estimate"]
