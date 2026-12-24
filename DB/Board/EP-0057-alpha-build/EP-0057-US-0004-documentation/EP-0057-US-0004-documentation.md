@@ -2,7 +2,8 @@
 epic: EP-0057-alpha-build
 story: EP-0057-US-0004-documentation
 title: "Документация поставки"
-stage: draft
+stage: verified
+product_acceptance: open
 ticket_plan: approved
 ticket_plan_approval: workflow
 dependencies: ["EP-0057-US-0001-package", "EP-0057-US-0002-surface", "EP-0057-US-0003-inspect"]
@@ -45,3 +46,9 @@ dependencies: ["EP-0057-US-0001-package", "EP-0057-US-0002-surface", "EP-0057-US
 ## Completion evidence
 
 Сводка сверок в реестре и metadata графа.
+
+## Итог автономной проверки
+
+AC-01–02. Для b2220a5d0 проверено 30 Markdown, 579 локальных ссылок на файлы, ID и зависимости 12 карточек. diff --check чист. Программные тесты NOT RUN для текстовых правок. Graphify сверил 3382 исходника и 18 семантических входов, нет потерянных файлов и рёбер без узлов. После проверки подтверждено замечание P2 о вложенных отчётах. Нужен повтор US-0003 и сверки документов до итогового прогона.
+
+[Команды, доказательства и публикации](../Tickets.md). Игра и приёмка оператором остаются открытыми.
