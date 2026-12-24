@@ -3,7 +3,7 @@ epic: EP-0057-alpha-build
 story: EP-0057-US-0003-inspect
 ticket: EP-0057-US-0003-TK-0004-clean-reference
 title: "Проверять состав до создания эталона"
-stage: implemented
+stage: verified
 approval_kind: workflow
 layer: tooling
 depends_on: ["EP-0057-US-0003-TK-0003-profile-guard"]
