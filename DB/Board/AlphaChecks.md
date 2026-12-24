@@ -2,7 +2,7 @@
 
 [План](PlayableAlpha.md) · [Основания](AlphaAudit.md) · [Карта тикетов](AlphaIndex.md)
 
-Это регламент будущей проверки. Сейчас все строки допуска **OPEN**. Команды `alpha-*`, свойство `DssAuroraAlpha`, новые интерфейсы, методы тестов и формат карточек проектируются в [EP-0057](EP-0057-alpha-build/Documentation.md) — [EP-0061](EP-0061-alpha-acceptance/Documentation.md). Их наличие в Board не означает наличие в клиенте.
+Все строки допуска **OPEN**. В [EP-0057](EP-0057-alpha-build/Tickets.md) реализованы DssAuroraAlpha, --verify-aurora-alpha и alpha-package. [Процедура оператора](../Documentation/06-Tooling/DemoRelease.md) отделяет сборку от проверки EXE. Остальные планы [EP-0058](EP-0058-alpha-first-run/Documentation.md) — [EP-0061](EP-0061-alpha-acceptance/Documentation.md) требуют отдельного подтверждения.
 
 ## Два решения и один архив
 
