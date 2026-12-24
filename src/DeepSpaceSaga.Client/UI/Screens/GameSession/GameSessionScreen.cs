@@ -2855,11 +2855,16 @@ public sealed partial class GameSessionScreen : IScreen
     /// ScreenEvent.OpenFinance / OpenShip, handled by SkiaWindow's generic
     /// PushModalAsync — pause-on-open/resume-on-close needs no logic here.
     /// </summary>
+    internal static string? JournalEnding(bool alpha, DemoCampaignSnapshot? campaign) =>
+        Station.AuroraShopScreen.Finished(alpha, campaign) ? Localization.Get("Aurora.Alpha.ending.reopen") : null;
+
     private void DrawMechanicsPanel(SKCanvas canvas)
     {
         float panelH = MechanicsButtonHeight + MechanicsPanelPadding * 2;
         bool showSnapshot = !PublicDemoProfile.IsAlpha && TryNavigationSpeed(out _, out _);
-        float panelWidth = 2 * MechanicsPanelPadding + 3 * MechanicsButtonWidth + 2 * MechanicsButtonGap +
+        string? ending = JournalEnding(PublicDemoProfile.IsAlpha, _buffer.Latest?.Snapshot.DemoCampaign);
+        float journalWidth = ending == null ? MechanicsButtonWidth : MenuStyle.TextButton.MeasureText(ending) + 30;
+        float panelWidth = 2 * MechanicsPanelPadding + 2 * MechanicsButtonWidth + journalWidth + 2 * MechanicsButtonGap +
             (PublicDemoProfile.Enabled ? 0 : PortraitButtonWidth + MechanicsButtonGap) +
             (showSnapshot ? SnapshotButtonWidth + MechanicsButtonGap : 0);
         float panelX = RightControlLeft(panelWidth);
@@ -2887,9 +2892,10 @@ public sealed partial class GameSessionScreen : IScreen
         _lastShipButtonRect = new SKRect(btnX, btnY, btnX + MechanicsButtonWidth, btnY + MechanicsButtonHeight);
         DrawMechanicsButton(canvas, _lastShipButtonRect, "S", _isShipButtonHovered);
         btnX += MechanicsButtonWidth + MechanicsButtonGap;
-        _lastJournalButtonRect = new SKRect(btnX, btnY, btnX + MechanicsButtonWidth, btnY + MechanicsButtonHeight);
-        DrawMechanicsButton(canvas, _lastJournalButtonRect, "J", _isJournalButtonHovered);
-        btnX += MechanicsButtonWidth + MechanicsButtonGap;
+        _lastJournalButtonRect = new SKRect(btnX, btnY, btnX + journalWidth, btnY + MechanicsButtonHeight);
+        if (ending == null) DrawMechanicsButton(canvas, _lastJournalButtonRect, "J", _isJournalButtonHovered);
+        else MenuStyle.DrawButton(canvas, _lastJournalButtonRect, ending, _isJournalButtonHovered ? ButtonState.Hovered : ButtonState.Normal);
+        btnX += journalWidth + MechanicsButtonGap;
         if (PublicDemoProfile.Enabled) { _lastTempCharacterImageButtonRect = SKRect.Empty; return; }
         _lastTempCharacterImageButtonRect = new SKRect(btnX, btnY, btnX + PortraitButtonWidth, btnY + MechanicsButtonHeight);
         TabletopStyle.Button(canvas, _lastTempCharacterImageButtonRect, _isTempCharacterImageButtonHovered ? ButtonState.Hovered : ButtonState.Normal);

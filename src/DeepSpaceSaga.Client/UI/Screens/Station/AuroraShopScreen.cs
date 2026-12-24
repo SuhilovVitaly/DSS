@@ -6,8 +6,11 @@ using SkiaSharp;
 
 namespace DeepSpaceSaga.Client.UI.Screens.Station;
 
-internal sealed partial class AuroraShopScreen(GameSessionHandle session, string initial) : IScreen
+internal sealed partial class AuroraShopScreen(GameSessionHandle session, string initial, bool alpha = false) : IScreen
 {
+    internal static bool Finished(bool alpha, DemoCampaignSnapshot? campaign, bool writing = false) =>
+        alpha && !writing && campaign?.WreckScan?.ChapterComplete == true;
+
     private string _section = initial;
     private string? _selectedJob;
     private readonly List<(SKRect Rect, Action Click)> _buttons = [];
@@ -41,7 +44,19 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
         Label(14, $"Aurora   ·   {L(_section)}   ·   {snapshot?.PlayerCredits:N0} ₮");
         var jobs = _section == "orders" ? snapshot?.DemoCampaign?.Transport?.StationJobs : null;
         var next = jobs == null ? null : ChapterAction.Resolve(jobs, _selectedJob);
-        if (snapshot?.DemoCampaign?.WreckScan is { ChapterComplete: true })
+        var state = snapshot?.DemoCampaign;
+        if (state != null) Poll(state);
+        bool writing = _pending != null && _submitted is ScanWrecksCommand || _failed is ScanWrecksCommand;
+        if (Finished(alpha, state, writing))
+        {
+            Label(50, L("Alpha.ending.title") + " · " + L("Alpha.ending.summary"));
+            Label(84, L("Alpha.ending.later"));
+        }
+        else if (alpha && writing)
+        {
+            Label(50, L(_failed == null ? "Job.pending" : "Wreck.retry"));
+        }
+        else if (state?.WreckScan is { ChapterComplete: true })
         {
             Label(50, L("Wreck.title"));
             Label(84, L("Wreck.next"));
@@ -80,7 +95,6 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
             snapshot?.Objects.Any(o => o.ObjectId == snapshot.PlayerShipObjectId && o.IsDocked) == true);
         Button(canvas, SKRect.Create(x + 684, y + 570, 300, 46), L("back"), () => _close = true);
         if (snapshot?.DemoCampaign is not { } campaign) return;
-        Poll(campaign);
         if (_section == "buyer" && campaign.Shop?.Invitation == null) Switch("shop");
         if (_section == "buyer" && campaign.Shop is { Invitation: { } invitation } store)
             DrawBuyer(canvas, store, invitation, x, y);
@@ -91,6 +105,7 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
         if (_failed != null)
             Button(canvas, RetryBounds, L(_failed is ScanWrecksCommand ? "Wreck.retry" : "Store.retry"), () => Submit(_failed));
         else if (_pending != null || _message != null) Label(528, L(_pending != null ? "Job.pending" : _message!));
+        else if (Finished(alpha, state) && next?.Job != null) Label(528, next.Instruction());
     }
 
     public ScreenEvent OnMouseDown(float x, float y, MouseButton button)
@@ -122,13 +137,18 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
     private string? _message;
     private int _scroll;
 
-    private void Poll(DemoCampaignSnapshot campaign)
+    internal bool Writing => _pending != null;
+    internal string? Message => _message;
+    internal void Poll(DemoCampaignSnapshot campaign)
     {
         if (_pending is not { IsCompleted: true } task) return;
         if (task.IsCompletedSuccessfully && task.Result.Applied && campaign.Revision < task.Result.Revision) return;
         _message = task.IsCompletedSuccessfully && task.Result.Applied ? "Job.sent" : "Job.failure";
         if (task.IsCompletedSuccessfully && task.Result.Applied && _submitted is ShopCommand { Action: ShopAction.Exchange })
             _message = "Store.saved";
+        if (_submitted is ScanWrecksCommand && task.IsCompletedSuccessfully && task.Result.Applied &&
+            Finished(alpha, campaign))
+            _message = "Alpha.ending.saved";
         if (task.IsCompletedSuccessfully && task.Result.Reason == "occupied") _message = "Store.occupied";
         if (!task.IsCompletedSuccessfully || _submitted is ShopCommand or ScanWrecksCommand &&
             GameSessionHandle.NeedsCheckpointRetry(task)) _failed = _submitted;
@@ -136,9 +156,10 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
         _pending = null;
     }
 
-    private void Submit(DemoCampaignCommand command)
+    internal void Submit(DemoCampaignCommand command)
     {
         if (_pending != null || _failed != null && _failed != command) return;
+        _message = null;
         _submitted = command;
         _failed = null;
         _pending = session.ExecuteDemoCampaignAsync(command).AsTask();

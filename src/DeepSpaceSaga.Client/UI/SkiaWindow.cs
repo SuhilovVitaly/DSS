@@ -1576,10 +1576,10 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                             _screens.Replace(_gameSessionScreen);
                         }
                         if (closedDialogue.FreeportDock && _session is { DemoCampaign.Shop.Invitation: not null } visit)
-                            await PushModalAsync(new AuroraShopScreen(visit, "buyer"));
+                            await PushModalAsync(new AuroraShopScreen(visit, "buyer", PublicDemoProfile.IsAlpha));
                         else if (closedDialogue.SecurityBriefing && _session is { } port &&
                             AuroraShopScreen.Entry(port.DemoCampaign?.Aurora) is { } section)
-                            await PushModalAsync(new AuroraShopScreen(port, section));
+                            await PushModalAsync(new AuroraShopScreen(port, section, PublicDemoProfile.IsAlpha));
                         // Completion/abort restored authoritative speed in the engine.
                     }
                     break;
@@ -2110,7 +2110,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             !StationTradeNavigation.CanOpen(handle.Buffer.Latest?.Snapshot)) return;
         if (AuroraShopScreen.Entry(handle.DemoCampaign?.Aurora) != null)
         {
-            await PushModalAsync(new AuroraShopScreen(handle, "shop"));
+            await PushModalAsync(new AuroraShopScreen(handle, "shop", PublicDemoProfile.IsAlpha));
             return;
         }
         var trade = new TradeScreen(handle.Buffer, handle);
@@ -2155,7 +2155,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         var session = _session;
         if (session != null && AuroraShopScreen.Entry(session.DemoCampaign?.Aurora) != null)
         {
-            await PushModalAsync(new AuroraShopScreen(session, "orders"));
+            await PushModalAsync(new AuroraShopScreen(session, "orders", PublicDemoProfile.IsAlpha));
             return;
         }
         await PushModalAsync(new ContractsScreen(session?.Buffer, session is null ? null : () => session.DemoCampaign,
