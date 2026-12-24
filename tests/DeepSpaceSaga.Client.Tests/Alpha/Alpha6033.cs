@@ -33,7 +33,7 @@ public sealed class Alpha6033 : IDisposable
         var choice = Factory.SelectAlphaSave();
         Assert.Equal("A", choice.Slot!.SlotId);
         Assert.True(choice.Skipped);
-        await using var loaded = new GameSessionHandle(Factory.CreateSessionFromSave(choice.Slot.SlotId), true);
+        await using var loaded = new GameSessionHandle(Factory.OpenAlphaSave(choice), true);
         using var resources = await ScenarioResources.PrepareAsync(loaded);
         await choice.ValidateAsync(loaded, resources, default);
         foreach (string language in new[] { "Russian", "English" })
@@ -51,6 +51,25 @@ public sealed class Alpha6033 : IDisposable
         Assert.Equal("null", File.ReadAllText(FilePath(SaveSlots.Quicksave)));
         Assert.ThrowsAny<Exception>(() => Factory.CreateSessionFromSave(SaveSlots.Quicksave));
         Assert.Throws<InvalidDataException>(() => Factory.CreateSessionFromSave("@debug/aurora/test"));
+    }
+
+    [Fact]
+    public async Task ChangedSlotIsRejected()
+    {
+        await using var original = Factory.CreateSession();
+        await original.SaveAsync("manual");
+        var choice = Factory.SelectAlphaSave();
+        var file = FilePath("manual");
+        var snapshot = await ChapterFaultCases.Restart(file);
+        var d = snapshot.ActiveDialogue!;
+        await original.SendDialogueCommandAsync(new("enter", DialogueAction.Choose, d.InstanceId, d.Revision, "enter"));
+        await original.SaveAsync("manual");
+        File.SetLastWriteTimeUtc(file, choice.Slot!.SavedAtUtc);
+        var newer = Factory.SelectAlphaSave();
+        Assert.Equal(choice.Owner, newer.Owner);
+        Assert.NotEqual(choice.Version, newer.Version);
+        Assert.Throws<InvalidDataException>(() => Factory.OpenAlphaSave(choice));
+        await using var actual = Factory.OpenAlphaSave(newer);
     }
 
     [Fact]

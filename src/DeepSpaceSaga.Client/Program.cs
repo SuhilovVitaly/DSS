@@ -123,8 +123,19 @@ public static class Program
                 RequireAlpha(view.Owner);
                 ValidateResources(view);
                 owner = view.Owner;
-            }, out bool skipped);
-            return new(slot, skipped, slot == null ? null : owner);
+            }, out bool skipped, out string? version);
+            return new(slot, skipped, slot == null ? null : owner, version);
+        }
+
+        internal IGameSessionConnection OpenAlphaSave(AlphaContinueNotice choice)
+        {
+            if (!Alpha || choice.Slot is not { } slot) throw new InvalidDataException();
+            string path = Path.Combine(SaveDirectory, SaveSlotNaming.ToFileName(slot.SlotId));
+            using var stable = File.OpenRead(path);
+            if (File.GetLastWriteTimeUtc(path) != slot.SavedAtUtc ||
+                Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(stable)) != choice.Version)
+                throw new InvalidDataException("Save changed after selection.");
+            return CreateSessionFromSave(slot.SlotId);
         }
 
         internal static void ValidateResources(ScenarioResourcesView view)

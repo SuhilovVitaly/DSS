@@ -19,21 +19,22 @@ public static class SaveSlotRepository
     /// <summary>Newest readable compatible world; a corrupt newer slot never hides an older valid slot.</summary>
     public static SaveSlotInfo? GetLatestValidSlot(string saveDirectory, string? settingsPath = null,
         Action<ScenarioResourcesView>? validateResources = null) =>
-        Latest(saveDirectory, settingsPath, validateResources, requireOwner: false, out _);
+        Latest(saveDirectory, settingsPath, validateResources, requireOwner: false, out _, out _);
 
     /// <summary>A scenario-only installation must skip even readable legacy worlds without resources.</summary>
     public static SaveSlotInfo? GetLatestOwnedSlot(string saveDirectory, string settingsPath,
         Action<ScenarioResourcesView> validateResources) =>
-        Latest(saveDirectory, settingsPath, validateResources, requireOwner: true, out _);
+        Latest(saveDirectory, settingsPath, validateResources, requireOwner: true, out _, out _);
 
     /// <summary>Skipped is true when a newer candidate failed, including when all candidates failed.</summary>
     public static SaveSlotInfo? GetLatestOwnedSlot(string saveDirectory, string settingsPath,
-        Action<ScenarioResourcesView> validateResources, out bool skipped) =>
-        Latest(saveDirectory, settingsPath, validateResources, requireOwner: true, out skipped);
+        Action<ScenarioResourcesView> validateResources, out bool skipped, out string? version) =>
+        Latest(saveDirectory, settingsPath, validateResources, requireOwner: true, out skipped, out version);
 
     private static SaveSlotInfo? Latest(string saveDirectory, string? settingsPath,
-        Action<ScenarioResourcesView>? validateResources, bool requireOwner, out bool skipped)
+        Action<ScenarioResourcesView>? validateResources, bool requireOwner, out bool skipped, out string? version)
     {
+        version = null;
         skipped = false;
         bool attempted = false;
         foreach (var slot in ListSlots(saveDirectory).OrderByDescending(s => s.SavedAtUtc).ThenBy(s => s.SlotId, StringComparer.Ordinal))
@@ -44,6 +45,8 @@ public static class SaveSlotRepository
             string path = Path.Combine(saveDirectory, SaveSlotNaming.ToFileName(slot.SlotId));
             try
             {
+                using var stable = requireOwner ? File.OpenRead(path) : null;
+                if (stable != null && File.GetLastWriteTimeUtc(path) != slot.SavedAtUtc) continue;
                 if (settingsPath is null)
                 {
                     var world = Scenario.ScenarioLoader.LoadFromFile(path, allowNonZeroGameTime: true, isSave: true);
@@ -60,6 +63,7 @@ public static class SaveSlotRepository
                     var snapshot = candidate.CaptureSnapshot();
                     if (snapshot.DemoCampaign?.Aurora?.Terminal == true || snapshot.Objects.Any(o => o.ObjectId == snapshot.PlayerShipObjectId && o.IsDestroyed)) continue;
                 }
+                if (stable != null) version = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(stable));
                 return slot;
             }
             catch (Exception error) when (error is not (OutOfMemoryException or OperationCanceledException))

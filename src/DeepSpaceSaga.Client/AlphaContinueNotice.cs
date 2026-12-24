@@ -4,7 +4,7 @@ using SkiaSharp;
 
 namespace DeepSpaceSaga.Client;
 
-internal sealed record AlphaContinueNotice(SaveSlotInfo? Slot, bool Skipped, ScenarioView? Owner)
+internal sealed record AlphaContinueNotice(SaveSlotInfo? Slot, bool Skipped, ScenarioView? Owner, string? Version)
 {
     internal string ErrorKey => Slot != null || Skipped ? "Alpha.recovery.invalid" : "Alpha.recovery.empty";
 

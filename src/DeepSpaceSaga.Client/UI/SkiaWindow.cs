@@ -1421,7 +1421,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                         {
                             var choice = await Task.Run(alpha.SelectAlphaSave);
                             if (_closing || _exitRequested || !ReferenceEquals(_screens.Current, origin)) break;
-                            if (choice.Slot == null || !await LoadSlotCoreAsync(choice.Slot.SlotId, "Continue", choice: choice))
+                            if (choice.Slot == null || !await ReplaceFromSaveAsync(choice.Slot.SlotId, "Continue", choice: choice))
                             {
                                 if (_screens.Current is MainMenuScreen failed) failed.ShowRecoveryError(choice);
                             }
@@ -1474,7 +1474,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                     if (_screens.Current is GameMenuScreen portMenu && ReferenceEquals(origin, portMenu) &&
                         FreeportAction(_session, PublicDemoProfile.IsAlpha)?.Invoke() == RescueCheckpointStatus.Ready)
                     {
-                        if (!await LoadSlotCoreAsync("", "Freeport", freeport: true)) portMenu.CompleteRescue(true);
+                        if (!await ReplaceFromSaveAsync("", "Freeport", freeport: true)) portMenu.CompleteRescue(true);
                     }
                     else if (origin is GameMenuScreen stale) stale.CompleteRescue(true);
                     break;
@@ -1489,7 +1489,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                                 await _session.Connection.RetryRescueWriteAsync();
                                 rescueMenu.CompleteRescue(false);
                             }
-                            else if (!await LoadSlotCoreAsync("", "Rescue", true)) rescueMenu.CompleteRescue(true);
+                            else if (!await ReplaceFromSaveAsync("", "Rescue", true)) rescueMenu.CompleteRescue(true);
                         }
                         catch (Exception ex) { rescueMenu.CompleteRescue(true); InterfaceLog.Write(ex.Message); }
                     }
@@ -2674,7 +2674,10 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     /// unaffected by sharing it here.
     /// Callers are responsible for the <see cref="_quickSaveLoadInFlight"/> guard.
     /// </summary>
-    private async Task<bool> LoadSlotCoreAsync(string slotId, string logPrefix, bool rescue = false, bool freeport = false,
+    private Task<bool> LoadSlotCoreAsync(string slotId, string logPrefix) =>
+        ReplaceFromSaveAsync(slotId, logPrefix);
+
+    private async Task<bool> ReplaceFromSaveAsync(string slotId, string logPrefix, bool rescue = false, bool freeport = false,
         AlphaContinueNotice? choice = null)
     {
         if (_screens.Current is BattleResultsScreen { SaveLoadInProgress: false }) return false;
@@ -2698,7 +2701,8 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             var connection = freeport ?
                 await ((IFreeportRecovery)previousSession!.Connection).OpenFreeportAsync(_windowLifetime.Token) :
                 rescue ? await previousSession!.Connection.OpenRescueAsync() :
-                await _connectionLoader.CreateAsync(() => _sessionFactory.CreateSessionFromSave(slotId));
+                await _connectionLoader.CreateAsync(() => choice != null && _sessionFactory is Program.LocalGameSessionFactory alpha
+                    ? alpha.OpenAlphaSave(choice) : _sessionFactory.CreateSessionFromSave(slotId));
             if ((freeport || rescue) && (_closing || !ReferenceEquals(_session, previousSession))) { await connection.DisposeAsync(); return false; }
             if (!freeport && !rescue && !_connectionLoader.TryAdopt(connection)) return false;
             EnableFreeport(connection, PublicDemoProfile.IsAlpha);

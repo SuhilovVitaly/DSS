@@ -69,6 +69,7 @@ ticket_plan_approval: workflow
 | [TK-0001 · Сравнить состояния на двух сторонах важных переходов](EP-0060-US-0003-TK-0001-boundaries/EP-0060-US-0003-TK-0001-boundaries.md) | local-client | [EP-0060-US-0002-TK-0004](../EP-0060-US-0002-disk/EP-0060-US-0002-TK-0004-retry/EP-0060-US-0002-TK-0004-retry.md), [EP-0057-US-0003-TK-0002](../../EP-0057-alpha-build/EP-0057-US-0003-inspect/EP-0057-US-0003-TK-0002-manifest/EP-0057-US-0003-TK-0002-manifest.md), [EP-0059-US-0004-TK-0002](../../EP-0059-alpha-voyage/EP-0059-US-0004-economy/EP-0059-US-0004-TK-0002-detour/EP-0059-US-0004-TK-0002-detour.md), [EP-0059-US-0005-TK-0004](../../EP-0059-alpha-voyage/EP-0059-US-0005-return-range/EP-0059-US-0005-TK-0004-warning/EP-0059-US-0005-TK-0004-warning.md) | AC-01 |
 | [TK-0002 · Сообщить о резервной записи даже без загруженного сценария](EP-0060-US-0003-TK-0002-messages/EP-0060-US-0003-TK-0002-messages.md) | content-data | [EP-0060-US-0003-TK-0001](EP-0060-US-0003-TK-0001-boundaries/EP-0060-US-0003-TK-0001-boundaries.md) | AC-02 |
 | [TK-0003 · Продолжить с предыдущего мира и объяснить выбор](EP-0060-US-0003-TK-0003-fallback/EP-0060-US-0003-TK-0003-fallback.md) | client | [EP-0060-US-0003-TK-0002](EP-0060-US-0003-TK-0002-messages/EP-0060-US-0003-TK-0002-messages.md) | AC-03 |
+| [TK-0004 · Загрузить выбранную версию слота](EP-0060-US-0003-TK-0004-version/EP-0060-US-0003-TK-0004-version.md) | client | [EP-0060-US-0003-TK-0003](EP-0060-US-0003-TK-0003-fallback/EP-0060-US-0003-TK-0003-fallback.md) | AC-03 |
 
 ## Gaps and backlog
 
