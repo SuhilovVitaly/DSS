@@ -622,6 +622,8 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             return;
         }
         var evt = gameSessionScreen.ConsumePendingAutoTransition();
+        if (evt == ScreenEvent.None && _transitionLock.CurrentCount != 0 && gameSessionScreen.ConsumeJournalReturn())
+            evt = ScreenEvent.OpenContracts;
         if (evt != ScreenEvent.None)
             _ = HandleScreenEvent(evt);
     }
@@ -2147,7 +2149,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     private async Task OpenContractsAsync()
     {
         // Guard: don't push overlay on top of another overlay
-        if (_screens.Current is ContractsScreen)
+        if (_screens.Current is ContractsScreen or AuroraShopScreen)
             return;
 
         var session = _session;

@@ -742,7 +742,7 @@ public sealed partial class GameSessionScreen : IScreen
         if (key == Key.Escape && _proposal != null) { _proposal = null; return ScreenEvent.None; }
         if (key == Key.Escape && _pickRoute) { _pickRoute = false; return ScreenEvent.None; }
         if (key == Key.Escape && _mapPoint == null && _flightCard.Draft != null)
-        { _flightCard.Draft = null; return ScreenEvent.None; }
+        { ClearDraft(); return ScreenEvent.None; }
         if (key == Key.Escape && _mapPoint != null) { _mapPoint = null; return ScreenEvent.None; }
         if (SpeedEditorKey(key)) return ScreenEvent.None;
         if (HandleDebugKey(key)) return ScreenEvent.None;
@@ -1310,17 +1310,7 @@ public sealed partial class GameSessionScreen : IScreen
         _zoomTransition.Advance(_camera, deltaSeconds, _isFocusAttachedToPlayer, _mapSettings, width, height, LocalMaximumPpu);
 
         bool mapWorldChanged = UpdateMapWorld(buffered?.Snapshot);
-        if (_handle?.JournalCourse is { } course && buffered?.Snapshot is { } current && _flightCard.Pending == null)
-        {
-            _handle.JournalCourse = null;
-            if (course.World == current.WorldRevision && course.Ship == current.PlayerShipObjectId)
-            {
-                _mapPoint = null;
-                _pickRoute = false;
-                _pointGoal = course.Goal;
-                OpenRoute(new(course.Goal.X, course.Goal.Y), null);
-            }
-        }
+        UpdateJournalDraft();
         if (sameSnapshot && _hasSnapshotBaseline && _predictor is LinearMotionPredictor &&
             _previousRenderSpeed == SimulationSpeed.Speed0 && prediction is { CurrentSpeed: SimulationSpeed.Speed0 } &&
             _travelEstimateMotionTimeMs == GetPredictedGameTimeMs(prediction) &&

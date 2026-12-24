@@ -65,8 +65,8 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
             {
                 var command = ScanCommand(scan, snapshot.DemoCampaign.Revision);
                 if (scan.Blocker == "distance" && snapshot.DemoCampaign.Survey?.LocalBeacon is { } signal)
-                    Button(canvas, SKRect.Create(x + 672, y + 58, 316, 46), L("Job.course") + " · 17b",
-                        () => Course(snapshot, new(signal.Id, "beacon", "", signal.X, signal.Y, scan.RadiusKm)),
+                    Button(canvas, SKRect.Create(x + 672, y + 58, 316, 46), ChapterAction.Text("preview") + " · 17b",
+                        () => Course(snapshot, new(signal.Id, "beacon", "Aurora.Alpha.journal.beacon", signal.X, signal.Y, scan.RadiusKm)),
                         snapshot.Objects.Any(o => o.ObjectId == snapshot.PlayerShipObjectId && !o.IsDocked && !o.IsDestroyed));
                 else
                     Button(canvas, SKRect.Create(x + 672, y + 58, 316, 46),
@@ -150,10 +150,10 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
     internal static FlightRequest JournalPoint(double x, double y) =>
         new(FlightModes.Route, Points: [new(x, y)], FinalMode: FlightFinal.Stop);
 
-    private void Course(AuthoritativeSnapshot snapshot, AuroraTarget target)
+    private void Course(AuthoritativeSnapshot snapshot, AuroraTarget target, string? contractId = null)
     {
         if (snapshot.PlayerShipObjectId is not { } ship || _close) return;
-        session.JournalCourse = (snapshot.WorldRevision, ship, target);
+        session.JournalCourse = new(snapshot.WorldRevision, ship, target, contractId);
         _close = true;
     }
 
@@ -200,7 +200,7 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
             }
             Button(canvas, SKRect.Create(x + 725, top, active == null ? 260 : 138, 42), action, click, enabled && _pending == null);
             if (active != null)
-                Button(canvas, SKRect.Create(x + 868, top, 117, 42), L("Job.cancel"),
+                Button(canvas, SKRect.Create(x + 868, top, 117, 42), ChapterAction.Text("cancel"),
                     () => Submit(new CancelTransportCommand(Id(), revision, active.ContractId)), _pending == null);
         }
         string Detail(string type, AuroraTarget target, long tokens, int loyalty, long duration) =>
@@ -219,7 +219,7 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
                 Row($"{L("Job." + job.Type)} · {Localization.Get(target.NameKey)} · {job.Payout} ₮",
                     L("Job.handoff"), () => Submit(new HandoffCommand(Id(), revision, job.ContractId, target.Id)),
                     true, job, ChapterAction.Text("inTime"));
-            else Row(text, L("Job.course"), () => Course(snapshot, target),
+            else Row(text, ChapterAction.Text("preview"), () => Course(snapshot, target, job.ContractId),
                 board.DockedStationId == null && job.Reason is null or "distance", job);
         }
         foreach (var offer in board.Offers)
