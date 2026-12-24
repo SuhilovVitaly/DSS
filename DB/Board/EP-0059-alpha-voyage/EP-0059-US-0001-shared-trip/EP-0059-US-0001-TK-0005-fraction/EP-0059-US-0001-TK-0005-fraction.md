@@ -3,7 +3,7 @@ epic: EP-0059-alpha-voyage
 story: EP-0059-US-0001-shared-trip
 ticket: EP-0059-US-0001-TK-0005-fraction
 title: "Согласовать оценку пути туда и обратно"
-stage: implemented
+stage: verified
 approval_kind: workflow
 layer: engine
 depends_on: ["EP-0059-US-0001-TK-0004-total"]
