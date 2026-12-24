@@ -3,7 +3,7 @@ epic: EP-0057-alpha-build
 story: EP-0057-US-0002-surface
 ticket: EP-0057-US-0002-TK-0001-controls
 title: "Различить запуск боя и песочницу"
-stage: implemented
+stage: verified
 approval_kind: workflow
 layer: client
 depends_on: ["EP-0057-US-0001-TK-0003-isolate"]
