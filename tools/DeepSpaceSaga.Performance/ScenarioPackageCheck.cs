@@ -19,6 +19,40 @@ internal static class ScenarioPackageCheck
             throw new InvalidDataException("Missing Aurora/scenario.json");
     }
 
+    internal static void CheckAlpha(string install)
+    {
+        string scenarios = Path.Combine(install, "Scenarios");
+        foreach (string path in Directory.EnumerateFileSystemEntries(scenarios))
+            if (Path.GetFileName(path) is not ("AuroraV2" or "_Shared"))
+                throw new InvalidDataException("Unexpected scenario: " + path);
+
+        using var settings = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(install, "Settings.json")));
+        if (settings.RootElement.GetProperty("defaultScenario").GetString() != "Scenarios/AuroraV2/scenario.json" ||
+            settings.RootElement.GetProperty("gameSettings").GetProperty("campaignProfile").GetString() != "demo")
+            throw new InvalidDataException("Incorrect Settings.json");
+
+        string chapter = Path.Combine(scenarios, "AuroraV2");
+        using var manifest = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(chapter, "ScenarioContent.json")));
+        if (manifest.RootElement.TryGetProperty("debugPoints", out _))
+            throw new InvalidDataException("Unexpected ScenarioContent.json debugPoints");
+        var package = ScenarioContent.Load(Path.Combine(chapter, "scenario.json"), "aurora");
+        if (package?.Graph == null || package.Manifest.StoryVersion != 2 || package.Manifest.Assets == null)
+            throw new InvalidDataException("Expected aurora/2 graph and assets in ScenarioContent.json");
+        foreach (string path in package.Manifest.Assets.Values)
+        {
+            bool shared = path.StartsWith("shared:", StringComparison.Ordinal);
+            if (!PackedPortraitCatalog.ContentImageExists(shared ? install : chapter, shared ? path[7..] : path))
+                throw new InvalidDataException("Missing asset: " + path);
+        }
+        foreach (var locale in new[] { "English", "Russian" })
+        {
+            string file = Path.Combine(install, "Data", "Locale", locale + ".json");
+            using var data = JsonDocument.Parse(File.ReadAllBytes(file));
+            if (string.IsNullOrWhiteSpace(data.RootElement.GetProperty("Aurora.InstallError").GetString()))
+                throw new InvalidDataException("Missing Aurora.InstallError: " + file);
+        }
+    }
+
     internal static void CheckAurora(string scenario)
     {
         if (ScenarioContent.Load(scenario, "aurora")?.Manifest.Rescue == null) throw new InvalidDataException("Missing Aurora route.");

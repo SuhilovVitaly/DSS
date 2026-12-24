@@ -3,11 +3,11 @@ epic: EP-0057-alpha-build
 story: EP-0057-US-0003-inspect
 ticket: EP-0057-US-0003-TK-0002-manifest
 title: "Сверить распакованный пакет и версию"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: tooling
 depends_on: ["EP-0057-US-0003-TK-0001-verify"]
-files_touched: 4
+files_touched: 5
 serves: ["AC-02"]
 created: 2026-12-24T06:54:11Z
 revision: 3
@@ -41,6 +41,9 @@ A3. Хэши сверяются с эталонным архивом конкр�
 | `tools/DeepSpaceSaga.Performance/ScenarioPackageCheck.cs` | В публичной проверке разрешены лишь Demo и _Shared. `tools/DeepSpaceSaga.Performance/ScenarioPackageCheck.cs:15` | Изолировать список допустимых сценариев от Demo |
 | `tools/DeepSpaceSaga.Performance/AlphaPackage.cs` | Новый файл в рамках тикета | Свести состав, хэши и отчёт проверки EXE |
 | `tools/DeepSpaceSaga.Performance.Tests/Alpha/Alpha5732.cs` | Новый файл проверок | Проверить AC-02 методами ниже |
+| `tools/DeepSpaceSaga.Performance/DemoReleaseAcceptance.cs` | Общую проверку девяти звуковых файлов нужно переиспользовать без требования Demo/scenario.json и без дублирования правил. | Изменить в пределах AC |
+
+Расширение границы исполнения. Общую проверку девяти звуковых файлов нужно переиспользовать без требования Demo/scenario.json и без дублирования правил.
 
 ## Public API after the change
 
@@ -89,3 +92,7 @@ Invoke-DssAlphaChecks -Case 5732 -Project 'tools/DeepSpaceSaga.Performance.Tests
 ## Self-containment check
 
 Граница — tooling, файлов с проверками — 4. Исходные условия и ожидаемый результат заданы выше. На уровне истории проверить следующий сценарий. В чистой копии пакета убрать один обязательный ресурс. Отказ должен указывать конкретный файл. Повторить с исходным пакетом и новым пустым профилем.
+
+## Исполнение
+
+alpha-package сверяет SHA сборок, зависимости win-x64, граф, локали, аудио, портретные архивы, пути и байты установки и ZIP. Выход за пределами установки, эталон не перезаписывается. Режим production требует успешного EXE и повторной инвентаризации. Тестовый вызов выполняет код проверки в процессе, помечает манифест TEST и не даёт эталон для выдачи. Права OPEN до решения владельцев. Сборка Release и проверка формата C# выполнены (журнал 32b.log в каталоге [реестра](../../Tickets.md)). Тесты на момент публикации NOT RUN, запланированы методы Alpha5732 после всех тикетов истории. Результат и SHA см. в реестре.

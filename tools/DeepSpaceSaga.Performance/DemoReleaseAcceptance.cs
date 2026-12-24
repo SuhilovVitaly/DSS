@@ -119,6 +119,11 @@ internal static partial class DemoReleaseAcceptance
     {
         foreach (string file in Required)
             if (!File.Exists(Path.Combine(package, file))) throw new InvalidDataException("Missing package file " + file);
+        ValidateAudio(package);
+    }
+
+    internal static void ValidateAudio(string package)
+    {
         using var manifest = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(package, "Data/Audio/demo-audio.json")));
         var tracks = manifest.RootElement.GetProperty("tracks").EnumerateArray().ToArray();
         if (tracks.Length != 9) throw new InvalidDataException("Nine audio tracks required.");
