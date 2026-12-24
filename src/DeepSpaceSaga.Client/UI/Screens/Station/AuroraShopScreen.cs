@@ -315,21 +315,30 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
         void Info(int top, string label) => TabletopStyle.Label(canvas, SKRect.Create(x + 26, y + top, 958, 36),
             ControlText.Ellipsize(label, 936, MenuStyle.TextStatus), MenuStyle.TextStatus);
         Info(119, $"{S("fuel")} {shop.FuelKg:0.##}/{shop.TankKg}   ·   {S("food")} {shop.FoodDays}/{shop.FoodCapacity}   ·   {shop.FreeHoldKg} {L("Job.kg")}   ·   {S("seats")} {shop.FreeCabins}");
-        if (shop.Offers.FirstOrDefault(i => i.Id == _item) is not { } item)
-        {
-            for (int i = 0; i < shop.Offers.Length; i++)
-            {
-                var offer = shop.Offers[i];
-                string text = $"{Localization.Get(offer.NameKey)} · {offer.Price} ₮";
-                Button(canvas, SKRect.Create(x + 24 + i % 2 * 486, y + 166 + i / 2 * 51, 476, 44), text,
-                    () => { _item = offer.Id; _quantity = 1; _message = null; _quote = null; });
-            }
-            return;
-        }
-        if (_quote != null && (_quote.VisitId != shop.VisitId || _quote.ExpectedRevision != shop.Revision))
+        string K(string key) => L("Alpha.kit." + key);
+        if (_quote != null && !ChapterStoreView.Current(shop, _quote))
         {
             _quote = null;
             _message = "Store.stale";
+        }
+        var offers = ChapterStoreView.Catalog(shop, alpha);
+        if (offers.FirstOrDefault(i => i.Id == _item) is not { } item)
+        {
+            _item = null;
+            var summary = ChapterStoreView.Lines(shop, Localization.Get);
+            for (int i = 0; i < summary.Length; i++)
+                TripSummary.Print(canvas, summary[i], x + 26, y + 168 + i * 20, 956, i < 2 ? TabletopStyle.Gold : TabletopStyle.Ink);
+            for (int i = 0; i < offers.Length; i++)
+            {
+                var offer = offers[i];
+                string price = alpha && ChapterStoreView.Restricted(offer)
+                    ? S("owned") : $"{offer.Due} ₮";
+                string text = $"{Localization.Get(offer.NameKey)} · {price}";
+                if (offer.Category is "drone" or "hire") text = K("extra") + " · " + text;
+                Button(canvas, SKRect.Create(x + 24 + i % 2 * 486, y + 238 + i / 2 * 40, 476, 36), text,
+                    () => { _item = offer.Id; _quantity = 1; _message = null; _quote = null; });
+            }
+            return;
         }
         Info(168, $"{Localization.Get(item.NameKey)}   ·   {S("stock")} {item.Stock}   ·   {S("stored")} {item.Stored}");
         var mounts = shop.Slots.Where(s => s.Kind == AuroraSlotKind.Equipment).ToArray();
@@ -379,8 +388,14 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
             Info(314, string.Join("     ", shop.Slots.Where(s => s.Kind == AuroraSlotKind.Drone)
                 .Select(s => S(s.Id) + " · " + S(s.ItemId ?? "free"))));
         }
-        string? blocker = remove ? null : item.Blocker;
+        bool ownedOnly = alpha && !ChapterStoreView.Allowed(item, action);
+        string? blocker = remove ? null : ownedOnly ? "owned" : item.Blocker;
         if (blocker != null) Info(360, S(blocker));
+        string outgoing = (remove || action == ShopAction.Replace) && selected?.ItemId is { } old
+            ? K("removed").Replace("{item}", S(old)) + "  ·  " : "";
+        if (action != ShopAction.Refill)
+            TripSummary.Print(canvas, $"{outgoing}{S("net")} {money - due} ₮", x + 30, y + 421, 940, TabletopStyle.Gold);
+        TripSummary.Print(canvas, item.Id == "optical" ? K("optical") : K("reserves"), x + 30, y + 511, 940, TabletopStyle.Ink);
         string verb = action switch
         {
             ShopAction.BuyDrone => "buy",
@@ -394,7 +409,13 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
                 if (_quote == null)
                     _quote = new(Id(), shop.Revision, shop.VisitId, item.Id, action,
                         action is ShopAction.Install or ShopAction.Remove or ShopAction.Replace ? selected?.Id : null, _quantity);
-                else { Submit(_quote); _quote = null; _item = null; }
+                else if (ChapterStoreView.Current(session.Buffer.Latest?.Snapshot.DemoCampaign?.Shop, _quote))
+                {
+                    Submit(_quote);
+                    _quote = null;
+                    _item = null;
+                }
+                else { _quote = null; _message = "Store.stale"; }
             }, blocker == null && limit > 0 && _pending == null);
     }
 
