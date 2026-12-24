@@ -49,6 +49,16 @@ internal sealed partial class BattleResultsScreen(TacticalBattleFlow flow, float
         }
     }
 
+    internal static string? AmbushResult(DemoCampaignSnapshot? campaign, string battleId)
+    {
+        if (campaign?.BattleResults is not { } result || result.BattleId != battleId) return null;
+        if (campaign.Aurora?.Terminal == true) return "loss";
+        return ChapterCustody(campaign, battleId) && result.CanLoot ? "victory" : null;
+    }
+
+    private string? ChapterResult => _terminalBattle is { } battle
+        ? AmbushResult(Flow.Session.DemoCampaign, battle.BattleId) : null;
+
     public override void Render(SKCanvas canvas, int width, int height)
     {
         canvas.Clear(MapBg);
@@ -75,6 +85,13 @@ internal sealed partial class BattleResultsScreen(TacticalBattleFlow flow, float
         if (step is { } activeStep && !ConfirmDiscard)
             T(canvas, ResultsText("Step" + activeStep), panel.Left + 20, panel.Top + 143, 20, Text, true);
         Contents = new(panel.Left + 20, panel.Top + (step is null || ConfirmDiscard ? 148 : 158), panel.Right - 20, _exitBounds.Top - 53);
+        var result = ChapterResult;
+        if (result != null && !ConfirmDiscard)
+        {
+            var message = Localization.Get("Aurora.Alpha.ambush." + result);
+            T(canvas, message, Contents.Left, Contents.Top + 19, FitSize(message, 17, Contents.Width), Yellow, true);
+            Contents = new(Contents.Left, Contents.Top + 30, Contents.Right, Contents.Bottom);
+        }
         _recoveryBounds = default;
         if (hintsEnabled && !ConfirmDiscard && _terminalBattle is { } ended && Flow.Session.DemoCampaign is { } campaign)
         {
@@ -103,6 +120,8 @@ internal sealed partial class BattleResultsScreen(TacticalBattleFlow flow, float
         {
             LootStep.Pilots => ResultsText("NextComponents"),
             LootStep.Components => ResultsText("NextScrap"),
+            _ when result == "loss" => Localization.Get("Aurora.Alpha.ambush.menu"),
+            _ when result == "victory" => Localization.Get("Aurora.Alpha.ambush.interrogate"),
             _ => Localization.Get("TacticalBattle.ToMap")
         };
         MenuStyle.DrawButton(canvas, _exitBounds, ConfirmDiscard ? ResultsText("Leave") : nextLabel,
@@ -223,7 +242,7 @@ internal sealed partial class BattleResultsScreen(TacticalBattleFlow flow, float
 
     private int _saveLoadInProgress;
     internal bool SaveLoadInProgress => Volatile.Read(ref _saveLoadInProgress) != 0;
-    internal bool CanSaveLoad => !ConfirmDiscard && !ExitBlocked && !Flow.ResultsCloseCheckpointPending;
+    internal bool CanSaveLoad => ChapterResult != "loss" && !ConfirmDiscard && !ExitBlocked && !Flow.ResultsCloseCheckpointPending;
     internal bool TryBeginSaveLoad()
     {
         if (!CanSaveLoad || Interlocked.CompareExchange(ref _saveLoadInProgress, 1, 0) != 0) return false;

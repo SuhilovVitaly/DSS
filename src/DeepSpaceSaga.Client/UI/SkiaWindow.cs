@@ -1362,8 +1362,13 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                     if (ReferenceEquals(origin, _screens.Current) && _screens.Current is BattleResultsScreen results &&
                         results.ConsumeAcknowledgeRequest() && await results.Flow.AcknowledgeResultsAsync(results.ConfirmDiscard))
                     {
-                        await PopModalAsync();
-                        EnsureShipDestroyedScreen();
+                        if (_session?.DemoCampaign?.Aurora?.Terminal == true)
+                            await ReturnToMainMenuAsync();
+                        else
+                        {
+                            await PopModalAsync();
+                            EnsureShipDestroyedScreen();
+                        }
                     }
                     break;
                 case ScreenEvent.NewTacticalBattle:
@@ -1881,7 +1886,8 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
 
     private bool ChapterDefeatPending => ReturnsToMenu(ScenarioResources.Current?.View.Owner,
         _session?.Buffer.Latest?.Snapshot.DemoCampaign?.Aurora?.Terminal == true,
-        _screens.Current is TacticalBattleModalScreen { Flow.Pending: true });
+        // The frozen battle owns both the loss summary and any checkpoint retry.
+        _screens.Current is TacticalBattleModalScreen { IsSetup: false });
 
     private bool EnsureShipDestroyedScreen()
     {
