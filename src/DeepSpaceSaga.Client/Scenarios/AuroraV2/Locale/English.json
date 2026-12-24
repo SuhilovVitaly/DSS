@@ -301,5 +301,18 @@
   "Aurora.Alpha.cancel.return": "Space stays occupied until you return to port.",
   "Aurora.Alpha.cancel.release": "No return trip required.",
   "Aurora.Alpha.cancel.changed": "Terms changed. Review the contract again.",
-  "Aurora.Alpha.cancel.unavailable": "Penalty unknown. Cannot terminate."
+  "Aurora.Alpha.cancel.unavailable": "Penalty unknown. Cannot terminate.",
+  "Aurora.Alpha.kit.hull": "Swift · price {price} ₮",
+  "Aurora.Alpha.kit.trade": "Trade-in {trade} ₮ · due {due} ₮",
+  "Aurora.Alpha.kit.scanner": "Wreck scanner {due} ₮",
+  "Aurora.Alpha.kit.optical": "Survey optics cannot scan wrecks. Signature research comes later.",
+  "Aurora.Alpha.kit.owned": "Stored scanner · install for free",
+  "Aurora.Alpha.kit.slot": "Clear a platform or replace a module",
+  "Aurora.Alpha.kit.missing": "Short by {tokens} ₮",
+  "Aurora.Alpha.kit.reserves": "Excludes refills. Check fuel and food for both legs.",
+  "Aurora.Alpha.kit.optional": "Second pilot, drone and base assault are optional.",
+  "Aurora.Alpha.kit.installed": "Wreck scanner installed and operational",
+  "Aurora.Alpha.kit.enough": "Equipment budget covered",
+  "Aurora.Alpha.kit.removed": "To storage · {item}",
+  "Aurora.Alpha.kit.extra": "Extras"
 }

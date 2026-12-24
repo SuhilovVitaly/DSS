@@ -301,5 +301,18 @@
   "Aurora.Alpha.cancel.return": "Место занято до возврата в порт.",
   "Aurora.Alpha.cancel.release": "Возвращаться для разгрузки не нужно.",
   "Aurora.Alpha.cancel.changed": "Условия изменились. Проверьте договор заново.",
-  "Aurora.Alpha.cancel.unavailable": "Нет расчёта штрафа. Расторжение недоступно."
+  "Aurora.Alpha.cancel.unavailable": "Нет расчёта штрафа. Расторжение недоступно.",
+  "Aurora.Alpha.kit.hull": "Стриж · цена {price} ₮",
+  "Aurora.Alpha.kit.trade": "Выкуп {trade} ₮ · доплата {due} ₮",
+  "Aurora.Alpha.kit.scanner": "Сканер обломков {due} ₮",
+  "Aurora.Alpha.kit.optical": "Оптика для осмотра не заменяет сканер обломков. Исследование сигнатур впереди.",
+  "Aurora.Alpha.kit.owned": "Свой прибор на хранении · установить бесплатно",
+  "Aurora.Alpha.kit.slot": "Освободите платформу или замените модуль",
+  "Aurora.Alpha.kit.missing": "Не хватает {tokens} ₮",
+  "Aurora.Alpha.kit.reserves": "Без пополнения запасов. Проверьте топливо и питание на оба плеча.",
+  "Aurora.Alpha.kit.optional": "Второй пилот, дрон и штурм базы необязательны.",
+  "Aurora.Alpha.kit.installed": "Сканер обломков установлен и исправен",
+  "Aurora.Alpha.kit.enough": "Денег на оборудование хватает",
+  "Aurora.Alpha.kit.removed": "На хранение · {item}",
+  "Aurora.Alpha.kit.extra": "Дополнительно"
 }
