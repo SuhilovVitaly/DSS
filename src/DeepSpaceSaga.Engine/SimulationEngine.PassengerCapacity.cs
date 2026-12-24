@@ -75,6 +75,9 @@ public sealed partial class SimulationEngine
         return new PassengerCapacitySnapshot(total, crew, passengers, reserved, free, reason, prisoners);
     }
 
+    private decimal RemainingChapterDays(SpaceObjectRuntime ship) =>
+        (ship.EmergencyRations ?? 0) - (decimal)_demoCampaign.RationUsageMs / GameCalendar.DayMs;
+
     private long RationsAboard(SpaceObjectRuntime ship)
     {
         long reserve = ship.EmergencyRations ?? 0;

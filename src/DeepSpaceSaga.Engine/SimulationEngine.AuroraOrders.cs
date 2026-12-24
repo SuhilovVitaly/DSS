@@ -47,6 +47,7 @@ public sealed partial class SimulationEngine
             [.. offers.Select(o => new JobOfferAvailability(o.Id, o.Reason))])
         {
             FreeHoldKg = PlayerFreeHoldKg(ship),
+            TripEstimate = EstimateAcceptedTrip(ship, ledger),
             Debt = ledger.Debt,
             CompletedOrders = ledger.Contracts.Count(c => c.Status == "completed"),
             CompletedTrips = ledger.Trips,
