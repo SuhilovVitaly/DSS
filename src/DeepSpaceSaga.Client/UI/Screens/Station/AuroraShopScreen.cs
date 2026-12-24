@@ -9,6 +9,7 @@ namespace DeepSpaceSaga.Client.UI.Screens.Station;
 internal sealed partial class AuroraShopScreen(GameSessionHandle session, string initial) : IScreen
 {
     private string _section = initial;
+    private string? _selectedJob;
     private readonly List<(SKRect Rect, Action Click)> _buttons = [];
     private SKRect _bounds;
     private SKRect RetryBounds => SKRect.Create(_bounds.Left + 280, _bounds.Top + 518, 450, 44);
@@ -34,9 +35,12 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
         _bounds = SKRect.Create(x, y, 1010, 640);
         canvas.DrawColor(new SKColor(0, 0, 0, 145));
         TabletopStyle.Panel(canvas, _bounds);
-        void Label(int offset, string value) => TabletopStyle.Label(canvas, SKRect.Create(x + 26, y + offset, 958, 34),
-            ControlText.Ellipsize(value, 942, MenuStyle.TextStatus), MenuStyle.TextStatus);
+        void Label(int offset, string value, float width = 958) => TabletopStyle.Label(canvas,
+            SKRect.Create(x + 26, y + offset, width, 34),
+            ControlText.Ellipsize(value, width - 16, MenuStyle.TextStatus), MenuStyle.TextStatus);
         Label(14, $"Aurora   ·   {L(_section)}   ·   {snapshot?.PlayerCredits:N0} ₮");
+        var jobs = _section == "orders" ? snapshot?.DemoCampaign?.Transport?.StationJobs : null;
+        var next = jobs == null ? null : ChapterAction.Resolve(jobs, _selectedJob);
         if (snapshot?.DemoCampaign?.WreckScan is { ChapterComplete: true })
         {
             Label(50, L("Wreck.title"));
@@ -44,8 +48,19 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
         }
         else
         {
-            Label(50, L("goal"));
-            Label(84, snapshot?.DemoCampaign?.Shop is { LightCarrier: true } ship ? L(Route(ship)) : L("rescue"));
+            string mission = snapshot?.DemoCampaign?.Shop is { LightCarrier: true } ship
+                ? L(Route(ship)) : ChapterAction.Text("carrier");
+            if (next != null && jobs != null)
+            {
+                if (_selectedJob != next.Job?.ContractId) _selectedJob = null;
+                Label(50, next.Instruction(), 638);
+                Label(84, next.Key == "handoff" ? ChapterAction.Text("inTime") : mission, 638);
+            }
+            else
+            {
+                Label(50, L("goal"));
+                Label(84, mission);
+            }
             if (_section == "orders" && snapshot?.DemoCampaign?.WreckScan is { ModuleId: not null } scan)
             {
                 var command = ScanCommand(scan, snapshot.DemoCampaign.Revision);
@@ -68,8 +83,8 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
         if (_section == "buyer" && campaign.Shop?.Invitation == null) Switch("shop");
         if (_section == "buyer" && campaign.Shop is { Invitation: { } invitation } store)
             DrawBuyer(canvas, store, invitation, x, y);
-        else if (_section == "orders" && campaign.Transport?.StationJobs is { } board)
-            DrawOrders(canvas, snapshot, board, x, y);
+        else if (jobs != null && next != null)
+            DrawOrders(canvas, snapshot, jobs, next, x, y);
         else if (_section == "shop" && campaign.Shop is { } shop) DrawStore(canvas, shop, x, y);
         else Label(286, L("empty"));
         if (_failed != null)
@@ -153,20 +168,29 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
             ? $"+{receipt.Credited} ₮ ({job.Payout} − {receipt.DebtPaid} {L("Job.withheld")})"
             : $"+{job.Payout} ₮";
 
-    private void DrawOrders(SKCanvas canvas, AuthoritativeSnapshot snapshot, StationJobsSnapshot board, float x, float y)
+    private void DrawOrders(SKCanvas canvas, AuthoritativeSnapshot snapshot, StationJobsSnapshot board, ChapterAction next, float x, float y)
     {
         long revision = snapshot.DemoCampaign!.Revision;
         int row = 0;
         int count = board.Obligations.Length + board.Offers.Length;
         _scroll = Math.Clamp(_scroll, 0, Math.Max(0, count - 7));
         TabletopStyle.Label(canvas, SKRect.Create(x + 25, y + 122, 960, 30),
-            $"{L("Job.free")} {board.FreeHoldKg} {L("Job.kg")} · {snapshot.DemoCampaign.Transport?.PassengerCapacity?.FreeCabins} {L("Job.seats")}" +
-            $" · {L("Job.debt")} {board.Debt} ₮ · {L("Job.loyalty")} {board.Loyalty}  ·  {_scroll + 1}–{Math.Min(_scroll + 7, count)} / {count}", MenuStyle.TextStatus);
+            next.Totals(board) + $"   ·   {L("Job.free")} {board.FreeHoldKg} {L("Job.kg")} · {snapshot.DemoCampaign.Transport?.PassengerCapacity?.FreeCabins} {L("Job.seats")}" +
+            $" · {L("Job.debt")} {board.Debt} ₮ · {L("Job.loyalty")} {board.Loyalty}  ·  {Math.Min(count, _scroll + 1)}–{Math.Min(_scroll + 7, count)} / {count}", MenuStyle.TextStatus);
         void Row(string text, string action, Action click, bool enabled, JobObligation? active = null, string? budget = null)
         {
             int index = row++ - _scroll;
             if (index is < 0 or >= 7) return;
             float top = y + 160 + index * 52;
+            if (active != null)
+            {
+                _buttons.Add((SKRect.Create(x + 20, top, 700, 42), () => _selectedJob = active.ContractId));
+                if (active.ContractId == next.Job?.ContractId)
+                {
+                    using var accent = new SKPaint { Color = new SKColor(255, 211, 128) };
+                    canvas.DrawRect(SKRect.Create(x + 17, top + 2, 3, 38), accent);
+                }
+            }
             TabletopStyle.Label(canvas, SKRect.Create(x + 20, top, 700, budget == null ? 42 : 23),
                 ControlText.Ellipsize(text, 684, MenuStyle.TextStatus), MenuStyle.TextStatus);
             if (budget != null)
@@ -184,16 +208,19 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
         foreach (var job in board.Obligations.Where(j => j.Status == "active"))
         {
             var target = job.Target!;
-            string text = Detail(job.Type, target, job.Payout, job.LoyaltyDelta, job.DeadlineGameTimeMs - board.ObservedAtGameTimeMs);
+            string text = Detail(job.Type, target, job.Payout, job.LoyaltyDelta, ChapterAction.Remaining(job, board));
             if (job.MassKg > 0) text += $" · {job.MassKg} {L("Job.kg")}";
-            if (job.Reason != null) text += " · " + L("Job." + job.Reason);
+            if (job.Reason != null) text = L("Job." + job.Reason) + " · " + text;
             if (CanLaunch(job))
                 Row(text, L("Job.launch"), () => _launch = true, true, job);
             else if (CanInspect(job))
                 Row(text, L("Job.inspect"), () => Submit(new InspectPointCommand(Id(), revision, job.ContractId, target.Id)), true, job);
             else if (CanDeliver(job))
-                Row(text, L("Job.handoff"), () => Submit(new HandoffCommand(Id(), revision, job.ContractId, target.Id)), true, job);
-            else Row(text, L("Job.course"), () => Course(snapshot, target), board.DockedStationId == null, job);
+                Row($"{L("Job." + job.Type)} · {Localization.Get(target.NameKey)} · {job.Payout} ₮",
+                    L("Job.handoff"), () => Submit(new HandoffCommand(Id(), revision, job.ContractId, target.Id)),
+                    true, job, ChapterAction.Text("inTime"));
+            else Row(text, L("Job.course"), () => Course(snapshot, target),
+                board.DockedStationId == null && job.Reason is null or "distance", job);
         }
         foreach (var offer in board.Offers)
         {
