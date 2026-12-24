@@ -63,6 +63,11 @@ public static class GameMenuLayout
         return GameMenuButton.None;
     }
 
+    // The inactive Settings row opens the question. Confirmation uses a different row
+    // so a double click cannot commit the rollback.
+    internal const GameMenuButton Freeport = GameMenuButton.Settings;
+    internal const GameMenuButton ConfirmReturn = GameMenuButton.MainMenu;
+
     private static SKRect OffsetRect(float x, float y, float width, float height,
         int screenWidth, int screenHeight)
     {

@@ -51,6 +51,7 @@ public enum ScreenEvent
     Resume,
     RetryRescueWrite,
     ConfirmRescueLoad,
+    ConfirmFreeportReturn,
     MainMenu,
     QuickSave,
     QuickLoad,

@@ -80,6 +80,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     private readonly Action<Key> _handleKeyboardEdge;
     private bool _disposed;
     private bool _closing;
+    private readonly CancellationTokenSource _windowLifetime = new();
     // Set by main-menu Exit, which bypasses _transitionLock: an in-flight tutorial start must not open its battle afterwards.
     private bool _exitRequested;
     private bool _isFocused = true;
@@ -200,6 +201,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         {
             _frames.Pause();
             _closing = true;
+            _windowLifetime.Cancel();
             _ = _connectionLoader.DisposeAsync();
             _uiContext.Drain();
             SynchronizationContext.SetSynchronizationContext(previous);
@@ -307,6 +309,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
 
         _frames.Pause();
         _closing = true;
+        _windowLifetime.Cancel();
         _ = _connectionLoader.DisposeAsync();
 
         if (_mouse is not null)
@@ -1430,6 +1433,14 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                             await StartGameSessionAsync(payload);
                     }
                     break;
+                case ScreenEvent.ConfirmFreeportReturn:
+                    if (_screens.Current is GameMenuScreen portMenu && ReferenceEquals(origin, portMenu) &&
+                        FreeportAction(_session, PublicDemoProfile.IsAlpha)?.Invoke() == RescueCheckpointStatus.Ready)
+                    {
+                        if (!await LoadSlotCoreAsync("", "Freeport", freeport: true)) portMenu.CompleteRescue(true);
+                    }
+                    else if (origin is GameMenuScreen stale) stale.CompleteRescue(true);
+                    break;
                 case ScreenEvent.ConfirmRescueLoad:
                 case ScreenEvent.RetryRescueWrite:
                     if (_screens.Current is GameMenuScreen rescueMenu && ReferenceEquals(origin, rescueMenu) && _session != null)
@@ -1658,6 +1669,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         var connection = await _connectionLoader.CreateAsync(() => _sessionFactory.CreateSessionFromScenario(scenarioPath));
         if (!_connectionLoader.TryAdopt(connection)) return;
 
+        EnableFreeport(connection, PublicDemoProfile.IsAlpha);
         var session = new GameSessionHandle(connection, deferDebugTuningWrites: true);
         try
         {
@@ -1741,6 +1753,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             });
             if (!_connectionLoader.TryAdopt(connection)) return;
 
+            EnableFreeport(connection, PublicDemoProfile.IsAlpha);
             session = new GameSessionHandle(connection, deferDebugTuningWrites: true);
             // The tutorial starts the player's own persistent wing: wait for the first authoritative
             // carrier surface so the start request carries its real ShipId/revision. A missing or
@@ -1989,6 +2002,27 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         }
     }
 
+    internal static void EnableFreeport(IGameSessionConnection connection, bool alpha)
+    {
+        if (alpha && connection is IFreeportRecovery port) port.EnableFreeportRecovery();
+    }
+
+    internal static Func<RescueCheckpointStatus>? FreeportAction(GameSessionHandle? owner, bool alpha) =>
+        alpha && owner?.DemoCampaign?.Aurora?.Phase == "freeport" && !owner.IsPlayerShipDestroyed &&
+        owner.Connection is IFreeportRecovery port && port.FreeportStatus != RescueCheckpointStatus.Unavailable
+            ? () => port.FreeportStatus : null;
+
+    internal static async Task CommitFreeportAsync(GameSessionHandle next, Func<bool> current, CancellationToken token)
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
+        timeout.CancelAfter(TimeSpan.FromSeconds(10));
+        while (next.Buffer.Latest == null) await Task.Delay(10, timeout.Token);
+        var snapshot = next.Buffer.Latest.Snapshot;
+        if (!current() || snapshot.ActiveDialogue != null || snapshot.DemoCampaign?.Aurora?.Phase != "freeport" ||
+            next.IsPlayerShipDestroyed) throw new InvalidDataException("Invalid freeport candidate.");
+        await next.SaveAsync(Engine.LocalClient.SaveSlotNaming.ContinuationSlotId, token);
+    }
+
     private async Task OpenGameMenuAsync()
     {
         // Guard: don't push overlay on top of another overlay
@@ -1997,7 +2031,8 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
 
         var owner = _session;
         await PushModalAsync(new GameMenuScreen(owner?.DemoCampaign?.Aurora?.Phase == "rescued" &&
-            owner.Connection.RescueStatus != RescueCheckpointStatus.Unavailable ? () => owner.Connection.RescueStatus : null));
+            owner.Connection.RescueStatus != RescueCheckpointStatus.Unavailable ? () => owner.Connection.RescueStatus : null,
+            FreeportAction(owner, PublicDemoProfile.IsAlpha)));
     }
 
     /// <summary>
@@ -2602,7 +2637,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     /// unaffected by sharing it here.
     /// Callers are responsible for the <see cref="_quickSaveLoadInFlight"/> guard.
     /// </summary>
-    private async Task<bool> LoadSlotCoreAsync(string slotId, string logPrefix, bool rescue = false)
+    private async Task<bool> LoadSlotCoreAsync(string slotId, string logPrefix, bool rescue = false, bool freeport = false)
     {
         if (_screens.Current is BattleResultsScreen { SaveLoadInProgress: false }) return false;
         if (_screens.Current is LoadScreen loading) loading.ClearError();
@@ -2610,7 +2645,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         TacticalBattleFlow? recoveredEncounter = null;
         var previousSession = _session;
         GameSessionScreen newScreen;
-        ScenarioResources? candidate;
+        ScenarioResources? candidate = null;
         try
         {
             // Offloaded for the same reason as StartGameSessionAsync: a synchronous
@@ -2622,10 +2657,13 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                 await previousSession.SuspendAutosaveAsync();
                 await previousSession.DeactivateDebugTuningWritesAsync();
             }
-            var connection = rescue ? await previousSession!.Connection.OpenRescueAsync() :
-await _connectionLoader.CreateAsync(() => _sessionFactory.CreateSessionFromSave(slotId));
-            if (rescue && (_closing || !ReferenceEquals(_session, previousSession))) { await connection.DisposeAsync(); return false; }
-            if (!rescue && !_connectionLoader.TryAdopt(connection)) return false;
+            var connection = freeport ?
+                await ((IFreeportRecovery)previousSession!.Connection).OpenFreeportAsync(_windowLifetime.Token) :
+                rescue ? await previousSession!.Connection.OpenRescueAsync() :
+                await _connectionLoader.CreateAsync(() => _sessionFactory.CreateSessionFromSave(slotId));
+            if ((freeport || rescue) && (_closing || !ReferenceEquals(_session, previousSession))) { await connection.DisposeAsync(); return false; }
+            if (!freeport && !rescue && !_connectionLoader.TryAdopt(connection)) return false;
+            EnableFreeport(connection, PublicDemoProfile.IsAlpha);
             newSession = new GameSessionHandle(connection, deferDebugTuningWrites: true);
             var predictor = new LinearMotionPredictor();
             newScreen = new GameSessionScreen(newSession.Buffer, predictor, newSession,
@@ -2636,13 +2674,21 @@ await _connectionLoader.CreateAsync(() => _sessionFactory.CreateSessionFromSave(
             await newSession.SetSpeedAsync(SimulationSpeed.Speed0);
             recoveredEncounter = await RecoverBattleFlowAsync(newSession);
             candidate = await ScenarioResources.PrepareAsync(newSession);
+            if (freeport)
+            {
+                if (candidate == null || recoveredEncounter != null) throw new InvalidDataException();
+                await CommitFreeportAsync(newSession, () => !_closing && ReferenceEquals(_session, previousSession) &&
+                    FreeportAction(previousSession, PublicDemoProfile.IsAlpha)?.Invoke() == RescueCheckpointStatus.Ready,
+                    _windowLifetime.Token);
+            }
         }
         catch (Exception ex)
         {
             InterfaceLog.Write($"{logPrefix} failed: {ex.Message}");
+            candidate?.Dispose();
             if (newSession is not null) await newSession.DisposeAsync();
-            ResumeRejectedLoad(previousSession);
-            if (!_closing && _screens.Current is not BattleResultsScreen && !rescue && logPrefix is not ("Continue" or "Checkpoint"))
+            if (!_closing && ReferenceEquals(_session, previousSession)) ResumeRejectedLoad(previousSession);
+            if (!_closing && _screens.Current is not BattleResultsScreen && !freeport && !rescue && logPrefix is not ("Continue" or "Checkpoint"))
             {
                 await OpenLoadWindowAsync();
                 if (_screens.Current is LoadScreen load) load.ShowError(SessionConnectionLoader.LoadErrorKey(ex));
@@ -2654,6 +2700,7 @@ await _connectionLoader.CreateAsync(() => _sessionFactory.CreateSessionFromSave(
         if (_closing) { candidate?.Dispose(); await newSession.DisposeAsync().ConfigureAwait(false); return false; }
         ScenarioResources.Accept(candidate);
         _session = newSession;
+        if (freeport) _pendingUndockCommandId = null;
         _gameSessionScreen = newScreen;
         _modalDepth = 0;
         _savedSpeed = SimulationSpeed.Speed0;
