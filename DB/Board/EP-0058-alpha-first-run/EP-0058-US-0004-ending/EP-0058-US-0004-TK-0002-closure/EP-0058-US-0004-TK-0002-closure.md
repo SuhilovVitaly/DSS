@@ -3,7 +3,7 @@ epic: EP-0058-alpha-first-run
 story: EP-0058-US-0004-ending
 ticket: EP-0058-US-0004-TK-0002-closure
 title: "Показать подтверждённый итог и сохранить доступ к журналу"
-stage: implemented
+stage: verified
 approval_kind: workflow
 layer: client
 depends_on: ["EP-0058-US-0004-TK-0001-ending"]
