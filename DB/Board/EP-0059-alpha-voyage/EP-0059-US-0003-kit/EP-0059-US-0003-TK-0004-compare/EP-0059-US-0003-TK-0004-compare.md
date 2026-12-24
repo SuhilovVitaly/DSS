@@ -3,7 +3,7 @@ epic: EP-0059-alpha-voyage
 story: EP-0059-US-0003-kit
 ticket: EP-0059-US-0003-TK-0004-compare
 title: "Показать доплату и выбор полезного оснащения"
-stage: implemented
+stage: verified
 approval_kind: workflow
 layer: client
 depends_on: ["EP-0059-US-0003-TK-0003-threshold"]
