@@ -1,7 +1,7 @@
 {
   "Aurora.Alpha.journal.choose": "Choose a job",
   "Aurora.Alpha.journal.undock": "Undock from Aurora",
-  "Aurora.Alpha.journal.confirm": "Review the route and press Start",
+  "Aurora.Alpha.journal.confirm": "Check the route, press Start and set your speed",
   "Aurora.Alpha.journal.handoff": "Hand over · {count} ready · {target}",
   "Aurora.Alpha.journal.inspect": "Inspect the site",
   "Aurora.Alpha.journal.return": "After payment, dock at Aurora to count the trip",

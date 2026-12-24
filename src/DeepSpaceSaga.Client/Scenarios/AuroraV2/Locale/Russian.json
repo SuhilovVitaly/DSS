@@ -1,7 +1,7 @@
 {
   "Aurora.Alpha.journal.choose": "Выберите заказ",
   "Aurora.Alpha.journal.undock": "Отстыкуйтесь от Авроры",
-  "Aurora.Alpha.journal.confirm": "Проверьте курс и нажмите «Начать»",
+  "Aurora.Alpha.journal.confirm": "Проверьте курс, нажмите «Начать» и задайте скорость",
   "Aurora.Alpha.journal.handoff": "Передать · доступно {count} · {target}",
   "Aurora.Alpha.journal.inspect": "Осмотрите точку",
   "Aurora.Alpha.journal.return": "После оплаты вернитесь на Аврору для зачёта рейса",
