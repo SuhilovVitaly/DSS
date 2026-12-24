@@ -3,11 +3,11 @@ epic: EP-0060-alpha-recovery
 story: EP-0060-US-0003-continuity
 ticket: EP-0060-US-0003-TK-0003-fallback
 title: "Продолжить с предыдущего мира и объяснить выбор"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: client
 depends_on: ["EP-0060-US-0003-TK-0002-messages"]
-files_touched: 5
+files_touched: 6
 serves: ["AC-03"]
 created: 2026-12-24T06:54:11Z
 revision: 2
@@ -42,10 +42,11 @@ A3. Матрица проверяет реальное закрытие соед
 | `src/DeepSpaceSaga.Client/UI/Screens/MainMenu/MainMenuScreen.cs` | Профиль и право выбора сценария различены. `src/DeepSpaceSaga.Client/UI/Screens/MainMenu/MainMenuScreen.cs:47` | Объяснить отсутствие подходящего продолжения |
 | `src/DeepSpaceSaga.Client/AlphaContinueNotice.cs` | Новый файл в рамках тикета | Отделить дату и причину пропуска от технического лога |
 | `tests/DeepSpaceSaga.Client.Tests/Alpha/Alpha6033.cs` | Новый файл проверок | Проверить AC-03 методами ниже |
+| `src/DeepSpaceSaga.Engine.LocalClient/SaveSlotRepository.cs` | Граница интеграции | Результат пропуска должен относиться к тому же упорядоченному перечислению и проверке, которые выбирают мир |
 
 ## Public API after the change
 
-No API change
+Сохранён исходный GetLatestOwnedSlot. Перегрузка с out bool skipped различает отсутствие файлов и отказ от непригодного кандидата. Игровые команды прежние.
 
 ## Implementation steps
 
@@ -85,3 +86,11 @@ Invoke-DssAlphaChecks -Case 6033 -Project 'tests/DeepSpaceSaga.Client.Tests/Deep
 ## Self-containment check
 
 Граница — client, файлов с проверками — 5. Исходные условия и ожидаемый результат заданы выше. На уровне истории проверить следующий сценарий. Для каждого контрольного перехода сопоставить исходную и повторно открытую сессии. Повредить только тестовую копию, подтвердить выбор более старого мира и владельца.
+
+## Уточнение границ
+
+Результат пропуска должен относиться к тому же упорядоченному перечислению и проверке, которые выбирают мир.
+
+## Исполнение
+
+Выбор и отметка пропущенных записей выполняются за один обход, при равной дате действует порядок ID. До замены проверяются владелец, ресурсы и первый снимок. Только в альфе после Continue предупреждение с местным временем и именем видно 15 секунд. F9 не выбирает резервную запись. Сборка Release и проверка формата изменённых файлов C# прошли. Журналы в каталоге 33 [реестра](../../Tickets.md). Тесты на этом этапе NOT RUN. Методы из Tests и регрессии запланированы после публикации всех тикетов US-0003.

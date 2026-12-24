@@ -19,18 +19,28 @@ public static class SaveSlotRepository
     /// <summary>Newest readable compatible world; a corrupt newer slot never hides an older valid slot.</summary>
     public static SaveSlotInfo? GetLatestValidSlot(string saveDirectory, string? settingsPath = null,
         Action<ScenarioResourcesView>? validateResources = null) =>
-        Latest(saveDirectory, settingsPath, validateResources, requireOwner: false);
+        Latest(saveDirectory, settingsPath, validateResources, requireOwner: false, out _);
 
     /// <summary>A scenario-only installation must skip even readable legacy worlds without resources.</summary>
     public static SaveSlotInfo? GetLatestOwnedSlot(string saveDirectory, string settingsPath,
         Action<ScenarioResourcesView> validateResources) =>
-        Latest(saveDirectory, settingsPath, validateResources, requireOwner: true);
+        Latest(saveDirectory, settingsPath, validateResources, requireOwner: true, out _);
+
+    /// <summary>Skipped is true when a newer candidate failed, including when all candidates failed.</summary>
+    public static SaveSlotInfo? GetLatestOwnedSlot(string saveDirectory, string settingsPath,
+        Action<ScenarioResourcesView> validateResources, out bool skipped) =>
+        Latest(saveDirectory, settingsPath, validateResources, requireOwner: true, out skipped);
 
     private static SaveSlotInfo? Latest(string saveDirectory, string? settingsPath,
-        Action<ScenarioResourcesView>? validateResources, bool requireOwner)
+        Action<ScenarioResourcesView>? validateResources, bool requireOwner, out bool skipped)
     {
+        skipped = false;
+        bool attempted = false;
         foreach (var slot in ListSlots(saveDirectory).OrderByDescending(s => s.SavedAtUtc).ThenBy(s => s.SlotId, StringComparer.Ordinal))
         {
+            skipped = attempted;
+            attempted = true;
+            if (requireOwner && slot.SlotId != SaveSlotNaming.Sanitize(slot.SlotId)) continue;
             string path = Path.Combine(saveDirectory, SaveSlotNaming.ToFileName(slot.SlotId));
             try
             {
@@ -55,6 +65,7 @@ public static class SaveSlotRepository
             catch (Exception error) when (error is not (OutOfMemoryException or OperationCanceledException))
             { /* Candidate is never adopted; continue to the previous durable slot. */ }
         }
+        skipped = attempted;
         return null;
     }
 

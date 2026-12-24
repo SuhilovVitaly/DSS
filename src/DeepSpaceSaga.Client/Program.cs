@@ -112,12 +112,21 @@ public static class Program
         public bool OffersScenarioChoice => !Restricted && IsDemoProfile;
         public bool IsDemoProfile => Restricted || UI.Demo.DemoStartPresentation.IsDemoProfile(SettingsPath);
         public SaveSlotInfo? GetLatestValidSave() => Alpha
-            ? SaveSlotRepository.GetLatestOwnedSlot(SaveDirectory, SettingsPath, view =>
+            ? SelectAlphaSave().Slot
+            : SaveSlotRepository.GetLatestValidSlot(SaveDirectory, SettingsPath, ValidateResources);
+
+        internal AlphaContinueNotice SelectAlphaSave()
+        {
+            ScenarioView? owner = null;
+            var slot = SaveSlotRepository.GetLatestOwnedSlot(SaveDirectory, SettingsPath, view =>
             {
                 RequireAlpha(view.Owner);
                 ValidateResources(view);
-            })
-            : SaveSlotRepository.GetLatestValidSlot(SaveDirectory, SettingsPath, ValidateResources);
+                owner = view.Owner;
+            }, out bool skipped);
+            return new(slot, skipped, slot == null ? null : owner);
+        }
+
         internal static void ValidateResources(ScenarioResourcesView view)
         {
             using var candidate = new ScenarioResources(view);

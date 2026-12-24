@@ -22,6 +22,9 @@ public sealed class MainMenuScreen : IScreen
     }
     private static float RowY(int index) => 106 + 61 * index;
     private string _status = "";
+    internal string Status => _status;
+    internal void ShowRecoveryError(AlphaContinueNotice? choice) =>
+        ShowStatus(choice?.ErrorKey ?? "Alpha.recovery.invalid");
     internal void ShowStatus(string key) => _status = Localization.Get(key);
     internal string NewGameLabel => Localization.Get(_demoProfile && !Working && !PublicDemoProfile.IsAlpha ? "Demo.Start.NewGame" : "MainMenu.NewGame");
     private int _screenWidth;
@@ -132,7 +135,14 @@ public sealed class MainMenuScreen : IScreen
         DrawButton(canvas, pl, pt, MenuLayout.SettingsY, Localization.Get("MainMenu.Settings"), MenuButton.Settings);
         DrawButton(canvas, pl, pt, MenuLayout.CreditsY, Localization.Get(_demoProfile ? "Demo.Save.Continue" : "MainMenu.Credits"), _demoProfile ? MenuButton.Continue : MenuButton.Credits);
         DrawButton(canvas, pl, pt, MenuLayout.ExitY, Localization.Get("MainMenu.Exit"), MenuButton.Exit);
-        if (_status.Length > 0) canvas.DrawText(_status, panelRect.MidX, panelRect.Bottom - 45, MenuStyle.TextStatus);
+        if (_status.Length > 0)
+        {
+            using var status = MenuStyle.TextStatus.Clone();
+            status.TextAlign = SKTextAlign.Center;
+            float length = status.MeasureText(_status);
+            if (length > panelRect.Width - 60) status.TextSize *= (panelRect.Width - 60) / length;
+            canvas.DrawText(_status, panelRect.MidX, panelRect.Bottom - 45, status);
+        }
     }
 
     internal static void DrawWindowShell(SKCanvas canvas, SKRect bounds) =>

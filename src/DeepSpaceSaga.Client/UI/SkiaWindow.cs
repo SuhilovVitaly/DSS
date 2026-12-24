@@ -79,6 +79,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     private IScreen? _repeatScreen;
     private readonly Action<Key> _handleKeyboardEdge;
     private bool _disposed;
+    private (GameSessionHandle Owner, string Text, long Until)? _continueNotice;
     private bool _closing;
     private readonly CancellationTokenSource _windowLifetime = new();
     // Set by main-menu Exit, which bypasses _transitionLock: an in-flight tutorial start must not open its battle afterwards.
@@ -558,6 +559,11 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             canvas.DrawText(Localization.Get("Session.ConnectionLost"), width / 2f,
                 height - 20, MenuStyle.TextStatus);
 
+        if (_continueNotice is { } notice)
+        {
+            if (!ReferenceEquals(notice.Owner, _session) || Environment.TickCount64 >= notice.Until) _continueNotice = null;
+            else AlphaContinueNotice.Draw(canvas, width, notice.Text);
+        }
         _debugConsoleOverlay.Render(canvas, DebugConsole, width, height, _debugConsoleUiScale);
         if (!ChapterStorageActive(_screens.Current) && _session is { IsPlayerShipDestroyed: false } &&
             _session.Buffer.Latest?.Snapshot.IsTacticalBattleActive != true && _session.AutosaveStatus is { Length: > 0 } saveStatus)
@@ -1411,6 +1417,16 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                 case ScreenEvent.ContinueCampaign:
                     try
                     {
+                        if (PublicDemoProfile.IsAlpha && _sessionFactory is Program.LocalGameSessionFactory alpha)
+                        {
+                            var choice = await Task.Run(alpha.SelectAlphaSave);
+                            if (_closing || _exitRequested || !ReferenceEquals(_screens.Current, origin)) break;
+                            if (choice.Slot == null || !await LoadSlotCoreAsync(choice.Slot.SlotId, "Continue", choice: choice))
+                            {
+                                if (_screens.Current is MainMenuScreen failed) failed.ShowRecoveryError(choice);
+                            }
+                            break;
+                        }
                         var slot = await Task.Run(_sessionFactory.GetLatestValidSave);
                         if (slot is not null)
                         {
@@ -1422,7 +1438,11 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                     catch (Exception error)
                     {
                         InterfaceLog.Write("Continue failed: " + error.Message);
-                        if (_screens.Current is MainMenuScreen menu) menu.ShowStatus("Demo.Save.LoadFailed");
+                        if (_screens.Current is MainMenuScreen menu)
+                        {
+                            if (PublicDemoProfile.IsAlpha) menu.ShowRecoveryError(null);
+                            else menu.ShowStatus("Demo.Save.LoadFailed");
+                        }
                     }
                     break;
                 case ScreenEvent.ScenarioSelected:
@@ -2654,7 +2674,8 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     /// unaffected by sharing it here.
     /// Callers are responsible for the <see cref="_quickSaveLoadInFlight"/> guard.
     /// </summary>
-    private async Task<bool> LoadSlotCoreAsync(string slotId, string logPrefix, bool rescue = false, bool freeport = false)
+    private async Task<bool> LoadSlotCoreAsync(string slotId, string logPrefix, bool rescue = false, bool freeport = false,
+        AlphaContinueNotice? choice = null)
     {
         if (_screens.Current is BattleResultsScreen { SaveLoadInProgress: false }) return false;
         if (_screens.Current is LoadScreen loading) loading.ClearError();
@@ -2691,6 +2712,12 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             await newSession.SetSpeedAsync(SimulationSpeed.Speed0);
             recoveredEncounter = await RecoverBattleFlowAsync(newSession);
             candidate = await ScenarioResources.PrepareAsync(newSession);
+            if (choice != null)
+            {
+                await choice.ValidateAsync(newSession, candidate, _windowLifetime.Token);
+                if (_closing || _exitRequested || !ReferenceEquals(_session, previousSession))
+                    throw new OperationCanceledException();
+            }
             if (freeport)
             {
                 if (candidate == null || recoveredEncounter != null) throw new InvalidDataException();
@@ -2722,6 +2749,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         _modalDepth = 0;
         _savedSpeed = SimulationSpeed.Speed0;
         _screens.ReplaceAll(newScreen);
+        if (choice?.Message is { } message) _continueNotice = (newSession, message, Environment.TickCount64 + 15000);
         if (recoveredEncounter is not null)
         {
             _modalDepth = 1;
