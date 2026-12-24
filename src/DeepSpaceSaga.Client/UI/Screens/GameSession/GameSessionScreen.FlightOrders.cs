@@ -12,9 +12,9 @@ public sealed partial class GameSessionScreen
     internal string? _passNotice;
 
     private string? _pointObject;
-    internal void ShowPointMenu(float x, float y, FlightPoint point, string? objectId = null)
+    internal void ShowPointMenu(float x, float y, FlightPoint point, string? objectId = null, AuroraTarget? goal = null)
     {
-        _pointGoal = null; _meetOpen = false;
+        _pointGoal = goal; _meetOpen = false;
         _syncOpen = _sideOpen = _escortOpen = false;
         _mapPoint = point;
         _pointObject = _buffer.Latest?.Snapshot is { } snapshot ? ObservedContact(snapshot, objectId)?.ObjectId : null;
@@ -42,11 +42,11 @@ public sealed partial class GameSessionScreen
             {
                 if (actions[row] == "AppendPoint")
                 {
-                    if (_flightCard.Draft != null) ChangeRoute("add", point);
+                    if (_flightCard.Draft != null) AppendWaypoint(point, _pointGoal, _pointObject);
                     else if (_flightCard.Active is { Request.Mode: FlightModes.Route, Status: FlightStatus.Running or FlightStatus.Paused } route)
                     {
                         EditRemainingRoute(route);
-                        ChangeRoute("add", point);
+                        AppendWaypoint(point, _pointGoal, _pointObject);
                     }
                     else OpenRoute(point, _pointObject);
                     return true;

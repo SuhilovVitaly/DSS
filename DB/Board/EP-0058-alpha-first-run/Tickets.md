@@ -30,6 +30,7 @@
 | US-0003 / AC-03 | [EP-0058-US-0003-TK-0007-throttle](EP-0058-US-0003-journal/EP-0058-US-0003-TK-0007-throttle/EP-0058-US-0003-TK-0007-throttle.md) | Alpha5837 | Задать пилотскую скорость при полёте к пирсу |
 | US-0003 / AC-01 | [EP-0058-US-0003-TK-0008-depart](EP-0058-US-0003-journal/EP-0058-US-0003-TK-0008-depart/EP-0058-US-0003-TK-0008-depart.md) | Alpha5838 | Подсказать установку скорости после начала курса |
 | US-0004 / AC-02 | [EP-0058-US-0004-TK-0003-fixtures](EP-0058-US-0004-ending/EP-0058-US-0004-TK-0003-fixtures/EP-0058-US-0004-TK-0003-fixtures.md) | Alpha5842, TranslationsAcceptance | Проверка записи и полного набора локалей |
+| US-0003 / AC-03 | [EP-0058-US-0003-TK-0009-menu](EP-0058-US-0003-journal/EP-0058-US-0003-TK-0009-menu/EP-0058-US-0003-TK-0009-menu.md) | Alpha5839 | Проверить цель из контекстного меню |
 
 ## Осмотр оператором
 

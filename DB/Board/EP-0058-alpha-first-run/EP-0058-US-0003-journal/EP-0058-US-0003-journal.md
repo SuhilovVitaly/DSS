@@ -72,6 +72,7 @@ ticket_plan_approval: workflow
 | [TK-0006 · Проверить дополнительные точки и сохранить предупреждения](EP-0058-US-0003-TK-0006-waypoints/EP-0058-US-0003-TK-0006-waypoints.md) | client | EP-0058-US-0003-TK-0003-course | AC-03 |
 | [TK-0007 · Задать пилотскую скорость при полёте к пирсу](EP-0058-US-0003-TK-0007-throttle/EP-0058-US-0003-TK-0007-throttle.md) | engine | EP-0058-US-0003-TK-0004-paid | AC-03 |
 | [TK-0008 · Подсказать установку скорости после начала курса](EP-0058-US-0003-TK-0008-depart/EP-0058-US-0003-TK-0008-depart.md) | content-data | EP-0058-US-0003-TK-0001-journal | AC-01 |
+| [TK-0009 · Проверить цель из контекстного меню](EP-0058-US-0003-TK-0009-menu/EP-0058-US-0003-TK-0009-menu.md) | client | EP-0058-US-0003-TK-0006-waypoints | AC-03 |
 
 ## Gaps and backlog
 

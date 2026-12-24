@@ -502,9 +502,7 @@ public sealed partial class GameSessionScreen : IScreen
                 var (wx, wy) = _camera.ScreenToWorld(x, y, _viewportW, _viewportH);
                 if (ObjectiveAt(x, y) is { } goal)
                 {
-                    ShowPointMenu(uiX, uiY, new(goal.X, goal.Y));
-                    _pointGoal = goal;
-                    _pointMenu.Bottom = _pointMenu.Top + PointMenuHeight;
+                    ShowPointMenu(uiX, uiY, new(goal.X, goal.Y), goal: goal);
                     return ScreenEvent.None;
                 }
                 if (GroupAt(x, y) is { } group)
