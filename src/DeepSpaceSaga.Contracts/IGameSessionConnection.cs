@@ -2,6 +2,18 @@ namespace DeepSpaceSaga.Contracts;
 
 public enum RescueCheckpointStatus { Unavailable, Pending, Ready, Failed }
 
+/// <summary>Optional, session-bound first freeport visit. Only the alpha host opts in.</summary>
+public interface IFreeportRecovery
+{
+    void EnableFreeportRecovery();
+
+    /// <summary>Cached availability. Reading this property never performs file I/O.</summary>
+    RescueCheckpointStatus FreeportStatus { get; }
+
+    /// <summary>Creates an independent paused candidate. The caller owns it until adoption.</summary>
+    ValueTask<IGameSessionConnection> OpenFreeportAsync(CancellationToken token = default);
+}
+
 /// <summary>
 /// Async/message-oriented contract between client and authoritative game session.
 /// Same shape for in-process and remote (network) implementations.
