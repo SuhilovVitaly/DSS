@@ -24,6 +24,7 @@
 | US-0001 / AC-03 | [EP-0058-US-0001-TK-0004-legacy](EP-0058-US-0001-ambush/EP-0058-US-0001-TK-0004-legacy/EP-0058-US-0001-TK-0004-legacy.md) | Alpha5814 | Оставить исход старой Aurora без изменений |
 | US-0001 / AC-02 | [EP-0058-US-0001-TK-0005-hitbox](EP-0058-US-0001-ambush/EP-0058-US-0001-TK-0005-hitbox/EP-0058-US-0001-TK-0005-hitbox.md) | Alpha5815 | Перехватить нажатие по строке приказа |
 | US-0002 / AC-02 | [EP-0058-US-0002-TK-0005-overflow](EP-0058-US-0002-freeport/EP-0058-US-0002-TK-0005-overflow/EP-0058-US-0002-TK-0005-overflow.md) | Alpha5825 | Не отправлять остаток переполненного поля |
+| US-0003 / AC-02 | [EP-0058-US-0003-TK-0004-paid](EP-0058-US-0003-journal/EP-0058-US-0003-TK-0004-paid/EP-0058-US-0003-TK-0004-paid.md) | Alpha5834 | Признак оплаты рейса |
 
 ## Осмотр оператором
 

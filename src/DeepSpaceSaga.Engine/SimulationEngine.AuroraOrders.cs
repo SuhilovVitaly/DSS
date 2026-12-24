@@ -50,6 +50,7 @@ public sealed partial class SimulationEngine
             Debt = ledger.Debt,
             CompletedOrders = ledger.Contracts.Count(c => c.Status == "completed"),
             CompletedTrips = ledger.Trips,
+            PaidThisTrip = ledger.PaidThisTrip,
             Loyalty = ledger.Contracts.Where(c => c.Status == "completed").Sum(c => c.LoyaltyDelta),
             EarnedTokens = ledger.Contracts.Where(c => c.Status == "completed").Sum(c => c.Payout)
         };

@@ -123,6 +123,8 @@ public sealed record StationJobsSnapshot(
     public int Loyalty { get; init; }
     public int CompletedOrders { get; init; }
     public int CompletedTrips { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool PaidThisTrip { get; init; }
     public long EarnedTokens { get; init; }
 }
 

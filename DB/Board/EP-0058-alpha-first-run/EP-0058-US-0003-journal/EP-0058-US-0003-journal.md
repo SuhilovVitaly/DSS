@@ -66,6 +66,7 @@ ticket_plan_approval: workflow
 | [TK-0001 · Сформулировать шаги рейса](EP-0058-US-0003-TK-0001-journal/EP-0058-US-0003-TK-0001-journal.md) | content-data | [EP-0058-US-0002-TK-0003](../EP-0058-US-0002-freeport/EP-0058-US-0002-TK-0003-dock/EP-0058-US-0002-TK-0003-dock.md) | AC-01 |
 | [TK-0002 · Собрать следующее действие из открытых обязательств](EP-0058-US-0003-TK-0002-next/EP-0058-US-0003-TK-0002-next.md) | client | [EP-0058-US-0003-TK-0001](EP-0058-US-0003-TK-0001-journal/EP-0058-US-0003-TK-0001-journal.md) | AC-02 |
 | [TK-0003 · Связать журнал с подтверждением маршрута](EP-0058-US-0003-TK-0003-course/EP-0058-US-0003-TK-0003-course.md) | client | [EP-0058-US-0003-TK-0002](EP-0058-US-0003-TK-0002-next/EP-0058-US-0003-TK-0002-next.md) | AC-03 |
+| [TK-0004 · Передать оплату текущего рейса](EP-0058-US-0003-TK-0004-paid/EP-0058-US-0003-TK-0004-paid.md) | engine | EP-0058-US-0003-TK-0002-next | AC-02 |
 
 ## Gaps and backlog
 
