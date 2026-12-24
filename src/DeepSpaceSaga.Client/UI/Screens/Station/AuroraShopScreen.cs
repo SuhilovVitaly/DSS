@@ -195,15 +195,20 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
         long revision = snapshot.DemoCampaign!.Revision;
         int row = 0;
         int count = board.Obligations.Length + board.Offers.Length;
-        _scroll = Math.Clamp(_scroll, 0, Math.Max(0, count - 7));
+        var summary = TripSummary.Lines(board, Localization.Get);
+        int visible = TripSummary.Rows(summary.Length);
+        _scroll = Math.Clamp(_scroll, 0, Math.Max(0, count - visible));
+        for (int i = 0; i < summary.Length; i++)
+            TripSummary.Print(canvas, summary[i], x + 26, y + 172 + i * 22, 956,
+                i == 0 && board.TripEstimate?.Reason != null ? TabletopStyle.Danger : TabletopStyle.Gold);
         TabletopStyle.Label(canvas, SKRect.Create(x + 25, y + 122, 960, 30),
             next.Totals(board) + $"   ·   {L("Job.free")} {board.FreeHoldKg} {L("Job.kg")} · {snapshot.DemoCampaign.Transport?.PassengerCapacity?.FreeCabins} {L("Job.seats")}" +
-            $" · {L("Job.debt")} {board.Debt} ₮ · {L("Job.loyalty")} {board.Loyalty}  ·  {Math.Min(count, _scroll + 1)}–{Math.Min(_scroll + 7, count)} / {count}", MenuStyle.TextStatus);
+            $" · {L("Job.debt")} {board.Debt} ₮ · {L("Job.loyalty")} {board.Loyalty}  ·  {Math.Min(count, _scroll + 1)}–{Math.Min(_scroll + visible, count)} / {count}", MenuStyle.TextStatus);
         void Row(string text, string action, Action click, bool enabled, JobObligation? active = null, string? budget = null)
         {
             int index = row++ - _scroll;
-            if (index is < 0 or >= 7) return;
-            float top = y + 160 + index * 52;
+            if (index < 0 || index >= visible) return;
+            float top = y + 160 + (7 - visible + index) * 52;
             if (active != null)
             {
                 _buttons.Add((SKRect.Create(x + 20, top, 700, 42), () => _selectedJob = active.ContractId));
@@ -217,8 +222,7 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
                 ControlText.Ellipsize(text, 684, MenuStyle.TextStatus), MenuStyle.TextStatus);
             if (budget != null)
             {
-                using var caption = new SKPaint { TextSize = 15, Typeface = MenuStyle.TypefaceRegular, Color = MenuStyle.ColorText, IsAntialias = true };
-                canvas.DrawText(ControlText.Ellipsize(budget, 684, caption), x + 26, top + 43, caption);
+                TripSummary.Print(canvas, budget, x + 26, top + 43, 684, MenuStyle.ColorText);
             }
             Button(canvas, SKRect.Create(x + 725, top, active == null ? 260 : 138, 42), action, click, enabled && _pending == null);
             if (active != null)
@@ -248,7 +252,7 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
         {
             string line = Detail(offer.Type, offer.Target!, offer.Payout, offer.LoyaltyDelta, offer.DeadlineDurationMs);
             string? budget = offer.Budget is { } cost ?
-                (cost.UnavailableReason is { } risk ? L("Job." + risk) + " · " : "") +
+                L("Alpha.trip.alone") + " · " + (cost.UnavailableReason is { } risk ? L("Job." + risk) + " · " : "") +
                 $"{L("Job.round")} {cost.RoundTripKm:0.#} {L("Job.km")} · {cost.FuelKg:0.#} {L("Job.kg")} · " +
                 $"{L("Job.cost")} {cost.RefillTokens} ₮ · {L("Job.net")} {cost.NetTokens} ₮" : null;
             Row($"{line} · {offer.RouteDistanceKm} {L("Job.km")}", L("Job." + (offer.Reason ?? "accept")),
