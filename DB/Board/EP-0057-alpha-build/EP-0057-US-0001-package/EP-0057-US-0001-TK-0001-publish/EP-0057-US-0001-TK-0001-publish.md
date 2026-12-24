@@ -10,7 +10,7 @@ depends_on: []
 files_touched: 3
 serves: ["AC-01"]
 created: 2026-12-24T06:54:11Z
-revision: 2
+revision: 3
 ---
 
 # Получить чистые выходы build и publish
@@ -50,6 +50,8 @@ A1. Отдельное свойство DssAuroraAlpha. Значение campaig
 1. Добавить DssAuroraAlpha=true, определить DSS_AURORA_ALPHA и DSS_PUBLIC_DEMO для существующих запретов. Конфликт с DssPublicDemo=true остановить до копирования. До завершения TK-0002 полученный пакет предназначен только для сверки состава, его нельзя выдавать.
 2. В альфе исключить оба старых набора сценариев и Settings. Из рабочих Settings.json и AuroraV2/ScenarioContent.json получить две выходные копии без debugPoints в манифесте. Явно сохранить defaultScenario AuroraV2 и профиль demo. Не править входы.
 3. Включить только игровые файлы двух каталогов, без DebugPoints, Tests, Fixtures и *.test.json. Проверить исходные хэши и отсутствие дублей после повторного publish в пустые папки.
+4. Проверить фактически вычисленные элементы проекта. У рабочих правил для Settings.json и Scenarios в `src/DeepSpaceSaga.Client/DeepSpaceSaga.Client.csproj:306` и строке 317 добавить условие отключения при DssAuroraAlpha. Одной константы DSS_PUBLIC_DEMO недостаточно, она не меняет свойство MSBuild. Оставить Data и общие игровые ассеты. У производных файлов ровно по одному TargetPath для build и publish, исходный манифест туда не копировать.
+5. Не использовать общий выход между профилями. Повторить публикацию поверх собственной копии с добавленным чужим сценарием. Отказать при обнаружении постороннего файла в пакете, не удалять его автоматически. Проверить до передачи на контроль состава.
 
 ## Out of scope
 
@@ -68,11 +70,12 @@ A1. Отдельное свойство DssAuroraAlpha. Значение campaig
 - `DeepSpaceSaga.Client.Tests.Alpha5711.OnlyChapterShips`
 - `DeepSpaceSaga.Client.Tests.Alpha5711.DoubleFlagFails`
 - `DeepSpaceSaga.Client.Tests.Alpha5711.InputsUnchanged`
+- `DeepSpaceSaga.Client.Tests.Alpha5711.StaleScenarioBlocksReuse`
 
 Из корня DSS, после загрузки функции из [регламента проверки](../../../AlphaChecks.md). Функция задаёт абсолютный --results-directory и ограничивает дерево процесса 300000 мс.
 
 ```powershell
-Invoke-DssAlphaChecks -Case 5711 -Project 'tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.Tests.csproj' -Methods @('DeepSpaceSaga.Client.Tests.Alpha5711.OnlyChapterShips', 'DeepSpaceSaga.Client.Tests.Alpha5711.DoubleFlagFails', 'DeepSpaceSaga.Client.Tests.Alpha5711.InputsUnchanged') -Files @('src/DeepSpaceSaga.Client/DeepSpaceSaga.Client.csproj', 'src/DeepSpaceSaga.Client/AuroraAlpha.targets', 'tests/DeepSpaceSaga.Client.Tests/Alpha/Alpha5711.cs')
+Invoke-DssAlphaChecks -Case 5711 -Project 'tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.Tests.csproj' -Methods @('DeepSpaceSaga.Client.Tests.Alpha5711.OnlyChapterShips', 'DeepSpaceSaga.Client.Tests.Alpha5711.DoubleFlagFails', 'DeepSpaceSaga.Client.Tests.Alpha5711.InputsUnchanged', 'DeepSpaceSaga.Client.Tests.Alpha5711.StaleScenarioBlocksReuse') -Files @('src/DeepSpaceSaga.Client/DeepSpaceSaga.Client.csproj', 'src/DeepSpaceSaga.Client/AuroraAlpha.targets', 'tests/DeepSpaceSaga.Client.Tests/Alpha/Alpha5711.cs')
 ```
 
 ## Definition of Done

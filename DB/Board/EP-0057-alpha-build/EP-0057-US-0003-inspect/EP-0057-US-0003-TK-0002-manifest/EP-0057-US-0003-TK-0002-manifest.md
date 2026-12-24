@@ -10,7 +10,7 @@ depends_on: ["EP-0057-US-0003-TK-0001-verify"]
 files_touched: 4
 serves: ["AC-02"]
 created: 2026-12-24T06:54:11Z
-revision: 2
+revision: 3
 ---
 
 # Сверить распакованный пакет и версию
@@ -44,13 +44,15 @@ A3. Хэши сверяются с эталонным архивом конкр�
 
 ## Public API after the change
 
-Проектируемая команда alpha-package --package <dir> --commit <sha> --output <dir> [--reference <manifest.json>] → package.json с полями commit, files, verification, status.
+Проектируемая команда `alpha-package --package <dir> --commit <sha> --output <dir> [--reference <package.json> --archive <zip>]` → package.json с полями commit, archive, files, verification, status. Пара параметров обязательна для проверки выдаваемого архива. Без неё допустим только эталон publish с archive=null.
 
 ## Implementation steps
 
 1. Сверить ровно AuroraV2 и _Shared под Scenarios, настройки, обе локали, граф, фоны, портреты, звук, runtime и SHA пяти игровых сборок. Включить в манифест путь, байты и SHA-256 каждого файла. Для каждой поставляемой группы включить в контрольную ведомость источник, владельца и подтверждение допустимости передачи. Нерешённый случай пометить OPEN для rights.
 2. Вызвать --verify-aurora-alpha на чистой папке внутри output вне установки. Сопоставить SHA и повторить инвентаризацию установки после проверки.
 3. При наличии --reference сравнить с ранее полученным манифестом сборки. Не переписывать его при отклонении. Диагностика указывает первый путь и полный список различий.
+4. В режиме сверки посчитать archive как SHA-256 байтов переданного ZIP. Сопоставить записи архива с эталоном и фактической распаковкой по относительным путям, размерам и SHA-256. Проверить один корень установки и отсутствие дубликатов с учётом регистра Windows. Не допускать совпадения по одному лишь коммиту. Эталон publish без archive не является результатом приёмки распаковки.
+5. Записать package.json за пределами дерева раздачи. Внешние инструкции, протоколы и отчёты туда не добавлять. Два ZIP с теми же файлами и разными байтами должны дать разные значения archive.
 
 ## Out of scope
 
@@ -70,11 +72,12 @@ A3. Хэши сверяются с эталонным архивом конкр�
 - `Alpha5732.ExtraDebugPathFails`
 - `Alpha5732.WrongBuildFails`
 - `Alpha5732.RoundTripManifest`
+- `Alpha5732.DifferentZipSameCommit`
 
 Из корня DSS, после загрузки функции из [регламента проверки](../../../AlphaChecks.md). Функция задаёт абсолютный --results-directory и ограничивает дерево процесса 300000 мс.
 
 ```powershell
-Invoke-DssAlphaChecks -Case 5732 -Project 'tools/DeepSpaceSaga.Performance.Tests/DeepSpaceSaga.Performance.Tests.csproj' -Methods @('Alpha5732.MissingAssetFails', 'Alpha5732.ExtraDebugPathFails', 'Alpha5732.WrongBuildFails', 'Alpha5732.RoundTripManifest') -Files @('tools/DeepSpaceSaga.Performance/Program.cs', 'tools/DeepSpaceSaga.Performance/ScenarioPackageCheck.cs', 'tools/DeepSpaceSaga.Performance/AlphaPackage.cs', 'tools/DeepSpaceSaga.Performance.Tests/Alpha/Alpha5732.cs')
+Invoke-DssAlphaChecks -Case 5732 -Project 'tools/DeepSpaceSaga.Performance.Tests/DeepSpaceSaga.Performance.Tests.csproj' -Methods @('Alpha5732.MissingAssetFails', 'Alpha5732.ExtraDebugPathFails', 'Alpha5732.WrongBuildFails', 'Alpha5732.RoundTripManifest', 'Alpha5732.DifferentZipSameCommit') -Files @('tools/DeepSpaceSaga.Performance/Program.cs', 'tools/DeepSpaceSaga.Performance/ScenarioPackageCheck.cs', 'tools/DeepSpaceSaga.Performance/AlphaPackage.cs', 'tools/DeepSpaceSaga.Performance.Tests/Alpha/Alpha5732.cs')
 ```
 
 ## Definition of Done

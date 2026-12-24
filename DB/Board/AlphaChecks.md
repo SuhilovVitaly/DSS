@@ -25,6 +25,14 @@
 
 При расхождении SHA или хэша архива отклонить предъявленное свидетельство. Без действительного свидетельства статус OPEN. Доказанный провал обязательной проверки или активный P0/P1 даёт STOP, даже если другая строка ещё открыта. GO возможен при полном наборе положительных свидетельств и решении владельца. Любая пересборка получает собственный хэш. Не переносить чужие результаты.
 
+### Как избежать подмены сборки между этапами
+
+1. **Эталон.** Сборщик проверяет чистое дерево, фиксирует полный `commit`. Выполняет публикацию и получает эталонный `package.json` по команде `alpha-package` без ссылки на архив. Здесь `archive=null`. Такой результат нельзя предъявлять для pilot.
+2. **Архив.** Упаковать только дерево установки. В отдельной пустой папке распаковать именно выдаваемый ZIP. Повторить проверку с `--reference` на эталон и `--archive` на файл ZIP. Сверить ZIP, распакованное дерево и publish по всем файлам. Команда пишет итоговый `package.json` во внешнюю папку с полем `archive`, равным SHA-256 байтов ZIP. Протоколы и памятки к игре передаются отдельно. Вложение в ZIP собственного хэша сделало бы проверку невоспроизводимой.
+3. **Прогон.** QA заносит `commit` и `archive` из итогового отчёта в каждую запись до начала сеанса. Для кадров передаёт `DSS_ALPHA_ARCHIVE_SHA256` проверочному процессу. Участнику достаточно видеть краткую версию в меню. Если локально заменили файл, заново сверить установку с эталоном. Нельзя считать проверенной изменённую папку по метке EXE.
+4. **Допуск.** Каждая предъявленная строка и её вложенный отчёт должны совпадать по обоим значениям. В первый раз зафиксировать GO для pilot до первого приглашения. Для wave приложить этот же документ и отдельное решение владельца. В сценарии отката старый архив проверяется по собственному эталону. Если предыдущей версии нет, отрепетировать остановку выдачи.
+5. **Контрольная ошибка.** Перепаковать неизменные файлы с другими параметрами ZIP. При разных хэшах подтверждения от первого архива не закрывают проверку второго. Это правило распространяется на наблюдения пяти участников. Сравнение с прошлой группой можно оставить в разборе причин.
+
 ## Внутренний прогон
 
 Здесь разрешены маршрутные подсказки проверяющему. Сценарий ниже не давать новичку.
@@ -128,6 +136,8 @@
 
 ## Команды будущей проверки тикетов
 
+Для подстановки имён тестов использовать обычные методы Fact без параметров. Полное имя в тикете задаёт пространство имён и класс. Для имён вида `Alpha5732.Method` класс расположен в глобальном пространстве имён.
+
 Скопировать функцию в одноразовую сессию PowerShell 7 из `D:/DeepSpaceSaga/DSS`. Вызов с точными путями и именами расположен в разделе Tests каждого тикета. Выполнять после реализации. Скрипт создаёт отдельный корень на запуск, ограничивает время каждой команды и проверяет фактическое наличие пройденного метода в TRX. Для длинных сценариев делить проверку на отдельные методы без увеличения тайм-аута. Содержимое ниже — план проверки, не результаты выполнения.
 
 ```powershell
@@ -158,13 +168,27 @@ function Invoke-DssAlphaChecks {
     $dll = "$run/build/bin/$unit/release/$unit.dll"
     Invoke-DssAlphaDotnet 'build' @('build',$Project,'-c','Release','--artifacts-path',"$run/build",'-m:1','-nr:false')
     $cs = @($Files | Where-Object { $_.EndsWith('.cs') })
-    Invoke-DssAlphaDotnet 'format' (@('format','DeepSpaceSaga.sln','--verify-no-changes','--no-restore','--include') + $cs)
+    foreach ($group in ($cs | Group-Object { ($_ -split '/')[1] })) {
+        $name = $group.Name
+        $folder = ($group.Group[0] -split '/')[0]
+        $owner = "$folder/$name/$name.csproj"
+        $paths = @($group.Group | ForEach-Object { (Resolve-Path -LiteralPath $_).Path })
+        Invoke-DssAlphaDotnet "format-$name" (@('format',$owner,'--verify-no-changes','--no-restore','--include') + $paths)
+    }
+    if (-not (Test-Path -LiteralPath $dll -PathType Leaf)) { throw "Missing test binary $dll" }
     foreach ($method in $Methods) {
         $tag = $method.Split('.')[-1]
         $dest = "$run/$tag"
         New-Item -ItemType Directory -Path $dest | Out-Null
         Invoke-DssAlphaDotnet $tag @('test',$dll,'--filter',"FullyQualifiedName=$method",'--results-directory',$dest,'--logger','trx;LogFileName=checks.trx')
         [xml]$trx = Get-Content -LiteralPath "$dest/checks.trx" -Raw
+        $test = @($trx.TestRun.TestDefinitions.UnitTest | Where-Object {
+            ($_.TestMethod.className + '.' + $_.TestMethod.name) -ceq $method
+        })
+        $passed = @($trx.TestRun.Results.UnitTestResult | Where-Object {
+            $_.testId -eq $test[0].id -and $_.outcome -eq 'Passed'
+        })
+        if ($test.Count -ne 1 -or $passed.Count -ne 1) { throw "Missing exact result for $method" }
         $counts = $trx.TestRun.ResultSummary.Counters
         if ([int]$counts.passed -lt 1 -or [int]$counts.passed -ne [int]$counts.total) { throw "Incomplete $method" }
     }
@@ -173,5 +197,7 @@ function Invoke-DssAlphaChecks {
     Write-Output $run
 }
 ```
+
+Для команд, зависящих от профиля, отдельно сверить реальные выходы всех трёх профилей. Запуск тестовой DLL с параметрами по умолчанию не проверяет код под условной компиляцией альфы. В тикетах на ограничения и выбор канала использовать подстановку явного профиля в проверяемую логику и отдельный прогон с опубликованным EXE. Нельзя переключать канал уже собранного EXE изменением Settings.json.
 
 Для тикетов с изменением поставки дополнительно выполнить чистые build и publish трёх профилей в разных абсолютных каталогах. Из корня DSS использовать `dotnet publish src/DeepSpaceSaga.Client/DeepSpaceSaga.Client.csproj -c Release -r win-x64 --self-contained true -p:DssAuroraAlpha=true -p:SourceRevisionId=<SHA> --artifacts-path <run>/alpha-build -o <run>/alpha-publish`. В рабочем профиле убрать флаг, для Demo заменить его на `-p:DssPublicDemo=true`. Подставлять полный SHA и абсолютные пути. Проверки конфликтующих свойств и несовместимых выходов должны ожидать отказ. Реальные нативные действия только после проверки дисплеев. После работы удалить временные результаты по [правилам репозитория](../Documentation/00-Process/AGENTS.md).

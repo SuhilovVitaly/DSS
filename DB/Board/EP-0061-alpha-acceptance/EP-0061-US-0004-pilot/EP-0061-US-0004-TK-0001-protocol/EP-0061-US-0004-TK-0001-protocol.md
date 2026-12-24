@@ -10,7 +10,7 @@ depends_on: ["EP-0061-US-0002-TK-0002-p99", "EP-0061-US-0003-TK-0002-audio"]
 files_touched: 4
 serves: ["AC-01"]
 created: 2026-12-24T06:54:11Z
-revision: 2
+revision: 3
 ---
 
 # Подготовить протокол первого прохождения
@@ -44,12 +44,12 @@ A4. Предлагаемый порог для решения о следующ�
 
 ## Public API after the change
 
-Проектируется alpha-observe --commit <sha> --output <dir> [--input <observation.json>] → template.json либо observation-result.json. JSON содержит commit, participantCode, locale, attempts[], resume, debrief.
+Проектируется `alpha-observe --commit <sha> --archive <sha256> --output <dir> [--input <observation.json>]` → template.json либо observation-result.json. Шаблон и результат содержат commit, archive, participantCode, locale, attempts[], resume, debrief.
 
 ## Implementation steps
 
 1. Дать наблюдателю шаблон с этапами start, ambush, pilot, dock, paidReturn, kit, scan и необязательным resume. Считать монотонные минуты от запуска, игровое время записывать отдельно, паузу помечать.
-2. Сохранить обезличенный код, SHA, язык, порядковый номер попытки, действие, факт, задержку, вмешательство, причину остановки и желание продолжить своими словами. Не показывать сценарий наблюдателя тестеру.
+2. Сохранить обезличенный код, SHA, archive из манифеста переданной сборки, язык, порядковый номер попытки, действие, факт, задержку, вмешательство, причину остановки и желание продолжить своими словами. Не показывать сценарий наблюдателя тестеру.
 3. Проверять порядок стадий, пропуски, новую попытку после поражения и явное завершение наблюдения. Пустой шаблон и прогон с отладкой не допускаются как самостоятельный успех.
 
 ## Out of scope
