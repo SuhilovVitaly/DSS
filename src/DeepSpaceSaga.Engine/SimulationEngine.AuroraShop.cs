@@ -51,12 +51,30 @@ public sealed partial class SimulationEngine
                 due > PlayerCredits ? "funds" : null;
             return new(item.Id, item.NameKey, item.Category, item.Price, trade, due, stock, stored, compatible, blocker);
         }
-        return new(ship.IsDocked ? VisitId : "", _demoCampaign.Revision, PlayerShipObjectId!, carrier,
+        var shop = new AuroraShop(ship.IsDocked ? VisitId : "", _demoCampaign.Revision, PlayerShipObjectId!, carrier,
             ship.IsDocked ? [.. store.Offers.Select(Quote)] : [],
             [.. ledger.Slots.Select(s => ProjectMount(ship, s))], fuel, tank, ship.EmergencyRations ?? 0,
             12, PlayerFreeHoldKg(ship), free, !carrier && ship.IsDocked && ledger.Trips > 0 && ledger.Visits >= ledger.NextBuyerVisit
                 ? new(VisitId + "/buyer", ledger.BuyerNumber % 2 == 0 ? "buyers" : "collector",
                     ledger.BuyerNumber % 2 == 0 ? "AR-BUYER" : "AR-COLLECTOR") : null, store.DailyWage);
+        return ship.IsDocked && ship.DockedStationObjectId == AuroraRoute.StationId
+            ? shop with { Goal = EquipmentGoal(shop, PlayerCredits) } : shop;
+    }
+
+    internal static ChapterKit? EquipmentGoal(AuroraShop shop, long balance)
+    {
+        var hull = shop.Offers.FirstOrDefault(i => i.Id == "hull");
+        var scanner = shop.Offers.FirstOrDefault(i => i.Id == "wreck");
+        if (hull == null || scanner == null) return null;
+        bool installed = shop.Slots.Any(s => s is { Kind: AuroraSlotKind.Equipment, ItemId: "wreck", Operational: true });
+        bool needsScanner = !installed && scanner.Stored == 0;
+        long hullDue = shop.LightCarrier ? 0 : hull.Due;
+        long scannerDue = needsScanner ? scanner.Due : 0;
+        string? blocker = !shop.LightCarrier && hull.Blocker == "flight" ? "flight" :
+            !shop.LightCarrier && hull.Stock <= 0 || needsScanner && scanner.Stock <= 0 ? "stockout" :
+            shop.LightCarrier && !installed && !shop.Slots.Any(s => s.Kind == AuroraSlotKind.Equipment && s.ItemId == null)
+                ? "slot" : null;
+        return new(hullDue, scannerDue, Math.Max(0, hullDue + scannerDue - balance), installed, blocker);
     }
 
     private void PrepareShop(ShopCommand command, ref DemoCampaignData candidate, ref string? reason, ref Action? commit)
