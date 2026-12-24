@@ -16,20 +16,36 @@ internal sealed class LieutenantForm(LieutenantCatalog options) : IDisposable
     private string? _error;
     private ConfirmLieutenantCommand? _command;
     private Task<DemoCampaignResponse>? _pending;
-    internal bool Busy => _pending != null;
-    internal bool Waiting => Busy || _command != null;
+    private bool _accepted;
+    internal bool Busy => _pending != null || _accepted;
+    internal bool Waiting => _pending != null || _command != null;
     internal string FirstName => _fields[0];
     internal string LastName => _fields[1];
     internal string? Error => _error;
+    private string? _invalidField;
+    internal string? ErrorText => _error == null ? null :
+        _error == "Invalid" && _invalidField != null
+            ? Localization.Get("Aurora.Alpha.helm." + _invalidField)
+                .Replace("{min}", options.MinAge.ToString()).Replace("{max}", options.MaxAge.ToString())
+            : Localization.Get("Aurora.Form." + _error);
+
+    private LieutenantProfile? Invalid(int field)
+    {
+        _field = field;
+        _error = "Invalid";
+        _invalidField = field switch { 0 => "first", 1 => "last", _ => "age" };
+        _replaceDefault[field] = true;
+        return null;
+    }
 
     public void Dispose() => _portrait?.Dispose();
 
     internal void Insert(string? value)
     {
-        if (Waiting || _field > 2 || string.IsNullOrEmpty(value)) return;
+        if (Busy || Waiting || _field > 2 || string.IsNullOrEmpty(value)) return;
         string current = _replaceDefault[_field] ? "" : _fields[_field];
-        if (value.Any(char.IsControl) || value.Length + current.Length > (_field == 2 ? 2 : 32))
-        { _error = "Invalid"; return; }
+        if (value.Any(char.IsControl) || value.Length + current.Length > (_field == 2 ? options.MaxAge.ToString().Length : 32))
+        { _fields[_field] = ""; Invalid(_field); return; }
         _fields[_field] = current + value;
         _replaceDefault[_field] = false;
         _error = null;
@@ -40,9 +56,9 @@ internal sealed class LieutenantForm(LieutenantCatalog options) : IDisposable
         for (int i = 0; i < 2; i++)
             if (!System.Text.RegularExpressions.Regex.IsMatch(_fields[i].Trim(' '),
                 @"\A[A-Za-zÀ-ÖØ-öø-ɏЀ-ӿ]+(?:[- '’][A-Za-zÀ-ÖØ-öø-ɏЀ-ӿ]+)*\z"))
-            { _field = i; _error = "Invalid"; return null; }
+            return Invalid(i);
         if (!int.TryParse(_fields[2], out int age) || age < options.MinAge || age > options.MaxAge)
-        { _field = 2; _error = "Invalid"; return null; }
+        return Invalid(2);
         _error = null;
         return new(FirstName.Trim(), LastName.Trim(), age, options.Portraits[_face], (FleetSpecialty)_job);
     }
@@ -52,15 +68,23 @@ internal sealed class LieutenantForm(LieutenantCatalog options) : IDisposable
         if (_pending is not { IsCompleted: true } done) return;
         _pending = null;
         if (GameSessionHandle.NeedsCheckpointRetry(done)) { _ = done.Exception; _error = "Retry"; return; }
-        _error = done.Result.Applied ? null : "Invalid";
+        _accepted = done.Result.Applied;
+        _invalidField = null;
+        _error = _accepted ? null : "Invalid";
         _command = null;
     }
 
-    internal void Submit(GameSessionHandle? session, DialogueState state, long revision)
+    internal void Submit(string instance, long dialogueRevision, long revision,
+        Func<ConfirmLieutenantCommand, Task<DemoCampaignResponse>> send)
     {
-        if (Busy || session == null || Validate() is not { } profile) return;
-        _command ??= new(Guid.NewGuid().ToString("N"), revision, state.InstanceId, state.Revision, profile);
-        _pending = session.ExecuteDemoCampaignAsync(_command).AsTask();
+        if (Busy) return;
+        if (_command == null)
+        {
+            if (Validate() is not { } profile) return;
+            _command = new(Guid.NewGuid().ToString("N"), revision, instance, dialogueRevision, profile);
+        }
+        _error = null;
+        _pending = send(_command);
     }
 
     internal bool KeyDown(Key key)
@@ -109,6 +133,8 @@ internal sealed class LieutenantForm(LieutenantCatalog options) : IDisposable
         string L(string key) => Localization.Get("Aurora.Form." + key);
         TabletopStyle.Panel(canvas, DialogueLayout.Panel(w, h));
         TabletopStyle.Label(canvas, SKRect.Create(w / 2f - 490, h / 2f - 292, 980, 58), line, MenuStyle.TextButton);
+        TabletopStyle.Label(canvas, SKRect.Create(w / 2f - 490, h / 2f - 231, 980, 32),
+            Localization.Get("Aurora.Alpha.helm.role"), MenuStyle.TextStatus);
         var slot = SKRect.Create(w / 2f - 440, h / 2f - 195, 300, 300);
         TabletopStyle.Field(canvas, slot);
         string path = options.Portraits[_face];
@@ -122,10 +148,10 @@ internal sealed class LieutenantForm(LieutenantCatalog options) : IDisposable
                 "‹   " + (i == 3 ? $"{_face + 1} / {options.Portraits.Length}" : L(((FleetSpecialty)_job).ToString())) + "   ›";
             string label = labels[i] + "   " + value;
             GenericButtonTypeA.Draw(canvas, bounds, ControlText.Ellipsize(label, bounds.Width - 30, MenuStyle.TextButton),
-                Busy ? ButtonState.Disabled : _field == i ? ButtonState.Hovered : ButtonState.Normal);
+                Busy || Waiting ? ButtonState.Disabled : _field == i ? ButtonState.Hovered : ButtonState.Normal);
         }
-        if (_error != null)
-            TabletopStyle.Label(canvas, SKRect.Create(w / 2f - 490, h / 2f + 154, 980, 35), L(_error), MenuStyle.TextStatus);
+        if (ErrorText is { } error)
+            TabletopStyle.Label(canvas, SKRect.Create(w / 2f - 490, h / 2f + 139, 980, 34), error, MenuStyle.TextStatus);
         GenericButtonTypeA.Draw(canvas, DialogueLayout.Choice(1, w, h), L(_command != null && !Busy ? "Retry" : "Submit"),
             Busy ? ButtonState.Disabled : ButtonState.Normal);
     }

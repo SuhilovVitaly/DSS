@@ -30,8 +30,12 @@ internal sealed class DialogueScreen : IScreen
         ? _form ??= new(catalog) : null;
     public void OnTextInput(char c) => Form?.Insert(c.ToString());
     internal void Paste(string? text) => Form?.Insert(text);
-    private void Submit(LieutenantForm form) =>
-        form.Submit(_handle, _state, _buffer.Latest!.Snapshot.DemoCampaign!.Revision);
+    private void Submit(LieutenantForm form)
+    {
+        if (_handle != null && _buffer.Latest?.Snapshot.DemoCampaign is { } campaign)
+            form.Submit(_state.InstanceId, _state.Revision, campaign.Revision,
+                command => _handle.ExecuteDemoCampaignAsync(command).AsTask());
+    }
 
     private int _width, _height, _hover = -1, _scroll;
     // Speech field scroll: first visible wrapped line, plus the line counts measured by the last render.
