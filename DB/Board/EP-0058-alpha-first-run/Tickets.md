@@ -29,6 +29,7 @@
 | US-0003 / AC-03 | [EP-0058-US-0003-TK-0006-waypoints](EP-0058-US-0003-journal/EP-0058-US-0003-TK-0006-waypoints/EP-0058-US-0003-TK-0006-waypoints.md) | Alpha5836 | Проверить дополнительные точки и сохранить предупреждения |
 | US-0003 / AC-03 | [EP-0058-US-0003-TK-0007-throttle](EP-0058-US-0003-journal/EP-0058-US-0003-TK-0007-throttle/EP-0058-US-0003-TK-0007-throttle.md) | Alpha5837 | Задать пилотскую скорость при полёте к пирсу |
 | US-0003 / AC-01 | [EP-0058-US-0003-TK-0008-depart](EP-0058-US-0003-journal/EP-0058-US-0003-TK-0008-depart/EP-0058-US-0003-TK-0008-depart.md) | Alpha5838 | Подсказать установку скорости после начала курса |
+| US-0004 / AC-02 | [EP-0058-US-0004-TK-0003-fixtures](EP-0058-US-0004-ending/EP-0058-US-0004-TK-0003-fixtures/EP-0058-US-0004-TK-0003-fixtures.md) | Alpha5842, TranslationsAcceptance | Проверка записи и полного набора локалей |
 
 ## Осмотр оператором
 

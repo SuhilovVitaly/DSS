@@ -29,6 +29,7 @@ public class Alpha5842
                 var node = game.CaptureSnapshot().ActiveDialogue!;
                 game.ReceiveDialogueCommand(new(answer, DialogueAction.Choose, node.InstanceId, node.Revision, answer));
             }
+            Assert.Null(game.CaptureSnapshot().ActiveDialogue);
             await using var original = new LocalGameSessionConnection(game, dir.FullName, true);
             var state = await original.ListScenarioPointsAsync();
             var result = await original.PrepareScenarioPointAsync(new(Guid.NewGuid(), state.SessionEpoch, state.Revision, Number: 10));

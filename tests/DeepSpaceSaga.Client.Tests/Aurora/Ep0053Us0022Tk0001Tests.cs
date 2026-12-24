@@ -10,7 +10,7 @@ public sealed class Ep0053Us0022Tk0001Tests
         var scope = ScenarioContent.Load(Path.Combine(TestPaths.ClientOutput, "Scenarios/AuroraV2/scenario.json"), "aurora")!;
         var story = new[] { "passage", "ambush", "interrogation", "shuttle", "security" };
         Assert.Equal(new[] { 1, 4, 3, 4, 4 }, story.Select(id => scope.Dialogues.Single(d => d.DialogueId == id).Nodes.Length));
-        Assert.Equal(new[] { "buyers", "collector", "freeport" },
+        Assert.Equal(new[] { "arrival", "buyers", "collector", "freeport" },
             scope.Dialogues.Select(d => d.DialogueId).Except(story).Order(StringComparer.Ordinal));
         Assert.Equal(scope.Russian.Keys.Order(), scope.English.Keys.Order());
         var keys = scope.Dialogues.SelectMany(d => d.Nodes).SelectMany(n => n.Choices.Select(c => c.TextKey).Append(n.TextKey))
