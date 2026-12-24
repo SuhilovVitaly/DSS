@@ -3,7 +3,7 @@ epic: EP-0060-alpha-recovery
 story: EP-0060-US-0002-disk
 ticket: EP-0060-US-0002-TK-0002-storage
 title: "Различить сохранение, повтор и потерю последних действий"
-stage: implemented
+stage: verified
 approval_kind: workflow
 layer: content-data
 depends_on: ["EP-0060-US-0002-TK-0001-fault"]

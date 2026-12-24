@@ -3,7 +3,7 @@ epic: EP-0060-alpha-recovery
 story: EP-0060-US-0002-disk
 ticket: EP-0060-US-0002-TK-0003-discard
 title: "Безопасно завершить сессию с несохранённой операцией"
-stage: implemented
+stage: verified
 approval_kind: workflow
 layer: local-client
 depends_on: ["EP-0060-US-0002-TK-0002-storage"]
