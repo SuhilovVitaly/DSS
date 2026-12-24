@@ -13,6 +13,7 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
 
     private string _section = initial;
     private string? _selectedJob;
+    private readonly CancelOrderPrompt _cancel = new();
     private readonly List<(SKRect Rect, Action Click)> _buttons = [];
     private SKRect _bounds;
     private SKRect RetryBounds => SKRect.Create(_bounds.Left + 280, _bounds.Top + 518, 450, 44);
@@ -46,6 +47,16 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
         var next = jobs == null ? null : ChapterAction.Resolve(jobs, _selectedJob);
         var state = snapshot?.DemoCampaign;
         if (state != null) Poll(state);
+        if (_cancel.Open)
+        {
+            if (_cancel.Matches(jobs, state?.Revision))
+            {
+                DrawCancellation(canvas, x, y);
+                return;
+            }
+            _cancel.Back();
+            _message = "Alpha.cancel.changed";
+        }
         bool writing = _pending != null && _submitted is ScanWrecksCommand || _failed is ScanWrecksCommand;
         if (Finished(alpha, state, writing))
         {
@@ -116,7 +127,7 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
             if (RetryBounds.Contains(x, y)) Submit(_failed);
             return ScreenEvent.None;
         }
-        if (!_bounds.Contains(x, y)) return ScreenEvent.CloseContracts;
+        if (!_bounds.Contains(x, y)) return _cancel.Open ? ScreenEvent.None : ScreenEvent.CloseContracts;
         _buttons.FirstOrDefault(b => b.Rect.Contains(x, y)).Click?.Invoke();
         if (_launch) { _launch = false; return ScreenEvent.OpenTacticalBattle; }
         return _close ? ScreenEvent.CloseContracts : ScreenEvent.None;
@@ -125,10 +136,16 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
     public bool OnMouseMove(float x, float y) { _x = x; _y = y; return true; }
     public ScreenEvent OnMouseWheel(float x, float y, float delta)
     {
-        _scroll = Math.Max(0, _scroll - Math.Sign(delta));
+        if (!_cancel.Open) _scroll = Math.Max(0, _scroll - Math.Sign(delta));
         return ScreenEvent.None;
     }
-    public ScreenEvent OnKeyDown(Key key) => key == Key.Escape && _pending == null && _failed == null ? ScreenEvent.CloseContracts : ScreenEvent.None;
+    public ScreenEvent OnKeyDown(Key key)
+    {
+        if (key != Key.Escape || _pending != null || _failed != null) return ScreenEvent.None;
+        if (!_cancel.Open) return ScreenEvent.CloseContracts;
+        BackToOrders();
+        return ScreenEvent.None;
+    }
     public void OnActivated() { }
     public void OnDeactivated() { }
 
@@ -149,6 +166,9 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
         if (_submitted is ScanWrecksCommand && task.IsCompletedSuccessfully && task.Result.Applied &&
             Finished(alpha, campaign))
             _message = "Alpha.ending.saved";
+        if (_submitted is CancelTransportCommand && task.IsCompletedSuccessfully &&
+            task.Result.Reason is "quote_changed" or DemoCampaignReasons.StaleRevision or "missing_order")
+            _message = "Alpha.cancel.changed";
         if (task.IsCompletedSuccessfully && task.Result.Reason == "occupied") _message = "Store.occupied";
         if (!task.IsCompletedSuccessfully || _submitted is ShopCommand or ScanWrecksCommand &&
             GameSessionHandle.NeedsCheckpointRetry(task)) _failed = _submitted;
@@ -211,23 +231,26 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
             float top = y + 160 + (7 - visible + index) * 52;
             if (active != null)
             {
-                _buttons.Add((SKRect.Create(x + 20, top, 700, 42), () => _selectedJob = active.ContractId));
+                _buttons.Add((SKRect.Create(x + 20, top, 665, 42), () => _selectedJob = active.ContractId));
                 if (active.ContractId == next.Job?.ContractId)
                 {
                     using var accent = new SKPaint { Color = new SKColor(255, 211, 128) };
                     canvas.DrawRect(SKRect.Create(x + 17, top + 2, 3, 38), accent);
                 }
             }
-            TabletopStyle.Label(canvas, SKRect.Create(x + 20, top, 700, budget == null ? 42 : 23),
-                ControlText.Ellipsize(text, 684, MenuStyle.TextStatus), MenuStyle.TextStatus);
+            TabletopStyle.Label(canvas, SKRect.Create(x + 20, top, active == null ? 700 : 665, budget == null ? 42 : 23),
+                ControlText.Ellipsize(text, active == null ? 684 : 649, MenuStyle.TextStatus), MenuStyle.TextStatus);
             if (budget != null)
             {
-                TripSummary.Print(canvas, budget, x + 26, top + 43, 684, MenuStyle.ColorText);
+                TripSummary.Print(canvas, budget, x + 26, top + 43, active == null ? 684 : 649, MenuStyle.ColorText);
             }
-            Button(canvas, SKRect.Create(x + 725, top, active == null ? 260 : 138, 42), action, click, enabled && _pending == null);
+            Button(canvas, SKRect.Create(x + (active == null ? 725 : 690), top, active == null ? 260 : 143, 42), action, click, enabled && _pending == null);
             if (active != null)
-                Button(canvas, SKRect.Create(x + 868, top, 117, 42), ChapterAction.Text("cancel"),
-                    () => Submit(new CancelTransportCommand(Id(), revision, active.ContractId)), _pending == null);
+                Button(canvas, SKRect.Create(x + 838, top, 147, 42), L("Alpha.cancel.terminate"), () =>
+                {
+                    _message = _cancel.Begin(board, revision, active) ? null : "Alpha.cancel.unavailable";
+                    _buttons.Clear();
+                }, _pending == null);
         }
         string Detail(string type, AuroraTarget target, long tokens, int loyalty, long duration) =>
             $"{L("Job." + type)} · {Localization.Get(target.NameKey)} · {duration / 3600000d:0.#} {L("Job.hours")} · {tokens} ₮ · +{loyalty}";
