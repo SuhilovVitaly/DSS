@@ -18,6 +18,8 @@ public sealed record AuroraShop(string VisitId, long Revision, string ShipId, bo
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public ChapterKit? Goal { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ChapterBeaconRange? BeaconRange { get; init; }
 }
 
 /// <summary>Equipment only. Fuel and food depend on the intended flight.</summary>
