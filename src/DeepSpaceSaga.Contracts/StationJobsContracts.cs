@@ -127,6 +127,8 @@ public sealed record StationJobsSnapshot(
     public bool PaidThisTrip { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ChapterTripEstimate? TripEstimate { get; init; }
+    [JsonConverter(typeof(ImmutableArrayDefaultJsonConverter<ChapterCancellation>))]
+    public ImmutableArray<ChapterCancellation> Cancellations { get; init; } = [];
     public long EarnedTokens { get; init; }
 }
 

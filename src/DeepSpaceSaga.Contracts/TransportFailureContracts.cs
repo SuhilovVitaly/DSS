@@ -59,7 +59,11 @@ public sealed partial record DemoTransportSnapshot
 /// carrier; the client sends only the contract identity.
 /// </summary>
 public sealed record CancelTransportCommand(string CommandId, long ExpectedRevision, string ContractId)
-    : DemoCampaignCommand(CommandId, ExpectedRevision);
+    : DemoCampaignCommand(CommandId, ExpectedRevision)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ChapterCancellation? ExpectedCancellation { get; init; }
+}
 
 /// <summary>Stable outcome and refusal codes of transport failures; the client localizes them, never shows raw codes.</summary>
 public static class TransportFailureReasons
