@@ -125,6 +125,8 @@ public sealed record StationJobsSnapshot(
     public int CompletedTrips { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool PaidThisTrip { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ChapterTripEstimate? TripEstimate { get; init; }
     public long EarnedTokens { get; init; }
 }
 
