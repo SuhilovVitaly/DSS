@@ -51,6 +51,10 @@ internal sealed partial class AuroraShopScreen
         _buttons.Clear();
     }
 
+    // A fast receipt can expose the list between two clicks. Stay left of all order actions.
+    internal static SKRect CancelChoice(float x, float y, bool terminate) =>
+        SKRect.Create(x + (terminate ? 406 : 144), y + 412, 244, 54);
+
     private void DrawCancellation(SKCanvas canvas, float x, float y)
     {
         var job = _cancel.Job!;
@@ -62,8 +66,8 @@ internal sealed partial class AuroraShopScreen
         Line(224, T("debit").Replace("{debit}", cost.Debit.ToString()), TabletopStyle.Gold);
         Line(266, T("debt").Replace("{debt}", cost.AddedDebt.ToString()), TabletopStyle.Gold);
         Line(328, T(cost.ReturnRequired ? "return" : "release"), TabletopStyle.Ink);
-        Button(canvas, SKRect.Create(x + 144, y + 412, 300, 54), T("keep"), BackToOrders);
-        Button(canvas, SKRect.Create(x + 522, y + 412, 300, 54), T("terminate"), () =>
+        Button(canvas, CancelChoice(x, y, false), T("keep"), BackToOrders);
+        Button(canvas, CancelChoice(x, y, true), T("terminate"), () =>
         {
             _buttons.Clear();
             var latest = session.Buffer.Latest?.Snapshot.DemoCampaign;

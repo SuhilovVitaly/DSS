@@ -297,7 +297,7 @@
   "Aurora.Alpha.cancel.terminate": "Terminate",
   "Aurora.Alpha.cancel.keep": "Back",
   "Aurora.Alpha.cancel.debit": "Charged now  ·  {debit} ₮",
-  "Aurora.Alpha.cancel.debt": "New debt  ·  {debt} ₮",
+  "Aurora.Alpha.cancel.debt": "Added debt  ·  {debt} ₮",
   "Aurora.Alpha.cancel.return": "Space stays occupied until you return to port.",
   "Aurora.Alpha.cancel.release": "No return trip required.",
   "Aurora.Alpha.cancel.changed": "Terms changed. Review the contract again.",

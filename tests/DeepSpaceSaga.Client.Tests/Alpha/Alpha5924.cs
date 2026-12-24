@@ -35,6 +35,21 @@ public class Alpha5924
     }
 
     [Fact]
+    public void SecondClickMissesOrders()
+    {
+        foreach (int width in new[] { 1280, 1920 })
+        {
+            float x = width / 2f - 505;
+            var back = AuroraShopScreen.CancelChoice(x, 40, false);
+            var confirm = AuroraShopScreen.CancelChoice(x, 40, true);
+            Assert.True(back.Right < confirm.Left);
+            Assert.True(confirm.Right < x + 690);
+            Assert.False(confirm.Contains(x + 760, 480));
+        }
+        Assert.Contains("Added debt", Alpha5811.Read("English")["Aurora.Alpha.cancel.debt"]);
+    }
+
+    [Fact]
     public void StalePromptCloses()
     {
         void Reject(StationJobsSnapshot board, long revision = 3)
