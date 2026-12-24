@@ -32,6 +32,7 @@
 | US-0004 / AC-02 | [EP-0058-US-0004-TK-0003-fixtures](EP-0058-US-0004-ending/EP-0058-US-0004-TK-0003-fixtures/EP-0058-US-0004-TK-0003-fixtures.md) | Alpha5842, TranslationsAcceptance | Проверка записи и полного набора локалей |
 | US-0003 / AC-03 | [EP-0058-US-0003-TK-0009-menu](EP-0058-US-0003-journal/EP-0058-US-0003-TK-0009-menu/EP-0058-US-0003-TK-0009-menu.md) | Alpha5839 | Проверить цель из контекстного меню |
 | US-0004 / AC-02 | [EP-0058-US-0004-TK-0004-shortcut](EP-0058-US-0004-ending/EP-0058-US-0004-TK-0004-shortcut/EP-0058-US-0004-TK-0004-shortcut.md) | Alpha5844 | Доставить Ctrl+J с клавиатуры на карту |
+| US-0002 / AC-02 | [EP-0058-US-0002-TK-0006-paste](EP-0058-US-0002-freeport/EP-0058-US-0002-TK-0006-paste/EP-0058-US-0002-TK-0006-paste.md) | Alpha5826 | Передать сочетание вставки в анкету |
 
 ## Осмотр оператором
 

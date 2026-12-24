@@ -8,7 +8,7 @@ internal sealed class KeyboardEdgeTracker
 {
     private static readonly Key[] StandardKeys =
     [
-        Key.Escape, Key.I, Key.S, Key.F, Key.J, Key.Space, Key.Tab, Key.Enter,
+        Key.Escape, Key.I, Key.S, Key.F, Key.J, Key.V, Key.Space, Key.Tab, Key.Enter,
         Key.Comma, Key.Period, Key.KeypadDecimal, Key.Number0, Key.Keypad0, Key.KeypadEnter, Key.F8, Key.F12,
         Key.Number1, Key.Number2, Key.Number3, Key.Number4, Key.Number5, Key.Number6, Key.Number7, Key.Number8, Key.Number9,
         Key.Keypad1, Key.Keypad2, Key.Keypad3, Key.Keypad4, Key.Keypad5, Key.Keypad6, Key.Keypad7, Key.Keypad8, Key.Keypad9,
