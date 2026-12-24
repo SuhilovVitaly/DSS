@@ -3,7 +3,7 @@ epic: EP-0058-alpha-first-run
 story: EP-0058-US-0003-journal
 ticket: EP-0058-US-0003-TK-0007-throttle
 title: "Задать пилотскую скорость при полёте к пирсу"
-stage: implemented
+stage: verified
 approval_kind: workflow
 layer: engine
 depends_on: ["EP-0058-US-0003-TK-0004-paid"]

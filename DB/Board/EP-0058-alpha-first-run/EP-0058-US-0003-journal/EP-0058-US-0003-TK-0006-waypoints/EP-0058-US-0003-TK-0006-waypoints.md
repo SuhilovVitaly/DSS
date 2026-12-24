@@ -3,7 +3,7 @@ epic: EP-0058-alpha-first-run
 story: EP-0058-US-0003-journal
 ticket: EP-0058-US-0003-TK-0006-waypoints
 title: "Проверить дополнительные точки и сохранить предупреждения"
-stage: implemented
+stage: verified
 approval_kind: workflow
 layer: client
 depends_on: ["EP-0058-US-0003-TK-0003-course"]
