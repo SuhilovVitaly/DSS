@@ -75,7 +75,9 @@ public sealed partial class SimulationEngine
     private long RescueEfficiency => _registry.ModuleTypes.GetDefinition(
         ChapterShip.Modules.Single(m => m.ModuleId == "rescue-engine").ModuleTypeIndex).FuelEfficiencyKmPerKg!.Value;
 
-    private int FreeFlyingRescue() => _voyageState?.FuelReservationParts is { Count: > 0 } ? -1 :
+    private bool HasRescueFuelReservation => _voyageState?.FuelReservationParts is { Count: > 0 };
+
+    private int FreeFlyingRescue() => HasRescueFuelReservation ? -1 :
         _objects.FindIndex(o => o.ShipClassId is RescueClass or LightCarrierClass && !o.IsDocked && !o.IsDestroyed);
 
     private decimal RescueDistance(SpaceObjectRuntime ship, long until)

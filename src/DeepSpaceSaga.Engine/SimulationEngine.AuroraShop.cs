@@ -56,7 +56,10 @@ public sealed partial class SimulationEngine
             [.. ledger.Slots.Select(s => ProjectMount(ship, s))], fuel, tank, ship.EmergencyRations ?? 0,
             12, PlayerFreeHoldKg(ship), free, !carrier && ship.IsDocked && ledger.Trips > 0 && ledger.Visits >= ledger.NextBuyerVisit
                 ? new(VisitId + "/buyer", ledger.BuyerNumber % 2 == 0 ? "buyers" : "collector",
-                    ledger.BuyerNumber % 2 == 0 ? "AR-BUYER" : "AR-COLLECTOR") : null, store.DailyWage);
+                    ledger.BuyerNumber % 2 == 0 ? "AR-BUYER" : "AR-COLLECTOR") : null, store.DailyWage)
+        {
+            BeaconRange = ProjectBeaconRange(ship, fuel)
+        };
         return ship.IsDocked && ship.DockedStationObjectId == AuroraRoute.StationId
             ? shop with { Goal = EquipmentGoal(shop, PlayerCredits) } : shop;
     }
