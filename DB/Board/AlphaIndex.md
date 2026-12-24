@@ -2,7 +2,7 @@
 
 [План и границы](PlayableAlpha.md) · [Проверки](AlphaChecks.md)
 
-5 эпиков, 22 истории, 79 тикетов. Ссылки ведут к полным путям Board. Каталог сгруппирован по эпикам. Порядок параллельной работы показан в разделе [«Как распределить работу»](#как-распределить-работу). Общие файлы менять последовательно. Номера AC действуют внутри своей истории.
+5 эпиков, 23 истории, 80 тикетов. Ссылки ведут к полным путям Board. Каталог сгруппирован по эпикам. Порядок параллельной работы показан в разделе [«Как распределить работу»](#как-распределить-работу). Общие файлы менять последовательно. Номера AC действуют внутри своей истории.
 
 ## [EP-0057 · Отдельная сборка «Авроры» для тестера](EP-0057-alpha-build/Documentation.md)
 
@@ -165,6 +165,14 @@
 | [TK-0002](EP-0059-alpha-voyage/EP-0059-US-0005-return-range/EP-0059-US-0005-TK-0002-estimate/EP-0059-US-0005-TK-0002-estimate.md) | Вычислить потребность для двух плеч без списания | engine | 4 | [EP-0059-US-0005-TK-0001](EP-0059-alpha-voyage/EP-0059-US-0005-return-range/EP-0059-US-0005-TK-0001-range/EP-0059-US-0005-TK-0001-range.md) | AC-02 |
 | [TK-0003](EP-0059-alpha-voyage/EP-0059-US-0005-return-range/EP-0059-US-0005-TK-0003-reserve/EP-0059-US-0005-TK-0003-reserve.md) | Объяснить разницу между сканом и обратным рейсом | content-data | 3 | [EP-0059-US-0005-TK-0002](EP-0059-alpha-voyage/EP-0059-US-0005-return-range/EP-0059-US-0005-TK-0002-estimate/EP-0059-US-0005-TK-0002-estimate.md) | AC-03 |
 | [TK-0004](EP-0059-alpha-voyage/EP-0059-US-0005-return-range/EP-0059-US-0005-TK-0004-warning/EP-0059-US-0005-TK-0004-warning.md) | Показать дефицит до выхода из магазина и перед курсом | client | 4 | [EP-0059-US-0005-TK-0003](EP-0059-alpha-voyage/EP-0059-US-0005-return-range/EP-0059-US-0005-TK-0003-reserve/EP-0059-US-0005-TK-0003-reserve.md) | AC-04 |
+
+### [EP-0059-US-0006 · Документация экономики рейса](EP-0059-alpha-voyage/EP-0059-US-0006-documentation/EP-0059-US-0006-documentation.md)
+
+Зависимости — [EP-0059-US-0001](EP-0059-alpha-voyage/EP-0059-US-0001-shared-trip/EP-0059-US-0001-shared-trip.md), [EP-0059-US-0002](EP-0059-alpha-voyage/EP-0059-US-0002-penalty/EP-0059-US-0002-penalty.md), [EP-0059-US-0003](EP-0059-alpha-voyage/EP-0059-US-0003-kit/EP-0059-US-0003-kit.md), [EP-0059-US-0004](EP-0059-alpha-voyage/EP-0059-US-0004-economy/EP-0059-US-0004-economy.md), [EP-0059-US-0005](EP-0059-alpha-voyage/EP-0059-US-0005-return-range/EP-0059-US-0005-return-range.md).
+
+| Тикет | Результат | Слой | Файлов | Зависимость | AC |
+|---|---|---|---:|---|---|
+| [TK-0001](EP-0059-alpha-voyage/EP-0059-US-0006-documentation/EP-0059-US-0006-TK-0001-guide/EP-0059-US-0006-TK-0001-guide.md) | Актуализировать правила экономики рейса | docs | 8 | [EP-0059-US-0001-TK-0004](EP-0059-alpha-voyage/EP-0059-US-0001-shared-trip/EP-0059-US-0001-TK-0004-total/EP-0059-US-0001-TK-0004-total.md), [EP-0059-US-0002-TK-0004](EP-0059-alpha-voyage/EP-0059-US-0002-penalty/EP-0059-US-0002-TK-0004-confirm/EP-0059-US-0002-TK-0004-confirm.md), [EP-0059-US-0003-TK-0004](EP-0059-alpha-voyage/EP-0059-US-0003-kit/EP-0059-US-0003-TK-0004-compare/EP-0059-US-0003-TK-0004-compare.md), [EP-0059-US-0004-TK-0002](EP-0059-alpha-voyage/EP-0059-US-0004-economy/EP-0059-US-0004-TK-0002-detour/EP-0059-US-0004-TK-0002-detour.md), [EP-0059-US-0005-TK-0004](EP-0059-alpha-voyage/EP-0059-US-0005-return-range/EP-0059-US-0005-TK-0004-warning/EP-0059-US-0005-TK-0004-warning.md) | AC-01, AC-02 |
 
 ## [EP-0060 · Продолжение после ошибки игрока или сбоя записи](EP-0060-alpha-recovery/Documentation.md)
 
