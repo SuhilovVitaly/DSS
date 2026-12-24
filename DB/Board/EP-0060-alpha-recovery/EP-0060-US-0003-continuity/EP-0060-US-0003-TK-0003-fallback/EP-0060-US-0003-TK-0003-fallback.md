@@ -3,7 +3,7 @@ epic: EP-0060-alpha-recovery
 story: EP-0060-US-0003-continuity
 ticket: EP-0060-US-0003-TK-0003-fallback
 title: "Продолжить с предыдущего мира и объяснить выбор"
-stage: implemented
+stage: verified
 approval_kind: workflow
 layer: client
 depends_on: ["EP-0060-US-0003-TK-0002-messages"]

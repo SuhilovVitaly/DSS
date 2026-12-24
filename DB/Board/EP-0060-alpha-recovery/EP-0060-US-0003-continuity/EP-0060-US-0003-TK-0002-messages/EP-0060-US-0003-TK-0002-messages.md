@@ -3,7 +3,7 @@ epic: EP-0060-alpha-recovery
 story: EP-0060-US-0003-continuity
 ticket: EP-0060-US-0003-TK-0002-messages
 title: "Сообщить о резервной записи даже без загруженного сценария"
-stage: implemented
+stage: verified
 approval_kind: workflow
 layer: content-data
 depends_on: ["EP-0060-US-0003-TK-0001-boundaries"]

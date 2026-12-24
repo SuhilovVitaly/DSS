@@ -3,7 +3,7 @@ epic: EP-0060-alpha-recovery
 story: EP-0060-US-0003-continuity
 ticket: EP-0060-US-0003-TK-0004-version
 title: "Загрузить выбранную версию слота"
-stage: implemented
+stage: verified
 approval_kind: workflow
 layer: client
 depends_on: ["EP-0060-US-0003-TK-0003-fallback"]

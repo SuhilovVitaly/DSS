@@ -3,7 +3,7 @@ epic: EP-0060-alpha-recovery
 story: EP-0060-US-0003-continuity
 ticket: EP-0060-US-0003-TK-0001-boundaries
 title: "Сравнить состояния на двух сторонах важных переходов"
-stage: implemented
+stage: verified
 approval_kind: workflow
 layer: local-client
 depends_on: ["EP-0060-US-0002-TK-0004-retry", "EP-0057-US-0003-TK-0002-manifest", "EP-0059-US-0004-TK-0002-detour", "EP-0059-US-0005-TK-0004-warning"]
