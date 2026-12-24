@@ -293,5 +293,13 @@
   "Aurora.Alpha.trip.estimate": "Estimate for one straight-line round trip. Manoeuvres, wages and stops affect the result.",
   "Aurora.Alpha.trip.fuel": "Low fuel",
   "Aurora.Alpha.trip.food": "Low food",
-  "Aurora.Alpha.trip.alone": "Solo"
+  "Aurora.Alpha.trip.alone": "Solo",
+  "Aurora.Alpha.cancel.terminate": "Terminate",
+  "Aurora.Alpha.cancel.keep": "Back",
+  "Aurora.Alpha.cancel.debit": "Charged now  ·  {debit} ₮",
+  "Aurora.Alpha.cancel.debt": "New debt  ·  {debt} ₮",
+  "Aurora.Alpha.cancel.return": "Space stays occupied until you return to port.",
+  "Aurora.Alpha.cancel.release": "No return trip required.",
+  "Aurora.Alpha.cancel.changed": "Terms changed. Review the contract again.",
+  "Aurora.Alpha.cancel.unavailable": "Penalty unknown. Cannot terminate."
 }

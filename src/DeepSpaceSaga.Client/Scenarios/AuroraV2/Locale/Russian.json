@@ -293,5 +293,13 @@
   "Aurora.Alpha.trip.estimate": "Оценка одного рейса по прямой туда и обратно. Манёвры, жалованье и остановки меняют итог.",
   "Aurora.Alpha.trip.fuel": "Мало топлива",
   "Aurora.Alpha.trip.food": "Мало еды",
-  "Aurora.Alpha.trip.alone": "Отдельно"
+  "Aurora.Alpha.trip.alone": "Отдельно",
+  "Aurora.Alpha.cancel.terminate": "Расторгнуть",
+  "Aurora.Alpha.cancel.keep": "Назад",
+  "Aurora.Alpha.cancel.debit": "Спишется сейчас  ·  {debit} ₮",
+  "Aurora.Alpha.cancel.debt": "Долг вырастет на  ·  {debt} ₮",
+  "Aurora.Alpha.cancel.return": "Место занято до возврата в порт.",
+  "Aurora.Alpha.cancel.release": "Возвращаться для разгрузки не нужно.",
+  "Aurora.Alpha.cancel.changed": "Условия изменились. Проверьте договор заново.",
+  "Aurora.Alpha.cancel.unavailable": "Нет расчёта штрафа. Расторжение недоступно."
 }
