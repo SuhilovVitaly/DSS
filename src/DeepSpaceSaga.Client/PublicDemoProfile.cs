@@ -2,6 +2,18 @@ namespace DeepSpaceSaga.Client;
 
 internal static class PublicDemoProfile
 {
+#if DSS_AURORA_ALPHA
+    internal static bool IsAlpha => true;
+#else
+    internal static bool IsAlpha => false;
+#endif
+    internal static string Revision => System.Reflection.CustomAttributeExtensions
+        .GetCustomAttribute<System.Reflection.AssemblyInformationalVersionAttribute>(typeof(Program).Assembly)?
+        .InformationalVersion.Split('+').ElementAtOrDefault(1) ?? "";
+
+    internal static string AlphaStart(string install) =>
+        Path.GetFullPath(Path.Combine(install, "Scenarios", "AuroraV2", "scenario.json"));
+
 #if DSS_PUBLIC_DEMO
     internal static bool Enabled => true;
 #else
@@ -36,7 +48,7 @@ internal static class PublicDemoProfile
 
     internal static async Task VerifyInstallation(string output)
     {
-        if (!Enabled || !Path.IsPathFullyQualified(output)) throw new InvalidOperationException("Expected a public build and an absolute verification profile.");
+        if (IsAlpha || !Enabled || !Path.IsPathFullyQualified(output)) throw new InvalidOperationException("Expected a public build and an absolute verification profile.");
         string install = Path.TrimEndingDirectorySeparator(Path.GetFullPath(AppContext.BaseDirectory));
         string profile = Path.GetFullPath(output);
         if (profile.Equals(install, StringComparison.OrdinalIgnoreCase) ||

@@ -906,6 +906,7 @@
   "Tutorial.Line.OverOther": "No winner this time. Open “Battle results” before we pull back.",
   "ScenarioSelect.Empty": "No scenarios available.",
   "ScenarioSelect.Loading": "Loading scenarios…",
+  "Aurora.InstallError": "Incompatible Aurora α installation. Check the game files.",
   "ScenarioSelect.Unavailable": "Scenario unavailable. Choose another.",
   "ScenarioSelect.Title": "SELECT SCENARIO",
   "ScenarioSelect.Back": "BACK",

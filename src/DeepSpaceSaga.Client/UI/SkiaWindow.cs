@@ -1800,10 +1800,14 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             _modalDepth = 0;
             _savedSpeed = SimulationSpeed.Speed1;
             if (!_closing)
-                _screens.ReplaceAll(fallBackToScenarioSelect
+                _screens.ReplaceAll(fallBackToScenarioSelect && !PublicDemoProfile.Enabled
                     ? new ScenarioSelectScreen(_sessionFactory)
                     : new MainMenuScreen(_sessionFactory.IsDemoProfile, _sessionFactory.OffersScenarioChoice));
-            if (_screens.Current is MainMenuScreen menu && _sessionFactory.OffersScenarioChoice) menu.ShowStatus("ScenarioSelect.Unavailable");
+            if (_screens.Current is MainMenuScreen menu)
+            {
+                if (PublicDemoProfile.IsAlpha) menu.ShowStatus("Aurora.InstallError");
+                else if (_sessionFactory.OffersScenarioChoice) menu.ShowStatus("ScenarioSelect.Unavailable");
+            }
             if (session is not null)
             {
                 _lastSessionDisposal = session.DisposeAsync().AsTask();

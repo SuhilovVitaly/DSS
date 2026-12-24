@@ -905,6 +905,7 @@
   "Tutorial.Line.OverOther": "Бой окончен без победителя. Откройте «Результаты боя» перед отходом.",
   "ScenarioSelect.Empty": "Нет доступных сценариев.",
   "ScenarioSelect.Loading": "Загрузка сценариев…",
+  "Aurora.InstallError": "Несовместимая установка Aurora α. Проверьте файлы игры.",
   "ScenarioSelect.Unavailable": "Сценарий недоступен. Выберите другой.",
   "ScenarioSelect.Title": "ВЫБОР СЦЕНАРИЯ",
   "ScenarioSelect.Back": "НАЗАД",
