@@ -69,6 +69,7 @@ ticket_plan_approval: workflow
 | [TK-0002 · Исправить данные без повторного выбора героя](EP-0058-US-0002-TK-0002-pilot/EP-0058-US-0002-TK-0002-pilot.md) | client | [EP-0058-US-0002-TK-0001](EP-0058-US-0002-TK-0001-helm/EP-0058-US-0002-TK-0001-helm.md) | AC-02 |
 | [TK-0003 · Вернуть понятное действие после паузы и отказа](EP-0058-US-0002-TK-0003-dock/EP-0058-US-0002-TK-0003-dock.md) | client | [EP-0058-US-0002-TK-0002](EP-0058-US-0002-TK-0002-pilot/EP-0058-US-0002-TK-0002-pilot.md) | AC-03 |
 | [TK-0004 · Восстановить перевод и проверки формы](EP-0058-US-0002-TK-0004-helm-content/EP-0058-US-0002-TK-0004-helm-content.md) | client | EP-0058-US-0002-TK-0001-helm | AC-01 |
+| [TK-0005 · Не отправлять остаток переполненного поля](EP-0058-US-0002-TK-0005-overflow/EP-0058-US-0002-TK-0005-overflow.md) | client | EP-0058-US-0002-TK-0002-pilot | AC-02 |
 
 ## Gaps and backlog
 

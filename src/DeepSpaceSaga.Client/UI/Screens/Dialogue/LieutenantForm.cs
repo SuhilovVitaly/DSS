@@ -11,6 +11,7 @@ internal sealed class LieutenantForm(LieutenantCatalog options) : IDisposable
     private readonly string[] _fields = [LieutenantProfile.DefaultFirstName, LieutenantProfile.DefaultLastName,
         LieutenantProfile.DefaultAge.ToString(System.Globalization.CultureInfo.InvariantCulture)];
     private readonly bool[] _replaceDefault = [true, true, true];
+    private readonly bool[] _overflow = new bool[3];
     private int _field, _face, _job;
     private SKBitmap? _portrait;
     private string? _error;
@@ -45,7 +46,13 @@ internal sealed class LieutenantForm(LieutenantCatalog options) : IDisposable
         if (Busy || Waiting || _field > 2 || string.IsNullOrEmpty(value)) return;
         string current = _replaceDefault[_field] ? "" : _fields[_field];
         if (value.Any(char.IsControl) || value.Length + current.Length > (_field == 2 ? options.MaxAge.ToString().Length : 32))
-        { _fields[_field] = ""; Invalid(_field); return; }
+        {
+            _overflow[_field] = true;
+            Invalid(_field);
+            _replaceDefault[_field] = false;
+            return;
+        }
+        _overflow[_field] = false;
         _fields[_field] = current + value;
         _replaceDefault[_field] = false;
         _error = null;
@@ -53,12 +60,15 @@ internal sealed class LieutenantForm(LieutenantCatalog options) : IDisposable
 
     internal LieutenantProfile? Validate()
     {
+        int rejected = Array.IndexOf(_overflow, true);
+        if (rejected >= 0) return Invalid(rejected);
         for (int i = 0; i < 2; i++)
-            if (!System.Text.RegularExpressions.Regex.IsMatch(_fields[i].Trim(' '),
+            if (!_fields[i].All(c => char.IsLetter(c) || c is ' ' or '-' or '\'' or '’') ||
+                !System.Text.RegularExpressions.Regex.IsMatch(_fields[i].Trim(' '),
                 @"\A[A-Za-zÀ-ÖØ-öø-ɏЀ-ӿ]+(?:[- '’][A-Za-zÀ-ÖØ-öø-ɏЀ-ӿ]+)*\z"))
             return Invalid(i);
         if (!int.TryParse(_fields[2], out int age) || age < options.MinAge || age > options.MaxAge)
-        return Invalid(2);
+            return Invalid(2);
         _error = null;
         return new(FirstName.Trim(), LastName.Trim(), age, options.Portraits[_face], (FleetSpecialty)_job);
     }
@@ -93,9 +103,11 @@ internal sealed class LieutenantForm(LieutenantCatalog options) : IDisposable
         if (key == Key.Enter) return true;
         if (Waiting) return false;
         if (key == Key.Tab) _field = (_field + 1) % 5;
-        if (key == Key.Backspace && _field < 3 && _fields[_field].Length > 0)
+        if (key == Key.Backspace && _field < 3)
         {
-            _fields[_field] = _fields[_field][..^1];
+            _overflow[_field] = false;
+            _error = null;
+            if (_fields[_field].Length > 0) _fields[_field] = _fields[_field][..^1];
             _replaceDefault[_field] = false;
         }
         if (key is Key.Left or Key.Right) Cycle(key == Key.Left ? -1 : 1);
