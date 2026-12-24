@@ -3,7 +3,7 @@ epic: EP-0060-alpha-recovery
 story: EP-0060-US-0001-harbour
 ticket: EP-0060-US-0001-TK-0004-decision
 title: "Спросить согласие на возврат и принять только проверенный мир"
-stage: implemented
+stage: verified
 approval_kind: workflow
 layer: client
 depends_on: ["EP-0060-US-0001-TK-0003-return"]

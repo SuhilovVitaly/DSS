@@ -3,7 +3,7 @@ epic: EP-0060-alpha-recovery
 story: EP-0060-US-0001-harbour
 ticket: EP-0060-US-0001-TK-0001-boundary
 title: "Выделить действие возврата к фрипорту"
-stage: implemented
+stage: verified
 approval_kind: workflow
 layer: contracts
 depends_on: ["EP-0057-US-0002-TK-0002-owners", "EP-0058-US-0002-TK-0003-dock"]
