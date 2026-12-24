@@ -3,7 +3,7 @@ epic: EP-0058-alpha-first-run
 story: EP-0058-US-0002-freeport
 ticket: EP-0058-US-0002-TK-0004-helm-content
 title: "Восстановить перевод и проверки формы"
-stage: implemented
+stage: verified
 approval_kind: workflow
 layer: client
 depends_on: ["EP-0058-US-0002-TK-0001-helm"]
