@@ -75,10 +75,12 @@ public sealed partial class GameSessionHandle : IAsyncDisposable
 
     internal async ValueTask<ScenarioPointResult> PrepareScenarioPointAsync(int? number, CancellationToken token, TacticalBattleSnapshot? battle = null)
     {
+        if (PublicDemoProfile.Enabled) return ScenarioPointResult.Reject(PointFailure.Unsupported);
         var state = await ListScenarioPointsAsync(token);
         return await _connection.PrepareScenarioPointAsync(new(Guid.NewGuid(), state.SessionEpoch, state.Revision, battle?.BattleId, battle?.Revision, Number: number), token);
     }
-    internal ValueTask<ScenarioPointList> ListScenarioPointsAsync(CancellationToken token) => _connection.ListScenarioPointsAsync(token);
+    internal ValueTask<ScenarioPointList> ListScenarioPointsAsync(CancellationToken token) =>
+        PublicDemoProfile.Enabled ? ValueTask.FromResult(ScenarioPointList.Unavailable()) : _connection.ListScenarioPointsAsync(token);
     internal string? DebugScenario => (_connection as Engine.LocalClient.LocalGameSessionConnection)?.DebugScenario;
     internal string Slot(string id) => new SlotKey(DebugScenario, id).Encode();
     public IGameSessionConnection Connection => _connection;
@@ -168,7 +170,7 @@ public sealed partial class GameSessionHandle : IAsyncDisposable
 
     private ValueTask SubmitCommandAsync(PlayerCommand command, CancellationToken cancellationToken = default) =>
         PublicDemoProfile.Enabled && command.CommandType.StartsWith("debug.", StringComparison.OrdinalIgnoreCase)
-            ? ValueTask.FromException(new InvalidOperationException("Debug commands are unavailable in the public demo."))
+            ? ValueTask.FromException(new InvalidOperationException("Debug commands are unavailable in this build."))
             : _connection.SendCommandAsync(command, cancellationToken);
 
     private void ObserveDebugTuningFiles()

@@ -18,9 +18,12 @@ public sealed partial class GameSessionScreen
     private bool BaseReady => _buffer.Latest?.Snapshot.DemoCampaign?.Transport?.StationJobs?.Obligations
         .Any(Station.AuroraShopScreen.CanLaunch) == true;
     private bool FlyingShuttle => BoundToRescue && _buffer.Latest?.Snapshot.DemoCampaign?.Shop?.LightCarrier != true || _buffer.Latest?.Snapshot is { PlayerShipObjectId: { } id } snapshot && IsRescueMarker(snapshot.CarrierOperations, id);
-    private bool CanOpenTacticalBattle => !FlyingShuttle && _handle is { Failure: null } && (BaseReady || !PublicDemoProfile.Enabled && _handle.DemoCampaign?.Shop == null ||
-        _handle.Buffer.Latest?.Snapshot.DemoCampaign?.Opening?.Phase == DeepSpaceSaga.Contracts.DemoOpeningPhase.ReadyForAmbush);
-    internal SKRect TacticalBattleEntryBounds => FlyingShuttle ? SKRect.Empty : _tacticalBattleEntry.Bounds;
+    internal static bool BattleAvailable(bool shuttle, bool baseReady, bool shop, DemoOpeningPhase? opening) =>
+        !shuttle && (baseReady || opening == DemoOpeningPhase.ReadyForAmbush || (!PublicDemoProfile.Enabled && !shop));
+
+    private bool CanOpenTacticalBattle => _handle is { Failure: null } &&
+        BattleAvailable(FlyingShuttle, BaseReady, _handle.DemoCampaign?.Shop != null, _handle.DemoCampaign?.Opening?.Phase);
+    internal SKRect TacticalBattleEntryBounds => CanOpenTacticalBattle ? _tacticalBattleEntry.Bounds : SKRect.Empty;
     internal string TacticalBattleHint => BaseReady ? Localization.Get("Aurora.Job.launch") : FlyingShuttle ? string.Empty : !PublicDemoProfile.Enabled && _tacticalBattleInputs.ShortcutAvailable
         ? string.Format(CultureInfo.InvariantCulture, BattleFormat.Localize("OpenHint"), _tacticalBattleInputs.TacticalBattle)
         : BattleFormat.Localize("BattleTitle");
@@ -403,7 +406,7 @@ public sealed partial class GameSessionScreen
         if (_panelVisible) Add(_lastPanelRect);
         Add(_lastScalePanelRect); Add(_lastSpeedPanelRect); Add(_lastMechanicsPanelRect); Add(_mapToolbarRect); Add(_lastGameTimeRect);
         Add(_speedField); Add(_returnRect); Add(_limitRect); Add(_offerBounds);
-        Add(_tacticalBattleEntry.Bounds);
+        Add(TacticalBattleEntryBounds);
         if (_flightCard.Draft != null) { Add(_draftBounds); Add(_quoteBounds); Add(_helpBounds); }
         var hash = new HashCode(); hash.Add(_viewportW); hash.Add(_viewportH);
         foreach (var r in _mapObstacles) hash.Add(r);
@@ -717,7 +720,7 @@ public sealed partial class GameSessionScreen
 
     private void DrawTacticalBattleEntry(SKCanvas canvas)
     {
-        if (_tacticalBattleEntry.Bounds.IsEmpty) return;
+        if (TacticalBattleEntryBounds.IsEmpty) return;
         _tacticalBattleEntry.Label = TacticalBattleHint;
         _tacticalBattleEntry.Tooltip = BattleFormat.Localize("OpenTooltip");
         _tacticalBattleEntry.Draw(canvas);

@@ -668,7 +668,7 @@ public sealed partial class GameSessionScreen : IScreen
         _hasMousePosition = true;
         if (_navigationDrag != NavigationDrag.None) return true;
         if (DragRoute(x, y)) return true;
-        if (!_tacticalBattleEntry.Bounds.Contains(_uiMouseX, _uiMouseY)) _tacticalBattleEntry.ResetInput();
+        if (!TacticalBattleEntryBounds.Contains(_uiMouseX, _uiMouseY)) _tacticalBattleEntry.ResetInput();
 
         if (_debugTuningPanel.Contains(_uiMouseX, _uiMouseY) || ActiveDockTutorial?.Contains(_uiMouseX, _uiMouseY) == true)
         {
@@ -695,7 +695,7 @@ public sealed partial class GameSessionScreen : IScreen
         _isFinanceButtonHovered = _lastFinanceButtonRect.Contains(_uiMouseX, _uiMouseY);
         _isShipButtonHovered = _lastShipButtonRect.Contains(_uiMouseX, _uiMouseY);
         _isJournalButtonHovered = _lastJournalButtonRect.Contains(_uiMouseX, _uiMouseY);
-        _isTempCharacterImageButtonHovered = _lastTempCharacterImageButtonRect.Contains(_uiMouseX, _uiMouseY);
+        _isTempCharacterImageButtonHovered = !PublicDemoProfile.Enabled && _lastTempCharacterImageButtonRect.Contains(_uiMouseX, _uiMouseY);
         bool objectInfoHovered = _objectInfoPanel.OnMouseMove(_uiMouseX, _uiMouseY);
         bool infoOverlayHovered = _panelVisible && _lastPanelRect.Contains(_uiMouseX, _uiMouseY);
         bool commandHovered = infoOverlayHovered
@@ -1210,7 +1210,7 @@ public sealed partial class GameSessionScreen : IScreen
             _limitRect.Contains(uiX, uiY) || _offerBounds.Contains(uiX, uiY)) return true;
         if (_quoteBounds.Contains(uiX, uiY) || _helpBounds.Contains(uiX, uiY) || _draftBounds.Contains(uiX, uiY) || _speedField.Contains(uiX, uiY)) return true;
         if (ActiveDockTutorial?.Contains(uiX, uiY) == true) return true;
-        if (_lastGameTimeRect.Contains(uiX, uiY) || RadioBounds.Contains(uiX, uiY) || _tacticalBattleEntry.Bounds.Contains(uiX, uiY) || _mapToolbarRect.Contains(uiX, uiY) || _lastScalePanelRect.Contains(uiX, uiY) ||
+        if (_lastGameTimeRect.Contains(uiX, uiY) || RadioBounds.Contains(uiX, uiY) || TacticalBattleEntryBounds.Contains(uiX, uiY) || _mapToolbarRect.Contains(uiX, uiY) || _lastScalePanelRect.Contains(uiX, uiY) ||
             _lastSpeedPanelRect.Contains(uiX, uiY) || _lastMechanicsPanelRect.Contains(uiX, uiY)) return true;
         if (HitTestScalePanel(uiX, uiY) >= 0)
             return true;
@@ -1551,8 +1551,8 @@ public sealed partial class GameSessionScreen : IScreen
         if (_panelVisible) LayoutInfoPanel(buffered);
         float commandsBottom = _panelVisible && _lastPanelRect.Left < CommandsPanel.PanelWidth + PanelMargin
             ? _lastPanelRect.Top - PanelMargin : _uiViewportH - _dashboardInset;
-        if (!_tacticalBattleEntry.Bounds.IsEmpty && _tacticalBattleEntry.Bounds.Left < CommandsPanel.PanelWidth + PanelMargin)
-            commandsBottom = Math.Min(commandsBottom, _tacticalBattleEntry.Bounds.Top - PanelMargin);
+        if (!TacticalBattleEntryBounds.IsEmpty && TacticalBattleEntryBounds.Left < CommandsPanel.PanelWidth + PanelMargin)
+            commandsBottom = Math.Min(commandsBottom, TacticalBattleEntryBounds.Top - PanelMargin);
         var playerShip = FindPlayerShip(_renderStates);
         var dockHint = CurrentDockHint(buffered?.Snapshot);
         ActiveDockTutorial = dockHint == null ? null : _dockTutorial;
@@ -1622,7 +1622,7 @@ public sealed partial class GameSessionScreen : IScreen
             TabletopStyle.Button(canvas, _lastCloseRect, ButtonState.Normal);
             canvas.DrawText("×", _lastCloseRect.MidX, _lastCloseRect.Top + 16, _panelClosePaint);
         }
-        if (!_debugTuningPanel.Contains(_uiMouseX, _uiMouseY))
+        if (CanOpenTacticalBattle && !_debugTuningPanel.Contains(_uiMouseX, _uiMouseY))
             _tacticalBattleEntry.DrawTooltip(canvas, new SKRect(0, 0, _uiViewportW, _uiViewportH));
         if (editingRoute) DrawFlightOverlays(canvas, buffered?.Snapshot);
         if (buffered?.Snapshot is { } overlayWorld)
@@ -2310,9 +2310,9 @@ public sealed partial class GameSessionScreen : IScreen
 
     private float ComputeScaleSpeedRowY()
     {
-        float bottom = _tacticalBattleEntry.Bounds.IsEmpty
+        float bottom = TacticalBattleEntryBounds.IsEmpty
             ? _uiViewportH - PanelMargin
-            : _tacticalBattleEntry.Bounds.Top - PanelMargin;
+            : TacticalBattleEntryBounds.Top - PanelMargin;
         return Math.Min(bottom, _uiViewportH - PanelMargin - _dashboardInset)
             - (SpeedPanelPadY * 2 + SpeedBtnH + SpeedIndicatorSize + 2f);
     }
@@ -2699,7 +2699,7 @@ public sealed partial class GameSessionScreen : IScreen
 
         float panelX = PanelMargin;
         float panelY = _uiViewportH - panelH - PanelMargin - _dashboardInset;
-        var entry = _tacticalBattleEntry.Bounds;
+        var entry = TacticalBattleEntryBounds;
         if (!entry.IsEmpty && panelX + panelW + PanelMargin > entry.Left)
             panelY = Math.Max(PanelMargin, entry.Top - PanelMargin - panelH);
 

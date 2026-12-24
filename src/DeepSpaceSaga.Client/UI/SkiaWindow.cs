@@ -933,12 +933,15 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     }
 
     private void HandleKeyboardEdge(Key key) => HandleKeyboardEvent(key, repeat: false);
+    internal static bool CanToggleConsole(Key key, KeyModifiers modifiers, bool repeat) =>
+        !PublicDemoProfile.Enabled && !repeat && DebugConsoleController.IsToggleChord(key, modifiers);
+
     private void HandleKeyboardEvent(Key key, bool repeat)
     {
         // EP-0030: Ctrl+Alt+P toggles the debug console over any screen; while open it consumes every key except F10.
         if (DebugConsoleController.IsToggleChord(key, _keyboardEdges.Modifiers))
         {
-            if (!repeat && !PublicDemoProfile.Enabled)
+            if (CanToggleConsole(key, _keyboardEdges.Modifiers, repeat))
             {
                 DebugConsole.Toggle();
                 SyncDebugConsoleState();
@@ -1252,9 +1255,13 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             switch (evt)
             {
                 case ScreenEvent.OpenTacticalBattle:
+                    // A queued second click must not start another sortie after a modal replaced its origin.
+                    if (!ReferenceEquals(origin, _screens.Current)) break;
                     if (_session is { } branch && branch.Buffer.Latest?.Snapshot is { } sortieView &&
                         sortieView.DemoCampaign?.Transport?.StationJobs?.Obligations.Any(AuroraShopScreen.CanLaunch) == true &&
-                        sortieView.CarrierOperations is { } owner && _screens.Current is GameSessionScreen or AuroraShopScreen)
+                        sortieView.CarrierOperations is { } owner &&
+                        !GameSessionScreen.IsRescueMarker(owner, sortieView.PlayerShipObjectId ?? owner.ShipId) &&
+                        _screens.Current is GameSessionScreen or AuroraShopScreen)
                     {
                         var current = _screens.Current;
                         var sortie = new TacticalBattleFlow(branch) { RequireBattleResults = true, IsBaseOrder = true };
