@@ -69,6 +69,7 @@ ticket_plan_approval: workflow
 | [TK-0002 · Привязать подсказку к фактической фазе засады](EP-0058-US-0001-TK-0002-turn/EP-0058-US-0001-TK-0002-turn.md) | client | [EP-0058-US-0001-TK-0001](EP-0058-US-0001-TK-0001-ambush/EP-0058-US-0001-TK-0001-ambush.md) | AC-02 |
 | [TK-0003 · Показать цену исхода до выхода из результатов](EP-0058-US-0001-TK-0003-outcome/EP-0058-US-0001-TK-0003-outcome.md) | client | [EP-0058-US-0001-TK-0002](EP-0058-US-0001-TK-0002-turn/EP-0058-US-0001-TK-0002-turn.md) | AC-03 |
 | [TK-0004 · Оставить исход старой Aurora без изменений](EP-0058-US-0001-TK-0004-legacy/EP-0058-US-0001-TK-0004-legacy.md) | client | EP-0058-US-0001-TK-0003-outcome | AC-03 |
+| [TK-0005 · Перехватить нажатие по строке приказа](EP-0058-US-0001-TK-0005-hitbox/EP-0058-US-0001-TK-0005-hitbox.md) | client | EP-0058-US-0001-TK-0002-turn | AC-02 |
 
 ## Gaps and backlog
 

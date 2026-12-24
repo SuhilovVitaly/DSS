@@ -13,6 +13,7 @@ namespace DeepSpaceSaga.Client.UI.Screens.Tutorial;
 /// </summary>
 internal sealed class TutorialSession
 {
+    private SKRect _actionBounds;
     private bool _portraitComposed;
     private SKBitmap? _portrait;
     private TutorialStep[] _heardSteps = [];
@@ -65,6 +66,7 @@ internal sealed class TutorialSession
     {
         get
         {
+            if (!_actionBounds.IsEmpty) yield return _actionBounds;
             foreach (var area in Panel.Areas) yield return area;
             if (Journal.IsOpen) yield return Journal.Bounds;
         }
@@ -112,6 +114,7 @@ internal sealed class TutorialSession
 
     internal void Draw(SKCanvas canvas, BattleLayout layout, float designWidth, long nowMs)
     {
+        _actionBounds = SKRect.Empty;
         if (Script.Steps.IsDefaultOrEmpty) return; // no lessons, no comms panel
         var line = Director.Collapsed ? null : Director.Current; // a collapsed line shows as the chip, without a highlight
         if (Director.Enabled && line is { Step.Anchor: { } anchor } && LastObservation is { } observation &&
@@ -132,6 +135,7 @@ internal sealed class TutorialSession
 
     internal void DrawAmbushAction(SKCanvas canvas, string phase, bool blocked)
     {
+        _actionBounds = SKRect.Empty;
         // The compact comms chip directly below this line already shows H.
         if (AmbushKey(phase, HintsEnabled, blocked || Journal.IsOpen, Panel.Expanded) is not { } key) return;
         var text = Localization.Get(key);
@@ -139,6 +143,7 @@ internal sealed class TutorialSession
         var box = SKRect.Create(TutorialCommsPanel.Left, TutorialCommsPanel.Bottom - TutorialCommsPanel.ChipHeight - 34,
             paint.MeasureText(text) + 24, 28);
         paint.Color = new SKColor(10, 24, 33, 235);
+        _actionBounds = box;
         canvas.DrawRoundRect(box, 4, 4, paint);
         paint.Color = new SKColor(255, 211, 128);
         canvas.DrawText(text, box.Left + 12, box.Top + 19, paint);
@@ -147,7 +152,7 @@ internal sealed class TutorialSession
     internal bool OnMouseDown(SKPoint designPoint, MouseButton button)
     {
         if (button != MouseButton.Left) return false; // right/middle pass through: the battle pans the camera from here too
-        if (Journal.OnMouseDown(designPoint)) return true;
+        if (Journal.OnMouseDown(designPoint) || _actionBounds.Contains(designPoint)) return true;
         if (!Panel.Contains(designPoint)) return false;
         switch (Panel.Hit(designPoint))
         {
