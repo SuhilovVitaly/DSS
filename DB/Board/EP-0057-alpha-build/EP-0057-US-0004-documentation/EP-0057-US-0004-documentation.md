@@ -38,6 +38,7 @@ dependencies: ["EP-0057-US-0001-package", "EP-0057-US-0002-surface", "EP-0057-US
 | Тикет | Слой | Зависит от | Покрытие |
 |---|---|---|---|
 | [Руководство и сверка](EP-0057-US-0004-TK-0001-guide/EP-0057-US-0004-TK-0001-guide.md) | docs | US-0001–0003 | AC-01, AC-02 |
+| [TK-0002 · Сверить индекс после исправления поставки](EP-0057-US-0004-TK-0002-index/EP-0057-US-0004-TK-0002-index.md) | docs | EP-0057-US-0003-TK-0005-nested-reports | AC-01, AC-02 |
 
 ## Gaps and backlog
 
