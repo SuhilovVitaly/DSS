@@ -26,6 +26,7 @@
 | US-0002 / AC-02 | [EP-0058-US-0002-TK-0005-overflow](EP-0058-US-0002-freeport/EP-0058-US-0002-TK-0005-overflow/EP-0058-US-0002-TK-0005-overflow.md) | Alpha5825 | Не отправлять остаток переполненного поля |
 | US-0003 / AC-02 | [EP-0058-US-0003-TK-0004-paid](EP-0058-US-0003-journal/EP-0058-US-0003-TK-0004-paid/EP-0058-US-0003-TK-0004-paid.md) | Alpha5834 | Признак оплаты рейса |
 | US-0003 / AC-02 | [EP-0058-US-0003-TK-0005-trip](EP-0058-US-0003-journal/EP-0058-US-0003-TK-0005-trip/EP-0058-US-0003-TK-0005-trip.md) | Alpha5835 | Отличить новый вылет от возвращения после оплаты |
+| US-0003 / AC-03 | [EP-0058-US-0003-TK-0006-waypoints](EP-0058-US-0003-journal/EP-0058-US-0003-TK-0006-waypoints/EP-0058-US-0003-TK-0006-waypoints.md) | Alpha5836 | Проверить дополнительные точки и сохранить предупреждения |
 
 ## Осмотр оператором
 

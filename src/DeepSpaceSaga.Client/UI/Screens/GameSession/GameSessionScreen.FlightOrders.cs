@@ -90,6 +90,10 @@ public sealed partial class GameSessionScreen
         public FlightRequest? Draft { get; set; }
         public string? Pending { get; private set; }
         public string? Error { get; private set; }
+        internal void ClearError()
+        {
+            if (Pending == null) Error = null;
+        }
 
         public double? PendingSpeedMps { get; private set; }
         public double? PendingHeadingDeg { get; private set; }

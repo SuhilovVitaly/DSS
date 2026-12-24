@@ -7,7 +7,7 @@ namespace DeepSpaceSaga.Client.UI.Screens.GameSession;
 
 public sealed partial class GameSessionScreen
 {
-    private GameSessionHandle.Course? _journalDraft;
+    private readonly Dictionary<FlightPoint, GameSessionHandle.Course> _journalStops = [];
     private bool _returnToJournal;
     private int _routeRow, _dragRoute = -1;
 
@@ -40,14 +40,16 @@ public sealed partial class GameSessionScreen
         _flightCard.Draft = null;
         _routeGoal = null;
         _numberInput = null;
-        _journalDraft = null;
+        _journalStops.Clear();
         _dragRoute = -1;
         _routeActions.Clear();
+        _flightCard.ClearError();
     }
 
     private bool ValidateJournalDraft()
     {
-        if (_journalDraft == null || _buffer.Latest?.Snapshot is { } latest && CurrentCourse(_journalDraft, latest))
+        if (_journalStops.Count == 0 || _buffer.Latest?.Snapshot is { } latest &&
+            _journalStops.Values.All(stop => CurrentCourse(stop, latest)))
             return true;
         ClearDraft();
         _returnToJournal = true;
@@ -59,7 +61,7 @@ public sealed partial class GameSessionScreen
         if (_flightCard.Pending != null) return;
         if (_handle?.JournalCourse is not { } course)
         {
-            if (ValidateJournalDraft() && _flightCard.Draft == null) _journalDraft = null;
+            if (ValidateJournalDraft() && _flightCard.Draft == null) _journalStops.Clear();
             return;
         }
         _handle.JournalCourse = null;
@@ -68,9 +70,8 @@ public sealed partial class GameSessionScreen
         _pickRoute = false;
         _returnToJournal = false;
         ClearDraft();
-        _journalDraft = course;
-        if (!ValidateJournalDraft()) return;
         OpenRoute(new(course.Goal.X, course.Goal.Y), null, course);
+        ValidateJournalDraft();
     }
 
     private string? _routeObject;
@@ -127,7 +128,7 @@ public sealed partial class GameSessionScreen
         _proposal = null;
         var draft = route.Request with { Points = route.Request.Points.RemoveRange(0, route.Index) };
         _flightCard.Draft = draft;
-        _journalDraft = null;
+        _journalStops.Clear();
         _pausedDraft = route.Status == FlightStatus.Paused ? (route.Id, draft) : null;
         _routeRow = 0;
         _dragRoute = -1;
@@ -148,7 +149,8 @@ public sealed partial class GameSessionScreen
 
     private void OpenRoute(FlightPoint point, string? id, GameSessionHandle.Course? course = null)
     {
-        _journalDraft = course;
+        _journalStops.Clear();
+        if (course != null) _journalStops[point] = course;
         _proposal = null;
         _pausedDraft = null;
         _flightCard.Draft = FreezePoint(point) with { PilotSpeed = true }; _routeRow = 0; _dragRoute = -1;
@@ -163,9 +165,12 @@ public sealed partial class GameSessionScreen
         if (next == draft) return;
         _flightCard.Draft = next;
         if (next == null) { ClearDraft(); return; }
+        if (_journalStops.Count > 0)
+            foreach (var key in _journalStops.Keys.Where(k => !next.Points.Contains(k)).ToArray())
+                _journalStops.Remove(key);
         if (next.Points[^1] != draft.Points[^1])
         {
-            _routeCoordinate = next.Points[^1]; _routeGoal = null; _routeObject = null;
+            _routeCoordinate = next.Points[^1]; _routeGoal = _journalStops.GetValueOrDefault(_routeCoordinate)?.Goal; _routeObject = null;
         }
         _routeRow = Math.Clamp(edit == "add" ? next.Points.Length - 1 : _routeRow + (edit == "up" ? -1 : edit == "down" ? 1 : 0), 0, next.Points.Length - 1);
     }
@@ -195,9 +200,22 @@ public sealed partial class GameSessionScreen
         var id = GroupAt(x, y)?.Id ?? PickMapItem(x, y).Id;
         var contact = ObservedContact(_buffer.Latest!.Snapshot, id);
         var point = goal != null ? new FlightPoint(goal.X, goal.Y) : contact == null ? new FlightPoint(wx, wy) : new FlightPoint(contact.X, contact.Y);
-        ChangeRoute("add", point);
-        if (_flightCard.Draft != draft) { _routeObject = goal != null ? null : contact?.ObjectId; _routeGoal = goal; }
+        AppendWaypoint(point, goal, contact?.ObjectId);
         return true;
+    }
+
+    internal void AppendWaypoint(FlightPoint point, AuroraTarget? goal, string? contact)
+    {
+        var draft = _flightCard.Draft;
+        ChangeRoute("add", point);
+        if (_flightCard.Draft == draft) return;
+        _routeObject = goal != null ? null : contact;
+        _routeGoal = goal;
+        if (goal == null || _journalStops.Count == 0 || _buffer.Latest?.Snapshot is not { } world) return;
+        var job = world.DemoCampaign?.Transport?.StationJobs?.Obligations
+            .FirstOrDefault(j => j.Status == "active" && j.Target == goal);
+        _journalStops.TryAdd(point, new(world.WorldRevision, world.PlayerShipObjectId!, goal, job?.ContractId));
+        ValidateJournalDraft();
     }
 
     private bool DragRoute(float x, float y)
@@ -207,6 +225,9 @@ public sealed partial class GameSessionScreen
         _routeRow = _dragRoute;
         ChangeRoute("drag", new(wx, wy)); return true;
     }
+
+    internal static string PreviewHint(string key, bool journal) =>
+        journal && key == "RouteHint" ? Station.ChapterAction.Text("confirm") : FlightText(key);
 
     private void DrawDraft(SKCanvas canvas, AuthoritativeSnapshot world)
     {
@@ -234,13 +255,13 @@ public sealed partial class GameSessionScreen
             }
         }
         string finish = draft.FinalMode ?? FlightFinal.Stop;
-        var journal = _journalDraft != null ? _routeGoal : null;
+        var journal = _journalStops.GetValueOrDefault(draft.Points[^1])?.Goal;
         string title = journal == null ? $"{FlightText("Route")} {n}/16 · {FlightText(finish)}"
-            : $"{FlightText(finish)} · {Station.ChapterAction.Text("range")} {journal.RadiusKm:0.#} {Localization.Get("Aurora.Job.km")} · {Localization.Get(journal.NameKey)}";
+            : $"{FlightText(finish)} · {Station.ChapterAction.Text("range")} {journal.RadiusKm:0.#} {Localization.Get("Aurora.Job.km")} · {(journal.Kind == "beacon" ? Station.ChapterAction.Text("beacon") : Localization.Get(journal.NameKey))}";
         FlightLine(canvas, title, r.Left + 8, top + 20, width - (n > 6 ? 100 : 16));
-        var hint = _flightCard.Error is { } error ? Localization.FlightError(error) : FlightText(_flightCard.Pending == null ? _routeIssue ?? DraftHint(draft, FindPlayerShipMotion(world), PanelEngine?.EngineMotion) : "Pending");
-        if (journal != null && _flightCard.Pending == null && _flightCard.Error == null && _routeIssue == null)
-            hint = Station.ChapterAction.Text("confirm");
+        string key = _flightCard.Pending == null
+            ? _routeIssue ?? DraftHint(draft, FindPlayerShipMotion(world), PanelEngine?.EngineMotion) : "Pending";
+        var hint = _flightCard.Error is { } error ? Localization.FlightError(error) : PreviewHint(key, journal != null);
         FlightLine(canvas, hint, r.Left + 8, top + 43, width - 16);
         int first = (_routeRow / 6) * 6;
         if (n > 6)
