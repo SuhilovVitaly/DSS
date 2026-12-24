@@ -314,5 +314,11 @@
   "Aurora.Alpha.kit.installed": "Сканер обломков установлен и исправен",
   "Aurora.Alpha.kit.enough": "Денег на оборудование хватает",
   "Aurora.Alpha.kit.removed": "На хранение · {item}",
-  "Aurora.Alpha.kit.extra": "Дополнительно"
+  "Aurora.Alpha.kit.extra": "Дополнительно",
+  "Aurora.Alpha.reserve.outbound": "До центра 17b · {kg} кг",
+  "Aurora.Alpha.reserve.round": "Через 17b в порт · {kg} кг",
+  "Aurora.Alpha.reserve.available": "В баке {kg} кг",
+  "Aurora.Alpha.reserve.short": "Не хватает {kg} кг",
+  "Aurora.Alpha.reserve.estimate": "По прямой через центр. Манёвры изменят расход.",
+  "Aurora.Alpha.reserve.unknown": "Расход до 17b и обратно неизвестен"
 }

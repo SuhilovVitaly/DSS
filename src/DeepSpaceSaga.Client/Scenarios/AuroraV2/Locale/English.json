@@ -314,5 +314,11 @@
   "Aurora.Alpha.kit.installed": "Wreck scanner installed and operational",
   "Aurora.Alpha.kit.enough": "Equipment budget covered",
   "Aurora.Alpha.kit.removed": "To storage · {item}",
-  "Aurora.Alpha.kit.extra": "Extras"
+  "Aurora.Alpha.kit.extra": "Extras",
+  "Aurora.Alpha.reserve.outbound": "To 17b centre · {kg} kg",
+  "Aurora.Alpha.reserve.round": "Via 17b to port · {kg} kg",
+  "Aurora.Alpha.reserve.available": "On board {kg} kg",
+  "Aurora.Alpha.reserve.short": "Short by {kg} kg",
+  "Aurora.Alpha.reserve.estimate": "Via the centre in a straight line. Manoeuvres affect fuel use.",
+  "Aurora.Alpha.reserve.unknown": "Fuel to 17b and back unknown"
 }
