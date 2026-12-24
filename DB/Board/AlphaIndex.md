@@ -2,7 +2,7 @@
 
 [План и границы](PlayableAlpha.md) · [Проверки](AlphaChecks.md)
 
-5 эпиков, 23 истории, 85 тикетов. Ссылки ведут к полным путям Board. Каталог сгруппирован по эпикам. Порядок параллельной работы показан в разделе [«Как распределить работу»](#как-распределить-работу). Общие файлы менять последовательно. Номера AC действуют внутри своей истории.
+5 эпиков, 24 истории, 86 тикетов. Ссылки ведут к полным путям Board. Каталог сгруппирован по эпикам. Порядок параллельной работы показан в разделе [«Как распределить работу»](#как-распределить-работу). Общие файлы менять последовательно. Номера AC действуют внутри своей истории.
 
 ## [EP-0057 · Отдельная сборка «Авроры» для тестера](EP-0057-alpha-build/Documentation.md)
 
@@ -212,6 +212,14 @@
 | [TK-0001](EP-0060-alpha-recovery/EP-0060-US-0003-continuity/EP-0060-US-0003-TK-0001-boundaries/EP-0060-US-0003-TK-0001-boundaries.md) | Сравнить состояния на двух сторонах важных переходов | local-client | 2 | [EP-0060-US-0002-TK-0004](EP-0060-alpha-recovery/EP-0060-US-0002-disk/EP-0060-US-0002-TK-0004-retry/EP-0060-US-0002-TK-0004-retry.md), [EP-0057-US-0003-TK-0002](EP-0057-alpha-build/EP-0057-US-0003-inspect/EP-0057-US-0003-TK-0002-manifest/EP-0057-US-0003-TK-0002-manifest.md), [EP-0059-US-0004-TK-0002](EP-0059-alpha-voyage/EP-0059-US-0004-economy/EP-0059-US-0004-TK-0002-detour/EP-0059-US-0004-TK-0002-detour.md), [EP-0059-US-0005-TK-0004](EP-0059-alpha-voyage/EP-0059-US-0005-return-range/EP-0059-US-0005-TK-0004-warning/EP-0059-US-0005-TK-0004-warning.md) | AC-01 |
 | [TK-0002](EP-0060-alpha-recovery/EP-0060-US-0003-continuity/EP-0060-US-0003-TK-0002-messages/EP-0060-US-0003-TK-0002-messages.md) | Сообщить о резервной записи даже без загруженного сценария | content-data | 3 | [EP-0060-US-0003-TK-0001](EP-0060-alpha-recovery/EP-0060-US-0003-continuity/EP-0060-US-0003-TK-0001-boundaries/EP-0060-US-0003-TK-0001-boundaries.md) | AC-02 |
 | [TK-0003](EP-0060-alpha-recovery/EP-0060-US-0003-continuity/EP-0060-US-0003-TK-0003-fallback/EP-0060-US-0003-TK-0003-fallback.md) | Продолжить с предыдущего мира и объяснить выбор | client | 5 | [EP-0060-US-0003-TK-0002](EP-0060-alpha-recovery/EP-0060-US-0003-continuity/EP-0060-US-0003-TK-0002-messages/EP-0060-US-0003-TK-0002-messages.md) | AC-03 |
+
+### [EP-0060-US-0004 · Описать восстановление и осмотр](EP-0060-alpha-recovery/EP-0060-US-0004-documentation/EP-0060-US-0004-documentation.md)
+
+Зависимости — [EP-0060-US-0001](EP-0060-alpha-recovery/EP-0060-US-0001-harbour/EP-0060-US-0001-harbour.md), [EP-0060-US-0002](EP-0060-alpha-recovery/EP-0060-US-0002-disk/EP-0060-US-0002-disk.md), [EP-0060-US-0003](EP-0060-alpha-recovery/EP-0060-US-0003-continuity/EP-0060-US-0003-continuity.md).
+
+| Тикет | Результат | Слой | Файлов | Зависимость | AC |
+|---|---|---|---:|---|---|
+| [TK-0001](EP-0060-alpha-recovery/EP-0060-US-0004-documentation/EP-0060-US-0004-TK-0001-guide/EP-0060-US-0004-TK-0001-guide.md) | Согласовать правила восстановления и проверить навигацию | docs | 10 | [EP-0060-US-0001-TK-0004](EP-0060-alpha-recovery/EP-0060-US-0001-harbour/EP-0060-US-0001-TK-0004-decision/EP-0060-US-0001-TK-0004-decision.md), [EP-0060-US-0002-TK-0004](EP-0060-alpha-recovery/EP-0060-US-0002-disk/EP-0060-US-0002-TK-0004-retry/EP-0060-US-0002-TK-0004-retry.md), [EP-0060-US-0003-TK-0003](EP-0060-alpha-recovery/EP-0060-US-0003-continuity/EP-0060-US-0003-TK-0003-fallback/EP-0060-US-0003-TK-0003-fallback.md) | AC-01, AC-02 |
 
 ## [EP-0061 · Решение о выдаче играбельной альфы](EP-0061-alpha-acceptance/Documentation.md)
 
