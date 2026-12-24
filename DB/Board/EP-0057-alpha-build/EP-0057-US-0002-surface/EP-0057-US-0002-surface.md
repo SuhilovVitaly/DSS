@@ -66,6 +66,7 @@ ticket_plan_approval: workflow
 | [TK-0001 · Различить запуск боя и песочницу](EP-0057-US-0002-TK-0001-controls/EP-0057-US-0002-TK-0001-controls.md) | client | [EP-0057-US-0001-TK-0003](../EP-0057-US-0001-package/EP-0057-US-0001-TK-0003-isolate/EP-0057-US-0001-TK-0003-isolate.md) | AC-01 |
 | [TK-0002 · Проверить владельца при каждом способе загрузки](EP-0057-US-0002-TK-0002-owners/EP-0057-US-0002-TK-0002-owners.md) | client | [EP-0057-US-0002-TK-0001](EP-0057-US-0002-TK-0001-controls/EP-0057-US-0002-TK-0001-controls.md) | AC-02 |
 | [TK-0003 · Закрыть служебную выгрузку карты](EP-0057-US-0002-TK-0003-diagnostics/EP-0057-US-0002-TK-0003-diagnostics.md) | client | EP-0057-US-0002-TK-0001-controls | AC-01 |
+| [TK-0004 · Сохранить ревизию после отказа F9](EP-0057-US-0002-TK-0004-resume/EP-0057-US-0002-TK-0004-resume.md) | client | EP-0057-US-0002-TK-0002-owners | AC-02 |
 
 ## Gaps and backlog
 

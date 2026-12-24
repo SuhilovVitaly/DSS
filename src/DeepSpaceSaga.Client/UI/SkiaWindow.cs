@@ -2632,8 +2632,7 @@ await _connectionLoader.CreateAsync(() => _sessionFactory.CreateSessionFromSave(
         {
             InterfaceLog.Write($"{logPrefix} failed: {ex.Message}");
             if (newSession is not null) await newSession.DisposeAsync();
-            previousSession?.DebugTuningFiles.Activate();
-            previousSession?.ActivateAutosave(saveInitialState: !PublicDemoProfile.IsAlpha);
+            ResumeRejectedLoad(previousSession);
             if (!_closing && _screens.Current is not BattleResultsScreen && !rescue && logPrefix is not ("Continue" or "Checkpoint"))
             {
                 await OpenLoadWindowAsync();
@@ -2667,6 +2666,13 @@ await _connectionLoader.CreateAsync(() => _sessionFactory.CreateSessionFromSave(
         newSession.ActivateAutosave(saveInitialState: false);
 
         return true;
+    }
+
+    internal static void ResumeRejectedLoad(GameSessionHandle? previous)
+    {
+        previous?.DebugTuningFiles.Activate();
+        // Keep the previous autosave baseline. The world can advance while a quickload is pending.
+        previous?.ActivateAutosave();
     }
 
     /// <summary>The actual Load/Continue routing seam; never starts or replays combat.</summary>

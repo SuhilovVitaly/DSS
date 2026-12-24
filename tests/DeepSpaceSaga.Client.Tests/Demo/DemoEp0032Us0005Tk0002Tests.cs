@@ -100,11 +100,11 @@ public sealed class DemoEp0032Us0005Tk0002Tests
         Assert.Equal(ScreenEvent.None, screen.OnMouseDown(500, MenuLayout.PanelTop(800) + MenuLayout.CreditsY + 20));
     }
 
-    private static AuthoritativeSnapshot Snapshot(ulong sequence, long revision, long commit, bool battle = false) =>
+    internal static AuthoritativeSnapshot Snapshot(ulong sequence, long revision, long commit, bool battle = false) =>
         new(sequence, 0, SimulationSpeed.Speed0, [], IsTacticalBattleActive: battle, DemoCampaign: new(revision, commit,
             Start: new(1, "demo", 32, "home", [new("home", "service")], "shared")));
 
-    private sealed class Connection : IGameSessionConnection
+    internal sealed class Connection : IGameSessionConnection
     {
         public readonly TaskCompletionSource Called = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public TaskCompletionSource Written = new(TaskCreationOptions.RunContinuationsAsynchronously);
