@@ -182,7 +182,7 @@ public sealed partial class SimulationEngine
         long refill = checked((long)decimal.Ceiling(kg) * store.Offers.Single(i => i.Category == "fuel").Price +
             (long)decimal.Ceiling(days) * store.Offers.Single(i => i.Category == "food").Price);
         string? risk = engine.FuelAmountKg - ship.RescueFuelUsedFraction < kg ? "fuel" :
-            RationsAboard(ship) < days * 2 ? "food" : null;
+            RemainingChapterDays(ship) < days ? "food" : null;
         return new(outbound, roundTrip, kg, refill, payout - refill, risk);
     }
 }

@@ -290,7 +290,7 @@
   "Aurora.Alpha.trip.replenishment": "Refill {tokens} ₮ · {kg} kg · {days} person-days",
   "Aurora.Alpha.trip.net": "Net {tokens} ₮",
   "Aurora.Alpha.trip.mixed": "Multiple destinations or special order. No shared estimate.",
-  "Aurora.Alpha.trip.estimate": "One straight-line trip. Manoeuvres, wages and stops affect the result.",
+  "Aurora.Alpha.trip.estimate": "Estimate for one straight-line round trip. Manoeuvres, wages and stops affect the result.",
   "Aurora.Alpha.trip.fuel": "Low fuel",
   "Aurora.Alpha.trip.food": "Low food",
   "Aurora.Alpha.trip.alone": "Solo"

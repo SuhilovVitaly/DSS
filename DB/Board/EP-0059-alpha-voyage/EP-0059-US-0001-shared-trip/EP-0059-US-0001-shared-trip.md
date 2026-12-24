@@ -69,6 +69,7 @@ ticket_plan_approval: workflow
 | [TK-0002 · Оценить один вылет и возврат с разгрузкой](EP-0059-US-0001-TK-0002-combine/EP-0059-US-0001-TK-0002-combine.md) | engine | [EP-0059-US-0001-TK-0001](EP-0059-US-0001-TK-0001-quote/EP-0059-US-0001-TK-0001-quote.md) | AC-02 |
 | [TK-0003 · Развести оценку и фактическую оплату](EP-0059-US-0001-TK-0003-trip/EP-0059-US-0001-TK-0003-trip.md) | content-data | [EP-0059-US-0001-TK-0002](EP-0059-US-0001-TK-0002-combine/EP-0059-US-0001-TK-0002-combine.md) | AC-03 |
 | [TK-0004 · Показать общий расчёт рядом с активными заказами](EP-0059-US-0001-TK-0004-total/EP-0059-US-0001-TK-0004-total.md) | client | [EP-0059-US-0001-TK-0003](EP-0059-US-0001-TK-0003-trip/EP-0059-US-0001-TK-0003-trip.md) | AC-04 |
+| [TK-0005 · Согласовать оценку пути туда и обратно](EP-0059-US-0001-TK-0005-fraction/EP-0059-US-0001-TK-0005-fraction.md) | engine | EP-0059-US-0001-TK-0004-total | AC-02 |
 
 ## Gaps and backlog
 

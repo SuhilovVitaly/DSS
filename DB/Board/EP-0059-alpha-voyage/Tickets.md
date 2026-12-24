@@ -14,6 +14,7 @@
 | US-0001 / AC-02 | [EP-0059-US-0001-TK-0002-combine](EP-0059-US-0001-shared-trip/EP-0059-US-0001-TK-0002-combine/EP-0059-US-0001-TK-0002-combine.md) | Alpha5912 | Оценить один вылет и возврат с разгрузкой |
 | US-0001 / AC-03 | [EP-0059-US-0001-TK-0003-trip](EP-0059-US-0001-shared-trip/EP-0059-US-0001-TK-0003-trip/EP-0059-US-0001-TK-0003-trip.md) | Alpha5913 | Развести оценку и фактическую оплату |
 | US-0001 / AC-04 | [EP-0059-US-0001-TK-0004-total](EP-0059-US-0001-shared-trip/EP-0059-US-0001-TK-0004-total/EP-0059-US-0001-TK-0004-total.md) | Alpha5914 | Показать общий расчёт рядом с активными заказами |
+| US-0001 / AC-02, AC-03 | [EP-0059-US-0001-TK-0005-fraction](EP-0059-US-0001-shared-trip/EP-0059-US-0001-TK-0005-fraction/EP-0059-US-0001-TK-0005-fraction.md) | Alpha5912 | Согласовать оценку пути туда и обратно |
 | US-0002 / AC-01 | [EP-0059-US-0002-TK-0001-penalty](EP-0059-US-0002-penalty/EP-0059-US-0002-TK-0001-penalty/EP-0059-US-0002-TK-0001-penalty.md) | Alpha5921 | Передать разбивку штрафа отдельно от сохранённых обязательств |
 | US-0002 / AC-02 | [EP-0059-US-0002-TK-0002-forecast](EP-0059-US-0002-penalty/EP-0059-US-0002-TK-0002-forecast/EP-0059-US-0002-TK-0002-forecast.md) | Alpha5922 | Использовать единый расчёт отказа и исполнения |
 | US-0002 / AC-03 | [EP-0059-US-0002-TK-0003-cancel](EP-0059-US-0002-penalty/EP-0059-US-0002-TK-0003-cancel/EP-0059-US-0002-TK-0003-cancel.md) | Alpha5923 | Назвать необратимое действие и показать возврат |

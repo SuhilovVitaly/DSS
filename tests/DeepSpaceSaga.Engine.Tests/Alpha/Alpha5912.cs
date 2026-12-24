@@ -51,6 +51,30 @@ public class Alpha5912
     }
 
     [Fact]
+    public void FractionalMeal()
+    {
+        using var game = ChapterFlow.Start();
+        ChapterFlow.Freeport(game);
+        var save = game.CaptureSaveState();
+        var world = save.GameState;
+        game.LoadScenario(save with
+        {
+            GameState = world with
+            {
+                SpaceObjects = world.SpaceObjects.Select(o => o.ObjectId == world.PlayerShipObjectId
+                    ? o with { EmergencyRations = 1 } : o).ToArray(),
+                DemoCampaign = world.DemoCampaign! with { RationUsageMs = 8640000 }
+            }
+        }, true);
+        var cargo = ChapterFlow.Board(game).Offers.Single(o => o.Type == "cargo" && o.ObjectiveId == "pier");
+        Assert.Null(cargo.Budget!.UnavailableReason);
+        ChapterFlow.Accept(game, "cargo");
+        var quote = ChapterFlow.Board(game).TripEstimate!;
+        Assert.InRange(quote.PersonDays!.Value, 0.5m, 0.9m);
+        Assert.Null(quote.Reason);
+    }
+
+    [Fact]
     public void DebtAndFraction()
     {
         ChapterTripEstimate Quote(decimal kg, decimal food, long debt = 25) =>

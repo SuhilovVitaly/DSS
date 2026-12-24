@@ -290,7 +290,7 @@
   "Aurora.Alpha.trip.replenishment": "Пополнение {tokens} ₮ · {kg} кг · {days} чел.-дн.",
   "Aurora.Alpha.trip.net": "Итог {tokens} ₮",
   "Aurora.Alpha.trip.mixed": "Разные цели или особый заказ. Общей оценки нет.",
-  "Aurora.Alpha.trip.estimate": "Один рейс по прямой. Манёвры, жалованье и остановки меняют итог.",
+  "Aurora.Alpha.trip.estimate": "Оценка одного рейса по прямой туда и обратно. Манёвры, жалованье и остановки меняют итог.",
   "Aurora.Alpha.trip.fuel": "Мало топлива",
   "Aurora.Alpha.trip.food": "Мало еды",
   "Aurora.Alpha.trip.alone": "Отдельно"
