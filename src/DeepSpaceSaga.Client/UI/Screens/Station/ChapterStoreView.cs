@@ -13,6 +13,9 @@ internal static class ChapterStoreView
         [.. shop.Offers.Where(i => !alpha || !Restricted(i) || i.Stored > 0 || shop.Slots.Any(s => s.ItemId == i.Id))
             .OrderBy(i => i.Id switch { "hull" => 0, "wreck" => 1, _ => 2 })];
 
+    internal static bool Matches(ShopCommand quote, string item, ShopAction action, string? slotId, int quantity) =>
+        quote.OfferId == item && quote.Action == action && quote.SlotId == slotId && quote.Quantity == quantity;
+
     internal static bool Current(AuroraShop? shop, ShopCommand quote) =>
         shop != null && shop.VisitId == quote.VisitId && shop.Revision == quote.ExpectedRevision &&
         shop.Offers.Any(i => i.Id == quote.OfferId);

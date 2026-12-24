@@ -128,7 +128,13 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
             return ScreenEvent.None;
         }
         if (!_bounds.Contains(x, y)) return _cancel.Open ? ScreenEvent.None : ScreenEvent.CloseContracts;
-        _buttons.FirstOrDefault(b => b.Rect.Contains(x, y)).Click?.Invoke();
+        var click = _buttons.FirstOrDefault(b => b.Rect.Contains(x, y)).Click;
+        // No handler from this layout may act on a new selection before the next frame.
+        if (click != null)
+        {
+            _buttons.Clear();
+            click();
+        }
         if (_launch) { _launch = false; return ScreenEvent.OpenTacticalBattle; }
         return _close ? ScreenEvent.CloseContracts : ScreenEvent.None;
     }
@@ -349,6 +355,12 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
         int limit = action == ShopAction.Refill ? RefillLimit(shop, item, money) : 1;
         _quantity = Math.Clamp(_quantity, 1, Math.Max(limit, 1));
         long due = remove ? 0 : item.Due * _quantity;
+        string? slotId = action is ShopAction.Install or ShopAction.Remove or ShopAction.Replace ? selected?.Id : null;
+        if (_quote != null && !ChapterStoreView.Matches(_quote, item.Id, action, slotId, _quantity))
+        {
+            _quote = null;
+            _message = "Store.stale";
+        }
         Info(209, $"{S("price")} {item.Price} ₮   ·   {S("trade")} {item.TradeIn} ₮   ·   {S("due")} {due} ₮");
         if (action == ShopAction.Refill)
         {
@@ -385,7 +397,7 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
                 Button(canvas, SKRect.Create(x + 24 + i * 486, y + 264, 476, 44), (_platform == i ? "✓ " : "") + text,
                     () => { _platform = index; _quote = null; });
             }
-            Info(314, string.Join("     ", shop.Slots.Where(s => s.Kind == AuroraSlotKind.Drone)
+            if (item.Id != "optical") Info(314, string.Join("     ", shop.Slots.Where(s => s.Kind == AuroraSlotKind.Drone)
                 .Select(s => S(s.Id) + " · " + S(s.ItemId ?? "free"))));
         }
         bool ownedOnly = alpha && !ChapterStoreView.Allowed(item, action);
@@ -395,20 +407,22 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
             ? K("removed").Replace("{item}", S(old)) + "  ·  " : "";
         if (action != ShopAction.Refill)
             TripSummary.Print(canvas, $"{outgoing}{S("net")} {money - due} ₮", x + 30, y + 421, 940, TabletopStyle.Gold);
-        TripSummary.Print(canvas, item.Id == "optical" ? K("optical") : K("reserves"), x + 30, y + 511, 940, TabletopStyle.Ink);
+        if (item.Id == "optical")
+            TripSummary.Print(canvas, K("optical"), x + 30, y + 340, 940, TabletopStyle.Ink);
+        TripSummary.Print(canvas, K("reserves"), x + 30, y + 511, 940, TabletopStyle.Ink);
         string verb = action switch
         {
             ShopAction.BuyDrone => "buy",
             _ => action.ToString().ToLowerInvariant()
         };
-        Button(canvas, SKRect.Create(x + 70, y + 438, 400, 52), S(_quote == null ? "return" : "cancel"),
+        bool confirming = _quote != null;
+        Button(canvas, SKRect.Create(x + (confirming ? 540 : 70), y + 438, 400, 52), S(_quote == null ? "return" : "cancel"),
             () => { if (_quote == null) _item = null; _quote = null; });
-        Button(canvas, SKRect.Create(x + 540, y + 438, 400, 52), S(_quote == null ? verb : "confirm") + $" · {due} ₮",
+        Button(canvas, SKRect.Create(x + (confirming ? 70 : 540), y + 438, 400, 52), S(_quote == null ? verb : "confirm") + $" · {due} ₮",
             () =>
             {
                 if (_quote == null)
-                    _quote = new(Id(), shop.Revision, shop.VisitId, item.Id, action,
-                        action is ShopAction.Install or ShopAction.Remove or ShopAction.Replace ? selected?.Id : null, _quantity);
+                    _quote = new(Id(), shop.Revision, shop.VisitId, item.Id, action, slotId, _quantity);
                 else if (ChapterStoreView.Current(session.Buffer.Latest?.Snapshot.DemoCampaign?.Shop, _quote))
                 {
                     Submit(_quote);

@@ -305,7 +305,7 @@
   "Aurora.Alpha.kit.hull": "Стриж · цена {price} ₮",
   "Aurora.Alpha.kit.trade": "Выкуп {trade} ₮ · доплата {due} ₮",
   "Aurora.Alpha.kit.scanner": "Сканер обломков {due} ₮",
-  "Aurora.Alpha.kit.optical": "Оптика для осмотра не заменяет сканер обломков. Исследование сигнатур впереди.",
+  "Aurora.Alpha.kit.optical": "Для осмотра хватит бортового компьютера. Оптика не сканирует обломки. Сигнатуры изучим позже.",
   "Aurora.Alpha.kit.owned": "Свой прибор на хранении · установить бесплатно",
   "Aurora.Alpha.kit.slot": "Освободите платформу или замените модуль",
   "Aurora.Alpha.kit.missing": "Не хватает {tokens} ₮",

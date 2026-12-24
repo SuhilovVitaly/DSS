@@ -24,6 +24,7 @@
 | US-0003 / AC-02 | [EP-0059-US-0003-TK-0002-basket](EP-0059-US-0003-kit/EP-0059-US-0003-TK-0002-basket/EP-0059-US-0003-TK-0002-basket.md) | Alpha5932 | Разделить стоимость комплекта и разрешение покупки |
 | US-0003 / AC-03 | [EP-0059-US-0003-TK-0003-threshold](EP-0059-US-0003-kit/EP-0059-US-0003-TK-0003-threshold/EP-0059-US-0003-TK-0003-threshold.md) | Alpha5933 | Посчитать недостающую сумму из текущих предложений |
 | US-0003 / AC-04 | [EP-0059-US-0003-TK-0004-compare](EP-0059-US-0003-kit/EP-0059-US-0003-TK-0004-compare/EP-0059-US-0003-TK-0004-compare.md) | Alpha5934 | Показать доплату и выбор полезного оснащения |
+| US-0003 / AC-04 | [EP-0059-US-0003-TK-0005-selection](EP-0059-US-0003-kit/EP-0059-US-0003-TK-0005-selection/EP-0059-US-0003-TK-0005-selection.md) | Alpha5934 | Подтвердить показанную платформу и цену |
 | US-0004 / AC-01 | [EP-0059-US-0004-TK-0001-ledger](EP-0059-US-0004-economy/EP-0059-US-0004-TK-0001-ledger/EP-0059-US-0004-TK-0001-ledger.md) | Alpha5941 | Сверить стоимость двух реальных маршрутов по проводкам |
 | US-0004 / AC-02 | [EP-0059-US-0004-TK-0002-detour](EP-0059-US-0004-economy/EP-0059-US-0004-TK-0002-detour/EP-0059-US-0004-TK-0002-detour.md) | Alpha5942 | Отличить ошибку игрока от тупика экономики |
 | US-0005 / AC-01 | [EP-0059-US-0005-TK-0001-range](EP-0059-US-0005-return-range/EP-0059-US-0005-TK-0001-range/EP-0059-US-0005-TK-0001-range.md) | Alpha5951 | Описать две оценки для одной открытой цели |

@@ -55,6 +55,19 @@ public class Alpha5934
     }
 
     [Fact]
+    public void DifferentPlatformRequiresNewQuote()
+    {
+        ShopCommand old = new("q", 2, "visit", "wreck", ShopAction.Replace, "platform-1");
+        Assert.True(ChapterStoreView.Matches(old, "wreck", ShopAction.Replace, "platform-1", 1));
+        Assert.False(ChapterStoreView.Matches(old, "wreck", ShopAction.Replace, "platform-2", 1));
+        Assert.False(ChapterStoreView.Matches(old, "wreck", ShopAction.Install, "platform-1", 1));
+        Assert.False(ChapterStoreView.Matches(old, "optical", ShopAction.Replace, "platform-1", 1));
+        Assert.False(ChapterStoreView.Matches(old, "wreck", ShopAction.Replace, "platform-1", 2));
+        Assert.Contains("ship computer", Alpha5811.Read("English")["Aurora.Alpha.kit.optical"]);
+        Assert.Contains("бортового компьютера", Alpha5811.Read("Russian")["Aurora.Alpha.kit.optical"]);
+    }
+
+    [Fact]
     public void StaleVisit()
     {
         ShopCommand command = new("id", 2, "visit", "hull", ShopAction.Exchange);
