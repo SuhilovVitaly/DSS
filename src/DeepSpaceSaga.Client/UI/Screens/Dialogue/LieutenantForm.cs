@@ -18,6 +18,8 @@ internal sealed class LieutenantForm(LieutenantCatalog options) : IDisposable
     private ConfirmLieutenantCommand? _command;
     private Task<DemoCampaignResponse>? _pending;
     private bool _accepted;
+    internal bool RetryPending => _pending == null && _command != null;
+    internal readonly ChapterStoragePrompt Storage = new();
     internal bool Busy => _pending != null || _accepted;
     internal bool Waiting => _pending != null || _command != null;
     internal string FirstName => _fields[0];
@@ -94,6 +96,7 @@ internal sealed class LieutenantForm(LieutenantCatalog options) : IDisposable
             _command = new(Guid.NewGuid().ToString("N"), revision, instance, dialogueRevision, profile);
         }
         _error = null;
+        Storage.Reset();
         _pending = send(_command);
     }
 

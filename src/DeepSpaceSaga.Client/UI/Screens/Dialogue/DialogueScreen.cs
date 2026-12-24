@@ -23,6 +23,7 @@ internal sealed class DialogueScreen : IScreen
         .FirstOrDefault(e => e.DialogueId == _state.DialogueDefinitionId);
     private string? _error;
     private LieutenantForm? _form;
+    internal void CancelDiscard() => _form?.Storage.Reset();
     internal bool FreeportDock => _state.DialogueDefinitionId == "freeport";
     internal bool SecurityBriefing => _state.DialogueDefinitionId == "security";
     internal bool EditingProfile => _state is { DialogueDefinitionId: "shuttle", CurrentNodeId: "identity", Frame: not null };
@@ -155,6 +156,12 @@ internal sealed class DialogueScreen : IScreen
         if (Poll() == ScreenEvent.CloseDialogue) return ScreenEvent.CloseDialogue;
         if (EditingProfile)
         {
+            if (_form is { RetryPending: true } retry && PublicDemoProfile.IsAlpha)
+            {
+                if (key == Key.Escape && retry.Storage.Confirming) retry.Storage.Back();
+                else if (key == Key.Enter && !retry.Storage.Confirming) Submit(retry);
+                return ScreenEvent.None;
+            }
             if (Form is { } form && form.KeyDown(key)) Submit(form);
             return ScreenEvent.None;
         }
@@ -200,6 +207,8 @@ internal sealed class DialogueScreen : IScreen
         if (Poll() == ScreenEvent.CloseDialogue) return ScreenEvent.CloseDialogue;
         if (EditingProfile)
         {
+            if (_form is { RetryPending: true } retry && PublicDemoProfile.IsAlpha)
+                return retry.Storage.Click(x, y, ChapterStoragePrompt.Failed(_handle), () => Submit(retry));
             if (Form is { } form && form.Click(x, y, _width, _height)) Submit(form);
             return ScreenEvent.None;
         }
@@ -302,6 +311,11 @@ internal sealed class DialogueScreen : IScreen
     {
         _width = width; _height = height;
         Poll();
+        if (PublicDemoProfile.IsAlpha && _form is { Waiting: true } saving)
+        {
+            saving.Storage.Draw(canvas, width, height, "profile", ChapterStoragePrompt.Failed(_handle), saving.Busy);
+            return;
+        }
         if (Form is { } form)
         {
             form.Draw(canvas, width, height, Text(_state.TextKey));

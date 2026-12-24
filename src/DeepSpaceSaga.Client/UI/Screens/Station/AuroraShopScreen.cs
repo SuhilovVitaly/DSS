@@ -11,6 +11,10 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
     internal static bool Finished(bool alpha, DemoCampaignSnapshot? campaign, bool writing = false) =>
         alpha && !writing && campaign?.WreckScan?.ChapterComplete == true;
 
+    private readonly ChapterStoragePrompt _storage = new();
+    internal void CancelDiscard() => _storage.Reset();
+    private bool StorageActive => alpha && (_failed != null || _pending != null && _submitted is ShopCommand or ScanWrecksCommand);
+
     private string _section = initial;
     private string? _selectedJob;
     private readonly CancelOrderPrompt _cancel = new();
@@ -47,6 +51,12 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
         var next = jobs == null ? null : ChapterAction.Resolve(jobs, _selectedJob);
         var state = snapshot?.DemoCampaign;
         if (state != null) Poll(state);
+        if (StorageActive)
+        {
+            _storage.Draw(canvas, width, height, _submitted is ScanWrecksCommand ? "scan" : "shop",
+                ChapterStoragePrompt.Failed(session), _pending != null);
+            return;
+        }
         if (_cancel.Open)
         {
             if (_cancel.Matches(jobs, state?.Revision))
@@ -131,6 +141,7 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
         if (button != MouseButton.Left || _pending != null) return ScreenEvent.None;
         if (_failed != null)
         {
+            if (alpha) return _storage.Click(x, y, ChapterStoragePrompt.Failed(session), () => Submit(_failed));
             if (RetryBounds.Contains(x, y)) Submit(_failed);
             return ScreenEvent.None;
         }
@@ -149,11 +160,12 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
     public bool OnMouseMove(float x, float y) { _x = x; _y = y; return true; }
     public ScreenEvent OnMouseWheel(float x, float y, float delta)
     {
-        if (!_cancel.Open) _scroll = Math.Max(0, _scroll - Math.Sign(delta));
+        if (!StorageActive && !_cancel.Open) _scroll = Math.Max(0, _scroll - Math.Sign(delta));
         return ScreenEvent.None;
     }
     public ScreenEvent OnKeyDown(Key key)
     {
+        if (StorageActive && key == Key.Escape && _storage.Confirming) _storage.Back();
         if (key != Key.Escape || _pending != null || _failed != null) return ScreenEvent.None;
         if (!_cancel.Open) return ScreenEvent.CloseContracts;
         BackToOrders();
@@ -174,6 +186,8 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
         if (_pending is not { IsCompleted: true } task) return;
         if (task.IsCompletedSuccessfully && task.Result.Applied && campaign.Revision < task.Result.Revision) return;
         _message = task.IsCompletedSuccessfully && task.Result.Applied ? "Job.sent" : "Job.failure";
+        if (alpha && task.IsCompletedSuccessfully && _submitted is ShopCommand or ScanWrecksCommand)
+            _message = task.Result.Applied ? "Alpha.storage.durable" : "Alpha.storage.rejected";
         if (task.IsCompletedSuccessfully && task.Result.Applied && _submitted is ShopCommand { Action: ShopAction.Exchange })
             _message = "Store.saved";
         if (_submitted is ScanWrecksCommand && task.IsCompletedSuccessfully && task.Result.Applied &&
@@ -193,6 +207,7 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
     {
         if (_pending != null || _failed != null && _failed != command) return;
         _message = null;
+        _storage.Reset();
         _submitted = command;
         _failed = null;
         _pending = session.ExecuteDemoCampaignAsync(command).AsTask();

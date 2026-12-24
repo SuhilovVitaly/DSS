@@ -1433,6 +1433,22 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                             await StartGameSessionAsync(payload);
                     }
                     break;
+                case ScreenEvent.DiscardFailedChapter:
+                    if (ReferenceEquals(origin, _screens.Current) && origin is DialogueScreen or AuroraShopScreen &&
+                        _session is { } failedOwner)
+                    {
+                        try
+                        {
+                            if (await DiscardChapterAsync(failedOwner) && !_closing && ReferenceEquals(failedOwner, _session))
+                                await ReturnToMainMenuAsync();
+                        }
+                        finally
+                        {
+                            if (origin is DialogueScreen form) form.CancelDiscard();
+                            if (origin is AuroraShopScreen store) store.CancelDiscard();
+                        }
+                    }
+                    break;
                 case ScreenEvent.ConfirmFreeportReturn:
                     if (_screens.Current is GameMenuScreen portMenu && ReferenceEquals(origin, portMenu) &&
                         FreeportAction(_session, PublicDemoProfile.IsAlpha)?.Invoke() == RescueCheckpointStatus.Ready)
@@ -2760,6 +2776,22 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             flow.RestoreResultsModal = true;
         }
         return flow;
+    }
+
+    internal static async Task<bool> DiscardChapterAsync(GameSessionHandle owner)
+    {
+        if (owner.Connection is not Engine.LocalClient.IFailedChapterExit { HasFailedChapterWrite: true } exit) return false;
+        try
+        {
+            await owner.SuspendAutosaveAsync();
+            await exit.AbandonFailedChapterAsync();
+            return true;
+        }
+        catch (Exception error) when (error is InvalidOperationException or OperationCanceledException or TimeoutException)
+        {
+            owner.ActivateAutosave();
+            return false;
+        }
     }
 
     private async Task ReturnToMainMenuAsync()
