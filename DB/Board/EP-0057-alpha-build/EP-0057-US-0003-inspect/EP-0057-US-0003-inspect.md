@@ -67,6 +67,7 @@ ticket_plan_approval: workflow
 | [TK-0002 · Сверить распакованный пакет и версию](EP-0057-US-0003-TK-0002-manifest/EP-0057-US-0003-TK-0002-manifest.md) | tooling | [EP-0057-US-0003-TK-0001](EP-0057-US-0003-TK-0001-verify/EP-0057-US-0003-TK-0001-verify.md) | AC-02 |
 | [TK-0003 · Защитить действующий профиль от проверочного режима](EP-0057-US-0003-TK-0003-profile-guard/EP-0057-US-0003-TK-0003-profile-guard.md) | client | EP-0057-US-0003-TK-0001-verify | AC-01 |
 | [TK-0004 · Проверять состав до создания эталона](EP-0057-US-0003-TK-0004-clean-reference/EP-0057-US-0003-TK-0004-clean-reference.md) | tooling | EP-0057-US-0003-TK-0003-profile-guard | AC-02 |
+| [TK-0005 · Исключить вложенные отчёты](EP-0057-US-0003-TK-0005-nested-reports/EP-0057-US-0003-TK-0005-nested-reports.md) | tooling | EP-0057-US-0003-TK-0004-clean-reference | AC-02 |
 
 ## Gaps and backlog
 

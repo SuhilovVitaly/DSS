@@ -226,7 +226,7 @@ internal static class AlphaPackage
                 path.EndsWith(".test.json", StringComparison.OrdinalIgnoreCase) || path.EndsWith("/DebugPoints.json", StringComparison.OrdinalIgnoreCase) ||
                 path.StartsWith("Settings.", StringComparison.OrdinalIgnoreCase) && path != "Settings.json" ||
                 Path.GetFileName(path).StartsWith("debug", StringComparison.OrdinalIgnoreCase) ||
-                path.ToLowerInvariant() is "package.json" or "verification.json" || path.EndsWith(".md", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".log", StringComparison.OrdinalIgnoreCase))
+                Path.GetFileName(path).ToLowerInvariant() is "package.json" or "verification.json" || path.EndsWith(".md", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".log", StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("Private package file: " + path);
         }
         foreach (string path in Required)

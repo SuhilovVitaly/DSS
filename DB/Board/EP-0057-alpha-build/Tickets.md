@@ -17,6 +17,7 @@
 | US-0003 / AC-02 | [EP-0057-US-0003-TK-0002-manifest](EP-0057-US-0003-inspect/EP-0057-US-0003-TK-0002-manifest/EP-0057-US-0003-TK-0002-manifest.md) | Alpha5732 | Сравнение состава, SHA и архива, отказ с путём |
 | US-0003 / AC-01 | [EP-0057-US-0003-TK-0003-profile-guard](EP-0057-US-0003-inspect/EP-0057-US-0003-TK-0003-profile-guard/EP-0057-US-0003-TK-0003-profile-guard.md) | Alpha5733 | Профиль проверки вне профиля игрока |
 | US-0003 / AC-02 | [EP-0057-US-0003-TK-0004-clean-reference](EP-0057-US-0003-inspect/EP-0057-US-0003-TK-0004-clean-reference/EP-0057-US-0003-TK-0004-clean-reference.md) | Alpha5734 | Нет посторонних отчётов и DLL |
+| US-0003 / AC-02 | [EP-0057-US-0003-TK-0005-nested-reports](EP-0057-US-0003-inspect/EP-0057-US-0003-TK-0005-nested-reports/EP-0057-US-0003-TK-0005-nested-reports.md) | Alpha5735 | Вложенные отчёты отклонены |
 | US-0004 / AC-01, AC-02 | [EP-0057-US-0004-TK-0001-guide](EP-0057-US-0004-documentation/EP-0057-US-0004-TK-0001-guide/EP-0057-US-0004-TK-0001-guide.md) | Сверка Markdown и графа | Инструкция, история, навигация и граф согласованы |
 
 ## Проверки
