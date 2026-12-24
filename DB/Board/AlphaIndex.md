@@ -2,7 +2,7 @@
 
 [План и границы](PlayableAlpha.md) · [Проверки](AlphaChecks.md)
 
-5 эпиков, 21 история, 64 тикета. Ссылки ведут к полным путям Board. Каталог сгруппирован по эпикам. Порядок параллельной работы показан в разделе [«Как распределить работу»](#как-распределить-работу). Общие файлы менять последовательно. Номера AC действуют внутри своей истории.
+5 эпиков, 22 истории, 77 тикетов. Ссылки ведут к полным путям Board. Каталог сгруппирован по эпикам. Порядок параллельной работы показан в разделе [«Как распределить работу»](#как-распределить-работу). Общие файлы менять последовательно. Номера AC действуют внутри своей истории.
 
 ## [EP-0057 · Отдельная сборка «Авроры» для тестера](EP-0057-alpha-build/Documentation.md)
 
@@ -59,6 +59,8 @@
 | [TK-0001](EP-0058-alpha-first-run/EP-0058-US-0001-ambush/EP-0058-US-0001-TK-0001-ambush/EP-0058-US-0001-TK-0001-ambush.md) | Объяснить ставки и фазу первого боя | content-data | 3 | [EP-0057-US-0001-TK-0003](EP-0057-alpha-build/EP-0057-US-0001-package/EP-0057-US-0001-TK-0003-isolate/EP-0057-US-0001-TK-0003-isolate.md) | AC-01 |
 | [TK-0002](EP-0058-alpha-first-run/EP-0058-US-0001-ambush/EP-0058-US-0001-TK-0002-turn/EP-0058-US-0001-TK-0002-turn.md) | Привязать подсказку к фактической фазе засады | client | 4 | [EP-0058-US-0001-TK-0001](EP-0058-alpha-first-run/EP-0058-US-0001-ambush/EP-0058-US-0001-TK-0001-ambush/EP-0058-US-0001-TK-0001-ambush.md) | AC-02 |
 | [TK-0003](EP-0058-alpha-first-run/EP-0058-US-0001-ambush/EP-0058-US-0001-TK-0003-outcome/EP-0058-US-0001-TK-0003-outcome.md) | Показать цену исхода до выхода из результатов | client | 3 | [EP-0058-US-0001-TK-0002](EP-0058-alpha-first-run/EP-0058-US-0001-ambush/EP-0058-US-0001-TK-0002-turn/EP-0058-US-0001-TK-0002-turn.md) | AC-03 |
+| [TK-0004](EP-0058-alpha-first-run/EP-0058-US-0001-ambush/EP-0058-US-0001-TK-0004-legacy/EP-0058-US-0001-TK-0004-legacy.md) | Оставить исход старой Aurora без изменений | client | 3 | [EP-0058-US-0001-TK-0003](EP-0058-alpha-first-run/EP-0058-US-0001-ambush/EP-0058-US-0001-TK-0003-outcome/EP-0058-US-0001-TK-0003-outcome.md) | AC-03 |
+| [TK-0005](EP-0058-alpha-first-run/EP-0058-US-0001-ambush/EP-0058-US-0001-TK-0005-hitbox/EP-0058-US-0001-TK-0005-hitbox.md) | Перехватить нажатие по строке приказа | client | 2 | [EP-0058-US-0001-TK-0002](EP-0058-alpha-first-run/EP-0058-US-0001-ambush/EP-0058-US-0001-TK-0002-turn/EP-0058-US-0001-TK-0002-turn.md) | AC-02 |
 
 ### [EP-0058-US-0002 · Вернуться к управлению после смены героя](EP-0058-alpha-first-run/EP-0058-US-0002-freeport/EP-0058-US-0002-freeport.md)
 
@@ -67,8 +69,10 @@
 | Тикет | Результат | Слой | Файлов | Зависимость | AC |
 |---|---|---|---:|---|---|
 | [TK-0001](EP-0058-alpha-first-run/EP-0058-US-0002-freeport/EP-0058-US-0002-TK-0001-helm/EP-0058-US-0002-TK-0001-helm.md) | Развести роль героя и состояние полёта | content-data | 3 | [EP-0058-US-0001-TK-0003](EP-0058-alpha-first-run/EP-0058-US-0001-ambush/EP-0058-US-0001-TK-0003-outcome/EP-0058-US-0001-TK-0003-outcome.md) | AC-01 |
-| [TK-0002](EP-0058-alpha-first-run/EP-0058-US-0002-freeport/EP-0058-US-0002-TK-0002-pilot/EP-0058-US-0002-TK-0002-pilot.md) | Исправить данные без повторного выбора героя | client | 3 | [EP-0058-US-0002-TK-0001](EP-0058-alpha-first-run/EP-0058-US-0002-freeport/EP-0058-US-0002-TK-0001-helm/EP-0058-US-0002-TK-0001-helm.md) | AC-02 |
+| [TK-0002](EP-0058-alpha-first-run/EP-0058-US-0002-freeport/EP-0058-US-0002-TK-0002-pilot/EP-0058-US-0002-TK-0002-pilot.md) | Исправить данные без повторного выбора героя | client | 3 | [EP-0058-US-0002-TK-0004](EP-0058-alpha-first-run/EP-0058-US-0002-freeport/EP-0058-US-0002-TK-0004-helm-content/EP-0058-US-0002-TK-0004-helm-content.md) | AC-02 |
 | [TK-0003](EP-0058-alpha-first-run/EP-0058-US-0002-freeport/EP-0058-US-0002-TK-0003-dock/EP-0058-US-0002-TK-0003-dock.md) | Вернуть понятное действие после паузы и отказа | client | 4 | [EP-0058-US-0002-TK-0002](EP-0058-alpha-first-run/EP-0058-US-0002-freeport/EP-0058-US-0002-TK-0002-pilot/EP-0058-US-0002-TK-0002-pilot.md) | AC-03 |
+| [TK-0004](EP-0058-alpha-first-run/EP-0058-US-0002-freeport/EP-0058-US-0002-TK-0004-helm-content/EP-0058-US-0002-TK-0004-helm-content.md) | Восстановить перевод и проверки формы | content-data | 4 | [EP-0058-US-0002-TK-0001](EP-0058-alpha-first-run/EP-0058-US-0002-freeport/EP-0058-US-0002-TK-0001-helm/EP-0058-US-0002-TK-0001-helm.md) | AC-01 |
+| [TK-0005](EP-0058-alpha-first-run/EP-0058-US-0002-freeport/EP-0058-US-0002-TK-0005-overflow/EP-0058-US-0002-TK-0005-overflow.md) | Не отправлять остаток переполненного поля | client | 2 | [EP-0058-US-0002-TK-0002](EP-0058-alpha-first-run/EP-0058-US-0002-freeport/EP-0058-US-0002-TK-0002-pilot/EP-0058-US-0002-TK-0002-pilot.md) | AC-02 |
 
 ### [EP-0058-US-0003 · Найти действие для активного рейса](EP-0058-alpha-first-run/EP-0058-US-0003-journal/EP-0058-US-0003-journal.md)
 
@@ -78,7 +82,13 @@
 |---|---|---|---:|---|---|
 | [TK-0001](EP-0058-alpha-first-run/EP-0058-US-0003-journal/EP-0058-US-0003-TK-0001-journal/EP-0058-US-0003-TK-0001-journal.md) | Сформулировать шаги рейса | content-data | 3 | [EP-0058-US-0002-TK-0003](EP-0058-alpha-first-run/EP-0058-US-0002-freeport/EP-0058-US-0002-TK-0003-dock/EP-0058-US-0002-TK-0003-dock.md) | AC-01 |
 | [TK-0002](EP-0058-alpha-first-run/EP-0058-US-0003-journal/EP-0058-US-0003-TK-0002-next/EP-0058-US-0003-TK-0002-next.md) | Собрать следующее действие из открытых обязательств | client | 3 | [EP-0058-US-0003-TK-0001](EP-0058-alpha-first-run/EP-0058-US-0003-journal/EP-0058-US-0003-TK-0001-journal/EP-0058-US-0003-TK-0001-journal.md) | AC-02 |
-| [TK-0003](EP-0058-alpha-first-run/EP-0058-US-0003-journal/EP-0058-US-0003-TK-0003-course/EP-0058-US-0003-TK-0003-course.md) | Связать журнал с подтверждением маршрута | client | 5 | [EP-0058-US-0003-TK-0002](EP-0058-alpha-first-run/EP-0058-US-0003-journal/EP-0058-US-0003-TK-0002-next/EP-0058-US-0003-TK-0002-next.md) | AC-03 |
+| [TK-0003](EP-0058-alpha-first-run/EP-0058-US-0003-journal/EP-0058-US-0003-TK-0003-course/EP-0058-US-0003-TK-0003-course.md) | Связать журнал с подтверждением маршрута | client | 7 | [EP-0058-US-0003-TK-0002](EP-0058-alpha-first-run/EP-0058-US-0003-journal/EP-0058-US-0003-TK-0002-next/EP-0058-US-0003-TK-0002-next.md) | AC-03 |
+| [TK-0004](EP-0058-alpha-first-run/EP-0058-US-0003-journal/EP-0058-US-0003-TK-0004-paid/EP-0058-US-0003-TK-0004-paid.md) | Передать оплату текущего рейса | engine | 3 | [EP-0058-US-0003-TK-0002](EP-0058-alpha-first-run/EP-0058-US-0003-journal/EP-0058-US-0003-TK-0002-next/EP-0058-US-0003-TK-0002-next.md) | AC-02 |
+| [TK-0005](EP-0058-alpha-first-run/EP-0058-US-0003-journal/EP-0058-US-0003-TK-0005-trip/EP-0058-US-0003-TK-0005-trip.md) | Отличить новый вылет от возвращения после оплаты | client | 4 | [EP-0058-US-0003-TK-0004](EP-0058-alpha-first-run/EP-0058-US-0003-journal/EP-0058-US-0003-TK-0004-paid/EP-0058-US-0003-TK-0004-paid.md) | AC-02 |
+| [TK-0006](EP-0058-alpha-first-run/EP-0058-US-0003-journal/EP-0058-US-0003-TK-0006-waypoints/EP-0058-US-0003-TK-0006-waypoints.md) | Проверить дополнительные точки и сохранить предупреждения | client | 3 | [EP-0058-US-0003-TK-0003](EP-0058-alpha-first-run/EP-0058-US-0003-journal/EP-0058-US-0003-TK-0003-course/EP-0058-US-0003-TK-0003-course.md) | AC-03 |
+| [TK-0007](EP-0058-alpha-first-run/EP-0058-US-0003-journal/EP-0058-US-0003-TK-0007-throttle/EP-0058-US-0003-TK-0007-throttle.md) | Задать пилотскую скорость при полёте к пирсу | engine | 1 | [EP-0058-US-0003-TK-0004](EP-0058-alpha-first-run/EP-0058-US-0003-journal/EP-0058-US-0003-TK-0004-paid/EP-0058-US-0003-TK-0004-paid.md) | AC-03 |
+| [TK-0008](EP-0058-alpha-first-run/EP-0058-US-0003-journal/EP-0058-US-0003-TK-0008-depart/EP-0058-US-0003-TK-0008-depart.md) | Подсказать установку скорости после начала курса | content-data | 3 | [EP-0058-US-0003-TK-0001](EP-0058-alpha-first-run/EP-0058-US-0003-journal/EP-0058-US-0003-TK-0001-journal/EP-0058-US-0003-TK-0001-journal.md) | AC-01 |
+| [TK-0009](EP-0058-alpha-first-run/EP-0058-US-0003-journal/EP-0058-US-0003-TK-0009-menu/EP-0058-US-0003-TK-0009-menu.md) | Проверить цель из контекстного меню | client | 3 | [EP-0058-US-0003-TK-0006](EP-0058-alpha-first-run/EP-0058-US-0003-journal/EP-0058-US-0003-TK-0006-waypoints/EP-0058-US-0003-TK-0006-waypoints.md) | AC-03 |
 
 ### [EP-0058-US-0004 · Увидеть конец доступной истории](EP-0058-alpha-first-run/EP-0058-US-0004-ending/EP-0058-US-0004-ending.md)
 
@@ -88,6 +98,16 @@
 |---|---|---|---:|---|---|
 | [TK-0001](EP-0058-alpha-first-run/EP-0058-US-0004-ending/EP-0058-US-0004-TK-0001-ending/EP-0058-US-0004-TK-0001-ending.md) | Отделить итог от продолжения истории | content-data | 3 | [EP-0058-US-0003-TK-0003](EP-0058-alpha-first-run/EP-0058-US-0003-journal/EP-0058-US-0003-TK-0003-course/EP-0058-US-0003-TK-0003-course.md) | AC-01 |
 | [TK-0002](EP-0058-alpha-first-run/EP-0058-US-0004-ending/EP-0058-US-0004-TK-0002-closure/EP-0058-US-0004-TK-0002-closure.md) | Показать подтверждённый итог и сохранить доступ к журналу | client | 4 | [EP-0058-US-0004-TK-0001](EP-0058-alpha-first-run/EP-0058-US-0004-ending/EP-0058-US-0004-TK-0001-ending/EP-0058-US-0004-TK-0001-ending.md) | AC-02 |
+| [TK-0003](EP-0058-alpha-first-run/EP-0058-US-0004-ending/EP-0058-US-0004-TK-0003-fixtures/EP-0058-US-0004-TK-0003-fixtures.md) | Дождаться окончания диалога в проверке скана | client | 2 | [EP-0058-US-0004-TK-0002](EP-0058-alpha-first-run/EP-0058-US-0004-ending/EP-0058-US-0004-TK-0002-closure/EP-0058-US-0004-TK-0002-closure.md) | AC-02 |
+| [TK-0004](EP-0058-alpha-first-run/EP-0058-US-0004-ending/EP-0058-US-0004-TK-0004-shortcut/EP-0058-US-0004-TK-0004-shortcut.md) | Доставить Ctrl+J с клавиатуры на карту | client | 2 | [EP-0058-US-0004-TK-0002](EP-0058-alpha-first-run/EP-0058-US-0004-ending/EP-0058-US-0004-TK-0002-closure/EP-0058-US-0004-TK-0002-closure.md) | AC-02 |
+
+### [EP-0058-US-0005 · Документация первого прохождения](EP-0058-alpha-first-run/EP-0058-US-0005-documentation/EP-0058-US-0005-documentation.md)
+
+Зависимости — [EP-0058-US-0001](EP-0058-alpha-first-run/EP-0058-US-0001-ambush/EP-0058-US-0001-ambush.md), [EP-0058-US-0002](EP-0058-alpha-first-run/EP-0058-US-0002-freeport/EP-0058-US-0002-freeport.md), [EP-0058-US-0003](EP-0058-alpha-first-run/EP-0058-US-0003-journal/EP-0058-US-0003-journal.md), [EP-0058-US-0004](EP-0058-alpha-first-run/EP-0058-US-0004-ending/EP-0058-US-0004-ending.md).
+
+| Тикет | Результат | Слой | Файлов | Зависимость | AC |
+|---|---|---|---:|---|---|
+| [TK-0001](EP-0058-alpha-first-run/EP-0058-US-0005-documentation/EP-0058-US-0005-TK-0001-guide/EP-0058-US-0005-TK-0001-guide.md) | Актуализировать правила первого прохождения | docs | 13 | [EP-0058-US-0004-TK-0004](EP-0058-alpha-first-run/EP-0058-US-0004-ending/EP-0058-US-0004-TK-0004-shortcut/EP-0058-US-0004-TK-0004-shortcut.md) | AC-01, AC-02 |
 
 ## [EP-0059 · Доходный рейс, понятный риск и покупка «Стрижа»](EP-0059-alpha-voyage/Documentation.md)
 

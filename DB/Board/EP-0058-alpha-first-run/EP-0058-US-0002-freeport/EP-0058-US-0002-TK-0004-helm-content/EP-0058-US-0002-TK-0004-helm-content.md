@@ -5,7 +5,7 @@ ticket: EP-0058-US-0002-TK-0004-helm-content
 title: "Восстановить перевод и проверки формы"
 stage: verified
 approval_kind: workflow
-layer: client
+layer: content-data
 depends_on: ["EP-0058-US-0002-TK-0001-helm"]
 files_touched: 4
 serves: ["AC-01"]

@@ -65,8 +65,8 @@ ticket_plan_approval: workflow
 |---|---|---|---|
 | [TK-0001 · Отделить итог от продолжения истории](EP-0058-US-0004-TK-0001-ending/EP-0058-US-0004-TK-0001-ending.md) | content-data | [EP-0058-US-0003-TK-0003](../EP-0058-US-0003-journal/EP-0058-US-0003-TK-0003-course/EP-0058-US-0003-TK-0003-course.md) | AC-01 |
 | [TK-0002 · Показать подтверждённый итог и сохранить доступ к журналу](EP-0058-US-0004-TK-0002-closure/EP-0058-US-0004-TK-0002-closure.md) | client | [EP-0058-US-0004-TK-0001](EP-0058-US-0004-TK-0001-ending/EP-0058-US-0004-TK-0001-ending.md) | AC-02 |
-| [TK-0003 · Дождаться окончания диалога в проверке скана](EP-0058-US-0004-TK-0003-fixtures/EP-0058-US-0004-TK-0003-fixtures.md) | client | EP-0058-US-0004-TK-0002-closure | AC-02 |
-| [TK-0004 · Доставить Ctrl+J с клавиатуры на карту](EP-0058-US-0004-TK-0004-shortcut/EP-0058-US-0004-TK-0004-shortcut.md) | client | EP-0058-US-0004-TK-0002-closure | AC-02 |
+| [TK-0003 · Дождаться окончания диалога в проверке скана](EP-0058-US-0004-TK-0003-fixtures/EP-0058-US-0004-TK-0003-fixtures.md) | client | [EP-0058-US-0004-TK-0002](EP-0058-US-0004-TK-0002-closure/EP-0058-US-0004-TK-0002-closure.md) | AC-02 |
+| [TK-0004 · Доставить Ctrl+J с клавиатуры на карту](EP-0058-US-0004-TK-0004-shortcut/EP-0058-US-0004-TK-0004-shortcut.md) | client | [EP-0058-US-0004-TK-0002](EP-0058-US-0004-TK-0002-closure/EP-0058-US-0004-TK-0002-closure.md) | AC-02 |
 
 ## Gaps and backlog
 

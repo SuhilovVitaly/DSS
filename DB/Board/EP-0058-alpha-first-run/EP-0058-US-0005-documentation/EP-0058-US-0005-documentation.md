@@ -5,7 +5,6 @@ title: "Документация первого прохождения"
 stage: draft
 dependencies: ["EP-0058-US-0001-ambush", "EP-0058-US-0002-freeport", "EP-0058-US-0003-journal", "EP-0058-US-0004-ending"]
 ticket_plan: approved
-product_acceptance: open
 ---
 # Документация первого прохождения
 
