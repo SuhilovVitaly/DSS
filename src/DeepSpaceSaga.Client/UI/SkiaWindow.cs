@@ -391,7 +391,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         _previousProfileRenderTimestamp = callbackStart;
 
         // TEMP DIAG — startup timing investigation, remove once resolved.
-        bool isFirstFrame = !_firstFrameLogged;
+        bool isFirstFrame = !_firstFrameLogged && _startupStopwatch != null;
         var diagSw = isFirstFrame ? System.Diagnostics.Stopwatch.StartNew() : null;
         if (isFirstFrame && _startupStopwatch is not null)
             InterfaceLog.Write($"STARTUP DIAG: OnRender first entered — {_startupStopwatch.ElapsedMilliseconds} ms since Main() start");

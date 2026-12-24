@@ -19,7 +19,8 @@ internal static class PublicDemoProfile
 #else
     internal static bool Enabled => false;
 #endif
-    internal static string Root => Enabled ? ResolveRoot(Environment.GetEnvironmentVariable("DSS_DEMO_PROFILE_ROOT"),
+    internal static string Root => IsAlpha ? ResolveAlphaRoot(Environment.GetEnvironmentVariable("DSS_ALPHA_PROFILE_ROOT"),
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppContext.BaseDirectory) : Enabled ? ResolveRoot(Environment.GetEnvironmentVariable("DSS_DEMO_PROFILE_ROOT"),
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)) : AppContext.BaseDirectory;
     // Only mutable preferences and slots belong to the profile. Content paths are installation-relative.
     internal static string ContentSettings(string install) => Path.Combine(install, "Settings.json");
@@ -44,6 +45,49 @@ internal static class PublicDemoProfile
         if (string.IsNullOrWhiteSpace(requested)) return Path.Combine(localApplicationData, "DeepSpaceSaga", "Demo");
         if (!Path.IsPathFullyQualified(requested)) throw new InvalidDataException("The demo profile directory must be absolute.");
         return Path.GetFullPath(requested);
+    }
+
+    internal static string ResolveAlphaRoot(string? requested, string local, string install)
+    {
+        string path = string.IsNullOrWhiteSpace(requested) ? Path.Combine(local, "DeepSpaceSaga", "AuroraAlpha") : requested;
+        if (!Path.IsPathFullyQualified(path)) throw new InvalidDataException("An absolute Aurora α profile is required.");
+        path = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
+        if (Overlaps(path, install) || Overlaps(path, ResolveRoot(null, local)))
+            throw new InvalidDataException("Use a separate Aurora α profile outside the installation and Demo profile.");
+        RejectLinks(path);
+        return path;
+    }
+
+    internal static bool Overlaps(string first, string second)
+    {
+        static bool ContainsPath(string parent, string child)
+        {
+            string relative = Path.GetRelativePath(parent, child);
+            return !Path.IsPathRooted(relative) && relative != ".." && !relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal);
+        }
+        return ContainsPath(first, second) || ContainsPath(second, first);
+    }
+
+    private static void RejectLinks(string path)
+    {
+        for (var dir = new DirectoryInfo(path); dir != null; dir = dir.Parent)
+            if (dir.LinkTarget != null) throw new InvalidDataException("Profile redirection is not supported: " + dir.Name);
+    }
+
+    internal static void PrepareAlpha(string install, string profile)
+    {
+        foreach (var item in new[] { "Settings.json", "Interface.log", "Saves", "Screenshots", "BattleMetrics" })
+        {
+            string file = Path.Combine(profile, item);
+            if (new FileInfo(file).LinkTarget != null || new DirectoryInfo(file).LinkTarget != null)
+                throw new InvalidDataException("Redirected profile entry: " + item);
+        }
+        Prepare(install, profile);
+        using var settings = File.Open(Path.Combine(profile, "Settings.json"), FileMode.Open, FileAccess.ReadWrite, FileShare.Read);
+        using var log = File.Open(Path.Combine(profile, "Interface.log"), FileMode.OpenOrCreate, FileAccess.Write, FileShare.ReadWrite);
+        string saves = Directory.CreateDirectory(Path.Combine(profile, "Saves")).FullName;
+        using var probe = new FileStream(Path.Combine(saves, Guid.NewGuid().ToString("N") + ".tmp"),
+            FileMode.CreateNew, FileAccess.Write, FileShare.None, 1, FileOptions.DeleteOnClose);
     }
 
     internal static async Task VerifyInstallation(string output)

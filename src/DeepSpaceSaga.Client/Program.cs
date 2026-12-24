@@ -17,13 +17,24 @@ public static class Program
         }
         if (PublicDemoProfile.Enabled)
         {
-            PublicDemoProfile.Prepare(AppContext.BaseDirectory, PublicDemoProfile.Root);
-            Localization.ApplyLanguage(Localization.ReadLanguageSetting(PublicDemoProfile.Settings));
+            try
+            {
+                if (PublicDemoProfile.IsAlpha) PublicDemoProfile.PrepareAlpha(AppContext.BaseDirectory, PublicDemoProfile.Root);
+                else PublicDemoProfile.Prepare(AppContext.BaseDirectory, PublicDemoProfile.Root);
+                Localization.ApplyLanguage(Localization.ReadLanguageSetting(PublicDemoProfile.Settings));
+            }
+            catch (Exception ex) when (PublicDemoProfile.IsAlpha && ex is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException or NotSupportedException)
+            {
+                Console.Error.WriteLine($"Aurora α — невозможно записать профиль / cannot write profile: {ex.Message}");
+                Environment.ExitCode = 1;
+                return;
+            }
         }
-        // TEMP DIAG — startup timing investigation, remove once resolved.
-        var startupStopwatch = System.Diagnostics.Stopwatch.StartNew();
-        using (var proc = System.Diagnostics.Process.GetCurrentProcess())
+        var startupStopwatch = Environment.GetEnvironmentVariable("DSS_STARTUP_DIAG") == "1"
+            ? System.Diagnostics.Stopwatch.StartNew() : null;
+        if (startupStopwatch != null)
         {
+            using var proc = System.Diagnostics.Process.GetCurrentProcess();
             var beforeMain = DateTime.Now - proc.StartTime;
             InterfaceLog.Write(
                 $"STARTUP DIAG: OS process start to Main() entry — {beforeMain.TotalMilliseconds:F0} ms (.NET host/runtime init)");
