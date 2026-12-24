@@ -1,4 +1,9 @@
 {
+  "Aurora.Alpha.ending.title": "Конец альфы · Обнаружено поле обломков",
+  "Aurora.Alpha.ending.summary": "Судьба экипажа неизвестна. Можно продолжать полёты и брать заказы.",
+  "Aurora.Alpha.ending.later": "Поиск деталей продолжится в следующей главе. В этой версии она недоступна.",
+  "Aurora.Alpha.ending.reopen": "Конец альфы · Ctrl+J",
+  "Aurora.Alpha.ending.saved": "Скан сохранён. Глава завершена.",
   "Aurora.Alpha.journal.choose": "Выберите заказ",
   "Aurora.Alpha.journal.undock": "Отстыкуйтесь от Авроры",
   "Aurora.Alpha.journal.confirm": "Проверьте курс, нажмите «Начать» и задайте скорость",
