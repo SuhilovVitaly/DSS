@@ -18,3 +18,7 @@
 ## Проверки
 
 Каталог доказательств `D:/DeepSpaceSaga/artifacts/validation/ep-0057/run-1798114038615/`. От корня DSS, SDK 10.0.400. Сборки тикетов — dotnet build tests/DeepSpaceSaga.Client.Tests (для 5732 tools/DeepSpaceSaga.Performance.Tests) -c Release --artifacts-path <каталог>/b -m:1 -nr:false. Для изменённых C# — dotnet format <проект> --verify-no-changes --no-restore --include <пути>. У всех коммитов проверка diff --cached --check. Отказы sandbox при соединении с MSBuild pipe устранены запуском сборки и форматирования вне sandbox.
+
+### US-0001 · bfce433925590d677bc5751ee8e651dd29e7874b
+
+AC-01–03. Release, Alpha5711–13 в alpha 11/11 (us1), рабочая сборка 7/7 (dev), Demo 8/8 (demo), падений и пропусков 0. Проверены оба старта через фабрику, активный журнал, пауза, раздельные записи и прежние профили EP-0048. Матрицы us1/devwin/demowin-matrix.txt и журналы *-publish.log фиксируют разные чистые win-x64 build и publish. Повторный publish прошёл, добавление Scenarios/Demo/scenario.json остановило копирование с сохранением чужого файла (reuse.log, stale.log). После NETSDK1047 из-за смены RID повторено с restore. Ревью путей и diff выявило необходимость убрать возврат к выбору на ошибке, учтено в TK-0002. Запись F10, ACL каталога и реальный бой проверяет оператор. Во всех запусках команды и точные фильтры находятся в <имя>/commands.txt, результаты — <имя>/summary.txt и <имя>/<метод>/result.trx. Каждый процесс ограничен 300000 мс с остановкой дерева.

@@ -3,7 +3,7 @@ epic: EP-0057-alpha-build
 story: EP-0057-US-0001-package
 ticket: EP-0057-US-0001-TK-0001-publish
 title: "Получить чистые выходы build и publish"
-stage: implemented
+stage: verified
 approval_kind: workflow
 layer: client
 depends_on: []
