@@ -3,7 +3,7 @@ epic: EP-0058-alpha-first-run
 story: EP-0058-US-0003-journal
 ticket: EP-0058-US-0003-TK-0001-journal
 title: "Сформулировать шаги рейса"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: content-data
 depends_on: ["EP-0058-US-0002-TK-0003-dock"]
@@ -83,3 +83,7 @@ Invoke-DssAlphaChecks -Case 5831 -Project 'tests/DeepSpaceSaga.Client.Tests/Deep
 ## Self-containment check
 
 Граница — content-data, файлов с проверками — 3. Исходные условия и ожидаемый результат заданы выше. На уровне истории проверить следующий сценарий. Открыть Ctrl+J после загрузки с пассажиром и грузом, передать один заказ и найти второй. Затем показать отличие оплаченного заказа от завершённого рейса.
+
+## Исполнение
+
+Подготовлены 16 пар строк. Срок перевозки объяснён через удержание зоны. Оплата, зачёт рейса, расторжение и сброс курса имеют отдельные подписи. Сборка Release и scoped format пройдены. Журналы в каталоге 31 [реестра](../../Tickets.md). До публикации истории тесты NOT RUN. Запланированы методы Alpha5831 из раздела Tests и соседние сценарии.
