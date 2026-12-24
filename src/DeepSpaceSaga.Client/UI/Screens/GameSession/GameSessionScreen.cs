@@ -1559,7 +1559,8 @@ public sealed partial class GameSessionScreen : IScreen
         _dockTutorial?.Update(dockHint?.Key, uiTimeMs);
         _commandsPanel.DisabledReason = FlightDisabledReason;
         _commandsPanel.Lesson(TeachingDock(buffered?.Snapshot));
-        _commandsPanel.Guide(ActiveDockTutorial?.Expanded == true ? dockHint?.Command : null);
+        _commandsPanel.Guide(ActiveDockTutorial?.Expanded == true && dockHint?.Command is { } command &&
+            IsModuleCommandEnabled(command) ? command : null);
         _commandsPanel.PresentationRevision = HashCode.Combine(buffered?.Snapshot.SnapshotSequence, _mouseX, _mouseY, _selectedObjectId);
         if (buffered?.Snapshot is { } moduleSnapshot)
         {
@@ -2545,9 +2546,14 @@ public sealed partial class GameSessionScreen : IScreen
     /// (10 px diameter at default scale): nose = radius, half-width =
     /// radius * 5/7 — the whole glyph fits inside the 10 px marker.
     /// </summary>
-    internal static string? DriftStatus(AuthoritativeSnapshot? world) =>
-        world?.RescueShuttle is { HasThrust: false } fuel && fuel.ShipId == world.PlayerShipObjectId &&
-        IsRescueMarker(world.CarrierOperations, fuel.ShipId) ? Localization.Get(world.DemoCampaign?.Aurora?.Phase == "rescued" ? "Aurora.Retry.NoThrust" : "Ship.Rescue.NoThrust") : null;
+    internal static string? DriftStatus(AuthoritativeSnapshot? world)
+    {
+        if (world?.RescueShuttle is not { HasThrust: false } fuel || fuel.ShipId != world.PlayerShipObjectId) return null;
+        bool marker = IsRescueMarker(world.CarrierOperations, fuel.ShipId);
+        if (world.DemoCampaign?.Aurora?.Phase == "rescued")
+            return Localization.Get(marker ? "Aurora.Retry.NoThrust" : "Aurora.Alpha.helm.noThrust");
+        return marker ? Localization.Get("Ship.Rescue.NoThrust") : null;
+    }
 
     internal static bool IsRescueMarker(CarrierOperationsSnapshot? ship, string id) =>
         ship is { ShipClassId: "ship.rescue-shuttle" } && ship.ShipId == id;
