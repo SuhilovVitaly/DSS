@@ -1,4 +1,10 @@
 {
+  "Aurora.Alpha.return.open": "К первой стоянке",
+  "Aurora.Alpha.return.confirm": "Вернуться на шаттл",
+  "Aurora.Alpha.return.cancel": "Отмена",
+  "Aurora.Alpha.return.failed": "Ошибка возврата. Загрузите слот.",
+  "Aurora.Alpha.return.unavailable": "Первая стоянка недоступна",
+  "Aurora.Alpha.return.warning": "Все действия после беседы с оперативником будут потеряны.\nВернутся шаттл, прежний баланс и договоры.\nАвтосохранение заменится. Ручные слоты останутся.",
   "Aurora.Alpha.ending.title": "Конец альфы · Обнаружено поле обломков",
   "Aurora.Alpha.ending.summary": "Судьба экипажа неизвестна. Можно продолжать полёты и брать заказы.",
   "Aurora.Alpha.ending.later": "Поиск деталей продолжится в следующей главе. В этой версии она недоступна.",

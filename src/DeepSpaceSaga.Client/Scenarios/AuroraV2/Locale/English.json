@@ -1,4 +1,10 @@
 {
+  "Aurora.Alpha.return.open": "Return to first docking",
+  "Aurora.Alpha.return.confirm": "Restore the shuttle",
+  "Aurora.Alpha.return.cancel": "Cancel",
+  "Aurora.Alpha.return.failed": "Return failed. Load a save.",
+  "Aurora.Alpha.return.unavailable": "First docking unavailable",
+  "Aurora.Alpha.return.warning": "All progress since the officer’s briefing will be lost.\nYour shuttle, balance and contracts will be restored.\nYour autosave will change. Manual saves stay intact.",
   "Aurora.Alpha.ending.title": "End of the alpha · Wreck field discovered",
   "Aurora.Alpha.ending.summary": "The crew’s fate is unknown. You can keep flying and taking jobs.",
   "Aurora.Alpha.ending.later": "The search for parts continues in the next chapter. It is unavailable in this version.",
