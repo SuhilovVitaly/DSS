@@ -133,7 +133,7 @@ public static class Program
         public IGameSessionConnection CreateSession()
         {
             if (IsDemoProfile) return CreateSessionFromScenario(StartPath);
-            return LocalGameSessionConnection.CreateFromSettingsFile(SettingsPath, SaveDirectory, DebugTuningPath, InterfaceLog.Write, enableScenarioDebug: !Restricted);
+            return LocalGameSessionConnection.CreateFromSettingsFile(SettingsPath, SaveDirectory, DebugTuningPath, InterfaceLog.Write, enableScenarioDebug: PublicDemoProfile.DebugCommandsEnabled);
         }
 
         public IGameSessionConnection CreateSessionFromScenario(string scenarioPath)
@@ -153,7 +153,7 @@ public static class Program
                 if (!string.Equals(owner, Path.GetFullPath(scenarioPath), StringComparison.OrdinalIgnoreCase))
                     throw new InvalidOperationException("Scenario owner mismatch.");
             }
-            var connection = LocalGameSessionConnection.CreateFromScenarioFile(SettingsPath, scenarioPath, SaveDirectory, DebugTuningPath, InterfaceLog.Write, enableScenarioDebug: !Restricted);
+            var connection = LocalGameSessionConnection.CreateFromScenarioFile(SettingsPath, scenarioPath, SaveDirectory, DebugTuningPath, InterfaceLog.Write, enableScenarioDebug: PublicDemoProfile.DebugCommandsEnabled);
             return CheckOwner(connection);
         }
 
@@ -202,7 +202,7 @@ public static class Program
             GuardSlot(slotId);
             if (SlotKey.Read(slotId) is { Scenario: { } id, Id: var slot }) return LocalGameSessionConnection.OpenDebug(SettingsPath, SaveDirectory, id, slot);
             string savePath = Path.Combine(SaveDirectory, SaveSlotNaming.ToFileName(slotId));
-            var connection = LocalGameSessionConnection.CreateFromSaveFile(SettingsPath, savePath, SaveDirectory, DebugTuningPath, InterfaceLog.Write, enableScenarioDebug: !Restricted);
+            var connection = LocalGameSessionConnection.CreateFromSaveFile(SettingsPath, savePath, SaveDirectory, DebugTuningPath, InterfaceLog.Write, enableScenarioDebug: PublicDemoProfile.DebugCommandsEnabled);
 
             CheckOwner(connection);
 

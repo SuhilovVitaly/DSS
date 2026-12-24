@@ -936,7 +936,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
 
     private void HandleKeyboardEdge(Key key) => HandleKeyboardEvent(key, repeat: false);
     internal static bool CanToggleConsole(Key key, KeyModifiers modifiers, bool repeat) =>
-        !PublicDemoProfile.Enabled && !repeat && DebugConsoleController.IsToggleChord(key, modifiers);
+        PublicDemoProfile.DebugCommandsEnabled && !repeat && DebugConsoleController.IsToggleChord(key, modifiers);
 
     private void HandleKeyboardEvent(Key key, bool repeat)
     {
@@ -1019,7 +1019,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
 
     private async Task<DebugCommandResult> GoToPointAsync(DebugCommandContext context, int? number, CancellationToken token)
     {
-        if (PublicDemoProfile.Enabled || !context.IsCurrent || context.Session is not { } source || _quickSaveLoadInFlight) return DebugCommandResult.Busy();
+        if (!PublicDemoProfile.DebugCommandsEnabled || !context.IsCurrent || context.Session is not { } source || _quickSaveLoadInFlight) return DebugCommandResult.Busy();
         GameSessionHandle? next = null;
         ScenarioResources? resources = null;
         IPreparedScenarioPoint? prepared = null;

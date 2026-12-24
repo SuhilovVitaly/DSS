@@ -5,11 +5,13 @@
   </PropertyGroup>
   <ItemGroup>
     <_AlphaScenario Include="Scenarios/AuroraV2/**/*.json;Scenarios/AuroraV2/**/*.png;Scenarios/AuroraV2/**/*.webp;Scenarios/_Shared/**/*.json;Scenarios/_Shared/**/*.png;Scenarios/_Shared/**/*.webp"
-                    Exclude="Scenarios/**/DebugPoints/**;Scenarios/**/DebugPoints.json;Scenarios/**/Tests/**;Scenarios/**/Fixtures/**;Scenarios/**/*.test.json;Scenarios/AuroraV2/ScenarioContent.json" />
+                    Exclude="Scenarios/**/DebugPoints/**;Scenarios/**/DebugPoints.json;Scenarios/**/Tests/**;Scenarios/**/Fixtures/**;Scenarios/**/*.test.json" />
+    <_AlphaScenario Include="Scenarios/AuroraV2/DebugPoints/points.json" />
     <None Update="@(_AlphaScenario)"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- Replace the stripped manifest even when rebuilding into an older alpha output. -->
+    <None Update="Scenarios/AuroraV2/ScenarioContent.json" CopyToOutputDirectory="Always" CopyToPublishDirectory="Always" />
     <None Include="$(_AlphaDir)Settings.json" TargetPath="Settings.json" CopyToOutputDirectory="Always" CopyToPublishDirectory="Always" />
-    <None Include="$(_AlphaDir)ScenarioContent.json" TargetPath="Scenarios/AuroraV2/ScenarioContent.json" CopyToOutputDirectory="Always" CopyToPublishDirectory="Always" />
   </ItemGroup>
 
   <UsingTask TaskName="MakeAuroraAlpha" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
@@ -24,11 +26,8 @@
         var settings = JObject.Parse(File.ReadAllText("Settings.json"));
         settings["defaultScenario"] = "Scenarios/AuroraV2/scenario.json";
         settings["gameSettings"]["campaignProfile"] = "demo";
-        var manifest = JObject.Parse(File.ReadAllText("Scenarios/AuroraV2/ScenarioContent.json"));
-        manifest.Remove("debugPoints");
         Directory.CreateDirectory(Destination);
         File.WriteAllText(Path.Combine(Destination, "Settings.json"), settings.ToString());
-        File.WriteAllText(Path.Combine(Destination, "ScenarioContent.json"), manifest.ToString());
       ]]></Code>
     </Task>
   </UsingTask>
@@ -43,7 +42,7 @@
   <Target Name="CheckAlphaBuild" BeforeTargets="PrepareForBuild" DependsOnTargets="CheckAlphaChannel">
     <ItemGroup>
       <_Unexpected Include="$(OutDir)Scenarios/**/*;$(OutDir)Settings.*.json"
-                   Exclude="@(_AlphaScenario->'$(OutDir)%(Identity)');$(OutDir)Scenarios/AuroraV2/ScenarioContent.json" />
+                   Exclude="@(_AlphaScenario->'$(OutDir)%(Identity)')" />
     </ItemGroup>
     <Error Condition="'@(_Unexpected)' != ''" Text="Unexpected alpha build file: %(_Unexpected.Identity)" />
   </Target>

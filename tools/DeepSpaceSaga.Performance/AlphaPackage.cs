@@ -9,12 +9,13 @@ internal static class AlphaPackage
     internal sealed record Entry(string Path, long Bytes, string Sha256, string Group);
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { WriteIndented = true };
     private static readonly string[] Assemblies = ["Client", "Contracts", "Engine", "Engine.LocalClient", "Motion"];
+    private const string AlphaPoints = "Scenarios/AuroraV2/DebugPoints/points.json";
     private static readonly string[] Required =
     [
         "DeepSpaceSaga.Client.exe", "DeepSpaceSaga.Client.deps.json", "DeepSpaceSaga.Client.runtimeconfig.json",
         "coreclr.dll", "hostfxr.dll", "hostpolicy.dll", "glfw3.dll", "libSkiaSharp.dll", "System.Private.CoreLib.dll",
         "Settings.json", "Data/Locale/Russian.json", "Data/Locale/English.json", "Data/Audio/demo-audio.json",
-        "Scenarios/AuroraV2/scenario.json", "Scenarios/AuroraV2/ScenarioContent.json", "Scenarios/AuroraV2/Story/opening.json",
+        AlphaPoints, "Scenarios/AuroraV2/scenario.json", "Scenarios/AuroraV2/ScenarioContent.json", "Scenarios/AuroraV2/Story/opening.json",
         "Scenarios/AuroraV2/Locale/Russian.json", "Scenarios/AuroraV2/Locale/English.json", "Scenarios/AuroraV2/Ships/research.json",
         "Scenarios/_Shared/Dialogues/sensor-pirate-contact.json", "Scenarios/_Shared/Dialogues/station-docking.json",
         "Scenarios/_Shared/Quests/station-arrival.json", "UI/Fonts/DejaVuSans-Bold.ttf", "UI/Fonts/DejaVuSans.ttf",
@@ -222,6 +223,7 @@ internal static class AlphaPackage
                 (path.EndsWith("/scenario.json", StringComparison.OrdinalIgnoreCase) && path != "Scenarios/AuroraV2/scenario.json" ||
                  path.EndsWith("/ScenarioContent.json", StringComparison.OrdinalIgnoreCase) && path != "Scenarios/AuroraV2/ScenarioContent.json"))
                 throw new InvalidDataException("Unexpected scenario: " + path);
+            if (path == AlphaPoints) continue;
             if (!Allowed(path) || path.Split('/').Any(part => part.ToLowerInvariant() is "debug" or "debugpoints" or "debugtuning" or "tests" or "fixtures" or "saves" or "debugsaves") ||
                 path.EndsWith(".test.json", StringComparison.OrdinalIgnoreCase) || path.EndsWith("/DebugPoints.json", StringComparison.OrdinalIgnoreCase) ||
                 path.StartsWith("Settings.", StringComparison.OrdinalIgnoreCase) && path != "Settings.json" ||

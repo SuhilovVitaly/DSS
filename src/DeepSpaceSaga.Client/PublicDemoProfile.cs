@@ -23,6 +23,9 @@ internal static class PublicDemoProfile
 #else
     internal static bool Enabled => false;
 #endif
+    // Alpha shares the public menu and save restrictions, but permits console commands.
+    internal static bool DebugCommandsEnabled => IsAlpha || !Enabled;
+
     internal static string Root => IsAlpha ? ResolveAlphaRoot(Environment.GetEnvironmentVariable("DSS_ALPHA_PROFILE_ROOT"),
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppContext.BaseDirectory) : Enabled ? ResolveRoot(Environment.GetEnvironmentVariable("DSS_DEMO_PROFILE_ROOT"),
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)) : AppContext.BaseDirectory;

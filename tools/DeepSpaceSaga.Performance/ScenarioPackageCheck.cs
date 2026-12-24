@@ -33,8 +33,9 @@ internal static class ScenarioPackageCheck
 
         string chapter = Path.Combine(scenarios, "AuroraV2");
         using var manifest = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(chapter, "ScenarioContent.json")));
-        if (manifest.RootElement.TryGetProperty("debugPoints", out _))
-            throw new InvalidDataException("Unexpected ScenarioContent.json debugPoints");
+        if (!manifest.RootElement.TryGetProperty("debugPoints", out var points) ||
+            points.ValueKind != JsonValueKind.String || points.GetString() != "DebugPoints/points.json")
+            throw new InvalidDataException("Expected AuroraV2/DebugPoints/points.json in ScenarioContent.json");
         var package = ScenarioContent.Load(Path.Combine(chapter, "scenario.json"), "aurora");
         if (package?.Graph == null || package.Manifest.StoryVersion != 2 || package.Manifest.Assets == null)
             throw new InvalidDataException("Expected aurora/2 graph and assets in ScenarioContent.json");

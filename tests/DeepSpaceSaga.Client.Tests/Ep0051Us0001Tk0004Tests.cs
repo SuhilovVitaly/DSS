@@ -10,9 +10,9 @@ public sealed class Ep0051Us0001Tk0004Tests
     {
 
         var registry = DebugCommandCatalog.CreateDefault();
-        Assert.Equal(!PublicDemoProfile.Enabled, registry.TryGet("next", out _));
+        Assert.Equal(PublicDemoProfile.DebugCommandsEnabled, registry.TryGet("next", out _));
         var response = await new NextDebugCommand().ExecuteAsync(new DebugCommandContext(registry, new Host()), "list", default);
-        Assert.True(response.IsError); Assert.Contains(PublicDemoProfile.Enabled ? "недоступна" : "Сначала", response.Lines[0]);
+        Assert.True(response.IsError); Assert.Contains(PublicDemoProfile.DebugCommandsEnabled ? "Сначала" : "недоступна", response.Lines[0]);
         foreach (var text in new[] { "Старт", "Start" })
         {
             using var language = Localization.UseLocaleForTests(text == "Start" ? "English" : "Russian", new Dictionary<string, string> { { "k", text }, { "d", "description" } });

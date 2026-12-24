@@ -26,12 +26,16 @@ public class Alpha5711
             .Select(Path.GetFileName).Order(StringComparer.Ordinal));
         Assert.Single(Directory.GetFiles(dir, "Settings*.json"));
         Assert.DoesNotContain(Directory.GetFiles(Path.Combine(dir, "Scenarios"), "*", SearchOption.AllDirectories),
-            f => f.Contains("DebugPoints") || f.EndsWith(".test.json") || f.Replace('\\', '/').Contains("/Fixtures/") || f.Replace('\\', '/').Contains("/Tests/"));
+            f => f.EndsWith(".test.json") || f.Replace('\\', '/').Contains("/Fixtures/") || f.Replace('\\', '/').Contains("/Tests/"));
         using var settings = JsonDocument.Parse(File.ReadAllText(Path.Combine(dir, "Settings.json")));
         Assert.Equal("Scenarios/AuroraV2/scenario.json", settings.RootElement.GetProperty("defaultScenario").GetString());
         Assert.Equal("demo", settings.RootElement.GetProperty("gameSettings").GetProperty("campaignProfile").GetString());
         using var json = JsonDocument.Parse(File.ReadAllText(Path.Combine(dir, "Scenarios/AuroraV2/ScenarioContent.json")));
-        Assert.False(json.RootElement.TryGetProperty("debugPoints", out _));
+        Assert.Equal("DebugPoints/points.json", json.RootElement.GetProperty("debugPoints").GetString());
+        var scenarios = Path.Combine(dir, "Scenarios");
+        Assert.Equal(Path.Combine(scenarios, "AuroraV2", "DebugPoints", "points.json"),
+            Assert.Single(Directory.GetFiles(scenarios, "*", SearchOption.AllDirectories),
+                p => Path.GetRelativePath(scenarios, p).Contains("DebugPoints", StringComparison.OrdinalIgnoreCase)));
     }
 
     [Fact]

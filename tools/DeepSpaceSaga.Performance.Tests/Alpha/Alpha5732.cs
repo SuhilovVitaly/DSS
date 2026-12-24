@@ -39,7 +39,7 @@ public sealed class Alpha5732(AlphaPublish publish) : IDisposable, IClassFixture
     public void MissingAssetFails()
     {
         var files = AlphaPackage.Inventory(Package);
-        foreach (var file in new[] { "Scenarios/AuroraV2/Story/opening.json", "hostfxr.dll", "System.Runtime.dll",
+        foreach (var file in new[] { "Scenarios/AuroraV2/DebugPoints/points.json", "Scenarios/AuroraV2/Story/opening.json", "hostfxr.dll", "System.Runtime.dll",
             files.First(e => e.Path.StartsWith("Images/Persons/M11.pack/") && e.Path.EndsWith(".zip")).Path })
         {
             var error = Assert.Throws<InvalidDataException>(() => AlphaPackage.Inspect(Package,
@@ -52,7 +52,7 @@ public sealed class Alpha5732(AlphaPublish publish) : IDisposable, IClassFixture
     public void ExtraDebugPathFails()
     {
         var files = AlphaPackage.Inventory(Package);
-        foreach (string path in new[] { "Scenarios/AuroraV2/DebugPoints/points.json", "Scenarios/_Shared/Tests/x.json", "Settings.Public.json" })
+        foreach (string path in new[] { "Scenarios/AuroraV2/DebugPoints/extra.json", "Scenarios/_Shared/DebugPoints/points.json", "Scenarios/_Shared/Tests/x.json", "Settings.Public.json" })
             Assert.Contains(path, Assert.Throws<InvalidDataException>(() =>
                 AlphaPackage.Inspect(Package, [.. files, new(path, 1, "x", "extra")], Commit)).Message);
         using var invalid = new MemoryStream();

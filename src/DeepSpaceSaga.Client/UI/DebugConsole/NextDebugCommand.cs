@@ -6,7 +6,7 @@ internal sealed class NextDebugCommand : IDebugCommand
     public DebugCommandDescriptor Descriptor { get; } = new("next", "next | next N | next list", "Контрольные точки", "Загруженный сценарий");
     public async Task<DebugCommandResult> ExecuteAsync(DebugCommandContext context, string arguments, CancellationToken cancellationToken)
     {
-        if (PublicDemoProfile.Enabled) return DebugCommandResult.Error("Отладка недоступна");
+        if (!PublicDemoProfile.DebugCommandsEnabled) return DebugCommandResult.Error("Отладка недоступна");
         if (context.Session is not { } session) return DebugCommandResult.Error("Сначала откройте сценарий");
         if (string.IsNullOrWhiteSpace(arguments)) return await context.Host.GoToPointAsync(context, null, cancellationToken);
         if (arguments.Trim() != "list") return TryNumber(arguments, out int n) ? await context.Host.GoToPointAsync(context, n, cancellationToken) : DebugCommandResult.Error(Descriptor.Syntax);

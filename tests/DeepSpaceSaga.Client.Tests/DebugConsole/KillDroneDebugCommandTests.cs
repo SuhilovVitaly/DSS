@@ -26,7 +26,6 @@ namespace DeepSpaceSaga.Client.Tests.DebugConsole;
 [Collection("InterfaceLog")]
 public sealed class KillDroneDebugCommandTests
 {
-    private const string MapOpened = "Бой завершён, открыта карта";
     private static string EngineSettingsPath => Path.Combine(AppContext.BaseDirectory, "Settings.json");
     private static string TutorialPath => Path.Combine(AppContext.BaseDirectory, "Scenarios", "Tutorial", "scenario.json");
 
@@ -340,11 +339,12 @@ public sealed class KillDroneDebugCommandTests
         Assert.True(fixture.Window.DebugConsole.IsOpen);
         Assert.Equal(KillDroneDebugCommand.BattleOverText, (await Submit(fixture.Window, "kill_drone " + own[1].Id))[^1]);
 
-        Assert.Equal(MapOpened, (await Submit(fixture.Window, "exit_battle"))[^1]);
+        Assert.Equal("Открыты результаты боя", (await Submit(fixture.Window, "exit_battle"))[^1]);
 
-        Assert.IsType<GameSessionScreen>(fixture.Screens.Current);
-        var exit = Assert.Single(fixture.Proxy!.Exits);
-        Assert.Equal(over.BattleId, exit.BattleId);
+        var results = Assert.IsType<BattleResultsScreen>(fixture.Screens.Current);
+        Assert.Equal(over.BattleId, results.Flow.State!.BattleId);
+        Assert.False(fixture.Engine.IsTacticalBattleActive);
+        Assert.Empty(fixture.Proxy!.Exits);
         var carrier = ReadCarrier(Path.Combine(fixture.SaveDirectory, "campaign-continuation.json"));
         Assert.Equal(1, carrier.Revision);
         Assert.Equal(over.BattleId, carrier.LastSettlement!.BattleId);
@@ -353,7 +353,7 @@ public sealed class KillDroneDebugCommandTests
         // Nothing is left to kill or settle again.
         Assert.Equal(KillDroneDebugCommand.NoBattleText, (await Submit(fixture.Window, "kill_drone " + lost.Id))[^1]);
         Assert.Equal(ExitBattleDebugCommand.NoTutorialBattleText, (await Submit(fixture.Window, "exit_battle"))[^1]);
-        Assert.Single(fixture.Proxy.Exits);
+        Assert.Empty(fixture.Proxy.Exits);
         Assert.Equal(1, ReadCarrier(Path.Combine(fixture.SaveDirectory, "campaign-continuation.json")).Revision);
     }
 

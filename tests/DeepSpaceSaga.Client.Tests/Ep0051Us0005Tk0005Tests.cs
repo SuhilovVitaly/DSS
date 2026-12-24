@@ -16,7 +16,7 @@ public sealed class Ep0051Us0005Tk0005Tests
 
         var root = TestPaths.ClientOutput;
         Assert.Equal(!PublicDemoProfile.Enabled, File.Exists(Path.Combine(root, "Scenarios/Aurora/DebugPoints/points.json")));
-        Assert.Equal(!PublicDemoProfile.Enabled, DebugCommandCatalog.CreateDefault().TryGet("next", out _));
+        Assert.Equal(PublicDemoProfile.DebugCommandsEnabled, DebugCommandCatalog.CreateDefault().TryGet("next", out _));
         if (PublicDemoProfile.Enabled) return;
         var temp = Directory.CreateTempSubdirectory();
         try
