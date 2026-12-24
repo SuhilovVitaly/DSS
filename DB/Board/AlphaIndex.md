@@ -2,7 +2,7 @@
 
 [План и границы](PlayableAlpha.md) · [Проверки](AlphaChecks.md)
 
-5 эпиков, 24 истории, 92 тикетов. Ссылки ведут к полным путям Board. Каталог сгруппирован по эпикам. Порядок параллельной работы показан в разделе [«Как распределить работу»](#как-распределить-работу). Общие файлы менять последовательно. Номера AC действуют внутри своей истории.
+5 эпиков, 24 истории, 92 тикета. Ссылки ведут к полным путям Board. Каталог сгруппирован по эпикам. Порядок параллельной работы показан в разделе [«Как распределить работу»](#как-распределить-работу). Общие файлы менять последовательно. Номера AC действуют внутри своей истории.
 
 ## [EP-0057 · Отдельная сборка «Авроры» для тестера](EP-0057-alpha-build/Documentation.md)
 
@@ -225,7 +225,7 @@
 
 | Тикет | Результат | Слой | Файлов | Зависимость | AC |
 |---|---|---|---:|---|---|
-| [TK-0001](EP-0060-alpha-recovery/EP-0060-US-0004-documentation/EP-0060-US-0004-TK-0001-guide/EP-0060-US-0004-TK-0001-guide.md) | Согласовать правила восстановления и проверить навигацию | docs | 10 | [EP-0060-US-0001-TK-0004](EP-0060-alpha-recovery/EP-0060-US-0001-harbour/EP-0060-US-0001-TK-0004-decision/EP-0060-US-0001-TK-0004-decision.md), [EP-0060-US-0002-TK-0004](EP-0060-alpha-recovery/EP-0060-US-0002-disk/EP-0060-US-0002-TK-0004-retry/EP-0060-US-0002-TK-0004-retry.md), [EP-0060-US-0003-TK-0003](EP-0060-alpha-recovery/EP-0060-US-0003-continuity/EP-0060-US-0003-TK-0003-fallback/EP-0060-US-0003-TK-0003-fallback.md) | AC-01, AC-02 |
+| [TK-0001](EP-0060-alpha-recovery/EP-0060-US-0004-documentation/EP-0060-US-0004-TK-0001-guide/EP-0060-US-0004-TK-0001-guide.md) | Согласовать правила восстановления и проверить навигацию | docs | 14 | [EP-0060-US-0001-TK-0004](EP-0060-alpha-recovery/EP-0060-US-0001-harbour/EP-0060-US-0001-TK-0004-decision/EP-0060-US-0001-TK-0004-decision.md), [EP-0060-US-0001-TK-0005](EP-0060-alpha-recovery/EP-0060-US-0001-harbour/EP-0060-US-0001-TK-0005-pilot/EP-0060-US-0001-TK-0005-pilot.md), [EP-0060-US-0001-TK-0006](EP-0060-alpha-recovery/EP-0060-US-0001-harbour/EP-0060-US-0001-TK-0006-warning/EP-0060-US-0001-TK-0006-warning.md), [EP-0060-US-0002-TK-0004](EP-0060-alpha-recovery/EP-0060-US-0002-disk/EP-0060-US-0002-TK-0004-retry/EP-0060-US-0002-TK-0004-retry.md), [EP-0060-US-0002-TK-0005](EP-0060-alpha-recovery/EP-0060-US-0002-disk/EP-0060-US-0002-TK-0005-log/EP-0060-US-0002-TK-0005-log.md), [EP-0060-US-0002-TK-0006](EP-0060-alpha-recovery/EP-0060-US-0002-disk/EP-0060-US-0002-TK-0006-status/EP-0060-US-0002-TK-0006-status.md), [EP-0060-US-0003-TK-0003](EP-0060-alpha-recovery/EP-0060-US-0003-continuity/EP-0060-US-0003-TK-0003-fallback/EP-0060-US-0003-TK-0003-fallback.md), [EP-0060-US-0003-TK-0004](EP-0060-alpha-recovery/EP-0060-US-0003-continuity/EP-0060-US-0003-TK-0004-version/EP-0060-US-0003-TK-0004-version.md), [EP-0060-US-0003-TK-0005](EP-0060-alpha-recovery/EP-0060-US-0003-continuity/EP-0060-US-0003-TK-0005-shuttle/EP-0060-US-0003-TK-0005-shuttle.md) | AC-01, AC-02 |
 
 ## [EP-0061 · Решение о выдаче играбельной альфы](EP-0061-alpha-acceptance/Documentation.md)
 
