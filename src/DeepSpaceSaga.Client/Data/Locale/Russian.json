@@ -1,4 +1,7 @@
 {
+  "Alpha.recovery.empty": "Нет сохранений для продолжения.",
+  "Alpha.recovery.invalid": "Нет пригодных записей. Файлы сохранены.",
+  "Alpha.recovery.previous": "Пропущены непригодные записи. Загружено «{slot}» от {date}. Файлы не удалены.",
   "Flight.Autopilot": "Автопилот",
   "Flight.HandControl": "Ручное управление",
   "Flight.PickRoute": "Выберите точку на карте · Esc — отмена",

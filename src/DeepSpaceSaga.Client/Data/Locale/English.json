@@ -1,4 +1,7 @@
 {
+  "Alpha.recovery.empty": "No saves to continue.",
+  "Alpha.recovery.invalid": "No usable saves. Files kept.",
+  "Alpha.recovery.previous": "Skipped unusable saves. Loaded “{slot}” from {date}. No files were deleted.",
   "Flight.Autopilot": "Autopilot",
   "Flight.HandControl": "Manual flight",
   "Flight.PickRoute": "Pick a point on the map · Esc to cancel",
