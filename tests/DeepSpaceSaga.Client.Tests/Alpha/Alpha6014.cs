@@ -34,6 +34,8 @@ public class Alpha6014
             Assert.Equal(ScreenEvent.None, menu.OnKeyDown(Key.Escape));
             Assert.Equal(ScreenEvent.Resume, menu.OnKeyDown(Key.Escape));
             Assert.Equal(ScreenEvent.None, menu.OnMouseDown(open.MidX, open.MidY));
+            Assert.Equal(ScreenEvent.None, menu.OnMouseDown(accept.MidX, accept.MidY));
+            menu.Render(canvas, 1280, 720);
             Assert.Equal(ScreenEvent.ConfirmFreeportReturn, menu.OnMouseDown(accept.MidX, accept.MidY));
             Assert.Equal(ScreenEvent.None, menu.OnMouseDown(accept.MidX, accept.MidY));
         }

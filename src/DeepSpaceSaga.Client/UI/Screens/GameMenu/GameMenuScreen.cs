@@ -28,7 +28,7 @@ public sealed class GameMenuScreen : IScreen
     private readonly Func<RescueCheckpointStatus>? _freeport;
     private static string Port(string key) => Localization.Get("Aurora.Alpha.return." + key);
 
-    private bool _confirm, _waiting, _error;
+    private bool _confirm, _warningShown, _waiting, _error;
     internal void CompleteRescue(bool failed) { _waiting = false; _error = failed; _confirm = false; }
     public GameMenuScreen(Func<RescueCheckpointStatus>? rescue = null, Func<RescueCheckpointStatus>? freeport = null)
     {
@@ -76,7 +76,7 @@ public sealed class GameMenuScreen : IScreen
         if (_freeport != null && _confirm)
         {
             if (hit == GameMenuButton.Resume) _confirm = false;
-            else if (hit == GameMenuLayout.ConfirmReturn && _freeport() == RescueCheckpointStatus.Ready)
+            else if (_warningShown && hit == GameMenuLayout.ConfirmReturn && _freeport() == RescueCheckpointStatus.Ready)
             {
                 _waiting = true;
                 return ScreenEvent.ConfirmFreeportReturn;
@@ -86,6 +86,7 @@ public sealed class GameMenuScreen : IScreen
         if (_freeport != null && hit == GameMenuLayout.Freeport && IsEnabled(hit))
         {
             _error = false;
+            _warningShown = false;
             _confirm = true;
             return ScreenEvent.None;
         }
@@ -150,6 +151,7 @@ public sealed class GameMenuScreen : IScreen
             for (int i = 0; i < lines.Length; i++)
                 canvas.DrawText(lines[i], box.MidX, box.MidY + (i - 1) * 28, paint);
             DrawButton(canvas, width, height, Port("confirm"), GameMenuLayout.ConfirmReturn);
+            _warningShown = true;
             return;
         }
 
