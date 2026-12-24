@@ -473,6 +473,9 @@ internal sealed class DialogueScreen : IScreen
         _scroll = Math.Min(_scroll, Math.Max(0, _state.Choices.Length - VisibleChoices));
         var answers = new ComicPanel.Answer[ComicRows];
         string? status = _error == null ? null : ErrorText(_error);
+        if (!IsPending && _state.Choices.Any(c => c.TextKey == "Aurora.ambush.collapse.launch") &&
+            ScenarioResources.Current?.View.Owner is { ScenarioId: "aurora", StoryVersion: 2 })
+            status ??= Localization.Get("Aurora.Alpha.ambush.stakes");
         for (int i = 0; i < VisibleChoices && i + _scroll < _state.Choices.Length; i++)
         {
             var choice = _state.Choices[i + _scroll];

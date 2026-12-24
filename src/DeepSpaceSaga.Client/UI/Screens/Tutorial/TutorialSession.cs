@@ -121,6 +121,29 @@ internal sealed class TutorialSession
         Journal.Draw(canvas, layout, designWidth, HeardSteps);
     }
 
+    internal static string? AmbushKey(string phase, bool enabled, bool blocked, bool speaking) =>
+        !enabled || blocked || speaking ? null : phase switch
+        {
+            "Move" => "Aurora.Alpha.ambush.move",
+            "Fire" => "Aurora.Alpha.ambush.fire",
+            "Salvo" => "Aurora.Alpha.ambush.automatic",
+            _ => null
+        };
+
+    internal void DrawAmbushAction(SKCanvas canvas, string phase, bool blocked)
+    {
+        // The compact comms chip directly below this line already shows H.
+        if (AmbushKey(phase, HintsEnabled, blocked || Journal.IsOpen, Panel.Expanded) is not { } key) return;
+        var text = Localization.Get(key);
+        using var paint = BattleTypography.TextPaint(14, true);
+        var box = SKRect.Create(TutorialCommsPanel.Left, TutorialCommsPanel.Bottom - TutorialCommsPanel.ChipHeight - 34,
+            paint.MeasureText(text) + 24, 28);
+        paint.Color = new SKColor(10, 24, 33, 235);
+        canvas.DrawRoundRect(box, 4, 4, paint);
+        paint.Color = new SKColor(255, 211, 128);
+        canvas.DrawText(text, box.Left + 12, box.Top + 19, paint);
+    }
+
     internal bool OnMouseDown(SKPoint designPoint, MouseButton button)
     {
         if (button != MouseButton.Left) return false; // right/middle pass through: the battle pans the camera from here too

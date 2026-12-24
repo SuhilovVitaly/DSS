@@ -259,6 +259,8 @@ public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
                 tutorial.Observe(TutorialObservation.From(frame, _phasePanel.Phase, ClockMilliseconds(),
                     interacting: frame.AimingMovement || _camera.Panning || _pilotColumn.SliderActive, busy: frame.Pending || ConfirmExit));
                 tutorial.Draw(canvas, Layout, _viewport.Wd, ClockMilliseconds());
+                if (Flow.IsOpeningAmbush && ScenarioResources.Current?.View.Owner is { ScenarioId: "aurora", StoryVersion: 2 })
+                    tutorial.DrawAmbushAction(canvas, _phasePanel.Phase, frame.Pending || ConfirmExit || Approaching);
             }
         }
         finally { canvas.Restore(); BattleDesign.Recording = null; }
