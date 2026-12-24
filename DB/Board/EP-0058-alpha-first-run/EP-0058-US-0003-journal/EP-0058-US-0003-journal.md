@@ -69,6 +69,7 @@ ticket_plan_approval: workflow
 | [TK-0004 · Передать оплату текущего рейса](EP-0058-US-0003-TK-0004-paid/EP-0058-US-0003-TK-0004-paid.md) | engine | EP-0058-US-0003-TK-0002-next | AC-02 |
 | [TK-0005 · Отличить новый вылет от возвращения после оплаты](EP-0058-US-0003-TK-0005-trip/EP-0058-US-0003-TK-0005-trip.md) | client | EP-0058-US-0003-TK-0004-paid | AC-02 |
 | [TK-0006 · Проверить дополнительные точки и сохранить предупреждения](EP-0058-US-0003-TK-0006-waypoints/EP-0058-US-0003-TK-0006-waypoints.md) | client | EP-0058-US-0003-TK-0003-course | AC-03 |
+| [TK-0007 · Задать пилотскую скорость при полёте к пирсу](EP-0058-US-0003-TK-0007-throttle/EP-0058-US-0003-TK-0007-throttle.md) | engine | EP-0058-US-0003-TK-0004-paid | AC-03 |
 
 ## Gaps and backlog
 

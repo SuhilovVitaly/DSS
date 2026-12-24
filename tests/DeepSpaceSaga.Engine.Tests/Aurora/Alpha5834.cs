@@ -43,10 +43,20 @@ public class Alpha5834
             var start = game.CaptureSnapshot();
             Assert.Equal("visit", start.Flight?.Id);
             if (mode == FlightFinal.Near) Assert.Equal(5d, start.Flight!.Request.DistanceKm);
+            var ship = start.Objects.Single(o => o.ObjectId == start.PlayerShipObjectId);
+            Assert.Equal(0, ship.SpeedKmS);
+            Assert.Null(start.Flight!.PilotTargetMps);
+            double speed = start.InstalledModules.Single(m => m.ModuleId == "rescue-engine").EngineMotion!.MaxSpeedKmS * 1000;
+            game.ReceiveCommand(new("throttle", 2, game.PlayerShipObjectId!, "rescue-engine", ShipEngineCommandTypes.FlightOrder,
+                Flight: new(FlightModes.SetSpeed, SpeedMps: speed)));
+            Assert.Equal(speed, game.CaptureSnapshot().Flight!.PilotTargetMps);
             var saved = game.CaptureSaveStateForTests(start.GameTimeMs + 54000000, SimulationSpeed.Speed4, start.MotionTimeMs + 180000);
             game.LoadScenario(saved with { GameState = saved.GameState with { CurrentSpeed = "Speed0" } }, true);
             var job = Assert.Single(ChapterFlow.Board(game).Obligations);
-            Assert.Equal(mode != FlightFinal.Pass, job.ContactAtMs.HasValue);
+            var end = game.CaptureSnapshot();
+            var pose = end.Objects.Single(o => o.ObjectId == end.PlayerShipObjectId);
+            Assert.True(job.ContactAtMs.HasValue == (mode != FlightFinal.Pass),
+                $"{mode} status {end.Flight?.Status} speed {pose.SpeedKmS} gap {double.Hypot(pose.X - pier.X, pose.Y - pier.Y) / 10} first {job.FirstContactMs} now {job.ContactAtMs}");
             Assert.Equal(mode != FlightFinal.Pass, ChapterFlow.Deliver(game, job).Applied);
         }
     }
