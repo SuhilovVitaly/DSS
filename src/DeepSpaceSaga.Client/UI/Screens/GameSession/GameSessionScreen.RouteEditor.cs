@@ -229,19 +229,34 @@ public sealed partial class GameSessionScreen
     internal static string PreviewHint(string key, bool journal) =>
         journal && key == "RouteHint" ? Station.ChapterAction.Text("confirm") : FlightText(key);
 
+    internal static (SKRect Bounds, int PageSize) DraftLayout(float width, float height, int count, bool viaBeacon)
+    {
+        var bounds = EditorBounds(width, count);
+        if (!viaBeacon) return (bounds, 6);
+
+        // Allow for the speed and arrival controls, then up to 110 px of route estimates.
+        if (bounds.Bottom + 80 + 74 + 110 <= height)
+        {
+            bounds.Bottom += 80;
+            return (bounds, 6);
+        }
+        bounds = EditorBounds(width, Math.Min(2, count));
+        bounds.Bottom += 56;
+        return (bounds, 2);
+    }
+
     private void DrawDraft(SKCanvas canvas, AuthoritativeSnapshot world)
     {
         _routeActions.Clear();
         if (_flightCard.Draft is not { } draft) return;
         int n = draft.Points.Length;
-        var r = EditorBounds(_uiViewportW, n);
         var beacon = world.DemoCampaign?.Survey?.LocalBeacon;
         bool viaBeacon = beacon != null && draft.Points.Any(p => p.ObjectId == beacon.Id ||
             p.X == beacon.X && p.Y == beacon.Y);
-        if (viaBeacon) r.Bottom += 80;
+        var (r, pageSize) = DraftLayout(_uiViewportW, _uiViewportH, n, viaBeacon);
         _draftBounds = r;
         float width = r.Width, top = r.Top;
-        int rows = n <= 1 ? 0 : Math.Min(3, (n + 1) / 2);
+        int rows = n <= 1 ? 0 : Math.Min(pageSize / 2, (n + 1) / 2);
         using var fill = new SKPaint { Color = new SKColor(9, 22, 32, 248) };
         canvas.DrawRoundRect(r, 5, 5, fill);
         void Button(string label, int i, int count, float y, Action click, bool selected = false, float height = 32)
@@ -263,20 +278,20 @@ public sealed partial class GameSessionScreen
         var journal = _journalStops.GetValueOrDefault(draft.Points[^1])?.Goal;
         string title = journal == null ? $"{FlightText("Route")} {n}/16 · {FlightText(finish)}"
             : $"{FlightText(finish)} · {Station.ChapterAction.Text("range")} {journal.RadiusKm:0.#} {Localization.Get("Aurora.Job.km")} · {(journal.Kind == "beacon" ? Station.ChapterAction.Text("beacon") : Localization.Get(journal.NameKey))}";
-        FlightLine(canvas, title, r.Left + 8, top + 20, width - (n > 6 ? 100 : 16));
+        FlightLine(canvas, title, r.Left + 8, top + 20, width - (n > pageSize ? 100 : 16));
         string key = _flightCard.Pending == null
             ? _routeIssue ?? DraftHint(draft, FindPlayerShipMotion(world), PanelEngine?.EngineMotion) : "Pending";
         var hint = _flightCard.Error is { } error ? Localization.FlightError(error) : PreviewHint(key, journal != null);
         FlightLine(canvas, hint, r.Left + 8, top + 43, width - 16);
-        int first = (_routeRow / 6) * 6;
-        if (n > 6)
+        int first = (_routeRow / pageSize) * pageSize;
+        if (n > pageSize)
         {
             var pager = SKRect.Create(r.Right - 88, top + 1, 84, 23);
-            _routeActions.Add((pager, () => _routeRow = first + 6 < n ? first + 6 : 0));
-            MenuStyle.DrawButton(canvas, pager, $"{first / 6 + 1}/{(n + 5) / 6}  >", ButtonState.Normal);
+            _routeActions.Add((pager, () => _routeRow = first + pageSize < n ? first + pageSize : 0));
+            MenuStyle.DrawButton(canvas, pager, $"{first / pageSize + 1}/{(n + pageSize - 1) / pageSize}  >", ButtonState.Normal);
         }
         float y = top + 50;
-        if (rows > 0) for (int k = first; k < Math.Min(first + 6, n); k++)
+        if (rows > 0) for (int k = first; k < Math.Min(first + pageSize, n); k++)
         {
             int i = k; var p = draft.Points[i];
             Button($"{i + 1} · " + (p.ObjectId ?? $"{p.X:0}, {p.Y:0}"), i % 2, 2, y + (i - first) / 2 * 24, () => _routeRow = i, i == _routeRow, 24);
@@ -312,7 +327,7 @@ public sealed partial class GameSessionScreen
         if (viaBeacon)
         {
             var reserve = Station.BeaconReserveView.Create(world.DemoCampaign?.Shop?.BeaconRange, Localization.Get);
-            reserve.Draw(canvas, r.Left + 8, r.Bottom - 68, width - 16);
+            reserve.Draw(canvas, r.Left + 8, r.Bottom - (pageSize == 2 ? 44 : 68), width - 16, pageSize == 2);
         }
     }
 

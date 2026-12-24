@@ -19,8 +19,15 @@ internal sealed record BeaconReserveView(string Outbound, string Round, string A
         return new(Kg("outbound", range.ToCenterKg), Kg("round", range.ViaCenterToPortKg), balance, T("estimate"), missing > 0);
     }
 
-    internal void Draw(SKCanvas canvas, float x, float top, float width)
+    internal void Draw(SKCanvas canvas, float x, float top, float width, bool compact = false)
     {
+        if (compact)
+        {
+            TripSummary.Print(canvas, Round.Length == 0 ? Outbound : Outbound + "  ·  " + Round, x, top, width, TabletopStyle.Ink);
+            TripSummary.Print(canvas, Available, x, top + 18, width, Shortfall ? TabletopStyle.Danger : TabletopStyle.Gold);
+            TripSummary.Print(canvas, Note, x, top + 36, width, TabletopStyle.Secondary);
+            return;
+        }
         TripSummary.Print(canvas, Outbound, x, top, width, TabletopStyle.Ink);
         TripSummary.Print(canvas, Round, x, top + 19, width, TabletopStyle.Ink);
         TripSummary.Print(canvas, Available, x, top + 38, width, Shortfall ? TabletopStyle.Danger : TabletopStyle.Gold);

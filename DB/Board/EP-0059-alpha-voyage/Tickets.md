@@ -31,6 +31,7 @@
 | US-0005 / AC-02 | [EP-0059-US-0005-TK-0002-estimate](EP-0059-US-0005-return-range/EP-0059-US-0005-TK-0002-estimate/EP-0059-US-0005-TK-0002-estimate.md) | Alpha5952 | Вычислить потребность для двух плеч без списания |
 | US-0005 / AC-03 | [EP-0059-US-0005-TK-0003-reserve](EP-0059-US-0005-return-range/EP-0059-US-0005-TK-0003-reserve/EP-0059-US-0005-TK-0003-reserve.md) | Alpha5953 | Объяснить разницу между сканом и обратным рейсом |
 | US-0005 / AC-04 | [EP-0059-US-0005-TK-0004-warning](EP-0059-US-0005-return-range/EP-0059-US-0005-TK-0004-warning/EP-0059-US-0005-TK-0004-warning.md) | Alpha5954 | Показать дефицит до выхода из магазина и перед курсом |
+| US-0005 / AC-04 | [EP-0059-US-0005-TK-0005-compact](EP-0059-US-0005-return-range/EP-0059-US-0005-TK-0005-compact/EP-0059-US-0005-TK-0005-compact.md) | Alpha5954 | Сохранить прогноз длинного маршрута при масштабе 150% |
 | US-0006 / AC-01, AC-02 | [EP-0059-US-0006-TK-0001-guide](EP-0059-US-0006-documentation/EP-0059-US-0006-TK-0001-guide/EP-0059-US-0006-TK-0001-guide.md) | Граф и документы | Актуализировать правила экономики рейса |
 
 ## Осмотр оператором

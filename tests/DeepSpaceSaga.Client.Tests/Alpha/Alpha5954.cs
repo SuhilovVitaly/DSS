@@ -1,3 +1,4 @@
+using DeepSpaceSaga.Client.UI.Screens.GameSession;
 using DeepSpaceSaga.Client.UI.Screens.Station;
 using DeepSpaceSaga.Contracts;
 
@@ -36,6 +37,22 @@ public class Alpha5954
         var view = BeaconReserveView.Create(null, k => k);
         Assert.Equal("Aurora.Alpha.reserve.unknown", view.Values);
         Assert.Empty(view.Available);
+    }
+
+    [Fact]
+    public void SmallViewport()
+    {
+        const float width = 1280 / 1.5f, height = 720 / 1.5f;
+        for (int points = 1; points <= 16; points++)
+        {
+            var (bounds, pageSize) = GameSessionScreen.DraftLayout(width, height, points, true);
+            Assert.True(bounds.Bottom + 74 + 110 <= height);
+            Assert.Equal(2, pageSize);
+            Assert.Equal(GameSessionScreen.EditorBounds(width, Math.Min(2, points)).Bottom + 56, bounds.Bottom);
+            var normal = GameSessionScreen.EditorBounds(width, points);
+            Assert.Equal((normal, 6), GameSessionScreen.DraftLayout(width, height, points, false));
+            Assert.Equal(normal.Bottom + 80, GameSessionScreen.DraftLayout(width, 720, points, true).Bounds.Bottom);
+        }
     }
 
     [Fact]
