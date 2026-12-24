@@ -54,7 +54,7 @@ internal static class AlphaPackage
         if (commit.Length != 40 || !commit.All(Uri.IsHexDigit)) throw new ArgumentException("Expected full Git SHA.");
         string install = Path.TrimEndingDirectorySeparator(Path.GetFullPath(args[2]));
         string output = Path.GetFullPath(args[6]);
-        PublicDemoProfile.ResolveAlphaRoot(output, Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), install);
+        PublicDemoProfile.VerificationPath(install, output);
         string report = Path.Combine(output, "package.json");
         if (File.Exists(report)) throw new IOException("Refusing to replace " + report);
         Directory.CreateDirectory(output);
@@ -194,6 +194,24 @@ internal static class AlphaPackage
                 yield return $"{context}: {key} ({(!left.ContainsKey(key) ? "extra" : !right.ContainsKey(key) ? "missing" : "changed")})";
     }
 
+    // The reference is created before we have a trusted file list. Keep external material out of it.
+    private static bool Allowed(string path)
+    {
+        if (Required.Contains(path) || path is "gameinfo.json" or "createdump.exe" or "Licenses/CPython-LICENSE.txt") return true;
+        string extension = Path.GetExtension(path);
+        if (!path.Contains('/'))
+            return extension == ".dll" || Assemblies.Any(name => path == $"DeepSpaceSaga.{name}.pdb");
+        return path.Split('/')[0] switch
+        {
+            "Images" => extension is ".json" or ".png" or ".webp" or ".zip",
+            "Data" => extension == ".json",
+            "Audio" => extension == ".wav",
+            "Skins" => extension is ".json" or ".png",
+            "Scenarios" => extension is ".json" or ".png" or ".webp",
+            _ => false
+        };
+    }
+
     internal static void Inspect(string install, Entry[] files, string commit)
     {
         var index = files.ToDictionary(f => f.Path, StringComparer.Ordinal);
@@ -204,7 +222,7 @@ internal static class AlphaPackage
                 (path.EndsWith("/scenario.json", StringComparison.OrdinalIgnoreCase) && path != "Scenarios/AuroraV2/scenario.json" ||
                  path.EndsWith("/ScenarioContent.json", StringComparison.OrdinalIgnoreCase) && path != "Scenarios/AuroraV2/ScenarioContent.json"))
                 throw new InvalidDataException("Unexpected scenario: " + path);
-            if (path.Split('/').Any(part => part.ToLowerInvariant() is "debug" or "debugpoints" or "debugtuning" or "tests" or "fixtures" or "saves" or "debugsaves") ||
+            if (!Allowed(path) || path.Split('/').Any(part => part.ToLowerInvariant() is "debug" or "debugpoints" or "debugtuning" or "tests" or "fixtures" or "saves" or "debugsaves") ||
                 path.EndsWith(".test.json", StringComparison.OrdinalIgnoreCase) || path.EndsWith("/DebugPoints.json", StringComparison.OrdinalIgnoreCase) ||
                 path.StartsWith("Settings.", StringComparison.OrdinalIgnoreCase) && path != "Settings.json" ||
                 Path.GetFileName(path).StartsWith("debug", StringComparison.OrdinalIgnoreCase) ||
@@ -223,15 +241,20 @@ internal static class AlphaPackage
         if (deps.RootElement.GetProperty("runtimeTarget").GetProperty("name").GetString()?.EndsWith("/win-x64", StringComparison.Ordinal) != true)
             throw new InvalidDataException("Expected win-x64 in DeepSpaceSaga.Client.deps.json");
         string target = deps.RootElement.GetProperty("runtimeTarget").GetProperty("name").GetString()!;
+        var binaries = new HashSet<string>(StringComparer.Ordinal);
         foreach (var package in deps.RootElement.GetProperty("targets").GetProperty(target).EnumerateObject())
             foreach (string kind in new[] { "runtime", "native" })
                 if (package.Value.TryGetProperty(kind, out var dependencies))
                     foreach (var dependency in dependencies.EnumerateObject())
                     {
                         string name = Path.GetFileName(dependency.Name);
+                        binaries.Add(name);
                         if (!index.TryGetValue(name, out var binary) || binary.Bytes == 0)
                             throw new InvalidDataException("Missing runtime file: " + name);
                     }
+        foreach (string path in index.Keys)
+            if (path.EndsWith(".dll", StringComparison.Ordinal) && !binaries.Contains(path))
+                throw new InvalidDataException("Undeclared runtime file: " + path);
         foreach (string edition in new[] { "W10", "M10", "W11", "M11" })
         {
             string folder = $"Images/Persons/{edition}.pack/";
