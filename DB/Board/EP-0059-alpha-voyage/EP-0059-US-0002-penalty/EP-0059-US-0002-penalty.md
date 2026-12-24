@@ -71,7 +71,7 @@ ticket_plan_approval: workflow
 | [TK-0002 · Использовать единый расчёт отказа и исполнения](EP-0059-US-0002-TK-0002-forecast/EP-0059-US-0002-TK-0002-forecast.md) | engine | [EP-0059-US-0002-TK-0001](EP-0059-US-0002-TK-0001-penalty/EP-0059-US-0002-TK-0001-penalty.md) | AC-02 |
 | [TK-0003 · Назвать необратимое действие и показать возврат](EP-0059-US-0002-TK-0003-cancel/EP-0059-US-0002-TK-0003-cancel.md) | content-data | [EP-0059-US-0002-TK-0002](EP-0059-US-0002-TK-0002-forecast/EP-0059-US-0002-TK-0002-forecast.md) | AC-03 |
 | [TK-0004 · Подтвердить расторжение для конкретного договора](EP-0059-US-0002-TK-0004-confirm/EP-0059-US-0002-TK-0004-confirm.md) | client | [EP-0059-US-0002-TK-0003](EP-0059-US-0002-TK-0003-cancel/EP-0059-US-0002-TK-0003-cancel.md) | AC-04 |
-| [TK-0005 · Разнести подтверждение и выбор нового заказа](EP-0059-US-0002-TK-0005-bounds/EP-0059-US-0002-TK-0005-bounds.md) | client | EP-0059-US-0002-TK-0004-confirm | AC-04 |
+| [TK-0005 · Разнести подтверждение и выбор нового заказа](EP-0059-US-0002-TK-0005-bounds/EP-0059-US-0002-TK-0005-bounds.md) | client | [EP-0059-US-0002-TK-0004](EP-0059-US-0002-TK-0004-confirm/EP-0059-US-0002-TK-0004-confirm.md) | AC-03, AC-04 |
 
 ## Gaps and backlog
 

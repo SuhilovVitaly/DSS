@@ -2,7 +2,7 @@
 
 [План и границы](PlayableAlpha.md) · [Проверки](AlphaChecks.md)
 
-5 эпиков, 23 истории, 80 тикетов. Ссылки ведут к полным путям Board. Каталог сгруппирован по эпикам. Порядок параллельной работы показан в разделе [«Как распределить работу»](#как-распределить-работу). Общие файлы менять последовательно. Номера AC действуют внутри своей истории.
+5 эпиков, 23 истории, 85 тикетов. Ссылки ведут к полным путям Board. Каталог сгруппирован по эпикам. Порядок параллельной работы показан в разделе [«Как распределить работу»](#как-распределить-работу). Общие файлы менять последовательно. Номера AC действуют внутри своей истории.
 
 ## [EP-0057 · Отдельная сборка «Авроры» для тестера](EP-0057-alpha-build/Documentation.md)
 
@@ -123,6 +123,7 @@
 | [TK-0002](EP-0059-alpha-voyage/EP-0059-US-0001-shared-trip/EP-0059-US-0001-TK-0002-combine/EP-0059-US-0001-TK-0002-combine.md) | Оценить один вылет и возврат с разгрузкой | engine | 4 | [EP-0059-US-0001-TK-0001](EP-0059-alpha-voyage/EP-0059-US-0001-shared-trip/EP-0059-US-0001-TK-0001-quote/EP-0059-US-0001-TK-0001-quote.md) | AC-02 |
 | [TK-0003](EP-0059-alpha-voyage/EP-0059-US-0001-shared-trip/EP-0059-US-0001-TK-0003-trip/EP-0059-US-0001-TK-0003-trip.md) | Развести оценку и фактическую оплату | content-data | 3 | [EP-0059-US-0001-TK-0002](EP-0059-alpha-voyage/EP-0059-US-0001-shared-trip/EP-0059-US-0001-TK-0002-combine/EP-0059-US-0001-TK-0002-combine.md) | AC-03 |
 | [TK-0004](EP-0059-alpha-voyage/EP-0059-US-0001-shared-trip/EP-0059-US-0001-TK-0004-total/EP-0059-US-0001-TK-0004-total.md) | Показать общий расчёт рядом с активными заказами | client | 3 | [EP-0059-US-0001-TK-0003](EP-0059-alpha-voyage/EP-0059-US-0001-shared-trip/EP-0059-US-0001-TK-0003-trip/EP-0059-US-0001-TK-0003-trip.md) | AC-04 |
+| [TK-0005](EP-0059-alpha-voyage/EP-0059-US-0001-shared-trip/EP-0059-US-0001-TK-0005-fraction/EP-0059-US-0001-TK-0005-fraction.md) | Согласовать оценку пути туда и обратно | engine | 4 | [EP-0059-US-0001-TK-0004](EP-0059-alpha-voyage/EP-0059-US-0001-shared-trip/EP-0059-US-0001-TK-0004-total/EP-0059-US-0001-TK-0004-total.md) | AC-02, AC-03 |
 
 ### [EP-0059-US-0002 · Отказаться от заказа осознанно](EP-0059-alpha-voyage/EP-0059-US-0002-penalty/EP-0059-US-0002-penalty.md)
 
@@ -134,6 +135,7 @@
 | [TK-0002](EP-0059-alpha-voyage/EP-0059-US-0002-penalty/EP-0059-US-0002-TK-0002-forecast/EP-0059-US-0002-TK-0002-forecast.md) | Использовать единый расчёт отказа и исполнения | engine | 4 | [EP-0059-US-0002-TK-0001](EP-0059-alpha-voyage/EP-0059-US-0002-penalty/EP-0059-US-0002-TK-0001-penalty/EP-0059-US-0002-TK-0001-penalty.md) | AC-02 |
 | [TK-0003](EP-0059-alpha-voyage/EP-0059-US-0002-penalty/EP-0059-US-0002-TK-0003-cancel/EP-0059-US-0002-TK-0003-cancel.md) | Назвать необратимое действие и показать возврат | content-data | 3 | [EP-0059-US-0002-TK-0002](EP-0059-alpha-voyage/EP-0059-US-0002-penalty/EP-0059-US-0002-TK-0002-forecast/EP-0059-US-0002-TK-0002-forecast.md) | AC-03 |
 | [TK-0004](EP-0059-alpha-voyage/EP-0059-US-0002-penalty/EP-0059-US-0002-TK-0004-confirm/EP-0059-US-0002-TK-0004-confirm.md) | Подтвердить расторжение для конкретного договора | client | 3 | [EP-0059-US-0002-TK-0003](EP-0059-alpha-voyage/EP-0059-US-0002-penalty/EP-0059-US-0002-TK-0003-cancel/EP-0059-US-0002-TK-0003-cancel.md) | AC-04 |
+| [TK-0005](EP-0059-alpha-voyage/EP-0059-US-0002-penalty/EP-0059-US-0002-TK-0005-bounds/EP-0059-US-0002-TK-0005-bounds.md) | Разнести подтверждение и выбор нового заказа | client | 3 | [EP-0059-US-0002-TK-0004](EP-0059-alpha-voyage/EP-0059-US-0002-penalty/EP-0059-US-0002-TK-0004-confirm/EP-0059-US-0002-TK-0004-confirm.md) | AC-03, AC-04 |
 
 ### [EP-0059-US-0003 · Понять, когда хватает на корабль и сканер](EP-0059-alpha-voyage/EP-0059-US-0003-kit/EP-0059-US-0003-kit.md)
 
@@ -145,6 +147,7 @@
 | [TK-0002](EP-0059-alpha-voyage/EP-0059-US-0003-kit/EP-0059-US-0003-TK-0002-basket/EP-0059-US-0003-TK-0002-basket.md) | Разделить стоимость комплекта и разрешение покупки | contracts | 2 | [EP-0059-US-0003-TK-0001](EP-0059-alpha-voyage/EP-0059-US-0003-kit/EP-0059-US-0003-TK-0001-kit/EP-0059-US-0003-TK-0001-kit.md) | AC-02 |
 | [TK-0003](EP-0059-alpha-voyage/EP-0059-US-0003-kit/EP-0059-US-0003-TK-0003-threshold/EP-0059-US-0003-TK-0003-threshold.md) | Посчитать недостающую сумму из текущих предложений | engine | 2 | [EP-0059-US-0003-TK-0002](EP-0059-alpha-voyage/EP-0059-US-0003-kit/EP-0059-US-0003-TK-0002-basket/EP-0059-US-0003-TK-0002-basket.md) | AC-03 |
 | [TK-0004](EP-0059-alpha-voyage/EP-0059-US-0003-kit/EP-0059-US-0003-TK-0004-compare/EP-0059-US-0003-TK-0004-compare.md) | Показать доплату и выбор полезного оснащения | client | 3 | [EP-0059-US-0003-TK-0003](EP-0059-alpha-voyage/EP-0059-US-0003-kit/EP-0059-US-0003-TK-0003-threshold/EP-0059-US-0003-TK-0003-threshold.md) | AC-04 |
+| [TK-0005](EP-0059-alpha-voyage/EP-0059-US-0003-kit/EP-0059-US-0003-TK-0005-selection/EP-0059-US-0003-TK-0005-selection.md) | Подтвердить показанную платформу и цену | client | 5 | [EP-0059-US-0003-TK-0004](EP-0059-alpha-voyage/EP-0059-US-0003-kit/EP-0059-US-0003-TK-0004-compare/EP-0059-US-0003-TK-0004-compare.md) | AC-04 |
 
 ### [EP-0059-US-0004 · Дойти до скана на заработанные деньги](EP-0059-alpha-voyage/EP-0059-US-0004-economy/EP-0059-US-0004-economy.md)
 
@@ -165,6 +168,8 @@
 | [TK-0002](EP-0059-alpha-voyage/EP-0059-US-0005-return-range/EP-0059-US-0005-TK-0002-estimate/EP-0059-US-0005-TK-0002-estimate.md) | Вычислить потребность для двух плеч без списания | engine | 4 | [EP-0059-US-0005-TK-0001](EP-0059-alpha-voyage/EP-0059-US-0005-return-range/EP-0059-US-0005-TK-0001-range/EP-0059-US-0005-TK-0001-range.md) | AC-02 |
 | [TK-0003](EP-0059-alpha-voyage/EP-0059-US-0005-return-range/EP-0059-US-0005-TK-0003-reserve/EP-0059-US-0005-TK-0003-reserve.md) | Объяснить разницу между сканом и обратным рейсом | content-data | 3 | [EP-0059-US-0005-TK-0002](EP-0059-alpha-voyage/EP-0059-US-0005-return-range/EP-0059-US-0005-TK-0002-estimate/EP-0059-US-0005-TK-0002-estimate.md) | AC-03 |
 | [TK-0004](EP-0059-alpha-voyage/EP-0059-US-0005-return-range/EP-0059-US-0005-TK-0004-warning/EP-0059-US-0005-TK-0004-warning.md) | Показать дефицит до выхода из магазина и перед курсом | client | 4 | [EP-0059-US-0005-TK-0003](EP-0059-alpha-voyage/EP-0059-US-0005-return-range/EP-0059-US-0005-TK-0003-reserve/EP-0059-US-0005-TK-0003-reserve.md) | AC-04 |
+| [TK-0005](EP-0059-alpha-voyage/EP-0059-US-0005-return-range/EP-0059-US-0005-TK-0005-compact/EP-0059-US-0005-TK-0005-compact.md) | Сохранить прогноз длинного маршрута при масштабе 150% | client | 3 | [EP-0059-US-0005-TK-0004](EP-0059-alpha-voyage/EP-0059-US-0005-return-range/EP-0059-US-0005-TK-0004-warning/EP-0059-US-0005-TK-0004-warning.md) | AC-04 |
+| [TK-0006](EP-0059-alpha-voyage/EP-0059-US-0005-return-range/EP-0059-US-0005-TK-0006-onepoint/EP-0059-US-0005-TK-0006-onepoint.md) | Различить одну точку и полную строку редактора | client | 1 | [EP-0059-US-0005-TK-0005](EP-0059-alpha-voyage/EP-0059-US-0005-return-range/EP-0059-US-0005-TK-0005-compact/EP-0059-US-0005-TK-0005-compact.md) | AC-04 |
 
 ### [EP-0059-US-0006 · Документация экономики рейса](EP-0059-alpha-voyage/EP-0059-US-0006-documentation/EP-0059-US-0006-documentation.md)
 
@@ -172,7 +177,7 @@
 
 | Тикет | Результат | Слой | Файлов | Зависимость | AC |
 |---|---|---|---:|---|---|
-| [TK-0001](EP-0059-alpha-voyage/EP-0059-US-0006-documentation/EP-0059-US-0006-TK-0001-guide/EP-0059-US-0006-TK-0001-guide.md) | Актуализировать правила экономики рейса | docs | 8 | [EP-0059-US-0001-TK-0004](EP-0059-alpha-voyage/EP-0059-US-0001-shared-trip/EP-0059-US-0001-TK-0004-total/EP-0059-US-0001-TK-0004-total.md), [EP-0059-US-0002-TK-0004](EP-0059-alpha-voyage/EP-0059-US-0002-penalty/EP-0059-US-0002-TK-0004-confirm/EP-0059-US-0002-TK-0004-confirm.md), [EP-0059-US-0003-TK-0004](EP-0059-alpha-voyage/EP-0059-US-0003-kit/EP-0059-US-0003-TK-0004-compare/EP-0059-US-0003-TK-0004-compare.md), [EP-0059-US-0004-TK-0002](EP-0059-alpha-voyage/EP-0059-US-0004-economy/EP-0059-US-0004-TK-0002-detour/EP-0059-US-0004-TK-0002-detour.md), [EP-0059-US-0005-TK-0004](EP-0059-alpha-voyage/EP-0059-US-0005-return-range/EP-0059-US-0005-TK-0004-warning/EP-0059-US-0005-TK-0004-warning.md) | AC-01, AC-02 |
+| [TK-0001](EP-0059-alpha-voyage/EP-0059-US-0006-documentation/EP-0059-US-0006-TK-0001-guide/EP-0059-US-0006-TK-0001-guide.md) | Актуализировать правила экономики рейса | docs | 8 | [EP-0059-US-0001-TK-0005](EP-0059-alpha-voyage/EP-0059-US-0001-shared-trip/EP-0059-US-0001-TK-0005-fraction/EP-0059-US-0001-TK-0005-fraction.md), [EP-0059-US-0002-TK-0005](EP-0059-alpha-voyage/EP-0059-US-0002-penalty/EP-0059-US-0002-TK-0005-bounds/EP-0059-US-0002-TK-0005-bounds.md), [EP-0059-US-0003-TK-0005](EP-0059-alpha-voyage/EP-0059-US-0003-kit/EP-0059-US-0003-TK-0005-selection/EP-0059-US-0003-TK-0005-selection.md), [EP-0059-US-0004-TK-0002](EP-0059-alpha-voyage/EP-0059-US-0004-economy/EP-0059-US-0004-TK-0002-detour/EP-0059-US-0004-TK-0002-detour.md), [EP-0059-US-0005-TK-0006](EP-0059-alpha-voyage/EP-0059-US-0005-return-range/EP-0059-US-0005-TK-0006-onepoint/EP-0059-US-0005-TK-0006-onepoint.md) | AC-01, AC-02 |
 
 ## [EP-0060 · Продолжение после ошибки игрока или сбоя записи](EP-0060-alpha-recovery/Documentation.md)
 
