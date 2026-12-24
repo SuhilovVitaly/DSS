@@ -186,6 +186,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
 
     private sealed record ChapterWrite(DemoCampaignCommand Command)
     {
+        public volatile bool StorageFailed;
         public DemoCampaignResponse? Receipt { get; set; }
         public TaskCompletionSource Published { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
     }
@@ -350,6 +351,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
                         ? DemoCampaignReasons.IdentityConflict : "chapter_checkpoint_pending", pending.Receipt!.Revision);
 
                 var write = _chapterWrite ??= new(command);
+                write.StorageFailed = false;
                 bool published = false;
                 try
                 {
@@ -359,6 +361,11 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
                         await WriteSaveAsync(SaveSlotNaming.ContinuationSlotId, null, cancellationToken).ConfigureAwait(false);
                     published = true;
                     return receipt;
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    write.StorageFailed = write.Receipt is { Applied: true };
+                    throw;
                 }
                 finally
                 {
@@ -661,6 +668,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
             if (_disposed) return;
             _disposed = true;
             _cts.Cancel();
+            _chapterWrite?.Published.TrySetCanceled(_cts.Token);
             try { await _engineLoopTask.ConfigureAwait(false); }
             finally
             {
