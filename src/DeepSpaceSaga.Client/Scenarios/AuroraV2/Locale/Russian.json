@@ -1,4 +1,12 @@
 {
+  "Aurora.Alpha.ambush.interrogate": "К допросу",
+  "Aurora.Alpha.ambush.menu": "В главное меню",
+  "Aurora.Alpha.ambush.stakes": "Поражение завершит этот запуск.",
+  "Aurora.Alpha.ambush.move": "Задайте движение крыла. Enter — подтвердить.",
+  "Aurora.Alpha.ambush.fire": "Выберите цель. Enter — подтвердить огонь.",
+  "Aurora.Alpha.ambush.automatic": "Идёт автоматический залп.",
+  "Aurora.Alpha.ambush.victory": "Победа. Одна пленная. Далее — допрос.",
+  "Aurora.Alpha.ambush.loss": "Поражение. Запуск завершён. В главное меню.",
   "Aurora.Target": "Аврора",
   "Aurora.Station": "Вольный порт «Аврора»",
   "Dialogue.Name.Marek": "Марек Гавел",

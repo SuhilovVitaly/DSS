@@ -1,4 +1,12 @@
 {
+  "Aurora.Alpha.ambush.interrogate": "Interrogation",
+  "Aurora.Alpha.ambush.menu": "Main menu",
+  "Aurora.Alpha.ambush.stakes": "Defeat ends this run.",
+  "Aurora.Alpha.ambush.move": "Set wing movement. Enter to confirm.",
+  "Aurora.Alpha.ambush.fire": "Select a target. Enter to confirm fire.",
+  "Aurora.Alpha.ambush.automatic": "Automatic salvo in progress.",
+  "Aurora.Alpha.ambush.victory": "Victory. One captive. Continue to interrogation.",
+  "Aurora.Alpha.ambush.loss": "Defeat. Run ended. Return to main menu.",
   "Aurora.Target": "Aurora",
   "Aurora.Station": "Aurora Freeport",
   "Dialogue.Name.Marek": "Marek Havel",
