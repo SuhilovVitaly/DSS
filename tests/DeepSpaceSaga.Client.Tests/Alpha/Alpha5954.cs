@@ -47,12 +47,19 @@ public class Alpha5954
         {
             var (bounds, pageSize) = GameSessionScreen.DraftLayout(width, height, points, true);
             Assert.True(bounds.Bottom + 74 + 110 <= height);
-            Assert.Equal(2, pageSize);
-            Assert.Equal(GameSessionScreen.EditorBounds(width, Math.Min(2, points)).Bottom + 56, bounds.Bottom);
+            Assert.Equal(points == 1 ? 6 : 2, pageSize);
+            Assert.Equal(GameSessionScreen.EditorBounds(width, Math.Min(2, points)).Bottom + (points == 1 ? 80 : 56), bounds.Bottom);
             var normal = GameSessionScreen.EditorBounds(width, points);
             Assert.Equal((normal, 6), GameSessionScreen.DraftLayout(width, height, points, false));
             Assert.Equal(normal.Bottom + 80, GameSessionScreen.DraftLayout(width, 720, points, true).Bounds.Bottom);
         }
+    }
+
+    [Fact]
+    public void SinglePointBoundary()
+    {
+        Assert.Equal(6, GameSessionScreen.DraftLayout(854, 478, 1, true).PageSize);
+        Assert.Equal(2, GameSessionScreen.DraftLayout(854, 477, 1, true).PageSize);
     }
 
     [Fact]

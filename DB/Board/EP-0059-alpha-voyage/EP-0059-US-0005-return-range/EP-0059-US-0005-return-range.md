@@ -71,6 +71,7 @@ ticket_plan_approval: workflow
 | [TK-0003 · Объяснить разницу между сканом и обратным рейсом](EP-0059-US-0005-TK-0003-reserve/EP-0059-US-0005-TK-0003-reserve.md) | content-data | [EP-0059-US-0005-TK-0002](EP-0059-US-0005-TK-0002-estimate/EP-0059-US-0005-TK-0002-estimate.md) | AC-03 |
 | [TK-0004 · Показать дефицит до выхода из магазина и перед курсом](EP-0059-US-0005-TK-0004-warning/EP-0059-US-0005-TK-0004-warning.md) | client | [EP-0059-US-0005-TK-0003](EP-0059-US-0005-TK-0003-reserve/EP-0059-US-0005-TK-0003-reserve.md) | AC-04 |
 | [TK-0005 · Сохранить прогноз длинного маршрута при масштабе 150%](EP-0059-US-0005-TK-0005-compact/EP-0059-US-0005-TK-0005-compact.md) | client | EP-0059-US-0005-TK-0004-warning | AC-04 |
+| [TK-0006 · Различить одну точку и полную строку редактора](EP-0059-US-0005-TK-0006-onepoint/EP-0059-US-0005-TK-0006-onepoint.md) | client | EP-0059-US-0005-TK-0005-compact | AC-04 |
 
 ## Gaps and backlog
 
