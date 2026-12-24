@@ -284,5 +284,14 @@
   "Aurora.Point.10.Text": "Activate scanner",
   "Aurora.Point.11.Title": "Chapter end",
   "Aurora.Point.11.Text": "Review findings",
-  "Aurora.buyer": "Trade-in offer"
+  "Aurora.buyer": "Trade-in offer",
+  "Aurora.Alpha.trip.gross": "Gross {tokens} ₮",
+  "Aurora.Alpha.trip.withheld": "Debt withheld {tokens} ₮",
+  "Aurora.Alpha.trip.replenishment": "Refill {tokens} ₮ · {kg} kg · {days} person-days",
+  "Aurora.Alpha.trip.net": "Net {tokens} ₮",
+  "Aurora.Alpha.trip.mixed": "Multiple destinations or special order. No shared estimate.",
+  "Aurora.Alpha.trip.estimate": "One straight-line trip. Manoeuvres, wages and stops affect the result.",
+  "Aurora.Alpha.trip.fuel": "Low fuel",
+  "Aurora.Alpha.trip.food": "Low food",
+  "Aurora.Alpha.trip.alone": "Solo"
 }
