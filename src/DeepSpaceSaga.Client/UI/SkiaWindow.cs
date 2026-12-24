@@ -2633,7 +2633,7 @@ await _connectionLoader.CreateAsync(() => _sessionFactory.CreateSessionFromSave(
             InterfaceLog.Write($"{logPrefix} failed: {ex.Message}");
             if (newSession is not null) await newSession.DisposeAsync();
             previousSession?.DebugTuningFiles.Activate();
-            previousSession?.ActivateAutosave();
+            previousSession?.ActivateAutosave(saveInitialState: !PublicDemoProfile.IsAlpha);
             if (!_closing && _screens.Current is not BattleResultsScreen && !rescue && logPrefix is not ("Continue" or "Checkpoint"))
             {
                 await OpenLoadWindowAsync();

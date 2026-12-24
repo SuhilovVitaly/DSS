@@ -18,7 +18,16 @@ public static class SaveSlotRepository
 
     /// <summary>Newest readable compatible world; a corrupt newer slot never hides an older valid slot.</summary>
     public static SaveSlotInfo? GetLatestValidSlot(string saveDirectory, string? settingsPath = null,
-        Action<ScenarioResourcesView>? validateResources = null)
+        Action<ScenarioResourcesView>? validateResources = null) =>
+        Latest(saveDirectory, settingsPath, validateResources, requireOwner: false);
+
+    /// <summary>A scenario-only installation must skip even readable legacy worlds without resources.</summary>
+    public static SaveSlotInfo? GetLatestOwnedSlot(string saveDirectory, string settingsPath,
+        Action<ScenarioResourcesView> validateResources) =>
+        Latest(saveDirectory, settingsPath, validateResources, requireOwner: true);
+
+    private static SaveSlotInfo? Latest(string saveDirectory, string? settingsPath,
+        Action<ScenarioResourcesView>? validateResources, bool requireOwner)
     {
         foreach (var slot in ListSlots(saveDirectory).OrderByDescending(s => s.SavedAtUtc).ThenBy(s => s.SlotId, StringComparer.Ordinal))
         {
@@ -37,6 +46,7 @@ public static class SaveSlotRepository
                     if (candidate.PointOwner?.BranchKind == "debug" || Defeated(saveDirectory, candidate.PointOwner)) continue;
                     if (validateResources != null && candidate.CaptureScenarioResources() is { } resources)
                         validateResources(resources);
+                    else if (requireOwner) continue;
                     var snapshot = candidate.CaptureSnapshot();
                     if (snapshot.DemoCampaign?.Aurora?.Terminal == true || snapshot.Objects.Any(o => o.ObjectId == snapshot.PlayerShipObjectId && o.IsDestroyed)) continue;
                 }

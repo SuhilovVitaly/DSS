@@ -95,7 +95,13 @@ public static class Program
             LocalGameSessionConnection.ConfigureFogOfWar(enabled);
         public bool OffersScenarioChoice => !Restricted && IsDemoProfile;
         public bool IsDemoProfile => Restricted || UI.Demo.DemoStartPresentation.IsDemoProfile(SettingsPath);
-        public SaveSlotInfo? GetLatestValidSave() => SaveSlotRepository.GetLatestValidSlot(SaveDirectory, SettingsPath, ValidateResources);
+        public SaveSlotInfo? GetLatestValidSave() => Alpha
+            ? SaveSlotRepository.GetLatestOwnedSlot(SaveDirectory, SettingsPath, view =>
+            {
+                RequireAlpha(view.Owner);
+                ValidateResources(view);
+            })
+            : SaveSlotRepository.GetLatestValidSlot(SaveDirectory, SettingsPath, ValidateResources);
         internal static void ValidateResources(ScenarioResourcesView view)
         {
             using var candidate = new ScenarioResources(view);
@@ -152,7 +158,7 @@ public static class Program
         internal static void RequireAlpha(ScenarioView? owner)
         {
             if (owner is not { ScenarioId: "aurora", StoryVersion: 2 })
-                throw new InvalidDataException("Expected Aurora chapter 2.");
+                throw new InvalidDataException("incompatible_save_version: expected Aurora chapter 2.");
         }
 
         private readonly WorkingScenarioCatalog _catalog;
@@ -169,11 +175,20 @@ public static class Program
             return ScenarioRepository.FindTutorialScenarioPath(ScenariosDirectory);
         }
 
+        private void GuardSlot(string slotId)
+        {
+            if (Restricted && slotId.StartsWith("@debug/", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("Debug slots are unavailable in this build.");
+        }
+
         public IGameSessionConnection CreateSessionFromSave(string slotId)
         {
+            GuardSlot(slotId);
             if (SlotKey.Read(slotId) is { Scenario: { } id, Id: var slot }) return LocalGameSessionConnection.OpenDebug(SettingsPath, SaveDirectory, id, slot);
             string savePath = Path.Combine(SaveDirectory, SaveSlotNaming.ToFileName(slotId));
             var connection = LocalGameSessionConnection.CreateFromSaveFile(SettingsPath, savePath, SaveDirectory, DebugTuningPath, InterfaceLog.Write, enableScenarioDebug: !Restricted);
+
+            CheckOwner(connection);
 
             // A missing masterSeed here means a legacy save predating it — the engine
             // already generated and is using a fresh one; this is only about surfacing the
@@ -206,6 +221,7 @@ public static class Program
 
         public void DeleteSaveSlot(string slotId)
         {
+            GuardSlot(slotId);
             if (SlotKey.Read(slotId) is { Scenario: { } id, Id: var slot })
             {
                 if (slot != SaveSlots.Quicksave) File.Delete(SaveSlotRepository.DebugPath(SaveDirectory, id, slot));
