@@ -23,12 +23,12 @@ public class Alpha5832
         Assert.Equal(b, ChapterAction.Resolve(board, "b").Job);
         var paid = board with { Obligations = [a, b with { Status = "completed" }], CompletedOrders = 1 };
         Assert.Equal(new ChapterAction(a, "handoff", 1), ChapterAction.Resolve(paid, "b"));
-        var done = paid with { Obligations = [.. paid.Obligations.Select(j => j with { Status = "completed" })], CompletedOrders = 2 };
+        var done = paid with { Obligations = [.. paid.Obligations.Select(j => j with { Status = "completed" })], CompletedOrders = 2, PaidThisTrip = true };
         var step = ChapterAction.Resolve(done, null);
         Assert.Equal(new ChapterAction(null, "return", 0), step);
         using var locale = Localization.UseLocaleForTests("English", Alpha5811.Read("English").ToImmutableDictionary());
         Assert.Equal("Jobs 2 · Trips 0 · Ready 0", step.Totals(done));
-        Assert.Equal("restock", ChapterAction.Resolve(done with { DockedStationId = "port", CompletedTrips = 1 }, null).Key);
+        Assert.Equal("restock", ChapterAction.Resolve(done with { DockedStationId = "port", CompletedTrips = 1, PaidThisTrip = false }, null).Key);
     }
 
     [Fact]

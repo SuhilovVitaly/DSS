@@ -53,7 +53,8 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
             if (next != null && jobs != null)
             {
                 if (_selectedJob != next.Job?.ContractId) _selectedJob = null;
-                Label(50, next.Instruction(), 638);
+                Label(50, next.Key == "choose" && jobs.DockedStationId == null
+                    ? ChapterAction.Text("choose") + " · " + L("Job.port") : next.Instruction(), 638);
                 Label(84, next.Key == "handoff" ? ChapterAction.Text("inTime") : mission, 638);
             }
             else

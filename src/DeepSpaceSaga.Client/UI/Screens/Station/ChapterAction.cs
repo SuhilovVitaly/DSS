@@ -20,8 +20,8 @@ internal sealed record ChapterAction(JobObligation? Job, string Key, int Ready)
             .FirstOrDefault();
         string key = job switch
         {
-            null when !docked && board.CompletedOrders > 0 => "return",
-            null when !docked => "Job.port",
+            null when !docked && board.PaidThisTrip => "return",
+            null when !docked => "choose",
             null when board.CompletedOrders > 0 => "restock",
             null => "choose",
             { ReturnRequired: true } => "unpaid",
