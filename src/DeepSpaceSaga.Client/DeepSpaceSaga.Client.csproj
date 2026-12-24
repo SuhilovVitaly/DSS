@@ -303,7 +303,7 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="Settings.Public.json" Condition="'$(DssPublicDemo)' == 'true'" TargetPath="Settings.json" CopyToOutputDirectory="Always" CopyToPublishDirectory="Always" />
-    <None Update="Settings.json" Condition="'$(DssPublicDemo)' != 'true'">
+    <None Update="Settings.json" Condition="'$(DssPublicDemo)' != 'true' And '$(DssAuroraAlpha)' != 'true'">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <!-- Engine content is directory-based and may gain new category folders. Keep one
@@ -314,7 +314,7 @@
     </None>
     <!-- Update the SDK items once. Public installations never carry development packages. -->
     <None Update="Scenarios\**\*.json;Scenarios\**\*.png;Scenarios\**\*.webp"
-          Condition="'$(DssPublicDemo)' != 'true'"
+          Condition="'$(DssPublicDemo)' != 'true' And '$(DssAuroraAlpha)' != 'true'"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Update="Scenarios\Demo\**\*.json;Scenarios\Demo\**\*.png;Scenarios\Demo\**\*.webp;Scenarios\_Shared\**\*.json;Scenarios\_Shared\**\*.png;Scenarios\_Shared\**\*.webp"
           Condition="'$(DssPublicDemo)' == 'true'"
@@ -329,6 +329,7 @@
     </None>
   </ItemGroup>
 
+  <Import Project="AuroraAlpha.targets" Condition="'$(DssAuroraAlpha)' == 'true'" />
   <Import Project="W10PortraitPack.targets" />
 
 </Project>

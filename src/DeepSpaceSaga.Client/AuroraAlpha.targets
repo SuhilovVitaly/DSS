@@ -1,0 +1,56 @@
+<Project>
+  <PropertyGroup>
+    <DefineConstants>$(DefineConstants);DSS_PUBLIC_DEMO;DSS_AURORA_ALPHA</DefineConstants>
+    <_AlphaDir>$(BaseIntermediateOutputPath)alpha/$(Configuration)/$(TargetFramework)/$(RuntimeIdentifier)/</_AlphaDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <_AlphaScenario Include="Scenarios/AuroraV2/**/*.json;Scenarios/AuroraV2/**/*.png;Scenarios/AuroraV2/**/*.webp;Scenarios/_Shared/**/*.json;Scenarios/_Shared/**/*.png;Scenarios/_Shared/**/*.webp"
+                    Exclude="Scenarios/**/DebugPoints/**;Scenarios/**/DebugPoints.json;Scenarios/**/Tests/**;Scenarios/**/Fixtures/**;Scenarios/**/*.test.json;Scenarios/AuroraV2/ScenarioContent.json" />
+    <None Update="@(_AlphaScenario)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="$(_AlphaDir)Settings.json" TargetPath="Settings.json" CopyToOutputDirectory="Always" CopyToPublishDirectory="Always" />
+    <None Include="$(_AlphaDir)ScenarioContent.json" TargetPath="Scenarios/AuroraV2/ScenarioContent.json" CopyToOutputDirectory="Always" CopyToPublishDirectory="Always" />
+  </ItemGroup>
+
+  <UsingTask TaskName="MakeAuroraAlpha" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Destination Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Reference Include="$(MSBuildSDKsPath)/Microsoft.NET.Sdk/tools/net472/Newtonsoft.Json.dll" />
+      <Using Namespace="Newtonsoft.Json.Linq" />
+      <Using Namespace="System.IO" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        var settings = JObject.Parse(File.ReadAllText("Settings.json"));
+        settings["defaultScenario"] = "Scenarios/AuroraV2/scenario.json";
+        settings["gameSettings"]["campaignProfile"] = "demo";
+        var manifest = JObject.Parse(File.ReadAllText("Scenarios/AuroraV2/ScenarioContent.json"));
+        manifest.Remove("debugPoints");
+        Directory.CreateDirectory(Destination);
+        File.WriteAllText(Path.Combine(Destination, "Settings.json"), settings.ToString());
+        File.WriteAllText(Path.Combine(Destination, "ScenarioContent.json"), manifest.ToString());
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="CheckAlphaChannel" BeforeTargets="PrepareForBuild;ComputeFilesToPublish">
+    <Error Condition="'$(DssPublicDemo)' == 'true'" Text="DssAuroraAlpha and DssPublicDemo are mutually exclusive." />
+  </Target>
+  <Target Name="PrepareAlphaContent" BeforeTargets="AssignTargetPaths" DependsOnTargets="CheckAlphaChannel">
+    <MakeAuroraAlpha Destination="$(_AlphaDir)" />
+  </Target>
+  <!-- Fail before SDK copying or incremental cleanup can hide a mixed installation. -->
+  <Target Name="CheckAlphaBuild" BeforeTargets="PrepareForBuild" DependsOnTargets="CheckAlphaChannel">
+    <ItemGroup>
+      <_Unexpected Include="$(OutDir)Scenarios/**/*;$(OutDir)Settings.*.json"
+                   Exclude="@(_AlphaScenario->'$(OutDir)%(Identity)');$(OutDir)Scenarios/AuroraV2/ScenarioContent.json" />
+    </ItemGroup>
+    <Error Condition="'@(_Unexpected)' != ''" Text="Unexpected alpha build file: %(_Unexpected.Identity)" />
+  </Target>
+  <Target Name="CheckAlphaPublish" AfterTargets="ComputeFilesToPublish" BeforeTargets="CopyFilesToPublishDirectory">
+    <ItemGroup>
+      <_UnexpectedPublished Include="$(PublishDir)**/*" Exclude="@(ResolvedFileToPublish->'$(PublishDir)%(RelativePath)')" />
+    </ItemGroup>
+    <Error Condition="'@(_UnexpectedPublished)' != ''" Text="Unexpected alpha publish file: %(_UnexpectedPublished.Identity)" />
+  </Target>
+</Project>

@@ -3,7 +3,7 @@ epic: EP-0057-alpha-build
 story: EP-0057-US-0001-package
 ticket: EP-0057-US-0001-TK-0001-publish
 title: "Получить чистые выходы build и publish"
-stage: approved
+stage: implemented
 approval_kind: workflow
 layer: client
 depends_on: []
@@ -87,3 +87,7 @@ Invoke-DssAlphaChecks -Case 5711 -Project 'tests/DeepSpaceSaga.Client.Tests/Deep
 ## Self-containment check
 
 Граница — client, файлов с проверками — 3. Исходные условия и ожидаемый результат заданы выше. На уровне истории проверить следующий сценарий. Сверить содержимое трёх чистых поставок, затем дважды открыть альфу без сети и доступа на запись в каталог игры.
+
+## Исполнение
+
+Введён отдельный профиль с производными JSON и защитой от повторного использования смешанного выхода. Исправлена несовместимость inline-задачи с runtime-сборкой Newtonsoft, используется копия под net472 из SDK. Alpha win-x64 self-contained publish собран, 33 файла сценариев, два каталога, одни настройки. Это промежуточная версия без готового старта. Сборка Release и проверка формата C# выполнены (журнал 11b.log в каталоге [реестра](../../Tickets.md)). Тесты на момент публикации NOT RUN, запланированы методы Alpha5711 после всех тикетов истории. Результат и SHA см. в реестре.

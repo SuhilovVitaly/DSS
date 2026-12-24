@@ -14,3 +14,7 @@
 | US-0003 / AC-01 | [EP-0057-US-0003-TK-0001-verify](EP-0057-US-0003-inspect/EP-0057-US-0003-TK-0001-verify/EP-0057-US-0003-TK-0001-verify.md) | Alpha5731 | Восстановление и повторное открытие в новом профиле |
 | US-0003 / AC-02 | [EP-0057-US-0003-TK-0002-manifest](EP-0057-US-0003-inspect/EP-0057-US-0003-TK-0002-manifest/EP-0057-US-0003-TK-0002-manifest.md) | Alpha5732 | Сравнение состава, SHA и архива, отказ с путём |
 | US-0004 / AC-01, AC-02 | [EP-0057-US-0004-TK-0001-guide](EP-0057-US-0004-documentation/EP-0057-US-0004-TK-0001-guide/EP-0057-US-0004-TK-0001-guide.md) | Сверка Markdown и графа | Инструкция, история, навигация и граф согласованы |
+
+## Проверки
+
+Каталог доказательств `D:/DeepSpaceSaga/artifacts/validation/ep-0057/run-1798114038615/`. От корня DSS, SDK 10.0.400. Сборки тикетов — dotnet build tests/DeepSpaceSaga.Client.Tests (для 5732 tools/DeepSpaceSaga.Performance.Tests) -c Release --artifacts-path <каталог>/b -m:1 -nr:false. Для изменённых C# — dotnet format <проект> --verify-no-changes --no-restore --include <пути>. У всех коммитов проверка diff --cached --check. Отказы sandbox при соединении с MSBuild pipe устранены запуском сборки и форматирования вне sandbox.
