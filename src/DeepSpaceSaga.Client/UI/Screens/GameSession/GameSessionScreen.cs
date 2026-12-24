@@ -2862,7 +2862,7 @@ public sealed partial class GameSessionScreen : IScreen
     private void DrawMechanicsPanel(SKCanvas canvas)
     {
         float panelH = MechanicsButtonHeight + MechanicsPanelPadding * 2;
-        bool showSnapshot = TryNavigationSpeed(out _, out _);
+        bool showSnapshot = !PublicDemoProfile.IsAlpha && TryNavigationSpeed(out _, out _);
         float panelWidth = 2 * MechanicsPanelPadding + 3 * MechanicsButtonWidth + 2 * MechanicsButtonGap +
             (PublicDemoProfile.Enabled ? 0 : PortraitButtonWidth + MechanicsButtonGap) +
             (showSnapshot ? SnapshotButtonWidth + MechanicsButtonGap : 0);

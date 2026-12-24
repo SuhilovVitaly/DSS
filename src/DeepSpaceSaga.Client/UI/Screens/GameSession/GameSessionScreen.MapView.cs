@@ -739,7 +739,7 @@ public sealed partial class GameSessionScreen
             left = Math.Max(left, _commandsPanel.BodyRect.Right + 8);
             width = Math.Min(width, _uiViewportW - left - 8);
         }
-        int columns = width < 520 ? 4 : 8;
+        int columns = width < 520 ? 4 : PublicDemoProfile.IsAlpha ? 7 : 8;
         float wrappedRowHeight = columns == 4 ? 27 : 0;
         top -= wrappedRowHeight;
         _mapToolbarRect = new(left, top, left + width, top + 74 + layerRowHeight + wrappedRowHeight);
@@ -756,7 +756,14 @@ public sealed partial class GameSessionScreen
         float buttonWidth = (width - 12) / columns;
         for (int i = 0; i < keys.Length; i++)
         {
-            var r = new SKRect(left + 4 + (i % columns) * buttonWidth, top + 4 + (i / columns) * 27, left + 2 + (i % columns + 1) * buttonWidth, top + 27 + (i / columns) * 27);
+            if (i == 4 && PublicDemoProfile.IsAlpha)
+            {
+                _mapViewButtons[i] = SKRect.Empty;
+                continue;
+            }
+            int position = i > 4 && PublicDemoProfile.IsAlpha ? i - 1 : i;
+            var r = new SKRect(left + 4 + (position % columns) * buttonWidth, top + 4 + (position / columns) * 27,
+                left + 2 + (position % columns + 1) * buttonWidth, top + 27 + (position / columns) * 27);
             _mapViewButtons[i] = r;
             bool enabled = i == 4 ? CanCaptureSnapshot : IsMapViewAvailable(i);
             bool selected = i == 0 && _isFocusAttachedToPlayer || i == 5 && ShowOrbits && enabled;
