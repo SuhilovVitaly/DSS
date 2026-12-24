@@ -559,7 +559,8 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                 height - 20, MenuStyle.TextStatus);
 
         _debugConsoleOverlay.Render(canvas, DebugConsole, width, height, _debugConsoleUiScale);
-        if (_session is { IsPlayerShipDestroyed: false } && _session.Buffer.Latest?.Snapshot.IsTacticalBattleActive != true && _session.AutosaveStatus is { Length: > 0 } saveStatus)
+        if (!ChapterStorageActive(_screens.Current) && _session is { IsPlayerShipDestroyed: false } &&
+            _session.Buffer.Latest?.Snapshot.IsTacticalBattleActive != true && _session.AutosaveStatus is { Length: > 0 } saveStatus)
             canvas.DrawText(Localization.Get("Demo.Save." + saveStatus), width / 2f, height - 48, MenuStyle.TextStatus);
         return index;
     }
@@ -969,7 +970,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         }
         if (key == Key.F6 && !repeat && _session is { } autosaveSession)
         {
-            _ = autosaveSession.RetryAutosaveAsync();
+            if (!ChapterStorageActive(_screens.Current)) _ = autosaveSession.RetryAutosaveAsync();
             return;
         }
         if (key == Key.F10)
@@ -2777,6 +2778,9 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         }
         return flow;
     }
+
+    internal static bool ChapterStorageActive(IScreen screen) =>
+        screen is AuroraShopScreen { StorageActive: true } or DialogueScreen { StorageActive: true };
 
     internal static async Task<bool> DiscardChapterAsync(GameSessionHandle owner)
     {

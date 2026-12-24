@@ -19,6 +19,7 @@
 | US-0002 / AC-03 | [EP-0060-US-0002-TK-0003-discard](EP-0060-US-0002-disk/EP-0060-US-0002-TK-0003-discard/EP-0060-US-0002-TK-0003-discard.md) | Alpha6023 | Безопасно завершить сессию с несохранённой операцией |
 | US-0002 / AC-04 | [EP-0060-US-0002-TK-0004-retry](EP-0060-US-0002-disk/EP-0060-US-0002-TK-0004-retry/EP-0060-US-0002-TK-0004-retry.md) | Alpha6024 | Дать повтор или безопасный выход при постоянной ошибке |
 | US-0002 / AC-04 | [EP-0060-US-0002-TK-0005-log](EP-0060-US-0002-disk/EP-0060-US-0002-TK-0005-log/EP-0060-US-0002-TK-0005-log.md) | Alpha6025 | Сохранить выход при недоступном журнале |
+| US-0002 / AC-04 | [EP-0060-US-0002-TK-0006-status](EP-0060-US-0002-disk/EP-0060-US-0002-TK-0006-status/EP-0060-US-0002-TK-0006-status.md) | Alpha6024 | Устранить ложные статусы при обязательной записи |
 | US-0003 / AC-01 | [EP-0060-US-0003-TK-0001-boundaries](EP-0060-US-0003-continuity/EP-0060-US-0003-TK-0001-boundaries/EP-0060-US-0003-TK-0001-boundaries.md) | Alpha6031 | Сравнить состояния на двух сторонах важных переходов |
 | US-0003 / AC-02 | [EP-0060-US-0003-TK-0002-messages](EP-0060-US-0003-continuity/EP-0060-US-0003-TK-0002-messages/EP-0060-US-0003-TK-0002-messages.md) | Alpha6032 | Сообщить о резервной записи даже без загруженного сценария |
 | US-0003 / AC-03 | [EP-0060-US-0003-TK-0003-fallback](EP-0060-US-0003-continuity/EP-0060-US-0003-TK-0003-fallback/EP-0060-US-0003-TK-0003-fallback.md) | Alpha6033 | Продолжить с предыдущего мира и объяснить выбор |

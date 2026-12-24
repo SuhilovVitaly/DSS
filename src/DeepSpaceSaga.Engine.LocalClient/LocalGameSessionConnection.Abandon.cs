@@ -2,13 +2,15 @@ namespace DeepSpaceSaga.Engine.LocalClient;
 
 public interface IFailedChapterExit
 {
+    bool ChapterAbandoned => false;
     bool HasFailedChapterWrite { get; }
     ValueTask AbandonFailedChapterAsync(CancellationToken token = default);
 }
 
 public sealed partial class LocalGameSessionConnection : IFailedChapterExit
 {
-    private bool _abandoned;
+    private volatile bool _abandoned;
+    public bool ChapterAbandoned => _abandoned;
     public bool HasFailedChapterWrite => !_retired && !_disposed && _chapterWrite is { StorageFailed: true };
 
     public async ValueTask AbandonFailedChapterAsync(CancellationToken token = default)

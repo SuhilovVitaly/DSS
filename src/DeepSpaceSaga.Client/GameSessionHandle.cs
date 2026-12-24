@@ -374,7 +374,8 @@ public sealed partial class GameSessionHandle : IAsyncDisposable
                 ObserveDebugTuningFiles();
                 if (Failure is not null) Buffer.CurrentSpeed = SimulationSpeed.Speed0;
             }
-            if (!ct.IsCancellationRequested) Fail(new IOException("The simulation connection closed unexpectedly."));
+            if (!ct.IsCancellationRequested && _connection is not Engine.LocalClient.IFailedChapterExit { ChapterAbandoned: true })
+                Fail(new IOException("The simulation connection closed unexpectedly."));
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
         catch (Exception error) { Fail(error); }

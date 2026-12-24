@@ -61,7 +61,9 @@ public class Alpha6024
         using var canvas = new SKCanvas(surface);
         v.Local.SaveStageForTests = ChapterFaultCases.Fail;
         screen.Submit(order);
+        Assert.True(SkiaWindow.ChapterStorageActive(screen));
         await Wait(screen, handle);
+        Assert.True(SkiaWindow.ChapterStorageActive(screen));
         Assert.False(handle.DemoCampaign!.Shop!.LightCarrier);
         Assert.True(ChapterStoragePrompt.Failed(handle));
         Assert.Equal(ScreenEvent.None, screen.OnKeyDown(Key.Escape));
@@ -91,12 +93,15 @@ public class Alpha6024
         var screen = new AuroraShopScreen(handle, "shop", true);
         await Wait(screen, handle);
         handle.ActivateAutosave(false);
+        Assert.False(SkiaWindow.ChapterStorageActive(screen));
         using var locale = Localization.UseLocaleForTests("English", Alpha5811.Read("English"));
         using var surface = new SKBitmap(1280, 720);
         using var canvas = new SKCanvas(surface);
         v.Local.SaveStageForTests = ChapterFaultCases.Fail;
         screen.Submit(order);
+        Assert.True(SkiaWindow.ChapterStorageActive(screen));
         await Wait(screen, handle);
+        Assert.True(SkiaWindow.ChapterStorageActive(screen));
         screen.Render(canvas, 1280, 720);
         Assert.Equal(ScreenEvent.None, screen.OnMouseDown(800, 415, MouseButton.Left));
         screen.Render(canvas, 1280, 720);
@@ -105,7 +110,9 @@ public class Alpha6024
         Assert.Equal(ScreenEvent.None, screen.OnMouseDown(800, 415, MouseButton.Left));
         v.Local.SaveStageForTests = null;
         Assert.True(await SkiaWindow.DiscardChapterAsync(handle));
+        Assert.True(v.Local.ChapterAbandoned);
         await handle.DisposeAsync();
+        Assert.Null(handle.Failure);
         Assert.Equal(bytes, File.ReadAllBytes(v.Slot));
         Assert.False((await ChapterFaultCases.Restart(v.Slot)).DemoCampaign!.Shop!.LightCarrier);
     }

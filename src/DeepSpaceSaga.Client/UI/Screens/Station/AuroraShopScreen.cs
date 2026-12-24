@@ -13,7 +13,7 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
 
     private readonly ChapterStoragePrompt _storage = new();
     internal void CancelDiscard() => _storage.Reset();
-    private bool StorageActive => alpha && (_failed != null || _pending != null && _submitted is ShopCommand or ScanWrecksCommand);
+    internal bool StorageActive => alpha && (_failed != null || _pending != null && _submitted is ShopCommand or ScanWrecksCommand);
 
     private string _section = initial;
     private string? _selectedJob;
