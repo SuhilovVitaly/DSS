@@ -1,0 +1,241 @@
+# Карта покрытия альфы
+
+[План и границы](PlayableAlpha.md) · [Проверки](AlphaChecks.md)
+
+5 эпиков, 20 историй, 57 тикетов. Ссылки ведут к полным путям Board. Сверху вниз приведён один допустимый порядок исполнения. Общие файлы менять последовательно. Номера AC действуют внутри своей истории.
+
+## [EP-0057 · Отдельная сборка «Авроры» для тестера](EP-0057-alpha-build/Documentation.md)
+
+### [EP-0057-US-0001 · Запустить единственную кампанию из чистой установки](EP-0057-alpha-build/EP-0057-US-0001-package/EP-0057-US-0001-package.md)
+
+Зависимости — нет.
+
+| Тикет | Результат | Слой | Файлов | Зависимость | AC |
+|---|---|---|---:|---|---|
+| [TK-0001](EP-0057-alpha-build/EP-0057-US-0001-package/EP-0057-US-0001-TK-0001-publish/EP-0057-US-0001-TK-0001-publish.md) | Получить чистые выходы build и publish | client | 3 | нет | AC-01 |
+| [TK-0002](EP-0057-alpha-build/EP-0057-US-0001-package/EP-0057-US-0001-TK-0002-start/EP-0057-US-0001-TK-0002-start.md) | Связать кнопку запуска с aurora версии 2 | client | 5 | [EP-0057-US-0001-TK-0001](EP-0057-alpha-build/EP-0057-US-0001-package/EP-0057-US-0001-TK-0001-publish/EP-0057-US-0001-TK-0001-publish.md) | AC-02 |
+| [TK-0003](EP-0057-alpha-build/EP-0057-US-0001-package/EP-0057-US-0001-TK-0003-isolate/EP-0057-US-0001-TK-0003-isolate.md) | Разнести настройки и данные профилей | client | 5 | [EP-0057-US-0001-TK-0002](EP-0057-alpha-build/EP-0057-US-0001-package/EP-0057-US-0001-TK-0002-start/EP-0057-US-0001-TK-0002-start.md) | AC-03 |
+
+### [EP-0057-US-0002 · Играть без служебных обходов](EP-0057-alpha-build/EP-0057-US-0002-surface/EP-0057-US-0002-surface.md)
+
+Зависимости — [EP-0057-US-0001](EP-0057-alpha-build/EP-0057-US-0001-package/EP-0057-US-0001-package.md).
+
+| Тикет | Результат | Слой | Файлов | Зависимость | AC |
+|---|---|---|---:|---|---|
+| [TK-0001](EP-0057-alpha-build/EP-0057-US-0002-surface/EP-0057-US-0002-TK-0001-controls/EP-0057-US-0002-TK-0001-controls.md) | Различить запуск боя и песочницу | client | 5 | [EP-0057-US-0001-TK-0003](EP-0057-alpha-build/EP-0057-US-0001-package/EP-0057-US-0001-TK-0003-isolate/EP-0057-US-0001-TK-0003-isolate.md) | AC-01 |
+| [TK-0002](EP-0057-alpha-build/EP-0057-US-0002-surface/EP-0057-US-0002-TK-0002-owners/EP-0057-US-0002-TK-0002-owners.md) | Проверить владельца при каждом способе загрузки | client | 4 | [EP-0057-US-0002-TK-0001](EP-0057-alpha-build/EP-0057-US-0002-surface/EP-0057-US-0002-TK-0001-controls/EP-0057-US-0002-TK-0001-controls.md) | AC-02 |
+
+### [EP-0057-US-0003 · Узнать о неполной установке до выдачи](EP-0057-alpha-build/EP-0057-US-0003-inspect/EP-0057-US-0003-inspect.md)
+
+Зависимости — [EP-0057-US-0002](EP-0057-alpha-build/EP-0057-US-0002-surface/EP-0057-US-0002-surface.md).
+
+| Тикет | Результат | Слой | Файлов | Зависимость | AC |
+|---|---|---|---:|---|---|
+| [TK-0001](EP-0057-alpha-build/EP-0057-US-0003-inspect/EP-0057-US-0003-TK-0001-verify/EP-0057-US-0003-TK-0001-verify.md) | Восстановить запасной слот поставленным EXE | client | 4 | [EP-0057-US-0002-TK-0002](EP-0057-alpha-build/EP-0057-US-0002-surface/EP-0057-US-0002-TK-0002-owners/EP-0057-US-0002-TK-0002-owners.md) | AC-01 |
+| [TK-0002](EP-0057-alpha-build/EP-0057-US-0003-inspect/EP-0057-US-0003-TK-0002-manifest/EP-0057-US-0003-TK-0002-manifest.md) | Сверить распакованный пакет и версию | tooling | 4 | [EP-0057-US-0003-TK-0001](EP-0057-alpha-build/EP-0057-US-0003-inspect/EP-0057-US-0003-TK-0001-verify/EP-0057-US-0003-TK-0001-verify.md) | AC-02 |
+
+## [EP-0058 · Самостоятельный путь от мостика до обломков](EP-0058-alpha-first-run/Documentation.md)
+
+### [EP-0058-US-0001 · Сделать первый осмысленный ход и понять исход](EP-0058-alpha-first-run/EP-0058-US-0001-ambush/EP-0058-US-0001-ambush.md)
+
+Зависимости — [EP-0057-US-0001](EP-0057-alpha-build/EP-0057-US-0001-package/EP-0057-US-0001-package.md).
+
+| Тикет | Результат | Слой | Файлов | Зависимость | AC |
+|---|---|---|---:|---|---|
+| [TK-0001](EP-0058-alpha-first-run/EP-0058-US-0001-ambush/EP-0058-US-0001-TK-0001-ambush/EP-0058-US-0001-TK-0001-ambush.md) | Объяснить ставки и фазу первого боя | content-data | 3 | [EP-0057-US-0001-TK-0003](EP-0057-alpha-build/EP-0057-US-0001-package/EP-0057-US-0001-TK-0003-isolate/EP-0057-US-0001-TK-0003-isolate.md) | AC-01 |
+| [TK-0002](EP-0058-alpha-first-run/EP-0058-US-0001-ambush/EP-0058-US-0001-TK-0002-turn/EP-0058-US-0001-TK-0002-turn.md) | Привязать подсказку к фактической фазе засады | client | 4 | [EP-0058-US-0001-TK-0001](EP-0058-alpha-first-run/EP-0058-US-0001-ambush/EP-0058-US-0001-TK-0001-ambush/EP-0058-US-0001-TK-0001-ambush.md) | AC-02 |
+| [TK-0003](EP-0058-alpha-first-run/EP-0058-US-0001-ambush/EP-0058-US-0001-TK-0003-outcome/EP-0058-US-0001-TK-0003-outcome.md) | Показать цену исхода до выхода из результатов | client | 3 | [EP-0058-US-0001-TK-0002](EP-0058-alpha-first-run/EP-0058-US-0001-ambush/EP-0058-US-0001-TK-0002-turn/EP-0058-US-0001-TK-0002-turn.md) | AC-03 |
+
+### [EP-0058-US-0002 · Вернуться к управлению после смены героя](EP-0058-alpha-first-run/EP-0058-US-0002-freeport/EP-0058-US-0002-freeport.md)
+
+Зависимости — [EP-0058-US-0001](EP-0058-alpha-first-run/EP-0058-US-0001-ambush/EP-0058-US-0001-ambush.md).
+
+| Тикет | Результат | Слой | Файлов | Зависимость | AC |
+|---|---|---|---:|---|---|
+| [TK-0001](EP-0058-alpha-first-run/EP-0058-US-0002-freeport/EP-0058-US-0002-TK-0001-helm/EP-0058-US-0002-TK-0001-helm.md) | Развести роль героя и состояние полёта | content-data | 3 | [EP-0058-US-0001-TK-0003](EP-0058-alpha-first-run/EP-0058-US-0001-ambush/EP-0058-US-0001-TK-0003-outcome/EP-0058-US-0001-TK-0003-outcome.md) | AC-01 |
+| [TK-0002](EP-0058-alpha-first-run/EP-0058-US-0002-freeport/EP-0058-US-0002-TK-0002-pilot/EP-0058-US-0002-TK-0002-pilot.md) | Исправить данные без повторного выбора героя | client | 3 | [EP-0058-US-0002-TK-0001](EP-0058-alpha-first-run/EP-0058-US-0002-freeport/EP-0058-US-0002-TK-0001-helm/EP-0058-US-0002-TK-0001-helm.md) | AC-02 |
+| [TK-0003](EP-0058-alpha-first-run/EP-0058-US-0002-freeport/EP-0058-US-0002-TK-0003-dock/EP-0058-US-0002-TK-0003-dock.md) | Вернуть понятное действие после паузы и отказа | client | 4 | [EP-0058-US-0002-TK-0002](EP-0058-alpha-first-run/EP-0058-US-0002-freeport/EP-0058-US-0002-TK-0002-pilot/EP-0058-US-0002-TK-0002-pilot.md) | AC-03 |
+
+### [EP-0058-US-0003 · Найти действие для активного рейса](EP-0058-alpha-first-run/EP-0058-US-0003-journal/EP-0058-US-0003-journal.md)
+
+Зависимости — [EP-0058-US-0002](EP-0058-alpha-first-run/EP-0058-US-0002-freeport/EP-0058-US-0002-freeport.md).
+
+| Тикет | Результат | Слой | Файлов | Зависимость | AC |
+|---|---|---|---:|---|---|
+| [TK-0001](EP-0058-alpha-first-run/EP-0058-US-0003-journal/EP-0058-US-0003-TK-0001-journal/EP-0058-US-0003-TK-0001-journal.md) | Сформулировать шаги рейса | content-data | 3 | [EP-0058-US-0002-TK-0003](EP-0058-alpha-first-run/EP-0058-US-0002-freeport/EP-0058-US-0002-TK-0003-dock/EP-0058-US-0002-TK-0003-dock.md) | AC-01 |
+| [TK-0002](EP-0058-alpha-first-run/EP-0058-US-0003-journal/EP-0058-US-0003-TK-0002-next/EP-0058-US-0003-TK-0002-next.md) | Собрать следующее действие из открытых обязательств | client | 3 | [EP-0058-US-0003-TK-0001](EP-0058-alpha-first-run/EP-0058-US-0003-journal/EP-0058-US-0003-TK-0001-journal/EP-0058-US-0003-TK-0001-journal.md) | AC-02 |
+| [TK-0003](EP-0058-alpha-first-run/EP-0058-US-0003-journal/EP-0058-US-0003-TK-0003-course/EP-0058-US-0003-TK-0003-course.md) | Связать журнал с подтверждением маршрута | client | 5 | [EP-0058-US-0003-TK-0002](EP-0058-alpha-first-run/EP-0058-US-0003-journal/EP-0058-US-0003-TK-0002-next/EP-0058-US-0003-TK-0002-next.md) | AC-03 |
+
+### [EP-0058-US-0004 · Увидеть конец доступной истории](EP-0058-alpha-first-run/EP-0058-US-0004-ending/EP-0058-US-0004-ending.md)
+
+Зависимости — [EP-0058-US-0003](EP-0058-alpha-first-run/EP-0058-US-0003-journal/EP-0058-US-0003-journal.md).
+
+| Тикет | Результат | Слой | Файлов | Зависимость | AC |
+|---|---|---|---:|---|---|
+| [TK-0001](EP-0058-alpha-first-run/EP-0058-US-0004-ending/EP-0058-US-0004-TK-0001-ending/EP-0058-US-0004-TK-0001-ending.md) | Отделить итог от продолжения истории | content-data | 3 | [EP-0058-US-0003-TK-0003](EP-0058-alpha-first-run/EP-0058-US-0003-journal/EP-0058-US-0003-TK-0003-course/EP-0058-US-0003-TK-0003-course.md) | AC-01 |
+| [TK-0002](EP-0058-alpha-first-run/EP-0058-US-0004-ending/EP-0058-US-0004-TK-0002-closure/EP-0058-US-0004-TK-0002-closure.md) | Показать подтверждённый итог и сохранить доступ к журналу | client | 4 | [EP-0058-US-0004-TK-0001](EP-0058-alpha-first-run/EP-0058-US-0004-ending/EP-0058-US-0004-TK-0001-ending/EP-0058-US-0004-TK-0001-ending.md) | AC-02 |
+
+## [EP-0059 · Доходный рейс, понятный риск и покупка «Стрижа»](EP-0059-alpha-voyage/Documentation.md)
+
+### [EP-0059-US-0001 · Сложить доходы двух заказов на один рейс](EP-0059-alpha-voyage/EP-0059-US-0001-shared-trip/EP-0059-US-0001-shared-trip.md)
+
+Зависимости — [EP-0058-US-0003](EP-0058-alpha-first-run/EP-0058-US-0003-journal/EP-0058-US-0003-journal.md).
+
+| Тикет | Результат | Слой | Файлов | Зависимость | AC |
+|---|---|---|---:|---|---|
+| [TK-0001](EP-0059-alpha-voyage/EP-0059-US-0001-shared-trip/EP-0059-US-0001-TK-0001-quote/EP-0059-US-0001-TK-0001-quote.md) | Описать общую оценку принятых перевозок | contracts | 3 | [EP-0058-US-0003-TK-0003](EP-0058-alpha-first-run/EP-0058-US-0003-journal/EP-0058-US-0003-TK-0003-course/EP-0058-US-0003-TK-0003-course.md) | AC-01 |
+| [TK-0002](EP-0059-alpha-voyage/EP-0059-US-0001-shared-trip/EP-0059-US-0001-TK-0002-combine/EP-0059-US-0001-TK-0002-combine.md) | Оценить один вылет и возврат с разгрузкой | engine | 4 | [EP-0059-US-0001-TK-0001](EP-0059-alpha-voyage/EP-0059-US-0001-shared-trip/EP-0059-US-0001-TK-0001-quote/EP-0059-US-0001-TK-0001-quote.md) | AC-02 |
+| [TK-0003](EP-0059-alpha-voyage/EP-0059-US-0001-shared-trip/EP-0059-US-0001-TK-0003-trip/EP-0059-US-0001-TK-0003-trip.md) | Развести оценку и фактическую оплату | content-data | 3 | [EP-0059-US-0001-TK-0002](EP-0059-alpha-voyage/EP-0059-US-0001-shared-trip/EP-0059-US-0001-TK-0002-combine/EP-0059-US-0001-TK-0002-combine.md) | AC-03 |
+| [TK-0004](EP-0059-alpha-voyage/EP-0059-US-0001-shared-trip/EP-0059-US-0001-TK-0004-total/EP-0059-US-0001-TK-0004-total.md) | Показать общий расчёт рядом с активными заказами | client | 3 | [EP-0059-US-0001-TK-0003](EP-0059-alpha-voyage/EP-0059-US-0001-shared-trip/EP-0059-US-0001-TK-0003-trip/EP-0059-US-0001-TK-0003-trip.md) | AC-04 |
+
+### [EP-0059-US-0002 · Отказаться от заказа осознанно](EP-0059-alpha-voyage/EP-0059-US-0002-penalty/EP-0059-US-0002-penalty.md)
+
+Зависимости — [EP-0058-US-0003](EP-0058-alpha-first-run/EP-0058-US-0003-journal/EP-0058-US-0003-journal.md).
+
+| Тикет | Результат | Слой | Файлов | Зависимость | AC |
+|---|---|---|---:|---|---|
+| [TK-0001](EP-0059-alpha-voyage/EP-0059-US-0002-penalty/EP-0059-US-0002-TK-0001-penalty/EP-0059-US-0002-TK-0001-penalty.md) | Передать разбивку штрафа отдельно от сохранённых обязательств | contracts | 4 | [EP-0058-US-0003-TK-0003](EP-0058-alpha-first-run/EP-0058-US-0003-journal/EP-0058-US-0003-TK-0003-course/EP-0058-US-0003-TK-0003-course.md) | AC-01 |
+| [TK-0002](EP-0059-alpha-voyage/EP-0059-US-0002-penalty/EP-0059-US-0002-TK-0002-forecast/EP-0059-US-0002-TK-0002-forecast.md) | Использовать единый расчёт отказа и исполнения | engine | 4 | [EP-0059-US-0002-TK-0001](EP-0059-alpha-voyage/EP-0059-US-0002-penalty/EP-0059-US-0002-TK-0001-penalty/EP-0059-US-0002-TK-0001-penalty.md) | AC-02 |
+| [TK-0003](EP-0059-alpha-voyage/EP-0059-US-0002-penalty/EP-0059-US-0002-TK-0003-cancel/EP-0059-US-0002-TK-0003-cancel.md) | Назвать необратимое действие и показать возврат | content-data | 3 | [EP-0059-US-0002-TK-0002](EP-0059-alpha-voyage/EP-0059-US-0002-penalty/EP-0059-US-0002-TK-0002-forecast/EP-0059-US-0002-TK-0002-forecast.md) | AC-03 |
+| [TK-0004](EP-0059-alpha-voyage/EP-0059-US-0002-penalty/EP-0059-US-0002-TK-0004-confirm/EP-0059-US-0002-TK-0004-confirm.md) | Подтвердить расторжение для конкретного договора | client | 3 | [EP-0059-US-0002-TK-0003](EP-0059-alpha-voyage/EP-0059-US-0002-penalty/EP-0059-US-0002-TK-0003-cancel/EP-0059-US-0002-TK-0003-cancel.md) | AC-04 |
+
+### [EP-0059-US-0003 · Понять, когда хватает на корабль и сканер](EP-0059-alpha-voyage/EP-0059-US-0003-kit/EP-0059-US-0003-kit.md)
+
+Зависимости — [EP-0059-US-0001](EP-0059-alpha-voyage/EP-0059-US-0001-shared-trip/EP-0059-US-0001-shared-trip.md), [EP-0059-US-0002](EP-0059-alpha-voyage/EP-0059-US-0002-penalty/EP-0059-US-0002-penalty.md).
+
+| Тикет | Результат | Слой | Файлов | Зависимость | AC |
+|---|---|---|---:|---|---|
+| [TK-0001](EP-0059-alpha-voyage/EP-0059-US-0003-kit/EP-0059-US-0003-TK-0001-kit/EP-0059-US-0003-TK-0001-kit.md) | Разъяснить зачёт и назначение приборов | content-data | 3 | [EP-0059-US-0001-TK-0004](EP-0059-alpha-voyage/EP-0059-US-0001-shared-trip/EP-0059-US-0001-TK-0004-total/EP-0059-US-0001-TK-0004-total.md), [EP-0059-US-0002-TK-0004](EP-0059-alpha-voyage/EP-0059-US-0002-penalty/EP-0059-US-0002-TK-0004-confirm/EP-0059-US-0002-TK-0004-confirm.md) | AC-01 |
+| [TK-0002](EP-0059-alpha-voyage/EP-0059-US-0003-kit/EP-0059-US-0003-TK-0002-basket/EP-0059-US-0003-TK-0002-basket.md) | Разделить стоимость комплекта и разрешение покупки | contracts | 2 | [EP-0059-US-0003-TK-0001](EP-0059-alpha-voyage/EP-0059-US-0003-kit/EP-0059-US-0003-TK-0001-kit/EP-0059-US-0003-TK-0001-kit.md) | AC-02 |
+| [TK-0003](EP-0059-alpha-voyage/EP-0059-US-0003-kit/EP-0059-US-0003-TK-0003-threshold/EP-0059-US-0003-TK-0003-threshold.md) | Посчитать недостающую сумму из текущих предложений | engine | 2 | [EP-0059-US-0003-TK-0002](EP-0059-alpha-voyage/EP-0059-US-0003-kit/EP-0059-US-0003-TK-0002-basket/EP-0059-US-0003-TK-0002-basket.md) | AC-03 |
+| [TK-0004](EP-0059-alpha-voyage/EP-0059-US-0003-kit/EP-0059-US-0003-TK-0004-compare/EP-0059-US-0003-TK-0004-compare.md) | Показать доплату и выбор полезного оснащения | client | 3 | [EP-0059-US-0003-TK-0003](EP-0059-alpha-voyage/EP-0059-US-0003-kit/EP-0059-US-0003-TK-0003-threshold/EP-0059-US-0003-TK-0003-threshold.md) | AC-04 |
+
+### [EP-0059-US-0004 · Дойти до скана на заработанные деньги](EP-0059-alpha-voyage/EP-0059-US-0004-economy/EP-0059-US-0004-economy.md)
+
+Зависимости — [EP-0059-US-0003](EP-0059-alpha-voyage/EP-0059-US-0003-kit/EP-0059-US-0003-kit.md), [EP-0058-US-0004](EP-0058-alpha-first-run/EP-0058-US-0004-ending/EP-0058-US-0004-ending.md).
+
+| Тикет | Результат | Слой | Файлов | Зависимость | AC |
+|---|---|---|---:|---|---|
+| [TK-0001](EP-0059-alpha-voyage/EP-0059-US-0004-economy/EP-0059-US-0004-TK-0001-ledger/EP-0059-US-0004-TK-0001-ledger.md) | Сверить стоимость двух реальных маршрутов по проводкам | engine | 3 | [EP-0059-US-0003-TK-0004](EP-0059-alpha-voyage/EP-0059-US-0003-kit/EP-0059-US-0003-TK-0004-compare/EP-0059-US-0003-TK-0004-compare.md), [EP-0058-US-0004-TK-0002](EP-0058-alpha-first-run/EP-0058-US-0004-ending/EP-0058-US-0004-TK-0002-closure/EP-0058-US-0004-TK-0002-closure.md) | AC-01 |
+| [TK-0002](EP-0059-alpha-voyage/EP-0059-US-0004-economy/EP-0059-US-0004-TK-0002-detour/EP-0059-US-0004-TK-0002-detour.md) | Отличить ошибку игрока от тупика экономики | engine | 2 | [EP-0059-US-0004-TK-0001](EP-0059-alpha-voyage/EP-0059-US-0004-economy/EP-0059-US-0004-TK-0001-ledger/EP-0059-US-0004-TK-0001-ledger.md) | AC-02 |
+
+### [EP-0059-US-0005 · Оставить топливо на обратный путь от маяка](EP-0059-alpha-voyage/EP-0059-US-0005-return-range/EP-0059-US-0005-return-range.md)
+
+Зависимости — [EP-0059-US-0003](EP-0059-alpha-voyage/EP-0059-US-0003-kit/EP-0059-US-0003-kit.md), [EP-0058-US-0004](EP-0058-alpha-first-run/EP-0058-US-0004-ending/EP-0058-US-0004-ending.md).
+
+| Тикет | Результат | Слой | Файлов | Зависимость | AC |
+|---|---|---|---:|---|---|
+| [TK-0001](EP-0059-alpha-voyage/EP-0059-US-0005-return-range/EP-0059-US-0005-TK-0001-range/EP-0059-US-0005-TK-0001-range.md) | Описать две оценки для одной открытой цели | contracts | 3 | [EP-0059-US-0003-TK-0004](EP-0059-alpha-voyage/EP-0059-US-0003-kit/EP-0059-US-0003-TK-0004-compare/EP-0059-US-0003-TK-0004-compare.md), [EP-0058-US-0004-TK-0002](EP-0058-alpha-first-run/EP-0058-US-0004-ending/EP-0058-US-0004-TK-0002-closure/EP-0058-US-0004-TK-0002-closure.md) | AC-01 |
+| [TK-0002](EP-0059-alpha-voyage/EP-0059-US-0005-return-range/EP-0059-US-0005-TK-0002-estimate/EP-0059-US-0005-TK-0002-estimate.md) | Вычислить потребность для двух плеч без списания | engine | 4 | [EP-0059-US-0005-TK-0001](EP-0059-alpha-voyage/EP-0059-US-0005-return-range/EP-0059-US-0005-TK-0001-range/EP-0059-US-0005-TK-0001-range.md) | AC-02 |
+| [TK-0003](EP-0059-alpha-voyage/EP-0059-US-0005-return-range/EP-0059-US-0005-TK-0003-reserve/EP-0059-US-0005-TK-0003-reserve.md) | Объяснить разницу между сканом и обратным рейсом | content-data | 3 | [EP-0059-US-0005-TK-0002](EP-0059-alpha-voyage/EP-0059-US-0005-return-range/EP-0059-US-0005-TK-0002-estimate/EP-0059-US-0005-TK-0002-estimate.md) | AC-03 |
+| [TK-0004](EP-0059-alpha-voyage/EP-0059-US-0005-return-range/EP-0059-US-0005-TK-0004-warning/EP-0059-US-0005-TK-0004-warning.md) | Показать дефицит до выхода из магазина и перед курсом | client | 4 | [EP-0059-US-0005-TK-0003](EP-0059-alpha-voyage/EP-0059-US-0005-return-range/EP-0059-US-0005-TK-0003-reserve/EP-0059-US-0005-TK-0003-reserve.md) | AC-04 |
+
+## [EP-0060 · Продолжение после ошибки игрока или сбоя записи](EP-0060-alpha-recovery/Documentation.md)
+
+### [EP-0060-US-0001 · Вернуться к началу самостоятельных рейсов](EP-0060-alpha-recovery/EP-0060-US-0001-harbour/EP-0060-US-0001-harbour.md)
+
+Зависимости — [EP-0057-US-0002](EP-0057-alpha-build/EP-0057-US-0002-surface/EP-0057-US-0002-surface.md), [EP-0058-US-0002](EP-0058-alpha-first-run/EP-0058-US-0002-freeport/EP-0058-US-0002-freeport.md).
+
+| Тикет | Результат | Слой | Файлов | Зависимость | AC |
+|---|---|---|---:|---|---|
+| [TK-0001](EP-0060-alpha-recovery/EP-0060-US-0001-harbour/EP-0060-US-0001-TK-0001-boundary/EP-0060-US-0001-TK-0001-boundary.md) | Выделить действие возврата к фрипорту | contracts | 2 | [EP-0057-US-0002-TK-0002](EP-0057-alpha-build/EP-0057-US-0002-surface/EP-0057-US-0002-TK-0002-owners/EP-0057-US-0002-TK-0002-owners.md), [EP-0058-US-0002-TK-0003](EP-0058-alpha-first-run/EP-0058-US-0002-freeport/EP-0058-US-0002-TK-0003-dock/EP-0058-US-0002-TK-0003-dock.md) | AC-01 |
+| [TK-0002](EP-0060-alpha-recovery/EP-0060-US-0001-harbour/EP-0060-US-0001-TK-0002-pin/EP-0060-US-0001-TK-0002-pin.md) | Сохранить неизменяемое состояние первого визита | local-client | 3 | [EP-0060-US-0001-TK-0001](EP-0060-alpha-recovery/EP-0060-US-0001-harbour/EP-0060-US-0001-TK-0001-boundary/EP-0060-US-0001-TK-0001-boundary.md) | AC-02 |
+| [TK-0003](EP-0060-alpha-recovery/EP-0060-US-0001-harbour/EP-0060-US-0001-TK-0003-return/EP-0060-US-0001-TK-0003-return.md) | Предупредить о цене возврата | content-data | 3 | [EP-0060-US-0001-TK-0002](EP-0060-alpha-recovery/EP-0060-US-0001-harbour/EP-0060-US-0001-TK-0002-pin/EP-0060-US-0001-TK-0002-pin.md) | AC-03 |
+| [TK-0004](EP-0060-alpha-recovery/EP-0060-US-0001-harbour/EP-0060-US-0001-TK-0004-decision/EP-0060-US-0001-TK-0004-decision.md) | Спросить согласие на возврат и принять только проверенный мир | client | 5 | [EP-0060-US-0001-TK-0003](EP-0060-alpha-recovery/EP-0060-US-0001-harbour/EP-0060-US-0001-TK-0003-return/EP-0060-US-0001-TK-0003-return.md) | AC-04 |
+
+### [EP-0060-US-0002 · Понять и исправить ошибку записи](EP-0060-alpha-recovery/EP-0060-US-0002-disk/EP-0060-US-0002-disk.md)
+
+Зависимости — [EP-0060-US-0001](EP-0060-alpha-recovery/EP-0060-US-0001-harbour/EP-0060-US-0001-harbour.md), [EP-0058-US-0004](EP-0058-alpha-first-run/EP-0058-US-0004-ending/EP-0058-US-0004-ending.md), [EP-0059-US-0003](EP-0059-alpha-voyage/EP-0059-US-0003-kit/EP-0059-US-0003-kit.md).
+
+| Тикет | Результат | Слой | Файлов | Зависимость | AC |
+|---|---|---|---:|---|---|
+| [TK-0001](EP-0060-alpha-recovery/EP-0060-US-0002-disk/EP-0060-US-0002-TK-0001-fault/EP-0060-US-0002-TK-0001-fault.md) | Проверить сохранность предыдущего файла на границах записи | local-client | 2 | [EP-0060-US-0001-TK-0004](EP-0060-alpha-recovery/EP-0060-US-0001-harbour/EP-0060-US-0001-TK-0004-decision/EP-0060-US-0001-TK-0004-decision.md), [EP-0058-US-0004-TK-0002](EP-0058-alpha-first-run/EP-0058-US-0004-ending/EP-0058-US-0004-TK-0002-closure/EP-0058-US-0004-TK-0002-closure.md), [EP-0059-US-0003-TK-0004](EP-0059-alpha-voyage/EP-0059-US-0003-kit/EP-0059-US-0003-TK-0004-compare/EP-0059-US-0003-TK-0004-compare.md) | AC-01 |
+| [TK-0002](EP-0060-alpha-recovery/EP-0060-US-0002-disk/EP-0060-US-0002-TK-0002-storage/EP-0060-US-0002-TK-0002-storage.md) | Различить сохранение, повтор и потерю последних действий | content-data | 3 | [EP-0060-US-0002-TK-0001](EP-0060-alpha-recovery/EP-0060-US-0002-disk/EP-0060-US-0002-TK-0001-fault/EP-0060-US-0002-TK-0001-fault.md) | AC-02 |
+| [TK-0003](EP-0060-alpha-recovery/EP-0060-US-0002-disk/EP-0060-US-0002-TK-0003-discard/EP-0060-US-0002-TK-0003-discard.md) | Безопасно завершить сессию с несохранённой операцией | local-client | 3 | [EP-0060-US-0002-TK-0002](EP-0060-alpha-recovery/EP-0060-US-0002-disk/EP-0060-US-0002-TK-0002-storage/EP-0060-US-0002-TK-0002-storage.md) | AC-03 |
+| [TK-0004](EP-0060-alpha-recovery/EP-0060-US-0002-disk/EP-0060-US-0002-TK-0004-retry/EP-0060-US-0002-TK-0004-retry.md) | Дать повтор или безопасный выход при постоянной ошибке | client | 5 | [EP-0060-US-0002-TK-0003](EP-0060-alpha-recovery/EP-0060-US-0002-disk/EP-0060-US-0002-TK-0003-discard/EP-0060-US-0002-TK-0003-discard.md) | AC-04 |
+
+### [EP-0060-US-0003 · Сохранить последствия при перезапуске клиента](EP-0060-alpha-recovery/EP-0060-US-0003-continuity/EP-0060-US-0003-continuity.md)
+
+Зависимости — [EP-0060-US-0002](EP-0060-alpha-recovery/EP-0060-US-0002-disk/EP-0060-US-0002-disk.md), [EP-0057-US-0003](EP-0057-alpha-build/EP-0057-US-0003-inspect/EP-0057-US-0003-inspect.md), [EP-0059-US-0004](EP-0059-alpha-voyage/EP-0059-US-0004-economy/EP-0059-US-0004-economy.md), [EP-0059-US-0005](EP-0059-alpha-voyage/EP-0059-US-0005-return-range/EP-0059-US-0005-return-range.md).
+
+| Тикет | Результат | Слой | Файлов | Зависимость | AC |
+|---|---|---|---:|---|---|
+| [TK-0001](EP-0060-alpha-recovery/EP-0060-US-0003-continuity/EP-0060-US-0003-TK-0001-boundaries/EP-0060-US-0003-TK-0001-boundaries.md) | Сравнить состояния на двух сторонах важных переходов | local-client | 2 | [EP-0060-US-0002-TK-0004](EP-0060-alpha-recovery/EP-0060-US-0002-disk/EP-0060-US-0002-TK-0004-retry/EP-0060-US-0002-TK-0004-retry.md), [EP-0057-US-0003-TK-0002](EP-0057-alpha-build/EP-0057-US-0003-inspect/EP-0057-US-0003-TK-0002-manifest/EP-0057-US-0003-TK-0002-manifest.md), [EP-0059-US-0004-TK-0002](EP-0059-alpha-voyage/EP-0059-US-0004-economy/EP-0059-US-0004-TK-0002-detour/EP-0059-US-0004-TK-0002-detour.md), [EP-0059-US-0005-TK-0004](EP-0059-alpha-voyage/EP-0059-US-0005-return-range/EP-0059-US-0005-TK-0004-warning/EP-0059-US-0005-TK-0004-warning.md) | AC-01 |
+| [TK-0002](EP-0060-alpha-recovery/EP-0060-US-0003-continuity/EP-0060-US-0003-TK-0002-messages/EP-0060-US-0003-TK-0002-messages.md) | Сообщить о резервной записи даже без загруженного сценария | content-data | 3 | [EP-0060-US-0003-TK-0001](EP-0060-alpha-recovery/EP-0060-US-0003-continuity/EP-0060-US-0003-TK-0001-boundaries/EP-0060-US-0003-TK-0001-boundaries.md) | AC-02 |
+| [TK-0003](EP-0060-alpha-recovery/EP-0060-US-0003-continuity/EP-0060-US-0003-TK-0003-fallback/EP-0060-US-0003-TK-0003-fallback.md) | Продолжить с предыдущего мира и объяснить выбор | client | 5 | [EP-0060-US-0003-TK-0002](EP-0060-alpha-recovery/EP-0060-US-0003-continuity/EP-0060-US-0003-TK-0002-messages/EP-0060-US-0003-TK-0002-messages.md) | AC-03 |
+
+## [EP-0061 · Решение о выдаче играбельной альфы](EP-0061-alpha-acceptance/Documentation.md)
+
+### [EP-0061-US-0001 · Прислать воспроизводимое замечание без личных данных](EP-0061-alpha-acceptance/EP-0061-US-0001-report/EP-0061-US-0001-report.md)
+
+Зависимости — [EP-0057-US-0003](EP-0057-alpha-build/EP-0057-US-0003-inspect/EP-0057-US-0003-inspect.md).
+
+| Тикет | Результат | Слой | Файлов | Зависимость | AC |
+|---|---|---|---:|---|---|
+| [TK-0001](EP-0061-alpha-acceptance/EP-0061-US-0001-report/EP-0061-US-0001-TK-0001-identity/EP-0061-US-0001-TK-0001-identity.md) | Сделать номер кандидата доступным из меню паузы | client | 4 | [EP-0057-US-0003-TK-0002](EP-0057-alpha-build/EP-0057-US-0003-inspect/EP-0057-US-0003-TK-0002-manifest/EP-0057-US-0003-TK-0002-manifest.md) | AC-01 |
+| [TK-0002](EP-0061-alpha-acceptance/EP-0061-US-0001-report/EP-0061-US-0001-TK-0002-report/EP-0061-US-0001-TK-0002-report.md) | Подготовить двуязычную карточку обратной связи | tooling | 3 | [EP-0061-US-0001-TK-0001](EP-0061-alpha-acceptance/EP-0061-US-0001-report/EP-0061-US-0001-TK-0001-identity/EP-0061-US-0001-TK-0001-identity.md) | AC-02 |
+
+### [EP-0061-US-0002 · Измерить отклик на реальных экранах главы](EP-0061-alpha-acceptance/EP-0061-US-0002-native/EP-0061-US-0002-native.md)
+
+Зависимости — [EP-0060-US-0003](EP-0060-alpha-recovery/EP-0060-US-0003-continuity/EP-0060-US-0003-continuity.md), [EP-0061-US-0001](EP-0061-alpha-acceptance/EP-0061-US-0001-report/EP-0061-US-0001-report.md).
+
+| Тикет | Результат | Слой | Файлов | Зависимость | AC |
+|---|---|---|---:|---|---|
+| [TK-0001](EP-0061-alpha-acceptance/EP-0061-US-0002-native/EP-0061-US-0002-TK-0001-scenes/EP-0061-US-0002-TK-0001-scenes.md) | Различить сцены «Авроры» при сборе кадров | client | 5 | [EP-0060-US-0003-TK-0003](EP-0060-alpha-recovery/EP-0060-US-0003-continuity/EP-0060-US-0003-TK-0003-fallback/EP-0060-US-0003-TK-0003-fallback.md), [EP-0061-US-0001-TK-0002](EP-0061-alpha-acceptance/EP-0061-US-0001-report/EP-0061-US-0001-TK-0002-report/EP-0061-US-0001-TK-0002-report.md) | AC-01 |
+| [TK-0002](EP-0061-alpha-acceptance/EP-0061-US-0002-native/EP-0061-US-0002-TK-0002-p99/EP-0061-US-0002-TK-0002-p99.md) | Пересчитать процентили и проверить пригодность дисплея | tooling | 4 | [EP-0061-US-0002-TK-0001](EP-0061-alpha-acceptance/EP-0061-US-0002-native/EP-0061-US-0002-TK-0001-scenes/EP-0061-US-0002-TK-0001-scenes.md) | AC-02 |
+
+### [EP-0061-US-0003 · Различить действие, его подтверждение и звук](EP-0061-alpha-acceptance/EP-0061-US-0003-presentation/EP-0061-US-0003-presentation.md)
+
+Зависимости — [EP-0060-US-0003](EP-0060-alpha-recovery/EP-0060-US-0003-continuity/EP-0060-US-0003-continuity.md), [EP-0061-US-0001](EP-0061-alpha-acceptance/EP-0061-US-0001-report/EP-0061-US-0001-report.md).
+
+| Тикет | Результат | Слой | Файлов | Зависимость | AC |
+|---|---|---|---:|---|---|
+| [TK-0001](EP-0061-alpha-acceptance/EP-0061-US-0003-presentation/EP-0061-US-0003-TK-0001-layout/EP-0061-US-0003-TK-0001-layout.md) | Проверить видимость действий на двух языках | client | 2 | [EP-0060-US-0003-TK-0003](EP-0060-alpha-recovery/EP-0060-US-0003-continuity/EP-0060-US-0003-TK-0003-fallback/EP-0060-US-0003-TK-0003-fallback.md), [EP-0061-US-0001-TK-0002](EP-0061-alpha-acceptance/EP-0061-US-0001-report/EP-0061-US-0001-TK-0002-report/EP-0061-US-0001-TK-0002-report.md) | AC-01 |
+| [TK-0002](EP-0061-alpha-acceptance/EP-0061-US-0003-presentation/EP-0061-US-0003-TK-0002-audio/EP-0061-US-0003-TK-0002-audio.md) | Проверить однократные сигналы и режим без устройства | client | 4 | [EP-0061-US-0003-TK-0001](EP-0061-alpha-acceptance/EP-0061-US-0003-presentation/EP-0061-US-0003-TK-0001-layout/EP-0061-US-0003-TK-0001-layout.md) | AC-02 |
+
+### [EP-0061-US-0004 · Увидеть, на каком действии теряется новичок](EP-0061-alpha-acceptance/EP-0061-US-0004-pilot/EP-0061-US-0004-pilot.md)
+
+Зависимости — [EP-0061-US-0002](EP-0061-alpha-acceptance/EP-0061-US-0002-native/EP-0061-US-0002-native.md), [EP-0061-US-0003](EP-0061-alpha-acceptance/EP-0061-US-0003-presentation/EP-0061-US-0003-presentation.md).
+
+| Тикет | Результат | Слой | Файлов | Зависимость | AC |
+|---|---|---|---:|---|---|
+| [TK-0001](EP-0061-alpha-acceptance/EP-0061-US-0004-pilot/EP-0061-US-0004-TK-0001-protocol/EP-0061-US-0004-TK-0001-protocol.md) | Подготовить протокол первого прохождения | tooling | 4 | [EP-0061-US-0002-TK-0002](EP-0061-alpha-acceptance/EP-0061-US-0002-native/EP-0061-US-0002-TK-0002-p99/EP-0061-US-0002-TK-0002-p99.md), [EP-0061-US-0003-TK-0002](EP-0061-alpha-acceptance/EP-0061-US-0003-presentation/EP-0061-US-0003-TK-0002-audio/EP-0061-US-0003-TK-0002-audio.md) | AC-01 |
+| [TK-0002](EP-0061-alpha-acceptance/EP-0061-US-0004-pilot/EP-0061-US-0004-TK-0002-cohort/EP-0061-US-0004-TK-0002-cohort.md) | Посчитать переходы и причины остановок без подмены выборки | tooling | 3 | [EP-0061-US-0004-TK-0001](EP-0061-alpha-acceptance/EP-0061-US-0004-pilot/EP-0061-US-0004-TK-0001-protocol/EP-0061-US-0004-TK-0001-protocol.md) | AC-02 |
+
+### [EP-0061-US-0005 · Остановить выдачу проблемной версии](EP-0061-alpha-acceptance/EP-0061-US-0005-decision/EP-0061-US-0005-decision.md)
+
+Зависимости — [EP-0061-US-0004](EP-0061-alpha-acceptance/EP-0061-US-0004-pilot/EP-0061-US-0004-pilot.md).
+
+| Тикет | Результат | Слой | Файлов | Зависимость | AC |
+|---|---|---|---:|---|---|
+| [TK-0001](EP-0061-alpha-acceptance/EP-0061-US-0005-decision/EP-0061-US-0005-TK-0001-gates/EP-0061-US-0005-TK-0001-gates.md) | Разделить первый допуск и следующую волну | tooling | 4 | [EP-0061-US-0004-TK-0002](EP-0061-alpha-acceptance/EP-0061-US-0004-pilot/EP-0061-US-0004-TK-0002-cohort/EP-0061-US-0004-TK-0002-cohort.md) | AC-01 |
+| [TK-0002](EP-0061-alpha-acceptance/EP-0061-US-0005-decision/EP-0061-US-0005-TK-0002-rollback/EP-0061-US-0005-TK-0002-rollback.md) | Проверить возврат к последнему пригодному архиву | tooling | 3 | [EP-0061-US-0005-TK-0001](EP-0061-alpha-acceptance/EP-0061-US-0005-decision/EP-0061-US-0005-TK-0001-gates/EP-0061-US-0005-TK-0001-gates.md) | AC-02 |
+
+## Порядок интеграции общих файлов
+
+Обозначение 57.1.2 означает EP-0057-US-0001-TK-0002. В таблице показаны только файлы, которые встречаются более одного раза. Порядок слева направо совместим с зависимостями. Независимые проверки и проектирование можно вести параллельно. Перед правкой общего файла сверять уже принятый результат предыдущей строки работы. После объединения повторить проверки затронутых соседей.
+
+| Файл | Тикетов | Последовательность |
+|---|---:|---|
+| `src/DeepSpaceSaga.Client/Scenarios/AuroraV2/Locale/English.json` | 10 | 58.1.1 → 58.2.1 → 58.3.1 → 58.4.1 → 59.1.3 → 59.2.3 → 59.3.1 → 59.5.3 → 60.1.3 → 60.2.2 |
+| `src/DeepSpaceSaga.Client/Scenarios/AuroraV2/Locale/Russian.json` | 10 | 58.1.1 → 58.2.1 → 58.3.1 → 58.4.1 → 59.1.3 → 59.2.3 → 59.3.1 → 59.5.3 → 60.1.3 → 60.2.2 |
+| `src/DeepSpaceSaga.Client/UI/SkiaWindow.cs` | 10 | 57.1.2 → 57.1.3 → 57.2.1 → 58.1.3 → 58.3.3 → 58.4.2 → 60.1.4 → 60.2.4 → 60.3.3 → 61.2.1 |
+| `src/DeepSpaceSaga.Client/UI/Screens/Station/AuroraShopScreen.cs` | 9 | 58.3.2 → 58.3.3 → 58.4.2 → 59.1.4 → 59.2.4 → 59.3.4 → 59.5.4 → 60.2.4 → 61.2.1 |
+| `tools/DeepSpaceSaga.Performance/Program.cs` | 7 | 57.3.2 → 61.1.2 → 61.2.2 → 61.4.1 → 61.4.2 → 61.5.1 → 61.5.2 |
+| `src/DeepSpaceSaga.Client/Program.cs` | 5 | 57.1.2 → 57.1.3 → 57.2.2 → 57.3.1 → 60.3.3 |
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.cs` | 4 | 57.2.1 → 58.2.3 → 58.3.3 → 58.4.2 |
+| `src/DeepSpaceSaga.Client/PublicDemoProfile.cs` | 3 | 57.1.2 → 57.1.3 → 57.3.1 |
+| `src/DeepSpaceSaga.Client/UI/Screens/Dialogue/DialogueScreen.cs` | 3 | 58.1.2 → 58.2.2 → 60.2.4 |
+| `src/DeepSpaceSaga.Client/UI/Screens/MainMenu/MainMenuScreen.cs` | 3 | 57.1.2 → 60.3.3 → 61.1.1 |
+| `src/DeepSpaceSaga.Client/ScenarioResources.cs` | 2 | 57.2.2 → 57.3.1 |
+| `src/DeepSpaceSaga.Client/UI/Screens/Dialogue/LieutenantForm.cs` | 2 | 58.2.2 → 60.2.4 |
+| `src/DeepSpaceSaga.Client/UI/Screens/GameMenu/GameMenuScreen.cs` | 2 | 60.1.4 → 61.1.1 |
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.AuroraDock.cs` | 2 | 58.2.3 → 61.2.1 |
+| `src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.RouteEditor.cs` | 2 | 58.3.3 → 59.5.4 |
+| `src/DeepSpaceSaga.Contracts/AuroraOrders.cs` | 2 | 59.1.1 → 59.2.1 |
+| `src/DeepSpaceSaga.Contracts/AuroraShop.cs` | 2 | 59.3.2 → 59.5.1 |
+| `src/DeepSpaceSaga.Contracts/StationJobsContracts.cs` | 2 | 59.1.1 → 59.2.1 |
+| `src/DeepSpaceSaga.Engine.LocalClient/LocalGameSessionConnection.cs` | 2 | 60.1.2 → 60.2.3 |
+| `src/DeepSpaceSaga.Engine/SimulationEngine.AuroraOrders.cs` | 2 | 59.1.2 → 59.2.2 |
+| `src/DeepSpaceSaga.Engine/SimulationEngine.AuroraShop.cs` | 2 | 59.3.3 → 59.5.2 |
+| `tests/DeepSpaceSaga.Engine.Tests/Aurora/AlphaVoyageRoute.cs` | 2 | 59.4.1 → 59.4.2 |
