@@ -48,6 +48,8 @@ internal sealed class AlphaRestartPath : IAsyncDisposable
             snapshot.GameTimeMs,
             snapshot.MotionTimeMs,
             snapshot.PlayerCredits,
+            snapshot.RescueShuttle,
+            c.Survey,
             snapshot.PlayerCrewCount,
             snapshot.PlayerShipObjectId,
             ship.X,

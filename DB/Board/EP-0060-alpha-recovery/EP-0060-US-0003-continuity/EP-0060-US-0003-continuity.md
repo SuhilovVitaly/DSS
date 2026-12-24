@@ -70,6 +70,7 @@ ticket_plan_approval: workflow
 | [TK-0002 · Сообщить о резервной записи даже без загруженного сценария](EP-0060-US-0003-TK-0002-messages/EP-0060-US-0003-TK-0002-messages.md) | content-data | [EP-0060-US-0003-TK-0001](EP-0060-US-0003-TK-0001-boundaries/EP-0060-US-0003-TK-0001-boundaries.md) | AC-02 |
 | [TK-0003 · Продолжить с предыдущего мира и объяснить выбор](EP-0060-US-0003-TK-0003-fallback/EP-0060-US-0003-TK-0003-fallback.md) | client | [EP-0060-US-0003-TK-0002](EP-0060-US-0003-TK-0002-messages/EP-0060-US-0003-TK-0002-messages.md) | AC-03 |
 | [TK-0004 · Загрузить выбранную версию слота](EP-0060-US-0003-TK-0004-version/EP-0060-US-0003-TK-0004-version.md) | client | [EP-0060-US-0003-TK-0003](EP-0060-US-0003-TK-0003-fallback/EP-0060-US-0003-TK-0003-fallback.md) | AC-03 |
+| [TK-0005 · Сравнить запасы шаттла до первой стоянки](EP-0060-US-0003-TK-0005-shuttle/EP-0060-US-0003-TK-0005-shuttle.md) | client | [EP-0060-US-0003-TK-0001](EP-0060-US-0003-TK-0001-boundaries/EP-0060-US-0003-TK-0001-boundaries.md) | AC-01 |
 
 ## Gaps and backlog
 

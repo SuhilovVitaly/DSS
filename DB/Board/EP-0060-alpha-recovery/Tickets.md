@@ -24,6 +24,7 @@
 | US-0003 / AC-02 | [EP-0060-US-0003-TK-0002-messages](EP-0060-US-0003-continuity/EP-0060-US-0003-TK-0002-messages/EP-0060-US-0003-TK-0002-messages.md) | Alpha6032 | Сообщить о резервной записи даже без загруженного сценария |
 | US-0003 / AC-03 | [EP-0060-US-0003-TK-0003-fallback](EP-0060-US-0003-continuity/EP-0060-US-0003-TK-0003-fallback/EP-0060-US-0003-TK-0003-fallback.md) | Alpha6033 | Продолжить с предыдущего мира и объяснить выбор |
 | US-0003 / AC-03 | [EP-0060-US-0003-TK-0004-version](EP-0060-US-0003-continuity/EP-0060-US-0003-TK-0004-version/EP-0060-US-0003-TK-0004-version.md) | Alpha6033 | Загрузить выбранную версию слота |
+| US-0003 / AC-01 | [EP-0060-US-0003-TK-0005-shuttle](EP-0060-US-0003-continuity/EP-0060-US-0003-TK-0005-shuttle/EP-0060-US-0003-TK-0005-shuttle.md) | Alpha6031 | Сравнить запасы шаттла до первой стоянки |
 | US-0004 / AC-01, AC-02 | [EP-0060-US-0004-TK-0001-guide](EP-0060-US-0004-documentation/EP-0060-US-0004-TK-0001-guide/EP-0060-US-0004-TK-0001-guide.md) | Граф и документы | Согласовать правила восстановления и проверить навигацию |
 
 ## Осмотр

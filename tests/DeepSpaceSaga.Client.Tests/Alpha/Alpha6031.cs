@@ -23,6 +23,7 @@ public class Alpha6031
         await path.Check();
         await path.Act(pilot);
         Alpha6012.Arrive(path.Game);
+        Assert.NotNull(path.Game.CaptureSnapshot().RescueShuttle);
         await path.Check();
         Alpha6012.Choose(path.Game, "accept_fee");
         await path.Check();

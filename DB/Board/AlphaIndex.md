@@ -2,7 +2,7 @@
 
 [План и границы](PlayableAlpha.md) · [Проверки](AlphaChecks.md)
 
-5 эпиков, 24 истории, 91 тикетов. Ссылки ведут к полным путям Board. Каталог сгруппирован по эпикам. Порядок параллельной работы показан в разделе [«Как распределить работу»](#как-распределить-работу). Общие файлы менять последовательно. Номера AC действуют внутри своей истории.
+5 эпиков, 24 истории, 92 тикетов. Ссылки ведут к полным путям Board. Каталог сгруппирован по эпикам. Порядок параллельной работы показан в разделе [«Как распределить работу»](#как-распределить-работу). Общие файлы менять последовательно. Номера AC действуют внутри своей истории.
 
 ## [EP-0057 · Отдельная сборка «Авроры» для тестера](EP-0057-alpha-build/Documentation.md)
 
@@ -217,6 +217,7 @@
 | [TK-0002](EP-0060-alpha-recovery/EP-0060-US-0003-continuity/EP-0060-US-0003-TK-0002-messages/EP-0060-US-0003-TK-0002-messages.md) | Сообщить о резервной записи даже без загруженного сценария | content-data | 3 | [EP-0060-US-0003-TK-0001](EP-0060-alpha-recovery/EP-0060-US-0003-continuity/EP-0060-US-0003-TK-0001-boundaries/EP-0060-US-0003-TK-0001-boundaries.md) | AC-02 |
 | [TK-0003](EP-0060-alpha-recovery/EP-0060-US-0003-continuity/EP-0060-US-0003-TK-0003-fallback/EP-0060-US-0003-TK-0003-fallback.md) | Продолжить с предыдущего мира и объяснить выбор | client | 6 | [EP-0060-US-0003-TK-0002](EP-0060-alpha-recovery/EP-0060-US-0003-continuity/EP-0060-US-0003-TK-0002-messages/EP-0060-US-0003-TK-0002-messages.md) | AC-03 |
 | [TK-0004](EP-0060-alpha-recovery/EP-0060-US-0003-continuity/EP-0060-US-0003-TK-0004-version/EP-0060-US-0003-TK-0004-version.md) | Загрузить выбранную версию слота | client | 5 | [EP-0060-US-0003-TK-0003](EP-0060-alpha-recovery/EP-0060-US-0003-continuity/EP-0060-US-0003-TK-0003-fallback/EP-0060-US-0003-TK-0003-fallback.md) | AC-03 |
+| [TK-0005](EP-0060-alpha-recovery/EP-0060-US-0003-continuity/EP-0060-US-0003-TK-0005-shuttle/EP-0060-US-0003-TK-0005-shuttle.md) | Сравнить запасы шаттла до первой стоянки | client | 2 | [EP-0060-US-0003-TK-0001](EP-0060-alpha-recovery/EP-0060-US-0003-continuity/EP-0060-US-0003-TK-0001-boundaries/EP-0060-US-0003-TK-0001-boundaries.md) | AC-01 |
 
 ### [EP-0060-US-0004 · Описать восстановление и осмотр](EP-0060-alpha-recovery/EP-0060-US-0004-documentation/EP-0060-US-0004-documentation.md)
 
