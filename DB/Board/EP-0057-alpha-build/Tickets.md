@@ -23,7 +23,7 @@
 
 ## Проверки
 
-Каталог доказательств `D:/DeepSpaceSaga/artifacts/validation/ep-0057/run-1798114038615/`. От корня DSS, SDK 10.0.400. Сборки тикетов — dotnet build tests/DeepSpaceSaga.Client.Tests (для 5732 tools/DeepSpaceSaga.Performance.Tests) -c Release --artifacts-path <каталог>/b -m:1 -nr:false. Для изменённых C# — dotnet format <проект> --verify-no-changes --no-restore --include <пути>. У всех коммитов проверка diff --cached --check. Отказы sandbox при соединении с MSBuild pipe устранены запуском сборки и форматирования вне sandbox.
+Каталог доказательств `D:/DeepSpaceSaga/artifacts/validation/ep-0057/run-1798114038615/`. От корня DSS, SDK 10.0.400. Сборки тикетов — dotnet build tests/DeepSpaceSaga.Client.Tests (для 5732, 5734, 5735 tools/DeepSpaceSaga.Performance.Tests) -c Release --artifacts-path <каталог>/b -m:1 -nr:false. Для изменённых C# — dotnet format <проект> --verify-no-changes --no-restore --include <пути>. У всех коммитов проверка diff --cached --check. Отказы sandbox при соединении с MSBuild pipe устранены запуском сборки и форматирования вне sandbox.
 
 ### US-0001 · bfce433925590d677bc5751ee8e651dd29e7874b
 
@@ -81,3 +81,78 @@ US-0003 AC-01–02, us3nested, Release, 19/19, 0 падений и пропус�
 ### Повторная проверка US-0004 · 3ed4fd1e083445b0156f69ee6b37f5f509861b17
 
 AC-01–02. Сверены 32 изменённых документа, 596 относительных ссылок на файлы, 21 история и 64 тикета в индексе, включая 4 истории и 14 тикетов EP-0057. git diff --check 263069b06 HEAD чист. Уточнение касается только Board, программные тесты для документов NOT RUN. Повторный Graphify (tools/graphify/rebuild.py, graph.log) — 2045 исходников и 1338 Markdown, 19 семантических входов, 43558 узлов и 112971 связь. Проверены все SHA входов и экспорта, 0 пропавших файлов и 0 рёбер без узлов. В каталоге доказательств сохранены graph-first.json первого прогона, семантический фрагмент semantics и экспорт graph с файлами из verification.json, включая graph.json и GRAPH_REPORT.md. Ограничения — выборочная семантика, агрегированный HTML, исключены 2416 неразрешённых связей. AST частично разобрал неизменённый ModulePanelLocalizationTests.cs (строка 25). Граф служит навигации. Текущие карточки и ссылки проверены напрямую.
+
+## Итоговая проверка эпика
+
+**Готово к визированию оператором.** Проверен `59cd29850f02f4e47d28d5f7cb9b7de842822344` на origin/feature/ep-0057-alpha-build. Последняя правка поведения — cee4b97d2. После прогона изменён только отчёт Board. Удалённый репозиторий https://github.com/SuhilovVitaly/DSS. Виза, права на передачу и pilot OPEN.
+
+### Покрытие
+
+Каждая строка первой таблицы связана с одноимённой историей в разделе проверок, с наборами ниже и с шагами раздела «Осмотр оператором». Имена тестов в карточках и TRX сопоставлены программно. В сумме 68 выполнено, 68 прошло, упало 0, пропущено 0. В сумму входят проверки в разных каналах. В final выполнен весь набор из 31 именованного метода тикетов и 15 смежных проверок. После добавления таблицы публикаций проверено 611 относительных ссылок на файлы в 32 документах.
+
+| Критерии | Итоговый набор Release | Пройдено | Оператор |
+|---|---|---|---|
+| US-0001 AC-01–03, US-0002 AC-01–02, US-0003 AC-01–02 | final, все именованные методы Alpha5711–13, 5721–24, 5731–35. Дополнительно EP-0053, EP-0051, слоты и автозапись | 46/46 | Шаги 1–4 |
+| US-0001 AC-01–03, US-0002 AC-01–02 | finaldev, рабочий профиль, F8 без окна, пауза, автозапись, меню, EP-0053 Engine (2) | 14/14 | Шаги 2–4 |
+| US-0001 AC-01–03 | finaldemo, отдельный профиль, версия команды проверки и старт Demo | 8/8 | Шаг 2 |
+| US-0004 AC-01–02 | Повторный контроль ID, статусов, ссылок, состава изменений и графа. Код не изменён | PASS | Шаг 5 |
+
+Сборки и публикации win-x64 сверены по final, finaldevwin, finaldemowin (файлы *-matrix.txt, *-publish.log). Во всех трёх случаях build и publish согласованы. Все пять игровых DLL в final-pub содержат проверенный SHA. Точные команды, флаги и результаты в *-tests.log, *-tools.log, finalengine.log, каталогах прогонов с commands.txt, summary.txt, result.trx и журналами процессов. Для тикетов сохранены журналы сборки и форматирования по меткам карточек, для историй также engine.log. Корень указан в разделе «Проверки».
+
+### Ревью и ограничения
+
+Сверка от 263069b06 охватывает путь от MSBuild и настроек через фабрику и владельца слота до контроллера, проверки профиля и ZIP. Независимые итерации на 9e867e5aa, b2220a5d0 и cee4b97d2. Устранены запись служебных файлов карты и паузы, потеря ревизии после отказа F9, пересечение с пользовательскими корнями, посторонние файлы в эталоне и вложенные отчёты. Повторное ревью не выявило оставшихся подтверждённых дефектов по критериям. Замечания к индексам закрыты US-0004 TK-0002.
+
+Engine, Contracts, Motion, источник RNG, шкалы времени, схемы сохранений и баланс не изменялись. Проверены восстановление, атомарный отказ, повторная загрузка, результаты команд, доступность боёв и границы UI без окна. Полный набор solution, перебор seed, производительность и плейтест за рамками критериев. Проверки EXE, прав доступа, физического ввода, F10, боёв обычным управлением и отображения NOT RUN — оператор. Приёмка не закрыта.
+
+### Локальная поставка для осмотра
+
+Файлы в каталоге доказательств. Чистый publish `final-pub`, архив `Aurora-alpha-59cd29850f.zip`, размер 357110129 байт, SHA-256 `c0c7d1ea5e4efc6c918757e39210cccee9a61eca550c5006981504eb4e799102`. Сверены все 848 файлов (425315352 байт) в publish, ZIP и новой распаковке по относительному пути, длине и SHA-256. Инвентаризация `archive-check.json` содержит техническое сравнение. Официальный package.json ожидает запуска EXE оператором. Для проверки этой версии использовать собранный инструмент той же версии и final-pub как --package эталона, затем новую распаковку именно этого ZIP и новый внешний каталог отчёта. Не смешивать результаты разных архивов. Двоичные файлы не отправлялись на GitHub.
+
+Сборка инструмента по руководству сохранена в `verifier/bin/DeepSpaceSaga.Performance/release` (verifier.log). Проверен отрицательный вызов CLI на пустой установке без EXE. Получены ненулевой код возврата и имя отсутствующего файла, package.json не создан (negative.log). Для осмотра на машине сборщика оператор может выполнить в PowerShell 7.4+ следующие команды из каталога доказательств. Они запускают игровой EXE без окна. Для графического осмотра использовать отдельный профиль и правила шага 2.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
+$run = (Get-Location).Path
+$zip = "$run/Aurora-alpha-59cd29850f.zip"
+if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne 'c0c7d1ea5e4efc6c918757e39210cccee9a61eca550c5006981504eb4e799102') { throw 'Unexpected ZIP' }
+$tool = "$run/verifier/bin/DeepSpaceSaga.Performance/release/DeepSpaceSaga.Performance.dll"
+$sha = '59cd29850f02f4e47d28d5f7cb9b7de842822344'
+$out = "$run/operator-$([guid]::NewGuid().ToString('N'))"
+New-Item -ItemType Directory -Path $out | Out-Null
+$env:TEMP = $env:TMP = $out
+dotnet $tool alpha-package --package "$run/final-pub" --commit $sha --output "$out/reference"
+[IO.Compression.ZipFile]::ExtractToDirectory($zip, "$out/install")
+dotnet $tool alpha-package --package "$out/install" --commit $sha --output "$out/check" --reference "$out/reference/package.json" --archive $zip
+```
+
+## Публикации
+
+В хронологическом порядке. OK означает совпадение git rev-parse HEAD и git ls-remote --heads origin refs/heads/feature/ep-0057-alpha-build после push. Перед итоговым отчётом для каждой строки дополнительно проверено git merge-base --is-ancestor относительно удалённой ветки. Последний служебный коммит с этим реестром проверяется после создания, его SHA передаётся оператору отдельно.
+
+| Тип | История или тикет | SHA | Push |
+|---|---|---|---|
+| Служебный | EP-0057 | `4b3be016c24977b909d02eac6688b22718d760c9` | OK |
+| Реализация | [EP-0057-US-0001-TK-0001-publish](EP-0057-US-0001-package/EP-0057-US-0001-TK-0001-publish/EP-0057-US-0001-TK-0001-publish.md) | `133561a4ea7b3c674345b2602669b81e84cde9a8` | OK |
+| Реализация | [EP-0057-US-0001-TK-0002-start](EP-0057-US-0001-package/EP-0057-US-0001-TK-0002-start/EP-0057-US-0001-TK-0002-start.md) | `56af8f86f8bd104af627b51186c411d6021551ed` | OK |
+| Реализация | [EP-0057-US-0001-TK-0003-isolate](EP-0057-US-0001-package/EP-0057-US-0001-TK-0003-isolate/EP-0057-US-0001-TK-0003-isolate.md) | `bfce433925590d677bc5751ee8e651dd29e7874b` | OK |
+| Служебный | EP-0057-US-0001-package | `1396c959cb48aea0cbaf2a64400e254cafdeb38e` | OK |
+| Реализация | [EP-0057-US-0002-TK-0001-controls](EP-0057-US-0002-surface/EP-0057-US-0002-TK-0001-controls/EP-0057-US-0002-TK-0001-controls.md) | `f77c74dc4ab319239c23f6817389a527b0290172` | OK |
+| Реализация | [EP-0057-US-0002-TK-0002-owners](EP-0057-US-0002-surface/EP-0057-US-0002-TK-0002-owners/EP-0057-US-0002-TK-0002-owners.md) | `434ebc7f8a2f4b9a5bea5573f1395f267820bcfa` | OK |
+| Служебный | EP-0057-US-0002-surface | `6098d6c33ee7f2797bcc2f6945b577d028149185` | OK |
+| Реализация | [EP-0057-US-0003-TK-0001-verify](EP-0057-US-0003-inspect/EP-0057-US-0003-TK-0001-verify/EP-0057-US-0003-TK-0001-verify.md) | `00dc97e7b5f8f02bbb3690fd339fc75f97d47020` | OK |
+| Реализация | [EP-0057-US-0003-TK-0002-manifest](EP-0057-US-0003-inspect/EP-0057-US-0003-TK-0002-manifest/EP-0057-US-0003-TK-0002-manifest.md) | `9e867e5aa93b3bdb2944707e2aac493d96f5d554` | OK |
+| Служебный | EP-0057-US-0003-inspect | `0ed5970ca3ddc97eb7d6be62efbdb7a74312ba35` | OK |
+| Исправление | [EP-0057-US-0002-TK-0003-diagnostics](EP-0057-US-0002-surface/EP-0057-US-0002-TK-0003-diagnostics/EP-0057-US-0002-TK-0003-diagnostics.md) | `009291bf6bd961c1fc248b7f8c0bf02c7f7d2ea3` | OK |
+| Исправление | [EP-0057-US-0002-TK-0004-resume](EP-0057-US-0002-surface/EP-0057-US-0002-TK-0004-resume/EP-0057-US-0002-TK-0004-resume.md) | `783e343ff181814801e61670fb26fffe2c04c238` | OK |
+| Служебный | EP-0057-US-0002-surface | `6f4b5b47271e464b1875e7a79792dfa73762069c` | OK |
+| Исправление | [EP-0057-US-0003-TK-0003-profile-guard](EP-0057-US-0003-inspect/EP-0057-US-0003-TK-0003-profile-guard/EP-0057-US-0003-TK-0003-profile-guard.md) | `a51bec1290231d4e0d7938ac68e636e62fc03fdd` | OK |
+| Исправление | [EP-0057-US-0003-TK-0004-clean-reference](EP-0057-US-0003-inspect/EP-0057-US-0003-TK-0004-clean-reference/EP-0057-US-0003-TK-0004-clean-reference.md) | `7642df3708b988a808d9abd0d2caebc5c7ad3692` | OK |
+| Служебный | EP-0057-US-0003-inspect | `f28a6147e2f4101c936deb57862e0a15c6c0d7f6` | OK |
+| Документация | [EP-0057-US-0004-TK-0001-guide](EP-0057-US-0004-documentation/EP-0057-US-0004-TK-0001-guide/EP-0057-US-0004-TK-0001-guide.md) | `b2220a5d04b7bf3a4439f6e970c5eec8e1aea606` | OK |
+| Служебный | EP-0057-US-0004-documentation | `a61529e267b7582793eabe37eabcaecca6dcb1c4` | OK |
+| Исправление | [EP-0057-US-0003-TK-0005-nested-reports](EP-0057-US-0003-inspect/EP-0057-US-0003-TK-0005-nested-reports/EP-0057-US-0003-TK-0005-nested-reports.md) | `cee4b97d2f78bfd95b0ca72221660ce6bf697a6a` | OK |
+| Служебный | EP-0057-US-0003-inspect | `9b7d00dd2d63580b099d9bbc8ab52fe9dc28782b` | OK |
+| Документация | [EP-0057-US-0004-TK-0002-index](EP-0057-US-0004-documentation/EP-0057-US-0004-TK-0002-index/EP-0057-US-0004-TK-0002-index.md) | `3ed4fd1e083445b0156f69ee6b37f5f509861b17` | OK |
+| Служебный | EP-0057-US-0004-documentation | `59cd29850f02f4e47d28d5f7cb9b7de842822344` | OK |
