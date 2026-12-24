@@ -14,4 +14,11 @@ public sealed record ShopOffer(string Id, string NameKey, string Category, long 
 public sealed record BuyerInvitation(string Id, string DialogueId, string SpeakerId);
 public sealed record AuroraShop(string VisitId, long Revision, string ShipId, bool LightCarrier,
     ImmutableArray<ShopOffer> Offers, ImmutableArray<AuroraSlot> Slots, decimal FuelKg, int TankKg,
-    int FoodDays, int FoodCapacity, long FreeHoldKg, int FreeCabins, BuyerInvitation? Invitation = null, long DailyWage = 0);
+    int FoodDays, int FoodCapacity, long FreeHoldKg, int FreeCabins, BuyerInvitation? Invitation = null, long DailyWage = 0)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ChapterKit? Goal { get; init; }
+}
+
+/// <summary>Equipment only. Fuel and food depend on the intended flight.</summary>
+public sealed record ChapterKit(long HullDue, long ScannerDue, long Missing, bool Installed, string? Blocker);
