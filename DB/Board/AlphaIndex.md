@@ -2,7 +2,7 @@
 
 [План и границы](PlayableAlpha.md) · [Проверки](AlphaChecks.md)
 
-5 эпиков, 22 истории, 77 тикетов. Ссылки ведут к полным путям Board. Каталог сгруппирован по эпикам. Порядок параллельной работы показан в разделе [«Как распределить работу»](#как-распределить-работу). Общие файлы менять последовательно. Номера AC действуют внутри своей истории.
+5 эпиков, 22 истории, 79 тикетов. Ссылки ведут к полным путям Board. Каталог сгруппирован по эпикам. Порядок параллельной работы показан в разделе [«Как распределить работу»](#как-распределить-работу). Общие файлы менять последовательно. Номера AC действуют внутри своей истории.
 
 ## [EP-0057 · Отдельная сборка «Авроры» для тестера](EP-0057-alpha-build/Documentation.md)
 
@@ -73,6 +73,7 @@
 | [TK-0003](EP-0058-alpha-first-run/EP-0058-US-0002-freeport/EP-0058-US-0002-TK-0003-dock/EP-0058-US-0002-TK-0003-dock.md) | Вернуть понятное действие после паузы и отказа | client | 4 | [EP-0058-US-0002-TK-0002](EP-0058-alpha-first-run/EP-0058-US-0002-freeport/EP-0058-US-0002-TK-0002-pilot/EP-0058-US-0002-TK-0002-pilot.md) | AC-03 |
 | [TK-0004](EP-0058-alpha-first-run/EP-0058-US-0002-freeport/EP-0058-US-0002-TK-0004-helm-content/EP-0058-US-0002-TK-0004-helm-content.md) | Восстановить перевод и проверки формы | content-data | 4 | [EP-0058-US-0002-TK-0001](EP-0058-alpha-first-run/EP-0058-US-0002-freeport/EP-0058-US-0002-TK-0001-helm/EP-0058-US-0002-TK-0001-helm.md) | AC-01 |
 | [TK-0005](EP-0058-alpha-first-run/EP-0058-US-0002-freeport/EP-0058-US-0002-TK-0005-overflow/EP-0058-US-0002-TK-0005-overflow.md) | Не отправлять остаток переполненного поля | client | 2 | [EP-0058-US-0002-TK-0002](EP-0058-alpha-first-run/EP-0058-US-0002-freeport/EP-0058-US-0002-TK-0002-pilot/EP-0058-US-0002-TK-0002-pilot.md) | AC-02 |
+| [TK-0006](EP-0058-alpha-first-run/EP-0058-US-0002-freeport/EP-0058-US-0002-TK-0006-paste/EP-0058-US-0002-TK-0006-paste.md) | Передать сочетание вставки в анкету | client | 2 | [EP-0058-US-0002-TK-0005](EP-0058-alpha-first-run/EP-0058-US-0002-freeport/EP-0058-US-0002-TK-0005-overflow/EP-0058-US-0002-TK-0005-overflow.md) | AC-02 |
 
 ### [EP-0058-US-0003 · Найти действие для активного рейса](EP-0058-alpha-first-run/EP-0058-US-0003-journal/EP-0058-US-0003-journal.md)
 
@@ -108,6 +109,7 @@
 | Тикет | Результат | Слой | Файлов | Зависимость | AC |
 |---|---|---|---:|---|---|
 | [TK-0001](EP-0058-alpha-first-run/EP-0058-US-0005-documentation/EP-0058-US-0005-TK-0001-guide/EP-0058-US-0005-TK-0001-guide.md) | Актуализировать правила первого прохождения | docs | 13 | [EP-0058-US-0004-TK-0004](EP-0058-alpha-first-run/EP-0058-US-0004-ending/EP-0058-US-0004-TK-0004-shortcut/EP-0058-US-0004-TK-0004-shortcut.md) | AC-01, AC-02 |
+| [TK-0002](EP-0058-alpha-first-run/EP-0058-US-0005-documentation/EP-0058-US-0005-TK-0002-sync/EP-0058-US-0005-TK-0002-sync.md) | Сверить управление после исправления вставки | docs | 3 | [EP-0058-US-0005-TK-0001](EP-0058-alpha-first-run/EP-0058-US-0005-documentation/EP-0058-US-0005-TK-0001-guide/EP-0058-US-0005-TK-0001-guide.md), [EP-0058-US-0002-TK-0006](EP-0058-alpha-first-run/EP-0058-US-0002-freeport/EP-0058-US-0002-TK-0006-paste/EP-0058-US-0002-TK-0006-paste.md) | AC-01, AC-02 |
 
 ## [EP-0059 · Доходный рейс, понятный риск и покупка «Стрижа»](EP-0059-alpha-voyage/Documentation.md)
 

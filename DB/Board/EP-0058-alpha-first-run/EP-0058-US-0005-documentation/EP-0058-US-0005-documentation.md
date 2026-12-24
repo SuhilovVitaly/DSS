@@ -35,7 +35,8 @@ ticket_plan: approved
 
 | Тикет | Слой | Зависит от | Покрытие |
 |---|---|---|---|
-| [Сверка](EP-0058-US-0005-TK-0001-guide/EP-0058-US-0005-TK-0001-guide.md) | docs | US-0001–0004 | AC-01, AC-02 |
+| [TK-0001 · Актуализировать правила первого прохождения](EP-0058-US-0005-TK-0001-guide/EP-0058-US-0005-TK-0001-guide.md) | docs | [EP-0058-US-0004-TK-0004](../EP-0058-US-0004-ending/EP-0058-US-0004-TK-0004-shortcut/EP-0058-US-0004-TK-0004-shortcut.md) | AC-01, AC-02 |
+| [TK-0002 · Сверить управление после исправления вставки](EP-0058-US-0005-TK-0002-sync/EP-0058-US-0005-TK-0002-sync.md) | docs | [EP-0058-US-0005-TK-0001](EP-0058-US-0005-TK-0001-guide/EP-0058-US-0005-TK-0001-guide.md), [EP-0058-US-0002-TK-0006](../EP-0058-US-0002-freeport/EP-0058-US-0002-TK-0006-paste/EP-0058-US-0002-TK-0006-paste.md) | AC-01, AC-02 |
 
 ## Gaps and backlog
 
