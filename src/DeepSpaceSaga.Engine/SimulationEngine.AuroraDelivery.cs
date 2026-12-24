@@ -133,25 +133,31 @@ public sealed partial class SimulationEngine
         }, Disembark(ship, job.ContractId));
     }
 
+    private ChapterCancellation CancellationFor(JobObligation job)
+    {
+        var penalty = _demoDefinitions.ChapterJobs!.Offers.Single(t => job.OfferId.EndsWith("/" + t.Id, StringComparison.Ordinal)).Penalty;
+        long debit = Math.Min(PlayerCredits, penalty);
+        return new(job.ContractId, debit, penalty - debit, !ChapterShip.IsDocked && job.Type is ("cargo" or "passenger"));
+    }
+
     private (AuroraLedger Ledger, SpaceObjectRuntime Ship, long Money) FailOrder(JobObligation job, string status, long time)
     {
         var ship = ChapterShip;
+        var cost = CancellationFor(job);
         var failed = job with
         {
             Status = status,
             ClosedAtGameTimeMs = time,
-            ReturnRequired = job.Type is "cargo" or "passenger",
+            ReturnRequired = cost.ReturnRequired,
             ContactAtMs = null
         };
-        var penalty = _demoDefinitions.ChapterJobs!.Offers.Single(t => job.OfferId.EndsWith("/" + t.Id, StringComparison.Ordinal)).Penalty;
-        long charge = Math.Min(PlayerCredits, penalty);
         var ledger = Ledger with
         {
             Contracts = Ledger.Contracts.Replace(job, failed),
-            Debt = checked(Ledger.Debt + penalty - charge)
+            Debt = checked(Ledger.Debt + cost.AddedDebt)
         };
         if (ship.IsDocked) (ledger, ship) = ReleaseLoad(ledger, ship, failed);
-        return (ledger, ship, PlayerCredits - charge);
+        return (ledger, ship, PlayerCredits - cost.Debit);
     }
 
     private void ExpireChapterOrders(long time)

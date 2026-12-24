@@ -192,6 +192,11 @@ public sealed partial class SimulationEngine
         {
             var job = Ledger.Contracts.SingleOrDefault(j => j.ContractId == cancel.ContractId && j.Status == "active");
             if (job == null || _dialogue.Active != null) { reason = "missing_order"; return; }
+            if (cancel.ExpectedCancellation is { } expected && expected != CancellationFor(job))
+            {
+                reason = "quote_changed";
+                return;
+            }
             var (ledger, ship, money) = FailOrder(job, "cancelled", _processedWorldTimeMs);
             candidate = candidate with { Ledger = ledger };
             commit = () => { _objects[_objects.IndexOf(ChapterShip)] = ship; PlayerCredits = money; };
