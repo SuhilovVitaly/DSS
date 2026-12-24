@@ -204,6 +204,57 @@ internal sealed class AlphaVoyageRoute : IDisposable
         Assert.True(Shop.FuelKg > 0 && Shop.FoodDays > 0);
     }
 
+    internal void CancelAndRecover(bool inFlight)
+    {
+        var passenger = ChapterFlow.Accept(_game, "passenger");
+        var cargo = ChapterFlow.Accept(_game, "cargo");
+        void Depart() => ChapterFlow.Send(_game, "rescue-bridge", NavigationComputerCommandTypes.Undock);
+        if (inFlight) Depart();
+        var quote = Board.Cancellations.Single(q => q.ContractId == cargo.ContractId);
+        Assert.Equal(new ChapterCancellation(cargo.ContractId, 0, 25, inFlight), quote);
+        var cancel = new CancelTransportCommand("cancel", Campaign.Revision, cargo.ContractId) { ExpectedCancellation = quote };
+        Apply(cancel);
+        _log.Debit("cancel", quote.Debit);
+        AuroraFlow.Reload(_game);
+        Apply(cancel);
+        Assert.Equal(25, Board.Debt);
+        Assert.Equal(inFlight ? 0 : 1000, Board.FreeHoldKg);
+        if (!inFlight) Depart();
+        StopAt(passenger.Target!.X, passenger.Target.Y, "pier");
+        HandOver(passenger);
+        Assert.Equal(0, Board.Debt);
+        Assert.Equal(passenger.Payout - 25, _game.PlayerCredits);
+        AuroraFlow.Reload(_game);
+        Return();
+        Assert.Equal(1000, Board.FreeHoldKg);
+        Assert.Empty(_game.CaptureSaveState().GameState.DemoCampaign!.Ledger!.Seals);
+        Assert.False(Board.Obligations.Single(o => o.ContractId == cargo.ContractId).ReturnRequired);
+        Trip(2);
+        Assert.Equal(3, Board.CompletedOrders);
+        Assert.True(_game.PlayerCredits > passenger.Payout);
+    }
+
+    internal void ReplaceOptics()
+    {
+        for (int i = 0; i < 3; i++) Trip(2);
+        Buy("hull", ShopAction.Exchange);
+        Buy("optical", ShopAction.Install);
+        AuroraFlow.Reload(_game);
+        Assert.False(Shop.Goal!.Installed);
+        Assert.Equal("scanner", Campaign.WreckScan!.Blocker);
+        do
+        {
+            Assert.True(Board.CompletedOrders < 12, "Scanner still out of reach after twelve contracts");
+            Trip(2);
+        } while (_game.PlayerCredits < Shop.Goal!.ScannerDue +
+            Math.Max(0, decimal.Ceiling(56 - Shop.FuelKg)) * 2 + Math.Max(0, 4 - Shop.FoodDays) * 5);
+        Assert.InRange(Board.CompletedOrders, 8, 12);
+        Buy("wreck", ShopAction.Replace);
+        Assert.Equal(1, Shop.Offers.Single(o => o.Id == "optical").Stored);
+        Refill(56, 4);
+        Scan(false);
+    }
+
     internal void Run(int[] path, bool defer = false, bool returnHome = false)
     {
         Assert.False(CanEquip(56, 4));
