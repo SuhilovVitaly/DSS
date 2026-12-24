@@ -68,6 +68,7 @@ ticket_plan_approval: workflow
 | [TK-0001 · Объяснить ставки и фазу первого боя](EP-0058-US-0001-TK-0001-ambush/EP-0058-US-0001-TK-0001-ambush.md) | content-data | [EP-0057-US-0001-TK-0003](../../EP-0057-alpha-build/EP-0057-US-0001-package/EP-0057-US-0001-TK-0003-isolate/EP-0057-US-0001-TK-0003-isolate.md) | AC-01 |
 | [TK-0002 · Привязать подсказку к фактической фазе засады](EP-0058-US-0001-TK-0002-turn/EP-0058-US-0001-TK-0002-turn.md) | client | [EP-0058-US-0001-TK-0001](EP-0058-US-0001-TK-0001-ambush/EP-0058-US-0001-TK-0001-ambush.md) | AC-02 |
 | [TK-0003 · Показать цену исхода до выхода из результатов](EP-0058-US-0001-TK-0003-outcome/EP-0058-US-0001-TK-0003-outcome.md) | client | [EP-0058-US-0001-TK-0002](EP-0058-US-0001-TK-0002-turn/EP-0058-US-0001-TK-0002-turn.md) | AC-03 |
+| [TK-0004 · Оставить исход старой Aurora без изменений](EP-0058-US-0001-TK-0004-legacy/EP-0058-US-0001-TK-0004-legacy.md) | client | EP-0058-US-0001-TK-0003-outcome | AC-03 |
 
 ## Gaps and backlog
 

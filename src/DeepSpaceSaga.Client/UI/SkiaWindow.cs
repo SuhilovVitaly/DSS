@@ -1362,7 +1362,8 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                     if (ReferenceEquals(origin, _screens.Current) && _screens.Current is BattleResultsScreen results &&
                         results.ConsumeAcknowledgeRequest() && await results.Flow.AcknowledgeResultsAsync(results.ConfirmDiscard))
                     {
-                        if (_session?.DemoCampaign?.Aurora?.Terminal == true)
+                        if (ReturnsToMenu(_session?.Buffer.Latest?.Snapshot.Scenario,
+                            _session?.DemoCampaign?.Aurora?.Terminal == true, pending: false))
                             await ReturnToMainMenuAsync();
                         else
                         {

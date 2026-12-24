@@ -56,8 +56,11 @@ internal sealed partial class BattleResultsScreen(TacticalBattleFlow flow, float
         return ChapterCustody(campaign, battleId) && result.CanLoot ? "victory" : null;
     }
 
+    internal static string? ChapterOutcome(ScenarioView? owner, DemoCampaignSnapshot? campaign, string battleId) =>
+        owner is { ScenarioId: "aurora", StoryVersion: 2 } ? AmbushResult(campaign, battleId) : null;
+
     private string? ChapterResult => _terminalBattle is { } battle
-        ? AmbushResult(Flow.Session.DemoCampaign, battle.BattleId) : null;
+        ? ChapterOutcome(Flow.Session.Buffer.Latest?.Snapshot.Scenario, Flow.Session.DemoCampaign, battle.BattleId) : null;
 
     public override void Render(SKCanvas canvas, int width, int height)
     {
