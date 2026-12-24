@@ -3,7 +3,7 @@ epic: EP-0059-alpha-voyage
 story: EP-0059-US-0002-penalty
 ticket: EP-0059-US-0002-TK-0001-penalty
 title: "Передать разбивку штрафа отдельно от сохранённых обязательств"
-stage: implemented
+stage: verified
 approval_kind: workflow
 layer: contracts
 depends_on: ["EP-0058-US-0003-TK-0003-course"]

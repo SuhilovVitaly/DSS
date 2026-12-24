@@ -3,7 +3,7 @@ epic: EP-0059-alpha-voyage
 story: EP-0059-US-0002-penalty
 ticket: EP-0059-US-0002-TK-0002-forecast
 title: "Использовать единый расчёт отказа и исполнения"
-stage: implemented
+stage: verified
 approval_kind: workflow
 layer: engine
 depends_on: ["EP-0059-US-0002-TK-0001-penalty"]
