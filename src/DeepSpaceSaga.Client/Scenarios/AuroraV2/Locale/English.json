@@ -281,6 +281,7 @@
   "Aurora.Job.fuel": "Low fuel",
   "Aurora.Job.food": "Low food",
   "Aurora.Job.net": "Net",
+  "Aurora.Job.beforeDebt": "Before debt repayment",
   "Aurora.Point.1.Title": "Battle results",
   "Aurora.Point.1.Text": "Check the survivors",
   "Aurora.Point.2.Title": "Conversation",

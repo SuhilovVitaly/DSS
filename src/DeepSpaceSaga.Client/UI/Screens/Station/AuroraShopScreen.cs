@@ -238,6 +238,14 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
             ? $"+{receipt.Credited} ₮ ({job.Payout} − {receipt.DebtPaid} {L("Job.withheld")})"
             : $"+{job.Payout} ₮";
 
+    internal static string OfferBudget(StationJobsSnapshot board, RouteBudget cost, Func<string, string> translate)
+    {
+        string T(string key) => translate("Aurora." + key);
+        return T("Alpha.trip.alone") + " · " + (cost.UnavailableReason is { } risk ? T("Job." + risk) + " · " : "") +
+            $"{T("Job.round")} {cost.RoundTripKm:0.#} {T("Job.km")} · {cost.FuelKg:0.#} {T("Job.kg")} · " +
+            $"{T("Job.cost")} {cost.RefillTokens} ₮ · {T(board.Debt > 0 ? "Job.beforeDebt" : "Job.net")} {cost.NetTokens} ₮";
+    }
+
     private void DrawOrders(SKCanvas canvas, AuthoritativeSnapshot snapshot, StationJobsSnapshot board, ChapterAction next, float x, float y)
     {
         long revision = snapshot.DemoCampaign!.Revision;
@@ -309,10 +317,7 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
         foreach (var offer in board.Offers)
         {
             string line = Detail(offer.Type, offer.Target!, offer.Payout, offer.LoyaltyDelta, offer.DeadlineDurationMs);
-            string? budget = offer.Budget is { } cost ?
-                L("Alpha.trip.alone") + " · " + (cost.UnavailableReason is { } risk ? L("Job." + risk) + " · " : "") +
-                $"{L("Job.round")} {cost.RoundTripKm:0.#} {L("Job.km")} · {cost.FuelKg:0.#} {L("Job.kg")} · " +
-                $"{L("Job.cost")} {cost.RefillTokens} ₮ · {L("Job.net")} {cost.NetTokens} ₮" : null;
+            string? budget = offer.Budget is { } cost ? OfferBudget(board, cost, Localization.Get) : null;
             Row($"{line} · {offer.RouteDistanceKm} {L("Job.km")}", L("Job." + (offer.Reason ?? "accept")),
                 () => Submit(new AcceptJobOfferCommand(Id(), revision, offer.Id)), Acceptable(offer, board), budget: budget);
         }

@@ -2,7 +2,7 @@
 epic: EP-maintenance
 story: EP-maintenance-US-0100-ep59-review
 ticket: EP-maintenance-US-0100-ep59-review-TK-0002-debt
-stage: ready
+stage: done
 layer: client
 depends_on: []
 files_touched: 4
@@ -10,7 +10,7 @@ serves: ["AC-02"]
 ---
 # Учесть долг в подписи чистого дохода заказа
 
-[История](../EP-maintenance-US-0100-ep59-review.md) · [Исходный тикет EP-0059-US-0001-TK-0004](../../../EP-0059-alpha-voyage/EP-0059-US-0001-shared-trip)
+[История](../../EP-maintenance-US-0100-ep59-review/EP-maintenance-US-0100-ep59-review.md) · [Исходный тикет EP-0059-US-0001-TK-0004](../../../../EP-0059-alpha-voyage/EP-0059-US-0001-shared-trip)
 
 ## Why
 
@@ -60,3 +60,9 @@ AC-02 подтверждён тестом, diff ограничен файлам�
 ## Self-containment check
 
 См. Code context.
+
+## Проверка
+
+- AC-02. При долге 25 ₮ сумма 250 ₮ помечена «До погашения долга» / «Before debt repayment», без долга остались «Чистыми» / «Net». Ключи без плейсхолдеров. Формула не менялась.
+- `dotnet test tests/DeepSpaceSaga.Client.Tests --filter "FullyQualifiedName~Alpha591"` сначала выявил неверную подпись в обоих языках (2 из 7). После исправления проверка ширины выявила, что русской строке нужен штатный подбор размера в `TripSummary.Print` (1132,08 при 1026 доступных пикселях). При 150 % строка примера помещается при 14 логических пикселях шрифта. Итог 7 из 7. Проверка по метрикам Skia, без запуска игры.
+- TRX в `D:/DeepSpaceSaga/artifacts/validation/us0100-ep59-review/` в каталогах `20261227-211904979-tk2-red`, `20261227-211958363-tk2-green` (промежуточный) и `20261227-212042634-tk2-fit`.
