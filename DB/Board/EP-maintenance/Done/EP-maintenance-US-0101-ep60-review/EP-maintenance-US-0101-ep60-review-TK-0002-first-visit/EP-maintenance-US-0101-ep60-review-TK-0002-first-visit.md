@@ -67,3 +67,11 @@ serves: ["AC-02"]
 Оба случая `Alpha6012.FirstVisitRequiresPausedDockTime` до исправления ошибочно принимались (2 ошибки из 12). Теперь отклонены сдвиг на 300 мс игрового календаря без операций и отсутствие паузы. Вместе со штатным возвратом прошли 12 из 12 тестов.
 
 TRX и логи — `D:/DeepSpaceSaga/artifacts/validation/us0101-ep60-review/20261227-214222/tk2-*`. Фильтр из раздела Tests. `git diff --cached --check` прошёл.
+
+### Стыковка на ненулевой скорости
+
+`Alpha6012.FirstVisitAfterDockingAtSpeed` прошёл с первого запуска без изменений в production. Перед командой стыковки тест задаёт `Speed1` и проверяет, что диалог стыковки запомнил её в `ResumeSpeed`. В Aurora V2 узел `visit` задаёт паузу. После завершения диалога стыковки `CommitStory` применяет её до запуска диалога охраны. Поэтому охрана запоминает и восстанавливает `Speed0`.
+
+После ответа охране статус стал `Ready`, а `OpenFreeportAsync` открыл кандидата на паузе. В файле первой стоянки `FirstPortFeeGameTimeMs` шаттла равен `GameTimeMs` мира на момент записи. С начала разговора с охраной время не изменилось.
+
+По фильтру из раздела Tests прошли 14 из 14 тестов, включая оба случая `FirstVisitRequiresPausedDockTime` (сдвиг на 300 мс и отсутствие паузы). Файлы `focused.trx` и `focused.log` сохранены в `D:/DeepSpaceSaga/artifacts/validation/us0101-ep60-review/20261227-2156-docking-speed/`.
