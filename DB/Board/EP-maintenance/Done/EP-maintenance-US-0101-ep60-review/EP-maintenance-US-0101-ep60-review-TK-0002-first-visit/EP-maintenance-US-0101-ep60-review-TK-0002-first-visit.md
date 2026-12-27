@@ -2,7 +2,7 @@
 epic: EP-maintenance
 story: EP-maintenance-US-0101-ep60-review
 ticket: EP-maintenance-US-0101-ep60-review-TK-0002-first-visit
-stage: ready
+stage: done
 layer: engine
 depends_on: []
 files_touched: 3
@@ -10,7 +10,7 @@ serves: ["AC-02"]
 ---
 # Привязать проверку первой стоянки ко времени
 
-[История](../EP-maintenance-US-0101-ep60-review.md) · [EP-0060-US-0001](../../../EP-0060-alpha-recovery/EP-0060-US-0001-harbour)
+[История](../EP-maintenance-US-0101-ep60-review.md) · [EP-0060-US-0001](../../../../EP-0060-alpha-recovery/EP-0060-US-0001-harbour)
 
 ## Why
 
@@ -59,3 +59,11 @@ serves: ["AC-02"]
 ## Self-containment check
 
 См. Code context.
+
+## Проверка
+
+В Save22 уже есть `FirstPortFeeGameTimeMs`. При стыковке поле получает календарное время, при продлении оплаты остаётся прежним. Для `requireFirstVisit` проверены совпадение с временем мира и пауза. Формат не менялся.
+
+Оба случая `Alpha6012.FirstVisitRequiresPausedDockTime` до исправления ошибочно принимались (2 ошибки из 12). Теперь отклонены сдвиг на 300 мс игрового календаря без операций и отсутствие паузы. Вместе со штатным возвратом прошли 12 из 12 тестов.
+
+TRX и логи — `D:/DeepSpaceSaga/artifacts/validation/us0101-ep60-review/20261227-214222/tk2-*`. Фильтр из раздела Tests. `git diff --cached --check` прошёл.

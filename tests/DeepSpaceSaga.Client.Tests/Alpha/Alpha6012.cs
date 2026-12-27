@@ -185,6 +185,24 @@ public class Alpha6012
         Assert.False(File.Exists(v.Pin));
     }
 
+    [Theory]
+    [InlineData(1, SimulationSpeed.Speed0)]
+    [InlineData(0, SimulationSpeed.Speed1)]
+    public async Task FirstVisitRequiresPausedDockTime(long elapsedMs, SimulationSpeed speed)
+    {
+        await using var v = new Visit();
+        await v.Enter();
+        var first = v.Game.CaptureSnapshot();
+        var later = v.Game.CaptureSaveStateForTests(first.GameTimeMs + elapsedMs * 300,
+            speed, first.MotionTimeMs + elapsedMs);
+        Assert.Null(later.GameState.DemoCampaign!.Ledger);
+        File.WriteAllText(v.Pin, ScenarioLoader.Serialize(later));
+        using var candidate = SimulationEngine.CreateFromSaveFile(Settings, v.Pin);
+        Assert.True(candidate.CanReturnToFreeport());
+        await Assert.ThrowsAsync<InvalidDataException>(() => v.Local.OpenFreeportAsync().AsTask());
+        Assert.Equal(RescueCheckpointStatus.Failed, v.Local.FreeportStatus);
+    }
+
     [Fact]
     public async Task LaterSaveCannotForgeOrigin()
     {
