@@ -12,6 +12,15 @@ public class Alpha5952
         Assert.Equal(53.2m, SimulationEngine.EstimateBeaconRange(0, 1064, 20, 56, false)!.ViaCenterToPortKg);
     }
 
+    [Theory]
+    [InlineData(1e30, 1064)]
+    [InlineData(1064, 1e30)]
+    [InlineData(4e28, 4e28)]
+    public void OutOfRangeLegOrSumHasNoEstimate(double toCenter, double toPort)
+    {
+        Assert.Null(SimulationEngine.EstimateBeaconRange(toCenter, toPort, 20, 56m, false));
+    }
+
     [Fact]
     public void MovingStart()
     {

@@ -18,7 +18,16 @@ public sealed partial class SimulationEngine
     {
         if (reserved || efficiency <= 0 || available < 0 || !double.IsFinite(toCenter) ||
             !double.IsFinite(toPort) || toCenter < 0 || toPort < 0) return null;
-        decimal first = (decimal)toCenter;
-        return new(first / efficiency, (first + (decimal)toPort) / efficiency, available);
+        decimal first, total;
+        try
+        {
+            first = (decimal)toCenter;
+            total = first + (decimal)toPort;
+        }
+        catch (OverflowException)
+        {
+            return null;
+        }
+        return new(first / efficiency, total / efficiency, available);
     }
 }

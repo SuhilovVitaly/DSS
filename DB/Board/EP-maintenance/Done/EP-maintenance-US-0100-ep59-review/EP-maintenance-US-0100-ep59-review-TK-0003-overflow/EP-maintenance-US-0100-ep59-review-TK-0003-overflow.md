@@ -2,7 +2,7 @@
 epic: EP-maintenance
 story: EP-maintenance-US-0100-ep59-review
 ticket: EP-maintenance-US-0100-ep59-review-TK-0003-overflow
-stage: ready
+stage: done
 layer: engine
 depends_on: []
 files_touched: 2
@@ -10,7 +10,7 @@ serves: ["AC-03"]
 ---
 # Возвращать null при переполнении оценки маяка
 
-[История](../EP-maintenance-US-0100-ep59-review.md) · [Исходный тикет EP-0059-US-0005-TK-0002](../../../EP-0059-alpha-voyage/EP-0059-US-0005-return-range)
+[История](../../EP-maintenance-US-0100-ep59-review/EP-maintenance-US-0100-ep59-review.md) · [Исходный тикет EP-0059-US-0005-TK-0002](../../../../EP-0059-alpha-voyage/EP-0059-US-0005-return-range)
 
 ## Why
 
@@ -58,3 +58,9 @@ AC-03 подтверждён тестом, diff ограничен файлам�
 ## Self-containment check
 
 См. Code context.
+
+## Проверка
+
+- AC-03. Приведение каждого плеча со значением `1e30` и сложение `4e28 + 4e28` теперь дают недоступную оценку. Обработка `OverflowException` ограничена приведением и суммой.
+- `dotnet test tests/DeepSpaceSaga.Engine.Tests --filter "FullyQualifiedName~Alpha5952"` до исправления дал 3 падения из 7 с переполнением. После прошли 7 из 7, включая движение и повторную загрузку.
+- TRX в `D:/DeepSpaceSaga/artifacts/validation/us0100-ep59-review/` в каталогах `20261227-212126220-tk3-red` и `20261227-212150725-tk3-green`.
