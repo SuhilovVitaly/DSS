@@ -2,7 +2,7 @@
 epic: EP-maintenance
 story: EP-maintenance-US-0101-ep60-review
 ticket: EP-maintenance-US-0101-ep60-review-TK-0005-restart-tests
-stage: ready
+stage: done
 layer: client
 depends_on: []
 files_touched: 2
@@ -10,7 +10,7 @@ serves: ["AC-05"]
 ---
 # Проверять собственную запись операции в тестах перезапуска
 
-[История](../EP-maintenance-US-0101-ep60-review.md) · [EP-0060-US-0003](../../../EP-0060-alpha-recovery/EP-0060-US-0003-continuity)
+[История](../EP-maintenance-US-0101-ep60-review.md) · [EP-0060-US-0003](../../../../EP-0060-alpha-recovery/EP-0060-US-0003-continuity)
 
 ## Why
 
@@ -58,3 +58,11 @@ Production-код.
 ## Self-containment check
 
 См. Code context.
+
+## Проверка
+
+`CheckCheckpoint` закрывает соединение и дважды читает файл операции. Проверены итог засады, профиль, завершение диалога охраны, магазин и сканирование. `CheckManualSave` оставлен для ручных точек, включая `HandoffCommand`, у которого нет обязательной записи.
+
+Временный вызов Engine в тестовом коде применял команды без записи LocalClient. На устаревшем файле упали `OpeningAndPilot`, `HullAndScan` и `DefeatAndBase` (3 из 10). При пропуске только записи сканирования упал `HullAndScan` (1 из 10). После удаления обеих подмен прошли 10 из 10 тестов. Production-код не менялся.
+
+TRX и логи — `D:/DeepSpaceSaga/artifacts/validation/us0101-ep60-review/20261227-214222/tk5-*`. Фильтр из раздела Tests. `git diff --cached --check` прошёл.
