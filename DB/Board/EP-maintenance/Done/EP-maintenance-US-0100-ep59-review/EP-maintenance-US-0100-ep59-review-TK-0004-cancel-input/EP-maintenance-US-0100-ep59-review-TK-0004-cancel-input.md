@@ -10,7 +10,7 @@ serves: ["AC-04"]
 ---
 # Проверить Escape и двойной клик расторжения на экране
 
-[История](../../EP-maintenance-US-0100-ep59-review/EP-maintenance-US-0100-ep59-review.md) · [Исходные тикеты EP-0059-US-0002-TK-0004/TK-0005](../../../../EP-0059-alpha-voyage/EP-0059-US-0002-penalty)
+[История](../EP-maintenance-US-0100-ep59-review.md) · [Исходные тикеты EP-0059-US-0002-TK-0004/TK-0005](../../../../EP-0059-alpha-voyage/EP-0059-US-0002-penalty)
 
 ## Why
 

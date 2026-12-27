@@ -10,7 +10,7 @@ serves: ["AC-03"]
 ---
 # Возвращать null при переполнении оценки маяка
 
-[История](../../EP-maintenance-US-0100-ep59-review/EP-maintenance-US-0100-ep59-review.md) · [Исходный тикет EP-0059-US-0005-TK-0002](../../../../EP-0059-alpha-voyage/EP-0059-US-0005-return-range)
+[История](../EP-maintenance-US-0100-ep59-review.md) · [Исходный тикет EP-0059-US-0005-TK-0002](../../../../EP-0059-alpha-voyage/EP-0059-US-0005-return-range)
 
 ## Why
 

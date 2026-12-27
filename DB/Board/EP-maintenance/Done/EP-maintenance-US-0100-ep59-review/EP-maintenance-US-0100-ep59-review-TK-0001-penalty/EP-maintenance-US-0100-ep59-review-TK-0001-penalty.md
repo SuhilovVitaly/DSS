@@ -10,7 +10,7 @@ serves: ["AC-01"]
 ---
 # Искать штраф по точному OfferId
 
-[История](../../EP-maintenance-US-0100-ep59-review/EP-maintenance-US-0100-ep59-review.md) · [Исходный тикет EP-0059-US-0002-TK-0002](../../../../EP-0059-alpha-voyage/EP-0059-US-0002-penalty)
+[История](../EP-maintenance-US-0100-ep59-review.md) · [Исходный тикет EP-0059-US-0002-TK-0002](../../../../EP-0059-alpha-voyage/EP-0059-US-0002-penalty)
 
 ## Why
 

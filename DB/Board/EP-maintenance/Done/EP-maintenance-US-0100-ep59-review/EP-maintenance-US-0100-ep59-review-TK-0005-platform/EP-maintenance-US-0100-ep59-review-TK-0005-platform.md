@@ -10,7 +10,7 @@ serves: ["AC-05"]
 ---
 # Воспроизвести смену платформы до перерисовки
 
-[История](../../EP-maintenance-US-0100-ep59-review/EP-maintenance-US-0100-ep59-review.md) · [Исходный тикет EP-0059-US-0003-TK-0005](../../../../EP-0059-alpha-voyage/EP-0059-US-0003-kit)
+[История](../EP-maintenance-US-0100-ep59-review.md) · [Исходный тикет EP-0059-US-0003-TK-0005](../../../../EP-0059-alpha-voyage/EP-0059-US-0003-kit)
 
 ## Why
 

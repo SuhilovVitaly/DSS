@@ -10,7 +10,7 @@ serves: ["AC-02"]
 ---
 # Учесть долг в подписи чистого дохода заказа
 
-[История](../../EP-maintenance-US-0100-ep59-review/EP-maintenance-US-0100-ep59-review.md) · [Исходный тикет EP-0059-US-0001-TK-0004](../../../../EP-0059-alpha-voyage/EP-0059-US-0001-shared-trip)
+[История](../EP-maintenance-US-0100-ep59-review.md) · [Исходный тикет EP-0059-US-0001-TK-0004](../../../../EP-0059-alpha-voyage/EP-0059-US-0001-shared-trip)
 
 ## Why
 
