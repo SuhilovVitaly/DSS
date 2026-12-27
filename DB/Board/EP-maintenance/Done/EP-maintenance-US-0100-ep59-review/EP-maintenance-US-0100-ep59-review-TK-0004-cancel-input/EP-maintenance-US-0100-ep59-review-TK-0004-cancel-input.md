@@ -2,7 +2,7 @@
 epic: EP-maintenance
 story: EP-maintenance-US-0100-ep59-review
 ticket: EP-maintenance-US-0100-ep59-review-TK-0004-cancel-input
-stage: ready
+stage: done
 layer: client
 depends_on: []
 files_touched: 1
@@ -10,7 +10,7 @@ serves: ["AC-04"]
 ---
 # Проверить Escape и двойной клик расторжения на экране
 
-[История](../EP-maintenance-US-0100-ep59-review.md) · [Исходные тикеты EP-0059-US-0002-TK-0004/TK-0005](../../../EP-0059-alpha-voyage/EP-0059-US-0002-penalty)
+[История](../../EP-maintenance-US-0100-ep59-review/EP-maintenance-US-0100-ep59-review.md) · [Исходные тикеты EP-0059-US-0002-TK-0004/TK-0005](../../../../EP-0059-alpha-voyage/EP-0059-US-0002-penalty)
 
 ## Why
 
@@ -59,3 +59,9 @@ AC-04 подтверждён, diff ограничен файлом выше, р�
 ## Self-containment check
 
 См. Code context.
+
+## Проверка
+
+- AC-04. Тест рендерит журнал в Skia, открывает подтверждение мышью и считает вызовы тестового подключения через `GameSessionHandle`. Escape оставляет журнал открытым, клик по прежней кнопке не отправляет команду. При двойном клике между нажатиями обработаны квитанция и снимок ревизии 4. Отправлена одна команда с ожидаемым штрафом.
+- `dotnet test tests/DeepSpaceSaga.Client.Tests --filter "FullyQualifiedName~Alpha5924"` с временной заменой первого Escape на Enter в тесте дал 1 падение из 6 (лишняя команда). С Escape прошли 6 из 6. Исходники экрана не менялись.
+- TRX в `D:/DeepSpaceSaga/artifacts/validation/us0100-ep59-review/` в каталогах `20261227-212249420-tk4-noescape` и `20261227-212323809-tk4-green`.
