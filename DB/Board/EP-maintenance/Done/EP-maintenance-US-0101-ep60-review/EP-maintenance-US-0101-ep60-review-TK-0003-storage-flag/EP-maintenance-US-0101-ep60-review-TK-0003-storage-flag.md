@@ -2,7 +2,7 @@
 epic: EP-maintenance
 story: EP-maintenance-US-0101-ep60-review
 ticket: EP-maintenance-US-0101-ep60-review-TK-0003-storage-flag
-stage: ready
+stage: done
 layer: localclient
 depends_on: []
 files_touched: 2
@@ -10,7 +10,7 @@ serves: ["AC-03"]
 ---
 # Сохранять признак ошибки диска при отмене повтора
 
-[История](../EP-maintenance-US-0101-ep60-review.md) · [EP-0060-US-0002](../../../EP-0060-alpha-recovery/EP-0060-US-0002-disk)
+[История](../EP-maintenance-US-0101-ep60-review.md) · [EP-0060-US-0002](../../../../EP-0060-alpha-recovery/EP-0060-US-0002-disk)
 
 ## Why
 
@@ -58,3 +58,9 @@ serves: ["AC-03"]
 ## Self-containment check
 
 См. Code context.
+
+## Проверка
+
+`Alpha6021.CancelledRetryPreservesStorageFailureAndExit` воспроизвёл потерю флага после IOException и отмены до замены файла (1 ошибка из 12). После исправления выход через `AbandonFailedChapterAsync` доступен, байты слота прежние. Первая отмена без ошибки не выставляет флаг, успешная запись сохраняет приоритет. Прошли 12 из 12 тестов.
+
+TRX и логи — `D:/DeepSpaceSaga/artifacts/validation/us0101-ep60-review/20261227-214222/tk3-*`. Фильтр из раздела Tests. `git diff --cached --check` прошёл.

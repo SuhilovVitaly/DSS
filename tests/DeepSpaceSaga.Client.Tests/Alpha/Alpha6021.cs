@@ -64,6 +64,26 @@ public class Alpha6021
     }
 
     [Fact]
+    public async Task CancelledRetryPreservesStorageFailureAndExit()
+    {
+        await using var v = new Alpha6012.Visit();
+        var order = await ChapterFaultCases.Exchange(v);
+        var previous = File.ReadAllBytes(v.Slot);
+        v.Local.SaveStageForTests = ChapterFaultCases.Fail;
+        await Assert.ThrowsAsync<IOException>(() => v.Local.ExecuteDemoCampaignAsync(order).AsTask());
+        Assert.True(v.Local.HasFailedChapterWrite);
+
+        using var stop = new CancellationTokenSource();
+        v.Local.SaveStageForTests = stage => { if (stage == "before_replace") stop.Cancel(); };
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            v.Local.ExecuteDemoCampaignAsync(order, stop.Token).AsTask());
+        Assert.True(v.Local.HasFailedChapterWrite);
+        await v.Local.AbandonFailedChapterAsync();
+        Assert.True(v.Local.ChapterAbandoned);
+        Assert.Equal(previous, File.ReadAllBytes(v.Slot));
+    }
+
+    [Fact]
     public async Task ScanInterrupted()
     {
         await using var v = new Alpha6012.Visit();
@@ -75,6 +95,7 @@ public class Alpha6021
         using var stop = new CancellationTokenSource();
         v.Local.SaveStageForTests = stage => { if (stage == "before_replace") stop.Cancel(); };
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => v.Local.ExecuteDemoCampaignAsync(scan, stop.Token).AsTask());
+        Assert.False(v.Local.HasFailedChapterWrite);
         Assert.Equal(old, File.ReadAllBytes(v.Slot));
         Assert.False((await ChapterFaultCases.Restart(v.Slot)).DemoCampaign!.WreckScan!.ChapterComplete);
         v.Local.SaveStageForTests = ChapterFaultCases.Fail;
