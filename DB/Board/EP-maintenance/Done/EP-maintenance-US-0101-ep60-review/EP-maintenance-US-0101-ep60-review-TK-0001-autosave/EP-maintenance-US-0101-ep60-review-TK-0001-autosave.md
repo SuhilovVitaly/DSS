@@ -2,7 +2,7 @@
 epic: EP-maintenance
 story: EP-maintenance-US-0101-ep60-review
 ticket: EP-maintenance-US-0101-ep60-review-TK-0001-autosave
-stage: ready
+stage: done
 layer: client
 depends_on: []
 files_touched: 4
@@ -10,7 +10,7 @@ serves: ["AC-01"]
 ---
 # Не давать старому автосохранению перезаписать возврат
 
-[История](../EP-maintenance-US-0101-ep60-review.md) · [EP-0060-US-0001](../../../EP-0060-alpha-recovery/EP-0060-US-0001-harbour)
+[История](../EP-maintenance-US-0101-ep60-review.md) · [EP-0060-US-0001](../../../../EP-0060-alpha-recovery/EP-0060-US-0001-harbour)
 
 ## Why
 
@@ -60,3 +60,9 @@ serves: ["AC-01"]
 ## Self-containment check
 
 См. Code context.
+
+## Проверка
+
+`Alpha6014.DelayedAutosaveCannotOverwriteReturn` задержал первый запрос до завершения второго. До исправления после возврата с диска загрузился старый мир с заказом (1 ошибка из 7). После изменения `SuspendAutosaveAsync` ждёт обе записи, с диска загружается первая стоянка. Прошли 7 из 7 тестов.
+
+TRX и логи — `D:/DeepSpaceSaga/artifacts/validation/us0101-ep60-review/20261227-214222/tk1-*`. Фильтр из раздела Tests. `git diff --cached --check` прошёл.

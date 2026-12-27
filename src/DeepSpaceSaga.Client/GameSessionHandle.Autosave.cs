@@ -69,7 +69,7 @@ public sealed partial class GameSessionHandle
     {
         long generation = ++_autosaveRequestGeneration;
         Volatile.Write(ref _autosaveStatus, "Saving");
-        _pendingAutosave = Task.Run(async () =>
+        var request = Task.Run(async () =>
         {
             string status;
             try { await _connection.RequestAutosaveAsync(sequence).ConfigureAwait(false); status = "Saved"; }
@@ -81,7 +81,10 @@ public sealed partial class GameSessionHandle
                     Volatile.Write(ref _autosaveStatus, status);
                 }
         });
-        return _pendingAutosave;
+        // Requests can reach the connection out of order. Suspension must drain even
+        // those that have not yet joined the connection's coalesced write.
+        _pendingAutosave = _pendingAutosave.IsCompleted ? request : Task.WhenAll(_pendingAutosave, request);
+        return request;
     }
 
     public async Task SuspendAutosaveAsync()
