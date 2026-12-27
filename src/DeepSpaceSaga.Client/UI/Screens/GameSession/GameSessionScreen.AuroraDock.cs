@@ -22,7 +22,7 @@ public sealed partial class GameSessionScreen
     private static bool TeachingDock(AuthoritativeSnapshot? snapshot) =>
         snapshot?.DemoCampaign?.Aurora is { Phase: "rescued", ArrivalReached: true };
 
-    private DockHint? CurrentDockHint(AuthoritativeSnapshot? snapshot)
+    internal DockHint? CurrentDockHint(AuthoritativeSnapshot? snapshot)
     {
         if (snapshot?.DemoCampaign?.Aurora is not { StationId: { } station } chapter ||
             snapshot.ActiveDialogue != null || FindPlayerShipMotion(snapshot) is not { IsDocked: false, IsDestroyed: false } ship)
@@ -31,15 +31,13 @@ public sealed partial class GameSessionScreen
         if (chapter.Phase == "freeport")
         {
             if (chapter.AutoDock) return new("Running");
-            return selected ? new("Auto", NavigationComputerCommandTypes.Dock) : null;
+            return null; // After the first visit the normal Dock command is sufficient.
         }
         if (chapter.Phase != "rescued" || snapshot.DemoCampaign.Survey?.StationSignal is not { } port) return null;
+        if (snapshot.RescueShuttle is { HasThrust: false } shuttle && shuttle.ShipId == ship.ObjectId)
+            return null; // DriftStatus owns recovery, even after crossing the perimeter.
         if (!chapter.ArrivalReached)
-        {
-            if (snapshot.RescueShuttle is { HasThrust: false } shuttle && shuttle.ShipId == ship.ObjectId)
-                return null;
             return new(snapshot.CurrentSpeed == SimulationSpeed.Speed4 ? "Cruise" : "Approach");
-        }
         return ManualDockHint(ship, double.Hypot(ship.X - port.X, ship.Y - port.Y) / 10,
             selected, snapshot.CurrentSpeed);
     }
@@ -58,7 +56,7 @@ public sealed partial class GameSessionScreen
 
     private SKRect DockTarget(DockHint hint)
     {
-        if (hint.Command != null)
+        if (hint.Command != null && IsModuleCommandEnabled(hint.Command))
         {
             foreach (var button in _commandsPanel.AllCommandButtons)
                 if (button.CommandTypeId == hint.Command) return button.Rect;
@@ -66,7 +64,8 @@ public sealed partial class GameSessionScreen
         if (hint.Key is "Resume" or "Approach")
         {
             var speed = hint.Key == "Approach" ? SimulationSpeed.Speed4 : SimulationSpeed.Speed1;
-            return _speedButtonRects[Array.IndexOf(_renderedSpeedValues, speed)];
+            int index = Array.IndexOf(_renderedSpeedValues, speed);
+            return index >= 0 && index < _speedButtonRects.Length ? _speedButtonRects[index] : SKRect.Empty;
         }
         if (hint.Key is "Select" or "Return" && !OpeningStationLabel.IsEmpty)
             return new(OpeningStationLabel.Left / _uiScale, OpeningStationLabel.Top / _uiScale,

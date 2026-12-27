@@ -18,9 +18,12 @@ public sealed partial class GameSessionScreen
     private bool BaseReady => _buffer.Latest?.Snapshot.DemoCampaign?.Transport?.StationJobs?.Obligations
         .Any(Station.AuroraShopScreen.CanLaunch) == true;
     private bool FlyingShuttle => BoundToRescue && _buffer.Latest?.Snapshot.DemoCampaign?.Shop?.LightCarrier != true || _buffer.Latest?.Snapshot is { PlayerShipObjectId: { } id } snapshot && IsRescueMarker(snapshot.CarrierOperations, id);
-    private bool CanOpenTacticalBattle => !FlyingShuttle && _handle is { Failure: null } && (BaseReady || !PublicDemoProfile.Enabled && _handle.DemoCampaign?.Shop == null ||
-        _handle.Buffer.Latest?.Snapshot.DemoCampaign?.Opening?.Phase == DeepSpaceSaga.Contracts.DemoOpeningPhase.ReadyForAmbush);
-    internal SKRect TacticalBattleEntryBounds => FlyingShuttle ? SKRect.Empty : _tacticalBattleEntry.Bounds;
+    internal static bool BattleAvailable(bool shuttle, bool baseReady, bool shop, DemoOpeningPhase? opening) =>
+        !shuttle && (baseReady || opening == DemoOpeningPhase.ReadyForAmbush || (!PublicDemoProfile.Enabled && !shop));
+
+    private bool CanOpenTacticalBattle => _handle is { Failure: null } &&
+        BattleAvailable(FlyingShuttle, BaseReady, _handle.DemoCampaign?.Shop != null, _handle.DemoCampaign?.Opening?.Phase);
+    internal SKRect TacticalBattleEntryBounds => CanOpenTacticalBattle ? _tacticalBattleEntry.Bounds : SKRect.Empty;
     internal string TacticalBattleHint => BaseReady ? Localization.Get("Aurora.Job.launch") : FlyingShuttle ? string.Empty : !PublicDemoProfile.Enabled && _tacticalBattleInputs.ShortcutAvailable
         ? string.Format(CultureInfo.InvariantCulture, BattleFormat.Localize("OpenHint"), _tacticalBattleInputs.TacticalBattle)
         : BattleFormat.Localize("BattleTitle");
@@ -403,7 +406,7 @@ public sealed partial class GameSessionScreen
         if (_panelVisible) Add(_lastPanelRect);
         Add(_lastScalePanelRect); Add(_lastSpeedPanelRect); Add(_lastMechanicsPanelRect); Add(_mapToolbarRect); Add(_lastGameTimeRect);
         Add(_speedField); Add(_returnRect); Add(_limitRect); Add(_offerBounds);
-        Add(_tacticalBattleEntry.Bounds);
+        Add(TacticalBattleEntryBounds);
         if (_flightCard.Draft != null) { Add(_draftBounds); Add(_quoteBounds); Add(_helpBounds); }
         var hash = new HashCode(); hash.Add(_viewportW); hash.Add(_viewportH);
         foreach (var r in _mapObstacles) hash.Add(r);
@@ -717,7 +720,7 @@ public sealed partial class GameSessionScreen
 
     private void DrawTacticalBattleEntry(SKCanvas canvas)
     {
-        if (_tacticalBattleEntry.Bounds.IsEmpty) return;
+        if (TacticalBattleEntryBounds.IsEmpty) return;
         _tacticalBattleEntry.Label = TacticalBattleHint;
         _tacticalBattleEntry.Tooltip = BattleFormat.Localize("OpenTooltip");
         _tacticalBattleEntry.Draw(canvas);
@@ -736,7 +739,7 @@ public sealed partial class GameSessionScreen
             left = Math.Max(left, _commandsPanel.BodyRect.Right + 8);
             width = Math.Min(width, _uiViewportW - left - 8);
         }
-        int columns = width < 520 ? 4 : 8;
+        int columns = width < 520 ? 4 : PublicDemoProfile.IsAlpha ? 7 : 8;
         float wrappedRowHeight = columns == 4 ? 27 : 0;
         top -= wrappedRowHeight;
         _mapToolbarRect = new(left, top, left + width, top + 74 + layerRowHeight + wrappedRowHeight);
@@ -753,7 +756,14 @@ public sealed partial class GameSessionScreen
         float buttonWidth = (width - 12) / columns;
         for (int i = 0; i < keys.Length; i++)
         {
-            var r = new SKRect(left + 4 + (i % columns) * buttonWidth, top + 4 + (i / columns) * 27, left + 2 + (i % columns + 1) * buttonWidth, top + 27 + (i / columns) * 27);
+            if (i == 4 && PublicDemoProfile.IsAlpha)
+            {
+                _mapViewButtons[i] = SKRect.Empty;
+                continue;
+            }
+            int position = i > 4 && PublicDemoProfile.IsAlpha ? i - 1 : i;
+            var r = new SKRect(left + 4 + (position % columns) * buttonWidth, top + 4 + (position / columns) * 27,
+                left + 2 + (position % columns + 1) * buttonWidth, top + 27 + (position / columns) * 27);
             _mapViewButtons[i] = r;
             bool enabled = i == 4 ? CanCaptureSnapshot : IsMapViewAvailable(i);
             bool selected = i == 0 && _isFocusAttachedToPlayer || i == 5 && ShowOrbits && enabled;

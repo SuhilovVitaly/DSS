@@ -1,4 +1,7 @@
 {
+  "Alpha.recovery.empty": "No saves to continue.",
+  "Alpha.recovery.invalid": "No usable saves. Files kept.",
+  "Alpha.recovery.previous": "Skipped unusable saves. Loaded “{slot}” from {date}. No files were deleted.",
   "Flight.Autopilot": "Autopilot",
   "Flight.HandControl": "Manual flight",
   "Flight.PickRoute": "Pick a point on the map · Esc to cancel",
@@ -906,6 +909,7 @@
   "Tutorial.Line.OverOther": "No winner this time. Open “Battle results” before we pull back.",
   "ScenarioSelect.Empty": "No scenarios available.",
   "ScenarioSelect.Loading": "Loading scenarios…",
+  "Aurora.InstallError": "Incompatible Aurora α installation. Check the game files.",
   "ScenarioSelect.Unavailable": "Scenario unavailable. Choose another.",
   "ScenarioSelect.Title": "SELECT SCENARIO",
   "ScenarioSelect.Back": "BACK",

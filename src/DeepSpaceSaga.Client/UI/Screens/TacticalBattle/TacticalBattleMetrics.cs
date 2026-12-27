@@ -25,6 +25,7 @@ internal static class TacticalBattleMetrics
         : Environment.GetEnvironmentVariable("DSS_VALIDATION_ROOT") is { Length: > 0 } root
         && Path.IsPathFullyQualified(root)
         ? Path.Combine(root, "battle-metrics")
+        : PublicDemoProfile.IsAlpha ? Path.Combine(PublicDemoProfile.Root, "BattleMetrics")
         : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DeepSpaceSaga", "BattleMetrics");
 
     internal static string Write(TacticalBattleSnapshot state, bool exited = false, string? directory = null)

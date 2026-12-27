@@ -34,6 +34,17 @@ if (args.Length >= 1 && args[0] == "demo-release-matrix")
     return;
 }
 
+if (args is ["alpha-package", ..])
+{
+    try { await AlphaPackage.Run(args); }
+    catch (Exception error)
+    {
+        Console.Error.WriteLine(error.Message);
+        Environment.ExitCode = 1;
+    }
+    return;
+}
+
 if (args.Length >= 1 && args[0] == "demo-package")
 {
     if (args.Length != 7 || args[1] != "--package" || args[3] != "--output" || args[5] != "--commit")

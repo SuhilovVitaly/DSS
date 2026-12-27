@@ -16,7 +16,7 @@ public static class PauseResumeDiagnostics
     private const string FileName = "PauseResume.log";
 
     public static readonly bool Enabled =
-        Environment.GetEnvironmentVariable("DSS_TRACE_PAUSE_RESUME") == "1";
+        !PublicDemoProfile.IsAlpha && Environment.GetEnvironmentVariable("DSS_TRACE_PAUSE_RESUME") == "1";
 
     public static readonly string FilePath = Path.Combine(LogDirectory, FileName);
 

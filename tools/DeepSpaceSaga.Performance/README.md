@@ -267,3 +267,7 @@ The optional probe writes `<native-report-name>-clouds.json` as an array of thre
 ## Headless solar map comparison
 
 Run the Release client test FullMapRenderEvidenceTests.RenderNeverCallsSession with DSS_MAP_RASTER_BENCHMARK=1 to measure the maximum generated map at 1280×720 with all layers enabled. Speed0 and Speed1 share a deterministic frame clock. Each case warms up for 120 frames, samples one frame by render stage, then measures 600 draws on an SKBitmap. The test output in TRX includes managed bytes on the rendering thread and P50/P99 elapsed draw times. For comparisons run the same test assembly against both client builds in separate processes without concurrent test suites. Use the window probe on the target display for actual swap intervals.
+
+## Aurora alpha for Windows x64
+
+Use the [build and verification guide](../../DB/Documentation/06-Tooling/DemoRelease.md) for the exact argument order. The operator runs `alpha-package` first on a clean publish, then on the extracted installation with the publish reference and the original ZIP. Both steps invoke the packaged EXE. Keep output directories outside the installation and player profiles. Only an EXE report can serve as a production reference. Rights require separate review.

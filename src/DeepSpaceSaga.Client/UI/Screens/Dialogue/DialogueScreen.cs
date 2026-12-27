@@ -23,6 +23,8 @@ internal sealed class DialogueScreen : IScreen
         .FirstOrDefault(e => e.DialogueId == _state.DialogueDefinitionId);
     private string? _error;
     private LieutenantForm? _form;
+    internal bool StorageActive => PublicDemoProfile.IsAlpha && _form?.Waiting == true;
+    internal void CancelDiscard() => _form?.Storage.Reset();
     internal bool FreeportDock => _state.DialogueDefinitionId == "freeport";
     internal bool SecurityBriefing => _state.DialogueDefinitionId == "security";
     internal bool EditingProfile => _state is { DialogueDefinitionId: "shuttle", CurrentNodeId: "identity", Frame: not null };
@@ -30,8 +32,12 @@ internal sealed class DialogueScreen : IScreen
         ? _form ??= new(catalog) : null;
     public void OnTextInput(char c) => Form?.Insert(c.ToString());
     internal void Paste(string? text) => Form?.Insert(text);
-    private void Submit(LieutenantForm form) =>
-        form.Submit(_handle, _state, _buffer.Latest!.Snapshot.DemoCampaign!.Revision);
+    private void Submit(LieutenantForm form)
+    {
+        if (_handle != null && _buffer.Latest?.Snapshot.DemoCampaign is { } campaign)
+            form.Submit(_state.InstanceId, _state.Revision, campaign.Revision,
+                command => _handle.ExecuteDemoCampaignAsync(command).AsTask());
+    }
 
     private int _width, _height, _hover = -1, _scroll;
     // Speech field scroll: first visible wrapped line, plus the line counts measured by the last render.
@@ -151,6 +157,12 @@ internal sealed class DialogueScreen : IScreen
         if (Poll() == ScreenEvent.CloseDialogue) return ScreenEvent.CloseDialogue;
         if (EditingProfile)
         {
+            if (_form is { RetryPending: true } retry && PublicDemoProfile.IsAlpha)
+            {
+                if (key == Key.Escape && retry.Storage.Confirming) retry.Storage.Back();
+                else if (key == Key.Enter && !retry.Storage.Confirming) Submit(retry);
+                return ScreenEvent.None;
+            }
             if (Form is { } form && form.KeyDown(key)) Submit(form);
             return ScreenEvent.None;
         }
@@ -196,6 +208,8 @@ internal sealed class DialogueScreen : IScreen
         if (Poll() == ScreenEvent.CloseDialogue) return ScreenEvent.CloseDialogue;
         if (EditingProfile)
         {
+            if (_form is { RetryPending: true } retry && PublicDemoProfile.IsAlpha)
+                return retry.Storage.Click(x, y, ChapterStoragePrompt.Failed(_handle), () => Submit(retry));
             if (Form is { } form && form.Click(x, y, _width, _height)) Submit(form);
             return ScreenEvent.None;
         }
@@ -298,6 +312,11 @@ internal sealed class DialogueScreen : IScreen
     {
         _width = width; _height = height;
         Poll();
+        if (PublicDemoProfile.IsAlpha && _form is { Waiting: true } saving)
+        {
+            saving.Storage.Draw(canvas, width, height, "profile", ChapterStoragePrompt.Failed(_handle), saving.Busy);
+            return;
+        }
         if (Form is { } form)
         {
             form.Draw(canvas, width, height, Text(_state.TextKey));
@@ -473,6 +492,9 @@ internal sealed class DialogueScreen : IScreen
         _scroll = Math.Min(_scroll, Math.Max(0, _state.Choices.Length - VisibleChoices));
         var answers = new ComicPanel.Answer[ComicRows];
         string? status = _error == null ? null : ErrorText(_error);
+        if (!IsPending && _state.Choices.Any(c => c.TextKey == "Aurora.ambush.collapse.launch") &&
+            ScenarioResources.Current?.View.Owner is { ScenarioId: "aurora", StoryVersion: 2 })
+            status ??= Localization.Get("Aurora.Alpha.ambush.stakes");
         for (int i = 0; i < VisibleChoices && i + _scroll < _state.Choices.Length; i++)
         {
             var choice = _state.Choices[i + _scroll];

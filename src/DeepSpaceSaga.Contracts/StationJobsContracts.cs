@@ -123,6 +123,12 @@ public sealed record StationJobsSnapshot(
     public int Loyalty { get; init; }
     public int CompletedOrders { get; init; }
     public int CompletedTrips { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool PaidThisTrip { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ChapterTripEstimate? TripEstimate { get; init; }
+    [JsonConverter(typeof(ImmutableArrayDefaultJsonConverter<ChapterCancellation>))]
+    public ImmutableArray<ChapterCancellation> Cancellations { get; init; } = [];
     public long EarnedTokens { get; init; }
 }
 

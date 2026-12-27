@@ -3,6 +3,19 @@ namespace DeepSpaceSaga.Engine;
 
 public sealed partial class SimulationEngine
 {
+    public bool CanReturnToFreeport(bool requireFirstVisit = false)
+    {
+        lock (_worldStateLock)
+        {
+            if (!_demoDefinitions.ChapterOne || CampaignEnded || CombatOrLootOpen || HasCapturedEncounter ||
+                _demoCampaign.ChapterComplete != null || _dialogue.Active != null ||
+                _scenarioContext is not { ScenarioId: "aurora", StoryVersion: 2, BranchKind: "normal", FirstDocked: true, FreeportSection: not null } ||
+                _demoCampaign.AuroraRescue is not { } rescue || ChapterShip.IsDestroyed) return false;
+            return !requireFirstVisit || (_demoCampaign.Ledger == null && PlayerShipObjectId == rescue.NewShipId &&
+                ChapterShip.IsDocked && ChapterShip.DockedStationObjectId == "SPC-0002");
+        }
+    }
+
     private AuroraOpeningSnapshot? BuildAuroraOpening()
     {
         if (!_demoDefinitions.OpeningOnly || _scenarioContext is not { } context) return null;

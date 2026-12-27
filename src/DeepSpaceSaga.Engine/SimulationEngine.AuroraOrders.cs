@@ -47,9 +47,12 @@ public sealed partial class SimulationEngine
             [.. offers.Select(o => new JobOfferAvailability(o.Id, o.Reason))])
         {
             FreeHoldKg = PlayerFreeHoldKg(ship),
+            Cancellations = [.. ledger.Contracts.Where(j => j.Status == StationJobStatuses.Active).Select(CancellationFor)],
+            TripEstimate = EstimateAcceptedTrip(ship, ledger),
             Debt = ledger.Debt,
             CompletedOrders = ledger.Contracts.Count(c => c.Status == "completed"),
             CompletedTrips = ledger.Trips,
+            PaidThisTrip = ledger.PaidThisTrip,
             Loyalty = ledger.Contracts.Where(c => c.Status == "completed").Sum(c => c.LoyaltyDelta),
             EarnedTokens = ledger.Contracts.Where(c => c.Status == "completed").Sum(c => c.Payout)
         };
@@ -180,7 +183,7 @@ public sealed partial class SimulationEngine
         long refill = checked((long)decimal.Ceiling(kg) * store.Offers.Single(i => i.Category == "fuel").Price +
             (long)decimal.Ceiling(days) * store.Offers.Single(i => i.Category == "food").Price);
         string? risk = engine.FuelAmountKg - ship.RescueFuelUsedFraction < kg ? "fuel" :
-            RationsAboard(ship) < days * 2 ? "food" : null;
+            RemainingChapterDays(ship) < days ? "food" : null;
         return new(outbound, roundTrip, kg, refill, payout - refill, risk);
     }
 }

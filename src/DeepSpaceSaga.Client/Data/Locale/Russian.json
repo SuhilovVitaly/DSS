@@ -1,4 +1,7 @@
 {
+  "Alpha.recovery.empty": "Нет сохранений для продолжения.",
+  "Alpha.recovery.invalid": "Нет пригодных записей. Файлы сохранены.",
+  "Alpha.recovery.previous": "Пропущены непригодные записи. Загружено «{slot}» от {date}. Файлы не удалены.",
   "Flight.Autopilot": "Автопилот",
   "Flight.HandControl": "Ручное управление",
   "Flight.PickRoute": "Выберите точку на карте · Esc — отмена",
@@ -905,6 +908,7 @@
   "Tutorial.Line.OverOther": "Бой окончен без победителя. Откройте «Результаты боя» перед отходом.",
   "ScenarioSelect.Empty": "Нет доступных сценариев.",
   "ScenarioSelect.Loading": "Загрузка сценариев…",
+  "Aurora.InstallError": "Несовместимая установка Aurora α. Проверьте файлы игры.",
   "ScenarioSelect.Unavailable": "Сценарий недоступен. Выберите другой.",
   "ScenarioSelect.Title": "ВЫБОР СЦЕНАРИЯ",
   "ScenarioSelect.Back": "НАЗАД",

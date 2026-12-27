@@ -4,7 +4,7 @@ namespace DeepSpaceSaga.Client.UI;
 
 /// <summary>
 /// Thread-safe helper that appends timestamped UI events to Interface.log
-/// in the application working directory, or the configured validation root. Every call flushes to disk.
+/// in the application working directory, or the configured validation root. Flushes each line when the profile is writable.
 /// </summary>
 public static class InterfaceLog
 {
@@ -27,13 +27,25 @@ public static class InterfaceLog
     public static void Write(string message)
     {
         string line = $"[{DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)}] {message}";
-        lock (Sync)
+        Append(FileName, line);
+    }
+
+    internal static void Append(string path, string line)
+    {
+        try
         {
-            using var stream = new FileStream(
-                FileName, FileMode.Append, FileAccess.Write, FileShare.ReadWrite);
-            using var writer = new StreamWriter(stream);
-            writer.WriteLine(line);
-            writer.Flush();
+            lock (Sync)
+            {
+                using var stream = new FileStream(path, FileMode.Append, FileAccess.Write, FileShare.ReadWrite);
+                using var writer = new StreamWriter(stream);
+                writer.WriteLine(line);
+                writer.Flush();
+            }
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            // Logging a retry or exit must remain possible even on the failed save volume.
+            System.Diagnostics.Debug.WriteLine(line);
         }
     }
 }

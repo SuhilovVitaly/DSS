@@ -11,7 +11,7 @@ public sealed partial class GameSessionScreen
     internal Func<TacticalMapSnapshotDocument, string, string> SnapshotWriter { get; set; } = TacticalMapSnapshotWriter.Write;
     internal string? LastTacticalMapSnapshotPath => SnapshotSaveTask.IsCompletedSuccessfully ? SnapshotSaveTask.Result : null;
 
-    private bool CanCaptureSnapshot => SnapshotSaveTask.IsCompleted && !_snapshotCaptureRequested && !_captureThisFrame;
+    private bool CanCaptureSnapshot => !PublicDemoProfile.IsAlpha && SnapshotSaveTask.IsCompleted && !_snapshotCaptureRequested && !_captureThisFrame;
 
     private void RequestTacticalMapSnapshot()
     {

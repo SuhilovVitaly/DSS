@@ -12,7 +12,8 @@ namespace DeepSpaceSaga.Client;
 public sealed partial class GameSessionHandle : IAsyncDisposable
 {
     // UI thread only. Consumed once on returning from the journal to the map.
-    internal (ulong World, string Ship, AuroraTarget Goal)? JournalCourse { get; set; }
+    internal sealed record Course(ulong World, string Ship, AuroraTarget Goal, string? ContractId = null);
+    internal Course? JournalCourse { get; set; }
     private readonly IGameSessionConnection _connection;
     private readonly CancellationTokenSource _cts = new();
     private readonly Task _receiveTask;
@@ -75,10 +76,12 @@ public sealed partial class GameSessionHandle : IAsyncDisposable
 
     internal async ValueTask<ScenarioPointResult> PrepareScenarioPointAsync(int? number, CancellationToken token, TacticalBattleSnapshot? battle = null)
     {
+        if (!PublicDemoProfile.DebugCommandsEnabled) return ScenarioPointResult.Reject(PointFailure.Unsupported);
         var state = await ListScenarioPointsAsync(token);
         return await _connection.PrepareScenarioPointAsync(new(Guid.NewGuid(), state.SessionEpoch, state.Revision, battle?.BattleId, battle?.Revision, Number: number), token);
     }
-    internal ValueTask<ScenarioPointList> ListScenarioPointsAsync(CancellationToken token) => _connection.ListScenarioPointsAsync(token);
+    internal ValueTask<ScenarioPointList> ListScenarioPointsAsync(CancellationToken token) =>
+        !PublicDemoProfile.DebugCommandsEnabled ? ValueTask.FromResult(ScenarioPointList.Unavailable()) : _connection.ListScenarioPointsAsync(token);
     internal string? DebugScenario => (_connection as Engine.LocalClient.LocalGameSessionConnection)?.DebugScenario;
     internal string Slot(string id) => new SlotKey(DebugScenario, id).Encode();
     public IGameSessionConnection Connection => _connection;
@@ -167,8 +170,8 @@ public sealed partial class GameSessionHandle : IAsyncDisposable
     }
 
     private ValueTask SubmitCommandAsync(PlayerCommand command, CancellationToken cancellationToken = default) =>
-        PublicDemoProfile.Enabled && command.CommandType.StartsWith("debug.", StringComparison.OrdinalIgnoreCase)
-            ? ValueTask.FromException(new InvalidOperationException("Debug commands are unavailable in the public demo."))
+        !PublicDemoProfile.DebugCommandsEnabled && command.CommandType.StartsWith("debug.", StringComparison.OrdinalIgnoreCase)
+            ? ValueTask.FromException(new InvalidOperationException("Debug commands are unavailable in this build."))
             : _connection.SendCommandAsync(command, cancellationToken);
 
     private void ObserveDebugTuningFiles()
@@ -371,7 +374,8 @@ public sealed partial class GameSessionHandle : IAsyncDisposable
                 ObserveDebugTuningFiles();
                 if (Failure is not null) Buffer.CurrentSpeed = SimulationSpeed.Speed0;
             }
-            if (!ct.IsCancellationRequested) Fail(new IOException("The simulation connection closed unexpectedly."));
+            if (!ct.IsCancellationRequested && _connection is not Engine.LocalClient.IFailedChapterExit { ChapterAbandoned: true })
+                Fail(new IOException("The simulation connection closed unexpectedly."));
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
         catch (Exception error) { Fail(error); }
