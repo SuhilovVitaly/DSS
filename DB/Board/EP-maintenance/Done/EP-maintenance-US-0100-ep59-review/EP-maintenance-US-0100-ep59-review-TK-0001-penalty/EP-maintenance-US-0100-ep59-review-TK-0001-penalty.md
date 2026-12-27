@@ -2,7 +2,7 @@
 epic: EP-maintenance
 story: EP-maintenance-US-0100-ep59-review
 ticket: EP-maintenance-US-0100-ep59-review-TK-0001-penalty
-stage: ready
+stage: done
 layer: engine
 depends_on: []
 files_touched: 2
@@ -10,7 +10,7 @@ serves: ["AC-01"]
 ---
 # Искать штраф по точному OfferId
 
-[История](../EP-maintenance-US-0100-ep59-review.md) · [Исходный тикет EP-0059-US-0002-TK-0002](../../../EP-0059-alpha-voyage/EP-0059-US-0002-penalty)
+[История](../../EP-maintenance-US-0100-ep59-review/EP-maintenance-US-0100-ep59-review.md) · [Исходный тикет EP-0059-US-0002-TK-0002](../../../../EP-0059-alpha-voyage/EP-0059-US-0002-penalty)
 
 ## Why
 
@@ -59,3 +59,9 @@ AC-01 подтверждён тестом, diff ограничен файлам�
 ## Self-containment check
 
 См. Code context.
+
+## Проверка
+
+- AC-01. В каталоге с `cargo-pier` и `special/cargo-pier` принят второй заказ. Снимок показывает штраф 37 ₮, после расторжения из 50 ₮ осталось 13 ₮, долг нулевой.
+- `dotnet test tests/DeepSpaceSaga.Engine.Tests --filter "FullyQualifiedName~Alpha592"` до исправления дал 1 падение из 4 в `CancellationFor` (несколько совпадений). После исправления прошли 4 из 4.
+- TRX в `D:/DeepSpaceSaga/artifacts/validation/us0100-ep59-review/` в каталогах `20261227-211710559-tk1-red` и `20261227-211751902-tk1-green`.

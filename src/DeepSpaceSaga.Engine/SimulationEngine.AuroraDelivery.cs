@@ -135,7 +135,9 @@ public sealed partial class SimulationEngine
 
     private ChapterCancellation CancellationFor(JobObligation job)
     {
-        var penalty = _demoDefinitions.ChapterJobs!.Offers.Single(t => job.OfferId.EndsWith("/" + t.Id, StringComparison.Ordinal)).Penalty;
+        var catalog = _demoDefinitions.ChapterJobs!;
+        long bucket = job.AcceptedAtGameTimeMs / catalog.PeriodMs;
+        int penalty = catalog.Offers.Single(o => job.OfferId == $"{bucket}/{o.Id}").Penalty;
         long debit = Math.Min(PlayerCredits, penalty);
         return new(job.ContractId, debit, penalty - debit, !ChapterShip.IsDocked && job.Type is ("cargo" or "passenger"));
     }

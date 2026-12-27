@@ -38,7 +38,7 @@ EP-0059 завершён (`38a96e291`). EP-0060 изменил `AuroraShopScreen
 
 | Тикет | Слой | Зависит от | Покрытие |
 |---|---|---|---|
-| [Искать штраф по точному OfferId](EP-maintenance-US-0100-ep59-review-TK-0001-penalty/EP-maintenance-US-0100-ep59-review-TK-0001-penalty.md) | engine | — | AC-01 |
+| [Искать штраф по точному OfferId](../Done/EP-maintenance-US-0100-ep59-review/EP-maintenance-US-0100-ep59-review-TK-0001-penalty/EP-maintenance-US-0100-ep59-review-TK-0001-penalty.md) | engine | — | AC-01 |
 | [Учесть долг в подписи чистого дохода заказа](EP-maintenance-US-0100-ep59-review-TK-0002-debt/EP-maintenance-US-0100-ep59-review-TK-0002-debt.md) | client | — | AC-02 |
 | [Возвращать null при переполнении оценки маяка](EP-maintenance-US-0100-ep59-review-TK-0003-overflow/EP-maintenance-US-0100-ep59-review-TK-0003-overflow.md) | engine | — | AC-03 |
 | [Проверить Escape и двойной клик расторжения на экране](EP-maintenance-US-0100-ep59-review-TK-0004-cancel-input/EP-maintenance-US-0100-ep59-review-TK-0004-cancel-input.md) | client tests | — | AC-04 |

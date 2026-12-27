@@ -1,4 +1,5 @@
 using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Engine.Content;
 
 namespace DeepSpaceSaga.Engine.Tests;
 
@@ -8,6 +9,32 @@ public class Alpha5922
     {
         var cost = Assert.Single(ChapterFlow.Board(game).Cancellations);
         return new("cancel", game.CaptureSnapshot().DemoCampaign!.Revision, cost.ContractId) { ExpectedCancellation = cost };
+    }
+
+    [Fact]
+    public void CancellationUsesFullOfferIdWhenCatalogIdsShareSuffix()
+    {
+        using var game = ChapterFlow.Start();
+        var scope = ScenarioContent.Load(AuroraFlow.Root + "Scenarios/AuroraV2/scenario.json", "aurora")!;
+        var definitions = DemoCampaignDefinitions.LoadOpening(AuroraFlow.Root, scope);
+        var catalog = definitions.ChapterJobs!;
+        var cargo = catalog.Offers.Single(o => o.Id == "cargo-pier");
+        var special = cargo with { Id = "special/cargo-pier", Penalty = 37 };
+        game.ConfigureDemoCampaign(definitions with { ChapterJobs = catalog with { Offers = catalog.Offers.Add(special) } });
+        ChapterFlow.Freeport(game);
+        ChapterFlow.Funds(game, 50);
+
+        var snapshot = game.CaptureSnapshot();
+        string offerId = $"{snapshot.GameTimeMs / catalog.PeriodMs}/{special.Id}";
+        var accept = new AcceptJobOfferCommand("accept", snapshot.DemoCampaign!.Revision, offerId);
+        Assert.True(game.ExecuteDemoCampaign(accept).Applied);
+        var job = Assert.Single(ChapterFlow.Board(game).Obligations);
+        Assert.Equal(offerId, job.OfferId);
+        var cancel = Cancel(game);
+        Assert.Equal(new ChapterCancellation(job.ContractId, 37, 0, false), cancel.ExpectedCancellation);
+        Assert.True(game.ExecuteDemoCampaign(cancel).Applied);
+        Assert.Equal(13, game.PlayerCredits);
+        Assert.Equal(0, ChapterFlow.Board(game).Debt);
     }
 
     [Fact]
