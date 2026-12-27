@@ -73,6 +73,59 @@ public class Alpha6014
     }
 
     [Fact]
+    public async Task CloseDuringPreparationReleasesCandidateWithoutAnotherDrain()
+    {
+        await using var v = new Alpha6012.Visit();
+        await v.Enter();
+        await using var previous = new GameSessionHandle(v.Local, true);
+        using var images = await ScenarioResources.PrepareAsync(previous);
+        Assert.NotNull(images);
+        string asset = "asset:" + images.View.Assets.Keys.First();
+        using var copy = images.Copy(asset);
+        Assert.NotNull(copy);
+        var release = new TaskCompletionSource<ScenarioResources?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        GameSessionHandle? candidate = null;
+        bool closed = false;
+        try
+        {
+            await Task.Run(() =>
+            {
+                using var window = new SkiaWindow(new UI.Screens.MainMenu.MainMenuScreen(),
+                    new Program.LocalGameSessionFactory(), null, createNativeWindow: false, Alpha6012.Settings);
+                var context = new WindowThreadContext();
+                var original = SynchronizationContext.Current;
+                SynchronizationContext.SetSynchronizationContext(context);
+                try
+                {
+                    var load = window.ReturnToFreeportForTests(previous, session =>
+                    {
+                        candidate = session;
+                        session.Closing += () => closed = true;
+                        return release.Task;
+                    });
+                    Assert.True(SpinWait.SpinUntil(() =>
+                    {
+                        context.Drain();
+                        return candidate != null || load.IsCompleted;
+                    }, TimeSpan.FromSeconds(10)));
+                    Assert.NotNull(candidate);
+                    window.OnClosing();
+                    context.Drain();
+                    Assert.False(load.IsCompleted);
+                }
+                finally
+                {
+                    SynchronizationContext.SetSynchronizationContext(original);
+                    release.SetResult(images);
+                }
+            });
+            Assert.True(closed);
+            Assert.Null(images.Copy(asset));
+        }
+        finally { if (candidate != null) await candidate.DisposeAsync(); }
+    }
+
+    [Fact]
     public async Task CancelKeepsProgress()
     {
         await using var v = new Alpha6012.Visit();

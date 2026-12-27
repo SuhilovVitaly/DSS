@@ -303,7 +303,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     }
 
     /// <summary>Clean up input while native window is still valid.</summary>
-    private void OnClosing()
+    internal void OnClosing()
     {
         if (_closing)
             return;
@@ -2677,8 +2677,27 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
     private Task<bool> LoadSlotCoreAsync(string slotId, string logPrefix) =>
         ReplaceFromSaveAsync(slotId, logPrefix);
 
+    internal Task<bool> ReturnToFreeportForTests(GameSessionHandle previous, Func<GameSessionHandle, Task<ScenarioResources?>> prepare)
+    {
+        _session = previous;
+        return ReplaceFromSaveAsync("", "Freeport", freeport: true, prepare: prepare);
+    }
+
+    private static async Task DisposePreparedResourcesAsync(Task<ScenarioResources?> preparation)
+    {
+        // A failed decode cleans up its own partial images. Only a successful task transfers ownership.
+        await ((Task)preparation).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+        if (preparation.IsCompletedSuccessfully) preparation.Result?.Dispose();
+    }
+
+    private static async Task DisposeUnclaimedRecoveryAsync(Task<IGameSessionConnection> opening)
+    {
+        await ((Task)opening).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+        if (opening.IsCompletedSuccessfully) await opening.Result.DisposeAsync().ConfigureAwait(false);
+    }
+
     private async Task<bool> ReplaceFromSaveAsync(string slotId, string logPrefix, bool rescue = false, bool freeport = false,
-        AlphaContinueNotice? choice = null)
+        AlphaContinueNotice? choice = null, Func<GameSessionHandle, Task<ScenarioResources?>>? prepare = null)
     {
         if (_screens.Current is BattleResultsScreen { SaveLoadInProgress: false }) return false;
         if (_screens.Current is LoadScreen loading) loading.ClearError();
@@ -2687,6 +2706,15 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         var previousSession = _session;
         GameSessionScreen newScreen;
         ScenarioResources? candidate = null;
+        Task<IGameSessionConnection>? recovery = null;
+        Task<ScenarioResources?>? preparation = null;
+        Task? cleanup = null;
+        // Both cancellation and handoff run on the window thread. Cleanup itself must
+        // finish even when the last Drain precedes completion of the background work.
+        Task DiscardAsync() => cleanup ??= Task.WhenAll(
+            newSession != null ? newSession.DisposeAsync().AsTask() :
+                recovery != null ? DisposeUnclaimedRecoveryAsync(recovery) : Task.CompletedTask,
+            preparation != null ? DisposePreparedResourcesAsync(preparation) : Task.CompletedTask);
         try
         {
             // Offloaded for the same reason as StartGameSessionAsync: a synchronous
@@ -2698,12 +2726,18 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
                 await previousSession.SuspendAutosaveAsync();
                 await previousSession.DeactivateDebugTuningWritesAsync();
             }
-            var connection = freeport ?
-                await ((IFreeportRecovery)previousSession!.Connection).OpenFreeportAsync(_windowLifetime.Token) :
-                rescue ? await previousSession!.Connection.OpenRescueAsync() :
+            _windowLifetime.Token.ThrowIfCancellationRequested();
+            using var pending = _windowLifetime.Token.Register(() =>
+                _lastSessionDisposal = Task.WhenAll(_lastSessionDisposal, DiscardAsync()));
+            if (freeport || rescue)
+                recovery = freeport
+                    ? ((IFreeportRecovery)previousSession!.Connection).OpenFreeportAsync(_windowLifetime.Token).AsTask()
+                    : previousSession!.Connection.OpenRescueAsync().AsTask();
+            var connection = recovery != null ? await recovery :
                 await _connectionLoader.CreateAsync(() => choice != null && _sessionFactory is Program.LocalGameSessionFactory alpha
                     ? alpha.OpenAlphaSave(choice) : _sessionFactory.CreateSessionFromSave(slotId));
-            if ((freeport || rescue) && (_closing || !ReferenceEquals(_session, previousSession))) { await connection.DisposeAsync(); return false; }
+            _windowLifetime.Token.ThrowIfCancellationRequested();
+            if (recovery != null && !ReferenceEquals(_session, previousSession)) { await DiscardAsync(); return false; }
             if (!freeport && !rescue && !_connectionLoader.TryAdopt(connection)) return false;
             EnableFreeport(connection, PublicDemoProfile.IsAlpha);
             newSession = new GameSessionHandle(connection, deferDebugTuningWrites: true);
@@ -2715,7 +2749,10 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             { TutorialSettingsPath = SettingsFilePath };
             await newSession.SetSpeedAsync(SimulationSpeed.Speed0);
             recoveredEncounter = await RecoverBattleFlowAsync(newSession);
-            candidate = await ScenarioResources.PrepareAsync(newSession);
+            _windowLifetime.Token.ThrowIfCancellationRequested();
+            preparation = (prepare ?? ScenarioResources.PrepareAsync)(newSession);
+            candidate = await preparation;
+            _windowLifetime.Token.ThrowIfCancellationRequested();
             if (choice != null)
             {
                 await choice.ValidateAsync(newSession, candidate, _windowLifetime.Token);
@@ -2733,8 +2770,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         catch (Exception ex)
         {
             InterfaceLog.Write($"{logPrefix} failed: {ex.Message}");
-            candidate?.Dispose();
-            if (newSession is not null) await newSession.DisposeAsync();
+            await DiscardAsync();
             if (!_closing && ReferenceEquals(_session, previousSession)) ResumeRejectedLoad(previousSession);
             if (!_closing && _screens.Current is not BattleResultsScreen && !freeport && !rescue && logPrefix is not ("Continue" or "Checkpoint"))
             {
@@ -2745,7 +2781,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         }
 
         var oldSession = _session;
-        if (_closing) { candidate?.Dispose(); await newSession.DisposeAsync().ConfigureAwait(false); return false; }
+        if (_closing) { await DiscardAsync().ConfigureAwait(false); return false; }
         ScenarioResources.Accept(candidate);
         _session = newSession;
         if (freeport) _pendingUndockCommandId = null;
@@ -2884,6 +2920,8 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
             _input = null;
         }
 
+        _closing = true;
+        _windowLifetime.Cancel();
         if (_session is { } closingSession) closingSession.DisposeAsync().AsTask().GetAwaiter().GetResult();
         _lastSessionDisposal.GetAwaiter().GetResult();
         ScenarioResources.Accept(null);

@@ -2,7 +2,7 @@
 epic: EP-maintenance
 story: EP-maintenance-US-0101-ep60-review
 ticket: EP-maintenance-US-0101-ep60-review-TK-0004-close
-stage: ready
+stage: done
 layer: client
 depends_on: ["EP-maintenance-US-0101-ep60-review-TK-0001-autosave"]
 files_touched: 2
@@ -10,7 +10,7 @@ serves: ["AC-04"]
 ---
 # Освобождать кандидата при закрытии окна
 
-[История](../EP-maintenance-US-0101-ep60-review.md) · [EP-0060-US-0001](../../../EP-0060-alpha-recovery/EP-0060-US-0001-harbour)
+[История](../EP-maintenance-US-0101-ep60-review.md) · [EP-0060-US-0001](../../../../EP-0060-alpha-recovery/EP-0060-US-0001-harbour)
 
 ## Why
 
@@ -58,3 +58,9 @@ serves: ["AC-04"]
 ## Self-containment check
 
 См. Code context.
+
+## Проверка
+
+`Alpha6014.CloseDuringPreparationReleasesCandidateWithoutAnotherDrain` воспроизвёл утечку (1 ошибка из 6). В тесте окно без нативной графики закрывается до окончания подготовки. После последнего `Drain` освобождаются хэндл и изображения, в том числе при позднем завершении подготовки. Прошли 6 из 6 тестов. `WindowThreadContext.cs` и `ScenarioResources.cs` не менялись.
+
+TRX и логи — `D:/DeepSpaceSaga/artifacts/validation/us0101-ep60-review/20261227-214222/tk4-*`. Фильтр из раздела Tests. `git diff --cached --check` прошёл.
