@@ -42,7 +42,7 @@ EP-0059 завершён (`38a96e291`). EP-0060 изменил `AuroraShopScreen
 | [Учесть долг в подписи чистого дохода заказа](../Done/EP-maintenance-US-0100-ep59-review/EP-maintenance-US-0100-ep59-review-TK-0002-debt/EP-maintenance-US-0100-ep59-review-TK-0002-debt.md) | client | — | AC-02 |
 | [Возвращать null при переполнении оценки маяка](../Done/EP-maintenance-US-0100-ep59-review/EP-maintenance-US-0100-ep59-review-TK-0003-overflow/EP-maintenance-US-0100-ep59-review-TK-0003-overflow.md) | engine | — | AC-03 |
 | [Проверить Escape и двойной клик расторжения на экране](../Done/EP-maintenance-US-0100-ep59-review/EP-maintenance-US-0100-ep59-review-TK-0004-cancel-input/EP-maintenance-US-0100-ep59-review-TK-0004-cancel-input.md) | client tests | — | AC-04 |
-| [Воспроизвести смену платформы до перерисовки](EP-maintenance-US-0100-ep59-review-TK-0005-platform/EP-maintenance-US-0100-ep59-review-TK-0005-platform.md) | client tests | — | AC-05 |
+| [Воспроизвести смену платформы до перерисовки](../Done/EP-maintenance-US-0100-ep59-review/EP-maintenance-US-0100-ep59-review-TK-0005-platform/EP-maintenance-US-0100-ep59-review-TK-0005-platform.md) | client tests | — | AC-05 |
 
 ## Gaps and backlog
 

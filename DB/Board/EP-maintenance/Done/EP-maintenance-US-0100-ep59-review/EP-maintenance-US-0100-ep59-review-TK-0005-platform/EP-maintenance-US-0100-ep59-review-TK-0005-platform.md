@@ -2,7 +2,7 @@
 epic: EP-maintenance
 story: EP-maintenance-US-0100-ep59-review
 ticket: EP-maintenance-US-0100-ep59-review-TK-0005-platform
-stage: ready
+stage: done
 layer: client
 depends_on: []
 files_touched: 1
@@ -10,7 +10,7 @@ serves: ["AC-05"]
 ---
 # Воспроизвести смену платформы до перерисовки
 
-[История](../EP-maintenance-US-0100-ep59-review.md) · [Исходный тикет EP-0059-US-0003-TK-0005](../../../EP-0059-alpha-voyage/EP-0059-US-0003-kit)
+[История](../../EP-maintenance-US-0100-ep59-review/EP-maintenance-US-0100-ep59-review.md) · [Исходный тикет EP-0059-US-0003-TK-0005](../../../../EP-0059-alpha-voyage/EP-0059-US-0003-kit)
 
 ## Why
 
@@ -60,3 +60,9 @@ AC-05 подтверждён, diff ограничен файлом выше, р�
 ## Self-containment check
 
 См. Code context.
+
+## Проверка
+
+- AC-05. На экране магазина до перерисовки после выбора второй платформы один или два клика по прежней кнопке замены не создают устаревшего предложения и не отправляют команду. После перерисовки и подтверждения уходит только установка на вторую платформу. Без смены платформы тот же путь подтверждает замену на первой.
+- `dotnet test tests/DeepSpaceSaga.Client.Tests --filter "FullyQualifiedName~Alpha5934"` с временным восстановлением очищенных обработчиков из теста воспроизвёл отсутствие эффекта `_buttons.Clear()` без изменения экрана. Упали 2 из 8 проверок (`Store.stale` и отправка `Replace` для `platform-1`). После удаления имитации прошли 8 из 8.
+- TRX в `D:/DeepSpaceSaga/artifacts/validation/us0100-ep59-review/` в каталогах `20261227-212423532-tk5-stale` и `20261227-212455789-tk5-green`.

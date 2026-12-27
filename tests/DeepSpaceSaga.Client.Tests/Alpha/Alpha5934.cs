@@ -1,5 +1,8 @@
+using DeepSpaceSaga.Client.UI.Screens;
 using DeepSpaceSaga.Client.UI.Screens.Station;
 using DeepSpaceSaga.Contracts;
+using Silk.NET.Input;
+using SkiaSharp;
 
 namespace DeepSpaceSaga.Client.Tests;
 
@@ -65,6 +68,53 @@ public class Alpha5934
         Assert.False(ChapterStoreView.Matches(old, "wreck", ShopAction.Replace, "platform-1", 2));
         Assert.Contains("ship computer", Alpha5811.Read("English")["Aurora.Alpha.kit.optical"]);
         Assert.Contains("бортового компьютера", Alpha5811.Read("Russian")["Aurora.Alpha.kit.optical"]);
+    }
+
+    [Theory]
+    [InlineData(0, "platform-1", ShopAction.Replace)]
+    [InlineData(1, "platform-2", ShopAction.Install)]
+    [InlineData(2, "platform-2", ShopAction.Install)]
+    public async Task PlatformChangeInvalidatesReplaceUntilNextFrame(int clicksBeforeRender, string slot, ShopAction action)
+    {
+        using var locale = Localization.UseLocaleForTests("English", Alpha5811.Read("English"));
+        var connection = new ShopScreenConnection();
+        await using var session = new GameSessionHandle(connection, deferDebugTuningWrites: true);
+        var shop = Store with
+        {
+            LightCarrier = true,
+            Offers = [Offer("wreck") with { NameKey = "Aurora.Store.wreck", Category = "equipment" }],
+            Slots = [new("platform-1", AuroraSlotKind.Equipment, "optical"), new("platform-2", AuroraSlotKind.Equipment)]
+        };
+        session.Buffer.Update(new(1, 0, SimulationSpeed.Speed0, [], PlayerCredits: 1000,
+            DemoCampaign: new(2, 1) { Shop = shop }));
+        var screen = new AuroraShopScreen(session, "shop", alpha: true);
+        using var bitmap = new SKBitmap(1280, 720);
+        using var canvas = new SKCanvas(bitmap);
+        void Render() => screen.Render(canvas, bitmap.Width, bitmap.Height);
+        void Click(float x, float y) =>
+            Assert.Equal(ScreenEvent.None, screen.OnMouseDown(135 + x, 40 + y, MouseButton.Left));
+
+        Render();
+        Click(262, 256); // Open the scanner on the occupied first platform.
+        Render();
+        if (clicksBeforeRender > 0)
+        {
+            Click(748, 286); // Select the second platform.
+            // The old Replace handler could create and then submit a quote for platform 1.
+            for (int i = 0; i < clicksBeforeRender; i++) Click(740, 464);
+            Assert.Empty(connection.Commands);
+            Render();
+            Assert.Null(screen.Message); // No stale quote was created and discarded on redraw.
+        }
+
+        Click(740, 464); // Quote for the rendered platform.
+        Assert.Empty(connection.Commands);
+        Render();
+        Click(270, 464); // Confirm.
+        var command = Assert.IsType<ShopCommand>(Assert.Single(connection.Commands));
+        Assert.Equal("wreck", command.OfferId);
+        Assert.Equal(slot, command.SlotId);
+        Assert.Equal(action, command.Action);
     }
 
     [Fact]
