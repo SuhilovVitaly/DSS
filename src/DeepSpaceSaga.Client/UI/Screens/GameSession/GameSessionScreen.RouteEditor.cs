@@ -142,9 +142,11 @@ public sealed partial class GameSessionScreen
     {
         if (!ReferenceEquals(draft, _flightCard.Draft) || !ValidateJournalDraft()) return;
         if (!ManeuverEngineReady(PanelEngine) || !draft.HasValidRoute()) { _routeIssue = "ArriveDenied"; return; }
-        if (_pausedDraft is { } paused && ReferenceEquals(draft, paused.Draft))
-            SubmitFlight(new(FlightModes.Resume, ExpectedId: paused.Id));
-        else SubmitFlight(draft);
+        var request = _pausedDraft is { } paused && ReferenceEquals(draft, paused.Draft)
+            ? new FlightRequest(FlightModes.Resume, ExpectedId: paused.Id) : draft;
+        var ids = draft.Points.Select(p => _journalStops.GetValueOrDefault(p)?.ContractId)
+            .OfType<string>().Distinct(StringComparer.Ordinal).ToArray();
+        SubmitFlight(request with { ContractIds = ids.Length == 0 ? default : [.. ids] });
     }
 
     private void OpenRoute(FlightPoint point, string? id, GameSessionHandle.Course? course = null)

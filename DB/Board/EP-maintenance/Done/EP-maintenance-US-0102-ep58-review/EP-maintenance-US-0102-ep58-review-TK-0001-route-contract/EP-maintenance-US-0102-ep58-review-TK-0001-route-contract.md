@@ -2,7 +2,7 @@
 epic: EP-maintenance
 story: EP-maintenance-US-0102-ep58-review
 ticket: EP-maintenance-US-0102-ep58-review-TK-0001-route-contract
-stage: ready
+stage: done
 layer: contracts/engine/client
 depends_on: []
 files_touched: 8
@@ -10,7 +10,7 @@ serves: ["AC-01"]
 ---
 # Привязать маршрут к договорам и проверять в Engine
 
-[История](../EP-maintenance-US-0102-ep58-review.md) · [EP-0058-US-0003](../../../EP-0058-alpha-first-run/EP-0058-US-0003-journal)
+[История](../../../EP-maintenance-US-0102-ep58-review/EP-maintenance-US-0102-ep58-review.md) · [EP-0058-US-0003](../../../../EP-0058-alpha-first-run/EP-0058-US-0003-journal)
 
 ## Why
 
@@ -67,3 +67,9 @@ serves: ["AC-01"]
 ## Self-containment check
 
 См. Code context.
+
+## Проверка
+
+- До исправления Engine принимал просроченный приказ, клиент не отправлял ContractIds. После исправления проверены точная граница срока, просрочка в том же шаге и свободный полёт.
+- Engine Alpha5833|FlightSave — 3/3 (все Alpha5833). Client Alpha583 — 14/14, включая чтение старого JSON, пропуск поля по умолчанию и восстановление FlightState. Contracts Flight — 0 совпадений.
+- Save22 и структура FlightState сохранены. TRX в D:/DeepSpaceSaga/artifacts/validation/us0102-ep58-review/tk1-*/.

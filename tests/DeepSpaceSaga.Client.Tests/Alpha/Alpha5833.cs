@@ -1,3 +1,4 @@
+using System.Text.Json;
 using DeepSpaceSaga.Client.UI.Screens.GameSession;
 using DeepSpaceSaga.Contracts;
 using Silk.NET.Input;
@@ -21,6 +22,26 @@ public class Alpha5833
         f.Render();
         Assert.NotNull(f.Screen.CurrentFlightCard.Draft);
         return snapshot;
+    }
+
+    [Fact]
+    public async Task JournalSendsContractAndOldRequestsStayUnbound()
+    {
+        var legacy = JsonSerializer.Deserialize<FlightRequest>("""{"Mode":"Route","Points":[{"X":756,"Y":130}]}""")!;
+        Assert.True(legacy.HasValidRoute());
+        Assert.True(legacy.ContractIds.IsDefault);
+        var oldFlight = new FlightState("route", "ship", "engine", legacy);
+        var restored = JsonSerializer.SerializeToElement(oldFlight).Deserialize<FlightState>()!;
+        Assert.True(restored.Request.ContractIds.IsDefault);
+        Assert.Equal(legacy.Points[0], Assert.Single(restored.Request.Points));
+        Assert.False(JsonSerializer.SerializeToElement(legacy).TryGetProperty("ContractIds", out _));
+
+        await using var f = new ManualManeuverInputTests.Fixture();
+        Open(f);
+        f.Screen.StartDraft(f.Screen.CurrentFlightCard.Draft!);
+        var sent = JsonSerializer.SerializeToElement(Assert.Single(f.Commands).Flight);
+        Assert.Equal("cargo", Assert.Single(sent.GetProperty("ContractIds").EnumerateArray()).GetString());
+        Assert.Equal("cargo", Assert.Single(sent.Deserialize<FlightRequest>()!.ContractIds));
     }
 
     [Fact]
