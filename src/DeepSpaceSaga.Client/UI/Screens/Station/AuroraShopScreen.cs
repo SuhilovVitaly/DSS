@@ -132,8 +132,10 @@ internal sealed partial class AuroraShopScreen(GameSessionHandle session, string
         else Label(286, L("empty"));
         if (_failed != null)
             Button(canvas, RetryBounds, L(_failed is ScanWrecksCommand ? "Wreck.retry" : "Store.retry"), () => Submit(_failed));
-        else if (_pending != null || _message != null) Label(528, L(_pending != null ? "Job.pending" : _message!));
-        else if (Finished(alpha, state) && next?.Job != null) Label(528, next.Instruction());
+        else if (_pending != null) Label(528, L("Job.pending"));
+        else if (Finished(alpha, state) && next != null)
+            Label(528, _message == null ? next.Instruction() : $"{L(_message)} · {next.Instruction()}");
+        else if (_message != null) Label(528, L(_message));
     }
 
     public ScreenEvent OnMouseDown(float x, float y, MouseButton button)

@@ -2,7 +2,7 @@
 epic: EP-maintenance
 story: EP-maintenance-US-0102-ep58-review
 ticket: EP-maintenance-US-0102-ep58-review-TK-0005-ending-hint
-stage: ready
+stage: done
 layer: client
 depends_on: []
 files_touched: 2
@@ -10,7 +10,7 @@ serves: ["AC-05"]
 ---
 # Показывать действие журнала после главы
 
-[История](../EP-maintenance-US-0102-ep58-review.md) · [EP-0058-US-0004](../../../EP-0058-alpha-first-run/EP-0058-US-0004-ending)
+[История](../../../EP-maintenance-US-0102-ep58-review/EP-maintenance-US-0102-ep58-review.md) · [EP-0058-US-0004](../../../../EP-0058-alpha-first-run/EP-0058-US-0004-ending)
 
 ## Why
 
@@ -60,3 +60,8 @@ serves: ["AC-05"]
 ## Self-containment check
 
 См. Code context.
+
+## Проверка
+
+- До изменения return, choose и restock не отображались. Теперь строка действия доступна и без договора, включая случай с сообщением о сохранении.
+- Client Alpha584 — 9/9. Для трёх действий проверена отрисовка RU и EN на SKCanvas при 150 %, включая неизменность заголовка и кнопок при замене текста действия. TRX в D:/DeepSpaceSaga/artifacts/validation/us0102-ep58-review/tk5-green-Client-20261228-083417987/.
