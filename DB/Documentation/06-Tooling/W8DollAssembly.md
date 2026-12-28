@@ -1,5 +1,7 @@
 # Как собрать куклу W8 в сторонней программе
 
+> **Архив W8.** Инструкция относится к прежнему набору. Ссылки на файлы W8 ведут к их версиям в Git. Пути внутри набора отсчитываются от архивной папки W8. Для текущего экипажа см. [W11 и M11](../03-Design/DialoguePortraits.md).
+
 Кадр состоит из двух слоёв: внизу целое тело позы с шеей, поверх него — голова. Если лицо нарисовано на копии `*-BALD-HEAD.png`, полный слой уже совмещён с телом в **(0, 0)**. Если портрет упакован в игровой атлас, положи **одну полную ячейку** в `portrait.drawOrigin`. Это две формы хранения одного рисунка.
 
 ## Файлы и координаты
@@ -8,8 +10,8 @@
 
 | Поза и манифест | Нижний слой для примерки | Холст для рисования лица | Размер полного кадра | Игровой атлас | Ячейка | Вставка ячейки |
 |---|---|---|---|---|---|---|
-| [Стойка в три четверти вправо](../../../src/DeepSpaceSaga.Client/Images/Persons/W8/Clothes/ThreeQuarterOutfit/Templates/pose.json) | [STANDING-HEADLESS.png](../../../src/DeepSpaceSaga.Client/Images/Persons/W8/Templates/STANDING-HEADLESS.png) | [STANDING-BALD-HEAD.png](../../../src/DeepSpaceSaga.Client/Images/Persons/W8/Templates/STANDING-BALD-HEAD.png) | 282×747 | `threequarter.png`, 720×190 | 144×190 | **(60, 0)** |
-| [Пленник](../../../src/DeepSpaceSaga.Client/Images/Persons/W8/Clothes/Prisoner/Templates/pose.json) | [PRISONER-MANNEQUIN.png](../../../src/DeepSpaceSaga.Client/Images/Persons/W8/Templates/PRISONER-MANNEQUIN.png) | [PRISONER-BALD-HEAD.png](../../../src/DeepSpaceSaga.Client/Images/Persons/W8/Templates/PRISONER-BALD-HEAD.png) | 480×747 | `prisoner.png`, 680×144 | 136×144 | **(75, 338)** |
+| [Стойка в три четверти вправо](https://github.com/SuhilovVitaly/DSS/blob/0de1185f0dddbb1e8be6cc3a4264ac8fbcc3cbdd/src/DeepSpaceSaga.Client/Images/Persons/W8/Clothes/ThreeQuarterOutfit/Templates/pose.json) | [STANDING-HEADLESS.png](https://github.com/SuhilovVitaly/DSS/blob/0de1185f0dddbb1e8be6cc3a4264ac8fbcc3cbdd/src/DeepSpaceSaga.Client/Images/Persons/W8/Templates/STANDING-HEADLESS.png) | [STANDING-BALD-HEAD.png](https://github.com/SuhilovVitaly/DSS/blob/0de1185f0dddbb1e8be6cc3a4264ac8fbcc3cbdd/src/DeepSpaceSaga.Client/Images/Persons/W8/Templates/STANDING-BALD-HEAD.png) | 282×747 | `threequarter.png`, 720×190 | 144×190 | **(60, 0)** |
+| [Пленник](https://github.com/SuhilovVitaly/DSS/blob/0de1185f0dddbb1e8be6cc3a4264ac8fbcc3cbdd/src/DeepSpaceSaga.Client/Images/Persons/W8/Clothes/Prisoner/Templates/pose.json) | [PRISONER-MANNEQUIN.png](https://github.com/SuhilovVitaly/DSS/blob/0de1185f0dddbb1e8be6cc3a4264ac8fbcc3cbdd/src/DeepSpaceSaga.Client/Images/Persons/W8/Templates/PRISONER-MANNEQUIN.png) | [PRISONER-BALD-HEAD.png](https://github.com/SuhilovVitaly/DSS/blob/0de1185f0dddbb1e8be6cc3a4264ac8fbcc3cbdd/src/DeepSpaceSaga.Client/Images/Persons/W8/Templates/PRISONER-BALD-HEAD.png) | 480×747 | `prisoner.png`, 680×144 | 136×144 | **(75, 338)** |
 
 Координаты отсчитываются от левого верхнего угла, X вправо, Y вниз. Если редактор отсчитывает координаты **от нижнего левого угла** и привязывает ячейку за её нижний левый угол, используй `(x, высота холста − y − высота ячейки)`. Получится **(60, 557)** для стойки и **(75, 265)** для пленника. Пока выставляешь слои, сохраняй прозрачные поля PNG.
 
@@ -32,7 +34,7 @@
 | Стойка, X | 0 | 144 | 288 | 432 | 576 |
 | Пленник, X | 0 | 136 | 272 | 408 | 544 |
 
-**Пример — IV6K9N, эмоция `joy`.** Для стойки вырежи из [threequarter.png](../../../src/DeepSpaceSaga.Client/Images/Persons/W8/Portraits/iv6k9n/threequarter.png) ячейку 144×190 с начала (432, 0) и поставь её в (60, 0) на `STANDING-HEADLESS.png`. Для пленника вырежи из [prisoner.png](../../../src/DeepSpaceSaga.Client/Images/Persons/W8/Portraits/iv6k9n/prisoner.png) ячейку 136×144 с начала (408, 0) и поставь её в (75, 338) на `PRISONER-MANNEQUIN.png`. [Примерки обеих поз при 1:1](../../../src/DeepSpaceSaga.Client/Images/Persons/W8/Templates/Preview/W8-portrait-fittings.png)
+**Пример — 73R83G, эмоция `joy`.** Для стойки вырежи из [threequarter.png](https://github.com/SuhilovVitaly/DSS/blob/3b3184249830c4a238b04dd4111ffc96503deb22/src/DeepSpaceSaga.Client/Images/Persons/W8/Portraits/73r83g/threequarter.png) ячейку 144×190 с начала (432, 0) и поставь её в (60, 0) на `STANDING-HEADLESS.png`. Для пленника вырежи из [prisoner.png](https://github.com/SuhilovVitaly/DSS/blob/3b3184249830c4a238b04dd4111ffc96503deb22/src/DeepSpaceSaga.Client/Images/Persons/W8/Portraits/73r83g/prisoner.png) ячейку 136×144 с начала (408, 0) и поставь её в (75, 338) на `PRISONER-MANNEQUIN.png`. [Примерки обеих поз при 1:1](https://github.com/SuhilovVitaly/DSS/blob/0de1185f0dddbb1e8be6cc3a4264ac8fbcc3cbdd/src/DeepSpaceSaga.Client/Images/Persons/W8/Templates/Preview/W8-portrait-fittings.png)
 
 ## Выбор размера костюма
 

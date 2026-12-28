@@ -186,7 +186,7 @@ git diff --check
 
 G-P01/G-P02 закрыты декомпозицией и точными API. G-P03: comparative native screenshots и решение пользователя остаются OPEN; существующие PNG не считаются новым evidence. G-P04 закрыт синхронизацией TacticalMapSpecification. Implementation DONE; automated Client175/175 focused,2085/2085 full; build PASS. Format: baseline-only9 diagnostics GridRendererTests, остальные scoped files PASS. Publication/игра NOT REQUESTED/NOT RUN. Planning/design review отдельным агентом NOT RUN.
 
-Исходные скриншоты: [09:57:16](../../../../../src/DeepSpaceSaga.Client/bin/Debug/net8.0/Screenshots/screenshot_2026-10-18T09-57-16-668Z.png), [09:58:38](../../../../../src/DeepSpaceSaga.Client/bin/Debug/net8.0/Screenshots/screenshot_2026-10-18T09-58-38-724Z.png).
+Локальные снимки из каталога сборки (вне Git) — [09:57:16](../../../../../src/DeepSpaceSaga.Client/bin/Debug/net8.0/Screenshots/screenshot_2026-10-18T09-57-16-668Z.png), [09:58:38](../../../../../src/DeepSpaceSaga.Client/bin/Debug/net8.0/Screenshots/screenshot_2026-10-18T09-58-38-724Z.png).
 
 ## Execution authorization — 2026-10-18
 

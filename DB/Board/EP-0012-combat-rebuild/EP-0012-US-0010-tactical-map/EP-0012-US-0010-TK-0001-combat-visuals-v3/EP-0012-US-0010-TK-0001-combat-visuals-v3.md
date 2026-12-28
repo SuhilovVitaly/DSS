@@ -31,11 +31,11 @@ D-USER-01: внешние файлы игнорируются. D-USER-02: UI fee
 
 | File | Current state | Allowed change |
 |---|---|---|
-| [src/DeepSpaceSaga.Client/UI/CombatVisualSettings.cs](../../../../../src/DeepSpaceSaga.Client/UI/CombatVisualSettings.cs) | Существует: src/DeepSpaceSaga.Client/UI/CombatVisualSettings.cs:8; public sealed record CombatVisualSettings( | Только изменения для scope этой карточки и served AC. |
-| [src/DeepSpaceSaga.Client/Data/UI/combat-visuals.json](../../../../../src/DeepSpaceSaga.Client/Data/UI/combat-visuals.json) | Существует: src/DeepSpaceSaga.Client/Data/UI/combat-visuals.json:1; { | Только изменения для scope этой карточки и served AC. |
+| [src/DeepSpaceSaga.Client/UI/CombatVisualSettings.cs](https://github.com/SuhilovVitaly/DSS/blob/99da95186664b80b51f10768b8bb705be3d9ffc1/src/DeepSpaceSaga.Client/UI/CombatVisualSettings.cs) | Существует: src/DeepSpaceSaga.Client/UI/CombatVisualSettings.cs:8; public sealed record CombatVisualSettings( | Только изменения для scope этой карточки и served AC. |
+| [src/DeepSpaceSaga.Client/Data/UI/combat-visuals.json](https://github.com/SuhilovVitaly/DSS/blob/99da95186664b80b51f10768b8bb705be3d9ffc1/src/DeepSpaceSaga.Client/Data/UI/combat-visuals.json) | Существует: src/DeepSpaceSaga.Client/Data/UI/combat-visuals.json:1; { | Только изменения для scope этой карточки и served AC. |
 | `tests/DeepSpaceSaga.Client.Tests/PointCombatUS0010TK0001Tests.cs` | **NEW — proposed**, сейчас отсутствует | Named cases ниже; независимые expected значения. |
 
-| [tests/DeepSpaceSaga.Client.Tests/CombatPaletteContentTests.cs](../../../../../tests/DeepSpaceSaga.Client.Tests/CombatPaletteContentTests.cs) | Existing exact palette property-count gate | Include pointCombat group and preserve all semantic color assertions. |
+| [tests/DeepSpaceSaga.Client.Tests/CombatPaletteContentTests.cs](https://github.com/SuhilovVitaly/DSS/blob/99da95186664b80b51f10768b8bb705be3d9ffc1/tests/DeepSpaceSaga.Client.Tests/CombatPaletteContentTests.cs) | Existing exact palette property-count gate | Include pointCombat group and preserve all semantic color assertions. |
 
 ## Public API after the change
 

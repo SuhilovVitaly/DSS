@@ -6,7 +6,7 @@ Fuel хранится только в баке двигателя. Вмести�
 результат. Выливание топлива и продажа обратно из бака не подразумеваются UI.
 Маршрутный расход резервируется для voyage, затем выполняется settlement/refund;
 это не заменяет расходы отдельных команд. Load обязан сохранять уже созданную
-резервацию и не списывать её повторно. Актуальные численные параметры — в Data/Modules/Engine.
+резервацию и не списывать её повторно. Для обычных двигателей значения берутся из Data/Modules/Engine. В Aurora v2 после обмена шаттла характеристики «Стрижа» задаёт [каталог лёгкого носителя](../../../../src/DeepSpaceSaga.Client/Scenarios/AuroraV2/Ships/light-carrier.json). Расчёт для маяка использует его эффективность и запас доступного топлива.
 
 Источники: [SimulationEngine.VoyageFuel.cs](../../../../src/DeepSpaceSaga.Engine/SimulationEngine.VoyageFuel.cs), [modules-engine.json](../../../../src/DeepSpaceSaga.Client/Data/Modules/Engine/modules-engine.json).
 

@@ -28,7 +28,7 @@ D-USER-01: внешние файлы игнорируются. D-USER-02: UI fee
 
 | File | Current state | Allowed change |
 |---|---|---|
-| [src/DeepSpaceSaga.Motion/CombatForecast.cs](../../../../../src/DeepSpaceSaga.Motion/CombatForecast.cs) | Существует: src/DeepSpaceSaga.Motion/CombatForecast.cs:6; public enum CombatForecastStatus { Recalculating, Contact, NoContact, CalculationLimited, InsufficientData, TargetLost, Expired, MissedCoast, TargetTerminated } | Только изменения для scope этой карточки и served AC. |
+| [src/DeepSpaceSaga.Motion/CombatForecast.cs](https://github.com/SuhilovVitaly/DSS/blob/99da95186664b80b51f10768b8bb705be3d9ffc1/src/DeepSpaceSaga.Motion/CombatForecast.cs) | Существует: src/DeepSpaceSaga.Motion/CombatForecast.cs:6; public enum CombatForecastStatus { Recalculating, Contact, NoContact, CalculationLimited, InsufficientData, TargetLost, Expired, MissedCoast, TargetTerminated } | Только изменения для scope этой карточки и served AC. |
 | [src/DeepSpaceSaga.Motion/CurrentManeuverForecast.cs](../../../../../src/DeepSpaceSaga.Motion/CurrentManeuverForecast.cs) | Существует: src/DeepSpaceSaga.Motion/CurrentManeuverForecast.cs:6; public static class CurrentManeuverForecast | Только изменения для scope этой карточки и served AC. |
 | `tests/DeepSpaceSaga.Motion.Tests/PointCombatUS0018TK0004Tests.cs` | **NEW — proposed**, сейчас отсутствует | Named cases ниже; независимые expected значения. |
 

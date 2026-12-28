@@ -37,7 +37,7 @@ A20: точные визуальные параметры и внутренни�
 
 | File | Current state / evidence | Allowed change |
 |---|---|---|
-| [src/DeepSpaceSaga.Client/UI/Screens/GameSession/CombatTrajectoryProjector.cs](../../../../../src/DeepSpaceSaga.Client/UI/Screens/GameSession/CombatTrajectoryProjector.cs) | 10: BuildOwnPath ограничен 5000 ms | Изменить для US20-AC1 в пределах описанного результата |
+| [src/DeepSpaceSaga.Client/UI/Screens/GameSession/CombatTrajectoryProjector.cs](https://github.com/SuhilovVitaly/DSS/blob/99da95186664b80b51f10768b8bb705be3d9ffc1/src/DeepSpaceSaga.Client/UI/Screens/GameSession/CombatTrajectoryProjector.cs) | 10: BuildOwnPath ограничен 5000 ms | Изменить для US20-AC1 в пределах описанного результата |
 | [src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.MapView.cs](../../../../../src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.MapView.cs) | 15: DrawOwnCombatPath | Изменить для US20-AC1 в пределах описанного результата |
 | [src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.cs](../../../../../src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.cs) | 1868: DrawExternalPlayerTrajectory; 1931: CaptureDrawnTrajectory | Изменить для US20-AC1 в пределах описанного результата |
 | [src/DeepSpaceSaga.Client/UI/Screens/GameSession/TrajectoryViewportGeometry.cs](../../../../../src/DeepSpaceSaga.Client/UI/Screens/GameSession/TrajectoryViewportGeometry.cs) | TrajectoryViewportGeometry | Изменить для US20-AC1 в пределах описанного результата |

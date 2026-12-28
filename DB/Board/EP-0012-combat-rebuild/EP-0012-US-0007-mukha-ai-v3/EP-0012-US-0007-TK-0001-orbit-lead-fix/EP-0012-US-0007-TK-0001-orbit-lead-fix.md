@@ -28,7 +28,7 @@ D-USER-01: внешние файлы игнорируются. D-USER-02: UI fee
 
 | File | Current state | Allowed change |
 |---|---|---|
-| [src/DeepSpaceSaga.Motion/HostileOrbitMath.cs](../../../../../src/DeepSpaceSaga.Motion/HostileOrbitMath.cs) | Существует: src/DeepSpaceSaga.Motion/HostileOrbitMath.cs:5; public readonly record struct HostileMotionSample(double X, double Y, double SpeedKmS, double Direction); | Только изменения для scope этой карточки и served AC. |
+| [src/DeepSpaceSaga.Motion/HostileOrbitMath.cs](https://github.com/SuhilovVitaly/DSS/blob/99da95186664b80b51f10768b8bb705be3d9ffc1/src/DeepSpaceSaga.Motion/HostileOrbitMath.cs) | Существует: src/DeepSpaceSaga.Motion/HostileOrbitMath.cs:5; public readonly record struct HostileMotionSample(double X, double Y, double SpeedKmS, double Direction); | Только изменения для scope этой карточки и served AC. |
 | `tests/DeepSpaceSaga.Motion.Tests/PointCombatUS0007TK0001Tests.cs` | **NEW — proposed**, сейчас отсутствует | Named cases ниже; независимые expected значения. |
 
 | `tests/DeepSpaceSaga.Engine.Tests/PointCombatUS0007TK0001Tests.cs` | NEW scenario acceptance | Actual Engine pursuit within 60 physical seconds from A01 100 km combat admission, with specified v3 engine/AI parameters. |

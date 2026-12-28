@@ -37,8 +37,8 @@ A20: точные визуальные параметры и внутренни�
 
 | File | Current state / evidence | Allowed change |
 |---|---|---|
-| [src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.Aiming.cs](../../../../../src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.Aiming.cs) | 43: CancelPointAim; 154: HandlePointAimMouse не вызывает отмену после отправки | Изменить для US20-AC4 в пределах описанного результата |
-| [src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.TorpedoAimPreview.cs](../../../../../src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.TorpedoAimPreview.cs) | 60: ConfirmPointFriendlyFire; 80: DrawTorpedoAimPreview | Изменить для US20-AC4 в пределах описанного результата |
+| [src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.Aiming.cs](https://github.com/SuhilovVitaly/DSS/blob/99da95186664b80b51f10768b8bb705be3d9ffc1/src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.Aiming.cs) | 43: CancelPointAim; 154: HandlePointAimMouse не вызывает отмену после отправки | Изменить для US20-AC4 в пределах описанного результата |
+| [src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.TorpedoAimPreview.cs](https://github.com/SuhilovVitaly/DSS/blob/99da95186664b80b51f10768b8bb705be3d9ffc1/src/DeepSpaceSaga.Client/UI/Screens/GameSession/GameSessionScreen.TorpedoAimPreview.cs) | 60: ConfirmPointFriendlyFire; 80: DrawTorpedoAimPreview | Изменить для US20-AC4 в пределах описанного результата |
 | tests/DeepSpaceSaga.Client.Tests/PointCombatUS0020TK0004Tests.cs (NEW) | NEW — предлагаемый файл | Именованные проверки ниже |
 
 ## Public API after the change

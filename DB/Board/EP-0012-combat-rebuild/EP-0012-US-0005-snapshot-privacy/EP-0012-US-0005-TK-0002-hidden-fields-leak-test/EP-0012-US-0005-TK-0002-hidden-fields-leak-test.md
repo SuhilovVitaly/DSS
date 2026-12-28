@@ -31,7 +31,7 @@ D-USER-01: внешние файлы игнорируются. D-USER-02: UI fee
 
 | File | Current state | Allowed change |
 |---|---|---|
-| [src/DeepSpaceSaga.Engine/SimulationEngine.Presentation.cs](../../../../../src/DeepSpaceSaga.Engine/SimulationEngine.Presentation.cs) | Существует: src/DeepSpaceSaga.Engine/SimulationEngine.Presentation.cs:8; public sealed partial class SimulationEngine | Только изменения для scope этой карточки и served AC. |
+| [src/DeepSpaceSaga.Engine/SimulationEngine.Presentation.cs](https://github.com/SuhilovVitaly/DSS/blob/99da95186664b80b51f10768b8bb705be3d9ffc1/src/DeepSpaceSaga.Engine/SimulationEngine.Presentation.cs) | Существует: src/DeepSpaceSaga.Engine/SimulationEngine.Presentation.cs:8; public sealed partial class SimulationEngine | Только изменения для scope этой карточки и served AC. |
 | `tests/DeepSpaceSaga.Engine.Tests/PointCombatUS0005TK0002Tests.cs` | **NEW — proposed**, сейчас отсутствует | Named cases ниже; независимые expected значения. |
 
 ## Public API after the change

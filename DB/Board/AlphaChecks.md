@@ -2,7 +2,7 @@
 
 [План](PlayableAlpha.md) · [Основания](AlphaAudit.md) · [Карта тикетов](AlphaIndex.md)
 
-Все строки допуска **OPEN**. В [EP-0057](EP-0057-alpha-build/Tickets.md) реализованы DssAuroraAlpha, --verify-aurora-alpha и alpha-package. [Процедура оператора](../Documentation/06-Tooling/DemoRelease.md) отделяет сборку от проверки EXE. Остальные планы [EP-0058](EP-0058-alpha-first-run/Documentation.md) — [EP-0061](EP-0061-alpha-acceptance/Documentation.md) требуют отдельного подтверждения.
+Все строки допуска **OPEN**. [Поставка](EP-0057-alpha-build/Tickets.md), [первое прохождение](EP-0058-alpha-first-run/Tickets.md), [экономика рейса](EP-0059-alpha-voyage/Tickets.md) и [восстановление](EP-0060-alpha-recovery/Tickets.md) имеют статус `ready_for_operator`. Продуктовая приёмка открыта. [EP-0061](EP-0061-alpha-acceptance/Documentation.md) остаётся в стадии `draft`. [Процедура оператора](../Documentation/06-Tooling/DemoRelease.md) описывает сборку, проверку EXE и восстановление в отдельном профиле.
 
 ## Два решения и один архив
 

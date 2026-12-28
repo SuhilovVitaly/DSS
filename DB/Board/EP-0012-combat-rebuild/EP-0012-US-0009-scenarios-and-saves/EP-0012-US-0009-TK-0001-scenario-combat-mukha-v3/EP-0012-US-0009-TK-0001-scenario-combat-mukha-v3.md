@@ -28,7 +28,7 @@ D-USER-01: внешние файлы игнорируются. D-USER-02: UI fee
 
 | File | Current state | Allowed change |
 |---|---|---|
-| [src/DeepSpaceSaga.Client/Scenarios/CombatMukha/scenario.json](../../../../../src/DeepSpaceSaga.Client/Scenarios/CombatMukha/scenario.json) | Существует: src/DeepSpaceSaga.Client/Scenarios/CombatMukha/scenario.json:1; { | Только изменения для scope этой карточки и served AC. |
+| [src/DeepSpaceSaga.Client/Scenarios/CombatMukha/scenario.json](https://github.com/SuhilovVitaly/DSS/blob/99da95186664b80b51f10768b8bb705be3d9ffc1/src/DeepSpaceSaga.Client/Scenarios/CombatMukha/scenario.json) | Существует: src/DeepSpaceSaga.Client/Scenarios/CombatMukha/scenario.json:1; { | Только изменения для scope этой карточки и served AC. |
 | `tests/DeepSpaceSaga.Client.Tests/PointCombatUS0009TK0001Tests.cs` | **NEW — proposed**, сейчас отсутствует | Named cases ниже; независимые expected значения. |
 
 | `tests/DeepSpaceSaga.Client.Tests/CombatScenariosContentTests.cs` | Existing actual source scenario assertions describe EP9 | Migrate only Mukha expectations to exact US9-AC1 geometry/modules/AI; preserve discovery, crew, armor and Shmel assertions until its own removal ticket. |
