@@ -2,7 +2,7 @@
 epic: EP-maintenance
 story: EP-maintenance-US-0102-ep58-review
 ticket: EP-maintenance-US-0102-ep58-review-TK-0003-loss-results
-stage: ready
+stage: done
 layer: client
 depends_on: []
 files_touched: 3
@@ -10,7 +10,7 @@ serves: ["AC-03"]
 ---
 # Ждать подтверждённый исход на экране поражения
 
-[История](../EP-maintenance-US-0102-ep58-review.md) · [EP-0058-US-0001](../../../EP-0058-alpha-first-run/EP-0058-US-0001-ambush)
+[История](../../../EP-maintenance-US-0102-ep58-review/EP-maintenance-US-0102-ep58-review.md) · [EP-0058-US-0001](../../../../EP-0058-alpha-first-run/EP-0058-US-0001-ambush)
 
 ## Why
 
@@ -59,3 +59,8 @@ serves: ["AC-03"]
 ## Self-containment check
 
 См. Code context.
+
+## Проверка
+
+- До исправления Enter выдавал AcknowledgeBattleResults на старой ревизии. Проверены ожидание при задержке снимка и при другом BattleId, блокировка Enter и F5/F9, разрешение выхода после подтверждения поражения.
+- Client Alpha581|BattleResults — 30/30. TRX в D:/DeepSpaceSaga/artifacts/validation/us0102-ep58-review/tk3-green-Client-20261228-083125928/.
