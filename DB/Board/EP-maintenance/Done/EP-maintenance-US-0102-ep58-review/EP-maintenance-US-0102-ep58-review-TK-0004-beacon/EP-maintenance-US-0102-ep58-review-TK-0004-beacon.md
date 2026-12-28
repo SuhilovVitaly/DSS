@@ -2,7 +2,7 @@
 epic: EP-maintenance
 story: EP-maintenance-US-0102-ep58-review
 ticket: EP-maintenance-US-0102-ep58-review-TK-0004-beacon
-stage: ready
+stage: done
 layer: client
 depends_on: ["EP-maintenance-US-0102-ep58-review-TK-0002-edit-route"]
 files_touched: 2
@@ -10,7 +10,7 @@ serves: ["AC-04"]
 ---
 # Разрешить известный маяк без сканера в маршруте
 
-[История](../EP-maintenance-US-0102-ep58-review.md) · [EP-0058-US-0003](../../../EP-0058-alpha-first-run/EP-0058-US-0003-journal)
+[История](../../../EP-maintenance-US-0102-ep58-review/EP-maintenance-US-0102-ep58-review.md) · [EP-0058-US-0003](../../../../EP-0058-alpha-first-run/EP-0058-US-0003-journal)
 
 ## Why
 
@@ -58,3 +58,8 @@ serves: ["AC-04"]
 ## Self-containment check
 
 См. Code context.
+
+## Проверка
+
+- До исправления добавление 17b сбрасывало черновик. После исправления сохраняются маяк и договор, неизвестная точка отклоняется, сканирование без модуля недоступно.
+- Client Alpha583|Alpha595 — 25/25. TRX в D:/DeepSpaceSaga/artifacts/validation/us0102-ep58-review/tk4-green-Client-20261228-083251062/.

@@ -29,10 +29,8 @@ public sealed partial class GameSessionScreen
             return campaign?.Transport?.StationJobs is { DockedStationId: null } board &&
                 board.Obligations.Any(j => j.ContractId == id && j.Status == "active" && j.Target == goal &&
                     j.ObjectiveId == goal.Id && j.Reason is null or "distance");
-        if (goal.Kind != "beacon") return false;
-        return campaign?.WreckScan is { ChapterComplete: false, ModuleId: not null, Blocker: "distance" } scan &&
-            campaign.Survey?.LocalBeacon is { } beacon && scan.BeaconId == beacon.Id && goal.Id == beacon.Id &&
-            goal.X == beacon.X && goal.Y == beacon.Y && goal.RadiusKm == scan.RadiusKm;
+        return goal.Kind == "beacon" && campaign?.Survey?.LocalBeacon is { } beacon &&
+            goal.Id == beacon.Id && goal.X == beacon.X && goal.Y == beacon.Y;
     }
 
     private void ClearDraft()
