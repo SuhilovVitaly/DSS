@@ -10,7 +10,7 @@ serves: ["AC-03"]
 ---
 # Ждать подтверждённый исход на экране поражения
 
-[История](../../../EP-maintenance-US-0102-ep58-review/EP-maintenance-US-0102-ep58-review.md) · [EP-0058-US-0001](../../../../EP-0058-alpha-first-run/EP-0058-US-0001-ambush)
+[История](../EP-maintenance-US-0102-ep58-review.md) · [EP-0058-US-0001](../../../../EP-0058-alpha-first-run/EP-0058-US-0001-ambush)
 
 ## Why
 

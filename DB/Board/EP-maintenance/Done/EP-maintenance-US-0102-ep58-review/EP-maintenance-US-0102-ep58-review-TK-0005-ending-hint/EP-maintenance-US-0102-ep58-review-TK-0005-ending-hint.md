@@ -10,7 +10,7 @@ serves: ["AC-05"]
 ---
 # Показывать действие журнала после главы
 
-[История](../../../EP-maintenance-US-0102-ep58-review/EP-maintenance-US-0102-ep58-review.md) · [EP-0058-US-0004](../../../../EP-0058-alpha-first-run/EP-0058-US-0004-ending)
+[История](../EP-maintenance-US-0102-ep58-review.md) · [EP-0058-US-0004](../../../../EP-0058-alpha-first-run/EP-0058-US-0004-ending)
 
 ## Why
 

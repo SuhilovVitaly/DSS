@@ -10,7 +10,7 @@ serves: ["AC-04"]
 ---
 # Разрешить известный маяк без сканера в маршруте
 
-[История](../../../EP-maintenance-US-0102-ep58-review/EP-maintenance-US-0102-ep58-review.md) · [EP-0058-US-0003](../../../../EP-0058-alpha-first-run/EP-0058-US-0003-journal)
+[История](../EP-maintenance-US-0102-ep58-review.md) · [EP-0058-US-0003](../../../../EP-0058-alpha-first-run/EP-0058-US-0003-journal)
 
 ## Why
 
