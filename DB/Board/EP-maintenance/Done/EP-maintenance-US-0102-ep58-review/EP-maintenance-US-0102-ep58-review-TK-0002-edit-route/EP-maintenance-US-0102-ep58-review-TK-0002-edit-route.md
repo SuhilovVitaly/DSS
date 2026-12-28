@@ -2,7 +2,7 @@
 epic: EP-maintenance
 story: EP-maintenance-US-0102-ep58-review
 ticket: EP-maintenance-US-0102-ep58-review-TK-0002-edit-route
-stage: ready
+stage: done
 layer: client
 depends_on: ["EP-maintenance-US-0102-ep58-review-TK-0001-route-contract"]
 files_touched: 3
@@ -10,7 +10,7 @@ serves: ["AC-02"]
 ---
 # Сохранять привязки при редактировании маршрута
 
-[История](../EP-maintenance-US-0102-ep58-review.md) · [EP-0058-US-0003](../../../EP-0058-alpha-first-run/EP-0058-US-0003-journal)
+[История](../../../EP-maintenance-US-0102-ep58-review/EP-maintenance-US-0102-ep58-review.md) · [EP-0058-US-0003](../../../../EP-0058-alpha-first-run/EP-0058-US-0003-journal)
 
 ## Why
 
@@ -59,3 +59,8 @@ serves: ["AC-02"]
 ## Self-containment check
 
 См. Code context.
+
+## Проверка
+
+- На выполняемом маршруте до исправления пропадали ID и допускался старт после расторжения B. После исправления приказ сохраняет A и B без пройденной точки, расторжение B возвращает в журнал без отправки.
+- Client Alpha583 — 16/16. TRX в D:/DeepSpaceSaga/artifacts/validation/us0102-ep58-review/tk2-green-Client-20261228-082936369/.

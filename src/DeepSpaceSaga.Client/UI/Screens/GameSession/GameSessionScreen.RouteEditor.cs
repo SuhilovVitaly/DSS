@@ -129,13 +129,31 @@ public sealed partial class GameSessionScreen
         var draft = route.Request with { Points = route.Request.Points.RemoveRange(0, route.Index) };
         _flightCard.Draft = draft;
         _journalStops.Clear();
+        if (!draft.ContractIds.IsDefaultOrEmpty)
+        {
+            var world = _buffer.Latest!.Snapshot;
+            var board = world.DemoCampaign?.Transport?.StationJobs;
+            foreach (var id in draft.ContractIds)
+            {
+                var job = board?.Obligations.FirstOrDefault(j => j.ContractId == id);
+                if (job?.Target is not { } goal)
+                {
+                    ClearDraft();
+                    _returnToJournal = true;
+                    return;
+                }
+                var point = new FlightPoint(goal.X, goal.Y);
+                if (draft.Points.Contains(point))
+                    _journalStops[point] = new(world.WorldRevision, route.ObjectId, goal, id);
+            }
+        }
         _pausedDraft = route.Status == FlightStatus.Paused ? (route.Id, draft) : null;
         _routeRow = 0;
         _dragRoute = -1;
         _routeCoordinate = draft.Points[^1];
         _routeObject = _routeCoordinate.ObjectId;
         _routeIssue = null;
-        _routeGoal = null;
+        _routeGoal = _journalStops.GetValueOrDefault(_routeCoordinate)?.Goal;
     }
 
     internal void StartDraft(FlightRequest draft)
@@ -213,9 +231,10 @@ public sealed partial class GameSessionScreen
         if (_flightCard.Draft == draft) return;
         _routeObject = goal != null ? null : contact;
         _routeGoal = goal;
-        if (goal == null || _journalStops.Count == 0 || _buffer.Latest?.Snapshot is not { } world) return;
+        if (goal == null || _buffer.Latest?.Snapshot is not { } world) return;
         var job = world.DemoCampaign?.Transport?.StationJobs?.Obligations
             .FirstOrDefault(j => j.Status == "active" && j.Target == goal);
+        if (job == null && goal.Kind != "beacon") return;
         _journalStops.TryAdd(point, new(world.WorldRevision, world.PlayerShipObjectId!, goal, job?.ContractId));
         ValidateJournalDraft();
     }
