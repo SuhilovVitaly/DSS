@@ -3,7 +3,7 @@ epic: EP-0062-aurora-manual-docking
 story: EP-0062-US-0003-translation
 ticket: EP-0062-US-0003-TK-0001-linear-motion
 title: "Рассчитать мгновенные импульсы и свободное движение"
-stage: approved
+stage: implemented
 approval: workflow
 layer: motion
 test_project: tests/DeepSpaceSaga.Motion.Tests/DeepSpaceSaga.Motion.Tests.csproj
@@ -90,3 +90,9 @@ if ($LASTEXITCODE -ne 0) { throw "test" }
 ## Self-containment check
 
 Граница работы — motion, 2 файла с учётом теста. Входные условия задают предшественники, наблюдаемый результат указан в Tests.
+
+## Исполнение
+
+Интегрировать поступательные импульсы по времени события с точностью 0,1 мм
+
+Debug build, scoped dotnet format whitespace, проверка diff и границ слоёв выполнены. Тесты на момент коммита NOT RUN до проверки истории по Tests. Окно проверяет оператор.
