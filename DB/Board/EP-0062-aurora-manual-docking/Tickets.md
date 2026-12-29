@@ -126,3 +126,14 @@ AC-01–03. Проверены длительность эффекта, прич
 | b9eef1a5c835c417f589d44326de805d228aaff1 | Client | FullyQualifiedName~Dock72Tests|FullyQualifiedName~Dock62Tests|FullyQualifiedName~Dock64Tests | 3/3 | 7-Client-007fe7.trx |
 | b9eef1a5c835c417f589d44326de805d228aaff1 | Motion | FullyQualifiedName~Dock61Tests | 1/1 | 7-Motion-40d02d.trx |
 | b9eef1a5c835c417f589d44326de805d228aaff1 | Engine | FullyQualifiedName~Dock71Tests|FullyQualifiedName~Dock65Tests|FullyQualifiedName~AuroraDockTests | 10/10 | 7-Engine-c8b55e.trx |
+- EP-0062-US-0008-TK-0001-protocol — b2413e96aa8671b5e4f5b98c557d8c903a7c0b6f · push подтверждён
+- EP-0062-US-0008-TK-0002-mode-choice — a83a68793ed180089164d041323b6824eb93d8e8 · push подтверждён
+
+### EP-0062-US-0008-return-assist · PASS
+
+AC-01–03. До посещения auto отвергается. Проверены оба повторных режима, старое согласие, отказ, ожидание связи, продолжение и контрольная точка 11. Для получения услуг требуется подтверждённая стоянка.
+
+| SHA | Проект | Фильтр | Прошли / всего | TRX |
+|---|---|---|---|---|
+| a83a68793ed180089164d041323b6824eb93d8e8 | Engine | FullyQualifiedName~Dock81Tests|FullyQualifiedName~AuroraDockTests|FullyQualifiedName~Dock65Tests|FullyQualifiedName~Ep0053Us0021Tk0002Tests | 11/11 | 8-Engine-f2e752.trx |
+| a83a68793ed180089164d041323b6824eb93d8e8 | Client | FullyQualifiedName~Dock82Tests|FullyQualifiedName~DialogueScreenTests|FullyQualifiedName~Alpha6031 | 20/20 | 8-Client-99937a.trx |
