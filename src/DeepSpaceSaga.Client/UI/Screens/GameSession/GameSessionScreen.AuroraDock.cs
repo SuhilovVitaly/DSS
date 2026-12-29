@@ -49,7 +49,7 @@ public sealed partial class GameSessionScreen
             return new(speed == SimulationSpeed.Speed0 ? "Resume" : "Wait");
         if (!selected) return new("Select");
         if (ship.SpeedKmS > 1e-6) return new("Speed", ShipEngineCommandTypes.SpeedSynchronization);
-        if (Math.Abs((ship.Direction + 540) % 360 - 180) > 1e-6)
+        if (Math.Abs(Math.IEEERemainder(ship.Direction, 360)) > 1e-6)
             return new("Direction", ShipEngineCommandTypes.DirectionSynchronization);
         return new("Request", NavigationComputerCommandTypes.Dock);
     }
