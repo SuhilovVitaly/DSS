@@ -26,6 +26,7 @@ public class Alpha6031
         Assert.NotNull(path.Game.CaptureSnapshot().RescueShuttle);
         await path.Check();
         Alpha6012.Choose(path.Game, "accept_fee");
+        Assert.Equal("security", path.Game.CaptureSnapshot().ActiveDialogue?.DialogueDefinitionId);
         await path.Check();
         Alpha6012.Choose(path.Game, "passage", "origin", "home", "orders");
         await path.Check();

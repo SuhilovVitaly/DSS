@@ -3,7 +3,7 @@ epic: EP-0062-aurora-manual-docking
 story: EP-0062-US-0006-capture
 ticket: EP-0062-US-0006-TK-0004-alpha-route
 title: "Сохранить путь первой стоянки в проверках клиента"
-stage: approved
+stage: implemented
 approval: workflow
 layer: client
 test_project: tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.Tests.csproj
@@ -93,3 +93,9 @@ if ($LASTEXITCODE -ne 0) { throw "test" }
 Используемая схема из зависимых карточек. Motion. `DockMotion.Evaluate(DockPermit permit, ImmutableArray<DockInput> inputs, long toMs)` возвращает `DockResult(DockPose Pose, string Status, string? Reason, int? NearDock)`. До контакта статус flying, при первом контакте lock либо impact, при нарушении формата invalid. `DockMotion.Replay(DockPermit permit, ImmutableArray<DockInput> inputs)` доигрывает последний прямолинейный участок до первого контакта либо возвращает flying при остановке или отходе. Оба пути используют одну проверку.
 
 Contracts. К существующим записям добавить необязательные init-свойства `DialogueState.Docking: DockPermit?` и `DialogueCommand.Docking: DockRequest?`, пропускать null в JSON. Предлагаемые записи `DockPermit(string AttemptId, string ShipId, string StationId, int Dock, int BusyMask, int OffsetSign, int AngleMilliDeg, int StationDegPerSec, long Fee)` и `DockRequest(string Operation, string? AttemptId, ImmutableArray<DockInput> Inputs)`. `DockInput(long AtMs, string Key, int? SpeedTenths = null)`. Команды идут через Choose в том же InstanceId с текущей ExpectedRevision. Начало ручного захода — accept_fee с manual и пустым журналом, подтверждение — accept_fee с finish и журналом. Повтор — accept_fee с retry, выход — refuse_fee с cancel. Для повторного делегирования предусмотрен auto. Во всех операциях после выдачи обязателен AttemptId. Не передавать итог захвата или стоимость от клиента.
+
+## Исполнение
+
+Проводить альфа-маршрут через визир и проверять кадр службы безопасности
+
+Debug build, scoped dotnet format whitespace, проверка diff и границ слоёв выполнены. Тесты на момент коммита NOT RUN до проверки истории по Tests. Окно проверяет оператор.

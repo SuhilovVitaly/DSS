@@ -1,4 +1,7 @@
 using DeepSpaceSaga.Client.UI;
+using DeepSpaceSaga.Motion;
+using DeepSpaceSaga.Client.UI.Screens.Dialogue;
+using Silk.NET.Input;
 using DeepSpaceSaga.Contracts;
 using DeepSpaceSaga.Engine;
 using DeepSpaceSaga.Engine.LocalClient;
@@ -10,13 +13,40 @@ public class Alpha6012
 {
     internal static string Settings => Path.Combine(TestPaths.ClientOutput, "Settings.json");
 
+    internal static DockRequest Pilot(DockPermit p)
+    {
+        var view = new DockingView(p);
+        view.KeyDown(Key.Space);
+        void Pulse(long t, string key, int count = 1) { for (int i = 0; i < count; i++) view.Record(new(t, key)); }
+        Pulse(0, "stop"); Pulse(0, "c");
+        Pulse(0, p.OffsetSign == 1 ? "d" : "a", 4);
+        Pulse(0, p.OffsetSign == 1 ? "w" : "s", 4);
+        Pulse(4000, p.OffsetSign == 1 ? "s" : "w", 4);
+        Pulse(6000, p.OffsetSign == 1 ? "a" : "d", 4);
+        double error = DockMotion.RollError(p.AngleMilliDeg / 1000d);
+        long at = 6000 + (long)Math.Round(Math.Abs(error) * 1000);
+        if (at > 6000)
+        {
+            Pulse(6000, error > 0 ? "q" : "e");
+            Pulse(at, "c");
+        }
+        Pulse(at, "capture");
+        view.Update(at + 52000);
+        return Assert.IsType<DockRequest>(view.Finish(at + 53450));
+    }
+
     internal static void Choose(SimulationEngine game, params string[] choices)
     {
         foreach (var choice in choices)
         {
             var d = game.CaptureSnapshot().ActiveDialogue!;
             game.ReceiveDialogueCommand(new(Guid.NewGuid().ToString("N"), DialogueAction.Choose, d.InstanceId, d.Revision, choice));
-            game.CaptureSnapshot();
+            if (game.CaptureSnapshot().ActiveDialogue is { Docking: { } permit } sight && choice == "accept_fee")
+            {
+                Assert.False(game.CaptureSnapshot().Objects.Single(o => o.ObjectId == game.PlayerShipObjectId).IsDocked);
+                game.ReceiveDialogueCommand(new(Guid.NewGuid().ToString("N"), DialogueAction.Choose, sight.InstanceId, sight.Revision, choice) { Docking = Pilot(permit) });
+                Assert.True(game.CaptureSnapshot().Objects.Single(o => o.ObjectId == game.PlayerShipObjectId).IsDocked);
+            }
         }
     }
 
