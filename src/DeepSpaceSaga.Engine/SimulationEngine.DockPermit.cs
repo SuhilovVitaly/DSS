@@ -29,6 +29,8 @@ public sealed partial class SimulationEngine
         const string invalid = "invalid_dock_request";
         var request = command.Docking;
         if (active.Docking == null && command.ChoiceId == "refuse_fee" && request == null) return null;
+        if (command.ChoiceId == "refuse_fee" && active.Docking is { } current &&
+           request is { Operation: "cancel", Inputs.IsDefault: false, Inputs.Length: 0 } && request.AttemptId == current.AttemptId) return null;
         if (command.ChoiceId != "accept_fee" || PlayerShipObjectId is not { } ship ||
            _objects.FirstOrDefault(o => o.InitialMotion.ObjectId == active.StationObjectId && !o.IsDestroyed)?.PortFeeCreditsPerDay is not long fee ||
            fee < 0 || PlayerCredits < fee || !_objects.Any(o => o.InitialMotion.ObjectId == ship && !o.IsDestroyed && !o.IsDocked)) return invalid;
@@ -38,8 +40,13 @@ public sealed partial class SimulationEngine
             issue = true;
             return null;
         }
-        if (p != Assignment(MasterSeed, active.InstanceId, active.Revision, ship, fee) || request?.AttemptId != p.AttemptId ||
-            request.Operation != "finish" || Motion.DockMotion.Replay(p, request.Inputs).Status != "lock") return invalid;
+        if (p != Assignment(MasterSeed, active.InstanceId, active.Revision, ship, fee) || request?.AttemptId != p.AttemptId) return invalid;
+        if (request is { Operation: "retry", Inputs.IsDefault: false, Inputs.Length: 0 })
+        {
+            issue = true;
+            return null;
+        }
+        if (request.Operation != "finish" || Motion.DockMotion.Replay(p, request.Inputs).Status != "lock") return invalid;
         return null;
     }
 
