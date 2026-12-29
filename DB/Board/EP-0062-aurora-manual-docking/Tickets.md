@@ -137,3 +137,15 @@ AC-01–03. До посещения auto отвергается. Провере�
 |---|---|---|---|---|
 | a83a68793ed180089164d041323b6824eb93d8e8 | Engine | FullyQualifiedName~Dock81Tests|FullyQualifiedName~AuroraDockTests|FullyQualifiedName~Dock65Tests|FullyQualifiedName~Ep0053Us0021Tk0002Tests | 11/11 | 8-Engine-f2e752.trx |
 | a83a68793ed180089164d041323b6824eb93d8e8 | Client | FullyQualifiedName~Dock82Tests|FullyQualifiedName~DialogueScreenTests|FullyQualifiedName~Alpha6031 | 20/20 | 8-Client-99937a.trx |
+- EP-0062-US-0009-TK-0001-restore-permit — c2b6d7a558ec0acaa12eb81ca06f49383e02b280 · push подтверждён
+- EP-0062-US-0009-TK-0002-durable-result — e0b745239f5aecf4baaa681748485a3abd824d85 · push подтверждён
+- EP-0062-US-0009-TK-0003-resume-ui — 8e90c328629be6f3c99482466ffcb32bae54e110 · push подтверждён
+
+### EP-0062-US-0009-resume · PASS
+
+AC-01–03. Проверены допустимые и повреждённые миры, старые сценарии, два сбоя before_replace, повтор с новым массивом, неизменность ручной записи, восстановление допуска и security. Raster в памяти не подтверждает нативное окно.
+
+| SHA | Проект | Фильтр | Прошли / всего | TRX |
+|---|---|---|---|---|
+| 8e90c328629be6f3c99482466ffcb32bae54e110 | Engine | FullyQualifiedName~Dock91Tests|FullyQualifiedName~Dock81Tests|FullyQualifiedName~Dock71Tests|FullyQualifiedName~Dock65Tests|FullyQualifiedName~AuroraDockTests|FullyQualifiedName~Ep0050Us0001Tk0003SwitchWorldsTests|FullyQualifiedName~Ep0050Us0005Tk0004ContinueOwnerTests | 14/14 | 9-Engine-631e64.trx |
+| 8e90c328629be6f3c99482466ffcb32bae54e110 | Client | FullyQualifiedName~Dock92Tests|FullyQualifiedName~Dock93Tests|FullyQualifiedName~Alpha6012|FullyQualifiedName~Alpha6021|FullyQualifiedName~Alpha6031|FullyQualifiedName~DialogueScreenTests | 30/30 | 9-Client-5e9035.trx |
