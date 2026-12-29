@@ -12,7 +12,7 @@ internal static class DockInstruments
     internal static DockStation Project(DockPermit permit, DockPose pose)
     {
         float scale = 768f / ((float)Math.Max(0, pose.Range) + 6);
-        return new(permit, -(float)pose.X * scale, -(float)pose.Y * scale, scale, 0);
+        return new(permit, -(float)pose.X * scale, -(float)pose.Y * scale, scale, (float)pose.Angle);
     }
 
     internal static string Arrow(int speed, bool x) => speed == 0 ? "•" : x ? speed > 0 ? "→" : "←" : speed > 0 ? "↓" : "↑";
@@ -28,6 +28,24 @@ internal static class DockInstruments
         Label(c, -196, -234, $"{p.Range:F2} " + T("m"), 24, SKColors.White, 186);
         Label(c, 196, -234, $"{p.V10 / 10d:F1} " + T("mps"), 24, p.V10 > 6 ? Gold : Mint, 186);
         if (!live) return;
+        double error = DockMotion.RollError(p.Angle);
+        int delta = DockMotion.RelativeSpin(permit, p);
+        SKColor level = Math.Abs(error) <= 6 ? Mint : Gold;
+        Label(c, 0, -234, $"{T("roll")} {error:+0.0;-0.0;0}°", 22, level, 188);
+        void Rate(float x, string title, int rate) => Label(c, x, -288, T(title) + $" {rate:+0;-0;0}°/" + T("s"), 18, delta == 0 ? Mint : Gold, 232);
+        Rate(-305, "station", permit.StationDegPerSec);
+        Rate(305, "ship", p.Spin);
+        Label(c, 0, -331, delta == 0 ? T("matched") : T("delta") + $" {delta:+0;-0;0}°/" + T("s"), 18, delta == 0 ? Mint : Gold, 260);
+        using var index = new SKPaint { IsAntialias = true, Color = level, StrokeWidth = 4 };
+        c.Save();
+        for (int i = 0; i < 3; i++)
+        {
+            c.DrawLine(-10, -189, 0, -174, index); c.DrawLine(0, -174, 10, -189, index);
+            c.Save(); c.RotateDegrees((float)p.Angle);
+            index.Color = Mint; c.DrawLine(-10, -156, 0, -171, index); c.DrawLine(0, -171, 10, -156, index);
+            index.Color = level; c.Restore(); c.RotateDegrees(120);
+        }
+        c.Restore();
         var target = Project(permit, p);
         using var paint = new SKPaint { IsAntialias = true, Style = SKPaintStyle.Stroke, Color = Gold, StrokeWidth = 2 };
         c.DrawLine(0, 0, target.X, target.Y, paint);

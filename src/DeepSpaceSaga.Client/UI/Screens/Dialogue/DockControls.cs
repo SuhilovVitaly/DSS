@@ -17,6 +17,9 @@ internal sealed class DockControls
         Key.S or Key.Down => "s",
         Key.B or Key.Minus or Key.KeypadSubtract => "b",
         Key.F or Key.Equal or Key.KeypadAdd => "f",
+        Key.Q => "q",
+        Key.E => "e",
+        Key.C => "c",
         Key.Space => "stop",
         _ => null
     };
@@ -27,6 +30,7 @@ internal sealed class DockControls
 
     internal static readonly (string Action, string Text, float X, float Y, float Width)[] Buttons = [
         ("a","A ◀",251,234,68),("d","D ▶",401,234,68),("w","W ▲",326,194,68),("s","S ▼",326,234,68),
+        ("q","Q ↶",480,194,68),("e","E ↷",565,194,68),("c","sync",523,234,153),
         ("b","B −",253,278,72),("f","F +",578,278,72),("stop","stop",313,326,190),("capture","capture",517,326,194)];
     internal int? Slide(SKPoint point, bool begin = false)
     {
