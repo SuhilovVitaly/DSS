@@ -159,6 +159,7 @@ internal sealed class DialogueScreen : IScreen
         }
         catch (Exception) { _error = "send_failed"; }
     }
+    private void Decide(DockRequest decision) => Send(DialogueAction.Choose, decision.Operation == "cancel" ? "refuse_fee" : "accept_fee", decision);
     public ScreenEvent OnKeyDown(Key key)
     {
         if (Poll() == ScreenEvent.CloseDialogue) return ScreenEvent.CloseDialogue;
@@ -166,6 +167,7 @@ internal sealed class DialogueScreen : IScreen
         {
             if (key == Key.Escape) return ScreenEvent.OpenGameMenu;
             if (key == Key.Enter && _error == "send_failed" && _sentCommand != null) Send(_sentCommand.Action, _sentCommand.ChoiceId);
+            else if (!IsPending && sight.Contact != null && key is Key.Number1 or Key.Number2 && sight.Decision(new(450, key == Key.Number1 ? 238 : 300), _error != null) is { } decision) Decide(decision);
             else if (!IsPending) sight.KeyDown(key);
             return ScreenEvent.None;
         }
@@ -231,6 +233,7 @@ internal sealed class DialogueScreen : IScreen
         {
             var point = DockingView.Point(x, y, _width, _height);
             if (_error == "send_failed" && _sentCommand != null && Math.Abs(point.X) < 205 && Math.Abs(point.Y - 95) < 20) Send(_sentCommand.Action, _sentCommand.ChoiceId);
+            else if (!IsPending && dock.Decision(point, _error != null) is { } decision) Decide(decision);
             else if (!IsPending) dock.Click(point);
             return ScreenEvent.None;
         }

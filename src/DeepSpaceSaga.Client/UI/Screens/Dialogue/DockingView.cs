@@ -86,6 +86,13 @@ internal sealed class DockingView(DockPermit permit)
         if (DockControls.Action(key) is { } action) Pulse(action);
         if (key is >= Key.Number1 and <= Key.Number6) Call(key - Key.Number1 + 1);
     }
+    internal DockRequest? Decision(SKPoint point, bool rejected = false)
+    {
+        if (Math.Abs(point.X - 450) > 164) return null;
+        if (Math.Abs(point.Y - 238) < 19 && Contact?.Status is "impact" or "invalid") return new("retry", permit.AttemptId, []);
+        if (Math.Abs(point.Y - (Started && Contact == null ? 122 : Contact == null ? 192 : 300)) < 19 && (Contact?.Status != "lock" || rejected)) return new("cancel", permit.AttemptId, []);
+        return null;
+    }
     internal void Click(SKPoint point)
     {
         if (Math.Abs(point.X + 495) < 115 && Math.Abs(point.Y - 205) < 18) { Help = !Help; return; }
@@ -122,11 +129,13 @@ internal sealed class DockingView(DockPermit permit)
         Label(canvas, -286, 205, T("menu"), 17, SKColors.White, 157);
         if (!Started || _clock.ElapsedMilliseconds < _replyUntil)
             Label(canvas, -357, 303, T(Reply).Replace("{dock}", _call.ToString("00")), 19, Mint, 340);
-        else if (Help) Label(canvas, -357, 303, DockGuidance.Read(permit, Pose).Advice(permit, Pose), 19, Mint, 340);
+        else if (Help && Contact == null) Label(canvas, -357, 303, DockGuidance.Read(permit, Pose).Advice(permit, Pose), 19, Mint, 340);
         if (!Started) Label(canvas, 460, 290, T("start"), 26, Mint, 300);
         else if (Contact == null) DockControls.Draw(canvas, Pose.V10);
-        DockInstruments.Draw(canvas, permit, Pose, Started);
-        if (Contact?.Status == "lock")
+        if (Contact == null) DockInstruments.Draw(canvas, permit, Pose, Started);
+        if (Contact is { Status: "impact" or "invalid" } hit) DockImpact.Draw(canvas, hit, _clock.ElapsedMilliseconds - Pose.AtMs, permit.Dock);
+        if (Contact?.Status != "lock" || error != null) Label(canvas, 450, Contact == null ? Started ? 122 : 192 : 300, (Contact == null ? "" : "2 · ") + T("exit"), 22, Gold, 328);
+        if (Contact?.Status == "lock" && error == null)
         {
             long dt = _clock.ElapsedMilliseconds - Pose.AtMs;
             int count = (int)Math.Clamp(dt * 3 / 1450, 0, 3);
