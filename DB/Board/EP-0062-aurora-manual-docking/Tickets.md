@@ -149,3 +149,16 @@ AC-01–03. Проверены допустимые и повреждённые 
 |---|---|---|---|---|
 | 8e90c328629be6f3c99482466ffcb32bae54e110 | Engine | FullyQualifiedName~Dock91Tests|FullyQualifiedName~Dock81Tests|FullyQualifiedName~Dock71Tests|FullyQualifiedName~Dock65Tests|FullyQualifiedName~AuroraDockTests|FullyQualifiedName~Ep0050Us0001Tk0003SwitchWorldsTests|FullyQualifiedName~Ep0050Us0005Tk0004ContinueOwnerTests | 14/14 | 9-Engine-631e64.trx |
 | 8e90c328629be6f3c99482466ffcb32bae54e110 | Client | FullyQualifiedName~Dock92Tests|FullyQualifiedName~Dock93Tests|FullyQualifiedName~Alpha6012|FullyQualifiedName~Alpha6021|FullyQualifiedName~Alpha6031|FullyQualifiedName~DialogueScreenTests | 30/30 | 9-Client-5e9035.trx |
+
+
+### EP-0062-US-0006-capture · повтор после ревью · PASS
+
+AC-01–02. Учтён точный радиус захвата на обеих осях и превышение при дробном времени контакта. Пересобраны зависимые сборки. Прежние проверки сохранены.
+
+- [EP-0062-US-0006-TK-0006-capture-boundary](EP-0062-US-0006-capture/EP-0062-US-0006-TK-0006-capture-boundary/EP-0062-US-0006-TK-0006-capture-boundary.md) — ec75dd3e54ef271c5b97a8138f0d8ffdaa00611a · push подтверждён
+
+| SHA | Проект | Фильтр | Прошли / всего | TRX |
+|---|---|---|---|---|
+| ec75dd3e54ef271c5b97a8138f0d8ffdaa00611a | Client | FullyQualifiedName~Dock62Tests|FullyQualifiedName~Dock64Tests|FullyQualifiedName~Alpha6012|FullyQualifiedName~Alpha6031 | 11/11 | review6-Client-98f320.trx |
+| ec75dd3e54ef271c5b97a8138f0d8ffdaa00611a | Engine | FullyQualifiedName~Dock63Tests|FullyQualifiedName~Dock65Tests|FullyQualifiedName~AuroraDockTests|FullyQualifiedName~Ep0053ChapterReviewTests|FullyQualifiedName~Ep0051Us0005Tk0002Tests | 29/29 | review6-Engine-a10d27.trx |
+| ec75dd3e54ef271c5b97a8138f0d8ffdaa00611a | Motion | FullyQualifiedName~Dock61Tests|FullyQualifiedName~Dock41Tests|FullyQualifiedName~Dock31Tests | 4/4 | review6-Motion-076d5c.trx |
