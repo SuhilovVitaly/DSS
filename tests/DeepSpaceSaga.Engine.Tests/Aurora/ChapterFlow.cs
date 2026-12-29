@@ -55,7 +55,13 @@ internal static class ChapterFlow
     {
         var active = game.CaptureSnapshot().ActiveDialogue!;
         game.ReceiveDialogueCommand(new(Guid.NewGuid().ToString("N"), DialogueAction.Choose, active.InstanceId, active.Revision, choice));
-        return game.CaptureSnapshot();
+        var snapshot = game.CaptureSnapshot();
+        if (choice == "accept_fee" && snapshot.ActiveDialogue is { Docking: { } p } sight)
+        {
+            game.ReceiveDialogueCommand(new(Guid.NewGuid().ToString("N"), DialogueAction.Choose, sight.InstanceId, sight.Revision, choice) { Docking = DockingReferenceRun.Finish(p) });
+            snapshot = game.CaptureSnapshot();
+        }
+        return snapshot;
     }
 
     internal static void Dock(SimulationEngine game)

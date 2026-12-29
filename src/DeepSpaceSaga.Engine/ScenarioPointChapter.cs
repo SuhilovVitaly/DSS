@@ -64,7 +64,11 @@ public sealed partial class SimulationEngine
             Drive(NavigationComputerCommandTypes.Dock, AuroraRoute.StationId);
             var line = _dialogue.Active ?? throw new PointException(PointFailure.Incompatible);
             ReceiveDialogueCommand(new(Id(), DialogueAction.Choose, line.InstanceId, line.Revision, "accept_fee"));
-            CaptureSnapshot();
+            if (CaptureSnapshot().ActiveDialogue is { Docking: { } permit } approach)
+            {
+                ReceiveDialogueCommand(new(Id(), DialogueAction.Choose, approach.InstanceId, approach.Revision, "accept_fee") { Docking = DockingReferenceRun.Finish(permit) });
+                CaptureSnapshot();
+            }
             Require(ChapterShip.IsDocked);
         }
         void Accept(string type)
