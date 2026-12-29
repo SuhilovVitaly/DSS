@@ -114,3 +114,15 @@ AC-01–04 и US-0002. Контакт внутри шага, границы, в�
 | c6c9c19bc945c08a07c3035eff9138f4a55100b5 | Client | FullyQualifiedName~Dock62Tests|FullyQualifiedName~Dock64Tests|FullyQualifiedName~Alpha6012|FullyQualifiedName~Alpha6031 | 11/11 | 6-Client-6e16d0.trx |
 | c6c9c19bc945c08a07c3035eff9138f4a55100b5 | Engine | FullyQualifiedName~Dock63Tests|FullyQualifiedName~Dock65Tests|FullyQualifiedName~AuroraDockTests|FullyQualifiedName~Ep0053ChapterReviewTests|FullyQualifiedName~Ep0051Us0005Tk0002Tests | 29/29 | 6-Engine-a776b7.trx |
 | c6c9c19bc945c08a07c3035eff9138f4a55100b5 | Motion | FullyQualifiedName~Dock61Tests|FullyQualifiedName~Dock41Tests|FullyQualifiedName~Dock31Tests | 3/3 | 6-Motion-83dd3d.trx |
+- EP-0062-US-0007-TK-0001-reset-permit — e120df5d699fe378b406f07cab745d3497dce527 · push подтверждён
+- EP-0062-US-0007-TK-0002-impact — b9eef1a5c835c417f589d44326de805d228aaff1 · push подтверждён
+
+### EP-0062-US-0007-failed-approach · PASS
+
+AC-01–03. Проверены длительность эффекта, причины, отказ от разрешения, повтор с тем же местом, поздний finish и новый запрос. Столкновение не меняет мир.
+
+| SHA | Проект | Фильтр | Прошли / всего | TRX |
+|---|---|---|---|---|
+| b9eef1a5c835c417f589d44326de805d228aaff1 | Client | FullyQualifiedName~Dock72Tests|FullyQualifiedName~Dock62Tests|FullyQualifiedName~Dock64Tests | 3/3 | 7-Client-007fe7.trx |
+| b9eef1a5c835c417f589d44326de805d228aaff1 | Motion | FullyQualifiedName~Dock61Tests | 1/1 | 7-Motion-40d02d.trx |
+| b9eef1a5c835c417f589d44326de805d228aaff1 | Engine | FullyQualifiedName~Dock71Tests|FullyQualifiedName~Dock65Tests|FullyQualifiedName~AuroraDockTests | 10/10 | 7-Engine-c8b55e.trx |
