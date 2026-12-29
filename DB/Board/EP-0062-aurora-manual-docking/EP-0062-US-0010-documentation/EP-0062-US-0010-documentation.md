@@ -18,3 +18,7 @@ dependencies: [EP-0062-US-0001-port-guidance, EP-0062-US-0002-assigned-airlock, 
 ## Approved ticket map
 
 [EP-0062-US-0010-TK-0001-sync](EP-0062-US-0010-TK-0001-sync/EP-0062-US-0010-TK-0001-sync.md) покрывает AC-01 и AC-02.
+
+## Проверка истории
+
+AC-01 и AC-02 выполнены. [Инвентаризация, ссылки, граф и ограничения](../Tickets.md). Программные проверки Markdown неприменимы.
