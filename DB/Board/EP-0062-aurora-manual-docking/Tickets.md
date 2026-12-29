@@ -35,3 +35,19 @@
 ## Осмотр оператором
 
 В Aurora v2 после прибытия отказаться, повторить запрос, проверить назначение и блокировку до старта. На 1366×768, 1920×1080 и 3440×1440 проверить видимость приборов и управление мышью и клавиатурой. Выполнить остановку, отход, коррекцию X/Y и совмещение замков вручную и с C. Войти слишком быстро, проверить вспышку, повторить успешно, продолжить после загрузки и вернуться с компьютером. Отдельно проверить смену языка, потерю фокуса, отказ записи. Признаки ошибки — двойная команда, перекрытие приборов, пропуск разрешения, изменение баланса до захвата и повторный первый визит.
+
+## Выполнение
+
+Debug, dotnet build tests/DeepSpaceSaga.<проект>.Tests -m:1 и dotnet test <ArtifactsPath>/bin/DeepSpaceSaga.<проект>.Tests/debug/DeepSpaceSaga.<проект>.Tests.dll --filter <фильтр> --results-directory <run> --logger trx;LogFileName=<TRX>. ArtifactsPath = <run>/build. Лимит дерева 300000 мс. Для PASS ноль ошибок и пропусков. Отбор по критериям таблицы и соседним маршрутам. Окно NOT RUN, оператор.
+
+Run — D:/DeepSpaceSaga/artifacts/validation/ep-0062/exec-1798569122880/
+- EP-0062-US-0001-TK-0001-arrival-lines — e3c59b485d00dcf862866e478e21b065f0502a74 · push подтверждён
+- EP-0062-US-0001-TK-0002-map-cue — 9c2f669f0948f9c2a0633d4d180ab3b193ca1acc · push подтверждён
+
+### EP-0062-US-0001-port-guidance · PASS
+
+AC-01–03. Проверены обе локали, ширина реплик, граница зоны, пауза, отказ и приоритет дрейфа. По ревью подсветка остаётся привязана к доступной команде без изменения времени.
+
+| SHA | Проект | Фильтр | Прошли / всего | TRX |
+|---|---|---|---|---|
+| 9c2f669f0948f9c2a0633d4d180ab3b193ca1acc | Client | FullyQualifiedName~Dock11Tests|FullyQualifiedName~Dock12Tests|FullyQualifiedName~AuroraDockHintTests|FullyQualifiedName~Alpha5823|FullyQualifiedName~Alpha5824 | 9/9 | 1-Client-a8bd2e.trx |
