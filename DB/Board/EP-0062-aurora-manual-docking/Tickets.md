@@ -205,3 +205,52 @@ AC-01–03. Проверены оба пути ввода, перехват пр
 - AC-01. Сверены фактические переходы permit → ручной захват → security → freeport, условия автоматизации, клавиши и формат Save22. Независимое повторное ревью всего diff 49ee0cce9..bdb195e9f подтвердило соответствие документации и закрытие замечаний.
 - AC-02. Проверены ID, статусы, карты и публикации. Offline Graphify через tools/graphify/rebuild.py на bdb195e9f. В каталоге запуска сохранены graph-semantic-docking.json и экспорт graph/ по перечню graph/verification.json, включая graph/graph.json, graph/GRAPH_REPORT.md, graph/input-evidence.json и результаты аудита. Проверены хеши экспорта, 3486 исходников, 11 семантических источников и присутствие контракта, движения и визира. 44 442 узла, 115 997 связей. Ноль пропавших файлов, неверных позиций, висячих связей и петель после обработки.
 - Ограничения графа. Семантика выборочная, EP-0062 включён отдельным фрагментом. Служебные записи реестра, README документации и JSON локалей не входят в структурное покрытие. Парсер частично разобрал неизменённый ModulePanelLocalizationTests.cs на строке 25. Отсечены 2489 неразрешённых рёбер и 2150 петель, у 6260 ссылочных узлов нет локальной декларации. HTML агрегирован. Граф служит навигации.
+
+## Итоговый тематический прогон
+
+**Готово к визированию оператором.** Приёмка открыта. Проверенный SHA bd7add989b54b344bcd2c2d8d075ecbded9d9a2d. Публикация в origin, https://github.com/SuhilovVitaly/DSS, ветка feature/ep-0062-aurora-manual-docking. Последующий коммит содержит только этот отчёт. Слияние и публикация сборки не выполнялись.
+
+**PASS — 214 выполнено, 214 прошли, 0 упали, 0 пропущено.** После US-0010 заново собраны четыре тестовых проекта Debug, без ошибок и предупреждений. Команды и корень TRX указаны выше. В таблицах PASS выполнены все тесты из столбца «всего», упало и пропущено по нулю. Для исходного сбоя 3-Client-582a90.trx действуют тот же фильтр Client истории 3, конфигурация и команда, выполнены 38, прошли 37, упал 1, пропущено 0. Для воспроизведения разделитель альтернатив в фильтре — вертикальная черта без экранирования Markdown. Переменные TEMP, TMP и DSS_VALIDATION_ROOT указывают на каталог запуска, DSS_CLIENT_OUTPUT на build/bin/DeepSpaceSaga.Client/debug в нём.
+
+| SHA | Проект | Фильтр | Прошли / всего | TRX |
+|---|---|---|---|---|
+| bd7add989b54b344bcd2c2d8d075ecbded9d9a2d | Engine | FullyQualifiedName~Dock22Tests\|FullyQualifiedName~Dock63Tests\|FullyQualifiedName~Dock65Tests\|FullyQualifiedName~Dock71Tests\|FullyQualifiedName~Dock81Tests\|FullyQualifiedName~Dock91Tests\|FullyQualifiedName~AuroraDockTests\|FullyQualifiedName~Ep0053ChapterReviewTests\|FullyQualifiedName~Ep0051Us0005Tk0002Tests\|FullyQualifiedName~Ep0053Us0021Tk0002Tests\|FullyQualifiedName~Ep0050Us0001Tk0003SwitchWorldsTests\|FullyQualifiedName~Ep0050Us0005Tk0004ContinueOwnerTests\|FullyQualifiedName~DeepSpaceSaga.Engine.Tests.DialogueTests\|FullyQualifiedName~Ep0053Us0020Tk0003Tests\|FullyQualifiedName~Ep0055Us0018Tk0002Tests\|FullyQualifiedName~Ep0055Us0014Tk0005Tests\|FullyQualifiedName~DockCommandTests\|FullyQualifiedName~DialogueEffectTests\|FullyQualifiedName~OrbitalDockingDepartureTests\|FullyQualifiedName~Ep0050Us0009Tk0001DockFixtureTests | 83/83 | final-Engine-9f5372.trx |
+| bd7add989b54b344bcd2c2d8d075ecbded9d9a2d | Contracts | FullyQualifiedName~Dock21Tests\|FullyQualifiedName~DialogueContractTests | 2/2 | final-Contracts-f8a386.trx |
+| bd7add989b54b344bcd2c2d8d075ecbded9d9a2d | Motion | FullyQualifiedName~Dock31Tests\|FullyQualifiedName~Dock41Tests\|FullyQualifiedName~Dock61Tests | 4/4 | final-Motion-0e229c.trx |
+| bd7add989b54b344bcd2c2d8d075ecbded9d9a2d | Client | FullyQualifiedName~Dock11Tests\|FullyQualifiedName~Dock12Tests\|FullyQualifiedName~Dock23Tests\|FullyQualifiedName~Dock32Tests\|FullyQualifiedName~Dock33Tests\|FullyQualifiedName~Dock42Tests\|FullyQualifiedName~Dock51Tests\|FullyQualifiedName~Dock52Tests\|FullyQualifiedName~Dock53Tests\|FullyQualifiedName~Dock62Tests\|FullyQualifiedName~Dock64Tests\|FullyQualifiedName~Dock72Tests\|FullyQualifiedName~Dock82Tests\|FullyQualifiedName~Dock92Tests\|FullyQualifiedName~Dock93Tests\|FullyQualifiedName~AuroraDockHintTests\|FullyQualifiedName~Alpha5823\|FullyQualifiedName~Alpha5824\|FullyQualifiedName~KeyboardEdgeTrackerTests\|FullyQualifiedName~Alpha6012\|FullyQualifiedName~Alpha6031\|FullyQualifiedName~Alpha6021\|FullyQualifiedName~DialogueScreenTests\|FullyQualifiedName~DockingTutorialTests\|FullyQualifiedName~ComicDialogueTests\|FullyQualifiedName~DialogueIntegrationTests\|FullyQualifiedName~DockingZoneTests\|FullyQualifiedName~GameSessionDockingRequestTests\|FullyQualifiedName~GameSessionDockAutoOpenTests | 125/125 | final-Client-b7559a.trx |
+
+### Покрытие и ревью
+
+В итоговых TRX найдены все 25 именованных проверок из таблицы критериев, регрессии CaptureRadiusIncludesExactIntersection и PendingCancelBlocksNativeManeuversAndFocusResume. Для каждой строки AC выше действуют результаты её истории и одноимённой проверки итогового прогона. Все выбранные фильтры дали тесты.
+
+| Истории | Совместная проверка | Что остаётся оператору |
+|---|---|---|
+| 1–2 | RU/EN, урок на карте, отказ и повтор, сериализация, назначение, видимость шести шлюзов | Понятность первого вызова и маркировки |
+| 3–5 | Общая математика Motion, разбиение времени, все скорости вращения, удержание, шаги, ползунок, подсказки и прогноз | Реальные клавиатура, мышь, раскладки, масштаб и фокус |
+| 6–7 | Первый контакт, захват и удар, отзыв старой попытки, отказ и повтор, платёж, сюжет, полный маршрут первой главы | Эффект удара, звук если применим, читаемость замков |
+| 8–9 | Возврат, разрешение компьютеру, загрузка старых слотов, ошибка записи, защита от повтора, непрерывность сессии | Продолжение в окне, возврат из меню |
+| 10 | Сверка 55 файлов, 700 путей с итоговой ссылкой US-0010, Graphify и публикации | Виза на переданную версию |
+
+Ревью 49ee0cce9..7005b5928 выявило ошибку на границе 0,42 м, закрытые приборами корабли и обход блокировки ввода при записи. Исправления US-0006-TK-0006 и US-0009-TK-0004/0005 проверены повторными наборами 44 и 127 тестов. US-0003-TK-0004 устранил сравнение разных дистанций в тесте проекции. Независимый ревьюер закрыл все три замечания на bdb195e9f. После него изменены только отчёты в Board. Проверка совокупного diff подтвердила разделение ответственности. Contracts передаёт допуск и импульсы, Motion вычисляет пересечение, Engine владеет назначением, проверкой и расчётом, LocalClient удерживает результат до записи, Client показывает прогноз и подтверждённый этап.
+
+Глобальный прогон, длительные серии seed, калибровка экономики и замеры производительности не входят в критерии. Нативное окно и продуктовая оценка — NOT RUN, оператор. Агент игру не запускал. Для осмотра по сценарию выше использовать изолированный профиль и проверенный меньший монитор. Отметить длительность до захвата, число попыток и место запроса помощи. После удара не должно быть ущерба или списания, после загрузки до контакта ожидается готовность с тем же шлюзом, после захвата — один визит. CI и релиз не проверялись.
+
+## Служебные коммиты
+
+Коммиты 30 тикетов приведены отдельно выше. Ниже перечислены все остальные коммиты до публикации итогового отчёта. Для каждого проверено присутствие в истории опубликованной ветки.
+
+| Назначение | SHA | Push |
+|---|---|---|
+| EP-0062: record approval, scope, coverage and publication baseline | 2d06b97b8be814baccb10c931fd8b0e6e3073c94 | подтверждён |
+| EP-0062-US-0001-port-guidance проверка и ревью | 1a454a93d797eb8cdd6eacc14c0dce3f7ebe97ac | подтверждён |
+| EP-0062-US-0002-assigned-airlock проверка и ревью | 22f0360f2a54982e4ab0165be31b3caf3faa7d67 | подтверждён |
+| EP-0062-US-0003-translation проверка и ревью | d99afc3960a59a5ddc7539b0a7394b541a3cd6c4 | подтверждён |
+| EP-0062-US-0004-roll-match проверка и ревью | 7727d0365fdae18eea27c7c5a85d6d3ce2f2a62a | подтверждён |
+| EP-0062-US-0005-flight-guidance проверка и ревью | fce1fc8f1b771daea214a59a0888371d5064a0de | подтверждён |
+| EP-0062-US-0006-capture проверка и ревью | e2da05a5947d954f9c522cc7d126e0e5fa90db1e | подтверждён |
+| EP-0062-US-0007-failed-approach проверка и ревью | fef8c4f68930c538d2ea5bcee95e0175f8640e4e | подтверждён |
+| EP-0062-US-0008-return-assist проверка и ревью | 6f49da21f23ef77fcb5c406a88c805e9d3c1a422 | подтверждён |
+| EP-0062-US-0009-resume проверка и ревью | 7005b5928327a2c3670f1f46d15c1f14faccaf4c | подтверждён |
+| EP-0062-US-0006-capture повторная проверка после ревью | 9c89303e4b128e5f6c8688b31d5fb4605e4587f0 | подтверждён |
+| EP-0062-US-0009-resume повторная проверка после ревью | 31da69ea068391ee6221ef3dbca92898f66a9819 | подтверждён |
+| EP-0062-US-0010-documentation Проверка документации, навигации и графа | bd7add989b54b344bcd2c2d8d075ecbded9d9a2d | подтверждён |
