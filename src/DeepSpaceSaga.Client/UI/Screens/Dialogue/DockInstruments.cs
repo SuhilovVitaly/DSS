@@ -27,7 +27,14 @@ internal static class DockInstruments
         Axis(true, p.X, p.Vx10); Axis(false, p.Y, p.Vy10);
         Label(c, -196, -234, $"{p.Range:F2} " + T("m"), 24, SKColors.White, 186);
         Label(c, 196, -234, $"{p.V10 / 10d:F1} " + T("mps"), 24, p.V10 > 6 ? Gold : Mint, 186);
+        var info = DockGuidance.Read(permit, p);
+        Label(c, 0, 240, T("eta") + "  " + (info.Eta is double eta ? $"{eta:F1} " + T("s") : "—"), 19, SKColors.White, 310);
+        Label(c, 0, 276, T("limit").Replace("{limit}", T("m") == "м" ? "0,65" : "0.65"), 18, p.V10 > 6 ? Gold : Mint, 310);
         if (!live) return;
+        Label(c, -80, 314, T("position") + " ≤ 0.42", 16, info.Centered ? Mint : Gold, 150);
+        Label(c, 80, 314, T("drifting") + " < 0.24", 16, info.Stable ? Mint : Gold, 150);
+        if (info.Alert is { } alert) Label(c, -430, -145, T(alert).Replace("{count}", info.Steps.ToString()), 21, Gold, 348);
+        if (info.Forecast is double roll) Label(c, 425, -145, T("forecast").Replace("{value}", roll.ToString("F1")), 19, Math.Abs(roll) <= 6 ? Mint : Gold, 300);
         double error = DockMotion.RollError(p.Angle);
         int delta = DockMotion.RelativeSpin(permit, p);
         SKColor level = Math.Abs(error) <= 6 ? Mint : Gold;
@@ -50,5 +57,12 @@ internal static class DockInstruments
         using var paint = new SKPaint { IsAntialias = true, Style = SKPaintStyle.Stroke, Color = Gold, StrokeWidth = 2 };
         c.DrawLine(0, 0, target.X, target.Y, paint);
         c.DrawCircle(target.X, target.Y, 9, paint);
+        if (p.Vx10 != 0 || p.Vy10 != 0)
+        {
+            paint.Color = Mint;
+            float x = target.X - p.Vx10 * target.Scale / 10, y = target.Y - p.Vy10 * target.Scale / 10;
+            c.DrawLine(target.X, target.Y, x, y, paint);
+            c.DrawCircle(x, y, 7, paint);
+        }
     }
 }

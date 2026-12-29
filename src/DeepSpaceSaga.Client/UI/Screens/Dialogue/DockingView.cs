@@ -14,6 +14,8 @@ internal sealed class DockingView(DockPermit permit)
     {
         using var p = new SKPaint { IsAntialias = true, Color = new SKColor(0xf0081726), TextSize = size, TextAlign = SKTextAlign.Center };
         canvas.DrawRoundRect(SKRect.Create(x - width / 2, y - size * .8f, width, size * 1.6f), 4, 4, p);
+        if (T("m") == "м") text = text.Replace('.', ',');
+        else text = text.Replace(',', '.');
         p.Color = color;
         p.TextSize *= Math.Min(1, (width - 10) / Math.Max(1, p.MeasureText(text)));
         canvas.DrawText(text, x, y - (p.FontMetrics.Ascent + p.FontMetrics.Descent) / 2, p);
