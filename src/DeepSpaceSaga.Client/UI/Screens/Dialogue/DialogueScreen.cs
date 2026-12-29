@@ -15,6 +15,9 @@ internal sealed class DialogueScreen : IScreen
     private readonly GameSessionHandle? _handle;
     private readonly string _instanceId;
     private DialogueState _state;
+    private DockingView? _sight;
+    internal DockingView? Sight => _state.Docking is not { } p ? _sight = null :
+        _sight?.Permit == p ? _sight : _sight = new(p);
     private DialogueCommand? _sentCommand;
     private string? _ackCode;
     private Task? _sendTask;
@@ -155,6 +158,11 @@ internal sealed class DialogueScreen : IScreen
     public ScreenEvent OnKeyDown(Key key)
     {
         if (Poll() == ScreenEvent.CloseDialogue) return ScreenEvent.CloseDialogue;
+        if (Sight is { } sight)
+        {
+            sight.KeyDown(key);
+            return ScreenEvent.None;
+        }
         if (EditingProfile)
         {
             if (_form is { RetryPending: true } retry && PublicDemoProfile.IsAlpha)
@@ -211,6 +219,11 @@ internal sealed class DialogueScreen : IScreen
             if (_form is { RetryPending: true } retry && PublicDemoProfile.IsAlpha)
                 return retry.Storage.Click(x, y, ChapterStoragePrompt.Failed(_handle), () => Submit(retry));
             if (Form is { } form && form.Click(x, y, _width, _height)) Submit(form);
+            return ScreenEvent.None;
+        }
+        if (Sight is { } dock)
+        {
+            dock.Click(DockingView.Point(x, y, _width, _height));
             return ScreenEvent.None;
         }
         if (HasMenuButton && BeaconStoryboard.MenuButton(_width, _height).Contains(x, y))
@@ -320,6 +333,12 @@ internal sealed class DialogueScreen : IScreen
         if (Form is { } form)
         {
             form.Draw(canvas, width, height, Text(_state.TextKey));
+            return;
+        }
+        if (Sight is { } sight)
+        {
+            _speakerPortrait ??= Portrait(_state.SpeakerRole, _state.SpeakerPortraitImage, _state.ParticipantId);
+            sight.Draw(canvas, width, height, _speakerPortrait, _state.SpeakerDisplayName ?? _state.ParticipantId);
             return;
         }
         if (_state.Frame is { } current)
