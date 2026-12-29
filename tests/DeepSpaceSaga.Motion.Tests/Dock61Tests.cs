@@ -5,6 +5,17 @@ namespace DeepSpaceSaga.Motion.Tests;
 public sealed class Dock61Tests
 {
     [Fact]
+    public void CaptureRadiusIncludesExactIntersection()
+    {
+        var permit = new DockPermit("a", "s", "p", 4, 18, 1, 0, 2, 0);
+        var p = new DockPose(0, .5, .32, 0, 1, 0, 5, 0, 2);
+        Assert.Equal("lock", DockMotion.Crossing(permit, p, 1000)!.Status);
+        Assert.Equal("lock", DockMotion.Crossing(permit, p with { X = 0, Y = -.32, Vx10 = 0, Vy10 = -1 }, 1000)!.Status);
+        Assert.Equal("offset", DockMotion.Crossing(permit, p with { Range = .5001 }, 1001)!.Reason);
+        Assert.Equal("offset", DockMotion.Crossing(permit, p with { Y = .0001 }, 1000)!.Reason);
+    }
+
+    [Fact]
     public void FirstIntersectionDecidesOutcome()
     {
         var permit = new DockPermit("a", "s", "p", 4, 18, 1, 0, 2, 0);
