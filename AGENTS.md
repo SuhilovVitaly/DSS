@@ -17,3 +17,7 @@ The canonical agent guide has moved to:
 - [DB/Documentation/00-Process/AGENTS.md](DB/Documentation/00-Process/AGENTS.md)
 
 Agents should read that file before changing this repository.
+
+Prefer in-memory tests and validation whenever possible. Follow the
+[validation rules](DB/Documentation/00-Process/AGENTS.md#validation-artifacts)
+for required files and evidence.
