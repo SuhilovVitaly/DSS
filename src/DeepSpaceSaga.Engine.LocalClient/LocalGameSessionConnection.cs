@@ -141,6 +141,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
                 // Do not discard event-bearing snapshots while the chapter write is being retried.
                 if (_chapterWrite is { } write)
                     await write.Published.Task.WaitAsync(ct).ConfigureAwait(false);
+                if (_dockWrite is { } docking) await docking.Task.WaitAsync(ct).ConfigureAwait(false);
                 _snapshots.Publish(snapshot);
             }
         }
@@ -200,6 +201,21 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
     private volatile bool _defeatStored;
     private string? _pendingLootCheckpoint;
     private DialogueCommand? _pendingDialogueCheckpoint;
+    private volatile TaskCompletionSource? _dockWrite;
+    private void PublishDock()
+    {
+        var pending = _dockWrite;
+        _dockWrite = null;
+        pending?.TrySetResult();
+    }
+
+    private static bool SameDialogue(DialogueCommand a, DialogueCommand b)
+    {
+        if (a == b) return true;
+        return a.Docking is { } x && b.Docking is { } y &&
+            a with { Docking = null } == b with { Docking = null } && x.Operation == y.Operation && x.AttemptId == y.AttemptId &&
+            !x.Inputs.IsDefault && !y.Inputs.IsDefault && x.Inputs.SequenceEqual(y.Inputs);
+    }
     private async ValueTask<TacticalBattleResponse> TacticalLootCall(Func<TacticalBattleResponse> action, CancellationToken token,
         bool checkpointBeforeOwnedStart = false)
     {
@@ -483,15 +499,18 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
             var pending = _pendingDialogueCheckpoint;
             if (pending is not null)
             {
-                if (pending.CommandId == command.CommandId && pending != command)
+                bool retry = SameDialogue(pending, command);
+                if (pending.CommandId == command.CommandId && !retry)
                     throw new InvalidOperationException("Conflicting dialogue command identity.");
                 await FlushDialogueCheckpointAsync(cancellationToken).ConfigureAwait(false);
-                if (pending == command) return;
+                if (retry) return;
             }
             BlockDuringRescue();
             bool final = _engine.IsRescueDeparture(command);
             if (final) _rescueStatus = RescueCheckpointStatus.Pending;
             bool atSecurity = _freeportEnabled && _engine.PointOwner is { FirstDocked: true, FreeportSection: null };
+            if (command.Docking != null || command.ChoiceId is "accept_fee" or "refuse_fee" && _engine.PointOwner is { StoryVersion: 2 })
+                _dockWrite = new(TaskCreationOptions.RunContinuationsAsynchronously);
             if (_engine.QueueDialogueCommand(command))
             {
                 _pendingDialogueCheckpoint = command;
@@ -506,7 +525,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
                 }
                 await FlushDialogueCheckpointAsync(cancellationToken).ConfigureAwait(false);
             }
-            else { if (final) _rescueStatus = RescueCheckpointStatus.Unavailable; _engine.RequestSnapshot(); }
+            else { PublishDock(); if (final) _rescueStatus = RescueCheckpointStatus.Unavailable; _engine.RequestSnapshot(); }
         }
         finally { _checkpointGate.Release(); }
     }
@@ -533,6 +552,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
         }
         else await WriteSaveAsync(SaveSlotNaming.ContinuationSlotId, null, token).ConfigureAwait(false);
         _pendingDialogueCheckpoint = null;
+        PublishDock();
         _engine.RequestSnapshot();
     }
 
@@ -598,6 +618,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
         try
         {
             RequirePublishedChapter();
+            if (_dockWrite != null) throw new InvalidOperationException("chapter_checkpoint_pending");
             if (_engine.HasActiveLootOperations) throw new InvalidOperationException(BattleLootReasons.OperationsRunning);
             if (_pendingLootCheckpoint is not null) throw new InvalidOperationException("battle_results_checkpoint_pending");
             await WriteSaveAsync(slotId, minimumSequence, cancellationToken).ConfigureAwait(false);
