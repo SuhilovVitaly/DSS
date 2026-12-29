@@ -72,6 +72,7 @@ dependencies: [EP-0062-US-0003-translation, EP-0062-US-0004-roll-match]
 | [EP-0062-US-0006-TK-0003-chapter-route](EP-0062-US-0006-TK-0003-chapter-route/EP-0062-US-0006-TK-0003-chapter-route.md) | Провести контрольный маршрут через реальный захват | engine | EP-0062-US-0006-TK-0001, EP-0062-US-0002-TK-0002 | AC-01, AC-03, AC-04 |
 | [EP-0062-US-0006-TK-0004-alpha-route](EP-0062-US-0006-TK-0004-alpha-route/EP-0062-US-0006-TK-0004-alpha-route.md) | Сохранить путь первой стоянки в проверках клиента | client | EP-0062-US-0006-TK-0001, EP-0062-US-0006-TK-0002 | AC-02, AC-03, AC-04 |
 | [EP-0062-US-0006-TK-0005-commit](EP-0062-US-0006-TK-0005-commit/EP-0062-US-0006-TK-0005-commit.md) | Применить расчёт и сюжет только после принятого входа | engine | EP-0062-US-0006-TK-0003, EP-0062-US-0006-TK-0004, EP-0062-US-0006-TK-0002 | AC-01, AC-02, AC-03, AC-04 |
+| [EP-0062-US-0006-TK-0006-capture-boundary](EP-0062-US-0006-TK-0006-capture-boundary/EP-0062-US-0006-TK-0006-capture-boundary.md) | Зафиксировать включённый радиус на пересечении | motion | EP-0062-US-0006-TK-0005-commit | AC-01, AC-02 |
 
 ## Gaps and backlog
 

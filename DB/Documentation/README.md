@@ -29,7 +29,7 @@
 - [Команды корабля](02-FirstRelease/Mechanics/CommandPanels.md).
 - [Экипаж и жилые модули](02-FirstRelease/Mechanics/CrewAndHabitation.md).
 - [Перевозки пассажиров и груза](02-FirstRelease/Mechanics/DemoTransportContracts.md).
-- [Стыковка](02-FirstRelease/Mechanics/Docking.md).
+- [Стыковка и управление «Визиром»](02-FirstRelease/Mechanics/Docking.md).
 - [Energy Cells и электричество](02-FirstRelease/Mechanics/ElectricityAndEnergyCells.md).
 - [Топливо двигателя](02-FirstRelease/Mechanics/Fuel.md).
 - [Добыча и обследование](02-FirstRelease/Mechanics/IceMining.md).

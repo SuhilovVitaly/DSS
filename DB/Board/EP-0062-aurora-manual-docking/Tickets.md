@@ -2,7 +2,7 @@
 
 Ветка `origin/feature/ep-0062-aurora-manual-docking` от `49ee0cce98789b968c83928cba2ee4ab4bed5caa`. Карточки перенесены из `23132bad495ef71e6a0d9d578c4f52845488ad51` без других правок ветки альфы.
 
-[Порядок](Documentation.md) · [Завершающая сверка](EP-0062-US-0010-documentation/EP-0062-US-0010-documentation.md). В таблицах историй сопоставлены критерии и тикеты. Проверки ниже запланированы до исполнения. Игра не запускается. Приёмка оператором открыта.
+[Порядок](Documentation.md) · [Завершающая сверка](EP-0062-US-0010-documentation/EP-0062-US-0010-documentation.md). В таблицах историй сопоставлены критерии и тикеты. Фильтры, версии и результаты приведены далее. Исходный прогон US-0003 на 3307f4054 дал 37/38 в 3-Client-582a90.trx. Причина и повтор раскрыты в TK-0004 этой истории. В остальных строках PASS учитываются только успешные прогоны. Игра не запускается. Приёмка оператором открыта.
 
 | Критерии истории | Тикет | Именованный тест |
 |---|---|---|
@@ -31,6 +31,11 @@
 | [AC-01, AC-02, AC-03] | [EP-0062-US-0009-TK-0001-restore-permit](EP-0062-US-0009-resume/EP-0062-US-0009-TK-0001-restore-permit/EP-0062-US-0009-TK-0001-restore-permit.md) | DeepSpaceSaga.Engine.Tests.Dock91Tests.RestoredPermitIsBoundToItsWorld |
 | [AC-01, AC-02] | [EP-0062-US-0009-TK-0002-durable-result](EP-0062-US-0009-resume/EP-0062-US-0009-TK-0002-durable-result/EP-0062-US-0009-TK-0002-durable-result.md) | DeepSpaceSaga.Client.Tests.Dock92Tests.RetryAfterWriteFaultKeepsOneVisit |
 | [AC-01, AC-02, AC-03] | [EP-0062-US-0009-TK-0003-resume-ui](EP-0062-US-0009-resume/EP-0062-US-0009-TK-0003-resume-ui/EP-0062-US-0009-TK-0003-resume-ui.md) | DeepSpaceSaga.Client.Tests.Dock93Tests.ContinueShowsOnePlayableState |
+| [AC-04] | [EP-0062-US-0003-TK-0004-projection-scale](EP-0062-US-0003-translation/EP-0062-US-0003-TK-0004-projection-scale/EP-0062-US-0003-TK-0004-projection-scale.md) | Dock33Tests.AxisReadoutsMatchPilotMotion |
+| [AC-01, AC-02] | [EP-0062-US-0006-TK-0006-capture-boundary](EP-0062-US-0006-capture/EP-0062-US-0006-TK-0006-capture-boundary/EP-0062-US-0006-TK-0006-capture-boundary.md) | Dock61Tests.CaptureRadiusIncludesExactIntersection |
+| [AC-01, AC-02] | [EP-0062-US-0009-TK-0004-sight-layout](EP-0062-US-0009-resume/EP-0062-US-0009-TK-0004-sight-layout/EP-0062-US-0009-TK-0004-sight-layout.md) | Dock93Tests.ContinueShowsOnePlayableState |
+| [AC-02, AC-03] | [EP-0062-US-0009-TK-0005-storage-input](EP-0062-US-0009-resume/EP-0062-US-0009-TK-0005-storage-input/EP-0062-US-0009-TK-0005-storage-input.md) | DialogueScreenTests.PendingCancelBlocksNativeManeuversAndFocusResume |
+| [AC-01, AC-02] | [EP-0062-US-0010-TK-0001-sync](EP-0062-US-0010-documentation/EP-0062-US-0010-TK-0001-sync/EP-0062-US-0010-TK-0001-sync.md) | Сверка источников, ссылок и графа |
 
 ## Осмотр оператором
 
@@ -50,7 +55,8 @@ AC-01–03. Проверены обе локали, ширина реплик, �
 
 | SHA | Проект | Фильтр | Прошли / всего | TRX |
 |---|---|---|---|---|
-| 9c2f669f0948f9c2a0633d4d180ab3b193ca1acc | Client | FullyQualifiedName~Dock11Tests|FullyQualifiedName~Dock12Tests|FullyQualifiedName~AuroraDockHintTests|FullyQualifiedName~Alpha5823|FullyQualifiedName~Alpha5824 | 9/9 | 1-Client-a8bd2e.trx |
+| 9c2f669f0948f9c2a0633d4d180ab3b193ca1acc | Client | FullyQualifiedName~Dock11Tests\|FullyQualifiedName~Dock12Tests\|FullyQualifiedName~AuroraDockHintTests\|FullyQualifiedName~Alpha5823\|FullyQualifiedName~Alpha5824 | 9/9 | 1-Client-a8bd2e.trx |
+
 - EP-0062-US-0002-TK-0001-permit-contract — ab7d2661e96faaafc13f66285cdd547b7ea65e85 · push подтверждён
 - EP-0062-US-0002-TK-0002-berth — e896c8bf12af95f70363155c76467e876e66bfe5 · push подтверждён
 - EP-0062-US-0002-TK-0003-ready-view — f351cdb3a6be24ab5390c9e29345dcaacc0d645f · push подтверждён
@@ -64,6 +70,7 @@ AC-01–03. Проверены JSON, раскладка на 128 seed, выбо�
 | f351cdb3a6be24ab5390c9e29345dcaacc0d645f | Contracts | FullyQualifiedName~Dock21Tests | 1/1 | 2-Contracts-a1e202.trx |
 | f351cdb3a6be24ab5390c9e29345dcaacc0d645f | Engine | FullyQualifiedName~Dock22Tests | 1/1 | 2-Engine-03db94.trx |
 | f351cdb3a6be24ab5390c9e29345dcaacc0d645f | Client | FullyQualifiedName~Dock23Tests | 1/1 | 2-Client-bb470f.trx |
+
 - EP-0062-US-0003-TK-0001-linear-motion — 9d4efff94df922dcee6e32ef2ef9e66e72b25e56 · push подтверждён
 - EP-0062-US-0003-TK-0002-one-press — 5ffd7a044f977ec3b5ce2a792d7499677cb273e4 · push подтверждён
 - EP-0062-US-0003-TK-0003-translation-hud — 3307f4054f9bc07e9a936c7e300ba1b4ac0e4ae5 · push подтверждён
@@ -76,7 +83,8 @@ AC-01–04. Проверены шаги, скорость, ползунок, п�
 | SHA | Проект | Фильтр | Прошли / всего | TRX |
 |---|---|---|---|---|
 | e5a6702af845dcd2f18b65a84f79a065e58e6b96 | Motion | FullyQualifiedName~Dock31Tests | 1/1 | 3-Motion-890f83.trx |
-| e5a6702af845dcd2f18b65a84f79a065e58e6b96 | Client | FullyQualifiedName~Dock23Tests|FullyQualifiedName~Dock32Tests|FullyQualifiedName~Dock33Tests|FullyQualifiedName~KeyboardEdgeTrackerTests | 38/38 | 3-Client-6049e4.trx |
+| e5a6702af845dcd2f18b65a84f79a065e58e6b96 | Client | FullyQualifiedName~Dock23Tests\|FullyQualifiedName~Dock32Tests\|FullyQualifiedName~Dock33Tests\|FullyQualifiedName~KeyboardEdgeTrackerTests | 38/38 | 3-Client-6049e4.trx |
+
 - EP-0062-US-0004-TK-0001-relative-roll — 6a8809af805d377a6ba4bdca19b40197deba6539 · push подтверждён
 - EP-0062-US-0004-TK-0002-roll-display — bfd8ea814fcb0a4d8a6a027a9adb3ef88ea6f7f4 · push подтверждён
 
@@ -86,8 +94,9 @@ AC-01–04. Сверены шесть скоростей, Q/E/C, границы 
 
 | SHA | Проект | Фильтр | Прошли / всего | TRX |
 |---|---|---|---|---|
-| bfd8ea814fcb0a4d8a6a027a9adb3ef88ea6f7f4 | Motion | FullyQualifiedName~Dock41Tests|FullyQualifiedName~Dock31Tests | 2/2 | 4-Motion-a51fb6.trx |
-| bfd8ea814fcb0a4d8a6a027a9adb3ef88ea6f7f4 | Client | FullyQualifiedName~Dock42Tests|FullyQualifiedName~Dock33Tests|FullyQualifiedName~Dock32Tests | 3/3 | 4-Client-f9b8c1.trx |
+| bfd8ea814fcb0a4d8a6a027a9adb3ef88ea6f7f4 | Motion | FullyQualifiedName~Dock41Tests\|FullyQualifiedName~Dock31Tests | 2/2 | 4-Motion-a51fb6.trx |
+| bfd8ea814fcb0a4d8a6a027a9adb3ef88ea6f7f4 | Client | FullyQualifiedName~Dock42Tests\|FullyQualifiedName~Dock33Tests\|FullyQualifiedName~Dock32Tests | 3/3 | 4-Client-f9b8c1.trx |
+
 - EP-0062-US-0005-TK-0001-pilot-lexicon — 664f2da6b4b718f2d8c201eb8a1394503d982f9b · push подтверждён
 - EP-0062-US-0005-TK-0002-approach-cues — 024ea03f7efb4f2f534083dbe548a925524bf53c · push подтверждён
 - EP-0062-US-0005-TK-0003-live-help — b8ed64ce8e6fa499751455c3954f4061ff03555a · push подтверждён
@@ -98,7 +107,8 @@ AC-01–03. Проверены локали, ETA, границы срочнос�
 
 | SHA | Проект | Фильтр | Прошли / всего | TRX |
 |---|---|---|---|---|
-| b8ed64ce8e6fa499751455c3954f4061ff03555a | Client | FullyQualifiedName~Dock51Tests|FullyQualifiedName~Dock52Tests|FullyQualifiedName~Dock53Tests|FullyQualifiedName~Dock33Tests|FullyQualifiedName~Dock42Tests|FullyQualifiedName~AuroraDockHintTests | 8/8 | 5-Client-fa0c72.trx |
+| b8ed64ce8e6fa499751455c3954f4061ff03555a | Client | FullyQualifiedName~Dock51Tests\|FullyQualifiedName~Dock52Tests\|FullyQualifiedName~Dock53Tests\|FullyQualifiedName~Dock33Tests\|FullyQualifiedName~Dock42Tests\|FullyQualifiedName~AuroraDockHintTests | 8/8 | 5-Client-fa0c72.trx |
+
 - EP-0062-US-0006-TK-0001-contact — 885bdc0a8f9170479521bfc86983cad2db1a4414 · push подтверждён
 - EP-0062-US-0006-TK-0002-seal-report — f1428541ef61735e74953391dfab7d2bd4468b9a · push подтверждён
 - EP-0062-US-0006-TK-0003-chapter-route — 51bd2d8d802cb4fd3735a9b05570ec58d8faefbe · push подтверждён
@@ -111,9 +121,10 @@ AC-01–04 и US-0002. Контакт внутри шага, границы, в�
 
 | SHA | Проект | Фильтр | Прошли / всего | TRX |
 |---|---|---|---|---|
-| c6c9c19bc945c08a07c3035eff9138f4a55100b5 | Client | FullyQualifiedName~Dock62Tests|FullyQualifiedName~Dock64Tests|FullyQualifiedName~Alpha6012|FullyQualifiedName~Alpha6031 | 11/11 | 6-Client-6e16d0.trx |
-| c6c9c19bc945c08a07c3035eff9138f4a55100b5 | Engine | FullyQualifiedName~Dock63Tests|FullyQualifiedName~Dock65Tests|FullyQualifiedName~AuroraDockTests|FullyQualifiedName~Ep0053ChapterReviewTests|FullyQualifiedName~Ep0051Us0005Tk0002Tests | 29/29 | 6-Engine-a776b7.trx |
-| c6c9c19bc945c08a07c3035eff9138f4a55100b5 | Motion | FullyQualifiedName~Dock61Tests|FullyQualifiedName~Dock41Tests|FullyQualifiedName~Dock31Tests | 3/3 | 6-Motion-83dd3d.trx |
+| c6c9c19bc945c08a07c3035eff9138f4a55100b5 | Client | FullyQualifiedName~Dock62Tests\|FullyQualifiedName~Dock64Tests\|FullyQualifiedName~Alpha6012\|FullyQualifiedName~Alpha6031 | 11/11 | 6-Client-6e16d0.trx |
+| c6c9c19bc945c08a07c3035eff9138f4a55100b5 | Engine | FullyQualifiedName~Dock63Tests\|FullyQualifiedName~Dock65Tests\|FullyQualifiedName~AuroraDockTests\|FullyQualifiedName~Ep0053ChapterReviewTests\|FullyQualifiedName~Ep0051Us0005Tk0002Tests | 29/29 | 6-Engine-a776b7.trx |
+| c6c9c19bc945c08a07c3035eff9138f4a55100b5 | Motion | FullyQualifiedName~Dock61Tests\|FullyQualifiedName~Dock41Tests\|FullyQualifiedName~Dock31Tests | 3/3 | 6-Motion-83dd3d.trx |
+
 - EP-0062-US-0007-TK-0001-reset-permit — e120df5d699fe378b406f07cab745d3497dce527 · push подтверждён
 - EP-0062-US-0007-TK-0002-impact — b9eef1a5c835c417f589d44326de805d228aaff1 · push подтверждён
 
@@ -123,9 +134,10 @@ AC-01–03. Проверены длительность эффекта, прич
 
 | SHA | Проект | Фильтр | Прошли / всего | TRX |
 |---|---|---|---|---|
-| b9eef1a5c835c417f589d44326de805d228aaff1 | Client | FullyQualifiedName~Dock72Tests|FullyQualifiedName~Dock62Tests|FullyQualifiedName~Dock64Tests | 3/3 | 7-Client-007fe7.trx |
+| b9eef1a5c835c417f589d44326de805d228aaff1 | Client | FullyQualifiedName~Dock72Tests\|FullyQualifiedName~Dock62Tests\|FullyQualifiedName~Dock64Tests | 3/3 | 7-Client-007fe7.trx |
 | b9eef1a5c835c417f589d44326de805d228aaff1 | Motion | FullyQualifiedName~Dock61Tests | 1/1 | 7-Motion-40d02d.trx |
-| b9eef1a5c835c417f589d44326de805d228aaff1 | Engine | FullyQualifiedName~Dock71Tests|FullyQualifiedName~Dock65Tests|FullyQualifiedName~AuroraDockTests | 10/10 | 7-Engine-c8b55e.trx |
+| b9eef1a5c835c417f589d44326de805d228aaff1 | Engine | FullyQualifiedName~Dock71Tests\|FullyQualifiedName~Dock65Tests\|FullyQualifiedName~AuroraDockTests | 10/10 | 7-Engine-c8b55e.trx |
+
 - EP-0062-US-0008-TK-0001-protocol — b2413e96aa8671b5e4f5b98c557d8c903a7c0b6f · push подтверждён
 - EP-0062-US-0008-TK-0002-mode-choice — a83a68793ed180089164d041323b6824eb93d8e8 · push подтверждён
 
@@ -135,8 +147,9 @@ AC-01–03. До посещения auto отвергается. Провере�
 
 | SHA | Проект | Фильтр | Прошли / всего | TRX |
 |---|---|---|---|---|
-| a83a68793ed180089164d041323b6824eb93d8e8 | Engine | FullyQualifiedName~Dock81Tests|FullyQualifiedName~AuroraDockTests|FullyQualifiedName~Dock65Tests|FullyQualifiedName~Ep0053Us0021Tk0002Tests | 11/11 | 8-Engine-f2e752.trx |
-| a83a68793ed180089164d041323b6824eb93d8e8 | Client | FullyQualifiedName~Dock82Tests|FullyQualifiedName~DialogueScreenTests|FullyQualifiedName~Alpha6031 | 20/20 | 8-Client-99937a.trx |
+| a83a68793ed180089164d041323b6824eb93d8e8 | Engine | FullyQualifiedName~Dock81Tests\|FullyQualifiedName~AuroraDockTests\|FullyQualifiedName~Dock65Tests\|FullyQualifiedName~Ep0053Us0021Tk0002Tests | 11/11 | 8-Engine-f2e752.trx |
+| a83a68793ed180089164d041323b6824eb93d8e8 | Client | FullyQualifiedName~Dock82Tests\|FullyQualifiedName~DialogueScreenTests\|FullyQualifiedName~Alpha6031 | 20/20 | 8-Client-99937a.trx |
+
 - EP-0062-US-0009-TK-0001-restore-permit — c2b6d7a558ec0acaa12eb81ca06f49383e02b280 · push подтверждён
 - EP-0062-US-0009-TK-0002-durable-result — e0b745239f5aecf4baaa681748485a3abd824d85 · push подтверждён
 - EP-0062-US-0009-TK-0003-resume-ui — 8e90c328629be6f3c99482466ffcb32bae54e110 · push подтверждён
@@ -147,8 +160,8 @@ AC-01–03. Проверены допустимые и повреждённые 
 
 | SHA | Проект | Фильтр | Прошли / всего | TRX |
 |---|---|---|---|---|
-| 8e90c328629be6f3c99482466ffcb32bae54e110 | Engine | FullyQualifiedName~Dock91Tests|FullyQualifiedName~Dock81Tests|FullyQualifiedName~Dock71Tests|FullyQualifiedName~Dock65Tests|FullyQualifiedName~AuroraDockTests|FullyQualifiedName~Ep0050Us0001Tk0003SwitchWorldsTests|FullyQualifiedName~Ep0050Us0005Tk0004ContinueOwnerTests | 14/14 | 9-Engine-631e64.trx |
-| 8e90c328629be6f3c99482466ffcb32bae54e110 | Client | FullyQualifiedName~Dock92Tests|FullyQualifiedName~Dock93Tests|FullyQualifiedName~Alpha6012|FullyQualifiedName~Alpha6021|FullyQualifiedName~Alpha6031|FullyQualifiedName~DialogueScreenTests | 30/30 | 9-Client-5e9035.trx |
+| 8e90c328629be6f3c99482466ffcb32bae54e110 | Engine | FullyQualifiedName~Dock91Tests\|FullyQualifiedName~Dock81Tests\|FullyQualifiedName~Dock71Tests\|FullyQualifiedName~Dock65Tests\|FullyQualifiedName~AuroraDockTests\|FullyQualifiedName~Ep0050Us0001Tk0003SwitchWorldsTests\|FullyQualifiedName~Ep0050Us0005Tk0004ContinueOwnerTests | 14/14 | 9-Engine-631e64.trx |
+| 8e90c328629be6f3c99482466ffcb32bae54e110 | Client | FullyQualifiedName~Dock92Tests\|FullyQualifiedName~Dock93Tests\|FullyQualifiedName~Alpha6012\|FullyQualifiedName~Alpha6021\|FullyQualifiedName~Alpha6031\|FullyQualifiedName~DialogueScreenTests | 30/30 | 9-Client-5e9035.trx |
 
 
 ### EP-0062-US-0006-capture · повтор после ревью · PASS
@@ -159,9 +172,9 @@ AC-01–02. Учтён точный радиус захвата на обеих 
 
 | SHA | Проект | Фильтр | Прошли / всего | TRX |
 |---|---|---|---|---|
-| ec75dd3e54ef271c5b97a8138f0d8ffdaa00611a | Client | FullyQualifiedName~Dock62Tests|FullyQualifiedName~Dock64Tests|FullyQualifiedName~Alpha6012|FullyQualifiedName~Alpha6031 | 11/11 | review6-Client-98f320.trx |
-| ec75dd3e54ef271c5b97a8138f0d8ffdaa00611a | Engine | FullyQualifiedName~Dock63Tests|FullyQualifiedName~Dock65Tests|FullyQualifiedName~AuroraDockTests|FullyQualifiedName~Ep0053ChapterReviewTests|FullyQualifiedName~Ep0051Us0005Tk0002Tests | 29/29 | review6-Engine-a10d27.trx |
-| ec75dd3e54ef271c5b97a8138f0d8ffdaa00611a | Motion | FullyQualifiedName~Dock61Tests|FullyQualifiedName~Dock41Tests|FullyQualifiedName~Dock31Tests | 4/4 | review6-Motion-076d5c.trx |
+| ec75dd3e54ef271c5b97a8138f0d8ffdaa00611a | Client | FullyQualifiedName~Dock62Tests\|FullyQualifiedName~Dock64Tests\|FullyQualifiedName~Alpha6012\|FullyQualifiedName~Alpha6031 | 11/11 | review6-Client-98f320.trx |
+| ec75dd3e54ef271c5b97a8138f0d8ffdaa00611a | Engine | FullyQualifiedName~Dock63Tests\|FullyQualifiedName~Dock65Tests\|FullyQualifiedName~AuroraDockTests\|FullyQualifiedName~Ep0053ChapterReviewTests\|FullyQualifiedName~Ep0051Us0005Tk0002Tests | 29/29 | review6-Engine-a10d27.trx |
+| ec75dd3e54ef271c5b97a8138f0d8ffdaa00611a | Motion | FullyQualifiedName~Dock61Tests\|FullyQualifiedName~Dock41Tests\|FullyQualifiedName~Dock31Tests | 4/4 | review6-Motion-076d5c.trx |
 
 
 ### EP-0062-US-0009-resume · повтор после ревью · PASS
@@ -173,9 +186,15 @@ AC-01–03. Проверены оба пути ввода, перехват пр
 
 | SHA | Проект | Фильтр | Прошли / всего | TRX |
 |---|---|---|---|---|
-| 4dfcd1224b46e4295bf44667fb474265771096cd | Engine | FullyQualifiedName~Dock91Tests|FullyQualifiedName~Dock81Tests|FullyQualifiedName~Dock71Tests|FullyQualifiedName~Dock65Tests|FullyQualifiedName~AuroraDockTests|FullyQualifiedName~Ep0050Us0001Tk0003SwitchWorldsTests|FullyQualifiedName~Ep0050Us0005Tk0004ContinueOwnerTests | 14/14 | review9-Engine-8b6fce.trx |
-| 4dfcd1224b46e4295bf44667fb474265771096cd | Client | FullyQualifiedName~Dock23Tests|FullyQualifiedName~Dock32Tests|FullyQualifiedName~Dock33Tests|FullyQualifiedName~Dock42Tests|FullyQualifiedName~Dock51Tests|FullyQualifiedName~Dock52Tests|FullyQualifiedName~Dock53Tests|FullyQualifiedName~Dock62Tests|FullyQualifiedName~Dock72Tests|FullyQualifiedName~Dock82Tests|FullyQualifiedName~KeyboardEdgeTrackerTests|FullyQualifiedName~Dock92Tests|FullyQualifiedName~Dock93Tests|FullyQualifiedName~Alpha6012|FullyQualifiedName~Alpha6021|FullyQualifiedName~Alpha6031|FullyQualifiedName~DialogueScreenTests | 76/76 | review9-Client-2ceea4.trx |
-| 4dfcd1224b46e4295bf44667fb474265771096cd | Client | FullyQualifiedName~Dock64Tests|FullyQualifiedName~AuroraDockHintTests|FullyQualifiedName~Dock11Tests|FullyQualifiedName~Dock12Tests|FullyQualifiedName~Alpha5823|FullyQualifiedName~Alpha5824 | 10/10 | review9-Client-12f623.trx |
-| 4dfcd1224b46e4295bf44667fb474265771096cd | Motion | FullyQualifiedName~Dock31Tests|FullyQualifiedName~Dock41Tests|FullyQualifiedName~Dock61Tests | 4/4 | review9-Motion-3650c4.trx |
+| 4dfcd1224b46e4295bf44667fb474265771096cd | Engine | FullyQualifiedName~Dock91Tests\|FullyQualifiedName~Dock81Tests\|FullyQualifiedName~Dock71Tests\|FullyQualifiedName~Dock65Tests\|FullyQualifiedName~AuroraDockTests\|FullyQualifiedName~Ep0050Us0001Tk0003SwitchWorldsTests\|FullyQualifiedName~Ep0050Us0005Tk0004ContinueOwnerTests | 14/14 | review9-Engine-8b6fce.trx |
+| 4dfcd1224b46e4295bf44667fb474265771096cd | Client | FullyQualifiedName~Dock23Tests\|FullyQualifiedName~Dock32Tests\|FullyQualifiedName~Dock33Tests\|FullyQualifiedName~Dock42Tests\|FullyQualifiedName~Dock51Tests\|FullyQualifiedName~Dock52Tests\|FullyQualifiedName~Dock53Tests\|FullyQualifiedName~Dock62Tests\|FullyQualifiedName~Dock72Tests\|FullyQualifiedName~Dock82Tests\|FullyQualifiedName~KeyboardEdgeTrackerTests\|FullyQualifiedName~Dock92Tests\|FullyQualifiedName~Dock93Tests\|FullyQualifiedName~Alpha6012\|FullyQualifiedName~Alpha6021\|FullyQualifiedName~Alpha6031\|FullyQualifiedName~DialogueScreenTests | 76/76 | review9-Client-2ceea4.trx |
+| 4dfcd1224b46e4295bf44667fb474265771096cd | Client | FullyQualifiedName~Dock64Tests\|FullyQualifiedName~AuroraDockHintTests\|FullyQualifiedName~Dock11Tests\|FullyQualifiedName~Dock12Tests\|FullyQualifiedName~Alpha5823\|FullyQualifiedName~Alpha5824 | 10/10 | review9-Client-12f623.trx |
+| 4dfcd1224b46e4295bf44667fb474265771096cd | Motion | FullyQualifiedName~Dock31Tests\|FullyQualifiedName~Dock41Tests\|FullyQualifiedName~Dock61Tests | 4/4 | review9-Motion-3650c4.trx |
 | 4dfcd1224b46e4295bf44667fb474265771096cd | Contracts | FullyQualifiedName~Dock21Tests | 1/1 | review9-Contracts-7838b3.trx |
-| 4dfcd1224b46e4295bf44667fb474265771096cd | Engine | FullyQualifiedName~Dock22Tests|FullyQualifiedName~Dock63Tests|FullyQualifiedName~Ep0053ChapterReviewTests|FullyQualifiedName~Ep0051Us0005Tk0002Tests|FullyQualifiedName~Ep0053Us0021Tk0002Tests | 22/22 | review9-Engine-feb642.trx |
+| 4dfcd1224b46e4295bf44667fb474265771096cd | Engine | FullyQualifiedName~Dock22Tests\|FullyQualifiedName~Dock63Tests\|FullyQualifiedName~Ep0053ChapterReviewTests\|FullyQualifiedName~Ep0051Us0005Tk0002Tests\|FullyQualifiedName~Ep0053Us0021Tk0002Tests | 22/22 | review9-Engine-feb642.trx |
+
+## Проверка документации
+
+До синхронизации в src и tests изменены 52 файла. Проверены сценарий Aurora v2, словари RU/EN, клиент, контракты, общая математика, движок, транспорт и тестовые маршруты. Обновлены 12 документов игры, вход из Board и 11 файлов EP-0062. Карта источников в US-0010-TK-0001. Внешние README, инструкции сборки, инструменты и прежние отчёты не задают нового управления визиром. Исторические срезы оставлены без изменения. Условия выпуска альфы и продуктовая оценка времени пилота отдельно.
+
+По состоянию до публикации проверены 55 Markdown-файлов, 698 относительных ссылок, 10 историй, 30 тикетов и связи ID. Битых путей нет, в Documentation нет посторонних форматов. Программные проверки для изменения только Markdown неприменимы. Graphify обновляется на опубликованном срезе.

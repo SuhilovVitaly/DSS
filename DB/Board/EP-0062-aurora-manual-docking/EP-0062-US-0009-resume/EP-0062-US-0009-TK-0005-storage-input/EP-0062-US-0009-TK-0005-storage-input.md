@@ -1,7 +1,12 @@
 ---
+epic: EP-0062-aurora-manual-docking
+story: EP-0062-US-0009-resume
 ticket: EP-0062-US-0009-TK-0005-storage-input
+title: Блокировать управление при записи
+layer: client
+serves: [AC-02, AC-03]
 stage: implemented
-depends_on: [EP-0062-US-0009-TK-0004]
+depends_on: [EP-0062-US-0009-TK-0004-sight-layout]
 test_project: tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.Tests.csproj
 files_touched: 3
 ---

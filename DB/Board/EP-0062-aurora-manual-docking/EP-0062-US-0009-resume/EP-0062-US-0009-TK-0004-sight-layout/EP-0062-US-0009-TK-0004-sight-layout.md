@@ -1,7 +1,12 @@
 ---
+epic: EP-0062-aurora-manual-docking
+story: EP-0062-US-0009-resume
 ticket: EP-0062-US-0009-TK-0004-sight-layout
+title: Вернуть обзор шлюзов после загрузки
+layer: client
+serves: [AC-01, AC-02]
 stage: implemented
-depends_on: [EP-0062-US-0009-TK-0003]
+depends_on: [EP-0062-US-0009-TK-0003-resume-ui]
 test_project: tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.Tests.csproj
 files_touched: 4
 ---

@@ -69,6 +69,7 @@ dependencies: [EP-0062-US-0002-assigned-airlock]
 | [EP-0062-US-0003-TK-0001-linear-motion](EP-0062-US-0003-TK-0001-linear-motion/EP-0062-US-0003-TK-0001-linear-motion.md) | Рассчитать мгновенные импульсы и свободное движение | motion | EP-0062-US-0002-TK-0001, EP-0062-US-0002-TK-0002, EP-0062-US-0002-TK-0003 | AC-01, AC-02 |
 | [EP-0062-US-0003-TK-0002-one-press](EP-0062-US-0003-TK-0002-one-press/EP-0062-US-0003-TK-0002-one-press.md) | Изолировать клавиши и экранные кнопки от карты | client | EP-0062-US-0002-TK-0003, EP-0062-US-0003-TK-0001 | AC-01, AC-02, AC-03 |
 | [EP-0062-US-0003-TK-0003-translation-hud](EP-0062-US-0003-TK-0003-translation-hud/EP-0062-US-0003-TK-0003-translation-hud.md) | Показать движение корабля относительно оси шлюза | client | EP-0062-US-0003-TK-0002, EP-0062-US-0002-TK-0002 | AC-01, AC-02, AC-03, AC-04 |
+| [EP-0062-US-0003-TK-0004-projection-scale](EP-0062-US-0003-TK-0004-projection-scale/EP-0062-US-0003-TK-0004-projection-scale.md) | Сравнить проекции на одной дальности | client | EP-0062-US-0003-TK-0003-translation-hud | AC-04 |
 
 ## Gaps and backlog
 

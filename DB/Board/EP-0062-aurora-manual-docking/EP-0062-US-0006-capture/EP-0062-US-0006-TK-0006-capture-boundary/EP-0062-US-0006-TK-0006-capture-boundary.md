@@ -1,7 +1,12 @@
 ---
+epic: EP-0062-aurora-manual-docking
+story: EP-0062-US-0006-capture
 ticket: EP-0062-US-0006-TK-0006-capture-boundary
+title: Зафиксировать включённый радиус на пересечении
+layer: motion
+serves: [AC-01, AC-02]
 stage: implemented
-depends_on: [EP-0062-US-0006-TK-0005]
+depends_on: [EP-0062-US-0006-TK-0005-commit]
 test_project: tests/DeepSpaceSaga.Motion.Tests/DeepSpaceSaga.Motion.Tests.csproj
 files_touched: 2
 ---

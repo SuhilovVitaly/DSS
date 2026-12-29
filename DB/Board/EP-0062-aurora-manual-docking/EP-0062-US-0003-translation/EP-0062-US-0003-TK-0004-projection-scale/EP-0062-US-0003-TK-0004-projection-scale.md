@@ -1,7 +1,12 @@
 ---
+epic: EP-0062-aurora-manual-docking
+story: EP-0062-US-0003-translation
 ticket: EP-0062-US-0003-TK-0004-projection-scale
+title: Сравнить проекции на одной дальности
+layer: client
+serves: [AC-04]
 stage: implemented
-depends_on: [EP-0062-US-0003-TK-0003]
+depends_on: [EP-0062-US-0003-TK-0003-translation-hud]
 test_project: tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.Tests.csproj
 files_touched: 1
 ---

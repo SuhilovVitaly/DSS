@@ -2,7 +2,7 @@
 epic: EP-0062-aurora-manual-docking
 story: EP-0062-US-0010-documentation
 title: Синхронизация документации стыковки
-stage: approved
+stage: implemented
 approval: workflow
 dependencies: [EP-0062-US-0001-port-guidance, EP-0062-US-0002-assigned-airlock, EP-0062-US-0003-translation, EP-0062-US-0004-roll-match, EP-0062-US-0005-flight-guidance, EP-0062-US-0006-capture, EP-0062-US-0007-failed-approach, EP-0062-US-0008-return-assist, EP-0062-US-0009-resume]
 ---

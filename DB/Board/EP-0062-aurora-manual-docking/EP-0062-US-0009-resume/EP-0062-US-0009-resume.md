@@ -70,6 +70,8 @@ dependencies: [EP-0062-US-0006-capture, EP-0062-US-0007-failed-approach, EP-0062
 | [EP-0062-US-0009-TK-0001-restore-permit](EP-0062-US-0009-TK-0001-restore-permit/EP-0062-US-0009-TK-0001-restore-permit.md) | Проверить допуск при загрузке мира | engine | EP-0062-US-0008-TK-0001, EP-0062-US-0007-TK-0001, EP-0062-US-0008-TK-0002 | AC-01, AC-02, AC-03 |
 | [EP-0062-US-0009-TK-0002-durable-result](EP-0062-US-0009-TK-0002-durable-result/EP-0062-US-0009-TK-0002-durable-result.md) | Повторять запись результата без повторного расчёта | local-client | EP-0062-US-0009-TK-0001, EP-0062-US-0008-TK-0002 | AC-01, AC-02 |
 | [EP-0062-US-0009-TK-0003-resume-ui](EP-0062-US-0009-TK-0003-resume-ui/EP-0062-US-0009-TK-0003-resume-ui.md) | Вернуть пилота в согласованное состояние при продолжении | client | EP-0062-US-0009-TK-0002, EP-0062-US-0005-TK-0003, EP-0062-US-0007-TK-0002, EP-0062-US-0008-TK-0002 | AC-01, AC-02, AC-03 |
+| [EP-0062-US-0009-TK-0004-sight-layout](EP-0062-US-0009-TK-0004-sight-layout/EP-0062-US-0009-TK-0004-sight-layout.md) | Вернуть обзор шлюзов после загрузки | client | EP-0062-US-0009-TK-0003-resume-ui | AC-01, AC-02 |
+| [EP-0062-US-0009-TK-0005-storage-input](EP-0062-US-0009-TK-0005-storage-input/EP-0062-US-0009-TK-0005-storage-input.md) | Блокировать управление при записи | client | EP-0062-US-0009-TK-0004-sight-layout | AC-02, AC-03 |
 
 ## Gaps and backlog
 
