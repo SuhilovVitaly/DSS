@@ -3,7 +3,7 @@ epic: EP-0062-aurora-manual-docking
 story: EP-0062-US-0006-capture
 ticket: EP-0062-US-0006-TK-0001-contact
 title: "Проверить первый контакт по журналу команд"
-stage: approved
+stage: implemented
 approval: workflow
 layer: motion
 test_project: tests/DeepSpaceSaga.Motion.Tests/DeepSpaceSaga.Motion.Tests.csproj
@@ -93,3 +93,9 @@ if ($LASTEXITCODE -ne 0) { throw "test" }
 Граница работы — motion, 3 файла с учётом теста. Входные условия задают предшественники, наблюдаемый результат указан в Tests.
 
 Используемая схема из зависимых карточек. Motion. Статические `DockMotion.Start(DockPermit permit)`, `DockMotion.Advance(DockPermit permit, DockPose pose, long toMs)`, `DockMotion.Apply(DockPermit permit, DockPose pose, DockInput input)` возвращают `DockPose`. Предлагаемая неизменяемая запись `DockPose(long AtMs, double Range, double X, double Y, int Vx10, int Vy10, int V10, double Angle, int Spin)` использует метры, десятые м/с, градусы и °/с. Начало журнала совпадает со стартом. Ключи a/d/w/s/q/e/c/b/f/stop/capture/set, только set несёт SpeedTenths.
+
+## Исполнение
+
+Проверять первое пересечение аналитически, ограничить журнал 65536 действиями и временем Int32 мс
+
+Debug build, scoped dotnet format whitespace, проверка diff и границ слоёв выполнены. Тесты на момент коммита NOT RUN до проверки истории по Tests. Окно проверяет оператор.
