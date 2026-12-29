@@ -3,7 +3,7 @@ epic: EP-0062-aurora-manual-docking
 story: EP-0062-US-0001-port-guidance
 ticket: EP-0062-US-0001-TK-0001-arrival-lines
 title: "Объяснить ручной заход в репликах диспетчера"
-stage: approved
+stage: implemented
 approval: workflow
 layer: content-data
 test_project: tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.Tests.csproj
@@ -87,3 +87,9 @@ if ($LASTEXITCODE -ne 0) { throw "test" }
 ## Self-containment check
 
 Граница работы — content-data, 3 файла с учётом теста. Входные условия задают предшественники, наблюдаемый результат указан в Tests.
+
+## Исполнение
+
+Объяснить ручной заход и момент передачи протокола в RU и EN
+
+Debug build, scoped dotnet format whitespace, проверка diff и границ слоёв выполнены. Тесты на момент коммита NOT RUN до проверки истории по Tests. Окно проверяет оператор.
