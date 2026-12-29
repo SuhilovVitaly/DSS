@@ -99,3 +99,18 @@ AC-01–03. Проверены локали, ETA, границы срочнос�
 | SHA | Проект | Фильтр | Прошли / всего | TRX |
 |---|---|---|---|---|
 | b8ed64ce8e6fa499751455c3954f4061ff03555a | Client | FullyQualifiedName~Dock51Tests|FullyQualifiedName~Dock52Tests|FullyQualifiedName~Dock53Tests|FullyQualifiedName~Dock33Tests|FullyQualifiedName~Dock42Tests|FullyQualifiedName~AuroraDockHintTests | 8/8 | 5-Client-fa0c72.trx |
+- EP-0062-US-0006-TK-0001-contact — 885bdc0a8f9170479521bfc86983cad2db1a4414 · push подтверждён
+- EP-0062-US-0006-TK-0002-seal-report — f1428541ef61735e74953391dfab7d2bd4468b9a · push подтверждён
+- EP-0062-US-0006-TK-0003-chapter-route — 51bd2d8d802cb4fd3735a9b05570ec58d8faefbe · push подтверждён
+- EP-0062-US-0006-TK-0004-alpha-route — 7da1f6edd9dc50cc93f60080125d360de927c3af · push подтверждён
+- EP-0062-US-0006-TK-0005-commit — c6c9c19bc945c08a07c3035eff9138f4a55100b5 · push подтверждён
+
+### EP-0062-US-0006-capture · PASS
+
+AC-01–04 и US-0002. Контакт внутри шага, границы, воспроизведение, задержка замков, реальные сценарии главы, старые команды и обе стороны платежа. Тариф изменён только в тестовом runtime, сценарий требует нулевой. Проверены независимые проверки сюжета и атомарное применение кандидата.
+
+| SHA | Проект | Фильтр | Прошли / всего | TRX |
+|---|---|---|---|---|
+| c6c9c19bc945c08a07c3035eff9138f4a55100b5 | Client | FullyQualifiedName~Dock62Tests|FullyQualifiedName~Dock64Tests|FullyQualifiedName~Alpha6012|FullyQualifiedName~Alpha6031 | 11/11 | 6-Client-6e16d0.trx |
+| c6c9c19bc945c08a07c3035eff9138f4a55100b5 | Engine | FullyQualifiedName~Dock63Tests|FullyQualifiedName~Dock65Tests|FullyQualifiedName~AuroraDockTests|FullyQualifiedName~Ep0053ChapterReviewTests|FullyQualifiedName~Ep0051Us0005Tk0002Tests | 29/29 | 6-Engine-a776b7.trx |
+| c6c9c19bc945c08a07c3035eff9138f4a55100b5 | Motion | FullyQualifiedName~Dock61Tests|FullyQualifiedName~Dock41Tests|FullyQualifiedName~Dock31Tests | 3/3 | 6-Motion-83dd3d.trx |
