@@ -326,6 +326,7 @@ public sealed partial class SimulationEngine
     {
         if (CampaignEnded) return CampaignEndedReason;
         if (CombatOrLootOpen) return TacticalBattleActiveReason;
+        if (command.Docking != null && (command.Action != DialogueAction.Choose || _dialogue.Active is not { } owner || !AuroraPermit(owner))) return "invalid_dock_request";
         if (command.Action == DialogueAction.Start)
         {
             if (command.DialogueDefinitionId is not { } id || !_registry.Dialogues.Contains(id)) return "unknown_dialogue";
@@ -370,6 +371,20 @@ public sealed partial class SimulationEngine
         var choice = currentNode.Choices.FirstOrDefault(c => c.ChoiceId == command.ChoiceId);
         if (choice is null) return "unknown_dialogue_choice";
         if (active.Revision == long.MaxValue) return "dialogue_value_overflow";
+        if (AuroraPermit(active))
+        {
+            var dockError = CheckApproach(active, command, out bool issue);
+            if (dockError != null) return dockError;
+            if (issue)
+            {
+                var denied = PrepareChoice(active, choice, time, out _);
+                if (denied != null) return denied;
+                if (PreparePermit(active) is not { } assigned) return "invalid_dock_request";
+                _dialogue.Active = assigned;
+                _dialogue.Emit(active.InstanceId, "dialogue_advanced", time, command.CommandId);
+                return null;
+            }
+        }
         var error = PrepareChoice(active, choice, time, out var result);
         if (error is not null) return error;
         System.Collections.Immutable.ImmutableArray<VoyageLedgerEntry> finance;

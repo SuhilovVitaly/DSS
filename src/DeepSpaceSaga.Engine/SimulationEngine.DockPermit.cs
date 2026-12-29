@@ -23,6 +23,26 @@ public sealed partial class SimulationEngine
         flight.Next(2) * 2 - 1, flight.Next(360000), rates[flight.Next(6)], fee);
     }
 
+    private string? CheckApproach(DialogueState active, DialogueCommand command, out bool issue)
+    {
+        issue = false;
+        const string invalid = "invalid_dock_request";
+        var request = command.Docking;
+        if (active.Docking == null && command.ChoiceId == "refuse_fee" && request == null) return null;
+        if (command.ChoiceId != "accept_fee" || PlayerShipObjectId is not { } ship ||
+           _objects.FirstOrDefault(o => o.InitialMotion.ObjectId == active.StationObjectId && !o.IsDestroyed)?.PortFeeCreditsPerDay is not long fee ||
+           fee < 0 || PlayerCredits < fee || !_objects.Any(o => o.InitialMotion.ObjectId == ship && !o.IsDestroyed && !o.IsDocked)) return invalid;
+        if (active.Docking is not { } p)
+        {
+            if (request != null && request is not { Operation: "manual", AttemptId: null, Inputs.IsDefault: false, Inputs.Length: 0 }) return invalid;
+            issue = true;
+            return null;
+        }
+        if (p != Assignment(MasterSeed, active.InstanceId, active.Revision, ship, fee) || request?.AttemptId != p.AttemptId ||
+            request.Operation != "finish" || Motion.DockMotion.Replay(p, request.Inputs).Status != "lock") return invalid;
+        return null;
+    }
+
     // Called only after PrepareChoice has validated navigation, access and the proposed transfer.
     private DialogueState? PreparePermit(DialogueState active)
     {

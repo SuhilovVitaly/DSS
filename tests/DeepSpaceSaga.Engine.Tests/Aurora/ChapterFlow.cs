@@ -70,7 +70,7 @@ internal static class ChapterFlow
         Arrive(game);
     }
 
-    internal static void Arrive(SimulationEngine game)
+    internal static void Arrive(SimulationEngine game, bool pending = false)
     {
         var arrival = game.CaptureSaveStateForTests(259200000, SimulationSpeed.Speed0, 864000);
         game.LoadScenario(arrival, true);
@@ -96,6 +96,7 @@ internal static class ChapterFlow
                 NavigationComputerCommandTypes.Dock, TargetObjectId: "SPC-0002"));
             var request = game.CaptureSnapshot();
             Assert.True(request.ActiveDialogue?.DialogueDefinitionId == "freeport", string.Join(", ", request.CommandResults));
+            if (pending && choice == "accept_fee") return;
             var after = Choose(game, choice);
             if (choice == "refuse_fee")
             {
