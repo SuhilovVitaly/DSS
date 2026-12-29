@@ -144,12 +144,12 @@ internal sealed class DialogueScreen : IScreen
         return ScreenEvent.None;
     }
 
-    private void Send(DialogueAction action, string? choiceId = null)
+    private void Send(DialogueAction action, string? choiceId = null, DockRequest? docking = null)
     {
         if (IsPending || _handle is null) return;
         if (_sentCommand is { } previous && (previous.Action != action || previous.ChoiceId != choiceId)) return;
         _error = null;
-        _sentCommand ??= new DialogueCommand($"dialogue-cmd-{Guid.NewGuid():N}", action, _instanceId, _state.Revision, choiceId);
+        _sentCommand ??= new DialogueCommand($"dialogue-cmd-{Guid.NewGuid():N}", action, _instanceId, _state.Revision, choiceId) { Docking = docking };
         try
         {
             if (Radio is { } radio && _handle.DemoCampaign is { } campaign)
@@ -165,7 +165,8 @@ internal sealed class DialogueScreen : IScreen
         if (Sight is { } sight)
         {
             if (key == Key.Escape) return ScreenEvent.OpenGameMenu;
-            sight.KeyDown(key);
+            if (key == Key.Enter && _error == "send_failed" && _sentCommand != null) Send(_sentCommand.Action, _sentCommand.ChoiceId);
+            else if (!IsPending) sight.KeyDown(key);
             return ScreenEvent.None;
         }
         if (EditingProfile)
@@ -228,7 +229,9 @@ internal sealed class DialogueScreen : IScreen
         }
         if (Sight is { } dock)
         {
-            dock.Click(DockingView.Point(x, y, _width, _height));
+            var point = DockingView.Point(x, y, _width, _height);
+            if (_error == "send_failed" && _sentCommand != null && Math.Abs(point.X) < 205 && Math.Abs(point.Y - 95) < 20) Send(_sentCommand.Action, _sentCommand.ChoiceId);
+            else if (!IsPending) dock.Click(point);
             return ScreenEvent.None;
         }
         if (HasMenuButton && BeaconStoryboard.MenuButton(_width, _height).Contains(x, y))
@@ -346,7 +349,8 @@ internal sealed class DialogueScreen : IScreen
         {
             _speakerPortrait ??= Portrait(_state.SpeakerRole, _state.SpeakerPortraitImage, _state.ParticipantId);
 
-            sight.Draw(canvas, width, height, _speakerPortrait, _state.SpeakerDisplayName ?? _state.ParticipantId);
+            sight.Draw(canvas, width, height, _speakerPortrait, _state.SpeakerDisplayName ?? _state.ParticipantId, _error);
+            if (!IsPending && _error == null && sight.Finish() is { } report) Send(DialogueAction.Choose, "accept_fee", report);
             return;
         }
         if (_state.Frame is { } current)

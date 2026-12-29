@@ -54,12 +54,30 @@ internal sealed class DockingView(DockPermit permit)
     }
     internal void Record(DockInput input)
     {
+        Update(input.AtMs);
+        if (Contact != null) return;
         Pose = _last = DockMotion.Apply(permit, _last, input);
         Inputs.Add(input);
     }
     internal void Update(long elapsed)
     {
-        if (Started) Pose = DockMotion.Advance(permit, _last, elapsed);
+        if (!Started || Contact != null) return;
+        if (DockMotion.Crossing(permit, _last, elapsed) != null || Inputs.Count >= 65536 || elapsed > int.MaxValue)
+        {
+            Contact = DockMotion.Evaluate(permit, [.. Inputs], elapsed);
+            if (Contact.Status == "flying") Contact = new(Pose, "invalid", "gate");
+            Pose = Contact.Pose;
+            return;
+        }
+        Pose = DockMotion.Advance(permit, _last, elapsed);
+    }
+    internal DockResult? Contact { get; private set; }
+    private bool _reported;
+    internal DockRequest? Finish(long? now = null)
+    {
+        if (_reported || Contact?.Status != "lock" || (now ?? _clock.ElapsedMilliseconds) - Pose.AtMs < 1450) return null;
+        _reported = true;
+        return new("finish", permit.AttemptId, [.. Inputs]);
     }
     internal void KeyDown(Key key)
     {
@@ -79,7 +97,7 @@ internal sealed class DockingView(DockPermit permit)
         if (!Started && Math.Abs(point.X - 460) < 150 && Math.Abs(point.Y - 290) < 29) Pulse("stop");
         else if (Station.Hit(point) is > 0 and var n) Call(n);
     }
-    internal void Draw(SKCanvas canvas, int w, int h, SKBitmap? portrait, string name)
+    internal void Draw(SKCanvas canvas, int w, int h, SKBitmap? portrait, string name, string? error = null)
     {
         canvas.Clear(new SKColor(0xff040b16));
         canvas.Save();
@@ -106,8 +124,21 @@ internal sealed class DockingView(DockPermit permit)
             Label(canvas, -357, 303, T(Reply).Replace("{dock}", _call.ToString("00")), 19, Mint, 340);
         else if (Help) Label(canvas, -357, 303, DockGuidance.Read(permit, Pose).Advice(permit, Pose), 19, Mint, 340);
         if (!Started) Label(canvas, 460, 290, T("start"), 26, Mint, 300);
-        else DockControls.Draw(canvas, Pose.V10);
+        else if (Contact == null) DockControls.Draw(canvas, Pose.V10);
         DockInstruments.Draw(canvas, permit, Pose, Started);
+        if (Contact?.Status == "lock")
+        {
+            long dt = _clock.ElapsedMilliseconds - Pose.AtMs;
+            int count = (int)Math.Clamp(dt * 3 / 1450, 0, 3);
+            Label(canvas, 0, 0, dt < 1450 ? T("seal").Replace("{count}", count.ToString()) : T("pending"), 23, Mint, 360);
+            p.Style = SKPaintStyle.Fill;
+            for (int j = 0; j < 3; j++)
+            {
+                p.Color = j < count ? Mint : Gold;
+                canvas.DrawRoundRect(SKRect.Create(-68 + j * 50, 30, 36, 8), 3, 3, p);
+            }
+        }
+        if (error != null) Label(canvas, 0, 95, T(error == "send_failed" ? "write" : "expired"), 23, Gold, 410);
         canvas.Restore();
     }
 }
