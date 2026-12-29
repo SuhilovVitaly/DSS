@@ -28,9 +28,9 @@ D-USER-01: внешние файлы игнорируются. D-USER-02: UI fee
 
 | File | Current state | Allowed change |
 |---|---|---|
-| [src/DeepSpaceSaga.Engine/SimulationEngine.CombatPersistence.cs](../../../../../src/DeepSpaceSaga.Engine/SimulationEngine.CombatPersistence.cs) | Существует: src/DeepSpaceSaga.Engine/SimulationEngine.CombatPersistence.cs:7; public sealed partial class SimulationEngine | Только изменения для scope этой карточки и served AC. |
+| [src/DeepSpaceSaga.Engine/SimulationEngine.CombatPersistence.cs](https://github.com/SuhilovVitaly/DSS/blob/99da95186664b80b51f10768b8bb705be3d9ffc1/src/DeepSpaceSaga.Engine/SimulationEngine.CombatPersistence.cs) | Существует: src/DeepSpaceSaga.Engine/SimulationEngine.CombatPersistence.cs:7; public sealed partial class SimulationEngine | Только изменения для scope этой карточки и served AC. |
 | [src/DeepSpaceSaga.Engine/SimulationEngine.cs](../../../../../src/DeepSpaceSaga.Engine/SimulationEngine.cs) | Существует: src/DeepSpaceSaga.Engine/SimulationEngine.cs:17; public sealed partial class SimulationEngine : IDisposable | Только изменения для scope этой карточки и served AC. |
-| [src/DeepSpaceSaga.Engine/SimulationEngine.CombatReportPersistence.cs](../../../../../src/DeepSpaceSaga.Engine/SimulationEngine.CombatReportPersistence.cs) | Существует: src/DeepSpaceSaga.Engine/SimulationEngine.CombatReportPersistence.cs:6; public sealed partial class SimulationEngine | Только изменения для scope этой карточки и served AC. |
+| [src/DeepSpaceSaga.Engine/SimulationEngine.CombatReportPersistence.cs](https://github.com/SuhilovVitaly/DSS/blob/99da95186664b80b51f10768b8bb705be3d9ffc1/src/DeepSpaceSaga.Engine/SimulationEngine.CombatReportPersistence.cs) | Существует: src/DeepSpaceSaga.Engine/SimulationEngine.CombatReportPersistence.cs:6; public sealed partial class SimulationEngine | Только изменения для scope этой карточки и served AC. |
 | [src/DeepSpaceSaga.Engine/Scenario/ScenarioLoader.cs](../../../../../src/DeepSpaceSaga.Engine/Scenario/ScenarioLoader.cs) | Существует: src/DeepSpaceSaga.Engine/Scenario/ScenarioLoader.cs:11; public static class ScenarioLoader | Только изменения для scope этой карточки и served AC. |
 | `tests/DeepSpaceSaga.Engine.Tests/PointCombatUS0009TK0004Tests.cs` | **NEW — proposed**, сейчас отсутствует | Named cases ниже; независимые expected значения. |
 

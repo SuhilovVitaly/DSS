@@ -47,7 +47,8 @@ public sealed record FlightRequest(
     double? LimitPercent = null,
     bool SlowOnArrival = false,
     bool PauseInZone = false,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool PilotSpeed = false)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool PilotSpeed = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] ImmutableArray<string> ContractIds = default)
 {
     // Distinct from the original powered "Fast" orders in existing saves.
     public const string CoastIntercept = "Coast";

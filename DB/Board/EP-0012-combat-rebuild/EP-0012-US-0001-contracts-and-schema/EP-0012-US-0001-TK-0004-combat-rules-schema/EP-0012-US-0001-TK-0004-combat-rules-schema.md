@@ -28,7 +28,7 @@ D-USER-01: внешние файлы игнорируются. D-USER-02: UI fee
 
 | File | Current state | Allowed change |
 |---|---|---|
-| [src/DeepSpaceSaga.Engine/Content/CombatRulesDefinition.cs](../../../../../src/DeepSpaceSaga.Engine/Content/CombatRulesDefinition.cs) | Существует: src/DeepSpaceSaga.Engine/Content/CombatRulesDefinition.cs:6; internal sealed record CombatRulesDefinition( | Только изменения для scope этой карточки и served AC. |
+| [src/DeepSpaceSaga.Engine/Content/CombatRulesDefinition.cs](https://github.com/SuhilovVitaly/DSS/blob/99da95186664b80b51f10768b8bb705be3d9ffc1/src/DeepSpaceSaga.Engine/Content/CombatRulesDefinition.cs) | Существует: src/DeepSpaceSaga.Engine/Content/CombatRulesDefinition.cs:6; internal sealed record CombatRulesDefinition( | Только изменения для scope этой карточки и served AC. |
 | [src/DeepSpaceSaga.Engine/Content/EngineContentLoader.cs](../../../../../src/DeepSpaceSaga.Engine/Content/EngineContentLoader.cs) | Существует: src/DeepSpaceSaga.Engine/Content/EngineContentLoader.cs:8; public static class EngineContentLoader | Только изменения для scope этой карточки и served AC. |
 | [src/DeepSpaceSaga.Engine/Content/GameDataRegistry.cs](../../../../../src/DeepSpaceSaga.Engine/Content/GameDataRegistry.cs) | Существует: src/DeepSpaceSaga.Engine/Content/GameDataRegistry.cs:9; internal sealed class GameDataRegistry | Только изменения для scope этой карточки и served AC. |
 | `tests/DeepSpaceSaga.Engine.Tests/PointCombatUS0001TK0004Tests.cs` | **NEW — proposed**, сейчас отсутствует | Named cases ниже; независимые expected значения. |

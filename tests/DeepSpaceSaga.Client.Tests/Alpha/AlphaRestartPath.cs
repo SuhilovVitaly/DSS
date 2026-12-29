@@ -83,9 +83,14 @@ internal sealed class AlphaRestartPath : IAsyncDisposable
         });
     }
 
-    internal async Task Check(DemoCampaignCommand? replay = null)
+    internal async Task CheckManualSave(DemoCampaignCommand? replay = null)
     {
         await Local.SaveAsync(ChapterFaultCases.Slot);
+        await CheckCheckpoint(replay);
+    }
+
+    internal async Task CheckCheckpoint(DemoCampaignCommand? replay = null)
+    {
         string[] Crew()
         {
             var world = Game.CaptureSaveState().GameState;
@@ -116,21 +121,21 @@ internal sealed class AlphaRestartPath : IAsyncDisposable
         }
     }
 
-    internal async Task Act(DemoCampaignCommand command)
+    internal async Task ActWithCheckpoint(DemoCampaignCommand command)
     {
         var receipt = await Local.ExecuteDemoCampaignAsync(command);
         Assert.True(receipt.Applied, receipt.Reason);
-        await Check(command);
+        await CheckCheckpoint(command);
     }
 
     internal async Task Equip()
     {
-        await Check();
-        await Act(ChapterFaultCases.Buy(Game, "hull", ShopAction.Exchange));
-        await Act(ChapterFaultCases.Buy(Game, "wreck", ShopAction.Install, "platform-1"));
-        await Act(ChapterFaultCases.Buy(Game, "mukha", ShopAction.BuyDrone));
-        await Act(ChapterFaultCases.Buy(Game, "shmel", ShopAction.BuyDrone));
-        await Act(ChapterFaultCases.Buy(Game, "pilot", ShopAction.Hire));
+        await CheckManualSave();
+        await ActWithCheckpoint(ChapterFaultCases.Buy(Game, "hull", ShopAction.Exchange));
+        await ActWithCheckpoint(ChapterFaultCases.Buy(Game, "wreck", ShopAction.Install, "platform-1"));
+        await ActWithCheckpoint(ChapterFaultCases.Buy(Game, "mukha", ShopAction.BuyDrone));
+        await ActWithCheckpoint(ChapterFaultCases.Buy(Game, "shmel", ShopAction.BuyDrone));
+        await ActWithCheckpoint(ChapterFaultCases.Buy(Game, "pilot", ShopAction.Hire));
     }
 
     internal async Task<StartTacticalBattleRequest> StartBattle(bool ambush)

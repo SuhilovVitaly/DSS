@@ -1,6 +1,6 @@
 # Тактическая карта и маневрирование
 
-A/← и D/→ поворачивают; W/↑ и S/↓ разгоняют и тормозят. Shift задаёт разгон до максимума. [Ручные оси](../../04-Engineering/ManualManeuver.md) и [F12](../../04-Engineering/DebugTuningPanel.md) принадлежат карте мира. F8 открывает [подготовку тактического боя](../Screens/TacticalBattleSetup.md), где [свой набор управления](../Screens/TacticalBattle.md).
+A/← и D/→ поворачивают; W/↑ и S/↓ разгоняют и тормозят. Shift задаёт разгон до максимума. [Ручные оси](../../04-Engineering/ManualManeuver.md) и [панель F12 рабочей сборки](../../04-Engineering/DebugTuningPanel.md) принадлежат карте мира. В рабочей сборке F8 открывает [подготовку тактического боя](../Screens/TacticalBattleSetup.md), где [свой набор управления](../Screens/TacticalBattle.md).
 
 Карта рисует принятые объекты, орбиты, trail, selection/hover и локальные слои.
 Панорамирование, Follow, масштаб и selection не меняют авторитетный мир.

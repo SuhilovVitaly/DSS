@@ -36,8 +36,10 @@ user-authorized planning scope. Do not implement from an external copy.
 ## Validation artifacts
 
 - Run builds and tests from the DSS repository root.
-- Store all new build, test, formatting, review and diagnostic outputs in `D:\DeepSpaceSaga\artifacts\validation\<task>\<run>\`, using a unique timestamp or identifier for each run.
-- Create that directory first. Use absolute paths for stdout/stderr redirection, logs, TRX, coverage, profiler output and temporary validation scripts; pass `dotnet test --results-directory` explicitly.
+- Prefer in-memory tests and validation whenever possible. Run one-off checks inline or via stdin, capture stdout/stderr in memory and inspect intermediate data and images in memory. For checks that produce no files, skip run directory creation and cleanup commands.
+- Preserve test coverage, required reports and evidence. Write files only when the task, tool or check requires them.
+- For on-disk build, test, formatting, review and diagnostic outputs, create `D:\DeepSpaceSaga\artifacts\validation\<task>\<run>\` before running the command. Use a unique timestamp or identifier for each run.
+- Use absolute paths for stdout/stderr redirection, logs, TRX, coverage, profiler output and temporary validation scripts. Pass `dotnet test --results-directory` explicitly.
 - Do not write validation artifacts directly into the workspace or repository root, or create new task-specific validation folders beside `artifacts`.
 - Never create temporary task folders (including `ep*`, probe, review, native-capture or cache folders) in either root. Use only the task's designated `artifacts\validation\<task>\<run>\` directory.
 - The same prohibition covers baseline/comparison folders, extracted `git archive` snapshots and partial source copies such as `CombatPresentationBaseline`, whatever their name. Keep diagnostic outputs in the designated artifacts directory and use Codex-managed worktrees for source isolation. Do not create junctions or symlinks to production source inside disposable diagnostic folders.

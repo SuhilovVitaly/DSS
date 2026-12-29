@@ -30,14 +30,14 @@ D-USER-01: внешние файлы игнорируются. D-USER-02: UI fee
 |---|---|---|
 | `src/DeepSpaceSaga.Engine/SimulationEngine.Evasion.cs` | **NEW — proposed**, сейчас отсутствует | Только изменения для scope этой карточки и served AC. |
 | [src/DeepSpaceSaga.Engine/SimulationEngine.cs](../../../../../src/DeepSpaceSaga.Engine/SimulationEngine.cs) | Существует: src/DeepSpaceSaga.Engine/SimulationEngine.cs:17; public sealed partial class SimulationEngine : IDisposable | Только изменения для scope этой карточки и served AC. |
-| [src/DeepSpaceSaga.Engine/SimulationEngine.HostileCombat.cs](../../../../../src/DeepSpaceSaga.Engine/SimulationEngine.HostileCombat.cs) | Существует: src/DeepSpaceSaga.Engine/SimulationEngine.HostileCombat.cs:6; public sealed partial class SimulationEngine | Только изменения для scope этой карточки и served AC. |
+| [src/DeepSpaceSaga.Engine/SimulationEngine.HostileCombat.cs](https://github.com/SuhilovVitaly/DSS/blob/99da95186664b80b51f10768b8bb705be3d9ffc1/src/DeepSpaceSaga.Engine/SimulationEngine.HostileCombat.cs) | Существует: src/DeepSpaceSaga.Engine/SimulationEngine.HostileCombat.cs:6; public sealed partial class SimulationEngine | Только изменения для scope этой карточки и served AC. |
 | `tests/DeepSpaceSaga.Engine.Tests/PointCombatUS0006TK0002Tests.cs` | **NEW — proposed**, сейчас отсутствует | Named cases ниже; независимые expected значения. |
 | `src/DeepSpaceSaga.Contracts/EvasionSnapshot.cs` | NEW | Owner-known current evasion schedule and captured base course/orbit. |
 | [src/DeepSpaceSaga.Contracts/ObjectMotionSnapshot.cs](../../../../../src/DeepSpaceSaga.Contracts/ObjectMotionSnapshot.cs) | Existing transport | Optional owner-only Evasion. |
 | [src/DeepSpaceSaga.Motion/CurrentManeuverForecast.cs](../../../../../src/DeepSpaceSaga.Motion/CurrentManeuverForecast.cs) | Shared conditional motion | Same piecewise evasion/base continuation as Engine. |
 | [src/DeepSpaceSaga.Motion/LinearMotionPredictor.cs](../../../../../src/DeepSpaceSaga.Motion/LinearMotionPredictor.cs) | Shared interpolation dispatcher | Admit new point/evasion DTOs and exclude from linear fast path. |
 | [src/DeepSpaceSaga.Engine/RuntimeMotion.cs](../../../../../src/DeepSpaceSaga.Engine/RuntimeMotion.cs) | Authoritative sampler | Use shared evasion model. |
-| [src/DeepSpaceSaga.Engine/SimulationEngine.Combat.cs](../../../../../src/DeepSpaceSaga.Engine/SimulationEngine.Combat.cs) | Collision and damage consumers | Shared fractional sampling; engine damage interrupts return control. |
+| [src/DeepSpaceSaga.Engine/SimulationEngine.Combat.cs](https://github.com/SuhilovVitaly/DSS/blob/99da95186664b80b51f10768b8bb705be3d9ffc1/src/DeepSpaceSaga.Engine/SimulationEngine.Combat.cs) | Collision and damage consumers | Shared fractional sampling; engine damage interrupts return control. |
 | `tests/DeepSpaceSaga.Motion.Tests/PointCombatUS0006TK0002Tests.cs` | NEW | Piecewise path/deadline/base orbit parity. |
 | `tests/DeepSpaceSaga.Contracts.Tests/PointCombatUS0006TK0002Tests.cs` | NEW | Own schedule roundtrip and null compatibility. |
 

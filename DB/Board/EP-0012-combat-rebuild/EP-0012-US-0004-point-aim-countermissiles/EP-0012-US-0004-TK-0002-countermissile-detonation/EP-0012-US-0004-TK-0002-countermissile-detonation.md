@@ -28,11 +28,11 @@ D-USER-01: внешние файлы игнорируются. D-USER-02: UI fee
 
 | File | Current state | Allowed change |
 |---|---|---|
-| [src/DeepSpaceSaga.Engine/SimulationEngine.PointCombat.cs](../../../../../src/DeepSpaceSaga.Engine/SimulationEngine.PointCombat.cs) | Shared point scheduler/resolver | Counter-before-torpedo batch, radius destruction, state cleanup. |
-| [src/DeepSpaceSaga.Contracts/CombatJournalEntry.cs](../../../../../src/DeepSpaceSaga.Contracts/CombatJournalEntry.cs) | Event facts | Append optional DestroyedProjectileIds. |
+| [src/DeepSpaceSaga.Engine/SimulationEngine.PointCombat.cs](https://github.com/SuhilovVitaly/DSS/blob/99da95186664b80b51f10768b8bb705be3d9ffc1/src/DeepSpaceSaga.Engine/SimulationEngine.PointCombat.cs) | Shared point scheduler/resolver | Counter-before-torpedo batch, radius destruction, state cleanup. |
+| [src/DeepSpaceSaga.Contracts/CombatJournalEntry.cs](https://github.com/SuhilovVitaly/DSS/blob/99da95186664b80b51f10768b8bb705be3d9ffc1/src/DeepSpaceSaga.Contracts/CombatJournalEntry.cs) | Event facts | Append optional DestroyedProjectileIds. |
 | `tests/DeepSpaceSaga.Contracts.Tests/PointCombatUS0004TK0002Tests.cs` | NEW | Empty/nonempty/absent destroyed IDs roundtrip without private data. |
 | `tests/DeepSpaceSaga.Engine.Tests/PointCombatUS0004TK0002Tests.cs` | **NEW — proposed**, сейчас отсутствует | Named cases ниже; независимые expected значения. |
-| [tests/DeepSpaceSaga.Engine.Tests/PointCombatUS0004TK0001Tests.cs](../../../../../tests/DeepSpaceSaga.Engine.Tests/PointCombatUS0004TK0001Tests.cs) | Point registry fixture | Explicit independent torpedo scatter parameter for exact-deadline scenarios. |
+| [tests/DeepSpaceSaga.Engine.Tests/PointCombatUS0004TK0001Tests.cs](https://github.com/SuhilovVitaly/DSS/blob/99da95186664b80b51f10768b8bb705be3d9ffc1/tests/DeepSpaceSaga.Engine.Tests/PointCombatUS0004TK0001Tests.cs) | Point registry fixture | Explicit independent torpedo scatter parameter for exact-deadline scenarios. |
 
 ## Public API after the change
 

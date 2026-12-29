@@ -29,7 +29,7 @@ D-USER-01: внешние файлы игнорируются. D-USER-02: UI fee
 | File | Current state | Allowed change |
 |---|---|---|
 | `src/DeepSpaceSaga.Client/Scenarios/CombatShmel/scenario.json` | Существует: src/DeepSpaceSaga.Client/Scenarios/CombatShmel/scenario.json:1; { | Только изменения для scope этой карточки и served AC. |
-| [src/DeepSpaceSaga.Client/Data/Modules/CountermeasureLauncher/modules-countermeasurelauncher.json](../../../../../src/DeepSpaceSaga.Client/Data/Modules/CountermeasureLauncher/modules-countermeasurelauncher.json) | Существует: src/DeepSpaceSaga.Client/Data/Modules/CountermeasureLauncher/modules-countermeasurelauncher.json:1; { | Только изменения для scope этой карточки и served AC. |
+| [src/DeepSpaceSaga.Client/Data/Modules/CountermeasureLauncher/modules-countermeasurelauncher.json](https://github.com/SuhilovVitaly/DSS/blob/99da95186664b80b51f10768b8bb705be3d9ffc1/src/DeepSpaceSaga.Client/Data/Modules/CountermeasureLauncher/modules-countermeasurelauncher.json) | Существует: src/DeepSpaceSaga.Client/Data/Modules/CountermeasureLauncher/modules-countermeasurelauncher.json:1; { | Только изменения для scope этой карточки и served AC. |
 | `tests/DeepSpaceSaga.Client.Tests/PointCombatUS0009TK0002Tests.cs` | **NEW — proposed**, сейчас отсутствует | Named cases ниже; независимые expected значения. |
 
 | `Directory.Build.targets` | Positive retired scenario/module references or obsolete output content | Remove only Shmel/single selections or unused single locale keys; replace active content assertions by absence guards; clean fixed obsolete deployed scenario file. Preserve other scenarios/classes/assertions. Full Engine point fixture migration stays US19-TK2. |

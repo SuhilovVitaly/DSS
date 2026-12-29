@@ -29,8 +29,8 @@ D-USER-01: внешние файлы игнорируются. D-USER-02: UI fee
 | File | Current state | Allowed change |
 |---|---|---|
 | [src/DeepSpaceSaga.Contracts/PlayerCommand.cs](../../../../../src/DeepSpaceSaga.Contracts/PlayerCommand.cs) | Существует: src/DeepSpaceSaga.Contracts/PlayerCommand.cs:6; public sealed record PlayerCommand( | Только изменения для scope этой карточки и served AC. |
-| [src/DeepSpaceSaga.Contracts/CombatSnapshot.cs](../../../../../src/DeepSpaceSaga.Contracts/CombatSnapshot.cs) | Существует: src/DeepSpaceSaga.Contracts/CombatSnapshot.cs:7; public static class CombatCommandTypes | Только изменения для scope этой карточки и served AC. |
-| [src/DeepSpaceSaga.Contracts/CountermeasureSnapshot.cs](../../../../../src/DeepSpaceSaga.Contracts/CountermeasureSnapshot.cs) | Существует: src/DeepSpaceSaga.Contracts/CountermeasureSnapshot.cs:6; public enum CountermeasurePhase { Guiding, MissedCoast } | Только изменения для scope этой карточки и served AC. |
+| [src/DeepSpaceSaga.Contracts/CombatSnapshot.cs](https://github.com/SuhilovVitaly/DSS/blob/99da95186664b80b51f10768b8bb705be3d9ffc1/src/DeepSpaceSaga.Contracts/CombatSnapshot.cs) | Существует: src/DeepSpaceSaga.Contracts/CombatSnapshot.cs:7; public static class CombatCommandTypes | Только изменения для scope этой карточки и served AC. |
+| [src/DeepSpaceSaga.Contracts/CountermeasureSnapshot.cs](https://github.com/SuhilovVitaly/DSS/blob/99da95186664b80b51f10768b8bb705be3d9ffc1/src/DeepSpaceSaga.Contracts/CountermeasureSnapshot.cs) | Существует: src/DeepSpaceSaga.Contracts/CountermeasureSnapshot.cs:6; public enum CountermeasurePhase { Guiding, MissedCoast } | Только изменения для scope этой карточки и served AC. |
 | [src/DeepSpaceSaga.Contracts/CommandResult.cs](../../../../../src/DeepSpaceSaga.Contracts/CommandResult.cs) | Существует: src/DeepSpaceSaga.Contracts/CommandResult.cs:23; public enum CommandResultStatus | Только изменения для scope этой карточки и served AC. |
 | `tests/DeepSpaceSaga.Contracts.Tests/PointCombatUS0001TK0002Tests.cs` | **NEW — proposed**, сейчас отсутствует | Named cases ниже; независимые expected значения. |
 
