@@ -162,3 +162,20 @@ AC-01–02. Учтён точный радиус захвата на обеих 
 | ec75dd3e54ef271c5b97a8138f0d8ffdaa00611a | Client | FullyQualifiedName~Dock62Tests|FullyQualifiedName~Dock64Tests|FullyQualifiedName~Alpha6012|FullyQualifiedName~Alpha6031 | 11/11 | review6-Client-98f320.trx |
 | ec75dd3e54ef271c5b97a8138f0d8ffdaa00611a | Engine | FullyQualifiedName~Dock63Tests|FullyQualifiedName~Dock65Tests|FullyQualifiedName~AuroraDockTests|FullyQualifiedName~Ep0053ChapterReviewTests|FullyQualifiedName~Ep0051Us0005Tk0002Tests | 29/29 | review6-Engine-a10d27.trx |
 | ec75dd3e54ef271c5b97a8138f0d8ffdaa00611a | Motion | FullyQualifiedName~Dock61Tests|FullyQualifiedName~Dock41Tests|FullyQualifiedName~Dock31Tests | 4/4 | review6-Motion-076d5c.trx |
+
+
+### EP-0062-US-0009-resume · повтор после ревью · PASS
+
+AC-01–03. Проверены оба пути ввода, перехват пробела при отказе и ошибке записи, восстановление фокуса и обзор кораблей 04 и 05 у крайнего назначения. Повторены связанные наборы US-0001–0008. На растровом кадре в памяти проверены стрелки, подпись C и положение приборов. Нативное окно остаётся у оператора.
+
+- [EP-0062-US-0009-TK-0004-sight-layout](EP-0062-US-0009-resume/EP-0062-US-0009-TK-0004-sight-layout/EP-0062-US-0009-TK-0004-sight-layout.md) — 68f29ce7c355adff439b806c75d2733c6c85de76 · push подтверждён
+- [EP-0062-US-0009-TK-0005-storage-input](EP-0062-US-0009-resume/EP-0062-US-0009-TK-0005-storage-input/EP-0062-US-0009-TK-0005-storage-input.md) — 4dfcd1224b46e4295bf44667fb474265771096cd · push подтверждён
+
+| SHA | Проект | Фильтр | Прошли / всего | TRX |
+|---|---|---|---|---|
+| 4dfcd1224b46e4295bf44667fb474265771096cd | Engine | FullyQualifiedName~Dock91Tests|FullyQualifiedName~Dock81Tests|FullyQualifiedName~Dock71Tests|FullyQualifiedName~Dock65Tests|FullyQualifiedName~AuroraDockTests|FullyQualifiedName~Ep0050Us0001Tk0003SwitchWorldsTests|FullyQualifiedName~Ep0050Us0005Tk0004ContinueOwnerTests | 14/14 | review9-Engine-8b6fce.trx |
+| 4dfcd1224b46e4295bf44667fb474265771096cd | Client | FullyQualifiedName~Dock23Tests|FullyQualifiedName~Dock32Tests|FullyQualifiedName~Dock33Tests|FullyQualifiedName~Dock42Tests|FullyQualifiedName~Dock51Tests|FullyQualifiedName~Dock52Tests|FullyQualifiedName~Dock53Tests|FullyQualifiedName~Dock62Tests|FullyQualifiedName~Dock72Tests|FullyQualifiedName~Dock82Tests|FullyQualifiedName~KeyboardEdgeTrackerTests|FullyQualifiedName~Dock92Tests|FullyQualifiedName~Dock93Tests|FullyQualifiedName~Alpha6012|FullyQualifiedName~Alpha6021|FullyQualifiedName~Alpha6031|FullyQualifiedName~DialogueScreenTests | 76/76 | review9-Client-2ceea4.trx |
+| 4dfcd1224b46e4295bf44667fb474265771096cd | Client | FullyQualifiedName~Dock64Tests|FullyQualifiedName~AuroraDockHintTests|FullyQualifiedName~Dock11Tests|FullyQualifiedName~Dock12Tests|FullyQualifiedName~Alpha5823|FullyQualifiedName~Alpha5824 | 10/10 | review9-Client-12f623.trx |
+| 4dfcd1224b46e4295bf44667fb474265771096cd | Motion | FullyQualifiedName~Dock31Tests|FullyQualifiedName~Dock41Tests|FullyQualifiedName~Dock61Tests | 4/4 | review9-Motion-3650c4.trx |
+| 4dfcd1224b46e4295bf44667fb474265771096cd | Contracts | FullyQualifiedName~Dock21Tests | 1/1 | review9-Contracts-7838b3.trx |
+| 4dfcd1224b46e4295bf44667fb474265771096cd | Engine | FullyQualifiedName~Dock22Tests|FullyQualifiedName~Dock63Tests|FullyQualifiedName~Ep0053ChapterReviewTests|FullyQualifiedName~Ep0051Us0005Tk0002Tests|FullyQualifiedName~Ep0053Us0021Tk0002Tests | 22/22 | review9-Engine-feb642.trx |
