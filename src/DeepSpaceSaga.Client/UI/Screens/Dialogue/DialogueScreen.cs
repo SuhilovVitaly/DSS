@@ -83,7 +83,7 @@ internal sealed class DialogueScreen : IScreen
     internal static SKRect SpeechField(int width, int height) => SpeechField(DialogueLayout.Panel(width, height));
     private static SKRect SpeechField(SKRect panel) => new(panel.Left + 410, panel.Top + 155, panel.Left + 990, panel.Top + 435);
     public DialogueScreen(SnapshotBuffer buffer, GameSessionHandle? handle, DialogueState state)
-    { _buffer = buffer; _handle = handle; _state = state; _instanceId = state.InstanceId; }
+    { _buffer = buffer; _handle = handle; _state = Present(state); _instanceId = state.InstanceId; }
     public void OnActivated() { _sight?.Resume(); _leavingForMenu = false; _menuHovered = false; }
     public void OnDeactivated() { OnInputReset(); ClearArtwork(); }
     public void OnInputReset() => _sight?.Reset();
@@ -140,14 +140,32 @@ internal sealed class DialogueScreen : IScreen
             _hover = -1;
             if (IsComic || _state.Frame != null) ClearArtwork();
         }
-        _state = snapshot.ActiveDialogue;
+        _state = Present(snapshot.ActiveDialogue);
         return ScreenEvent.None;
     }
 
+    // Preserve the engine's choice identities on the wire. Only the displayed rows differ.
+    internal static DialogueState Present(DialogueState frame)
+    {
+        if (frame is not { DialogueDefinitionId: "freeport", CurrentNodeId: "permit", StationObjectId: "SPC-0002", Docking: null } ||
+           frame.Parameters.GetValueOrDefault("sightAuto") != "1" ||
+           frame.Choices is not [{ ChoiceId: "accept_fee" } accept, { ChoiceId: "refuse_fee" } refuse]) return frame;
+        return frame with
+        {
+            Choices = [
+            accept with {ChoiceId="manual",TextKey="Aurora.Sight.manual"},
+            accept with {ChoiceId="auto",TextKey="Aurora.Sight.auto"},refuse]
+        };
+    }
     private void Send(DialogueAction action, string? choiceId = null, DockRequest? docking = null)
     {
         if (IsPending || _handle is null) return;
-        if (_sentCommand is { } previous && (previous.Action != action || previous.ChoiceId != choiceId)) return;
+        if (FreeportDock && choiceId is "manual" or "auto")
+        {
+            docking = new(choiceId, null, []);
+            choiceId = "accept_fee";
+        }
+        if (_sentCommand is { } previous && (previous.Action != action || previous.ChoiceId != choiceId || docking != null && docking.Operation != previous.Docking?.Operation)) return;
         _error = null;
         _sentCommand ??= new DialogueCommand($"dialogue-cmd-{Guid.NewGuid():N}", action, _instanceId, _state.Revision, choiceId) { Docking = docking };
         try
@@ -195,7 +213,7 @@ internal sealed class DialogueScreen : IScreen
                 Key.Number7 or Key.Keypad7 => 6,
                 Key.Number8 or Key.Keypad8 => 7,
                 Key.Number9 or Key.Keypad9 => 8,
-                Key.Enter => Math.Max(0, _hover),
+                Key.Enter => FreeportDock && _state.Parameters.ContainsKey("sightAuto") ? _hover : Math.Max(0, _hover),
                 _ => -1
             };
             if (index >= 0 && index < VisibleChoices && index + _scroll < _state.Choices.Length && Available(_state.Choices[index + _scroll]))
@@ -288,6 +306,7 @@ internal sealed class DialogueScreen : IScreen
             return SensorReportText(batch);
         if (Radio is { } radio && key == radio.MessageKey)
             return OptionalStoryEventsPresentation.Message(radio, id => _buffer.Latest?.Snapshot.Objects.FirstOrDefault(o => o.ObjectId == id)?.DisplayName ?? id);
+        if (key == "Aurora.freeport.permit" && parameters.GetValueOrDefault("sightAuto") == "1") return Localization.Get(key) + " " + DockingView.T("choose");
         if (key == "Aurora.freeport.permit" && _buffer.Latest?.Snapshot.DemoCampaign?.Aurora?.Phase == "rescued")
             key = "Aurora.Dock.First";
         string text = Localization.Get(key);
