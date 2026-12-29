@@ -29,8 +29,8 @@ internal sealed class DockControls
     internal void Reset() { _held.Clear(); Release(); }
 
     internal static readonly (string Action, string Text, float X, float Y, float Width)[] Buttons = [
-        ("a","A ◀",251,234,68),("d","D ▶",401,234,68),("w","W ▲",326,194,68),("s","S ▼",326,234,68),
-        ("q","Q ↶",480,194,68),("e","E ↷",565,194,68),("c","sync",523,234,153),
+        ("a","A ←",251,234,68),("d","D →",401,234,68),("w","W ↑",326,194,68),("s","S ↓",326,234,68),
+        ("q","Q −1°",480,194,68),("e","E +1°",565,194,68),("c","sync",523,234,153),
         ("b","B −",253,278,72),("f","F +",578,278,72),("stop","stop",313,326,190),("capture","capture",517,326,194)];
     internal int? Slide(SKPoint point, bool begin = false)
     {
@@ -40,9 +40,10 @@ internal sealed class DockControls
         if (next == _tick) return null;
         _tick = next; return next;
     }
-    internal static void Draw(SKCanvas c, int speed)
+    internal static void Draw(SKCanvas c, int speed, bool matched)
     {
-        foreach (var b in Buttons) DockingView.Label(c, b.X, b.Y, b.Text == b.Action ? DockingView.T(b.Text) : b.Text, 21, DockingView.Mint, b.Width);
+        foreach (var b in Buttons) DockingView.Label(c, b.X, b.Y, b.Action == "c" ? DockingView.T(matched ? "unspin" : "sync") :
+                b.Text == b.Action ? DockingView.T(b.Text) : b.Text, 21, DockingView.Mint, b.Width);
         using var paint = new SKPaint { Color = DockingView.Mint, StrokeWidth = 3, IsAntialias = true };
         c.DrawLine(305, 278, 525, 278, paint);
         for (int i = 0; i <= 40; i += 5) c.DrawLine(305 + i * 5.5f, 272, 305 + i * 5.5f, 284, paint);

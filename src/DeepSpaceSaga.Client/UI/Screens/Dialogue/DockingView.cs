@@ -127,18 +127,19 @@ internal sealed class DockingView(DockPermit permit)
         Label(canvas, -357, 265, name, 17, Gold, 340);
         Label(canvas, -495, 205, "H · " + T("help") + (Help ? "  ●" : "  ○"), 18, Help ? Mint : Gold, 230);
         Label(canvas, -286, 205, T("menu"), 17, SKColors.White, 157);
-        if (!Started || _clock.ElapsedMilliseconds < _replyUntil)
-            Label(canvas, -357, 303, T(Reply).Replace("{dock}", _call.ToString("00")), 19, Mint, 340);
+        bool answering = !Started || _clock.ElapsedMilliseconds < _replyUntil;
+        if (answering || Help && Contact == null && DockGuidance.Read(permit, Pose).Alert != null)
+            Label(canvas, -357, 303, T(answering ? Reply : "assigned").Replace("{dock}", (answering ? _call : permit.Dock).ToString("00")), 19, Mint, 340);
         else if (Help && Contact == null) Label(canvas, -357, 303, DockGuidance.Read(permit, Pose).Advice(permit, Pose), 19, Mint, 340);
         if (!Started) Label(canvas, 460, 290, T("start"), 26, Mint, 300);
-        else if (Contact == null) DockControls.Draw(canvas, Pose.V10);
+        else if (Contact == null) DockControls.Draw(canvas, Pose.V10, DockMotion.RelativeSpin(permit, Pose) == 0);
         if (Contact == null) DockInstruments.Draw(canvas, permit, Pose, Started);
         if (Contact is { Status: "impact" or "invalid" } hit) DockImpact.Draw(canvas, hit, _clock.ElapsedMilliseconds - Pose.AtMs, permit.Dock);
         if (Contact?.Status != "lock" || error != null) Label(canvas, 450, Contact == null ? Started ? 122 : 192 : 300, (Contact == null ? "" : "2 · ") + T("exit"), 22, Gold, 328);
         if (Contact?.Status == "lock" && error == null)
         {
             long dt = _clock.ElapsedMilliseconds - Pose.AtMs;
-            int count = (int)Math.Clamp(dt * 3 / 1450, 0, 3);
+            int count = (int)Math.Clamp(dt / 370, 0, 3);
             Label(canvas, 0, 0, dt < 1450 ? T("seal").Replace("{count}", count.ToString()) : T("pending"), 23, Mint, 360);
             p.Style = SKPaintStyle.Fill;
             for (int j = 0; j < 3; j++)
@@ -147,7 +148,7 @@ internal sealed class DockingView(DockPermit permit)
                 canvas.DrawRoundRect(SKRect.Create(-68 + j * 50, 30, 36, 8), 3, 3, p);
             }
         }
-        if (error != null) Label(canvas, 0, 95, T(error == "send_failed" ? "write" : "expired"), 23, Gold, 410);
+        if (error != null) Label(canvas, 0, 126, T(error == "send_failed" ? "write" : "expired"), 23, Gold, 410);
         canvas.Restore();
     }
 }

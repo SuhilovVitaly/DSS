@@ -20,9 +20,10 @@ internal static class DockInstruments
     {
         void Axis(bool x, double distance, int speed)
         {
-            float column = x ? -356 : 356;
-            Label(c, column, -21, $"{(x ? "X" : "Y")}  {distance:F2} " + T("m"), 21, Math.Abs(distance) <= .42 ? Mint : Gold, 190);
-            Label(c, column, 18, $"{Arrow(speed, x)}  {speed / 10d:F1} " + T("mps"), 21, speed == 0 ? Mint : Gold, 190);
+            float column = (x ? -1 : 1) * (live ? 356 : 450);
+            float row = live ? 0 : -246;
+            Label(c, column, row - 21, $"{(x ? "X" : "Y")}  {distance:F2} " + T("m"), 21, Math.Abs(distance) <= .42 ? Mint : Gold, 190);
+            Label(c, column, row + 18, $"{Arrow(speed, x)}  {speed / 10d:F1} " + T("mps"), 21, speed == 0 ? Mint : Gold, 190);
         }
         Axis(true, p.X, p.Vx10); Axis(false, p.Y, p.Vy10);
         Label(c, -196, -234, $"{p.Range:F2} " + T("m"), 24, SKColors.White, 186);

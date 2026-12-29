@@ -24,6 +24,17 @@ public sealed class Dock93Tests
         foreach (var lang in new[] { "Russian", "English" })
         {
             using var locale = Localization.UseLocaleForTests(lang, lang == "Russian" ? pack.Russian : pack.English);
+            using (var ready = new SKBitmap(1280, 720))
+            using (var canvas = new SKCanvas(ready))
+            {
+                var edge = new DockingView(d.Docking! with { Dock = 1, BusyMask = 24 });
+                edge.Draw(canvas, 1280, 720, null, "Marina");
+                foreach (int n in new[] { 4, 5 })
+                {
+                    int x = 640 + (int)edge.Station.Center(n).X;
+                    Assert.Equal(new SKColor(0xffc7ccd2), ready.GetPixel(x, 374));
+                }
+            }
             var restored = new DialogueScreen(buffer, null, d);
             var view = restored.Sight!;
             Assert.Equal(d.Docking, view.Permit);
