@@ -216,6 +216,11 @@ public sealed partial class SimulationEngine
         if (_dialogue.Active is not { } active) return null;
         var definition = _registry.Dialogues.GetDefinition(_registry.Dialogues.GetIndex(active.DialogueDefinitionId));
         var node = definition.Node(active.CurrentNodeId);
+        if (AuroraPermit(active))
+        {
+            var parameters = active.Parameters.Remove("sightAuto");
+            active = active with { Parameters = HasDockProtocol(active) ? parameters.SetItem("sightAuto", "1") : parameters };
+        }
         if (active.Frame is { } frame)
         {
             var choices = frame.Choices.Select((c, i) =>

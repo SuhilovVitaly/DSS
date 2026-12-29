@@ -23,6 +23,9 @@ public sealed partial class SimulationEngine
         flight.Next(2) * 2 - 1, flight.Next(360000), rates[flight.Next(6)], fee);
     }
 
+    private bool HasDockProtocol(DialogueState active) => AuroraPermit(active) && active.Docking == null &&
+        _scenarioContext is { FirstDocked: true, FreeportSection: not null };
+
     private string? CheckApproach(DialogueState active, DialogueCommand command, out bool issue)
     {
         issue = false;
@@ -36,6 +39,13 @@ public sealed partial class SimulationEngine
            fee < 0 || PlayerCredits < fee || !_objects.Any(o => o.InitialMotion.ObjectId == ship && !o.IsDestroyed && !o.IsDocked)) return invalid;
         if (active.Docking is not { } p)
         {
+            if (request?.Operation == "auto" || request == null && HasDockProtocol(active))
+            {
+                if (!HasDockProtocol(active) || request is { AttemptId: not null } or { Inputs.IsDefault: true } or { Inputs.Length: not 0 } ||
+                    PreparePermit(active)?.Docking is not { } assigned) return invalid;
+                var run = DockingReferenceRun.Finish(assigned);
+                return Motion.DockMotion.Replay(assigned, run.Inputs).Status == "lock" ? null : invalid;
+            }
             if (request != null && request is not { Operation: "manual", AttemptId: null, Inputs.IsDefault: false, Inputs.Length: 0 }) return invalid;
             issue = true;
             return null;
