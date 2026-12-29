@@ -510,6 +510,37 @@ public class DialogueScreenTests
         screen.OnDeactivated();
     }
 
+    [Fact]
+    public async Task PendingCancelBlocksNativeManeuversAndFocusResume()
+    {
+        var save = new TaskCompletionSource();
+        var connection = new RecordingConnection { SendTask = save.Task };
+        await using var handle = new GameSessionHandle(connection);
+        var state = State() with
+        {
+            DialogueDefinitionId = "freeport",
+            StationObjectId = "SPC-0002",
+            CurrentNodeId = "permit",
+            Docking = new("a", "s", "SPC-0002", 4, 18, 1, 10000, 2, 0)
+        };
+        handle.Buffer.Update(Snapshot(state));
+        var screen = new DialogueScreen(handle.Buffer, handle, state);
+        using var bitmap = new SKBitmap(1280, 720);
+        using var canvas = new SKCanvas(bitmap);
+        screen.Render(canvas, 1280, 720);
+        Assert.NotNull(screen.ActiveSight);
+        screen.OnMouseDown(1090, 552, MouseButton.Left);
+        Assert.Equal("cancel", Assert.Single(connection.Commands).Docking?.Operation);
+        Assert.Null(screen.ActiveSight);
+        save.SetException(new IOException("checkpoint failed"));
+        screen.Poll();
+        screen.OnActivated();
+        screen.OnKeyDown(Key.Space);
+        Assert.Null(screen.ActiveSight);
+        Assert.False(screen.Sight!.Started);
+        screen.OnDeactivated();
+    }
+
     private sealed class RecordingConnection : IGameSessionConnection
     {
         public List<DialogueCommand> Commands { get; } = [];

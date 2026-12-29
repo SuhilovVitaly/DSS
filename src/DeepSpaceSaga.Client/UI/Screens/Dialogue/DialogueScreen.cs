@@ -26,6 +26,7 @@ internal sealed class DialogueScreen : IScreen
         .FirstOrDefault(e => e.DialogueId == _state.DialogueDefinitionId);
     private string? _error;
     private LieutenantForm? _form;
+    internal DockingView? ActiveSight => StorageActive ? null : Sight;
     internal bool StorageActive => DockSaving || PublicDemoProfile.IsAlpha && _form?.Waiting == true;
     private bool DockSaving => FreeportDock && _sentCommand != null;
     private void RetryDockWrite()
@@ -89,7 +90,7 @@ internal sealed class DialogueScreen : IScreen
     private static SKRect SpeechField(SKRect panel) => new(panel.Left + 410, panel.Top + 155, panel.Left + 990, panel.Top + 435);
     public DialogueScreen(SnapshotBuffer buffer, GameSessionHandle? handle, DialogueState state)
     { _buffer = buffer; _handle = handle; _state = Present(state); _instanceId = state.InstanceId; }
-    public void OnActivated() { _sight?.Resume(); _leavingForMenu = false; _menuHovered = false; }
+    public void OnActivated() { ActiveSight?.Resume(); _leavingForMenu = false; _menuHovered = false; }
     public void OnDeactivated() { OnInputReset(); ClearArtwork(); }
     public void OnInputReset() => _sight?.Reset();
     public void OnKeyUp(Key key) => _sight?.Up(key);
