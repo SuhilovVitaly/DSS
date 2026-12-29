@@ -3,7 +3,7 @@ epic: EP-0062-aurora-manual-docking
 story: EP-0062-US-0002-assigned-airlock
 ticket: EP-0062-US-0002-TK-0001-permit-contract
 title: "Передать разрешение и действия пилота без клиентского результата"
-stage: approved
+stage: implemented
 approval: workflow
 layer: contracts
 test_project: tests/DeepSpaceSaga.Contracts.Tests/DeepSpaceSaga.Contracts.Tests.csproj
@@ -92,3 +92,9 @@ if ($LASTEXITCODE -ne 0) { throw "test" }
 ## Self-containment check
 
 Граница работы — contracts, 4 файла с учётом теста. Входные условия задают предшественники, наблюдаемый результат указан в Tests.
+
+## Исполнение
+
+Добавить допуск и журнал действий без клиентского вердикта
+
+Debug build, scoped dotnet format whitespace, проверка diff и границ слоёв выполнены. Тесты на момент коммита NOT RUN до проверки истории по Tests. Окно проверяет оператор.

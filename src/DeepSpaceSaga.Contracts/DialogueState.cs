@@ -17,6 +17,8 @@ public sealed record DialogueState(
     string? SpeakerPortraitImage,
     ImmutableDictionary<string, string> Parameters)
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DockPermit? Docking { get; init; }
     public DialogueFrame? Frame { get; init; }
     public DialogueUtteranceSnapshot? PreviousUtterance { get; init; }
     public string? PortraitBackground { get; init; }
