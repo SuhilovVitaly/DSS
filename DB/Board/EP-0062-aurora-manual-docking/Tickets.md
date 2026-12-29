@@ -64,3 +64,16 @@ AC-01–03. Проверены JSON, раскладка на 128 seed, выбо�
 | f351cdb3a6be24ab5390c9e29345dcaacc0d645f | Contracts | FullyQualifiedName~Dock21Tests | 1/1 | 2-Contracts-a1e202.trx |
 | f351cdb3a6be24ab5390c9e29345dcaacc0d645f | Engine | FullyQualifiedName~Dock22Tests | 1/1 | 2-Engine-03db94.trx |
 | f351cdb3a6be24ab5390c9e29345dcaacc0d645f | Client | FullyQualifiedName~Dock23Tests | 1/1 | 2-Client-bb470f.trx |
+- EP-0062-US-0003-TK-0001-linear-motion — 9d4efff94df922dcee6e32ef2ef9e66e72b25e56 · push подтверждён
+- EP-0062-US-0003-TK-0002-one-press — 5ffd7a044f977ec3b5ce2a792d7499677cb273e4 · push подтверждён
+- EP-0062-US-0003-TK-0003-translation-hud — 3307f4054f9bc07e9a936c7e300ba1b4ac0e4ae5 · push подтверждён
+- EP-0062-US-0003-TK-0004-projection-scale — e5a6702af845dcd2f18b65a84f79a065e58e6b96 · push подтверждён
+
+### EP-0062-US-0003-translation · PASS
+
+AC-01–04. Проверены шаги, скорость, ползунок, проекция и равенство 30/120 кадров. При ревью перенос возобновления часов из Render в активацию и возврат фокуса исключил учёт времени под меню.
+
+| SHA | Проект | Фильтр | Прошли / всего | TRX |
+|---|---|---|---|---|
+| e5a6702af845dcd2f18b65a84f79a065e58e6b96 | Motion | FullyQualifiedName~Dock31Tests | 1/1 | 3-Motion-890f83.trx |
+| e5a6702af845dcd2f18b65a84f79a065e58e6b96 | Client | FullyQualifiedName~Dock23Tests|FullyQualifiedName~Dock32Tests|FullyQualifiedName~Dock33Tests|FullyQualifiedName~KeyboardEdgeTrackerTests | 38/38 | 3-Client-6049e4.trx |
