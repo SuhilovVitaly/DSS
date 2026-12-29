@@ -23,14 +23,37 @@ internal sealed class DockingView(DockPermit permit)
     internal string Reply => Station.Status(_call);
     private static float Scale(int w, int h) => Math.Min(w / 1280f, h / 720f);
     internal static SKPoint Point(float x, float y, int w, int h) => new((x - w / 2f) / Scale(w, h), (y - h / 2f) / Scale(w, h));
+    private readonly DockControls _controls = new();
+    private readonly System.Diagnostics.Stopwatch _clock = new();
+    internal void Reset() { _controls.Reset(); _clock.Stop(); }
+    internal void Resume() { if (Started) _clock.Start(); }
+    internal void Up(Key key) => _controls.Up(key);
+    internal void Release() => _controls.Release();
+    internal void Move(SKPoint p) { if (Started && _controls.Slide(p) is int tick) Pulse("set", tick); }
+    internal List<DockInput> Inputs { get; } = [];
+    private void Pulse(string action, int? tick = null)
+    {
+        if (!Started)
+        {
+            if (action == "stop") { Started = true; _clock.Start(); }
+            return;
+        }
+        Inputs.Add(new(_clock.ElapsedMilliseconds, action, tick));
+    }
     internal void KeyDown(Key key)
     {
-        if (key == Key.Space) Started = true;
+        if (!_controls.Down(key)) return;
+        if (DockControls.Action(key) is { } action) Pulse(action);
         if (key is >= Key.Number1 and <= Key.Number6) _call = key - Key.Number1 + 1;
     }
     internal void Click(SKPoint point)
     {
-        if (Math.Abs(point.X - 460) < 150 && Math.Abs(point.Y - 290) < 29) Started = true;
+        if (Started)
+        {
+            foreach (var b in DockControls.Buttons) if (Math.Abs(point.X - b.X) < b.Width / 2 && Math.Abs(point.Y - b.Y) < 18) { Pulse(b.Action); return; }
+            if (_controls.Slide(point, true) is int tick) { Pulse("set", tick); return; }
+        }
+        if (!Started && Math.Abs(point.X - 460) < 150 && Math.Abs(point.Y - 290) < 29) Pulse("stop");
         else if (Station.Hit(point) is > 0 and var n) _call = n;
     }
     internal void Draw(SKCanvas canvas, int w, int h, SKBitmap? portrait, string name)
@@ -55,6 +78,7 @@ internal sealed class DockingView(DockPermit permit)
         Label(canvas, -357, 265, name, 17, Gold, 340);
         Label(canvas, -357, 303, T(Reply).Replace("{dock}", _call.ToString("00")), 19, Mint, 340);
         if (!Started) Label(canvas, 460, 290, T("start"), 26, Mint, 300);
+        else DockControls.Draw(canvas, Inputs.LastOrDefault()?.SpeedTenths ?? 18);
         canvas.Restore();
     }
 }
