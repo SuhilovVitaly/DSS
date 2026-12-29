@@ -3,7 +3,7 @@ epic: EP-0062-aurora-manual-docking
 story: EP-0062-US-0005-flight-guidance
 ticket: EP-0062-US-0005-TK-0001-pilot-lexicon
 title: "Подготовить двуязычные подписи и советы диспетчера"
-stage: approved
+stage: implemented
 approval: workflow
 layer: content-data
 test_project: tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.Tests.csproj
@@ -89,3 +89,9 @@ if ($LASTEXITCODE -ne 0) { throw "test" }
 ## Self-containment check
 
 Граница работы — content-data, 3 файла с учётом теста. Входные условия задают предшественники, наблюдаемый результат указан в Tests.
+
+## Исполнение
+
+Локализовать приборы, связь, причины удара и выбор режима на двух языках
+
+Debug build, scoped dotnet format whitespace, проверка diff и границ слоёв выполнены. Тесты на момент коммита NOT RUN до проверки истории по Tests. Окно проверяет оператор.
