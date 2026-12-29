@@ -1,0 +1,37 @@
+# EP-0062 · Реестр исполнения
+
+Ветка `origin/feature/ep-0062-aurora-manual-docking` от `49ee0cce98789b968c83928cba2ee4ab4bed5caa`. Карточки перенесены из `23132bad495ef71e6a0d9d578c4f52845488ad51` без других правок ветки альфы.
+
+[Порядок](Documentation.md) · [Завершающая сверка](EP-0062-US-0010-documentation/EP-0062-US-0010-documentation.md). В таблицах историй сопоставлены критерии и тикеты. Проверки ниже запланированы до исполнения. Игра не запускается. Приёмка оператором открыта.
+
+| Критерии истории | Тикет | Именованный тест |
+|---|---|---|
+| [AC-01] | [EP-0062-US-0001-TK-0001-arrival-lines](EP-0062-US-0001-port-guidance/EP-0062-US-0001-TK-0001-arrival-lines/EP-0062-US-0001-TK-0001-arrival-lines.md) | DeepSpaceSaga.Client.Tests.Dock11Tests.FirstCallExplainsManualEntry |
+| [AC-01, AC-02, AC-03] | [EP-0062-US-0001-TK-0002-map-cue](EP-0062-US-0001-port-guidance/EP-0062-US-0001-TK-0002-map-cue/EP-0062-US-0001-TK-0002-map-cue.md) | DeepSpaceSaga.Client.Tests.Dock12Tests.RefusalRestoresNextAction |
+| [AC-01, AC-02, AC-03] | [EP-0062-US-0002-TK-0001-permit-contract](EP-0062-US-0002-assigned-airlock/EP-0062-US-0002-TK-0001-permit-contract/EP-0062-US-0002-TK-0001-permit-contract.md) | DeepSpaceSaga.Contracts.Tests.Dock21Tests.PermitRoundTripsWithoutVerdict |
+| [AC-01, AC-02, AC-03] | [EP-0062-US-0002-TK-0002-berth](EP-0062-US-0002-assigned-airlock/EP-0062-US-0002-TK-0002-berth/EP-0062-US-0002-TK-0002-berth.md) | DeepSpaceSaga.Engine.Tests.Dock22Tests.PermitReservesOnlyFreeBerth |
+| [AC-01, AC-02, AC-03] | [EP-0062-US-0002-TK-0003-ready-view](EP-0062-US-0002-assigned-airlock/EP-0062-US-0002-TK-0003-ready-view/EP-0062-US-0002-TK-0003-ready-view.md) | DeepSpaceSaga.Client.Tests.Dock23Tests.ReadyViewShowsOnlyAssignedGate |
+| [AC-01, AC-02] | [EP-0062-US-0003-TK-0001-linear-motion](EP-0062-US-0003-translation/EP-0062-US-0003-TK-0001-linear-motion/EP-0062-US-0003-TK-0001-linear-motion.md) | DeepSpaceSaga.Motion.Tests.Dock31Tests.OppositePulseReducesDrift |
+| [AC-01, AC-02, AC-03] | [EP-0062-US-0003-TK-0002-one-press](EP-0062-US-0003-translation/EP-0062-US-0003-TK-0002-one-press/EP-0062-US-0003-TK-0002-one-press.md) | DeepSpaceSaga.Client.Tests.Dock32Tests.HoldingDoesNotRepeat |
+| [AC-01, AC-02, AC-03, AC-04] | [EP-0062-US-0003-TK-0003-translation-hud](EP-0062-US-0003-translation/EP-0062-US-0003-TK-0003-translation-hud/EP-0062-US-0003-TK-0003-translation-hud.md) | DeepSpaceSaga.Client.Tests.Dock33Tests.AxisReadoutsMatchPilotMotion |
+| [AC-01, AC-02, AC-03] | [EP-0062-US-0004-TK-0001-relative-roll](EP-0062-US-0004-roll-match/EP-0062-US-0004-TK-0001-relative-roll/EP-0062-US-0004-TK-0001-relative-roll.md) | DeepSpaceSaga.Motion.Tests.Dock41Tests.MatchRatePreservesOffset |
+| [AC-01, AC-02, AC-03, AC-04] | [EP-0062-US-0004-TK-0002-roll-display](EP-0062-US-0004-roll-match/EP-0062-US-0004-TK-0002-roll-display/EP-0062-US-0004-TK-0002-roll-display.md) | DeepSpaceSaga.Client.Tests.Dock42Tests.FrozenStationCanRemainMisaligned |
+| [AC-01, AC-02, AC-03] | [EP-0062-US-0005-TK-0001-pilot-lexicon](EP-0062-US-0005-flight-guidance/EP-0062-US-0005-TK-0001-pilot-lexicon/EP-0062-US-0005-TK-0001-pilot-lexicon.md) | DeepSpaceSaga.Client.Tests.Dock51Tests.SightLocalesHaveMatchingArguments |
+| [AC-01, AC-02] | [EP-0062-US-0005-TK-0002-approach-cues](EP-0062-US-0005-flight-guidance/EP-0062-US-0005-TK-0002-approach-cues/EP-0062-US-0005-TK-0002-approach-cues.md) | DeepSpaceSaga.Client.Tests.Dock52Tests.StopTakesPriorityOverBraking |
+| [AC-01, AC-02, AC-03] | [EP-0062-US-0005-TK-0003-live-help](EP-0062-US-0005-flight-guidance/EP-0062-US-0005-TK-0003-live-help/EP-0062-US-0005-TK-0003-live-help.md) | DeepSpaceSaga.Client.Tests.Dock53Tests.HelpToggleNeverStopsFlight |
+| [AC-01, AC-02] | [EP-0062-US-0006-TK-0001-contact](EP-0062-US-0006-capture/EP-0062-US-0006-TK-0001-contact/EP-0062-US-0006-TK-0001-contact.md) | DeepSpaceSaga.Motion.Tests.Dock61Tests.FirstIntersectionDecidesOutcome |
+| [AC-01, AC-02] | [EP-0062-US-0006-TK-0002-seal-report](EP-0062-US-0006-capture/EP-0062-US-0006-TK-0002-seal-report/EP-0062-US-0006-TK-0002-seal-report.md) | DeepSpaceSaga.Client.Tests.Dock62Tests.SealWaitsForAuthoritativeResult |
+| [AC-01, AC-03, AC-04] | [EP-0062-US-0006-TK-0003-chapter-route](EP-0062-US-0006-capture/EP-0062-US-0006-TK-0003-chapter-route/EP-0062-US-0006-TK-0003-chapter-route.md) | DeepSpaceSaga.Engine.Tests.Dock63Tests.ReferenceRunCoversEveryStationRate |
+| [AC-02, AC-03, AC-04] | [EP-0062-US-0006-TK-0004-alpha-route](EP-0062-US-0006-capture/EP-0062-US-0006-TK-0004-alpha-route/EP-0062-US-0006-TK-0004-alpha-route.md) | DeepSpaceSaga.Client.Tests.Dock64Tests.AlphaJourneyWaitsForSecurity |
+| [AC-01, AC-02, AC-03, AC-04] | [EP-0062-US-0006-TK-0005-commit](EP-0062-US-0006-capture/EP-0062-US-0006-TK-0005-commit/EP-0062-US-0006-TK-0005-commit.md) | DeepSpaceSaga.Engine.Tests.Dock65Tests.FirstVisitRequiresVerifiedLock |
+| [AC-01, AC-02, AC-03] | [EP-0062-US-0007-TK-0001-reset-permit](EP-0062-US-0007-failed-approach/EP-0062-US-0007-TK-0001-reset-permit/EP-0062-US-0007-TK-0001-reset-permit.md) | DeepSpaceSaga.Engine.Tests.Dock71Tests.StaleFinishCannotDockAfterRetry |
+| [AC-01, AC-02, AC-03] | [EP-0062-US-0007-TK-0002-impact](EP-0062-US-0007-failed-approach/EP-0062-US-0007-TK-0002-impact/EP-0062-US-0007-TK-0002-impact.md) | DeepSpaceSaga.Client.Tests.Dock72Tests.ImpactExplainsFailureAndAllowsExit |
+| [AC-01, AC-02, AC-03] | [EP-0062-US-0008-TK-0001-protocol](EP-0062-US-0008-return-assist/EP-0062-US-0008-TK-0001-protocol/EP-0062-US-0008-TK-0001-protocol.md) | DeepSpaceSaga.Engine.Tests.Dock81Tests.ComputerCannotBypassFirstVisit |
+| [AC-01, AC-02, AC-03] | [EP-0062-US-0008-TK-0002-mode-choice](EP-0062-US-0008-return-assist/EP-0062-US-0008-TK-0002-mode-choice/EP-0062-US-0008-TK-0002-mode-choice.md) | DeepSpaceSaga.Client.Tests.Dock82Tests.CaptainChoosesFinalApproach |
+| [AC-01, AC-02, AC-03] | [EP-0062-US-0009-TK-0001-restore-permit](EP-0062-US-0009-resume/EP-0062-US-0009-TK-0001-restore-permit/EP-0062-US-0009-TK-0001-restore-permit.md) | DeepSpaceSaga.Engine.Tests.Dock91Tests.RestoredPermitIsBoundToItsWorld |
+| [AC-01, AC-02] | [EP-0062-US-0009-TK-0002-durable-result](EP-0062-US-0009-resume/EP-0062-US-0009-TK-0002-durable-result/EP-0062-US-0009-TK-0002-durable-result.md) | DeepSpaceSaga.Client.Tests.Dock92Tests.RetryAfterWriteFaultKeepsOneVisit |
+| [AC-01, AC-02, AC-03] | [EP-0062-US-0009-TK-0003-resume-ui](EP-0062-US-0009-resume/EP-0062-US-0009-TK-0003-resume-ui/EP-0062-US-0009-TK-0003-resume-ui.md) | DeepSpaceSaga.Client.Tests.Dock93Tests.ContinueShowsOnePlayableState |
+
+## Осмотр оператором
+
+В Aurora v2 после прибытия отказаться, повторить запрос, проверить назначение и блокировку до старта. На 1366×768, 1920×1080 и 3440×1440 проверить видимость приборов и управление мышью и клавиатурой. Выполнить остановку, отход, коррекцию X/Y и совмещение замков вручную и с C. Войти слишком быстро, проверить вспышку, повторить успешно, продолжить после загрузки и вернуться с компьютером. Отдельно проверить смену языка, потерю фокуса, отказ записи. Признаки ошибки — двойная команда, перекрытие приборов, пропуск разрешения, изменение баланса до захвата и повторный первый визит.
