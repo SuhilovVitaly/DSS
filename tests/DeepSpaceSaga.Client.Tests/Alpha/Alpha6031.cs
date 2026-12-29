@@ -25,7 +25,13 @@ public class Alpha6031
         Alpha6012.Arrive(path.Game);
         Assert.NotNull(path.Game.CaptureSnapshot().RescueShuttle);
         await path.Check();
-        Alpha6012.Choose(path.Game, "accept_fee");
+        var call = path.Game.CaptureSnapshot().ActiveDialogue!;
+        await path.Local.SendDialogueCommandAsync(new("manual", DialogueAction.Choose, call.InstanceId, call.Revision, "accept_fee"));
+        var ready = path.Game.CaptureSnapshot().ActiveDialogue!;
+        Assert.NotNull(ready.Docking);
+        await path.Check();
+        Assert.Equal(ready.Docking, path.Game.CaptureSnapshot().ActiveDialogue!.Docking);
+        await path.Local.SendDialogueCommandAsync(new("seal", DialogueAction.Choose, ready.InstanceId, ready.Revision, "accept_fee") { Docking = Alpha6012.Pilot(ready.Docking) });
         Assert.Equal("security", path.Game.CaptureSnapshot().ActiveDialogue?.DialogueDefinitionId);
         await path.Check();
         Alpha6012.Choose(path.Game, "passage", "origin", "home", "orders");

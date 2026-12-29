@@ -26,7 +26,12 @@ internal sealed class DialogueScreen : IScreen
         .FirstOrDefault(e => e.DialogueId == _state.DialogueDefinitionId);
     private string? _error;
     private LieutenantForm? _form;
-    internal bool StorageActive => PublicDemoProfile.IsAlpha && _form?.Waiting == true;
+    internal bool StorageActive => DockSaving || PublicDemoProfile.IsAlpha && _form?.Waiting == true;
+    private bool DockSaving => FreeportDock && _sentCommand != null;
+    private void RetryDockWrite()
+    {
+        if (_error == "send_failed" && _sentCommand is { } command) Send(command.Action, command.ChoiceId, command.Docking);
+    }
     internal void CancelDiscard() => _form?.Storage.Reset();
     internal bool FreeportDock => _state.DialogueDefinitionId == "freeport";
     internal bool SecurityBriefing => _state.DialogueDefinitionId == "security";
@@ -136,6 +141,8 @@ internal sealed class DialogueScreen : IScreen
         if (snapshot.ActiveDialogue?.InstanceId != _instanceId) return ScreenEvent.CloseDialogue;
         if (snapshot.ActiveDialogue.Revision != _state.Revision)
         {
+            _error = null;
+            _sight = null;
             _scroll = _speechScroll = 0;
             _hover = -1;
             if (IsComic || _state.Frame != null) ClearArtwork();
@@ -167,6 +174,7 @@ internal sealed class DialogueScreen : IScreen
         }
         if (_sentCommand is { } previous && (previous.Action != action || previous.ChoiceId != choiceId || docking != null && docking.Operation != previous.Docking?.Operation)) return;
         _error = null;
+        if (FreeportDock) _sight?.Reset();
         _sentCommand ??= new DialogueCommand($"dialogue-cmd-{Guid.NewGuid():N}", action, _instanceId, _state.Revision, choiceId) { Docking = docking };
         try
         {
@@ -181,11 +189,11 @@ internal sealed class DialogueScreen : IScreen
     public ScreenEvent OnKeyDown(Key key)
     {
         if (Poll() == ScreenEvent.CloseDialogue) return ScreenEvent.CloseDialogue;
+        if (DockSaving) { if (key == Key.Enter) RetryDockWrite(); return ScreenEvent.None; }
         if (Sight is { } sight)
         {
             if (key == Key.Escape) return ScreenEvent.OpenGameMenu;
-            if (key == Key.Enter && _error == "send_failed" && _sentCommand != null) Send(_sentCommand.Action, _sentCommand.ChoiceId);
-            else if (!IsPending && sight.Contact != null && key is Key.Number1 or Key.Number2 && sight.Decision(new(450, key == Key.Number1 ? 238 : 300), _error != null) is { } decision) Decide(decision);
+            if (!IsPending && sight.Contact != null && key is Key.Number1 or Key.Number2 && sight.Decision(new(450, key == Key.Number1 ? 238 : 300), _error != null) is { } decision) Decide(decision);
             else if (!IsPending) sight.KeyDown(key);
             return ScreenEvent.None;
         }
@@ -239,6 +247,12 @@ internal sealed class DialogueScreen : IScreen
     public ScreenEvent OnMouseDown(float x, float y, MouseButton button)
     {
         if (button != MouseButton.Left || _leavingForMenu) return ScreenEvent.None;
+        if (DockSaving)
+        {
+            var retry = DockingView.Point(x, y, _width, _height);
+            if (Math.Abs(retry.X) < 230 && Math.Abs(retry.Y) < 22) RetryDockWrite();
+            return ScreenEvent.None;
+        }
         if (Poll() == ScreenEvent.CloseDialogue) return ScreenEvent.CloseDialogue;
         if (EditingProfile)
         {
@@ -250,8 +264,7 @@ internal sealed class DialogueScreen : IScreen
         if (Sight is { } dock)
         {
             var point = DockingView.Point(x, y, _width, _height);
-            if (_error == "send_failed" && _sentCommand != null && Math.Abs(point.X) < 205 && Math.Abs(point.Y - 95) < 20) Send(_sentCommand.Action, _sentCommand.ChoiceId);
-            else if (!IsPending && dock.Decision(point, _error != null) is { } decision) Decide(decision);
+            if (!IsPending && dock.Decision(point, _error != null) is { } decision) Decide(decision);
             else if (!IsPending) dock.Click(point);
             return ScreenEvent.None;
         }
@@ -274,6 +287,7 @@ internal sealed class DialogueScreen : IScreen
     public bool OnMouseMove(float x, float y)
     {
         _hover = -1;
+        if (DockSaving) return true;
         if (Sight is { } dock) { dock.Move(DockingView.Point(x, y, _width, _height)); return true; }
         _menuHovered = HasMenuButton && BeaconStoryboard.MenuButton(_width, _height).Contains(x, y);
         for (int i = 0; i < VisibleChoices && i + _scroll < _state.Choices.Length; i++)
@@ -357,6 +371,17 @@ internal sealed class DialogueScreen : IScreen
     {
         _width = width; _height = height;
         Poll();
+        if (DockSaving)
+        {
+            canvas.Clear(new SKColor(0xff071422));
+            canvas.Save();
+            canvas.Translate(width / 2f, height / 2f);
+            canvas.Scale(Math.Min(width / 1280f, height / 720f));
+            bool failed = _error == "send_failed";
+            DockingView.Label(canvas, 0, 0, failed ? "Enter · " + DockingView.T("write") : DockingView.T("pending"), 26, failed ? DockingView.Gold : DockingView.Mint, 460);
+            canvas.Restore();
+            return;
+        }
         if (PublicDemoProfile.IsAlpha && _form is { Waiting: true } saving)
         {
             saving.Storage.Draw(canvas, width, height, "profile", ChapterStoragePrompt.Failed(_handle), saving.Busy);
