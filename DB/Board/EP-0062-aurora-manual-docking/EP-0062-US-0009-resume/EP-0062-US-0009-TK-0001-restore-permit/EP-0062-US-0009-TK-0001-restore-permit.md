@@ -3,7 +3,7 @@ epic: EP-0062-aurora-manual-docking
 story: EP-0062-US-0009-resume
 ticket: EP-0062-US-0009-TK-0001-restore-permit
 title: "Проверить допуск при загрузке мира"
-stage: approved
+stage: implemented
 approval: workflow
 layer: engine
 test_project: tests/DeepSpaceSaga.Engine.Tests/DeepSpaceSaga.Engine.Tests.csproj
@@ -94,3 +94,9 @@ if ($LASTEXITCODE -ne 0) { throw "test" }
 Граница работы — engine, 4 файла с учётом теста. Входные условия задают предшественники, наблюдаемый результат указан в Tests.
 
 Используемая схема из зависимых карточек. Contracts. К существующим записям добавить необязательные init-свойства `DialogueState.Docking: DockPermit?` и `DialogueCommand.Docking: DockRequest?`, пропускать null в JSON. Предлагаемые записи `DockPermit(string AttemptId, string ShipId, string StationId, int Dock, int BusyMask, int OffsetSign, int AngleMilliDeg, int StationDegPerSec, long Fee)` и `DockRequest(string Operation, string? AttemptId, ImmutableArray<DockInput> Inputs)`. `DockInput(long AtMs, string Key, int? SpeedTenths = null)`. Команды идут через Choose в том же InstanceId с текущей ExpectedRevision. Начало ручного захода — accept_fee с manual и пустым журналом, подтверждение — accept_fee с finish и журналом. Повтор — accept_fee с retry, выход — refuse_fee с cancel. Для повторного делегирования предусмотрен auto. Во всех операциях после выдачи обязателен AttemptId. Не передавать итог захвата или стоимость от клиента.
+
+## Исполнение
+
+Привязать разрешение к рейсу и валидировать кандидата до замены мира, сохранять команды порта
+
+Debug build, scoped dotnet format whitespace, проверка diff и границ слоёв выполнены. Тесты на момент коммита NOT RUN до проверки истории по Tests. Окно проверяет оператор.

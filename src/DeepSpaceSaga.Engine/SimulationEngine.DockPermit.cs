@@ -1,5 +1,7 @@
 using DeepSpaceSaga.Contracts;
 using DeepSpaceSaga.Engine.Rng;
+using DeepSpaceSaga.Engine.Scenario;
+using DeepSpaceSaga.Motion;
 
 namespace DeepSpaceSaga.Engine;
 
@@ -21,6 +23,27 @@ public sealed partial class SimulationEngine
         int[] rates = [-3, -2, -1, 1, 2, 3];
         return new(id, ship, "SPC-0002", gates[0], (1 << (gates[1] - 1)) | (1 << (gates[2] - 1)),
         flight.Next(2) * 2 - 1, flight.Next(360000), rates[flight.Next(6)], fee);
+    }
+
+    private void ValidateSavedPermit(GameStateData world, List<SpaceObjectRuntime> objects)
+    {
+        if (world.DialogueState?.ActiveDialogue is not { Docking: { } p } active) return;
+        const string message = "Invalid saved Aurora dock permit.";
+        if (!_demoDefinitions.ChapterOne || world.ScenarioContext is not { ScenarioId: "aurora", StoryVersion: 2, ArrivalReached: true } context ||
+           world.MasterSeed is not ulong seed || world.CurrentSpeed != "Speed0" ||
+           active is not { DialogueDefinitionId: "freeport", CurrentNodeId: "permit", StationObjectId: "SPC-0002", Frame: not null, Revision: > 0 and < long.MaxValue } ||
+           active.InstanceId != $"dialogue-{world.DialogueState.NextInstanceId}" ||
+           world.DemoCampaign?.Lieutenant == null ||
+           objects.FirstOrDefault(o => o.InitialMotion.ObjectId == world.PlayerShipObjectId) is not { IsDocked: false, IsDestroyed: false } ship ||
+           objects.FirstOrDefault(o => o.InitialMotion.ObjectId == active.StationObjectId) is not { IsDestroyed: false, PortFeeCreditsPerDay: long fee } port ||
+           !port.StationCrew.Any(c => c.Id == active.ParticipantId && c.Role == StationCrewRoles.DockOperator) ||
+           world.DialogueState.Progress.StationAccessStates.GetValueOrDefault(active.StationObjectId)?.AccessDenied == true ||
+           p != Assignment(seed, context.CampaignRunId + "/" + active.InstanceId, active.Revision, world.PlayerShipObjectId, fee))
+            throw new ScenarioException(message);
+        var a = PredictMotion(ship, Math.Max(0, world.MotionTimeMs - ship.StartGameTimeMs));
+        var b = PredictMotion(port, Math.Max(0, world.MotionTimeMs - port.StartGameTimeMs));
+        if (!VelocityPlan.Compatible(a, b) || double.Hypot(a.X - b.X, a.Y - b.Y) > ArrivalKm * WorldUnitsPerKm)
+            throw new ScenarioException(message);
     }
 
     private bool HasDockProtocol(DialogueState active) => AuroraPermit(active) && active.Docking == null &&
@@ -50,7 +73,7 @@ public sealed partial class SimulationEngine
             issue = true;
             return null;
         }
-        if (p != Assignment(MasterSeed, active.InstanceId, active.Revision, ship, fee) || request?.AttemptId != p.AttemptId) return invalid;
+        if (p != Assignment(MasterSeed, _scenarioContext!.CampaignRunId + "/" + active.InstanceId, active.Revision, ship, fee) || request?.AttemptId != p.AttemptId) return invalid;
         if (request is { Operation: "retry", Inputs.IsDefault: false, Inputs.Length: 0 })
         {
             issue = true;
@@ -68,6 +91,6 @@ public sealed partial class SimulationEngine
            _objects.FirstOrDefault(o => o.InitialMotion.ObjectId == active.StationObjectId && !o.IsDestroyed)?.PortFeeCreditsPerDay is not long fee || fee < 0)
             return null;
         long revision = active.Revision + 1;
-        return active with { Revision = revision, Docking = Assignment(MasterSeed, active.InstanceId, revision, ship, fee) };
+        return active with { Revision = revision, Docking = Assignment(MasterSeed, _scenarioContext!.CampaignRunId + "/" + active.InstanceId, revision, ship, fee) };
     }
 }

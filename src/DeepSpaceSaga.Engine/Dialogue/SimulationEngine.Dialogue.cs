@@ -24,7 +24,7 @@ public sealed partial class SimulationEngine
             if (CombatOrLootOpen) RejectDialogueCommandDuringTacticalBattle(command);
             else _pendingDialogueCommands.Enqueue(command);
             return _dialogue.Active?.InstanceId == command.DialogueInstanceId &&
-                (IsOpeningScene(_dialogue.Active.DialogueDefinitionId) || _dialogue.Active.DialogueDefinitionId == CampaignBriefingDialogue);
+                (AuroraPermit(_dialogue.Active) || IsOpeningScene(_dialogue.Active.DialogueDefinitionId) || _dialogue.Active.DialogueDefinitionId == CampaignBriefingDialogue);
         }
     }
 
