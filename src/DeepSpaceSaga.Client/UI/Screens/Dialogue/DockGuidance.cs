@@ -7,6 +7,33 @@ namespace DeepSpaceSaga.Client.UI.Screens.Dialogue;
 
 internal readonly record struct DockGuidance(double? Eta, double? Forecast, bool Centered, bool Stable, string? Alert, int Steps)
 {
+    internal string Advice(DockPermit permit, DockPose p)
+    {
+        if (Alert != null) return DockingView.T(Alert).Replace("{count}", Steps.ToString());
+        string Cue(string key, string button) => DockingView.T(key).Replace("{key}", button);
+        static string Direction(bool x, double d) => x ? d > 0 ? "A" : "D" : d > 0 ? "W" : "S";
+        foreach (bool x in new[] { true, false })
+        {
+            var (offset, speed) = x ? (p.X, p.Vx10) : (p.Y, p.Vy10);
+            if (speed != 0 && (offset * speed >= 0 || Math.Abs(offset) < .2 + Math.Abs(speed) * .08))
+                return Cue("counter", Direction(x, speed));
+        }
+        double error = DockMotion.RollError(p.Angle);
+        int relative = DockMotion.RelativeSpin(permit, p);
+        if (Math.Abs(error) > 6)
+        {
+            if (relative * error > 0) return DockingView.T("match");
+            return Cue("turn", error < 0 ? "E" : "Q");
+        }
+        if (relative != 0) return DockingView.T("match");
+        if (!Centered)
+        {
+            bool x = Math.Abs(p.X) >= Math.Abs(p.Y);
+            if ((x ? p.Vx10 : p.Vy10) != 0) return DockingView.T("wait");
+            return Cue("align", Direction(x, x ? p.X : p.Y));
+        }
+        return DockingView.T(p.V10 <= 0 ? "approach" : "hold");
+    }
     internal static DockGuidance Read(DockPermit permit, DockPose pose)
     {
         double? eta = pose.V10 > 0 ? pose.Range * 10 / pose.V10 : null;

@@ -14,8 +14,12 @@ internal sealed class DockingView(DockPermit permit)
     {
         using var p = new SKPaint { IsAntialias = true, Color = new SKColor(0xf0081726), TextSize = size, TextAlign = SKTextAlign.Center };
         canvas.DrawRoundRect(SKRect.Create(x - width / 2, y - size * .8f, width, size * 1.6f), 4, 4, p);
-        if (T("m") == "м") text = text.Replace('.', ',');
-        else text = text.Replace(',', '.');
+        if (text.Any(char.IsDigit))
+        {
+            char separator = T("m") == "м" ? ',' : '.';
+            for (int i = 1; i < text.Length - 1; i++)
+                if (text[i] is '.' or ',' && char.IsDigit(text[i - 1]) && char.IsDigit(text[i + 1])) text = text[..i] + separator + text[(i + 1)..];
+        }
         p.Color = color;
         p.TextSize *= Math.Min(1, (width - 10) / Math.Max(1, p.MeasureText(text)));
         canvas.DrawText(text, x, y - (p.FontMetrics.Ascent + p.FontMetrics.Descent) / 2, p);
@@ -24,6 +28,9 @@ internal sealed class DockingView(DockPermit permit)
     private DockPose _last = DockMotion.Start(permit);
     internal DockPose Pose { get; private set; } = DockMotion.Start(permit) with { V10 = 0, Angle = 0 };
     internal DockStation Station => Started ? DockInstruments.Project(permit, Pose) : new(permit, 0, 0, Math.Min(25, 560f / (5.8f * Math.Max(permit.Dock - 1, 6 - permit.Dock) + 3)), 0);
+    internal bool Help { get; private set; } = true;
+    private long _replyUntil;
+    private void Call(int n) { _call = n; _replyUntil = _clock.ElapsedMilliseconds + 1600; }
     private int _call = permit.Dock;
     internal string Reply => Station.Status(_call);
     private static float Scale(int w, int h) => Math.Min(w / 1280f, h / 720f);
@@ -57,18 +64,20 @@ internal sealed class DockingView(DockPermit permit)
     internal void KeyDown(Key key)
     {
         if (!_controls.Down(key)) return;
+        if (key == Key.H) Help = !Help;
         if (DockControls.Action(key) is { } action) Pulse(action);
-        if (key is >= Key.Number1 and <= Key.Number6) _call = key - Key.Number1 + 1;
+        if (key is >= Key.Number1 and <= Key.Number6) Call(key - Key.Number1 + 1);
     }
     internal void Click(SKPoint point)
     {
+        if (Math.Abs(point.X + 495) < 115 && Math.Abs(point.Y - 205) < 18) { Help = !Help; return; }
         if (Started)
         {
             foreach (var b in DockControls.Buttons) if (Math.Abs(point.X - b.X) < b.Width / 2 && Math.Abs(point.Y - b.Y) < 18) { Pulse(b.Action); return; }
             if (_controls.Slide(point, true) is int tick) { Pulse("set", tick); return; }
         }
         if (!Started && Math.Abs(point.X - 460) < 150 && Math.Abs(point.Y - 290) < 29) Pulse("stop");
-        else if (Station.Hit(point) is > 0 and var n) _call = n;
+        else if (Station.Hit(point) is > 0 and var n) Call(n);
     }
     internal void Draw(SKCanvas canvas, int w, int h, SKBitmap? portrait, string name)
     {
@@ -91,7 +100,11 @@ internal sealed class DockingView(DockPermit permit)
         Label(canvas, 0, -288, T("assigned").Replace("{dock}", permit.Dock.ToString("00")), 23, Mint, 344);
         if (portrait != null) canvas.DrawBitmap(portrait, SKRect.Create(-620, 242, 84, 96));
         Label(canvas, -357, 265, name, 17, Gold, 340);
-        Label(canvas, -357, 303, T(Reply).Replace("{dock}", _call.ToString("00")), 19, Mint, 340);
+        Label(canvas, -495, 205, "H · " + T("help") + (Help ? "  ●" : "  ○"), 18, Help ? Mint : Gold, 230);
+        Label(canvas, -286, 205, T("menu"), 17, SKColors.White, 157);
+        if (!Started || _clock.ElapsedMilliseconds < _replyUntil)
+            Label(canvas, -357, 303, T(Reply).Replace("{dock}", _call.ToString("00")), 19, Mint, 340);
+        else if (Help) Label(canvas, -357, 303, DockGuidance.Read(permit, Pose).Advice(permit, Pose), 19, Mint, 340);
         if (!Started) Label(canvas, 460, 290, T("start"), 26, Mint, 300);
         else DockControls.Draw(canvas, Pose.V10);
         DockInstruments.Draw(canvas, permit, Pose, Started);

@@ -3,7 +3,7 @@ epic: EP-0062-aurora-manual-docking
 story: EP-0062-US-0005-flight-guidance
 ticket: EP-0062-US-0005-TK-0003-live-help
 title: "Подсказывать одну поправку без остановки полёта"
-stage: approved
+stage: implemented
 approval: workflow
 layer: client
 test_project: tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.Tests.csproj
@@ -93,3 +93,9 @@ if ($LASTEXITCODE -ne 0) { throw "test" }
 ## Self-containment check
 
 Граница работы — client, 5 файлов (включая тест). Входные условия задают предшественники, наблюдаемый результат указан в Tests.
+
+## Исполнение
+
+Выбирать одну поправку и сохранять приборы при отключении подсказок
+
+Debug build, scoped dotnet format whitespace, проверка diff и границ слоёв выполнены. Тесты на момент коммита NOT RUN до проверки истории по Tests. Окно проверяет оператор.
