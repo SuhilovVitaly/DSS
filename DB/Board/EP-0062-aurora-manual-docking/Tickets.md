@@ -77,3 +77,14 @@ AC-01–04. Проверены шаги, скорость, ползунок, п�
 |---|---|---|---|---|
 | e5a6702af845dcd2f18b65a84f79a065e58e6b96 | Motion | FullyQualifiedName~Dock31Tests | 1/1 | 3-Motion-890f83.trx |
 | e5a6702af845dcd2f18b65a84f79a065e58e6b96 | Client | FullyQualifiedName~Dock23Tests|FullyQualifiedName~Dock32Tests|FullyQualifiedName~Dock33Tests|FullyQualifiedName~KeyboardEdgeTrackerTests | 38/38 | 3-Client-6049e4.trx |
+- EP-0062-US-0004-TK-0001-relative-roll — 6a8809af805d377a6ba4bdca19b40197deba6539 · push подтверждён
+- EP-0062-US-0004-TK-0002-roll-display — bfd8ea814fcb0a4d8a6a027a9adb3ef88ea6f7f4 · push подтверждён
+
+### EP-0062-US-0004-roll-match · PASS
+
+AC-01–04. Сверены шесть скоростей, Q/E/C, границы периода, неподвижная ошибка и выбор повёрнутого шлюза. Индексы пилота остаются в системе корабля.
+
+| SHA | Проект | Фильтр | Прошли / всего | TRX |
+|---|---|---|---|---|
+| bfd8ea814fcb0a4d8a6a027a9adb3ef88ea6f7f4 | Motion | FullyQualifiedName~Dock41Tests|FullyQualifiedName~Dock31Tests | 2/2 | 4-Motion-a51fb6.trx |
+| bfd8ea814fcb0a4d8a6a027a9adb3ef88ea6f7f4 | Client | FullyQualifiedName~Dock42Tests|FullyQualifiedName~Dock33Tests|FullyQualifiedName~Dock32Tests | 3/3 | 4-Client-f9b8c1.trx |
