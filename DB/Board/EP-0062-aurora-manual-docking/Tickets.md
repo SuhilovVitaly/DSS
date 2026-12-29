@@ -51,3 +51,16 @@ AC-01–03. Проверены обе локали, ширина реплик, �
 | SHA | Проект | Фильтр | Прошли / всего | TRX |
 |---|---|---|---|---|
 | 9c2f669f0948f9c2a0633d4d180ab3b193ca1acc | Client | FullyQualifiedName~Dock11Tests|FullyQualifiedName~Dock12Tests|FullyQualifiedName~AuroraDockHintTests|FullyQualifiedName~Alpha5823|FullyQualifiedName~Alpha5824 | 9/9 | 1-Client-a8bd2e.trx |
+- EP-0062-US-0002-TK-0001-permit-contract — ab7d2661e96faaafc13f66285cdd547b7ea65e85 · push подтверждён
+- EP-0062-US-0002-TK-0002-berth — e896c8bf12af95f70363155c76467e876e66bfe5 · push подтверждён
+- EP-0062-US-0002-TK-0003-ready-view — f351cdb3a6be24ab5390c9e29345dcaacc0d645f · push подтверждён
+
+### EP-0062-US-0002-assigned-airlock · PASS
+
+AC-01–03. Проверены JSON, раскладка на 128 seed, выбор и готовность. Подключение PrepareChoice, отказ станции и сверка балансов отнесены к сквозному US-0006 согласно TK-0002.
+
+| SHA | Проект | Фильтр | Прошли / всего | TRX |
+|---|---|---|---|---|
+| f351cdb3a6be24ab5390c9e29345dcaacc0d645f | Contracts | FullyQualifiedName~Dock21Tests | 1/1 | 2-Contracts-a1e202.trx |
+| f351cdb3a6be24ab5390c9e29345dcaacc0d645f | Engine | FullyQualifiedName~Dock22Tests | 1/1 | 2-Engine-03db94.trx |
+| f351cdb3a6be24ab5390c9e29345dcaacc0d645f | Client | FullyQualifiedName~Dock23Tests | 1/1 | 2-Client-bb470f.trx |
