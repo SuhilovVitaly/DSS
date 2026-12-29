@@ -88,3 +88,14 @@ AC-01–04. Сверены шесть скоростей, Q/E/C, границы 
 |---|---|---|---|---|
 | bfd8ea814fcb0a4d8a6a027a9adb3ef88ea6f7f4 | Motion | FullyQualifiedName~Dock41Tests|FullyQualifiedName~Dock31Tests | 2/2 | 4-Motion-a51fb6.trx |
 | bfd8ea814fcb0a4d8a6a027a9adb3ef88ea6f7f4 | Client | FullyQualifiedName~Dock42Tests|FullyQualifiedName~Dock33Tests|FullyQualifiedName~Dock32Tests | 3/3 | 4-Client-f9b8c1.trx |
+- EP-0062-US-0005-TK-0001-pilot-lexicon — 664f2da6b4b718f2d8c201eb8a1394503d982f9b · push подтверждён
+- EP-0062-US-0005-TK-0002-approach-cues — 024ea03f7efb4f2f534083dbe548a925524bf53c · push подтверждён
+- EP-0062-US-0005-TK-0003-live-help — b8ed64ce8e6fa499751455c3954f4061ff03555a · push подтверждён
+
+### EP-0062-US-0005-flight-guidance · PASS
+
+AC-01–03. Проверены локали, ETA, границы срочности, три размера и одинаковый полёт без советов. Проверка геометрии кнопок не подтверждает читаемость в окне.
+
+| SHA | Проект | Фильтр | Прошли / всего | TRX |
+|---|---|---|---|---|
+| b8ed64ce8e6fa499751455c3954f4061ff03555a | Client | FullyQualifiedName~Dock51Tests|FullyQualifiedName~Dock52Tests|FullyQualifiedName~Dock53Tests|FullyQualifiedName~Dock33Tests|FullyQualifiedName~Dock42Tests|FullyQualifiedName~AuroraDockHintTests | 8/8 | 5-Client-fa0c72.trx |
