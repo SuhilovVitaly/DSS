@@ -3,12 +3,12 @@ epic: EP-0062-aurora-manual-docking
 story: EP-0062-US-0003-translation
 ticket: EP-0062-US-0003-TK-0003-translation-hud
 title: "Показать движение корабля относительно оси шлюза"
-stage: approved
+stage: implemented
 approval: workflow
 layer: client
 test_project: tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.Tests.csproj
 depends_on: [EP-0062-US-0003-TK-0002-one-press, EP-0062-US-0002-TK-0002-berth]
-files_touched: 4
+files_touched: 6
 serves: [AC-01, AC-02, AC-03, AC-04]
 created: 2026-12-29T17:28:41Z
 revision: 1
@@ -33,6 +33,10 @@ revision: 1
 Положительные X и Y направлены вправо и вниз. Визир использует отдельное время манёвра.
 
 ## Code context
+
+Дополнение до реализации — src/DeepSpaceSaga.Client/UI/SkiaWindow.cs — Сигнал возврата фокуса и выхода из консоли нужен часам визира.
+
+Дополнение до реализации — src/DeepSpaceSaga.Client/UI/Screens/Dialogue/DialogueScreen.cs — Render вызывается и под меню, возобновление только при активации.
 
 | File | Current state | Allowed change |
 |---|---|---|
@@ -95,3 +99,9 @@ if ($LASTEXITCODE -ne 0) { throw "test" }
 Граница работы — client, 4 файла с учётом теста. Входные условия задают предшественники, наблюдаемый результат указан в Tests.
 
 Используемая схема из зависимых карточек. Motion. Статические `DockMotion.Start(DockPermit permit)`, `DockMotion.Advance(DockPermit permit, DockPose pose, long toMs)`, `DockMotion.Apply(DockPermit permit, DockPose pose, DockInput input)` возвращают `DockPose`. Предлагаемая неизменяемая запись `DockPose(long AtMs, double Range, double X, double Y, int Vx10, int Vy10, int V10, double Angle, int Spin)` использует метры, десятые м/с, градусы и °/с. Начало журнала совпадает со стартом. Ключи a/d/w/s/q/e/c/b/f/stop/capture/set, только set несёт SpeedTenths.
+
+## Исполнение
+
+Отображать снос и прогноз позиции в осях пилота на активном времени
+
+Debug build, scoped dotnet format whitespace, проверка diff и границ слоёв выполнены. Тесты на момент коммита NOT RUN до проверки истории по Tests. Окно проверяет оператор.

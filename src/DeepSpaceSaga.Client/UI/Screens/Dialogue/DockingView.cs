@@ -1,4 +1,5 @@
 using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Motion;
 using Silk.NET.Input;
 using SkiaSharp;
 
@@ -18,7 +19,9 @@ internal sealed class DockingView(DockPermit permit)
         canvas.DrawText(text, x, y - (p.FontMetrics.Ascent + p.FontMetrics.Descent) / 2, p);
     }
     internal bool Started { get; private set; }
-    internal DockStation Station => new(permit, 0, 0, Math.Min(25, 560f / (5.8f * Math.Max(permit.Dock - 1, 6 - permit.Dock) + 3)), 0);
+    private DockPose _last = DockMotion.Start(permit);
+    internal DockPose Pose { get; private set; } = DockMotion.Start(permit) with { V10 = 0, Angle = 0 };
+    internal DockStation Station => Started ? DockInstruments.Project(permit, Pose) : new(permit, 0, 0, Math.Min(25, 560f / (5.8f * Math.Max(permit.Dock - 1, 6 - permit.Dock) + 3)), 0);
     private int _call = permit.Dock;
     internal string Reply => Station.Status(_call);
     private static float Scale(int w, int h) => Math.Min(w / 1280f, h / 720f);
@@ -35,10 +38,19 @@ internal sealed class DockingView(DockPermit permit)
     {
         if (!Started)
         {
-            if (action == "stop") { Started = true; _clock.Start(); }
+            if (action == "stop") { Started = true; Pose = _last; _clock.Start(); }
             return;
         }
-        Inputs.Add(new(_clock.ElapsedMilliseconds, action, tick));
+        Record(new(_clock.ElapsedMilliseconds, action, tick));
+    }
+    internal void Record(DockInput input)
+    {
+        Pose = _last = DockMotion.Apply(permit, _last, input);
+        Inputs.Add(input);
+    }
+    internal void Update(long elapsed)
+    {
+        if (Started) Pose = DockMotion.Advance(permit, _last, elapsed);
     }
     internal void KeyDown(Key key)
     {
@@ -64,6 +76,7 @@ internal sealed class DockingView(DockPermit permit)
         canvas.Scale(Scale(w, h));
         using var p = new SKPaint { Color = new SKColor(0xff859cb7), IsAntialias = true };
         for (int i = 1; i < 380; i++) canvas.DrawCircle(i * 7919 % 2101 - 1050, i * i * 13 % 727 - 363, i % 4 * .38f, p);
+        Update(_clock.ElapsedMilliseconds);
         Station.Draw(canvas);
         p.Style = SKPaintStyle.Stroke; p.StrokeWidth = 1.5f;
         canvas.DrawCircle(0, 0, 212, p);
@@ -78,7 +91,8 @@ internal sealed class DockingView(DockPermit permit)
         Label(canvas, -357, 265, name, 17, Gold, 340);
         Label(canvas, -357, 303, T(Reply).Replace("{dock}", _call.ToString("00")), 19, Mint, 340);
         if (!Started) Label(canvas, 460, 290, T("start"), 26, Mint, 300);
-        else DockControls.Draw(canvas, Inputs.LastOrDefault()?.SpeedTenths ?? 18);
+        else DockControls.Draw(canvas, Pose.V10);
+        DockInstruments.Draw(canvas, permit, Pose, Started);
         canvas.Restore();
     }
 }

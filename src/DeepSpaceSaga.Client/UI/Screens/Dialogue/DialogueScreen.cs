@@ -84,7 +84,7 @@ internal sealed class DialogueScreen : IScreen
     private static SKRect SpeechField(SKRect panel) => new(panel.Left + 410, panel.Top + 155, panel.Left + 990, panel.Top + 435);
     public DialogueScreen(SnapshotBuffer buffer, GameSessionHandle? handle, DialogueState state)
     { _buffer = buffer; _handle = handle; _state = state; _instanceId = state.InstanceId; }
-    public void OnActivated() { _leavingForMenu = false; _menuHovered = false; }
+    public void OnActivated() { _sight?.Resume(); _leavingForMenu = false; _menuHovered = false; }
     public void OnDeactivated() { OnInputReset(); ClearArtwork(); }
     public void OnInputReset() => _sight?.Reset();
     public void OnKeyUp(Key key) => _sight?.Up(key);
@@ -345,7 +345,7 @@ internal sealed class DialogueScreen : IScreen
         if (Sight is { } sight)
         {
             _speakerPortrait ??= Portrait(_state.SpeakerRole, _state.SpeakerPortraitImage, _state.ParticipantId);
-            sight.Resume();
+
             sight.Draw(canvas, width, height, _speakerPortrait, _state.SpeakerDisplayName ?? _state.ParticipantId);
             return;
         }

@@ -718,6 +718,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
 
         if (isFocused)
         {
+            if (_screens.Current is DialogueScreen dock && !DebugConsole.IsOpen) dock.Sight?.Resume();
             _focusRegainedAtMs = Environment.TickCount64;
             _keyboardEdges.ResyncToCurrentState(_keyboard, _screens.Current is TacticalBattleModalScreen);
         }
@@ -1028,6 +1029,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         DebugConsoleOverlay.ResetInput(DebugConsole);
         if (!_isFocused) return;
         _keyboardEdges.ResyncToCurrentState(_keyboard, _screens.Current is TacticalBattleModalScreen);
+        if (_screens.Current is DialogueScreen dock) dock.Sight?.Resume();
         if (_screens.Current is GameSessionScreen activeGame) activeGame.OnActivated();
     }
 
