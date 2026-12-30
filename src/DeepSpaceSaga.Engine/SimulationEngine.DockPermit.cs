@@ -30,9 +30,13 @@ public sealed partial class SimulationEngine
         if (world.DialogueState?.ActiveDialogue is not { } active) return;
         const string message = "Invalid saved Aurora dock permit.";
         // Both the offer and the assigned berth are projected by BuildDialogueSnapshot.
-        if (_demoDefinitions.ChapterOne && active is { DialogueDefinitionId: "freeport", CurrentNodeId: "permit" } &&
-            (active.Parameters == null || world.DialogueState.Progress?.StationAccessStates == null))
-            throw new ScenarioException(message);
+        if (_demoDefinitions.ChapterOne && active is { DialogueDefinitionId: "freeport", CurrentNodeId: "permit", StationObjectId: "SPC-0002" })
+        {
+            // Only the original offer (including legacy saves) has no assigned attempt.
+            if (active.Parameters == null || world.DialogueState.Progress?.StationAccessStates == null ||
+                (active.Revision == 0) != (active.Docking == null))
+                throw new ScenarioException(message);
+        }
         if (active.Docking is not { } p) return;
         if (!_demoDefinitions.ChapterOne || world.ScenarioContext is not { ScenarioId: "aurora", StoryVersion: 2, ArrivalReached: true } context ||
            world.MasterSeed is not ulong seed || world.CurrentSpeed != "Speed0" ||

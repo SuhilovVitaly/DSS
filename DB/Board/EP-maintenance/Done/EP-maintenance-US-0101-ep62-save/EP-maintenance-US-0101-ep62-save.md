@@ -1,14 +1,14 @@
 ---
 epic: EP-maintenance
 story: EP-maintenance-US-0101-ep62-save
-stage: in_progress
+stage: implemented
 approval: workflow
 ---
 # Сохранение ручного захода
 
 ## Входное техническое задание
 
-По [ревью EP-0062](../../EP-0062-aurora-manual-docking/Documentation.md) на b868654d2. Поручение на автономное исправление и публикацию получено в чате. План подготовлен автоматически.
+По [ревью EP-0062](../../../EP-0062-aurora-manual-docking/Documentation.md) на b868654d2. Поручение на автономное исправление и публикацию получено в чате. План подготовлен автоматически.
 
 ## User story
 
@@ -29,8 +29,8 @@ approval: workflow
 
 ## Approved ticket map
 
-- [TK-0001](../Done/EP-maintenance-US-0101-ep62-save/EP-maintenance-US-0101-TK-0001-structures/EP-maintenance-US-0101-TK-0001-structures.md) → AC-01 · P1-01 · Отклонять неполный кадр до установки мира
-- TK-0002 → AC-02 · P2-01 · Проверять наличие допуска по ревизии
+- [TK-0001](EP-maintenance-US-0101-TK-0001-structures/EP-maintenance-US-0101-TK-0001-structures.md) → AC-01 · P1-01 · Отклонять неполный кадр до установки мира
+- [TK-0002](EP-maintenance-US-0101-TK-0002-revision/EP-maintenance-US-0101-TK-0002-revision.md) → AC-02 · P2-01 · Проверять наличие допуска по ревизии
 
 ## Completion evidence
 
