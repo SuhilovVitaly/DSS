@@ -86,9 +86,15 @@ internal sealed class DockingView(DockPermit permit)
         if (DockControls.Action(key) is { } action) Pulse(action);
         if (key is >= Key.Number1 and <= Key.Number6) Call(key - Key.Number1 + 1);
     }
-    internal DockRequest? Decision(SKPoint point, bool rejected = false)
+    internal DockRequest? Decision(SKPoint point, bool rejected = false, long? now = null)
     {
         if (Math.Abs(point.X - 450) > 164) return null;
+        if (Started && Contact == null)
+        {
+            // A click on the previous frame cannot cancel a lock or select an unseen impact action.
+            Update(now ?? _clock.ElapsedMilliseconds);
+            if (Contact != null) return null;
+        }
         if (Math.Abs(point.Y - 238) < 19 && Contact?.Status is "impact" or "invalid") return new("retry", permit.AttemptId, []);
         if (Math.Abs(point.Y - (Started && Contact == null ? 122 : Contact == null ? 192 : 300)) < 19 && (Contact?.Status != "lock" || rejected)) return new("cancel", permit.AttemptId, []);
         return null;
