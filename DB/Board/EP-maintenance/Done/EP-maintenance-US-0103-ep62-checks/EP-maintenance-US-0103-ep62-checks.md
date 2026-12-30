@@ -1,14 +1,14 @@
 ---
 epic: EP-maintenance
 story: EP-maintenance-US-0103-ep62-checks
-stage: in_progress
+stage: implemented
 approval: workflow
 ---
 # Проверки и статусы ручной стыковки
 
 ## Входное техническое задание
 
-По [ревью EP-0062](../../EP-0062-aurora-manual-docking/Documentation.md) на b868654d2. Поручение на автономное исправление и публикацию получено в чате. План подготовлен автоматически.
+По [ревью EP-0062](../../../EP-0062-aurora-manual-docking/Documentation.md) на b868654d2. Поручение на автономное исправление и публикацию получено в чате. План подготовлен автоматически.
 
 ## User story
 
@@ -30,9 +30,9 @@ approval: workflow
 
 ## Approved ticket map
 
-- [TK-0001](../Done/EP-maintenance-US-0103-ep62-checks/EP-maintenance-US-0103-TK-0001-contract/EP-maintenance-US-0103-TK-0001-contract.md) → AC-01 · P3-01 · Проверять сериализацию реальных импульсов
-- [TK-0002](../Done/EP-maintenance-US-0103-ep62-checks/EP-maintenance-US-0103-TK-0002-screen/EP-maintenance-US-0103-TK-0002-screen.md) → AC-02 · P3-01 · Проверить экран визира и продолжение через локальную сессию
-- TK-0003 → AC-03 · P3-02 · Согласовать статусы девяти историй EP-0062
+- [TK-0001](EP-maintenance-US-0103-TK-0001-contract/EP-maintenance-US-0103-TK-0001-contract.md) → AC-01 · P3-01 · Проверять сериализацию реальных импульсов
+- [TK-0002](EP-maintenance-US-0103-TK-0002-screen/EP-maintenance-US-0103-TK-0002-screen.md) → AC-02 · P3-01 · Проверить экран визира и продолжение через локальную сессию
+- [TK-0003](EP-maintenance-US-0103-TK-0003-board/EP-maintenance-US-0103-TK-0003-board.md) → AC-03 · P3-02 · Согласовать статусы девяти историй EP-0062
 
 ## Completion evidence
 

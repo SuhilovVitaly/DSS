@@ -11,7 +11,7 @@ story_approval: "утверждаю все истории. сделай для �
 story_approval_utc: 2026-12-29T17:21:15Z
 ticket_plan: approved
 ticket_plan_approval: workflow
-implementation: not_started
+implementation: implemented
 dependencies: [EP-0062-US-0006-capture, EP-0062-US-0007-failed-approach, EP-0062-US-0008-return-assist]
 ---
 
