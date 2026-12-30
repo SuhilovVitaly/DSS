@@ -65,7 +65,7 @@ internal static class MovementContacts
         if (enemy.Limits is null || enemy.AmmoCurrent is null || enemy.Build is not { } gun) return "Uncertain";
         var envelope = new ManeuverEnvelope(enemy, battle.Rules);
         var fields = AnomalyFieldLayer.ToMotion(battle.Anomalies);
-        HashSet<TacticalPose>? blocked = null;
+        SortedSet<(double X, double Y, double Course)>? blocked = null;
         int remaining = FieldSamplesPerArc;
         bool intercepted = false;
         var bonus = Find(battle.Rules.Hit.RearBonusArc);
@@ -88,12 +88,13 @@ internal static class MovementContacts
             if (cell.Radius != 0 || cell.HeadingError != 0) return Access.Unknown;
             if (!fields.IsEmpty && battle.Rules.Anomalies is { } rules)
             {
-                if (blocked?.Contains(p) == true) return Access.Impossible;
+                var pose = (p.X, p.Y, p.Course);
+                if (blocked?.Contains(pose) == true) return Access.Impossible;
                 if (remaining == 0) return Access.Unknown;
                 remaining--;
                 if (TacticalAnomalyMath.Inside(fields, TacticalAnomalyKind.Dust, p.X, p.Y, rules.Background, rules.ZoneEdge))
                 {
-                    (blocked ??= []).Add(p);
+                    (blocked ??= []).Add(pose);
                     return Access.Impossible;
                 }
                 // Never subsample a ray. Only a complete test can rule this pose out.
@@ -101,7 +102,7 @@ internal static class MovementContacts
                 remaining -= rules.AbsorbSamples;
                 if (TacticalAnomalyMath.Absorption(fields, p, end, rules.Background, rules.ZoneEdge, rules.AbsorbSamples) == 1)
                 {
-                    (blocked ??= []).Add(p);
+                    (blocked ??= []).Add(pose);
                     intercepted = true;
                     return Access.Impossible;
                 }

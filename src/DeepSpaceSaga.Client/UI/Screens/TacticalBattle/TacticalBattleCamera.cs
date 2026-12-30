@@ -30,8 +30,8 @@ internal sealed class TacticalBattleCamera
     private const double MinZoom = .25, MaxZoom = 8;
     public TacticalBattleView View => new(_width, _height, _camera.FocusX, _camera.FocusY, _camera.PixelsPerWorldUnit)
     {
-        UnitScale = (float)(1d / 3 + 2d / 3 * Math.Clamp(
-            Math.Log(_camera.PixelsPerWorldUnit / (_fittedPixelsPerUnit * MinZoom)) / Math.Log(MaxZoom / MinZoom), 0, 1))
+        UnitScale = (float)(1d / 3 + 2d / 3 * PyMath.Clamp(
+            Math.Log(_camera.PixelsPerWorldUnit / (double)(_fittedPixelsPerUnit * MinZoom)) / (double)Math.Log(MaxZoom / (double)MinZoom), 0, 1))
     };
 
     public void Update(TacticalBattleSnapshot snapshot, int width, int height, bool salvo = false, bool tabletop = false)

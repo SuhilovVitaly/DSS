@@ -1,4 +1,5 @@
 using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Motion.TacticalBattle;
 using Silk.NET.Input;
 using SkiaSharp;
 
@@ -50,7 +51,7 @@ public sealed partial class TacticalBattleScreen
         {
             TacticalBattleMapRenderer.DrawLootSources(c, f.View, _lootWindow!.Presentation.State!, _lootWindow.Presentation.Selected?.ObjectId);
             _lootWindow.Draw(c, _viewport.Wd, 720, Flow.Pending, Flow.Error);
-            if (!_lootWindow.ConfirmDiscard) _logTab.Draw(c, f, new(16, 195, Math.Min(370, _viewport.Wd - 540), 645));
+            if (!_lootWindow.ConfirmDiscard) _logTab.Draw(c, f, new(16, 195, (float)PyMath.Min(370, _viewport.Wd - 540), 645));
             return;
         }
         _minimapProjection = TacticalBattleMinimap.Draw(c, f, _minimap);
@@ -60,7 +61,7 @@ public sealed partial class TacticalBattleScreen
         _phasePanel.Draw(c, f, Layout);
         _pilotColumn.Draw(c, _portraits);
         _hoverCard.Draw(c, f, _portraits);
-        float logTop = Math.Max(f.Panel.Bottom, _hoverCard.Bounds.Bottom) + 6;
+        float logTop = (float)PyMath.Max(f.Panel.Bottom, _hoverCard.Bounds.Bottom) + 6;
         _logTab.Draw(c, f, new(f.Panel.Left, logTop, f.Panel.Right, 714));
         if (!ConfirmExit && !f.Pending && !_orderDrag && !_camera.Panning && _lastPointer is { } p)
         {
@@ -177,7 +178,7 @@ public sealed partial class TacticalBattleScreen
         bool tabletop = _skin.Metric("field.style", "tabletop", 0) == 1;
         HoverUnitId = f.Battle.Units.Where(u => u.State is not (TacticalUnitState.Destroyed or TacticalUnitState.Recovered))
             .Select(u => (Unit: u, Distance: SKPoint.Distance(p, TacticalBattleMapRenderer.HoverPoint(f, u))))
-            .Where(pair => pair.Distance <= Math.Max(6, (pair.Unit.Kind == TacticalUnitKind.Carrier
+            .Where(pair => pair.Distance <= (float)PyMath.Max(6, (pair.Unit.Kind == TacticalUnitKind.Carrier
                 ? tabletop ? 36 : 16 : tabletop ? 26 : 12) * f.View.UnitScale))
             .OrderBy(pair => pair.Distance).FirstOrDefault().Unit?.Id;
     }

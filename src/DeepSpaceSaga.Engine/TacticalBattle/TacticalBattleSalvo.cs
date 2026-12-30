@@ -327,7 +327,7 @@ internal static class TacticalBattleSalvo
                 var m = battle.Catalog.Rules.Modifiers!;
                 bool changed = d.TrackingTargetId is not null && d.TrackingTargetId != step.TargetId;
                 d.TrackingBreak = changed ? "Changed" : null;
-                d.TrackingBonus = Math.Min(m.TrackCap, (changed ? 0 : d.TrackingBonus) + m.TrackStep);
+                d.TrackingBonus = PyMath.Min(m.TrackCap, (changed ? 0 : d.TrackingBonus) + m.TrackStep);
                 d.TrackingTargetId = step.TargetId;
             }
             else d.BreakTrack(step.Shot is not null ? (step.TargetId == d.TrackingTargetId ? "Fired" : "Changed") :

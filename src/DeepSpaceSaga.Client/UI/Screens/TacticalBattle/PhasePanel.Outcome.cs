@@ -1,4 +1,5 @@
 using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Motion.TacticalBattle;
 using SkiaSharp;
 using static DeepSpaceSaga.Client.UI.Screens.TacticalBattle.BattleDesign;
 
@@ -38,7 +39,7 @@ internal sealed partial class PhasePanel
             carrierY += 18;
         }
         float actionTop = _db + 28;
-        float y = Math.Max(actionTop, carrierY - 20);
+        float y = (float)PyMath.Max(actionTop, carrierY - 20);
         if (RequireBattleResults)
         {
             T(c, U("BattleOver"), 1050, y + 20, 14, Text, true);

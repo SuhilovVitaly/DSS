@@ -27,16 +27,16 @@ public sealed class RearDistribution
         }
         double total = totals.Sum();
         if (total == 0 || !double.IsFinite(total)) throw new ArgumentException("Invalid total weight", nameof(values));
-        double killed = totals[2] / total * killWeight, disabled = totals[1] / total * disableWeight;
-        double z = Math.Max(1, killed + disabled);
-        double[] mass = [Math.Max(0, 1 - killed - disabled), disabled / z, killed / z];
+        double killed = totals[2] / (double)total * killWeight, disabled = totals[1] / (double)total * disableWeight;
+        double z = PyMath.Max(1, killed + disabled);
+        double[] mass = [PyMath.Max(0, 1 - killed - disabled), disabled / (double)z, killed / (double)z];
         var rolls = ImmutableArray.CreateBuilder<DamageRoll>();
         double prefix = 0;
         foreach (var (damage, weight) in weights)
         {
             int group = Group(damage);
             if (mass[group] == 0) continue;
-            double p = mass[group] * (weight / totals[group]);
+            double p = mass[group] * (weight / (double)totals[group]);
             rolls.Add(new(damage, p));
             prefix += p;
         }

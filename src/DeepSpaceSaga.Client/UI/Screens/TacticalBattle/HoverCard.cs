@@ -1,4 +1,5 @@
 using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Motion.TacticalBattle;
 using SkiaSharp;
 using static DeepSpaceSaga.Client.UI.Screens.TacticalBattle.BattleDesign;
 
@@ -19,7 +20,7 @@ internal sealed class HoverCard
     internal bool ScrollResults(SKPoint point, float delta)
     {
         if (_reportBounds.IsEmpty || !_reportBounds.Contains(point) || !float.IsFinite(delta)) return false;
-        _reportFirst = Math.Clamp(_reportFirst - Math.Sign(delta) * 3, 0, Math.Max(0, _reportCount - ReportVisibleRows));
+        _reportFirst = (int)PyMath.Clamp(_reportFirst - Math.Sign(delta) * 3, 0, PyMath.Max(0, _reportCount - ReportVisibleRows));
         return true;
     }
 
@@ -88,10 +89,10 @@ internal sealed class HoverCard
         var key = (frame.Battle.BattleId, salvo.Turn);
         if (_reportKey != key) { _reportKey = key; _reportFirst = 0; }
         _reportCount = salvo.Flights.Length;
-        _reportFirst = Math.Min(_reportFirst, Math.Max(0, _reportCount - ReportVisibleRows));
-        int rows = Math.Min(ReportVisibleRows, _reportCount);
+        _reportFirst = (int)PyMath.Min(_reportFirst, PyMath.Max(0, _reportCount - ReportVisibleRows));
+        int rows = (int)PyMath.Min(ReportVisibleRows, _reportCount);
         float top = frame.Panel.Bottom + 6;
-        Bounds = _reportBounds = new(frame.Panel.Left, top, frame.Panel.Right, top + 32 + Math.Max(1, rows) * 17);
+        Bounds = _reportBounds = new(frame.Panel.Left, top, frame.Panel.Right, top + 32 + (int)PyMath.Max(1, rows) * 17);
         if (Recording is { } layout) layout.Rects["salvo-report"] = Bounds;
         PanelBox(canvas, Bounds, role: "ui.panel.report");
         T(canvas, U("SalvoComplete"), Bounds.Left + 9, top + 19, 12, Text, true);
@@ -128,8 +129,8 @@ internal sealed class HoverCard
         if (_reportCount > rows)
         {
             float height = rows * 17;
-            float thumb = height * rows / _reportCount;
-            float offset = (height - thumb) * _reportFirst / (_reportCount - rows);
+            float thumb = (float)(height * rows / (double)_reportCount);
+            float offset = (float)((height - thumb) * _reportFirst / (double)(_reportCount - rows));
             float x = Bounds.Right - 5;
             Stroke(canvas, new(x, top + 24), new(x, top + 24 + height), Track, 2);
             Stroke(canvas, new(x, top + 24 + offset), new(x, top + 24 + offset + thumb), Muted, 2);

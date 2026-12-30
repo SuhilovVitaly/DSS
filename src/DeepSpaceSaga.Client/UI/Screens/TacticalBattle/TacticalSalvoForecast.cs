@@ -26,7 +26,7 @@ internal sealed record TacticalSalvoForecast(int Shots, double DisableChance, in
             row.Aimed ? battle.Rules.Modifiers!.AimDamageFactor : 1, battle.Rules, target));
         var result = SalvoDistribution.Evaluate(target.Hull, target.MaxHull, target.Armor, drone,
             battle.Rules.DisabledHullFraction ?? 0, attacks);
-        return new(queue.Length, Math.Clamp(result.Disabled + result.Destroyed, 0, 1), result.MinLoss,
+        return new(queue.Length, PyMath.Clamp(result.Disabled + result.Destroyed, 0, 1), result.MinLoss,
             result.MaxLoss, result.Destroyed, drone);
     }
 
@@ -35,8 +35,8 @@ internal sealed record TacticalSalvoForecast(int Shots, double DisableChance, in
         if (candidate.Factors is not { } f || rules.Modifiers is not { } m) return candidate;
         double bonus = FireModifiers.Bonus(m.AimBonus, f.CommandBonus);
         double raw = f.Accuracy + f.Maneuver + f.Base + f.Weapon + f.Range + f.Angle + f.Rear + f.Shield + f.Evasion + bonus;
-        double hit = Math.Clamp(raw, rules.Hit.MinChance, rules.Hit.MaxChance);
-        return candidate with { Chance = hit / 100 * (1 - f.Absorption), Factors = f with { CommandBonus = bonus, Clamp = hit - raw } };
+        double hit = PyMath.Clamp(raw, rules.Hit.MinChance, rules.Hit.MaxChance);
+        return candidate with { Chance = hit / 100d * (1 - f.Absorption), Factors = f with { CommandBonus = bonus, Clamp = hit - raw } };
     }
 
     internal static SalvoAttack Attack(TacticalBuildSnapshot gun, double chance, bool rear, double legacyKill, double damageFactor = 1,
@@ -54,14 +54,14 @@ internal sealed record TacticalSalvoForecast(int Shots, double DisableChance, in
         {
             double kill = rear ? legacyKill : 0;
             if (kill > 0) yield return new(hull, kill);
-            double weight = (1 - kill) / (gun.DamageMax - gun.DamageMin + 1);
+            double weight = (1 - kill) / (double)(gun.DamageMax - gun.DamageMin + 1);
             for (int damage = gun.DamageMin; damage <= gun.DamageMax; damage++)
                 yield return new(FireModifiers.Damage(damage, damageFactor), weight);
         }
     }
 
     internal double Active => 1 - DisableChance;
-    internal double Disabled => Math.Max(0, DisableChance - Destroyed);
+    internal double Disabled => PyMath.Max(0, DisableChance - Destroyed);
     internal int[] Percentages()
     {
         double[] weights = Drone ? [Active, Disabled, Destroyed] : [Active, Destroyed];

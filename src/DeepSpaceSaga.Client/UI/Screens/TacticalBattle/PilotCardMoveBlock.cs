@@ -1,3 +1,4 @@
+using DeepSpaceSaga.Motion.TacticalBattle;
 using SkiaSharp;
 using static DeepSpaceSaga.Client.UI.Screens.TacticalBattle.BattleDesign;
 
@@ -19,17 +20,17 @@ internal static class PilotCardMoveBlock
         Pair(canvas, U("Speed"), F(row.Order.Speed), left, top + 10, 9.5f);
         StepButtons(top, "speed", "▼", "▲");
         double speedFraction = row.MaximumSpeed == row.MinimumSpeed ? 0 :
-            (row.Order.Speed - row.MinimumSpeed) / (row.MaximumSpeed - row.MinimumSpeed);
+            (row.Order.Speed - row.MinimumSpeed) / (double)(row.MaximumSpeed - row.MinimumSpeed);
         Axis(top + 23, "speed", speedFraction, Cyan, F(row.MinimumSpeed), F(row.MaximumSpeed));
 
         Pair(canvas, U("TurnLabel"), Deg(row.Order.Turn), left, top + 50, 9.5f);
         StepButtons(top + 40, "turn", "◄", "►");
-        double turnFraction = row.MaximumTurn == 0 ? .5 : (row.Order.Turn + row.MaximumTurn) / (2 * row.MaximumTurn);
+        double turnFraction = row.MaximumTurn == 0 ? .5 : (row.Order.Turn + row.MaximumTurn) / (double)(2 * row.MaximumTurn);
         Axis(top + 63, "turn", turnFraction, Purple, Deg(-row.MaximumTurn), Deg(row.MaximumTurn));
 
         Control("straight", new(left, top + 80, left + 87, top + 96), U("Straight"));
         Control("ai", new(left + 91, top + 80, right, top + 96), U("RestoreAi"), row.Order == row.Suggestion);
-        T(canvas, U("MoveHelp"), (left + right) / 2, top + Height, 7.5f, Muted, align: SKTextAlign.Center);
+        T(canvas, U("MoveHelp"), (left + right) * .5f, top + Height, 7.5f, Muted, align: SKTextAlign.Center);
 
         void StepButtons(float y, string axis, string minus, string plus)
         {
@@ -59,8 +60,8 @@ internal static class PilotCardMoveBlock
         var sub = SKColor.Parse("#9AAABB"); var value = SKColor.Parse("#FFE27A");
         var track = SKColor.Parse("#2B241A"); var gold = SKColor.Parse("#C79A3C");
         double speed = row.MaximumSpeed == row.MinimumSpeed ? 0 :
-            (row.Order.Speed - row.MinimumSpeed) / (row.MaximumSpeed - row.MinimumSpeed);
-        double turn = row.MaximumTurn == 0 ? .5 : (row.Order.Turn + row.MaximumTurn) / (2 * row.MaximumTurn);
+            (row.Order.Speed - row.MinimumSpeed) / (double)(row.MaximumSpeed - row.MinimumSpeed);
+        double turn = row.MaximumTurn == 0 ? .5 : (row.Order.Turn + row.MaximumTurn) / (double)(2 * row.MaximumTurn);
         Row(top, "speed", U("Speed"), F(row.Order.Speed), "▼", "▲", speed, F(row.MinimumSpeed), F(row.MaximumSpeed));
         Row(top + 29, "turn", U("TurnLabel"), Deg(row.Order.Turn), "◄", "►", turn, Deg(-row.MaximumTurn), Deg(row.MaximumTurn));
         Control("straight", SKRect.Create(left, top + 58, 67, 14), U("Straight"));
@@ -76,7 +77,7 @@ internal static class PilotCardMoveBlock
             Control(axis + "-", SKRect.Create(left + 114, y, 11, 11), minus);
             Control(axis + "+", SKRect.Create(left + 127, y, 11, 11), plus);
             float x0 = left + 3, x1 = right - 3, sy = y + 16;
-            float thumb = x0 + (x1 - x0) * (float)Math.Clamp(fraction, 0, 1);
+            float thumb = x0 + (x1 - x0) * (float)PyMath.Clamp(fraction, 0, 1);
             c.DrawRect(new SKRect(x0, sy - 1.8f, x1, sy + 1.8f), p);
             p.Color = gold; c.DrawRect(new SKRect(x0, sy - 1.8f, thumb, sy + 1.8f), p);
             using var gradient = SKShader.CreateLinearGradient(new(thumb, sy - 3.4f), new(thumb, sy + 3.4f),

@@ -6,9 +6,9 @@ public static class TacticalDamageMath
 
     public static (int Hull, int Armor) Split(int damage, int piercing, int armor)
     {
-        int direct = Math.Min(damage, piercing);
+        int direct = (int)PyMath.Min(damage, piercing);
         int remaining = damage - direct;
-        int absorbed = Math.Min(Math.Max(armor, 0), remaining);
+        int absorbed = (int)PyMath.Min(PyMath.Max(armor, 0), remaining);
         return (damage - absorbed, absorbed);
     }
 }

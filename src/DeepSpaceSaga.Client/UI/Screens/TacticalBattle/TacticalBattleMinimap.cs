@@ -1,5 +1,6 @@
 using DeepSpaceSaga.Client.UI.Controls;
 using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Motion.TacticalBattle;
 using SkiaSharp;
 using static DeepSpaceSaga.Client.UI.Screens.TacticalBattle.BattleDesign;
 using Skin = DeepSpaceSaga.Client.UI.Screens.TacticalBattle.TacticalBattleSkinRenderScope;
@@ -21,7 +22,7 @@ internal static class TacticalBattleMinimap
             new(Bounds.MidX + (float)((x - CenterX) * Scale), Bounds.MidY + (float)((y - CenterY) * Scale));
 
         internal (double X, double Y) Unproject(SKPoint point) =>
-            (CenterX + (point.X - Bounds.MidX) / Scale, CenterY + (point.Y - Bounds.MidY) / Scale);
+            (CenterX + (point.X - Bounds.MidX) / (double)Scale, CenterY + (point.Y - Bounds.MidY) / (double)Scale);
     }
 
     internal static Projection Draw(SKCanvas canvas, TacticalBattleFrame frame, SKRect bounds)
@@ -38,14 +39,14 @@ internal static class TacticalBattleMinimap
             unit.Kind is TacticalUnitKind.Carrier or TacticalUnitKind.Drone).ToArray();
         foreach (var unit in units)
         {
-            left = Math.Min(left, unit.Pose.X);
-            top = Math.Min(top, unit.Pose.Y);
-            right = Math.Max(right, unit.Pose.X);
-            bottom = Math.Max(bottom, unit.Pose.Y);
+            left = PyMath.Min(left, unit.Pose.X);
+            top = PyMath.Min(top, unit.Pose.Y);
+            right = PyMath.Max(right, unit.Pose.X);
+            bottom = PyMath.Max(bottom, unit.Pose.Y);
         }
 
         double centerX = (left + right) * .5, centerY = (top + bottom) * .5;
-        double scale = Math.Min(area.Width / (right - left), area.Height / (bottom - top));
+        double scale = PyMath.Min(area.Width / (double)(right - left), area.Height / (double)(bottom - top));
         var projection = new Projection(bounds, centerX, centerY, scale);
 
         var upperLeft = projection.Project(viewLeft, viewTop);

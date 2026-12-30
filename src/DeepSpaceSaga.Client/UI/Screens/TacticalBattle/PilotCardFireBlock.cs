@@ -1,4 +1,5 @@
 using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Motion.TacticalBattle;
 using SkiaSharp;
 using static DeepSpaceSaga.Client.UI.Screens.TacticalBattle.BattleDesign;
 using static DeepSpaceSaga.Client.UI.Screens.TacticalBattle.PilotCardColumn;
@@ -31,13 +32,13 @@ internal sealed partial class PilotCardFireBlock
         if (_group is not { List.Length: > VisibleRows } group || _list.IsEmpty ||
             !_list.Contains(point) || !float.IsFinite(delta) || delta == 0)
             return false;
-        _first = Math.Clamp(_first - Math.Sign(delta), 0, group.List.Length - VisibleRows);
+        _first = (int)PyMath.Clamp(_first - Math.Sign(delta), 0, group.List.Length - VisibleRows);
         return true;
     }
 
     private static bool HasTargets(TacticalFirePlanRow row) => !row.Evade && !row.Drone.InDust && !row.Group.List.IsEmpty;
     private static float BodyHeight(TacticalFirePlanRow row) =>
-        HasTargets(row) ? Math.Min(VisibleRows, row.Group.List.Length) * RowHeight : 36;
+        HasTargets(row) ? (int)PyMath.Min(VisibleRows, row.Group.List.Length) * RowHeight : 36;
 
     public static float Height(TacticalFirePlanRow row, TacticalBattleSnapshot? battle = null) =>
         ListTop + BodyHeight(row) + 78 + (row.ShowTrack ? 21 : 0) + (battle is not null && MovementContacts.Tracking(battle, row.Drone) is not null ? 12 : 0) + (row.CanAim ? 21 : 0) + (row.Target is null ? 0 : 66) +
@@ -175,7 +176,7 @@ internal sealed partial class PilotCardFireBlock
     private void DrawTargets(SKCanvas canvas, PilotCardColumn column, TacticalBattleSnapshot battle,
         TacticalFirePlanRow row, float left, float right, float top)
     {
-        int rows = Math.Min(VisibleRows, row.Group.List.Length);
+        int rows = (int)PyMath.Min(VisibleRows, row.Group.List.Length);
         bool overflowing = row.Group.List.Length > rows;
         float height = rows * RowHeight - 2;
         _list = SKRect.Intersect(SKRect.Create(left, top, right - left, height), PilotColumnLayout.Viewport);
@@ -207,8 +208,8 @@ internal sealed partial class PilotCardFireBlock
         }
         if (!overflowing) return;
         float xTrack = right - 1;
-        float thumb = height * rows / row.Group.List.Length;
-        float thumbTop = top + (height - thumb) * _first / (row.Group.List.Length - rows);
+        float thumb = (float)(height * rows / (double)row.Group.List.Length);
+        float thumbTop = top + (float)((height - thumb) * _first / (double)(row.Group.List.Length - rows));
         Stroke(canvas, new(xTrack, top), new(xTrack, top + height), Track, 2);
         Stroke(canvas, new(xTrack, thumbTop), new(xTrack, thumbTop + thumb), Muted, 2);
     }

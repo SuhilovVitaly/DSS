@@ -1,4 +1,5 @@
 using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Motion.TacticalBattle;
 using SkiaSharp;
 using static DeepSpaceSaga.Client.UI.Screens.TacticalBattle.BattleDesign;
 
@@ -19,19 +20,19 @@ internal static partial class TacticalBattleMapRenderer
     private readonly record struct DodgePath(SKPoint From, SKPoint Target, SKPoint Direction, float HullLength)
     {
         private float PassDistance => HullLength * 2.5f;
-        private float CrossTime => DodgeFlyPastEnd * Math.Clamp(
-            SKPoint.Distance(From, Target) / (SKPoint.Distance(From, Target) + PassDistance), .54f, .81f);
+        private float CrossTime => DodgeFlyPastEnd * (float)PyMath.Clamp(
+            SKPoint.Distance(From, Target) / (double)(SKPoint.Distance(From, Target) + PassDistance), .54f, .81f);
         public float FlightLength => SKPoint.Distance(From, Target) + PassDistance;
 
         public SKPoint Torpedo(float progress) => progress < CrossTime
-            ? From + Scale(Target - From, progress / CrossTime)
-            : Target + Scale(Direction, PassDistance * Math.Clamp((progress - CrossTime) / (DodgeFlyPastEnd - CrossTime), 0, 1));
+            ? From + Scale(Target - From, (float)((double)progress / CrossTime))
+            : Target + Scale(Direction, PassDistance * (float)PyMath.Clamp((progress - CrossTime) / (double)(DodgeFlyPastEnd - CrossTime), 0, 1));
 
         public SKPoint Offset(float progress)
         {
-            float approach = Math.Clamp((progress - CrossTime + .22f) / .22f, 0, 1);
-            float settle = Math.Clamp((1 - progress) / (1 - DodgeFlyPastEnd), 0, 1);
-            float amount = Math.Min(approach, settle);
+            float approach = (float)PyMath.Clamp((progress - CrossTime + .22f) / (double).22f, 0, 1);
+            float settle = (float)PyMath.Clamp((1 - progress) / (double)(1 - DodgeFlyPastEnd), 0, 1);
+            float amount = (float)PyMath.Min(approach, settle);
             var sideways = new SKPoint(-Direction.Y, Direction.X);
             if (sideways.Y > 0) sideways = Scale(sideways, -1);
             return Scale(sideways, HullLength * .8f * amount * amount * (3 - 2 * amount));
@@ -43,7 +44,7 @@ internal static partial class TacticalBattleMapRenderer
         var from = view.Project(flight.Shot.From);
         var target = view.Project(flight.Shot.To);
         float length = SKPoint.Distance(from, target);
-        var direction = length > .001f ? Scale(target - from, 1 / length) : new SKPoint(1, 0);
+        var direction = length > .001f ? Scale(target - from, (float)(1d / length)) : new SKPoint(1, 0);
         return new(from, target, direction, 56 * view.UnitScale);
     }
 
@@ -59,15 +60,15 @@ internal static partial class TacticalBattleMapRenderer
     {
         var direction = target - from;
         float length = SKPoint.Distance(from, target);
-        direction = length > .001f ? Scale(direction, 1 / length) : new SKPoint(1, 0);
+        direction = length > .001f ? Scale(direction, (float)(1d / length)) : new SKPoint(1, 0);
         var lateral = new SKPoint(-direction.Y, direction.X);
         // Keep the flare clear of the pilot label beneath the drone.
         float side = Math.Abs(lateral.Y) > .3f ? -Math.Sign(lateral.Y) : index % 2 == 0 ? 1 : -1;
-        return Scale(direction, 14 * scale) + Scale(lateral, side * Math.Max(38, 58 * scale));
+        return Scale(direction, 14 * scale) + Scale(lateral, side * (float)PyMath.Max(38, 58 * scale));
     }
 
     private static float DecoyTravel(float progress) =>
-        Math.Clamp((progress - DecoyLaunchProgress) / (1 - DecoyLaunchProgress), 0, 1);
+        (float)PyMath.Clamp((progress - DecoyLaunchProgress) / (double)(1 - DecoyLaunchProgress), 0, 1);
 
     private static SKPoint TorpedoPoint(SKPoint from, SKPoint target, SKPoint offset, float progress)
     {
@@ -90,10 +91,10 @@ internal static partial class TacticalBattleMapRenderer
                 float travel = DecoyTravel(progress);
                 var decoy = b + Scale(offset, 1 - (1 - travel) * (1 - travel));
                 Stroke(c, b, decoy, Green.WithAlpha(145), 1, [3, 3]);
-                float flareRadius = Math.Max(4, 6 * scale);
+                float flareRadius = (float)PyMath.Max(4, 6 * scale);
                 Circle(c, decoy, flareRadius + 3, Green.WithAlpha(65));
                 Diamond(c, decoy, flareRadius, MapBg, Green, 1.5f);
-                Circle(c, decoy, flareRadius / 3, Green);
+                Circle(c, decoy, (float)(flareRadius / 3d), Green);
                 if (Recording is { } decoyLayout)
                     decoyLayout.Rects["decoy-flight:" + flight.Index] =
                         SKRect.Create(decoy.X - flareRadius, decoy.Y - flareRadius, 2 * flareRadius, 2 * flareRadius);
@@ -101,14 +102,14 @@ internal static partial class TacticalBattleMapRenderer
             var dodge = flight.Dodged ? EvasionPath(f.View, flight) : (DodgePath?)null;
             SKPoint At(float t) => dodge?.Torpedo(t) ?? TorpedoPoint(a, b, redirect, t);
             var head = At(progress);
-            var tangent = dodge?.Direction ?? (head - At(Math.Max(0, progress - .001f)));
-            float length = Math.Max(.001f, dodge?.FlightLength ?? SKPoint.Distance(a, b));
+            var tangent = dodge?.Direction ?? (head - At((float)PyMath.Max(0, progress - .001f)));
+            float length = (float)PyMath.Max(.001f, dodge?.FlightLength ?? SKPoint.Distance(a, b));
             for (int i = 1; i <= 9 && 6 + 7 * i + 6 < length * progress; i++)
-                TacticalShipSprites.DrawEffect(c, "trail", (i - 1) * TacticalShipSprites.EffectFrames("trail") / 9,
-                    At(progress - (6 + 7 * i) / length), (byte)(255 - 18 * i));
+                TacticalShipSprites.DrawEffect(c, "trail", (int)((i - 1) * TacticalShipSprites.EffectFrames("trail") / 9d),
+                    At(progress - (float)((6 + 7 * i) / (double)length)), (byte)(255 - 18 * i));
             bool own = f.Battle.Units.FirstOrDefault(u => u.Id == flight.Shot.ShooterId)?.Side == f.Battle.PlayerSide;
             if (progress == 0) tangent = b - a;
-            float course = MathF.Atan2(tangent.Y, tangent.X) * 180 / MathF.PI;
+            float course = (float)(MathF.Atan2(tangent.Y, tangent.X) * 180 / (double)MathF.PI);
             if (!TacticalShipSprites.DrawTorpedo(c, head, course, own, scale)) Circle(c, head, 4 * scale, SKColor.Parse("#FFF2A0"));
             float radius = 3.5f * scale;
             if (Recording is { } layout) layout.Rects["projectile"] = SKRect.Create(head.X - radius, head.Y - radius, 2 * radius, 2 * radius);
@@ -123,11 +124,11 @@ internal static partial class TacticalBattleMapRenderer
             string name = ExplosionName(flight);
             var strip = TacticalBattleSkinRenderScope.EffectStrip(name);
             if (strip is null || flight.ImpactAgeMs >= strip.Value.Frames * strip.Value.FrameMs) continue;
-            int index = (int)Math.Floor(flight.ImpactAgeMs / strip.Value.FrameMs);
+            int index = (int)Math.Floor(flight.ImpactAgeMs / (double)strip.Value.FrameMs);
             var point = TabletopShotEndpoint(f, flight);
             if (flight.InterceptedByDecoy && flight.ImpactAgeMs < 220)
             {
-                float fade = (float)(flight.ImpactAgeMs / 220);
+                float fade = (float)(flight.ImpactAgeMs / 220d);
                 Circle(c, point, 6 + 12 * fade, SKColors.Transparent, Yellow.WithAlpha((byte)(210 * (1 - fade))), 1.5f);
             }
             if (!TacticalShipSprites.DrawEffect(c, name, index, point)) continue;
@@ -168,7 +169,7 @@ internal static partial class TacticalBattleMapRenderer
         var line = Ribbon(canvas, from, to, hit ? 5 : 3.5f, face.WithAlpha(95), edge.WithAlpha(80), 16, 24, occupied);
         if (line == (from, to)) Stroke(canvas, from, to, face.WithAlpha(180), 1.4f);
         if (Recording is { } layout) layout.Rects["result-ribbon:" + flight.Index] =
-            new(Math.Min(line.A.X, line.B.X), Math.Min(line.A.Y, line.B.Y), Math.Max(line.A.X, line.B.X), Math.Max(line.A.Y, line.B.Y));
+            new((float)PyMath.Min(line.A.X, line.B.X), (float)PyMath.Min(line.A.Y, line.B.Y), (float)PyMath.Max(line.A.X, line.B.X), (float)PyMath.Max(line.A.Y, line.B.Y));
 
         var target = frame.Battle.Units.FirstOrDefault(unit => unit.Id == shot.TargetId);
         string outcome = shot.Absorbed ? M("Map.ShotAbsorbed") : hit
@@ -192,14 +193,14 @@ internal static partial class TacticalBattleMapRenderer
         chance = BuildCardModel.Ellipsize(chance, field.Width - 24, size);
         var lines = new List<string> { detail, chance };
         if (!salvo.InFlight && shot.Factors is { } factors)
-            lines.AddRange(PilotCardFireBlock.WrapSlim(BattleFormat.HitFactors(factors), Math.Min(270, field.Width - 24), size));
+            lines.AddRange(PilotCardFireBlock.WrapSlim(BattleFormat.HitFactors(factors), (float)PyMath.Min(270, field.Width - 24), size));
         float width = lines.Max(lineText => Measure(lineText, size)) + 16;
         float height = lines.Count * lineHeight + 8;
         var anchor = frame.View.Project(shooter.Pose);
-        float x = Math.Clamp(anchor.X - width / 2, field.Left, field.Right - width);
+        float x = (float)PyMath.Clamp(anchor.X - width * .5f, field.Left, field.Right - width);
         float y = anchor.Y - height - 26;
         if (y < field.Top) y = anchor.Y + 32;
-        var bounds = SKRect.Create(x, Math.Clamp(y, field.Top, field.Bottom - height), width, height);
+        var bounds = SKRect.Create(x, (float)PyMath.Clamp(y, field.Top, field.Bottom - height), width, height);
         Round(canvas, bounds, Box, BoxEdge);
         for (int i = 0; i < lines.Count; i++)
             T(canvas, lines[i], x + 8, bounds.Top + 12 + i * lineHeight, size,
@@ -221,11 +222,11 @@ internal static partial class TacticalBattleMapRenderer
     private static SKRect Pill(SKCanvas canvas, SKPoint center, string text, float size, SKColor color, SKColor fill, SKColor edge)
     {
         float width = Measure(text, size, true) + 14, height = size + 8;
-        var rect = SKRect.Create(center.X - width / 2, center.Y - height / 2, width, height);
+        var rect = SKRect.Create(center.X - width * .5f, center.Y - height * .5f, width, height);
         using var paint = new SKPaint { IsAntialias = true, Color = fill };
-        canvas.DrawRoundRect(rect, height / 2, height / 2, paint);
+        canvas.DrawRoundRect(rect, height * .5f, height * .5f, paint);
         paint.Color = edge; paint.Style = SKPaintStyle.Stroke; paint.StrokeWidth = 1.4f;
-        canvas.DrawRoundRect(rect, height / 2, height / 2, paint);
+        canvas.DrawRoundRect(rect, height * .5f, height * .5f, paint);
         T(canvas, text, rect.MidX, rect.Bottom - 5, size, color, true, SKTextAlign.Center, "field.ribbon.text");
         return rect;
     }
@@ -237,7 +238,7 @@ internal static partial class TacticalBattleMapRenderer
         if (pill.Anchor is null)
         {
             var tangent = pill.Line.Tangent(.5f);
-            var dir = Scale(tangent, 1 / Math.Max(1, SKPoint.Distance(SKPoint.Empty, tangent)));
+            var dir = Scale(tangent, (float)(1d / PyMath.Max(1, SKPoint.Distance(SKPoint.Empty, tangent))));
             var normal = new SKPoint(-dir.Y, dir.X);
             var candidates = new List<SKPoint>();
             foreach (float t in new[] { .5f, .35f, .65f, .22f, .78f }) candidates.Add(pill.Line.At(t));
@@ -245,7 +246,7 @@ internal static partial class TacticalBattleMapRenderer
                 foreach (int sign in new[] { 1, -1 }) candidates.Add(pill.Line.At(t) + Scale(normal, sign * (height + 4)));
             foreach (var candidate in candidates)
             {
-                var rect = SKRect.Create(candidate.X - width / 2, candidate.Y - height / 2, width, height); rect.Inflate(3, 2);
+                var rect = SKRect.Create(candidate.X - width * .5f, candidate.Y - height * .5f, width, height); rect.Inflate(3, 2);
                 if (placed.Any(r => r.IntersectsWith(rect))) continue;
                 point = candidate; break;
             }
@@ -260,22 +261,22 @@ internal static partial class TacticalBattleMapRenderer
         bool selected, SKColor color, float targetTrim, string id, List<SKRect> occupied)
     {
         float length = SKPoint.Distance(from, to);
-        var direction = Scale(to - from, 1 / Math.Max(.001f, length));
+        var direction = Scale(to - from, (float)(1d / PyMath.Max(.001f, length)));
         var normal = new SKPoint(-direction.Y, direction.X);
-        float sourceTrim = Math.Min(16, length * .25f);
-        var path = new FirePath(from + Scale(direction, sourceTrim), to - Scale(direction, Math.Min(targetTrim, length * .35f)),
-            reciprocal ? Scale(normal, Math.Clamp(length * .25f, 12, 45)) : SKPoint.Empty);
+        float sourceTrim = (float)PyMath.Min(16, length * .25f);
+        var path = new FirePath(from + Scale(direction, sourceTrim), to - Scale(direction, (float)PyMath.Min(targetTrim, length * .35f)),
+            reciprocal ? Scale(normal, (float)PyMath.Clamp(length * .25f, 12, 45)) : SKPoint.Empty);
         if (length < 6) return path;
 
-        int count = Math.Clamp((int)(SKPoint.Distance(path.Start, path.End) / 8) + 1, 1, 144);
-        float size = Math.Min(selected ? 3.1f : 2.6f, length * .18f);
+        int count = (int)PyMath.Clamp((int)(SKPoint.Distance(path.Start, path.End) / 8d) + 1, 1, 144);
+        float size = (float)PyMath.Min(selected ? 3.1f : 2.6f, length * .18f);
         using var paint = new SKPaint { IsAntialias = true, Color = color, StrokeWidth = selected ? 1.45f : 1.15f, StrokeCap = SKStrokeCap.Round };
         for (int i = 0; i < count; i++)
         {
-            float t = (i + .5f) / count;
+            float t = (float)((i + .5) / (double)count);
             var center = path.At(t);
             var tangent = path.Tangent(t);
-            var forward = Scale(tangent, size / Math.Max(.001f, SKPoint.Distance(SKPoint.Empty, tangent)));
+            var forward = Scale(tangent, (float)((double)size / PyMath.Max(.001f, SKPoint.Distance(SKPoint.Empty, tangent))));
             var side = new SKPoint(-forward.Y, forward.X);
             var tip = center + Scale(forward, .5f);
             var back = center - Scale(forward, .65f);
@@ -283,7 +284,7 @@ internal static partial class TacticalBattleMapRenderer
             canvas.DrawLine(back - side, tip, paint);
             var bounds = SKRect.Create(center.X - size, center.Y - size, 2 * size, 2 * size);
             occupied.Add(bounds);
-            if (i == count / 2 && Recording is { } layout) layout.Rects["fire-chevron:" + id] = bounds;
+            if (i == (int)(count / 2d) && Recording is { } layout) layout.Rects["fire-chevron:" + id] = bounds;
         }
         return path;
     }
@@ -293,7 +294,7 @@ internal static partial class TacticalBattleMapRenderer
     {
         float length = SKPoint.Distance(a, b);
         if (length < trimA + trimB + width) return (a, b);
-        var dir = Scale(b - a, 1 / length);
+        var dir = Scale(b - a, (float)(1d / length));
         var start = a + Scale(dir, trimA); var tip = b - Scale(dir, trimB);
         var end = tip - Scale(dir, .9f * width);
         using var paint = new SKPaint { IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeCap = SKStrokeCap.Butt, Color = edge, StrokeWidth = width + 1 };
@@ -306,7 +307,7 @@ internal static partial class TacticalBattleMapRenderer
         for (int i = 0; i <= 12; i++)
         {
             var p = start + Scale(end - start, i * .08f);
-            occupied.Add(SKRect.Create(p.X - width / 2, p.Y - width / 2, width, width));
+            occupied.Add(SKRect.Create(p.X - width * .5f, p.Y - width * .5f, width, width));
         }
         return (start, end);
     }
@@ -369,9 +370,9 @@ internal static partial class TacticalBattleMapRenderer
                 if (!segments.IsEmpty)
                 {
                     var longest = segments.OrderByDescending(s => s.T1 - s.T0).First();
-                    var mid = a + Scale(actualTarget - a, (float)((longest.T0 + longest.T1) / 2));
+                    var mid = a + Scale(actualTarget - a, (float)((longest.T0 + longest.T1) * .5));
                     string text = M("Absorption", Math.Round(candidate.Absorption * 100));
-                    float half = (Measure(text, 12) + 14) / 2;
+                    float half = (Measure(text, 12) + 14) * .5f;
                     var anchor = mid + new SKPoint(0, 26);
                     foreach (var delta in new SKPoint[] { new(0, 26), new(0, -26), new(half + 14, 0), new(-half - 14, 0), new(0, 48), new(0, -48) })
                     {

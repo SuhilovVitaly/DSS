@@ -111,7 +111,7 @@ internal static class TacticalBattleMetrics
         return new
         {
             shots = shots.Length, hits, misses, absorbed,
-            hitPercent = shots.Length == 0 ? (double?)null : 100.0 * hits / shots.Length,
+            hitPercent = shots.Length == 0 ? (double?)null : 100.0 * hits / (double)shots.Length,
             expectedHitPercent = shots.Length == 0 ? (double?)null : 100 * shots.Average(shot => shot.Chance),
             expectedHits = shots.Sum(shot => shot.Chance),
             decoyed = shots.Count(shot => shot.Decoyed)

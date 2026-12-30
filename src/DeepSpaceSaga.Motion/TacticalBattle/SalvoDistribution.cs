@@ -25,7 +25,7 @@ public readonly record struct SalvoDistribution(double Active, double Disabled, 
                 {
                     var (body, plates) = drone && shot.Rear ? (roll.Damage, 0) :
                         TacticalDamageMath.Split(roll.Damage, shot.Piercing, state.Armor);
-                    Add((Math.Max(0, state.Hull - body), state.Armor - plates), weight * shot.Chance * roll.Probability);
+                    Add(((int)PyMath.Max(0, state.Hull - body), state.Armor - plates), weight * shot.Chance * roll.Probability);
                 }
             }
             states = next;

@@ -1,3 +1,4 @@
+using DeepSpaceSaga.Motion.TacticalBattle;
 using SkiaSharp;
 
 namespace DeepSpaceSaga.Client.UI.Screens.TacticalBattle;
@@ -104,7 +105,7 @@ internal sealed partial class PaintedCloudLayer
         area.Offset(shift);
         if (area.IntersectsWith(viewport))
         {
-            float scale = Math.Min(1f, TacticalShipSprites.CanvasScale(canvas));
+            float scale = (float)PyMath.Min(1f, TacticalShipSprites.CanvasScale(canvas));
             var noise = scale == 1 && view.PixelWidth <= 1280 && view.PixelHeight <= 720 ? BakedNoise.Value : null;
             noise ??= cache.Noise ??= ScreenNoise(context!, view, scale);
             if (noise is null)
@@ -120,7 +121,7 @@ internal sealed partial class PaintedCloudLayer
             }
             SKShader Mask(int index) => (cache.Layers[index].Image ?? TransparentPixel.Value).ToShader(SKShaderTileMode.Clamp, SKShaderTileMode.Clamp, matrix);
             using var dh = Mask(0); using var dc = Mask(1); using var hh = Mask(2); using var hc = Mask(3);
-            using var modulation = noise.ToShader(SKShaderTileMode.Clamp, SKShaderTileMode.Clamp, SKMatrix.CreateScale(1 / scale, 1 / scale));
+            using var modulation = noise.ToShader(SKShaderTileMode.Clamp, SKShaderTileMode.Clamp, SKMatrix.CreateScale((float)(1d / scale), (float)(1d / scale)));
             using var grain = Modulate(.75f, 1, 2, .45f, -.1f);
             var children = new SKRuntimeEffectChildren(combined)
             {
