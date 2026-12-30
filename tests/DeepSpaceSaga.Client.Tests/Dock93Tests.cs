@@ -5,11 +5,70 @@ using Silk.NET.Input;
 using System.Collections.Immutable;
 using SkiaSharp;
 using DeepSpaceSaga.Engine.Content;
+using DeepSpaceSaga.Engine.LocalClient;
 
 namespace DeepSpaceSaga.Client.Tests;
 
 public sealed class Dock93Tests
 {
+    internal static async Task<AuthoritativeSnapshot> WaitFor(GameSessionHandle handle, Func<AuthoritativeSnapshot, bool> matches)
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        while (true)
+        {
+            Assert.Null(handle.Failure);
+            if (handle.Buffer.Latest?.Snapshot is { } snapshot && matches(snapshot)) return snapshot;
+            await Task.Delay(10, timeout.Token);
+        }
+    }
+
+    [Fact]
+    public async Task ReloadDuringApproachReturnsToReadyWithTheSamePermit()
+    {
+        var root = Directory.CreateTempSubdirectory();
+        try
+        {
+            var game = Alpha5813.Opening(true);
+            Assert.True(game.ExecuteDemoCampaign(Alpha6012.Profile(game)).Applied);
+            Alpha6012.Arrive(game);
+            DockPermit permit;
+            AuthoritativeSnapshot before;
+            await using (var handle = new GameSessionHandle(new LocalGameSessionConnection(game, root.FullName)))
+            {
+                before = await WaitFor(handle, s => s.ActiveDialogue?.CurrentNodeId == "permit");
+                var screen = new DialogueScreen(handle.Buffer, handle, before.ActiveDialogue!);
+                screen.OnKeyDown(Key.Number1);
+                await WaitFor(handle, s => s.ActiveDialogue?.Docking != null && !Pending(screen));
+                permit = screen.Sight!.Permit;
+                screen.OnKeyDown(Key.Space);
+                screen.OnKeyDown(Key.D);
+                Assert.Single(screen.Sight.Inputs);
+                await handle.Connection.SaveAsync("midflight");
+                screen.OnDeactivated();
+            }
+            string file = Path.Combine(root.FullName, SaveSlotNaming.ToFileName("midflight"));
+            await using var resumed = new GameSessionHandle(LocalGameSessionConnection.CreateFromSaveFile(Alpha6012.Settings, file));
+            var after = await WaitFor(resumed, s => s.ActiveDialogue != null);
+            var restored = new DialogueScreen(resumed.Buffer, resumed, after.ActiveDialogue!);
+            Assert.Equal(permit, restored.Sight!.Permit);
+            Assert.False(restored.Sight.Started);
+            Assert.Empty(restored.Sight.Inputs);
+            Assert.Equal((before.GameTimeMs, before.PlayerCredits), (after.GameTimeMs, after.PlayerCredits));
+            Assert.False(after.Objects.Single(o => o.ObjectId == after.PlayerShipObjectId).IsDocked);
+            restored.OnKeyDown(Key.Space);
+            Assert.True(restored.Sight.Started);
+            Assert.Equal(permit.AngleMilliDeg / 1000d, restored.Sight.Pose.Angle);
+            restored.OnDeactivated();
+        }
+        finally { root.Delete(true); }
+    }
+
+    internal static bool Pending(DialogueScreen screen)
+    {
+        screen.Poll();
+        return screen.IsPending;
+    }
+
     [Fact]
     public void ContinueShowsOnePlayableState()
     {

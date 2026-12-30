@@ -10,14 +10,22 @@ public sealed class Dock33Tests
     [Fact]
     public void AxisReadoutsMatchPilotMotion()
     {
-        var v = new DockingView(new("a", "s", "p", 4, 18, 1, 10000, 2, 0));
-        v.KeyDown(Key.Space);
-        v.Record(new(0, "d")); v.Record(new(0, "w"));
+        static DockingView Start()
+        {
+            var view = new DockingView(new("a", "s", "p", 4, 18, 1, 10000, 2, 0));
+            view.KeyDown(Key.Space);
+            view.Record(new(0, "d"));
+            view.Record(new(0, "w"));
+            return view;
+        }
+        var v = Start();
+        var fast = Start();
         var target = v.Station;
         for (int i = 1; i <= 30; i++) v.Update(i * 1000 / 30);
         var p = v.Pose;
-        for (int i = 1; i <= 120; i++) v.Update(i * 1000 / 120);
-        Assert.Equal(p, v.Pose);
+        for (int i = 1; i <= 120; i++) fast.Update(i * 1000 / 120);
+        Assert.Equal(p, fast.Pose);
+        Assert.Equal(v.Station, fast.Station);
         var control = DockInstruments.Project(v.Permit, DockMotion.Advance(v.Permit, DockMotion.Start(v.Permit), 1000));
         Assert.True(control.Scale > target.Scale);
         Assert.True(control.X > v.Station.X && control.Y < v.Station.Y);

@@ -2,11 +2,67 @@ using DeepSpaceSaga.Motion;
 using DeepSpaceSaga.Contracts;
 using DeepSpaceSaga.Client.UI.Screens.Dialogue;
 using Silk.NET.Input;
+using DeepSpaceSaga.Engine.LocalClient;
+using SkiaSharp;
 
 namespace DeepSpaceSaga.Client.Tests;
 
 public sealed class Dock62Tests
 {
+    [Fact]
+    public async Task FailedFinishStaysOnScreenUntilTheSameCommandIsDurable()
+    {
+        var root = Directory.CreateTempSubdirectory();
+        try
+        {
+            var game = Alpha5813.Opening(true);
+            Assert.True(game.ExecuteDemoCampaign(Alpha6012.Profile(game)).Applied);
+            Alpha6012.Arrive(game);
+            var local = new LocalGameSessionConnection(game, root.FullName);
+            await using var handle = new GameSessionHandle(local);
+            var offer = await Dock93Tests.WaitFor(handle, s => s.ActiveDialogue?.CurrentNodeId == "permit");
+            var screen = new DialogueScreen(handle.Buffer, handle, offer.ActiveDialogue!);
+            using var image = new SKBitmap(1280, 720);
+            using var canvas = new SKCanvas(image);
+            try
+            {
+                screen.OnKeyDown(Key.Number1);
+                var ready = await Dock93Tests.WaitFor(handle, s => s.ActiveDialogue?.Docking != null && !Dock93Tests.Pending(screen));
+                var permit = ready.ActiveDialogue!.Docking!;
+                string slot = Path.Combine(root.FullName, SaveSlotNaming.ToFileName(ChapterFaultCases.Slot));
+                var previous = File.ReadAllBytes(slot);
+                var before = game.CaptureSaveState().GameState.DialogueState!.ProcessedCommandIds;
+                local.SaveStageForTests = ChapterFaultCases.Fail;
+                screen.OnKeyDown(Key.Space);
+                var view = screen.Sight!;
+                foreach (var input in Alpha6012.Pilot(permit).Inputs) view.Record(input);
+                view.Update(150000);
+                Assert.Equal("lock", view.Contact?.Status);
+                await Dock93Tests.WaitFor(handle, _ =>
+                {
+                    screen.Render(canvas, image.Width, image.Height);
+                    return screen.Error == "send_failed";
+                });
+                Assert.Null(screen.ActiveSight);
+                Assert.Equal(permit, handle.Buffer.Latest!.Snapshot.ActiveDialogue!.Docking);
+                Assert.Equal(previous, File.ReadAllBytes(slot));
+                var applied = game.CaptureSaveState().GameState.DialogueState!.ProcessedCommandIds;
+                string id = Assert.Single(applied.Except(before));
+                local.SaveStageForTests = null;
+                screen.OnKeyDown(Key.Enter);
+                var after = await Dock93Tests.WaitFor(handle, s => s.ActiveDialogue?.DialogueDefinitionId == "security");
+                Assert.Single(after.DialogueEvents, e => e.CommandId == id);
+                Assert.True(applied.SetEquals(game.CaptureSaveState().GameState.DialogueState!.ProcessedCommandIds));
+                Assert.Equal(UI.Screens.ScreenEvent.CloseDialogue, screen.Poll());
+                var restored = await ChapterFaultCases.Restart(slot);
+                Assert.Equal("security", restored.ActiveDialogue?.DialogueDefinitionId);
+                Assert.True(restored.Objects.Single(o => o.ObjectId == restored.PlayerShipObjectId).IsDocked);
+            }
+            finally { screen.OnDeactivated(); }
+        }
+        finally { root.Delete(true); }
+    }
+
     [Theory]
     [InlineData(36399, true)]
     [InlineData(36400, false)]
