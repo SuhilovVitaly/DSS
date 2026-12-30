@@ -7,6 +7,9 @@ public sealed record DockResult(DockPose Pose, string Status, string? Reason = n
 
 public static partial class DockMotion
 {
+    public const int MaxInputs = 65_536;
+    public const int MaxElapsedMs = int.MaxValue;
+
     public static DockResult Evaluate(DockPermit permit, ImmutableArray<DockInput> inputs, long toMs) => Run(permit, inputs, toMs);
     public static DockResult Replay(DockPermit permit, ImmutableArray<DockInput> inputs) => Run(permit, inputs, null);
 
@@ -14,14 +17,14 @@ public static partial class DockMotion
     {
         var p = Start(permit);
         DockResult Invalid() => new(p, "invalid", "gate");
-        if (inputs.IsDefault || inputs.Length > 65536 || until is < 0 or > int.MaxValue ||
+        if (inputs.IsDefault || inputs.Length > MaxInputs || until is < 0 or > MaxElapsedMs ||
            permit.Dock is < 1 or > 6 || permit.OffsetSign is not (-1 or 1) || permit.AngleMilliDeg is < 0 or >= 360000 ||
            permit.StationDegPerSec is 0 or < -3 or > 3 || permit.BusyMask is < 0 or > 63 ||
            System.Numerics.BitOperations.PopCount((uint)permit.BusyMask) != 2 || (permit.BusyMask & (1 << (permit.Dock - 1))) != 0) return Invalid();
         long previous = 0;
         foreach (var i in inputs)
         {
-            if (i == null || i.AtMs < previous || i.AtMs > int.MaxValue ||
+            if (i == null || i.AtMs < previous || i.AtMs > MaxElapsedMs ||
                 (i.Key == "set" ? i.SpeedTenths is not (>= -10 and <= 30) :
                 i.SpeedTenths != null || i.Key is not ("a" or "d" or "w" or "s" or "b" or "f" or "stop" or "capture" or "q" or "e" or "c"))) return Invalid();
             previous = i.AtMs;
@@ -41,6 +44,8 @@ public static partial class DockMotion
         if (p.V10 <= 0) return null;
         long ticks = (long)Math.Round(p.Range * 10000);
         if (until is long to && ticks > (to - p.AtMs) * p.V10) return null;
+        // Replay extrapolates beyond the last input. The intersection must still be in range.
+        if (ticks > (MaxElapsedMs - p.AtMs) * p.V10) return new(p, "invalid", "gate");
         double seconds = ticks / (1000d * p.V10);
         long denominator = 10000L * p.V10;
         long x = (long)Math.Round(p.X * 10000) * p.V10 + p.Vx10 * ticks;

@@ -5,6 +5,33 @@ namespace DeepSpaceSaga.Motion.Tests;
 public sealed class Dock61Tests
 {
     [Fact]
+    public void ReplayLimitsIncludeLastActionAndLastMillisecond()
+    {
+        var permit = new DockPermit("a", "s", "p", 4, 18, 1, 0, 2, 0);
+        const long last = int.MaxValue;
+        var inputs = System.Collections.Immutable.ImmutableArray.CreateBuilder<DockInput>();
+        inputs.Add(new(0, "stop"));
+        foreach (char key in "cddddwwww") inputs.Add(new(0, key.ToString()));
+        for (int i = 0; i < 4; i++) inputs.Add(new(4000, "s"));
+        for (int i = 0; i < 4; i++) inputs.Add(new(6000, "a"));
+        while (inputs.Count < 65_535) inputs.Add(new(6000, "stop"));
+        inputs.Add(new(last - 52000, "capture"));
+        var full = inputs.ToImmutable();
+        var hit = DockMotion.Replay(permit, full);
+        Assert.Equal("lock", hit.Status);
+        Assert.Equal(last, hit.Pose.AtMs);
+        Assert.Equal(hit, DockMotion.Evaluate(permit, full, last));
+        Assert.Equal("invalid", DockMotion.Replay(permit, full.Add(new(last, "stop"))).Status);
+        foreach (long at in new[] { last - 51999, last })
+        {
+            var late = full.SetItem(full.Length - 1, new(at, "capture"));
+            Assert.Equal("flying", DockMotion.Evaluate(permit, late, last).Status);
+            Assert.Equal("invalid", DockMotion.Replay(permit, late).Status);
+            Assert.Equal("invalid", DockMotion.Evaluate(permit, late, last + 1).Status);
+        }
+    }
+
+    [Fact]
     public void CaptureRadiusIncludesExactIntersection()
     {
         var permit = new DockPermit("a", "s", "p", 4, 18, 1, 0, 2, 0);
