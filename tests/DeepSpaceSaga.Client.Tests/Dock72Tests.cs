@@ -14,7 +14,11 @@ public sealed class Dock72Tests
         v.KeyDown(Key.Space); v.Record(new(0, "set", 7)); v.Update(40000);
         var hit = Assert.IsType<DockResult>(v.Contact);
         Assert.Equal("speed", hit.Reason);
-        Assert.True(DockImpact.Flash(hit, 1249)); Assert.False(DockImpact.Flash(hit, 1250));
+        Assert.True(hit.Pose.AtMs + 1250 < 40000);
+        Assert.Null(v.Decision(new(450, 238)));
+        Assert.True(DockImpact.Flash(hit, v.PresentContact(40000)));
+        Assert.True(DockImpact.Flash(hit, v.PresentContact(41249)));
+        Assert.False(DockImpact.Flash(hit, v.PresentContact(41250)));
         Assert.False(DockImpact.Flash(hit with { Status = "invalid" }, 0));
         Assert.Equal("retry", v.Decision(new(450, 238))?.Operation);
         Assert.Equal("cancel", v.Decision(new(450, 300))?.Operation);

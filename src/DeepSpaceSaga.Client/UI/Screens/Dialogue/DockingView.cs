@@ -79,10 +79,25 @@ internal sealed class DockingView(DockPermit permit)
         Pose = DockMotion.Advance(permit, _last, elapsed);
     }
     internal DockResult? Contact { get; private set; }
+    private const int SealMs = 1450;
+    private long? _shownAt;
+    internal int LocksShown { get; private set; }
+    internal long PresentContact(long now)
+    {
+        if (Contact == null) return 0;
+        // Simulation time fixes the pose. Visible time starts with the first contact frame.
+        _shownAt ??= now;
+        long age = now - _shownAt.Value;
+        if (Contact.Status == "lock" && LocksShown < 3 && age >= (LocksShown + 1) * 370)
+            LocksShown++;
+        return age;
+    }
+
     private bool _reported;
     internal DockRequest? Finish(long? now = null)
     {
-        if (_reported || Contact?.Status != "lock" || (now ?? _clock.ElapsedMilliseconds) - Pose.AtMs < 1450) return null;
+        if (_reported || Contact?.Status != "lock" || LocksShown != 3 ||
+            _shownAt is not long start || (now ?? _clock.ElapsedMilliseconds) - start < SealMs) return null;
         _reported = true;
         return new("finish", permit.AttemptId, [.. Inputs]);
     }
@@ -96,12 +111,9 @@ internal sealed class DockingView(DockPermit permit)
     internal DockRequest? Decision(SKPoint point, bool rejected = false, long? now = null)
     {
         if (Math.Abs(point.X - 450) > 164) return null;
-        if (Started && Contact == null)
-        {
-            // A click on the previous frame cannot cancel a lock or select an unseen impact action.
-            Update(now ?? _clock.ElapsedMilliseconds);
-            if (Contact != null) return null;
-        }
+        // A click on the previous frame cannot cancel a lock or select an unseen impact action.
+        if (Started && Contact == null) Update(now ?? _clock.ElapsedMilliseconds);
+        if (Contact != null && _shownAt == null) return null;
         if (Math.Abs(point.Y - 238) < 19 && Contact?.Status is "impact" or "invalid") return new("retry", permit.AttemptId, []);
         if (Math.Abs(point.Y - (Started && Contact == null ? 122 : Contact == null ? 192 : 300)) < 19 && (Contact?.Status != "lock" || rejected)) return new("cancel", permit.AttemptId, []);
         return null;
@@ -147,17 +159,16 @@ internal sealed class DockingView(DockPermit permit)
         if (!Started) Label(canvas, 460, 290, T("start"), 26, Mint, 300);
         else if (Contact == null) DockControls.Draw(canvas, Pose.V10, DockMotion.RelativeSpin(permit, Pose) == 0);
         if (Contact == null) DockInstruments.Draw(canvas, permit, Pose, Started);
-        if (Contact is { Status: "impact" or "invalid" } hit) DockImpact.Draw(canvas, hit, _clock.ElapsedMilliseconds - Pose.AtMs, permit.Dock);
+        long age = PresentContact(_clock.ElapsedMilliseconds);
+        if (Contact is { Status: "impact" or "invalid" } hit) DockImpact.Draw(canvas, hit, age, permit.Dock);
         if (Contact?.Status != "lock" || error != null) Label(canvas, 450, Contact == null ? Started ? 122 : 192 : 300, (Contact == null ? "" : "2 · ") + T("exit"), 22, Gold, 328);
         if (Contact?.Status == "lock" && error == null)
         {
-            long dt = _clock.ElapsedMilliseconds - Pose.AtMs;
-            int count = (int)Math.Clamp(dt / 370, 0, 3);
-            Label(canvas, 0, 0, dt < 1450 ? T("seal").Replace("{count}", count.ToString()) : T("pending"), 23, Mint, 360);
+            Label(canvas, 0, 0, age < SealMs || LocksShown < 3 ? T("seal").Replace("{count}", LocksShown.ToString()) : T("pending"), 23, Mint, 360);
             p.Style = SKPaintStyle.Fill;
             for (int j = 0; j < 3; j++)
             {
-                p.Color = j < count ? Mint : Gold;
+                p.Color = j < LocksShown ? Mint : Gold;
                 canvas.DrawRoundRect(SKRect.Create(-68 + j * 50, 30, 36, 8), 3, 3, p);
             }
         }

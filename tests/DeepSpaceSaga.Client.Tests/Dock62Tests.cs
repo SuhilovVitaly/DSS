@@ -77,11 +77,36 @@ public sealed class Dock62Tests
         var v = Approach();
         v.Update(40000);
         Assert.Equal("lock", v.Contact?.Status);
-        long at = v.Pose.AtMs;
+        Assert.Equal(36400, v.Pose.AtMs);
+        const long at = 40000;
+        Assert.Null(v.Finish(at));
+        Assert.Equal(0, v.PresentContact(at));
+        for (int count = 1; count <= 3; count++)
+        {
+            v.PresentContact(at + count * 370);
+            Assert.Equal(count, v.LocksShown);
+        }
         Assert.Null(v.Finish(at + 1449));
         var report = v.Finish(at + 1450)!;
         Assert.Equal("finish", report.Operation);
         v.Record(new(at + 2000, "f")); Assert.Equal(report.Inputs.Length, v.Inputs.Count);
         Assert.Null(v.Finish(at + 2001));
+    }
+
+    [Fact]
+    public void SkippedFramesCannotSkipLocks()
+    {
+        var view = Approach();
+        view.Update(40000);
+        view.PresentContact(40000);
+        view.PresentContact(46000);
+        Assert.Equal(1, view.LocksShown);
+        Assert.Null(view.Finish(46000));
+        view.PresentContact(46016);
+        Assert.Equal(2, view.LocksShown);
+        Assert.Null(view.Finish(46016));
+        view.PresentContact(46032);
+        Assert.Equal(3, view.LocksShown);
+        Assert.NotNull(view.Finish(46032));
     }
 }

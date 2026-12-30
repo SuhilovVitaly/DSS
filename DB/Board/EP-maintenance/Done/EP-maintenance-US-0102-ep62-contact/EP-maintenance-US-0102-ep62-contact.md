@@ -1,14 +1,14 @@
 ---
 epic: EP-maintenance
 story: EP-maintenance-US-0102-ep62-contact
-stage: in_progress
+stage: implemented
 approval: workflow
 ---
 # Контакт с воротами
 
 ## Входное техническое задание
 
-По [ревью EP-0062](../../EP-0062-aurora-manual-docking/Documentation.md) на b868654d2. Поручение на автономное исправление и публикацию получено в чате. План подготовлен автоматически.
+По [ревью EP-0062](../../../EP-0062-aurora-manual-docking/Documentation.md) на b868654d2. Поручение на автономное исправление и публикацию получено в чате. План подготовлен автоматически.
 
 ## User story
 
@@ -31,10 +31,10 @@ approval: workflow
 
 ## Approved ticket map
 
-- [TK-0001](../Done/EP-maintenance-US-0102-ep62-contact/EP-maintenance-US-0102-TK-0001-decision/EP-maintenance-US-0102-TK-0001-decision.md) → AC-01 · P2-02 · Учитывать контакт до клика выхода
-- [TK-0002](../Done/EP-maintenance-US-0102-ep62-contact/EP-maintenance-US-0102-TK-0002-limits/EP-maintenance-US-0102-TK-0002-limits.md) → AC-02 · P2-03 · Ограничить время пересечения при воспроизведении
-- [TK-0003](../Done/EP-maintenance-US-0102-ep62-contact/EP-maintenance-US-0102-TK-0003-input-limit/EP-maintenance-US-0102-TK-0003-input-limit.md) → AC-03 · P2-03 · Принимать последнее разрешённое действие в визире
-- TK-0004 → AC-04 · P2-04 · Показывать захват и удар после задержки кадра
+- [TK-0001](EP-maintenance-US-0102-TK-0001-decision/EP-maintenance-US-0102-TK-0001-decision.md) → AC-01 · P2-02 · Учитывать контакт до клика выхода
+- [TK-0002](EP-maintenance-US-0102-TK-0002-limits/EP-maintenance-US-0102-TK-0002-limits.md) → AC-02 · P2-03 · Ограничить время пересечения при воспроизведении
+- [TK-0003](EP-maintenance-US-0102-TK-0003-input-limit/EP-maintenance-US-0102-TK-0003-input-limit.md) → AC-03 · P2-03 · Принимать последнее разрешённое действие в визире
+- [TK-0004](EP-maintenance-US-0102-TK-0004-animation/EP-maintenance-US-0102-TK-0004-animation.md) → AC-04 · P2-04 · Показывать захват и удар после задержки кадра
 
 ## Completion evidence
 

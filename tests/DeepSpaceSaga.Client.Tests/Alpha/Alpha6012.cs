@@ -32,6 +32,7 @@ public class Alpha6012
         }
         Pulse(at, "capture");
         view.Update(at + 52000);
+        for (int i = 0; i <= 3; i++) view.PresentContact(at + 52000 + i * 370);
         return Assert.IsType<DockRequest>(view.Finish(at + 53450));
     }
 
