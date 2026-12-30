@@ -33,7 +33,7 @@ approval: workflow
 
 - [TK-0001](../Done/EP-maintenance-US-0102-ep62-contact/EP-maintenance-US-0102-TK-0001-decision/EP-maintenance-US-0102-TK-0001-decision.md) → AC-01 · P2-02 · Учитывать контакт до клика выхода
 - [TK-0002](../Done/EP-maintenance-US-0102-ep62-contact/EP-maintenance-US-0102-TK-0002-limits/EP-maintenance-US-0102-TK-0002-limits.md) → AC-02 · P2-03 · Ограничить время пересечения при воспроизведении
-- TK-0003 → AC-03 · P2-03 · Принимать последнее разрешённое действие в визире
+- [TK-0003](../Done/EP-maintenance-US-0102-ep62-contact/EP-maintenance-US-0102-TK-0003-input-limit/EP-maintenance-US-0102-TK-0003-input-limit.md) → AC-03 · P2-03 · Принимать последнее разрешённое действие в визире
 - TK-0004 → AC-04 · P2-04 · Показывать захват и удар после задержки кадра
 
 ## Completion evidence

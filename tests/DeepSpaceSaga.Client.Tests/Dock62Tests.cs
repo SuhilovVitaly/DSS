@@ -31,6 +31,35 @@ public sealed class Dock62Tests
         Assert.Equal("impact", view.Contact?.Status);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void FullJournalAllowsCoastingButNotAnotherPulse(bool extra)
+    {
+        var view = Approach();
+        while (view.Inputs.Count < 65_536) view.Record(new(6000, "capture"));
+        view.Update(6001);
+        Assert.Null(view.Contact);
+        if (extra) view.Record(new(6002, "stop"));
+        view.Update(36400);
+        Assert.Equal(65_536, view.Inputs.Count);
+        if (extra) Assert.Equal("invalid", view.Contact?.Status);
+        else Assert.Equal(DockMotion.Replay(view.Permit, [.. view.Inputs]), view.Contact);
+    }
+
+    [Theory]
+    [InlineData(0, "lock")]
+    [InlineData(1, "invalid")]
+    public void DelayedFrameRespectsPhysicalDeadline(int delay, string status)
+    {
+        var view = Approach();
+        view.Record(new(6000, "stop"));
+        view.Record(new(int.MaxValue - 30400L + delay, "capture"));
+        view.Update(int.MaxValue + 10L);
+        Assert.Equal(status, view.Contact?.Status);
+        Assert.Equal(status, DockMotion.Replay(view.Permit, [.. view.Inputs]).Status);
+    }
+
     private static DockingView Approach()
     {
         var v = new DockingView(new("a", "s", "p", 4, 18, 1, 0, 2, 0));

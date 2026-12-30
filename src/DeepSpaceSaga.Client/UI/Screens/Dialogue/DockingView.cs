@@ -56,15 +56,22 @@ internal sealed class DockingView(DockPermit permit)
     {
         Update(input.AtMs);
         if (Contact != null) return;
+        if (Inputs.Count >= DockMotion.MaxInputs)
+        {
+            Contact = new(Pose, "invalid", "gate");
+            return;
+        }
         Pose = _last = DockMotion.Apply(permit, _last, input);
         Inputs.Add(input);
     }
     internal void Update(long elapsed)
     {
         if (!Started || Contact != null) return;
-        if (DockMotion.Crossing(permit, _last, elapsed) != null || Inputs.Count >= 65536 || elapsed > int.MaxValue)
+        // A late frame may still contain a valid crossing at the deadline.
+        long until = Math.Min(elapsed, DockMotion.MaxElapsedMs);
+        if (DockMotion.Crossing(permit, _last, until) != null || elapsed > until)
         {
-            Contact = DockMotion.Evaluate(permit, [.. Inputs], elapsed);
+            Contact = DockMotion.Evaluate(permit, [.. Inputs], until);
             if (Contact.Status == "flying") Contact = new(Pose, "invalid", "gate");
             Pose = Contact.Pose;
             return;
