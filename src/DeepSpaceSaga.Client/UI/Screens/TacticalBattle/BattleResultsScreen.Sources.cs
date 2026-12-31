@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Motion.TacticalBattle;
 using SkiaSharp;
 using static DeepSpaceSaga.Client.UI.Screens.TacticalBattle.BattleDesign;
 
@@ -46,8 +47,8 @@ internal sealed partial class BattleResultsScreen
             return;
         }
         float height = sources.Sum(source => CardHeight + (source.Rows?.Count ?? 0) * RowHeight);
-        _maxScroll = Math.Max(0, height - Contents.Height);
-        _scroll = Math.Clamp(_scroll, 0, _maxScroll);
+        _maxScroll = (float)PyMath.Max(0, height - Contents.Height);
+        _scroll = (float)PyMath.Clamp(_scroll, 0, _maxScroll);
         float y = Contents.Top - _scroll;
         canvas.Save();
         try
@@ -55,7 +56,7 @@ internal sealed partial class BattleResultsScreen
             canvas.ClipRect(Contents);
             foreach (var (source, rows) in sources)
             {
-                var card = new SKRect(Contents.Left, y, Math.Min(Contents.Left + 350, Contents.Right), y + CardHeight - 5);
+                var card = new SKRect(Contents.Left, y, (float)PyMath.Min(Contents.Left + 350, Contents.Right), y + CardHeight - 5);
                 var visible = SKRect.Intersect(card, Contents);
                 if (!visible.IsEmpty)
                 {

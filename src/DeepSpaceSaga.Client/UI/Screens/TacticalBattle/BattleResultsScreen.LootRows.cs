@@ -4,6 +4,7 @@ using DeepSpaceSaga.Client.UI.Controls;
 using DeepSpaceSaga.Client.UI.Demo;
 using DeepSpaceSaga.Client.UI.Screens.Trade;
 using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Motion.TacticalBattle;
 using SkiaSharp;
 using static DeepSpaceSaga.Client.UI.Screens.TacticalBattle.BattleDesign;
 
@@ -71,13 +72,13 @@ internal sealed partial class BattleResultsScreen
         Round(canvas, icon, Box, BoxEdge);
         var tone = row.Category switch { "weapon" => Yellow, "shield" => Cyan, "armor" => Purple, "pilot" => Green, _ => Muted };
         Diamond(canvas, new(icon.MidX, icon.MidY), 7, tone);
-        float buttonWidth = Math.Min(188, rect.Width * .24f);
+        float buttonWidth = (float)PyMath.Min(188, rect.Width * .24f);
         var button = new SKRect(rect.Right - buttonWidth - 30, rect.Top + 8, rect.Right - 30, rect.Bottom - 8);
         var key = MaterialRow(objectId, row);
         var operation = key is null ? null : loot.Operations.FirstOrDefault(op => op.Row == key);
         bool selectQuantity = row.Kind == RowKind.Consumable && row.Quantity > 1 && operation is null;
         var one = new SKRect(button.Left - buttonWidth - 8, button.Top, button.Left - 8, button.Bottom);
-        float labelWidth = Math.Max(4, (selectQuantity ? one.Left : button.Left) - icon.Right - 24);
+        float labelWidth = (float)PyMath.Max(4, (selectQuantity ? one.Left : button.Left) - icon.Right - 24);
         T(canvas, row.Name, icon.Right + 12, rect.Top + 22, FitSize(row.Name, 16, labelWidth), Text, true);
         var details = new List<string>(4);
         if (row.Kind == RowKind.Pilot && AndroidCaption(Flow.Session.DemoCampaign, loot.BattleId) is string kind &&

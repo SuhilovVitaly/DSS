@@ -150,7 +150,7 @@ internal static class TacticalBattleContentLoader
             double value = item.Value.GetDouble();
             bool valid = item.Name switch
             {
-                "rearKillWeight" or "rearDisableWeight" => value is >= 1 and <= double.MaxValue / 2,
+                "rearKillWeight" or "rearDisableWeight" => value is >= 1 and <= double.MaxValue * .5,
                 "aimSpeedFraction" or "aimDamageFactor" => value is >= 0 and <= 1,
                 "aimTurn" or "trackTurn" => value is >= 0 and <= 180,
                 "aimBonus" => value is >= 0 and <= 100,
@@ -409,7 +409,7 @@ internal static class TacticalBattleContentLoader
     internal static BattleScenario NormalizeScenario(BattleScenario scenario)
     {
         if (scenario.Sides.IsDefaultOrEmpty) throw Error("scenarios.json", "sides", "Missing sides.");
-        var identities = new HashSet<string>(StringComparer.Ordinal);
+        var identities = new SortedSet<string>(StringComparer.Ordinal);
         var sides = scenario.Sides.Select(side =>
         {
             var carriers = side.Carriers.IsDefault ? side.Carrier is null ? [] : ImmutableArray.Create(side.Carrier) : side.Carriers;

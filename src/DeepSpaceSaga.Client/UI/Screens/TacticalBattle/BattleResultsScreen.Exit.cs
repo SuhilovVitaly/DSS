@@ -1,5 +1,6 @@
 using DeepSpaceSaga.Client.UI.Controls;
 using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Motion.TacticalBattle;
 using SkiaSharp;
 using static DeepSpaceSaga.Client.UI.Screens.TacticalBattle.BattleDesign;
 
@@ -47,8 +48,8 @@ internal sealed partial class BattleResultsScreen
         var list = new SKRect(Contents.Left + 16, Contents.Top + 48, Contents.Right - 16, Contents.Bottom - 10);
         var rows = LeavingRows();
         const float lineHeight = 29;
-        _warningMaxScroll = Math.Max(0, rows.Length * lineHeight - list.Height);
-        _warningScroll = Math.Clamp(_warningScroll, 0, _warningMaxScroll);
+        _warningMaxScroll = (float)PyMath.Max(0, rows.Length * lineHeight - list.Height);
+        _warningScroll = (float)PyMath.Clamp(_warningScroll, 0, _warningMaxScroll);
         canvas.Save();
         try
         {

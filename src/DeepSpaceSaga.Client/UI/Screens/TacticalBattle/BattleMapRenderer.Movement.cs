@@ -1,3 +1,4 @@
+using DeepSpaceSaga.Motion.TacticalBattle;
 using SkiaSharp;
 using static DeepSpaceSaga.Client.UI.Screens.TacticalBattle.BattleDesign;
 
@@ -79,9 +80,9 @@ internal static partial class TacticalBattleMapRenderer
         occupied.Add(SKRect.Create(marker.X - 7, marker.Y - 7, 14, 14));
         var safe = Safe(frame.View);
         string legend = M("Forecast.Reference");
-        float half = Measure(legend, 12) / 2 + 8;
+        float half = Measure(legend, 12) * .5f + 8;
         if (safe.Width > 2 * half && safe.Contains(marker))
-            occupied.Add(Callout(canvas, Math.Clamp(marker.X, safe.Left + half, safe.Right - half),
+            occupied.Add(Callout(canvas, (float)PyMath.Clamp(marker.X, safe.Left + half, safe.Right - half),
                 marker.Y < safe.Top + 34 ? marker.Y + 30 : marker.Y - 12, legend, Orange, Orange));
         if (Recording is { } layout) layout.Rects["enemy-reach"] = path.Bounds;
     }

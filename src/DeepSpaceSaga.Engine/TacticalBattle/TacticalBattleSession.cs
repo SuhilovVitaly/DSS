@@ -9,7 +9,7 @@ namespace DeepSpaceSaga.Engine.TacticalBattle;
 internal sealed class TacticalBattleSession
 {
     private readonly List<TacticalBattleLogEvent> _log = [];
-    private readonly HashSet<string> _loggedSelfDestructs = new(StringComparer.Ordinal);
+    private readonly SortedSet<string> _loggedSelfDestructs = new(StringComparer.Ordinal);
     private ulong _eventSequence;
     private ImmutableArray<TacticalMovementPath> _paths = [];
     private ImmutableArray<TacticalShotSnapshot> _shots = [];

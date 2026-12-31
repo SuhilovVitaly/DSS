@@ -1,5 +1,6 @@
 using System.Text.Json;
 using DeepSpaceSaga.Client.Portraits.Packed;
+using DeepSpaceSaga.Motion.TacticalBattle;
 using SkiaSharp;
 
 namespace DeepSpaceSaga.Client.UI.Screens.TacticalBattle;
@@ -62,8 +63,8 @@ internal sealed class PilotPortraitCatalog : IDisposable
     internal static SKRect SourceRect(SKBitmap portrait)
     {
         // Face framing is authored on the 1024-square reference canvas; W10 uses 512.
-        float scale = Math.Min(portrait.Width, portrait.Height) / 1024f;
-        return SKRect.Create((portrait.Width - 684 * scale) / 2, 70 * scale, 684 * scale, 684 * scale);
+        float scale = (float)(PyMath.Min(portrait.Width, portrait.Height) / 1024d);
+        return SKRect.Create((portrait.Width - 684 * scale) * .5f, 70 * scale, 684 * scale, 684 * scale);
     }
 
     private bool TryGetAsset(string? portraitAssetId, out SKBitmap bitmap)

@@ -11,4 +11,8 @@ public sealed record DialogueCommand(
     string? ChoiceId = null,
     string? DialogueDefinitionId = null,
     string? ParticipantId = null,
-    string? StationObjectId = null);
+    string? StationObjectId = null)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DockRequest? Docking { get; init; }
+}

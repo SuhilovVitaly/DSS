@@ -58,7 +58,7 @@ public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
 
     private readonly TacticalBattleOrders _orders = new();
     private TacticalBattleOrders? _trial;
-    private readonly HashSet<Key> _shift = [];
+    private readonly SortedSet<Key> _shift = [];
 
     private void BeginTrial(TacticalBattleSnapshot state)
     {
@@ -475,14 +475,14 @@ public sealed partial class TacticalBattleScreen : TacticalBattleModalScreen
             }
             if (_orders.Hit(View, p, 7, true) is { } handle)
             { _orders.Select(handle); _orderDrag = true; _orderDragEdited = false; _lastAim = p; }
-            else if (_orders.Hit(View, p, Math.Max(6, (_skin.Metric("field.style", "tabletop", 0) == 1 ? 27 : 12) * View.UnitScale), false) is { } id)
+            else if (_orders.Hit(View, p, (float)PyMath.Max(6, (_skin.Metric("field.style", "tabletop", 0) == 1 ? 27 : 12) * View.UnitScale), false) is { } id)
                 _orders.ToggleSelection(id);
             else { _orderDrag = _orders.Selected is not null; if (_orderDrag) AimOrder(p); }
         }
         else if (Flow.State is { Phase: TacticalBattlePhase.Fire } fire)
         {
             ObserveOrders(fire);
-            _fireOrders.ChooseAt(View, p, Math.Max(.5f, (_skin.Metric("field.style", "tabletop", 0) == 1 ? 2 : 1) * View.UnitScale));
+            _fireOrders.ChooseAt(View, p, (float)PyMath.Max(.5f, (_skin.Metric("field.style", "tabletop", 0) == 1 ? 2 : 1) * View.UnitScale));
         }
         return ScreenEvent.None;
     }

@@ -1,4 +1,5 @@
 using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Motion.TacticalBattle;
 using SkiaSharp;
 
 namespace DeepSpaceSaga.Client.UI.Screens.TacticalBattle;
@@ -52,7 +53,7 @@ internal sealed partial class BattleResultsScreen
         lock (_progressGate)
         {
             _estimatedDeadline = loot.Operations.ToDictionary(op => op.OperationId,
-                op => Math.Min(_estimatedDeadline.GetValueOrDefault(op.OperationId, long.MaxValue), now + op.RemainingMs),
+                op => long.Min(_estimatedDeadline.GetValueOrDefault(op.OperationId, long.MaxValue), now + op.RemainingMs),
                 StringComparer.Ordinal);
         }
     }
@@ -63,9 +64,9 @@ internal sealed partial class BattleResultsScreen
         long deadline;
         lock (_progressGate)
             deadline = _estimatedDeadline.GetValueOrDefault(operation.OperationId, now + operation.RemainingMs);
-        return 1 - (float)Math.Clamp(deadline - now, 0, operation.DurationMs) / operation.DurationMs;
+        return 1 - (float)(PyMath.Clamp(deadline - now, 0, operation.DurationMs) / (double)operation.DurationMs);
     }
 
     internal static SKRect ProgressFill(SKRect track, float progress) =>
-        new(track.Left, track.Bottom - track.Height * Math.Clamp(progress, 0, 1), track.Right, track.Bottom);
+        new(track.Left, track.Bottom - track.Height * (float)PyMath.Clamp(progress, 0, 1), track.Right, track.Bottom);
 }

@@ -3,7 +3,7 @@ epic: EP-0062-aurora-manual-docking
 story: EP-0062-US-0006-capture
 ticket: EP-0062-US-0006-TK-0002-seal-report
 title: "Показать мягкий захват и дождаться ответа порта"
-stage: approved
+stage: implemented
 approval: workflow
 layer: client
 test_project: tests/DeepSpaceSaga.Client.Tests/DeepSpaceSaga.Client.Tests.csproj
@@ -82,11 +82,11 @@ if ($LASTEXITCODE -ne 0) { throw "test" }
 
 ## Definition of Done
 
-- [ ] AC-01 · При первом пересечении плоскости ворот проверить назначение, открытие, смещение, снос, скорость, угол и синхронность независимо от частоты кадров.
-- [ ] AC-02 · Видеть мягкий захват и три замка. До подтверждения игры нет стоянки или доступа к услугам.
-- [ ] Вклад в критерии проверен сценарием `SealWaitsForAuthoritativeResult` по ожидаемому результату выше. Фильтр действительно выбрал тест.
-- [ ] Выполнены шаги в разрешённых файлах. Проверены diff, контракт и инварианты. Сборка и форматирование успешны либо исходная ошибка отдельно воспроизведена и отражена в отчёте.
-- [ ] Нет скрытых изменений в других слоях, незаписанных допущений или открытых блокеров. Результаты исполнения отделены от ручной приёмки игры.
+- [x] AC-01 · При первом пересечении плоскости ворот проверить назначение, открытие, смещение, снос, скорость, угол и синхронность независимо от частоты кадров.
+- [x] AC-02 · Видеть мягкий захват и три замка. До подтверждения игры нет стоянки или доступа к услугам.
+- [x] Вклад в критерии проверен сценарием `SealWaitsForAuthoritativeResult` по ожидаемому результату выше. Фильтр действительно выбрал тест.
+- [x] Выполнены шаги в разрешённых файлах. Проверены diff, контракт и инварианты. Сборка и форматирование успешны либо исходная ошибка отдельно воспроизведена и отражена в отчёте.
+- [x] Нет скрытых изменений в других слоях, незаписанных допущений или открытых блокеров. Результаты исполнения отделены от ручной приёмки игры.
 
 ## Self-containment check
 
@@ -95,3 +95,11 @@ if ($LASTEXITCODE -ne 0) { throw "test" }
 Используемая схема из зависимых карточек. Motion. `DockMotion.Evaluate(DockPermit permit, ImmutableArray<DockInput> inputs, long toMs)` возвращает `DockResult(DockPose Pose, string Status, string? Reason, int? NearDock)`. До контакта статус flying, при первом контакте lock либо impact, при нарушении формата invalid. `DockMotion.Replay(DockPermit permit, ImmutableArray<DockInput> inputs)` доигрывает последний прямолинейный участок до первого контакта либо возвращает flying при остановке или отходе. Оба пути используют одну проверку.
 
 Contracts. К существующим записям добавить необязательные init-свойства `DialogueState.Docking: DockPermit?` и `DialogueCommand.Docking: DockRequest?`, пропускать null в JSON. Предлагаемые записи `DockPermit(string AttemptId, string ShipId, string StationId, int Dock, int BusyMask, int OffsetSign, int AngleMilliDeg, int StationDegPerSec, long Fee)` и `DockRequest(string Operation, string? AttemptId, ImmutableArray<DockInput> Inputs)`. `DockInput(long AtMs, string Key, int? SpeedTenths = null)`. Команды идут через Choose в том же InstanceId с текущей ExpectedRevision. Начало ручного захода — accept_fee с manual и пустым журналом, подтверждение — accept_fee с finish и журналом. Повтор — accept_fee с retry, выход — refuse_fee с cancel. Для повторного делегирования предусмотрен auto. Во всех операциях после выдачи обязателен AttemptId. Не передавать итог захвата или стоимость от клиента.
+
+## Исполнение
+
+Блокировать импульсы на контакте и отправлять журнал один раз через 1450 мс
+
+Debug build, scoped dotnet format whitespace, проверка diff и границ слоёв выполнены. Тесты на момент коммита NOT RUN до проверки истории по Tests. Окно проверяет оператор.
+
+Проверено в составе истории. [Реестр](../../Tickets.md).

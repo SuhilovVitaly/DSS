@@ -17,10 +17,10 @@ internal sealed record TacticalFireBlocker(TacticalUnitSnapshot Target, double R
                 double distance = TacticalGeometry.Dist(from.X, from.Y, to.X, to.Y);
                 double bearing = TacticalGeometry.Bearing(from.X, from.Y, to.X, to.Y);
                 double angle = Math.Abs(TacticalGeometry.Norm(bearing - from.Course));
-                return (Hint: new TacticalFireBlocker(unit, Math.Max(0, distance - build.Range),
-                    Math.Max(0, angle - build.ArcDegrees)), Distance: distance);
+                return (Hint: new TacticalFireBlocker(unit, PyMath.Max(0, distance - build.Range),
+                    PyMath.Max(0, angle - build.ArcDegrees)), Distance: distance);
             })
-            .OrderBy(pair => TacticalGeometry.Hypot(pair.Hint.RangeGap / build.Range, pair.Hint.AngleGap / build.ArcDegrees))
+            .OrderBy(pair => TacticalGeometry.Hypot(pair.Hint.RangeGap / (double)build.Range, pair.Hint.AngleGap / (double)build.ArcDegrees))
             .ThenBy(pair => pair.Distance)
             .ThenBy(pair => pair.Hint.Target.Id, StringComparer.Ordinal)
             .Select(pair => pair.Hint).FirstOrDefault();

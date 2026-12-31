@@ -2,6 +2,7 @@ using DeepSpaceSaga.Client.UI.Controls;
 using DeepSpaceSaga.Client.UI.Demo;
 using DeepSpaceSaga.Client.UI.Screens.Station;
 using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Motion.TacticalBattle;
 using Silk.NET.Input;
 using SkiaSharp;
 using static DeepSpaceSaga.Client.UI.Screens.TacticalBattle.BattleDesign;
@@ -119,7 +120,7 @@ internal sealed partial class BattleResultsScreen(TacticalBattleFlow flow, float
             var lines = ThreatGuidance.AfterBattle(campaign, Flow.Session.Buffer.Latest?.Snapshot, ended);
             if (lines.Length > 0 && Contents.Height > 145)
             {
-                _recoveryBounds = new(Contents.Left, Contents.Top, Contents.Right, Contents.Top + Math.Min(90, Contents.Height / 3));
+                _recoveryBounds = new(Contents.Left, Contents.Top, Contents.Right, Contents.Top + (float)PyMath.Min(90, Contents.Height / 3d));
                 _recoveryHints.Layout(_recoveryBounds, 1);
                 _recoveryHints.SetText(string.Join("\n", lines));
                 _recoveryHints.Draw(canvas);
@@ -238,10 +239,10 @@ internal sealed partial class BattleResultsScreen(TacticalBattleFlow flow, float
     {
         if (_recoveryBounds.Contains(x, y)) { _recoveryHints.OnMouseWheel(x, y, delta); return ScreenEvent.None; }
         if (!Contents.Contains(x, y) || !float.IsFinite(delta)) return ScreenEvent.None;
-        if (ConfirmDiscard) _warningScroll = Math.Clamp(_warningScroll + delta, 0, _warningMaxScroll);
+        if (ConfirmDiscard) _warningScroll = (float)PyMath.Clamp(_warningScroll + delta, 0, _warningMaxScroll);
         else
         {
-            float offset = Math.Clamp(_scroll + delta, 0, _maxScroll);
+            float offset = (float)PyMath.Clamp(_scroll + delta, 0, _maxScroll);
             if (offset != _scroll)
             {
                 _scroll = offset;

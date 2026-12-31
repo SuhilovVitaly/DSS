@@ -32,7 +32,7 @@ internal sealed class DockingTutorial : IDisposable
     internal void Activate(ObjectMotionSnapshot? station)
     {
         // A declined request closes the dialogue and restores this same step.
-        if (Step == "Request") _line = null;
+        if (Step == "Request") Update(null, _now);
         if (_settings != null) Enabled = TutorialHintsPreference.Read(_settings);
         // A station signal can precede the known station's crew data. Use Aurora's dialogue asset then.
         var speaker = station == null ? Dispatch : Dispatch with
@@ -81,7 +81,7 @@ internal sealed class DockingTutorial : IDisposable
         var textKey = key switch
         {
             "Resume" => "Aurora.Alpha.helm.resume",
-            "Request" => "Aurora.Alpha.helm.retryDock",
+            "Request" when _heard.Any(s => s.Id == "Request") => "Aurora.Alpha.helm.retryDock",
             _ => "Aurora.Dock." + key
         };
         var step = new TutorialStep(key, textKey, new("Dock", null, null, null, TutorialSignal.None),

@@ -1,3 +1,4 @@
+using DeepSpaceSaga.Motion.TacticalBattle;
 using SkiaSharp;
 using static DeepSpaceSaga.Client.UI.Screens.TacticalBattle.BattleDesign;
 using static DeepSpaceSaga.Client.UI.Screens.TacticalBattle.PilotCardColumn;
@@ -49,7 +50,7 @@ internal static class PilotCardSalvoBlock
             shot.Absorbed ? (M("AbsorbedChip"), Heat) :
             shot.TargetEvading ? (M("EvadeChipResult"), Purple) :
             shot.Hit ? (U("HitChip"), Yellow) : (U("MissChip"), Muted);
-        FittedText(canvas, aim, left, top + 10, 9.5f, Math.Min(120, right - left - Measure(caption, 9.5f, true) - 5), Text, true);
+        FittedText(canvas, aim, left, top + 10, 9.5f, (float)PyMath.Min(120, right - left - Measure(caption, 9.5f, true) - 5), Text, true);
         T(canvas, caption, right, top + 10, 9.5f, tone, true, SKTextAlign.Right);
         if (salvo.InFlight) return;
 

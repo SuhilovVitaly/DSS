@@ -11,7 +11,7 @@ internal static partial class TacticalBattleMapRenderer
 {
     internal static string? PickLootSource(TacticalBattleView view, LootSessionSnapshot loot, SKPoint point) => loot.Objects
         .Select(s => (s.ObjectId, Distance: SKPoint.Distance(point, view.Project(new(s.X, s.Y, s.Direction)))))
-        .Where(s => s.Distance <= Math.Max(12, 25 * view.UnitScale)).OrderBy(s => s.Distance).FirstOrDefault().ObjectId;
+        .Where(s => s.Distance <= (float)PyMath.Max(12, 25 * view.UnitScale)).OrderBy(s => s.Distance).FirstOrDefault().ObjectId;
 
     internal static void DrawLootSources(SKCanvas canvas, TacticalBattleView view, LootSessionSnapshot loot, string? selected)
     {
@@ -21,7 +21,7 @@ internal static partial class TacticalBattleMapRenderer
         {
             var point = view.Project(new(source.X, source.Y, source.Direction));
             ring.Color = source.ObjectId == selected ? SKColors.Cyan : SKColors.Goldenrod;
-            canvas.DrawCircle(point, Math.Max(12, 25 * view.UnitScale), ring);
+            canvas.DrawCircle(point, (float)PyMath.Max(12, 25 * view.UnitScale), ring);
             canvas.DrawText(LootSourceLabel(source.Kind), point.X + 14, point.Y - 14, label);
         }
     }
@@ -79,8 +79,8 @@ internal static partial class TacticalBattleMapRenderer
         {
             Skin.Image(c, "field.hud.frame", new(safe.Left + 12, 116, safe.Right - 12, 604));
             float ruleWidth = MathF.Min(400, safe.Width);
-            Skin.Image(c, "field.hud.rule", SKRect.Create(v.PixelWidth / 2f - ruleWidth / 2f, 19, ruleWidth, 12));
-            Skin.Image(c, "field.hud.rule", SKRect.Create(v.PixelWidth / 2f - ruleWidth / 2f, 686, ruleWidth, 12));
+            Skin.Image(c, "field.hud.rule", SKRect.Create(v.PixelWidth * .5f - ruleWidth * .5f, 19, ruleWidth, 12));
+            Skin.Image(c, "field.hud.rule", SKRect.Create(v.PixelWidth * .5f - ruleWidth * .5f, 686, ruleWidth, 12));
         }
         if (Skin.Tabletop)
         {
@@ -268,7 +268,7 @@ internal static partial class TacticalBattleMapRenderer
             {
                 rect = side switch { "l" => SKRect.Create(p.X - gap - offset - w, p.Y - h * .5f, w, h), "r" => SKRect.Create(p.X + gap + offset, p.Y - h * .5f, w, h), "u" => SKRect.Create(p.X - w * .5f, p.Y - gap - offset - h, w, h), _ => SKRect.Create(p.X - w * .5f, p.Y + gap + offset, w, h) };
                 chosenOffset = offset; var expanded = rect; expanded.Inflate(2, 1);
-                if (disabled) expanded.Left = Math.Min(expanded.Left, rect.MidX - bw * .5f - 11);
+                if (disabled) expanded.Left = (float)PyMath.Min(expanded.Left, rect.MidX - bw * .5f - 11);
                 if (occupied.Any(r => r.IntersectsWith(expanded))) continue; found = true; break;
             }
             if (found) break;

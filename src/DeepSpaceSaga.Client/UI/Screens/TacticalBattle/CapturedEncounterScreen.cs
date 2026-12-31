@@ -1,5 +1,6 @@
 using DeepSpaceSaga.Client.UI.Controls;
 using DeepSpaceSaga.Client.UI.Demo;
+using DeepSpaceSaga.Motion.TacticalBattle;
 using Silk.NET.Input;
 using SkiaSharp;
 
@@ -17,11 +18,11 @@ public sealed class CapturedEncounterScreen(TacticalBattleFlow flow, float uiSca
         canvas.Clear(new SKColor(2, 12, 22));
         float s = UiScale;
         ControlVisuals.Label(canvas, Localization.Get("Demo.Encounter.Title"), new(24 * s, 12 * s, width - 24 * s, 55 * s), true, s);
-        _text.Layout(new(24 * s, 72 * s, width - 24 * s, Math.Max(100 * s, height - 90 * s)), s);
+        _text.Layout(new(24 * s, 72 * s, width - 24 * s, (float)PyMath.Max(100 * s, height - 90 * s)), s);
         _text.SetText(string.Join("\n\n", new[] { Localization.Get("Demo.Encounter.Warning"),
             hintsEnabled ? ThreatGuidance.Warning() : null, Flow.Error }.Where(s => !string.IsNullOrWhiteSpace(s))));
         _text.Draw(canvas);
-        _continue.Bounds = new(24 * s, height - 64 * s, Math.Min(width - 24 * s, 390 * s), height - 20 * s);
+        _continue.Bounds = new(24 * s, height - 64 * s, (float)PyMath.Min(width - 24 * s, 390 * s), height - 20 * s);
         _continue.Label = Localization.Get(Flow.Pending ? "Demo.Encounter.Pending" : "Demo.Encounter.Continue");
         _continue.Enabled = CanStart;
         _continue.Draw(canvas, s);

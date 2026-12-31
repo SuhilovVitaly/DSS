@@ -110,7 +110,7 @@ internal sealed partial class PaintedCloudLayer : IDisposable
             if (cache.View.PixelWidth != view.PixelWidth || cache.View.PixelHeight != view.PixelHeight) cache.Clear();
             if (!reuse) { cache.ClearMasks(); cache.View = view; shift = SKPoint.Empty; }
         }
-        var matrix = SKMatrix.CreateScaleTranslation(1 / maskScale, 1 / maskScale, shift.X - margin, shift.Y - margin);
+        var matrix = SKMatrix.CreateScaleTranslation((float)(1d / maskScale), (float)(1d / maskScale), shift.X - margin, shift.Y - margin);
         var combined = cache is not null && NoiseEffect.Value is not null ? CompositeEffect.Value : null;
         if (reuse && combined is not null)
         {
@@ -194,7 +194,7 @@ internal sealed partial class PaintedCloudLayer : IDisposable
                                 float sigma = core ? 11 : 23;
                                 uniforms["radius"] = new float[] { rx, ry };
                                 uniforms["sigma"] = sigma;
-                                uniforms["tint"] = new float[] { color.Red * alpha / 255, color.Green * alpha / 255, color.Blue * alpha / 255, alpha };
+                                uniforms["tint"] = new float[] { (float)(color.Red * alpha / 255d), (float)(color.Green * alpha / 255d), (float)(color.Blue * alpha / 255d), alpha };
                                 using var shader = effect!.ToShader(false, uniforms);
                                 paint.Shader = shader;
                                 ellipses.DrawRect(-rx - 4 * sigma, -ry - 4 * sigma, 2 * rx + 8 * sigma, 2 * ry + 8 * sigma, paint);

@@ -718,6 +718,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
 
         if (isFocused)
         {
+            if (_screens.Current is DialogueScreen dock && !DebugConsole.IsOpen) dock.ActiveSight?.Resume();
             _focusRegainedAtMs = Environment.TickCount64;
             _keyboardEdges.ResyncToCurrentState(_keyboard, _screens.Current is TacticalBattleModalScreen);
         }
@@ -864,11 +865,17 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
 
     private void OnNativeKeyDown(IKeyboard keyboard, Key key, int code)
     {
+        if (_isFocused && !_closing && !DebugConsole.IsOpen && _screens.Current is DialogueScreen { Sight: not null } dock && DockControls.Action(key) != null)
+        {
+            dock.ActiveSight?.KeyDown(key);
+            return;
+        }
         if (key == Key.Space && _isFocused && !_closing) _keyboardEdges.ObserveSpace(true);
     }
 
     private void OnNativeKeyUp(IKeyboard keyboard, Key key, int code)
     {
+        if (_screens.Current is DialogueScreen { Sight: { } sight }) sight.Up(key);
         if (key == Key.Space && _isFocused && !_closing) _keyboardEdges.ObserveSpace(false);
     }
 
@@ -930,6 +937,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         {
             // Closing re-baselines held keys; the rest of this frame's edges must not leak to the screen.
             if (consoleOwnedKeys && !DebugConsole.IsOpen) break;
+            if (!consoleOwnedKeys && _screens.Current is DialogueScreen { Sight: not null } && DockControls.Action(_keyboardPressedKeys[i]) != null) continue;
             _handleKeyboardEdge(_keyboardPressedKeys[i]);
         }
 
@@ -1021,6 +1029,7 @@ public sealed class SkiaWindow : IDisposable, IDebugConsoleHost
         DebugConsoleOverlay.ResetInput(DebugConsole);
         if (!_isFocused) return;
         _keyboardEdges.ResyncToCurrentState(_keyboard, _screens.Current is TacticalBattleModalScreen);
+        if (_screens.Current is DialogueScreen dock) dock.ActiveSight?.Resume();
         if (_screens.Current is GameSessionScreen activeGame) activeGame.OnActivated();
     }
 

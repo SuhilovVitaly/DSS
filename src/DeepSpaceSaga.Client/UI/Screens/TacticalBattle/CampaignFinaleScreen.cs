@@ -1,6 +1,7 @@
 using DeepSpaceSaga.Client.UI.Controls;
 using DeepSpaceSaga.Client.UI.Demo;
 using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Motion.TacticalBattle;
 using Silk.NET.Input;
 using SkiaSharp;
 
@@ -21,8 +22,8 @@ internal sealed class CampaignFinaleScreen(DemoFinaleSnapshot result) : IScreen
     public void Render(SKCanvas canvas, int width, int height)
     {
         canvas.Clear(SKColors.Black);
-        float scale = Math.Max(.01f, Math.Min(1, Math.Min((width - 16) / 680f, (height - 16) / 430f)));
-        float x = (width - 680 * scale) / 2, y = (height - 430 * scale) / 2;
+        float scale = (float)PyMath.Max(.01f, PyMath.Min(1, PyMath.Min((width - 16) / 680d, (height - 16) / 430d)));
+        float x = (width - 680 * scale) * .5f, y = (height - 430 * scale) * .5f;
         var panel = new SKRect(x, y, x + 680 * scale, y + 430 * scale);
         GenericWindowTypeA.Draw(canvas, panel);
         using var paint = new SKPaint { IsAntialias = true, Color = MenuStyle.ColorText, Typeface = MenuStyle.TextStatus.Typeface };
@@ -32,7 +33,7 @@ internal sealed class CampaignFinaleScreen(DemoFinaleSnapshot result) : IScreen
             paint.TextSize = size * scale;
             float available = panel.Width - 72 * scale;
             float measured = paint.MeasureText(value);
-            if (measured > available) paint.TextSize *= available / measured;
+            if (measured > available) paint.TextSize *= (float)((double)available / measured);
             canvas.DrawText(value, x + 36 * scale, top, paint);
             top += advance * scale;
         }

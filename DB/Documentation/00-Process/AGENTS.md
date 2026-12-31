@@ -55,16 +55,33 @@ user-authorized planning scope. Do not implement from an external copy.
 
 ### Claude Code sessions
 
-The Codex worktree tools above (`create_worktree`, `archive_worktree`) do not exist in
-Claude Code. A Claude Code session works in the checkout it was launched for (`DSS_ROOT`)
-and on its current branch; it creates no worktrees, sibling checkouts, branches or task
-folders unless the user explicitly asks for them.
+Use the session checkout only. The launcher sets `DSS_ROOT`. With a direct project launch, verify the Git root against the solution and Board. Never create sibling checkouts or worktrees. Use the current branch unless the task calls for a branch, including a new epic under the execution prompt.
+
+## Режим работы и объём чтения
+
+Выбирай режим без согласования. Проверяй актуальные файлы и расширяй чтение по зависимостям.
+Применяй общие правила операций и ограничения текущего запроса в любом режиме.
+
+- **Простой** — вопрос, текст или локальная правка. Работай самостоятельно. Для исправления проверь тикет, код и затронутый контракт.
+- **Стандартный** — обратимое изменение в известной области. Прочитай тикет, родительские историю и эпик, зависимости и контракты области. Выполни целевые проверки. Привлекай помощника при конкретной пользе и наличии полномочий.
+- **Полный** — эпик, архитектура или изменение нескольких подсистем. Исследуй границы, составь план, реализуй и проведи независимое ревью, если доступно и разрешено. Прочитай все затронутые архитектурные контракты и зависимости. Только при явном поручении выполнить или продолжить весь эпик действуй по [промту исполнения](../../Board/EpicExecutionPrompt.md), включая чтение всей папки эпика.
+- Для полного аудита документации проверь весь каталог. В остальных случаях используй [индекс](../README.md) и документы затронутых областей, включая релевантные разделы EngineRequirements. Повторно сверяй факты при изменении исходников.
+
+Роли определяют ответственность. Grounding собирает факты, Plan формулирует решения, Execute реализует, Validate независимо проверяет. Game Architect и Narrative Designer нужны только для архитектурных решений и игровых текстов соответственно. Claude использует одноимённых агентов. Codex распределяет эти роли между основным исполнителем и доступными агентами в пределах разрешённого делегирования. Не создавай отдельного агента для каждого шага. Указывай, когда выполнена только самопроверка.
+
+Для DSS сохраняй планы и задания только в Board. Обсуждение оставляй в чате. Ревью без поручения исправить — только чтение.
+Обычные операции Git в рамках порученной задачи разрешены заранее. Уточняй только существенную неопределённость или действие за пределами поручения. Сохраняй чужие изменения, проверяй индекс перед коммитом. Для принудительной отправки, удаления веток, перезаписи истории, разрушающего сброса или смены назначения публикации требуется отдельное разрешение. Ограничения эпика сохраняются.
+
+## Проверки
+
+Для отдельной задачи выбирай именованные проверки затронутого проекта. Для эпика порядок и объём проверок задаёт только промт исполнения. Ограничивай каждый тестовый процесс 300000 мс с остановкой дерева. Длинные наборы дели по ID с контролем покрытия. Для правки Markdown проверь содержание, ссылки и `git diff --check`.
+Сравнивай с базовой версией безопасно, по воспроизводимому результату для базового SHA или в разрешённом изолированном окружении. Не откатывай рабочие файлы ради сравнения. Без доказательства происхождение сбоя остаётся неустановленным.
 
 ## Requirements Engineering
 
-For an explicit request to execute or continue an entire DSS epic, use `$epic-executor` at `D:/DeepSpaceSaga/.agents/skills/epic-executor/SKILL.md`, based on `DB/Board/EpicExecutionPrompt.md`. Do not apply its execution/publication authorization to planning, discussion, skill maintenance or an unrelated single-ticket request.
+For an explicit request to execute or continue an entire DSS epic, use `$epic-executor` for your tool, following `DB/Board/EpicExecutionPrompt.md`. Do not apply its execution/publication authorization to planning, discussion, skill maintenance or an unrelated single-ticket request.
 
-For creating, refining or decomposing DSS Board epics, user stories and tickets, use `$epic-writer` at `D:/DeepSpaceSaga/.agents/skills/epic-writer/SKILL.md`. Its two references contain the epic/story and story/ticket workflows. Do not recreate the former workspace `Agents` directory.
+For creating, refining or decomposing DSS Board epics, user stories and tickets, use `$epic-writer` for your tool. Its two references contain the epic/story and story/ticket workflows. Do not recreate the former workspace `Agents` directory.
 
 For a standalone technical assignment, implementation specification, acceptance criteria or requirements analysis without requested Board artifacts, use `$requirements-engineer`. If that work also requests Board materialization, use `$epic-writer` for the Board portion.
 

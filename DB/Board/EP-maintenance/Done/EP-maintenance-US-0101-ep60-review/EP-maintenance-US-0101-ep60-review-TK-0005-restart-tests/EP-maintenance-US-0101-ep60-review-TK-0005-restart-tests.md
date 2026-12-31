@@ -66,3 +66,9 @@ Production-код.
 Временный вызов Engine в тестовом коде применял команды без записи LocalClient. На устаревшем файле упали `OpeningAndPilot`, `HullAndScan` и `DefeatAndBase` (3 из 10). При пропуске только записи сканирования упал `HullAndScan` (1 из 10). После удаления обеих подмен прошли 10 из 10 тестов. Production-код не менялся.
 
 TRX и логи — `D:/DeepSpaceSaga/artifacts/validation/us0101-ep60-review/20261227-214222/tk5-*`. Фильтр из раздела Tests. `git diff --cached --check` прошёл.
+
+## Совместимость с ручной стыковкой EP-0062
+
+При объединении с [EP-0062](../../../../EP-0062-aurora-manual-docking/Documentation.md) проверка `Alpha6031.OpeningAndPilot` теперь читает файл самой операции после назначения шлюза, после захвата и при завершении разговора с охраной. После первого перезапуска тест также сверяет допуск. Ручное сохранение остаётся перед запросом.
+
+Сборка Client.Tests прошла без предупреждений и ошибок. Фильтр `FullyQualifiedName~Alpha60|FullyQualifiedName~Alpha58|FullyQualifiedName~.Dock` прошёл 144 из 144 проверок без пропусков.

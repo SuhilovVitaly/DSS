@@ -1,4 +1,5 @@
 using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Motion.TacticalBattle;
 using SkiaSharp;
 using Skin = DeepSpaceSaga.Client.UI.Screens.TacticalBattle.TacticalBattleSkinRenderScope;
 using static DeepSpaceSaga.Client.UI.Screens.TacticalBattle.BattleDesign;
@@ -34,7 +35,7 @@ internal sealed partial class PilotCardFireBlock
 
         if (HasTargets(row))
         {
-            int rows = Math.Min(VisibleRows, row.Group.List.Length);
+            int rows = (int)PyMath.Min(VisibleRows, row.Group.List.Length);
             if (c is not null && column is not null)
                 _list = SKRect.Intersect(SKRect.Create(left, y, width, rows * RowHeight - 3), column.Layout.VisiblePanel);
             for (int i = 0; i < rows; i++)
@@ -46,7 +47,7 @@ internal sealed partial class PilotCardFireBlock
                 var unit = battle.Units.FirstOrDefault(u => u.Id == candidate.TargetId);
                 if (c is not null && unit is not null)
                     TacticalShipSprites.Draw(c, unit, new(left + 17, y + 8.5f), false, 180,
-                        factor: Math.Max(1, TacticalShipSprites.Factor(TacticalShipSprites.CanvasScale(c)) / 2), shadow: false);
+                        factor: (int)PyMath.Max(1, TacticalShipSprites.Factor(TacticalShipSprites.CanvasScale(c)) / 2d), shadow: false);
                 string chance = Pct(candidate.Chance);
                 string targetName = unit is null ? candidate.TargetId : PilotCardModel.Name(unit);
                 float nameSpace = width - 39 - Measure(chance, 9.4f, true);
@@ -58,9 +59,9 @@ internal sealed partial class PilotCardFireBlock
             }
             if (c is not null && row.Group.List.Length > rows)
             {
-                float h = rows * RowHeight - 3, thumb = h * rows / row.Group.List.Length, start = y - rows * RowHeight;
+                float h = rows * RowHeight - 3, thumb = (float)(h * rows / (double)row.Group.List.Length), start = y - rows * RowHeight;
                 Stroke(c, new(right - 1, start), new(right - 1, start + h), Track, 1);
-                float thumbTop = start + (h - thumb) * _first / (row.Group.List.Length - rows);
+                float thumbTop = start + (float)((h - thumb) * _first / (double)(row.Group.List.Length - rows));
                 Stroke(c, new(right - 1, thumbTop), new(right - 1, thumbTop + thumb), sub, 1);
             }
             if (battle.Units.FirstOrDefault(u => u.Id == row.TargetId) is { } defense)
@@ -99,7 +100,7 @@ internal sealed partial class PilotCardFireBlock
                 using var p = new SKPaint { Color = sub, IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = .7f, PathEffect = dash };
                 c.DrawRect(SKRect.Create(left, y, width, 13), p);
             }
-            TextAt(M(row.Drone.Jammed ? "Card.FireJammed" : "Card.NoShot"), (left + right) / 2, y + 9,
+            TextAt(M(row.Drone.Jammed ? "Card.FireJammed" : "Card.NoShot"), (left + right) * .5f, y + 9,
                 7, sub, italic: true, align: SKTextAlign.Center);
             y += 16;
         }
@@ -108,9 +109,9 @@ internal sealed partial class PilotCardFireBlock
         {
             Wrapped(M("Card.NearestTarget", PilotCardModel.Name(blocker.Target)), 7, 9, ink);
             if (blocker.RangeGap > 0)
-                Wrapped(M("Card.RangeGap", BattleFormat.Number(Math.Ceiling(blocker.RangeGap * 10) / 10, 1)), 6.6f, 9, sub);
+                Wrapped(M("Card.RangeGap", BattleFormat.Number(Math.Ceiling(blocker.RangeGap * 10) / 10d, 1)), 6.6f, 9, sub);
             if (blocker.AngleGap > 0)
-                Wrapped(M("Card.AngleGap", BattleFormat.Degrees(Math.Ceiling(blocker.AngleGap * 10) / 10, 1)), 6.6f, 9, sub);
+                Wrapped(M("Card.AngleGap", BattleFormat.Degrees(Math.Ceiling(blocker.AngleGap * 10) / 10d, 1)), 6.6f, 9, sub);
             if (row.Drone.InDust)
                 Wrapped(M("Card.ClearDust"), 6.6f, 9, sub);
         }
@@ -152,7 +153,7 @@ internal sealed partial class PilotCardFireBlock
         var decoyColor = Skin.Color(decoyRole, "text", SKColor.Parse("#B8E8A0"));
         TextAt(M("Decoy"), left + 6, y + 9.6f, 7, decoyColor, true);
         if (c is not null)
-            for (int i = 0; i < Math.Min(8, row.Drone.DecoyCharges ?? 0); i++)
+            for (int i = 0; i < (int)PyMath.Min(8, row.Drone.DecoyCharges ?? 0); i++)
             {
                 float x = right - 10 - i * 6, cy = y + 7;
                 Polygon(c, [new(x, cy - 2.4f), new(x + 2.4f, cy), new(x, cy + 2.4f), new(x - 2.4f, cy)], decoyColor);
@@ -173,7 +174,7 @@ internal sealed partial class PilotCardFireBlock
         string hint = row.CanEvade && rules is not null ? M("EvadeHint", rules.HitPenalty, rules.Cost)
             : M("EvadeLowMind", mind, rules?.MinConsciousness ?? 10);
         Wrapped(hint, 5.6f, 7, sub, true);
-        return Math.Max(106, y - top + 8);
+        return (float)PyMath.Max(106, y - top + 8);
 
         void BoxAt(SKRect r, string role) { if (c is not null) Round(c, r, Box, BoxEdge, role: role); }
         void TextAt(string text, float x, float baseline, float size, SKColor color, bool bold = false, bool italic = false, SKTextAlign align = SKTextAlign.Left)

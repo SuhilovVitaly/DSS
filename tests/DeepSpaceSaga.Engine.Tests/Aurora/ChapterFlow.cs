@@ -55,7 +55,13 @@ internal static class ChapterFlow
     {
         var active = game.CaptureSnapshot().ActiveDialogue!;
         game.ReceiveDialogueCommand(new(Guid.NewGuid().ToString("N"), DialogueAction.Choose, active.InstanceId, active.Revision, choice));
-        return game.CaptureSnapshot();
+        var snapshot = game.CaptureSnapshot();
+        if (choice == "accept_fee" && snapshot.ActiveDialogue is { Docking: { } p } sight)
+        {
+            game.ReceiveDialogueCommand(new(Guid.NewGuid().ToString("N"), DialogueAction.Choose, sight.InstanceId, sight.Revision, choice) { Docking = DockingReferenceRun.Finish(p) });
+            snapshot = game.CaptureSnapshot();
+        }
+        return snapshot;
     }
 
     internal static void Dock(SimulationEngine game)
@@ -64,7 +70,7 @@ internal static class ChapterFlow
         Arrive(game);
     }
 
-    internal static void Arrive(SimulationEngine game)
+    internal static void Arrive(SimulationEngine game, bool pending = false)
     {
         var arrival = game.CaptureSaveStateForTests(259200000, SimulationSpeed.Speed0, 864000);
         game.LoadScenario(arrival, true);
@@ -90,6 +96,7 @@ internal static class ChapterFlow
                 NavigationComputerCommandTypes.Dock, TargetObjectId: "SPC-0002"));
             var request = game.CaptureSnapshot();
             Assert.True(request.ActiveDialogue?.DialogueDefinitionId == "freeport", string.Join(", ", request.CommandResults));
+            if (pending && choice == "accept_fee") return;
             var after = Choose(game, choice);
             if (choice == "refuse_fee")
             {

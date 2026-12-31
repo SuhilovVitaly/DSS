@@ -1,4 +1,5 @@
 using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Motion.TacticalBattle;
 using SkiaSharp;
 using static DeepSpaceSaga.Client.UI.Screens.TacticalBattle.BattleDesign;
 using Skin = DeepSpaceSaga.Client.UI.Screens.TacticalBattle.TacticalBattleSkinRenderScope;
@@ -151,12 +152,12 @@ internal static partial class TacticalBattleMapRenderer
             if (Skin.Tabletop && (!shot.Hit || shot.Absorbed)) continue;
             string text = shot.Absorbed ? M("Absorbed") : shot.Hit ? $"−{AppliedDamage(frame, shot)}" : U("MissChip");
             if (!Skin.Tabletop && shot.Hit && !shot.Absorbed && shot.Rear) text = M("Map.RearHit", text);
-            float progress = (float)(age / durationMs);
+            float progress = (float)((double)age / durationMs);
             var color = shot.Absorbed ? Heat : shot.Hit ? Yellow : Text;
-            color = color.WithAlpha((byte)(255 * Math.Min(1, (1 - progress) * 2)));
+            color = color.WithAlpha((byte)(255 * (float)PyMath.Min(1, (1 - progress) * 2)));
             var point = frame.View.Project(shot.To) + new SKPoint((flight.Index % 3 - 1) * 14, -19 - 44 * progress);
             float width = Measure(text, 14, true);
-            var bounds = new SKRect(point.X - width / 2, point.Y - 14, point.X + width / 2, point.Y + 2);
+            var bounds = new SKRect(point.X - width * .5f, point.Y - 14, point.X + width * .5f, point.Y + 2);
             occupied.Add(bounds);
             if (Recording is { } layout) layout.Rects["floating-shot:" + flight.Index] = bounds;
             T(canvas, text, point.X, point.Y, 14, color, true, SKTextAlign.Center);
@@ -184,7 +185,7 @@ internal static partial class TacticalBattleMapRenderer
             float length = SKPoint.Distance(origin, point);
             if (length > 2 * radius)
             {
-                var offset = Scale(point - origin, radius / length);
+                var offset = Scale(point - origin, (float)((double)radius / length));
                 Stroke(canvas, origin + offset, point - offset, color, 1, [4, 4]);
             }
             Circle(canvas, point, radius, SKColors.Transparent, color, 1.2f);

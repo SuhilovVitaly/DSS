@@ -1,3 +1,4 @@
+using DeepSpaceSaga.Motion.TacticalBattle;
 using SkiaSharp;
 
 namespace DeepSpaceSaga.Client.UI.Screens.TacticalBattle;
@@ -11,7 +12,7 @@ internal sealed class PilotColumnLayout
     public IReadOnlyList<SKRect> Cards { get; }
     public float Scroll { get; }
     public float ContentHeight { get; }
-    public float MaxScroll => Math.Max(0, ContentHeight - Viewport.Height);
+    public float MaxScroll => (float)PyMath.Max(0, ContentHeight - Viewport.Height);
     public SKRect Bounds { get; }
     public bool Slim { get; }
     public SKRect Panel { get; }
@@ -40,16 +41,16 @@ internal sealed class PilotColumnLayout
             }
         }
 
-        ContentHeight = cards.Length == 0 ? 0 : Math.Max(cards[^1].Bottom, _panels[^1].Bottom) - Viewport.Top;
+        ContentHeight = cards.Length == 0 ? 0 : (float)PyMath.Max(cards[^1].Bottom, _panels[^1].Bottom) - Viewport.Top;
         if (revealIndex >= 0)
         {
             var selected = cards[revealIndex];
             if (!_panels[revealIndex].IsEmpty) selected.Bottom = _panels[revealIndex].Bottom;
             // An oversized panel cannot fit completely; show its pilot and top first.
-            float lower = Math.Min(selected.Bottom - Viewport.Bottom, selected.Top - Viewport.Top);
-            scroll = Math.Clamp(scroll, lower, selected.Top - Viewport.Top);
+            float lower = (float)PyMath.Min(selected.Bottom - Viewport.Bottom, selected.Top - Viewport.Top);
+            scroll = (float)PyMath.Clamp(scroll, lower, selected.Top - Viewport.Top);
         }
-        Scroll = Math.Clamp(scroll, 0, MaxScroll);
+        Scroll = (float)PyMath.Clamp(scroll, 0, MaxScroll);
         for (int i = 0; i < cards.Length; i++)
         {
             cards[i].Offset(0, -Scroll);
@@ -58,12 +59,12 @@ internal sealed class PilotColumnLayout
         Cards = cards;
         Panel = panelIndex < 0 ? SKRect.Empty : _panels[panelIndex];
         Bounds = cards.Length == 0 ? SKRect.Empty :
-            new(Viewport.Left, Viewport.Top, slim ? Math.Max(cards[^1].Right, _panels.Max(panel => panel.Right)) : Viewport.Right,
-                Math.Min(Viewport.Bottom, Math.Max(cards[^1].Bottom, _panels[^1].Bottom)));
+            new(Viewport.Left, Viewport.Top, slim ? (float)PyMath.Max(cards[^1].Right, _panels.Max(panel => panel.Right)) : Viewport.Right,
+                (float)PyMath.Min(Viewport.Bottom, PyMath.Max(cards[^1].Bottom, _panels[^1].Bottom)));
     }
 
     public SKRect Visible(int index) => SKRect.Intersect(Cards[index], Viewport);
 
     public static float CompactBottom(int count, bool slim = false) => count == 0 ? 0 :
-        Math.Min(Viewport.Bottom, Viewport.Top + count * ((slim ? 40 : BaseHeight) + Gap) - Gap);
+        (float)PyMath.Min(Viewport.Bottom, Viewport.Top + count * ((slim ? 40 : BaseHeight) + Gap) - Gap);
 }

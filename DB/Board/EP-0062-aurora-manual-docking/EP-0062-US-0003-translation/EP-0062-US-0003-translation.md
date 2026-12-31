@@ -2,7 +2,7 @@
 epic: EP-0062-aurora-manual-docking
 story: EP-0062-US-0003-translation
 title: "Подвести корабль к оси и остановиться перед шлюзом"
-stage: approved
+stage: implemented
 created: 2026-12-29T17:18:12Z
 source_request: "Я начинаю сближение и отдельными нажатиями A/D и W/S регулирую боковую и вертикальную скорость. У меток X и Y вижу расстояние до оси, скорость и направление движения корабля. Клавишами B/F или ползунком меняю скорость сближения. Пробел позволяет остановиться перед шлюзом, сдать назад с помощью B и снова пойти вперёд без потери боковых поправок."
 current_review: complete
@@ -11,7 +11,7 @@ story_approval: "утверждаю все истории. сделай для �
 story_approval_utc: 2026-12-29T17:21:15Z
 ticket_plan: approved
 ticket_plan_approval: workflow
-implementation: not_started
+implementation: implemented
 dependencies: [EP-0062-US-0002-assigned-airlock]
 ---
 
@@ -69,6 +69,7 @@ dependencies: [EP-0062-US-0002-assigned-airlock]
 | [EP-0062-US-0003-TK-0001-linear-motion](EP-0062-US-0003-TK-0001-linear-motion/EP-0062-US-0003-TK-0001-linear-motion.md) | Рассчитать мгновенные импульсы и свободное движение | motion | EP-0062-US-0002-TK-0001, EP-0062-US-0002-TK-0002, EP-0062-US-0002-TK-0003 | AC-01, AC-02 |
 | [EP-0062-US-0003-TK-0002-one-press](EP-0062-US-0003-TK-0002-one-press/EP-0062-US-0003-TK-0002-one-press.md) | Изолировать клавиши и экранные кнопки от карты | client | EP-0062-US-0002-TK-0003, EP-0062-US-0003-TK-0001 | AC-01, AC-02, AC-03 |
 | [EP-0062-US-0003-TK-0003-translation-hud](EP-0062-US-0003-TK-0003-translation-hud/EP-0062-US-0003-TK-0003-translation-hud.md) | Показать движение корабля относительно оси шлюза | client | EP-0062-US-0003-TK-0002, EP-0062-US-0002-TK-0002 | AC-01, AC-02, AC-03, AC-04 |
+| [EP-0062-US-0003-TK-0004-projection-scale](EP-0062-US-0003-TK-0004-projection-scale/EP-0062-US-0003-TK-0004-projection-scale.md) | Сравнить проекции на одной дальности | client | EP-0062-US-0003-TK-0003-translation-hud | AC-04 |
 
 ## Gaps and backlog
 
@@ -81,3 +82,7 @@ dependencies: [EP-0062-US-0002-assigned-airlock]
 > утверждаю все истории. сделай для них тикеты. в автономном режиме
 
 План тикетов принят автономно по workflow · 2026-12-29T17:28:41Z. Это статус планирования. Выполнение и приёмка открыты.
+
+## Проверка истории
+
+AC-01–04. Проверены шаги, скорость, ползунок, проекция и равенство 30/120 кадров. При ревью перенос возобновления часов из Render в активацию и возврат фокуса исключил учёт времени под меню. [Результаты](../Tickets.md). Окно — NOT RUN, оператор.

@@ -561,6 +561,7 @@ public sealed partial class SimulationEngine : IDisposable
                 ?? RestoreFreeportFrame(active);
             if (updated != null) gs = gs with { DialogueState = gs.DialogueState with { ActiveDialogue = updated } };
         }
+        ValidateSavedPermit(gs, runtimeObjects);
         ValidateDialogueState(gs.DialogueState, runtimeObjects, gs.PlayerShipObjectId, restoredDemoCampaign);
         foreach (var rescue in runtimeObjects.Where(o => o.ShipClassId is RescueClass or LightCarrierClass))
         {

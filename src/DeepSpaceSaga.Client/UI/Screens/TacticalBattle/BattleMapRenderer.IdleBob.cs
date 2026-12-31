@@ -19,7 +19,7 @@ internal static partial class TacticalBattleMapRenderer
             return SKPoint.Empty;
         var order = movement.Orders.FirstOrDefault(o => o.Unit.Id == u.Id);
         if (order is null || order.Touched) return SKPoint.Empty;
-        double phase = f.ClockMilliseconds / IdleBobPeriodMs + StablePhase(u.Id);
+        double phase = f.ClockMilliseconds / (double)IdleBobPeriodMs + StablePhase(u.Id);
         return new(0, IdleBobAmplitude * (float)Math.Sin(2 * Math.PI * phase));
     }
 

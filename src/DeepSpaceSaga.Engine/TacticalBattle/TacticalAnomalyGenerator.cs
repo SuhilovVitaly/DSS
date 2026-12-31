@@ -38,7 +38,7 @@ internal static class TacticalAnomalyGenerator
             if (heatCount + dustCount == 0) return;
             double margin = rules.Spread[1];
             double left = starts.Min(p => p.X) - margin;
-            double cellWidth = (starts.Max(p => p.X) + margin - left) / 3;
+            double cellWidth = (starts.Max(p => p.X) + margin - left) / 3d;
             double spacing = rules.Spread[0] * 2;
             for (int row = 0; row < 2; row++)
             {
@@ -84,8 +84,8 @@ internal static class TacticalAnomalyGenerator
         {
             if (heatCount + dustCount == 0) return;
             double left = starts.Min(p => p.X), right = starts.Max(p => p.X);
-            double span = Math.Max(right - left, 4 * rules.Spread[1]);
-            double centerX = (left + right) / 2, centerY = (y0 + y1) / 2;
+            double span = PyMath.Max(right - left, 4 * rules.Spread[1]);
+            double centerX = (left + right) * .5, centerY = (y0 + y1) * .5;
             double spacing = 2 * rules.Spread[0];
             for (int row = 0; row < 4; row++)
                 for (int column = 0; column < 4; column++)

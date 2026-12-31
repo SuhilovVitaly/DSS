@@ -1,5 +1,6 @@
 using DeepSpaceSaga.Client.UI.Screens.Ship;
 using DeepSpaceSaga.Contracts;
+using DeepSpaceSaga.Motion.TacticalBattle;
 using SkiaSharp;
 using Skin = DeepSpaceSaga.Client.UI.Screens.TacticalBattle.TacticalBattleSkinRenderScope;
 
@@ -14,11 +15,11 @@ internal static class TacticalShipSprites
     {
         var image = Wreck.Value;
         if (image is null || !double.IsFinite(course)) return false;
-        float height = width * image.Height / image.Width;
+        float height = (float)(width * image.Height / (double)image.Width);
         using var paint = new SKPaint { FilterQuality = SKFilterQuality.None };
         canvas.Save();
         canvas.RotateDegrees((float)course, point.X, point.Y);
-        canvas.DrawImage(image, SKRect.Create(point.X - width / 2, point.Y - height / 2, width, height), paint);
+        canvas.DrawImage(image, SKRect.Create(point.X - width * .5f, point.Y - height * .5f, width, height), paint);
         canvas.Restore();
         return true;
     }
@@ -32,15 +33,15 @@ internal static class TacticalShipSprites
         return (int)Math.Round((angle + 90) / 11.25) % Directions;
     }
 
-    internal static int Factor(float scale) => Math.Max(1, (int)MathF.Round(scale * 4 / 3));
+    internal static int Factor(float scale) => (int)PyMath.Max(1, (int)MathF.Round((float)(scale * 4 / 3d)));
     internal static float CanvasScale(SKCanvas canvas) => MathF.Sqrt(
         canvas.TotalMatrix.ScaleX * canvas.TotalMatrix.ScaleX + canvas.TotalMatrix.SkewY * canvas.TotalMatrix.SkewY);
 
     internal static SKRect Bounds(SKPoint point, int cell, float scale, int factor)
     {
-        float size = cell * factor / scale;
-        return SKRect.Create(MathF.Round((point.X - size / 2) * scale) / scale,
-            MathF.Round((point.Y - size / 2) * scale) / scale, size, size);
+        float size = (float)(cell * factor / (double)scale);
+        return SKRect.Create((float)(MathF.Round((point.X - size * .5f) * scale) / (double)scale),
+            (float)(MathF.Round((point.Y - size * .5f) * scale) / (double)scale), size, size);
     }
 
     /// <summary>
@@ -67,7 +68,7 @@ internal static class TacticalShipSprites
         if (sheet is null || !double.IsFinite(course)) return false;
         int index = Frame(course) % sheet.Value.Frames;
         var source = SKRect.Create(index % sheet.Value.Columns * sheet.Value.Cell,
-            index / sheet.Value.Columns * sheet.Value.Cell, sheet.Value.Cell, sheet.Value.Cell);
+            (int)((double)index / sheet.Value.Columns) * sheet.Value.Cell, sheet.Value.Cell, sheet.Value.Cell);
         return DrawCell(canvas, sheet.Value.Image, source, point, alpha, factor, shadow, unitScale);
     }
 
@@ -78,7 +79,7 @@ internal static class TacticalShipSprites
         if (!(scale > 0) || !float.IsFinite(scale)) return false;
         var destination = Bounds(point, (int)source.Width, scale, factor ?? Factor(scale));
         if (unitScale != 1)
-            destination.Inflate(destination.Width * (unitScale - 1) / 2, destination.Height * (unitScale - 1) / 2);
+            destination.Inflate(destination.Width * (unitScale - 1) * .5f, destination.Height * (unitScale - 1) * .5f);
         using var paint = new SKPaint
         {
             IsAntialias = false,
@@ -115,7 +116,7 @@ internal static class TacticalShipSprites
         // The horizontal frame points right. Rotate that frame along the projected flight.
         int frame = Frame(0) % sheet.Value.Frames;
         var source = SKRect.Create(frame % sheet.Value.Columns * sheet.Value.Cell,
-            frame / sheet.Value.Columns * sheet.Value.Cell, sheet.Value.Cell, sheet.Value.Cell);
+            (int)((double)frame / sheet.Value.Columns) * sheet.Value.Cell, sheet.Value.Cell, sheet.Value.Cell);
         return DrawCell(canvas, sheet.Value.Image, source, point, 255, null, false, unitScale, directionDeg);
     }
 

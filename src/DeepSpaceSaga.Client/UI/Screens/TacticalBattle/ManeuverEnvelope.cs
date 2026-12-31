@@ -27,7 +27,7 @@ internal sealed class ManeuverEnvelope(TacticalUnitSnapshot unit, TacticalForeca
     internal readonly record struct Cell(TacticalPose Center, double Radius, double HeadingError)
     {
         internal double BearingError(double distance) => Radius == 0 ? 0 : distance <= Radius ? 180 :
-            Math.Asin(Radius / distance) * TacticalGeometry.DegreesPerRadian;
+            Math.Asin(Radius / (double)distance) * TacticalGeometry.DegreesPerRadian;
     }
 
     private enum Split { Initial, Speed, Turn }
@@ -50,11 +50,11 @@ internal sealed class ManeuverEnvelope(TacticalUnitSnapshot unit, TacticalForeca
         void Visit(double lo, double hi, double left, double right, int depth, Split split)
         {
             if (exhausted || yes && (no || witnessOnly)) return;
-            double v = (lo + hi) / 2, u = (left + right) / 2;
-            double dv = (hi - lo) / 2;
+            double v = (lo + hi) * .5, u = (left + right) * .5;
+            double dv = (hi - lo) * .5;
             double limit = Limit(v), lowLimit = Limit(lo), highLimit = Limit(hi);
-            double dt = Math.Max(lowLimit, highLimit) * (right - left) / 2
-                + Math.Abs(lowLimit - highLimit) / 2;
+            double dt = PyMath.Max(lowLimit, highLimit) * (right - left) * .5
+                + Math.Abs(lowLimit - highLimit) * .5;
             double radius = dv + hi * dt * TacticalGeometry.RadiansPerDegree;
             var center = At(v, u * limit).Pose;
             var result = classify(new(center, radius, dt));
@@ -79,7 +79,7 @@ internal sealed class ManeuverEnvelope(TacticalUnitSnapshot unit, TacticalForeca
                 }
             }
             if (--budget <= 0 || depth >= 48 || radius == 0) { unresolved = true; return; }
-            if (dv >= hi * limit * (right - left) / 2 * TacticalGeometry.RadiansPerDegree)
+            if (dv >= hi * limit * (right - left) * .5 * TacticalGeometry.RadiansPerDegree)
             {
                 Visit(lo, v, left, right, depth + 1, Split.Speed);
                 Visit(v, hi, left, right, depth + 1, Split.Speed);
@@ -97,18 +97,18 @@ internal sealed class ManeuverEnvelope(TacticalUnitSnapshot unit, TacticalForeca
         const int arc = 64, side = 24;
         double low = Low, high = High;
         for (int i = 0; i <= arc; ++i)
-            yield return At(low, Limit(low) * (2.0 * i / arc - 1));
+            yield return At(low, Limit(low) * (2.0 * i / (double)arc - 1));
         if (low == high) yield break;
         for (int i = 1; i < side; ++i)
         {
-            double v = low + (high - low) * i / side;
+            double v = low + (high - low) * i / (double)side;
             yield return At(v, Limit(v));
         }
         for (int i = arc; i >= 0; --i)
-            yield return At(high, Limit(high) * (2.0 * i / arc - 1));
+            yield return At(high, Limit(high) * (2.0 * i / (double)arc - 1));
         for (int i = side - 1; i > 0; --i)
         {
-            double v = low + (high - low) * i / side;
+            double v = low + (high - low) * i / (double)side;
             yield return At(v, -Limit(v));
         }
     }

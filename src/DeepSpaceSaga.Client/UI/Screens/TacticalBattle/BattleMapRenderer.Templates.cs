@@ -26,7 +26,7 @@ internal static partial class TacticalBattleMapRenderer
         using var centerDash = SKPathEffect.CreateDash([5, 4], 0);
         // Follow the map scale, with a soft ceiling that keeps close-up paths from obscuring the field.
         double pixelsPerUnit = f.View.PixelsPerUnit;
-        float strokeScale = (float)(1.5 * pixelsPerUnit / (pixelsPerUnit + 3));
+        float strokeScale = (float)(1.5 * pixelsPerUnit / (double)(pixelsPerUnit + 3));
         float pathWidth = 6 * strokeScale;
         foreach (var row in movement.Orders.OrderBy(o => o.Unit.Id == movement.Selected ? 1 : 0))
         {
@@ -37,8 +37,8 @@ internal static partial class TacticalBattleMapRenderer
             paint.PathEffect = null; paint.Color = TTEdge.WithAlpha(selected ? (byte)230 : (byte)45); paint.StrokeWidth = pathWidth + 2.5f * strokeScale; c.DrawPath(path, paint);
             paint.Color = selected ? TTSelected : TTCard.WithAlpha(55); paint.StrokeWidth = pathWidth; c.DrawPath(path, paint);
             paint.Color = TTEdge.WithAlpha(selected ? (byte)200 : (byte)50); paint.StrokeWidth = 1.1f * strokeScale; paint.PathEffect = centerDash; c.DrawPath(path, paint);
-            for (int i = 0; i < points.Length; i += 2) occupied.Add(SKRect.Create(points[i].X - pathWidth / 2, points[i].Y - pathWidth / 2, pathWidth, pathWidth));
-            var mid = points[points.Length / 2];
+            for (int i = 0; i < points.Length; i += 2) occupied.Add(SKRect.Create(points[i].X - pathWidth * .5f, points[i].Y - pathWidth * .5f, pathWidth, pathWidth));
+            var mid = points[(int)(points.Length / 2d)];
             if (f.AimingMovement)
             {
                 Circle(c, mid, 9, TTBadge, TTGold, 1.4f);
@@ -49,7 +49,7 @@ internal static partial class TacticalBattleMapRenderer
             if (Recording is { } layout) layout.Rects["endpoint:" + row.Unit.Id] = SKRect.Create(end.X - 6, end.Y - 6, 12, 12);
             if (!selected)
             {
-                float angle = (float)(row.Path[^1].Course * Math.PI / 180);
+                float angle = (float)(row.Path[^1].Course * Math.PI / 180d);
                 var direction = new SKPoint(MathF.Cos(angle), MathF.Sin(angle));
                 var tail = end - Scale(direction, 9 * strokeScale);
                 var side = Scale(new(-direction.Y, direction.X), 6 * strokeScale);

@@ -28,8 +28,8 @@ internal static class TacticalBattleSkinRenderScope
         // would draw a wrong heading or leave frames unused, so the sheet is rejected.
         if (image is null || !PositiveInteger(columns) || frames != TacticalShipSprites.Directions ||
             frames % columns != 0 || image.Width % (int)columns != 0) return null;
-        int cell = image.Width / (int)columns;
-        return cell > 0 && image.Height == cell * ((int)frames / (int)columns)
+        int cell = (int)((double)image.Width / columns);
+        return cell > 0 && image.Height == cell * (int)((double)frames / columns)
             ? new(image, (int)columns, (int)frames, cell) : null;
     }
 

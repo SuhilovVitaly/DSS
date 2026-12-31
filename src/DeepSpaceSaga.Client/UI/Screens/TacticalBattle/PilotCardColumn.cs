@@ -85,7 +85,7 @@ internal sealed class PilotCardColumn
     internal static void ApplySlider(TacticalBattleOrders orders, bool speed, float x, float start, float end)
     {
         if (orders.Capture().SelectedOrder is not { } row) return;
-        double fraction = Math.Clamp((x - (double)start) / (end - start), 0, 1);
+        double fraction = PyMath.Clamp((x - (double)start) / (double)(end - start), 0, 1);
         if (speed) orders.SetSpeed(row.MinimumSpeed + fraction * (row.MaximumSpeed - row.MinimumSpeed));
         else orders.SetTurn((2 * fraction - 1) * row.MaximumTurn);
     }
@@ -97,7 +97,7 @@ internal sealed class PilotCardColumn
     {
         if (!float.IsFinite(delta) || delta == 0 || Layout.MaxScroll == 0 || !ContainsColumn(point))
             return false;
-        _scroll = Math.Clamp(_scroll - 40 * Math.Sign(delta), 0, Layout.MaxScroll);
+        _scroll = (float)PyMath.Clamp(_scroll - 40 * Math.Sign(delta), 0, Layout.MaxScroll);
         return true;
     }
 
@@ -194,8 +194,8 @@ internal sealed class PilotCardColumn
 
         if (Layout.MaxScroll == 0) return;
         var track = ScrollTrack;
-        float thumbHeight = Math.Max(24, track.Height * track.Height / Layout.ContentHeight);
-        float thumbTop = track.Top + (track.Height - thumbHeight) * Layout.Scroll / Layout.MaxScroll;
+        float thumbHeight = (float)PyMath.Max(24, track.Height * track.Height / (double)Layout.ContentHeight);
+        float thumbTop = track.Top + (float)((track.Height - thumbHeight) * Layout.Scroll / (double)Layout.MaxScroll);
         const string scrollRole = "ui.pilot-card.scroll";
         var role = new Skin.Role(scrollRole, ScopeRoot: scrollRole);
         using var paint = new SKPaint { IsAntialias = true, Color = Skin.Color(role, "fill", Track) };
@@ -286,7 +286,7 @@ internal sealed class PilotCardColumn
         DrawWeapon(c, card, r.Left + 41, r.Top + 38, 5.6f, 106, SKColor.Parse("#9AAABB"), italic: true);
         if (unit is not null)
         {
-            int factor = Math.Max(1, TacticalShipSprites.Factor(TacticalShipSprites.CanvasScale(c)) / 2);
+            int factor = (int)PyMath.Max(1, TacticalShipSprites.Factor(TacticalShipSprites.CanvasScale(c)) / 2d);
             TacticalShipSprites.Draw(c, unit, new(r.Right - 14, r.Top + 10), true, 0,
                 factor: factor, shadow: false, unitScale: .85f);
         }
@@ -305,7 +305,7 @@ internal sealed class PilotCardColumn
             var box = SKRect.Create(r.Left + 50, y, width, height);
             string role = "ui.bar." + kind;
             var stat = card.Stats.FirstOrDefault(s => s.Kind == kind);
-            double fraction = Math.Clamp(stat?.Fill ?? 0, 0, 1);
+            double fraction = PyMath.Clamp(stat?.Fill ?? 0, 0, 1);
             var icon = new SKPoint(r.Left + 45, box.MidY);
             PilotCardIcons.StatIcon(c, kind, icon, destroyed ? Muted : gold, .5f);
             Bar(c, box.Left, box.Top, width, height, fraction, color, role);
