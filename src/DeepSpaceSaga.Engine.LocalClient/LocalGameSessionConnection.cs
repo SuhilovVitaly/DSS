@@ -367,6 +367,7 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
                         ? DemoCampaignReasons.IdentityConflict : "chapter_checkpoint_pending", pending.Receipt!.Revision);
 
                 var write = _chapterWrite ??= new(command);
+                bool previousStorageFailure = write.StorageFailed;
                 write.StorageFailed = false;
                 bool published = false;
                 try
@@ -377,6 +378,11 @@ public sealed partial class LocalGameSessionConnection : IGameSessionConnection,
                         await WriteSaveAsync(SaveSlotNaming.ContinuationSlotId, null, cancellationToken).ConfigureAwait(false);
                     published = true;
                     return receipt;
+                }
+                catch (OperationCanceledException)
+                {
+                    write.StorageFailed = previousStorageFailure;
+                    throw;
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                 {

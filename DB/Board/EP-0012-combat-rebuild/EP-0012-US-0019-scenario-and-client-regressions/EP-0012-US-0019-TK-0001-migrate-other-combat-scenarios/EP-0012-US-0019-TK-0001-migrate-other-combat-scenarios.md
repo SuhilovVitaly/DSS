@@ -29,7 +29,7 @@ D-USER-01: внешние файлы игнорируются. D-USER-02: UI fee
 | File | Current state | Allowed change |
 |---|---|---|
 | [src/DeepSpaceSaga.Client/Scenarios/PlayerShipOnly/scenario.json](../../../../../src/DeepSpaceSaga.Client/Scenarios/PlayerShipOnly/scenario.json) | Существует: src/DeepSpaceSaga.Client/Scenarios/PlayerShipOnly/scenario.json:1; { | Только изменения для scope этой карточки и served AC. |
-| [src/DeepSpaceSaga.Client/Scenarios/CombatMukhaSingle/scenario.json](../../../../../src/DeepSpaceSaga.Client/Scenarios/CombatMukhaSingle/scenario.json) | Существует: src/DeepSpaceSaga.Client/Scenarios/CombatMukhaSingle/scenario.json:1; { | Только изменения для scope этой карточки и served AC. |
+| [src/DeepSpaceSaga.Client/Scenarios/CombatMukhaSingle/scenario.json](https://github.com/SuhilovVitaly/DSS/blob/99da95186664b80b51f10768b8bb705be3d9ffc1/src/DeepSpaceSaga.Client/Scenarios/CombatMukhaSingle/scenario.json) | Существует: src/DeepSpaceSaga.Client/Scenarios/CombatMukhaSingle/scenario.json:1; { | Только изменения для scope этой карточки и served AC. |
 | `tests/DeepSpaceSaga.Client.Tests/PointCombatUS0019TK0001Tests.cs` | **NEW — proposed**, сейчас отсутствует | Named cases ниже; независимые expected значения. |
 
 | `src/DeepSpaceSaga.Client/Scenarios/Default/scenario.json` | Remaining retired autoDefenseEnabled data flags | Remove only obsolete automatic-PD flags; retain all trading/economy/loadout/physics data. |

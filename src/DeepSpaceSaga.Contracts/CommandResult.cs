@@ -124,6 +124,7 @@ public sealed record TradeExecutionReceipt(
 /// </summary>
 public static class CommandReasonCodes
 {
+    public const string InactiveRouteContract = "inactive_route_contract";
     public const string EngineDisabled = "engine_disabled";
     public const string InvalidTurnPayload = "invalid_turn_payload";
     public const string InvalidSpeedPayload = "invalid_speed_payload";

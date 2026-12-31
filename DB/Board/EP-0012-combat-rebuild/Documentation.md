@@ -39,12 +39,12 @@ HEAD: `c894925d187c90a658d1e25958feed69a45d7e41`. Рабочее дерево п
 | [src/DeepSpaceSaga.Engine/SimulationClock.cs:43](../../../src/DeepSpaceSaga.Engine/SimulationClock.cs) | x1: одна физическая секунда за четыре реальные; остаток четвертей сохраняется. |
 | [src/DeepSpaceSaga.Engine/Scenario/ScenarioData.cs:33](../../../src/DeepSpaceSaga.Engine/Scenario/ScenarioData.cs) | CurrentSaveFormatVersion=17; новый save18 пока проектируется. |
 | [src/DeepSpaceSaga.Contracts/PlayerCommand.cs:6](../../../src/DeepSpaceSaga.Contracts/PlayerCommand.cs) | Текущий PlayerCommand содержит TargetWorldX/Y и ModeId; новых launch/evade полей ещё нет. |
-| [src/DeepSpaceSaga.Contracts/CombatSnapshot.cs:7](../../../src/DeepSpaceSaga.Contracts/CombatSnapshot.cs) | Публичные legacy команды torpedo.fire/selfDestruct и старые DTO. |
-| [src/DeepSpaceSaga.Engine/SimulationEngine.Combat.cs:25](../../../src/DeepSpaceSaga.Engine/SimulationEngine.Combat.cs) | TryStartTorpedoFire — текущая точка запуска; AdvanceCombatTo на232, ApplyModuleHit на513. |
+| [src/DeepSpaceSaga.Contracts/CombatSnapshot.cs:7](https://github.com/SuhilovVitaly/DSS/blob/99da95186664b80b51f10768b8bb705be3d9ffc1/src/DeepSpaceSaga.Contracts/CombatSnapshot.cs) | Публичные legacy команды torpedo.fire/selfDestruct и старые DTO. |
+| [src/DeepSpaceSaga.Engine/SimulationEngine.Combat.cs:25](https://github.com/SuhilovVitaly/DSS/blob/99da95186664b80b51f10768b8bb705be3d9ffc1/src/DeepSpaceSaga.Engine/SimulationEngine.Combat.cs) | TryStartTorpedoFire — текущая точка запуска; AdvanceCombatTo на232, ApplyModuleHit на513. |
 | [src/DeepSpaceSaga.Engine/Content/EngineContentLoader.cs:197](../../../src/DeepSpaceSaga.Engine/Content/EngineContentLoader.cs) | LoadCombatRules/LoadCombatRulesAndModes на203 пока связывают rules и modes. |
 | [src/DeepSpaceSaga.Engine/Content/ModuleTypeDefinition.cs:5](../../../src/DeepSpaceSaga.Engine/Content/ModuleTypeDefinition.cs) | Текущая module schema содержит guided projectile, chance, barrels и burst поля. |
-| [src/DeepSpaceSaga.Client/SnapshotBuffer.Presentation.cs:110](../../../src/DeepSpaceSaga.Client/SnapshotBuffer.Presentation.cs) | Подтверждённая сцена имеет150ms real presentation delay; ответы команд обходят playback. |
-| [tests/DeepSpaceSaga.Client.Tests/CombatScenariosContentTests.cs:15](../../../tests/DeepSpaceSaga.Client.Tests/CombatScenariosContentTests.cs) | Discovery и production loader тестируют боевые scenarios; existing test содержит Shmel fixtures. |
+| [src/DeepSpaceSaga.Client/SnapshotBuffer.Presentation.cs:110](https://github.com/SuhilovVitaly/DSS/blob/99da95186664b80b51f10768b8bb705be3d9ffc1/src/DeepSpaceSaga.Client/SnapshotBuffer.Presentation.cs) | Подтверждённая сцена имеет150ms real presentation delay; ответы команд обходят playback. |
+| [tests/DeepSpaceSaga.Client.Tests/CombatScenariosContentTests.cs:15](https://github.com/SuhilovVitaly/DSS/blob/99da95186664b80b51f10768b8bb705be3d9ffc1/tests/DeepSpaceSaga.Client.Tests/CombatScenariosContentTests.cs) | Discovery и production loader тестируют боевые scenarios; existing test содержит Shmel fixtures. |
 | [DB/Documentation/01-Requirements/EngineRequirements.md:5474](../../Documentation/01-Requirements/EngineRequirements.md) | Phase Four Module Combat — действующий baseline; EP12 пока лишь предлагаемый superseding контракт. |
 
 ## 1. Цель

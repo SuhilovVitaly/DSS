@@ -41,6 +41,6 @@
 Диалоговые эффекты исполняются транзакционно и не повторяются из-за redraw.
 Если служба безопасности станции уничтожает корабль игрока, мир останавливается,
 сохранение запрещено, а клиент показывает терминальный экран «Корабль уничтожен»
-с выбором «Загрузить» или «Главное меню».
+с действиями продолжения с контрольной точки, новой кампании, ручной загрузки и выхода в главное меню. Для продолжения нужен подходящий слот. Отдельный порядок действует при [поражении в засаде Aurora v2](../Screens/BattleResults.md).
 
 Источники: [DialogueEffectTransaction.cs](../../../../src/DeepSpaceSaga.Engine/Dialogue/DialogueEffectTransaction.cs), [StationSecuritySystem.cs](../../../../src/DeepSpaceSaga.Engine/Dialogue/StationSecuritySystem.cs), [ShipDestroyedScreen.cs](../../../../src/DeepSpaceSaga.Client/UI/Screens/ShipDestroyed/ShipDestroyedScreen.cs).

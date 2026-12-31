@@ -11,4 +11,4 @@ The [ticket-to-commit ledger](CommitLedger.md) maps all 38 tickets to full pushe
 
 ## Продолжение2026-10-16: EP-0010
 
-[Боевые доклады экипажа](../../Documentation/04-Engineering/CombatReports.md) реализованы поверх EP9; optional child Version1 не меняет root Save17. Собственные balance/native gates EP9 этим не закрываются. [Текущий статус EP10](../EP-0010-combat-reports/ImplementationStatus.md).
+[Боевые доклады экипажа](https://github.com/SuhilovVitaly/DSS/blob/b28c992c6b2705958f411f506638304e9ccde6a5/DB/Documentation/04-Engineering/CombatReports.md) реализованы поверх EP9; optional child Version1 не меняет root Save17. Собственные balance/native gates EP9 этим не закрываются. [Текущий статус EP10](../EP-0010-combat-reports/ImplementationStatus.md).

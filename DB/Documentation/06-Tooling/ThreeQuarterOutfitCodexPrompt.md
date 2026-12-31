@@ -1,5 +1,7 @@
 # Промпт Codex для нового костюма W8 в двух позах
 
+> **Архив W8.** Инструкция относится к прежнему набору. Ссылки на файлы W8 ведут к их версиям в Git. Пути внутри набора отсчитываются от архивной папки W8. Для текущего экипажа см. [W11 и M11](../03-Design/DialoguePortraits.md).
+
 Для каждого нового дизайна выпускай только женское тело Medium в двух позах.
 
 ---
@@ -9,7 +11,7 @@
 | Поза | Клиентский PNG относительно `Images/Persons/W8/` | Манифест | Значение `outfits[ID]` |
 |---|---|---|---|
 | Стойка | `Clothes/ThreeQuarterOutfit/<ID>.png` | [three-quarter-right/pose.json](../../../../DSS-Images/Characters/W8/Antropik/three-quarter-right/pose.json) | `Clothes/ThreeQuarterOutfit/<ID>.png` |
-| Пленный | `Clothes/Prisoner/<ID>.png` | [Clothes/Prisoner/Templates/pose.json](../../../src/DeepSpaceSaga.Client/Images/Persons/W8/Clothes/Prisoner/Templates/pose.json) | `../<ID>.png` |
+| Пленный | `Clothes/Prisoner/<ID>.png` | [Clothes/Prisoner/Templates/pose.json](https://github.com/SuhilovVitaly/DSS/blob/0de1185f0dddbb1e8be6cc3a4264ac8fbcc3cbdd/src/DeepSpaceSaga.Client/Images/Persons/W8/Clothes/Prisoner/Templates/pose.json) | `../<ID>.png` |
 
 ## Экспорт готового рисунка
 
@@ -29,7 +31,7 @@
 
 ## Комплекция Medium
 
-Для каждого костюма Medium передай генератору целиком эталон пропорций и позы с исходного прозрачного холста W8. Для стойки это [STANDING-MANNEQUIN.png](../../../src/DeepSpaceSaga.Client/Images/Persons/W8/Templates/STANDING-MANNEQUIN.png) (282×747), для пленника — [PRISONER-MANNEQUIN.png](../../../src/DeepSpaceSaga.Client/Images/Persons/W8/Templates/PRISONER-MANNEQUIN.png) (480×747). Одежда повторяет тело своего манекена. Из образца костюма бери крой, материалы, цвет и фурнитуру.
+Для каждого костюма Medium передай генератору целиком эталон пропорций и позы с исходного прозрачного холста W8. Для стойки это [STANDING-MANNEQUIN.png](https://github.com/SuhilovVitaly/DSS/blob/0de1185f0dddbb1e8be6cc3a4264ac8fbcc3cbdd/src/DeepSpaceSaga.Client/Images/Persons/W8/Templates/STANDING-MANNEQUIN.png) (282×747), для пленника — [PRISONER-MANNEQUIN.png](https://github.com/SuhilovVitaly/DSS/blob/0de1185f0dddbb1e8be6cc3a4264ac8fbcc3cbdd/src/DeepSpaceSaga.Client/Images/Persons/W8/Templates/PRISONER-MANNEQUIN.png) (480×747). Одежда повторяет тело своего манекена. Из образца костюма бери крой, материалы, цвет и фурнитуру.
 
 До выбора мастера сверь верхний срез и основание шеи, плечевые суставы, кисти, колени и стопы с ориентирами позы. Сохрани линию опоры и длины конечностей.
 
@@ -37,26 +39,26 @@
 
 ## Контроль пропорций Medium
 
-Для стойки приложи [базовый манекен в полный рост](../../../src/DeepSpaceSaga.Client/Images/Persons/W8/Templates/STANDING-MANNEQUIN.png) как PROPORTION ONLY. На холсте 282×747 в (0, 0) наложи полупрозрачный контур манекена и отметь точки из клиентского манифеста. Проверь плечевые суставы, грудную клетку между рукавами, оси рук, кисти, колени и опоры стоп. Ориентиры тела хранятся в `landmarks` манифеста позы. Наплечники и подол могут выступать за подложку. Сохрани место для фигуры внутри одежды. Если плечи и грудь съехали, перерисуй соответствующую одежду на подложке. Глобальное растяжение и локальная деформация тела по отдельно выставленным точкам нарушают пропорции между ними.
+Для стойки приложи [базовый манекен в полный рост](https://github.com/SuhilovVitaly/DSS/blob/0de1185f0dddbb1e8be6cc3a4264ac8fbcc3cbdd/src/DeepSpaceSaga.Client/Images/Persons/W8/Templates/STANDING-MANNEQUIN.png) как PROPORTION ONLY. На холсте 282×747 в (0, 0) наложи полупрозрачный контур манекена и отметь точки из клиентского манифеста. Проверь плечевые суставы, грудную клетку между рукавами, оси рук, кисти, колени и опоры стоп. Ориентиры тела хранятся в `landmarks` манифеста позы. Наплечники и подол могут выступать за подложку. Сохрани место для фигуры внутри одежды. Если плечи и грудь съехали, перерисуй соответствующую одежду на подложке. Глобальное растяжение и локальная деформация тела по отдельно выставленным точкам нарушают пропорции между ними.
 
 У стоящего Medium ориентиром служат наружные границы фигуры вместе с руками ниже наплечников. На y=190, 200 и 210 измеряй крайние x непосредственно на текущем клиентском `referenceBody` при альфе ≥128. Допускай до 3 px внутрь с каждой стороны для разницы кроя и сглаживания. При проверке Medium требуй покрытия этой минимальной ширины. Валидатор измеряет крайние точки силуэта вместе с рукавами. После него на наложении 1:1 отдельно сверь ширину грудной клетки между рукавами, просветы между торсом и руками и положение суставов с подложкой этого размера. Слишком узкий торс требует правки даже при успешной автоматической проверке.
 
-Проверь сохранённый PNG стойки Medium [инструментом пропорций](../../../../DSS-Images/Characters/W8/Antropik/tools/check_standing_proportions.py): из Antropik выполни `python tools/check_standing_proportions.py --body <путь-к-PNG-стойки>`. Слева покажи целый манекен, справа — целый костюм с той же контрольной головой в масштабе 1:1. Для этого положи [отдельный слой головы без волос](../../../src/DeepSpaceSaga.Client/Images/Persons/W8/Templates/STANDING-BALD-HEAD.png) на цельное тело в (0, 0). Используй такой же холст и опору. Для пленного сделай аналогичную пару с его `referenceHead` на двух полных телах; контрольные строки стойки относятся только к стойке. Сохрани ростовые сравнения вместе с результатом измерений.
+Проверь сохранённый PNG стойки Medium [инструментом пропорций](../../../../DSS-Images/Characters/W8/Antropik/tools/check_standing_proportions.py): из Antropik выполни `python tools/check_standing_proportions.py --body <путь-к-PNG-стойки>`. Слева покажи целый манекен, справа — целый костюм с той же контрольной головой в масштабе 1:1. Для этого положи [отдельный слой головы без волос](https://github.com/SuhilovVitaly/DSS/blob/0de1185f0dddbb1e8be6cc3a4264ac8fbcc3cbdd/src/DeepSpaceSaga.Client/Images/Persons/W8/Templates/STANDING-BALD-HEAD.png) на цельное тело в (0, 0). Используй такой же холст и опору. Для пленного сделай аналогичную пару с его `referenceHead` на двух полных телах; контрольные строки стойки относятся только к стойке. Сохрани ростовые сравнения вместе с результатом измерений.
 
 ## Художественный стиль костюма
 
-Для стойки и пленного используй [Portraits-Master](../../../src/DeepSpaceSaga.Client/Images/Persons/W8/Portraits-Master) как источник рисовки. Выбери из текущего содержимого папки образец, на котором видны ткань и фурнитура. Приложи его целиком или возьми фрагмент с одеждой с пометкой `STYLE ONLY`. Образец показывает контур швов, тени в складках, блики на коже и металле, количество деталей на карманах и застёжках в игровом масштабе. Крой, цвет и материалы бери из заказа. Позу, силуэт и стык шеи определяют подложка соответствующей позы и её шаблон.
+Для стойки и пленного используй [Portraits-Master](https://github.com/SuhilovVitaly/DSS/tree/0de1185f0dddbb1e8be6cc3a4264ac8fbcc3cbdd/src/DeepSpaceSaga.Client/Images/Persons/W8/Portraits-Master) как источник рисовки. Выбери из текущего содержимого папки образец, на котором видны ткань и фурнитура. Приложи его целиком или возьми фрагмент с одеждой с пометкой `STYLE ONLY`. Образец показывает контур швов, тени в складках, блики на коже и металле, количество деталей на карманах и застёжках в игровом масштабе. Крой, цвет и материалы бери из заказа. Позу, силуэт и стык шеи определяют подложка соответствующей позы и её шаблон.
 
 ## Прочитай сначала
 
-1. [Клиентский манифест стойки](../../../src/DeepSpaceSaga.Client/Images/Persons/W8/Clothes/ThreeQuarterOutfit/Templates/pose.json) задаёт холст, нижний слой `referenceBody`, контрольную голову `referenceHead` и координаты `portrait.drawOrigin`. Пути к эталонам разрешай от каталога клиентского манифеста.
-2. Для геометрии и света шеи бери [тело стойки без головы](../../../src/DeepSpaceSaga.Client/Images/Persons/W8/Templates/STANDING-HEADLESS.png) в родных координатах. Оно задаёт обе кромки, основание шеи и тень под челюстью. На нём выполняй [проверку посадки](#цвет-и-геометрия-стойки).
+1. [Клиентский манифест стойки](https://github.com/SuhilovVitaly/DSS/blob/0de1185f0dddbb1e8be6cc3a4264ac8fbcc3cbdd/src/DeepSpaceSaga.Client/Images/Persons/W8/Clothes/ThreeQuarterOutfit/Templates/pose.json) задаёт холст, нижний слой `referenceBody`, контрольную голову `referenceHead` и координаты `portrait.drawOrigin`. Пути к эталонам разрешай от каталога клиентского манифеста.
+2. Для геометрии и света шеи бери [тело стойки без головы](https://github.com/SuhilovVitaly/DSS/blob/0de1185f0dddbb1e8be6cc3a4264ac8fbcc3cbdd/src/DeepSpaceSaga.Client/Images/Persons/W8/Templates/STANDING-HEADLESS.png) в родных координатах. Оно задаёт обе кромки, основание шеи и тень под челюстью. На нём выполняй [проверку посадки](#цвет-и-геометрия-стойки).
 3. [fabric-mask.png](../../../../DSS-Images/Characters/W8/Antropik/work/outfit/fabric-mask.png) и [skin-mask.png](../../../../DSS-Images/Characters/W8/Antropik/work/outfit/skin-mask.png) задают редактируемую ткань и защищённую кожу. Используй их альфа-каналы в координатах тела.
 4. [Промпт для портретов](ThreeQuarterCharacterCodexPrompt.md) описывает общий атлас, а [контракт skinTone](ThreeQuarterCharacterSkinTone.md) — общий полутон открытой кожи при рисовании и сборке.
 
 Рабочая папка — `D:/DeepSpaceSaga/DSS-Images/Characters/W8/Antropik`. Python — `D:/DeepSpaceSaga/DSS-Images/tools/modular-character-pilot/.venv/Scripts/python.exe`.
 
-Клиентский корень W8 — `D:/DeepSpaceSaga/DSS/src/DeepSpaceSaga.Client/Images/Persons/W8`. Для примерки выбери зарегистрированный портрет с двумя атласами и общим тоном. При пустом каталоге проверь костюм на общих шаблонах; матрицу с пятью эмоциями проверь после выпуска первого нового портрета.
+Используйте корень отдельной рабочей копии архивного набора W8. Для примерки выбери зарегистрированный портрет с двумя атласами и общим тоном. При пустом каталоге проверь костюм на общих шаблонах; матрицу с пятью эмоциями проверь после выпуска первого нового портрета.
 
 **Область применения.** Выпускай тела основного W8. Каждый размерный ID регистрируется в обеих позах. В стойке целая шея принадлежит телу, поверх него накладывается ячейка портрета.
 
@@ -176,7 +178,7 @@ and the natural overlaps of the gently bent fingers, including inside gloves.
 
 ## Шаг 5. Перенеси дизайн на готовый шаблон пленного
 
-1. Открой [игровой манифест пленника](../../../src/DeepSpaceSaga.Client/Images/Persons/W8/Clothes/Prisoner/Templates/pose.json). Поля `referenceBody` и `poseMannequin` указывают на [PRISONER-MANNEQUIN.png](../../../src/DeepSpaceSaga.Client/Images/Persons/W8/Templates/PRISONER-MANNEQUIN.png). Передай этот PNG целиком как основу рисунка. Сохрани холст 480×747, положение шеи, плеч, таза и опор по `landmarks` и `groundRow`.
+1. Открой [игровой манифест пленника](https://github.com/SuhilovVitaly/DSS/blob/0de1185f0dddbb1e8be6cc3a4264ac8fbcc3cbdd/src/DeepSpaceSaga.Client/Images/Persons/W8/Clothes/Prisoner/Templates/pose.json). Поля `referenceBody` и `poseMannequin` указывают на [PRISONER-MANNEQUIN.png](https://github.com/SuhilovVitaly/DSS/blob/0de1185f0dddbb1e8be6cc3a4264ac8fbcc3cbdd/src/DeepSpaceSaga.Client/Images/Persons/W8/Templates/PRISONER-MANNEQUIN.png). Передай этот PNG целиком как основу рисунка. Сохрани холст 480×747, положение шеи, плеч, таза и опор по `landmarks` и `groundRow`.
 2. Рисуй костюм поверх манекена без головы в его исходном масштабе. Готовая стойка служит образцом дизайна, образец из `Portraits-Master` — образцом рисовки. Повтори материалы, цвета, панели, застёжки и отделку с учётом наклона корпуса и сгиба конечностей. Для перекраски сохрани геометрию одобренного тела пленника.
 3. Экспортируй цельный рисунок по разделу [«Экспорт готового рисунка»](#экспорт-готового-рисунка) как RGBA8 со straight alpha. Для открытого кроя подготовь именную маску кожи по готовому PNG. Проверь наклон воротника и стык шеи с отдельной контрольной головой в исходных координатах.
 

@@ -28,10 +28,10 @@ D-USER-01: внешние файлы игнорируются. D-USER-02: UI fee
 
 | File | Current state | Allowed change |
 |---|---|---|
-| [src/DeepSpaceSaga.Engine/SimulationEngine.PointCombat.cs](../../../../../src/DeepSpaceSaga.Engine/SimulationEngine.PointCombat.cs) | Shared area resolver | Manual trigger uses same damage path at current physical position. |
+| [src/DeepSpaceSaga.Engine/SimulationEngine.PointCombat.cs](https://github.com/SuhilovVitaly/DSS/blob/99da95186664b80b51f10768b8bb705be3d9ffc1/src/DeepSpaceSaga.Engine/SimulationEngine.PointCombat.cs) | Shared area resolver | Manual trigger uses same damage path at current physical position. |
 | [src/DeepSpaceSaga.Engine/SimulationEngine.cs](../../../../../src/DeepSpaceSaga.Engine/SimulationEngine.cs) | Существует: src/DeepSpaceSaga.Engine/SimulationEngine.cs:17; public sealed partial class SimulationEngine : IDisposable | Только изменения для scope этой карточки и served AC. |
 | `tests/DeepSpaceSaga.Engine.Tests/PointCombatUS0003TK0004Tests.cs` | **NEW — proposed**, сейчас отсутствует | Named cases ниже; независимые expected значения. |
-| [tests/DeepSpaceSaga.Engine.Tests/PointCombatUS0003TK0002Tests.cs](../../../../../tests/DeepSpaceSaga.Engine.Tests/PointCombatUS0003TK0002Tests.cs) | Point registry fixture | Add real torpedo.detonate definition/binding for all point integration cases. |
+| [tests/DeepSpaceSaga.Engine.Tests/PointCombatUS0003TK0002Tests.cs](https://github.com/SuhilovVitaly/DSS/blob/99da95186664b80b51f10768b8bb705be3d9ffc1/tests/DeepSpaceSaga.Engine.Tests/PointCombatUS0003TK0002Tests.cs) | Point registry fixture | Add real torpedo.detonate definition/binding for all point integration cases. |
 
 ## Public API after the change
 

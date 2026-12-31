@@ -29,10 +29,8 @@ public sealed partial class GameSessionScreen
             return campaign?.Transport?.StationJobs is { DockedStationId: null } board &&
                 board.Obligations.Any(j => j.ContractId == id && j.Status == "active" && j.Target == goal &&
                     j.ObjectiveId == goal.Id && j.Reason is null or "distance");
-        if (goal.Kind != "beacon") return false;
-        return campaign?.WreckScan is { ChapterComplete: false, ModuleId: not null, Blocker: "distance" } scan &&
-            campaign.Survey?.LocalBeacon is { } beacon && scan.BeaconId == beacon.Id && goal.Id == beacon.Id &&
-            goal.X == beacon.X && goal.Y == beacon.Y && goal.RadiusKm == scan.RadiusKm;
+        return goal.Kind == "beacon" && campaign?.Survey?.LocalBeacon is { } beacon &&
+            goal.Id == beacon.Id && goal.X == beacon.X && goal.Y == beacon.Y;
     }
 
     private void ClearDraft()
@@ -129,22 +127,42 @@ public sealed partial class GameSessionScreen
         var draft = route.Request with { Points = route.Request.Points.RemoveRange(0, route.Index) };
         _flightCard.Draft = draft;
         _journalStops.Clear();
+        if (!draft.ContractIds.IsDefaultOrEmpty)
+        {
+            var world = _buffer.Latest!.Snapshot;
+            var board = world.DemoCampaign?.Transport?.StationJobs;
+            foreach (var id in draft.ContractIds)
+            {
+                var job = board?.Obligations.FirstOrDefault(j => j.ContractId == id);
+                if (job?.Target is not { } goal)
+                {
+                    ClearDraft();
+                    _returnToJournal = true;
+                    return;
+                }
+                var point = new FlightPoint(goal.X, goal.Y);
+                if (draft.Points.Contains(point))
+                    _journalStops[point] = new(world.WorldRevision, route.ObjectId, goal, id);
+            }
+        }
         _pausedDraft = route.Status == FlightStatus.Paused ? (route.Id, draft) : null;
         _routeRow = 0;
         _dragRoute = -1;
         _routeCoordinate = draft.Points[^1];
         _routeObject = _routeCoordinate.ObjectId;
         _routeIssue = null;
-        _routeGoal = null;
+        _routeGoal = _journalStops.GetValueOrDefault(_routeCoordinate)?.Goal;
     }
 
     internal void StartDraft(FlightRequest draft)
     {
         if (!ReferenceEquals(draft, _flightCard.Draft) || !ValidateJournalDraft()) return;
         if (!ManeuverEngineReady(PanelEngine) || !draft.HasValidRoute()) { _routeIssue = "ArriveDenied"; return; }
-        if (_pausedDraft is { } paused && ReferenceEquals(draft, paused.Draft))
-            SubmitFlight(new(FlightModes.Resume, ExpectedId: paused.Id));
-        else SubmitFlight(draft);
+        var request = _pausedDraft is { } paused && ReferenceEquals(draft, paused.Draft)
+            ? new FlightRequest(FlightModes.Resume, ExpectedId: paused.Id) : draft;
+        var ids = draft.Points.Select(p => _journalStops.GetValueOrDefault(p)?.ContractId)
+            .OfType<string>().Distinct(StringComparer.Ordinal).ToArray();
+        SubmitFlight(request with { ContractIds = ids.Length == 0 ? default : [.. ids] });
     }
 
     private void OpenRoute(FlightPoint point, string? id, GameSessionHandle.Course? course = null)
@@ -211,9 +229,10 @@ public sealed partial class GameSessionScreen
         if (_flightCard.Draft == draft) return;
         _routeObject = goal != null ? null : contact;
         _routeGoal = goal;
-        if (goal == null || _journalStops.Count == 0 || _buffer.Latest?.Snapshot is not { } world) return;
+        if (goal == null || _buffer.Latest?.Snapshot is not { } world) return;
         var job = world.DemoCampaign?.Transport?.StationJobs?.Obligations
             .FirstOrDefault(j => j.Status == "active" && j.Target == goal);
+        if (job == null && goal.Kind != "beacon") return;
         _journalStops.TryAdd(point, new(world.WorldRevision, world.PlayerShipObjectId!, goal, job?.ContractId));
         ValidateJournalDraft();
     }

@@ -4,6 +4,7 @@ using DeepSpaceSaga.Client.UI.Screens.Station;
 using DeepSpaceSaga.Contracts;
 using DeepSpaceSaga.Engine;
 using DeepSpaceSaga.Engine.LocalClient;
+using SkiaSharp;
 
 namespace DeepSpaceSaga.Client.Tests;
 
@@ -77,6 +78,45 @@ public class Alpha5842
             Assert.True(AuroraShopScreen.Finished(true, loaded.CaptureSnapshot().DemoCampaign));
         }
         finally { dir.Delete(true); }
+    }
+
+    [Theory]
+    [InlineData("return", true, null)]
+    [InlineData("choose", false, null)]
+    [InlineData("restock", false, "port")]
+    public async Task EndingShowsJournalAction(string action, bool paid, string? port)
+    {
+        await using var session = new GameSessionHandle(new ShopScreenConnection(), deferDebugTuningWrites: true);
+        var jobs = new StationJobsSnapshot([], [], 0, port) { CompletedOrders = 1, PaidThisTrip = paid };
+        var done = new DemoCampaignSnapshot(1, 1, Transport: new() { StationJobs = jobs })
+        {
+            WreckScan = new("17b", "module", "complete", "field", true)
+        };
+        session.Buffer.Update(new(1, 100, SimulationSpeed.Speed0, [], DemoCampaign: done));
+        var journal = new AuroraShopScreen(session, "orders", alpha: true);
+        using var bitmap = new SKBitmap(1920, 1080);
+        using var canvas = new SKCanvas(bitmap);
+        canvas.Scale(1.5f);
+        foreach (var language in new[] { "Russian", "English" })
+        {
+            var strings = Alpha5811.Read(language);
+            SKColor[] Render()
+            {
+                using var locale = Localization.UseLocaleForTests(language, strings);
+                canvas.Clear();
+                journal.Render(canvas, 1280, 720);
+                return bitmap.Pixels;
+            }
+            var actual = Render();
+            // Changing just the action must affect the footer, leaving the ending and buttons intact.
+            strings["Aurora.Alpha.journal." + action] = "X";
+            var probe = Render();
+            int start = 852 * bitmap.Width; // (40 + 528) at 150%
+            int end = start + 51 * bitmap.Width;
+            Assert.True(actual.AsSpan(0, start).SequenceEqual(probe.AsSpan(0, start)));
+            Assert.False(actual.AsSpan(start, end - start).SequenceEqual(probe.AsSpan(start, end - start)));
+            Assert.True(actual.AsSpan(end).SequenceEqual(probe.AsSpan(end)));
+        }
     }
 
     [Fact]

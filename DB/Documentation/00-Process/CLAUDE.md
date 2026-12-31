@@ -32,7 +32,7 @@ SnapshotBuffer хранит историю представления, подг�
 Settings.json рядом с executable перечисляет каталоги и defaultScenario.
 EngineContentLoader валидирует данные и создаёт registry до публикации мира.
 New Game, выбранный сценарий и Load используют фабрику локальных сессий.
-Слоты, Scenarios и DebugTuning ищутся относительно `AppContext.BaseDirectory`.
+В рабочей сборке каталоги Saves, Scenarios и DebugTuning находятся относительно `AppContext.BaseDirectory`. В [публичной Demo и закрытой альфе](../06-Tooling/DemoRelease.md) сценарии читаются из установки, слоты и пользовательские настройки находятся в отдельных профилях, внешний файл DebugTuning отключён.
 
 ## Проверки и изменения
 

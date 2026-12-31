@@ -80,7 +80,7 @@ public class Alpha6012
         game.CaptureSnapshot();
     }
 
-    internal static void Arrive(SimulationEngine game)
+    internal static void Arrive(SimulationEngine game, SimulationSpeed dockingSpeed = SimulationSpeed.Speed0)
     {
         Choose(game, "course", "fly");
         game.LoadScenario(game.CaptureSaveStateForTests(259200000, SimulationSpeed.Speed0, 864000), true);
@@ -92,7 +92,9 @@ public class Alpha6012
             Send(game, ShipEngineCommandTypes.DirectionSynchronization);
             Advance(game, 20000);
         }
+        Assert.Null(game.TrySetSpeed(dockingSpeed));
         Send(game, NavigationComputerCommandTypes.Dock);
+        Assert.Equal(dockingSpeed, game.CaptureSaveState().GameState.DialogueState!.ResumeSpeed);
     }
 
     internal sealed class Visit : IAsyncDisposable
@@ -106,12 +108,12 @@ public class Alpha6012
         internal readonly ScenarioFile BeforeProfile;
         internal readonly ConfirmLieutenantCommand Pilot;
 
-        internal Visit(bool enabled = true)
+        internal Visit(bool enabled = true, SimulationSpeed dockingSpeed = SimulationSpeed.Speed0)
         {
             Pilot = Profile(Game);
             BeforeProfile = Game.CaptureSaveState();
             Assert.True(Game.ExecuteDemoCampaign(Pilot).Applied);
-            Arrive(Game);
+            Arrive(Game, dockingSpeed);
             Choose(Game, "accept_fee", "passage", "origin", "home");
             Local = new(Game, Root.FullName, true);
             if (enabled) Local.EnableFreeportRecovery();
@@ -153,6 +155,22 @@ public class Alpha6012
         Assert.Equal(first, File.ReadAllBytes(v.Pin));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => loaded.OpenFreeportAsync(new(true)).AsTask());
         Assert.Equal(RescueCheckpointStatus.Ready, loaded.FreeportStatus);
+    }
+
+    [Fact]
+    public async Task FirstVisitAfterDockingAtSpeed()
+    {
+        await using var v = new Visit(dockingSpeed: SimulationSpeed.Speed1);
+        var security = v.Game.CaptureSaveState().GameState;
+        Assert.Equal(SimulationSpeed.Speed0, security.DialogueState!.ResumeSpeed);
+        await v.Enter();
+        Assert.Equal(RescueCheckpointStatus.Ready, v.Local.FreeportStatus);
+        var first = ScenarioLoader.LoadFromFile(v.Pin, allowNonZeroGameTime: true, isSave: true).GameState;
+        var ship = first.SpaceObjects.Single(o => o.ObjectId == first.PlayerShipObjectId);
+        Assert.Equal(security.GameTimeMs, first.GameTimeMs);
+        Assert.Equal(first.GameTimeMs, ship.FirstPortFeeGameTimeMs);
+        await using var candidate = await v.Local.OpenFreeportAsync();
+        Assert.Equal(SimulationSpeed.Speed0, candidate.EffectiveSimulationSpeed);
     }
 
     internal static async Task WaitForProbe(LocalGameSessionConnection local)
@@ -214,6 +232,24 @@ public class Alpha6012
         Assert.Equal(RescueCheckpointStatus.Unavailable, loaded.FreeportStatus);
         await loaded.SaveAsync("later");
         Assert.False(File.Exists(v.Pin));
+    }
+
+    [Theory]
+    [InlineData(1, SimulationSpeed.Speed0)]
+    [InlineData(0, SimulationSpeed.Speed1)]
+    public async Task FirstVisitRequiresPausedDockTime(long elapsedMs, SimulationSpeed speed)
+    {
+        await using var v = new Visit();
+        await v.Enter();
+        var first = v.Game.CaptureSnapshot();
+        var later = v.Game.CaptureSaveStateForTests(first.GameTimeMs + elapsedMs * 300,
+            speed, first.MotionTimeMs + elapsedMs);
+        Assert.Null(later.GameState.DemoCampaign!.Ledger);
+        File.WriteAllText(v.Pin, ScenarioLoader.Serialize(later));
+        using var candidate = SimulationEngine.CreateFromSaveFile(Settings, v.Pin);
+        Assert.True(candidate.CanReturnToFreeport());
+        await Assert.ThrowsAsync<InvalidDataException>(() => v.Local.OpenFreeportAsync().AsTask());
+        Assert.Equal(RescueCheckpointStatus.Failed, v.Local.FreeportStatus);
     }
 
     [Fact]

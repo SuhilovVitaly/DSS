@@ -12,7 +12,8 @@ public sealed partial class SimulationEngine
                 _scenarioContext is not { ScenarioId: "aurora", StoryVersion: 2, BranchKind: "normal", FirstDocked: true, FreeportSection: not null } ||
                 _demoCampaign.AuroraRescue is not { } rescue || ChapterShip.IsDestroyed) return false;
             return !requireFirstVisit || (_demoCampaign.Ledger == null && PlayerShipObjectId == rescue.NewShipId &&
-                ChapterShip.IsDocked && ChapterShip.DockedStationObjectId == "SPC-0002");
+                ChapterShip.IsDocked && ChapterShip.DockedStationObjectId == "SPC-0002" &&
+                CurrentSpeed == SimulationSpeed.Speed0 && ChapterShip.FirstPortFeeGameTimeMs == _processedWorldTimeMs);
         }
     }
 

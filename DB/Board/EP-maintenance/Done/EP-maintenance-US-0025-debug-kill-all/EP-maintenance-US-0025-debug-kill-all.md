@@ -9,7 +9,7 @@ revision: 1
 ---
 # Быстрый переход к сбору трофеев через debug-консоль
 
-Как разработчик, я ввожу `kill all` в начавшемся пиратском бою, чтобы сразу проверить [сбор трофеев](../../EP-0036-demo-bounties-and-loot/EP-0036-US-0007-postbattle-loot-lifecycle/EP-0036-US-0007-postbattle-loot-lifecycle.md).
+Как разработчик, я ввожу `kill all` в начавшемся пиратском бою, чтобы сразу проверить [сбор трофеев](../../../EP-0036-demo-bounties-and-loot/EP-0036-US-0007-postbattle-loot-lifecycle/EP-0036-US-0007-postbattle-loot-lifecycle.md).
 
 ## Критерии
 

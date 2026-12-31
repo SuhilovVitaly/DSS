@@ -35,6 +35,7 @@ public sealed partial class SimulationEngine
             r.Mode == FlightModes.Intercept && r.InterceptKind == "Match";
         bool edit = r.Mode is FlightModes.Cancel or FlightModes.Pause or FlightModes.Resume or FlightModes.EditLimit;
         return (!r.PilotSpeed || PilotNavigation.Supports(r)) &&
+            (route || r.Mode == FlightModes.Resume || r.ContractIds.IsDefaultOrEmpty) &&
             (route || r.Points.IsDefaultOrEmpty && r.FinalMode == null) &&
             (r.Mode == FlightModes.SetSpeed || r.SpeedMps == null) &&
             (r.Mode == FlightModes.AlignTo || r.HeadingDeg == null || PilotNavigation.IsApproachTo(r)) &&
@@ -82,6 +83,9 @@ public sealed partial class SimulationEngine
         if (ship.IsDocked || !CanExecuteEngineCommand(module, type))
             return CommandStartOutcome.Rejected(CommandReasonCodes.EngineDisabled);
         if (RescueDry(ship)) return CommandStartOutcome.Rejected(OutOfRescueFuel);
+        if (!request.ContractIds.IsDefaultOrEmpty && request.ContractIds.Any(id =>
+            !Ledger.Contracts.Any(job => job.ContractId == id && job.Status == StationJobStatuses.Active)))
+            return CommandStartOutcome.Rejected(CommandReasonCodes.InactiveRouteContract);
         if (request.Mode is FlightModes.Pause or FlightModes.Resume) return ToggleRoute(index, slot, time, command, request, candidate);
         if (request.Mode == FlightModes.Route && (!request.HasValidRoute() || command.TargetWorldX != null ||
             command.TargetWorldY != null || command.TargetObjectId != null))

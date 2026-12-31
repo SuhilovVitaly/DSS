@@ -63,6 +63,18 @@ internal sealed partial class BattleResultsScreen(TacticalBattleFlow flow, float
     private string? ChapterResult => _terminalBattle is { } battle
         ? ChapterOutcome(Flow.Session.Buffer.Latest?.Snapshot.Scenario, Flow.Session.DemoCampaign, battle.BattleId) : null;
 
+    private bool WaitingForAmbushResult
+    {
+        get
+        {
+            if (!Flow.IsOpeningAmbush || _terminalBattle is not { } battle ||
+                Flow.OpenedResultsReceipt is not { } receipt) return false;
+            var campaign = Flow.Session.DemoCampaign;
+            return campaign == null || campaign.Revision < receipt.Revision ||
+                campaign.BattleResults is not { Stage: BattleResultsStage.Open } result || result.BattleId != battle.BattleId;
+        }
+    }
+
     public override void Render(SKCanvas canvas, int width, int height)
     {
         canvas.Clear(MapBg);
@@ -73,6 +85,12 @@ internal sealed partial class BattleResultsScreen(TacticalBattleFlow flow, float
         // Station chrome keeps its fixed geometry. Keep controls reachable inside its visible part.
         var panel = SKRect.Intersect(PanelBounds, new(0, 0, width, height));
         T(canvas, Localization.Get("TacticalBattle.Results"), panel.Left + 20, panel.Top + 42, 26, Text, true);
+        if (WaitingForAmbushResult)
+        {
+            _exitBounds = Contents = _recoveryBounds = default;
+            T(canvas, Localization.Get("TacticalBattle.Waiting"), panel.Left + 20, panel.Top + 78, 20, Yellow);
+            return;
+        }
         if (Report is { } report) DrawSummary(canvas, report, panel);
         if (CurrentLoot is { } loot && ChapterCustody(Flow.Session.DemoCampaign, loot.BattleId) &&
             loot.Objects.FirstOrDefault(o => o.Pilot?.Captured == true)?.Pilot is { } captive)
@@ -174,7 +192,7 @@ internal sealed partial class BattleResultsScreen(TacticalBattleFlow flow, float
 
     private ScreenEvent RequestExit()
     {
-        if (ExitBlocked || CaptureRequired) return ScreenEvent.None;
+        if (WaitingForAmbushResult || ExitBlocked || CaptureRequired) return ScreenEvent.None;
         if (CurrentStep is { } step && step != LootStep.Scrap)
         {
             _lootStep = step == LootStep.Pilots ? LootStep.Components : LootStep.Scrap;
@@ -204,7 +222,7 @@ internal sealed partial class BattleResultsScreen(TacticalBattleFlow flow, float
 
     public override ScreenEvent OnMouseDown(float x, float y, MouseButton button)
     {
-        if (button != MouseButton.Left) return ScreenEvent.None;
+        if (WaitingForAmbushResult || button != MouseButton.Left) return ScreenEvent.None;
         if (!_recoveryBounds.IsEmpty && _recoveryHints.OnMouseDown(x, y, button)) return ScreenEvent.None;
         if (ConfirmDiscard && StayBounds.Contains(x, y) && !Flow.Pending)
         {
@@ -246,7 +264,7 @@ internal sealed partial class BattleResultsScreen(TacticalBattleFlow flow, float
 
     private int _saveLoadInProgress;
     internal bool SaveLoadInProgress => Volatile.Read(ref _saveLoadInProgress) != 0;
-    internal bool CanSaveLoad => ChapterResult != "loss" && !ConfirmDiscard && !ExitBlocked && !Flow.ResultsCloseCheckpointPending;
+    internal bool CanSaveLoad => !WaitingForAmbushResult && ChapterResult != "loss" && !ConfirmDiscard && !ExitBlocked && !Flow.ResultsCloseCheckpointPending;
     internal bool TryBeginSaveLoad()
     {
         if (!CanSaveLoad || Interlocked.CompareExchange(ref _saveLoadInProgress, 1, 0) != 0) return false;

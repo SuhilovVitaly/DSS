@@ -28,8 +28,8 @@ D-USER-01: внешние файлы игнорируются. D-USER-02: UI fee
 
 | File | Current state | Allowed change |
 |---|---|---|
-| [src/DeepSpaceSaga.Engine/Scenario/CountermeasureSaveData.cs](../../../../../src/DeepSpaceSaga.Engine/Scenario/CountermeasureSaveData.cs) | Существует: src/DeepSpaceSaga.Engine/Scenario/CountermeasureSaveData.cs:8; public sealed record CountermeasureStateData( | Только изменения для scope этой карточки и served AC. |
-| [src/DeepSpaceSaga.Engine/Scenario/CombatSaveData.cs](../../../../../src/DeepSpaceSaga.Engine/Scenario/CombatSaveData.cs) | Существует: src/DeepSpaceSaga.Engine/Scenario/CombatSaveData.cs:9; public sealed record CombatStateData( | Только изменения для scope этой карточки и served AC. |
+| [src/DeepSpaceSaga.Engine/Scenario/CountermeasureSaveData.cs](https://github.com/SuhilovVitaly/DSS/blob/99da95186664b80b51f10768b8bb705be3d9ffc1/src/DeepSpaceSaga.Engine/Scenario/CountermeasureSaveData.cs) | Существует: src/DeepSpaceSaga.Engine/Scenario/CountermeasureSaveData.cs:8; public sealed record CountermeasureStateData( | Только изменения для scope этой карточки и served AC. |
+| [src/DeepSpaceSaga.Engine/Scenario/CombatSaveData.cs](https://github.com/SuhilovVitaly/DSS/blob/99da95186664b80b51f10768b8bb705be3d9ffc1/src/DeepSpaceSaga.Engine/Scenario/CombatSaveData.cs) | Существует: src/DeepSpaceSaga.Engine/Scenario/CombatSaveData.cs:9; public sealed record CombatStateData( | Только изменения для scope этой карточки и served AC. |
 | [src/DeepSpaceSaga.Engine/Scenario/ScenarioLoader.cs](../../../../../src/DeepSpaceSaga.Engine/Scenario/ScenarioLoader.cs) | Существует: src/DeepSpaceSaga.Engine/Scenario/ScenarioLoader.cs:11; public static class ScenarioLoader | Только изменения для scope этой карточки и served AC. |
 | `tests/DeepSpaceSaga.Engine.Tests/PointCombatUS0009TK0005Tests.cs` | **NEW — proposed**, сейчас отсутствует | Named cases ниже; независимые expected значения. |
 
