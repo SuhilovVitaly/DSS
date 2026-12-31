@@ -4,6 +4,8 @@
 
 [EP-0062 · Ручная стыковка на «Авроре»](EP-0062-aurora-manual-docking/Documentation.md) · [Проверки и визирование](EP-0062-aurora-manual-docking/Tickets.md).
 
+В планировании — [EP-0063 · Переход с W4 на W11](EP-0063-w4-to-w11/Documentation.md) и [EP-0064 · Очистка кода, модулей, ассетов, навыков и правил DSS](EP-0064-project-cleanup/Documentation.md).
+
 Board — единственное место эпиков, историй и тикетов DSS. Реестр показывает,
 действует ли результат каждого эпика в текущей игре и где лежит evidence.
 Сверка выполнена 2026-11-16 в [EP-0031](EP-0031-board-and-demo-scope/Documentation.md)
